@@ -70,6 +70,29 @@ final class CoreTrendsPageTests: XCTestCase {
         XCTAssertTrue(page.markers.isEmpty)
     }
 
+    /// The page read in the morning and in the evening of one day says the same, apart from today's own point.
+    func testTodaysStrainChangesOnlyItsPoint() async throws {
+        let today = "2026-10-10"
+        var input = TrendsPageInput()
+        for i in 0..<420 {
+            let day = WeeklyDigestEngine.addDays(today, -i)
+            input.scores.charge[day] = 40 + Double((i * 11) % 30)
+            input.scores.effort[day] = 30 + Double((i * 7) % 40)
+        }
+        func page(_ strain: Double) -> TrendsPageModel {
+            var one = input
+            one.scores.effort[today] = strain
+            return TrendsPageModel.make(one, spanDays: 7, today: today)
+        }
+        let morning = page(0), evening = page(90)
+        XCTAssertEqual(morning.headline, evening.headline)
+        XCTAssertEqual(morning.headlineNote, evening.headlineNote)
+        XCTAssertEqual(morning.averages, evening.averages)
+        XCTAssertEqual(morning.balance, evening.balance)
+        XCTAssertEqual(morning.weekdays, evening.weekdays)
+        XCTAssertEqual([morning.points.last?.effort, evening.points.last?.effort], [0, 90])
+    }
+
     func testAnEmptyStoreIsEmpty() async throws {
         let reader = StoreReader(store: try await WhoopStore.inMemory(), activeDeviceId: "my-whoop", registeredWhoopIds: [])
         let page = await CoreTrendsPage.page(reader: reader, args: ["span": 30])

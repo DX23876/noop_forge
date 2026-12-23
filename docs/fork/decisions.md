@@ -4050,6 +4050,9 @@ Analysis migration required: no
   days the headline names a direction, because a long range compared with a part of itself always reads as usual; the
   stored sleep consistency stands in for a spread of bedtimes; ill comes only from the journal; a gap is three days or
   more; the week rings stay; the marks in the chart are not a setting.
+- **The unfinished day is not judged.** Strain and steps grow until midnight, so their averages, comparisons, balance and
+  weekdays end with yesterday, over stretches as long as the others. The chart still shows today's point and the page
+  says so once. Stress stays: it comes from the night and is written once.
 - **Every measure opens its own page**, on Android too, there and from Today's "What changed".
 
 Unverified: the three apps were not built with it here, and nothing was seen on a phone.

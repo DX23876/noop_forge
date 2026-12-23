@@ -26,8 +26,10 @@ public enum TrendsChangeEngine {
         public let values: [String: Double]
         /// A measure taken now and then (a weigh-in): one value stands for a stretch.
         public let sparse: Bool
-        public init(key: String, source: String, values: [String: Double], sparse: Bool = false) {
-            self.key = key; self.source = source; self.values = values; self.sparse = sparse
+        /// A count that grows until the day ends (steps): its stretches end with yesterday, as long as the others.
+        public let growsOverDay: Bool
+        public init(key: String, source: String, values: [String: Double], sparse: Bool = false, growsOverDay: Bool = false) {
+            self.key = key; self.source = source; self.values = values; self.sparse = sparse; self.growsOverDay = growsOverDay
         }
     }
 
@@ -68,6 +70,7 @@ public enum TrendsChangeEngine {
     }
 
     static func row(_ series: Series, span: Int, today: String) -> Row? {
+        let today = series.growsOverDay ? WeeklyDigestEngine.addDays(today, -1) : today
         let first = WeeklyDigestEngine.addDays(today, -(span - 1))
         let minimum = series.sparse ? 1 : minimumDays(span: span)
         let inRange = values(series.values, from: first, through: today)

@@ -7588,6 +7588,7 @@
   "Highest: %@. Lowest: %@.": "Mais alto: %@. Mais baixo: %@.",
   "Another strap": "Outra pulseira",
   "In this chart Effort runs from 0 to 100, like the other two.": "Neste gráfico, o Strain vai de 0 a 100, como os outros dois.",
+  "Today is not over yet, so Effort and steps count up to yesterday.": "O dia de hoje ainda não acabou, por isso o Strain e os passos contam até ontem.",
   "Your scores over this time": "As tuas pontuações neste período",
   "Average in %@": "Média de %@",
   "Show Effort from the day before": "Mostrar o Strain do dia anterior",

@@ -43,8 +43,11 @@ enum TrendsPageText {
 
     /// What the headline is measured against.
     static func headlineNote(_ s: TrendsSummary, spanDays: Int?) -> String {
+        // Said once for the whole page: averages, comparisons and balance leave the unfinished day out.
+        let untilYesterday = s.effort == nil ? nil : String(localized: "Today is not over yet, so Effort and steps count up to yesterday.")
         guard s.hasReference else {
-            return String(localized: "Days with a Charge in the last three months: \(s.referenceCount). From \(TrendsRank.minimumReferenceDays) on, this page also says what is usual for you. Until then it shows what is there.")
+            let short = String(localized: "Days with a Charge in the last three months: \(s.referenceCount). From \(TrendsRank.minimumReferenceDays) on, this page also says what is usual for you. Until then it shows what is there.")
+            return [short, untilYesterday].compactMap { $0 }.joined(separator: " ")
         }
         var parts: [String] = []
         if [.more, .less, .same].contains(s.load), let spanDays {
@@ -53,7 +56,7 @@ enum TrendsPageText {
         if [.below, .normal, .above].contains(s.recovery) {
             parts.append(String(localized: "Usual is the middle half of your last three months."))
         }
-        return parts.joined(separator: " ")
+        return (parts + [untilYesterday].compactMap { $0 }).joined(separator: " ")
     }
 
     // MARK: Next morning and balance

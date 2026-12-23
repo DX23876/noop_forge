@@ -7690,6 +7690,7 @@
   "Highest: %@. Lowest: %@.": "最高：%@。最低：%@。",
   "Another strap": "更换了手环",
   "In this chart Effort runs from 0 to 100, like the other two.": "在此图中，Strain 与另外两项一样，范围为 0 到 100。",
+  "Today is not over yet, so Effort and steps count up to yesterday.": "今天还没有结束，因此 Strain 和步数只算到昨天。",
   "Your scores over this time": "这段时间的分数",
   "Average in %@": "%@平均",
   "Show Effort from the day before": "显示前一天的 Strain",

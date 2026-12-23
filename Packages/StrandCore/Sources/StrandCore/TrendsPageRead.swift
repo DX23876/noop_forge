@@ -46,7 +46,7 @@ public enum TrendsPageRead {
 
         var input = TrendsPageInput()
         input.scores = TrendsScores(charge: values("recovery"), effort: values("strain"), rest: values("sleep_performance"))
-        input.measures = measureKeys.map { .init(key: $0, source: MetricResolver.whoopSource, values: values($0)) }
+        input.measures = measureKeys.map { .init(key: $0, source: MetricResolver.whoopSource, values: values($0), growsOverDay: $0 == "steps") }
         let weights = await WeightSeries.series(reader: reader, from: from, to: today)
         input.measures.append(.init(key: weightKey, source: WhatChanged.weightSource,
                                     values: byDay(weights.map { ($0.day, $0.value) }), sparse: true))

@@ -8,6 +8,9 @@ import Foundation
 /// ranks: each value placed within the wearer's own last 90 days. Recovery is a percentage and Strain a log-compressed
 /// load, so "60 against 60" means nothing; "Strain in your top quarter while Recovery is in your bottom quarter" does.
 ///
+/// Strain grows until the day ends, so what is said about it ends with yesterday: its average, its comparison, the
+/// headline, the balance. Its stretches are as long as the others and begin a day earlier. Only the line shows today.
+///
 /// Pure over day keys (`yyyy-MM-dd`), read from stored values, never stored itself. A missing day stays missing.
 /// Analysis migration required: no.
 public enum TrendsBand: String, Codable, Equatable, Sendable {
@@ -169,41 +172,48 @@ public enum TrendsSummaryEngine {
         // Only a range with a length has a stretch before it.
         let before = spanDays == nil ? [] : days(from: WeeklyDigestEngine.addDays(first, -span.count),
                                                  through: WeeklyDigestEngine.addDays(first, -1))
-        func average(_ series: [String: Double]) -> TrendsAverage? {
+        func average(_ series: [String: Double], _ span: [String], _ before: [String]) -> TrendsAverage? {
             guard let now = mean(series, span) else { return nil }
             return TrendsAverage(mean: now, days: present(series, span).count,
                                  before: present(series, before).count >= TrendsChangeEngine.minimumDays(span: span.count)
                                     ? mean(series, before) : nil)
         }
 
+        // Strain without the unfinished day: the same lengths, a day earlier. The whole history has no day to add.
+        let yesterday = WeeklyDigestEngine.addDays(today, -1)
+        var finished = scores
+        finished.effort = scores.effort.filter { $0.key <= yesterday }
+        let effortSpan = days(from: spanDays == nil ? first : WeeklyDigestEngine.addDays(first, -1), through: yesterday)
+        let effort = average(finished.effort, effortSpan, before.map { WeeklyDigestEngine.addDays($0, -1) })
+
         let reference = TrendsRank.reference(scores.charge, today: today)
-        let effortReference = TrendsRank.reference(scores.effort, today: today)
+        let effortReference = TrendsRank.reference(finished.effort, today: yesterday)
         let trusted = reference.count >= TrendsRank.minimumReferenceDays
-        let effort = average(scores.effort)
 
         return TrendsSummary(
             firstDay: first, lastDay: today, granularity: granularity, referenceCount: reference.count, points: points,
-            charge: average(scores.charge), effort: effort, rest: average(scores.rest),
-            load: trusted ? load(scores.effort, now: effort, span: span.count, first: first, points: points) : .unknown,
+            charge: average(scores.charge, span, before), effort: effort, rest: average(scores.rest, span, before),
+            load: trusted ? load(finished.effort, now: effort, span: span, first: effortSpan.first ?? first,
+                                 granularity: granularity, firstWeekday: firstWeekday) : .unknown,
             recovery: trusted ? recovery(scores.charge, reference: reference, span: span, points: points) : .unknown,
             nextMorning: trusted ? nextMorning(charge: scores.charge, effort: scores.effort, today: today) : nil,
             balance: trusted && !effortReference.isEmpty
-                ? balance(scores, chargeReference: reference, effortReference: effortReference, span: span.count,
-                          today: today, firstWeekday: firstWeekday) : [])
+                ? balance(finished, chargeReference: reference, effortReference: effortReference, span: span.count,
+                          through: yesterday, firstWeekday: firstWeekday) : [])
     }
 
     // MARK: - The headline's halves
 
-    private static func load(_ effort: [String: Double], now: TrendsAverage?, span: Int, first: String,
-                             points: [TrendsPoint]) -> TrendsLoad {
+    private static func load(_ effort: [String: Double], now: TrendsAverage?, span: [String], first: String,
+                             granularity: TrendLongView.Granularity, firstWeekday: Int) -> TrendsLoad {
         guard let now else { return .unknown }
         if let before = now.before,
-           let spread = TrendsChangeEngine.differenceSpread(TrendsChangeEngine.yearBlocks(effort, span: span, before: first)),
+           let spread = TrendsChangeEngine.differenceSpread(TrendsChangeEngine.yearBlocks(effort, span: span.count, before: first)),
            spread > 0 {
             let line = TrendsChangeEngine.threshold * spread
             return now.mean - before > line ? .more : now.mean - before < -line ? .less : .same
         }
-        switch direction(points.map(\.effort)) {
+        switch direction(buckets(span, granularity: granularity, firstWeekday: firstWeekday).map { mean(effort, $0) }) {
         case .rising?: return .rising
         case .falling?: return .falling
         case .unclear?: return .unclear
@@ -251,13 +261,14 @@ public enum TrendsSummaryEngine {
                                  afterOther: other.reduce(0, +) / Double(other.count))
     }
 
+    /// The weeks up to `last`, the last day both scores are finished on.
     private static func balance(_ scores: TrendsScores, chargeReference: [Double], effortReference: [Double], span: Int,
-                                today: String, firstWeekday: Int) -> [TrendsBalanceWeek] {
+                                through last: String, firstWeekday: Int) -> [TrendsBalanceWeek] {
         let weeks = min(max(minimumBalanceWeeks, (span + 6) / 7), maximumBalanceWeeks)
-        let all = days(from: WeeklyDigestEngine.addDays(today, -7 * (weeks - 1)), through: today)
+        let all = days(from: WeeklyDigestEngine.addDays(last, -7 * (weeks - 1)), through: last)
         guard let start = all.first.flatMap(TrendLongView.epochDay) else { return [] }
         let first = TrendLongView.dayKey(epoch: TrendLongView.weekStart(epoch: start, firstWeekday: firstWeekday))
-        return buckets(days(from: first, through: today), granularity: .week, firstWeekday: firstWeekday).compactMap { week in
+        return buckets(days(from: first, through: last), granularity: .week, firstWeekday: firstWeekday).compactMap { week in
             let both = week.filter { scores.charge[$0]?.isFinite == true && scores.effort[$0]?.isFinite == true }
             guard both.count >= minimumBalanceDays, let c = meanRank(scores.charge, chargeReference, both),
                   let e = meanRank(scores.effort, effortReference, both) else { return nil }

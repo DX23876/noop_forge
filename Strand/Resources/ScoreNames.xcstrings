@@ -3621,6 +3621,17 @@
       },
       "extractionState" : "manual"
     },
+    "Today is not over yet, so Effort and steps count up to yesterday." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der heutige Tag läuft noch, darum zählen Belastung und Schritte bis gestern."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "Show Effort from the day before" : {
       "localizations" : {
         "de" : {

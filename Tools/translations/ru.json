@@ -7566,6 +7566,7 @@
   "Highest: %@. Lowest: %@.": "Выше всего: %@. Ниже всего: %@.",
   "Another strap": "Другой браслет",
   "In this chart Effort runs from 0 to 100, like the other two.": "На этом графике Strain идёт от 0 до 100, как и два других.",
+  "Today is not over yet, so Effort and steps count up to yesterday.": "Сегодняшний день ещё не закончился, поэтому Strain и шаги учитываются по вчерашний день.",
   "Your scores over this time": "Твои оценки за это время",
   "Average in %@": "Среднее: %@",
   "Show Effort from the day before": "Показывать Strain за предыдущий день",

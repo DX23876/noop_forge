@@ -963100,6 +963100,70 @@
         }
       }
     },
+    "Today is not over yet, so Effort and steps count up to yesterday." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der heutige Tag läuft noch, darum zählen Strain und Schritte bis gestern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today is not over yet, so Strain and steps count up to yesterday."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El día de hoy aún no ha terminado, así que Strain y los pasos cuentan hasta ayer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La journée n’est pas finie, Strain et les pas comptent donc jusqu’à hier."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La giornata non è ancora finita, quindi Strain e i passi contano fino a ieri."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiejszy dzień jeszcze trwa, więc Strain i kroki liczą się do wczoraj."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O dia de hoje ainda não acabou, por isso o Strain e os passos contam até ontem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодняшний день ещё не закончился, поэтому Strain и шаги учитываются по вчерашний день."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天还没有结束，因此 Strain 和步数只算到昨天。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天還沒有結束，因此 Strain 和步數只算到昨天。"
+          }
+        }
+      }
+    },
     "Your scores over this time" : {
       "localizations" : {
         "de" : {

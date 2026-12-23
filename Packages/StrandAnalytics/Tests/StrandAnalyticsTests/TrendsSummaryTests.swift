@@ -125,6 +125,45 @@ final class TrendsSummaryTests: XCTestCase {
         XCTAssertEqual([-15.1, -15, 15, 15.1].map(TrendsSummaryEngine.zone(gap:)), [.easier, .balanced, .balanced, .harder])
     }
 
+    // MARK: The unfinished day
+
+    func testTodaysUnfinishedStrainIsNotJudged() {
+        let charge = series(420) { 40 + Double(($0 * 11) % 30) }
+        func with(_ last: Double, _ n: Int) -> [String: Double] {
+            var effort = series(n) { 30 + Double(($0 * 7) % 40) }
+            effort[today] = last
+            return effort
+        }
+        // 420 days compare with the year, 40 days read their own direction, nil is the whole history.
+        for n in [420, 40] {
+            for span in [7, 30, 90, nil] as [Int?] {
+                let morning = summary(charge, with(0, n), span: span), evening = summary(charge, with(90, n), span: span)
+                XCTAssertNotNil(morning.effort)
+                XCTAssertEqual(morning.effort, evening.effort, "\(n) \(String(describing: span))")
+                XCTAssertEqual(morning.load, evening.load, "\(n) \(String(describing: span))")
+                XCTAssertEqual(morning.recovery, evening.recovery)
+                XCTAssertFalse(morning.balance.isEmpty)
+                XCTAssertEqual(morning.balance, evening.balance, "\(n) \(String(describing: span))")
+                XCTAssertEqual(morning.nextMorning, evening.nextMorning)
+            }
+        }
+        // The line still shows today, and the stretch is as long as the others.
+        XCTAssertEqual(summary(charge, with(90, 420), span: 7).points.last?.effort, 90)
+        XCTAssertEqual(summary(charge, with(90, 420), span: 7).effort?.days, 7)
+        XCTAssertEqual(summary(charge, with(90, 420), span: 7).balance.last?.lastDay, "2026-10-09")
+    }
+
+    func testStepsOfTheUnfinishedDayAreNotJudged() throws {
+        func steps(_ last: Double) throws -> TrendsChangeEngine.Row {
+            var values = series(392) { 8_000 + Double(($0 * 7) % 10) * 100 }
+            values[today] = last
+            return try XCTUnwrap(TrendsChangeEngine.row(.init(key: "steps", source: "s", values: values, growsOverDay: true),
+                                                        span: 7, today: today))
+        }
+        XCTAssertEqual(try steps(0), try steps(30_000))
+        XCTAssertEqual(try steps(0).readings, 7)
+    }
+
     // MARK: Changes
 
     private func row(_ values: [String: Double], span: Int = 28, sparse: Bool = false) -> TrendsChangeEngine.Row? {

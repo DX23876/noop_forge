@@ -176,7 +176,8 @@ extension TrendsPageModel {
             slow: slow(input, today: today, words),
             hrvNights: nights(input.values("hrv"), today: today),
             weekdays: [weekdays(.charge, input.scores.charge, spanDays, today, firstWeekday, words),
-                       weekdays(.effort, input.scores.effort, spanDays, today, firstWeekday, words),
+                       // Today's Strain still grows, so its week ends with yesterday.
+                       weekdays(.effort, input.scores.effort, spanDays, WeeklyDigestEngine.addDays(today, -1), firstWeekday, words),
                        weekdays(.rest, input.scores.rest, spanDays, today, firstWeekday, words)])
     }
 
