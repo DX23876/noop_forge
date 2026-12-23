@@ -286,40 +286,40 @@ struct ForgeDirection: View {
     }
 }
 
-/// Heart-rate zones of a session as one bar with each zone's name and minutes underneath, from the zone
-/// shares the session stored.
+/// Heart-rate zones of a session as one bar over the full width, from the zone shares the session stored, and the zone
+/// it stayed in longest in words. Five names never fitted under parts of such different widths, so the others are on the
+/// workout's page and read out here.
 struct ForgeZoneBar: View {
     let percents: [Double]
     let minutes: Double
 
     var body: some View {
-        let total = max(percents.reduce(0, +), 1)
-        VStack(alignment: .leading, spacing: 4) {
-            GeometryReader { geo in
-                HStack(spacing: 4) {
-                    ForEach(Array(percents.enumerated()), id: \.offset) { i, p in
-                        Capsule().fill(StrandPalette.hrZoneColor(i + 1))
-                            .frame(width: max(4, (geo.size.width - 12) * p / total))
-                    }
+        // A zone the session never reached has no part.
+        let parts = percents.enumerated().filter { $0.element > 0 }.map { (zone: $0.offset + 1, share: $0.element) }
+        VStack(alignment: .leading, spacing: 6) {
+            ForgeShareRow(shares: parts.map(\.share), spacing: 3, minimum: 4) {
+                ForEach(parts, id: \.zone) { part in
+                    Capsule().fill(StrandPalette.hrZoneColor(part.zone)).frame(maxWidth: .infinity).frame(height: 7)
                 }
             }
-            .frame(height: 7)
-            HStack(spacing: 4) {
-                ForEach(Array(percents.enumerated()), id: \.offset) { i, p in
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(LiveHeartRateStyle.zoneName(i + 1)).lineLimit(1).minimumScaleFactor(0.6)
-                        Text("\(Int((minutes * p / total).rounded()))")
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            if let longest = parts.max(by: { $0.share < $1.share }) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Circle().fill(StrandPalette.hrZoneColor(longest.zone)).frame(width: 7, height: 7)
+                    Text("Longest zone: \(LiveHeartRateStyle.zoneName(longest.zone)), \(time(longest.share)) min")
+                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .font(.system(.caption2))
-            .foregroundStyle(ForgeColor.secondary)
         }
-        .padding(.horizontal, 2)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Heart rate zones"))
+        .accessibilityValue(Text(verbatim: parts.map {
+            LiveHeartRateStyle.zoneName($0.zone) + " " + String(localized: "\(time($0.share)) min")
+        }.joined(separator: ", ")))
     }
+
+    /// The minutes of a share: shares are of the whole session, so time under the first zone stays out.
+    private func time(_ share: Double) -> Int { Int((minutes * share / 100).rounded()) }
 }
 
 /// A night's stage shares as one strip in the stage colours (deep, light, REM, awake).

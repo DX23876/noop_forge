@@ -8658,5 +8658,6 @@
   "What moves your Charge": "Co wpływa na Twój Recovery",
   "Helps": "Pomaga",
   "Costs": "Odejmuje",
-  "None of your habits clearly moves your Charge yet.": "Na razie żaden z Twoich nawyków nie wpływa wyraźnie na Twój Recovery."
+  "None of your habits clearly moves your Charge yet.": "Na razie żaden z Twoich nawyków nie wpływa wyraźnie na Twój Recovery.",
+  "Longest zone: %@, %lld min": "Najdłuższa strefa: %1$@, %2$lld min"
 }

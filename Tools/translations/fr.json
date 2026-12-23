@@ -7446,5 +7446,6 @@
   "What moves your Charge": "Ce qui fait bouger ton Recovery",
   "Helps": "Aide",
   "Costs": "Coûte",
-  "None of your habits clearly moves your Charge yet.": "Pour l'instant, aucune de tes habitudes ne fait nettement bouger ton Recovery."
+  "None of your habits clearly moves your Charge yet.": "Pour l'instant, aucune de tes habitudes ne fait nettement bouger ton Recovery.",
+  "Longest zone: %@, %lld min": "Zone la plus longue : %1$@, %2$lld min"
 }

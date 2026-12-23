@@ -2074,7 +2074,6 @@ struct ForgeAgeLessWideWidget: View {
 /// The latest session: sport, when and how long, and its Effort. Opens the workout.
 struct ForgeLastWorkoutWidget: View {
     @EnvironmentObject private var repo: Repository
-    @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
     /// The latest session as the last read found it, kept for the next build of the card (`ForgeLastValues`).
     @State private var row: WorkoutRow? = ForgeLastValues.value(ForgeLastWorkoutWidget.memoryKey)
     @State private var loaded = ForgeLastValues.value(ForgeLastWorkoutWidget.memoryKey) as WorkoutRow? != nil
@@ -2093,7 +2092,7 @@ struct ForgeLastWorkoutWidget: View {
                               loading: !loaded)
             } else if let row {
                 ForgeWidgetCard(title: String(localized: "Latest workout"), symbol: "figure.run", tint: ForgeColor.effort,
-                                route: ForgeRoute.workout(startTs: row.startTs, sport: row.sport)) { card(row) }
+                                route: ForgeRoute.workout(startTs: row.startTs, sport: row.sport)) { ForgeLastWorkoutCard(row: row) }
             } else {
                 ForgeWidgetCard(title: String(localized: "Latest workout"), symbol: "figure.run", tint: ForgeColor.effort,
                                 route: ForgeRoute.workouts) {
@@ -2114,41 +2113,6 @@ struct ForgeLastWorkoutWidget: View {
             ForgeLastValues.keep(latest, Self.memoryKey)
         }
     }
-
-    private func card(_ row: WorkoutRow) -> some View {
-        let tint = AppleInspiredColors.role(forSport: row.sport).color
-        let start = Date(timeIntervalSince1970: TimeInterval(row.startTs))
-        let minutes = (row.durationS ?? Double(max(row.endTs - row.startTs, 0))) / 60
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
-                // The sport's symbol in its colour, no square behind it (calm-chrome round, 2026-12-14).
-                WorkoutTypeIcon(workoutType: row.sport, size: 22, weight: .semibold, color: tint)
-                    .frame(width: 32, height: 40)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(Repository.sessionName(row, titles: repo.sessionTitles))
-                        .font(.system(.headline)).foregroundStyle(ForgeColor.text).lineLimit(1)
-                    Text(verbatim: LiquidTodayView.workoutDayText(start) + " "
-                         + start.formatted(.dateTime.hour().minute().locale(AppLanguage.activeLocale))
-                         + " · " + String(localized: "\(Int(minutes)) min"))
-                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(1)
-                }
-                Spacer(minLength: 8)
-                if let strain = row.strain {
-                    VStack(alignment: .trailing, spacing: 0) {
-                        Text(ForgeToday.effortText(strain, scale: UnitPrefs.resolveEffortScale(effortScaleRaw)))
-                            .font(ForgeFont.figure(24)).foregroundStyle(ForgeColor.text)
-                        Text(DomainTheme.effort.productName).font(.system(.caption2)).foregroundStyle(ForgeColor.secondary)
-                    }
-                }
-            }
-            // Where the effort went: the heart-rate zones of the session, when it stored them.
-            if let zones = WorkoutZones.percents(row.zonesJSON) {
-                ForgeZoneBar(percents: zones, minutes: minutes)
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
 }
 
 /// Today's energy as the Energy page opens: the same ring, burned against a usual day, with resting, active

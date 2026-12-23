@@ -7422,5 +7422,6 @@
   "What moves your Charge": "Что влияет на ваш Recovery",
   "Helps": "Помогает",
   "Costs": "Отнимает",
-  "None of your habits clearly moves your Charge yet.": "Пока ни одна из ваших привычек заметно не влияет на ваш Recovery."
+  "None of your habits clearly moves your Charge yet.": "Пока ни одна из ваших привычек заметно не влияет на ваш Recovery.",
+  "Longest zone: %@, %lld min": "Дольше всего в зоне: %1$@, %2$lld мин"
 }

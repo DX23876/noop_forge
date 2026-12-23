@@ -1,14 +1,8 @@
 package com.noop.ui.forge
 
-import androidx.compose.material.icons.rounded.FitnessCenter
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -16,24 +10,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.width
-import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
-import androidx.compose.foundation.background
-import androidx.compose.material3.Icon
-import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.noop.R
@@ -254,54 +237,3 @@ private fun LatestWorkoutTile(workouts: List<com.noop.data.WorkoutRow>, compact:
                   if (compact == TileSize.Medium) row?.let { com.noop.ui.WorkoutEditing.shownSport(it.sport) } else null,
                   Forge.colors.effort) { onOpen(row) }
 }
-
-/**
- * The new design's latest-workout card, as iOS's ForgeLastWorkoutWidget: the name, then the newest session of the
- * last 60 days with its sport's symbol, day, start and length, and its Effort on the right; before any, one quiet
- * line saying where workouts come from.
- */
-@Composable
-private fun LatestWorkoutCard(workouts: List<com.noop.data.WorkoutRow>, read: Boolean, onOpen: (com.noop.data.WorkoutRow?) -> Unit) {
-    val colors = Forge.colors
-    val now = System.currentTimeMillis() / 1000
-    val row = workouts.filter { it.endTs >= now - 60 * 86_400 }.maxByOrNull { it.endTs }
-    val effortFormat = rememberEffortFormat()
-    ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(row) }) {
-        ForgeTileHeader(stringResource(R.string.forge_lw_title), Icons.Rounded.FitnessCenter, ForgeTokens.StrandPalette.forgeTrainingAccent.resolve())
-        Spacer(Modifier.height(ForgeMetrics.space3))
-        if (row == null && !read) {
-            ForgeLoadingBar(160.dp, 16.dp)
-        } else if (row == null) {
-            ForgeTileEmpty(Icons.Rounded.FitnessCenter, stringResource(R.string.forge_lw_none),
-                           ForgeTokens.StrandPalette.forgeTrainingAccent.resolve())
-        } else {
-            val zone = java.time.ZoneId.systemDefault()
-            val start = java.time.Instant.ofEpochSecond(row.startTs).atZone(zone)
-            val minutes = ((row.durationS ?: (row.endTs - row.startTs).coerceAtLeast(0).toDouble()) / 60).toInt()
-            val locale = java.util.Locale.getDefault()
-            val day = start.format(java.time.format.DateTimeFormatter.ofPattern(
-                android.text.format.DateFormat.getBestDateTimePattern(locale, "dMMM"), locale))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(40.dp).background(forgeSportTint(row.sport), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
-                    Icon(com.noop.ui.sportIcon(row.sport), contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
-                }
-                Spacer(Modifier.width(ForgeMetrics.space3))
-                Column(Modifier.weight(1f)) {
-                    Text(rememberSessionName(row), style = Forge.type.headline, color = colors.text, maxLines = 2)
-                    Text(stringResource(R.string.forge_lw_when, day, clockText(row.startTs), stringResource(R.string.forge_tw_min, minutes)),
-                         style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
-                }
-                row.strain?.let { e ->
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(effortFormat(e), style = Forge.type.title2, color = colors.text)
-                        Text(stringResource(R.string.forge_effort), style = Forge.type.caption, color = colors.textSecondary)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun clockText(ts: Long): String =
-    java.time.Instant.ofEpochSecond(ts).atZone(java.time.ZoneId.systemDefault()).format(rememberClockFormatter())

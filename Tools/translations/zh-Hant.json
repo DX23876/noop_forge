@@ -7600,5 +7600,6 @@
   "What moves your Charge": "什麼在影響你的 Recovery",
   "Helps": "有幫助",
   "Costs": "會拉低",
-  "None of your habits clearly moves your Charge yet.": "目前還沒有哪個習慣明顯影響你的 Recovery。"
+  "None of your habits clearly moves your Charge yet.": "目前還沒有哪個習慣明顯影響你的 Recovery。",
+  "Longest zone: %@, %lld min": "停留最久的區間：%1$@，%2$lld 分鐘"
 }
