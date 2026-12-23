@@ -348,8 +348,14 @@ fun TrendsExploreScreen(vm: AppViewModel) {
                 )
             }
         val all = builtInMetrics + extras
-        if (launchedKey == null || launchedTitle == null) all
-        else {
+        if (launchedKey == null) all
+        else if (launchedTitle == null) {
+            // A measure asked for by key that has no value yet ("Mood" before the first check-in) opens on itself and
+            // says so, as iOS's page does; without this the list's first measure stood under its name.
+            val known = knownSeriesMetrics[launchedKey]
+            if (known == null || all.any { it.key == launchedKey }) all
+            else all + known.copy(seriesKey = launchedKey, seriesSource = if (launchedKey == MoodStore.MOOD_KEY) MoodStore.MOOD_DEVICE_ID else null)
+        } else {
             val unit = com.noop.core.CoreTile.units[launchedKey].orEmpty()
             val listed = all.firstOrNull { it.key == launchedKey } ?: knownSeriesMetrics[launchedKey]
             val spec = MetricSpec(

@@ -165,7 +165,7 @@ enum AppPages {
         case .charge: return ["recovery", "charge", "readiness"]
         case .momentum: return ["priority", "what matters", "levers", "today"]
         case .messages: return ["inbox", "letters", "coach letter", "updates", "notifications", "news", "messages"]
-        case .trainingStudio: return ["studio", "plan builder", "training plan", "new plan", "hybrid", "periodization"]
+        case .trainingStudio: return ["studio", "plan builder", "training plan", "new plan", "hybrid"]
         case .race: return ["race", "competition", "marathon", "half marathon", "triathlon", "target time", "pacing", "taper",
                             "fuelling", "running shoes", "sweat test"]
         case .weekPlan: return ["plan", "schedule", "week"]
@@ -249,8 +249,8 @@ enum AppPages {
             ])]
         case .training:
             return [Group(title: String(localized: "Train"), rows: [
-                Row(id: .trainingStudio, subtitle: String(localized: "All your training in one plan"), topic: .training, hue: .purple),
-                Row(id: .race, subtitle: String(localized: "Target time, course and fuelling"), topic: .training, hue: .red),
+                Row(id: .trainingStudio, subtitle: String(localized: "All your training in one plan"), topic: .training, hue: .mint),
+                Row(id: .race, subtitle: String(localized: "Target time, course and fuelling"), topic: .training, hue: .cyan),
                 Row(id: .weekPlan, subtitle: String(localized: "What is planned for each day"), topic: .training),
                 Row(id: .routines, subtitle: String(localized: "Plans, library and imports"), topic: .training, hue: .brown),
                 Row(id: .goals, subtitle: String(localized: "Week, month and long term"), topic: .goals),

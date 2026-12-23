@@ -259,7 +259,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             "updates" -> updatesOpen = true
             "status" -> settingStatus = true
             "add" -> logOpen = true
-            "devices" -> devicesOpen = true
+            // The devices themselves, as iOS's `router.openDevices()`; the strap's own page is one of them.
+            "devices" -> helpSettingsSub = ForgeSettingsSub.Devices
             "momentum" -> more.push(MoreRoute.Dest(MoreDest.Momentum))
             "goals" -> more.push(MoreRoute.Dest(MoreDest.Goals))
             "sleep" -> selectTab(ForgeTab.Sleep)
