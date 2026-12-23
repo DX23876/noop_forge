@@ -23,6 +23,8 @@ struct EnergyPlanView: View {
     /// The weekly rate follow Settings › Units; observed so a switch redraws it.
     @AppStorage(UnitPrefs.systemKey) private var bodyUnitsRaw = UnitSystem.metric.rawValue
     private var bodyUnits: UnitSystem { UnitSystem(rawValue: bodyUnitsRaw) ?? .metric }
+    /// The diet plan, which sets the pace while it runs (`FoodGoalAuthority`): the rate below is locked then.
+    @AppStorage(DietPlan.storageKey) private var dietPlanRaw = ""
     @EnvironmentObject var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     #if os(iOS)
@@ -548,7 +550,9 @@ struct EnergyPlanView: View {
                     Divider().background(StrandPalette.hairline)
                     verdictRow(balance)
                     row("Burn, projected", kcal(balance.projectedBurnKcal))
-                    if let target = model.targetDailyKcal {
+                    // The energy plan's own target only while no diet plan sets the pace; the plan's goal is on the
+                    // Food page, so it is not shown here a second time.
+                    if DietPlan.decode(dietPlanRaw) == nil, let target = model.targetDailyKcal {
                         row("Your target", signed(target))
                     }
                     Text(balanceFootnote(balance))
@@ -836,35 +840,55 @@ struct EnergyPlanView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 energyHeader("A target", overline: "Plan",
                              icon: "scope", tint: StrandPalette.metricCyan)
-                HStack {
-                    Label("Aim for", systemImage: "flag.checkered").font(StrandFont.subhead)
-                        .foregroundStyle(StrandPalette.textSecondary)
-                    Spacer()
-                    Text(rateText).font(StrandFont.subhead)
-                        .foregroundStyle(StrandPalette.textPrimary)
+                if let dietPlan = DietPlan.decode(dietPlanRaw) {
+                    // A diet plan sets the pace while it runs; this rate acts again once the plan ends.
+                    HStack {
+                        Label("Aim for", systemImage: "flag.checkered").font(StrandFont.subhead)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                        Spacer()
+                        Text(rateText(FoodGoalAuthority.planKgPerWeek(dietPlan, person: dietPerson)))
+                            .font(StrandFont.subhead)
+                            .foregroundStyle(StrandPalette.textPrimary)
+                    }
+                    Text("Your diet plan sets this pace. Change it on the plan page at the top of Nutrition.")
+                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    planRateControls
                 }
-                Slider(value: $model.targetKgPerWeek, in: -1...0.5, step: 0.05)
-                WeightGoalRateHint(currentRate: model.targetKgPerWeek) { model.targetKgPerWeek = $0 }
-                HStack {
-                    Text("\(UnitFormatter.weeklyRate(-1, decimals: 1))/week").font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                    Spacer()
-                    Text("\(UnitFormatter.weeklyRate(0.5, decimals: 1, signed: true))/week").font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                }
-                if let delta = model.dailyDelta() {
-                    Text(delta == 0
-                         ? String(localized: "Eat what you burn.")
-                         : (delta < 0
-                            ? String(localized: "About \(Int(abs(delta).rounded())) kcal a day under what you burn.")
-                            : String(localized: "About \(Int(delta.rounded())) kcal a day over what you burn.")))
-                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                }
-                Text("Using about \(Int(model.energyDensityKcalPerKg.rounded())) kcal per kilogram: what a kilogram holds for a body with your body fat. The usual 7,700 fits nobody exactly.")
-                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    /// The energy plan's own rate, offered while no diet plan sets the pace.
+    @ViewBuilder private var planRateControls: some View {
+        HStack {
+            Label("Aim for", systemImage: "flag.checkered").font(StrandFont.subhead)
+                .foregroundStyle(StrandPalette.textSecondary)
+            Spacer()
+            Text(rateText).font(StrandFont.subhead)
+                .foregroundStyle(StrandPalette.textPrimary)
+        }
+        Slider(value: $model.targetKgPerWeek, in: -1...0.5, step: 0.05)
+        WeightGoalRateHint(currentRate: model.targetKgPerWeek) { model.targetKgPerWeek = $0 }
+        HStack {
+            Text("\(UnitFormatter.weeklyRate(-1, decimals: 1))/week").font(StrandFont.caption)
+                .foregroundStyle(StrandPalette.textTertiary)
+            Spacer()
+            Text("\(UnitFormatter.weeklyRate(0.5, decimals: 1, signed: true))/week").font(StrandFont.caption)
+                .foregroundStyle(StrandPalette.textTertiary)
+        }
+        if let delta = model.dailyDelta() {
+            Text(delta == 0
+                 ? String(localized: "Eat what you burn.")
+                 : (delta < 0
+                    ? String(localized: "About \(Int(abs(delta).rounded())) kcal a day under what you burn.")
+                    : String(localized: "About \(Int(delta.rounded())) kcal a day over what you burn.")))
+                .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+        }
+        Text("Using about \(Int(model.energyDensityKcalPerKg.rounded())) kcal per kilogram: what a kilogram holds for a body with your body fat. The usual 7,700 fits nobody exactly.")
+            .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Energy uses one compact visual language across its four cards: a semantic symbol in a tinted
@@ -920,8 +944,16 @@ struct EnergyPlanView: View {
         String(localized: "\(value.rounded().formatted(.number.precision(.fractionLength(0)))) kcal/day")
     }
 
-    private var rateText: String {
-        let rate = model.targetKgPerWeek
+    private var rateText: String { rateText(model.targetKgPerWeek) }
+
+    /// The wearer as the diet plan resolves them, so the locked pace is the plan page's own figure.
+    private var dietPerson: DietPerson {
+        let p = analyticsProfile, sex = p.sex.lowercased()
+        return DietPerson(weightKg: p.weightKg, heightCm: p.heightCm > 0 ? p.heightCm : nil,
+                          age: p.age > 0 ? Int(p.age) : nil, male: sex == "male" ? true : sex == "female" ? false : nil)
+    }
+
+    private func rateText(_ rate: Double) -> String {
         if abs(rate) < 0.025 { return String(localized: "Hold weight") }
         let value = UnitFormatter.weeklyRate(abs(rate), decimals: 2)
         return rate < 0 ? String(localized: "Lose \(value)/week")

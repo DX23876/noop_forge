@@ -1,5 +1,6 @@
 package com.noop.notif
 
+import com.noop.notif.NotificationOpen.opensVoice
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -92,7 +93,7 @@ object TrainingLoadNotifier {
             val strength = kind == "strength"
             val title = context.getString(if (strength) R.string.fsp3_tla_strength_title else R.string.fsp3_tla_cardio_title)
             val body = context.getString(if (strength) R.string.fsp3_tla_strength_body else R.string.fsp3_tla_cardio_body)
-            val open = PendingIntent.getActivity(context, 4, TrainingNotificationOpen.intent(context, id),
+            val open = PendingIntent.getActivity(context, 4, TrainingNotificationOpen.intent(context, id).opensVoice("training-load"),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             val n = NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_heart)

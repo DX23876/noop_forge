@@ -15,9 +15,9 @@ import kotlin.math.sqrt
  * resting + HR_MARGIN_BPM) AND sustained motion (gravity-derived intensity above
  * MOTION_THRESHOLD). Both gates must hold for a sample to count as active.
  *
- * Per detected bout: avg/peak HR, duration, Edwards zone time-%, mean %HRR,
- * strain (StrainScorer), and estimated calories (Keytel 2005 active + revised
- * Harris–Benedict BMR resting, age/sex/weight/height adjusted).
+ * Per detected bout: avg/peak HR, duration, Edwards zone time-%, mean %HRR and
+ * strain (StrainScorer). A session's calories come from the shared core
+ * (`CoreWorkouts.energy`).
  *
  * All intensity/energy outputs are APPROXIMATE and not medical advice.
  *
@@ -92,32 +92,4 @@ object WorkoutDetector {
         return out
     }
 
-}
-
-/**
- * HR-based calorie estimation (Keytel 2005 active + revised Harris–Benedict BMR).
- * APPROXIMATE — not laboratory calorimetry, not medical advice.
- *
- * Faithful port of the `Calories` enum that ships inside WorkoutDetector.swift.
- */
-object Calories {
-    /**
-     * Estimate (kcal, kJ) for a workout bout, computed by the shared core (`math.boutCalories`), which weights
-     * each sample by the elapsed time to the next one.
-     *
-     * @param hrSamples the bout's HR samples (any order; sorted by ts here).
-     * @param profile weight/height/age/sex for the BMR + active-EE coefficients.
-     * @param hrmax effective HRmax (bpm); null → 220.
-     * @param restingHR resting HR (bpm); null → 60.
-     */
-    fun estimateBoutCalories(
-        hrSamples: List<HrSample>,
-        profile: UserProfile,
-        hrmax: Double?,
-        restingHR: Double?,
-    ): Pair<Double, Double> {
-        // The shared core's estimate, as iOS (`math.boutCalories`). The Kotlin copy is gone with the Kotlin scoring
-        // (decisions 2026-12-17): without the core a bout has no calories, (0, 0).
-        return com.noop.core.CoreMath.boutCalories(hrSamples, profile, hrmax, restingHR) ?: (0.0 to 0.0)
-    }
 }

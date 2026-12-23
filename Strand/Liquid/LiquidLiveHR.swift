@@ -29,6 +29,9 @@ struct LiquidLiveHR: View {
     /// whole card: the thread below owns a `minimumDistance: 2` scrub, and a card-wide link would swallow
     /// that drag as a tap (the same reason both Today screens keep "Full day" on its own footer control).
     var headerRoute: TabRoute? = nil
+    /// True under a card head that names the card: the readout then leads with the figure and its one line, without a
+    /// second title.
+    var underTitle: Bool = false
     /// Fires the moment the thread takes the touch and again when it lets go, so the host Today screen
     /// can suppress its day-swipe for the life of the scrub (see each screen's `daySwipeGesture`).
     var onScrubChange: (Bool) -> Void = { _ in }
@@ -163,7 +166,29 @@ struct LiquidLiveHR: View {
 
     /// The title / subtitle / live-bpm row. Drawn identically whether or not it links onward; the chevron
     /// is the only difference, so the linked variant announces itself the way every other row-link does.
-    private func readout(showsChevron: Bool) -> some View {
+    @ViewBuilder private func readout(showsChevron: Bool) -> some View {
+        if underTitle { leadingFigure } else { titledReadout(showsChevron: showsChevron) }
+    }
+
+    /// The figure first and large, what it is beside it (Forge card heads name the card themselves).
+    private var leadingFigure: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if let hr = bigBpm {
+                (Text("\(hr)").font(StrandFont.rounded(28)).monospacedDigit()
+                    + Text(" bpm").font(StrandFont.caption).foregroundColor(StrandPalette.textSecondary))
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .contentTransition(.numericText())
+                    .animation(scrubIndex == nil ? .easeOut(duration: 0.25) : nil, value: hr)
+            }
+            HStack(spacing: 6) {
+                if isLive { Circle().fill(tint).frame(width: 7, height: 7).accessibilityHidden(true) }
+                Text(subtitle).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func titledReadout(showsChevron: Bool) -> some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Beats per minute").font(StrandFont.caption.weight(.medium))

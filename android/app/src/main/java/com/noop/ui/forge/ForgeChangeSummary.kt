@@ -1,11 +1,8 @@
 package com.noop.ui.forge
 
-import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,14 +10,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,10 +22,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.noop.R
@@ -119,8 +111,8 @@ internal object ChangeSummary {
 }
 
 /**
- * Today's "What changed" card, as iOS's `ForgeChangesWidget`: the last seven days against the seven before in a word,
- * a tally bar with its counts, and the three measures that moved most with their before and now. Opens Health's
+ * Today's "What changed" card, as iOS's `ForgeChangesWidget`: the last seven days against the seven before in a word
+ * and the three measures that moved most with their before and now, each with its plain symbol. Opens Health's
  * Trends, as iOS opens its Trends tab.
  */
 @Composable
@@ -145,19 +137,14 @@ internal fun TodayChangesForge(onOpen: () -> Unit, strapId: String = "my-whoop")
         }
     }
     val list = rows.orEmpty()
-    val better = list.count { it.verdict == ChangeSummary.Verdict.Better }
-    val worse = list.count { it.verdict == ChangeSummary.Verdict.Worse }
-    val steady = list.size - better - worse
     val effortFormat = rememberEffortFormat()
     ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
-        ForgeTileHeader(stringResource(R.string.forge_w_changes), Icons.Rounded.Insights, colors.accent)
+        ForgeTileHeader(stringResource(R.string.forge_w_changes), Icons.Rounded.SwapHoriz, colors.charge)
         Spacer(Modifier.height(ForgeMetrics.space3))
         if (list.isEmpty()) {
-            if (rows != null) ForgeTileEmpty(Icons.Rounded.Insights, stringResource(R.string.forge_ch_wait), colors.accent)
-            // Before the first read: quiet bars where the headline and the bar will be (W2-7).
-            else Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
-                ForgeLoadingBar(140.dp, 18.dp); ForgeLoadingBar(200.dp, 8.dp)
-            }
+            if (rows != null) ForgeTileEmpty(null, stringResource(R.string.forge_ch_wait), colors.charge)
+            // Before the first read: quiet bars where the headline and the rows will be (W2-7).
+            else ForgeLinesLoading(3)
             return@ForgeCard
         }
         val (head, top) = ChangeSummary.headline(list)
@@ -173,52 +160,27 @@ internal fun TodayChangesForge(onOpen: () -> Unit, strapId: String = "my-whoop")
             ChangeSummary.Head.Tough -> stringResource(R.string.forge_ch_tough_d, topName.orEmpty())
             ChangeSummary.Head.Mixed -> stringResource(R.string.forge_ch_mixed_d, topName.orEmpty())
             ChangeSummary.Head.Steady -> stringResource(R.string.forge_ch_steady_d)
-        }, style = Forge.type.caption, color = colors.textSecondary, maxLines = 3,
-             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }, style = Forge.type.caption, color = colors.textSecondary)
         Spacer(Modifier.height(ForgeMetrics.space2))
-        BoxWithConstraints(Modifier.fillMaxWidth().height(8.dp).clearAndSetSemantics { }) {
-            val usable = maxWidth - 4.dp
-            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                listOf(better to colors.charge, worse to colors.effort, steady to colors.textSecondary.copy(alpha = 0.2f))
-                    .filter { it.first > 0 }.forEach { (n, c) ->
-                        Box(Modifier.width(usable * (n.toFloat() / list.size)).height(8.dp).background(c, CircleShape))
-                    }
-            }
-        }
-        Spacer(Modifier.height(ForgeMetrics.space2))
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Legend(better, stringResource(R.string.forge_ch_better), colors.charge)
-            Legend(worse, stringResource(R.string.forge_ch_worse), colors.effort)
-            Legend(steady, stringResource(R.string.forge_ch_held), colors.textTertiary)
-        }
         val moved = list.filter { it.verdict == ChangeSummary.Verdict.Better || it.verdict == ChangeSummary.Verdict.Worse }.take(3)
         moved.forEachIndexed { i, row ->
-            if (i > 0) Box(Modifier.padding(start = 40.dp).fillMaxWidth().height(0.5.dp).background(colors.divider))
+            if (i > 0) Box(Modifier.fillMaxWidth().height(0.5.dp).background(colors.divider))
             val tint = row.measure.tile?.tileTint() ?: colors.rest
             Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(28.dp).background(tint.copy(alpha = 0.16f), RoundedCornerShape(7.dp)), contentAlignment = Alignment.Center) {
-                    Icon(row.measure.tile?.icon ?: Icons.Rounded.Bedtime, contentDescription = null,
-                         tint = tint, modifier = Modifier.size(16.dp))
-                }
+                Icon(row.measure.tile?.icon ?: Icons.Rounded.Bedtime, contentDescription = null, tint = tint,
+                     modifier = Modifier.size(18.dp))
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     Text(measureName(row.measure), style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = colors.text, maxLines = 2)
                     Text(stringResource(R.string.forge_ch_from_to, valueText(row.measure, row.before, effortFormat),
                                         valueText(row.measure, row.now, effortFormat)),
                          style = Forge.type.captionNumber, color = colors.textSecondary, maxLines = 2)
                 }
-                Icon(if (row.change > 0) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward, contentDescription = null,
+                Icon(if (row.change > 0) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward,
+                     contentDescription = stringResource(if (row.verdict == ChangeSummary.Verdict.Better) R.string.forge_ch_better
+                                                         else R.string.forge_ch_worse),
                      tint = if (row.verdict == ChangeSummary.Verdict.Better) colors.charge else colors.effort, modifier = Modifier.size(14.dp))
             }
         }
-    }
-}
-
-@Composable
-private fun Legend(count: Int, word: String, color: Color) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(8.dp).background(color, CircleShape))
-        Text(stringResource(R.string.forge_ch_count, count, word), style = Forge.type.captionNumber,
-             color = Forge.colors.textSecondary, modifier = Modifier.padding(start = 4.dp))
     }
 }
 

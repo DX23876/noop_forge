@@ -1,5 +1,6 @@
 package com.noop.notif
 
+import com.noop.notif.NotificationOpen.opensIdentifier
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -39,7 +40,7 @@ object SmartAlarmNotifier {
             ensureChannel(context)
             val openApp = PendingIntent.getActivity(
                 context, 6,
-                appLaunchIntent(context),
+                appLaunchIntent(context).opensIdentifier("smart-alarm-wake"),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
             val n = NotificationCompat.Builder(context, CHANNEL_ID)

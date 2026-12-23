@@ -1,5 +1,6 @@
 package com.noop.notif
 
+import com.noop.notif.NotificationOpen.opensVoice
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -107,7 +108,7 @@ object StrainTargetNotifier {
                      answer: ConversationGate.Answer) {
         val openApp = PendingIntent.getActivity(
             context, 3,
-            TrainingNotificationOpen.intent(context, ledgerId),
+            TrainingNotificationOpen.intent(context, ledgerId).opensVoice("strain-target"),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = NotificationCompat.Builder(context, CHANNEL_ID)

@@ -80,20 +80,19 @@ extension WhoopStore {
     }
 
     /// Takes a change back. False when something was edited, deleted or started since, or when the change is unknown or
-    /// was taken back before;
-    /// nothing is written then.
+    /// was taken back before; nothing is written then. Read, checked and written in one transaction, so an edit saved at
+    /// the same moment is either seen by the check or comes after the undo.
     public func undoTrainingChange(id: UUID, now: Int) async throws -> Bool {
-        let routines = try await trainingRoutines()
-        guard let change = try await trainingChanges().first(where: { $0.id == id }) else { return false }
-        var row: StoredStudioPlan?
-        if let planId = change.planId { row = try await studioPlan(id: planId) }
-        let plan = row
-        guard case .restore(let back, let delete, let restore) = change.undo(
-            routines: routines, plan: plan?.json, planIsDraft: plan?.status == .draft, now: now) else { return false }
-        var record = change
-        record.undoneAt = now
-        let undone = record
         try syncWrite { db in
+            guard let change = try String.fetchOne(db, sql: "SELECT json FROM trainingChange WHERE id = ?",
+                                                   arguments: [id.uuidString])
+                .flatMap({ try? Self.decode(TrainingChange.self, $0) }) else { return false }
+            let plan = try change.planId.flatMap { try Self.studioPlan(id: $0, in: db) }
+            guard case .restore(let back, let delete, let restore) = change.undo(
+                routines: try Self.trainingRoutines(in: db), plan: plan?.json, planIsDraft: plan?.status == .draft,
+                now: now) else { return false }
+            var undone = change
+            undone.undoneAt = now
             for routine in back { try Self.writeTrainingRoutine(routine, in: db) }
             for id in delete {
                 try db.execute(sql: "DELETE FROM trainingRoutineNative WHERE id = ?", arguments: [id.uuidString])
@@ -109,7 +108,7 @@ extension WhoopStore {
             }
             try db.execute(sql: "UPDATE trainingChange SET json = ? WHERE id = ?",
                            arguments: [try Self.json(undone), undone.id.uuidString])
+            return true
         }
-        return true
     }
 }

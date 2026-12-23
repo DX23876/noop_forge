@@ -41,6 +41,8 @@ enum JournalMorning {
 struct JournalMorningSheet: View {
     @StateObject private var model = JournalBookModel()
     @State private var offset = 1
+    /// Last night's rating is asked above the page, so the page does not ask it a second time.
+    @State private var sleepAskedAbove = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -49,11 +51,15 @@ struct JournalMorningSheet: View {
                 VStack(alignment: .leading, spacing: 16) {
                     #if os(iOS)
                     // Last night's span and the sleep rating from the 13.1 "Last night" sheet: the morning keeps one sheet.
-                    ForgeLastNightHeader()
+                    ForgeLastNightHeader {
+                        sleepAskedAbove = true
+                        await model.reload()
+                    }
                     #endif
                     JournalDayCard(model: model, dayOffset: $offset, fixedDay: true,
                                    title: String(localized: "How was yesterday?"),
-                                   subtitle: String(localized: "Before you look at today's figures: a few taps on yesterday."))
+                                   subtitle: String(localized: "Before you look at today's figures: a few taps on yesterday."),
+                                   askedElsewhere: sleepAskedAbove ? [LivelyMoments.sleepScale] : [])
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 8)

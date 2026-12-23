@@ -45,6 +45,20 @@ object CoreGoals {
         val projected: Double? = null,
         /** The line a days goal's readings are drawn against. */
         val weekLine: Double? = null,
+        /** How Today's goals card draws and words this goal, the same as on the iPhone. */
+        val shape: Shape? = null,
+    )
+
+    /**
+     * A goal's picture on Today with what stands at its ends (`GoalTodayShape` in the core). [kind] is "track", "way",
+     * "days", "weeks", "columns" or "band"; positions and heights are shares of the picture, 0 to 1. A null [figure]
+     * means nothing is measured.
+     */
+    data class Shape(
+        val kind: String, val title: String?, val fraction: Double?, val segments: Int?, val marks: List<Double>,
+        val states: List<String>, val labels: List<String>, val columns: List<Double?>, val met: List<Boolean>,
+        val line: Double?, val bandLow: Double?, val bandHigh: Double?, val latest: Double?,
+        val start: String?, val end: String?, val figure: String?, val caption: String?,
     )
     data class LongTerm(
         val id: String, val title: String, val status: String, val targetDate: String?, val health: String,
@@ -56,10 +70,14 @@ object CoreGoals {
         val kind: String = "",
         /** Whether the page offers "Edit goal": not for a goal that keeps a weight, which has no start and target. */
         val canEdit: Boolean = false,
+        /** The goal's symbol by the name the iPhone uses, and its picture on Today's goals card. */
+        val icon: String = "", val shape: Shape? = null,
     )
     data class Action(
         val id: String, val actionId: String, val title: String, val kind: String, val day: String,
         val isCompleted: Boolean, val isAutomatic: Boolean, val measured: Double?, val measuredTarget: Double?,
+        /** The words of the goal's chip on Today, worded by the core. */
+        val chip: String = "",
     )
     data class SpotlightRow(val kind: String, val id: String, val reason: String)
     data class Spotlight(
@@ -294,7 +312,7 @@ object CoreGoals {
             minutes = x.dbl("minutes"), kind = x.optString("kind", "other"))
         fun action(x: JSONObject) = Action(x.getString("id"), x.getString("actionId"), x.getString("title"),
             x.getString("kind"), x.getString("day"), x.optBoolean("isCompleted"), x.optBoolean("isAutomatic"),
-            x.dbl("measured"), x.dbl("measuredTarget"))
+            x.dbl("measured"), x.dbl("measuredTarget"), x.optString("chip"))
         return Output(
             period = o.optJSONArray("period").objects().map { p ->
                 Period(
@@ -329,13 +347,15 @@ object CoreGoals {
                     },
                     todayClosed = p.optBoolean("todayClosed"), rampSuggestion = p.dbl("rampSuggestion"),
                     projected = p.dbl("projected"), weekLine = p.dbl("weekLine"),
+                    shape = p.optJSONObject("shape")?.let(::shape),
                 )
             },
             longTerm = o.optJSONArray("longTerm").objects().map { g ->
                 LongTerm(g.getString("id"), g.getString("title"), g.getString("status"), g.str("targetDate"),
                     g.getString("health"), g.dbl("progress"), g.optString("reason"), g.optString("nextAction"),
                     g.optInt("currentStreak"), g.optInt("bestStreak"), g.optJSONArray("periodGoalIds").strings(),
-                    g.str("statusText"), g.str("statusTone"), g.optString("kind"), g.optBoolean("canEdit"))
+                    g.str("statusText"), g.str("statusTone"), g.optString("kind"), g.optBoolean("canEdit"),
+                    g.optString("icon"), g.optJSONObject("shape")?.let(::shape))
             },
             today = o.optJSONArray("today").objects().map(::action),
             week = o.optJSONArray("week").objects().map(::action),
@@ -368,6 +388,20 @@ object CoreGoals {
                 Missed(it.getString("id"), it.getString("actionId"), it.getString("title"), it.optString("kind"),
                        it.getString("day"), it.optString("question"), it.str("journalNote"))
             },
+        )
+    }
+
+    private fun shape(x: JSONObject): Shape {
+        fun doubles(key: String): List<Double?> = x.optJSONArray(key).let { a ->
+            if (a == null) emptyList() else (0 until a.length()).map { if (a.isNull(it)) null else a.getDouble(it) }
+        }
+        return Shape(
+            kind = x.getString("kind"), title = x.str("title"), fraction = x.dbl("fraction"), segments = x.int("segments"),
+            marks = doubles("marks").filterNotNull(), states = x.optJSONArray("states").strings(),
+            labels = x.optJSONArray("labels").strings(), columns = doubles("columns"),
+            met = x.optJSONArray("met").let { a -> if (a == null) emptyList() else (0 until a.length()).map { a.getBoolean(it) } },
+            line = x.dbl("line"), bandLow = x.dbl("bandLow"), bandHigh = x.dbl("bandHigh"), latest = x.dbl("latest"),
+            start = x.str("start"), end = x.str("end"), figure = x.str("figure"), caption = x.str("caption"),
         )
     }
 

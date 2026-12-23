@@ -2765,6 +2765,8 @@ enum ForgeRecentSleep {
         let rem: Double
         let light: Double
         let awake: Double
+        /// The night's stretches in epoch seconds, oldest first; empty for a night that stores totals only.
+        var runs: [StageRunSmoothing.Run] = []
     }
 
     static func load(repo: Repository, days: Int) async -> (nights: [Night], naps: [ForgeTimeline.Nap]) {
@@ -2784,7 +2786,12 @@ enum ForgeRecentSleep {
                                 end: Date(timeIntervalSince1970: TimeInterval(end)),
                                 asleepMinutes: asleep,
                                 deep: stages.reduce(0) { $0 + $1.deep }, rem: stages.reduce(0) { $0 + $1.rem },
-                                light: stages.reduce(0) { $0 + $1.light }, awake: stages.reduce(0) { $0 + $1.awake }))
+                                light: stages.reduce(0) { $0 + $1.light }, awake: stages.reduce(0) { $0 + $1.awake },
+                                runs: main.flatMap { block -> [StageRunSmoothing.Run] in
+                                    let onset = Double(block.effectiveStartTs)
+                                    return (SleepNight.segments(block.stagesJSON, sessionStart: block.effectiveStartTs)?.intervals ?? [])
+                                        .map { .init(stage: $0.stage, start: onset + $0.start, end: onset + $0.end) }
+                                }.sorted { $0.start < $1.start }))
             for block in SleepNight.naps(group, mainGroup: main) {
                 naps.append(.init(start: Date(timeIntervalSince1970: TimeInterval(block.effectiveStartTs)),
                                   end: Date(timeIntervalSince1970: TimeInterval(block.endTs)),

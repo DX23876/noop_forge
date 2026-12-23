@@ -126,6 +126,13 @@ public enum RaceLibrary {
         return out
     }
 
+    /// How many days of runs the distances need: back to the oldest pair's first day or the oldest run named for one, and
+    /// never under two years, which the list of runs shows.
+    public static func runDays(_ shoes: [RaceShoe], uses: [Int: String], now: Int) -> Int {
+        let first = (shoes.flatMap { [$0.addedAt, $0.everydaySince ?? $0.addedAt] } + uses.keys).filter { $0 > 0 }.min() ?? now
+        return max(730, (now - first) / 86_400 + 2)
+    }
+
     /// The pair a run was in: the one named for it, else the everyday pair since that became one.
     public static func shoe(of run: ShoeRun, shoes: [RaceShoe], uses: [Int: String]) -> String? {
         if let named = uses[run.startTs] { return shoes.contains { $0.id == named } ? named : nil }

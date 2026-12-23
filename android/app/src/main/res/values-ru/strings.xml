@@ -888,7 +888,6 @@
     <string name="l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f">Напоминание о подготовке ко сну</string>
     <string name="l10n_smart_alarm_screen_window_length_46179fcb">Длина окна</string>
     <string name="l10n_smart_alarm_screen_windowminutes_min_bd89fd82">%1$s мин</string>
-    <string name="l10n_smart_alarm_screen_your_whoop_5_mg_won_t_75029bae">Для будильника на браслете WHOOP 5/MG включите Пробы протокола (Тестовый центр → Диагностика протокола 5/MG). Время пробуждения сохранено, но будильник на браслете ещё не активирован. Оставьте резервный будильник.</string>
     <string name="l10n_steps_calibration_screen_calibrate_your_steps_38b4e814">Откалибруйте шаги</string>
     <string name="l10n_steps_calibration_screen_close_bbfa773e">Закрыть</string>
     <string name="l10n_steps_calibration_screen_day_987b9ced">День</string>
@@ -2532,10 +2531,6 @@
     <string name="forge_backup_imported_title">Копия импортирована</string>
     <string name="forge_backup_imported_body">NOOP перезапустится, чтобы загрузить восстановленные данные.</string>
     <string name="forge_backup_restart">Перезапустить</string>
-    <string name="forge_backup_not_backup">Этот файл не является копией NOOP. Ваши данные не изменены.</string>
-    <string name="forge_backup_foreign">Эта копия из другого приложения или старой версии NOOP для Android. Ваши данные не изменены.</string>
-    <string name="forge_backup_damaged">Файл копии повреждён. Ваши данные не изменены.</string>
-    <string name="forge_backup_failed">Не получилось (%1$s). Ваши данные не изменены.</string>
     <string name="forge_settings_detail">Профиль, единицы, оформление и обновления</string>
     <string name="forge_settings_profile_detail">От них зависят ваши пульсовые зоны, оценки энергии и базовые значения. Держите их точными.</string>
     <string name="forge_settings_weight_health_connect">Из Health Connect; измените там или в классических настройках.</string>
@@ -2557,7 +2552,6 @@
     <string name="forge_settings_back">Назад</string>
     <string name="forge_settings_units_blurb">Меняет только отображение. NOOP всегда хранит одни и те же значения.</string>
     <string name="forge_backup_importing">Импорт. Большая резервная копия может занять много минут; не закрывайте NOOP.</string>
-    <string name="forge_backup_not_written">Не удалось записать восстановленные данные, например из-за нехватки свободного места на телефоне. Ваши данные остались без изменений.</string>
     <string name="forge_backup_too_large">Эта копия необычно большая. Всё равно импортировать?</string>
     <string name="forge_backup_import_anyway">Всё равно импортировать</string>
     <string name="forge_cancel">Отмена</string>
@@ -3724,7 +3718,6 @@
     <string name="forge_momentum_swipe_hint">Смахните влево, чтобы скрыть это на сегодня.</string>
     <string name="forge_momentum_unavailable">Не удалось загрузить Momentum. Ничего не потеряно; открой «Сегодня» ещё раз, чтобы повторить.</string>
     <string name="forge_momentum_hide_failed">Не удалось скрыть это сообщение. Попробуйте ещё раз.</string>
-    <string name="forge_backup_inputs_unavailable">Резервная копия не создана: не удалось полностью прочитать ваши записи. Попробуйте ещё раз.</string>
     <string name="forge_goals_habit_which">Какая привычка?</string>
     <string name="forge_goals_habit_none">В дневнике пока нет привычек. Сначала добавьте её в дневнике.</string>
     <string name="forge_goals_habit_do">Делать</string>
@@ -4849,12 +4842,9 @@
     <string name="forge_tl_empty_today">Запишите тренировку, и NOOP сравнит её с вашей обычной нагрузкой.</string>
     <string name="forge_ew_energy">Энергия</string>
     <string name="forge_ew_nothing">Сегодня пока ничего не записано.</string>
-    <string name="forge_ew_resting">регулярное восстановление</string>
-    <string name="forge_ew_active">Активно</string>
     <string name="forge_mw_title">Momentum</string>
     <string name="forge_mw_none">Сегодня ничего примечательного.</string>
     <string name="forge_mw_all_seen">На сегодня всё просмотрено. Страница Momentum их хранит.</string>
-    <string name="forge_mw_open">%1$d к просмотру</string>
     <string name="forge_wp_of7">%1$d из 7</string>
     <string name="forge_nx_none">На ближайшие дни тренировок не запланировано.</string>
     <string name="forge_ch_wait">Пока мало дней. Через две недели здесь появится, что изменилось.</string>
@@ -4867,9 +4857,7 @@
     <string name="forge_ln_none">Пока нет ночи.</string>
     <string name="forge_w_tonight">Сегодня ночью</string>
     <string name="forge_w_tonight_sub">Широкий · время отхода ко сну для полной ночи и будильник</string>
-    <string name="forge_tn_in_bed">в постели</string>
     <string name="forge_tn_now">Пора спать</string>
-    <string name="forge_tn_full">Время сна для полной ночи</string>
     <string name="forge_tn_in_min">Через %1$d мин</string>
     <string name="forge_tn_in_h">Через %1$s ч</string>
     <string name="forge_w_week_plan">План на эту неделю</string>
@@ -6011,7 +5999,6 @@
     <string name="forge_g_goals">Цели</string>
     <string name="forge_g_goals_sub">Широкий · цели этой недели</string>
     <string name="forge_g_energy">Энергия</string>
-    <string name="forge_g_energy_sub">Широкий · потрачено и съедено сегодня</string>
     <string name="forge_g_last_workout">Последняя тренировка</string>
     <string name="forge_g_last_workout_sub">Широкий · последняя тренировка и её Strain</string>
     <string name="forge_g_last_night">Последняя ночь</string>
@@ -6403,6 +6390,10 @@
     <string name="body_weekly_note">Обхваты меняются медленно и измеряются с погрешностью. Раз в неделю — тот ритм, при котором реальное изменение превышает разброс самой ленты.</string>
     <string name="body_daily">Ежедневное взвешивание</string>
     <string name="body_reminder_denied">Уведомления для NOOP отключены в настройках системы, поэтому напоминание никогда бы не пришло. Ничего не запланировано.</string>
+    <string name="notif_off_title">Уведомления отключены</string>
+    <string name="notif_off_line">Уведомления NOOP отключены в настройках системы, поэтому эти оповещения не могут появиться.</string>
+    <string name="notif_off_why">Разрешите уведомления NOOP в настройках системы, чтобы это могло до вас дойти.</string>
+    <string name="notif_off_open">Открыть настройки</string>
     <string name="body_reminder_measure_title">День измерения</string>
     <string name="body_reminder_measure_body">Та же лента, те же точки, то же время суток — именно это постоянство делает тренд читаемым.</string>
     <string name="body_reminder_weigh_title">Взвешивание</string>
@@ -7185,7 +7176,6 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_sec_food">Питание</string>
     <string name="forge_sec_mind">Разум</string>
     <string name="forge_g_measure_wide_sub">Широко · его тридцать дней</string>
-    <string name="forge_m_sleep_debt">Долг сна</string>
     <string name="forge_m_zones13">Пульсовые зоны 1-3</string>
     <string name="forge_m_zones45">Пульсовые зоны 4-5</string>
     <string name="forge_m_body_fat">Жир в организме</string>
@@ -7208,14 +7198,9 @@ NOOP не задаёт фиксированный порог, а берёт ег
     </plurals>
     <string name="forge_tile_calm_share">%1$d %% дня спокойно</string>
     <string name="forge_nut_title">Питание</string>
-    <string name="forge_nut_left">осталось сегодня</string>
     <string name="forge_nut_eaten_of">Съедено %1$s из %2$s ккал</string>
-    <string name="forge_nut_macros">Б %1$d · У %2$d · Ж %3$d г</string>
-    <string name="forge_nut_macros_goal">Б %1$d/%2$d · У %3$d/%4$d · Ж %5$d/%6$d г</string>
     <string name="forge_nut_week">Эта неделя</string>
     <string name="forge_g_nutrition_sub">Маленький · сколько осталось сегодня</string>
-    <string name="forge_nut_grams">%1$d г</string>
-    <string name="forge_nut_grams_of">%1$d / %2$d г</string>
     <string name="forge_as_end">Завершить</string>
     <string name="forge_as_holds_today">На сегодня</string>
     <string name="forge_as_holds_until_changed">Пока не измените</string>
@@ -9490,4 +9475,12 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="food_ideas_log">Записать %1$s</string>
     <string name="forge_ts_title">Датчики для тренировок</string>
     <string name="forge_ts_test">Проверить датчик</string>
+    <string name="food_goals_from_plan">Калории и БЖУ берутся из плана питания. Измени их на странице плана вверху раздела «Питание».</string>
+    <string name="forge_energy_pace_from_plan">Этот темп задаёт план питания. Измени его на странице плана вверху раздела «Питание».</string>
+    <string name="diet_end_question">Завершить план?</string>
+    <string name="diet_end_message">Оставь калории и БЖУ из плана как свою цель или вернись к целям, которые были до плана. Записанная еда останется.</string>
+    <string name="diet_end_keep">Завершить и оставить цель плана</string>
+    <string name="diet_end_back">Завершить и вернуть прежние цели</string>
+    <string name="diet_keep_failed">Не удалось сохранить цель плана</string>
+    <string name="diet_keep_failed_note">План продолжается. Попробуй ещё раз чуть позже.</string>
 </resources>

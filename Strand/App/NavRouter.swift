@@ -1,5 +1,54 @@
 import SwiftUI
 import Combine
+import StrandDesign
+
+/// One tapped notification: the page it leads to (`NotificationRoute`) and what it was about.
+struct NotificationTap: Equatable {
+    let id = UUID()
+    var page: NotificationRoute.Page
+    /// The message of the app's list it announced.
+    var messageId: String?
+    /// The workout it is about (the workout summary).
+    var workout: Workout?
+
+    struct Workout: Equatable { var startTs: Int; var sport: String }
+
+    /// What `userInfo` of a posted notification says, read once for both Apple shells.
+    init(identifier: String, userInfo: [AnyHashable: Any], lettersOn: Bool) {
+        page = NotificationRoute.page(identifier: identifier, voice: userInfo[VoiceGate.voiceKey] as? String,
+                                      lettersOn: lettersOn)
+        if AppMessageKind(rawValue: identifier) != nil {
+            messageId = userInfo[TrainingNotificationGate.userInfoKey] as? String
+        }
+        if let start = userInfo[Self.workoutStartKey] as? Int, let sport = userInfo[Self.workoutSportKey] as? String {
+            workout = Workout(startTs: start, sport: sport)
+        }
+    }
+
+    static let workoutStartKey = "noop.workoutStartTs"
+    static let workoutSportKey = "noop.workoutSport"
+}
+
+/// Hands a tapped notification to the shell once it is `ready` (the first-run pages are done), also when the tap
+/// started the app and was there before the shell was.
+struct NotificationTapHost: ViewModifier {
+    @EnvironmentObject private var router: NavRouter
+    var ready = true
+    let open: (NotificationTap) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { take(ready: ready) }
+            .onChangeCompat(of: router.tappedNotification) { _ in take(ready: ready) }
+            .onChangeCompat(of: ready) { take(ready: $0) }
+    }
+
+    private func take(ready: Bool) {
+        guard ready, let tap = router.tappedNotification else { return }
+        router.tappedNotification = nil
+        open(tap)
+    }
+}
 
 // MARK: - NavRouter
 //
@@ -102,6 +151,22 @@ final class NavRouter: ObservableObject {
     @Published var presentSleepAdd = false
 
     func open(help target: HelpTarget) { requestedHelpTarget = target }
+
+    /// A tapped notification, until the shell opened its page. Kept here rather than sent as an event, so a tap that
+    /// starts the app is still there once the shell stands and the first-run pages are done.
+    @Published var tappedNotification: NotificationTap?
+    /// When the last one was tapped: a page that opens by itself (the morning journal, a letter) waits then.
+    private(set) var lastNotificationTap: Date?
+
+    func open(notification tap: NotificationTap) {
+        lastNotificationTap = Date()
+        tappedNotification = tap
+    }
+
+    /// Whether the app was just opened through a notification.
+    func openedByNotification(now: Date = Date()) -> Bool {
+        lastNotificationTap.map { now.timeIntervalSince($0) < 15 } ?? false
+    }
 
     /// One-shot: `LiveView` reads this on appear to present the in-exercise screen for an already-running
     /// workout (routing alone only reaches the Live root), then clears it. A normal Live visit is

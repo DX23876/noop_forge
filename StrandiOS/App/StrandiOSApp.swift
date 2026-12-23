@@ -249,20 +249,10 @@ struct StrandiOSApp: App {
         // system kept alive across a relaunch, or end it if NOOP restored no workout to go with it.
         model.systemWorkoutSession = PhoneWorkoutSession()
         Task { @MainActor in await model.recoverSystemWorkoutSession() }
-        // Tapping a scheduled morning-brief notification routes to Coach through the SAME NavRouter the
-        // shell observes — the services box owns it, so the closure captures that one rather than
-        // building a second router nothing is listening to.
-        NotificationPresenter.shared.onCoachBriefTapped = { [weak services] in
-            services?.router.openCoach()
-        }
-        NotificationPresenter.shared.onGoalTapped = { [weak services] in
-            services?.router.openGoals()
-        }
-        NotificationPresenter.shared.onJournalTapped = { [weak services] in
-            services?.router.openJournal()
-        }
-        NotificationPresenter.shared.onStressCheckInTapped = { [weak services] in
-            services?.router.openBreathe()
+        // A tapped notification opens its page through the SAME NavRouter the shell observes: the services box owns
+        // it, so the closure captures that one rather than building a second router nothing is listening to.
+        NotificationPresenter.shared.onTapped = { [weak services] tap in
+            Task { @MainActor in services?.router.open(notification: tap) }
         }
         JournalReminder.refresh()
         // The pull gesture's sources, set once here for the same reason `AppModel.healthWriteBack` is a
@@ -551,6 +541,8 @@ struct StrandiOSApp: App {
                         router.openEnergy()
                     } else if url.scheme == "noop", url.host == "food" {
                         router.openFood()
+                    } else if url.scheme == "noop", url.host == "coach" {
+                        router.openCoach()
                     } else if url.scheme == "noop", url.host == "goals" {
                         // noop://goals or noop://goals/<uuid> from the goal widget and accessories.
                         router.openGoals(goalId: UUID(uuidString: url.lastPathComponent))

@@ -37,6 +37,11 @@ final class CoreGoalsTests: XCTestCase {
         XCTAssertEqual(goal.periodTarget, 3, accuracy: 3)
         XCTAssertEqual(goal.current, 1)
         XCTAssertEqual(goal.counted.count, 1)
+        // Today's goals card draws it from here on both phones: three pieces, one done, both ends named.
+        XCTAssertEqual(goal.shape?.kind, .track)
+        XCTAssertEqual(goal.shape?.start, "0")
+        XCTAssertNotNil(goal.shape?.end)
+        XCTAssertNotNil(goal.shape?.figure)
         // Motivation is on by default: the badge ladder with its words, and none earned from one run.
         let motivation = try XCTUnwrap(output.motivation)
         XCTAssertFalse(motivation.badges.isEmpty)

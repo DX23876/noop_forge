@@ -1,5 +1,6 @@
 package com.noop.notif
 
+import com.noop.notif.NotificationOpen.opensVoice
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -109,7 +110,7 @@ object ActivitySuggestionNotifier {
                 .setSmallIcon(R.drawable.ic_stat_heart)
                 .setContentTitle(title)
                 .setContentText(whenLine(r, item, withMinutes = true))
-                .setContentIntent(PendingIntent.getActivity(context, id, TrainingNotificationOpen.intent(context, item.id),
+                .setContentIntent(PendingIntent.getActivity(context, id, TrainingNotificationOpen.intent(context, item.id).opensVoice("activity-suggestion"),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
                 .addAction(0, save, action(ACTION_SAVE, 1))
                 .addAction(0, r.label("notTraining"), action(ACTION_NOT_TRAINING, 2))

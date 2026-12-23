@@ -31,9 +31,16 @@ struct ImportedWorkoutDeleteMenu: View {
                 Section {
                     Button("Delete from NOOP", role: .destructive, action: remove)
                 } header: {
-                    if source == WorkoutSource.healthConnectSource {
+                    switch source {
+                    case WorkoutSource.healthConnectSource:
                         Text("It stays in Health Connect. NOOP will not import it again.")
-                    } else {
+                    case WorkoutSource.hevySource:
+                        Text("It stays in Hevy. NOOP removes its sets too and will not import it again.")
+                    case "lifting":
+                        Text("Your file is not changed. NOOP removes its sets too and will not import this session again.")
+                    case "activity-file":
+                        Text("Your file is not changed. NOOP will not import this session again.")
+                    default:
                         Text("It stays in Apple Health. NOOP will not import it again.")
                     }
                 }

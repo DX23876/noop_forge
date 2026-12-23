@@ -818,7 +818,6 @@
     <string name="l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f">Odprężające szturchnięcie</string>
     <string name="l10n_smart_alarm_screen_window_length_46179fcb">Długość okna</string>
     <string name="l10n_smart_alarm_screen_windowminutes_min_bd89fd82">%1$s min</string>
-    <string name="l10n_smart_alarm_screen_your_whoop_5_mg_won_t_75029bae">Alarm na opasce WHOOP 5/MG wymaga włączenia Testów protokołu (Centrum Testowe → Diagnostyka protokołu 5/MG). Godzina pobudki została zapisana, ale alarm na opasce nie jest jeszcze uzbrojony. Zachowaj alarm zapasowy.</string>
     <string name="l10n_steps_calibration_screen_calibrate_your_steps_38b4e814">Skalibruj swoje kroki</string>
     <string name="l10n_steps_calibration_screen_close_bbfa773e">Zamknij</string>
     <string name="l10n_steps_calibration_screen_day_987b9ced">Dzień</string>
@@ -2597,10 +2596,6 @@
     <string name="forge_backup_imported_title">Kopia zaimportowana</string>
     <string name="forge_backup_imported_body">NOOP uruchomi się ponownie, aby wczytać przywrócone dane.</string>
     <string name="forge_backup_restart">Uruchom ponownie</string>
-    <string name="forge_backup_not_backup">Ten plik nie jest kopią NOOP. Twoje dane pozostały bez zmian.</string>
-    <string name="forge_backup_foreign">Ta kopia pochodzi z innej aplikacji lub starszej wersji NOOP na Androida. Twoje dane pozostały bez zmian.</string>
-    <string name="forge_backup_damaged">Plik kopii jest uszkodzony. Twoje dane pozostały bez zmian.</string>
-    <string name="forge_backup_failed">Nie udało się (%1$s). Twoje dane pozostały bez zmian.</string>
     <string name="forge_settings_detail">Profil, jednostki, wygląd i aktualizacje</string>
     <string name="forge_settings_profile_detail">Na ich podstawie powstają strefy tętna, szacunki energii i linie bazowe. Dbaj o ich aktualność.</string>
     <string name="forge_settings_weight_health_connect">Z Health Connect; zmień to tam lub w klasycznych ustawieniach.</string>
@@ -2622,7 +2617,6 @@
     <string name="forge_settings_back">Wstecz</string>
     <string name="forge_settings_units_blurb">Zmienia tylko to, co widzisz. NOOP zawsze zapisuje te same wartości.</string>
     <string name="forge_backup_importing">Importowanie. Duża kopia zapasowa może trwać wiele minut; nie zamykaj NOOP.</string>
-    <string name="forge_backup_not_written">Nie udało się zapisać przywróconych danych, na przykład z powodu braku wolnego miejsca w telefonie. Twoje dane pozostały bez zmian.</string>
     <string name="forge_backup_too_large">Ta kopia jest nietypowo duża. Zaimportować mimo to?</string>
     <string name="forge_backup_import_anyway">Importuj mimo to</string>
     <string name="forge_cancel">Anuluj</string>
@@ -3789,7 +3783,6 @@
     <string name="forge_momentum_swipe_hint">Przesuń w lewo, aby ukryć to na dziś.</string>
     <string name="forge_momentum_unavailable">Nie udało się teraz wczytać Momentum. Nic nie zginęło; otwórz ponownie Dzisiaj, aby spróbować jeszcze raz.</string>
     <string name="forge_momentum_hide_failed">Nie udało się ukryć tej wiadomości. Spróbuj ponownie.</string>
-    <string name="forge_backup_inputs_unavailable">Nie utworzono kopii zapasowej, ponieważ nie udało się odczytać wszystkich wpisów. Spróbuj ponownie.</string>
     <string name="forge_goals_habit_which">Który nawyk?</string>
     <string name="forge_goals_habit_none">Twój dziennik nie ma jeszcze nawyków. Najpierw dodaj jeden w Dzienniku.</string>
     <string name="forge_goals_habit_do">Robić</string>
@@ -4914,12 +4907,9 @@
     <string name="forge_tl_empty_today">Zapisz trening, a NOOP porówna Twój trening z Twoim zwykłym obciążeniem.</string>
     <string name="forge_ew_energy">Energia</string>
     <string name="forge_ew_nothing">Dziś jeszcze nic nie zarejestrowano.</string>
-    <string name="forge_ew_resting">Odpoczynek.</string>
-    <string name="forge_ew_active">Aktywny</string>
     <string name="forge_mw_title">Momentum</string>
     <string name="forge_mw_none">Dziś nic się nie wyróżnia.</string>
     <string name="forge_mw_all_seen">Na dziś wszystko przejrzane. Strona Momentum je zachowuje.</string>
-    <string name="forge_mw_open">%1$d do przejrzenia</string>
     <string name="forge_wp_of7">%1$d z 7</string>
     <string name="forge_nx_none">Na najbliższe dni nie zaplanowano żadnej rutyny.</string>
     <string name="forge_ch_wait">Za mało dni. Po dwóch tygodniach pojawi się tu, co się zmieniło.</string>
@@ -4932,9 +4922,7 @@
     <string name="forge_ln_none">Jeszcze nie ma nocy.</string>
     <string name="forge_w_tonight">Dziś wieczorem</string>
     <string name="forge_w_tonight_sub">Szeroki · pora snu na pełną noc i budzik</string>
-    <string name="forge_tn_in_bed">w łóżku</string>
     <string name="forge_tn_now">Czas spać</string>
-    <string name="forge_tn_full">Pora snu na pełną noc</string>
     <string name="forge_tn_in_min">Za %1$d min</string>
     <string name="forge_tn_in_h">Za %1$s h</string>
     <string name="forge_w_week_plan">Plan na ten tydzień</string>
@@ -6017,7 +6005,6 @@
     <string name="forge_g_goals">Cele</string>
     <string name="forge_g_goals_sub">Szeroki · cele na ten tydzień</string>
     <string name="forge_g_energy">Energia</string>
-    <string name="forge_g_energy_sub">Szeroki · spalone i zjedzone dziś</string>
     <string name="forge_g_last_workout">Ostatni trening</string>
     <string name="forge_g_last_workout_sub">Szeroki · ostatnia sesja i jej Strain</string>
     <string name="forge_g_last_night">Ubiegłej nocy</string>
@@ -6409,6 +6396,10 @@
     <string name="body_weekly_note">Obwody zmieniają się powoli i mierzy się je z błędem. Tygodniowo to rytm, w którym realna zmiana przewyższa rozrzut samej taśmy.</string>
     <string name="body_daily">Codzienne ważenie</string>
     <string name="body_reminder_denied">Powiadomienia dla NOOP są wyłączone w ustawieniach systemu, więc przypomnienie nigdy by nie dotarło. Nic nie zaplanowano.</string>
+    <string name="notif_off_title">Powiadomienia są wyłączone</string>
+    <string name="notif_off_line">Powiadomienia NOOP są wyłączone w ustawieniach systemu, więc te alerty nie mogą się pojawić.</string>
+    <string name="notif_off_why">Zezwól na powiadomienia NOOP w ustawieniach systemu, aby to mogło do Ciebie dotrzeć.</string>
+    <string name="notif_off_open">Otwórz Ustawienia</string>
     <string name="body_reminder_measure_title">Dzień pomiaru</string>
     <string name="body_reminder_measure_body">Ta sama taśma, te same miejsca, ta sama pora dnia — to ta konsekwencja czyni trend czytelnym.</string>
     <string name="body_reminder_weigh_title">Pomiar masy ciała</string>
@@ -7191,7 +7182,6 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_sec_food">Odżywianie</string>
     <string name="forge_sec_mind">Umysł</string>
     <string name="forge_g_measure_wide_sub">Szeroko · jego trzydzieści dni</string>
-    <string name="forge_m_sleep_debt">Dług snu</string>
     <string name="forge_m_zones13">Strefy tętna 1-3</string>
     <string name="forge_m_zones45">Strefy tętna 4-5</string>
     <string name="forge_m_body_fat">Tkanka tłuszczowa</string>
@@ -7214,14 +7204,9 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     </plurals>
     <string name="forge_tile_calm_share">%1$d %% dnia spokojnie</string>
     <string name="forge_nut_title">Odżywianie</string>
-    <string name="forge_nut_left">zostało dziś</string>
     <string name="forge_nut_eaten_of">Zjedzono %1$s z %2$s kcal</string>
-    <string name="forge_nut_macros">B %1$d · W %2$d · T %3$d g</string>
-    <string name="forge_nut_macros_goal">B %1$d/%2$d · W %3$d/%4$d · T %5$d/%6$d g</string>
     <string name="forge_nut_week">Ten tydzień</string>
     <string name="forge_g_nutrition_sub">Mały · ile zostało dziś</string>
-    <string name="forge_nut_grams">%1$d g</string>
-    <string name="forge_nut_grams_of">%1$d / %2$d g</string>
     <string name="forge_as_end">Zakończ</string>
     <string name="forge_as_holds_today">Na dziś</string>
     <string name="forge_as_holds_until_changed">Dopóki tego nie zmienisz</string>
@@ -9489,4 +9474,12 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="food_ideas_log">Zapisz %1$s</string>
     <string name="forge_ts_title">Czujniki treningowe</string>
     <string name="forge_ts_test">Przetestuj czujnik</string>
+    <string name="food_goals_from_plan">Kalorie i makro pochodzą z twojego planu diety. Zmień je na stronie planu na górze Odżywiania.</string>
+    <string name="forge_energy_pace_from_plan">To tempo ustala twój plan diety. Zmień je na stronie planu na górze Odżywiania.</string>
+    <string name="diet_end_question">Zakończyć plan?</string>
+    <string name="diet_end_message">Zachowaj kalorie i makro z planu jako własny cel albo wróć do celów sprzed planu. Zapisane posiłki zostają.</string>
+    <string name="diet_end_keep">Zakończ i zachowaj cel planu</string>
+    <string name="diet_end_back">Zakończ i użyj moich wcześniejszych celów</string>
+    <string name="diet_keep_failed">Nie udało się zachować celu planu</string>
+    <string name="diet_keep_failed_note">Twój plan nadal trwa. Spróbuj ponownie za chwilę.</string>
 </resources>

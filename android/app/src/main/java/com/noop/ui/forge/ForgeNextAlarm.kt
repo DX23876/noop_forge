@@ -26,7 +26,9 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 /** What the alarm does next, in words: [line] for a card ("Alarm 7:00", "No alarm set"), [row] for the alarm row. */
-internal data class AlarmStatement(val line: String, val row: String)
+internal data class AlarmStatement(val line: String, val row: String,
+                                   /** The moment it rings, null when none is set. */
+                                   val fireAt: java.time.ZonedDateTime? = null)
 
 /**
  * The next alarm as every bedtime card and the alarm row state it (iOS `NextAlarmStatement`), through [NextAlarm]. Null
@@ -76,5 +78,6 @@ internal fun rememberAlarmStatement(viewModel: AppViewModel): AlarmStatement? {
                else at.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()) + " " + at.format(clock)
     return AlarmStatement(
         line = StudioText.t("Alarm %@", time),
-        row = StudioText.t(if (fire.lightPhase) "Alarm %@, earlier if you sleep lightly" else "Alarm %@", time))
+        row = StudioText.t(if (fire.lightPhase) "Alarm %@, earlier if you sleep lightly" else "Alarm %@", time),
+        fireAt = at)
 }

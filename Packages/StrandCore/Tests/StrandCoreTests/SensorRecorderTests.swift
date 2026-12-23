@@ -83,6 +83,28 @@ final class SensorRecorderTests: XCTestCase {
         XCTAssertFalse(recording.isRecording)
     }
 
+    /// Two workouts later: the first one has nothing left to save, and the running recording is not its own.
+    func testALateSaveNeverTakesALaterRecording() async throws {
+        let store = try await WhoopStore.inMemory()
+        func key(_ start: Int) -> WorkoutKey { WorkoutKey(deviceId: "strap", startTs: start, sport: "Cycling") }
+        let a = Int(t0), c = a + 200
+        try await store.upsertWorkouts([a, c].map {
+            WorkoutRow(startTs: $0, endTs: $0 + 60, sport: "Cycling", source: "manual", durationS: 60, energyKcal: nil,
+                       avgHr: nil, maxHr: nil, strain: nil, distanceM: nil, zonesJSON: nil, notes: nil, steps: nil)
+        }, deviceId: "strap")
+        let recording = SensorRecording()
+        for start in [a, a + 100, c] { recording.begin(startTs: start, file: nil) }
+        for s in 200..<260 { recording.packet(sensor: "A", uuid16: "2A63", power(300), at: t0 + Double(s)) }
+        let late = try await recording.finish(for: key(a), endTs: a + 60, store: store)
+        XCTAssertEqual(late, [])
+        XCTAssertTrue(recording.isRecording, "the running one goes on")
+        recording.discard(startedBefore: a + 60)
+        XCTAssertTrue(recording.isRecording)
+        let kinds = try await recording.finish(for: key(c), endTs: c + 60, store: store)
+        XCTAssertEqual(kinds, [.power])
+        XCTAssertFalse(recording.isRecording)
+    }
+
     func testCadenceOutOfCrankTurnsAndStandingStillIsZero() {
         var r = SensorRecorder(isRecording: true)
         var turns = 0

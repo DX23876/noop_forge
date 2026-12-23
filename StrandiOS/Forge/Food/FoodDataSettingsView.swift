@@ -36,7 +36,7 @@ struct FoodDataSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                if DietPlan.decode(planRaw) == nil {
+                if !FoodGoalAuthority.planSetsGoals(planRaw: planRaw) {
                     FoodGoalsSection(fixedKcal: $fixedKcal, protein: $proteinPercent, carbs: $carbsPercent, fat: $fatPercent)
                 } else {
                     Section("Goals") {

@@ -88,7 +88,7 @@ struct NOOPRingsWidgetView: View {
             // lock-screen accessory's headline choice in NOOPWidget). A tap opens Charge.
             VStack(spacing: 2) {
                 RingGauge(value: snap.recovery, maxValue: 100, tint: chargeTint, label: DomainTheme.charge.productName)
-                if let age = snap.chargeAge(now: entry.date) {
+                if let age = snap.chargeAge(now: entry.date) ?? snap.chargeWaitShort {
                     Text(age).font(.system(size: 9, weight: .semibold)).foregroundStyle(StrandPalette.textTertiary)
                 }
             }

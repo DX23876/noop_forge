@@ -36,6 +36,25 @@ final class TodaySnapshotTests: XCTestCase {
                        "2026-06-17")
     }
 
+    // MARK: - The day the widgets' series end on
+
+    /// Until 04:00 the series end on the evening's day, unless the new day's night is already banked.
+    func testTheAnchorDateIsTheDayTodayIsAbout() {
+        let calendar = Calendar.current
+        func at(_ day: Int, _ hour: Int) -> Date {
+            calendar.date(from: DateComponents(year: 2026, month: 6, day: day, hour: hour))!
+        }
+        func anchor(_ days: [DailyMetric], _ now: Date) -> String {
+            StoreReader.localDayKey(TodaySnapshot.anchorDate(days: days, now: now))
+        }
+        let evening = [row("2026-06-17", recovery: 60, strain: 12)]
+        XCTAssertEqual(anchor(evening, at(17, 23)), "2026-06-17")
+        XCTAssertEqual(anchor(evening, at(18, 1)), "2026-06-17", "the evening before is still today at 01:00")
+        XCTAssertEqual(anchor(evening, at(18, 5)), "2026-06-18")
+        XCTAssertEqual(anchor(evening + [row("2026-06-18")], at(18, 1)), "2026-06-17", "a row without a night is no new day")
+        XCTAssertEqual(anchor(evening + [row("2026-06-18", sleep: 420)], at(18, 3)), "2026-06-18")
+    }
+
     // MARK: - The rows off the app's pages
 
     func testAnUnscoredTodayCarriesTheLatestStrictlyPriorScoredRowForCharge() {
@@ -71,6 +90,15 @@ final class TodaySnapshotTests: XCTestCase {
     func testABrandNewWearerIsCalibratingFromZeroNights() {
         XCTAssertEqual(TodaySnapshot.resolveCharge(days: [], displayDay: nil, selectedDayKey: "2026-06-19", isToday: true),
                        .calibrating(nights: 0))
+    }
+
+    /// What the widgets say in the first nights: the nights still missing, never "0 more nights".
+    func testTheNightsLeftUntilTheFirstCharge() {
+        XCTAssertEqual(TodaySnapshot.Charge.calibrating(nights: 0).nightsLeft, Baselines.minNightsSeed)
+        XCTAssertEqual(TodaySnapshot.Charge.calibrating(nights: 2).nightsLeft, Baselines.minNightsSeed - 2)
+        XCTAssertEqual(TodaySnapshot.Charge.calibrating(nights: Baselines.minNightsSeed).nightsLeft, 1)
+        XCTAssertNil(TodaySnapshot.Charge.scored(pct: 60).nightsLeft)
+        XCTAssertNil(TodaySnapshot.Charge.noData.nightsLeft)
     }
 
     func testCarryIsAnchoredOnTodaysOwnRowKey() {

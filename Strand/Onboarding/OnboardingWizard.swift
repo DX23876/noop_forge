@@ -773,7 +773,7 @@ private struct ScanStep: View {
         StepShell(title: String(localized: "Find your strap"),
                   subtitle: live.bonded ? String(localized: "Connected. Let's go.") : String(localized: "Pick your strap below, then tap Scan. NOOP will find it.")) {
             VStack(spacing: 24) {
-                RadarSweep(active: scanning && !live.bonded, bonded: live.bonded)
+                RadarSweep(active: scanning && !live.bonded && !live.strapRadio.isProblem, bonded: live.bonded)
                     .frame(width: 220, height: 220)
 
                 statusLine
@@ -803,15 +803,22 @@ private struct ScanStep: View {
                             .frame(maxWidth: 360)
                     }
 
-                    Button(action: { startScan() }) {
-                        Label(scanning ? "Scanning…" : "Scan", systemImage: "dot.radiowaves.left.and.right")
+                    if live.strapRadio.isProblem {
+                        // The system named the reason, so the search and its "that's normal" would be wrong here.
+                        StrapRadioNotice(radio: live.strapRadio)
+                            .frame(maxWidth: 480)
+                            .transition(.opacity)
+                    } else {
+                        Button(action: { startScan() }) {
+                            Label(scanning ? "Scanning…" : "Scan", systemImage: "dot.radiowaves.left.and.right")
+                        }
+                        .buttonStyle(SecondaryButtonStyle())
+                        .disabled(scanning)
+
+                        DisclosureToggle(open: $showHelp, label: String(localized: "Don't see it?"))
+
+                        if showHelp { reassurance }
                     }
-                    .buttonStyle(SecondaryButtonStyle())
-                    .disabled(scanning)
-
-                    DisclosureToggle(open: $showHelp, label: String(localized: "Don't see it?"))
-
-                    if showHelp { reassurance }
 
                     // WHOOP is NOOP's primary band, so onboarding leads with it — but it isn't required.
                     // Make that obvious so a non-WHOOP user doesn't feel stuck here: they can continue now
@@ -834,6 +841,8 @@ private struct ScanStep: View {
                 StatePill("Connected", tone: .positive)
             } else if live.connected {
                 StatePill("Connecting…", tone: .warning, pulsing: true)
+            } else if live.strapRadio.isProblem {
+                StatePill("Not connected", tone: .warning, showsDot: false)
             } else if scanning {
                 StatePill("Searching", tone: .accent, pulsing: true)
             } else {
@@ -1194,7 +1203,15 @@ private struct ImportStep: View {
     }
 
     private func handleImportResult(_ result: Result<[URL], Error>, for target: ImportTarget) {
-        guard case .success(let urls) = result, let url = urls.first else { return }
+        let url: URL
+        switch result {
+        case .success(let urls):
+            guard let first = urls.first else { return }
+            url = first
+        case .failure(let error):
+            model.failImport(target == .whoop ? .whoop : .appleHealth, error: error)
+            return
+        }
         switch target {
         case .whoop:
             model.importWhoop(url: url)

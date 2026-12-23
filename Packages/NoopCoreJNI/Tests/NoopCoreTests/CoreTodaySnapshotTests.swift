@@ -65,6 +65,16 @@ final class CoreTodaySnapshotTests: XCTestCase {
         XCTAssertEqual(out.effort, 3)
     }
 
+    /// The first nights: Android's widgets say how many are left, as the iPhone's do.
+    func testANewWearersAnswerNamesTheNightsLeft() async throws {
+        let store = try await WhoopStore.inMemory()
+        let snap = await CoreTodaySnapshot.snapshot(reader: reader(store), day: nil, hrvEpoch: 0, recoveryEpoch: 0, now: now)
+        let out = CoreTodaySnapshot.out(snap)
+        XCTAssertEqual(out.chargeState, "calibrating")
+        XCTAssertEqual(out.nightsLeft, snap.charge.nightsLeft)
+        XCTAssertNotNil(out.nightsLeft)
+    }
+
     func testARecalibrationKeepsTheOldBaselinesChargeOffToday() async throws {
         let store = try await WhoopStore.inMemory()
         try await seedCarry(store)

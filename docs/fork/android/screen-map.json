@@ -138,6 +138,10 @@
       "ios": ["Strand/Screens/TrendsReportView.swift", "Strand/Screens/AppointmentReportSections.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/TrendsReport.kt", "android/app/src/main/java/com/noop/ui/AppointmentReport.kt"]
     },
+    "tonight-widget": {
+      "ios": ["StrandiOSWidgets/NOOPTonightWidget.swift", "StrandiOSShared/WidgetTonightSnapshot.swift", "StrandiOS/Widgets/TonightWidgetPublish.swift"],
+      "android": ["android/app/src/main/java/com/noop/widget/TonightWidget.kt"]
+    },
     "log-widget": {
       "ios": ["StrandiOSWidgets/NOOPLogWidget.swift"],
       "android": ["android/app/src/main/java/com/noop/widget/QuickLogWidget*.kt"]
@@ -155,8 +159,8 @@
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeYourData.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeExportEverything.kt"]
     },
     "onboarding": {
-      "ios": ["Strand/Onboarding/OnboardingWizard.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/OnboardingScreen.kt"]
+      "ios": ["Strand/Onboarding/OnboardingWizard.swift", "Strand/Screens/StrapRadioNotice.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/OnboardingScreen.kt", "android/app/src/main/java/com/noop/ui/StrapRadioNotice.kt"]
     },
     "help": {
       "ios": ["StrandiOS/Forge/ForgeHelpView.swift"],

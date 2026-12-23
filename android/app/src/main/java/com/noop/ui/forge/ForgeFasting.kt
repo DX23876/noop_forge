@@ -239,7 +239,7 @@ private fun FastingQuestion(onAnswer: (Boolean) -> Unit) {
 @Composable
 private fun hoursText(hours: Int): String = stringResource(R.string.w23_hours, hours)
 
-private fun clockText(epochSeconds: Long): String =
+internal fun clockText(epochSeconds: Long): String =
     DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
         .format(Instant.ofEpochSecond(epochSeconds).atZone(ZoneId.systemDefault()))
 

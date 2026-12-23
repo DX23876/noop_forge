@@ -1,5 +1,7 @@
 #if os(iOS)
 import SwiftUI
+import StrandAnalytics
+import StrandCore
 import StrandDesign
 import WhoopStore
 
@@ -7,11 +9,10 @@ import WhoopStore
 /// in three steps. The morning has one sheet; this is the part of the 13.1 "Last night" sheet the journal page does
 /// not already ask (merge of main into 13.1, 2026-12-07; the questions moved to the journal's own day card).
 ///
-/// The rating is stored as before: the numeric journal entry `ratingQuestion` under the wake day (1 rough, 2 okay,
-/// 3 rested), written on the tap. Nothing shows when the night is missing or older than `freshHours`.
+/// The rating is the one Today's morning card and the journal page ask for as well (`SleepRating` in the core), written
+/// on the tap, so an answer given in one place stands in all. Nothing shows when the night is missing or older than
+/// `freshHours`.
 enum ForgeMorningSheet {
-    /// The journal question the sleep rating is stored under.
-    static let ratingQuestion = "How did you sleep?"
     /// A night that ended longer ago than this is no longer "last night".
     static let freshHours = 14.0
 
@@ -20,7 +21,7 @@ enum ForgeMorningSheet {
         let end: Date
         let asleepMinutes: Double
         var id: Int { Int(end.timeIntervalSince1970) }
-        /// The local day the night ended on, the day the rating is stored under.
+        /// The local day the night ended on, the day the rating is asked for.
         var day: String { Repository.localDayKey(end) }
     }
 
@@ -37,6 +38,9 @@ enum ForgeMorningSheet {
 /// The night's span and the sleep rating, at the top of the journal's morning sheet.
 struct ForgeLastNightHeader: View {
     @EnvironmentObject private var repo: Repository
+    /// Runs when the rating is on screen and after every stored tap, so the page under it leaves the question out and
+    /// counts the answer.
+    var onRating: @MainActor () async -> Void = {}
     @State private var night: ForgeMorningSheet.Night?
     @State private var rating: Int?
     /// The last tap was not stored: the choice went back to what is stored, and the card says so.
@@ -61,9 +65,10 @@ struct ForgeLastNightHeader: View {
                 latest: latest.map { ForgeMorningSheet.Night(start: $0.start, end: $0.end, asleepMinutes: $0.asleepMinutes) },
                 now: Date())
             if let found {
-                rating = (await repo.nativeJournalNumeric(day: found.day))[ForgeMorningSheet.ratingQuestion].map { Int($0) }
+                if let store = await repo.storeHandle() { rating = await SleepRating.stored(store: store, wakeDay: found.day) }
             }
             night = found
+            if found != nil { await onRating() }
         }
     }
 
@@ -134,15 +139,16 @@ struct ForgeLastNightHeader: View {
         saveFailed = false
         guard let day = night?.day else { return }
         Task {
-            let stored: Bool
-            if let value {
-                stored = await repo.saveJournalNumeric(day: day, question: ForgeMorningSheet.ratingQuestion, value: Double(value))
-            } else {
-                stored = await repo.clearJournalAnswer(day: day, question: ForgeMorningSheet.ratingQuestion)
+            let evening = SleepRating.evening(wakeDay: day)
+            if let store = await repo.storeHandle(),
+               (try? await SleepRating.save(store: store, wakeDay: day, answer: value)) != nil {
+                repo.journalWritten(day: evening, answersDay: value != nil)
+                MomentumStore.shared.answer(kind: .morningTalk, key: evening, value: value)
+                await onRating()
+            } else if rating == value {
+                rating = previous
+                saveFailed = true
             }
-            guard !stored, rating == value else { return }
-            rating = previous
-            saveFailed = true
         }
     }
 }

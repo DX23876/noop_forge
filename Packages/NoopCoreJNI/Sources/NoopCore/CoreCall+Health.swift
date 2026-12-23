@@ -116,6 +116,27 @@ extension CoreCall {
                                       typicalAsleepNights: facts.typicalAsleepNights,
                                       typicalRestorativeNights: facts.typicalRestorativeNights,
                                       sparseNote: sparseNote.rawValue))
+        case "sleep.glance":
+            // Last night against the usual and the week behind it (`SleepGlance`), for Today's Last night and Sleep
+            // duration cards. The night's minutes and the day rows come from the screen, as for `sleep.nightFacts`.
+            let rows = (args["days"] as? [[String: Any]] ?? []).compactMap { row in
+                (row["day"] as? String).map { (day: $0, asleepMin: (row["asleepMin"] as? NSNumber)?.doubleValue) }
+            }
+            let g = SleepGlance.make(asleepMinutes: (args["asleepMin"] as? NSNumber)?.intValue,
+                                     wakeDay: args["wakeDay"] as? String, days: rows,
+                                     today: args["today"] as? String ?? LogicalDay.key(Date()))
+            // Each night also in words, for the chart read aloud.
+            struct Night: Encodable { let day: String, minutes: Int?, text: String? }
+            struct Wire: Encodable {
+                let line: String?, usualText: String?, usualMinutes: Int?, averageMinutes: Int?
+                let axisHours: Int, week: [Night]
+            }
+            return CoreRead.json(Wire(line: SleepGlanceText.againstUsual(g), usualText: SleepGlanceText.usual(g),
+                                      usualMinutes: g.usualMinutes, averageMinutes: g.averageMinutes,
+                                      axisHours: SleepGlanceText.axisHours(g), week: g.week.map {
+                                          Night(day: $0.day, minutes: $0.minutes,
+                                                text: $0.minutes.map(MomentumBuilder.durationText))
+                                      }))
         case "sleep.tomorrowCharge":
             // Tomorrow morning's Charge in the evening (`TomorrowChargeEstimate`): an estimate with its range, only in
             // the evening, only on recent scored nights. The day rows come from the screen, as for `sleep.nightFacts`;

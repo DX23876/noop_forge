@@ -462,7 +462,7 @@ extension WorkoutsView {
 
     /// Right-click actions per row. A grandfathered DETECTED bout can be re-labelled as a real manual
     /// session or dismissed with its legacy marker retained. A MANUAL session can be edited or deleted.
-    /// Imported rows are never rewritten; an Apple Health or Health Connect session can be removed from NOOP.
+    /// Imported rows are never rewritten; most can be removed from NOOP (`WorkoutSource.removableImport`).
     @ViewBuilder
     func rowMenu(_ row: WorkoutRow) -> some View {
         switch WorkoutSource.classify(row.source) {

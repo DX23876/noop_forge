@@ -82,6 +82,8 @@ class NoopApplication : Application() {
         com.noop.core.SwiftCore.start(this)
         // The core's daily pass paces and spaces itself while no NOOP screen is in front, as on iOS.
         com.noop.core.CoreForeground.install(this)
+        // The home-screen widgets follow what the store takes in, so a night scored in the background reaches them.
+        com.noop.widget.WidgetRefresh.start(this)
         com.noop.ble.TrainingSensorHub.install(this) { ble.externalLog(it) }
         // Android without Room (docs/fork/android/CORE-ONLY-PLAN.md): the data access runs in the core's store,
         // and the core scores every day. There is no Kotlin scoring: a build without the core shows no scores.

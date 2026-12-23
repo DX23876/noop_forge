@@ -14,6 +14,10 @@ enum CoreBackupChecks {
         case "backup.checks.noteRun": return noteRun(args)
         case "backup.checks.failing": return CoreRead.json(["failing": BackupChecks.isFailing()])
         case "backup.databaseBytes": return databaseBytes(args)
+        case "backup.problemText":
+            // The iPhone's words for the same code (`BackupProblemText`).
+            return CoreRead.json(["message": BackupProblemText.message(code: args["code"] as? String ?? "",
+                                                                       restoring: args["restoring"] as? Bool ?? false)])
         case "backup.texts": return CoreRead.json(texts(args))
         case "backup.partials": return partials(args)
         case "backup.safetyNet.recordCopy", "backup.safetyNet.landed", "backup.safetyNet.offer",

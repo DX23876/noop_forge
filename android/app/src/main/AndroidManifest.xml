@@ -646,6 +646,17 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_food_info" />
         </receiver>
+        <receiver
+            android:name="com.noop.widget.TonightWidgetReceiver"
+            android:exported="true"
+            android:label="@string/fw_name_tonight">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_tonight_info" />
+        </receiver>
 
         <!-- Owner decisions 2026-11-26: the four weight widgets (iOS WeightTrackerWidgets) and their colour choice. -->
         <receiver

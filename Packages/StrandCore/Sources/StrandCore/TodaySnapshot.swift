@@ -72,6 +72,13 @@ public struct TodaySnapshot: Equatable, Sendable {
             }
         }
 
+        /// While the baseline is learning, how many more nights it needs before the first Charge: at least one, since a
+        /// full seed with no score yet still waits for the next night. Nil in every other state.
+        public var nightsLeft: Int? {
+            guard case .calibrating(let nights) = self else { return nil }
+            return max(1, Baselines.minNightsSeed - nights)
+        }
+
         /// For a carried Charge, whether its night is older than the freshness cap (#779: "Latest sleep", not
         /// "Last night"); nil for any other state.
         public var carriedIsStale: Bool? {
@@ -196,6 +203,16 @@ public struct TodaySnapshot: Equatable, Sendable {
             return localRow
         }
         return days.last(where: { $0.day == logicalKey })
+    }
+
+    /// The day Today is about at `now`, as a date to count back from: the calendar day once its night is banked
+    /// (`resolveTodayRow`), otherwise the logical day. The home-screen widgets' day series end here, so between
+    /// midnight and 04:00 the evening's Effort and steps are still today's there, as on Today.
+    public static func anchorDate(days: [DailyMetric], now: Date, calendar: Calendar = .current) -> Date {
+        let logical = LogicalDay.date(now, calendar: calendar)
+        let localKey = StoreReader.localDayKey(now)
+        let row = resolveTodayRow(days: days, logicalKey: StoreReader.localDayKey(logical), localKey: localKey)
+        return row?.day == localKey ? now : logical
     }
 
     /// Today's row, the recovery row the off-page surfaces carry (#911) and the metric row they read Rest and

@@ -21,8 +21,8 @@ public enum NotificationVoice: String, CaseIterable, Codable, Sendable {
     case coachCheckIn = "coach-checkin"
     case coachNote = "coach-note"
     case coachMessage = "coach-message"
-    /// Android's morning summary of Charge and Rest and its summary after a workout (`ScheduledReportNotifier`); the
-    /// iPhone has no sender for them yet.
+    /// The morning summary of Charge and Rest and the summary after a workout: Android's `ScheduledReportNotifier`,
+    /// Apple's `ReportSummaryNotifier` (`ReportSummary`).
     case morningReport = "morning-report"
     case workoutSummary = "workout-summary"
     // Reminders the wearer timed.
@@ -176,7 +176,7 @@ public enum NotificationVoice: String, CaseIterable, Codable, Sendable {
     // MARK: - One voice in the morning
 
     /// The voices that all say "your day today", in the order they own the morning: the letter, then the brief, the
-    /// check-in that only announces a brief, the training advice, Android's morning summary and last the coach's note.
+    /// check-in that only announces a brief, the training advice, the morning summary and last the coach's note.
     public static let morningOrder: [NotificationVoice] = [.morningLetter, .coachBrief, .coachCheckIn, .morningAdvice,
                                                            .morningReport, .coachNote]
 

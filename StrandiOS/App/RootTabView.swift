@@ -514,6 +514,8 @@ struct RootTabView: View {
             }
             if ["--demo-tab", "--demo-route", "--demo-screen"].contains(where: args.contains) { return }
             #endif
+            // Someone who tapped a notification wants its page; what opens by itself waits for the next time.
+            guard !router.openedByNotification() else { return }
             if await JournalMorning.due(repo: model.repo) { showMorningJournal = true; return }
             if poppedLetter == nil, let letter = UpdateStore.shared.popupLetter() {
                 UpdateStore.shared.markMessageRead(letter.id)
@@ -578,6 +580,8 @@ struct RootTabView: View {
         // Activity detection: a notification tap or "Other kind…" opens the logging sheet from any tab.
         .activitySuggestionSheetHost(repo)
         .yesterdayCheckSheetHost()
+        // A tapped notification opens its page, also when the tap started the app.
+        .modifier(NotificationTapHost(ready: homeScreenQuickActionsEnabled, open: openTapped))
         // "Last night": the morning journal sheet, once per night on the first open after waking.
         // Live Sessions: a full-screen cover (the guardian owns the display mid-session), presented from
         // the quick-action menu or a coach deep-link. Same helper the macOS Today row uses.
@@ -787,6 +791,81 @@ struct RootTabView: View {
         .onChange(of: homeScreenQuickActionsEnabled) { _, _ in
             presentPendingHomeScreenQuickActionIfPossible()
         }
+    }
+
+    /// Opens the page a tapped notification leads to (`NotificationRoute`), from wherever the app was: what covers the
+    /// tabs closes first, because iOS cannot put a second sheet over one that is still up.
+    private func openTapped(_ tap: NotificationTap) {
+        let covered = showAllFeatures || showDevices || showMorningJournal || quickAction != nil || routedPillar != nil
+            || poppedLetter != nil || (showCoach && tap.page != .coach)
+        showAllFeatures = false
+        showDevices = false
+        showMorningJournal = false
+        quickAction = nil
+        routedPillar = nil
+        poppedLetter = nil
+        if tap.page != .coach { showCoach = false }
+        DispatchQueue.main.asyncAfter(deadline: .now() + (covered ? 0.45 : 0)) { showTapped(tap) }
+    }
+
+    private func showTapped(_ tap: NotificationTap) {
+        let message = tap.messageId.flatMap { id in
+            UpdateStore.shared.messageInbox.messages.first { $0.id == id }
+        }
+        if let message { UpdateStore.shared.markMessageRead(message.id) }
+        switch tap.page {
+        case .today: openTab(0)
+        case .updates: openInbox()
+        case .letter:
+            if let message { poppedLetter = message } else { openInbox() }
+        case .helpTopic:
+            if let target = message.flatMap(HelpTips.topic(ofMessage:))?.target { router.open(help: target) } else { openInbox() }
+        case .coach:
+            // With the coach off its message still stands in the list.
+            guard coachFeatureEnabled else { openInbox(); return }
+            if let message, message.kind.fromCoach { _ = coach.openCoachMessage(id: message.id) }
+            router.openCoach()
+        case .devices: router.openDevices()
+        case .backupSync: router.requestedDestination = .backupSync
+        case .sleep: openTab(3)
+        case .windDown, .alarms: router.openAlarms()
+        case .goals: router.openGoals()
+        case .trends: router.openTrends()
+        case .breathe: router.openBreathe()
+        case .journal: router.openJournal()
+        case .food: router.openFood()
+        case .weight: router.openTodayDetail(.weight)
+        case .training: openTab(2)
+        case .trainingLoad: openTab(2, pushing: TabRoute.trainingLoad)
+        case .workouts:
+            if let workout = tap.workout {
+                openTab(2, pushing: TabRoute.workoutDetail(startTs: workout.startTs, sport: workout.sport))
+            } else {
+                openTab(2, pushing: TabRoute.workouts)
+            }
+        case .activeWorkout: router.openActiveWorkout()
+        case .cycle: if forgeDesign { openTab(1, pushing: ForgeRoute.cycle) } else { router.requestedDestination = .healthTab }
+        case .jetLag: if forgeDesign { openTab(0, pushing: ForgeRoute.jetLag) } else { openTab(3) }
+        case .reports:
+            openMoreArea()
+            tabPaths[4].append(MoreDestination.settingsPage(.roadmap))
+        }
+    }
+
+    private func openTab(_ tag: Int) {
+        withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = tag }
+        tabPaths[tag] = NavigationPath()
+    }
+
+    private func openTab<R: Hashable & Codable>(_ tag: Int, pushing route: R) {
+        withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = tag }
+        tabPaths[tag] = NavigationPath([route])
+    }
+
+    /// The bell's list; Today presents it.
+    private func openInbox() {
+        openTab(0)
+        router.presentUpdatesInbox = true
     }
 
     /// Mandatory launch gates defer an external action. Once the shell is available, an explicit Home

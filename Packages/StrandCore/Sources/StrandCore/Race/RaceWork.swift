@@ -173,8 +173,10 @@ public enum RaceWork {
 
     private static func sun(_ s: RaceSources, _ setup: RaceSetup) -> Daylight.Sun? {
         guard let day = s.goal.dueDay, let lat = setup.lat, let lon = setup.lon else { return nil }
-        // Without an answer the offset is the sun's own time at the place; good to about an hour.
-        let offset = s.weather?.answers.first?.utcOffsetSeconds ?? Int((lon / 15).rounded()) * 3_600
+        // Weather of another place or day says nothing about this one, the zone neither.
+        let zone = s.weather.flatMap { $0.wish == wish(s.goal) ? $0.answers.first?.timeZoneId : nil }
+            .flatMap { TimeZone(identifier: $0) }
+        let offset = Daylight.utcOffset(day: day, lon: lon, zone: zone)
         return Daylight.sun(lat: lat, lon: lon, day: day, utcOffsetSeconds: offset)
     }
 

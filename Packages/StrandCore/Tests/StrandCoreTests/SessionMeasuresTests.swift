@@ -58,9 +58,9 @@ final class SessionMeasuresTests: XCTestCase {
         let own = try await add(row(start), "strap", store, watts: 200)
         try await add(row(start + 5, source: "health-connect"), "health-connect", store)
         try await add(row(start + 90_000, sport: "Strength Training"), "strap", store)
-        try await add(row(start + 180_000), "strap", store, watts: 180, source: .healthConnect)
-        let asked = await SessionMeasures.withoutSource(.healthConnect, store: store, from: start - 10, to: start + 300_000)
-        XCTAssertEqual(asked.map(\.key), [own], "one ride, no strength session, and not the one already read")
+        let read = try await add(row(start + 180_000), "strap", store, watts: 180, source: .healthConnect)
+        let asked = await SessionMeasures.forHealthStore(store: store, from: start - 10, to: start + 300_000)
+        XCTAssertEqual(asked.map(\.key), [read, own], "one ride each, newest first, and no strength session")
     }
 
     func testDeletingTheImportLeavesTheOwnRecording() async throws {

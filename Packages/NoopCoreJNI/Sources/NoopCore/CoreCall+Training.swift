@@ -302,6 +302,7 @@ extension CoreCall {
                                                             reports: args["reports"] as? String,
                                                             equipment: args["equipment"] as? [String] ?? [],
                                                             today: string("day")))
+        case "workout.energy": return await CoreSessionEnergy.run(args, reader: reader)
         case "workout.splits":
             let points = (args["points"] as? [[NSNumber]] ?? []).compactMap { p -> (ms: Double, lat: Double, lon: Double)? in
                 p.count >= 3 ? (ms: p[0].doubleValue, lat: p[1].doubleValue, lon: p[2].doubleValue) : nil

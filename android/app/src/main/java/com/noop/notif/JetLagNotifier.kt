@@ -1,5 +1,6 @@
 package com.noop.notif
 
+import com.noop.notif.NotificationOpen.opensVoice
 import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.PendingIntent
@@ -47,7 +48,7 @@ object JetLagNotifier {
                 stage)
             val shift = shiftWords(context) ?: return
             val body = context.getString(R.string.w2_jetlag_notification_body, shift)
-            val open = PendingIntent.getActivity(context, NOTICE_ID, appLaunchIntent(context),
+            val open = PendingIntent.getActivity(context, NOTICE_ID, appLaunchIntent(context).opensVoice("sleep-notices"),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             val n = NotificationCompat.Builder(context, channel)
                 .setSmallIcon(R.drawable.ic_stat_heart)

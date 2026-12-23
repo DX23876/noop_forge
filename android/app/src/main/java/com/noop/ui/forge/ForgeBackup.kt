@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.noop.R
+import com.noop.core.BackupFailures
 import com.noop.core.CoreBackup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -35,9 +36,9 @@ private sealed interface Notice {
     data object Exported : Notice
     data object Imported : Notice
     data object TooLarge : Notice
-    data class Failed(val why: String) : Notice
+    data class Failed(val message: String) : Notice
     /** The copy of the current data could not be written, so nothing was restored (package E). */
-    data class SafetyStop(val uri: android.net.Uri, val why: String) : Notice
+    data class SafetyStop(val uri: android.net.Uri, val message: String) : Notice
 }
 
 private const val BACKUP_MIME = "application/octet-stream"
@@ -58,16 +59,17 @@ fun rememberBackupActions(): BackupActions {
     val scope = rememberCoroutineScope()
     var notice by remember { mutableStateOf<Notice?>(null) }
 
-    fun finish(result: CoreBackup.Result, from: android.net.Uri? = null) {
+    fun finish(result: CoreBackup.Result, restoring: Boolean, from: android.net.Uri? = null) {
         if (from != null && result is CoreBackup.Result.Failed && result.why.startsWith(CoreBackup.SAFETY_COPY_PREFIX)) {
-            notice = Notice.SafetyStop(from, result.why.removePrefix(CoreBackup.SAFETY_COPY_PREFIX))
+            notice = Notice.SafetyStop(from, BackupFailures.say(
+                context, result.why.removePrefix(CoreBackup.SAFETY_COPY_PREFIX), restoring = false))
             return
         }
         notice = when (result) {
             CoreBackup.Result.Done -> Notice.Exported
             CoreBackup.Result.Imported -> Notice.Imported
             is CoreBackup.Result.TooLarge -> Notice.TooLarge
-            is CoreBackup.Result.Failed -> Notice.Failed(result.why)
+            is CoreBackup.Result.Failed -> Notice.Failed(BackupFailures.say(context, result.why, restoring))
         }
     }
 
@@ -76,18 +78,21 @@ fun rememberBackupActions(): BackupActions {
         notice = Notice.Working()
         scope.launch {
             finish(withContext(Dispatchers.IO) {
-                context.contentResolver.openOutputStream(uri)?.use { CoreBackup.export(context, it) }
+                // The picked place can refuse or fill up while the copy runs; thrown on, that closed the app.
+                runCatching { context.contentResolver.openOutputStream(uri)?.use { CoreBackup.export(context, it) } }
+                    .getOrElse { CoreBackup.Result.Failed(BackupFailures.code(it)) }
                     ?: CoreBackup.Result.Failed("openOutput")
-            })
+            }, restoring = false)
         }
     }
     fun importFrom(uri: android.net.Uri, withSafetyCopy: Boolean) {
         notice = Notice.Working(importing = true)
         scope.launch {
             finish(withContext(Dispatchers.IO) {
-                context.contentResolver.openInputStream(uri)?.use { CoreBackup.import(context, it, withSafetyCopy = withSafetyCopy) }
+                val input = runCatching { context.contentResolver.openInputStream(uri) }.getOrNull()
+                input?.use { CoreBackup.import(context, it, withSafetyCopy = withSafetyCopy) }
                     ?: CoreBackup.Result.Failed("openInput")
-            }, from = uri)
+            }, restoring = true, from = uri)
         }
     }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -101,7 +106,7 @@ fun rememberBackupActions(): BackupActions {
                      onWithoutCopy = { uri -> importFrom(uri, withSafetyCopy = false) },
                      onImportAnyway = {
                          notice = Notice.Working(importing = true)
-                         scope.launch { finish(withContext(Dispatchers.IO) { CoreBackup.importStagedAnyway(context) }) }
+                         scope.launch { finish(withContext(Dispatchers.IO) { CoreBackup.importStagedAnyway(context) }, restoring = true) }
                      })
     }
     return remember(exportLauncher, importLauncher) {
@@ -137,24 +142,11 @@ private fun NoticeDialog(notice: Notice, onDismiss: () -> Unit, onRestart: () ->
             confirmButton = { TextButton(onClick = onImportAnyway) { Text(stringResource(R.string.forge_backup_import_anyway)) } },
             dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.forge_cancel)) } })
         is Notice.Failed -> AlertDialog(
-            onDismissRequest = onDismiss, text = { Text(failureText(notice.why)) },
+            onDismissRequest = onDismiss, text = { Text(notice.message) },
             confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(com.noop.R.string.forge_library_ok)) } })
-        is Notice.SafetyStop -> SafetyStopDialog(stringResource(R.string.e_safety_failed, notice.why),
+        is Notice.SafetyStop -> SafetyStopDialog(stringResource(R.string.e_safety_failed, notice.message),
                                                  onWithoutCopy = { onWithoutCopy(notice.uri) }, onDismiss = onDismiss)
     }
-}
-
-/** The wearer-facing reason for a failed export or import; the core's code only where no plain sentence fits. */
-@Composable
-private fun failureText(why: String): String = when {
-    why == "inputMigration" -> stringResource(R.string.forge_backup_inputs_unavailable)
-    why == "notSQLite" || why == "noDatabaseEntry" || why.startsWith("archiveUnreadable") ->
-        stringResource(R.string.forge_backup_not_backup)
-    why == "foreignBackup" -> stringResource(R.string.forge_backup_foreign)
-    why == "damaged" || why == "contentDamaged" || why.startsWith("postRestore") ->
-        stringResource(R.string.forge_backup_damaged)
-    why.startsWith("copyFailedKept") -> stringResource(R.string.forge_backup_not_written)
-    else -> stringResource(R.string.forge_backup_failed, why)
 }
 
 /**

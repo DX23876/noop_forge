@@ -45,6 +45,10 @@ fun ForgeRoot(viewModel: AppViewModel) {
     var settingsOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     // The coach sheet (owner, 2026-11-21): the new design's coach lives in each page's header, not in a tab.
     var coachOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    // The page a tapped notification opened over the tabs (`NotificationOpen`): one of More's pages, or "cycle",
+    // "jetLag" and "reports", which stand on no list of More.
+    val tapped = rememberMoreNavigator()
+    var tappedPage by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<String?>(null) }
     val coachScope = androidx.compose.runtime.rememberCoroutineScope()
     val openCoach: ((CoachPage?) -> Unit)? =
         if (ForgeDesign.preview && com.noop.ui.BottomBarStyleStore.coachEnabled) { page ->
@@ -103,6 +107,55 @@ fun ForgeRoot(viewModel: AppViewModel) {
                 coachOpen = false
                 if (tab != ForgeTab.Today) selectTab(ForgeTab.Today)
             }
+            // A tapped notification: the core names its page, what covers the tabs closes and the page opens. The tap
+            // is cleared last, because clearing it ends this effect.
+            val tap by com.noop.notif.NotificationOpen.pending.collectAsState()
+            androidx.compose.runtime.LaunchedEffect(tap) {
+                val asked = tap ?: return@LaunchedEffect
+                val route = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    runCatching {
+                        val store = com.noop.ui.UpdateStore.from(context)
+                        val found = com.noop.core.CoreMessages.route(store.inboxJson(), asked, com.noop.core.CoreMessages.letterMode(context))
+                        val id = asked.messageId
+                        if (found?.inList == true && id != null) {
+                            store.markMessageRead(id)
+                            // The chat is set up before the coach opens, so its first line is already there.
+                            if (found.page == "coach" && found.coach && openCoach != null) com.noop.core.CoreCoach.openMessage(id)
+                        }
+                        found
+                    }.getOrNull()
+                }
+                moreOpen = false
+                settingsOpen = false
+                coachOpen = false
+                tappedPage = null
+                while (tapped.stack.isNotEmpty()) tapped.pop()
+                when (route?.page) {
+                    "updates", "devices", "backupSync", "goals", "trends" -> ForgeHelpRequest.target = route.page
+                    "helpTopic" -> ForgeHelpRequest.target = route.helpTarget ?: "updates"
+                    "letter" -> if (route.inList) MomentumRequest.pending.value = MomentumRequest.LETTER + asked.messageId
+                                else ForgeHelpRequest.target = "updates"
+                    // With the coach off its message still stands in the list.
+                    "coach" -> if (openCoach != null) coachOpen = true else ForgeHelpRequest.target = "updates"
+                    "sleep" -> selectTab(ForgeTab.Sleep)
+                    "windDown" -> SleepArrival.requestWindDown()
+                    "training" -> selectTab(ForgeTab.Training)
+                    "food" -> if (ForgeDesign.preview) selectTab(ForgeTab.Nutrition) else tapped.push(MoreRoute.Dest(MoreDest.Food))
+                    "journal" -> com.noop.notif.JournalNavigation.open.value = true
+                    "breathe" -> com.noop.notif.StressCheckInNotifier.openBreathe.value = true
+                    "alarms" -> tapped.push(MoreRoute.Dest(MoreDest.Alarms))
+                    "weight" -> tapped.push(MoreRoute.Dest(MoreDest.Weight))
+                    "trainingLoad" -> tapped.push(MoreRoute.Dest(MoreDest.TrainingLoad))
+                    "workouts" -> tapped.push(MoreRoute.Dest(MoreDest.Workouts))
+                    "cycle", "jetLag", "reports" -> tappedPage = route.page
+                    else -> selectTab(ForgeTab.Today)
+                }
+                com.noop.notif.NotificationOpen.pending.value = null
+            }
+            // Every other widget's tap: its page over the tabs, or its tab (`WidgetPage`).
+            ForgeWidgetPageHost(viewModel, close = { moreOpen = false; settingsOpen = false; coachOpen = false; tappedPage = null
+                                                              while (tapped.stack.isNotEmpty()) tapped.pop() },
+                                onOpenSettings = { settingsOpen = true }, onOpenCoach = openCoach?.let { open -> { open(null) } })
             ForgeDemoStart.SelectTab()
             when (tab) {
                 // The four tabs a connected source feeds carry the pull gesture (`ForgePullToRefresh`),
@@ -143,6 +196,14 @@ fun ForgeRoot(viewModel: AppViewModel) {
         // button is for the shipped tabs.
         if (coachOpen && openCoach != null) ForgeCoachSheet(viewModel, onDismiss = { coachOpen = false })
         if (!ForgeDesign.preview) ForgeCoachButton(viewModel)
+        MoreOverlay(tapped, viewModel, onOpenSettings = { settingsOpen = true })
+        ForgeJetLagOverlay(tappedPage == "jetLag") { tappedPage = null }
+        when (tappedPage) {
+            "cycle" -> ForgeCycleOverlay(viewModel, onDismiss = { tappedPage = null })
+            "reports" -> ForgeOverlayPage(onDismiss = { tappedPage = null }) {
+                ForgeSettings(viewModel, onClose = { tappedPage = null }, initialPage = ForgeSettingsPage.Roadmap)
+            }
+        }
         // "How was yesterday?" opens as a sheet from the inbox row, as on iOS.
         ForgeYesterdayCheckHost()
         // Food text shared from a chat app (ACTION_SEND): its preview over the app, as iOS's "Log Food from Text".
@@ -170,7 +231,8 @@ private fun ForgeMorningJournalHost(paused: Boolean, onOpenCoach: () -> Unit) {
     androidx.compose.runtime.DisposableEffect(owner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME && !open && letterId == null && !pausedNow &&
-                !ForgeDemoStart.requested(context)) {
+                // Someone who tapped a notification wants its page; what opens by itself waits for the next time.
+                !com.noop.notif.NotificationOpen.openedJustNow() && !ForgeDemoStart.requested(context)) {
                 scope.launch {
                     val due = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                         runCatching { com.noop.ui.JournalMorning.due(context.applicationContext) }.getOrDefault(false)
@@ -192,6 +254,7 @@ private fun ForgeMorningJournalHost(paused: Boolean, onOpenCoach: () -> Unit) {
     // by itself.
     val request by MomentumRequest.pending
     androidx.compose.runtime.LaunchedEffect(request) {
+        request?.takeIf { it.startsWith(MomentumRequest.LETTER) }?.let { open = false; letterId = it.removePrefix(MomentumRequest.LETTER) }
         when (request) {
             "journalYesterday" -> open = true
             "morningLetter" -> {

@@ -41,6 +41,8 @@ struct SmartAlarmView: View {
     // FrameRouter). ≥2 = the strap is persistently refusing the alarm (a corrupted clock/alarm register),
     // which the strapRejectedCard surfaces with reset guidance. @AppStorage so it updates live.
     @AppStorage("alarm.rejectStreak") private var alarmRejectStreak = 0
+    /// The 5.0/MG strap alarm's opt-in (Test Centre calls it "Protocol probes"). The alarm is all it switches on.
+    @AppStorage(PuffinExperiment.defaultsKey) private var whoop5AlarmAllowed = false
     /// Calendar weekday numbers laid out Monday-first (Mon…Sun → 2,3,4,5,6,7,1), matching AutomationsView.
     private nonisolated static let weekdayOrder = [2, 3, 4, 5, 6, 7, 1]
 
@@ -88,25 +90,11 @@ struct SmartAlarmView: View {
         .pagePicture("alarm.fill", accent: "moon.fill", tint: StrandPalette.restColor)
         .onAppear(perform: unifyWakeTimesOnce)
         .alert(String(localized: "Notifications are off"), isPresented: $showNotifDeniedAlert) {
-            Button(String(localized: "Open Settings")) { Self.openNotificationSettings() }
+            Button(String(localized: "Open Settings")) { NotificationAccess.openSettings() }
             Button(String(localized: "Not now"), role: .cancel) {}
         } message: {
             Text("Turn on notifications for NOOP in Settings to get your wind-down reminder.")
         }
-    }
-
-    /// Deep-link to the OS notification settings so a user who denied can flip it back on — the system
-    /// permission dialog only appears once, so Settings is the only recovery path.
-    private static func openNotificationSettings() {
-        #if os(iOS)
-        if let url = URL(string: UIApplication.openSettingsURLString) {
-            UIApplication.shared.open(url)
-        }
-        #elseif os(macOS)
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.notifications") {
-            NSWorkspace.shared.open(url)
-        }
-        #endif
     }
 
     // A small Rest-tinted hero — the wind-down readout as a clean time pairing (wind-down → wake)
@@ -407,11 +395,20 @@ struct SmartAlarmView: View {
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                    } else if model.whoop5Detected && !PuffinExperiment.isEnabled {
-                        Text("WHOOP 5/MG strap alarms require Protocol probes (Test Centre → 5/MG protocol diagnostics). Your wake time is saved, but the strap is not armed yet. Keep a backup alarm.")
+                    } else if model.whoop5Detected && !whoop5AlarmAllowed {
+                        // The opt-in stood three pages away under a developer's name, so wearers set a time and
+                        // slept through it. The consent is the same one, asked for where the alarm is set.
+                        Text("Your strap will not buzz yet. On a WHOOP 5.0 or MG the strap alarm is still being tested, so it has to be switched on once. Keep a second alarm for anything you cannot miss.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.statusWarningForeground)
                             .frame(maxWidth: .infinity, alignment: .leading)
+                        Button {
+                            whoop5AlarmAllowed = true
+                            model.applySmartAlarm()
+                        } label: {
+                            Text("Switch on the strap alarm")
+                        }
+                        .buttonStyle(NoopButtonStyle(.primary, fullWidth: true))
                     } else if model.whoop5Detected {
                         // 5/MG with Protocol probes ON: the rev-4 command arms the strap. One wake was
                         // captured on an MG (#864) and one reported on a 5.0 without a log (#2464);

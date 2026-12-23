@@ -2161,7 +2161,17 @@ private fun RowActionsMenu(
                     )
                 }
                 WorkoutSource.WHOOP, WorkoutSource.APPLE, WorkoutSource.LIFTING, WorkoutSource.ACTIVITY_FILE -> {
-                    if (CoreWorkouts.canRemove(row.source)) {
+                    if (CoreWorkouts.isStrengthImport(row.source)) {
+                        // Deleting takes its sets along; editing would lose them, so a copy stands in for it.
+                        DropdownMenuItem(
+                            text = { Text(uiString(R.string.l10n_workouts_screen_duplicate_as_manual_2d580d46), style = NoopType.body, color = Palette.textPrimary) },
+                            onClick = { open = false; onEdit(WorkoutEditing.asManualCopy(row), true) },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(uiString(R.string.l10n_workouts_screen_delete_f6fdbe48), style = NoopType.body, color = Palette.statusCritical) },
+                            onClick = { open = false; confirmRemoval = true },
+                        )
+                    } else if (CoreWorkouts.canRemove(row.source)) {
                         // Edited in place, as on the Forge pages: the screen's dialog saves the correction and
                         // removes this import, so the session is listed once. onEdit gets the ORIGINAL here.
                         DropdownMenuItem(
@@ -2185,7 +2195,7 @@ private fun RowActionsMenu(
             AlertDialog(
                 onDismissRequest = { confirmRemoval = false },
                 title = { Text(uiString(R.string.forge_workout_remove_import)) },
-                text = { Text(uiString(com.noop.ui.forge.removeImportMessage(row.source))) },
+                text = { Text(com.noop.ui.forge.removeImportMessage(row.source)) },
                 confirmButton = {
                     TextButton(onClick = { confirmRemoval = false; onDelete(row) }) {
                         Text(uiString(R.string.l10n_workouts_screen_delete_f6fdbe48), color = Palette.statusCritical)

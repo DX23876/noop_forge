@@ -108,8 +108,8 @@ object CoreBackup {
             restoredSettings(dir).delete()
             parse(SwiftCore.importBackup(staged.path, dir.path, allowOversize))
         } catch (e: Exception) {
-            dropUnusedCopy()
-            throw e
+            // A full phone shows up while the picked file is copied here. Thrown on, it closed the app.
+            Result.Failed(BackupFailures.code(e))
         }
         if (result !is Result.TooLarge) staged.delete()
         if (result == Result.Imported) afterRestore(context, dir)
@@ -148,7 +148,7 @@ object CoreBackup {
                     if (!part.renameTo(target)) throw java.io.IOException("rename")
                 }
             }
-        }.getOrElse { Result.Failed(it.message ?: "write") }
+        }.getOrElse { Result.Failed(BackupFailures.code(it)) }
         part.delete()
         return when (result) {
             Result.Done -> {

@@ -184,6 +184,23 @@ object CoreDietPlan {
         put("sex", person.sex); burnKcal?.let { put("burnKcal", it) }; kcalPerKg?.let { put("kcalPerKg", it) }
     }
 
+    /** A plan's goal kept as the wearer's own when it ends (`FoodGoalAuthority.takeover` in the core). */
+    data class Takeover(val kcal: Double, val proteinPercent: Double, val carbsPercent: Double, val fatPercent: Double)
+
+    /** The plan's average day as the fixed goal and split to keep; null without one. Blocking: call off the main thread. */
+    fun takeover(resolved: Resolved): Takeover? {
+        val args = JSONObject().put("kcal", resolved.averageKcal).put("proteinG", resolved.proteinG)
+            .put("carbsG", resolved.carbsG).put("fatG", resolved.fatG)
+        val o = call("food.planTakeover", args) ?: return null
+        return Takeover(o.optDouble("kcal"), o.optDouble("proteinPercent"), o.optDouble("carbsPercent"),
+                        o.optDouble("fatPercent"))
+    }
+
+    /** The plan's pace in kilograms a week as the plan resolves it for `person`, negative while losing
+     *  (`FoodGoalAuthority.planKgPerWeek`). Blocking: call off the main thread. */
+    fun paceKgPerWeek(plan: Plan, person: Person): Double? =
+        call("food.planPace", base(person, null, null).put("plan", plan.json()))?.num("kgPerWeek")
+
     private fun call(op: String, args: JSONObject): JSONObject? {
         if (!SwiftCore.available) return null
         val text = SwiftCore.call(op, args.toString()) ?: return null

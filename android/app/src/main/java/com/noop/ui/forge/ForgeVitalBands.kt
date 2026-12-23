@@ -209,7 +209,7 @@ private fun deviationText(v: Vital, band: CoreForgeDisplay.UsualBand?, value: Do
 /** A value on a shaded band, as iOS's `ForgeUsualBandTrack`: the track, the band, the usual as a short upright mark and
  *  the value as a dot, green inside the band and orange outside it. */
 @Composable
-private fun UsualBandTrack(band: CoreForgeDisplay.UsualBand, usesAccent: Boolean) {
+internal fun UsualBandTrack(band: CoreForgeDisplay.UsualBand, usesAccent: Boolean) {
     val colors = Forge.colors
     val fill = colors.inset
     val ink = if (usesAccent) colors.textSecondary else colors.charge

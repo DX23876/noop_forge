@@ -72,17 +72,17 @@ enum DataBackup {
     static func runExport(checkpoint: @escaping () async -> Bool) async -> BackupResult {
         let dbPath: String
         do { dbPath = try StorePaths.defaultDatabasePath() }
-        catch { return .failure(String(localized: "Couldn't locate the NOOP database. \(error.localizedDescription)")) }
+        catch { return .failure(said("noSession", restoring: false)) }
 
         let dbURL = URL(fileURLWithPath: dbPath)
         guard FileManager.default.fileExists(atPath: dbPath) else {
-            return .failure(String(localized: "There's no NOOP data to export yet. Import or record some first."))
+            return .failure(said("noData", restoring: false))
         }
 
         // Flush the WAL so the single .sqlite carries everything. Required for ZIP (no sidecar
         // fallback in a single-file archive).
         guard await checkpoint() else {
-            return .failure(String(localized: "Couldn't safely export right now. Recent changes are still in the database's write-ahead log. Close any in-flight sync, then try again."))
+            return .failure(said("checkpoint", restoring: false))
         }
 
         #if os(macOS)
@@ -111,7 +111,7 @@ enum DataBackup {
             }.value
             return exportOutcome(dest, archive: dest, dbURL: dbURL)
         } catch {
-            return .failure(String(localized: "Export failed: \(error.localizedDescription)"))
+            return .failure(said(BackupProblemText.code(writing: error), restoring: false))
         }
         #else
         let fm = FileManager.default
@@ -125,7 +125,7 @@ enum DataBackup {
                 try writeVerifiedBackupZip(dbURL: dbURL, to: staged, settingsJSON: currentSettingsJSON())
             }.value
         } catch {
-            return .failure(String(localized: "Export failed: \(error.localizedDescription)"))
+            return .failure(said(BackupProblemText.code(writing: error), restoring: false))
         }
         guard let dest = await DocumentPicker.export(staged) else { return .cancelled }
         // The picker exports a copy, so the staged archive is still here to measure.
@@ -133,43 +133,9 @@ enum DataBackup {
         #endif
     }
 
-    /// #1014 defence-in-depth (export side): the export's failure when the LIVE database itself is
-    /// damaged. Thrown by `writeVerifiedBackupZip`; `LocalizedError` so the existing
-    /// "Export failed: \(error.localizedDescription)" surfaces the specific, honest message.
-    private struct ExportIntegrityFailure: LocalizedError {
-        let complaint: String
-        var errorDescription: String? {
-            String(localized: "the NOOP database failed its integrity check (SQLite reports: \(DatabaseIntegrity.readableComplaint(complaint))). A backup of it would not restore. Export the WHOOP-format CSV (Settings → Export data) to save what's still readable.")
-        }
-    }
-
-    /// The freshly-written `.noopbak` failed a post-write structural check — its DB entry is missing or
-    /// truncated, i.e. a torn write from a full disk / dying filesystem / flaky cloud sync mid-write.
-    /// Thrown by `writeVerifiedBackupZip` so a bad backup fails at WRITE time, not silently — the old
-    /// behaviour let a truncated file sit as a "successful" snapshot and only surface at restore (#1014).
-    private struct BackupWriteIncomplete: LocalizedError {
-        var errorDescription: String? {
-            String(localized: "the backup file was written incompletely (its database entry is missing or truncated). Free up space or check the backup folder, then try again.")
-        }
-    }
-
-    /// #2885: the consistent snapshot the archive is made from could not be taken, which is almost always
-    /// too little room for it. Nothing was written. Said plainly, with the one thing that helps: a backup
-    /// needs about as much free space as the database, because the live file cannot be archived safely
-    /// while the app writes to it.
-    private struct BackupSnapshotFailure: LocalizedError {
-        let complaint: String
-        var errorDescription: String? {
-            String(localized: "NOOP couldn't take a consistent copy of its database to back up (\(complaint)). A backup needs about as much free space as your data, so free some up and try again. Nothing was written.")
-        }
-    }
-
-    /// Thrown when the written backup could not be READ BACK to check it, which is not the same thing as
-    /// finding it damaged and must not be reported as though it were. The file is left where it is.
-    private struct BackupWriteUnverified: LocalizedError {
-        var errorDescription: String? {
-            String(localized: "the backup file was written, but couldn't be read back to check it, so it has been left in place rather than deleted. Open it before you rely on it, or export again somewhere else.")
-        }
+    /// The words for a failure, with its code kept for the next report's diagnostics.
+    private static func said(_ code: String, restoring: Bool) -> String {
+        BackupProblemText.say(code, restoring: restoring)
     }
 
     /// The production export path: verify, then archive. GRDB checkpoints the WAL first (the
@@ -210,19 +176,10 @@ enum DataBackup {
 
     private static func writeVerifiedBackupZip(dbURL: URL, to dest: URL, settingsJSON: Data?,
                                                coachJSON: Data? = CoachBackup.snapshot()) throws {
-        do {
-            try BackupArchive.writeVerified(dbURL: dbURL, to: dest, settingsJSON: settingsJSON,
-                                            manifestJSON: currentManifestJSON(),
-                                            extraJSON: coachJSON.map { [CoachBackup.entryName: $0] } ?? [:],
-                                            scratchRoot: NoopScratch.directory())
-        } catch let error as BackupArchive.WriteError {
-            switch error {
-            case .integrity(let complaint): throw ExportIntegrityFailure(complaint: complaint)
-            case .incomplete: throw BackupWriteIncomplete()
-            case .unverified: throw BackupWriteUnverified()
-            case .snapshot(let complaint): throw BackupSnapshotFailure(complaint: complaint)
-            }
-        }
+        try BackupArchive.writeVerified(dbURL: dbURL, to: dest, settingsJSON: settingsJSON,
+                                        manifestJSON: currentManifestJSON(),
+                                        extraJSON: coachJSON.map { [CoachBackup.entryName: $0] } ?? [:],
+                                        scratchRoot: NoopScratch.directory())
     }
 
     /// Write the live SQLite at `dbURL` into a fresh deflate ZIP at `dest`: the DB under the canonical
@@ -277,16 +234,16 @@ enum DataBackup {
     static func writeBackup(checkpoint: @escaping () async -> Bool, to dest: URL) async -> BackupResult {
         let dbPath: String
         do { dbPath = try StorePaths.defaultDatabasePath() }
-        catch { return .failure(String(localized: "Couldn't locate the NOOP database. \(error.localizedDescription)")) }
+        catch { return .failure(said("noSession", restoring: false)) }
 
         let dbURL = URL(fileURLWithPath: dbPath)
         guard FileManager.default.fileExists(atPath: dbPath) else {
-            return .failure(String(localized: "There's no NOOP data to export yet."))
+            return .failure(said("noData", restoring: false))
         }
         // Flush the WAL into the single file (same requirement as the interactive export: a single-file
         // ZIP has no sidecar fallback, so committed pages still in the WAL would otherwise be absent).
         guard await checkpoint() else {
-            return .failure(String(localized: "Couldn't safely back up right now. Recent changes are still in the write-ahead log."))
+            return .failure(said("checkpoint", restoring: false))
         }
         do {
             let fm = FileManager.default
@@ -294,7 +251,7 @@ enum DataBackup {
             try writeVerifiedBackupZip(dbURL: dbURL, to: dest, settingsJSON: currentSettingsJSON())
             return exportOutcome(dest, archive: dest, dbURL: dbURL)
         } catch {
-            return .failure(String(localized: "Backup failed: \(error.localizedDescription)"))
+            return .failure(said(BackupProblemText.code(writing: error), restoring: false))
         }
     }
 
@@ -327,7 +284,7 @@ enum DataBackup {
                           safetyCheckpoint: (() async -> Bool)? = nil) async -> BackupResult {
         let dbPath: String
         do { dbPath = try StorePaths.defaultDatabasePath() }
-        catch { return .failure(String(localized: "Couldn't locate the NOOP database. \(error.localizedDescription)")) }
+        catch { return .failure(said("noSession", restoring: true)) }
 
         #if os(macOS)
         let panel = NSOpenPanel()
@@ -380,7 +337,7 @@ enum DataBackup {
     static func restore(from pickedSource: URL, allowOversize: Bool = false) -> BackupResult {
         let dbPath: String
         do { dbPath = try StorePaths.defaultDatabasePath() }
-        catch { return .failure(String(localized: "Couldn't locate the NOOP database. \(error.localizedDescription)")) }
+        catch { return .failure(said("noSession", restoring: true)) }
         return restore(from: pickedSource, toDatabaseAt: dbPath, allowOversize: allowOversize)
     }
 
@@ -422,33 +379,7 @@ enum DataBackup {
         case .failure(let failure):
             // The data is as it was: a copy written for this restore undoes nothing.
             if LiveStoreReplacement.isLiveStore(dbPath) { RestoreSafetyCopy.dropUnused() }
-            return .failure(restoreFailureText(failure))
-        }
-    }
-
-    /// The wearer-facing text of a restore failure (`BackupArchive.RestoreFailure`).
-    static func restoreFailureText(_ failure: BackupArchive.RestoreFailure) -> String {
-        switch failure {
-        case .archiveUnreadable(let detail):
-            return String(localized: "Couldn't open the backup archive: \(detail)")
-        case .noDatabaseEntry:
-            return String(localized: "The backup archive doesn't contain a database file.")
-        case .notSQLite:
-            return String(localized: "That file isn't a NOOP backup. It doesn't look like a SQLite database.")
-        case .foreignBackup:
-            return String(localized: "This isn't a NOOP backup from this app. It's missing the migration bookkeeping a NOOP backup carries (it looks like an Android backup or another app's database), and restoring it would strand your store. To move your history across platforms, export the WHOOP-format CSV on the other device (Settings → Export data) and import that here, or import your original WHOOP / Apple Health export.")
-        case .damaged(let complaint):
-            return String(localized: "This backup file is damaged and can't be restored (SQLite reports: \(DatabaseIntegrity.readableComplaint(complaint))). Your current data was left untouched. Try an earlier backup file.")
-        case .contentDamaged:
-            return String(localized: "This backup file is damaged: its contents are no longer what was saved. Nothing was restored and your current data was left untouched. Try an earlier backup file.")
-        case .copyFailedKept(let detail):
-            return String(localized: "Import failed. Your existing data was kept. \(detail)")
-        case .postRestoreRolledBack(let complaint):
-            return String(localized: "Import failed its post-restore integrity check (SQLite reports: \(DatabaseIntegrity.readableComplaint(complaint))). Your previous data was rolled back automatically and is unchanged.")
-        case .postRestoreRemoved(let complaint):
-            return String(localized: "Import failed its post-restore integrity check (SQLite reports: \(DatabaseIntegrity.readableComplaint(complaint))). The damaged file was removed; there was no previous data to roll back.")
-        case .importFailed(let detail):
-            return String(localized: "Import failed: \(detail)")
+            return .failure(said(BackupProblemText.code(failure), restoring: true))
         }
     }
 

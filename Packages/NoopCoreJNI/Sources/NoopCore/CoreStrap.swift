@@ -28,7 +28,8 @@ enum CoreStrap {
                        handshakeOff: args["handshakeOff"] as? Bool ?? false,
                        pairingRefused: args["pairingRefused"] as? Bool ?? false,
                        historyAccess: (args["historyAccess"] as? String)
-                           .flatMap(StrapHistoryAccess.init(rawValue:)) ?? .open)
+                           .flatMap(StrapHistoryAccess.init(rawValue:)) ?? .open,
+                       radio: (args["radio"] as? String).flatMap(StrapRadioState.init(rawValue:)) ?? .unknown)
     }
 
     static func date(_ value: Any?) -> Date? {
@@ -49,6 +50,16 @@ enum CoreStrap {
             // `nowSec`, so the card and "No data from your strap since" stand on one clock.
             return wire(await TodayStateLine.strapReading(store: store, deviceId: ShadowSession.activeDeviceId,
                                                           facts: facts, now: now).warning)
+        case "strap.radioText":
+            // The iPhone's words for the same state (`StrapRadioText`); null when there is nothing to say.
+            guard let radio = (args["radio"] as? String).flatMap(StrapRadioState.init(rawValue:)),
+                  let host = (args["host"] as? String).flatMap(StrapRadioText.Host.init(rawValue:)),
+                  let words = StrapRadioText.words(radio, host: host) else { return "null" }
+            return CoreRead.json(words)
+        case "strap.syncProblem":
+            // The iPhone's words for a sync that brought nothing (`SyncProblemText`); null for an unknown case.
+            guard let problem = SyncProblemText.problem(args, now: Int(now.timeIntervalSince1970)) else { return "null" }
+            return CoreRead.json(["text": SyncProblemText.message(problem)])
         case "strap.historyAccess":
             // `StrapHistoryAccess`: one resolver for the pairing step, the Devices card and Today.
             return StrapHistoryAccess.assess(isWhoop5: args["isWhoop5"] as? Bool ?? false,

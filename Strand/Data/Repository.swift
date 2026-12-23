@@ -1479,6 +1479,10 @@ final class Repository: ObservableObject {
         }
     }
 
+    /// Called after every refresh, also one that found the days unchanged: a workout can be new while they are not. The
+    /// app looks then whether the morning or the workout summary is due (`ReportSummaryNotifier`).
+    var onRefreshed: (() -> Void)?
+
     private func runRefreshQueue() async {
         while pendingRefreshDays > 0 {
             activeRefreshDays = pendingRefreshDays
@@ -1486,6 +1490,7 @@ final class Repository: ObservableObject {
             pendingRefreshDays = 0
             pendingRefreshWaiters = []
             await performRefresh(days: activeRefreshDays)
+            onRefreshed?()
             let completed = activeRefreshWaiters
             activeRefreshWaiters = []
             activeRefreshDays = 0
@@ -4034,8 +4039,7 @@ final class Repository: ObservableObject {
         // (#2278).
         //
         // Import namespaces are deliberately excluded, see `deletableWorkoutNamespaces`: imported
-        // history is read-only here; an Apple Health or Health Connect session goes through
-        // `removeImportedWorkout`.
+        // history is read-only here; an imported session goes through `removeImportedWorkout`.
         //
         // Narrow by construction. The natural key is exact (`sport` plus a single `startTs`), so this
         // removes the row the wearer tapped and its copies in the strap namespaces, nothing else. An
@@ -4049,8 +4053,8 @@ final class Repository: ObservableObject {
         return deleted > 0
     }
 
-    /// Remove an imported Apple Health or Health Connect session from NOOP only (DX23876/noop#73): it stays in the
-    /// health store and no later import brings it back. False when the source cannot be removed from.
+    /// Remove an imported session from NOOP only (DX23876/noop#73): it stays in the health store, the Hevy account or
+    /// the file it came from, and no later import brings it back. False when the source cannot be removed from.
     @discardableResult
     func removeImportedWorkout(_ row: WorkoutRow) async -> Bool {
         guard let source = WorkoutSource.removableImport(row.source), let store = await ensureStore() else { return false }

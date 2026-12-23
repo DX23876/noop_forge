@@ -52,19 +52,17 @@ public enum LivelyMoments {
         public let yesterdayAnswer: Int?
     }
 
-    /// The morning moment, or nil. `previousAsleep` are the asleep minutes of the nights before this one.
-    public static func morning(latest: Night?, previousAsleep: [Double], answer: Int?, yesterdayAnswer: Int?,
+    /// The morning moment, or nil. `usualAsleep` is the wearer's usual night as the Sleep page states it
+    /// (`NightSummaryFacts.typicalAsleepMin`), nil while there are too few nights to know one.
+    public static func morning(latest: Night?, usualAsleep: Double?, answer: Int?, yesterdayAnswer: Int?,
                                now: Date, calendar: Calendar = .current) -> Morning? {
         guard let night = latest, night.asleepMinutes > 0 else { return nil }
         let age = now.timeIntervalSince(night.end)
         guard age >= 0, age <= freshHours * 3_600, calendar.isDate(night.end, inSameDayAs: now) else { return nil }
         var delta: Int?
-        let usable = previousAsleep.filter { $0 > 0 }
-        if usable.count >= 7 {
-            let sorted = usable.sorted()
-            let median = sorted.count % 2 == 1 ? sorted[sorted.count / 2]
-                : (sorted[sorted.count / 2 - 1] + sorted[sorted.count / 2]) / 2
-            let d = Int((night.asleepMinutes - median).rounded())
+        if let usualAsleep, usualAsleep > 0 {
+            // In the whole minutes the sentence prints, as the Last night card counts them (`SleepGlance`).
+            let d = Int(night.asleepMinutes.rounded()) - Int(usualAsleep.rounded())
             if abs(d) >= usualDeltaMinutes { delta = d }
         }
         return Morning(day: sleepDay(wakeDay: night.end, calendar: calendar),
@@ -209,8 +207,9 @@ public enum LivelyMoments {
         let today = dayKey(now, calendar: calendar)
         let yesterday = calendar.date(byAdding: .day, value: -1, to: now).map { dayKey($0, calendar: calendar) } ?? today
 
-        // The morning: the latest night's end, its asleep minutes from the wake day's row, the 14 nights before.
-        let from = StoreReader.localDayKey(now.addingTimeInterval(-16 * 86_400))
+        // The morning: the latest night's end, its asleep minutes from the wake day's row, and the usual night, read
+        // over the rows the Sleep page reads it over.
+        let from = StoreReader.localDayKey(now.addingTimeInterval(-Double(NightSummaryFacts.typicalNights + 30) * 86_400))
         let to = StoreReader.localDayKey(now.addingTimeInterval(86_400))
         let days = StoreReader.mergeDaily(imported: await reader.unionDailyMetrics(from: from, to: to),
                                           computed: await reader.unionComputedDailyMetrics(from: from, to: to))
@@ -221,12 +220,10 @@ public enum LivelyMoments {
             let end = Date(timeIntervalSince1970: TimeInterval(s.endTs))
             return asleep[dayKey(end, calendar: calendar)].map { Night(end: end, asleepMinutes: $0) }
         }
-        let wakeDay = night.map { dayKey($0.end, calendar: calendar) }
-        let previous = days.filter { d in wakeDay.map { d.day < $0 } ?? false }.suffix(14).compactMap(\.totalSleepMin)
         // The felt sleep of this night lives on the evening before the wake day, the one before on the day before.
         let evening = yesterday
         let eveningBefore = calendar.date(byAdding: .day, value: -2, to: now).map { dayKey($0, calendar: calendar) } ?? yesterday
-        let morning = morning(latest: night, previousAsleep: Array(previous),
+        let morning = morning(latest: night, usualAsleep: NightSummaryFacts.typicalAsleepMin(days),
                               answer: await sleepAnswer(store: store, day: evening, wakeDay: today),
                               yesterdayAnswer: await sleepAnswer(store: store, day: eveningBefore, wakeDay: yesterday),
                               now: now, calendar: calendar)

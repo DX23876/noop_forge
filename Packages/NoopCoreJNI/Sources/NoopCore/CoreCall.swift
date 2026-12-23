@@ -352,6 +352,7 @@ public enum CoreCall {
         case "import.file":
             guard let (store, _) = ShadowSession.storeAndPath else { return #"{"error":"noStore"}"# }
             return await CoreImport.run(kind: string("kind"), path: string("path"), deviceId: string("deviceId"), store: store)
+        case "import.problemText": return CoreImport.problemText(args)
         case "sql.query": return await CoreSql.query(args)
         case "sql.exec": return await CoreSql.exec(args)
         case "store.adoptRoom":
@@ -462,7 +463,9 @@ public enum CoreCall {
             // sections is a display question, and a trap inside the core would answer it by taking the
             // app down on the first tile that asks for its unit.
             return CoreRead.json(Dictionary(TileMeasures.keys.compactMap { key in
-                MetricCatalog.all.first { $0.key == key }.map { (key, $0.unit) }
+                MetricCatalog.all.first { $0.key == key }.map {
+                    (key, MeasureTileReading.clockKeys.contains(key) ? "h" : $0.unit)
+                }
             }, uniquingKeysWith: { first, _ in first }))
         case "tile.retiredAges":
             // Measures whose saved Today tile becomes the AgeLess card (Q32).

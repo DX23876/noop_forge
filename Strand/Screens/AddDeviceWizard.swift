@@ -1,5 +1,6 @@
 import SwiftUI
 import StrandDesign
+import StrandCore
 import WhoopStore
 import OuraProtocol
 
@@ -1131,7 +1132,7 @@ struct AddDeviceWizard: View {
             if type.isWhoop {
                 // Observe BLEManager directly so the list updates as `discoveredWhoops` grows. The
                 // subview holds the @ObservedObject; the wizard owns selection + scan lifecycle.
-                WhoopPickList(ble: model.ble) { strap in
+                WhoopPickList(ble: model.ble, radio: live.strapRadio) { strap in
                     pickedWhoop = strap
                     pickedStrap = nil
                     pickedMachine = nil
@@ -1599,14 +1600,17 @@ struct AddDeviceWizard: View {
 /// surfaces straps in `discoveredWhoops`. Pure UI — selection + scan lifecycle live in the wizard.
 private struct WhoopPickList: View {
     @ObservedObject var ble: BLEManager
+    let radio: StrapRadioState
     let onSelect: ((uuid: String, name: String, rssi: Int)) -> Void
     let onRescan: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            ScanStatusBar(searching: true, onRescan: onRescan)
+            ScanStatusBar(searching: !radio.isProblem, onRescan: onRescan)
             let found = ble.discoveredWhoops.sorted { $0.rssi > $1.rssi }
-            if found.isEmpty {
+            if radio.isProblem {
+                StrapRadioNotice(radio: radio)
+            } else if found.isEmpty {
                 SearchingCard(whoopHint: true)
             } else {
                 ForEach(found, id: \.uuid) { strap in

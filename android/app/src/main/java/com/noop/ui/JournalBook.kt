@@ -479,6 +479,8 @@ fun JournalDayCard(
     title: String? = null,
     /** One short line under the title, in place of the date. */
     subtitle: String? = null,
+    /** Entries the host asks itself, right beside this card: they count in the ring but are not asked again here. */
+    askedElsewhere: Set<String> = emptySet(),
 ) {
     var editing by remember { mutableStateOf<JournalEditTarget?>(null) }
     var catalogMode by remember { mutableStateOf<JournalCatalogMode?>(null) }
@@ -514,13 +516,14 @@ fun JournalDayCard(
             }
         }
         if (state.stacks.isNotEmpty()) JournalCard { StackRow(state, onEdit = { editingStack = it }, onNew = ::newStack) }
-        page.groups.forEach { group ->
+        val groups = page.groups.map { it to it.rows.filter { row -> row.id !in askedElsewhere } }.filter { it.second.isNotEmpty() }
+        groups.forEach { (group, rows) ->
             val tint = JournalTint.category(group.category)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 JournalOverline(group.name, JournalTint.symbol(group.category),
                     Modifier.padding(horizontal = 4.dp).padding(top = 8.dp),
                     symbolTint = JournalTint.menuSymbol(group.category))
-                Tiles(state, group.rows, tint, page) { editing = it }
+                Tiles(state, rows, tint, page) { editing = it }
             }
         }
         if (page.mostlySame.isNotEmpty()) {
@@ -1349,6 +1352,8 @@ object JournalMorning {
 @Composable
 fun JournalMorningSheet(onDismiss: () -> Unit) {
     val state = rememberJournalBookState()
+    // Last night's rating is asked above the page, so the page does not ask it a second time.
+    var sleepAskedAbove by remember { mutableStateOf(false) }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Palette.surfaceBase) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 32.dp)) {
@@ -1359,9 +1364,10 @@ fun JournalMorningSheet(onDismiss: () -> Unit) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(top = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 // Last night's span and the sleep rating from the 13.1 "Last night" sheet: the morning keeps one sheet.
-                com.noop.ui.forge.ForgeLastNightHeader()
+                com.noop.ui.forge.ForgeLastNightHeader(onShown = { sleepAskedAbove = true }, onSaved = { state.load(state.day) })
                 JournalDayCard(state, dayOffset = 1, onDayOffset = {}, fixedDay = true,
-                    title = stringResource(R.string.jb_how_was_yesterday), subtitle = stringResource(R.string.jb_morning_lead))
+                    title = stringResource(R.string.jb_how_was_yesterday), subtitle = stringResource(R.string.jb_morning_lead),
+                    askedElsewhere = if (sleepAskedAbove) setOf(CoreJournal.SLEEP_SCALE) else emptySet())
             }
             com.noop.ui.forge.ForgeUndoBarHost(state.undo)
         }

@@ -325,19 +325,29 @@ internal fun RaceShoesPage(onClose: () -> Unit) {
     var form by remember { mutableStateOf<JSONObject?>(null) }
     var open by remember { mutableStateOf<String?>(null) }
     var deleting by remember { mutableStateOf<String?>(null) }
-    fun show(out: JSONObject?) { form = out?.optJSONObject("form"); open = out?.str("open") }
+    var failed by remember { mutableStateOf(false) }
+    // An answer without a form leaves the page as it was and says so.
+    fun show(out: JSONObject?) {
+        val next = out?.optJSONObject("form")
+        failed = next == null
+        if (next != null) { form = next; open = out?.str("open") }
+    }
     fun answer(field: String, value: String) {
         scope.launch { turn.withLock {
             show(CoreRace.call(context, "shoesSet", JSONObject().put("field", field).put("value", value).put("open", open ?: JSONObject.NULL)))
         } }
     }
-    LaunchedEffect(Unit) { show(CoreRace.call(context, "shoes")) }
+    suspend fun read() = turn.withLock { failed = false; show(CoreRace.call(context, "shoes")) }
+    LaunchedEffect(Unit) { read() }
     val focus = LocalFocusManager.current
     // A name still being typed is sent before the page goes.
     RacePlainPage({ focus.clearFocus(); scope.launch { turn.withLock { }; onClose() } }) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).imePadding().padding(16.dp)) {
-            form?.let { f -> RaceForm(f) { field, value -> if (field.startsWith("delete.")) deleting = field else answer(field, value) } }
-                ?: ForgeLinesLoading(lines = 4)
+            val f = form
+            if (failed && f != null) Box(Modifier.padding(bottom = 12.dp)) { com.noop.ui.forge.StrengthNotSaved() }
+            if (f != null) RaceForm(f) { field, value -> if (field.startsWith("delete.")) deleting = field else answer(field, value) }
+            else if (failed) RaceReadFailed { scope.launch { read() } }
+            else ForgeLinesLoading(lines = 4)
         }
     }
     deleting?.let { field ->
@@ -362,10 +372,15 @@ internal fun RaceSweatPage(onClose: () -> Unit) {
             CoreRace.call(context, op, args.apply { model?.optJSONObject("sweat")?.let { put("sweat", it) } })?.let(then) ?: failed()
         } }
     }
-    LaunchedEffect(Unit) { model = CoreRace.call(context, "sweat") }
+    var failed by remember { mutableStateOf(false) }
+    suspend fun read() { failed = false; model = CoreRace.call(context, "sweat"); failed = model?.optJSONObject("form") == null }
+    LaunchedEffect(Unit) { read() }
     RacePlainPage(onClose) {
         val form = model?.optJSONObject("form")
-        if (form == null) { Box(Modifier.padding(16.dp)) { ForgeLinesLoading(lines = 4) }; return@RacePlainPage }
+        if (form == null) {
+            Box(Modifier.padding(16.dp)) { if (failed) RaceReadFailed { scope.launch { read() } } else ForgeLinesLoading(lines = 4) }
+            return@RacePlainPage
+        }
         form.optJSONObject("preview")?.let { RacePreviewStrip(it) }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             error?.let { Text(it, style = Forge.type.body, color = ForgeTokens.Color.systemRed.resolve()) }
@@ -388,6 +403,15 @@ internal fun RaceSweatPage(onClose: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+/** The core gave no page: says so and offers another try. */
+@Composable
+private fun RaceReadFailed(onRetry: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(StudioText.t("That could not be read. Try again."), style = Forge.type.body, color = Forge.colors.text)
+        TextButton(onRetry) { Text(StudioText.t("Try again"), color = builderAccent()) }
     }
 }
 

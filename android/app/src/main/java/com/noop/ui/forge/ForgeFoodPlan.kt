@@ -657,7 +657,8 @@ internal fun DietPlanLine(plan: CoreDietPlan.Plan?, resolved: CoreDietPlan.Resol
 internal fun ForgeDietPlanPage(plan: CoreDietPlan.Plan, resolved: CoreDietPlan.Resolved?, week: CoreDietPlan.Outcome?, weekApplied: Boolean,
                                planDay: CoreDietPlan.PlanDay? = null, advice: CoreDietPlan.AdviceReport? = null,
                                onAdvice: (CoreDietPlan.Advice) -> Unit = {}, onAdviceDismiss: (CoreDietPlan.Advice) -> Unit = {},
-                               onBack: () -> Unit, onEdit: () -> Unit, onEnd: () -> Unit, onPlanChange: (CoreDietPlan.Plan) -> Unit,
+                               onBack: () -> Unit, onEdit: () -> Unit, onEnd: (keepGoal: Boolean) -> Unit,
+                               onPlanChange: (CoreDietPlan.Plan) -> Unit,
                                onWeekAccept: () -> Unit, onWeekDecline: () -> Unit,
                                change: CoreDietPlan.Change? = null, onChangeApply: (CoreDietPlan.Plan) -> Unit = {},
                                onChangeDismiss: () -> Unit = {}, onAskCoach: (() -> Unit)? = null) {
@@ -753,7 +754,23 @@ internal fun ForgeDietPlanPage(plan: CoreDietPlan.Plan, resolved: CoreDietPlan.R
         CheckRow(stringResource(R.string.diet_hide_numbers), plan.hideNumbers) { onPlanChange(plan.copy(hideNumbers = !plan.hideNumbers)) }
         Box(Modifier.fillMaxWidth().clip(CircleShape).background(colors.accent).clickable(role = Role.Button, onClick = onEdit).padding(14.dp),
             contentAlignment = Alignment.Center) { Text(stringResource(R.string.diet_change_plan), style = Forge.type.headline, color = colors.onAccent) }
-        TextButton(onClick = onEnd, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.diet_end_plan), color = colors.effort) }
+        var ending by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+        TextButton(onClick = { ending = true }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.diet_end_plan), color = colors.effort)
+        }
+        // As iOS's end dialog: the plan's average day can stay as the wearer's own goal, or the goals from before act again.
+        if (ending) androidx.compose.material3.AlertDialog(onDismissRequest = { ending = false },
+            title = { Text(stringResource(R.string.diet_end_question)) },
+            text = { Text(stringResource(R.string.diet_end_message)) },
+            confirmButton = {
+                Column(horizontalAlignment = Alignment.End) {
+                    TextButton(onClick = { ending = false; onEnd(true) }) { Text(stringResource(R.string.diet_end_keep)) }
+                    TextButton(onClick = { ending = false; onEnd(false) }) {
+                        Text(stringResource(R.string.diet_end_back), color = colors.effort)
+                    }
+                    TextButton(onClick = { ending = false }) { Text(stringResource(R.string.forge_cancel)) }
+                }
+            })
     }
 }
 

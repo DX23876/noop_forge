@@ -12,7 +12,7 @@ enum FitnessWidgetLink: Equatable {
     case healthTab
 
     /// `noop://sleep`, `noop://metric/<catalog key>`, `noop://weight`, `noop://workouts`,
-    /// `noop://trainingLoad`, `noop://health`. Any other host is not a fitness widget's and returns nil.
+    /// `noop://trainingLoad`, `noop://health`, `noop://heart`, `noop://stress`. Any other host is not a fitness widget's and returns nil.
     init?(url: URL) {
         switch url.host {
         case "sleep": self = .sleep
@@ -24,6 +24,8 @@ enum FitnessWidgetLink: Equatable {
         case "workouts": self = .detail(.workouts)
         case "trainingLoad": self = .detail(.trainingLoad)
         case "health": self = .healthTab
+        case "heart": self = .detail(.fullDayChart)
+        case "stress": self = .detail(.stress)
         default: return nil
         }
     }
