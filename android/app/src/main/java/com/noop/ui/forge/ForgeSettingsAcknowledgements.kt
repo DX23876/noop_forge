@@ -75,6 +75,12 @@ internal fun AcknowledgementsPage(onBack: () -> Unit) {
                 if (i > 0) RowDivider()
                 CreditEntry(item.title, item.detail, item.link, ::open)
             }
+            c.themes.forEach { credit ->
+                RowDivider()
+                CreditEntry(credit.theme,
+                            stringResource(R.string.fsp6_ack_theme_based_on, credit.theme, credit.project, credit.handle),
+                            credit.link, ::open)
+            }
             provider?.let { source ->
                 RowDivider()
                 CreditEntry(source.attribution, stringResource(R.string.forge_provider_acknowledgements_detail),

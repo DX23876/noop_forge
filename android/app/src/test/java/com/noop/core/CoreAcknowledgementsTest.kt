@@ -14,6 +14,7 @@ class CoreAcknowledgementsTest {
                          "resource":"GRDB-LICENSE","fileLabel":"MIT · GRDB-LICENSE.txt"}],
             "media":{"title":"Exercise media","detail":"Not licensed."},
             "contributors":[{"handle":"@someone","work":"A fix"}],
+            "themes":[{"theme":"Glow","project":"Other","handle":"@author","link":"https://example.org/t","licenseName":"MIT"}],
             "attributionUrl":"https://example.org/ATTRIBUTION.md"}""")
         val credits = CoreAcknowledgements.parse(json)
         assertEquals("MuscleMap body geometry", credits.content.single().title)
@@ -23,5 +24,13 @@ class CoreAcknowledgementsTest {
         assertNull(credits.media.link)
         assertEquals("@someone", credits.contributors.single().handle)
         assertEquals("https://example.org/ATTRIBUTION.md", credits.attributionUrl)
+        assertEquals("Glow", credits.themes.single().theme)
+        assertEquals("@author", credits.themes.single().handle)
+    }
+
+    @Test fun anOlderCoreWithoutThemesParsesToNone() {
+        val json = JSONObject("""{"content":[],"licenses":[],"media":{"title":"M","detail":"D"},
+            "contributors":[],"attributionUrl":"https://example.org/A"}""")
+        assertEquals(emptyList<CoreAcknowledgements.ThemeCredit>(), CoreAcknowledgements.parse(json).themes)
     }
 }

@@ -112,3 +112,11 @@ titles, Instrument Sans for interface text, Instrument Serif for editorial text;
 - **Washes.** The per-tab washes and Energy's are theme data (`washes`, optional, derived from the colours when
   missing); the six bundled themes carry the earlier values. Android draws no page wash; the data rides along.
 
+
+## Theme
+
+**Release note draft** (for the release that ships the theme engine; the credit decided in point 7):
+
+> **Themes.** Settings › Appearance gets themes, and the first one is Lumen: always dark, with its own colours, fonts
+> and rings. The Lumen look is based on Aura by @gdorgian (PolyForm Noncommercial 1.0.0); its fonts and the 72 other
+> bundled theme fonts are under the SIL Open Font License 1.1. Thanks to @gdorgian.

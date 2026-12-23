@@ -12,10 +12,14 @@ enum CoreAcknowledgements {
             let licenseName: String; let resource: String; let fileLabel: String
         }
         struct Person: Encodable, Equatable { let handle: String; let work: String }
+        struct Theme: Encodable, Equatable {
+            let theme: String; let project: String; let handle: String; let link: String; let licenseName: String
+        }
         let content: [Entry]
         let licenses: [License]
         let media: Entry
         let contributors: [Person]
+        let themes: [Theme]
         let attributionUrl: String
     }
 
@@ -31,6 +35,9 @@ enum CoreAcknowledgements {
             },
             media: entry(Acknowledgements.mediaEntry),
             contributors: Acknowledgements.contributors.map { .init(handle: $0.handle, work: $0.work) },
+            themes: Acknowledgements.themeCredits.map {
+                .init(theme: $0.theme, project: $0.project, handle: $0.handle, link: $0.link, licenseName: $0.licenseName)
+            },
             attributionUrl: Acknowledgements.attributionURL)
     }
 

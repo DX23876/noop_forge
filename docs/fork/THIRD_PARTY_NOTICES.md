@@ -18,6 +18,21 @@ For every installed pack NOOP records the source URL, attribution, rights holder
 
 The Alps day-cycle set (`alps1`...`alps10` in `Strand/Resources/Assets.xcassets` and `StrandiOS/Resources/Assets.xcassets`) is ten AI-generated images of one imaginary Alpine lake scene, lit for ten times of day, produced with ChatGPT image generation from a text prompt by the fork's owner. It contains no photograph, no third-party artwork and no real place, and it is not derived from any source image. The Coast set (`coast1`...`coast10`) is made the same way: ten AI-generated images of one imaginary dune path to the sea, lit for ten times of day. The painted meadow set (`scene1`...`scene10`) predates it and is unchanged.
 
+## Theme fonts and the Lumen look
+
+The app bundles 75 font families for its themes, all under the SIL Open Font License 1.1, from
+[google/fonts](https://github.com/google/fonts) at commit `ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9`. Each family keeps
+its `OFL.txt` in its own directory under `Packages/StrandDesign/Sources/StrandDesign/Resources/Fonts/Bundled`, and
+`manifest.json` there records the SHA-256 of every file. Families with a Reserved Font Name (Lexend, Readex Pro,
+Quicksand, Comfortaa, Varela Round, Maven Pro, Source Sans 3, IBM Plex Sans, IBM Plex Mono, Lora, Libre Baskerville,
+Bitter, Playfair Display, DM Serif Display; see `docs/fork/design/theme-fonts-shortlist.md`) ship unmodified, never
+subset or renamed. The fonts are bundled in the app (both platforms) and are not a separate download.
+
+The Lumen theme's look (colour values, type pairing with Outfit, Instrument Sans and Instrument Serif, and spacing) is
+based on [Aura](https://github.com/gdorgian/aura) by [@gdorgian](https://github.com/gdorgian), PolyForm Noncommercial
+1.0.0, used as a visual specification only; no source code was copied. Aura's licence notice is passed on in
+[ATTRIBUTION.md](../../ATTRIBUTION.md), and Settings › About › Acknowledgements shows the credit on iOS and Android.
+
 ## Shared media integrity dependency
 
 The shared media installer uses Swift Crypto 4.5.2 (Apache-2.0), pinned in `StrandCore/Package.swift`.

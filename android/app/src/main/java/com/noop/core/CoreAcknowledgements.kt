@@ -18,11 +18,15 @@ object CoreAcknowledgements {
     /** A person or project whose work the fork adopted. */
     data class Person(val handle: String, val work: String)
 
+    /** A theme whose look follows another project's design; the screen puts the names into its own sentence. */
+    data class ThemeCredit(val theme: String, val project: String, val handle: String, val link: String, val licenseName: String)
+
     data class Credits(
         val content: List<Entry>,
         val licenses: List<License>,
         val media: Entry,
         val contributors: List<Person>,
+        val themes: List<ThemeCredit>,
         val attributionUrl: String,
     )
 
@@ -43,6 +47,14 @@ object CoreAcknowledgements {
             },
             media = entry(root.getJSONObject("media")),
             contributors = list("contributors") { Person(it.getString("handle"), it.getString("work")) },
+            themes = root.optJSONArray("themes")?.let { rows ->
+                (0 until rows.length()).map { i ->
+                    rows.getJSONObject(i).let {
+                        ThemeCredit(it.getString("theme"), it.getString("project"), it.getString("handle"),
+                                    it.getString("link"), it.getString("licenseName"))
+                    }
+                }
+            } ?: emptyList(),
             attributionUrl = root.getString("attributionUrl"),
         )
     }

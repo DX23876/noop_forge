@@ -7648,6 +7648,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="fsp6_ack_detail">Conteúdo de terceiros que a NOOP utiliza ao abrigo da sua própria licença.</string>
     <string name="fsp6_ack_adopted_intro">O NOOP Forge baseia-se no NOOP de ryanbr e nos seus contribuidores. As correções e funções destas pessoas foram integradas diretamente no NOOP Forge, a partir dos seus próprios forks ou pull requests. O ATTRIBUTION.md indica as fontes.</string>
     <string name="fsp6_ack_adopted_header">Pessoas cujo trabalho o NOOP Forge adotou</string>
+    <string name="fsp6_ack_theme_based_on">O aspeto de %1$s baseia-se em %2$s de %3$s.</string>
     <string name="fsp6_ack_unavailable">Não foi possível carregar os créditos.</string>
     <string name="fsp6_ack_licence_missing">O texto da licença não está disponível nesta versão.</string>
     <string name="fsp6_help_tc_blurb">Ative um teste para detetar o que está errado, utilize a bracelete e toque em «Reportar um erro com o meu registo». O teu registo de bracelete, recalibração, exportação programada e sondas experimentais também estão aqui.</string>

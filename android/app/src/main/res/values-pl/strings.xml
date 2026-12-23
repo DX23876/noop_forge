@@ -7686,6 +7686,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="fsp6_ack_detail">Treści innych firm, z których NOOP korzysta na podstawie ich własnej licencji.</string>
     <string name="fsp6_ack_adopted_intro">NOOP Forge opiera się na NOOP autorstwa ryanbr i jego współtwórców. Poprawki i funkcje tych osób trafiły do NOOP Forge bezpośrednio, z ich własnych forków lub pull requestów. Źródła są wymienione w ATTRIBUTION.md.</string>
     <string name="fsp6_ack_adopted_header">Osoby, których pracę przejął NOOP Forge</string>
+    <string name="fsp6_ack_theme_based_on">Wygląd %1$s opiera się na %2$s autorstwa %3$s.</string>
     <string name="fsp6_ack_unavailable">Nie udało się wczytać podziękowań.</string>
     <string name="fsp6_ack_licence_missing">Tekst licencji nie jest dostępny w tej wersji.</string>
     <string name="fsp6_help_tc_blurb">Włącz test na to, co jest nie tak, załóż pasek, a następnie dotknij „Zgłoś błąd w moim logu”. Twój dziennik paska, ponowna kalibracja, zaplanowany eksport i sondy eksperymentalne również znajdują się tutaj.</string>

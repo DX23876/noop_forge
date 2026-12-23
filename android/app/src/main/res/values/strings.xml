@@ -7682,6 +7682,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="fsp6_ack_detail">Third-party content NOOP uses under its own licence.</string>
     <string name="fsp6_ack_adopted_intro">NOOP Forge builds on NOOP by ryanbr and its contributors. These people\'s fixes and features were taken into NOOP Forge directly, from their own forks or their pull requests. ATTRIBUTION.md lists the sources.</string>
     <string name="fsp6_ack_adopted_header">People whose work NOOP Forge adopted</string>
+    <string name="fsp6_ack_theme_based_on">The %1$s look is based on %2$s by %3$s.</string>
     <string name="fsp6_ack_unavailable">The credits could not be loaded.</string>
     <string name="fsp6_ack_licence_missing">The licence text is not available in this build.</string>
     <string name="fsp6_help_tc_blurb">Turn on a test for the thing that\'s wrong, wear the strap, then tap “Report a bug with my log”. Your strap log, recalibrate, scheduled export and experimental probes all live here too.</string>

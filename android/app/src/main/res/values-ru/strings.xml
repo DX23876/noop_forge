@@ -7680,6 +7680,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="fsp6_ack_detail">Сторонний контент, который NOOP использует на условиях его собственной лицензии.</string>
     <string name="fsp6_ack_adopted_intro">NOOP Forge основан на NOOP от ryanbr и его участников. Исправления и функции этих людей перенесены в NOOP Forge напрямую — из их собственных форков или пул-реквестов. Источники перечислены в ATTRIBUTION.md.</string>
     <string name="fsp6_ack_adopted_header">Люди, чью работу перенял NOOP Forge</string>
+    <string name="fsp6_ack_theme_based_on">Оформление %1$s основано на %2$s, автор %3$s.</string>
     <string name="fsp6_ack_unavailable">Не удалось загрузить список благодарностей.</string>
     <string name="fsp6_ack_licence_missing">Текст лицензии недоступен в этой сборке.</string>
     <string name="fsp6_help_tc_blurb">Включите тест для проблемы, наденьте браслет, затем нажмите «Сообщить об ошибке, приложив журнал». Здесь же находятся журнал браслета, повторная калибровка, запланированный экспорт и экспериментальные пробы.</string>

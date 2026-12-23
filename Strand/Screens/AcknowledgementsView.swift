@@ -19,6 +19,11 @@ struct AcknowledgementsView: View {
                 ForEach(Acknowledgements.contentEntries, id: \.title) { item in
                     entry(title: item.title, detail: item.detail, link: item.link)
                 }
+                ForEach(Acknowledgements.themeCredits, id: \.theme) { credit in
+                    entry(title: credit.theme,
+                          detail: String(localized: "The \(credit.theme) look is based on \(credit.project) by \(credit.handle)."),
+                          link: credit.link)
+                }
                 entry(title: ExerciseDBProviderClient.defaultAttribution,
                       detail: String(localized: "Optional exercise metadata. Provider terms apply; media downloads are separate."),
                       link: ExerciseDBProviderClient.defaultDocumentation)

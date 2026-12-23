@@ -45,6 +45,27 @@ public enum Acknowledgements {
         public var fileLabel: String { licenseName + " · " + resource + ".txt" }
     }
 
+    /// A theme whose look follows another project's design: the theme's name, the project, its author's handle,
+    /// a link and the project's licence. Names are not translated; each screen puts them into its own localised
+    /// sentence ("The <theme> look is based on <project> by <handle>.").
+    public struct ThemeCredit: Equatable, Sendable {
+        public let theme: String
+        public let project: String
+        public let handle: String
+        public let link: String
+        public let licenseName: String
+        public init(theme: String, project: String, handle: String, link: String, licenseName: String) {
+            self.theme = theme; self.project = project; self.handle = handle
+            self.link = link; self.licenseName = licenseName
+        }
+    }
+
+    /// The themes whose look is credited to another project, as `ATTRIBUTION.md` lists them.
+    public static let themeCredits: [ThemeCredit] = [
+        ThemeCredit(theme: "Lumen", project: "Aura", handle: "@gdorgian", link: "https://github.com/gdorgian/aura",
+                    licenseName: "PolyForm Noncommercial 1.0.0"),
+    ]
+
     /// Where the full list of adopted work, with sources, is kept.
     public static let attributionURL = "https://github.com/DX23876/noop_forge/blob/main/ATTRIBUTION.md"
 

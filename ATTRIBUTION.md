@@ -224,6 +224,27 @@ react-native-body-highlighter) and the ExerciseDB exercise data in
 llama.cpp and the nomic embedding model in [NOTICE](NOTICE). The app's Acknowledgements screen also lists
 the people above.
 
+## The Lumen theme: look based on Aura by @gdorgian
+
+The Lumen theme follows the look of [Aura](https://github.com/gdorgian/aura) by
+[@gdorgian](https://github.com/gdorgian), version 12.2.4, licensed under the
+[PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0). What NOOP Forge
+took is a visual specification: colour values, the pairing of typefaces and the spacing. No source code was copied;
+the theme is NOOP Forge's own theme engine filled with those values (`docs/fork/design/THEME_ENGINE_PLAN.md`).
+
+Aura's licence notice, which the PolyForm licence asks to pass on:
+
+> Required Notice: Copyright 2026 NoopApp
+
+Aura names three font families, all under the SIL Open Font License 1.1: **Outfit**, **Instrument Sans** and
+**Instrument Serif**. NOOP Forge ships them, with 72 more, as 75 theme font families, every one under SIL OFL 1.1 and
+each with its `OFL.txt` beside it in `Packages/StrandDesign/Sources/StrandDesign/Resources/Fonts/Bundled`
+(`manifest.json` there pins the source commit of github.com/google/fonts and a SHA-256 per file). Families whose
+licence reserves a font name (listed in `docs/fork/design/theme-fonts-shortlist.md`) are bundled unmodified, not
+subset or renamed, as the OFL requires for a reserved name.
+
+The app's Acknowledgements screen says the same on iOS and Android: "The Lumen look is based on Aura by @gdorgian."
+
 ## Other
 - **GRDB.swift** (`groue/GRDB.swift`) — SQLite persistence (via Swift Package Manager).
 - **MarkdownUI** (`gonzalezreal/swift-markdown-ui`) — renders the AI Coach's Markdown

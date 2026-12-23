@@ -7617,6 +7617,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="fsp6_ack_detail">Inhalte Dritter, die NOOP unter deren eigener Lizenz verwendet.</string>
     <string name="fsp6_ack_adopted_intro">NOOP Forge baut auf NOOP von ryanbr und dessen Mitwirkenden auf. Die Fehlerbehebungen und Funktionen dieser Menschen hat NOOP Forge direkt übernommen, aus ihren eigenen Forks oder ihren Pull Requests. Die Quellen stehen in ATTRIBUTION.md.</string>
     <string name="fsp6_ack_adopted_header">Menschen, deren Arbeit NOOP Forge übernommen hat</string>
+    <string name="fsp6_ack_theme_based_on">Das Aussehen von %1$s beruht auf %2$s von %3$s.</string>
     <string name="fsp6_ack_unavailable">Die Danksagungen konnten nicht geladen werden.</string>
     <string name="fsp6_ack_licence_missing">Der Lizenztext ist in diesem Build nicht enthalten.</string>
     <string name="fsp6_help_tc_blurb">Schalte einen Test für das ein, was nicht stimmt, trage den Strap und tippe dann auf „Fehler mit meinem Log melden“. Dein Strap-Log, Neukalibrierung, geplanter Export und experimentelle Sonden leben auch hier.</string>

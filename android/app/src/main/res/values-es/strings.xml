@@ -7656,6 +7656,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="fsp6_ack_detail">Contenido de terceros que NOOP utiliza bajo su propia licencia.</string>
     <string name="fsp6_ack_adopted_intro">NOOP Forge se basa en NOOP de ryanbr y sus colaboradores. Las correcciones y funciones de estas personas se incorporaron directamente a NOOP Forge, desde sus propios forks o sus pull requests. ATTRIBUTION.md indica las fuentes.</string>
     <string name="fsp6_ack_adopted_header">Personas cuyo trabajo ha adoptado NOOP Forge</string>
+    <string name="fsp6_ack_theme_based_on">El aspecto de %1$s se basa en %2$s de %3$s.</string>
     <string name="fsp6_ack_unavailable">No se pudieron cargar los créditos.</string>
     <string name="fsp6_ack_licence_missing">El texto de la licencia no está disponible en esta versión.</string>
     <string name="fsp6_help_tc_blurb">Activa una prueba para lo que va mal, ponte la pulsera y luego toca «Reportar un error con mi registro». El registro de tu pulsera, la recalibración, la exportación programada y las sondas experimentales también viven aquí.</string>

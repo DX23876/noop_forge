@@ -968552,6 +968552,64 @@
           }
         }
       }
+    },
+    "The %@ look is based on %@ by %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Aussehen von %1$@ beruht auf %2$@ von %3$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El aspecto de %1$@ se basa en %2$@ de %3$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’apparence de %1$@ est basée sur %2$@ de %3$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’aspetto di %1$@ si basa su %2$@ di %3$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wygląd %1$@ opiera się na %2$@ autorstwa %3$@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O aspeto de %1$@ baseia-se em %2$@ de %3$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оформление %1$@ основано на %2$@, автор %3$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 的外观基于 %3$@ 的 %2$@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 的外觀基於 %3$@ 的 %2$@。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -12,6 +12,25 @@ final class CoreAcknowledgementsTests: XCTestCase {
         XCTAssertEqual((object["licenses"] as? [[String: Any]])?.count, 5)
         XCTAssertEqual((object["content"] as? [[String: Any]])?.count, 3)
         XCTAssertEqual(object["attributionUrl"] as? String, Acknowledgements.attributionURL)
+        let themes = try XCTUnwrap(object["themes"] as? [[String: Any]])
+        XCTAssertEqual(themes.count, Acknowledgements.themeCredits.count)
+        XCTAssertEqual(themes.first?["theme"] as? String, "Lumen")
+        XCTAssertEqual(themes.first?["handle"] as? String, "@gdorgian")
+    }
+
+    func testEveryThemeCreditLinksItsSourceAndIsInTheAttribution() throws {
+        for credit in Acknowledgements.themeCredits {
+            XCTAssertTrue(credit.link.hasPrefix("https://"))
+            XCTAssertTrue(credit.handle.hasPrefix("@"))
+        }
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0..<5 { root.deleteLastPathComponent() }
+        guard let text = try? String(contentsOf: root.appendingPathComponent("ATTRIBUTION.md"), encoding: .utf8) else {
+            throw XCTSkip("ATTRIBUTION.md is not beside the package in this checkout")
+        }
+        for credit in Acknowledgements.themeCredits {
+            XCTAssertTrue(text.contains(credit.link), "\(credit.theme) has no source in ATTRIBUTION.md")
+        }
     }
 
     func testTheWireCarriesEveryContributorInOrder() throws {

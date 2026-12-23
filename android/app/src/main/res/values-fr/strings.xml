@@ -7655,6 +7655,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="fsp6_ack_detail">Contenu tiers que NOOP utilise sous sa propre licence.</string>
     <string name="fsp6_ack_adopted_intro">NOOP Forge s\'appuie sur NOOP de ryanbr et ses contributeurs. Les correctifs et fonctions de ces personnes ont été repris directement dans NOOP Forge, depuis leurs propres forks ou leurs pull requests. ATTRIBUTION.md indique les sources.</string>
     <string name="fsp6_ack_adopted_header">Les personnes dont NOOP Forge a repris le travail</string>
+    <string name="fsp6_ack_theme_based_on">L’apparence de %1$s est basée sur %2$s de %3$s.</string>
     <string name="fsp6_ack_unavailable">Les remerciements n\'ont pas pu être chargés.</string>
     <string name="fsp6_ack_licence_missing">Le texte de la licence n\'est pas disponible dans cette version.</string>
     <string name="fsp6_help_tc_blurb">Activez un test pour ce qui ne va pas, portez le bracelet, puis touchez « Signaler un bug avec mon journal ». Le journal de votre bracelet, le recalibrage, l\'export programmé et les sondes expérimentales se trouvent aussi ici.</string>
