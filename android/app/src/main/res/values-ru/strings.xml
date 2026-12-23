@@ -6403,6 +6403,10 @@
     <string name="body_weekly_note">Обхваты меняются медленно и измеряются с погрешностью. Раз в неделю — тот ритм, при котором реальное изменение превышает разброс самой ленты.</string>
     <string name="body_daily">Ежедневное взвешивание</string>
     <string name="body_reminder_denied">Уведомления для NOOP отключены в настройках системы, поэтому напоминание никогда бы не пришло. Ничего не запланировано.</string>
+    <string name="notif_off_title">Уведомления отключены</string>
+    <string name="notif_off_line">Уведомления NOOP отключены в настройках системы, поэтому эти оповещения не могут появиться.</string>
+    <string name="notif_off_why">Разрешите уведомления NOOP в настройках системы, чтобы это могло до вас дойти.</string>
+    <string name="notif_off_open">Открыть настройки</string>
     <string name="body_reminder_measure_title">День измерения</string>
     <string name="body_reminder_measure_body">Та же лента, те же точки, то же время суток — именно это постоянство делает тренд читаемым.</string>
     <string name="body_reminder_weigh_title">Взвешивание</string>

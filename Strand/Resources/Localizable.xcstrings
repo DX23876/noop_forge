@@ -954464,6 +954464,124 @@
           }
         }
       }
+    },
+    "Notifications for NOOP are off in your system settings, so these alerts cannot appear." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benachrichtigungen für NOOP sind in den Systemeinstellungen aus, deshalb können diese Hinweise nicht erscheinen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones de NOOP están desactivadas en los ajustes del sistema, así que estos avisos no pueden aparecer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les notifications de NOOP sont désactivées dans les réglages du système, ces alertes ne peuvent donc pas apparaître."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le notifiche di NOOP sono disattivate nelle impostazioni di sistema, quindi questi avvisi non possono comparire."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiadomienia NOOP są wyłączone w ustawieniach systemu, więc te alerty nie mogą się pojawić."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As notificações do NOOP estão desativadas nas definições do sistema, por isso estes alertas não podem aparecer."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уведомления NOOP отключены в настройках системы, поэтому эти оповещения не могут появиться."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 的通知已在系统设置中关闭，因此这些提醒无法显示。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 的通知已在系統設定中關閉，因此這些提醒無法顯示。"
+          }
+        }
+      }
+    },
+    "Allow notifications for NOOP in the system settings, so this can reach you." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube NOOP in den Systemeinstellungen Benachrichtigungen, damit dich das erreichen kann."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite las notificaciones de NOOP en los ajustes del sistema para que esto pueda llegarte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez les notifications de NOOP dans les réglages du système pour que ceci puisse vous parvenir."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti le notifiche di NOOP nelle impostazioni di sistema, così questo può raggiungerti."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwól na powiadomienia NOOP w ustawieniach systemu, aby to mogło do Ciebie dotrzeć."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permita as notificações do NOOP nas definições do sistema, para que isto lhe possa chegar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешите уведомления NOOP в настройках системы, чтобы это могло до вас дойти."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在系统设置中允许 NOOP 发送通知，这样你才能收到。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在系統設定中允許 NOOP 傳送通知，這樣你才能收到。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

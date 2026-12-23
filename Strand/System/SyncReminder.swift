@@ -35,11 +35,6 @@ enum SyncReminder {
         }
     }
 
-    /// Asked when the switch is turned on, the way every other notification switch asks.
-    static func requestAuthorization() {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) { _, _ in }
-    }
-
     /// NOOP is on screen: a reminder already delivered describes a gap that is over.
     static func clearDelivered() {
         UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [SyncReminderPolicy.identifier])

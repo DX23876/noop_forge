@@ -31,10 +31,6 @@ enum TrainingLoadNotifier {
         }
     }
 
-    static func requestAuthorization() {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
-    }
-
     /// Runs the policy for each lane of a freshly read context. The episode state is tracked even while the
     /// alert is off, so turning it on during a high week does not post for a week already under way.
     static func onLoadContext(_ context: ReadinessLoadContext?, enabled: Bool) {

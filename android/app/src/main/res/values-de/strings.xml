@@ -6376,6 +6376,10 @@
     <string name="body_weekly_note">Umfänge ändern sich langsam und werden fehlerbehaftet gemessen. Wöchentlich ist der Takt, in dem eine echte Veränderung die Streuung des Maßbands überholt.</string>
     <string name="body_daily">Tägliches Wiegen</string>
     <string name="body_reminder_denied">Mitteilungen sind für NOOP in den Systemeinstellungen deaktiviert, eine Erinnerung käme also nie an. Es wurde nichts geplant.</string>
+    <string name="notif_off_title">Benachrichtigungen sind deaktiviert</string>
+    <string name="notif_off_line">Benachrichtigungen für NOOP sind in den Systemeinstellungen aus, deshalb können diese Hinweise nicht erscheinen.</string>
+    <string name="notif_off_why">Erlaube NOOP in den Systemeinstellungen Benachrichtigungen, damit dich das erreichen kann.</string>
+    <string name="notif_off_open">Einstellungen öffnen</string>
     <string name="body_reminder_measure_title">Messtag</string>
     <string name="body_reminder_measure_body">Gleiches Band, gleiche Stellen, gleiche Tageszeit — erst diese Beständigkeit macht den Verlauf lesbar.</string>
     <string name="body_reminder_weigh_title">Gewichtsmessung</string>

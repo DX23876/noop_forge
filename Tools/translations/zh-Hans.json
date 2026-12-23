@@ -7530,5 +7530,7 @@
   "No longer in your plan and taken off: %lld": "已不在计划中，将移除：%lld",
   "Sessions sent: %lld": "已发送的训练：%lld",
   "After that Forge keeps the calendar up to date. It changes only the sessions it sent itself.": "之后 Forge 会保持日历更新。它只更改自己发送的训练。",
-  "Goes without its steps, so a device cannot guide it.": "发送时不含步骤，因此设备无法引导。"
+  "Goes without its steps, so a device cannot guide it.": "发送时不含步骤，因此设备无法引导。",
+  "Notifications for NOOP are off in your system settings, so these alerts cannot appear.": "NOOP 的通知已在系统设置中关闭，因此这些提醒无法显示。",
+  "Allow notifications for NOOP in the system settings, so this can reach you.": "请在系统设置中允许 NOOP 发送通知，这样你才能收到。"
 }

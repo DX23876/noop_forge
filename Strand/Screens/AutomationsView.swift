@@ -81,6 +81,11 @@ struct AutomationsView: View {
     @AppStorage(HapticPrefs.liveSession) private var liveSessionHaptic = true
     @AppStorage(HapticPrefs.workout) private var workoutHaptic = true
 
+    /// The system refused the permission a switch on this page just asked for.
+    @State private var refused = false
+    @State private var notificationsOff = false
+    @Environment(\.scenePhase) private var scenePhase
+
     /// The Settings page this scope stands for, for the new design's picture header.
     private var bannerPage: SettingsPage? {
         switch scope {
@@ -112,6 +117,7 @@ struct AutomationsView: View {
             if NoopVisualStyle.skin == .forge, let page = bannerPage { SettingsPageBanner(page: page) }
             if scope != .strapActions {
                 // How much the app says on its own leads the page: every voice below asks it first.
+                if notificationsOff { NotificationsOffRow() }
                 CounterpartSettingsEntry.dial
                 #if os(iOS)
                 LiveNotificationSettingsCard()
@@ -143,6 +149,17 @@ struct AutomationsView: View {
                 strainTargetCard
                 trainingLoadAlertCard
             }
+        }
+        .notificationsOffAlert(isPresented: $refused)
+        // Read again whenever the app comes back to the front, for example from the system settings.
+        .task(id: scenePhase) { notificationsOff = await NotificationAccess.isOff() }
+    }
+
+    /// Asks for the permission a switch needs; when it was refused, turns the switch back off and says why.
+    private func askToNotify(_ isOn: ReferenceWritableKeyPath<BehaviorStore, Bool>, granted: @escaping @MainActor () -> Void = {}) {
+        NotificationAccess.request { allowed in
+            notificationsOff = !allowed
+            if allowed { granted() } else { behavior[keyPath: isOn] = false; refused = true }
         }
     }
 
@@ -749,7 +766,8 @@ struct AutomationsView: View {
                       isOn: $behavior.illnessWatch)
                 .onChangeCompat(of: behavior.illnessWatch) { _ in
                     model.reevaluateIllness()
-                    if behavior.illnessWatch { IllnessNotifier.requestAuthorization() }
+                    // The watch stays on without the permission: its banner on Today needs none.
+                    if behavior.illnessWatch { NotificationAccess.request { notificationsOff = !$0; refused = !$0 } }
                 }
         }
     }
@@ -879,7 +897,7 @@ struct AutomationsView: View {
                       help: String(localized: "A reminder to recharge before bed when the strap drops to 15%, and a heads-up when it reaches 100%, each at most once per charge cycle."),
                       isOn: $behavior.batteryAlerts)
                 .onChangeCompat(of: behavior.batteryAlerts) { on in
-                    if on { BatteryNotifier.requestAuthorization() }
+                    if on { askToNotify(\.batteryAlerts) }
                 }
             if behavior.batteryAlerts {
                 // Battery, like the switch above; yellow is free in the card.
@@ -903,7 +921,7 @@ struct AutomationsView: View {
                       help: String(localized: "No sound and no screen wake. Every sync moves it 3 hours ahead, so it never shows while NOOP is syncing."),
                       isOn: $behavior.syncReminder)
                 .onChangeCompat(of: behavior.syncReminder) { on in
-                    if on { SyncReminder.requestAuthorization() }
+                    if on { askToNotify(\.syncReminder) }
                     model.rearmSyncReminder()
                 }
         }
@@ -922,13 +940,10 @@ struct AutomationsView: View {
                         : String(localized: "Posts after your strap syncs and NOOP scores the day — not the exact second you cross it. At most once per day."),
                       isOn: $behavior.strainTargetNudge)
                 .onChangeCompat(of: behavior.strainTargetNudge) { on in
-                    if on {
-                        StrainTargetNotifier.requestAuthorization()
-                        // The repo.$days sink only fires on data changes, so if today's target is
-                        // already reached, evaluate now rather than waiting for the next refresh
-                        // (the reevaluateIllness idiom).
-                        model.evaluateStrainTarget()
-                    }
+                    // The repo.$days sink only fires on data changes, so if today's target is
+                    // already reached, evaluate now rather than waiting for the next refresh
+                    // (the reevaluateIllness idiom).
+                    if on { askToNotify(\.strainTargetNudge) { model.evaluateStrainTarget() } }
                 }
         }
     }
@@ -943,7 +958,7 @@ struct AutomationsView: View {
                       help: String(localized: "Once per high phase: it notifies again only after the lane has been back within its usual. It describes load only, never whether the load is good or bad."),
                       isOn: $behavior.trainingLoadAlert)
                 .onChangeCompat(of: behavior.trainingLoadAlert) { on in
-                    if on { TrainingLoadNotifier.requestAuthorization() }
+                    if on { askToNotify(\.trainingLoadAlert) }
                 }
         }
     }

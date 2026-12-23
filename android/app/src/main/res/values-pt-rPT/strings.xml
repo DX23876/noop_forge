@@ -6389,6 +6389,10 @@
     <string name="body_weekly_note">Os perímetros mudam devagar e medem-se com erro. Semanal é a cadência a que uma mudança real ultrapassa a dispersão da própria fita.</string>
     <string name="body_daily">Pesagem diária</string>
     <string name="body_reminder_denied">As notificações estão desativadas para o NOOP nas definições do sistema, por isso um lembrete nunca chegaria. Não foi agendado nada.</string>
+    <string name="notif_off_title">As notificações estão desativadas</string>
+    <string name="notif_off_line">As notificações do NOOP estão desativadas nas definições do sistema, por isso estes alertas não podem aparecer.</string>
+    <string name="notif_off_why">Permita as notificações do NOOP nas definições do sistema, para que isto lhe possa chegar.</string>
+    <string name="notif_off_open">Abrir definições</string>
     <string name="body_reminder_measure_title">Dia da medição</string>
     <string name="body_reminder_measure_body">A mesma fita, os mesmos pontos, a mesma hora do dia: é essa consistência que torna a tendência legível.</string>
     <string name="body_reminder_weigh_title">Pesagem</string>

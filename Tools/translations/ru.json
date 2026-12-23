@@ -7406,5 +7406,7 @@
   "No longer in your plan and taken off: %lld": "Больше нет в плане, будут убраны: %lld",
   "Sessions sent: %lld": "Отправлено тренировок: %lld",
   "After that Forge keeps the calendar up to date. It changes only the sessions it sent itself.": "После этого Forge сам обновляет календарь. Он меняет только тренировки, которые отправил.",
-  "Goes without its steps, so a device cannot guide it.": "Отправится без шагов, поэтому устройство не сможет её вести."
+  "Goes without its steps, so a device cannot guide it.": "Отправится без шагов, поэтому устройство не сможет её вести.",
+  "Notifications for NOOP are off in your system settings, so these alerts cannot appear.": "Уведомления NOOP отключены в настройках системы, поэтому эти оповещения не могут появиться.",
+  "Allow notifications for NOOP in the system settings, so this can reach you.": "Разрешите уведомления NOOP в настройках системы, чтобы это могло до вас дойти."
 }

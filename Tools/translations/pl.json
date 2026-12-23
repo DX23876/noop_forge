@@ -8642,5 +8642,7 @@
   "No longer in your plan and taken off: %lld": "Nie ma ich już w planie, zostaną usunięte: %lld",
   "Sessions sent: %lld": "Wysłane sesje: %lld",
   "After that Forge keeps the calendar up to date. It changes only the sessions it sent itself.": "Potem Forge aktualizuje kalendarz. Zmienia tylko sesje, które wysłał.",
-  "Goes without its steps, so a device cannot guide it.": "Zostanie wysłana bez kroków, więc urządzenie jej nie poprowadzi."
+  "Goes without its steps, so a device cannot guide it.": "Zostanie wysłana bez kroków, więc urządzenie jej nie poprowadzi.",
+  "Notifications for NOOP are off in your system settings, so these alerts cannot appear.": "Powiadomienia NOOP są wyłączone w ustawieniach systemu, więc te alerty nie mogą się pojawić.",
+  "Allow notifications for NOOP in the system settings, so this can reach you.": "Zezwól na powiadomienia NOOP w ustawieniach systemu, aby to mogło do Ciebie dotrzeć."
 }

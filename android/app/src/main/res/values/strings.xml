@@ -6463,6 +6463,10 @@
     <string name="body_weekly_note">Circumferences move slowly and are measured with error. Weekly is the cadence at which a real change outgrows the tape\'s own spread.</string>
     <string name="body_daily">Daily weigh-in</string>
     <string name="body_reminder_denied">Notifications are turned off for NOOP in system settings, so a reminder would never arrive. Nothing was scheduled.</string>
+    <string name="notif_off_title">Notifications are off</string>
+    <string name="notif_off_line">Notifications for NOOP are off in your system settings, so these alerts cannot appear.</string>
+    <string name="notif_off_why">Allow notifications for NOOP in the system settings, so this can reach you.</string>
+    <string name="notif_off_open">Open Settings</string>
     <string name="body_reminder_measure_title">Measurement day</string>
     <string name="body_reminder_measure_body">Same tape, same spots, same time of day — that consistency is what makes the trend readable.</string>
     <string name="body_reminder_weigh_title">Weigh-in</string>

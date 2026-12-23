@@ -45,13 +45,6 @@ enum StrainTargetNotifier {
         }
     }
 
-    /// Ask up front (called when the user enables the nudge) so the system dialog appears at a
-    /// predictable moment, not on the first crossing. BatteryNotifier idiom.
-    static func requestAuthorization() {
-        UNUserNotificationCenter.current()
-            .requestAuthorization(options: [.alert, .sound]) { _, _ in }
-    }
-
     /// Run the policy against the resolved today-row's values and post at most one notification per day.
     /// `dayStrain21`/`target21` are on the 0-21 coupled axis (the caller converts the stored 0-100 Effort
     /// via UnitFormatter and reads the target off the #43 optimal band). No-op on every path that fails
@@ -84,7 +77,7 @@ enum StrainTargetNotifier {
                 return
             }
             let center = UNUserNotificationCenter.current()
-            // Authorization is requested once via requestAuthorization() when the toggle is enabled; here we
+            // The switch asked for the permission (`NotificationAccess`); here we
             // only check status (no second system prompt) — the BatteryNotifier idiom.
             center.getNotificationSettings { settings in
                 guard settings.authorizationStatus == .authorized else { return }

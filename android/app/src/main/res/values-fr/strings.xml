@@ -6396,6 +6396,10 @@
     <string name="body_weekly_note">Les circonférences évoluent lentement et se mesurent avec erreur. L\'hebdomadaire est la cadence à laquelle un vrai changement dépasse la dispersion du mètre.</string>
     <string name="body_daily">Pesée quotidienne</string>
     <string name="body_reminder_denied">Les notifications sont désactivées pour NOOP dans les réglages système : un rappel n\'arriverait jamais. Rien n\'a été programmé.</string>
+    <string name="notif_off_title">Les notifications sont désactivées</string>
+    <string name="notif_off_line">Les notifications de NOOP sont désactivées dans les réglages du système, ces alertes ne peuvent donc pas apparaître.</string>
+    <string name="notif_off_why">Autorisez les notifications de NOOP dans les réglages du système pour que ceci puisse vous parvenir.</string>
+    <string name="notif_off_open">Ouvrir les réglages</string>
     <string name="body_reminder_measure_title">Jour de mesure</string>
     <string name="body_reminder_measure_body">Même mètre, mêmes points, même heure : c\'est cette régularité qui rend la tendance lisible.</string>
     <string name="body_reminder_weigh_title">Pesée</string>

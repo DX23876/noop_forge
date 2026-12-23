@@ -6313,6 +6313,10 @@
     <string name="body_weekly_note">围度变化缓慢且测量存在误差。每周是真实变化超过皮尺自身离散度的节奏。</string>
     <string name="body_daily">每日称重</string>
     <string name="body_reminder_denied">NOOP 的通知已在系统设置中关闭，提醒不会送达。未安排任何提醒。</string>
+    <string name="notif_off_title">通知已关闭</string>
+    <string name="notif_off_line">NOOP 的通知已在系统设置中关闭，因此这些提醒无法显示。</string>
+    <string name="notif_off_why">请在系统设置中允许 NOOP 发送通知，这样你才能收到。</string>
+    <string name="notif_off_open">打开设置</string>
     <string name="body_reminder_measure_title">测量日期</string>
     <string name="body_reminder_measure_body">同一把尺、同样的位置、同样的时间——正是这种一致性让趋势可读。</string>
     <string name="body_reminder_weigh_title">称重</string>
