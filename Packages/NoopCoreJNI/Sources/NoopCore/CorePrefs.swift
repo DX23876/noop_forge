@@ -159,20 +159,15 @@ enum CorePrefs {
         }
     }
 
-    /// Commits `change` to the goal image. A conflict with another writer (the goal screens commit too) is tried again
-    /// on the newer image, so a tap is not lost to a refresh that saved a moment earlier. False when the store fails.
+    /// Commits `change` to the goal image; `CoreGoalState.change` tries again when another writer was faster, so a tap
+    /// is not lost to a refresh that saved a moment earlier. False when the store fails.
     @MainActor
     private static func commit(store: WhoopStore, _ change: (GoalPreferenceImage) -> Void) async -> Bool {
-        for _ in 0..<3 {
-            do {
-                try await CoreGoalState.change(store: store) { change($0.preferences) }
-                return true
-            } catch CoreGoalState.Failure.concurrentChange {
-                continue
-            } catch {
-                return false
-            }
+        do {
+            try await CoreGoalState.change(store: store) { change($0.preferences) }
+            return true
+        } catch {
+            return false
         }
-        return false
     }
 }

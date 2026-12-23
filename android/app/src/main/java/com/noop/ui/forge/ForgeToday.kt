@@ -1183,11 +1183,14 @@ internal fun TodayGoals(forge: Boolean = false) {
     var open by remember { mutableStateOf(false) }
     // A goal opened straight from the card, as "detail:<id>" or "lt:<id>"; Back returns to Today.
     var openGoal by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(revision) {
-        output = withContext(Dispatchers.IO) {
+    // New data moves the goals too, as the goals line above the cards follows it. A reading that failed keeps what
+    // is shown.
+    val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    LaunchedEffect(revision, coreRevision) {
+        withContext(Dispatchers.IO) {
             CoreRead.open(context)
             CoreGoals.snapshot(context, dismissedTrainingWorkouts(context))
-        }
+        }?.let { output = it }
     }
     PublishGoalsWidget(output)
     // No goal yet: the invitation, as `GoalsTodaySection` shows `GoalsInviteCard`.
