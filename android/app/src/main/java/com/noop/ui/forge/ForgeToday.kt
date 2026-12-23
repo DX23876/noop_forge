@@ -61,6 +61,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.getValue
@@ -196,12 +197,10 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     var liveSession by remember { mutableStateOf(false) }
     var arranging by remember { mutableStateOf<String?>(null) }
     var updatesOpen by remember { mutableStateOf(false) }
-    // The bell's count, read again whenever the inbox closes and once a minute (`UpdateStore` is not observable).
-    val unreadUpdates by produceState(0, updatesOpen) {
-        while (true) {
-            value = com.noop.ui.UpdateStore.from(context).unreadCount
-            kotlinx.coroutines.delay(60_000)
-        }
+    // The bell's count follows the inbox as it changes; Today is drawn again only when the number moves.
+    val unreadUpdates by remember {
+        val inbox = com.noop.ui.UpdateStore.from(context)
+        derivedStateOf { inbox.unreadCount }
     }
     var dayPicker by remember { mutableStateOf(false) }
     var editingWidgets by remember { mutableStateOf(false) }
