@@ -29,7 +29,7 @@ class CoreGoalsTest {
         assertNotNull(goal.counted.single().startTs)
         assertEquals(goal.periodDays.size, goal.dayReadings.size)
         assertNotNull(goal.paceFraction)
-        // Today's goals card draws the goal from here: a track of pieces with both ends named and one of three done.
+        // Today's goals card draws the goal from here: a track of pieces with both ends named.
         val shape = goal.shape!!
         assertEquals("track", shape.kind)
         assertEquals("0", shape.start)

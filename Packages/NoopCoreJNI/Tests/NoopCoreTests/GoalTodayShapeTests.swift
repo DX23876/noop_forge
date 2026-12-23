@@ -28,8 +28,8 @@ final class GoalTodayShapeTests: XCTestCase {
     }
 
     func testABestValueWithoutAReadingHasATrackButNoFigure() {
-        let reading = LongTermGoalMath.BestReading(best: nil, bestDate: nil, daysSinceBest: nil, recentBest: nil,
-                                                   earlierBest: nil, fraction: nil, state: nil)
+        let now = Date(timeIntervalSince1970: 1_791_374_400)
+        let reading = LongTermGoalMath.best(samples: [], since: now, target: 10, now: now)
         let shape = GoalTodayShape(.best(.init(reading: reading, milestones: nil, recentWeeklyDistance: nil)), target: 10)
         XCTAssertEqual(shape.kind, .track)
         XCTAssertNil(shape.figure)
