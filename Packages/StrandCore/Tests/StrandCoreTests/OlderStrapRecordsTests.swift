@@ -2,6 +2,7 @@ import XCTest
 import GRDB
 import WhoopProtocol
 import WhoopStore
+import StrandAnalytics
 @testable import StrandCore
 
 /// Records from before a strap was paired: set aside before their chunk is acknowledged, out of every reader's sight,
