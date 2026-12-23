@@ -102,7 +102,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
     // The training sensors and their test lie behind the Devices page, and "back" returns one page at a time.
     var devicesPage by remember { mutableStateOf(com.noop.ui.forge.ForgeSettingsSub.Devices) }
     if (devicesOpen) {
-        val back = {
+        val back: () -> Unit = {
             when (devicesPage) {
                 com.noop.ui.forge.ForgeSettingsSub.SensorTest -> devicesPage = com.noop.ui.forge.ForgeSettingsSub.TrainingSensors
                 com.noop.ui.forge.ForgeSettingsSub.TrainingSensors -> devicesPage = com.noop.ui.forge.ForgeSettingsSub.Devices
