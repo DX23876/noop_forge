@@ -158,6 +158,7 @@ struct ForgeSettingsView<DeviceRow: View>: View {
         case .slate: return String(localized: "Slate")
         case .sage: return String(localized: "Sage")
         case .ember: return String(localized: "Ember")
+        case .lumen: return String(localized: "Lumen")
         }
     }
 

@@ -191,6 +191,7 @@ internal val ForgeColorProfile.settingsLabelRes: Int
         ForgeColorProfile.Slate -> R.string.forge_ap_slate
         ForgeColorProfile.Sage -> R.string.forge_ap_sage
         ForgeColorProfile.Ember -> R.string.forge_ap_ember
+        ForgeColorProfile.Lumen -> R.string.forge_ap_lumen
     }
 
 @Composable
