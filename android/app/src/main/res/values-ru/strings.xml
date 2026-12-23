@@ -5523,6 +5523,7 @@
     <string name="forge_refresh_up_to_date">Всё актуально.</string>
     <string name="forge_refresh_no_source">Нет подключённых источников.</string>
     <string name="forge_refresh_strap">Синхронизация браслета…</string>
+    <string name="forge_refresh_strap_not_ready">Браслет ещё не подключён. Синхронизация начнётся сразу после подключения.</string>
     <string name="forge_refresh_fetching">Получение…</string>
     <string name="forge_refresh_refreshed">Обновлено.</string>
     <string name="forge_refresh_brought">Получено нового: %1$d.</string>

@@ -319,6 +319,11 @@ struct StrandiOSApp: App {
             })
         ForgeConnectedRefresh.shared.strap = (
             isReady: { model.live.connected && model.live.bonded },
+            isPaired: {
+                guard let registry = model.deviceRegistry,
+                      let active = registry.devices.first(where: { $0.id == registry.activeDeviceId }) else { return false }
+                return SourceIdentity.isWhoop(active) && active.peripheralId?.isEmpty == false
+            },
             ask: { model.ble.syncNow() })
         // One line per pull, always on, so the next report does not need an evening of guessing: it was
         // the Android log that made the same feature provable there within seconds.

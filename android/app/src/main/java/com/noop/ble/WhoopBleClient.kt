@@ -1338,6 +1338,13 @@ class WhoopBleClient(
             connected && bonded && !backfilling
 
         /**
+         * Whether the strap counts as connected for a pull to refresh. Unlike [canRequestSync] this stays true
+         * while an offload runs: the strap is then already doing what the pull asks for, and `syncNow` leaves
+         * the running session alone. Reading a busy strap as absent told wearers that no source was connected.
+         */
+        fun answersPull(connected: Boolean, bonded: Boolean): Boolean = connected && bonded
+
+        /**
          * The mirror gate for stopping one: an abort is only meaningful while an offload is actually
          * running. Pure for the same reason as [canRequestSync] — the menu's visibility and the
          * client's own guard must not drift apart, and neither needs a live GATT stack to test.

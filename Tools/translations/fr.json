@@ -7678,5 +7678,6 @@
   "Biggest change": "Plus grand changement",
   "Goals reached": "Objectifs atteints",
   "Waypoints passed": "Étapes franchies",
-  "Every figure comes from the days with data in Forge. A month with fewer than ten days of data has no bar.": "Tous les chiffres viennent des jours avec données dans Forge. Un mois de moins de dix jours de données n'a pas de barre."
+  "Every figure comes from the days with data in Forge. A month with fewer than ten days of data has no bar.": "Tous les chiffres viennent des jours avec données dans Forge. Un mois de moins de dix jours de données n'a pas de barre.",
+  "Your strap isn't connected yet. It syncs as soon as it is.": "Ton bracelet n'est pas encore connecté. Il se synchronisera dès qu'il le sera."
 }

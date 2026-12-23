@@ -7654,5 +7654,6 @@
   "Biggest change": "Самое большое изменение",
   "Goals reached": "Достигнуто целей",
   "Waypoints passed": "Пройдено этапов",
-  "Every figure comes from the days with data in Forge. A month with fewer than ten days of data has no bar.": "Все цифры взяты из дней с данными в Forge. У месяца, где меньше десяти дней с данными, нет столбца."
+  "Every figure comes from the days with data in Forge. A month with fewer than ten days of data has no bar.": "Все цифры взяты из дней с данными в Forge. У месяца, где меньше десяти дней с данными, нет столбца.",
+  "Your strap isn't connected yet. It syncs as soon as it is.": "Браслет ещё не подключён. Синхронизация начнётся сразу после подключения."
 }

@@ -5518,6 +5518,7 @@
     <string name="forge_refresh_up_to_date">Tout est à jour.</string>
     <string name="forge_refresh_no_source">Aucune source connectée.</string>
     <string name="forge_refresh_strap">Synchronisation du strap…</string>
+    <string name="forge_refresh_strap_not_ready">Votre strap n\'est pas encore connecté. Il se synchronisera dès qu\'il le sera.</string>
     <string name="forge_refresh_fetching">Récupération…</string>
     <string name="forge_refresh_refreshed">Actualisé.</string>
     <string name="forge_refresh_brought">Récupérés : %1$d.</string>

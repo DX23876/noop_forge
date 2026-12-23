@@ -2433,7 +2433,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             // Null says nothing at all, and `None` says no source is connected. Those are two different
             // facts and the floor produces the first: a second pull within thirty seconds must not tell
             // a wearer with three connected sources that they have none.
-            return if (connected.isEmpty()) CoreSourceRefresh.Verdict.None else null
+            if (connected.isNotEmpty()) return null
+            // A strap that is paired and only out of reach is a source: "no source is connected" read as if it
+            // had been lost, right after opening the app while the link was still coming up.
+            return if (strapPaired()) CoreSourceRefresh.Verdict.StrapNotReady else CoreSourceRefresh.Verdict.None
         }
         for (source in askable) lastAskedBySource[source] = now
 
@@ -2501,12 +2504,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         return verdict.takeUnless { it is CoreSourceRefresh.Verdict.None }
     }
 
+    /** Whether the device in use is a strap that has been paired. The seeded row carries no address until then. */
+    private suspend fun strapPaired(): Boolean =
+        runCatching { noopApp.deviceRegistry.all() }.getOrDefault(emptyList())
+            .firstOrNull { it.status == com.noop.data.DeviceStatus.active.name }
+            ?.let { com.noop.ble.SourceIdentity.isWhoop(it) && !it.peripheralId.isNullOrBlank() } ?: false
+
     /** The pull's verdict for the strap log, in the same words the iPhone writes. */
     private fun describePull(verdict: CoreSourceRefresh.Verdict): String = when (verdict) {
         CoreSourceRefresh.Verdict.None -> "nothing to say"
         is CoreSourceRefresh.Verdict.UpToDate -> "up to date"
         CoreSourceRefresh.Verdict.Refreshed -> "refreshed"
         CoreSourceRefresh.Verdict.StrapAsked -> "strap asked"
+        CoreSourceRefresh.Verdict.StrapNotReady -> "strap not ready"
         is CoreSourceRefresh.Verdict.Brought -> "brought ${verdict.total}"
         is CoreSourceRefresh.Verdict.Partial ->
             "partial, failed ${verdict.failed.joinToString(",") { it.raw }}, brought ${verdict.brought}"

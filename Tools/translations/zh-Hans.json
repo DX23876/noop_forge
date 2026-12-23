@@ -7778,5 +7778,6 @@
   "Biggest change": "最大变化",
   "Goals reached": "达成的目标",
   "Waypoints passed": "通过的阶段",
-  "Every figure comes from the days with data in Forge. A month with fewer than ten days of data has no bar.": "所有数字均来自 Forge 中有数据的日子。数据少于十天的月份没有柱形。"
+  "Every figure comes from the days with data in Forge. A month with fewer than ten days of data has no bar.": "所有数字均来自 Forge 中有数据的日子。数据少于十天的月份没有柱形。",
+  "Your strap isn't connected yet. It syncs as soon as it is.": "你的手环尚未连接。连接后会立即同步。"
 }
