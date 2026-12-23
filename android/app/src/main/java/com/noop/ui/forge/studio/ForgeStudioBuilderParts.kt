@@ -176,7 +176,7 @@ internal fun <T> BuilderMenuRow(label: String, options: List<Pair<T, String>>, s
     Row(modifier.fillMaxWidth().heightIn(min = 44.dp).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), style = Forge.type.body, color = Forge.colors.text)
         Box {
-            Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.DropdownList) { open = true }
+            Row(Modifier.clip(RoundedCornerShape(ForgeMetrics.mRadius)).clickable(role = Role.DropdownList) { open = true }
                     .padding(horizontal = 8.dp, vertical = 6.dp)
                     .semantics { contentDescription = label },
                 verticalAlignment = Alignment.CenterVertically) {
@@ -235,7 +235,7 @@ internal fun BuilderSheet(title: String, onDismiss: () -> Unit, leading: Pair<St
 /** A toolbar button: the accent word, bold for the confirming one. */
 @Composable
 internal fun BarButton(title: String, bold: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
-    Text(title, Modifier.clip(RoundedCornerShape(8.dp)).clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+    Text(title, Modifier.clip(RoundedCornerShape(ForgeMetrics.mRadius)).clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .alpha(if (enabled) 1f else 0.4f).padding(horizontal = 8.dp, vertical = 10.dp),
          style = Forge.type.headline.copy(fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal),
          color = builderAccent())
@@ -261,7 +261,7 @@ internal fun BuilderFormSection(header: String?, footer: String? = null, content
 internal fun BuilderStepper(label: String, value: Int, range: IntRange, step: Int, onChange: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), style = Forge.type.body, color = Forge.colors.text)
-        Row(Modifier.clip(RoundedCornerShape(8.dp)).background(studioFill())) {
+        Row(Modifier.clip(RoundedCornerShape(ForgeMetrics.mRadius)).background(studioFill())) {
             StepButton("−", enabled = value - step >= range.first) { onChange(value - step) }
             Box(Modifier.width(1.dp).height(32.dp).background(Forge.colors.divider.copy(alpha = 0.4f)))
             StepButton("+", enabled = value + step <= range.last) { onChange(value + step) }
@@ -396,7 +396,7 @@ fun StudioWeekCard(card: JSONObject, onDay: (String, JSONObject) -> Unit, onCale
                             Text(StudioText.t("Start"), style = Forge.type.footnote, color = Forge.colors.textSecondary)
                             Spacer(Modifier.width(8.dp))
                             Text(timeText(start),
-                                 Modifier.clip(RoundedCornerShape(6.dp)).background(studioFill())
+                                 Modifier.clip(RoundedCornerShape(ForgeMetrics.sRadius)).background(studioFill())
                                      .clickable(role = Role.Button) {
                                          TimePickerDialog(context, { _, h, min ->
                                              onDay("dayStart", JSONObject().put("weekday", weekday).put("minutes", h * 60 + min))

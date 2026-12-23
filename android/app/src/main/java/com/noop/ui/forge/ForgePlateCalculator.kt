@@ -161,7 +161,7 @@ internal fun ForgePlateCalculator(targetKg: Double, onClose: () -> Unit) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         l.platesPerSideKg.forEach { plate ->
                             val (w, h) = when { plate >= 20 -> 58 to 72; plate >= 10 -> 50 to 62; else -> 42 to 52 }
-                            Box(Modifier.size(w.dp, h.dp).background(Forge.colors.accent, RoundedCornerShape(8.dp)),
+                            Box(Modifier.size(w.dp, h.dp).background(Forge.colors.accent, RoundedCornerShape(ForgeMetrics.mRadius)),
                                 contentAlignment = Alignment.Center) {
                                 Text(number(TrainingSetInput.massForInput(plate, units)),
                                      style = Forge.type.subhead.copy(fontWeight = FontWeight.Bold), color = Forge.colors.onAccent)

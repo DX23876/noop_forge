@@ -119,7 +119,7 @@ internal data class ForgeWeekDay(val key: String, val letter: String, val state:
 @Composable
 internal fun ForgeWeekStrip(days: List<ForgeWeekDay>, tint: Color) {
     val colors = Forge.colors
-    val shape = RoundedCornerShape(6.dp)
+    val shape = RoundedCornerShape(ForgeMetrics.sRadius)
     Row(Modifier.fillMaxWidth().clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         days.forEach { day ->
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,

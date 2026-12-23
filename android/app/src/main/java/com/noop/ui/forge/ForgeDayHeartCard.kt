@@ -390,7 +390,7 @@ private fun DayHeartChart(d: DayHeartData, workouts: List<TimelineWorkoutSpan>, 
             val cx = px(peak.ts).coerceIn(14f, (widthPx - 14f).coerceAtLeast(14f))
             val cy = max(38f, py(peak.bpm) - 20f)
             Box(Modifier.offset(x = with(density) { (cx - 11f).toDp() }, y = with(density) { (cy - 11f).toDp() })
-                    .size(22.dp).background(colors.effort, RoundedCornerShape(6.dp)),
+                    .size(22.dp).background(colors.effort, RoundedCornerShape(ForgeMetrics.sRadius)),
                 contentAlignment = Alignment.Center) {
                 Icon(sportIcon(w.sport), contentDescription = null, tint = colors.onDark, modifier = Modifier.size(13.dp))
             }

@@ -337,7 +337,7 @@ private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, Strin
                 SettingRow(stringResource(R.string.l10n_backup_sync_screen_keep_last_snapshots_cd5c9ea9)) {
                     Box {
                         Text(keep.toString(), style = Forge.type.bodyNumber, color = colors.accent,
-                             modifier = Modifier.background(colors.inset, RoundedCornerShape(8.dp))
+                             modifier = Modifier.background(colors.inset, RoundedCornerShape(ForgeMetrics.mRadius))
                                  .clickable(role = Role.Button) { keepMenu = true }
                                  .padding(horizontal = 12.dp, vertical = 8.dp))
                         DropdownMenu(expanded = keepMenu, onDismissRequest = { keepMenu = false }) {

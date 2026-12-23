@@ -1,6 +1,7 @@
 package com.noop.ui.forge.studio
 
 import androidx.compose.foundation.background
+import com.noop.ui.forge.ForgeMetrics
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -282,7 +283,7 @@ private fun DayAndLength(m: JSONObject, isEndurance: Boolean, reload: (JSONObjec
 
 @Composable
 private fun StepButton(icon: androidx.compose.ui.graphics.vector.ImageVector, enabled: Boolean, onClick: () -> Unit) {
-    Box(Modifier.size(width = 44.dp, height = 32.dp).clip(RoundedCornerShape(8.dp)).background(studioFill())
+    Box(Modifier.size(width = 44.dp, height = 32.dp).clip(RoundedCornerShape(ForgeMetrics.mRadius)).background(studioFill())
         .clickable(enabled = enabled, onClick = onClick), contentAlignment = Alignment.Center) {
         Icon(icon, null, tint = if (enabled) Forge.colors.text else Forge.colors.textTertiary, modifier = Modifier.size(18.dp))
     }

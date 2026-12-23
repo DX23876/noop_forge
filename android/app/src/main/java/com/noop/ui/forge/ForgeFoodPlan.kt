@@ -242,7 +242,7 @@ private fun ChoiceCard(@DrawableRes image: Int?, title: String, detail: String, 
            verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (image != null) {
             Image(painterResource(image), null, contentScale = ContentScale.Crop,
-                  modifier = Modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(16.dp)))
+                  modifier = Modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(ForgeMetrics.lRadius)))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = Forge.type.headline, color = colors.text, modifier = Modifier.weight(1f))
@@ -271,7 +271,7 @@ private fun ExplainCard(title: String, text: String, art: String?) {
     ForgeCard(Modifier.fillMaxWidth()) {
         if (art != null) {
             Image(painterResource(dietArt(context, art, R.drawable.food_score_hero)), null, contentScale = ContentScale.Crop,
-                  modifier = Modifier.fillMaxWidth().height(140.dp).clip(RoundedCornerShape(16.dp)))
+                  modifier = Modifier.fillMaxWidth().height(140.dp).clip(RoundedCornerShape(ForgeMetrics.lRadius)))
             Spacer(Modifier.height(ForgeMetrics.space2))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {

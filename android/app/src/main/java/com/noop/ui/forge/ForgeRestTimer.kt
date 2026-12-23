@@ -194,8 +194,8 @@ internal fun RestDock(rest: RunningRest, onChange: (RunningRest?) -> Unit,
     val totalMs = (rest.endsAtMs - rest.startedAtMs).coerceAtLeast(1)
     val accent = Forge.colors.accent
     Column(modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space2)
-               .background(Forge.colors.surfaceTop, RoundedCornerShape(20.dp))
-               .border(1.dp, Forge.colors.border, RoundedCornerShape(20.dp))
+               .background(Forge.colors.surfaceTop, RoundedCornerShape(ForgeMetrics.sheetRadius))
+               .border(1.dp, Forge.colors.border, RoundedCornerShape(ForgeMetrics.sheetRadius))
                .padding(16.dp),
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
@@ -203,7 +203,7 @@ internal fun RestDock(rest: RunningRest, onChange: (RunningRest?) -> Unit,
                 // "Ready" once the gym coach's cue says the heart rate is back most of the way (W2-1).
                 GymRestCaption(cue, stringResource(R.string.forge_lg_rest))
                 Text(if (over) "+" + clock(-leftMs / 1000) else clock((leftMs / 1000).coerceAtLeast(0)), color = Forge.colors.text,
-                     style = Forge.type.title1.copy(fontSize = 30.sp, fontFeatureSettings = "tnum"),
+                     style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.figureLarge, fontFeatureSettings = "tnum"),
                      modifier = Modifier.semantics { contentDescription = context.getString(R.string.forge_lg_rest_remaining) })
             }
             if (!over) Text("−15", style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = accent,

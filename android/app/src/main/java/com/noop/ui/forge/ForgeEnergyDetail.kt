@@ -390,7 +390,7 @@ private fun EnergyRing(resting: Double?, everyday: Double?, active: Double?, tot
                  textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 22.dp))
         } else {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(kcalText(total), style = Forge.type.title1.copy(fontSize = 36.sp, fontWeight = FontWeight.Bold), color = colors.text, maxLines = 1)
+                Text(kcalText(total), style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.display, fontWeight = FontWeight.Bold), color = colors.text, maxLines = 1)
                 Text("kcal", style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.textSecondary)
             }
         }
@@ -421,9 +421,9 @@ private fun Balance(eaten: Double, burned: Double, isToday: Boolean) {
             drawRect(mid, Offset(half - 1.dp.toPx(), 0f), Size(2.dp.toPx(), size.height))
         }
         Row {
-            Text(stringResource(R.string.forge_en_deficit), style = Forge.type.caption.copy(fontSize = 11.sp), color = colors.textTertiary,
+            Text(stringResource(R.string.forge_en_deficit), style = Forge.type.caption.copy(fontSize = ForgeDisplaySize.caption2), color = colors.textTertiary,
                  modifier = Modifier.weight(1f))
-            Text(stringResource(R.string.forge_en_surplus), style = Forge.type.caption.copy(fontSize = 11.sp), color = colors.textTertiary)
+            Text(stringResource(R.string.forge_en_surplus), style = Forge.type.caption.copy(fontSize = ForgeDisplaySize.caption2), color = colors.textTertiary)
         }
     }
 }

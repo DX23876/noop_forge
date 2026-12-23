@@ -254,7 +254,7 @@ private fun EnergyCard(check: CoreFood.EnergyCheck?, values: MutableMap<String, 
             }
             // The figure is what the NUTRIENTS come to, never a second copy of the stated value (that is the field).
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(kcalText(check?.computed), style = Forge.type.title1.copy(fontSize = 40.sp, fontWeight = FontWeight.Bold),
+                Text(kcalText(check?.computed), style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.largeTitleLine, fontWeight = FontWeight.Bold),
                      color = Forge.colors.text)
                 Text(stringResource(R.string.food_fix_from_nutrients), style = Forge.type.body, color = Forge.colors.textSecondary,
                      modifier = Modifier.padding(bottom = 6.dp))

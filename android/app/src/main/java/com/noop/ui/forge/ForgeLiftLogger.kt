@@ -348,7 +348,7 @@ internal fun LoggerSetRow(number: Int?, set: CoreTraining.DraftSet, columns: Lis
         var removing by remember(set.id) { mutableStateOf(false) }
         val holdable = onRemove != null || onCopyDown != null || onKind != null || onTechnique != null
             || onDuplicate != null
-        Box(Modifier.size(LoggerColumns.set).background(Forge.colors.inset, RoundedCornerShape(8.dp))
+        Box(Modifier.size(LoggerColumns.set).background(Forge.colors.inset, RoundedCornerShape(ForgeMetrics.mRadius))
                 .then(if (!holdable) Modifier else Modifier.combinedClickable(
                     onClick = {}, onLongClick = { menu = true })),
             contentAlignment = Alignment.Center) {

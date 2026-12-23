@@ -251,7 +251,7 @@ private fun <T> EditorRow(
             },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(32.dp).background(colors.inset, RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(32.dp).background(colors.inset, RoundedCornerShape(ForgeMetrics.mRadius)), contentAlignment = Alignment.Center) {
             Icon(style.icon(item), contentDescription = null, tint = if (visible) tint else colors.textTertiary,
                  modifier = Modifier.size(18.dp))
         }

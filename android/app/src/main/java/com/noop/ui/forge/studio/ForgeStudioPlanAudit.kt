@@ -1,6 +1,7 @@
 package com.noop.ui.forge.studio
 
 import com.noop.ui.forge.spokenChart
+import com.noop.ui.forge.ForgeMetrics
 import com.noop.ui.forge.ForgeDisplaySize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -179,7 +180,7 @@ private fun EffortMix(effort: JSONObject) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             BoxWithConstraints(Modifier.fillMaxWidth().height(30.dp).clearAndSetSemantics {}) {
                 val w = maxWidth
-                Row(Modifier.clip(RoundedCornerShape(6.dp)), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(Modifier.clip(RoundedCornerShape(ForgeMetrics.sRadius)), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     for (part in effort.optJSONArray("parts").objects()) {
                         // Easy minutes in Charge green, the harder ones in Effort orange that darkens with the effort,
                         // so the share the line below names is the green part.

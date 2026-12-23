@@ -548,7 +548,7 @@ internal fun EcgPrintout(samples: List<Int?>, beats: List<Double>) {
 /** iOS `EcgMiniTrace`. */
 @Composable
 private fun MiniTrace(values: List<Int>, tint: Color) {
-    Canvas(Modifier.width(72.dp).height(38.dp).clip(RoundedCornerShape(8.dp)).background(tint.copy(alpha = 0.08f))) {
+    Canvas(Modifier.width(72.dp).height(38.dp).clip(RoundedCornerShape(ForgeMetrics.mRadius)).background(tint.copy(alpha = 0.08f))) {
         val low = values.minOrNull() ?: return@Canvas
         val high = values.maxOrNull() ?: return@Canvas
         if (values.size < 2 || high <= low) return@Canvas

@@ -187,7 +187,7 @@ private fun YouGroundFacts(viewModel: AppViewModel, onAlarms: () -> Unit) {
 private fun YouFact(icon: ImageVector, label: String, value: String, source: String, tint: Color, modifier: Modifier,
                     onClick: (() -> Unit)?) {
     val colors = Forge.colors
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(ForgeMetrics.lRadius)
     Row(modifier.clip(shape).background(forgeCardSurface())
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(horizontal = ForgeMetrics.space3, vertical = ForgeMetrics.space2),
@@ -198,7 +198,7 @@ private fun YouFact(icon: ImageVector, label: String, value: String, source: Str
         Column {
             Text(label, style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
             Text(value, style = Forge.type.headline.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
-            Text(source, style = Forge.type.caption.copy(fontSize = 11.sp), color = colors.textTertiary, maxLines = 2)
+            Text(source, style = Forge.type.caption.copy(fontSize = ForgeDisplaySize.caption2), color = colors.textTertiary, maxLines = 2)
         }
     }
 }
@@ -219,7 +219,7 @@ private fun YouTitleRow(onClose: () -> Unit) {
 /** A group of rows in one card, as iOS's `ForgeGroup` of `ForgeRow`, each symbol on its menu hue's tile. */
 @Composable
 private fun YouRows(rows: List<YouRow>) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(forgeCardSurface())) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.sheetRadius)).background(forgeCardSurface())) {
         rows.forEach { HealthLinkRow(it.icon, it.hue.symbol(), it.title, null, it.onClick) }
     }
 }
@@ -261,13 +261,13 @@ private fun YouTile(item: YouItem, tall: Boolean, modifier: Modifier, onClick: (
                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 ForgeMenuIcon(item.icon, tint, 36.dp)
                 // Hyphenated, so a long German word breaks at a syllable ("Gesundheits-akte") and not before its last letter.
-                Text(stringResource(item.titleRes), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold, fontSize = 11.sp,
+                Text(stringResource(item.titleRes), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold, fontSize = ForgeDisplaySize.caption2,
                      hyphens = androidx.compose.ui.text.style.Hyphens.Auto,
                      lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph),
                      color = colors.text, textAlign = TextAlign.Center, minLines = 2, maxLines = 2)
                 // What is behind the tile, in a few grey words (iOS's small-tile subtitle).
                 item.subRes?.let {
-                    Text(stringResource(it), style = Forge.type.caption.copy(fontSize = 10.sp, lineHeight = 12.sp),
+                    Text(stringResource(it), style = Forge.type.caption.copy(fontSize = ForgeDisplaySize.tiny, lineHeight = 12.sp),
                          color = colors.textSecondary, textAlign = TextAlign.Center, minLines = 2, maxLines = 2)
                 }
             }

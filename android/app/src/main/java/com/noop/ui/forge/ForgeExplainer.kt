@@ -115,7 +115,7 @@ private fun ExplainerSheet(title: String, text: String, onDismiss: () -> Unit, p
 @Composable
 private fun ExplainerPanel(tint: Color, height: Dp = 176.dp, content: @Composable () -> Unit) {
     Box(Modifier.fillMaxWidth().height(height)
-            .background(Brush.linearGradient(listOf(tint.copy(alpha = 0.18f), tint.copy(alpha = 0.05f))), RoundedCornerShape(22.dp))
+            .background(Brush.linearGradient(listOf(tint.copy(alpha = 0.18f), tint.copy(alpha = 0.05f))), RoundedCornerShape(ForgeMetrics.xlRadius))
             .padding(16.dp).clearAndSetSemantics { }) { content() }
 }
 
@@ -319,7 +319,7 @@ internal fun ExplainerClaspFingers() {
     androidx.compose.foundation.Image(
         androidx.compose.ui.res.painterResource(R.drawable.ecg_clasp), contentDescription = null,
         contentScale = androidx.compose.ui.layout.ContentScale.FillWidth,
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)))
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.xlRadius)))
 }
 
 /** iOS `ExplainerStressHearts`: a calm heart's beats with uneven room between them over a tense heart's fast, even ones. */

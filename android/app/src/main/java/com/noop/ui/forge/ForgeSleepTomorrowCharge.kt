@@ -111,9 +111,9 @@ internal fun SleepTomorrowChargeCard(days: List<DailyMetric>, needMin: Double) {
                             false, topLeft, arc, style = Stroke(stroke, cap = StrokeCap.Round))
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(R.string.forge_h_tomorrow_about), style = Forge.type.caption.copy(fontSize = 11.sp),
+                    Text(stringResource(R.string.forge_h_tomorrow_about), style = Forge.type.caption.copy(fontSize = ForgeDisplaySize.caption2),
                          color = colors.textSecondary)
-                    Text(e.charge.toString(), style = Forge.type.heroNumber.copy(fontSize = 20.sp, lineHeight = 22.sp),
+                    Text(e.charge.toString(), style = Forge.type.heroNumber.copy(fontSize = ForgeDisplaySize.stat, lineHeight = 22.sp),
                          color = colors.charge, maxLines = 1)
                 }
             }

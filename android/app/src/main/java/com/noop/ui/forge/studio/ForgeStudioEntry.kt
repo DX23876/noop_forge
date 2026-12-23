@@ -1,6 +1,7 @@
 package com.noop.ui.forge.studio
 
 import com.noop.ui.forge.ForgePhoto
+import com.noop.ui.forge.ForgeMetrics
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -264,7 +265,7 @@ fun StudioDraftRows(revision: Int, onAsk: ((String) -> Unit)?, onChanged: () -> 
             Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { open = draft.optJSONObject("plan") }
                 .padding(horizontal = 16.dp).heightIn(min = 56.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)).background(accent.copy(alpha = 0.16f)),
+                Box(Modifier.size(32.dp).clip(RoundedCornerShape(ForgeMetrics.mRadius)).background(accent.copy(alpha = 0.16f)),
                     contentAlignment = Alignment.Center) {
                     Icon(studioSymbol(draft.str("symbol")), null, tint = accent, modifier = Modifier.size(18.dp))
                 }

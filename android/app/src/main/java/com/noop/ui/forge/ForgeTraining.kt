@@ -484,7 +484,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                     Spacer(Modifier.height(ForgeMetrics.space2))
                     Text(stringResource(R.string.forge_th_browse_starters), style = Forge.type.subhead,
                          color = Forge.colors.accent,
-                         modifier = Modifier.background(Forge.colors.accent.copy(alpha = 0.15f), RoundedCornerShape(8.dp))
+                         modifier = Modifier.background(Forge.colors.accent.copy(alpha = 0.15f), RoundedCornerShape(ForgeMetrics.mRadius))
                              .clickable { page = TrainingPage.Starters }.padding(horizontal = 12.dp, vertical = 7.dp))
                 }
             } else {

@@ -463,7 +463,7 @@ private fun WeekStrip(m: JSONObject) {
                     Text(if (minutes > 0) StudioText.t("%lld", minutes) else "", style = caption2().copy(fontFamily = roundedFamily),
                          color = colors.textSecondary)
                     val height: Dp = if (minutes > 0) maxOf(8f, 72f * minutes / most).dp else 4.dp
-                    Box(Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(4.dp))
+                    Box(Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(ForgeMetrics.xsRadius))
                             .background(if (minutes > 0) tint else studioFill()))
                     Text(day.optString("short"), style = caption2(), color = colors.textSecondary, maxLines = 1)
                 }

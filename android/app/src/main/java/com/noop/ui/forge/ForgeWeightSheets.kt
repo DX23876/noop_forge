@@ -246,7 +246,7 @@ internal fun WeightSettingsPage(settings: CoreWeight.Settings, rates: CoreWeight
                         val on = reminderDays.isEmpty() || d in reminderDays
                         val label = DayOfWeek.of(((d + 5) % 7) + 1).getDisplayName(TextStyle.NARROW, Locale.getDefault())
                         Box(Modifier.weight(1f).height(32.dp)
-                                .background(if (on) WEIGHT_TINT.resolve().copy(alpha = 0.18f) else colors.inset, RoundedCornerShape(8.dp))
+                                .background(if (on) WEIGHT_TINT.resolve().copy(alpha = 0.18f) else colors.inset, RoundedCornerShape(ForgeMetrics.mRadius))
                                 .clickable {
                                     val next = (if (reminderDays.isEmpty()) (1..7).toSet() else reminderDays).toMutableSet()
                                     if (d in next) next.remove(d) else next.add(d)

@@ -133,7 +133,7 @@ internal fun SleepTonightCard(viewModel: AppViewModel, need: Double, onOpen: () 
                      color = colors.text)
                 Text(stringResource(R.string.forge_sl_full_recovery), style = Forge.type.caption, color = colors.textSecondary)
             }
-            Text(bed.format(clock), style = Forge.type.title1.copy(fontSize = 26.sp, fontWeight = FontWeight.SemiBold),
+            Text(bed.format(clock), style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.figureMedium, fontWeight = FontWeight.SemiBold),
                  color = colors.rest, maxLines = 1)
         }
         Spacer(Modifier.height(ForgeMetrics.space3))
@@ -519,15 +519,15 @@ private fun ShareRing(r: Shaped, modifier: Modifier) {
                 }
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(r.value.roundToInt().toString(), style = Forge.type.title2.copy(fontSize = 22.sp, fontWeight = FontWeight.SemiBold),
+                Text(r.value.roundToInt().toString(), style = Forge.type.title2.copy(fontSize = ForgeDisplaySize.title2, fontWeight = FontWeight.SemiBold),
                      color = colors.text, maxLines = 1)
-                Text("%", style = Forge.type.caption.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold), color = colors.textSecondary)
+                Text("%", style = Forge.type.caption.copy(fontSize = ForgeDisplaySize.caption2, fontWeight = FontWeight.SemiBold), color = colors.textSecondary)
             }
         }
         Spacer(Modifier.height(6.dp))
         Text(r.label, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
              textAlign = TextAlign.Center, maxLines = 2)
-        if (usual != null) Text(usual, style = Forge.type.caption.copy(fontSize = 11.sp),
+        if (usual != null) Text(usual, style = Forge.type.caption.copy(fontSize = ForgeDisplaySize.caption2),
                                 color = if (below) colors.effort else colors.textSecondary)
     }
 }
@@ -544,7 +544,7 @@ private fun ShapedRow(r: Shaped) {
                 r.typical?.let { Text(stringResource(R.string.forge_sl_usual, it.roundToInt()), style = Forge.type.caption,
                                       color = colors.textSecondary) }
             }
-            Text(value, style = Forge.type.title2.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold), color = colors.text)
+            Text(value, style = Forge.type.title2.copy(fontSize = ForgeDisplaySize.stat, fontWeight = FontWeight.SemiBold), color = colors.text)
             // Which way tonight moved the score against the usual, as iOS's `shapedRow` (two points either way count).
             if (r.higherIsBetter) {
                 val d = r.typical?.let { r.value - it }
@@ -623,7 +623,7 @@ private fun SignalTile(s: Signal, highlightLast: Boolean, modifier: Modifier) {
         }
         Spacer(Modifier.height(ForgeMetrics.space2))
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(s.value ?: "–", style = Forge.type.title1.copy(fontSize = 26.sp, fontWeight = FontWeight.SemiBold),
+            Text(s.value ?: "–", style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.figureMedium, fontWeight = FontWeight.SemiBold),
                  color = colors.text, maxLines = 1)
             if (s.value != null && s.unit.isNotEmpty()) {
                 Text(s.unit, style = Forge.type.footnote.copy(fontWeight = FontWeight.Medium), color = colors.textSecondary,
@@ -662,7 +662,7 @@ internal fun SmartAlarmRow(subtitle: String, onClick: () -> Unit) {
         }
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.forge_sl_smart_alarm), style = Forge.type.body.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = colors.text)
+            Text(stringResource(R.string.forge_sl_smart_alarm), style = Forge.type.body.copy(fontSize = ForgeDisplaySize.callout, fontWeight = FontWeight.SemiBold), color = colors.text)
             Text(subtitle, style = Forge.type.footnote, color = colors.textSecondary, maxLines = 2)
         }
         Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary,

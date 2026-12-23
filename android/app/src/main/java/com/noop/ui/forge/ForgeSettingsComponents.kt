@@ -531,7 +531,7 @@ internal fun <T> Segmented(options: List<T>, selected: T, label: @Composable (T)
             Text(label(option), style = Forge.type.footnote, color = if (chosen) colors.text else colors.textSecondary,
                  maxLines = 1,
                  modifier = Modifier
-                     .background(if (chosen) colors.surface else colors.inset, RoundedCornerShape(8.dp))
+                     .background(if (chosen) colors.surface else colors.inset, RoundedCornerShape(ForgeMetrics.mRadius))
                      .clickable(role = Role.RadioButton) { onSelect(option) }
                      .padding(horizontal = 10.dp, vertical = 7.dp))
         }

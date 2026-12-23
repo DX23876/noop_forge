@@ -113,7 +113,7 @@ private fun EverydayTile(label: String, points: List<Pair<String, Double>>, unit
         } else Text(buildAnnotatedString {
             append(last?.let { String.format(Locale.getDefault(), "%.1f", shown(it.second)) } ?: "–")
             if (last != null) withStyle(Forge.type.footnote.toSpanStyle().copy(color = colors.textSecondary)) { append(" $unit") }
-        }, style = Forge.type.heroNumber.copy(fontSize = 22.sp), color = colors.text, maxLines = 1)
+        }, style = Forge.type.heroNumber.copy(fontSize = ForgeDisplaySize.title2), color = colors.text, maxLines = 1)
         Spacer(Modifier.height(ForgeMetrics.space2))
         val line = points.takeLast(30).map { it.second }
         if (line.size > 1) Sparkline(line, color = forgeTabTint(ForgeTab.Health), area = ForgeDesign.preview,

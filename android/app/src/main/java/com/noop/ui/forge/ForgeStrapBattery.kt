@@ -294,7 +294,7 @@ private fun BatteryGlyph(pct: Double, charging: Boolean, tint: Color) {
             }
             Box(Modifier.width(7.dp).height(26.dp).background(rim, CircleShape))
         }
-        Text(stringResource(R.string.forge_ed_pct, Math.round(pct).toInt()), style = Forge.type.title1.copy(fontSize = 40.sp, fontWeight = FontWeight.Bold),
+        Text(stringResource(R.string.forge_ed_pct, Math.round(pct).toInt()), style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.largeTitleLine, fontWeight = FontWeight.Bold),
              color = Forge.colors.text)
     }
 }

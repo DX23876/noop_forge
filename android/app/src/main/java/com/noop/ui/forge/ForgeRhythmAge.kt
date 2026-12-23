@@ -182,7 +182,7 @@ private fun Steps(title: String, labels: List<Int>, selected: Int?) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             labels.forEachIndexed { i, label ->
                 val on = i == selected
-                Box(Modifier.weight(1f).clip(RoundedCornerShape(8.dp))
+                Box(Modifier.weight(1f).clip(RoundedCornerShape(ForgeMetrics.mRadius))
                         .background(if (on) ForgeTokens.StrandPalette.agelessYoung.resolve().copy(alpha = 0.25f) else Forge.colors.inset)
                         .padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
                     Text(stringResource(label), style = Forge.type.caption,

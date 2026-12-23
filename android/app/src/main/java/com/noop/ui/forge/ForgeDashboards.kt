@@ -290,7 +290,7 @@ internal fun DashboardHeader(date: LocalDate, isToday: Boolean, battery: String?
                 if (unread > 0) {
                     Box(Modifier.align(Alignment.TopEnd).size(16.dp).background(ForgeTokens.Color.systemRed.resolve(), CircleShape),
                         contentAlignment = Alignment.Center) {
-                        Text(minOf(unread, 99).toString(), style = Forge.type.caption.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold),
+                        Text(minOf(unread, 99).toString(), style = Forge.type.caption.copy(fontSize = ForgeDisplaySize.micro, fontWeight = FontWeight.Bold),
                              color = Color.White)
                     }
                 }
@@ -447,7 +447,7 @@ internal fun DashboardMetricStrip(cards: List<DashboardCard>, d: DashboardDay, o
                         Text(stringResource(card.titleRes), style = Forge.type.caption, color = Forge.colors.textSecondary, maxLines = 1)
                     }
                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(cardValue(card, d), style = Forge.type.title2.copy(fontSize = 20.sp, fontFeatureSettings = "tnum"),
+                        Text(cardValue(card, d), style = Forge.type.title2.copy(fontSize = ForgeDisplaySize.stat, fontFeatureSettings = "tnum"),
                              color = Forge.colors.text, maxLines = 1)
                         if (card.unit.isNotEmpty()) Text(card.unit, style = Forge.type.caption, color = Forge.colors.textTertiary)
                     }
@@ -609,7 +609,7 @@ private fun androidx.compose.foundation.layout.RowScope.GlanceRing(
             ScoreRing(value, color, 6.dp)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Text(main ?: "—", style = Forge.type.title2.copy(fontWeight = FontWeight.Bold, fontSize = 25.sp, fontFeatureSettings = "tnum"),
+                    Text(main ?: "—", style = Forge.type.title2.copy(fontWeight = FontWeight.Bold, fontSize = 25.sp, fontFeatureSettings = "tnum"), // theme-ok: dashboard figure, no step
                          color = if (main == null) Forge.colors.textTertiary else Forge.colors.text)
                     if (main != null && suffix.isNotEmpty()) Text(suffix, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
                 }

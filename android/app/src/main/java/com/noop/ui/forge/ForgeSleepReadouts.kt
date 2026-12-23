@@ -164,7 +164,7 @@ private fun DebtHeadline(h: CoreSleepReadouts.DebtHistory) {
         when (h.state) {
             "debt" -> {
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Text(h.headline, style = Forge.type.heroNumber.copy(fontSize = 46.sp), color = Forge.colors.text)
+                    Text(h.headline, style = Forge.type.heroNumber.copy(fontSize = ForgeDisplaySize.hero), color = Forge.colors.text)
                     Spacer(Modifier.width(4.dp))
                     Text(h.headlineUnit.orEmpty(), style = Forge.type.title2.copy(fontWeight = FontWeight.Medium),
                          color = Forge.colors.textSecondary, modifier = Modifier.padding(bottom = 8.dp))

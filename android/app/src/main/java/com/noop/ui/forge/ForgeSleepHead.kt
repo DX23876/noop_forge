@@ -67,7 +67,7 @@ internal fun ForgeSleepHead(viewModel: com.noop.ui.AppViewModel, night: CoreRead
                     if (asleep > 0) {
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text(TodayTimeline.hoursMinutes(asleep), maxLines = 1, color = colors.text,
-                                 style = Forge.type.heroNumber.copy(fontSize = 46.sp, lineHeight = 50.sp))
+                                 style = Forge.type.heroNumber.copy(fontSize = ForgeDisplaySize.hero, lineHeight = 50.sp))
                             Spacer(Modifier.width(4.dp))
                             Text(stringResource(R.string.forge_goals_u_h), color = colors.textSecondary,
                                  style = Forge.type.title2.copy(fontWeight = FontWeight.Medium),
@@ -121,13 +121,13 @@ private fun HeadRestRing(rest: Double?, modifier: Modifier = Modifier) {
                 }
             }
             if (rest != null) {
-                Text(rest.roundToInt().toString(), style = Forge.type.heroNumber.copy(fontSize = 22.sp, lineHeight = 24.sp),
+                Text(rest.roundToInt().toString(), style = Forge.type.heroNumber.copy(fontSize = ForgeDisplaySize.title2, lineHeight = 24.sp),
                      color = colors.text, maxLines = 1)
             } else {
                 Icon(Icons.Rounded.Bedtime, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(20.dp))
             }
         }
         Text(name, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
-        Text(word, style = Forge.type.caption.copy(fontSize = 11.sp), color = colors.textSecondary, maxLines = 1)
+        Text(word, style = Forge.type.caption.copy(fontSize = ForgeDisplaySize.caption2), color = colors.textSecondary, maxLines = 1)
     }
 }

@@ -964,7 +964,7 @@ private fun FoodHero(day: LocalDate, totals: Map<String, Double>, goals: CoreFoo
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         val left = goal?.let { it - eaten }
-                        Text(kcalText(abs(left ?: eaten)), style = Forge.type.heroNumber.copy(fontSize = 24.sp),
+                        Text(kcalText(abs(left ?: eaten)), style = Forge.type.heroNumber.copy(fontSize = ForgeDisplaySize.figureSmall),
                              color = if ((left ?: 0.0) < 0) colors.effort else colors.text)
                         Text(stringResource(when {
                             left == null -> R.string.food_kcal_eaten_short
@@ -1475,8 +1475,8 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding()
                        .padding(horizontal = ForgeMetrics.screenPadding, vertical = ForgeMetrics.space2)
                        .widthIn(max = ForgeMetrics.maxContentWidth)
-                       .shadow(18.dp, RoundedCornerShape(24.dp))
-                       .background(Forge.colors.surface, RoundedCornerShape(24.dp))
+                       .shadow(18.dp, RoundedCornerShape(ForgeMetrics.featureRadius))
+                       .background(Forge.colors.surface, RoundedCornerShape(ForgeMetrics.featureRadius))
                        .padding(ForgeMetrics.cardPadding),
                    verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 Column(Modifier.heightIn(max = 132.dp).verticalScroll(rememberScrollState())) { cart.toList().forEach { line ->
@@ -1525,7 +1525,7 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
 
 @Composable
 private fun AddAction(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, onClick: () -> Unit) {
-    Column(modifier.background(Forge.colors.inset, RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onClick)
+    Column(modifier.background(Forge.colors.inset, RoundedCornerShape(ForgeMetrics.lRadius)).clickable(role = Role.Button, onClick = onClick)
         .heightIn(min = 64.dp).padding(ForgeMetrics.space2), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center) {
         Icon(icon, null, tint = Forge.colors.food)

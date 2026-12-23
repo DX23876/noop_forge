@@ -407,7 +407,7 @@ internal fun CoachNoteCard(note: com.noop.core.CoreCoach.Note, onWhy: () -> Unit
 internal fun CoachWhySheet(note: com.noop.core.CoreCoach.Note, onDismiss: () -> Unit) {
     val colors = Forge.colors
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
-        Column(Modifier.background(colors.surface, RoundedCornerShape(20.dp)).padding(20.dp).verticalScroll(rememberScrollState()),
+        Column(Modifier.background(colors.surface, RoundedCornerShape(ForgeMetrics.sheetRadius)).padding(20.dp).verticalScroll(rememberScrollState()),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             Text(stringResource(R.string.forge_cn_why), style = Forge.type.headline, color = colors.text)
             Text(stringResource(R.string.forge_cn_why_now), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
@@ -478,7 +478,7 @@ private fun WakeEntry(e: TodayTimeline.Entry.Wake) {
             Row(Modifier.fillMaxWidth().height(8.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 listOf(e.deep to colors.sleepDeep, e.light to colors.sleepLight, e.rem to colors.sleepRem,
                        e.awake to colors.sleepAwake).filter { it.first > 0 }.forEach { (m, c) ->
-                    Box(Modifier.weight(m.toFloat()).fillMaxHeight().background(c, RoundedCornerShape(4.dp)))
+                    Box(Modifier.weight(m.toFloat()).fillMaxHeight().background(c, RoundedCornerShape(ForgeMetrics.xsRadius)))
                 }
             }
         }

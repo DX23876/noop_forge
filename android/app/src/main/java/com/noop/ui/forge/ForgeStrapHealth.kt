@@ -194,7 +194,7 @@ private fun NightCard(night: StrapHealthPage.Night) {
     ForgeCard(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = night.spoken }) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             Text(night.title, style = Forge.type.headline, color = Forge.colors.text)
-            Row(Modifier.fillMaxWidth().height(28.dp).clip(RoundedCornerShape(8.dp))) {
+            Row(Modifier.fillMaxWidth().height(28.dp).clip(RoundedCornerShape(ForgeMetrics.mRadius))) {
                 night.parts.filter { it.share > 0f }.forEach { part ->
                     Box(Modifier.weight(part.share).fillMaxHeight().background(stateColour(part.state)))
                 }

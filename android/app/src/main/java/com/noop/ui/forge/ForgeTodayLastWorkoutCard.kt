@@ -62,7 +62,7 @@ internal fun LatestWorkoutCard(workouts: List<WorkoutRow>, read: Boolean, onOpen
         val start = Instant.ofEpochSecond(row.startTs).atZone(ZoneId.systemDefault())
         val minutes = (row.durationS ?: (row.endTs - row.startTs).coerceAtLeast(0).toDouble()) / 60
         Row {
-            Text(sessionLength(minutes), style = Forge.type.title1.copy(fontSize = 28.sp, fontWeight = FontWeight.Normal),
+            Text(sessionLength(minutes), style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.title, fontWeight = FontWeight.Normal),
                  color = colors.text, modifier = Modifier.weight(1f).alignByBaseline())
             row.strain?.let { e ->
                 Text(stringResource(R.string.forge_effort), style = Forge.type.caption, color = colors.textSecondary,
