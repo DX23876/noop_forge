@@ -29,16 +29,21 @@ Last updated: 2026-12-23 night (big round on `feature/forge-next`, everything go
 - 2026-12-23, late: the diet-plan fix below, the Today redesign (sleep, vitals, energy, food, tonight, goals, training load,
   habits, latest workout, cycle, coach note), tapped notifications with a page of their own, two summaries on the iPhone,
   home-screen widgets with Tonight, plain words for Bluetooth, import, backup and sync problems, and small disagreements
-  between the phones are merged on `fix/diet-plan-goals`, to go back into `feature/forge-next`. A second review of the
+  between the phones are merged into `feature/forge-next`. A second review of the
   whole branch gave eight findings, all fixed.
 - Two reports from Discord on 2026-12-23: imported lifting sessions can be deleted (`hevy` and `lifting` in
   `removableImportSources`, both lanes at once), and Android sets the strap alarm again when it has rung (the callback
   only posted a notification). The 5.0/MG alarm opt-in now sits on the Alarms page. Neither alarm change was tried on a
   strap, and the reporter's strap and phone are not known yet.
+- Goals on Android's Today: cards reading at the same moment lost to each other (`CoreGoalState.change` now tries again on
+  the newer image). The test fails without the change; the card and Nutrition were seen on new photos.
+- Checked at ea9db7cec and f041f2b61: all seven core packages (9,886 tests at the former, NoopCoreJNI again at the
+  latter), the 787 `Tools/` tests, the iPhone app build and the Android photo build.
 - Owner decisions open: whether WHOOP 4.0 placeholder intervals (#134) are dropped in 13.2 as AI-42 (testers already have
   AI-41), whether the two iPhone summaries start switched off, and whether Today's Cycle card keeps its log buttons on
   Android only.
-- Not checked yet: the full `Tools/local-tests.sh` run on this tree, "Calm me" on a strap, any real sensor or trainer (`docs/fork/TRAINER_CONTROL.md` lists that test).
+- The full `Tools/local-tests.sh` run for a tree is recorded in the git directory's stamp file, not here. Not checked:
+  "Calm me" on a strap, any real sensor or trainer (`docs/fork/TRAINER_CONTROL.md` lists that test).
 - A `Group` whose only content is an `if` never runs its `.task` while empty (measured on macOS and iOS 27). Cards built
   that way did not load.
 
