@@ -72,6 +72,13 @@ public struct TodaySnapshot: Equatable, Sendable {
             }
         }
 
+        /// While the baseline is learning, how many more nights it needs before the first Charge: at least one, since a
+        /// full seed with no score yet still waits for the next night. Nil in every other state.
+        public var nightsLeft: Int? {
+            guard case .calibrating(let nights) = self else { return nil }
+            return max(1, Baselines.minNightsSeed - nights)
+        }
+
         /// For a carried Charge, whether its night is older than the freshness cap (#779: "Latest sleep", not
         /// "Last night"); nil for any other state.
         public var carriedIsStale: Bool? {

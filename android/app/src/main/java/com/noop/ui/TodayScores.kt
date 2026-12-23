@@ -30,6 +30,8 @@ object TodayScores {
         /** Whose night a carried Charge or Rest is, worded by the core, for the spoken ring and the Rest page. */
         val chargeCaption: String? = null,
         val restCaption: String? = null,
+        /** While Charge is learning its baseline, the nights still missing before the first one (`Charge.nightsLeft`). */
+        val chargeNightsLeft: Int? = null,
     ) {
         /** Today's own Charge, null when it is carried, calibrating or missing: the one an Effort target reads. */
         val ownCharge: Double? get() = if (chargeCarriedDay == null && !chargeCalibrating) charge else null
@@ -47,7 +49,7 @@ object TodayScores {
         Scores(charge = snap.charge, effort = effort, rest = snap.rest, chargeCarriedDay = snap.carriedDay,
                chargeCarriedStale = snap.carriedStale, chargeCalibrating = snap.chargeState == "calibrating",
                restCarriedDay = snap.restCarriedDay, basisLine = snap.basisLine,
-               chargeCaption = snap.chargeCaption, restCaption = snap.restCaption)
+               chargeCaption = snap.chargeCaption, restCaption = snap.restCaption, chargeNightsLeft = snap.nightsLeft)
 
     @Volatile private var cachedSnapshot: Pair<String, CoreTodaySnapshot.Snapshot>? = null
     @Volatile private var cached: Pair<String, Scores>? = null

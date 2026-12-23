@@ -92,6 +92,15 @@ final class TodaySnapshotTests: XCTestCase {
                        .calibrating(nights: 0))
     }
 
+    /// What the widgets say in the first nights: the nights still missing, never "0 more nights".
+    func testTheNightsLeftUntilTheFirstCharge() {
+        XCTAssertEqual(TodaySnapshot.Charge.calibrating(nights: 0).nightsLeft, Baselines.minNightsSeed)
+        XCTAssertEqual(TodaySnapshot.Charge.calibrating(nights: 2).nightsLeft, Baselines.minNightsSeed - 2)
+        XCTAssertEqual(TodaySnapshot.Charge.calibrating(nights: Baselines.minNightsSeed).nightsLeft, 1)
+        XCTAssertNil(TodaySnapshot.Charge.scored(pct: 60).nightsLeft)
+        XCTAssertNil(TodaySnapshot.Charge.noData.nightsLeft)
+    }
+
     func testCarryIsAnchoredOnTodaysOwnRowKey() {
         // Seven nights with HRV so the baseline is past its seed gate and a missing Charge is a carry.
         var days = (10...16).map { row("2026-06-\($0)", hrv: 60, recovery: 50 + Double($0)) }

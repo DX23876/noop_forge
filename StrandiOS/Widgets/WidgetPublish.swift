@@ -128,7 +128,8 @@ extension WidgetSnapshot {
             // the day of the rings as the watch's `scoreDay`, a carried night's, and Rest's when today has no row.
             scoreDay: rings.metricRow != nil ? (rings.todayRow?.day ?? rings.logicalKey) : nil,
             chargeDay: { if case .carried(_, let day, _) = rings.charge { return day } else { return nil } }(),
-            restDay: rings.todayRow == nil ? rings.recoveryRow?.day : nil
+            restDay: rings.todayRow == nil ? rings.recoveryRow?.day : nil,
+            chargeNightsLeft: rings.charge.nightsLeft
         )
         saveAndReloadIfChanged(snap)
         // The ten fitness widgets read their own payload, built from the same moment's data.
@@ -182,7 +183,11 @@ extension WidgetSnapshot {
         if glanceChanged || ringsChanged || energyChanged || heartRateChanged {
             snap.save(previousSeries: previous?.hrSeries ?? [])
             if glanceChanged { WidgetCenter.shared.reloadTimelines(ofKind: "NOOPWidget") }
-            if ringsChanged { WidgetCenter.shared.reloadTimelines(ofKind: "NOOPRingsWidget") }
+            if ringsChanged {
+                WidgetCenter.shared.reloadTimelines(ofKind: "NOOPRingsWidget")
+                // Forge Today draws the same three rings; it was left to WidgetKit's own schedule.
+                WidgetCenter.shared.reloadTimelines(ofKind: "ForgeTodayWidget")
+            }
             if energyChanged { WidgetCenter.shared.reloadTimelines(ofKind: "NOOPEnergyWidget") }
             // A trace point alone is deliberately NOT a reload: it is for the next timeline WidgetKit
             // builds anyway, and spending one a minute at rest is what the dedup is here to prevent.

@@ -29,6 +29,8 @@ enum CoreTodaySnapshot {
         var carriedStale: Bool?
         /// While the baseline is learning, how many nights of its seed it has.
         var calibratingNights: Int?
+        /// And how many more it needs before the first Charge (the widgets' "in 2 nights").
+        var nightsLeft: Int?
         var rest: Double?
         /// The stored Effort the ring floors at, and the ring's figure without the live score.
         var storedEffort: Double?
@@ -82,6 +84,7 @@ enum CoreTodaySnapshot {
         case .calibrating(let nights):
             out.chargeState = "calibrating"
             out.calibratingNights = nights
+            out.nightsLeft = s.charge.nightsLeft
         case .noData: out.chargeState = "noData"
         }
         out.restDay = s.restDay

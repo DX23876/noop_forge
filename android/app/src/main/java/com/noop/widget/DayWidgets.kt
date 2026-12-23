@@ -224,10 +224,25 @@ internal fun openScoreIntent(context: Context, key: String): android.content.Int
         .setData(android.net.Uri.parse("noop://metric/$key"))
         .addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
-/** The age of the scores beside them, as iOS's `WidgetScoreAge`: nothing while they are today's. */
+/** "Recovery in 2 nights" while the first Charge is still being learned, as the iPhone's widgets say it. */
+internal fun WidgetSnapshot.chargeWait(context: Context): String? = chargeNightsLeft?.let {
+    context.resources.getQuantityString(R.plurals.fw_score_in_nights, it, context.getString(R.string.fw_charge), it)
+}
+
+/** "in 2 nights", for a widget that already names the score beside it. */
+internal fun WidgetSnapshot.chargeWaitShort(context: Context): String? = chargeNightsLeft?.let {
+    context.resources.getQuantityString(R.plurals.fw_in_nights, it, it)
+}
+
+/** The age of the scores beside them, as iOS's `WidgetScoreAge`: nothing while they are today's, or [wait] in the
+ *  first nights. */
 @Composable
-private fun ScoreAge(age: String?, ink: WidgetInk, sizeSp: Int) {
-    if (age == null) return
+private fun ScoreAge(age: String?, ink: WidgetInk, sizeSp: Int, wait: String? = null) {
+    if (age == null) {
+        if (wait != null) Text(wait, maxLines = 1, style = TextStyle(color = ColorProvider(ink.secondary), fontSize = sizeSp.sp,
+                                                                     fontWeight = FontWeight.Medium))
+        return
+    }
     val context = LocalContext.current
     Text(age, maxLines = 1,
          modifier = GlanceModifier.semantics { contentDescription = context.getString(R.string.w2_scores_from, age) },
@@ -243,7 +258,7 @@ private fun RingsContent(snap: WidgetSnapshot, dark: Boolean, forge: Boolean, br
     // The rings take the room the widget has: its height less the label and the padding (and the coach's line on
     // Forge Today), and in a row of three no more than a third of the width.
     val byHeight = size.height.value - 12f - 18f - (if (forge && brief != null && wide) 44f else 0f) -
-        (if ((if (wide) snap.scoresAge else snap.chargeAge) != null) 14f else 0f)
+        (if ((if (wide) snap.scoresAge else snap.chargeAge) != null || snap.chargeNightsLeft != null) 14f else 0f)
     val byWidth = if (wide) size.width.value / 3f - 12f else size.width.value - 12f
     val ringSize = minOf(byHeight, byWidth).toInt().coerceIn(32, 160)
     val charge = snap.recoveryPct
@@ -259,7 +274,7 @@ private fun RingsContent(snap: WidgetSnapshot, dark: Boolean, forge: Boolean, br
     ) {
         if (!wide) {
             Ring(charge, null, context.getString(R.string.fw_charge), chargeTint, ink, ringSize)
-            ScoreAge(snap.chargeAge, ink, 9)
+            ScoreAge(snap.chargeAge, ink, 9, wait = snap.chargeWaitShort(context))
         } else {
             // Each ring opens its own score's page.
             fun open(key: String) = openScoreAction(context, key)
@@ -274,7 +289,7 @@ private fun RingsContent(snap: WidgetSnapshot, dark: Boolean, forge: Boolean, br
                     Ring(snap.restPct, null, context.getString(R.string.fw_rest), ink.rest, ink, ringSize)
                 }
             }
-            ScoreAge(snap.scoresAge, ink, 10)
+            ScoreAge(snap.scoresAge, ink, 10, wait = snap.chargeWait(context))
             if (forge && brief != null) {
                 Spacer(GlanceModifier.height(8.dp))
                 Row(verticalAlignment = Alignment.Top) {

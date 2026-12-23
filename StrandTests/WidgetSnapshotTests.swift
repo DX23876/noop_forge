@@ -218,6 +218,31 @@ final class WidgetSnapshotTests: XCTestCase {
         XCTAssertEqual(morning.rest, 95)
     }
 
+    /// The first nights: the count travels with the snapshot, a snapshot from before the field still decodes, a changed
+    /// count reaches the widgets, and it is not claimed once the app's day has rolled.
+    func testTheNightsUntilTheFirstChargeTravelWithTheSnapshot() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let evening = Date(timeIntervalSince1970: TimeInterval(20_000 * 86_400 + 22 * 3600))
+        let snap = WidgetSnapshot(recovery: nil, bpm: nil, batteryPct: 80, bonded: true, updated: evening,
+                                  chargeNightsLeft: 2)
+        let data = try JSONEncoder().encode(snap)
+        XCTAssertEqual(try JSONDecoder().decode(WidgetSnapshot.self, from: data).chargeNightsLeft, 2)
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        json["chargeNightsLeft"] = nil
+        let old = try JSONDecoder().decode(WidgetSnapshot.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertNil(old.chargeNightsLeft)
+        XCTAssertEqual(old.batteryPct, 80)
+
+        var next = snap
+        next.chargeNightsLeft = 1
+        XCTAssertTrue(WidgetSnapshot.glanceContentChanged(from: snap, to: next))
+        XCTAssertTrue(WidgetSnapshot.ringsContentChanged(from: snap, to: next))
+
+        XCTAssertEqual(snap.forDisplay(now: evening.addingTimeInterval(5 * 3600), calendar: calendar).chargeNightsLeft, 2)
+        XCTAssertNil(snap.forDisplay(now: evening.addingTimeInterval(8 * 3600), calendar: calendar).chargeNightsLeft)
+    }
+
     /// A widget names a score's age by the watch's rule (`ScoreFreshness`): a carried night reads "Yesterday", and a
     /// snapshot the app has not refreshed for a day and a half states no score at all.
     func testAWidgetNamesTheAgeOfACarriedChargeAndHidesStaleScores() {

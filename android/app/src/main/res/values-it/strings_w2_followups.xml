@@ -40,4 +40,14 @@
     <!-- %s is the goal and the answer, for example "Meditate, Yes". -->
     <string name="w2_missed_answered">Risposto: %s</string>
     <string name="w2_missed_not_saved">Non salvato. La tua risposta è ancora aperta.</string>
+    <!-- The first nights on the home screen, before there is a Recovery: when it comes. -->
+    <plurals name="fw_in_nights">
+        <item quantity="one">tra %1$d notte</item>
+        <item quantity="other">tra %1$d notti</item>
+    </plurals>
+    <!-- %1$s is the name of the score. -->
+    <plurals name="fw_score_in_nights">
+        <item quantity="one">%1$s tra %2$d notte</item>
+        <item quantity="other">%1$s tra %2$d notti</item>
+    </plurals>
 </resources>

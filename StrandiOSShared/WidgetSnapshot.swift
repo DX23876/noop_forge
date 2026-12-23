@@ -87,13 +87,18 @@ public struct WidgetSnapshot: Codable, Equatable {
     public var chargeDay: String?
     /// The day Rest is read from when today has no row yet.
     public var restDay: String?
+    /// While Charge is still learning its baseline, the nights it needs before the first one, so a widget says when
+    /// instead of an empty ring. Nil in every other state and in a snapshot written by an older build.
+    public var chargeNightsLeft: Int?
 
     public init(recovery: Int?, bpm: Int?, batteryPct: Int?, bonded: Bool, updated: Date,
                 effort: Int? = nil, rest: Int? = nil, hrv: Int? = nil, restingHr: Int? = nil,
                 effortDisplay: String? = nil, effortWhoop: Bool? = nil,
                 energy: WidgetEnergySnapshot? = nil,
                 hrSeries: [HrPoint]? = nil, stressSeries: [StressPoint]? = nil,
-                stressDay: Int? = nil, scoreDay: String? = nil, chargeDay: String? = nil, restDay: String? = nil) {
+                stressDay: Int? = nil, scoreDay: String? = nil, chargeDay: String? = nil, restDay: String? = nil,
+                chargeNightsLeft: Int? = nil) {
+        self.chargeNightsLeft = chargeNightsLeft
         self.scoreDay = scoreDay
         self.chargeDay = chargeDay
         self.restDay = restDay
@@ -207,6 +212,8 @@ public struct WidgetSnapshot: Codable, Equatable {
         var copy = self
         copy.effort = nil
         copy.effortDisplay = nil
+        // Counted for the day the app last looked: a night may have passed since.
+        copy.chargeNightsLeft = nil
         if stale {
             copy.recovery = nil
             copy.rest = nil
@@ -304,6 +311,7 @@ public struct WidgetSnapshot: Codable, Equatable {
             // The days the scores describe are rendered as their age, so a new day with the same figures publishes.
             || previous.scoreDay != next.scoreDay || previous.chargeDay != next.chargeDay
             || previous.restDay != next.restDay
+            || previous.chargeNightsLeft != next.chargeNightsLeft
     }
 
     static func ringsContentChanged(from previous: WidgetSnapshot?, to next: WidgetSnapshot) -> Bool {
@@ -311,6 +319,7 @@ public struct WidgetSnapshot: Codable, Equatable {
         return previous.recovery != next.recovery || previous.effort != next.effort
             || previous.rest != next.rest || previous.effortDisplay != next.effortDisplay
             || previous.effortWhoop != next.effortWhoop
+            || previous.chargeNightsLeft != next.chargeNightsLeft
     }
 
     static func energyContentChanged(from previous: WidgetSnapshot?, to next: WidgetSnapshot) -> Bool {

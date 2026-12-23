@@ -165,7 +165,8 @@ private fun CompactWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
         }
         if (roomForStatus) Spacer(modifier = GlanceModifier.height(1.dp))
         if (roomForStatus) Text(
-            text = when {
+            // In the first nights this line says when Charge comes; the empty score alone read as a fault.
+            text = snap.chargeWait(context) ?: when {
                 snap.connected -> uiString(R.string.forge_strap_connected)
                 snap.updatedAtMs > 0L ->
                     java.text.SimpleDateFormat(   // #1821: the reader's chosen clock

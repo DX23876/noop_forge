@@ -102,8 +102,9 @@ struct ForgeTodayWidgetView: View {
         switch family {
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 2) {
-                // The day the scores are about: "Today", or their age by the watch's rule (`ScoreFreshness`).
-                Text(snap.scoresAge(now: entry.date) ?? String(localized: "Today"))
+                // The day the scores are about: "Today", or their age by the watch's rule (`ScoreFreshness`). In the first
+                // nights, how many are left until Charge.
+                Text(snap.scoresAge(now: entry.date) ?? snap.chargeWait ?? String(localized: "Today"))
                     .font(.system(size: 12, weight: .semibold)).widgetAccentable()
                 Text("\(snap.recovery.map(String.init) ?? "–") · \(snap.effortDisplay ?? snap.effort.map(String.init) ?? "–") · \(snap.rest.map(String.init) ?? "–")")
                     .font(.system(size: 20, weight: .bold, design: .rounded))
@@ -140,7 +141,7 @@ struct ForgeTodayWidgetView: View {
         default:
             VStack(spacing: 2) {
                 ForgeWidgetRing(value: snap.recovery, tint: chargeTint, label: DomainTheme.charge.productName, size: 86)
-                if let age = snap.chargeAge(now: entry.date) {
+                if let age = snap.chargeAge(now: entry.date) ?? snap.chargeWaitShort {
                     Text(age).font(.system(size: 10, weight: .semibold)).foregroundStyle(ForgeWidgetColor.secondary)
                 }
             }

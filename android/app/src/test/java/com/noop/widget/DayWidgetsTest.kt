@@ -46,6 +46,21 @@ class DayWidgetsTest {
         assertNull(latestDay(listOf(null, null), days, "2026-12-22"))
     }
 
+    /** The first nights: named only without a Charge, and only on the day they were counted. */
+    @Test fun theNightsLeftAreNamedOnlyForTheDayTheyWereCounted() {
+        assertEquals(2, WidgetSnapshotStore.nightsLeftToShow(null, 2, countedOn = 20_000, today = 20_000))
+        assertNull(WidgetSnapshotStore.nightsLeftToShow(61, 2, countedOn = 20_000, today = 20_000))
+        assertNull(WidgetSnapshotStore.nightsLeftToShow(null, 2, countedOn = 20_000, today = 20_001))
+        assertNull(WidgetSnapshotStore.nightsLeftToShow(null, -1, countedOn = 20_000, today = 20_000))
+    }
+
+    /** The core's answer, with the field and from a core without it. */
+    @Test fun theCoresNightsLeftAreRead() {
+        val base = "\"day\":\"2026-12-22\",\"isToday\":true,\"chargeState\":\"calibrating\",\"calibratingNights\":2"
+        assertEquals(2, com.noop.core.CoreTodaySnapshot.parse("{$base,\"nightsLeft\":2}")!!.nightsLeft)
+        assertNull(com.noop.core.CoreTodaySnapshot.parse("{$base}")!!.nightsLeft)
+    }
+
     @Test fun anUnreadableStoredFoodIsNothing() {
         assertNull(DayWidgets.parseFood("not json", "2026-12-22"))
         assertNull(DayWidgets.parseFood("""{"eaten":1}""", "2026-12-22"))
