@@ -13,8 +13,8 @@ Last updated: 2026-12-23 night (big round on `feature/forge-next`, everything go
   export). New migrations v129 (strength) and v130 (session measures).
 - Also merged on 2026-12-23: iPhone cards that never loaded, the planner's last fixes, the strength screens, the race page
   with setup and weather (migration v131), sensors, workout analysis, radar and smart trainer, all on both phones.
-- Merged too: triathlon, duathlon, open water and food ideas (fd1ce3d0b). In work: their race page
-  (`feature/fn-multisport`), corrections after the first photos (`feature/fn-race-screens`, `feature/fn-strength-screens`).
+- Merged too: triathlon, duathlon, open water and food ideas (fd1ce3d0b), their race page (7b3197652), corrections after
+  the first photos, and the jet-lag plan after a short trip (50eb5eea7). All planned training packages are in.
 - Checked at `9d4176405` (before the screens): StrandTraining 932, StrandCore 1879, NoopCoreJNI 955, WhoopStore 1180,
   StrandAnalytics 3989, StrandImport 473, WhoopProtocol 1017 tests pass. The iPhone app builds at `968d5b1c2` (with the
   strength screens). All 787 `Tools/` tests pass at `193c1b428`.

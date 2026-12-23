@@ -861903,7 +861903,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Import stopped. The day read until then are kept: NOOP has Apple Health data for %lld day of that time. Start it again to read the rest; nothing is read twice."
+                  "value" : "Import stopped. The day read until then is kept: NOOP has Apple Health data for %lld day of that time. Start it again to read the rest; nothing is read twice."
                 }
               },
               "other" : {
@@ -861921,7 +861921,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Import gestoppt. Die bis dahin gelesenen Tag bleiben: NOOP hat Apple-Health-Daten für %lld Tag dieses Zeitraums. Starte ihn erneut, um den Rest zu lesen. Nichts wird doppelt gelesen."
+                  "value" : "Import gestoppt. Der bis dahin gelesene Tag bleibt: NOOP hat Apple-Health-Daten für %lld Tag dieses Zeitraums. Starte ihn erneut, um den Rest zu lesen. Nichts wird doppelt gelesen."
                 }
               },
               "other" : {
