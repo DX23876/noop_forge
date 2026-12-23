@@ -180,6 +180,8 @@ public struct StudioRequest: Equatable, Sendable {
     /// First day of the plan (a week start) and today.
     public var startDay: String
     public var today: String
+    /// The day dated goals are looked for from: a race before the plan's first day is no race of this plan.
+    var anchorDay: String { max(today, startDay) }
     /// Busy intervals from the device calendar per day (yyyy-MM-dd → [start, end) minutes), already stripped of titles.
     public var busy: [String: [ClosedRange<Int>]]
     /// Weeks to plan when no dated goal sets the length.

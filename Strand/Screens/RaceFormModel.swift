@@ -529,7 +529,10 @@ struct RaceSetupDraft: Sendable {
         switch parts[2] {
         case "at": if let number { setup.stations[i].distanceM = min(length, max(0, number)) }
         case "stop": if let number { setup.stations[i].stopS = min(3_600, max(0, number * 60)) }
-        case "cutoff": if let number { setup.stations[i].cutoffS = number < 1 ? nil : max(3_600, number * 60) }
+        case "cutoff":
+            guard let number else { return }
+            // The first step up is one hour, so the step down from there is none.
+            setup.stations[i].cutoffS = number < 1 || (number < 60 && setup.stations[i].cutoffS != nil) ? nil : max(3_600, number * 60)
         case "offers":
             guard let o = AidStation.Offer(rawValue: value) else { return }
             if let at = setup.stations[i].offers.firstIndex(of: o) { setup.stations[i].offers.remove(at: at) }

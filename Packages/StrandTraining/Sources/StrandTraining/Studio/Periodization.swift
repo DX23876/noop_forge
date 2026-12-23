@@ -179,7 +179,7 @@ public enum Periodization {
 
     /// The anchor event's week index (0-based) from the plan's start, nil without a dated anchor in reach.
     static func anchorWeek(_ request: StudioRequest) -> (goal: StudioGoal, week: Int)? {
-        guard let anchor = request.goals.anchorEvent(today: request.today), let due = anchor.dueDay,
+        guard let anchor = request.goals.anchorEvent(today: request.anchorDay), let due = anchor.dueDay,
               let days = StudioDay.days(from: request.startDay, to: due), days >= 0 else { return nil }
         return (anchor, days / 7)
     }
@@ -361,9 +361,14 @@ public enum Periodization {
         return steps + steps / max(1, every - 1)
     }
 
-    /// `dateTooClose` when the anchor event is nearer than a minimal build from the current fitness.
+    /// `dateTooClose` when the anchor event is nearer than a minimal build from the current fitness, and for every
+    /// event before the plan's first day, which no plan can prepare for.
     public static func dateConflicts(request: StudioRequest) -> [StudioGoalConflict] {
-        guard let (anchor, week) = anchorWeek(request) else { return [] }
+        let before = request.goals.goals.filter {
+            guard $0.kind == .race || $0.isStrength, let due = $0.dueDay else { return false }
+            return due >= request.today && due < request.startDay
+        }.map { StudioGoalConflict(code: .dateTooClose, goalIds: [$0.id]) }
+        guard let (anchor, week) = anchorWeek(request) else { return before }
         let total = week + 1
         let available: Int
         let needed: Int
@@ -377,6 +382,6 @@ public enum Periodization {
         } else {
             return []
         }
-        return available < needed ? [StudioGoalConflict(code: .dateTooClose, goalIds: [anchor.id])] : []
+        return before + (available < needed ? [StudioGoalConflict(code: .dateTooClose, goalIds: [anchor.id])] : [])
     }
 }

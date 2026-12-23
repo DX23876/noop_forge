@@ -394,9 +394,7 @@ public enum GymCoach {
             let open = sets.indices.filter { sets[$0].phase == .work && !sets[$0].isCompleted && !sets[$0].isClusterSegment }
             let surplus = open.count - lighterSets(open.count)
             guard surplus > 0 else { continue }
-            let dropped = Set(open.suffix(surplus).map { sets[$0].id })
-            draft.exercises[e].sets.removeAll { dropped.contains($0.id) || ($0.parentSetId.map(dropped.contains) ?? false) }
-            for i in draft.exercises[e].sets.indices { draft.exercises[e].sets[i].index = i }
+            NativeWorkoutEngine.dropLightestSets(surplus, ofExerciseAt: e, in: &draft)
             // Why there are fewer, so that nobody reads the count as a wish to change the routine
             // (`RoutineStructureUpdate.setsAreEased`).
             draft.exercises[e].progressionReason = .easierDay

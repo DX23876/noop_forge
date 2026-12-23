@@ -55,6 +55,25 @@ final class StrengthDraftRulesTests: XCTestCase {
         XCTAssertEqual(d.exercises[0].sets.count, 3)
     }
 
+    /// The three sets of a training max rise. The heavy one stays on an easier day, or the wave would count as failed.
+    func testFewerSetsLeaveTheHeaviestOne() {
+        var r = routine()
+        for (i, kg) in [65.0, 75, 85].enumerated() { r.exercises[0].sets[i].targetWeightKg = kg }
+        var d = draft(r)
+        StrengthAdjustments.ease(0, in: &d, sets: true, weight: false, stepKg: 2.5, loads: nil)
+        XCTAssertEqual(d.exercises[0].sets.map(\.weightKg), [75, 85])
+        XCTAssertEqual(d.exercises[0].sets.map(\.index), [0, 1])
+        var same = draft(routine())
+        let first = same.exercises[0].sets.prefix(2).map(\.id)
+        StrengthAdjustments.ease(0, in: &same, sets: true, weight: false, stepKg: 2.5, loads: nil)
+        XCTAssertEqual(same.exercises[0].sets.map(\.id), first, "among equals the last one goes")
+    }
+
+    func testAnAssistedMovementGetsNoWarmupOutOfItsHelp() {
+        XCTAssertEqual(WarmupPlanner.suggestedSets(firstWorkSetKg: 40, mode: .assistedBodyweight, incrementKg: 2.5), [])
+        XCTAssertEqual(WarmupPlanner.suggestedSets(firstWorkSetKg: 40, mode: .weightReps, incrementKg: 2.5).count, 3)
+    }
+
     func testABlockWithRisingSetsAddsOneAfterAGoodWeek() {
         let r = routine()
         var block = TrainingProgramBlock(weeks: 6, startedOn: "2026-12-14")

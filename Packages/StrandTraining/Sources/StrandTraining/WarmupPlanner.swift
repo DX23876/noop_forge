@@ -71,7 +71,9 @@ public enum WarmupPlanner {
 
     private static func ramp(firstWorkSetKg: Double?, mode: TrainingMeasurementMode, incrementKg: Double,
                              steps: [(share: Double, reps: Int)], loads: [Double]?) -> [RoutineSetPlan] {
-        guard mode == .weightReps || mode == .weightedBodyweight || mode == .assistedBodyweight,
+        // On an assisted movement the number is the help, and less of it is harder: a share of it would warm up with
+        // sets heavier than the work.
+        guard mode == .weightReps || mode == .weightedBodyweight,
               let work = firstWorkSetKg, work > 0 else { return [] }
         let step = max(0.1, incrementKg)
         return steps.compactMap { entry in

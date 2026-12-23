@@ -24,6 +24,8 @@ public enum StudioConstants {
     public static let strengthFirstWhenStrengthRanksHigher = true
     /// No heavy lower-body session in the hours before a key endurance session (hard; Q73, `HybridWeek`). Thomas 2018.
     public static let heavyLegsBeforeKeyRunHours = 48
+    /// The most a session lasts on the day before the main race. NOOP assumption, as the race page's "loosen up".
+    public static let looseningUpMinutes = 20
     /// Heavy lower-body work taken to failure wants this long before the next hard leg or run session (soft: planned
     /// when the week allows, 48 h stays the hard limit; owner, 2026-12-10).
     /// Morán-Navarro 2017; Thomas 2018.

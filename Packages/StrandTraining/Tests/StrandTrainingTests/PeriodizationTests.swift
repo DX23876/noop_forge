@@ -120,6 +120,20 @@ final class PeriodizationTests: XCTestCase {
         }
     }
 
+    /// Today is Wednesday, the race this Saturday, the plan starts on Monday: no plan can prepare for it, and the race
+    /// after it is the one the season is built for.
+    func testARaceBeforeThePlanStartsSaysSoAndTheNextOneLeads() {
+        var soon = Self.race(10_000, weeks: 1, id: "soon")
+        soon.dueDay = StudioDay.add(Self.start, -2)
+        var request = Self.request([soon, Self.race(21_097, weeks: 14, id: "later")],
+                                   profile: AthleteProfile(experience: .intermediate, longestRecentMinutes: [.running: 60],
+                                                           computedFor: Self.start))
+        request.today = StudioDay.add(Self.start, -5)
+        XCTAssertEqual(Periodization.dateConflicts(request: request), [.init(code: .dateTooClose, goalIds: ["soon"])])
+        XCTAssertEqual(Periodization.anchorWeek(request)?.goal.id, "later")
+        XCTAssertEqual(Periodization.season(request: request).last?.kind, .race)
+    }
+
     func testARaceTooCloseForABuildSaysSo() {
         var profile = AthleteProfile(experience: .intermediate, longestRecentMinutes: [.running: 30],
                                      computedFor: Self.start)

@@ -21,10 +21,10 @@ enum MultisportWeek {
     /// The race of several sports the week is built for: the season's main event, or without an endurance event on a
     /// date the first such goal. A triathlon on the way to a marathon is raced, not trained for.
     static func leading(_ request: StudioRequest) -> StudioGoal? {
-        if let anchor = request.goals.anchorEvent(today: request.today), anchor.isEndurance {
+        if let anchor = request.goals.anchorEvent(today: request.anchorDay), anchor.isEndurance {
             return anchor.multisport == nil ? nil : anchor
         }
-        return request.goals.goals.first { $0.multisport != nil && ($0.dueDay ?? "9") >= request.today }
+        return request.goals.goals.first { $0.multisport != nil && ($0.dueDay ?? "9") >= request.anchorDay }
     }
 
     // MARK: Numbers

@@ -125,16 +125,16 @@ week 15: 202 min
   6 cycling easy 60' key Long ride | steady s(3600)
   6 running easy 11' Run off the bike | steady s(660)
   7 swimming easy 29' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), steady meters(925.0), cooldown meters(100.0)
-week 16: 292 min
+week 16: 271 min
   1 swimming easy 12' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(100.0), recover s(15)), cooldown meters(100.0)
   2 cycling easy 12' Easy ride | steady s(720)
   3 running easy 21' Easy run | steady s(1260)
   4 running easy 24' Easy run | steady s(1440)
-  6 cycling easy 41' Easy ride | steady s(2460)
+  6 cycling easy 20' Easy ride | steady s(1200)
   7 swimming tempo 40' key Race swim | warmup s(600), work meters(1500.0)
   7 cycling tempo 82' key Race ride | work meters(40000.0)
   7 running tempo 60' key Race run | work meters(10000.0), cooldown open
-content 8d6bb1cc7dc69b13
+content 6ccdc40d53a19d69
 
 ## balanced: 314 min a week, 16 weeks
 phases base×5 build×6 peak×3 taper×1 race×1
@@ -259,20 +259,20 @@ week 15: 197 min
   6 cycling easy 55' key Long ride | steady s(3300)
   6 running easy 11' Run off the bike | steady s(660)
   7 swimming easy 29' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), steady meters(925.0), cooldown meters(100.0)
-week 16: 288 min
+week 16: 271 min
   1 swimming easy 12' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(100.0), recover s(15)), cooldown meters(100.0)
   2 cycling easy 12' Easy ride | steady s(720)
   3 running easy 21' Easy run | steady s(1260)
   4 running easy 24' Easy run | steady s(1440)
-  6 cycling easy 37' Easy ride | steady s(2220)
+  6 cycling easy 20' Easy ride | steady s(1200)
   7 swimming tempo 40' key Race swim | warmup s(600), work meters(1500.0)
   7 cycling tempo 82' key Race ride | work meters(40000.0)
   7 running tempo 60' key Race run | work meters(10000.0), cooldown open
-content 3a85711ceec646a
+content 5de0b4f32e17d809
 
 ## minimal: 223 min a week, 16 weeks
 phases base×5 build×6 peak×3 taper×1 race×1
-coverage tri 0.77
+coverage tri 0.76
 gives up tri
 week 1: 223 min
   2 running easy 40' Easy run with strides | steady s(2040), 4×(strides s(20), recover s(70))
@@ -363,11 +363,11 @@ week 15: 129 min
   4 running easy 17' Easy run | steady s(1020)
   6 cycling easy 62' key Long ride | steady s(3720)
   7 swimming easy 29' Long swim | warmup meters(300.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), steady meters(925.0), cooldown meters(100.0)
-week 16: 249 min
+week 16: 227 min
   2 running easy 14' Easy run | steady s(840)
   4 running easy 11' Easy run | steady s(660)
-  6 cycling easy 42' Easy ride | steady s(2520)
+  6 cycling easy 20' Easy ride | steady s(1200)
   7 swimming tempo 40' key Race swim | warmup s(600), work meters(1500.0)
   7 cycling tempo 82' key Race ride | work meters(40000.0)
   7 running tempo 60' key Race run | work meters(10000.0), cooldown open
-content 124fa1755fbea30
+content 61c5866810e6b184

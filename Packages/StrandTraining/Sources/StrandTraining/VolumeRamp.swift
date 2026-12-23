@@ -201,6 +201,19 @@ public enum VolumeRamp {
 }
 
 extension NativeWorkoutEngine {
+    /// Takes `count` open working sets out of an exercise for an easier day: the lightest first, among equals the last,
+    /// with the drop or rest-pause rows hanging off them. The heaviest set stays, because it is the one the progression
+    /// reads: a wave of a training max would count as failed without it. Less help is harder on an assisted movement.
+    public static func dropLightestSets(_ count: Int, ofExerciseAt e: Int, in draft: inout WorkoutDraft) {
+        guard count > 0, draft.exercises.indices.contains(e) else { return }
+        let sign = draft.exercises[e].equipmentSnapshot?.loadSemantics == .assistance ? -1.0 : 1.0
+        let open = draft.exercises[e].sets.filter { $0.phase == .work && !$0.isCompleted && !$0.isClusterSegment }
+        let dropped = Set(open.enumerated().map { (load: sign * ($0.element.weightKg ?? 0), at: $0.offset, id: $0.element.id) }
+            .sorted { ($0.load, -$0.at) < ($1.load, -$1.at) }.prefix(count).map(\.id))
+        draft.exercises[e].sets.removeAll { dropped.contains($0.id) || ($0.parentSetId.map(dropped.contains) ?? false) }
+        for i in draft.exercises[e].sets.indices { draft.exercises[e].sets[i].index = i }
+    }
+
     /// Gives an exercise `count` working sets: the last open ones go, with the drop or rest-pause rows hanging off
     /// them, or copies of the last working set are added. Completed sets are never removed, and one always stays.
     public static func setWorkSetCount(_ count: Int, ofExerciseAt e: Int, in draft: inout WorkoutDraft) {

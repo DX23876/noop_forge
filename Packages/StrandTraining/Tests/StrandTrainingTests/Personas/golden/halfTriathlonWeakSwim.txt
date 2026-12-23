@@ -216,19 +216,18 @@ week 19: 334 min
   6 cycling easy 93' key Long ride | steady s(5580)
   6 running easy 12' Run off the bike | steady s(720)
   7 cycling easy 46' Easy ride | steady s(2760)
-week 20: 553 min
+week 20: 496 min
   1 running easy 28' Easy run | steady s(1680)
   1 swimming easy 11' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(100.0), recover s(15)), cooldown meters(100.0)
   3 swimming easy 13' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 2×(steady meters(100.0), recover s(15)), cooldown meters(100.0)
   3 running easy 14' Easy run | steady s(840)
   4 cycling easy 30' Easy ride | steady s(1800)
   5 strength hard 17' Upper | noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2, noop:plank 1×45s@2
-  5 running easy 14' Easy run | steady s(840)
-  6 cycling easy 63' Easy ride | steady s(3780)
+  6 cycling easy 20' Easy ride | steady s(1200)
   7 swimming steady 52' key Race swim | warmup s(600), work meters(1900.0)
   7 cycling steady 184' key Race ride | work meters(90000.0)
   7 running steady 127' key Race run | work meters(21097.5), cooldown open
-content 29c13277ef4725ba
+content 2e15c72bda40ea19
 
 ## balanced: 493 min a week, 20 weeks
 phases base×9 build×6 peak×3 taper×1 race×1
@@ -406,17 +405,17 @@ week 19: 337 min
   6 cycling easy 101' key Long ride | steady s(6060)
   6 running easy 12' Run off the bike | steady s(720)
   7 cycling easy 68' Easy ride | steady s(4080)
-week 20: 537 min
+week 20: 488 min
   1 running easy 32' Easy run | steady s(1920)
   2 swimming easy 13' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 2×(steady meters(100.0), recover s(15)), cooldown meters(100.0)
   3 swimming easy 13' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 2×(steady meters(100.0), recover s(15)), cooldown meters(100.0)
   3 running easy 21' Easy run | steady s(1260)
   5 strength hard 26' Upper | noop:barbell-bench-press 2×3-5@2, exdb:0027 2×3-5@2, noop:plank 2×45s@2
-  6 cycling easy 69' Easy ride | steady s(4140)
+  6 cycling easy 20' Easy ride | steady s(1200)
   7 swimming steady 52' key Race swim | warmup s(600), work meters(1900.0)
   7 cycling steady 184' key Race ride | work meters(90000.0)
   7 running steady 127' key Race run | work meters(21097.5), cooldown open
-content 45bfc70cfcb93928
+content d672765fa1cbd61
 
 ## minimal: 308 min a week, 20 weeks
 phases base×9 build×6 peak×3 taper×1 race×1
@@ -556,12 +555,12 @@ week 19: 218 min
   6 cycling easy 106' key Long ride | steady s(6360)
   6 running easy 12' Run off the bike | steady s(720)
   7 swimming easy 21' Long swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), steady meters(625.0), cooldown meters(100.0)
-week 20: 494 min
+week 20: 442 min
   1 running easy 29' Easy run | steady s(1740)
   2 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
   4 swimming easy 10' Technique swim | warmup meters(200.0), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), drill meters(25.0), recover s(20), 1×(steady meters(100.0), recover s(15)), cooldown meters(100.0)
-  6 cycling easy 72' Easy ride | steady s(4320)
+  6 cycling easy 20' Easy ride | steady s(1200)
   7 swimming steady 52' key Race swim | warmup s(600), work meters(1900.0)
   7 cycling steady 184' key Race ride | work meters(90000.0)
   7 running steady 127' key Race run | work meters(21097.5), cooldown open
-content 780dd01b05a9cd33
+content 35b735d44ba6e53a

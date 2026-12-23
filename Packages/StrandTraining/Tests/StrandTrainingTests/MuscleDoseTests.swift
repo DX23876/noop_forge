@@ -62,9 +62,9 @@ final class MuscleDoseTests: XCTestCase {
     // MARK: Offers without a rising block
 
     private let program = UUID()
-    private func offers(_ signals: [MuscleFeedback.Signal], sets: Int = 12, answered: Set<String> = []) -> [MuscleDoseOffer] {
+    private func offers(_ signals: [MuscleFeedback.Signal], sets: Int = 12, answered: Set<String> = [], from: Int = 10) -> [MuscleDoseOffer] {
         let readings = signals.enumerated().map {
-            MuscleFeedback.Reading(day: "2026-12-\(10 + $0.offset)", muscleId: "chest", signal: $0.element)
+            MuscleFeedback.Reading(day: "2026-12-\(from + $0.offset)", muscleId: "chest", signal: $0.element)
         }
         return MuscleDoseOffer.evaluate(programId: program, readings: readings, weeklySets: ["chest": sets], accepted: [:],
                                         experience: .intermediate, answered: answered)
@@ -208,7 +208,9 @@ final class MuscleDoseTests: XCTestCase {
         var a = StrengthAdjustments()
         for offer in offers([.fine, .tooMuch]) { a.accept(offer, today: "2026-12-12") }
         XCTAssertEqual(a.doses(of: program), ["chest": -1])
-        for offer in offers([.room, .room]) { a.accept(offer, today: "2026-12-13") }
+        for offer in offers([.fine, .tooMuch]) { a.accept(offer, today: "2026-12-12") }
+        XCTAssertEqual(a.doses(of: program), ["chest": -1], "a second tap counts once")
+        for offer in offers([.room, .room], from: 12) { a.accept(offer, today: "2026-12-14") }
         XCTAssertEqual(a.doses, [])
     }
 

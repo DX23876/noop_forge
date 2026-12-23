@@ -273,7 +273,8 @@ struct SolverSeason {
                 weeks = (0..<shape.weeks).map { StudioGrowthRule.apply(growth, to: template, weekInPhase: $0) }
                 tested = [:]
                 for n in weeks.indices {
-                    if let raced = withRaces(weeks[n], week: weekStart + n, races: races) { tested[n] = raced }
+                    let raced = withRaces(weeks[n], week: weekStart + n, races: races)
+                    if let raced = clearedBeforeRace(raced ?? weeks[n], week: weekStart + n) ?? raced { tested[n] = raced }
                 }
                 let raced = tested
                 for n in shape.testWeeks where n < shape.weeks && raced[n] == nil {
@@ -333,7 +334,7 @@ struct SolverSeason {
     }
 
     private var raceGoal: StudioGoal? {
-        guard let anchor = goals.anchorEvent(today: request.today), anchor.isEndurance else { return nil }
+        guard let anchor = goals.anchorEvent(today: request.anchorDay), anchor.isEndurance else { return nil }
         return anchor
     }
 
@@ -452,7 +453,7 @@ struct SolverSeason {
 
     /// Dated races inside the plan that are not its anchor: tier B gets a small taper, tier C is trained through.
     private var racesOnTheWay: [StudioGoal] {
-        let anchor = goals.anchorEvent(today: request.today)
+        let anchor = goals.anchorEvent(today: request.anchorDay)
         return goals.goals.filter { g in
             guard g.kind == .race, g.id != anchor?.id, let due = g.dueDay, due >= request.startDay else { return false }
             return anchor?.isEndurance != true || due < anchor!.dueDay!
@@ -626,6 +627,34 @@ struct SolverSeason {
 
     // MARK: Race week
 
+    /// The last two days before the main race, as the race page words them: the day before at most one short easy
+    /// session to loosen up, two days before no endurance at all unless the race takes less than an hour. The day
+    /// before a race on a week's first day lies in the week before. Nil when nothing changes.
+    private func clearedBeforeRace(_ week: [StudioSession], week i: Int) -> [StudioSession]? {
+        guard let race = raceGoal, let due = race.dueDay, let first = StudioDay.weekday(request.startDay),
+              let raceOffset = StudioDay.days(from: StudioDay.add(request.startDay, i * 7), to: due) else { return nil }
+        let rests = SolverContent.raceMinutes(goal: race, profile: request.profile) >= 60
+        var loosened = false, touched = false
+        let out = week.compactMap { s -> StudioSession? in
+            guard case .endurance = s.content, !s.isRace else { return s }
+            switch raceOffset - SolverRules.forward(first, s.weekday) {
+            case 1:
+                if loosened { touched = true; return nil }
+                loosened = true
+                let minutes = min(s.minutes, StudioConstants.looseningUpMinutes)
+                guard minutes < s.minutes || s.effort > .easy else { return s }
+                touched = true
+                var short = s.effort > .easy || s.isKey ? SolverContent.easier(s, minutes: minutes, profile: request.profile)
+                    : SolverContent.fitted(s, to: minutes, profile: request.profile)
+                if !short.reasons.contains(.taper) { short.reasons.append(.taper) }
+                return short
+            case 2 where rests: touched = true; return nil
+            default: return s
+            }
+        }
+        return touched ? out : nil
+    }
+
     private func raceWeek(race: StudioGoal, phaseIndex pi: Int, levels: [Int: Int],
                           share: Double) -> [StudioSession] {
         guard let due = race.dueDay, let raceDay = StudioDay.weekday(due),
@@ -670,6 +699,7 @@ struct SolverSeason {
                                                 to: p.minutes, profile: request.profile))
             }
         }
+        out = clearedBeforeRace(out, week: shapes[..<pi].reduce(0) { $0 + $1.weeks }) ?? out
         out += SolverContent.raceDay(id: "\(strategy.rawValue)-p\(pi)-race", goal: race, weekday: raceDay,
                                      profile: request.profile, isPrimary: race.id == goals.primary?.id)
         return out + fixedCopies(pi)

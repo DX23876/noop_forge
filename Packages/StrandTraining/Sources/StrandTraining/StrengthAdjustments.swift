@@ -102,6 +102,8 @@ public struct StrengthAdjustments: Codable, Equatable, Sendable {
     public mutating func stopEasing(_ exerciseId: String) { easedExercises.removeAll { $0.exerciseId == exerciseId } }
 
     public mutating func accept(_ offer: MuscleDoseOffer, today: String) {
+        // A second tap while the page reads again must not count twice.
+        guard answered[offer.id] == nil else { return }
         let now = dose(offer.programId, offer.muscleId) + offer.sets
         doses.removeAll { $0.programId == offer.programId && $0.muscleId == offer.muscleId }
         if now != 0 { doses.append(MuscleDose(programId: offer.programId, muscleId: offer.muscleId, sets: now)) }
@@ -175,7 +177,7 @@ public struct StrengthAdjustments: Codable, Equatable, Sendable {
             let work = draft.exercises[e].sets.filter { $0.phase == .work && !$0.isClusterSegment }
             let open = work.filter { !$0.isCompleted }.count
             let kept = open > 1 ? max(1, Int((Double(open) * setShare).rounded(.up))) : open
-            if kept < open { NativeWorkoutEngine.setWorkSetCount(work.count - open + kept, ofExerciseAt: e, in: &draft) }
+            NativeWorkoutEngine.dropLightestSets(open - kept, ofExerciseAt: e, in: &draft)
         }
         let assisted = draft.exercises[e].equipmentSnapshot?.loadSemantics == .assistance
         for i in draft.exercises[e].sets.indices {

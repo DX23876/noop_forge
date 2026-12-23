@@ -45,6 +45,37 @@ final class StudioMultisportTests: XCTestCase {
             .reduce(0) { $0 + StudioDuration.minutes($1, profile: nil) }
     }
 
+    // MARK: The last days
+
+    /// The day before the race at most twenty easy minutes, two days before no endurance for a race over an hour,
+    /// wherever the race lies in its week.
+    func testTheLastTwoDaysBeforeTheRaceAreQuiet() throws {
+        let marathon = PeriodizationTests.race(42_195, weeks: 16)
+        for shift in [-6, -5, -1, 0] {
+            for goal in [Self.goal(.triFull, weeks: 16), Self.goal(.triOlympic, weeks: 16), marathon] {
+                var g = goal
+                let due = StudioDay.add(goal.dueDay!, shift)
+                g.dueDay = due
+                for (name, availability) in Self.hours.suffix(2) {
+                    for c in PlanSolver.solve(Self.request([g], availability, profile: Self.trained), catalog: Self.library) {
+                        for back in [1, 2] {
+                            let day = StudioDay.add(due, -back)
+                            let offset = try XCTUnwrap(StudioDay.days(from: Self.start, to: day))
+                            let sessions = c.plan.week(offset / 7).filter {
+                                $0.weekday == StudioDay.weekday(day) && !$0.isRace && PlanRepair.isEndurance($0)
+                            }
+                            let tag = "\(g.id) \(due) \(name) \(c.strategy), \(back) before"
+                            if back == 2 { XCTAssertTrue(sessions.isEmpty, tag); continue }
+                            XCTAssertLessThanOrEqual(sessions.count, 1, tag)
+                            XCTAssertTrue(sessions.allSatisfy { $0.minutes <= StudioConstants.looseningUpMinutes && $0.effort == StudioEffort.easy },
+                                          "\(tag): \(sessions.map(\.minutes))")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // MARK: Rules for every format and amount of time
 
     func testEveryFormatAndEveryAmountOfTimeKeepsTheRules() throws {
