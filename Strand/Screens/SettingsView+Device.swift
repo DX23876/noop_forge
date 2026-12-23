@@ -394,7 +394,7 @@ extension SettingsPageContent {
                         try fm.copyItem(at: url, to: dest)
                     } catch {
                         backupAlertTitle = String(localized: "Export failed")
-                        backupAlertMessage = error.localizedDescription
+                        backupAlertMessage = BackupProblemText.say(BackupProblemText.code(writing: error), restoring: false)
                         showBackupAlert = true
                     }
                     #else
@@ -405,7 +405,7 @@ extension SettingsPageContent {
                 await MainActor.run {
                     rawCsvBusy = false
                     backupAlertTitle = String(localized: "Export failed")
-                    backupAlertMessage = error.localizedDescription
+                    backupAlertMessage = BackupProblemText.say(BackupProblemText.code(writing: error), restoring: false)
                     showBackupAlert = true
                 }
             }

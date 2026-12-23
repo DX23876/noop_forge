@@ -2597,10 +2597,6 @@
     <string name="forge_backup_imported_title">Backup eingespielt</string>
     <string name="forge_backup_imported_body">NOOP startet neu, um die eingespielten Daten zu laden.</string>
     <string name="forge_backup_restart">Neu starten</string>
-    <string name="forge_backup_not_backup">Diese Datei ist kein NOOP-Backup. Deine Daten bleiben unverändert.</string>
-    <string name="forge_backup_foreign">Dieses Backup stammt aus einer anderen App oder einer älteren Android-Version von NOOP. Deine Daten bleiben unverändert.</string>
-    <string name="forge_backup_damaged">Die Backup-Datei ist beschädigt. Deine Daten bleiben unverändert.</string>
-    <string name="forge_backup_failed">Das hat nicht geklappt (%1$s). Deine Daten bleiben unverändert.</string>
     <string name="forge_settings_detail">Profil, Einheiten, Darstellung und Updates</string>
     <string name="forge_settings_profile_detail">Daraus ergeben sich deine Pulszonen, Energieschätzungen und Normalwerte. Halte sie aktuell.</string>
     <string name="forge_settings_weight_health_connect">Aus Health Connect; ändere es dort oder in den klassischen Einstellungen.</string>
@@ -2622,7 +2618,6 @@
     <string name="forge_settings_back">Zurück</string>
     <string name="forge_settings_units_blurb">Ändert nur die Anzeige. NOOP speichert immer dieselben Werte.</string>
     <string name="forge_backup_importing">Wird importiert. Ein großes Backup kann viele Minuten dauern; lass NOOP geöffnet.</string>
-    <string name="forge_backup_not_written">Die wiederhergestellten Daten konnten nicht geschrieben werden, zum Beispiel weil auf dem Telefon zu wenig Speicher frei ist. Deine Daten bleiben unverändert.</string>
     <string name="forge_backup_too_large">Dieses Backup ist ungewöhnlich groß. Trotzdem einspielen?</string>
     <string name="forge_backup_import_anyway">Trotzdem einspielen</string>
     <string name="forge_cancel">Abbrechen</string>
@@ -3767,7 +3762,6 @@
     <string name="forge_momentum_swipe_hint">Nach links wischen blendet das für heute aus.</string>
     <string name="forge_momentum_unavailable">Momentum konnte gerade nicht geladen werden. Es ist nichts verloren; öffne Heute erneut, um es noch einmal zu versuchen.</string>
     <string name="forge_momentum_hide_failed">Die Nachricht konnte nicht ausgeblendet werden. Versuche es erneut.</string>
-    <string name="forge_backup_inputs_unavailable">Es wurde keine Sicherung erstellt, weil deine Einträge nicht vollständig gelesen werden konnten. Bitte versuche es erneut.</string>
     <string name="forge_goals_habit_which">Welche Gewohnheit?</string>
     <string name="forge_goals_habit_none">Dein Journal hat noch keine Gewohnheiten. Leg zuerst eine im Journal an.</string>
     <string name="forge_goals_habit_do">Machen</string>

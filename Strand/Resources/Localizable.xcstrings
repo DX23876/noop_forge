@@ -4141,6 +4141,966 @@
         }
       }
     },
+    "NOOP could not finish saving its newest data first, so nothing was written. Wait a moment, then try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP could not finish saving its newest data first, so nothing was written. Wait a moment, then try again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP konnte die neuesten Daten vorher nicht fertig speichern, deshalb wurde nichts geschrieben. Warte einen Moment und versuche es noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP no pudo terminar de guardar antes los datos más recientes, así que no se ha escrito nada. Espera un momento e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP n'a pas pu finir d'enregistrer d'abord les données les plus récentes, donc rien n'a été écrit. Attends un instant, puis réessaie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP não conseguiu acabar primeiro de guardar os dados mais recentes, por isso nada foi escrito. Espera um momento e tenta de novo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP nie zdążył najpierw zapisać najnowszych danych, więc nic nie zostało zapisane. Poczekaj chwilę i spróbuj ponownie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP non è riuscito prima a salvare del tutto i dati più recenti, quindi non è stato scritto nulla. Aspetta un momento e riprova."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP не смог сначала досохранить самые новые данные, поэтому ничего не записано. Подожди немного и попробуй ещё раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 未能先保存完最新数据，因此没有写入任何内容。请稍等片刻后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 未能先儲存完最新資料，因此沒有寫入任何內容。請稍等片刻後重試。"
+          }
+        }
+      }
+    },
+    "NOOP's stored data is damaged, so a backup of it could not be restored later. Use the CSV export to save what can still be read." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP's stored data is damaged, so a backup of it could not be restored later. Use the CSV export to save what can still be read."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die gespeicherten Daten von NOOP sind beschädigt, eine Sicherung davon ließe sich später nicht wiederherstellen. Rette mit dem CSV-Export, was noch lesbar ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los datos guardados de NOOP están dañados y una copia de seguridad no se podría restaurar después. Usa la exportación CSV para salvar lo que aún se pueda leer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les données enregistrées de NOOP sont endommagées, une sauvegarde ne pourrait pas être restaurée plus tard. Utilise l'export CSV pour sauver ce qui est encore lisible."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dados guardados do NOOP estão danificados e uma cópia deles não poderia ser restaurada depois. Usa a exportação CSV para salvar o que ainda se consegue ler."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisane dane NOOP są uszkodzone, więc ich kopii nie dałoby się później przywrócić. Użyj eksportu CSV, żeby ocalić to, co jeszcze da się odczytać."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dati salvati di NOOP sono danneggiati e un loro backup non potrebbe essere ripristinato. Usa l'esportazione CSV per salvare ciò che si può ancora leggere."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранённые данные NOOP повреждены, их копию потом не удалось бы восстановить. Сохрани через экспорт CSV то, что ещё читается."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 存储的数据已损坏，这样的备份日后无法恢复。请使用 CSV 导出保存仍可读取的内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 儲存的資料已損壞，這樣的備份日後無法還原。請使用 CSV 匯出保存仍可讀取的內容。"
+          }
+        }
+      }
+    },
+    "The backup could not be finished. Free some space or choose another place, then try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The backup could not be finished. Free some space or choose another place, then try again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Sicherung konnte nicht abgeschlossen werden. Schaffe etwas Platz oder wähle einen anderen Ort und versuche es noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido terminar la copia de seguridad. Libera espacio o elige otro lugar e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sauvegarde n'a pas pu être terminée. Libère de l'espace ou choisis un autre emplacement, puis réessaie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível concluir a cópia de segurança. Liberta espaço ou escolhe outro local e tenta de novo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się dokończyć kopii zapasowej. Zwolnij trochę miejsca albo wybierz inne miejsce i spróbuj ponownie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile completare il backup. Libera spazio o scegli un'altra posizione e riprova."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось завершить резервную копию. Освободи место или выбери другую папку и попробуй ещё раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份未能完成。请释放一些空间或选择其他位置，然后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備份未能完成。請釋放一些空間或選擇其他位置，然後重試。"
+          }
+        }
+      }
+    },
+    "The backup was written, but NOOP could not check it. Save another one in a different place to be sure." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The backup was written, but NOOP could not check it. Save another one in a different place to be sure."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Sicherung wurde geschrieben, NOOP konnte sie aber nicht prüfen. Speichere zur Sicherheit eine weitere an einem anderen Ort."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La copia de seguridad se ha escrito, pero NOOP no ha podido comprobarla. Guarda otra en un lugar distinto para estar seguro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sauvegarde a été écrite, mais NOOP n'a pas pu la vérifier. Enregistres-en une autre ailleurs par sécurité."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cópia de segurança foi escrita, mas o NOOP não conseguiu verificá-la. Guarda outra noutro local para teres a certeza."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopia została zapisana, ale NOOP nie mógł jej sprawdzić. Dla pewności zapisz drugą w innym miejscu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il backup è stato scritto, ma NOOP non è riuscito a controllarlo. Per sicurezza salvane un altro in una posizione diversa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резервная копия записана, но NOOP не смог её проверить. Для надёжности сохрани ещё одну в другом месте."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份已写入，但 NOOP 无法检查它。为保险起见，请在其他位置再保存一份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備份已寫入，但 NOOP 無法檢查它。為保險起見，請在其他位置再儲存一份。"
+          }
+        }
+      }
+    },
+    "Your entries could not all be read, so no backup was saved. Try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your entries could not all be read, so no backup was saved. Try again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Einträge konnten nicht vollständig gelesen werden, deshalb wurde keine Sicherung gespeichert. Versuche es noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han podido leer todos tus registros, así que no se ha guardado ninguna copia. Inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes entrées n'ont pas toutes pu être lues, donc aucune sauvegarde n'a été enregistrée. Réessaie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler todos os teus registos, por isso não foi guardada nenhuma cópia. Tenta de novo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się odczytać wszystkich twoich wpisów, więc kopia nie została zapisana. Spróbuj ponownie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile leggere tutte le tue voci, quindi non è stato salvato alcun backup. Riprova."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось прочитать все твои записи, поэтому копия не сохранена. Попробуй ещё раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能读取你的全部条目，因此没有保存备份。请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能讀取你的全部項目，因此沒有儲存備份。請重試。"
+          }
+        }
+      }
+    },
+    "The file could not be saved. Check the free space and the place you chose, then try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file could not be saved. Check the free space and the place you chose, then try again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei konnte nicht gespeichert werden. Prüfe den freien Speicherplatz und den gewählten Ort und versuche es noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido guardar el archivo. Comprueba el espacio libre y el lugar elegido e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier n'a pas pu être enregistré. Vérifie l'espace libre et l'emplacement choisi, puis réessaie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível guardar o ficheiro. Verifica o espaço livre e o local escolhido e tenta de novo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać pliku. Sprawdź wolne miejsce i wybraną lokalizację, a potem spróbuj ponownie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile salvare il file. Controlla lo spazio libero e la posizione scelta, poi riprova."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить файл. Проверь свободное место и выбранную папку и попробуй ещё раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存文件。请检查可用空间和所选位置，然后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存檔案。請檢查可用空間和所選位置，然後重試。"
+          }
+        }
+      }
+    },
+    "This isn't a NOOP backup, so nothing was changed. Choose a file whose name ends in .noopbak." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This isn't a NOOP backup, so nothing was changed. Choose a file whose name ends in .noopbak."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist keine NOOP-Sicherung, deshalb wurde nichts geändert. Wähle eine Datei, deren Name auf .noopbak endet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto no es una copia de seguridad de NOOP, así que no se ha cambiado nada. Elige un archivo cuyo nombre termine en .noopbak."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce n'est pas une sauvegarde NOOP, donc rien n'a été modifié. Choisis un fichier dont le nom se termine par .noopbak."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto não é uma cópia de segurança do NOOP, por isso nada foi alterado. Escolhe um ficheiro cujo nome termine em .noopbak."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To nie jest kopia zapasowa NOOP, więc nic nie zostało zmienione. Wybierz plik, którego nazwa kończy się na .noopbak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo non è un backup di NOOP, quindi non è stato cambiato nulla. Scegli un file il cui nome finisce in .noopbak."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это не резервная копия NOOP, поэтому ничего не изменено. Выбери файл, имя которого заканчивается на .noopbak."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这不是 NOOP 备份，因此没有更改任何内容。请选择文件名以 .noopbak 结尾的文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這不是 NOOP 備份，因此沒有變更任何內容。請選擇檔名以 .noopbak 結尾的檔案。"
+          }
+        }
+      }
+    },
+    "This backup can't be opened, so nothing was changed. If you copied or downloaded it, do that again and wait until it has finished." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This backup can't be opened, so nothing was changed. If you copied or downloaded it, do that again and wait until it has finished."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Sicherung lässt sich nicht öffnen, deshalb wurde nichts geändert. Falls du sie kopiert oder heruntergeladen hast, mach das noch einmal und warte, bis es fertig ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta copia de seguridad no se puede abrir, así que no se ha cambiado nada. Si la copiaste o descargaste, hazlo de nuevo y espera a que termine."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette sauvegarde ne s'ouvre pas, donc rien n'a été modifié. Si tu l'as copiée ou téléchargée, recommence et attends la fin."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cópia de segurança não abre, por isso nada foi alterado. Se a copiaste ou descarregaste, faz isso de novo e espera que termine."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tej kopii nie da się otworzyć, więc nic nie zostało zmienione. Jeśli była kopiowana lub pobierana, zrób to ponownie i poczekaj do końca."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo backup non si apre, quindi non è stato cambiato nulla. Se lo hai copiato o scaricato, rifallo e aspetta che finisca."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта резервная копия не открывается, поэтому ничего не изменено. Если файл копировался или скачивался, сделай это ещё раз и дождись окончания."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开此备份，因此没有更改任何内容。如果它是复制或下载来的，请重新操作并等待完成。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法開啟此備份，因此沒有變更任何內容。如果它是複製或下載來的，請重新操作並等待完成。"
+          }
+        }
+      }
+    },
+    "This backup is damaged, so nothing was changed. Try an earlier backup." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This backup is damaged, so nothing was changed. Try an earlier backup."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Sicherung ist beschädigt, deshalb wurde nichts geändert. Versuche es mit einer älteren Sicherung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta copia de seguridad está dañada, así que no se ha cambiado nada. Prueba con una anterior."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette sauvegarde est endommagée, donc rien n'a été modifié. Essaie une sauvegarde plus ancienne."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cópia de segurança está danificada, por isso nada foi alterado. Tenta com uma cópia anterior."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta kopia jest uszkodzona, więc nic nie zostało zmienione. Spróbuj użyć wcześniejszej kopii."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo backup è danneggiato, quindi non è stato cambiato nulla. Prova con un backup precedente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта резервная копия повреждена, поэтому ничего не изменено. Попробуй более раннюю копию."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此备份已损坏，因此没有更改任何内容。请尝试更早的备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此備份已損壞，因此沒有變更任何內容。請嘗試更早的備份。"
+          }
+        }
+      }
+    },
+    "The backup could not be written to this device. Your data is as it was. Check the free space, then try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The backup could not be written to this device. Your data is as it was. Check the free space, then try again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Sicherung konnte nicht auf dieses Gerät geschrieben werden. Deine Daten sind unverändert. Prüfe den freien Speicherplatz und versuche es noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido escribir la copia en este dispositivo. Tus datos siguen como estaban. Comprueba el espacio libre e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sauvegarde n'a pas pu être écrite sur cet appareil. Tes données sont inchangées. Vérifie l'espace libre, puis réessaie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível escrever a cópia neste dispositivo. Os teus dados estão como estavam. Verifica o espaço livre e tenta de novo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać kopii na tym urządzeniu. Twoje dane są bez zmian. Sprawdź wolne miejsce i spróbuj ponownie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile scrivere il backup su questo dispositivo. I tuoi dati sono rimasti com'erano. Controlla lo spazio libero e riprova."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось записать копию на это устройство. Твои данные не изменились. Проверь свободное место и попробуй ещё раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法将备份写入此设备。你的数据保持原样。请检查可用空间后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法將備份寫入此裝置。你的資料保持原樣。請檢查可用空間後重試。"
+          }
+        }
+      }
+    },
+    "The restored data turned out to be damaged, so NOOP went back to your data from before. Try an earlier backup." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The restored data turned out to be damaged, so NOOP went back to your data from before. Try an earlier backup."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die wiederhergestellten Daten waren beschädigt, deshalb ist NOOP zu deinen vorherigen Daten zurückgekehrt. Versuche es mit einer älteren Sicherung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los datos restaurados estaban dañados, así que NOOP ha vuelto a tus datos anteriores. Prueba con una copia anterior."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les données restaurées étaient endommagées, NOOP est donc revenu à tes données d'avant. Essaie une sauvegarde plus ancienne."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dados restaurados estavam danificados, por isso o NOOP voltou aos teus dados anteriores. Tenta com uma cópia anterior."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywrócone dane okazały się uszkodzone, więc NOOP wrócił do twoich poprzednich danych. Spróbuj użyć wcześniejszej kopii."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dati ripristinati erano danneggiati, quindi NOOP è tornato ai tuoi dati di prima. Prova con un backup precedente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановленные данные оказались повреждены, поэтому NOOP вернулся к твоим прежним данным. Попробуй более раннюю копию."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复的数据已损坏，因此 NOOP 已退回到你之前的数据。请尝试更早的备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還原的資料已損壞，因此 NOOP 已退回到你之前的資料。請嘗試更早的備份。"
+          }
+        }
+      }
+    },
+    "The restored data turned out to be damaged and was removed. Try an earlier backup." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The restored data turned out to be damaged and was removed. Try an earlier backup."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die wiederhergestellten Daten waren beschädigt und wurden entfernt. Versuche es mit einer älteren Sicherung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los datos restaurados estaban dañados y se han eliminado. Prueba con una copia anterior."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les données restaurées étaient endommagées et ont été supprimées. Essaie une sauvegarde plus ancienne."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dados restaurados estavam danificados e foram removidos. Tenta com uma cópia anterior."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywrócone dane okazały się uszkodzone i zostały usunięte. Spróbuj użyć wcześniejszej kopii."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dati ripristinati erano danneggiati e sono stati rimossi. Prova con un backup precedente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановленные данные оказались повреждены и были удалены. Попробуй более раннюю копию."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复的数据已损坏，并已被移除。请尝试更早的备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還原的資料已損壞，並已被移除。請嘗試更早的備份。"
+          }
+        }
+      }
+    },
+    "The backup could not be restored. Close NOOP, open it again and try once more." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The backup could not be restored. Close NOOP, open it again and try once more."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Sicherung konnte nicht wiederhergestellt werden. Schließe NOOP, öffne es wieder und versuche es noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido restaurar la copia de seguridad. Cierra NOOP, ábrelo de nuevo e inténtalo otra vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sauvegarde n'a pas pu être restaurée. Ferme NOOP, rouvre-le et réessaie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível restaurar a cópia de segurança. Fecha o NOOP, abre-o de novo e tenta mais uma vez."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się przywrócić kopii. Zamknij NOOP, otwórz ponownie i spróbuj jeszcze raz."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile ripristinare il backup. Chiudi NOOP, riaprilo e riprova."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось восстановить резервную копию. Закрой NOOP, открой снова и попробуй ещё раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法恢复此备份。请关闭 NOOP，重新打开后再试一次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法還原此備份。請關閉 NOOP，重新開啟後再試一次。"
+          }
+        }
+      }
+    },
+    "There isn't enough free space. A backup needs about as much room as your data. Free some space, then try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There isn't enough free space. A backup needs about as much room as your data. Free some space, then try again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es ist nicht genug Speicherplatz frei. Eine Sicherung braucht etwa so viel Platz wie deine Daten. Schaffe etwas Platz und versuche es noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay espacio libre suficiente. Una copia de seguridad necesita más o menos tanto espacio como tus datos. Libera espacio e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il n'y a pas assez d'espace libre. Une sauvegarde demande à peu près autant de place que tes données. Libère de l'espace, puis réessaie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há espaço livre suficiente. Uma cópia de segurança precisa de mais ou menos tanto espaço como os teus dados. Liberta espaço e tenta de novo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za mało wolnego miejsca. Kopia zapasowa potrzebuje mniej więcej tyle miejsca, co twoje dane. Zwolnij trochę miejsca i spróbuj ponownie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non c'è abbastanza spazio libero. Un backup richiede circa lo stesso spazio dei tuoi dati. Libera spazio e riprova."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не хватает свободного места. Резервной копии нужно примерно столько же места, сколько твоим данным. Освободи место и попробуй ещё раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可用空间不足。备份所需空间与你的数据大致相同。请释放一些空间后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可用空間不足。備份所需空間與你的資料大致相同。請釋放一些空間後重試。"
+          }
+        }
+      }
+    },
+    "NOOP can't open its data right now. Close NOOP, open it again and try once more." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP can't open its data right now. Close NOOP, open it again and try once more."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP kann seine Daten gerade nicht öffnen. Schließe NOOP, öffne es wieder und versuche es noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP no puede abrir sus datos ahora mismo. Cierra NOOP, ábrelo de nuevo e inténtalo otra vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP ne peut pas ouvrir ses données pour le moment. Ferme NOOP, rouvre-le et réessaie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP não consegue abrir os seus dados neste momento. Fecha o NOOP, abre-o de novo e tenta mais uma vez."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP nie może teraz otworzyć swoich danych. Zamknij NOOP, otwórz ponownie i spróbuj jeszcze raz."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP non riesce ad aprire i suoi dati in questo momento. Chiudi NOOP, riaprilo e riprova."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP сейчас не может открыть свои данные. Закрой NOOP, открой снова и попробуй ещё раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 目前无法打开自己的数据。请关闭 NOOP，重新打开后再试一次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 目前無法開啟自己的資料。請關閉 NOOP，重新開啟後再試一次。"
+          }
+        }
+      }
+    },
     "Falls by about %lld beats in the first minute, the middle of the last %lld sessions." : {
       "localizations" : {
         "en" : {
@@ -177135,64 +178095,6 @@
         }
       }
     },
-    "Backup failed: %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sicherung fehlgeschlagen: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Falló la copia: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Échec de la sauvegarde : %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Backup non riuscito: %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tworzenie kopii zapasowej nie powiodło się: %@"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Falha no cópia de segurança: %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не удалось создать резервную копию: %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "备份失败：%@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "備份失敗：%@"
-          }
-        }
-      }
-    },
     "Backup folder" : {
       "localizations" : {
         "de" : {
@@ -220205,70 +221107,6 @@
         }
       }
     },
-    "Couldn't choose that PDF: %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieses PDF konnte nicht ausgewählt werden: %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't choose that PDF: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo elegir ese PDF: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible de choisir ce PDF : %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossibile scegliere il PDF: %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie udało się wybrać tego pliku PDF: %@"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível escolher esse PDF: %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не удалось выбрать этот PDF-файл: %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法选择该 PDF：%@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法選擇該 PDF：%@"
-          }
-        }
-      }
-    },
     "Couldn't delete session" : {
       "localizations" : {
         "de" : {
@@ -220445,64 +221283,6 @@
         }
       }
     },
-    "Couldn't locate the NOOP database. %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP-Datenbank nicht gefunden. %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo localizar la base de datos de NOOP. %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible de localiser la base de données NOOP. %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossibile trovare il database di NOOP. %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie można zlokalizować bazy danych NOOP. %@"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível localizar o banco de dados NOOP. %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не удалось найти базу данных NOOP. %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "找不到 NOOP 数据库。%@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "找不到 NOOP 資料庫。%@"
-          }
-        }
-      }
-    },
     "Couldn't lock today" : {
       "localizations" : {
         "de" : {
@@ -220557,64 +221337,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法鎖定今天"
-          }
-        }
-      }
-    },
-    "Couldn't open the backup archive: %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sicherungsarchiv konnte nicht geöffnet werden: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo abrir el archivo de copia de seguridad: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible d'ouvrir l'archive de sauvegarde : %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossibile aprire l'archivio di backup: %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie można otworzyć archiwum kopii zapasowych: %@"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível abrir o ficheiro de cópia de segurança: %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не удалось открыть архив резервной копии: %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法打开备份归档：%@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法打開備份封存檔：%@"
           }
         }
       }
@@ -220793,70 +221515,6 @@
         }
       }
     },
-    "Couldn't read that PDF locally: %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieses PDF konnte lokal nicht gelesen werden: %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't read that PDF locally: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo leer ese PDF localmente: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible de lire ce PDF localement : %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossibile leggere il PDF localmente: %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie udało się odczytać tego pliku PDF lokalnie: %@"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível ler esse PDF localmente: %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не удалось прочитать этот PDF-файл локально: %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法在本地读取该 PDF：%@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法在本機讀取該 PDF：%@"
-          }
-        }
-      }
-    },
     "Couldn't read the local store right now. Try again in a moment." : {
       "localizations" : {
         "de" : {
@@ -220979,64 +221637,6 @@
         }
       }
     },
-    "Couldn't remove the data: %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daten konnten nicht entfernt werden: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudieron eliminar los datos: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible de supprimer les données : %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossibile rimuovere i dati: %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie można usunąć danych: %@"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível remover os dados: %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не удалось удалить данные: %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法移除数据：%@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法移除資料：%@"
-          }
-        }
-      }
-    },
     "Couldn't restore that backup." : {
       "localizations" : {
         "de" : {
@@ -221091,122 +221691,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法還原該備份。"
-          }
-        }
-      }
-    },
-    "Couldn't safely back up right now. Recent changes are still in the write-ahead log." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Konnte gerade nicht sicher sichern. Jüngste Änderungen liegen noch im Write-Ahead-Log."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo hacer la copia de seguridad de forma segura ahora mismo. Los cambios recientes siguen en el registro de escritura anticipada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible de sauvegarder en toute sécurité pour le moment. Les modifications récentes sont encore dans le journal des écritures anticipées."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossibile fare il backup in sicurezza adesso. Le modifiche recenti sono ancora nel write-ahead log."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie udało się teraz bezpiecznie wykonać kopii zapasowej. Ostatnie zmiany nadal znajdują się w dzienniku zapisów z wyprzedzeniem."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível fazer o cópia de segurança em segurança agora. As alterações recentes ainda estão no registo de gravação antecipada."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сейчас невозможно безопасно создать резервную копию. Недавние изменения ещё находятся в журнале упреждающей записи."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目前无法安全备份。最近的更改仍在预写日志中。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目前無法安全備份。最近的變更仍在預寫日誌中。"
-          }
-        }
-      }
-    },
-    "Couldn't safely export right now. Recent changes are still in the database's write-ahead log. Close any in-flight sync, then try again." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Konnte gerade nicht sicher exportieren. Jüngste Änderungen liegen noch im Write-Ahead-Log der Datenbank. Beende laufende Synchronisierungen und versuch es erneut."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo exportar de forma segura ahora mismo. Los cambios recientes siguen en el registro de escritura anticipada de la base de datos. Cierra cualquier sincronización en curso y vuelve a intentarlo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible d'exporter en toute sécurité pour le moment. Les modifications récentes sont encore dans le journal des écritures anticipées de la base de données. Fermez toute synchronisation en cours, puis réessayez."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossibile esportare in sicurezza adesso. Le modifiche recenti sono ancora nel write-ahead log del database. Chiudi eventuali sincronizzazioni in corso, poi riprova."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie można teraz bezpiecznie eksportować. Ostatnie zmiany nadal znajdują się w dzienniku zapisu z wyprzedzeniem bazy danych. Zamknij synchronizację w trakcie lotu i spróbuj ponownie."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível exportar em segurança agora. As alterações recentes ainda estão no registo de gravação antecipada da base de dados. Feche qualquer sincronização durante o voo e tente novamente."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сейчас невозможно безопасно выполнить экспорт. Недавние изменения ещё находятся в журнале упреждающей записи базы данных. Завершите текущую синхронизацию и попробуйте снова."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目前无法安全导出。最近的更改仍在数据库的预写日志中。请先结束正在进行的同步，然后重试。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目前無法安全匯出。最近的變更仍在資料庫的預寫日誌中。請先結束任何進行中的同步，然後再試一次。"
           }
         }
       }
@@ -261448,64 +261932,6 @@
         }
       }
     },
-    "Export failed: %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export fehlgeschlagen: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Error al exportar: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Échec de l'exportation : %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esportazione non riuscita: %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eksport nie powiódł się: %@"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Falha na exportação: %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Экспорт не удался: %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "导出失败：%@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "匯出失敗：%@"
-          }
-        }
-      }
-    },
     "Export for Shortcuts (Apple Health)" : {
       "localizations" : {
         "de" : {
@@ -299889,134 +300315,6 @@
         }
       }
     },
-    "Import failed its post-restore integrity check (SQLite reports: %@). The damaged file was removed; there was no previous data to roll back." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beim Import ist die Integritätsprüfung nach der Wiederherstellung fehlgeschlagen (SQLite-Berichte: %@). Die beschädigte Datei wurde entfernt; Es gab keine vorherigen Daten, die zurückgesetzt werden konnten."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import failed its post-restore integrity check (SQLite reports: %@). The damaged file was removed; there was no previous data to roll back."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La importación falló en la verificación de integridad posterior a la restauración (informes SQLite: %@). El archivo dañado fue eliminado; no había datos anteriores para revertir."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L'importation a échoué lors de sa vérification d'intégrité après restauration (rapports SQLite : %@). Le fichier endommagé a été supprimé ; il n'y avait aucune donnée précédente à restaurer."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L'importazione non ha superato il controllo di integrità post-ripristino (rapporti SQLite: %@). Il file danneggiato è stato rimosso; non c'erano dati precedenti da ripristinare."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import nie przeszedł kontroli spójności po przywróceniu (SQLite zgłasza: %@). Uszkodzony plik został usunięty; nie było wcześniejszych danych do przywrócenia."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A importação falhou na verificação de integridade pós-restauração (relatórios SQLite: %@). O arquivo danificado foi removido; não havia dados anteriores para reverter."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Импорт не прошел проверку целостности после восстановления (SQLite сообщает: %@). Поврежденный файл был удален; не было предыдущих данных для отката."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "导入未通过恢复后完整性检查（SQLite 报告：%@）。损坏的文件已被删除；没有以前的数据可以回滚。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "導入未通過恢復後完整性檢查（SQLite 報告：%@）。損壞的檔案已被刪除；沒有先前的資料可以回滾。"
-          }
-        }
-      }
-    },
-    "Import failed its post-restore integrity check (SQLite reports: %@). Your previous data was rolled back automatically and is unchanged." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beim Import ist die Integritätsprüfung nach der Wiederherstellung fehlgeschlagen (SQLite-Berichte: %@). Deine vorherigen Daten wurden automatisch zurückgesetzt und bleiben unverändert."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import failed its post-restore integrity check (SQLite reports: %@). Your previous data was rolled back automatically and is unchanged."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La importación falló en la verificación de integridad posterior a la restauración (informes SQLite: %@). Sus datos anteriores se revertieron automáticamente y no se modifican."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L'importation a échoué lors de sa vérification d'intégrité après restauration (rapports SQLite : %@). Vos données précédentes ont été restaurées automatiquement et restent inchangées."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L'importazione non ha superato il controllo di integrità post-ripristino (rapporti SQLite: %@). I tuoi dati precedenti sono stati ripristinati automaticamente e sono rimasti invariati."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import nie przeszedł kontroli spójności po przywróceniu (SQLite zgłasza: %@). Twoje wcześniejsze dane zostały automatycznie przywrócone i pozostają bez zmian."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A importação falhou na verificação de integridade pós-restauração (relatórios SQLite: %@). Seus dados anteriores foram revertidos automaticamente e permanecem inalterados."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Импорт не прошел проверку целостности после восстановления (отчеты SQLite: %@). Ваши предыдущие данные были автоматически отменены и остались без изменений."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "导入未通过恢复后完整性检查（SQLite 报告：%@）。您之前的数据已自动回滚并且没有变化。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "導入未通過恢復後完整性檢查（SQLite 報告：%@）。您先前的資料已自動回滾且沒有變更。"
-          }
-        }
-      }
-    },
     "Import failed: %@" : {
       "localizations" : {
         "de" : {
@@ -300071,64 +300369,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "匯入失敗：%@"
-          }
-        }
-      }
-    },
-    "Import failed. Your existing data was kept. %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import fehlgeschlagen. Deine bestehenden Daten wurden behalten. %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La importación falló. Tus datos existentes se conservaron. %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Échec de l'importation. Vos données existantes ont été conservées. %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importazione non riuscita. I tuoi dati esistenti sono stati conservati. %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import nie powiódł się. Twoje istniejące dane zostały zachowane. %@"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Falha na importação. Os teus dados existentes foram mantidos. %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Импорт не удался. Ваши существующие данные сохранены. %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "导入失败。你的现有数据已保留。%@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "匯入失敗。你現有的資料已被保留。%@"
           }
         }
       }
@@ -399851,64 +400091,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NOOP 手環"
-          }
-        }
-      }
-    },
-    "NOOP couldn't take a consistent copy of its database to back up (%@). A backup needs about as much free space as your data, so free some up and try again. Nothing was written." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP konnte keine vollständige Kopie seiner Datenbank anlegen (%@). Eine Sicherung braucht etwa so viel freien Speicher wie deine Daten. Schaffe etwas Platz und versuche es noch einmal. Es wurde nichts geschrieben."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP no pudo crear una copia coherente de su base de datos (%@). Una copia de seguridad necesita aproximadamente tanto espacio libre como tus datos. Libera espacio e inténtalo de nuevo. No se ha escrito nada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP n'a pas pu créer une copie cohérente de sa base de données (%@). Une sauvegarde nécessite à peu près autant d'espace libre que vos données. Libérez de l'espace puis réessayez. Rien n'a été écrit."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP non è riuscito a creare una copia coerente del suo database (%@). Un backup richiede circa lo stesso spazio libero dei tuoi dati. Libera spazio e riprova. Non è stato scritto nulla."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP nie mógł utworzyć spójnej kopii swojej bazy danych (%@). Kopia zapasowa potrzebuje mniej więcej tyle wolnego miejsca, ile zajmują Twoje dane. Zwolnij miejsce i spróbuj ponownie. Nic nie zostało zapisane."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O NOOP não conseguiu criar uma cópia consistente da sua base de dados (%@). Uma cópia de segurança precisa de aproximadamente tanto espaço livre quanto os seus dados. Liberte espaço e tente novamente. Nada foi escrito."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP не удалось создать целостную копию своей базы данных (%@). Для резервной копии нужно примерно столько же свободного места, сколько занимают ваши данные. Освободите место и повторите попытку. Ничего не записано."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP 无法创建其数据库的一致副本（%@）。备份所需的可用空间大约与您的数据一样多。请释放一些空间后重试。未写入任何内容。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP 無法建立其資料庫的一致副本（%@）。備份所需的可用空間大約與您的資料一樣多。請釋出一些空間後重試。未寫入任何內容。"
           }
         }
       }
@@ -531688,186 +531870,6 @@
         }
       }
     },
-    "That file is too large for a markers CSV import." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Datei ist zu groß für einen Marker-CSV-Import."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "That file is too large for a markers CSV import."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ese archivo es demasiado grande para importar marcadores CSV."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce fichier est trop volumineux pour une importation CSV de marqueurs."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il file è troppo grande per l'importazione CSV dei marcatori."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ten plik jest za duży do importu markerów z CSV."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esse arquivo é muito grande para uma importação CSV de marcadores."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Этот файл слишком велик для импорта маркеров в формате CSV."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "该文件对于标记 CSV 导入来说太大。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "該檔案對於標記 CSV 導入來說太大。"
-          }
-        }
-      }
-    },
-    "That file is too large to import." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Datei ist zu groß zum Importieren."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ese archivo es demasiado grande para importarlo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce fichier est trop volumineux pour être importé."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quel file è troppo grande per essere importato."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ten plik jest zbyt duży, aby go zaimportować."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esse ficheiro é demasiado grande para importar."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Этот файл слишком большой для импорта."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "该文件太大，无法导入。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "該檔案太大，無法匯入。"
-          }
-        }
-      }
-    },
-    "That file isn't a NOOP backup. It doesn't look like a SQLite database." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Datei ist keine NOOP-Sicherung. Sie sieht nicht nach einer SQLite-Datenbank aus."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ese archivo no es un respaldo de NOOP. No parece una base de datos SQLite."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce fichier n'est pas une sauvegarde NOOP. Il ne ressemble pas à une base de données SQLite."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quel file non è un backup NOOP. Non sembra un database SQLite."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ten plik nie jest kopią zapasową NOOP. To nie wygląda jak baza danych SQLite."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esse ficheiro não é um cópia de segurança NOOP. Não se parece com uma base de dados SQLite."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Этот файл не является резервной копией NOOP. Он не похож на базу данных SQLite."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "该文件不是 NOOP 备份，看起来不像 SQLite 数据库。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "該檔案不是 NOOP 備份，它看起來不像 SQLite 資料庫。"
-          }
-        }
-      }
-    },
     "That is %@ per planned day." : {
       "localizations" : {
         "de" : {
@@ -532986,180 +532988,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上方的平均值已被編輯。圖表、區間和Strain仍來自記錄的訓練。"
-          }
-        }
-      }
-    },
-    "The backup archive doesn't contain a database file." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Sicherungsarchiv enthält keine Datenbankdatei."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El archivo de respaldo no contiene una base de datos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L'archive de sauvegarde ne contient pas de fichier de base de données."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L'archivio di backup non contiene un file di database."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archiwum kopii zapasowych nie zawiera pliku bazy danych."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O ficheiro de cópia de segurança não contém um ficheiro de base de dados."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Архив резервной копии не содержит файла базы данных."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "备份压缩包中不包含数据库文件。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "備份壓縮檔中不包含資料庫檔案。"
-          }
-        }
-      }
-    },
-    "the backup file was written incompletely (its database entry is missing or truncated). Free up space or check the backup folder, then try again." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Backup-Datei wurde unvollständig geschrieben (ihr Datenbankeintrag fehlt oder ist abgeschnitten). Gib Speicherplatz frei oder prüfe den Backup-Ordner und versuche es erneut."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El archivo de copia de seguridad se escribió de forma incompleta (falta su entrada de base de datos o está truncada). Libera espacio o comprueba la carpeta de copias e inténtalo de nuevo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le fichier de sauvegarde a été écrit de façon incomplète (son entrée de base de données est manquante ou tronquée). Libère de l'espace ou vérifie le dossier de sauvegarde, puis réessaie."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il file di backup è stato scritto in modo incompleto (la sua voce di database è mancante o troncata). Libera spazio o controlla la cartella di backup, poi riprova."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "plik kopii zapasowej został zapisany niekompletnie (brak wpisu w bazie danych lub został on obcięty). Zwolnij miejsce lub sprawdź folder kopii zapasowej i spróbuj ponownie."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O ficheiro de cópia de segurança foi escrito de forma incompleta (falta a entrada da base de dados ou está truncada). Liberta espaço ou verifica a pasta de backup e tenta novamente."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Файл резервной копии записан не полностью (запись базы данных отсутствует или усечена). Освободите место или проверьте папку резервных копий и повторите попытку."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "备份文件写入不完整（其数据库条目缺失或被截断）。请释放空间或检查备份文件夹，然后重试。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "備份檔案寫入不完整（其資料庫項目遺失或被截斷）。請釋放空間或檢查備份資料夾，然後重試。"
-          }
-        }
-      }
-    },
-    "the backup file was written, but couldn't be read back to check it, so it has been left in place rather than deleted. Open it before you rely on it, or export again somewhere else." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Backup-Datei wurde geschrieben, konnte aber zur Prüfung nicht zurückgelesen werden und wurde deshalb belassen statt gelöscht. Öffne sie, bevor du dich auf sie verlässt, oder exportiere erneut an einen anderen Ort."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El archivo de copia de seguridad se escribió, pero no se pudo volver a leer para comprobarlo, así que se ha conservado en lugar de borrarlo. Ábrelo antes de confiar en él o vuelve a exportar en otro lugar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le fichier de sauvegarde a été écrit, mais n'a pas pu être relu pour être vérifié, il a donc été conservé plutôt que supprimé. Ouvre-le avant de t'y fier, ou exporte à nouveau à un autre endroit."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il file di backup è stato scritto, ma non è stato possibile rileggerlo per verificarlo, quindi è stato mantenuto anziché eliminato. Aprilo prima di farci affidamento, oppure esporta di nuovo altrove."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "plik kopii zapasowej został zapisany, ale nie udało się go ponownie odczytać w celu sprawdzenia, więc został zachowany, a nie usunięty. Otwórz go, zanim mu zaufasz, lub wyeksportuj ponownie w inne miejsce."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O ficheiro de cópia de segurança foi escrito, mas não foi possível voltar a lê-lo para o verificar, pelo que foi mantido em vez de eliminado. Abre-o antes de confiares nele, ou exporta novamente para outro local."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Файл резервной копии записан, но прочитать его для проверки не удалось, поэтому он оставлен, а не удалён. Откройте его, прежде чем полагаться на него, или выполните экспорт в другое место."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "备份文件已写入，但无法重新读取以进行检查，因此予以保留而未删除。请先打开确认后再依赖它，或导出到其他位置。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "備份檔案已寫入，但無法重新讀取以進行檢查，因此予以保留而未刪除。請先開啟確認後再依賴它，或匯出到其他位置。"
           }
         }
       }
@@ -537349,70 +537177,6 @@
         }
       }
     },
-    "the NOOP database failed its integrity check (SQLite reports: %@). A backup of it would not restore. Export the WHOOP-format CSV (Settings → Export data) to save what's still readable." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Datenbank NOOP hat ihre Integritätsprüfung nicht bestanden (SQLite-Berichte: %@). Eine Sicherung davon ließe sich nicht wiederherstellen. Exportiere die CSV-Datei im WHOOP-Format (Einstellungen → Daten exportieren), um zu speichern, was noch lesbar ist."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "the NOOP database failed its integrity check (SQLite reports: %@). A backup of it would not restore. Export the WHOOP-format CSV (Settings → Export data) to save what's still readable."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "la base de datos NOOP falló su verificación de integridad (informes SQLite: %@). Una copia de seguridad del mismo no se restauraría. Exporte el formato CSV WHOOP (Configuración → Exportar datos) para guardar lo que aún sea legible."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "la base de données NOOP a échoué lors de sa vérification d'intégrité (rapports SQLite : %@). Une sauvegarde de celui-ci ne serait pas restaurée. Exportez le CSV au format WHOOP (Paramètres → Exporter les données) pour enregistrer ce qui est encore lisible."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "il database NOOP non ha superato il controllo di integrità (rapporti SQLite: %@). Un backup non verrebbe ripristinato. Esporta il CSV in formato WHOOP (Impostazioni → Esporta dati) per salvare ciò che è ancora leggibile."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "baza danych NOOP nie przeszła kontroli spójności (SQLite zgłasza: %@). Jej kopia zapasowa nie dałaby się przywrócić. Wyeksportuj CSV w formacie WHOOP (Ustawienia → Eksport danych), by ocalić to, co wciąż da się odczytać."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "o banco de dados NOOP falhou na verificação de integridade (relatórios SQLite: %@). Um backup dele não seria restaurado. Exporte o CSV no formato WHOOP (Configurações → Exportar dados) para salvar o que ainda está legível."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "база данных NOOP не прошла проверку целостности (SQLite сообщает: %@). Резервная копия его не восстановит. Экспортируйте CSV-файл в формате WHOOP (Настройки → Экспорт данных), чтобы сохранить то, что еще можно прочитать."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP 数据库未通过完整性检查（SQLite 报告：%@）。它的备份无法恢复。导出 WHOOP 格式的 CSV（设置→导出数据）以保存仍然可读的内容。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP 資料庫未通過完整性檢查（SQLite 報告：%@）。它的備份無法恢復。匯出 WHOOP 格式的 CSV（設定→匯出資料）以儲存仍可讀的內容。"
-          }
-        }
-      }
-    },
     "The numbers" : {
       "localizations" : {
         "de" : {
@@ -541188,64 +540952,6 @@
         }
       }
     },
-    "There's no NOOP data to export yet. Import or record some first." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es gibt noch keine NOOP-Daten zu exportieren. Importiere oder zeichne zuerst etwas auf."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no hay datos de NOOP para exportar. Importa o registra algunos primero."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il n'y a pas encore de données NOOP à exporter. Importez ou enregistrez-en d'abord."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non ci sono ancora dati NOOP da esportare. Prima importane o registrane qualcuno."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie ma jeszcze danych NOOP do wyeksportowania. Najpierw zaimportuj lub nagraj trochę."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não existem dados NOOP para exportar. Importe ou grave alguns primeiro."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пока нет данных NOOP для экспорта. Сначала импортируйте или запишите данные."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "还没有可导出的 NOOP 数据。请先导入或记录一些数据。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "還沒有可匯出的 NOOP 資料。請先匯入或記錄一些。"
-          }
-        }
-      }
-    },
     "There's no progress bar for this kind of goal, and that's deliberate: your strap can't measure it, so any percentage here would be invented. What's shown instead is what did happen — what you completed, and your recovery context." : {
       "localizations" : {
         "de" : {
@@ -543114,70 +542820,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此活動不支援其中任何一項"
-          }
-        }
-      }
-    },
-    "This backup file is damaged and can't be restored (SQLite reports: %@). Your current data was left untouched. Try an earlier backup file." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Sicherungsdatei ist beschädigt und kann nicht wiederhergestellt werden (SQLite-Berichte: %@). Deine aktuellen Daten blieben unberührt. Versuche es mit einer früheren Sicherungsdatei."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This backup file is damaged and can't be restored (SQLite reports: %@). Your current data was left untouched. Try an earlier backup file."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este archivo de copia de seguridad está dañado y no se puede restaurar (informes de SQLite: %@). Sus datos actuales no se modificaron. Pruebe con un archivo de copia de seguridad anterior."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce fichier de sauvegarde est endommagé et ne peut pas être restauré (rapports SQLite : %@). Vos données actuelles sont restées intactes. Essayez un fichier de sauvegarde antérieur."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questo file di backup è danneggiato e non può essere ripristinato (rapporti SQLite: %@). I tuoi dati attuali sono rimasti intatti. Prova un file di backup precedente."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ten plik kopii zapasowej jest uszkodzony i nie można go przywrócić (SQLite zgłasza: %@). Twoje bieżące dane pozostały nietknięte. Spróbuj wcześniejszej kopii."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este arquivo de backup está danificado e não pode ser restaurado (relatórios SQLite: %@). Seus dados atuais permaneceram intactos. Tente um arquivo de backup anterior."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Этот файл резервной копии поврежден и не может быть восстановлен (сообщения SQLite: %@). Ваши текущие данные остались нетронутыми. Попробуйте более ранний файл резервной копии."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此备份文件已损坏且无法恢复（SQLite 报告：%@）。您当前的数据保持不变。尝试使用较早的备份文件。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此備份檔案已損壞且無法復原（SQLite 報告：%@）。您目前的資料保持不變。嘗試使用較早的備份檔案。"
           }
         }
       }
@@ -545613,64 +545255,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這是你自己的目標，所以 NOOP 不知道什麼對它有意義。您記錄的任何內容都算在內，就像您在計劃處於活動狀態時在計劃中勾選的任何會話一樣。"
-          }
-        }
-      }
-    },
-    "This isn't a NOOP backup from this app. It's missing the migration bookkeeping a NOOP backup carries (it looks like an Android backup or another app's database), and restoring it would strand your store. To move your history across platforms, export the WHOOP-format CSV on the other device (Settings → Export data) and import that here, or import your original WHOOP / Apple Health export." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das ist keine NOOP-Sicherung aus dieser App. Ihr fehlt die Migrations-Buchführung, die eine NOOP-Sicherung trägt (sie sieht nach einer Android-Sicherung oder der Datenbank einer anderen App aus), und ihre Wiederherstellung würde deinen Speicher stranden lassen. Um deinen Verlauf zwischen Plattformen zu bewegen, exportiere auf dem anderen Gerät die CSV im WHOOP-Format (Einstellungen → Daten exportieren) und importiere sie hier, oder importiere deinen ursprünglichen WHOOP- / Apple-Health-Export."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esto no es un respaldo de NOOP de esta app. Le falta el registro de migraciones que lleva un respaldo de NOOP (parece un respaldo de Android o la base de datos de otra app), y restaurarlo dejaría tu almacenamiento inutilizable. Para mover tu historial entre plataformas, exporta el CSV en formato WHOOP en el otro dispositivo (Ajustes → Exportar datos) e impórtalo aquí, o importa tu exportación original de WHOOP / Apple Health."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ceci n'est pas une sauvegarde NOOP provenant de cette app. Il lui manque les informations de migration que porte une sauvegarde NOOP (elle ressemble à une sauvegarde Android ou à la base de données d'une autre app), et la restaurer laisserait votre stockage bloqué. Pour transférer votre historique entre plateformes, exportez le CSV au format WHOOP sur l'autre appareil (Paramètres → Exporter les données) et importez-le ici, ou importez votre export WHOOP / Apple Santé original."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questo non è un backup NOOP di questa app. Gli mancano i dati di migrazione che un backup NOOP porta con sé (sembra un backup Android o il database di un'altra app), e ripristinarlo lascerebbe il tuo archivio in uno stato incoerente. Per spostare la cronologia tra piattaforme, esporta il CSV in formato WHOOP sull'altro dispositivo (Impostazioni → Esporta dati) e importalo qui, oppure importa la tua esportazione originale WHOOP / Apple Health."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To nie jest kopia zapasowa NOOP z tej aplikacji. Brakuje księgowości migracji zawartej w kopii zapasowej NOOP (wygląda jak kopia zapasowa Android lub baza danych innej aplikacji), a przywrócenie jej spowodowałoby zablokowanie Twojego sklepu. Aby przenieść swoją historię między platformami, wyeksportuj format WHOOP CSV na drugie urządzenie (Ustawienia → Eksportuj dane) i zaimportuj go tutaj lub zaimportuj oryginalny eksport WHOOP / Apple Health."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este não é um cópia de segurança NOOP desta aplicação. Falta a contabilidade de migração que um cópia de segurança NOOP carrega (parece um cópia de segurança do Android ou a base de dados de outra aplicação) e restaurá-lo deixaria a tua loja paralisada. Para mover o teu histórico entre plataformas, exporte o CSV no formato WHOOP no outro dispositivo (Definições → Exportar dados) e importe-o para aqui ou importe a tua exportação original do WHOOP/Apple Health."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Это не резервная копия NOOP из этого приложения. В ней отсутствуют служебные данные миграции, которые несёт резервная копия NOOP (похоже на резервную копию Android или базу данных другого приложения), и её восстановление повредит ваше хранилище. Чтобы перенести историю между платформами, экспортируйте CSV в формате WHOOP на другом устройстве (Настройки → Экспорт данных) и импортируйте его здесь, либо импортируйте исходный экспорт WHOOP / Apple Health."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这不是本应用的 NOOP 备份。它缺少 NOOP 备份应有的迁移记录（看起来像 Android 备份或其他应用的数据库），恢复它会损坏你的数据存储。要跨平台迁移历史数据，请在另一台设备上导出 WHOOP 格式的 CSV（设置 → 导出数据）再在这里导入，或导入你原始的 WHOOP / Apple Health 导出文件。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這不是來自此應用程式的 NOOP 備份。它缺少 NOOP 備份所帶有的遷移記錄（它看起來像 Android 備份或另一個應用程式的資料庫），還原它會讓你的資料庫陷入困境。若要跨平台轉移你的歷史資料，請在另一台裝置上匯出 WHOOP 格式的 CSV（設定 → 匯出資料）並在這裡匯入，或匯入你原始的 WHOOP / Apple Health 匯出檔案。"
           }
         }
       }
@@ -860647,70 +860231,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "對話、它記住的內容以及你輸入的金鑰。"
-          }
-        }
-      }
-    },
-    "Couldn't locate the NOOP database." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't locate the NOOP database."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die NOOP-Datenbank wurde nicht gefunden."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se encontró la base de datos de NOOP."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible de trouver la base de données de NOOP."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível localizar a base de dados do NOOP."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie znaleziono bazy danych NOOP."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossibile trovare il database di NOOP."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не удалось найти базу данных NOOP."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "找不到 NOOP 数据库。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "找不到 NOOP 資料庫。"
           }
         }
       }

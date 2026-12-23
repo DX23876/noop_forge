@@ -2571,10 +2571,6 @@
     <string name="forge_backup_imported_title">Backup importato</string>
     <string name="forge_backup_imported_body">NOOP si riavvia per caricare i dati ripristinati.</string>
     <string name="forge_backup_restart">Riavvia</string>
-    <string name="forge_backup_not_backup">Questo file non è un backup di NOOP. I tuoi dati sono rimasti invariati.</string>
-    <string name="forge_backup_foreign">Questo backup proviene da un’altra app o da una vecchia versione Android di NOOP. I tuoi dati sono rimasti invariati.</string>
-    <string name="forge_backup_damaged">Il file di backup è danneggiato. I tuoi dati sono rimasti invariati.</string>
-    <string name="forge_backup_failed">Non ha funzionato (%1$s). I tuoi dati sono rimasti invariati.</string>
     <string name="forge_settings_detail">Profilo, unità, aspetto e aggiornamenti</string>
     <string name="forge_settings_profile_detail">Determinano le tue zone di frequenza cardiaca, le stime di energia e i valori di riferimento. Tienili aggiornati.</string>
     <string name="forge_settings_weight_health_connect">Da Health Connect; modificalo lì o nelle impostazioni classiche.</string>
@@ -2596,7 +2592,6 @@
     <string name="forge_settings_back">Indietro</string>
     <string name="forge_settings_units_blurb">Cambia solo ciò che vedi. NOOP salva sempre gli stessi valori.</string>
     <string name="forge_backup_importing">Importazione in corso. Un backup grande può richiedere molti minuti; tieni NOOP aperto.</string>
-    <string name="forge_backup_not_written">Non è stato possibile scrivere i dati ripristinati, ad esempio perché il telefono ha poco spazio libero. I tuoi dati sono rimasti invariati.</string>
     <string name="forge_backup_too_large">Questo backup è insolitamente grande. Importarlo comunque?</string>
     <string name="forge_backup_import_anyway">Importa comunque</string>
     <string name="forge_cancel">Annulla</string>
@@ -3752,7 +3747,6 @@
     <string name="forge_momentum_swipe_hint">Scorri a sinistra per nasconderlo per oggi.</string>
     <string name="forge_momentum_unavailable">Non è stato possibile caricare Momentum. Non si è perso nulla; riapri Oggi per riprovare.</string>
     <string name="forge_momentum_hide_failed">Impossibile nascondere questo messaggio. Riprova.</string>
-    <string name="forge_backup_inputs_unavailable">Nessun backup creato perché non è stato possibile leggere tutte le tue voci. Riprova.</string>
     <string name="forge_goals_habit_which">Quale abitudine?</string>
     <string name="forge_goals_habit_none">Il tuo diario non ha ancora abitudini. Aggiungine una prima nel Diario.</string>
     <string name="forge_goals_habit_do">Farlo</string>

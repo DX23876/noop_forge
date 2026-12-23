@@ -54,6 +54,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.noop.R
+import com.noop.core.BackupFailures
 import com.noop.core.CoreBackupChecks
 import com.noop.data.DataBackup
 import com.noop.ingest.WhoopCsvExporter
@@ -173,8 +174,8 @@ private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, Strin
             try {
                 when (val r = withContext(Dispatchers.IO) { com.noop.core.CoreBackup.undoRestore(context) }) {
                     com.noop.core.CoreBackup.Result.Imported -> restartAfterRestore()
-                    is com.noop.core.CoreBackup.Result.Failed -> backupFailure = DataBackup.importFailure(r.why)
-                    else -> backupFailure = DataBackup.importFailure(r.toString())
+                    is com.noop.core.CoreBackup.Result.Failed -> backupFailure = BackupFailures.say(context, r.why, restoring = true)
+                    else -> backupFailure = BackupFailures.say(context, "write", restoring = true)
                 }
                 undoOffer = withContext(Dispatchers.IO) { com.noop.core.CoreBackup.undoOffer() }
             } finally {
@@ -270,11 +271,13 @@ private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, Strin
                 runCatching { WhoopCsvExporter.exportZip(context, uri, viewModel.repo, viewModel.activeStrapId) }
             }
             written.fold(
-                onSuccess = { msg ->
-                    Toast.makeText(context, "$msg Re-import it via Data sources → WHOOP import, on Android or Mac.",
+                onSuccess = {
+                    Toast.makeText(context, com.noop.core.StudioText.t("CSV exported"), Toast.LENGTH_LONG).show()
+                },
+                onFailure = { e ->
+                    Toast.makeText(context, BackupFailures.say(context, BackupFailures.code(e), restoring = false),
                                    Toast.LENGTH_LONG).show()
                 },
-                onFailure = { e -> Toast.makeText(context, "CSV export problem: ${e.message}", Toast.LENGTH_LONG).show() },
             )
         }
     }

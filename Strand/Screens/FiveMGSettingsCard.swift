@@ -480,7 +480,8 @@ struct FiveMGSettingsCard: View {
                 if fm.fileExists(atPath: dest.path) { try fm.removeItem(at: dest) }
                 try fm.copyItem(at: src, to: dest)
             } catch {
-                showAlert(String(localized: "Export failed"), error.localizedDescription)
+                showAlert(String(localized: "Export failed"),
+                          BackupProblemText.say(BackupProblemText.code(writing: error), restoring: false))
             }
             #else
             FileExport.exportFile(at: src, suggestedName: suggested)

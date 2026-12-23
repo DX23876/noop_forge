@@ -2595,10 +2595,6 @@
     <string name="forge_backup_imported_title">Cópia importada</string>
     <string name="forge_backup_imported_body">O NOOP reinicia para carregar os dados restaurados.</string>
     <string name="forge_backup_restart">Reiniciar</string>
-    <string name="forge_backup_not_backup">Esse ficheiro não é uma cópia do NOOP. Os teus dados ficaram como estavam.</string>
-    <string name="forge_backup_foreign">Esta cópia vem de outra app ou de uma versão Android antiga do NOOP. Os teus dados ficaram como estavam.</string>
-    <string name="forge_backup_damaged">O ficheiro da cópia está danificado. Os teus dados ficaram como estavam.</string>
-    <string name="forge_backup_failed">Não funcionou (%1$s). Os teus dados ficaram como estavam.</string>
     <string name="forge_settings_detail">Perfil, unidades, aspeto e atualizações</string>
     <string name="forge_settings_profile_detail">Definem as tuas zonas de frequência cardíaca, estimativas de energia e referências. Mantém-nos corretos.</string>
     <string name="forge_settings_weight_health_connect">Do Health Connect; altera-o lá ou nas definições clássicas.</string>
@@ -2620,7 +2616,6 @@
     <string name="forge_settings_back">Voltar</string>
     <string name="forge_settings_units_blurb">Só muda o que vês. O NOOP guarda sempre os mesmos valores.</string>
     <string name="forge_backup_importing">A importar. Uma cópia de segurança grande pode demorar muitos minutos; mantenha o NOOP aberto.</string>
-    <string name="forge_backup_not_written">Não foi possível gravar os dados restaurados, por exemplo porque o telemóvel tem pouco espaço livre. Os seus dados ficaram como estavam.</string>
     <string name="forge_backup_too_large">Esta cópia é invulgarmente grande. Importar mesmo assim?</string>
     <string name="forge_backup_import_anyway">Importar mesmo assim</string>
     <string name="forge_cancel">Cancelar</string>
@@ -3776,7 +3771,6 @@
     <string name="forge_momentum_swipe_hint">Deslize para a esquerda para ocultar por hoje.</string>
     <string name="forge_momentum_unavailable">Não foi possível carregar o Momentum. Nada se perdeu; abre Hoje de novo para tentar outra vez.</string>
     <string name="forge_momentum_hide_failed">Não foi possível ocultar esta mensagem. Tenta novamente.</string>
-    <string name="forge_backup_inputs_unavailable">Não foi criada nenhuma cópia de segurança porque não foi possível ler todos os teus registos. Tenta novamente.</string>
     <string name="forge_goals_habit_which">Que hábito?</string>
     <string name="forge_goals_habit_none">O teu diário ainda não tem hábitos. Adiciona um primeiro no Diário.</string>
     <string name="forge_goals_habit_do">Fazer</string>
