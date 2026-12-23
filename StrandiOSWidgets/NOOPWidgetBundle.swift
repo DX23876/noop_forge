@@ -15,7 +15,6 @@ struct NOOPWidgetBundle: WidgetBundle {
     /// The widgets follow the app's design choice, which the app mirrors into the App Group.
     init() {
         ThemeFonts.registerBundled()
-        ThemeFonts.registerBundled()
         // The scores' translated names when the wearer chose them in the app, which mirrors the switch into the
         // App Group (`ScoreNaming`).
         if let group = UserDefaults(suiteName: WidgetSnapshot.suiteName) { ScoreNamesBundle.installIfChosen(group) }

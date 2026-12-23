@@ -57,6 +57,39 @@ class ThemeFilesTest(unittest.TestCase):
         self.assertEqual(self.by_id["ember"]["scheme"], "light")
         self.assertEqual(self.by_id["lumen"]["scheme"], "dark")
 
+    def test_every_theme_font_is_bundled_or_a_system_face(self):
+        import gen_font_assets
+        families = gen_font_assets.load_manifest()  # also checks every file's size and sha256
+        self.assertEqual(gen_font_assets.unbundled_theme_families(self.themes, families), [])
+        lumen = {r["family"] for r in self.by_id["lumen"]["fonts"].values()}
+        self.assertEqual(lumen, {"Outfit", "Instrument Sans", "Instrument Serif"})
+
+    def test_a_theme_naming_an_unbundled_font_is_refused(self):
+        t = copy.deepcopy(self.by_id["lumen"])
+        t["fonts"]["body"]["family"] = "Not A Bundled Font"
+        self.assertEqual(g.unbundled_fonts([t]), ["lumen/body: Not A Bundled Font"])
+
+    def test_the_older_themes_keep_their_rings_and_washes(self):
+        for tid in ("colorful", "stone", "slate", "sage", "ember"):
+            t = self.by_id[tid]
+            self.assertEqual(t["ring"], {"trackOpacity": None, "cap": "round", "thickness": 1.0}, tid)
+            self.assertEqual((t["card"]["shadow"], t["card"]["topHighlight"], t["card"]["glass"], t["card"]["borderWidth"]),
+                             (True, True, None, 0.0), tid)
+            self.assertEqual(set(t["washes"]), set(g.WASHES), tid)
+            if tid != "colorful":
+                self.assertEqual(t["washes"]["energy"], t["washes"]["health"], tid)
+        self.assertEqual(self.by_id["colorful"]["washes"]["today"], {"light": "#CFE4FF", "dark": "#12335F"})
+        self.assertEqual(self.by_id["colorful"]["washes"]["energy"], {"light": "#FFE4C2", "dark": "#4A2509"})
+
+    def test_washes_are_optional(self):
+        raw = _raw("stone")
+        del raw["washes"]
+        self.assertIsNone(g.normalise(raw)["washes"])
+        raw = _raw("stone")
+        del raw["washes"]["energy"]
+        with self.assertRaises(g.ThemeError):
+            g.normalise(raw)
+
     def test_file_name_is_the_id(self):
         for t in self.themes:
             self.assertTrue((g.THEMES_DIR / f"{t['id']}.json").exists())

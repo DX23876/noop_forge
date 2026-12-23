@@ -41,10 +41,12 @@ public struct FlatScoreRing: View {
 
     public var body: some View {
         ZStack {
-            Circle().stroke(StrandPalette.coloredRingTrack, lineWidth: lineWidth)
+            // The theme's ring style (`ThemeRingStyle.active`); the standard one draws exactly as before.
+            let style = ThemeRingStyle.active
+            Circle().stroke(style.track(StrandPalette.coloredRingTrack), lineWidth: style.lineWidth(lineWidth))
             if fraction > 0 {
                 Circle().trim(from: 0, to: max(0.0001, filled)).rotation(.degrees(-90))
-                    .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                    .stroke(color, style: style.stroke(lineWidth))
             }
             HStack(alignment: .firstTextBaseline, spacing: 1) {
                 Text(format(value))

@@ -73,7 +73,9 @@ internal fun ClassicScoreRing(score: Double?, tint: Color, diameter: Dp, modifie
     val colors = Forge.colors
     val still = rememberPoseStill()
     val ring = diameter * 0.76f
-    val line = ring * 0.09f
+    // The theme's ring style (iOS `ThemeRingStyle.active`); the standard one draws exactly as before.
+    val ringStyle = ThemeRingStyle.active
+    val line = ringStyle.lineWidth(ring * 0.09f)
     var appeared by remember { mutableStateOf(still) }
     LaunchedEffect(Unit) { appeared = true }
     val target = if (score == null) 0f else (score / 100.0).toFloat().coerceIn(0f, 1f)
@@ -89,14 +91,16 @@ internal fun ClassicScoreRing(score: Double?, tint: Color, diameter: Dp, modifie
             val d = size.minDimension - stroke
             val topLeft = Offset((size.width - d) / 2, (size.height - d) / 2)
             val arcSize = Size(d, d)
-            drawArc(tint.copy(alpha = trackAlpha), 0f, 360f, false, topLeft, arcSize, style = Stroke(stroke))
+            drawArc(ringStyle.track(tint.copy(alpha = trackAlpha)), 0f, 360f, false, topLeft, arcSize, style = Stroke(stroke))
             if (filled > 0f) {
                 val sweep = maxOf(filled, 0.0001f) * 360f
                 rotate(-90f) {
                     drawArc(Brush.sweepGradient(0f to tint.copy(alpha = 0.62f), filled.coerceAtLeast(0.01f) to tint,
                                                 center = center), 0f, sweep, false, topLeft, arcSize,
-                            style = Stroke(stroke, cap = StrokeCap.Round))
+                            style = Stroke(stroke, cap = ringStyle.cap(StrokeCap.Round)))
                 }
+                // Square ends need no disc of their own at the tip.
+                if (ringStyle.cap(StrokeCap.Round) != StrokeCap.Round) return@Canvas
                 // The tip: a disc in the ring's colour with a soft shadow, so a full ring still shows where it ends.
                 val angle = Math.toRadians((sweep - 90f).toDouble())
                 val r = d / 2

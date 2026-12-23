@@ -101,41 +101,21 @@ enum ForgeColor {
     static let nutrientRose = dyn(0xBE185D, 0xFB7185)
     static let nutrientCopper = dyn(0x9A3412, 0xF0A07A)
 
-    /// The per-tab wash at the top of a plain screen. Colorful gives each area its own colour; the calm
-    /// profiles stay close to their canvas and differ only slightly from tab to tab.
+    /// The per-tab wash at the top of a plain screen, from the active theme (`washes` in its JSON). Colorful gives
+    /// each area its own colour; the calm profiles stay close to their canvas and differ only slightly from tab to tab.
     static func wash(_ tab: ForgeTab) -> Color {
-        let table: [ForgeTab: (UInt32, UInt32)]
-        switch NoopVisualStyle.forgeProfile {
-        case .colorful:
-            // Each tab in the colour of what it holds: Sleep is Rest, Health is Charge. Training takes
-            // OpenGym's plain look, Apple's grouped grey and black, its green the only colour to press.
-            table = [.today: (0xCFE4FF, 0x12335F), .training: (0xF2F2F7, 0x000000),
-                     .sleep: (0xE0DAFF, 0x2A2270), .health: (0xCDEFDC, 0x0D4A2F), .nutrition: (0xFFE0D6, 0x4A1810)]
-        case .stone:
-            table = [.today: (0xC9D6E8, 0x22314A), .training: (0xF0D2BC, 0x3A2418),
-                     .sleep: (0xDCD4F0, 0x241F44), .health: (0xCFE2E0, 0x173040), .nutrition: (0xEBD3C8, 0x3A2219)]
-        case .slate:
-            table = [.today: (0xD3DBE6, 0x1E2835), .training: (0xD6DEE4, 0x1F2A32),
-                     .sleep: (0xD8D9E8, 0x20233A), .health: (0xD4E0E3, 0x1C2C33), .nutrition: (0xE3D8D4, 0x2E2422)]
-        case .ember:
-            table = [.today: (0xEBD2B0, 0x3D2410), .training: (0xE9D3B8, 0x33200F),
-                     .sleep: (0xE2D2C4, 0x2E1F1A), .health: (0xE6D8B8, 0x30270F), .nutrition: (0xF0D2BC, 0x3F2013)]
-        case .sage:
-            table = [.today: (0xD6E0D2, 0x1F2C25), .training: (0xDCE3CE, 0x262D1E),
-                     .sleep: (0xD6DDD8, 0x20292A), .health: (0xCFE0D4, 0x1A2E25), .nutrition: (0xE2DCCF, 0x2C2820)]
-        case .lumen:
-            // Dark only: a breath of each area's hue over the near-black canvas.
-            table = [.today: (0x0F1A21, 0x0F1A21), .training: (0x1E1710, 0x1E1710),
-                     .sleep: (0x14172A, 0x14172A), .health: (0x0F1D17, 0x0F1D17), .nutrition: (0x1F1512, 0x1F1512)]
+        let washes = ThemeStore.active.resolvedWashes
+        switch tab {
+        case .today: return washes.today.color
+        case .training: return washes.training.color
+        case .sleep: return washes.sleep.color
+        case .health: return washes.health.color
+        case .nutrition: return washes.nutrition.color
         }
-        let colors = table[tab] ?? (0xE5E5EA, 0x1C1C1E)
-        return dyn(colors.0, colors.1)
     }
 
     /// The Energy page's wash: a warm amber glow in Colorful, the Health wash in the calm profiles.
-    static var energyWash: Color {
-        NoopVisualStyle.forgeProfile == .colorful ? dyn(0xFFE4C2, 0x4A2509) : wash(.health)
-    }
+    static var energyWash: Color { ThemeStore.active.resolvedWashes.energy.color }
 
     /// The tab bar's colour for the open tab. Colorful gives each area its own, as Apple's apps do.
     static func tabTint(_ tab: ForgeTab?) -> Color {

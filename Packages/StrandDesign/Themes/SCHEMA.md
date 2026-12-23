@@ -20,7 +20,8 @@ keys are rejected.
 | `radii` | object | `card`, `inner`, `control`, `button`, `panel`, in points, 0 to 32. |
 | `spacing` | object | `gutter` (page side margin), `cardPadding`, `cardGap`, in points, 0 to 40. Every other spacing stays a number at its call site. |
 | `card` | object | `borderWidth` (0 to 4 pt) and `borderOpacity` (0 to 1) of a flat white rim, `shadow` (the light-mode shadows), `topHighlight` (the top-lit rim), `glass` (null, or `{top, bottom}` white opacities of a gradient over the fill). |
-| `ring` | object | `trackOpacity` (null keeps the design's own track, else a white track at that opacity), `cap` (`round` or `butt`), `thickness` (0.5 to 2, against the size the call site asks for). |
+| `ring` | object | `trackOpacity` (null keeps the design's own track, else a white track at that opacity), `cap` (`round` or `butt`), `thickness` (0.5 to 2, against the size the call site asks for). `{null, round, 1}` is the standard style: every ring keeps its own track, ends and stroke. Any other value applies all three. |
+| `washes` | object, optional | The faint colour at the top of a plain page: `today`, `training`, `sleep`, `health`, `nutrition`, and `energy` (the Energy page), each a colour. Without it the washes are derived: each area's colour 14 % over the canvas (`ThemeWashes.derived`). Every bundled theme carries its own. |
 
 ## Colours
 
@@ -47,7 +48,9 @@ Roles: `figure`, `title`, `section`, `headline`, `body`, `label`, `caption`, `ed
 
 - Families `system`, `system-rounded` and `system-serif` are the platform faces (on Android: Inter, Nunito and the
   platform serif). Any other name is an installed family; a family that is not installed falls back to the
-  system face of the role's default, so a theme never draws in a missing font. Bundled fonts are a later step.
+  system face of the role's default, so a theme never draws in a missing font. A bundled theme may name only a
+  system face or a bundled family (`gen_themes.py` refuses any other); an imported theme may name any, and falls
+  back when the family is missing.
 - A role equal to its default (`DEFAULT_FONTS` in the generator, `ThemeCatalog.defaultFonts` in code) draws
   exactly what each call site drew before themes, with that site's own weight. A changed role sets the family,
   weight and tracking for every use of it.
@@ -58,3 +61,22 @@ Roles: `figure`, `title`, `section`, `headline`, `body`, `label`, `caption`, `ed
 
 `ThemeLimits` (both languages, generated from `LIMITS`) holds the ranges. A bundled theme must lie inside them; an
 imported theme will be clamped into them (`Theme.clamped()`).
+
+## Bundled fonts
+
+The fonts live once, in `Sources/StrandDesign/Resources/Fonts/Bundled/<Directory>/`, each family beside its
+`OFL.txt`, listed in `manifest.json` there (family, files with size and sha256, scripts, tabular figures, variable,
+weight range). SwiftPM copies the `Fonts` folder as it is (`.copy`), so the directories and the licence files
+survive. `Tools/gen_font_assets.py` checks the manifest against the files and writes:
+
+- `Sources/StrandDesign/Generated/ThemeFontCatalog.swift`, read as `ThemeFonts.catalog`. `ThemeFonts.registerBundled()`
+  registers every file of it with CoreText for the process, once; the app and the widget extension call it at
+  launch. `ThemeFonts.resolvedFamily(_:)` finds a family by name, case and spaces ignored.
+- `android/app/src/main/java/com/noop/ui/forge/ThemeFontCatalog.kt`, and a byte copy of every font and licence under
+  `android/app/src/main/assets/fonts/<Directory>/`. Android loads them from the assets (`ThemeFontFiles`), not from
+  `res/font`: the assets keep the file names and one variable file serves every weight through its `wght` axis.
+  Git stores the copy once, as the same objects.
+
+`--check` fails on a stale generated file, a copy that differs and a stray file. Scripts are `latin`, `latin-ext`
+(Latin Extended-A: Polish, Czech, Turkish), `cyrillic`, `greek`, `vietnamese`; `ThemeFontScript.required(forLanguage:)`
+names those an app language needs. `tabularFigures` is the `tnum` feature, which the figure roles want.

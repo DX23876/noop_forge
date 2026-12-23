@@ -63,6 +63,14 @@ object ThemeCatalog {
         spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f),
         card = ThemeCardStyle(borderWidth = 0f, borderOpacity = 0f, shadow = true, topHighlight = true, glass = null),
         ring = ThemeRingStyle(trackOpacity = null, cap = ThemeRingCap.ROUND, thickness = 1f),
+        washes = ThemeWashes(
+            today = ForgeColor(0xFFCFE4FF, 0xFF12335F),
+            training = ForgeColor(0xFFF2F2F7, 0xFF000000),
+            sleep = ForgeColor(0xFFE0DAFF, 0xFF2A2270),
+            health = ForgeColor(0xFFCDEFDC, 0xFF0D4A2F),
+            nutrition = ForgeColor(0xFFFFE0D6, 0xFF4A1810),
+            energy = ForgeColor(0xFFFFE4C2, 0xFF4A2509),
+        ),
         dataColorsAreDefault = true,
     )
 
@@ -103,6 +111,14 @@ object ThemeCatalog {
         spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f),
         card = ThemeCardStyle(borderWidth = 0f, borderOpacity = 0f, shadow = true, topHighlight = true, glass = null),
         ring = ThemeRingStyle(trackOpacity = null, cap = ThemeRingCap.ROUND, thickness = 1f),
+        washes = ThemeWashes(
+            today = ForgeColor(0xFFC9D6E8, 0xFF22314A),
+            training = ForgeColor(0xFFF0D2BC, 0xFF3A2418),
+            sleep = ForgeColor(0xFFDCD4F0, 0xFF241F44),
+            health = ForgeColor(0xFFCFE2E0, 0xFF173040),
+            nutrition = ForgeColor(0xFFEBD3C8, 0xFF3A2219),
+            energy = ForgeColor(0xFFCFE2E0, 0xFF173040),
+        ),
         dataColorsAreDefault = true,
     )
 
@@ -143,6 +159,14 @@ object ThemeCatalog {
         spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f),
         card = ThemeCardStyle(borderWidth = 0f, borderOpacity = 0f, shadow = true, topHighlight = true, glass = null),
         ring = ThemeRingStyle(trackOpacity = null, cap = ThemeRingCap.ROUND, thickness = 1f),
+        washes = ThemeWashes(
+            today = ForgeColor(0xFFD3DBE6, 0xFF1E2835),
+            training = ForgeColor(0xFFD6DEE4, 0xFF1F2A32),
+            sleep = ForgeColor(0xFFD8D9E8, 0xFF20233A),
+            health = ForgeColor(0xFFD4E0E3, 0xFF1C2C33),
+            nutrition = ForgeColor(0xFFE3D8D4, 0xFF2E2422),
+            energy = ForgeColor(0xFFD4E0E3, 0xFF1C2C33),
+        ),
         dataColorsAreDefault = true,
     )
 
@@ -183,6 +207,14 @@ object ThemeCatalog {
         spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f),
         card = ThemeCardStyle(borderWidth = 0f, borderOpacity = 0f, shadow = true, topHighlight = true, glass = null),
         ring = ThemeRingStyle(trackOpacity = null, cap = ThemeRingCap.ROUND, thickness = 1f),
+        washes = ThemeWashes(
+            today = ForgeColor(0xFFD6E0D2, 0xFF1F2C25),
+            training = ForgeColor(0xFFDCE3CE, 0xFF262D1E),
+            sleep = ForgeColor(0xFFD6DDD8, 0xFF20292A),
+            health = ForgeColor(0xFFCFE0D4, 0xFF1A2E25),
+            nutrition = ForgeColor(0xFFE2DCCF, 0xFF2C2820),
+            energy = ForgeColor(0xFFCFE0D4, 0xFF1A2E25),
+        ),
         dataColorsAreDefault = true,
     )
 
@@ -223,6 +255,14 @@ object ThemeCatalog {
         spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f),
         card = ThemeCardStyle(borderWidth = 0f, borderOpacity = 0f, shadow = true, topHighlight = true, glass = null),
         ring = ThemeRingStyle(trackOpacity = null, cap = ThemeRingCap.ROUND, thickness = 1f),
+        washes = ThemeWashes(
+            today = ForgeColor(0xFFEBD2B0, 0xFF3D2410),
+            training = ForgeColor(0xFFE9D3B8, 0xFF33200F),
+            sleep = ForgeColor(0xFFE2D2C4, 0xFF2E1F1A),
+            health = ForgeColor(0xFFE6D8B8, 0xFF30270F),
+            nutrition = ForgeColor(0xFFF0D2BC, 0xFF3F2013),
+            energy = ForgeColor(0xFFE6D8B8, 0xFF30270F),
+        ),
         dataColorsAreDefault = true,
     )
 
@@ -263,6 +303,14 @@ object ThemeCatalog {
         spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f),
         card = ThemeCardStyle(borderWidth = 0.5f, borderOpacity = 0.06f, shadow = false, topHighlight = false, glass = ThemeGlass(0.075f, 0.045f)),
         ring = ThemeRingStyle(trackOpacity = 0.06f, cap = ThemeRingCap.ROUND, thickness = 1f),
+        washes = ThemeWashes(
+            today = ForgeColor(0xFF0F1A21, 0xFF0F1A21),
+            training = ForgeColor(0xFF1E1710, 0xFF1E1710),
+            sleep = ForgeColor(0xFF14172A, 0xFF14172A),
+            health = ForgeColor(0xFF0F1D17, 0xFF0F1D17),
+            nutrition = ForgeColor(0xFF1F1512, 0xFF1F1512),
+            energy = ForgeColor(0xFF0F1D17, 0xFF0F1D17),
+        ),
         dataColorsAreDefault = false,
     )
 

@@ -65,7 +65,9 @@ internal fun ColoredScoreRing(score: Double?, metric: OrganicMetric, diameter: D
     val track = ForgeTokens.StrandPalette.coloredRingTrack.resolve()
     val still = rememberPoseStill()
     val ring = diameter * 0.76f
-    val line = ring * 0.075f
+    // The theme's ring style (iOS `ThemeRingStyle.active`); the standard one draws exactly as before.
+    val ringStyle = ThemeRingStyle.active
+    val line = ringStyle.lineWidth(ring * 0.075f)
     var appeared by remember { mutableStateOf(still) }
     LaunchedEffect(Unit) { appeared = true }
     val target = if (score == null) 0f else (score / 100.0).toFloat().coerceIn(0f, 1f)
@@ -77,11 +79,11 @@ internal fun ColoredScoreRing(score: Double?, metric: OrganicMetric, diameter: D
             val d = size.minDimension - stroke
             val topLeft = Offset((size.width - d) / 2, (size.height - d) / 2)
             val arcSize = Size(d, d)
-            drawArc(track, 0f, 360f, false, topLeft, arcSize, style = Stroke(stroke))
+            drawArc(ringStyle.track(track), 0f, 360f, false, topLeft, arcSize, style = Stroke(stroke))
             if (filled > 0f) {
                 rotate(-90f) {
                     drawArc(tint, 0f, maxOf(filled, 0.0001f) * 360f, false, topLeft, arcSize,
-                            style = Stroke(stroke, cap = StrokeCap.Round))
+                            style = Stroke(stroke, cap = ringStyle.cap(StrokeCap.Round)))
                 }
             }
         }

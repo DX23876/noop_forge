@@ -127,13 +127,45 @@ data class ThemeCardStyle(val borderWidth: Float, val borderOpacity: Float, val 
 enum class ThemeRingCap { ROUND, BUTT }
 
 @Immutable
-data class ThemeRingStyle(val trackOpacity: Float?, val cap: ThemeRingCap, val thickness: Float)
+data class ThemeRingStyle(val trackOpacity: Float?, val cap: ThemeRingCap, val thickness: Float) {
+    /** True for the rings as each call site drew them before themes (iOS `ThemeRingStyle.isStandard`). */
+    val isStandard: Boolean get() = this == STANDARD
+
+    /** The stroke for a ring whose call site asks for [base]. */
+    fun lineWidth(base: Float): Float = base * thickness
+    fun lineWidth(base: Dp): Dp = base * thickness
+
+    /** The ends of a ring whose call site draws [own]: kept under the standard style, the theme's otherwise. */
+    fun cap(own: androidx.compose.ui.graphics.StrokeCap = androidx.compose.ui.graphics.StrokeCap.Round): androidx.compose.ui.graphics.StrokeCap =
+        if (isStandard) own else if (cap == ThemeRingCap.ROUND) androidx.compose.ui.graphics.StrokeCap.Round
+        else androidx.compose.ui.graphics.StrokeCap.Butt
+
+    /** The track behind a ring whose call site draws [own]: kept unless the theme sets a white track. */
+    fun track(own: Color): Color = trackOpacity?.let { Color.White.copy(alpha = it) } ?: own
+
+    companion object {
+        /** The five older profiles' rings: the call site's own track, ends and stroke. */
+        val STANDARD = ThemeRingStyle(null, ThemeRingCap.ROUND, 1f)
+
+        /** The rings' style now: the active theme's in the new design, the standard one otherwise (iOS `.active`). */
+        val active: ThemeRingStyle get() = if (ForgeDesign.preview) ForgeColorProfile.current.theme.ring else STANDARD
+    }
+}
+
+/** The faint colour at the top of a plain page per area, and the Energy page's own (iOS `ThemeWashes`). */
+@Immutable
+data class ThemeWashes(
+    val today: ForgeColor, val training: ForgeColor, val sleep: ForgeColor, val health: ForgeColor,
+    val nutrition: ForgeColor, val energy: ForgeColor,
+)
 
 @Immutable
 data class Theme(
     val id: String, val name: String, val scheme: ThemeScheme,
     val colors: ThemeColors, val fonts: ThemeFontSet, val radii: ThemeRadii, val spacing: ThemeSpacing,
     val card: ThemeCardStyle, val ring: ThemeRingStyle,
+    /** The page washes; null in a theme file without them. Android draws no page wash yet; the data rides along. */
+    val washes: ThemeWashes? = null,
     /**
      * True when Charge, Effort and Rest are the iPhone's defaults. Android then keeps its own design-system data
      * colours ([ForgeTokens.StrandPalette]), as before themes; a theme with its own data colours draws them.

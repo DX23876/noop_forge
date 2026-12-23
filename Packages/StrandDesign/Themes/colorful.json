@@ -141,5 +141,31 @@
     "trackOpacity": null,
     "cap": "round",
     "thickness": 1
+  },
+  "washes": {
+    "today": {
+      "light": "#CFE4FF",
+      "dark": "#12335F"
+    },
+    "training": {
+      "light": "#F2F2F7",
+      "dark": "#000000"
+    },
+    "sleep": {
+      "light": "#E0DAFF",
+      "dark": "#2A2270"
+    },
+    "health": {
+      "light": "#CDEFDC",
+      "dark": "#0D4A2F"
+    },
+    "nutrition": {
+      "light": "#FFE0D6",
+      "dark": "#4A1810"
+    },
+    "energy": {
+      "light": "#FFE4C2",
+      "dark": "#4A2509"
+    }
   }
 }

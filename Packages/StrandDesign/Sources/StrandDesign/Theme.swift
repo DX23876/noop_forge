@@ -233,6 +233,77 @@ public struct ThemeRingStyle: Hashable, Codable, Sendable {
         self.cap = cap
         self.thickness = thickness
     }
+
+    /// The rings as each call site drew them before themes: its own track, its own ends, its own stroke. The five
+    /// older profiles carry exactly this, so a ring under them draws as it did.
+    public static let standard = ThemeRingStyle(trackOpacity: nil, cap: .round, thickness: 1)
+
+    /// The style rings draw with now: the active theme's in the new design, the standard one in the shipped design.
+    public static var active: ThemeRingStyle { NoopVisualStyle.skin == .forge ? ThemeStore.active.ring : .standard }
+
+    public var isStandard: Bool { self == .standard }
+
+    /// The stroke for a ring whose call site asks for `base` points.
+    public func lineWidth(_ base: CGFloat) -> CGFloat { base * CGFloat(thickness) }
+
+    /// The ends of a ring whose call site draws `own`: kept under the standard style, the theme's otherwise.
+    public func lineCap(_ own: CGLineCap = .round) -> CGLineCap { isStandard ? own : cap.lineCap }
+
+    /// The track behind a ring whose call site draws `own`: kept unless the theme sets a white track.
+    public func track(_ own: Color) -> Color { trackOpacity.map { Color.white.opacity($0) } ?? own }
+
+    /// The arc's stroke: the themed width and ends.
+    public func stroke(_ base: CGFloat, cap own: CGLineCap = .round) -> StrokeStyle {
+        StrokeStyle(lineWidth: lineWidth(base), lineCap: lineCap(own))
+    }
+}
+
+/// The faint colour at the top of a plain page, one per area, and the Energy page's own.
+public struct ThemeWashes: Hashable, Codable, Sendable {
+    public let today, training, sleep, health, nutrition, energy: ThemeColorPair
+
+    public init(today: ThemeColorPair, training: ThemeColorPair, sleep: ThemeColorPair, health: ThemeColorPair,
+                nutrition: ThemeColorPair, energy: ThemeColorPair) {
+        self.today = today
+        self.training = training
+        self.sleep = sleep
+        self.health = health
+        self.nutrition = nutrition
+        self.energy = energy
+    }
+
+    /// Washes for a theme that brings none: each area's colour laid faintly over the canvas (Today the accent, or
+    /// Rest without one; Training, Nutrition and Energy Effort; Sleep Rest; Health Charge).
+    public static func derived(from colors: ThemeColors, amount: Double = 0.14) -> ThemeWashes {
+        func wash(_ hue: ThemeColorPair) -> ThemeColorPair { colors.canvas.mixed(with: hue, amount: amount) }
+        return ThemeWashes(today: wash(colors.accent ?? colors.rest), training: wash(colors.effort),
+                           sleep: wash(colors.rest), health: wash(colors.charge), nutrition: wash(colors.effort),
+                           energy: wash(colors.effort))
+    }
+}
+
+extension ThemeColorPair {
+    /// This colour with `amount` of `other` laid over it, opaque, per appearance (alpha is composited away).
+    public func mixed(with other: ThemeColorPair, amount: Double) -> ThemeColorPair {
+        ThemeColorPair(light: Self.mix(light, other.light, amount), dark: Self.mix(dark, other.dark, amount))
+    }
+
+    static func rgba(_ hex: String) -> (Double, Double, Double, Double) {
+        let s = hex.hasPrefix("#") ? String(hex.dropFirst()) : hex
+        let v = UInt64(s, radix: 16) ?? 0
+        if s.count == 8 {
+            return (Double((v >> 24) & 0xFF) / 255, Double((v >> 16) & 0xFF) / 255, Double((v >> 8) & 0xFF) / 255,
+                    Double(v & 0xFF) / 255)
+        }
+        return (Double((v >> 16) & 0xFF) / 255, Double((v >> 8) & 0xFF) / 255, Double(v & 0xFF) / 255, 1)
+    }
+
+    static func mix(_ base: String, _ over: String, _ amount: Double) -> String {
+        let b = rgba(base), o = rgba(over)
+        let a = min(max(amount, 0), 1) * o.3
+        func channel(_ x: Double, _ y: Double) -> Int { Int(((x * (1 - a) + y * a) * 255).rounded()) }
+        return String(format: "#%02X%02X%02X", channel(b.0, o.0), channel(b.1, o.1), channel(b.2, o.2))
+    }
 }
 
 /// One theme.
@@ -247,9 +318,12 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
     public let spacing: ThemeSpacing
     public let card: ThemeCardStyle
     public let ring: ThemeRingStyle
+    /// The page washes; nil (a theme file without them) takes `ThemeWashes.derived` from the colours.
+    public let washes: ThemeWashes?
 
     public init(id: String, name: String, scheme: ThemeScheme, colors: ThemeColors, fonts: ThemeFontSet,
-                radii: ThemeRadii, spacing: ThemeSpacing, card: ThemeCardStyle, ring: ThemeRingStyle) {
+                radii: ThemeRadii, spacing: ThemeSpacing, card: ThemeCardStyle, ring: ThemeRingStyle,
+                washes: ThemeWashes? = nil) {
         self.id = id
         self.name = name
         self.scheme = scheme
@@ -259,7 +333,11 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
         self.spacing = spacing
         self.card = card
         self.ring = ring
+        self.washes = washes
     }
+
+    /// The washes this theme draws: its own, or those derived from its colours.
+    public var resolvedWashes: ThemeWashes { washes ?? .derived(from: colors) }
 
     /// This theme with every number moved into `ThemeLimits`, for a theme that did not come from the bundle.
     public func clamped() -> Theme {
@@ -282,7 +360,8 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
                                  topHighlight: card.topHighlight,
                                  glass: card.glass.map { ThemeGlass(top: c($0.top, op), bottom: c($0.bottom, op)) }),
             ring: ThemeRingStyle(trackOpacity: ring.trackOpacity.map { c($0, op) }, cap: ring.cap,
-                                 thickness: c(ring.thickness, ThemeLimits.ringThickness)))
+                                 thickness: c(ring.thickness, ThemeLimits.ringThickness)),
+            washes: washes)
     }
 }
 

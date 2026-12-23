@@ -93,5 +93,13 @@
     "trackOpacity": 0.06,
     "cap": "round",
     "thickness": 1
+  },
+  "washes": {
+    "today": "#0F1A21",
+    "training": "#1E1710",
+    "sleep": "#14172A",
+    "health": "#0F1D17",
+    "nutrition": "#1F1512",
+    "energy": "#0F1D17"
   }
 }

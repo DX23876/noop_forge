@@ -93,3 +93,22 @@ titles, Instrument Sans for interface text, Instrument Serif for editorial text;
   keeps its own data colours while a theme's equal the iPhone defaults.
 - **Not yet.** Ring style and Android's card style are data only; the per-tab washes stay in code; bundled fonts,
   the token gate, widgets and the editor are the next stages. Nothing here was compiled for the apps yet.
+
+## As built: fonts, rings, cards and washes (2026-12-23)
+
+- **Fonts.** SwiftPM copies `Resources/Fonts` as a folder (`.copy`), so each family keeps its directory and its
+  `OFL.txt`. `Tools/gen_font_assets.py` checks `manifest.json` against the files (size, sha256, licence, no stray
+  file) and generates `ThemeFonts.catalog` (Swift), `ThemeFontCatalog` (Kotlin) and a byte copy in
+  `android/app/src/main/assets/fonts/` (assets, not `res/font`: file names and variable axes survive). On Apple
+  `ThemeFonts.registerBundled()` (called by the app and the widget extension at launch) registers every file in the
+  background; `resolvedFamily(_:)` registers a family on demand, so a themed font never waits for the whole set. On
+  Android `ThemeFontFiles` builds Compose families from the assets. `gen_themes.py` refuses a bundled theme whose
+  font is neither a system face nor bundled.
+- **Rings and cards.** `ThemeRingStyle.active` (standard in the shipped design) sets track, ends and stroke in
+  `GlowRing`, `FlatScoreRing`, `ForgeGlowRing`, `ForgeMiniRings` and Android's classic and coloured rings; the
+  standard style `{null, round, 1}` keeps every call site as it was. Android's `ForgeCard` now follows
+  `ThemeCardStyle` (shadow, top highlight, flat rim, glass) as iOS's `ForgeCardModifier` already did. The living
+  organic ring keeps its own drawing.
+- **Washes.** The per-tab washes and Energy's are theme data (`washes`, optional, derived from the colours when
+  missing); the six bundled themes carry the earlier values. Android draws no page wash; the data rides along.
+

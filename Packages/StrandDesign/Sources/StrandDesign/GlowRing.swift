@@ -107,7 +107,13 @@ public struct GlowRing: View {
         Circle().trim(from: 0, to: max(0.0001, filled)).rotation(.degrees(-90))
     }
 
-    private var stroke: StrokeStyle { StrokeStyle(lineWidth: lineWidth, lineCap: .round) }
+    /// The theme's ring style (`ThemeRingStyle.active`): the standard one leaves this ring exactly as before.
+    private var style: ThemeRingStyle { .active }
+    private var stroke: StrokeStyle { style.stroke(lineWidth) }
+    /// The stroke actually drawn, for the tip discs that sit on it.
+    private var drawnWidth: CGFloat { style.lineWidth(lineWidth) }
+    /// A round disc marks the tip only on round ends; square ends need no cap of their own.
+    private var roundTip: Bool { style.lineCap(.round) == .round }
 
     /// The arc's colour from a deeper shade at its start to the full colour at its tip.
     private var sweep: AngularGradient {
@@ -123,19 +129,23 @@ public struct GlowRing: View {
     /// A faint track in the arc's own colour, the arc deepening towards its tip, and a soft shadow under the
     /// tip, so a ring past a full turn still shows where it ends.
     @ViewBuilder private var rings: some View {
-        Circle().stroke(color.opacity(colorScheme == .light ? 0.16 : 0.2), style: stroke)
+        Circle().stroke(style.track(color.opacity(colorScheme == .light ? 0.16 : 0.2)), style: stroke)
         if clamped > 0 {
             arc.stroke(sweep, style: stroke)
-            tip(Circle().fill(color).frame(width: lineWidth, height: lineWidth)
-                .shadow(color: .black.opacity(colorScheme == .light ? 0.22 : 0.45), radius: lineWidth * 0.22))
+            if roundTip {
+                tip(Circle().fill(color).frame(width: drawnWidth, height: drawnWidth)
+                    .shadow(color: .black.opacity(colorScheme == .light ? 0.22 : 0.45), radius: drawnWidth * 0.22))
+            }
         }
         if lap > 0 {
             // The second turn in a deeper shade, its tip shadowed so the overlap still reads.
             Circle().trim(from: 0, to: lap).rotation(.degrees(-90))
                 .stroke(color, style: stroke).brightness(-0.22)
-            Circle().fill(color).brightness(-0.22).frame(width: lineWidth, height: lineWidth)
-                .shadow(color: .black.opacity(colorScheme == .light ? 0.3 : 0.55), radius: lineWidth * 0.3)
-                .offset(y: -diameter / 2).rotationEffect(.degrees(360 * Double(lap)))
+            if roundTip {
+                Circle().fill(color).brightness(-0.22).frame(width: drawnWidth, height: drawnWidth)
+                    .shadow(color: .black.opacity(colorScheme == .light ? 0.3 : 0.55), radius: drawnWidth * 0.3)
+                    .offset(y: -diameter / 2).rotationEffect(.degrees(360 * Double(lap)))
+            }
         }
     }
 }

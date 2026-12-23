@@ -54,7 +54,14 @@ public enum ThemeCatalog {
         radii: ThemeRadii(card: 14, inner: 10, control: 10, button: 12, panel: 14),
         spacing: ThemeSpacing(gutter: 16, cardPadding: 16, cardGap: 12),
         card: ThemeCardStyle(borderWidth: 0, borderOpacity: 0, shadow: true, topHighlight: true, glass: nil),
-        ring: ThemeRingStyle(trackOpacity: nil, cap: .round, thickness: 1))
+        ring: ThemeRingStyle(trackOpacity: nil, cap: .round, thickness: 1),
+        washes: ThemeWashes(
+            today: .init(light: "#CFE4FF", dark: "#12335F"),
+            training: .init(light: "#F2F2F7", dark: "#000000"),
+            sleep: .init(light: "#E0DAFF", dark: "#2A2270"),
+            health: .init(light: "#CDEFDC", dark: "#0D4A2F"),
+            nutrition: .init(light: "#FFE0D6", dark: "#4A1810"),
+            energy: .init(light: "#FFE4C2", dark: "#4A2509")))
 
     public static let stone = Theme(
         id: "stone", name: "Stone", scheme: .system,
@@ -90,7 +97,14 @@ public enum ThemeCatalog {
         radii: ThemeRadii(card: 14, inner: 10, control: 10, button: 12, panel: 14),
         spacing: ThemeSpacing(gutter: 16, cardPadding: 16, cardGap: 12),
         card: ThemeCardStyle(borderWidth: 0, borderOpacity: 0, shadow: true, topHighlight: true, glass: nil),
-        ring: ThemeRingStyle(trackOpacity: nil, cap: .round, thickness: 1))
+        ring: ThemeRingStyle(trackOpacity: nil, cap: .round, thickness: 1),
+        washes: ThemeWashes(
+            today: .init(light: "#C9D6E8", dark: "#22314A"),
+            training: .init(light: "#F0D2BC", dark: "#3A2418"),
+            sleep: .init(light: "#DCD4F0", dark: "#241F44"),
+            health: .init(light: "#CFE2E0", dark: "#173040"),
+            nutrition: .init(light: "#EBD3C8", dark: "#3A2219"),
+            energy: .init(light: "#CFE2E0", dark: "#173040")))
 
     public static let slate = Theme(
         id: "slate", name: "Slate", scheme: .system,
@@ -126,7 +140,14 @@ public enum ThemeCatalog {
         radii: ThemeRadii(card: 14, inner: 10, control: 10, button: 12, panel: 14),
         spacing: ThemeSpacing(gutter: 16, cardPadding: 16, cardGap: 12),
         card: ThemeCardStyle(borderWidth: 0, borderOpacity: 0, shadow: true, topHighlight: true, glass: nil),
-        ring: ThemeRingStyle(trackOpacity: nil, cap: .round, thickness: 1))
+        ring: ThemeRingStyle(trackOpacity: nil, cap: .round, thickness: 1),
+        washes: ThemeWashes(
+            today: .init(light: "#D3DBE6", dark: "#1E2835"),
+            training: .init(light: "#D6DEE4", dark: "#1F2A32"),
+            sleep: .init(light: "#D8D9E8", dark: "#20233A"),
+            health: .init(light: "#D4E0E3", dark: "#1C2C33"),
+            nutrition: .init(light: "#E3D8D4", dark: "#2E2422"),
+            energy: .init(light: "#D4E0E3", dark: "#1C2C33")))
 
     public static let sage = Theme(
         id: "sage", name: "Sage", scheme: .system,
@@ -162,7 +183,14 @@ public enum ThemeCatalog {
         radii: ThemeRadii(card: 14, inner: 10, control: 10, button: 12, panel: 14),
         spacing: ThemeSpacing(gutter: 16, cardPadding: 16, cardGap: 12),
         card: ThemeCardStyle(borderWidth: 0, borderOpacity: 0, shadow: true, topHighlight: true, glass: nil),
-        ring: ThemeRingStyle(trackOpacity: nil, cap: .round, thickness: 1))
+        ring: ThemeRingStyle(trackOpacity: nil, cap: .round, thickness: 1),
+        washes: ThemeWashes(
+            today: .init(light: "#D6E0D2", dark: "#1F2C25"),
+            training: .init(light: "#DCE3CE", dark: "#262D1E"),
+            sleep: .init(light: "#D6DDD8", dark: "#20292A"),
+            health: .init(light: "#CFE0D4", dark: "#1A2E25"),
+            nutrition: .init(light: "#E2DCCF", dark: "#2C2820"),
+            energy: .init(light: "#CFE0D4", dark: "#1A2E25")))
 
     public static let ember = Theme(
         id: "ember", name: "Ember", scheme: .light,
@@ -198,7 +226,14 @@ public enum ThemeCatalog {
         radii: ThemeRadii(card: 14, inner: 10, control: 10, button: 12, panel: 14),
         spacing: ThemeSpacing(gutter: 16, cardPadding: 16, cardGap: 12),
         card: ThemeCardStyle(borderWidth: 0, borderOpacity: 0, shadow: true, topHighlight: true, glass: nil),
-        ring: ThemeRingStyle(trackOpacity: nil, cap: .round, thickness: 1))
+        ring: ThemeRingStyle(trackOpacity: nil, cap: .round, thickness: 1),
+        washes: ThemeWashes(
+            today: .init(light: "#EBD2B0", dark: "#3D2410"),
+            training: .init(light: "#E9D3B8", dark: "#33200F"),
+            sleep: .init(light: "#E2D2C4", dark: "#2E1F1A"),
+            health: .init(light: "#E6D8B8", dark: "#30270F"),
+            nutrition: .init(light: "#F0D2BC", dark: "#3F2013"),
+            energy: .init(light: "#E6D8B8", dark: "#30270F")))
 
     public static let lumen = Theme(
         id: "lumen", name: "Lumen", scheme: .dark,
@@ -234,7 +269,14 @@ public enum ThemeCatalog {
         radii: ThemeRadii(card: 22, inner: 12, control: 12, button: 16, panel: 22),
         spacing: ThemeSpacing(gutter: 16, cardPadding: 16, cardGap: 12),
         card: ThemeCardStyle(borderWidth: 0.5, borderOpacity: 0.06, shadow: false, topHighlight: false, glass: .init(top: 0.075, bottom: 0.045)),
-        ring: ThemeRingStyle(trackOpacity: 0.06, cap: .round, thickness: 1))
+        ring: ThemeRingStyle(trackOpacity: 0.06, cap: .round, thickness: 1),
+        washes: ThemeWashes(
+            today: .init(light: "#0F1A21", dark: "#0F1A21"),
+            training: .init(light: "#1E1710", dark: "#1E1710"),
+            sleep: .init(light: "#14172A", dark: "#14172A"),
+            health: .init(light: "#0F1D17", dark: "#0F1D17"),
+            nutrition: .init(light: "#1F1512", dark: "#1F1512"),
+            energy: .init(light: "#0F1D17", dark: "#0F1D17")))
 }
 
 /// The ranges an imported theme's numbers are clamped to.

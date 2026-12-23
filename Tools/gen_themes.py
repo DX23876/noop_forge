@@ -41,6 +41,9 @@ WEIGHT_NUMBERS = {w: (i + 1) * 100 for i, w in enumerate(WEIGHTS)}
 RADII = ("card", "inner", "control", "button", "panel")
 SPACING = ("gutter", "cardPadding", "cardGap")
 RING_CAPS = ("round", "butt")
+# The faint colour at the top of a plain page, per area; Energy has its own. Optional: a theme without them takes
+# washes derived from its canvas and data colours (`ThemeWashes.derived` in Swift).
+WASHES = ("today", "training", "sleep", "health", "nutrition", "energy")
 
 # The ranges an imported theme is clamped to. A bundled theme must already lie inside them.
 LIMITS = {
@@ -73,7 +76,8 @@ DEFAULT_DATA_COLORS = {
 HEX = re.compile(r"^#[0-9A-F]{6}([0-9A-F]{2})?$")
 ID = re.compile(r"^[a-z][a-z0-9-]{1,31}$")
 
-TOP_KEYS = {"schema", "id", "name", "order", "scheme", "colors", "fonts", "radii", "spacing", "card", "ring"}
+TOP_KEYS = {"schema", "id", "name", "order", "scheme", "colors", "fonts", "radii", "spacing", "card", "ring", "washes"}
+OPTIONAL_TOP_KEYS = {"washes"}
 CARD_KEYS = {"borderWidth", "borderOpacity", "shadow", "topHighlight", "glass"}
 RING_KEYS = {"trackOpacity", "cap", "thickness"}
 
@@ -179,7 +183,7 @@ def clamp(value: float, limit: str) -> float:
 def normalise(raw: dict, *, strict: bool = True) -> dict:
     """Validate one theme document and return it in canonical form. `strict` (bundled themes) rejects a number
     outside its range; otherwise (an import) the number is clamped into it."""
-    _keys(raw, TOP_KEYS, "theme")
+    _keys(raw, TOP_KEYS, "theme", optional=OPTIONAL_TOP_KEYS)
     if raw["schema"] != SCHEMA_VERSION:
         raise ThemeError(f"schema {raw['schema']!r}: only {SCHEMA_VERSION} is known")
     tid = raw["id"]
@@ -253,12 +257,24 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
             "cap": ring_raw["cap"],
             "thickness": ranged(ring_raw["thickness"], "ringThickness", f"{tid}.ring.thickness")}
 
+    washes = raw.get("washes")
+    if washes is not None:
+        _keys(washes, set(WASHES), f"{tid}.washes")
+        washes = {k: _pair(washes[k], f"{tid}.washes.{k}") for k in WASHES}
+
     return {"id": tid, "name": name, "order": order, "scheme": raw["scheme"], "colors": colors, "fonts": fonts,
-            "radii": radii, "spacing": spacing, "card": card, "ring": ring}
+            "radii": radii, "spacing": spacing, "card": card, "ring": ring, "washes": washes}
 
 
 def data_colors_are_default(theme: dict) -> bool:
     return all((theme["colors"][k]["light"], theme["colors"][k]["dark"]) == v for k, v in DEFAULT_DATA_COLORS.items())
+
+
+def unbundled_fonts(themes: list[dict]) -> list[str]:
+    """Every `theme/role: family` that names neither a system face nor a family of the bundled fonts' manifest."""
+    import gen_font_assets
+    families = gen_font_assets.load_manifest(hashes=False)
+    return gen_font_assets.unbundled_theme_families(themes, families)
 
 
 def load_themes(directory: Path = THEMES_DIR) -> list[dict]:
@@ -276,6 +292,10 @@ def load_themes(directory: Path = THEMES_DIR) -> list[dict]:
             raise ThemeError(f"{path.name}: unreadable text\n  " + "\n  ".join(failures))
         themes.append(theme)
     ids = [t["id"] for t in themes]
+    unbundled = unbundled_fonts(themes)
+    if unbundled:
+        raise ThemeError("fonts that are neither a system face nor bundled (Resources/Fonts/Bundled/manifest.json):\n  "
+                         + "\n  ".join(unbundled))
     if len(set(ids)) != len(ids):
         raise ThemeError("two themes share an id")
     if FALLBACK_ID not in ids:
@@ -336,6 +356,8 @@ def emit_swift(themes: list[dict]) -> str:
             f'.init(top: {num(card["glass"]["top"])}, bottom: {num(card["glass"]["bottom"])})'
         ring = t["ring"]
         track = "nil" if ring["trackOpacity"] is None else num(ring["trackOpacity"])
+        washes = "nil" if t["washes"] is None else \
+            "ThemeWashes(\n" + ",\n".join(f"            {k}: {pair(t['washes'][k])}" for k in WASHES) + ")"
         return (f"    public static let {ident(t['id'])} = Theme(\n"
                 f"        id: {swift_string(t['id'])}, name: {swift_string(t['name'])}, scheme: .{t['scheme']},\n"
                 f"        colors: ThemeColors(\n{colors}),\n"
@@ -345,7 +367,8 @@ def emit_swift(themes: list[dict]) -> str:
                 f"        card: ThemeCardStyle(borderWidth: {num(card['borderWidth'])}, borderOpacity: {num(card['borderOpacity'])}, "
                 f"shadow: {'true' if card['shadow'] else 'false'}, topHighlight: {'true' if card['topHighlight'] else 'false'}, "
                 f"glass: {glass}),\n"
-                f"        ring: ThemeRingStyle(trackOpacity: {track}, cap: .{ring['cap']}, thickness: {num(ring['thickness'])}))\n")
+                f"        ring: ThemeRingStyle(trackOpacity: {track}, cap: .{ring['cap']}, thickness: {num(ring['thickness'])}),\n"
+                f"        washes: {washes})\n")
 
     defaults = ",\n".join(f"        {r}: {role(DEFAULT_FONTS[r])}" for r in FONT_ROLES)
     limits = "\n".join(f"    public static let {k}: ClosedRange<Double> = {num(lo)}...{num(hi)}" for k, (lo, hi) in LIMITS.items())
@@ -399,6 +422,8 @@ def emit_kotlin(themes: list[dict]) -> str:
             f'ThemeGlass({num(card["glass"]["top"])}f, {num(card["glass"]["bottom"])}f)'
         ring = t["ring"]
         track = "null" if ring["trackOpacity"] is None else f"{num(ring['trackOpacity'])}f"
+        washes = "null" if t["washes"] is None else \
+            "ThemeWashes(\n" + "".join(f"            {k} = {pair(t['washes'][k])},\n" for k in WASHES) + "        )"
         return (f"    val {kotlin_ident(t['id'])} = Theme(\n"
                 f"        id = \"{t['id']}\", name = {kotlin_string(t['name'])}, scheme = ThemeScheme.{t['scheme'].upper()},\n"
                 f"        colors = ThemeColors(\n{colors},\n        ),\n"
@@ -410,6 +435,7 @@ def emit_kotlin(themes: list[dict]) -> str:
                 f"glass = {glass}),\n"
                 f"        ring = ThemeRingStyle(trackOpacity = {track}, cap = ThemeRingCap.{ring['cap'].upper()}, "
                 f"thickness = {num(ring['thickness'])}f),\n"
+                f"        washes = {washes},\n"
                 f"        dataColorsAreDefault = {'true' if data_colors_are_default(t) else 'false'},\n"
                 f"    )\n")
 
