@@ -88,7 +88,7 @@ struct ForgeFoodView: View {
                     ForgeLargeHeader(title: "Nutrition", subtitle: "", onProfile: onProfile) {
                         ForgeTabActions(tab: .nutrition, page: .nutrition, day: model.day)
                     }
-                    .padding(.horizontal, -16)
+                    .padding(.horizontal, -ForgeSpacing.gutter)
                     // Once the page scrolls, the status bar gets the tabs' backdrop; at rest the picture keeps the
                     // top to itself (design critique 2026-11-28: text ran under the clock here only).
                     .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).minY < 0 } action: { underClock = $0 }
@@ -114,7 +114,7 @@ struct ForgeFoodView: View {
                     ForgeAllInFooter(tab: .nutrition, groups: ForgeAllIn.groups(.nutrition, actions: [.foodData: openSettings]))
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutter)
             .padding(.bottom, 32)
             .animation(.smooth, value: model.summary?.entries.map(\.id))
             .animation(.smooth, value: model.habit)

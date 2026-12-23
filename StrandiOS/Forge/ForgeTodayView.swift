@@ -2877,6 +2877,21 @@ private struct ForgeHeroChamber: ViewModifier {
                         .shadow(color: ForgeColor.shadowTint.opacity(0.10), radius: 3, y: 1)
                         .shadow(color: ForgeColor.shadowTint.opacity(0.12), radius: 18, y: 8)
                         .opacity(presence)
+                } else if let flat = Self.flatCard {
+                    // A theme with a flat rimmed card (Lumen) draws the rings' card as every other card: its surface,
+                    // its glass and its rim, no dark chamber and no shadow.
+                    ZStack {
+                        shape.fill(ForgeColor.card.opacity(opacity))
+                        if let glass = flat.glass {
+                            shape.fill(LinearGradient(colors: [.white.opacity(glass.top), .white.opacity(glass.bottom)],
+                                                      startPoint: .top, endPoint: .bottom))
+                        }
+                    }
+                    .overlay {
+                        shape.strokeBorder(ThemeStore.active.resolvedChrome.cardHighlight.color.opacity(flat.borderOpacity),
+                                           lineWidth: flat.borderWidth)
+                    }
+                    .opacity(presence)
                 } else {
                     ZStack {
                         shape.fill(StrandPalette.organicHeroChamber.opacity(0.78 + opacity * 0.22))
@@ -2890,6 +2905,13 @@ private struct ForgeHeroChamber: ViewModifier {
                     .opacity(presence)
                 }
             }
+    }
+
+    /// The active theme's card style when it is a flat rimmed card without shadows; nil for the calm and colourful
+    /// profiles, which keep the dark chamber.
+    private static var flatCard: ThemeCardStyle? {
+        let style = ThemeStore.active.card
+        return style.borderWidth > 0 && !style.shadow ? style : nil
     }
 }
 

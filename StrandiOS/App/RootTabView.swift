@@ -49,6 +49,8 @@ struct RootTabView: View {
     /// The redesign preview (Settings › Lab). Off by default; `--new-design` turns it on in DEBUG runs.
     @AppStorage(ForgeDesignPrefs.previewKey) private var forgePreviewStored = ForgeDesignPrefs.defaultPreview
     private var forgeDesign: Bool { forgePreviewStored || ForgeDesignPrefs.launchOverride }
+    /// The colour profile, so the tab bar takes a new theme's look (`ForgeTabBarAppearance`) when it changes.
+    @AppStorage(NoopVisualStyle.ForgeColorProfile.storageKey) private var forgeProfileRaw = NoopVisualStyle.ForgeColorProfile.colorful.rawValue
     /// The redesign has no More tab: the profile button opens the same index, with its own stack, as a sheet.
     @State private var showAllFeatures = false
     /// A question from an "Ask the coach" entry waiting for the inline data-sharing answer.
@@ -432,6 +434,10 @@ struct RootTabView: View {
             tabPaths = ForgeShellMemory.decode(storedPaths, into: tabPaths)
         }
         .onChange(of: selectedTab) { _, tab in if shellRestored, tab != 4 { storedTab = tab } }
+        // The theme's tab bar (fill, hairline, chosen pill); the standard bar for every theme without one.
+        .onAppear { ForgeTabBarAppearance.apply(forge: forgeDesign) }
+        .onChange(of: forgeProfileRaw) { _, _ in ForgeTabBarAppearance.apply(forge: forgeDesign) }
+        .onChange(of: forgeDesign) { _, forge in ForgeTabBarAppearance.apply(forge: forge) }
         .onChange(of: tabPaths) { _, paths in if shellRestored { storedPaths = ForgeShellMemory.encode(paths) } }
         .environment(\.forgeOpenCoach, pageCoachOpener)
         // The plus in every tab's header (decision 11) opens the same Add entry sheet as Today's.
@@ -1365,6 +1371,8 @@ struct RootTabView: View {
                     view
                 }
             }
+            // A theme's fade above the tab bar on the tab's own page (none for a theme without one).
+            .overlay { ForgeTabBarFade(forge: forgeDesign) }
             .background(StrandPalette.surfaceBase.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .tabRouteDestinations()

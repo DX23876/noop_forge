@@ -163,7 +163,7 @@ struct ForgeSleepView: View {
                         }
                         ForgeSleepAllIn()
                     }
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, ForgeSpacing.gutter)
                 }
                 .padding(.top, 6)
                 .padding(.bottom, 32)

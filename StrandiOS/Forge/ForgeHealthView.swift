@@ -106,7 +106,7 @@ struct ForgeHealthView: View {
                             ForgeArrangeFoot(store: layoutStore)
                         }
                     }
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, ForgeSpacing.gutter)
                 }
                 .padding(.top, 6)
                 .padding(.bottom, 32)

@@ -110,7 +110,7 @@ struct ForgeTrainingView: View {
                         ForEach(Page.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, ForgeSpacing.gutter)
                     // Room under the page switch, so the big start button does not sit on it (owner 2026-12-09).
                     .padding(.bottom, 14)
                     VStack(alignment: .leading, spacing: 14) {
@@ -140,7 +140,7 @@ struct ForgeTrainingView: View {
                         }
                         ForgeAllInFooter(tab: .training, groups: ForgeAllIn.groups(.training, actions: [.trainingSettings: { settingsOpen = true }]))
                     }
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, ForgeSpacing.gutter)
                     .offset(x: pageShift)
                 }
                 .padding(.top, 6)

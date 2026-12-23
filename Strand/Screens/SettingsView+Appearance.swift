@@ -353,13 +353,30 @@ extension SettingsPageContent {
     }
 
     var themeTiles: some View {
-        SettingsPreviewTiles(title: "Theme", options: [
+        // A colour profile made for one appearance forces it (Ember light, Lumen dark, as the app root does): the
+        // tiles then show that appearance and wait, the stored choice comes back with another profile.
+        let forced = forcedAppearanceMode
+        return SettingsPreviewTiles(title: "Theme", options: [
             (AppearanceMode.system.rawValue, Text("System")),
             (AppearanceMode.light.rawValue, Text("appearance.light")),
             (AppearanceMode.dark.rawValue, Text("Dark")),
-        ], selection: $appearanceRaw) { raw in
+        ], selection: forced.map { Binding.constant($0.rawValue) } ?? $appearanceRaw) { raw in
             ThemePreview(mode: AppearanceMode(rawValue: raw) ?? .system)
         }
+        .disabled(forced != nil)
+    }
+
+    /// The appearance the chosen colour profile forces (its theme's `scheme`), nil when it follows this setting.
+    var forcedAppearanceMode: AppearanceMode? {
+        #if os(iOS)
+        switch NoopVisualStyle.ForgeColorProfile.resolve(forgeProfileRaw).theme.scheme {
+        case .light: return .light
+        case .dark: return .dark
+        case .system: return nil
+        }
+        #else
+        return nil
+        #endif
     }
 
     #if os(iOS)
@@ -371,7 +388,8 @@ extension SettingsPageContent {
             (NoopVisualStyle.ForgeColorProfile.sage.rawValue, Text("Sage")),
             (NoopVisualStyle.ForgeColorProfile.ember.rawValue, Text("Ember")),
             (NoopVisualStyle.ForgeColorProfile.lumen.rawValue, Text("Lumen")),
-        ], selection: $forgeProfileRaw) { raw in
+        // Three to a row: six tiles in one row pressed the previews over each other and shrank the names.
+        ], selection: $forgeProfileRaw, columns: 3) { raw in
             switch NoopVisualStyle.ForgeColorProfile.resolve(raw) {
             case .colorful: ProfilePreview(colors: [.pink, .green, .cyan])
             case .stone: ProfilePreview(colors: [Color(red: 0.91, green: 0.71, blue: 0.29), Color(red: 0.76, green: 0.46, blue: 0.20), Color(red: 0.60, green: 0.24, blue: 0.11)])

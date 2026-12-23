@@ -280,6 +280,10 @@ struct ForgeBackground: View {
             if NoopVisualStyle.ForgeColorProfile.resolve(profileRaw) == .ember && !photo.isActive {
                 ForgeEmberAtmosphere()
             }
+            // A theme's glow at the top of the page (`ThemePageGlow`); none for a theme without one.
+            if !photo.isActive, let glow = NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme.pageGlow {
+                ForgePageGlow(glow: glow, tab: tab)
+            }
             if photo.isActive {
                 // Today's own page keeps the photo clear; every other page veils it for its text.
                 BackgroundImageBackdrop(veil: !showsMotif)
@@ -294,6 +298,35 @@ struct ForgeBackground: View {
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// A theme's tinted wash from the top of a page (`ThemePageGlow`): the tab's colour at the glow's opacity at the top
+/// edge, fading out by the glow's share of the screen's height. It carries no information.
+struct ForgePageGlow: View {
+    let glow: ThemePageGlow
+    let tab: ForgeTab
+
+    var body: some View {
+        let color = glow.color(forTab: Self.key(tab)).color
+        GeometryReader { proxy in
+            let height = proxy.size.height * glow.height
+            EllipticalGradient(colors: [color.opacity(glow.opacity), color.opacity(glow.opacity * 0.45), color.opacity(0)],
+                               center: .top, startRadiusFraction: 0, endRadiusFraction: 1)
+                .frame(width: proxy.size.width * 1.6, height: height * 2)
+                .frame(width: proxy.size.width, height: height, alignment: .center)
+                .clipped()
+        }
+    }
+
+    private static func key(_ tab: ForgeTab) -> KeyPath<ThemePageGlowTabs, ThemeColorPair?> {
+        switch tab {
+        case .today: return \.today
+        case .training: return \.training
+        case .sleep: return \.sleep
+        case .health: return \.health
+        case .nutrition: return \.nutrition
+        }
     }
 }
 
@@ -422,7 +455,16 @@ struct ForgeCardSurface: View {
     @Environment(\.forgeSurfaceOpacity) private var surfaceOpacity
 
     var body: some View {
-        RoundedRectangle(cornerRadius: radius, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        let style = ThemeStore.active.card
+        shape
+            .fill(tone.opacity(reduceTransparency ? 1 : surfaceOpacity ?? Double(opacityPercent) / 100))
+            // The theme's flat rim on a card's own tone, as `forgeCard` draws it (none for the calm and colourful
+            // profiles); a block laid inside a card keeps none.
+            .overlay {
+                if style.borderWidth > 0 && tone == ForgeColor.card {
+                    shape.strokeBorder(Color.white.opacity(style.borderOpacity), lineWidth: style.borderWidth)
+                }
             }
     }
 }
