@@ -19,8 +19,8 @@ internal class SearchResults(val query: String, val metrics: List<Triple<String,
 }
 
 /**
- * The search's results for [query]. The core matches the rows, in the reader's language ([CoreSearch]); until it answers,
- * and in a build without it, a row is found by the typed letters alone.
+ * The search's results for [query]. The core matches the rows, in the reader's language ([CoreSearch]); until it answered
+ * once, and in a build without it, a row is found by the typed letters alone.
  */
 @Composable
 internal fun rememberSearchResults(query: String, watchActive: Boolean): SearchResults {
@@ -45,13 +45,12 @@ internal fun rememberSearchResults(query: String, watchActive: Boolean): SearchR
                 .sortedByDescending { (table?.search?.get(it.page)?.title ?: context.getString(it.titleRes)).contains(query, ignoreCase = true) },
             settings.filterIndexed { i, _ -> hit(firstSetting + i) }.take(6), settled)
     }
-    val plain = remember(query, rows) {
-        results({ i -> rows[i].any { it.contains(query, ignoreCase = true) } }, settled = false)
-    }
+    // Each letter drew the list twice, once from the typed letters and once from the core's answer. The last answer stays
+    // until the next one is there, so a letter costs one drawing; only the very first shows the typed letters' own hits.
     val answered by produceState<SearchResults?>(null, query, rows) {
         val hits = withContext(Dispatchers.Default) { CoreSearch.hits(query, rows) }
-        value = if (hits == null) SearchResults(query, plain.metrics, plain.screens, plain.settings, settled = true)
-                else results({ it in hits }, settled = true)
+        value = results({ if (hits != null) it in hits else rows[it].any { word -> word.contains(query, ignoreCase = true) } }, settled = true)
     }
-    return answered?.takeIf { it.query == query } ?: plain
+    val first = remember(rows) { results({ i -> rows[i].any { it.contains(query, ignoreCase = true) } }, settled = false) }
+    return answered?.let { if (it.query == query) it else SearchResults(it.query, it.metrics, it.screens, it.settings, settled = false) } ?: first
 }
