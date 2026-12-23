@@ -66,3 +66,24 @@ titles, Instrument Sans for interface text, Instrument Serif for editorial text;
 
 - The curated font list and its download (needs the owner's yes per file source and size).
 - Lumen's name in the picker and its icon.
+
+## As built: stage 1, the engine core (2026-12-23)
+
+- **Files.** One JSON per theme in `Packages/StrandDesign/Themes/` (schema 1, `SCHEMA.md` there): colorful, stone,
+  slate, sage and ember with their earlier values unchanged, and lumen (dark only). `Tools/gen_themes.py` validates
+  them (fixed keys, ranges, text contrast 12:1 primary and 4.5:1 secondary and tertiary on every fill) and writes
+  `Packages/StrandDesign/Sources/StrandDesign/Generated/ThemeCatalog.swift` and
+  `android/app/src/main/java/com/noop/ui/forge/ThemeCatalog.kt`; `--check` for CI, `Tools/test_gen_themes.py` runs it.
+- **Swift.** `Theme` and its parts (`ThemeColors`, `ThemeFontSet`, `ThemeRadii`, `ThemeSpacing`, `ThemeCardStyle`,
+  `ThemeRingStyle`, all Codable, `Theme.clamped()`), `ThemeStore` (`all`, `theme(id:)`, `resolve(_:)`, `active`),
+  `ThemeFonts` (roles, safe fallback for a missing family, `registerBundled()` stub). `ForgeColorProfile` keeps its
+  API and gains `.lumen` and `.theme`; its hex table is gone. On the iPhone `ForgeFont`, `ForgeRadius` (plus
+  `control`, `button`, `panel`), `ForgeSpacing` (`gutter`, `cardPadding`, `cardGap`), the text greys, Charge, Effort,
+  Rest and the card's border, shadow and glass resolve through the theme. A theme's forced scheme replaces the
+  Ember check in `StrandiOSApp`.
+- **Android.** The same model in `ForgeTheme.kt`; `ForgeColorProfile` (with `Lumen`) reads the generated catalogue,
+  `Forge.type` and `ForgeMetrics` radii and spacing read the active theme, `forgeDark()` follows the theme's scheme.
+- **Rule for no visual change.** A font role equal to its default draws what each call site drew before; Android
+  keeps its own data colours while a theme's equal the iPhone defaults.
+- **Not yet.** Ring style and Android's card style are data only; the per-tab washes stay in code; bundled fonts,
+  the token gate, widgets and the editor are the next stages. Nothing here was compiled for the apps yet.
