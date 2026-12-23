@@ -63,8 +63,8 @@ import kotlin.math.roundToInt
  * Fork (DX23876), 2026-11-28: the iPhone's ten fitness widgets (`StrandiOSWidgets/Fitness`) on Android, which had
  * none: Sleep, HRV, Resting HR, Charge week, Effort week, Steps, Weight, Training week, Consistency and Vitals. The
  * numbers come from the shared core (`widgets.fitness`, read as the iPhone's `FitnessWidgetPublisher` reads them),
- * are stored once in the widget prefs when the app comes to the front, and every widget draws from that copy; the
- * widgets never read the store. Words come from the iPhone's catalogue (`fw_*` strings).
+ * are stored in the widget prefs when the app comes to the front and after new data ([WidgetRefresh]), and every
+ * widget draws from that copy; the widgets never read the store. Words come from the iPhone's catalogue (`fw_*` strings).
  */
 object FitnessWidgets {
     private const val PREFS = "noop_widget"
@@ -98,8 +98,8 @@ object FitnessWidgets {
         return receivers.any { manager.getAppWidgetIds(ComponentName(context, it)).isNotEmpty() }
     }
 
-    /** Reads the core's numbers and redraws placed widgets when they changed; called when the app comes to the front,
-     *  as the iPhone publishes with its main glance. Blocking work runs on the caller's dispatcher. */
+    /** Reads the core's numbers and redraws placed widgets when they changed; called when the app comes to the front
+     *  and after new data, as the iPhone publishes with its main glance. Blocking work runs on the caller's dispatcher. */
     suspend fun refresh(context: Context) {
         val app = context.applicationContext
         if (!placed(app) || !com.noop.core.SwiftCore.available) return

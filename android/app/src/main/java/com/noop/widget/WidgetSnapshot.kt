@@ -159,6 +159,33 @@ object WidgetSnapshotStore {
         revision.update { it + 1 }
     }
 
+    /** What the ring widgets were last sent by [refreshRings]. */
+    @Volatile private var ringsSent: String? = null
+
+    /**
+     * The scores read again after the store took in new data ([WidgetRefresh]) and the widgets that draw them redrawn
+     * when one changed: without a connected strap no producer pushes, so a night from Health Connect or a late pass
+     * waited for the app. Ends at once when none of those widgets is placed. Blocking reads; call off the main thread.
+     */
+    suspend fun refreshRings(context: Context) {
+        val app = context.applicationContext
+        val manager = GlanceAppWidgetManager(app)
+        suspend fun placed(kind: Class<out androidx.glance.appwidget.GlanceAppWidget>) =
+            runCatching { manager.getGlanceIds(kind).isNotEmpty() }.getOrDefault(false)
+        val standard = placed(NoopGlanceWidget::class.java)
+        val compact = placed(NoopCompactGlanceWidget::class.java)
+        val rings = placed(RingsGlanceWidget::class.java) || placed(ForgeTodayGlanceWidget::class.java)
+        if (!standard && !compact && !rings) return
+        refreshScores(app)
+        val shown = load(app)
+        val key = "${shown.recoveryPct}|${shown.restPct}|${effortTenths(shown)}|${shown.chargeAge}|${shown.scoresAge}"
+        if (key == ringsSent) return
+        ringsSent = key
+        if (standard) runCatching { NoopGlanceWidget().updateAll(app) }
+        if (compact) runCatching { NoopCompactGlanceWidget().updateAll(app) }
+        if (rings) DayWidgets.redrawRings(app)
+    }
+
     suspend fun push(context: Context, snap: WidgetSnapshot) {
         val app = context.applicationContext
         // Cheap, non-suspending gate FIRST — at live-HR cadence (~1/s) almost every call ends here.

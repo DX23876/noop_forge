@@ -1301,7 +1301,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 // Parity plan 2.3: the goal notifications iOS sends after each goals refresh (a goal reached, a
                 // streak in danger, a badge, a milestone), decided by the shared core. Nothing while every kind is off.
-                // The goals widget is refreshed beside them.
                 viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
                     runCatching {
                         com.noop.notif.GoalNoticeNotifier.evaluate(
@@ -1309,8 +1308,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                             workoutInProgress = activeWorkout.value != null,
                         )
                     }
-                    // The goals widget follows the same update, so a background sync moves it without the app open.
-                    runCatching { com.noop.ui.forge.refreshGoalsWidget(appContext) }
                     // Activity detection: the recent days' suggestions, and a notification for a new one.
                     runCatching { com.noop.ui.forge.ActivitySuggestionState.reload(appContext) }
                 }
