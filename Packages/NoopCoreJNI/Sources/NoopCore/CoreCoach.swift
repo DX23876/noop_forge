@@ -312,6 +312,23 @@ enum CoreCoach {
             }
             struct Out: Encodable { var notes: [Note] }
             return CoreRead.json(Out(notes: notes.sorted { $0.date > $1.date }))
+        case "coach.goalTip":
+            // The coach's tip on a long-term goal's page (`LongTermGoalTipCard`): the tip kept for today, or with
+            // `generate` a new one when that is due, which blocks for one cheap call. Without the coach, a connection
+            // or the Data access the figures need it answers nothing, and the page shows no card.
+            guard let id = (args["goalId"] as? String).flatMap(UUID.init(uuidString:)),
+                  let found = try? await CoreLongTermGoals.reading(reader: reader, settings: hostSettings(args), id: id),
+                  LongTermGoalTipStore.allowed(found.reading, coach: coach) else { return "{}" }
+            let tips = LongTermGoalTipStore.shared
+            if args["generate"] as? Bool == true {
+                await tips.refreshIfNeeded(goal: found.goal, reading: found.reading, coach: coach)
+            }
+            guard let tip = tips.current(for: id, state: found.reading.state?.rawValue ?? "none") else { return "{}" }
+            let card = LongTermGoalTipStore.cardContext(goal: found.goal, reading: found.reading)
+            struct Tip: Encodable { let text, heading, action, title, summary: String; let suggestions: [String] }
+            return CoreRead.json(Tip(text: tip.text, heading: String(localized: "Coach tip"),
+                                     action: String(localized: "Ask the coach about this goal"),
+                                     title: card.title, summary: card.summary, suggestions: card.suggestions))
         case "coach.momentumWords":
             // The day's Momentum rows in the coach's words (`MomentumWords`), as Today does on iOS after its notes.
             // Blocking for the length of one cheap call; the screen reads the feed again when this wrote.
@@ -517,7 +534,8 @@ enum CoreCoach {
             let title = args["title"] as? String ?? ""
             coach.openedFromCard(CoachCardContext(
                 title: title, summary: args["summary"] as? String ?? "",
-                suggestions: [String(localized: "What does this mean for me?"),
+                suggestions: (args["suggestions"] as? [String]) ??
+                             [String(localized: "What does this mean for me?"),
                               String(localized: "Is this good, or something to watch?")]))
             Task { @MainActor in await coach.runCardAnalysisIfNeeded() }
             return #"{"ok":true}"#

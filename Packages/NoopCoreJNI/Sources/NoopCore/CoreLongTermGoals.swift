@@ -175,6 +175,18 @@ public enum CoreLongTermGoals {
         public var ageless: String?, conflict: String?
     }
 
+    /// The goal with the reading its page shows, for the coach's tip on it. Nil when it is gone or has none.
+    @MainActor
+    static func reading(reader: StoreReader, settings: CoreGoals.Settings, id: UUID,
+                        now: Date = Date()) async throws -> (goal: CoachGoal, reading: GoalShapeReading)? {
+        let source = try await CoreGoals.source(reader: reader, settings: settings, now: now)
+        return try await CoreGoalState.read(store: reader.store) { context -> (goal: CoachGoal, reading: GoalShapeReading)? in
+            guard let snapshot = CoreGoals.evaluate(source: source, context: context, now: now).snapshot(for: id),
+                  let reading = snapshot.reading else { return nil }
+            return (snapshot.goal, reading)
+        }
+    }
+
     /// Nil when the goal is gone or has no catalog reading (it keeps its journey page on Apple).
     @MainActor
     public static func page(reader: StoreReader, settings: CoreGoals.Settings, id: String,

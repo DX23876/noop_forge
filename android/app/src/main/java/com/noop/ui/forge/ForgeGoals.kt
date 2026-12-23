@@ -109,6 +109,7 @@ private sealed interface GoalsPage {
 @Composable
 fun ForgeGoalsPage(onBack: () -> Unit, initialPage: String = "") {
     val context = LocalContext.current
+    val selectTab = LocalForgeTabSelect.current
     var output by remember { mutableStateOf<CoreGoals.Output?>(null) }
     var loaded by remember { mutableStateOf(false) }
     var revision by remember { mutableIntStateOf(0) }
@@ -154,7 +155,8 @@ fun ForgeGoalsPage(onBack: () -> Unit, initialPage: String = "") {
         is GoalsPage.LongTerm -> LongTermGoalPage(output?.longTerm?.firstOrNull { it.id == page.id }, loaded,
                                                   output?.period.orEmpty(), onBack = ::back,
                                                   onOpenPeriod = { pageRaw = "detail:$it" }, onChanged = ::refresh,
-                                                  onRemoved = { back(); refresh() })
+                                                  onRemoved = { back(); refresh() },
+                                                  onAskCoach = { onBack(); selectTab(ForgeTab.Coach) })
         GoalsPage.LongTermSetup -> LongTermSetupPage(onBack = ::back, onCreated = { back(); refresh() })
         GoalsPage.Guided -> GoalOnboardingPage(onClose = { back(); refresh() })
         GoalsPage.Badges -> GoalBadgesPage(output?.motivation, loaded, onBack = { back(); refresh() })

@@ -20,6 +20,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material.icons.rounded.HourglassBottom
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.TrackChanges
@@ -66,6 +67,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreGoals
@@ -575,7 +577,8 @@ private fun AreaTile(area: String) {
 /** A long-term goal: its state and progress, what to do next, the weekly goals that serve it and its lifecycle. */
 @Composable
 internal fun LongTermGoalPage(goal: CoreGoals.LongTerm?, read: Boolean, periods: List<CoreGoals.Period>, onBack: () -> Unit,
-                              onOpenPeriod: (String) -> Unit, onChanged: () -> Unit, onRemoved: () -> Unit) {
+                              onOpenPeriod: (String) -> Unit, onChanged: () -> Unit, onRemoved: () -> Unit,
+                              onAskCoach: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var page by remember { mutableStateOf<CoreLongTermGoals.Page?>(null) }
@@ -649,6 +652,7 @@ internal fun LongTermGoalPage(goal: CoreGoals.LongTerm?, read: Boolean, periods:
                     }
                 }
             }
+            GoalTipCard(goal.id, revision, onAskCoach)
         }
         val children = periods.filter { it.parentGoalId == goal.id }
         if (children.isNotEmpty()) {
@@ -1027,6 +1031,41 @@ private fun MilestoneLine(point: CoreLongTermGoals.Point) {
              color = if (point.state == "open") Forge.colors.textSecondary else Forge.colors.text)
         if (point.state == "next") {
             Text(stringResource(R.string.forge_ltp_up_next), style = Forge.type.caption, color = positive)
+        }
+    }
+}
+
+/**
+ * The coach's tip under the insights (iOS `LongTermGoalTipCard`): two sentences on this goal's own figures, new at most
+ * once a day or when its state changes. Absent without the coach and while the first tip is on its way. A tap opens the
+ * coach with this goal as the topic.
+ */
+@Composable
+private fun GoalTipCard(goalId: String, revision: Int, onAskCoach: () -> Unit) {
+    val context = LocalContext.current
+    var tip by remember(goalId) { mutableStateOf<com.noop.core.CoreCoach.GoalTip?>(null) }
+    LaunchedEffect(goalId, revision) {
+        if (!com.noop.ui.NoopPrefs.coachEnabled(context) || !com.noop.ai.AiKeyStore.readConsent(context)) return@LaunchedEffect
+        withContext(Dispatchers.IO) {
+            if (!com.noop.core.CoreCoach.configureFromStores(context)) return@withContext
+            tip = com.noop.core.CoreCoach.goalTip(goalId, generate = false)
+            tip = com.noop.core.CoreCoach.goalTip(goalId, generate = true)
+        }
+    }
+    val t = tip ?: return
+    val colors = Forge.colors
+    ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = t.action) {
+        com.noop.ui.CoachHandoff.pendingCard = t.title to t.summary
+        com.noop.ui.CoachHandoff.pendingCardQuestions = t.questions
+        onAskCoach()
+    }, radius = ForgeMetrics.groupedRadius) {
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = colors.accent, modifier = Modifier.size(16.dp))
+                Text(t.heading, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.accent)
+            }
+            Text(t.text, style = Forge.type.body, color = colors.text)
+            Text(t.action, style = Forge.type.footnote, color = colors.textSecondary)
         }
     }
 }

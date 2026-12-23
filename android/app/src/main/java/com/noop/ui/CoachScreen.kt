@@ -145,7 +145,8 @@ fun CoachScreen(vm: CoachViewModel = viewModel(), onOpenSettings: () -> Unit = {
             vm.send(context, handed)
         }
         val card = CoachHandoff.consumeCard()
-        if (card != null && configured) vm.askAboutCard(context, card.first, card.second)
+        val questions = CoachHandoff.consumeCardQuestions()
+        if (card != null && configured) vm.askAboutCard(context, card.first, card.second, questions)
         // Nothing handed over: the coach may open with what is due today, as on the iPhone.
         if (handed == null && card == null && configured) vm.runOpeningTurns(context)
     }
