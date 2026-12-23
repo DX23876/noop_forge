@@ -1,0 +1,68 @@
+# Theme engine and the "Lumen" theme (decided 2026-12-23)
+
+Branch `feature/aura-theme`, based on `feature/forge-next`. Decisions come from a grilling round with the owner;
+the audit numbers were measured on `feature/forge-next` on the same day.
+
+## Goal
+
+Forge keeps its layout, tab bar and page structure. A theme changes how it looks: colours, fonts, radii, card
+style, ring style. The first theme, **Lumen**, follows the look of Aura 12.2.4 (a third-party app under
+PolyForm Noncommercial; we rebuild values and structure, we do not copy its code). New Forge pages take a theme
+automatically, so nobody restyles each design by hand.
+
+## Decisions
+
+1. **Dark only.** Lumen is always dark, as Ember forces light today. A light variant comes only on request.
+2. **A theme controls** colours, fonts, radii, card style (border, no shadow, glass over the sky), ring style.
+   It never changes layout or the tab bar's shape. The tab bar takes the theme colours.
+3. **A theme is data.** One JSON per theme in the core. `Tools/gen_themes.py` generates the Swift and the Kotlin
+   tokens, as `Tools/gen_core_dao.py` does for the database. `ForgeColorProfile` (colourful, stone, slate, sage,
+   ember) becomes the first entries.
+4. **A gate keeps pages on tokens.** A `Tools/` check fails on new hardcoded colours, fonts or radii in the Forge
+   folders; today's count is frozen as the baseline (as `doc_comment_lint` does). It runs in `commit-msg` and in CI.
+5. **Migration.** Fonts and radii are moved to tokens completely, in agent rounds per folder. Spacing stays
+   numeric except three tokens: page gutter, card padding, card gap.
+6. **Widgets** read the theme (App Group on iOS, preferences on Android) and are restyled with Lumen's colours,
+   fonts and panel glow. No new widget layouts.
+7. **Credit.** The theme has its own name. Code comments and commits stay neutral. The note "based on Aura by
+   gdorgian" stands in `ATTRIBUTION.md`, the in-app thank-you screen (iOS and Android) and the release notes. The
+   fonts are SIL OFL; their licence files ship with them.
+8. **Editor in the app first.** Appearance gets a theme editor with a live preview on the real cards, rings and
+   fonts, plus JSON export and import. A gallery website with images and JSON downloads may follow, generated
+   from the same files.
+9. **Fonts.** The app ships a curated set of about 50 to 100 freely licensed fonts (OFL or similar) with a preview
+   in the picker. The user may also import a font file from Files; it stays on the device (app folder, and the
+   App Group for widgets), a notice says the user answers for its licence. An exported theme names a font and
+   never contains the file. A theme imported without that font falls back to a bundled one and says which is missing.
+10. **Import safety.** A fixed schema, values clamped (radius 0 to 32 and so on), no network, and a contrast check
+    (4.5:1 for text) that warns about an unreadable theme.
+11. **Stages.** 1 engine core and Lumen on iOS. 2 Android and widgets. 3 editor, import, export, custom and bundled
+    fonts. 4 optional gallery website. Each stage ends with a photo round and a commit; a push follows the full
+    `Tools/local-tests.sh` run.
+12. **Agents.** Opus builds the core (JSON, generator, gate). Sonnet does the migration rounds on separate files.
+    Haiku takes and pairs the screenshots. Builds only at named checkpoints.
+
+## Audit (feature/forge-next, 2026-12-23)
+
+| Area | iOS | Android |
+|---|---|---|
+| Colours | about 96 % on tokens (2700 uses, 115 literals) | tokens in the thousands, 31 hex and 86 white or black literals |
+| Fonts | about 50 % (818 token uses, about 830 literals) | 72 `.sp` literals |
+| Radii | 215 token uses, 76 literals, token has only two sizes | 238 literals against 374 token uses |
+| Spacing | no token, about 687 numeric paddings | about 1780 `.dp` literals, 27 token uses |
+| Widgets | `ForgeWidgetColor` is a copy, about 74 own literals | 41 hex literals, no profile read |
+
+The colour profile is persisted under `noop.forgeDesign.colorProfile`; iOS rebuilds the tree through
+`.noopForgeProfile(raw)` and Android uses a Compose state, so a switch is live on both.
+
+## Aura facts used for Lumen
+
+Canvas `#0A0C0B`, card `#141817`, ink `#EDF1EF`, accent blue `#17A2E6`, Rest lavender `#8B99D6`, Effort amber
+`#F2B45C`; card radius 22, control 12, button 16, panel 22; card border white 6 % at 0.5 pt and no shadow; sky glass
+as a white 7.5 % to 4.5 % gradient; round-capped rings with a white 6 % track. Type: Outfit light for figures and
+titles, Instrument Sans for interface text, Instrument Serif for editorial text; all three are OFL.
+
+## Open
+
+- The curated font list and its download (needs the owner's yes per file source and size).
+- Lumen's name in the picker and its icon.

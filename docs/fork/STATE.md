@@ -5,6 +5,12 @@ history lives in git and in [`decisions.md`](decisions.md).
 
 Last updated: 2026-12-23 evening (the strap and trends round is on `origin/main` as 0377b8258; the navigation round is on `feature/forge-next`, not pushed)
 
+## Theme engine round (2026-12-23, branch `feature/aura-theme`, based on `feature/forge-next`)
+
+- Plan decided with the owner: [`design/THEME_ENGINE_PLAN.md`](design/THEME_ENGINE_PLAN.md). One JSON per theme, generated
+  Swift and Kotlin tokens, a gate against new hardcoded colours, fonts and radii, the dark theme "Lumen" first, widgets
+  restyled, an in-app editor with import and export, a curated set of free fonts. Nothing built yet, stage 1 is next.
+
 ## Navigation round (2026-12-23, branch `feature/forge-next`, not pushed)
 
 - One page table for both phones, `AppPages` (Strand/Data, reaches Android through `pages.all`): titles, explaining lines,
