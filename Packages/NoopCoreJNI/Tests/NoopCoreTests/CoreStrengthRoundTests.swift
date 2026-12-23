@@ -120,6 +120,8 @@ final class CoreStrengthRoundTests: XCTestCase {
         XCTAssertEqual(routines.first?.exercises.map(\.exerciseId), [kept.exerciseId])
         let rows = try await call("changeRows", [:], store, reader) as? [[String: Any]]
         XCTAssertEqual(rows?.map { $0["isUndone"] as? Bool }, [true])
+        let undoable = try await call("changes", [:], store, reader) as? [Any]
+        XCTAssertEqual(undoable?.count, 0, "nothing is left to take back")
     }
 
     func testACircuitRunsThroughTheDraftChanges() async throws {

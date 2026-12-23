@@ -96,7 +96,7 @@ enum CoreStrengthRound {
             else { return ok(false) }
             return CoreRead.json(Applied(ok: true, changeId: change.uuidString))
         case "training.round.changes":
-            return CoreRead.json(((try? await store.trainingChanges()) ?? []).map {
+            return CoreRead.json(((try? await store.trainingChanges()) ?? []).filter { $0.undoneAt == nil }.map {
                 Undoable(id: $0.id.uuidString, at: $0.at, source: $0.source.rawValue,
                          routineIds: $0.routinesAfter.map(\.id.uuidString), planId: $0.planId)
             })
