@@ -36,7 +36,7 @@ struct ForgeAgingSpeed: View {
             }
             .font(ForgeFont.caption.monospacedDigit()).foregroundStyle(ForgeColor.tertiary)
             Text("1.0× is ageing in real time.").font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
-            Text(ForgeAgeLessView.paceSentence(pace)).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
+            Text(ForgeAgeLessView.paceSentence(pace)).font(ForgeFont.bodyStrong).foregroundStyle(ForgeColor.text)
                 .fixedSize(horizontal: false, vertical: true)
             if let projected {
                 Text("In 6 months: \(HealthspanSection.years(projected)) if the last 30 days continue")

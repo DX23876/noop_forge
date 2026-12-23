@@ -22,7 +22,7 @@ struct StrapSyncWarningCard: View {
                         HStack(alignment: .top, spacing: 12) {
                             Image(systemName: warning.kind == .noHistory ? "exclamationmark.triangle.fill"
                                                                           : "antenna.radiowaves.left.and.right.slash")
-                                .font(.system(size: 15, weight: .semibold))
+                                .font(.system(size: 15, weight: .semibold)) // theme-ok: symbol glyph size
                                 .foregroundStyle(StrandPalette.statusWarningForeground)
                                 .frame(width: 30, height: 30)
                                 .background(StrandPalette.statusWarning.opacity(0.16), in: Circle())

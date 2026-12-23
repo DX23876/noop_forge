@@ -213,7 +213,7 @@ struct ForgeTrainingFlagship: View {
                     .frame(width: 32, height: 32)
                     .background(Circle().fill(ForgeColor.trainingAccent.opacity(0.16)))
                     .accessibilityHidden(true)
-                Text(TrainingFlagshipText.newPlan).font(.system(.callout, weight: .semibold))
+                Text(TrainingFlagshipText.newPlan).font(ForgeFont.calloutStrong)
                     .foregroundStyle(ForgeColor.text)
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
@@ -298,13 +298,13 @@ struct ForgeTrainingBodySection: View {
                 HStack(spacing: 12) {
                     Image(systemName: "bandage.fill").font(.system(size: 20, weight: .semibold))
                         .foregroundStyle(ForgeColor.effort).frame(width: 28).accessibilityHidden(true)
-                    Text(TrainingFlagshipText.sparing(mark)).font(.system(.callout, weight: .semibold))
+                    Text(TrainingFlagshipText.sparing(mark)).font(ForgeFont.calloutStrong)
                         .foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
                     Button(TrainingFlagshipText.remove) {
                         BodyCarePrefs.change(repo: repo) { $0.filter { $0.part != mark.part } }
                     }
-                    .font(.system(.subheadline, weight: .semibold))
+                    .font(ForgeFont.rowLabel)
                     .foregroundStyle(ForgeColor.trainingAccent)
                     .frame(minHeight: 44)
                 }
@@ -377,7 +377,7 @@ struct ForgePlanTodayCard: View {
             HStack(spacing: 16) {
                 Button { answer(entry, .done) } label: {
                     Label(TrainingFlagshipText.markDone, systemImage: "checkmark")
-                        .font(.system(.subheadline, weight: .semibold))
+                        .font(ForgeFont.rowLabel)
                         .foregroundStyle(ForgeColor.onTrainingAccent)
                         .padding(.horizontal, 20).frame(minHeight: 44)
                         .background(Capsule().fill(ForgeColor.trainingAccent))
@@ -395,11 +395,11 @@ struct ForgePlanTodayCard: View {
             HStack {
                 Label(entry.status == .done ? TrainingFlagshipText.doneToday : TrainingFlagshipText.skippedToday,
                       systemImage: entry.status == .done ? "checkmark.circle.fill" : "minus.circle")
-                    .font(.system(.subheadline, weight: .semibold))
+                    .font(ForgeFont.rowLabel)
                     .foregroundStyle(entry.status == .done ? ForgeColor.trainingAccent : ForgeColor.secondary)
                 Spacer()
                 Button(TrainingFlagshipText.undo) { answer(entry, .undo) }
-                    .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.trainingAccent)
+                    .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.trainingAccent)
                     .frame(minHeight: 44)
             }
         }
@@ -458,7 +458,7 @@ struct ForgeLadderPlanPage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .forgeCard(radius: ForgeRadius.card, padding: 16)
                     Button(TrainingFlagshipText.endPlan, role: .destructive) { confirmEnd = true }
-                        .font(.system(.body, weight: .semibold))
+                        .font(ForgeFont.bodyStrong)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .padding(.top, 8)
                 } else {
@@ -590,7 +590,7 @@ struct ForgeModeOfferLine: View {
                 Button(TrainingFlagshipText.keepSimple) { TrainingModeOffer.answer(repo: repo, .simple) }
                     .foregroundStyle(ForgeColor.secondary)
             }
-            .font(.system(.subheadline, weight: .semibold))
+            .font(ForgeFont.rowLabel)
             .frame(minHeight: 44)
         }
         .padding(.horizontal, 4).padding(.top, 8)
@@ -810,7 +810,7 @@ struct ForgeNewPlanSheet: View {
             HStack(spacing: 16) {
                 ForgeSymbolTile(symbol: symbol, tint: tint, size: 40)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text(title).font(ForgeFont.bodyStrong).foregroundStyle(ForgeColor.text)
                     Text(subtitle).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -901,7 +901,7 @@ struct ForgeFitnessProfileCard: View {
             // evidence lower on the page, so it names what is missing.
             Text(c.dimension == .endurance && c.direction == .unknown
                  ? String(localized: "No VO₂max yet") : FitnessProfileText.shortDirection(c.direction))
-                .font(.system(.footnote, weight: c.direction == .unknown ? .regular : .semibold))
+                .font(ForgeFont.text(.footnote, c.direction == .unknown ? .regular : .semibold))
                 .foregroundStyle(c.direction == .better ? ForgeColor.trainingAccent
                                  : (c.direction == .worse ? ForgeColor.effort : ForgeColor.secondary))
                 .fixedSize(horizontal: false, vertical: true)
@@ -983,7 +983,7 @@ struct ForgeWhatWorksCard: View {
                         } label: {
                             Label(expanded ? WhatWorksText.showFewer : WhatWorksText.showAll(findings.count),
                                   systemImage: expanded ? "chevron.up" : "chevron.down")
-                                .font(.system(.subheadline, weight: .semibold))
+                                .font(ForgeFont.rowLabel)
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(.plain).foregroundStyle(ForgeColor.trainingAccent)
@@ -1040,7 +1040,7 @@ struct ForgeWhatWorksCard: View {
         let clear = stage == .clear
         // Plain words, the clear stage in the measure's colour (design round 2026-12-02): no capsule, no symbol.
         return Text(WhatWorksText.stage(stage))
-            .font(.system(.caption, weight: .semibold))
+            .font(ForgeFont.captionStrong)
             .lineLimit(2).multilineTextAlignment(.trailing)
             .foregroundStyle(clear ? tint : ForgeColor.secondary)
     }
@@ -1048,7 +1048,7 @@ struct ForgeWhatWorksCard: View {
     private struct OutcomeLabel: LabelStyle {
         func makeBody(configuration: Configuration) -> some View {
             HStack(spacing: 4) {
-                configuration.icon.font(.system(size: 11, weight: .semibold)).accessibilityHidden(true)
+                configuration.icon.font(.system(size: 11, weight: .semibold)).accessibilityHidden(true) // theme-ok: symbol glyph size
                 configuration.title.font(ForgeFont.caption)
             }
             .foregroundStyle(ForgeColor.secondary)
@@ -1093,7 +1093,7 @@ struct ForgeWhatWorksCard: View {
                     Spacer()
                     Text(WhatWorksText.betterEnd)
                 }
-                .font(.system(.caption2, weight: .medium)).foregroundStyle(ForgeColor.tertiary)
+                .font(ForgeFont.axis).foregroundStyle(ForgeColor.tertiary)
             }
             .accessibilityHidden(true)
         }
@@ -1202,10 +1202,10 @@ struct ForgeEnoughWeekCard: View {
                 Text(label).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(2)
             }
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(verbatim: "\(value)").font(.system(.title2, design: .rounded, weight: .semibold))
+                Text(verbatim: "\(value)").font(ForgeFont.roundedText(.title2, .semibold))
                     .foregroundStyle(ForgeColor.text).contentTransition(.numericText())
                 Text(verbatim: "/ \(target)" + (unit.map { " " + $0 } ?? ""))
-                    .font(.system(.subheadline, design: .rounded)).foregroundStyle(ForgeColor.secondary)
+                    .font(ForgeFont.roundedText(.subheadline)).foregroundStyle(ForgeColor.secondary)
             }
             meter()
         }

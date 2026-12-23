@@ -36,7 +36,7 @@ struct ForgeSleepPeriodsLink: View {
     var body: some View {
         NavigationLink { ForgeSleepPeriodsView(appModel: appModel) } label: {
             HStack(spacing: 6) {
-                Text("Edit sleep periods").font(.system(.subheadline, weight: .medium))
+                Text("Edit sleep periods").font(ForgeFont.text(.subheadline, .medium))
                 Image(systemName: "chevron.right").font(.system(.caption, weight: .semibold))
                     .accessibilityHidden(true)
             }

@@ -75,7 +75,7 @@ struct StudioFixedSessionsSheet: View {
         HStack(spacing: 12) {
             ForgeSymbolTile(symbol: StudioKind.symbol(session.family), tint: StudioKind.tint(session.family).color, size: 28)
             VStack(alignment: .leading, spacing: 2) {
-                Text(session.title).font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Text(session.title).font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.text)
                 Text(verbatim: StudioWeekdayText.name(session.weekday) + " · " + String(localized: "\(session.minutes) min"))
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }

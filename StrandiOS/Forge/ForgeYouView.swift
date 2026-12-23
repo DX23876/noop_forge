@@ -93,7 +93,7 @@ struct ForgeYouView: View {
                     ProfileAvatarView(imageData: profile.avatarImageData, size: 64, fallbackTint: ForgeColor.accent)
                     Text(profile.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                          ? String(localized: "Your profile") : profile.name)
-                        .font(.system(.title3, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                        .font(ForgeFont.text(.title3, .semibold)).foregroundStyle(ForgeColor.text)
                     Spacer(minLength: NoopMetrics.space2)
                 }
                 .contentShape(Rectangle())
@@ -116,7 +116,7 @@ private struct ForgeYouStrapRuntime: View {
         if let text = StrapBatteryCopy.runtimeBadge(hoursRemaining: live.batteryEstimate?.hoursRemaining,
                                                     charging: live.charging == true) {
             Text(text)
-                .font(.system(.footnote, weight: .medium)).monospacedDigit()
+                .font(ForgeFont.text(.footnote, .medium)).monospacedDigit()
                 .foregroundStyle(ForgeColor.secondary)
                 .lineLimit(1)
                 .fixedSize()
@@ -162,7 +162,7 @@ private struct ForgeYouGroundFacts: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 label
-                    .font(.system(.caption))
+                    .font(ForgeFont.text(.caption))
                     .foregroundStyle(ForgeColor.secondary)
                     .lineLimit(2)
                 value
@@ -171,7 +171,7 @@ private struct ForgeYouGroundFacts: View {
                     .foregroundStyle(ForgeColor.text)
                     .lineLimit(1)
                 source
-                    .font(.system(.caption2))
+                    .font(ForgeFont.micro)
                     .foregroundStyle(ForgeColor.tertiary)
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
@@ -182,7 +182,7 @@ private struct ForgeYouGroundFacts: View {
         .padding(.vertical, NoopMetrics.space2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ForgeCardSurface(radius: 16, tone: StrandPalette.surfaceRaised))
-        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: ForgeRadius.l, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }
@@ -282,7 +282,7 @@ struct ForgeYouFeatureTile: View {
         VStack(spacing: 4) {
             art(size: 48)
             Text(item.title)
-                .font(.system(.caption, weight: .semibold))
+                .font(ForgeFont.captionStrong)
                 .foregroundStyle(ForgeColor.text)
                 .multilineTextAlignment(.center)
                 // A one-word title shrinks rather than breaking mid-word ("Achieve-ments").
@@ -290,7 +290,7 @@ struct ForgeYouFeatureTile: View {
                 .minimumScaleFactor(0.7)
             // What is behind the tile, in a few grey words.
             Text(item.subtitle)
-                .font(.system(.caption2))
+                .font(ForgeFont.micro)
                 .foregroundStyle(ForgeColor.secondary)
                 .multilineTextAlignment(.center)
                 .lineLimit(2, reservesSpace: true)

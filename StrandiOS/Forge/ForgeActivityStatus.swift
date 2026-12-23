@@ -39,7 +39,7 @@ struct ForgeStatusChip: View {
                 Text(active ? status.state.displayName : status.state.displayName + " · " + Self.holdsUntil(status))
                     .lineLimit(1)
             }
-            .font(.system(.caption, design: .rounded, weight: .semibold))
+            .font(ForgeFont.roundedText(.caption, .semibold))
             .foregroundStyle(active ? ForgeColor.text.opacity(0.75) : ForgeColor.onAccent)
             .padding(.horizontal, 8)
             .frame(minHeight: 22)

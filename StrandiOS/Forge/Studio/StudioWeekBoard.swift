@@ -44,13 +44,13 @@ struct StudioWeekBoard: View {
         return HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(StudioDateText.weekday(day))
-                    .font(.system(.headline, design: .rounded, weight: .bold))
+                    .font(ForgeFont.headlineFigure)
                     .foregroundStyle(day == today ? ForgeColor.trainingAccent
                                      : sessions.isEmpty ? ForgeColor.tertiary : ForgeColor.text)
                 if day == today {
                     // Today carries a small filled mark instead of its date: where the week stands, at a glance.
                     Text(String(localized: "Today"))
-                        .font(.system(.caption2, weight: .bold))
+                        .font(ForgeFont.text(.caption2, .bold))
                         .foregroundStyle(ForgeColor.onTrainingAccent)
                         .padding(.horizontal, 8).padding(.vertical, 2)
                         .background(Capsule().fill(ForgeColor.trainingAccent))
@@ -58,7 +58,7 @@ struct StudioWeekBoard: View {
                         .fixedSize()
                 } else {
                     Text(StudioDateText.numericDay(day))
-                        .font(.system(.caption, weight: .medium))
+                        .font(ForgeFont.text(.caption, .medium))
                         .lineLimit(1)
                         .foregroundStyle(ForgeColor.tertiary)
                         .monospacedDigit()

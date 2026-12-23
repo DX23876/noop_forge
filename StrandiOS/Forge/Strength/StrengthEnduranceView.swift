@@ -115,15 +115,15 @@ struct StrengthEnduranceView: View {
     @ViewBuilder private func actions(_ page: StrengthEndurancePage) -> some View {
         if saved != nil {
             HStack {
-                Label("In your routines now", systemImage: "checkmark.circle.fill").font(.system(.callout, weight: .semibold))
+                Label("In your routines now", systemImage: "checkmark.circle.fill").font(ForgeFont.calloutStrong)
                     .foregroundStyle(ForgeColor.text)
                 Spacer()
-                Button("Undo") { undo() }.font(.system(.callout, weight: .semibold)).frame(minHeight: 44)
+                Button("Undo") { undo() }.font(ForgeFont.calloutStrong).frame(minHeight: 44)
             }
             .forgeCard()
         } else if !page.routines.isEmpty {
             Button { save(page) } label: {
-                Text("Add to my routines").font(.system(.body, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 44)
+                Text("Add to my routines").font(ForgeFont.bodyStrong).frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.borderedProminent)
             .modifier(StudioProminentText())

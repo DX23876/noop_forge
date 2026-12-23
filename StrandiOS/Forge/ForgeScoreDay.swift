@@ -349,7 +349,7 @@ private struct ForgeScoreDayPage: View {
                                   detail: score.map { ForgeToday.restWord($0).lowercased(with: AppLanguage.activeLocale) })
             }
             if let line = page.flatMap(sentence) {
-                Text(verbatim: line).font(.system(.body)).foregroundStyle(ForgeColor.text)
+                Text(verbatim: line).font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .legibleOnPhoto()
@@ -520,7 +520,7 @@ struct ForgeDayWorkoutRow: View {
         HStack(alignment: .center, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(Repository.sessionName(row, titles: repo.sessionTitles))
-                    .font(.system(.callout)).foregroundStyle(ForgeColor.text)
+                    .font(ForgeFont.text(.callout)).foregroundStyle(ForgeColor.text)
                 Text("\(start.formatted(.dateTime.hour().minute().locale(AppLanguage.activeLocale))) · \(minutes) min")
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }
@@ -529,7 +529,7 @@ struct ForgeDayWorkoutRow: View {
                 VStack(alignment: .trailing, spacing: 0) {
                     Text(ForgeToday.effortText(strain, scale: scale))
                         .font(ForgeFont.figure(19)).foregroundStyle(ForgeColor.text)
-                    Text(DomainTheme.effort.productName).font(.system(.caption)).foregroundStyle(ForgeColor.secondary)
+                    Text(DomainTheme.effort.productName).font(ForgeFont.text(.caption)).foregroundStyle(ForgeColor.secondary)
                 }
             }
         }

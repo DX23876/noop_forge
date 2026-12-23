@@ -151,7 +151,7 @@ struct StudioDraftRows: View {
                     ForgeSymbolTile(symbol: draft.origin == .coach || draft.origin == .imported ? "sparkles" : "doc.text",
                                     tint: ForgeColor.tabTint(.training), size: 32)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(StudioPlanText.title(draft)).font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                        Text(StudioPlanText.title(draft)).font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.text)
                         Text(StudioOriginText.line(draft.origin)).font(ForgeFont.caption)
                             .foregroundStyle(ForgeColor.secondary)
                     }

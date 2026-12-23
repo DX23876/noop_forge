@@ -70,7 +70,7 @@ struct StudioBuilderView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
                         if b.showsTitle {
-                            Text(b.title).font(.system(.title, design: .rounded, weight: .bold))
+                            Text(b.title).font(ForgeFont.roundedText(.title, .bold))
                                 .foregroundStyle(ForgeColor.text)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .accessibilityAddTraits(.isHeader)
@@ -458,7 +458,7 @@ struct StudioBuilderView: View {
                     ForgeSymbolTile(symbol: "dumbbell.fill", tint: StudioKind.tint(.strength).color, size: 28)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(String(localized: "Two short strength sessions as well?"))
-                            .font(.system(.callout, weight: .semibold))
+                            .font(ForgeFont.calloutStrong)
                             .foregroundStyle(ForgeColor.text)
                         Text(String(localized: "Twice a week keeps muscles and bones strong and helps your endurance too. Without it, the plan stays endurance only."))
                             .font(ForgeFont.caption)
@@ -485,7 +485,7 @@ struct StudioBuilderView: View {
                     ForgeSymbolTile(symbol: "figure.stand", tint: StudioKind.tint(.mobility).color, size: 28)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(String(localized: "Add balance work?"))
-                            .font(.system(.callout, weight: .semibold))
+                            .font(ForgeFont.calloutStrong)
                             .foregroundStyle(ForgeColor.text)
                         Text(String(localized: "Three short sessions a week, 15 to 20 minutes, at home."))
                             .font(ForgeFont.caption)
@@ -516,7 +516,7 @@ struct StudioBuilderView: View {
         let picked = setup.addsBalance == value
         return Button { b.setup.addsBalance = value } label: {
             Text(title)
-                .font(.system(.callout, weight: .semibold))
+                .font(ForgeFont.calloutStrong)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .foregroundStyle(picked ? ForgeColor.onTrainingAccent : ForgeColor.text)
                 .background(Capsule().fill(picked ? ForgeColor.trainingAccent : ForgeColor.fill))
@@ -535,7 +535,7 @@ struct StudioBuilderView: View {
         let picked = setup.addsStrength == value
         return Button { b.setup.addsStrength = value } label: {
             Text(title)
-                .font(.system(.callout, weight: .semibold))
+                .font(ForgeFont.calloutStrong)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .foregroundStyle(picked ? ForgeColor.onTrainingAccent : ForgeColor.text)
                 .background(Capsule().fill(picked ? ForgeColor.trainingAccent : ForgeColor.fill))
@@ -664,7 +664,7 @@ struct StudioBuilderView: View {
                 .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
                 .accessibilityAddTraits(.isHeader)
             if isQuick {
-                Text(b.revealLine).font(.system(.title3, design: .rounded, weight: .semibold))
+                Text(b.revealLine).font(ForgeFont.roundedText(.title3, .semibold))
                     .foregroundStyle(ForgeColor.text)
                     .fixedSize(horizontal: false, vertical: true)
                 StudioSeasonBand(weeks: StudioSeasonWeek.weeks(of: plan), currentWeek: nil, eventWeek: nil, selected: .constant(0))
@@ -673,7 +673,7 @@ struct StudioBuilderView: View {
                     withAnimation(reduceMotion ? nil : .snappy) { b.adjust() }
                 } label: {
                     Label(String(localized: "Adjust"), systemImage: "slider.horizontal.3")
-                        .font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.trainingAccent)
+                        .font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.trainingAccent)
                         .frame(minHeight: 44)
                 }
                 .buttonStyle(.plain)
@@ -708,7 +708,7 @@ struct StudioBuilderView: View {
                 StudioAuditView(plan: plan, audit: studio.audit(plan, limits: limits), experience: studio.profile.experience)
             } label: {
                 Label(String(localized: "Check the whole plan"), systemImage: "checklist")
-                    .font(.system(.callout, weight: .semibold))
+                    .font(ForgeFont.calloutStrong)
             }
         }
     }
@@ -738,7 +738,7 @@ struct StudioBuilderView: View {
                         Text(String(localized: "Start plan")).opacity(saving ? 0 : 1)
                         if saving { ProgressView().tint(ForgeColor.onTrainingAccent) }
                     }
-                    .font(.system(.headline, design: .rounded, weight: .bold))
+                    .font(ForgeFont.headlineFigure)
                     .foregroundStyle(ForgeColor.onTrainingAccent)
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .background(Capsule().fill(ForgeColor.trainingAccent))
@@ -750,7 +750,7 @@ struct StudioBuilderView: View {
                 // Drawn by hand: the system's disabled prominent button faded its word to almost nothing.
                 Button { go(1) } label: {
                     Text(String(localized: "Next"))
-                        .font(.system(.headline, design: .rounded, weight: .bold))
+                        .font(ForgeFont.headlineFigure)
                         .foregroundStyle(canAdvance ? ForgeColor.onTrainingAccent : ForgeColor.secondary)
                         .frame(maxWidth: .infinity, minHeight: 50)
                         .background(Capsule().fill(canAdvance ? ForgeColor.trainingAccent : ForgeColor.fill))

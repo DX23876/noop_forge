@@ -37,7 +37,7 @@ struct StudioEatingCard: View {
                 Button { withAnimation(.snappy) { eating = suggested } } label: {
                     Label(PlanBoardText.eatingSuggestion(PlanBoardText.eating(suggested)),
                           systemImage: PlanBoardText.symbol(suggested))
-                        .font(.system(.footnote, weight: .semibold))
+                        .font(ForgeFont.footnoteStrong)
                         .foregroundStyle(ForgeColor.nutritionInk)
                         .frame(minHeight: 44, alignment: .leading)
                 }

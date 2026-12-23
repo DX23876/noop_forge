@@ -26,7 +26,7 @@ struct ForgeHelpView: View {
                 HStack(spacing: 12) {
                     Button { HelpTour.start(); router.open(help: .today) } label: {
                         Label("Start the tour", systemImage: "hand.tap.fill")
-                            .font(.system(.subheadline, weight: .semibold))
+                            .font(ForgeFont.rowLabel)
                     }
                     .buttonStyle(.bordered)
                     Spacer()
@@ -84,7 +84,7 @@ struct ForgeHelpView: View {
                     .accessibilityLabel(Text("Clear"))
             }
         }
-        .font(.system(.body))
+        .font(ForgeFont.text(.body))
         .foregroundStyle(ForgeColor.secondary)
         .padding(.horizontal, 12)
         .frame(minHeight: 44)
@@ -115,7 +115,7 @@ struct ForgeHelpRow: View {
             MenuSymbolTile(symbol: topic.symbol, tint: tint)
             VStack(alignment: .leading, spacing: 4) {
                 Text(topic.title)
-                    .font(.system(.callout, weight: .semibold))
+                    .font(ForgeFont.calloutStrong)
                     .foregroundStyle(ForgeColor.text)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(topic.body)
@@ -125,7 +125,7 @@ struct ForgeHelpRow: View {
                 if topic.target != nil {
                     Button(action: showMe) {
                         Label("Show me", systemImage: "arrow.right.circle.fill")
-                            .font(.system(.footnote, weight: .semibold))
+                            .font(ForgeFont.footnoteStrong)
                             .foregroundStyle(ForgeColor.accent)
                     }
                     .buttonStyle(.plain)

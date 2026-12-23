@@ -484,7 +484,7 @@ struct ForgeTodayWidgetArea: View {
                 if editing {
                     Button { addingWidget = true } label: {
                         Label("Add a widget", systemImage: "plus.circle.fill")
-                            .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.accent)
+                            .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.accent)
                             .frame(maxWidth: .infinity, minHeight: 52)
                             .background(ForgeCardSurface(radius: 14))
                     }
@@ -1233,7 +1233,7 @@ struct ForgeMomentumWidget: View {
                     Text(verbatim: ForgeTodayView.momentumTopic(m.kind))
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     Text(m.headline)
-                        .font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                        .font(ForgeFont.bodyStrong).foregroundStyle(ForgeColor.text)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1938,7 +1938,7 @@ struct ForgeFactStrip: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(verbatim: block.label).font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
                         Text(verbatim: block.value)
-                            .font(.system(.subheadline, weight: .semibold).monospacedDigit())
+                            .font(ForgeFont.rowLabel.monospacedDigit())
                             .foregroundStyle(ForgeColor.text)
                         if let detail = block.detail {
                             Text(verbatim: detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
@@ -1975,7 +1975,7 @@ struct ForgeWeekBars: View {
                 HStack(alignment: .bottom, spacing: 6) {
                     ForEach(week, id: \.day) { slot in
                         let fraction = top > 0 ? min(1, max(0, (slot.value ?? 0) / top)) : 0
-                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        RoundedRectangle(cornerRadius: ForgeRadius.xs, style: .continuous)
                             // Today solid, the days behind it quieter: the bar the wearer is still filling
                             // is the one being asked about.
                             .fill(tint.opacity(slot.day == today ? 1 : 0.5))
@@ -2274,7 +2274,7 @@ struct ForgeEnergyWidget: View {
             Text(title).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
             Spacer(minLength: 4)
             Text(verbatim: value.map(Self.whole) ?? "–")
-                .font(.system(.subheadline).monospacedDigit()).foregroundStyle(ForgeColor.text)
+                .font(ForgeFont.body.monospacedDigit()).foregroundStyle(ForgeColor.text)
         }
         .padding(.vertical, 8)
         .accessibilityElement(children: .combine)
@@ -2393,7 +2393,7 @@ struct ForgeWidgetGallery: View {
                 Image(systemName: symbol).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
                     .frame(width: 30, height: 36)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(title).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text(title).font(ForgeFont.bodyStrong).foregroundStyle(ForgeColor.text)
                     Text(subtitle).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 }
                 Spacer(minLength: 6)

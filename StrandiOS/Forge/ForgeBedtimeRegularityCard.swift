@@ -139,7 +139,7 @@ struct ForgeBedtimeWeekBars: View {
                 let slot = geo.size.width / CGFloat(max(week.count, 1))
                 let barWidth = min(18, slot * 0.5)
                 ZStack(alignment: .topLeading) {
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    RoundedRectangle(cornerRadius: ForgeRadius.xs, style: .continuous)
                         .fill(ForgeColor.rest.opacity(ForgeOpacity.wash))
                         .frame(height: max(2, half * band / reach) * 2)
                         .position(x: geo.size.width / 2, y: half)
@@ -174,7 +174,7 @@ struct ForgeBedtimeWeekBars: View {
                 Spacer()
                 Label("Later", systemImage: "arrow.down").labelStyle(.titleAndIcon)
             }
-            .font(.system(.caption2)).foregroundStyle(ForgeColor.tertiary)
+            .font(ForgeFont.micro).foregroundStyle(ForgeColor.tertiary)
         }
         .revealWhenVisible {
             if reduceMotion { grown = true; return }

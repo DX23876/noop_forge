@@ -80,13 +80,13 @@ struct ForgeLastNightHeader: View {
                     .foregroundStyle(StrandPalette.sleepLight)
                 Spacer()
                 Text(ForgeNightNeed.durationWords(Int(night.asleepMinutes.rounded())))
-                    .font(.system(.title2, design: .rounded)).foregroundStyle(ForgeColor.text)
+                    .font(ForgeFont.roundedText(.title2)).foregroundStyle(ForgeColor.text)
                 Spacer()
                 Label(Self.clock(night.end), systemImage: "sun.max.fill")
                     .labelStyle(TrailingIconLabel())
                     .foregroundStyle(StrandPalette.metricAmber)
             }
-            .font(.system(.headline, design: .rounded))
+            .font(ForgeFont.roundedText(.headline))
             Capsule()
                 .fill(LinearGradient(colors: [StrandPalette.sleepLight, StrandPalette.metricAmber],
                                      startPoint: .leading, endPoint: .trailing))

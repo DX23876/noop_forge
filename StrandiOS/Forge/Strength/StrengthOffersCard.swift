@@ -42,7 +42,7 @@ struct StrengthOffersCard: View {
             ForEach(day.ways) { way in
                 Button { model.take(way, of: day, repo: repo) } label: {
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(way.title).font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.trainingAccent)
+                        Text(way.title).font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.trainingAccent)
                         Spacer(minLength: 8)
                         Text(way.detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                             .multilineTextAlignment(.trailing)
@@ -57,7 +57,7 @@ struct StrengthOffersCard: View {
                 .accessibilityAddTraits(.isButton)
             }
             Button(String(localized: "Keep my plan")) { model.decline(day.offerId, repo: repo) }
-                .font(.system(.callout)).foregroundStyle(ForgeColor.secondary)
+                .font(ForgeFont.text(.callout)).foregroundStyle(ForgeColor.secondary)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
     }
@@ -85,7 +85,7 @@ struct StrengthOffersCard: View {
 
     private func takeButton(_ title: String, _ take: @escaping () -> Void) -> some View {
         Button(action: take) {
-            Text("Take it").font(.system(.callout, weight: .semibold)).lineLimit(1).frame(maxWidth: .infinity, minHeight: 32)
+            Text("Take it").font(ForgeFont.calloutStrong).lineLimit(1).frame(maxWidth: .infinity, minHeight: 32)
         }
         .tint(ForgeColor.trainingAccent)
         .accessibilityLabel(Text(title))
@@ -95,7 +95,7 @@ struct StrengthOffersCard: View {
     /// Neutral grey: the one colour to press is the offer's.
     private func keepButton(_ keep: @escaping () -> Void, fills: Bool = false) -> some View {
         Button(action: keep) {
-            Text("Keep my plan").font(.system(.callout)).foregroundStyle(ForgeColor.text).lineLimit(1)
+            Text("Keep my plan").font(ForgeFont.text(.callout)).foregroundStyle(ForgeColor.text).lineLimit(1)
                 .frame(maxWidth: fills ? .infinity : nil, minHeight: 32)
         }
         .tint(ForgeColor.secondary)
@@ -124,7 +124,7 @@ struct StrengthOffersCard: View {
     private func back(_ title: String, _ line: String, run: @escaping () -> Void) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Text(title).font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.text)
                 Text(line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -165,11 +165,11 @@ struct StrengthWeekCard: View {
             ForEach(week.rows) { row in
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(row.title).font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                        Text(row.title).font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.text)
                         Text(row.reason).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     }
                     Spacer(minLength: 8)
-                    Text("\(row.sets) sets").font(.system(.title3, design: .rounded, weight: .bold)).monospacedDigit()
+                    Text("\(row.sets) sets").font(ForgeFont.roundedText(.title3, .bold)).monospacedDigit()
                         .foregroundStyle(ForgeColor.text)
                     if row.sets != row.baseSets {
                         Text(StrengthRoundText.signed(row.sets - row.baseSets)).font(ForgeFont.caption.weight(.semibold))

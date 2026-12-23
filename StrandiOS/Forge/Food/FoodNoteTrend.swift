@@ -12,7 +12,7 @@ struct FoodNoteTrend: View {
         Chart(notes, id: \.day) { note in
             BarMark(x: .value("Week", label(note.day)), y: .value("Note", note.score), width: .ratio(0.6))
                 .foregroundStyle(ForgeColor.nutrientLeaf.gradient)
-                .clipShape(.rect(cornerRadius: 4))
+                .clipShape(.rect(cornerRadius: ForgeRadius.xs))
                 .annotation(position: .top) {
                     Text(FoodText.note(note.score)).font(.caption2.weight(.semibold)).foregroundStyle(ForgeColor.secondary)
                         .monospacedDigit()

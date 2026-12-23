@@ -148,7 +148,7 @@ struct StudioActiveCard: View {
             HStack(alignment: .bottom, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(StudioPlanText.title(plan))
-                        .font(.system(.title2, design: .rounded, weight: .bold))
+                        .font(ForgeFont.roundedText(.title2, .bold))
                         .foregroundStyle(ForgeColor.onDarkPhoto)
                         .lineLimit(2)
                     Text(current.map(weekLine) ?? String(localized: "Starts \(StudioDateText.dayOfMonth(plan.startDay))"))

@@ -56,7 +56,7 @@ struct ForgeChangesWidget: View {
                                              tint: TrendIllustration.color(row.key), size: 28)
             // The name over its change, so a long name ("Resting Heart Rate") and two values both fit.
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: row.title).font(.system(.subheadline, weight: .medium)).foregroundStyle(ForgeColor.text).lineLimit(2)
+                Text(verbatim: row.title).font(ForgeFont.text(.subheadline, .medium)).foregroundStyle(ForgeColor.text).lineLimit(2)
                 Text(verbatim: "\(row.before) → \(row.now)").font(ForgeFont.caption.monospacedDigit())
                     .foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
             }

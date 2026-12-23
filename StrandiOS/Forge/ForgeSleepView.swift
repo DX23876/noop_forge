@@ -290,11 +290,11 @@ struct ForgeSleepView: View {
             VStack(spacing: NoopMetrics.space1) {
                 if isLastNight {
                     Text("\(nightDays(night)) · \(night.onsetText) to \(night.wakeText)")
-                        .font(.system(.callout, weight: .semibold))
+                        .font(ForgeFont.calloutStrong)
                         .lineLimit(1).minimumScaleFactor(0.8)
                 } else {
                     Text(verbatim: nightDate(night, now: now))
-                        .font(.system(.callout, weight: .semibold))
+                        .font(ForgeFont.calloutStrong)
                     Text("\(night.onsetText) to \(night.wakeText)")
                         .font(ForgeFont.caption)
                         .foregroundStyle(ForgeColor.secondary)
@@ -375,7 +375,7 @@ struct ForgeSleepView: View {
                         .frame(width: 40, height: 40)
                         .background(Circle().fill(ForgeColor.rest.opacity(ForgeOpacity.wash)))
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("Bedtime").font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                        Text("Bedtime").font(ForgeFont.bodyStrong).foregroundStyle(ForgeColor.text)
                         Text("for full recovery").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     }
                     Spacer()
@@ -547,7 +547,7 @@ struct ForgeSleepView: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(Self.durationText(minutes)).font(ForgeFont.figure(26)).foregroundStyle(tint)
                 .lineLimit(1).minimumScaleFactor(0.7)
-            Text(label).font(.system(.caption, weight: .semibold)).foregroundStyle(ForgeColor.text)
+            Text(label).font(ForgeFont.captionStrong).foregroundStyle(ForgeColor.text)
             if let typical {
                 Text(Self.usualText(typical, nights: typicalNights))
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
@@ -587,7 +587,7 @@ struct ForgeSleepView: View {
             editor.startAdding(dayStart: anchor, hasMainSleep: hasMain)
         } label: {
             Label("Add a sleep", systemImage: "plus")
-                .font(.system(.subheadline, weight: .medium))
+                .font(ForgeFont.text(.subheadline, .medium))
                 .foregroundStyle(ForgeColor.restInk)
                 .padding(.horizontal, 14)
                 .frame(minHeight: 40)
@@ -855,13 +855,13 @@ struct ForgeNightSignalTile: View {
         let span = max(hi - lo, 0.0001)
         VStack(alignment: .leading, spacing: 8) {
             Label(signal.label, systemImage: signal.symbol)
-                .font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                .font(ForgeFont.footnoteStrong).foregroundStyle(ForgeColor.secondary)
                 .labelStyle(.titleAndIcon).lineLimit(1).minimumScaleFactor(0.8)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(signal.value ?? "–").font(ForgeFont.figure(26)).foregroundStyle(ForgeColor.text)
                     .lineLimit(1).minimumScaleFactor(0.7)
                 if signal.value != nil, !signal.unit.isEmpty {
-                    Text(signal.unit).font(.system(.footnote, weight: .medium)).foregroundStyle(ForgeColor.secondary)
+                    Text(signal.unit).font(ForgeFont.text(.footnote, .medium)).foregroundStyle(ForgeColor.secondary)
                 }
             }
             if present.count > 1 {
@@ -870,7 +870,7 @@ struct ForgeNightSignalTile: View {
                         let isLast = highlightLast && i == signal.series.count - 1
                         if let v {
                             // Scaled within the fortnight, with a floor so the lowest night still shows.
-                            RoundedRectangle(cornerRadius: 2, style: .continuous)
+                            RoundedRectangle(cornerRadius: 2, style: .continuous) // theme-ok: 2 pt hairline mark
                                 .fill(ForgeColor.rest.opacity(isLast ? 1 : 0.35))
                                 .frame(height: (6 + 22 * (v - lo) / span) * (grown ? 1 : 0.15))
                                 .frame(maxWidth: .infinity)

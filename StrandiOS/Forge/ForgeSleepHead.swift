@@ -129,7 +129,7 @@ struct ForgeSleepHead: View {
                         .font(ForgeFont.figure(46)).foregroundStyle(ForgeColor.text)
                         .lineLimit(1).minimumScaleFactor(0.6)
                         .contentTransition(.numericText())
-                    Text("h").font(.system(.title3, weight: .medium)).foregroundStyle(ForgeColor.secondary)
+                    Text("h").font(ForgeFont.text(.title3, .medium)).foregroundStyle(ForgeColor.secondary)
                 }
                 if let gap {
                     // A chip under the duration: the night's verdict against its need, read before anything else.
@@ -184,9 +184,9 @@ struct ForgeHeadRestRing: View {
                 }
             }
             .frame(width: 68, height: 68)
-            Text(DomainTheme.rest.productName).font(.system(.caption, weight: .semibold)).foregroundStyle(ForgeColor.text)
+            Text(DomainTheme.rest.productName).font(ForgeFont.captionStrong).foregroundStyle(ForgeColor.text)
             Text(rest.map { ForgeToday.restWord($0) } ?? String(localized: "Not scored yet"))
-                .font(.system(.caption2)).foregroundStyle(ForgeColor.secondary)
+                .font(ForgeFont.micro).foregroundStyle(ForgeColor.secondary)
                 .lineLimit(1).minimumScaleFactor(0.8)
         }
         .accessibilityElement(children: .ignore)

@@ -40,7 +40,7 @@ struct ForgeWatchSettingsView: View {
                         Label { Text("Add workout").foregroundStyle(ForgeColor.accent) } icon: {
                             Image(systemName: "plus.circle.fill").foregroundStyle(ForgeColor.accent)
                         }
-                        .font(.system(.callout, weight: .semibold))
+                        .font(ForgeFont.calloutStrong)
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .padding(.horizontal, 16)
                         .contentShape(Rectangle())
@@ -92,7 +92,7 @@ struct ForgeWatchSettingsView: View {
                 .font(.system(.body, weight: .semibold))
                 .foregroundStyle(ForgeColor.accent)
                 .frame(width: 28)
-            Text(WorkoutSource.displaySport(id)).font(.system(.callout)).foregroundStyle(ForgeColor.text)
+            Text(WorkoutSource.displaySport(id)).font(ForgeFont.text(.callout)).foregroundStyle(ForgeColor.text)
             Spacer()
             Button {
                 setSports(WatchSportList.removing(id, from: sportIds))
@@ -120,7 +120,7 @@ struct ForgeWatchSettingsView: View {
         Toggle(isOn: isOn) {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text(title).font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.text)
                     Text(subtitle).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

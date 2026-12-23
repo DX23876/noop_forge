@@ -51,7 +51,7 @@ struct StudioStrengthEditor: View {
             Section {
                 Button { adding = true } label: {
                     Label(String(localized: "Add exercise"), systemImage: "plus.circle.fill")
-                        .font(.system(.callout, weight: .semibold))
+                        .font(ForgeFont.calloutStrong)
                 }
             }
         }
@@ -87,7 +87,7 @@ struct StudioStrengthEditor: View {
                 picture(exercise)
                     .overlay(alignment: .topLeading) {
                         Text("\(index + 1)")
-                            .font(.system(.caption, design: .rounded, weight: .bold))
+                            .font(ForgeFont.roundedText(.caption, .bold))
                             .monospacedDigit()
                             .foregroundStyle(.white)
                             .frame(minWidth: 22, minHeight: 22)
@@ -97,11 +97,11 @@ struct StudioStrengthEditor: View {
                     }
                 VStack(alignment: .leading, spacing: 3) {
                     Text(name(exercise.exerciseId))
-                        .font(.system(.body, design: .rounded, weight: .bold))
+                        .font(ForgeFont.roundedText(.body, .bold))
                         .foregroundStyle(ForgeColor.text)
                         .lineLimit(2)
                     Text(summary(exercise))
-                        .font(.system(.footnote, weight: .medium))
+                        .font(ForgeFont.text(.footnote, .medium))
                         .foregroundStyle(ForgeColor.secondary)
                     StudioReasonChip(exercise: exercise) { why = exercise }
                         .padding(.top, 2)
@@ -207,7 +207,7 @@ struct StudioStrengthEditor: View {
         } label: {
             Label(joined ? String(localized: "Superset with the next") : String(localized: "Join as superset"),
                   systemImage: joined ? "link" : "link.badge.plus")
-                .font(.system(.caption, weight: joined ? .semibold : .regular))
+                .font(ForgeFont.text(.caption, joined ? .semibold : .regular))
                 .foregroundStyle(joined ? StudioKind.tint(.strength).color : ForgeColor.secondary)
         }
         .buttonStyle(.plain)
@@ -253,7 +253,7 @@ struct StudioSetRow: View {
         } label: {
             HStack(spacing: 10) {
                 Text("\(number)")
-                    .font(.system(.footnote, weight: .bold))
+                    .font(ForgeFont.text(.footnote, .bold))
                     .foregroundStyle(ForgeColor.secondary)
                     .frame(width: 20)
                     .monospacedDigit()
@@ -262,7 +262,7 @@ struct StudioSetRow: View {
                     .foregroundStyle(ForgeColor.secondary)
                 Spacer()
                 Text(StudioSetText.reps(set))
-                    .font(.system(.callout, weight: .medium))
+                    .font(ForgeFont.text(.callout, .medium))
                     .monospacedDigit()
                 if let rir = set.rir {
                     Text(StudioSetText.reserve(rir, detailed: detailed))

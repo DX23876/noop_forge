@@ -64,7 +64,7 @@ struct ForgeQuickLogCard: View {
                 Image(systemName: item.logged ? "checkmark.circle.fill" : "plus.circle.fill")
                     .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.accent)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: item.name).font(.system(.callout, weight: .medium)).foregroundStyle(ForgeColor.text)
+                    Text(verbatim: item.name).font(ForgeFont.text(.callout, .medium)).foregroundStyle(ForgeColor.text)
                     if let line = second(item) {
                         Text(verbatim: line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     }

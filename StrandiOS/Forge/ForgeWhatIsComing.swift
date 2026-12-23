@@ -87,7 +87,7 @@ private struct ForgeWhatIsComingSheet: View {
         return HStack(alignment: .firstTextBaseline, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(WhatIsComing.name(row.item))
-                    .font(.system(.body, weight: .semibold))
+                    .font(ForgeFont.bodyStrong)
                     .foregroundStyle(ForgeColor.text)
                 Text(WhatIsComing.detail(row.item))
                     .font(ForgeFont.caption)

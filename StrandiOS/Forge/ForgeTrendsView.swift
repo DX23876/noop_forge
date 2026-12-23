@@ -194,7 +194,7 @@ struct ForgeTrendsView: View {
                     withAnimation(.snappy) { range = r }
                 } label: {
                     Text(Self.rangeShort(r))
-                        .font(.system(.footnote, weight: on ? .bold : .semibold))
+                        .font(ForgeFont.text(.footnote, on ? .bold : .semibold))
                         .foregroundStyle(on ? ForgeColor.onAccent : ForgeColor.secondary)
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity, minHeight: 34)

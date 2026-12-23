@@ -129,7 +129,7 @@ struct ForgeNutritionWidget: View {
                     Text("Protein").font(ForgeFont.body).foregroundStyle(ForgeColor.text)
                     Spacer(minLength: 8)
                     Text(verbatim: Self.grams(protein, r.proteinGoal))
-                        .font(.system(.subheadline).monospacedDigit()).foregroundStyle(ForgeColor.text)
+                        .font(ForgeFont.body.monospacedDigit()).foregroundStyle(ForgeColor.text)
                 }
                 .accessibilityElement(children: .combine)
                 if let goal = r.proteinGoal, goal > 0 { ForgeTileShareBar(share: protein / goal, tint: ForgeColor.protein, height: 6) }

@@ -67,7 +67,7 @@ struct StudioPlanHero: View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(StudioPlanText.title(plan))
-                    .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                    .font(ForgeFont.roundedText(.largeTitle, .bold))
                     .foregroundStyle(ForgeColor.onDarkPhoto)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(subtitle)
@@ -129,11 +129,11 @@ struct StudioPhotoFigure: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(label)
-                .font(.system(.caption, weight: .semibold))
+                .font(ForgeFont.captionStrong)
                 .foregroundStyle(ForgeColor.onDarkPhotoSecondary)
                 .lineLimit(1)
             Text(value)
-                .font(.system(.title, design: .rounded, weight: .bold))
+                .font(ForgeFont.roundedText(.title, .bold))
                 .monospacedDigit()
                 .foregroundStyle(ForgeColor.onDarkPhoto)
                 .lineLimit(1)
@@ -160,7 +160,7 @@ struct StudioPhotoPageChrome: ViewModifier {
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     Text(photoGone ? title : "")
-                        .font(.system(.headline, design: .rounded, weight: .bold))
+                        .font(ForgeFont.headlineFigure)
                         .lineLimit(1)
                         .accessibilityHidden(!photoGone)
                 }
@@ -195,7 +195,7 @@ struct StudioPhotoHeader: View {
             // The title leads; the short line (whose plan, which day, which step) follows it, never above it.
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
-                    .font(.system(.title, design: .rounded, weight: .bold))
+                    .font(ForgeFont.roundedText(.title, .bold))
                     .foregroundStyle(ForgeColor.onDarkPhoto)
                     .fixedSize(horizontal: false, vertical: true)
                 if let eyebrow {
@@ -301,7 +301,7 @@ struct StudioSeasonCurve: View {
 
     static func scaleLabel(_ minutes: Int) -> some View {
         Text(StudioStrategyText.duration(minutes))
-            .font(.system(.caption2, design: .rounded, weight: .semibold))
+            .font(ForgeFont.roundedText(.caption2, .semibold))
             .monospacedDigit()
             .foregroundStyle(ForgeColor.secondary)
             .padding(.horizontal, 4).padding(.vertical, 1)

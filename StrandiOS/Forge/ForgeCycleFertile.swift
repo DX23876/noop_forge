@@ -86,7 +86,7 @@ struct ForgeCycleFertileInfo: View {
 
     private func step(_ n: Int, _ text: String, _ detail: String?) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Text("\(n)").font(.system(.footnote, weight: .bold)).foregroundStyle(ForgeColor.text)
+            Text("\(n)").font(ForgeFont.text(.footnote, .bold)).foregroundStyle(ForgeColor.text)
                 .frame(width: 26, height: 26).background(Circle().fill(ForgeColor.fill))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
@@ -233,7 +233,7 @@ struct ForgeCycleSummaryCard: View {
                 Image(systemName: symbol).foregroundStyle(tint)
                 Text(title).foregroundStyle(ForgeColor.text)
             }
-                .font(.system(.subheadline, weight: .semibold))
+                .font(ForgeFont.rowLabel)
                 .lineLimit(1).minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity, minHeight: 40)
                 .background(Capsule().fill(ForgeColor.fill))
@@ -288,7 +288,7 @@ struct ForgeFertileReminderToggles: View {
                 FertileReminder.setEnabled(on) { outcome in denied = outcome == .denied }
             })) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Remind me of my fertile days").font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text("Remind me of my fertile days").font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.text)
                     Text("A notification the evening before and on the morning of the first likely fertile day.")
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -303,7 +303,7 @@ struct ForgeFertileReminderToggles: View {
             if enabled {
                 Toggle(isOn: Binding(get: { discreet }, set: { FertileReminder.setDiscreet($0) })) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Discreet on the Lock Screen").font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                        Text("Discreet on the Lock Screen").font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.text)
                         Text("Shows only \"Cycle update\", so nobody reading your Lock Screen learns more.")
                             .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                             .fixedSize(horizontal: false, vertical: true)

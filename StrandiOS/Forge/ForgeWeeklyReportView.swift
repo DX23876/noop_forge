@@ -132,7 +132,7 @@ struct ForgeWeeklyReportView: View {
             if let note {
                 let split = ForgeTimeline.splitNote(note.text)
                 Label("Coach · weekly report", systemImage: "bubble.left.fill")
-                    .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.accent)
+                    .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.accent)
                 Text(split.headline).font(ForgeFont.section).foregroundStyle(ForgeColor.text)
                     .fixedSize(horizontal: false, vertical: true)
                 if !split.body.isEmpty {
@@ -164,7 +164,7 @@ struct ForgeWeeklyReportView: View {
                             .frame(width: 32, height: 32)
                         if let day = Self.parse(w.this.days[i]) {
                             Text(day, format: .dateTime.weekday(.narrow).locale(AppLanguage.activeLocale))
-                                .font(.system(.caption2)).foregroundStyle(ForgeColor.secondary)
+                                .font(ForgeFont.micro).foregroundStyle(ForgeColor.secondary)
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -200,7 +200,7 @@ struct ForgeWeeklyReportView: View {
                     Image(systemName: delta >= 0 ? "arrow.up" : "arrow.down").font(.system(size: 10, weight: .bold))
                     Text("\(format(abs(delta))) vs last week").lineLimit(1).minimumScaleFactor(0.8)
                 }
-                .font(.system(.caption, weight: .medium)).foregroundStyle(ink)
+                .font(ForgeFont.text(.caption, .medium)).foregroundStyle(ink)
             }
         }
         .frame(maxWidth: .infinity)
@@ -270,7 +270,7 @@ struct ForgeWeeklyReportView: View {
     private func highlightTile(_ label: String, _ icon: String, _ tint: Color, value: String, unit: String?,
                                detail: String?) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Label(label, systemImage: icon).font(.system(.footnote, weight: .semibold)).foregroundStyle(tint)
+            Label(label, systemImage: icon).font(ForgeFont.footnoteStrong).foregroundStyle(tint)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(value).font(ForgeFont.figure(24)).foregroundStyle(ForgeColor.text)
                 if let unit { Text(unit).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary) }
@@ -300,7 +300,7 @@ struct ForgeWeeklyReportView: View {
                     if let v = w.this.values[i].charge {
                         BarMark(x: .value("Day", i), y: .value("Charge", v))
                             .foregroundStyle(ForgeColor.charge.opacity(i == w.this.bestIndex(\.charge) ? 1 : 0.55))
-                            .cornerRadius(6)
+                            .cornerRadius(ForgeRadius.s)
                     }
                     if let v = w.last.values[i].charge {
                         PointMark(x: .value("Day", i), y: .value("Charge", v))
@@ -333,7 +333,7 @@ struct ForgeWeeklyReportView: View {
                 ForEach(0..<7, id: \.self) { i in
                     BarMark(x: .value("Day", i), y: .value("Hours", (week.values[i].asleepMin ?? 0) / 60))
                         .foregroundStyle(ForgeColor.rest.opacity(i == week.bestIndex(\.asleepMin) ? 1 : 0.55))
-                        .cornerRadius(6)
+                        .cornerRadius(ForgeRadius.s)
                 }
                 RuleMark(y: .value("Need", need))
                     .foregroundStyle(ForgeColor.secondary)
@@ -358,7 +358,7 @@ struct ForgeWeeklyReportView: View {
                     BarMark(x: .value("Day", i),
                             y: .value("Effort", UnitFormatter.effortValue(week.values[i].effort ?? 0, scale: effortScale)))
                         .foregroundStyle(ForgeColor.effort.opacity(i == week.bestIndex(\.effort) ? 1 : 0.55))
-                        .cornerRadius(6)
+                        .cornerRadius(ForgeRadius.s)
                 }
             }
             .chartYAxis(.hidden)
@@ -387,7 +387,7 @@ struct ForgeWeeklyReportView: View {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 HStack(spacing: 4) {
                     Capsule().fill(item.1).frame(width: 14, height: item.2 ? 2 : 3)
-                    Text(item.0).font(.system(.caption)).foregroundStyle(ForgeColor.secondary)
+                    Text(item.0).font(ForgeFont.text(.caption)).foregroundStyle(ForgeColor.secondary)
                 }
             }
         }

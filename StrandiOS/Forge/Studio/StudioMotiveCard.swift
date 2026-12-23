@@ -31,7 +31,7 @@ struct StudioMotiveCard: View {
                     withAnimation(.snappy) { writing.toggle() }
                 } label: {
                     Label(String(localized: "In my own words"), systemImage: "pencil")
-                        .font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.effortInk)
+                        .font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.effortInk)
                         .frame(minHeight: 44)
                 }
                 .buttonStyle(.plain)
@@ -58,7 +58,7 @@ struct StudioMotiveCard: View {
             StudioMotiveLogic.toggle(motive, in: &motives)
         } label: {
             Text(StudioMotiveText.title(motive))
-                .font(.system(.callout, weight: picked ? .semibold : .regular))
+                .font(ForgeFont.text(.callout, picked ? .semibold : .regular))
                 .padding(.horizontal, 14).frame(minHeight: 44)
                 .foregroundStyle(picked ? ForgeColor.onTrainingAccent : ForgeColor.text)
                 .background(Capsule().fill(picked ? ForgeColor.trainingAccent : ForgeColor.raised))
