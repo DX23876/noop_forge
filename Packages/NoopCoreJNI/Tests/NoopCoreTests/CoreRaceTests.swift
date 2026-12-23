@@ -83,7 +83,7 @@ final class CoreRaceTests: XCTestCase {
         XCTAssertEqual(CoreStudioBuilder.builders[builder]?.goals.goals.first?.distanceM, 21_097.5)
     }
 
-    /// The demo person's race over a demo account written three weeks ago, as an older simulator holds it: its lifts have
+    /// The demo person's race over a demo account written three weeks ago, as an older simulator holds it: its workouts have
     /// no heart rate, so the cardio record is the empty days since. The page said "you would start tired" from that.
     func testTheDemoRaceIsNotCalledTiredFromAnEmptyRecord() async throws {
         let store = try await WhoopStore.inMemory()
