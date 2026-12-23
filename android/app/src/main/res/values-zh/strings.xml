@@ -1372,7 +1372,7 @@
     <string name="l10n_settings_screen_effort_scale_81afa9ef">Strain 刻度</string>
     <string name="l10n_settings_screen_export_raw_log_matched_pair_d65390bf">导出原始数据 + 日志 (配对打包)</string>
     <string name="l10n_settings_screen_export_raw_sensor_data_csv_a171b81e">导出传感器原始数据 (CSV)</string>
-    <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">通过一阵连续的震动组合来“感知”当前时间 (#460)。仅在手环保持连接时有效。</string>
+    <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">通过一阵连续的震动组合来“感知”当前时间。仅在手环保持连接时有效。</string>
     <string name="l10n_settings_screen_github_code_releases_issues_and_the_50b41e25">GitHub 仓库：查看源码、发布版本、提交问题(Issues)及参与 Wiki 建设。</string>
     <string name="l10n_settings_screen_health_wellness_93475778">健康与身心状态</string>
     <string name="l10n_settings_screen_height_3f608b49">身高</string>

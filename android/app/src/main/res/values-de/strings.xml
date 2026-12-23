@@ -1433,7 +1433,7 @@
     <string name="l10n_settings_screen_effort_scale_81afa9ef">Strain-Skala</string>
     <string name="l10n_settings_screen_export_raw_log_matched_pair_d65390bf">Roh- und Logarithmusexport (übereinstimmendes Paar)</string>
     <string name="l10n_settings_screen_export_raw_sensor_data_csv_a171b81e">Rohe Sensordaten exportieren (CSV)</string>
-    <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">Spüre die aktuelle Zeit als Folge von Summtönen (#460). Es passiert nichts, solange dein Strap nicht verbunden ist.</string>
+    <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">Spüre die aktuelle Zeit als Folge von Summtönen. Es passiert nichts, solange dein Strap nicht verbunden ist.</string>
     <string name="l10n_settings_screen_github_code_releases_issues_and_the_50b41e25">GitHub: Code, Releases, Issues und das Wiki.</string>
     <string name="l10n_settings_screen_health_wellness_93475778">Gesundheit &amp; Wellness</string>
     <string name="l10n_settings_screen_height_3f608b49">Größe</string>

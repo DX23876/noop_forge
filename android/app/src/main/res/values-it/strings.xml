@@ -1507,7 +1507,7 @@
     <string name="l10n_settings_screen_effort_scale_81afa9ef">Scala dello Strain</string>
     <string name="l10n_settings_screen_export_raw_log_matched_pair_d65390bf">Esporta dati grezzi + registro (coppia abbinata)</string>
     <string name="l10n_settings_screen_export_raw_sensor_data_csv_a171b81e">Esporta i dati grezzi del sensore (CSV)</string>
-    <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">Senti l\'ora attuale come una sequenza di vibrazioni (#460). Non fa nulla se la fascia non è collegata.</string>
+    <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">Senti l\'ora attuale come una sequenza di vibrazioni. Non fa nulla se la fascia non è collegata.</string>
     <string name="l10n_settings_screen_github_code_releases_issues_and_the_50b41e25">GitHub: codice, release, issue e la wiki.</string>
     <string name="l10n_settings_screen_health_wellness_93475778">Salute e benessere</string>
     <string name="l10n_settings_screen_height_3f608b49">Altezza</string>

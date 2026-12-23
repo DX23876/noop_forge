@@ -1494,7 +1494,7 @@
     <string name="l10n_settings_screen_effort_scale_81afa9ef">Шкала Strain</string>
     <string name="l10n_settings_screen_export_raw_log_matched_pair_d65390bf">Экспорт сырых данных + журнала (парный набор)</string>
     <string name="l10n_settings_screen_export_raw_sensor_data_csv_a171b81e">Экспортировать необработанные данные датчиков (CSV)</string>
-    <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">Почувствуйте текущее время как последовательность вибраций (#460). Ничего не делает, если браслет не подключён.</string>
+    <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">Почувствуйте текущее время как последовательность вибраций. Ничего не делает, если браслет не подключён.</string>
     <string name="l10n_settings_screen_github_code_releases_issues_and_the_50b41e25">GitHub: код, релизы, обращения и вики.</string>
     <string name="l10n_settings_screen_health_wellness_93475778">Здоровье и самочувствие</string>
     <string name="l10n_settings_screen_height_3f608b49">Рост</string>

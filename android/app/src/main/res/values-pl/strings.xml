@@ -1389,7 +1389,7 @@
     <string name="l10n_settings_screen_effort_scale_81afa9ef">Skala Strain</string>
     <string name="l10n_settings_screen_export_raw_log_matched_pair_d65390bf">Eksportuj surowy + dziennik (dopasowana para)</string>
     <string name="l10n_settings_screen_export_raw_sensor_data_csv_a171b81e">Eksportuj surowe dane czujnika (CSV)</string>
-    <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">Poczuj aktualny czas jako sekwencję dźwięków (#460). Nie robi nic, jeśli pasek nie jest podłączony.</string>
+    <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">Poczuj aktualny czas jako sekwencję dźwięków. Nie robi nic, jeśli pasek nie jest podłączony.</string>
     <string name="l10n_settings_screen_github_code_releases_issues_and_the_50b41e25">GitHub: kod, wydania, problemy i wiki.</string>
     <string name="l10n_settings_screen_health_wellness_93475778">Zdrowie i dobre samopoczucie</string>
     <string name="l10n_settings_screen_height_3f608b49">Wysokość</string>

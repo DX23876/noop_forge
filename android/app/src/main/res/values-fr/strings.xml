@@ -1272,7 +1272,7 @@
     <string name="l10n_settings_screen_effort_scale_81afa9ef">Échelle du Strain</string>
     <string name="l10n_settings_screen_export_raw_log_matched_pair_d65390bf">Exportation brute + log (paire correspondante)</string>
     <string name="l10n_settings_screen_export_raw_sensor_data_csv_a171b81e">Exporter les données brutes du capteur (CSV)</string>
-    <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">Sentez l\'heure actuelle comme une séquence de buzzs (#460). Ne fait rien sauf si votre bracelet est connecté.</string>
+    <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">Sentez l\'heure actuelle comme une séquence de buzzs. Ne fait rien sauf si votre bracelet est connecté.</string>
     <string name="l10n_settings_screen_github_code_releases_issues_and_the_50b41e25">GitHub : code, versions, tickets et le wiki.</string>
     <string name="l10n_settings_screen_health_wellness_93475778">Santé et bien-être</string>
     <string name="l10n_settings_screen_height_3f608b49">Taille</string>
