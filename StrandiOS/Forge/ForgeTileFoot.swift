@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import StrandAnalytics
 import StrandDesign
 import WhoopStore
 
@@ -42,7 +43,7 @@ extension ForgeTileFoot {
     /// Drawn at the height the tile keeps for its line.
     @ViewBuilder func view(tint: Color, height: CGFloat) -> some View {
         switch self {
-        case .share(let share): ForgeShareBar(share: share, tint: tint, height: 6)
+        case .share(let share): ForgeTileShareBar(share: share, tint: tint, height: 6)
         case .energy(let parts): ForgeEnergyBar(parts: parts, height: 8)
         case .zones(let percents): ForgeZoneStrip(percents: percents, height: 6)
         case .days(let values, let goal): ForgeSmallDayBars(values: values, goal: goal, tint: tint, height: height)
@@ -51,7 +52,7 @@ extension ForgeTileFoot {
 }
 
 /// A flat bar filled to a share of its width.
-struct ForgeShareBar: View {
+struct ForgeTileShareBar: View {
     let share: Double
     let tint: Color
     var height: CGFloat = 8

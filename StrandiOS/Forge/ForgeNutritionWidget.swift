@@ -87,7 +87,7 @@ struct ForgeNutritionWidget: View {
                     .accessibilityElement(children: .combine)
                     if let share = r.eatenShare {
                         VStack(alignment: .leading, spacing: 6) {
-                            ForgeShareBar(share: share, tint: StrandPalette.energyHighlight)
+                            ForgeTileShareBar(share: share, tint: StrandPalette.energyHighlight)
                             if let eatenOfGoal {
                                 Text(verbatim: eatenOfGoal).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                             }
@@ -132,7 +132,7 @@ struct ForgeNutritionWidget: View {
                         .font(.system(.subheadline).monospacedDigit()).foregroundStyle(ForgeColor.text)
                 }
                 .accessibilityElement(children: .combine)
-                if let goal = r.proteinGoal, goal > 0 { ForgeShareBar(share: protein / goal, tint: ForgeColor.protein, height: 6) }
+                if let goal = r.proteinGoal, goal > 0 { ForgeTileShareBar(share: protein / goal, tint: ForgeColor.protein, height: 6) }
                 let rest = [(String(localized: "Carbs"), r.carbsG, r.carbsGoal), (String(localized: "Fat"), r.fatG, r.fatGoal)]
                     .compactMap { name, value, goal in value.map { name + " " + Self.grams($0, goal) } }
                 if !rest.isEmpty {
