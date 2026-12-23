@@ -102932,7 +102932,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · ungefähr %@ hinter deinem Ziel"
+            "value" : "%@ · noch ungefähr %@"
           }
         },
         "en" : {
@@ -102944,49 +102944,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · aproximadamente %@ atrás"
+            "value" : "%@ · quedan unos %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · environ %@ minutes"
+            "value" : "%@ · encore environ %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · circa %@ rimasti"
+            "value" : "%@ · ancora circa %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · około %@ lewego"
+            "value" : "%@ · pozostało około %@"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · cerca de %@ espaço restante"
+            "value" : "%@ · faltam cerca de %@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · примерно %@ оставлено"
+            "value" : "%@ · осталось примерно %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · 大约 %@ 剩余"
+            "value" : "%@ · 大约还剩 %@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · 大約 %@ 剩餘"
+            "value" : "%@ · 大約還剩 %@"
           }
         }
       }
