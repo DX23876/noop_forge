@@ -110,7 +110,19 @@ enum RaceText {
             return (String(localized: "The course is gone"), String(localized: "Add the GPX file again. Your other answers are still here."))
         case .otherSport:
             return (String(localized: "No race page for this sport yet"),
-                    String(localized: "Running and cycling have one. Your plan still trains for the day."))
+                    String(localized: "Running, cycling, triathlon and duathlon have one. Your plan still trains for the day."))
+        }
+    }
+
+    /// What a triathlon or duathlon still needs for its time.
+    static func missing(_ m: MultisportRacePlan.Missing) -> (title: String, text: String) {
+        switch m {
+        case .swimThreshold:
+            return (String(localized: "Your swim pace is missing"),
+                    String(localized: "Enter the pace you can hold for about half an hour, or record a few faster swims in the pool."))
+        case .rideThreshold: return problem(.noPower)
+        case .bodyWeight: return problem(.noWeight)
+        case .runThreshold: return problem(.noSpeed)
         }
     }
 
@@ -195,6 +207,7 @@ enum RaceText {
         case .loadCarbs: return (String(localized: "More rice, pasta, bread and potatoes, less fat and fibre"), "fork.knife")
         case .packBag: return (String(localized: "Pack your bag and pin on your number"), "bag.fill")
         case .sleepWell: return (String(localized: "Go to bed early. This night counts more than the last one"), "moon.fill")
+        case .practiseChanges: return (String(localized: "Practise both changes once, with everything you will wear"), "arrow.left.arrow.right")
         }
     }
 
@@ -209,6 +222,7 @@ enum RaceText {
         case .warmUp: return (String(localized: "Warm up"), "figure.run")
         case .lineUp: return (String(localized: "Line up"), "person.3.fill")
         case .start: return (String(localized: "Start"), "flag.fill")
+        case .setUpPlace: return (String(localized: "Set up your place: bike, helmet and shoes"), "figure.outdoor.cycle")
         case .finish: return (String(localized: "race.day.finish", defaultValue: "Finish"), "flag.checkered")
         }
     }

@@ -24,6 +24,8 @@ public struct RaceWeekItem: Codable, Equatable, Hashable, Sendable {
         case packBag
         /// Two good nights before, because the last one is often short.
         case sleepWell
+        /// Triathlon and duathlon: both changes once with everything that will be worn.
+        case practiseChanges
     }
 
     /// 7 ... 1; the race day has its own timetable.
@@ -34,6 +36,8 @@ public struct RaceWeekItem: Codable, Equatable, Hashable, Sendable {
 public struct RaceDayItem: Codable, Equatable, Hashable, Sendable {
     public enum Kind: String, Codable, CaseIterable, Sendable {
         case wake, breakfast, drinkBefore, leave, caffeine, toiletAndBag, warmUp, lineUp, start, finish
+        /// Triathlon and duathlon: bicycle, shoes and helmet to one's place in the changing area.
+        case setUpPlace
     }
 
     public var kind: Kind
@@ -59,20 +63,36 @@ public enum RaceCalendar {
         return out.sorted { ($0.0, order($1.1)) > ($1.0, order($0.1)) }.map { RaceWeekItem(daysBefore: $0.0, kind: $0.1) }
     }
 
+    /// The week before a race of several sports: that of a run of its length, and both changes practised once four days
+    /// before (assumption).
+    static func week(multisportSeconds s: Double, fuel: FuelPlan?) -> [RaceWeekItem] {
+        let base = week(sport: .running, seconds: s, fuel: fuel, night: false)
+        let at = base.firstIndex { $0.daysBefore < 4 } ?? base.count
+        return Array(base[..<at]) + [RaceWeekItem(daysBefore: 4, kind: .practiseChanges)] + Array(base[at...])
+    }
+
+    /// The morning of a race of several sports: there an hour and a half before, because the bicycle and everything
+    /// for both changes has to stand in its place before the area closes (assumption).
+    static func day(startMinute: Int, multisportFinish f: TimeRange, fuel: FuelPlan?, travelMinutes: Int) -> [RaceDayItem] {
+        var out = day(startMinute: startMinute, sport: .running, finish: f, fuel: fuel, travelMinutes: travelMinutes, ahead: 90)
+        out.append(RaceDayItem(kind: .setUpPlace, offset: -80, minute: startMinute - 80))
+        return out.sorted { $0.offset < $1.offset }
+    }
+
     private static func order(_ k: RaceWeekItem.Kind) -> Int { RaceWeekItem.Kind.allCases.firstIndex(of: k) ?? 0 }
 
-    /// The morning up to the start, and the finish. `travelMinutes` is the way there; the runner is at the start an
-    /// hour before.
+    /// The morning up to the start, and the finish. `travelMinutes` is the way there; the athlete is at the start
+    /// `ahead` minutes before.
     public static func day(startMinute: Int, sport: CourseSport, finish: TimeRange, fuel: FuelPlan?,
-                           travelMinutes: Int = 0) -> [RaceDayItem] {
+                           travelMinutes: Int = 0, ahead: Int = 60) -> [RaceDayItem] {
         let travel = min(600, max(0, travelMinutes))
         // The last meal three hours before (Thomas 2016 allows one to four), earlier only when the way is long.
-        let meal = max(180, 60 + travel + 15)
+        let meal = max(180, ahead + travel + 15)
         var out: [(RaceDayItem.Kind, Int)] = [(.wake, -(meal + 20)), (.toiletAndBag, -45), (.lineUp, -10), (.start, 0),
                                               (.finish, Int((finish.valueS / 60).rounded()))]
         if fuel?.breakfastGrams != nil { out.append((.breakfast, -meal)) }
         out.append((.drinkBefore, -150))
-        if travel > 0 { out.append((.leave, -(60 + travel))) }
+        if travel > 0 { out.append((.leave, -(ahead + travel))) }
         if let c = fuel?.caffeine.first(where: { $0.atS < 0 }) { out.append((.caffeine, Int(c.atS / 60))) }
         // The shorter the race, the longer the warm-up; a marathon or a long ride starts slowly enough by itself.
         let warm = finish.valueS < 3_600 ? 25 : (finish.valueS < 2 * 3_600 ? 15 : 0)
@@ -165,6 +185,14 @@ public struct RaceRecovery: Codable, Equatable, Hashable, Sendable {
         case ..<6: return RaceRecovery(restDays: 2, easyDays: week - 2, returnDays: week)
         default: return RaceRecovery(restDays: 3, easyDays: week, returnDays: 2 * week)
         }
+    }
+
+    /// After a race of several sports: the longer of what its running alone and its whole length as a ride would ask for
+    /// (assumption).
+    static func after(multisportSeconds s: Double, runSeconds: Double) -> RaceRecovery {
+        let run = after(sport: .running, seconds: runSeconds), all = after(sport: .cycling, seconds: s)
+        return RaceRecovery(restDays: max(run.restDays, all.restDays), easyDays: max(run.easyDays, all.easyDays),
+                            returnDays: max(run.returnDays, all.returnDays))
     }
 
     /// First day hard sessions are allowed again, counted from the race day.

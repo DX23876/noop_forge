@@ -4,15 +4,16 @@ import StrandTraining
 
 // Screenshots only (DEBUG): `--demo-studio <page>` opens one Studio page over the Training tab once the followed plan
 // has loaded, so a photo round needs no taps. Pages: plan, audit, forecast, profile, guided, builder, completion
-// (the screen after a guided session), strength (a strength session's editor), triathlon (the plan of one), and of a
-// plan with a race: race, raceSetup, shoes, sweat and weather (the switch in Settings).
+// (the screen after a guided session), strength (a strength session's editor), triathlon (the plan of one), triathlonRace
+// (the race page of one in nine days), and of a plan with a race: race, raceSetup, shoes, sweat and weather (the switch
+// in Settings).
 //
 // Analysis migration required: no. Nothing outside DEBUG changes.
 
 enum StudioDemoPage: String, Identifiable {
     case plan, audit, forecast, profile, guided, builder, completion, strength
-    /// The plan of a triathlon; the demo's is written when it is asked for.
-    case triathlon
+    /// The plan of a triathlon and the race page of one; the demo's are written when they are asked for.
+    case triathlon, triathlonRace
     case race, raceSetup, shoes, sweat, weather
     var id: String { rawValue }
     /// These pages need a race; the demo's is written when they are asked for.
@@ -83,7 +84,7 @@ struct StudioDemoPageView: View {
                     StudioSessionSheet(session: strength, detailed: plan.setup.detailed, exercises: studio.exercises,
                                        onSave: { _ in }, onRemove: {}, setup: plan.setup)
                 }
-            case .race:
+            case .race, .triathlonRace:
                 if let race = studio.leadingRace(plan) {
                     NavigationStack { RacePageView(studio: studio, plan: plan, goalId: race.id) }.tint(ForgeColor.trainingAccent)
                 }

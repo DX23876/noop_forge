@@ -35,7 +35,7 @@ extension StudioController {
         guard let store = await repo.studioStore() else { return nil }
         var s = RaceSources(goal: goal, profile: setup.effectiveProfile(profile), weightKg: await repo.studioLatestWeightKg(),
                             heightCm: repo.studioHeightCm, safety: EnduranceSafety(repo.studioSafety, age: age), today: today)
-        if (goal.family ?? .running) == .running {
+        if goal.multisport == nil, (goal.family ?? .running) == .running {
             if raceGradient?.day != today { raceGradient = (today, await RaceWork.ownGradient(store, now: nowTs)) }
             s.gradient = raceGradient?.value ?? .everyday
         }
@@ -101,7 +101,7 @@ extension StudioController {
             }
             return (s, others)
         }.value
-        if let f = snapshot.plan?.course.finish { raceTimes[goalId] = f }
+        if let f = snapshot.basics?.finish { raceTimes[goalId] = f }
         return RacePage.model(snapshot, others: others, weatherBusy: weatherBusy)
     }
 

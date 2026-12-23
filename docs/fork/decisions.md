@@ -4012,3 +4012,21 @@ service; neither app was built for this entry.
 Unverified: neither app was built with it, and no request was made from a phone.
 
 Analysis migration required: no
+### 2026-12-23: A triathlon or duathlon has the same race page, asked and answered in its own parts
+
+- **One page, two plans behind it.** `RaceWork.snapshot` gives a race of several sports a `MultisportRacePlan`, every
+  other race an `EnduranceRacePlan`. What both have (time, food, week, day, recovery) is `RaceBasics`, so the cards are
+  written once in `RacePage`. It is never timed as a run (`RaceSetup.sport(of:)` stays nil).
+- **Four questions pages instead of five**: the race (open water or pool, wetsuit, both changes), day and start, one
+  value for each sport with the bicycle, food and habits. No course file, aid stations or way to race: the ride's share
+  of threshold follows from the distance.
+- **A missing value is named, not guessed.** The page then lists everything it lacks at once and still shows how to pace
+  the parts it knows.
+- **The radar reads a triathlon with a target time**, shared between its parts by the planner's round paces. A duathlon
+  has no radar card, because the radar reads swim, ride and run together.
+
+Open: the ride is worked out for a flat course; a GPX file of the bike leg is not read.
+
+Unverified: neither app was built with it.
+
+Analysis migration required: no

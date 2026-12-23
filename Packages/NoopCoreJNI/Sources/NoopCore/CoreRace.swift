@@ -42,7 +42,8 @@ enum CoreRace {
     private static func page(_ op: String, _ args: [String: Any], studio: StudioController, host: CoreStudio.Host) async -> String? {
         if op == "studio.race.demo" {
             // The photo round's race (`demo_studio`, debug builds only).
-            await studio.seedDemoRace(repo: host)
+            if args["page"] as? String == "triathlonRace" { await studio.seedDemoTriathlonRace(repo: host) }
+            else { await studio.seedDemoRace(repo: host) }
             return CoreStudio.object(["goalId": studio.active.flatMap { studio.leadingRace($0)?.id } ?? NSNull()])
         }
         guard ["studio.race.page", "studio.race.line", "studio.race.strategy", "studio.race.place"].contains(op) else { return nil }

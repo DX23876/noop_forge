@@ -175,6 +175,64 @@
         }
       }
     },
+    "About %lld %% slower than without the ride" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwa %lld %% langsamer als ohne das Radfahren davor"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alrededor de un %lld %% más lento que sin la bici"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environ %lld %% plus lent que sans le vélo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circa il %lld %% più lento che senza la bici"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Około %lld %% wolniej niż bez jazdy na rowerze"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca de %lld %% mais lento do que sem a bicicleta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Примерно на %lld %% медленнее, чем без велосипеда"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比不骑车时慢约 %lld %%"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比不騎車時慢約 %lld %%"
+          }
+        }
+      }
+    },
     "Another ride" : {
       "localizations" : {
         "de" : {
@@ -229,6 +287,238 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "換一次騎乘"
+          }
+        }
+      }
+    },
+    "Carbohydrate, with %@ to drink" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kohlenhydrate, dazu %@ trinken"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carbohidratos, con %@ de bebida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glucides, avec %@ à boire"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carboidrati, con %@ da bere"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Węglowodany, do tego %@ do picia"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hidratos de carbono, com %@ para beber"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Углеводы и %@ питья"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "碳水化合物，另喝 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "碳水化合物，另喝 %@"
+          }
+        }
+      }
+    },
+    "Change to the bike" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wechsel aufs Rad"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambio a la bici"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passage au vélo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passaggio alla bici"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmiana na rower"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudança para a bicicleta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переход на велосипед"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "换到骑行"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "換到騎行"
+          }
+        }
+      }
+    },
+    "Change to the run" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wechsel zum Laufen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambio a la carrera a pie"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passage à la course à pied"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passaggio alla corsa"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmiana na bieg"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudança para a corrida"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переход на бег"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "换到跑步"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "換到跑步"
+          }
+        }
+      }
+    },
+    "Each part a little calmer than you could do it alone, so the next one still works." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Teil etwas ruhiger, als du ihn allein könntest, damit der nächste noch klappt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada parte un poco más tranquila de lo que podrías hacerla sola, para que la siguiente aún funcione."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque partie un peu plus calme que si tu la faisais seule, pour que la suivante passe encore."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni parte un po’ più tranquilla di come la faresti da sola, così la successiva funziona ancora."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każda część trochę spokojniej, niż gdyby była jedyna, żeby następna też się udała."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada parte um pouco mais calma do que a farias sozinha, para a seguinte ainda resultar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждый этап чуть спокойнее, чем если бы он был единственным, чтобы хватило сил на следующий."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个部分都比单独完成时轻松一点，这样下一部分还有余力。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每個部分都比單獨完成時輕鬆一點，這樣下一部分還有餘力。"
           }
         }
       }
@@ -349,6 +639,122 @@
         }
       }
     },
+    "Enter the pace you can hold for about half an hour, or record a few faster swims in the pool." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib das Tempo ein, das du etwa eine halbe Stunde halten kannst, oder zeichne ein paar schnellere Einheiten im Becken auf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce el ritmo que puedes mantener una media hora, o registra algunos nados más rápidos en la piscina."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre l’allure que tu peux tenir environ une demi-heure, ou enregistre quelques nages plus rapides en bassin."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserisci il passo che puoi tenere per circa mezz’ora, oppure registra qualche nuotata più veloce in piscina."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisz tempo, które utrzymasz przez około pół godziny, albo zapisz kilka szybszych treningów na basenie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indica o ritmo que aguentas cerca de meia hora, ou regista alguns treinos mais rápidos na piscina."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите темп, который вы держите около получаса, или запишите несколько более быстрых заплывов в бассейне."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入你能保持约半小时的配速，或在泳池记录几次较快的游泳。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入你能保持約半小時的配速，或在泳池記錄幾次較快的游泳。"
+          }
+        }
+      }
+    },
+    "Every part with its target, the clock and what to eat, on one small page." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Teil mit Ziel, Rennzeit und Essen auf einer kleinen Seite."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada parte con su objetivo, el reloj y qué comer, en una página pequeña."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque partie avec sa cible, le chrono et quoi manger, sur une petite page."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni parte con il suo obiettivo, il cronometro e cosa mangiare, su una piccola pagina."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każda część z celem, czasem wyścigu i jedzeniem na jednej małej stronie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada parte com a sua meta, o relógio e o que comer, numa página pequena."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждый этап с целью, временем гонки и питанием на одной небольшой странице."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个部分的目标、比赛时间和补给，都在一张小页面上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每個部分的目標、比賽時間和補給，都在一張小頁面上。"
+          }
+        }
+      }
+    },
     "Every six to nine strokes, lift your eyes just above the water, then turn to breathe." : {
       "localizations" : {
         "de" : {
@@ -465,6 +871,64 @@
         }
       }
     },
+    "Find a calm rhythm, do not chase the first group" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finde einen ruhigen Rhythmus, jag nicht der ersten Gruppe nach"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca un ritmo tranquilo, no persigas al primer grupo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouve un rythme calme, ne poursuis pas le premier groupe"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trova un ritmo calmo, non inseguire il primo gruppo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znajdź spokojny rytm, nie goń pierwszej grupy"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontra um ritmo calmo, não persigas o primeiro grupo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найдите спокойный ритм, не гонитесь за первой группой"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找到平稳的节奏，不要追第一集团"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找到平穩的節奏，不要追第一集團"
+          }
+        }
+      }
+    },
     "From the middle of the plan the long swim moves outdoors. Never swim alone in open water." : {
       "localizations" : {
         "de" : {
@@ -519,6 +983,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "從計畫中期開始，長距離游泳改到戶外。切勿獨自在公開水域游泳。"
+          }
+        }
+      }
+    },
+    "From your swims or your swim test" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus deinen Schwimmeinheiten oder deinem Schwimmtest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tus nados o tu test de natación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tes nages ou de ton test de natation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dalle tue nuotate o dal tuo test di nuoto"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z twoich treningów lub testu pływackiego"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos teus treinos ou do teu teste de natação"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из ваших заплывов или теста плавания"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自你的游泳记录或游泳测试"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "來自你的游泳記錄或游泳測試"
           }
         }
       }
@@ -871,6 +1393,64 @@
         }
       }
     },
+    "Held back a little for what follows" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwas zurückgehalten für das, was folgt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un poco contenido para lo que viene después"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un peu en retenue pour la suite"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un po’ trattenuto per ciò che segue"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trochę z rezerwą na to, co dalej"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um pouco contido para o que vem a seguir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чуть сдержаннее, с запасом на следующие этапы"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍微保留体力，留给后面的部分"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍微保留體力，留給後面的部分"
+          }
+        }
+      }
+    },
     "Hill run" : {
       "localizations" : {
         "de" : {
@@ -929,6 +1509,122 @@
         }
       }
     },
+    "How long your two changes take." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie lange deine beiden Wechsel dauern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuánto duran tus dos cambios."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combien de temps durent tes deux passages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto durano i tuoi due passaggi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ile trwają obie zmiany."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto demoram as tuas duas mudanças."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сколько длятся два перехода."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两次换项各需多久。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兩次換項各需多久。"
+          }
+        }
+      }
+    },
+    "I will wear a wetsuit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich trage einen Neoprenanzug"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llevaré neopreno"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je porterai une combinaison"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indosserò la muta"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Założę piankę"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vou usar fato isotérmico"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Я надену гидрокостюм"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我会穿防寒泳衣"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我會穿防寒泳衣"
+          }
+        }
+      }
+    },
     "Ideas for today" : {
       "localizations" : {
         "de" : {
@@ -983,6 +1679,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天的點子"
+          }
+        }
+      }
+    },
+    "It makes most swimmers a little faster. Your race decides on the day whether it is allowed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er macht die meisten etwas schneller. Ob er erlaubt ist, entscheidet dein Rennen am Tag selbst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hace un poco más rápidos a la mayoría. Tu competición decide ese día si está permitido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle rend la plupart des nageurs un peu plus rapides. Ta course décide le jour même si elle est autorisée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rende quasi tutti un po’ più veloci. La gara decide il giorno stesso se è ammessa."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Większość pływa w niej trochę szybciej. O tym, czy jest dozwolona, organizator decyduje w dniu startu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torna a maioria um pouco mais rápida. A prova decide no próprio dia se é permitido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В нём большинство плывёт чуть быстрее. Разрешён ли он, решают организаторы в день гонки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它能让多数人游得稍快一些。是否允许由比赛当天决定。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它能讓多數人游得稍快一些。是否允許由比賽當天決定。"
+          }
+        }
+      }
+    },
+    "It starts at what is usual for this distance. From the end of one part until you are moving again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es beginnt mit dem, was auf dieser Distanz üblich ist. Vom Ende eines Teils, bis du dich wieder fortbewegst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empieza con lo habitual en esta distancia. Desde el final de una parte hasta que vuelves a moverte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le départ est ce qui est habituel sur cette distance. De la fin d’une partie jusqu’à ce que tu repartes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte da ciò che è normale su questa distanza. Dalla fine di una parte a quando riparti."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na początku jest to, co zwykłe na tym dystansie. Od końca jednej części do chwili, gdy znów ruszasz."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começa com o habitual nesta distância. Do fim de uma parte até voltares a andar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала стоит обычное время для этой дистанции. От конца одного этапа до начала движения на следующем."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "初始值是该距离的常见时间。从一个部分结束，到你再次出发为止。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "初始值是該距離的常見時間。從一個部分結束，到你再次出發為止。"
           }
         }
       }
@@ -1393,6 +2205,64 @@
         }
       }
     },
+    "NOOP can read the forecast for your race and count the heat into your run." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP kann die Vorhersage für dein Rennen lesen und die Hitze in deinen Lauf einrechnen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP puede leer el pronóstico para tu competición y contar el calor en tu carrera a pie."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP peut lire les prévisions pour ta course et compter la chaleur dans ta partie à pied."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP può leggere le previsioni per la tua gara e contare il caldo nella corsa."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP może odczytać prognozę na twój start i uwzględnić upał w biegu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP pode ler a previsão para a tua prova e contar o calor na corrida."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP может прочитать прогноз на день гонки и учесть жару в беге."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 可以读取比赛当天的天气预报，并把高温计入你的跑步。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 可以讀取比賽當天的天氣預報，並把高溫計入你的跑步。"
+          }
+        }
+      }
+    },
     "Nothing new today: clothes, shoes and food you know from training." : {
       "localizations" : {
         "de" : {
@@ -1567,6 +2437,180 @@
         }
       }
     },
+    "On the bike" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem Rad"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la bici"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À vélo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In bici"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na rowerze"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na bicicleta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На велосипеде"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "骑行时"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "騎行時"
+          }
+        }
+      }
+    },
+    "On the first run" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim ersten Lauf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la primera carrera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendant la première course à pied"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nella prima corsa"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podczas pierwszego biegu"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na primeira corrida"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На первом беге"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第一段跑步时"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第一段跑步時"
+          }
+        }
+      }
+    },
+    "On the run" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Laufen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la carrera a pie"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À pied"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nella corsa"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podczas biegu"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na corrida"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На беге"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跑步时"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跑步時"
+          }
+        }
+      }
+    },
     "One arm swims, the other stays stretched out in front." : {
       "localizations" : {
         "de" : {
@@ -1683,6 +2727,180 @@
         }
       }
     },
+    "One value for each sport and you see your finishing time right away. You can also do it later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Wert für jede Sportart und du siehst sofort deine Zielzeit. Du kannst das auch später machen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un valor por deporte y ves tu tiempo final al momento. También puedes hacerlo más tarde."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une valeur par sport et tu vois tout de suite ton temps à l’arrivée. Tu peux aussi le faire plus tard."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un valore per ogni sport e vedi subito il tuo tempo finale. Puoi farlo anche più tardi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedna wartość na sport i od razu widzisz czas na mecie. Możesz to też zrobić później."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um valor por desporto e vês logo o teu tempo final. Também podes fazê-lo mais tarde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одно значение на каждый вид спорта, и вы сразу увидите время на финише. Это можно сделать и позже."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每项运动填一个数值，就能立即看到完赛时间。也可以稍后再做。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每項運動填一個數值，就能立即看到完賽時間。也可以稍後再做。"
+          }
+        }
+      }
+    },
+    "One value for each sport. What your training has shown is already filled in." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Wert für jede Sportart. Was dein Training schon gezeigt hat, ist eingetragen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un valor por deporte. Lo que ya mostró tu entrenamiento está puesto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une valeur par sport. Ce que ton entraînement a déjà montré est rempli."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un valore per ogni sport. Ciò che il tuo allenamento ha già mostrato è inserito."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedna wartość na sport. To, co pokazał już trening, jest wpisane."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um valor por desporto. O que o teu treino já mostrou está preenchido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одно значение на каждый вид спорта. То, что уже показали тренировки, заполнено."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每项运动填一个数值。训练已显示的数值已经填好。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每項運動填一個數值。訓練已顯示的數值已經填好。"
+          }
+        }
+      }
+    },
+    "Open water" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freiwasser"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aguas abiertas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eau libre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acque libere"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwarta woda"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Águas abertas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открытая вода"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公开水域"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開放水域"
+          }
+        }
+      }
+    },
     "Open water swim" : {
       "localizations" : {
         "de" : {
@@ -1741,6 +2959,180 @@
         }
       }
     },
+    "Practise both changes once, with everything you will wear" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übe beide Wechsel einmal mit allem, was du tragen wirst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Practica los dos cambios una vez, con todo lo que vas a llevar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répète les deux passages une fois, avec tout ce que tu porteras"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova entrambi i passaggi una volta, con tutto ciò che indosserai"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przećwicz obie zmiany raz, ze wszystkim, co założysz"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pratica as duas mudanças uma vez, com tudo o que vais usar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отработайте оба перехода один раз со всем, что наденете"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "穿戴好比赛装备，把两次换项各练一遍"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "穿戴好比賽裝備，把兩次換項各練一遍"
+          }
+        }
+      }
+    },
+    "Put the bike back, change shoes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rad abstellen, Schuhe wechseln"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja la bici, cambia de calzado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reposer le vélo, changer de chaussures"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riponi la bici, cambia le scarpe"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstaw rower, zmień buty"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrumar a bicicleta, trocar de sapatos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поставить велосипед, сменить обувь"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放好自行车，换鞋"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放好自行車，換鞋"
+          }
+        }
+      }
+    },
+    "Race card" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rennkarte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarjeta de competición"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiche de course"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scheda gara"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karta startowa"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cartão de prova"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Карточка гонки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比赛卡片"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比賽卡片"
+          }
+        }
+      }
+    },
     "Race effort" : {
       "localizations" : {
         "de" : {
@@ -1795,6 +3187,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "比賽強度"
+          }
+        }
+      }
+    },
+    "Race effort on the bike: %lld %% of your threshold power" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rennbelastung auf dem Rad: %lld %% deiner Schwellenleistung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esfuerzo de competición en la bici: %lld %% de tu potencia umbral"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort de course à vélo : %lld %% de ta puissance au seuil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sforzo di gara in bici: %lld %% della tua potenza di soglia"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wysiłek startowy na rowerze: %lld %% twojej mocy progowej"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esforço de prova na bicicleta: %lld %% da tua potência de limiar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усилие гонки на велосипеде: %lld %% вашей пороговой мощности"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "骑行比赛强度：阈值功率的 %lld %%"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "騎行比賽強度：閾值功率的 %lld %%"
           }
         }
       }
@@ -2147,6 +3597,64 @@
         }
       }
     },
+    "Rounded to about 10 km before it is stored." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor dem Speichern auf etwa 10 km gerundet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se redondea a unos 10 km antes de guardarse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrondi à environ 10 km avant d’être enregistré."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrotondato a circa 10 km prima di essere salvato."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaokrąglone do około 10 km przed zapisaniem."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arredondado para cerca de 10 km antes de ser guardado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Округляется примерно до 10 км перед сохранением."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存前会取整到约 10 公里。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存前會取整到約 10 公里。"
+          }
+        }
+      }
+    },
     "Run off the bike" : {
       "localizations" : {
         "de" : {
@@ -2259,6 +3767,180 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "漸速跑"
+          }
+        }
+      }
+    },
+    "Running, cycling, triathlon and duathlon have one. Your plan still trains for the day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laufen, Radfahren, Triathlon und Duathlon haben eine. Dein Plan trainiert trotzdem auf den Tag hin."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carrera, ciclismo, triatlón y duatlón tienen una. Tu plan te prepara igualmente para ese día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La course, le vélo, le triathlon et le duathlon en ont une. Ton plan te prépare quand même pour le jour J."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corsa, ciclismo, triathlon e duathlon ce l’hanno. Il tuo piano ti prepara comunque per quel giorno."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bieganie, kolarstwo, triathlon i duathlon ją mają. Plan i tak przygotowuje cię na ten dzień."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A corrida, o ciclismo, o triatlo e o duatlo têm uma. O teu plano prepara-te na mesma para o dia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Она есть для бега, велосипеда, триатлона и дуатлона. План всё равно готовит вас к этому дню."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跑步、骑行、铁人三项和铁人两项有此页面。你的计划仍会为那一天训练。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跑步、騎車、鐵人三項和鐵人兩項有此頁面。你的計畫仍會為那一天訓練。"
+          }
+        }
+      }
+    },
+    "Set up your place: bike, helmet and shoes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richte deinen Platz ein: Rad, Helm und Schuhe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepara tu sitio: bici, casco y zapatillas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installe ta place : vélo, casque et chaussures"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepara il tuo posto: bici, casco e scarpe"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przygotuj swoje miejsce: rower, kask i buty"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepara o teu lugar: bicicleta, capacete e sapatilhas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подготовьте своё место: велосипед, шлем и обувь"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "布置好你的位置：自行车、头盔和鞋"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "佈置好你的位置：自行車、安全帽和鞋"
+          }
+        }
+      }
+    },
+    "Shoes, helmet, number" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schuhe, Helm, Startnummer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapatillas, casco, dorsal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaussures, casque, dossard"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scarpe, casco, pettorale"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buty, kask, numer"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sapatos, capacete, dorsal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обувь, шлем, номер"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鞋、头盔、号码布"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鞋、安全帽、號碼布"
           }
         }
       }
@@ -5621,6 +7303,64 @@
         }
       }
     },
+    "Still missing for your time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das fehlt noch für deine Zeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta para tu tiempo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il manque encore pour ton temps"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manca ancora per il tuo tempo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tego brakuje do twojego czasu"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta para o teu tempo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чего не хватает для вашего времени"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "计算时间还缺少"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "計算時間還缺少"
+          }
+        }
+      }
+    },
     "Straight off the bike" : {
       "localizations" : {
         "de" : {
@@ -5795,6 +7535,64 @@
         }
       }
     },
+    "Swim pace for half an hour" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schwimmtempo für eine halbe Stunde"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritmo de natación para media hora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allure de nage sur une demi-heure"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passo nel nuoto per mezz’ora"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo pływania na pół godziny"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritmo de natação para meia hora"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Темп плавания на полчаса"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "半小时游泳配速"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "半小時游泳配速"
+          }
+        }
+      }
+    },
     "Tempo ride" : {
       "localizations" : {
         "de" : {
@@ -5907,6 +7705,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你想在比賽日保持的強度。"
+          }
+        }
+      }
+    },
+    "The race" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Rennen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La competición"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La course"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La gara"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zawody"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A prova"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гонка"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比赛"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比賽"
+          }
+        }
+      }
+    },
+    "The ride stays below what you could hold for its length, so your legs still run afterwards. The first minutes on foot feel heavy for almost everyone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Radfahren bleibt unter dem, was du über die Länge halten könntest, damit deine Beine danach noch laufen. Die ersten Minuten zu Fuß fühlen sich für fast alle schwer an."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La bici queda por debajo de lo que podrías mantener en esa distancia, para que tus piernas aún corran después. Los primeros minutos a pie se sienten pesados para casi todos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le vélo reste en dessous de ce que tu pourrais tenir sur cette distance, pour que tes jambes courent encore après. Les premières minutes à pied semblent lourdes pour presque tout le monde."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La bici resta sotto ciò che potresti tenere su quella distanza, così le gambe corrono ancora dopo. I primi minuti a piedi sembrano pesanti quasi a tutti."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jazda jest lżejsza, niż dałbyś radę na tym dystansie, żeby nogi mogły potem biec. Pierwsze minuty biegu są ciężkie prawie dla każdego."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bicicleta fica abaixo do que aguentarias nessa distância, para as pernas ainda correrem depois. Os primeiros minutos a pé parecem pesados a quase toda a gente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Велосипед остаётся ниже того, что вы могли бы удержать на этой дистанции, чтобы ноги потом могли бежать. Первые минуты бега почти всем кажутся тяжёлыми."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "骑行强度低于你在这段距离能保持的水平，这样之后双腿还能跑。几乎每个人在起跑的头几分钟都会觉得腿沉。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "騎行強度低於你在這段距離能保持的水準，這樣之後雙腿還能跑。幾乎每個人在起跑的頭幾分鐘都會覺得腿沉。"
           }
         }
       }
@@ -15057,6 +16971,180 @@
         }
       }
     },
+    "Where is the race? Take the place where you train if it is close by." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo ist das Rennen? Nimm den Ort, an dem du trainierst, wenn es in der Nähe ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Dónde es la competición? Usa el lugar donde entrenas si está cerca."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Où a lieu la course ? Prends l’endroit où tu t’entraînes s’il est proche."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dov’è la gara? Usa il luogo in cui ti alleni se è vicino."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdzie są zawody? Wybierz miejsce, w którym trenujesz, jeśli jest blisko."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onde é a prova? Usa o local onde treinas se for perto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Где проходит гонка? Возьмите место, где вы тренируетесь, если оно рядом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比赛在哪里？如果离得近，可以用你训练的地点。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比賽在哪裡？如果離得近，可以用你訓練的地點。"
+          }
+        }
+      }
+    },
+    "Where you swim" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo du schwimmst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dónde nadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Où tu nages"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dove nuoti"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdzie płyniesz"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onde nadas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Где вы плывёте"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在哪里游泳"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在哪裡游泳"
+          }
+        }
+      }
+    },
+    "Where you swim, and how long your two changes take." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo du schwimmst und wie lange deine beiden Wechsel dauern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dónde nadas y cuánto duran tus dos cambios."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Où tu nages et combien de temps durent tes deux passages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dove nuoti e quanto durano i tuoi due passaggi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdzie płyniesz i ile trwają obie zmiany."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onde nadas e quanto demoram as tuas duas mudanças."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Где вы плывёте и сколько длятся два перехода."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在哪里游泳，以及两次换项各需多久。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在哪裡游泳，以及兩次換項各需多久。"
+          }
+        }
+      }
+    },
     "Whether your week is below, in or above your usual range" : {
       "localizations" : {
         "de" : {
@@ -15169,6 +17257,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "為什麼我今天的Recovery低？"
+          }
+        }
+      }
+    },
+    "Worked out from your pace or power in each sport, for a flat course without wind. Heat counts on the run. It does not count training still to come." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berechnet aus deinem Tempo oder deiner Leistung in jeder Sportart, für eine flache Strecke ohne Wind. Hitze zählt beim Laufen. Training, das noch kommt, ist nicht eingerechnet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculado con tu ritmo o potencia en cada deporte, para un recorrido llano y sin viento. El calor cuenta en la carrera a pie. No incluye el entrenamiento que falta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculé à partir de ton allure ou de ta puissance dans chaque sport, pour un parcours plat sans vent. La chaleur compte à pied. L’entraînement à venir n’est pas compté."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcolato dal tuo passo o dalla tua potenza in ogni sport, per un percorso piatto e senza vento. Il caldo conta nella corsa. L’allenamento ancora da fare non è incluso."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obliczone z twojego tempa lub mocy w każdym sporcie, dla płaskiej trasy bez wiatru. Upał liczy się w biegu. Trening, który dopiero nastąpi, nie jest wliczony."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculado a partir do teu ritmo ou potência em cada desporto, para um percurso plano e sem vento. O calor conta na corrida. O treino que ainda falta não está incluído."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рассчитано по вашему темпу или мощности в каждом виде спорта для ровной трассы без ветра. Жара учитывается в беге. Будущие тренировки не учитываются."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据你在每项运动中的配速或功率计算，假设路线平坦、无风。跑步会计入高温影响。不计入之后的训练。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據你在每項運動中的配速或功率計算，假設路線平坦、無風。跑步會計入高溫影響。不計入之後的訓練。"
+          }
+        }
+      }
+    },
+    "Your changes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Wechsel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus cambios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes passages"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi passaggi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje zmiany"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As tuas mudanças"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши переходы"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的换项"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的換項"
           }
         }
       }
@@ -15895,6 +18099,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的手環只傳送即時心率"
+          }
+        }
+      }
+    },
+    "Your swim pace is missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Schwimmtempo fehlt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta tu ritmo de natación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il manque ton allure de nage"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manca il tuo passo nel nuoto"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brakuje twojego tempa pływania"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta o teu ritmo de natação"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не указан ваш темп плавания"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少你的游泳配速"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少你的游泳配速"
           }
         }
       }
@@ -921463,64 +923725,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這項運動暫時沒有比賽頁面"
-          }
-        }
-      }
-    },
-    "Running and cycling have one. Your plan still trains for the day." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Laufen und Radfahren haben eine. Dein Plan trainiert trotzdem auf den Tag hin."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Correr y ciclismo tienen una. Tu plan te prepara igualmente para ese día."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La course et le vélo en ont une. Ton plan te prépare quand même pour le jour J."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Corsa e ciclismo ce l'hanno. Il tuo piano ti prepara comunque per quel giorno."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bieganie i kolarstwo ją mają. Plan i tak przygotowuje cię na ten dzień."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A corrida e o ciclismo têm uma. O teu plano prepara-te na mesma para o dia."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Она есть для бега и велосипеда. План всё равно готовит вас к этому дню."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "跑步和骑行有此页面。你的计划仍会为那一天训练。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "跑步和騎車有此頁面。你的計畫仍會為那一天訓練。"
           }
         }
       }

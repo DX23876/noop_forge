@@ -11,7 +11,8 @@ import WhoopStore
 
 extension StudioController {
     func seedDemoRace(repo: any StudioRepository) async {
-        guard active.map(Self.races)?.isEmpty != false, let store = await repo.studioStore() else { return }
+        // A triathlon of the other demo pages is no race these pages can show.
+        guard active.map(Self.races)?.contains(where: { $0.multisport == nil }) != true, let store = await repo.studioStore() else { return }
         let now = Int(Date().timeIntervalSince1970), day = StudioDay.add(today, 9)
         guard let course = try? await RaceLibrary.addCourse(Self.demoCourse, name: "Lakeside Half.gpx", store: store, now: now) else { return }
         let race = RaceShoe(id: "demo-race", name: "Race pair", kind: .race, startM: 62_000, addedAt: now)
@@ -54,7 +55,7 @@ extension StudioController {
         return Data("<?xml version=\"1.0\"?><gpx version=\"1.1\"><rte>\(points)</rte></gpx>".utf8)
     }
 
-    private static func demoWeather(_ day: String) -> Data {
+    static func demoWeather(_ day: String) -> Data {
         func list(_ f: (Double) -> Double) -> String { (0..<24).map { String((f(Double($0)) * 10).rounded() / 10) }.joined(separator: ",") }
         let times = (0..<24).map { "\"\(day)T\(String(format: "%02d", $0)):00\"" }.joined(separator: ",")
         let warmth = { (h: Double) in 13 + 8 * sin((h - 8) / 24 * 2 * .pi) }

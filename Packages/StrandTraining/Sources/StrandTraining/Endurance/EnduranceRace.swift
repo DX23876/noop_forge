@@ -51,6 +51,31 @@ public struct EnduranceRacePlan: Codable, Equatable, Sendable {
     public var strategies: [PaceStrategy]
 }
 
+/// What the page shows about every race, whether it is one sport or several.
+public struct RaceBasics: Equatable, Sendable {
+    public var finish: TimeRange
+    public var fuel: FuelPlan?
+    /// From one aid station to the next; empty for a race of several sports.
+    public var legs: [FuelLeg]
+    public var week: [RaceWeekItem]
+    public var day: [RaceDayItem]
+    public var recovery: RaceRecovery
+    public var heat: HeatClass?
+}
+
+extension EnduranceRacePlan {
+    public var basics: RaceBasics {
+        RaceBasics(finish: course.finish, fuel: fuel, legs: legs, week: week, day: day, recovery: recovery, heat: heat)
+    }
+}
+
+extension MultisportRacePlan {
+    /// nil while a part has no time.
+    public var basics: RaceBasics? {
+        finish.map { RaceBasics(finish: $0, fuel: fuel, legs: [], week: week, day: day, recovery: recovery, heat: heat) }
+    }
+}
+
 /// Why there is no plan.
 public enum EnduranceRaceError: String, Error, Codable, CaseIterable, Sendable {
     /// Open warning signs. Only the advice to see a doctor belongs on the page.
