@@ -131,6 +131,7 @@ fun DevicesScreen(
     onAddDevice: (() -> Unit)? = null,
     /** Fork (DX23876): the power meter, foot pod, cadence sensor or smart trainer beside the strap. */
     onTrainingSensors: (() -> Unit)? = null,
+    onStrapHealth: (() -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     val live by viewModel.live.collectAsStateWithLifecycle()
@@ -273,6 +274,16 @@ fun DevicesScreen(
             )
             }
             return@LazyScreenScaffold
+        }
+
+        // How the strap is doing comes first, as on iOS: most questions that lead here are about it.
+        onStrapHealth?.let { open ->
+            item {
+                com.noop.ui.forge.SettingsCard(title = null, blurb = null) {
+                    com.noop.ui.forge.LinkRow(uiString(R.string.forge_strap_health),
+                                              StudioText.t("Last night, skin contact, clock and battery"), onClick = open)
+                }
+            }
         }
 
         // Several WHOOPs answered and this install names none of them: the wearer says which is theirs

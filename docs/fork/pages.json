@@ -428,6 +428,15 @@
       "android": {"status": "opens", "launch": "route:sub-equipment"}
     },
     {
+      "id": "sub-straphealth",
+      "title": "Strap Health",
+      "group": "settings",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:sub-straphealth"},
+      "android": {"status": "opens", "launch": "route:sub-straphealth"}
+    },
+    {
       "id": "sub-trainingsensors",
       "title": "Training sensors",
       "group": "settings",

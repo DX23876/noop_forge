@@ -58,6 +58,8 @@ extension SettingsPageContent {
         .padding(.vertical, NoopVisualStyle.skin == .forge ? NoopMetrics.space2 : 0)
 
         rowDivider
+        SettingsSubLink(title: "Strap Health", hint: Text("Last night, skin contact, clock and battery")) { StrapHealthView() }
+        rowDivider
         // Analysis migration required: no. Diagnostics live in one dedicated place while every
         // existing copy/export action remains available in Test Centre.
         SettingsNavRow(

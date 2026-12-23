@@ -105,7 +105,8 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
         val back: () -> Unit = {
             when (devicesPage) {
                 com.noop.ui.forge.ForgeSettingsSub.SensorTest -> devicesPage = com.noop.ui.forge.ForgeSettingsSub.TrainingSensors
-                com.noop.ui.forge.ForgeSettingsSub.TrainingSensors -> devicesPage = com.noop.ui.forge.ForgeSettingsSub.Devices
+                com.noop.ui.forge.ForgeSettingsSub.TrainingSensors,
+                com.noop.ui.forge.ForgeSettingsSub.StrapHealth -> devicesPage = com.noop.ui.forge.ForgeSettingsSub.Devices
                 else -> devicesOpen = false
             }
         }
@@ -118,7 +119,10 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
                         onTest = { devicesPage = com.noop.ui.forge.ForgeSettingsSub.SensorTest })
                     com.noop.ui.forge.ForgeSettingsSub.SensorTest -> com.noop.ui.forge.SensorTestPage(
                         stringResource(devicesPage.titleRes), onBack = back)
+                    com.noop.ui.forge.ForgeSettingsSub.StrapHealth -> com.noop.ui.forge.StrapHealthSettingsPage(
+                        viewModel, stringResource(devicesPage.titleRes), onBack = back, onDevices = back)
                     else -> com.noop.ui.forge.DevicesSettingsPage(viewModel, onBack = back, title = stringResource(R.string.nav_devices),
+                        onStrapHealth = { devicesPage = com.noop.ui.forge.ForgeSettingsSub.StrapHealth },
                         onTrainingSensors = { devicesPage = com.noop.ui.forge.ForgeSettingsSub.TrainingSensors })
                 }
             }

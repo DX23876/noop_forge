@@ -258,6 +258,9 @@ private struct DevicesContent: View {
                 whoopFoldOffer
             }
             DeviceSyncStatusCard()
+            SettingsSubGroup {
+                SettingsSubLink(title: "Strap Health", hint: Text("Last night, skin contact, clock and battery")) { StrapHealthView() }
+            }
             // UPPERCASE overline section header, matching the liquid Today. Counts the paired bands so the
             // multi-WHOOP reality reads at a glance.
             sectionHead(NoopVisualStyle.skin == .forge ? "Your bands" : "YOUR BANDS", trailing: activeDevices.count == 1

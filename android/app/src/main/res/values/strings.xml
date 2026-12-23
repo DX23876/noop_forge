@@ -9376,6 +9376,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="food_ideas_energy">%1$s kcal · %2$s g protein</string>
     <string name="food_ideas_half">Half a portion</string>
     <string name="food_ideas_log">Log %1$s</string>
+    <string name="forge_strap_health" translatable="false">Strap Health</string>
     <string name="forge_ts_title">Training sensors</string>
     <string name="forge_ts_test">Test a sensor</string>
     <string name="food_goals_from_plan">Your calories and macros come from your diet plan. Change them on the plan page at the top of Nutrition.</string>

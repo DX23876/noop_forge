@@ -229,6 +229,8 @@ enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCar
     StrapConnection(R.string.fsw8_strap_conn_title),
     HeartRateSharing(R.string.fsp2_hrs_title),
     Devices(R.string.nav_devices),
+    /** How the strap is doing and the one thing to do about it (iOS `StrapHealthView`). */
+    StrapHealth(R.string.forge_strap_health),
     /** Power meter, foot pod, cadence sensor, treadmill and smart trainer beside the strap. */
     TrainingSensors(R.string.forge_ts_title),
     SensorTest(R.string.forge_ts_test),
@@ -794,8 +796,10 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
             PageTitle(stringResource(sub.titleRes), onBack)
             HeartRateSharingSettings(viewModel)
         }
-        ForgeSettingsSub.Devices -> DevicesSettingsPage(viewModel, onBack, stringResource(sub.titleRes)) {
-            onOpen(ForgeSettingsSub.TrainingSensors)
+        ForgeSettingsSub.Devices -> DevicesSettingsPage(viewModel, onBack, stringResource(sub.titleRes),
+            onStrapHealth = { onOpen(ForgeSettingsSub.StrapHealth) }) { onOpen(ForgeSettingsSub.TrainingSensors) }
+        ForgeSettingsSub.StrapHealth -> StrapHealthSettingsPage(viewModel, stringResource(sub.titleRes), onBack) {
+            onOpen(ForgeSettingsSub.Devices)
         }
         ForgeSettingsSub.TrainingSensors -> TrainingSensorsPage(stringResource(sub.titleRes), onBack) { onOpen(ForgeSettingsSub.SensorTest) }
         ForgeSettingsSub.SensorTest -> SensorTestPage(stringResource(sub.titleRes), onBack)

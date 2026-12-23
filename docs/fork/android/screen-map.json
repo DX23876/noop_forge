@@ -170,6 +170,10 @@
       "ios": ["StrandiOS/IntervalsICU/*.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeIntervalsICU*.kt"]
     },
+    "strap-health": {
+      "ios": ["Strand/Screens/StrapHealthView.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeStrapHealth.kt"]
+    },
     "training-sensors": {
       "ios": ["Strand/Screens/TrainingSensorsView.swift", "Strand/Screens/SensorTestView.swift", "StrandiOS/Health/HealthMeasuresSetting.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeTrainingSensors.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeSensorTest.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeHealthMeasures.kt"]

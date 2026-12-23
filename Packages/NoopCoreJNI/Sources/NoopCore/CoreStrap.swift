@@ -100,6 +100,23 @@ enum CoreStrap {
             // `nowSec`, so the card and "No data from your strap since" stand on one clock.
             return wire(await TodayStateLine.strapReading(store: store, deviceId: ShadowSession.activeDeviceId,
                                                           facts: facts, now: now).warning)
+        case "strap.health":
+            // The Strap Health page (`StrapHealthPage`): the link facts, the battery page's own arguments and the alarm's
+            // wake time for the usual sleep window, all on one `nowSec`.
+            guard let reader = ShadowSession.reader else { return "null" }
+            let host = (args["host"] as? String).flatMap(StrapRadioText.Host.init(rawValue:)) ?? .current
+            // The demo build has a history but no strap (`StrapHealthDemo`), as the iPhone's demo data.
+            let demo = args["demo"] as? Bool ?? false
+            let battery = demo ? StrapHealthDemo.battery(now)
+                : CoreStrapBattery.status(args.merging(["now": now.timeIntervalSince1970]) { $1 })
+            let window = await SleepWindowRead.current(
+                reader: reader, now: Int(now.timeIntervalSince1970),
+                alarmWakeMinute: (args["alarmWakeMinute"] as? NSNumber)?.intValue,
+                sleepNeedMinutes: (args["sleepNeedMinutes"] as? NSNumber)?.intValue)
+            var reading = await StrapHealth.read(reader: reader, facts: demo ? StrapHealthDemo.facts(now) : linkFacts(args),
+                                                 battery: battery, window: window, now: now)
+            if demo { reading = StrapHealthDemo.reading(kind: args["demoKind"] as? String, night: reading.night, now: now) }
+            return CoreRead.json(StrapHealthText.page(reading, now: now, host: host))
         case "strap.radioText":
             // The iPhone's words for the same state (`StrapRadioText`); null when there is nothing to say.
             guard let radio = (args["radio"] as? String).flatMap(StrapRadioState.init(rawValue:)),

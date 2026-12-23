@@ -25,6 +25,31 @@ final class CoreStrapTests: XCTestCase {
                        #"{"cause":"handshakeOff","kind":"noHistory","sinceSec":1799838000,"urgent":true}"#)
     }
 
+    // MARK: - Strap Health
+
+    func testStrapHealthNeedsAStore() async {
+        let answer = await CoreCall.run("strap.health", #"{"hasStrap":true,"nowSec":1800000000}"#)
+        XCTAssertEqual(answer, "null")
+    }
+
+    /// The names the Android page reads by: every action, tone and night state it draws, and a headline for each finding.
+    func testEveryStateOfStrapHealthHasWordsAndAtMostOneStep() throws {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        for kind in [nil, "noPulse", "outOfRange"] {
+            let page = StrapHealthText.page(StrapHealthDemo.reading(kind: kind, night: nil, now: now), now: now)
+            XCTAssertFalse(page.headline.isEmpty)
+            XCTAssertFalse(page.detail.isEmpty)
+            XCTAssertEqual(Set(page.rows.map(\.id)).count, page.rows.count)
+            let json = CoreRead.json(page)
+            XCTAssertTrue(json.contains("\"headline\""), json)
+        }
+        let thin = StrapHealthText.page(StrapHealthDemo.reading(kind: "noPulse", night: nil, now: now), now: now)
+        let night = try XCTUnwrap(thin.night)
+        XCTAssertEqual(night.parts.map(\.share).reduce(0, +), 1, accuracy: 0.001)
+        XCTAssertEqual(Set(night.parts.map(\.state)), Set(night.keys.map(\.state)))
+        XCTAssertEqual(thin.tone, .attention)
+    }
+
     // MARK: - Bluetooth itself in the way
 
     func testTheRadioCrossesTheBridgeAndAnUnknownWordClaimsNothing() {

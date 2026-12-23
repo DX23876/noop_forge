@@ -184,6 +184,9 @@ internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSett
             }
         }
         RowDivider()
+        LinkRow(stringResource(R.string.forge_strap_health),
+                com.noop.core.StudioText.t("Last night, skin contact, clock and battery")) { onOpen(ForgeSettingsSub.StrapHealth) }
+        RowDivider()
         LinkRow(stringResource(R.string.fsp2_diag_title), stringResource(R.string.fsp2_diag_detail)) {
             onOpen(ForgeSettingsSub.TestCentre)
         }

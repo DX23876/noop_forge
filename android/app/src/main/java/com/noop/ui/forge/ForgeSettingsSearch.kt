@@ -29,6 +29,7 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         listOf("goal", "rest days", "step goal", "daily steps", "streak", "badges", "records", "motivation", "week bar")),
     SettingsSearchEntry(ForgeSettingsPage.Strap, R.string.l10n_settings_screen_strap_02b88eeb,
         listOf("bluetooth", "pairing", "connection", "re-scan", "disconnect", "strap log", "strap name", "rename", "sync",
+               "strap health", "skin contact", "strap clock", "missing night",
                "keep screen on"), strapOnly = true),
     SettingsSearchEntry(ForgeSettingsPage.Strap, R.string.health_connect_category_steps,
         listOf("step count", "step-count correction", "steps estimate", "calibration", "too many steps", "WHOOP 4.0 steps")),

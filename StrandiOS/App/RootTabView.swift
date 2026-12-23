@@ -197,6 +197,13 @@ struct RootTabView: View {
                 paths[4].append(DemoCaptureRoute.accuracy)
                 _tabPaths = State(initialValue: paths)
                 _showAllFeatures = State(initialValue: true)
+            case "sub-straphealth":
+                // Behind the Devices page. The demo data has no strap; `--demo-strap noPulse` or `outOfRange` picks the
+                // state (`StrapHealthDemo`).
+                var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
+                paths[4].append(DemoCaptureRoute.strapHealth)
+                _tabPaths = State(initialValue: paths)
+                _showAllFeatures = State(initialValue: true)
             case "sub-trainingsensors", "sub-sensortest":
                 var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
                 paths[4].append(DemoCaptureRoute.trainingSensors)
@@ -552,6 +559,7 @@ struct RootTabView: View {
                     .navigationDestination(for: DemoCaptureRoute.self) { route in
                         switch route {
                         case .accuracy: AccuracyView()
+                        case .strapHealth: StrapHealthView()
                         case .trainingSensors: TrainingSensorsView()
                         case .sensorTest: SensorTestView()
                         }
@@ -2014,6 +2022,7 @@ extension View {
 /// only a DEBUG start route ever pushes it. Analysis migration required: no.
 enum DemoCaptureRoute: Hashable {
     case accuracy
+    case strapHealth
     case trainingSensors
     case sensorTest
 }

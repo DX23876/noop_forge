@@ -260,7 +260,8 @@ enum SettingsSearchCatalog {
         SettingsSearchEntry(
             id: .strap,
             title: "Strap",
-            keywords: ["bluetooth", "pairing", "connection", "re-scan", "disconnect", "strap log",
+            keywords: ["strap health", "skin contact", "strap clock", "missing night",
+                       "bluetooth", "pairing", "connection", "re-scan", "disconnect", "strap log",
                        "strap name", "rename", "sync", "keep screen on"]
         ),
         SettingsSearchEntry(

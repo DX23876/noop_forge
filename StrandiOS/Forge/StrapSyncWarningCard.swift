@@ -28,10 +28,10 @@ struct StrapSyncWarningCard: View {
                                 .background(StrandPalette.statusWarning.opacity(0.16), in: Circle())
                                 .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(Self.title(warning))
+                                Text(StrapSyncWarningText.title(warning))
                                     .font(StrandFont.headline)
                                     .foregroundStyle(StrandPalette.textPrimary)
-                                Text(Self.detail(warning))
+                                Text(StrapSyncWarningText.detail(warning))
                                     .font(StrandFont.subhead)
                                     .foregroundStyle(StrandPalette.textSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -77,46 +77,6 @@ struct StrapSyncWarningCard: View {
             .buttonStyle(.bordered)
             .tint(StrandPalette.statusWarning)
         }
-    }
-
-    static func title(_ warning: StrapSyncWarning) -> String {
-        if warning.cause == .locked { return String(localized: "Your strap is locked") }
-        if warning.cause == .clockWrong { return SyncProblemText.clockWrongTitle }
-        if let words = warning.radio.flatMap({ StrapRadioText.words($0) }) { return words.title }
-        switch warning.kind {
-        case .noHistory: return String(localized: "Your strap only sends live heart rate")
-        case .outOfRange, .noBluetooth: return String(localized: "Your strap is out of reach")
-        }
-    }
-
-    static func detail(_ warning: StrapSyncWarning) -> String {
-        let since = warning.since.map {
-            $0.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute()
-                .locale(AppLanguage.activeLocale))
-        }
-        var lines: [String] = []
-        switch (warning.kind, warning.cause) {
-        case (.noBluetooth, _):
-            lines.append(warning.radio.flatMap { StrapRadioText.words($0) }?.detail ?? "")
-        case (.outOfRange, _):
-            lines.append(since.map { String(localized: "Last contact \($0). Bring your phone close to the strap and keep NOOP open for a moment.") }
-                ?? String(localized: "Bring your phone close to the strap and keep NOOP open for a moment."))
-        case (.noHistory, .locked):
-            lines.append(StrapHistoryAccess.locked.detail ?? "")
-            lines.append(String(localized: "Strap Lab (straplab.org) can unlock it."))
-        case (.noHistory, .clockWrong):
-            lines.append(SyncProblemText.clockWrongDetail)
-        case (.noHistory, .pairingRefused):
-            lines.append(String(localized: "It refuses to pair, so sleep, steps and recovery stay on the strap. Close the WHOOP app, remove the strap from your phone's Bluetooth settings, tap it until it flashes blue, then connect it in Devices."))
-        case (.noHistory, _):
-            lines.append(since.map { String(localized: "Sleep, steps and recovery need its history, and none has arrived since \($0).") }
-                ?? String(localized: "Sleep, steps and recovery need its history, and none has arrived yet."))
-            lines.append(String(localized: "Reconnecting tries the handshake again."))
-        }
-        if warning.urgent, warning.kind != .outOfRange, warning.radio != .unsupported {
-            lines.append(String(localized: "The strap keeps its data for a while, but not forever: reconnect soon."))
-        }
-        return lines.joined(separator: " ")
     }
 }
 

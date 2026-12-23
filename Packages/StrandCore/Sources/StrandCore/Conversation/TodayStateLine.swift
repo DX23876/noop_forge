@@ -128,10 +128,12 @@ public enum TodayStateLine {
         public let warning: StrapSyncWarning?
         /// The strap's last history or live contact, whichever is later.
         public let lastContactTs: Int?
+        /// The newest moment of the strap's stored history that has arrived.
+        public let lastHistoryTs: Int?
         public let nowTs: Int
 
-        public init(warning: StrapSyncWarning?, lastContactTs: Int?, nowTs: Int) {
-            self.warning = warning; self.lastContactTs = lastContactTs; self.nowTs = nowTs
+        public init(warning: StrapSyncWarning?, lastContactTs: Int?, lastHistoryTs: Int? = nil, nowTs: Int) {
+            self.warning = warning; self.lastContactTs = lastContactTs; self.lastHistoryTs = lastHistoryTs; self.nowTs = nowTs
         }
 
         /// Since when the line calls the strap silent, by `strapSilentSince` on this reading's clock.
@@ -157,7 +159,7 @@ public enum TodayStateLine {
             facts, lastHistoryAt: times.history.map { Date(timeIntervalSince1970: TimeInterval($0)) },
             lastSeenAt: times.live.map { Date(timeIntervalSince1970: TimeInterval($0)) }, now: now)
         return StrapReading(warning: warning, lastContactTs: [times.history, times.live].compactMap { $0 }.max(),
-                            nowTs: nowTs)
+                            lastHistoryTs: times.history, nowTs: nowTs)
     }
 
     /// Since when the strap has been silent, or nil: a strap set up, not connected now, its last contact longer ago
