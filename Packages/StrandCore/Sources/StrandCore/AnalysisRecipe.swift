@@ -443,17 +443,26 @@ public enum AnalysisRecipe {
     // (`EnergyModelRefresh.watchOnlyDays`, the owner's decision of 2026-12-09), and the summaries skip the
     // retired whole-day estimate stored beside it. The full rebuild scores every day again (a strap wearer's
     // days do not move) and its `energyHistory` step removes a watch-only day's model rows.
-    public static let currentVersion = 41
+    // AI-42 (2026-12-23, DX23876/noop#134): a WHOOP 4.0 v24 record writes exactly 333, 500 or 2400 ms, with bit 0 of
+    // frame byte @32 set, where it has no beat, and about one interval in ten of a night was such a stand-in on the
+    // reporter's strap. They no longer reach the beats (`Whoop4RRStandIn`), so HRV, Charge, the sleep stages, the
+    // rhythm page and everything else read from R-R move on a 4.0. Rows stored before are marked, never deleted,
+    // where a kept frame or the same second's record shows them (`WhoopStore.repairWhoop4StandInBeats`, a legacy
+    // repair); the rest stay beats. Every day is scored again by the standard rebuild. AI-41 is in no
+    // release yet; the bump is its own (owner decision 2026-12-23) so a build that already ran AI-41 rebuilds too.
+    // AI-42 also reads a night's skin temperature on the scale its own rows show (`skinTempFamily(of:)`) instead of
+    // the registered model's, so nights from before a change between a 4.0 and a 5.0/MG get theirs back.
+    public static let currentVersion = 42
 
-    /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy
-    /// repairs of older recipes, which fix stored inputs rather than derive anything (`LegacyRepair`).
+    /// The first recipe whose migration is the full rebuild. Repairs of stored inputs (`LegacyRepair`) are owed by
+    /// the recipe that shipped each one, before and after this.
     public static let oneRuleRecipe = 31
 
     /// The work every recipe bump does, in order. A step is done for one target recipe once its cursor
     /// position says so, so an interrupted rebuild resumes at the step it was in; the recipe cursor itself
     /// moves only after the last step.
     public enum RebuildStep: Int, CaseIterable, Sendable {
-        /// Legacy input repairs a store below `oneRuleRecipe` still owes (`legacyRepairs(from:)`).
+        /// The repairs of stored inputs a store still owes (`legacyRepairs(from:)`).
         case legacyRepairs
         /// Every AgeLess week is deleted, so the daily pass rebuilds them all from the banked inputs.
         case healthspanReset
@@ -517,6 +526,8 @@ public enum AnalysisRecipe {
         case workoutEnergy
         /// AI-19: Apple daily projections retained from before their repair.
         case healthProjections
+        /// AI-42: WHOOP 4.0 stand-in intervals stored as beats, marked where the store can still show them.
+        case whoop4StandInBeats
     }
 
     /// The legacy repairs a migration from `from` still owes, in order.
@@ -524,6 +535,7 @@ public enum AnalysisRecipe {
         var repairs: [LegacyRepair] = []
         if from < 15 { repairs.append(.workoutEnergy) }
         if from < 19 { repairs.append(.healthProjections) }
+        if from < 42 { repairs.append(.whoop4StandInBeats) }
         return repairs
     }
 

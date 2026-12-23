@@ -348,9 +348,18 @@ public func extractHistoricalStreams(_ parsed: [ParsedFrame],
                 // interval at the frame put ~1.5s of beats on 1s of clock. See RrBatchTimestamps.
                 let source = p["rr_source_channel"]?.intValue.flatMap(RRSourceChannel.init(rawValue:))
                     ?? (family == .whoop4 ? .whoop4Historical : nil)
-                for placed in RrBatchTimestamps.spread(frameTs: ts, rrMs: rrs) {
-                    out.rr.append(RRInterval(ts: placed.ts, rrMs: placed.rrMs, srcChannel: source,
-                                             transport: .whoopHistorical))
+                // A v24 record with a stand-in (#134) is spread over the list as the strap wrote it, so its real
+                // beats keep the second they were stored under before stand-ins were left out: a chunk the strap
+                // sends again after the update dedupes instead of storing them a second time one second off.
+                let asRead = p["rr_as_read"]?.intArrayValue
+                for placed in RrBatchTimestamps.spread(frameTs: ts, rrMs: asRead ?? rrs) {
+                    let interval = RRInterval(ts: placed.ts, rrMs: placed.rrMs, srcChannel: source,
+                                              transport: .whoopHistorical)
+                    if asRead != nil, Whoop4RRStandIn.valuesMs.contains(placed.rrMs) {
+                        out.rrStandIns.intervals.append(interval)
+                    } else {
+                        out.rr.append(interval)
+                    }
                 }
             }
             if let red = p["spo2_red"]?.intValue {

@@ -20,18 +20,17 @@ final class AnalysisRecipeTests: XCTestCase {
     }
 
     /// The tests above are written against `current`, so they stay green through a bump without ever
-    /// witnessing one. This one names AI-40 (walks priced from their moderate minutes only, Training Load plan
-    /// §9.7 Q69; the strap's own verdict on an evening block, #60) and requires every older stored recipe, AI-39 included (shipped in 13.0.0), to request that
-    /// migration.
+    /// witnessing one. This one names AI-42 (WHOOP 4.0 stand-in intervals are no beats, DX23876/noop#134)
+    /// and requires every older stored recipe, AI-40 (13.1.0) and AI-41 (test builds) included, to request that migration.
     ///
     /// It is deliberately a LITERAL pin. A future bump is supposed to make this line fail, because that
     /// failure is the prompt to answer "Analysis migration required: yes/no" for whatever the bump carries.
-    func testRecipeVersionIsFortyOneAndOlderInstallsMigrateToIt() {
-        XCTAssertEqual(AnalysisRecipe.currentVersion, 41,
+    func testRecipeVersionIsFortyTwoAndOlderInstallsMigrateToIt() {
+        XCTAssertEqual(AnalysisRecipe.currentVersion, 42,
                        "recipe version changed — answer 'Analysis migration required' for what moved")
-        for stored in [0, 8, 11, 15, 19, 20, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40] {
+        for stored in [0, 8, 11, 15, 19, 20, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41] {
             XCTAssertEqual(AnalysisRecipe.decision(storedVersion: stored),
-                           .migrate(from: stored, to: 41))
+                           .migrate(from: stored, to: 42))
         }
     }
 
@@ -130,11 +129,12 @@ final class AnalysisRecipeTests: XCTestCase {
     /// The repairs of stored inputs that older recipes shipped still run for a store that predates them;
     /// everything the other old recipes derived is part of the rebuild.
     func testOnlyStoresThatPredateTheInputRepairsOweThem() {
-        XCTAssertEqual(AnalysisRecipe.legacyRepairs(from: 0), [.workoutEnergy, .healthProjections])
-        XCTAssertEqual(AnalysisRecipe.legacyRepairs(from: 14), [.workoutEnergy, .healthProjections])
-        XCTAssertEqual(AnalysisRecipe.legacyRepairs(from: 15), [.healthProjections])
-        XCTAssertEqual(AnalysisRecipe.legacyRepairs(from: 19), [])
-        XCTAssertEqual(AnalysisRecipe.legacyRepairs(from: 30), [])
+        XCTAssertEqual(AnalysisRecipe.legacyRepairs(from: 0), [.workoutEnergy, .healthProjections, .whoop4StandInBeats])
+        XCTAssertEqual(AnalysisRecipe.legacyRepairs(from: 14), [.workoutEnergy, .healthProjections, .whoop4StandInBeats])
+        XCTAssertEqual(AnalysisRecipe.legacyRepairs(from: 15), [.healthProjections, .whoop4StandInBeats])
+        XCTAssertEqual(AnalysisRecipe.legacyRepairs(from: 19), [.whoop4StandInBeats])
+        XCTAssertEqual(AnalysisRecipe.legacyRepairs(from: 41), [.whoop4StandInBeats])
+        XCTAssertEqual(AnalysisRecipe.legacyRepairs(from: 42), [])
     }
 
     /// The daily step reaches the oldest day with raw strap data, never fewer than the standard window.

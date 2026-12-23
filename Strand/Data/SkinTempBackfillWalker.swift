@@ -97,7 +97,6 @@ actor SkinTempBackfillWalker {
                 store: store, devices: regDevices, activeId: activeId,
                 registry: registry, fallbackDeviceId: MetricResolver.whoopSource)
 
-            let family = DailyAnalysis.skinTempFamily(forOwner: owner, devices: regDevices)
             let tolerance = DailyAnalysis.skinTempWornToleranceSec(forOwner: owner, devices: regDevices)
 
             // Read the raw streams for this night's window — same limits the scoring pass uses.
@@ -108,6 +107,7 @@ actor SkinTempBackfillWalker {
                 noRawData.append(candidate.day)
                 continue
             }
+            let family = DailyAnalysis.skinTempFamily(forOwner: owner, devices: regDevices, samples: skin)
             let hr = (try? await store.hrSamples(
                 deviceId: owner, from: candidate.from, to: candidate.to,
                 limit: StreamReadCap.hr)) ?? []
