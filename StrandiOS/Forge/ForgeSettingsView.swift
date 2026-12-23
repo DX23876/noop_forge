@@ -42,7 +42,7 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(profile.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                                      ? String(localized: "Your profile") : profile.name)
-                                    .font(.system(.body, weight: .medium)).foregroundStyle(ForgeColor.text)
+                                    .font(ForgeFont.text(.body, .medium)).foregroundStyle(ForgeColor.text)
                                 Text(SettingsPage.profile.subtitle)
                                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                                     .lineLimit(2)
@@ -135,7 +135,7 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                 Text("Search").lineLimit(1)
                 Spacer(minLength: 0)
             }
-            .font(.system(.body))
+            .font(ForgeFont.text(.body))
             .foregroundStyle(ForgeColor.secondary)
             .padding(.horizontal, NoopMetrics.space4)
             .frame(minHeight: NoopMetrics.controlHeight)
@@ -198,7 +198,7 @@ struct ForgeHubRowLabel: View {
                 SettingsTile(icon: icon)
                 VStack(alignment: .leading, spacing: 2) {
                     title
-                        .font(.system(.body))
+                        .font(ForgeFont.text(.body))
                         .foregroundStyle(ForgeColor.text)
                         .multilineTextAlignment(.leading)
                     subtitle
@@ -239,7 +239,7 @@ private struct ForgeStrapRow: View {
         HStack(spacing: SettingsListMetrics.gap) {
             SettingsTile(icon: SettingsPage.strap.menuIcon)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Strap").font(.system(.body, weight: .medium)).foregroundStyle(ForgeColor.text)
+                Text("Strap").font(ForgeFont.text(.body, .medium)).foregroundStyle(ForgeColor.text)
                 Text(StrapBatteryCopy.summary(status)).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
             }
             Spacer(minLength: 8)

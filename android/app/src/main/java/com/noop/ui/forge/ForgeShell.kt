@@ -172,8 +172,9 @@ private fun ForgeTabBar(current: ForgeTab, onSelect: (ForgeTab) -> Unit, modifie
     val tabs = ForgeDesign.tabs(ForgeDesign.preview, com.noop.ui.BottomBarStyleStore.coachEnabled)
     Row(modifier.widthIn(max = 480.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
     ForgeCard(Modifier.weight(1f)
-                  .shadow(18.dp, RoundedCornerShape(32.dp), ambientColor = Color.Black.copy(alpha = 0.16f),
-                          spotColor = Color.Black.copy(alpha = 0.26f))
+                  .shadow(18.dp, RoundedCornerShape(32.dp),
+                          ambientColor = Color.Black.copy(alpha = 0.16f),  // theme-ok: drop shadow
+                          spotColor = Color.Black.copy(alpha = 0.26f))  // theme-ok: drop shadow
                   .border(BorderStroke(0.5.dp, Color.Black.copy(alpha = 0.10f)), RoundedCornerShape(32.dp)), radius = 32.dp,
               fill = Forge.colors.surface, contentPadding = 6.dp) {
         Row(Modifier.fillMaxWidth().height(58.dp), horizontalArrangement = Arrangement.SpaceEvenly,
@@ -208,7 +209,7 @@ internal fun forgeTabTint(tab: ForgeTab): Color {
     if (ForgeColorProfile.current != ForgeColorProfile.Colorful) return colors.accent
     fun dyn(light: Long, dark: Long) = Color(if (colors.dark) dark else light)
     return when (tab) {
-        ForgeTab.Today -> dyn(0xFF007AFF, 0xFF0A84FF)
+        ForgeTab.Today -> ForgeTokens.Color.systemBlue.resolve()
         ForgeTab.Training -> ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
         ForgeTab.Sleep -> dyn(0xFF5856D6, 0xFF7D7AFF)
         ForgeTab.Health -> dyn(0xFF13896B, 0xFF3DDC97)

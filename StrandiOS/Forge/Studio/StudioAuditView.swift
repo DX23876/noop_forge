@@ -126,7 +126,7 @@ struct StudioAuditView: View {
                                 .frame(width: proxy.size.width * CGFloat(m) / CGFloat(total))
                         }
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.s, style: .continuous))
                     Rectangle().fill(ForgeColor.text).frame(width: 2, height: 30)
                         .offset(x: proxy.size.width * floor - 1)
                 }
@@ -174,7 +174,7 @@ struct StudioAuditView: View {
                     .frame(height: 10)
                     .accessibilityValue(String(localized: "Aim \(range.lowerBound) to \(range.upperBound)"))
                     Text(count.formatted(.number.precision(.fractionLength(0...1))))
-                        .font(.system(.callout, weight: .semibold)).monospacedDigit()
+                        .font(ForgeFont.text(.callout, .semibold)).monospacedDigit()
                         .frame(width: 28, alignment: .trailing)
                 }
                 .accessibilityElement(children: .combine)
@@ -226,7 +226,7 @@ struct StudioAuditView: View {
                     ForEach(Array(gaps.enumerated()), id: \.offset) { _, hours in
                         VStack(spacing: 4) {
                             Text("\(hours) h")
-                                .font(.system(.title3, design: .rounded, weight: .semibold)).monospacedDigit()
+                                .font(ForgeFont.roundedText(.title3, .semibold)).monospacedDigit()
                                 .foregroundStyle(StudioAuditLogic.isShort(hours) ? ForgeColor.effort : ForgeColor.text)
                         }
                         .frame(maxWidth: .infinity)
@@ -250,7 +250,7 @@ struct StudioAuditView: View {
                     Image(systemName: StudioGoalText.symbol(goal)).foregroundStyle(StudioGoalText.tint(goal).color).frame(width: 22)
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
-                            Text(StudioGoalText.title(goal)).font(.system(.callout, weight: .semibold))
+                            Text(StudioGoalText.title(goal)).font(ForgeFont.text(.callout, .semibold))
                             Spacer()
                             Text(StudioGoalText.coverageWord(share)).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         }

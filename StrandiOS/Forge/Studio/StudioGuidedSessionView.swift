@@ -193,12 +193,12 @@ struct StudioGuidedSessionView: View {
         if let step = player.step {
             VStack(spacing: 10) {
                 Text(StudioGuidedText.title(step))
-                    .font(.system(.title2, design: .rounded, weight: .bold))
+                    .font(ForgeFont.roundedText(.title2, .bold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 16).padding(.vertical, 6)
-                    .background(StudioTileBackground(tint: tint, radius: 18))
+                    .background(StudioTileBackground(tint: tint, radius: ForgeRadius.tile))
                 Text(StudioGuidedText.big(player))
-                    .font(.system(size: 88, weight: .bold, design: .rounded))
+                    .font(ForgeFont.fixed(88, .bold, design: .rounded))
                     .monospacedDigit()
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
@@ -211,7 +211,7 @@ struct StudioGuidedSessionView: View {
                     .background { ring(progress(player)).id(player.current) }
                 if let line = StudioGuidedText.aim(step) {
                     Text(line)
-                        .font(.system(.title3, design: .rounded, weight: .semibold))
+                        .font(ForgeFont.roundedText(.title3, .semibold))
                         .monospacedDigit()
                         .foregroundStyle(.white)
                 }
@@ -274,7 +274,7 @@ struct StudioGuidedSessionView: View {
         HStack(spacing: 10) {
             Image(systemName: "heart.fill").foregroundStyle(ForgeColor.food)
             Text(bpm.map { "\($0)" } ?? "–")
-                .font(.system(.title2, design: .rounded, weight: .semibold))
+                .font(ForgeFont.roundedText(.title2, .semibold))
                 .monospacedDigit()
                 .foregroundStyle(.white)
             if let band {
@@ -309,7 +309,7 @@ struct StudioGuidedSessionView: View {
             .buttonBorderShape(.capsule)
             .tint(.white)
         }
-        .font(.system(.headline, design: .rounded, weight: .bold))
+        .font(ForgeFont.roundedText(.headline, .bold))
         .disabled(player.isFinished)
         .opacity(player.isFinished ? 0 : 1)
     }

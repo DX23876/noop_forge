@@ -244,7 +244,7 @@ struct ForgeVitalTilePicker: View {
             HStack(spacing: 12) {
                 Image(systemName: t.symbol).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.accent)
                     .frame(width: 36, height: 36).background(Circle().fill(ForgeColor.accent.opacity(ForgeOpacity.wash)))
-                Text(title(t)).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Text(title(t)).font(ForgeFont.text(.body, .semibold)).foregroundStyle(ForgeColor.text)
                 Spacer(minLength: 6)
                 Image(systemName: isPlaced ? "checkmark.circle.fill" : "plus.circle.fill").font(.title3)
                     .foregroundStyle(isPlaced ? ForgeColor.tertiary : ForgeColor.accent)

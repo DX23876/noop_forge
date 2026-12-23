@@ -42,7 +42,7 @@ struct StudioWeekCard: View {
                 Toggle(isOn: $availability.usesCalendar) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(String(localized: "Use my calendar"))
-                            .font(.system(.callout, weight: .semibold))
+                            .font(ForgeFont.text(.callout, .semibold))
                         Text(String(localized: "Only free times are read, never what is in your appointments."))
                             .font(ForgeFont.caption)
                             .foregroundStyle(ForgeColor.secondary)
@@ -78,14 +78,14 @@ struct StudioWeekCard: View {
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(StudioWeekdayText.name(weekday))
-                    .font(.system(.callout, weight: .semibold))
+                    .font(ForgeFont.text(.callout, .semibold))
                     .foregroundStyle(entry.minutes > 0 ? ForgeColor.text : ForgeColor.secondary)
                 Spacer()
                 // The chips below say the minutes; only a value off the chips (from an older plan) reads here, so the
                 // row never says the same thing twice.
                 if !Self.presets.contains(entry.minutes) {
                     Text(String(localized: "\(entry.minutes) min"))
-                        .font(.system(.callout))
+                        .font(ForgeFont.text(.callout))
                         .monospacedDigit()
                         .foregroundStyle(ForgeColor.secondary)
                 }
@@ -96,7 +96,7 @@ struct StudioWeekCard: View {
                         let picked = entry.minutes == minutes
                         // A training day's minutes in Training's orange, filled; a chosen rest day stays quiet, outlined.
                         Text(minutes == 0 ? String(localized: "Rest day") : "\(minutes)")
-                            .font(.system(.footnote, design: .rounded, weight: picked ? .bold : .regular))
+                            .font(ForgeFont.roundedText(.footnote, picked ? .bold : .regular))
                             .monospacedDigit()
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)

@@ -98,7 +98,7 @@ struct ForgeSleepDebtView: View {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Text(verbatim: ForgeTodayView.hoursMinutes(debt))
                             .font(ForgeFont.figure(46)).foregroundStyle(ForgeColor.text)
-                        Text("h").font(.system(.title3, weight: .medium)).foregroundStyle(ForgeColor.secondary)
+                        Text("h").font(ForgeFont.text(.title3, .medium)).foregroundStyle(ForgeColor.secondary)
                     }
                     Text("of sleep debt right now").font(ForgeFont.rowLabel)
                         .foregroundStyle(ForgeColor.restInk)
@@ -178,7 +178,7 @@ struct ForgeSleepDebtView: View {
                         AxisValueLabel {
                             if let h = value.as(Double.self) {
                                 Text(ForgeSleepView.durationText(h * 60))
-                                    .font(.system(.caption2)).foregroundStyle(ForgeColor.secondary)
+                                    .font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.secondary)
                             }
                         }
                     }

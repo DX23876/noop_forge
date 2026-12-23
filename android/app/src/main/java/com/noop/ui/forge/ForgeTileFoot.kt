@@ -70,7 +70,7 @@ internal fun ForgeTileFootView(foot: ForgeTileFoot, tint: Color, height: Dp) {
 
 /** The quiet track every bar lies on, iOS's `ForgeColor.fill`. */
 @Composable
-private fun trackColor(): Color = Color(0xFF767680).copy(alpha = if (Forge.colors.dark) 0.26f else 0.13f)
+private fun trackColor(): Color = Forge.colors.systemFill
 
 /** A flat bar filled to a share of its width. */
 @Composable

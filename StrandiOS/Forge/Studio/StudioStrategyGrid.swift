@@ -118,7 +118,7 @@ struct StudioStrategyGrid: View {
                             .foregroundStyle(chosen == candidate.strategy ? ForgeColor.trainingAccent
                                                                          : ForgeColor.tertiary)
                         Text(StudioStrategyText.name(candidate.strategy))
-                            .font(.system(.caption, design: .rounded, weight: .semibold))
+                            .font(ForgeFont.roundedText(.caption, .semibold))
                             .foregroundStyle(ForgeColor.text)
                             .multilineTextAlignment(.center)
                             .lineLimit(2)
@@ -144,7 +144,7 @@ struct StudioStrategyGrid: View {
                     .foregroundStyle(StudioGoalText.tint(goal).color)
                     .frame(width: 16)
                 Text(StudioGoalText.title(goal))
-                    .font(.system(.caption))
+                    .font(ForgeFont.text(.caption))
                     .foregroundStyle(ForgeColor.text)
                     .lineLimit(3)
             }
@@ -169,14 +169,14 @@ struct StudioStrategyGrid: View {
                     .foregroundStyle(ForgeColor.charge)
                     .frame(width: 16)
                 Text(String(localized: "AgeLess"))
-                    .font(.system(.caption))
+                    .font(ForgeFont.text(.caption))
                     .foregroundStyle(ForgeColor.text)
             }
             .frame(width: goalColumn, alignment: .leading)
             ForEach(candidates, id: \.strategy) { candidate in
                 let gain = ageLess[candidate.strategy]
                 Text(gain.map(StudioAgeLessText.cell) ?? "–")
-                    .font(.system(.caption2, weight: chosen == candidate.strategy ? .semibold : .regular))
+                    .font(ForgeFont.text(.caption2, chosen == candidate.strategy ? .semibold : .regular))
                     .foregroundStyle(chosen == candidate.strategy ? ForgeColor.text : ForgeColor.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -195,7 +195,7 @@ struct StudioStrategyGrid: View {
             StudioMeterBar(value: coverage, tint: tint)
                 .opacity(chosen ? 1 : 0.5)
             Text(StudioGoalText.coverageWord(coverage))
-                .font(.system(.caption2, weight: chosen ? .semibold : .regular))
+                .font(ForgeFont.text(.caption2, chosen ? .semibold : .regular))
                 .foregroundStyle(chosen ? ForgeColor.text : ForgeColor.secondary)
         }
         .frame(maxWidth: .infinity)
@@ -205,22 +205,22 @@ struct StudioStrategyGrid: View {
     private var footer: some View {
         HStack(alignment: .top, spacing: 6) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(String(localized: "Per week")).font(.system(.caption2)).foregroundStyle(ForgeColor.secondary)
+                Text(String(localized: "Per week")).font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.secondary)
             }
             .frame(width: goalColumn, alignment: .leading)
             ForEach(candidates, id: \.strategy) { candidate in
                 VStack(spacing: 4) {
                     Text(hours(candidate.weeklyMinutes))
-                        .font(.system(.title2, design: .rounded, weight: .bold))
+                        .font(ForgeFont.roundedText(.title2, .bold))
                         .monospacedDigit()
                         .foregroundStyle(ForgeColor.text)
                         .contentTransition(.numericText())
                     Text(String(localized: "\(sessionCount(candidate)) sessions"))
-                        .font(.system(.caption2))
+                        .font(ForgeFont.text(.caption2))
                         .foregroundStyle(ForgeColor.secondary)
                     if let lessFor = givesUp(candidate) {
                         Text(lessFor)
-                            .font(.system(.caption2))
+                            .font(ForgeFont.text(.caption2))
                             .foregroundStyle(ForgeColor.secondary)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)

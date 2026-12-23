@@ -249,18 +249,18 @@ struct ForgeShareRing: View {
                         .font(ForgeFont.figure(center == nil ? 22 : 18)).foregroundStyle(ForgeColor.text)
                         .lineLimit(1).minimumScaleFactor(0.6)
                         .padding(.horizontal, 6)
-                    Text(verbatim: center?.unit ?? "%").font(.system(.caption2, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                    Text(verbatim: center?.unit ?? "%").font(ForgeFont.text(.caption2, .semibold)).foregroundStyle(ForgeColor.secondary)
                 }
             }
             .frame(width: 74, height: 74)
-            Text(label).font(.system(.caption, weight: .semibold)).foregroundStyle(ForgeColor.text)
+            Text(label).font(ForgeFont.text(.caption, .semibold)).foregroundStyle(ForgeColor.text)
                 .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.85)
                 .fixedSize(horizontal: false, vertical: true)
             if let caption {
-                Text(caption).font(.system(.caption2))
+                Text(caption).font(ForgeFont.text(.caption2))
                     .foregroundStyle(below ? ForgeColor.effortInk : ForgeColor.secondary)
             } else if let typical {
-                Text("usual \(Int(typical.rounded()))").font(.system(.caption2))
+                Text("usual \(Int(typical.rounded()))").font(ForgeFont.text(.caption2))
                     .foregroundStyle(below ? ForgeColor.effortInk : ForgeColor.secondary)
             }
         }

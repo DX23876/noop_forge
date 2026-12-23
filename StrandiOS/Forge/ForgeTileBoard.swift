@@ -62,7 +62,7 @@ struct ForgeTileBoardView: View {
                     ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                         VStack(alignment: .leading, spacing: 8) {
                             Text(verbatim: row.title)
-                                .font(.system(.caption, design: .monospaced))
+                                .font(.system(.caption, design: .monospaced)) // theme-ok: monospaced
                                 .foregroundStyle(ForgeColor.tertiary)
                             ForEach(Array(row.widgets.enumerated()), id: \.offset) { _, widget in
                                 ForgeTodayWidgetView(widget: widget)

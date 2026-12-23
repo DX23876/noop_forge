@@ -28,12 +28,12 @@ struct ForgeProtoVerdict: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(headline)
-                .font(.system(size: 30, weight: .semibold, design: .rounded))
+                .font(ForgeFont.fixed(30, .semibold, design: .rounded))
                 .foregroundStyle(ForgeColor.text)
                 .fixedSize(horizontal: false, vertical: true)
                 .shadow(color: halo, radius: 12)
             Text(line)
-                .font(.system(.body, design: .rounded, weight: .medium))
+                .font(ForgeFont.roundedText(.body, .medium))
                 .foregroundStyle(ForgeColor.text.opacity(0.82))
                 .fixedSize(horizontal: false, vertical: true)
                 .shadow(color: halo, radius: 8)
@@ -84,7 +84,7 @@ struct ForgeProtoMeasures: View {
         VStack(alignment: .leading, spacing: 16) {
             if let lead { leadCard(lead) }
             VStack(alignment: .leading, spacing: 8) {
-                Text("Your body today").font(.system(.title3, design: .rounded, weight: .semibold))
+                Text("Your body today").font(ForgeFont.roundedText(.title3, .semibold))
                     .foregroundStyle(ForgeColor.text).padding(.horizontal, 4)
                 ForgeGroup {
                     let rows = all.filter { $0.key != lead?.key }
@@ -121,11 +121,11 @@ struct ForgeProtoMeasures: View {
                     Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.tertiary)
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(r.label).font(.system(.title3, design: .rounded, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text(r.label).font(ForgeFont.roundedText(.title3, .semibold)).foregroundStyle(ForgeColor.text)
                     Spacer()
-                    Text(r.value.map(r.format) ?? "–").font(.system(size: 40, weight: .semibold, design: .rounded))
+                    Text(r.value.map(r.format) ?? "–").font(ForgeFont.fixed(40, .semibold, design: .rounded))
                         .foregroundStyle(ForgeColor.text).monospacedDigit()
-                    Text(r.unit).font(.system(.body, design: .rounded)).foregroundStyle(ForgeColor.secondary)
+                    Text(r.unit).font(ForgeFont.roundedText(.body)).foregroundStyle(ForgeColor.secondary)
                 }
                 if let s = r.sparkline, s.count > 2 {
                     ForgeProtoLine(values: Array(s.suffix(21)), tint: r.metricColor)
@@ -149,11 +149,11 @@ struct ForgeProtoMeasures: View {
     private func plainRow(label: String, dot: Color, value: String, unit: String, state: String, attention: Bool) -> some View {
         HStack(alignment: .center, spacing: 12) {
             Circle().fill(dot).frame(width: 8, height: 8).accessibilityHidden(true)
-            Text(label).font(.system(.body)).foregroundStyle(ForgeColor.text)
+            Text(label).font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text)
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 1) {
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(value).font(.system(.body, design: .rounded, weight: .semibold)).monospacedDigit()
+                    Text(value).font(ForgeFont.roundedText(.body, .semibold)).monospacedDigit()
                         .foregroundStyle(ForgeColor.text)
                     if !unit.isEmpty { Text(unit).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary) }
                 }
@@ -240,16 +240,16 @@ struct ProtoCardValues: View {
         return HStack(alignment: .center, spacing: 12) {
             Circle().fill(r.metricColor).frame(width: 8, height: 8).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(r.label).font(.system(.subheadline, design: .rounded, weight: .semibold)).foregroundStyle(ForgeColor.text)
-                Text(Self.sentence(r)).font(.system(.footnote, design: .rounded))
+                Text(r.label).font(ForgeFont.roundedText(.subheadline, .semibold)).foregroundStyle(ForgeColor.text)
+                Text(Self.sentence(r)).font(ForgeFont.roundedText(.footnote))
                     .foregroundStyle(off ? ForgeColor.effortInk : ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(r.value.map(r.format) ?? "–").font(.system(size: 24, weight: .semibold, design: .rounded))
+                Text(r.value.map(r.format) ?? "–").font(ForgeFont.fixed(24, .semibold, design: .rounded))
                     .monospacedDigit().foregroundStyle(ForgeColor.text)
-                Text(r.unit).font(.system(.caption, design: .rounded)).foregroundStyle(ForgeColor.secondary)
+                Text(r.unit).font(ForgeFont.roundedText(.caption)).foregroundStyle(ForgeColor.secondary)
             }
         }
         .padding(.vertical, 11)

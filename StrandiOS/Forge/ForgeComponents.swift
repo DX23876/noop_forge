@@ -106,7 +106,7 @@ struct ForgeRow: View {
             if let value {
                 VStack(alignment: .trailing, spacing: 0) {
                     Text(value).font(ForgeFont.figure(19)).foregroundStyle(ForgeColor.text)
-                    if let unit { Text(unit).font(.system(.caption2)).foregroundStyle(ForgeColor.secondary) }
+                    if let unit { Text(unit).font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.secondary) }
                 }
             }
             if showsChevron {
@@ -156,7 +156,7 @@ struct ForgeBadge: View {
 
     private func label(_ color: Color) -> some View {
         Text(text)
-            .font(.system(.caption, weight: .semibold))
+            .font(ForgeFont.text(.caption, .semibold))
             .foregroundStyle(color)
             .multilineTextAlignment(.leading)
     }
@@ -186,7 +186,7 @@ struct ForgeMetricTile: View {
         VStack(alignment: .leading, spacing: 6) {
             // Two lines before an ellipsis: a long German name ("Herzfrequenzvariabilität") read cut in a half-width
             // tile (design review 2026-11-28).
-            Text(label).font(.system(.footnote, weight: .medium)).foregroundStyle(ForgeColor.secondary)
+            Text(label).font(ForgeFont.text(.footnote, .medium)).foregroundStyle(ForgeColor.secondary)
                 .lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
             if phase == .loading {
                 LoadingBar(width: 64, height: 24).padding(.vertical, 5)
@@ -197,12 +197,12 @@ struct ForgeMetricTile: View {
                     Text(value ?? "–").font(ForgeFont.figure(22)).foregroundStyle(ForgeColor.text)
                         .lineLimit(1).minimumScaleFactor(0.6)
                     if value != nil {
-                        Text(unit).font(.system(.footnote, weight: .medium)).foregroundStyle(ForgeColor.secondary)
+                        Text(unit).font(ForgeFont.text(.footnote, .medium)).foregroundStyle(ForgeColor.secondary)
                     }
                 }
             }
             if let note {
-                Text(note).font(.system(.caption)).foregroundStyle(ForgeColor.tertiary)
+                Text(note).font(ForgeFont.text(.caption)).foregroundStyle(ForgeColor.tertiary)
                     .lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
             }
             if let bars, bars.contains(where: { $0 > 0 }) {
@@ -231,7 +231,7 @@ struct ForgeMetricTile: View {
             if let axisLabels, value != nil, (bars != nil || (trend?.count ?? 0) > 1) {
                 HStack(spacing: 0) {
                     ForEach(Array(axisLabels.enumerated()), id: \.offset) { _, label in
-                        Text(label).font(.system(.caption2)).foregroundStyle(ForgeColor.tertiary)
+                        Text(label).font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.tertiary)
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -253,8 +253,8 @@ struct ForgeTabHero<Accessory: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(overline).font(.system(.subheadline, weight: .medium)).foregroundStyle(ForgeColor.secondary)
-            Text(headline).font(.system(.title2, weight: .bold)).foregroundStyle(ForgeColor.text)
+            Text(overline).font(ForgeFont.text(.subheadline, .medium)).foregroundStyle(ForgeColor.secondary)
+            Text(headline).font(ForgeFont.text(.title2, .bold)).foregroundStyle(ForgeColor.text)
                 .fixedSize(horizontal: false, vertical: true)
             accessory()
         }

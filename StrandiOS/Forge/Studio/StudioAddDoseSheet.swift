@@ -28,7 +28,7 @@ struct ForgeAgeLessPlanButton: View {
             if let component, active != nil {
                 Button { open = true } label: {
                     Label(String(localized: "Into my plan"), systemImage: "calendar.badge.plus")
-                        .font(.system(.footnote, weight: .semibold))
+                        .font(ForgeFont.text(.footnote, .semibold))
                         .foregroundStyle(ForgeColor.chargeInk).padding(.horizontal, 10).frame(minHeight: 30)
                         .background(Capsule().fill(ForgeColor.charge.opacity(ForgeOpacity.wash)))
                         .tapArea(7)
@@ -44,7 +44,7 @@ struct ForgeAgeLessPlanButton: View {
                     Task { await studio.load(repo: repo); building = true }
                 } label: {
                     Label(String(localized: "Plan it in the Studio"), systemImage: "calendar.badge.plus")
-                        .font(.system(.footnote, weight: .semibold))
+                        .font(ForgeFont.text(.footnote, .semibold))
                         .foregroundStyle(ForgeColor.chargeInk).padding(.horizontal, 10).frame(minHeight: 30)
                         .background(Capsule().fill(ForgeColor.charge.opacity(ForgeOpacity.wash)))
                         .tapArea(7)
@@ -223,7 +223,7 @@ struct StudioWeightCard: View {
             }
             if snapshot.goal == nil {
                 Button(String(localized: "Set a target weight")) { settingTarget = true }
-                    .font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.chargeInk)
+                    .font(ForgeFont.text(.callout, .semibold)).foregroundStyle(ForgeColor.chargeInk)
                     .frame(minHeight: 44)
             }
             ForEach(pictureLines + lines, id: \.self) { line in

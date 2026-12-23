@@ -180,7 +180,7 @@ struct FoodProductEditSheet: View {
 
     private func labelled<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         HStack(spacing: 12) {
-            Text(title).font(.system(.callout)).foregroundStyle(ForgeColor.text)
+            Text(title).font(ForgeFont.text(.callout)).foregroundStyle(ForgeColor.text)
             content()
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
@@ -197,7 +197,7 @@ struct FoodProductEditSheet: View {
         ForgeGroup {
             Toggle(isOn: $restateEntries) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Correct what is logged").font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text("Correct what is logged").font(ForgeFont.text(.callout, .semibold)).foregroundStyle(ForgeColor.text)
                     Text("\(recent.count) entries from the last 14 days follow the corrected values. Their amounts and times stay.")
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 }
@@ -313,7 +313,7 @@ struct FoodEditField: View {
     var body: some View {
         HStack(spacing: 12) {
             FoodNutrientBadge(nutrient: nutrient)
-            Text(FoodText.nutrient(nutrient)).font(.system(.callout)).foregroundStyle(ForgeColor.text).lineLimit(2)
+            Text(FoodText.nutrient(nutrient)).font(ForgeFont.text(.callout)).foregroundStyle(ForgeColor.text).lineLimit(2)
             Spacer(minLength: 8)
             TextField("–", value: $value, format: .number.precision(.fractionLength(0...2)))
                 .keyboardType(.decimalPad)

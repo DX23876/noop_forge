@@ -73,7 +73,7 @@ struct ForgeCoachWhySheet: View {
                             FlowRows(spacing: 6) {
                                 ForEach(readList, id: \.self) { item in
                                     Text(item)
-                                        .font(.system(.footnote, weight: .medium))
+                                        .font(ForgeFont.text(.footnote, .medium))
                                         .foregroundStyle(ForgeColor.text)
                                         .padding(.horizontal, 10).padding(.vertical, 4)
                                         .background(Capsule().fill(ForgeColor.fill))
@@ -92,14 +92,14 @@ struct ForgeCoachWhySheet: View {
                                 case .evening: Text("Evening recap")
                                 }
                             }
-                            .font(.system(.callout, weight: .semibold))
+                            .font(ForgeFont.text(.callout, .semibold))
                         }
                         .tint(ForgeColor.accent)
                         .forgeCard(radius: ForgeRadius.card, padding: 16)
                     }
                     Button(action: onCoachSettings) {
                         Label("Coach settings, memory and usage", systemImage: "slider.horizontal.3")
-                            .font(.system(.callout, weight: .semibold))
+                            .font(ForgeFont.text(.callout, .semibold))
                             .foregroundStyle(ForgeColor.accent)
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .background(Capsule().fill(ForgeColor.fill))

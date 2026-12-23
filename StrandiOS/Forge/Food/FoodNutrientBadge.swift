@@ -13,7 +13,7 @@ struct FoodNutrientBadge: View {
         Group {
             switch Self.mark(nutrient) {
             case .symbol(let name): Image(systemName: name).font(.footnote).bold()
-            case .letters(let text): Text(text).font(.system(.caption, design: .rounded)).bold()
+            case .letters(let text): Text(text).font(ForgeFont.roundedText(.caption)).bold()
             }
         }
         .foregroundStyle(tint)

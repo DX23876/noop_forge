@@ -14,7 +14,7 @@ struct RaceFormView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(page.title).font(.system(.title, design: .rounded, weight: .bold)).foregroundStyle(ForgeColor.text)
+                Text(page.title).font(ForgeFont.roundedText(.title, .bold)).foregroundStyle(ForgeColor.text)
                     .accessibilityAddTraits(.isHeader)
                 if let lead = page.lead { Text(lead).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary) }
             }
@@ -224,7 +224,7 @@ struct RacePreviewStrip: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
-            Text(value).font(.system(.headline, design: .rounded, weight: .bold)).monospacedDigit()
+            Text(value).font(ForgeFont.roundedText(.headline, .bold)).monospacedDigit()
                 .foregroundStyle(ForgeColor.text).multilineTextAlignment(.trailing)
                 .contentTransition(.numericText())
         }
@@ -252,7 +252,7 @@ struct RaceStepBar: View {
                 .accessibilityLabel(Text(String(localized: "Back")))
             }
             Button(action: onNext) {
-                Text(title).font(.system(.headline, design: .rounded, weight: .bold)).foregroundStyle(ForgeColor.onTrainingAccent)
+                Text(title).font(ForgeFont.roundedText(.headline, .bold)).foregroundStyle(ForgeColor.onTrainingAccent)
                     .frame(maxWidth: .infinity, minHeight: 50).background(Capsule().fill(ForgeColor.trainingAccent))
                     .contentShape(Capsule())
             }

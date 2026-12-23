@@ -251,7 +251,7 @@ struct SleepTrendChart: View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             if let p = picked {
                 Text(metric.format(p.value))
-                    .font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(metric.tint)
+                    .font(ForgeFont.roundedText(.title2, .bold)).foregroundStyle(metric.tint)
                 Text(metric.unit).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 Spacer()
                 Text(weekly
@@ -260,7 +260,7 @@ struct SleepTrendChart: View {
                     .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
             } else if let last = s.nightly.last {
                 Text(metric.format(last.value))
-                    .font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(metric.tint)
+                    .font(ForgeFont.roundedText(.title2, .bold)).foregroundStyle(metric.tint)
                 Text(metric.unit).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 Spacer()
                 if metric == .hours {

@@ -111,7 +111,7 @@ struct ForgeLogSheet: View {
                                         .font(.system(.subheadline, weight: .semibold))
                                         .foregroundStyle(ForgeColor.accent)
                                     Text(verbatim: stack.name)
-                                        .font(.system(.callout, weight: .medium))
+                                        .font(ForgeFont.text(.callout, .medium))
                                         .foregroundStyle(ForgeColor.text)
                                 }
                                 .padding(.horizontal, 14)
@@ -139,7 +139,7 @@ struct ForgeLogSheet: View {
                                 // Every label keeps a two-line box, so a label that wraps
                                 // ("Health records") does not push its row out of line with the others.
                                 Text(item.title)
-                                    .font(.system(.caption, weight: .medium))
+                                    .font(ForgeFont.text(.caption, .medium))
                                     .foregroundStyle(ForgeColor.text)
                                     .multilineTextAlignment(.center)
                                     .lineLimit(2, reservesSpace: true)
@@ -196,7 +196,7 @@ struct ForgeLogSheet: View {
                     .frame(width: 40, height: 40)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Log again").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                    Text(item.title).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text(item.title).font(ForgeFont.text(.body, .semibold)).foregroundStyle(ForgeColor.text)
                 }
                 Spacer(minLength: 8)
                 Image(systemName: "arrow.clockwise").foregroundStyle(ForgeColor.tertiary)
@@ -222,7 +222,7 @@ struct ForgeLogSheet: View {
                     .formatted(.measurement(width: .abbreviated, usage: .asProvided,
                                             numberFormatStyle: .number.precision(.fractionLength(1)))
                         .locale(AppLanguage.activeLocale)))
-                    .font(.system(.body, weight: .semibold)).monospacedDigit().foregroundStyle(ForgeColor.text)
+                    .font(ForgeFont.text(.body, .semibold)).monospacedDigit().foregroundStyle(ForgeColor.text)
                     .contentTransition(.numericText())
             }
             Spacer(minLength: 8)

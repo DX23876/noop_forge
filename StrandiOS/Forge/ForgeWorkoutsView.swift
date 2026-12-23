@@ -193,7 +193,7 @@ struct ForgeWorkoutsView: View {
                         ForEach(0..<7, id: \.self) { d in
                             let day = cal.date(byAdding: .day, value: w * 7 + d, to: first) ?? first
                             let v = load[day] ?? 0
-                            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            RoundedRectangle(cornerRadius: ForgeRadius.xs, style: .continuous)
                                 .fill(day > today ? Color.clear
                                       : v > 0 ? Self.heat(v / top) : ForgeColor.fill)
                                 .aspectRatio(1, contentMode: .fit)
@@ -268,7 +268,7 @@ struct ForgeWorkoutsView: View {
                 .frame(width: 28, height: 28)
             VStack(alignment: .leading, spacing: 1) {
                 Text(Repository.sessionName(row, titles: repo.sessionTitles))
-                    .font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text).lineLimit(2)
+                    .font(ForgeFont.text(.callout, .semibold)).foregroundStyle(ForgeColor.text).lineLimit(2)
                 Text(parts.joined(separator: " · ")).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(2)
             }
             Spacer(minLength: 8)
@@ -276,7 +276,7 @@ struct ForgeWorkoutsView: View {
                 VStack(alignment: .trailing, spacing: 0) {
                     Text(ForgeToday.effortText(strain, scale: effortScale)).font(ForgeFont.figure(19))
                         .foregroundStyle(ForgeColor.effortInk)
-                    Text(DomainTheme.effort.productName).font(.system(.caption2)).foregroundStyle(ForgeColor.secondary)
+                    Text(DomainTheme.effort.productName).font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.secondary)
                 }
             }
         }
@@ -294,7 +294,7 @@ private struct ForgeWorkoutActionChip: View {
 
     var body: some View {
         Label(title, systemImage: symbol)
-            .font(.system(.subheadline, weight: .semibold))
+            .font(ForgeFont.text(.subheadline, .semibold))
             .foregroundStyle(prominent ? ForgeColor.onTrainingAccent : ForgeColor.text)
             .lineLimit(1).minimumScaleFactor(0.8)
             .padding(.horizontal, 14)

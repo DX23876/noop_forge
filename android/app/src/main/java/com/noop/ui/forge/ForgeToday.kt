@@ -734,7 +734,7 @@ private fun BoxScope.ForgePinnedScores(scores: List<Double?>?, visible: Boolean,
                 drawRect(colors.canvas)
                 if (scene != null) with(scene) { drawScene(origin) }
                 val solid = ((size.height - fade.toPx()) / size.height).coerceIn(0f, 1f)
-                drawRect(Brush.verticalGradient(0f to Color.Black, solid to Color.Black, 1f to Color.Transparent),
+                drawRect(Brush.verticalGradient(0f to Color.Black, solid to Color.Black, 1f to Color.Transparent),  // theme-ok: alpha mask, not a drawn colour
                          blendMode = BlendMode.DstIn)
             }
             .statusBarsPadding().padding(top = 6.dp, bottom = fade),
@@ -769,7 +769,7 @@ private fun NewDesignHeader(date: LocalDate, isToday: Boolean, backfilling: Bool
                             viewModel: AppViewModel, onBattery: () -> Unit, unreadUpdates: Int = 0,
                             onUpdates: () -> Unit = {}, onDate: (() -> Unit)? = null) {
     val locale = Locale.getDefault()
-    val sceneShadow = if (Forge.sceneInk.dark) Shadow(Color.Black.copy(alpha = 0.55f), Offset(0f, 1f), 8f) else null
+    val sceneShadow = if (Forge.sceneInk.dark) Shadow(Color.Black.copy(alpha = 0.55f), Offset(0f, 1f), 8f) else null  // theme-ok: drop shadow
     Column(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space4)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             // The title, and under it the date with the wearer's status (owner 2026-11-28), as iOS's `showsStatus`.
@@ -812,7 +812,7 @@ private fun Header(date: LocalDate, isToday: Boolean, backfilling: Boolean, onPr
     val locale = Locale.getDefault()
     // The iOS header row: the title and its date on the left, the wordmark centred on the same line. Over a dark
     // scene a soft shadow keeps the light ink readable where it crosses the moon or a bright cloud.
-    val sceneShadow = if (Forge.sceneInk.dark) Shadow(Color.Black.copy(alpha = 0.55f), Offset(0f, 1f), 8f) else null
+    val sceneShadow = if (Forge.sceneInk.dark) Shadow(Color.Black.copy(alpha = 0.55f), Offset(0f, 1f), 8f) else null  // theme-ok: drop shadow
     Box(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space8)) {
         Column(Modifier.fillMaxWidth(0.34f)) {
             Text(

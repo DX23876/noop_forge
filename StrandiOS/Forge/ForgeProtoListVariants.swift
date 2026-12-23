@@ -70,7 +70,7 @@ struct ProtoTodayWhoopLike: View {
             }
             HStack(spacing: 14) {
                 Image(systemName: "chevron.left").font(.system(size: 13, weight: .bold)).foregroundStyle(grey)
-                Text("TODAY").font(.system(size: 15, weight: .bold)).tracking(1.2).foregroundStyle(.white)
+                Text("TODAY").font(ForgeFont.fixed(15, .bold)).tracking(1.2).foregroundStyle(.white)
                 Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).foregroundStyle(grey.opacity(0.4))
             }
         }
@@ -101,10 +101,10 @@ struct ProtoTodayWhoopLike: View {
                 Circle().trim(from: 0, to: CGFloat((value ?? 0) / 100))
                     .stroke(tint, style: StrokeStyle(lineWidth: 7, lineCap: .round))
                     .rotationEffect(.degrees(-90))
-                Text(text ?? "–").font(.system(size: 24, weight: .bold)).monospacedDigit().foregroundStyle(.white)
+                Text(text ?? "–").font(ForgeFont.fixed(24, .bold)).monospacedDigit().foregroundStyle(.white)
             }
             .frame(width: 96, height: 96)
-            Text(label).font(.system(size: 12, weight: .bold)).tracking(1).foregroundStyle(grey)
+            Text(label).font(ForgeFont.fixed(12, .bold)).tracking(1).foregroundStyle(grey)
         }
         .frame(maxWidth: .infinity)
     }
@@ -113,14 +113,14 @@ struct ProtoTodayWhoopLike: View {
         Button(action: input.onCoach) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text("DAILY OUTLOOK").font(.system(size: 12, weight: .bold)).tracking(1).foregroundStyle(grey)
+                    Text("DAILY OUTLOOK").font(ForgeFont.fixed(12, .bold)).tracking(1).foregroundStyle(grey)
                     Spacer()
                     Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold)).foregroundStyle(grey)
                 }
-                Text(title).font(.system(size: 17, weight: .bold)).foregroundStyle(.white)
+                Text(title).font(ForgeFont.fixed(17, .bold)).foregroundStyle(.white)
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 if let r = input.adviceReason {
-                    Text(r).font(.system(size: 15)).foregroundStyle(grey).multilineTextAlignment(.leading).lineLimit(3)
+                    Text(r).font(ForgeFont.fixed(15)).foregroundStyle(grey).multilineTextAlignment(.leading).lineLimit(3)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -132,9 +132,9 @@ struct ProtoTodayWhoopLike: View {
 
     private func section(_ title: String, trailing: String? = nil) -> some View {
         HStack {
-            Text(title).font(.system(size: 13, weight: .bold)).tracking(1).foregroundStyle(.white)
+            Text(title).font(ForgeFont.fixed(13, .bold)).tracking(1).foregroundStyle(.white)
             Spacer()
-            if let trailing { Text(trailing).font(.system(size: 12, weight: .semibold)).tracking(0.5).foregroundStyle(grey) }
+            if let trailing { Text(trailing).font(ForgeFont.fixed(12, .semibold)).tracking(0.5).foregroundStyle(grey) }
         }
     }
 
@@ -150,7 +150,7 @@ struct ProtoTodayWhoopLike: View {
                          title: w.sport.uppercased(), start: w.start, end: w.end)
             }
             if input.sleeps.isEmpty && input.workouts.isEmpty {
-                Text("Nothing yet today").font(.system(size: 15)).foregroundStyle(grey)
+                Text("Nothing yet today").font(ForgeFont.fixed(15)).foregroundStyle(grey)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(16)
                     .background(card, in: RoundedRectangle(cornerRadius: ForgeRadius.button, style: .continuous))
             }
@@ -159,14 +159,14 @@ struct ProtoTodayWhoopLike: View {
 
     private func activity(tag: String, tint: Color, title: String, start: Date, end: Date) -> some View {
         HStack(spacing: 14) {
-            Text(tag).font(.system(size: 15, weight: .bold)).monospacedDigit().foregroundStyle(.black)
+            Text(tag).font(ForgeFont.fixed(15, .bold)).monospacedDigit().foregroundStyle(.black)
                 .frame(width: 58, height: 40)
-                .background(tint, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-            Text(title).font(.system(size: 15, weight: .bold)).tracking(0.6).foregroundStyle(.white).lineLimit(1)
+                .background(tint, in: RoundedRectangle(cornerRadius: ForgeRadius.s, style: .continuous))
+            Text(title).font(ForgeFont.fixed(15, .bold)).tracking(0.6).foregroundStyle(.white).lineLimit(1)
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
-                Text(start.formatted(date: .omitted, time: .shortened)).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
-                Text(end.formatted(date: .omitted, time: .shortened)).font(.system(size: 13)).foregroundStyle(grey)
+                Text(start.formatted(date: .omitted, time: .shortened)).font(ForgeFont.fixed(13, .semibold)).foregroundStyle(.white)
+                Text(end.formatted(date: .omitted, time: .shortened)).font(ForgeFont.fixed(13)).foregroundStyle(grey)
             }
         }
         .padding(12)
@@ -207,14 +207,14 @@ struct ProtoTodayWhoopLike: View {
 
     private func figure(_ label: String, value: String, unit: String, trend: ProtoTrend, format: (Double) -> String) -> some View {
         HStack {
-            Text(label).font(.system(size: 13, weight: .bold)).tracking(0.8).foregroundStyle(grey)
+            Text(label).font(ForgeFont.fixed(13, .bold)).tracking(0.8).foregroundStyle(grey)
             Spacer()
             if let a = trend.arrow { Image(systemName: a).font(.system(size: 9)).foregroundStyle(.white) }
             HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(value).font(.system(size: 20, weight: .bold)).monospacedDigit().foregroundStyle(.white)
-                if !unit.isEmpty { Text(unit).font(.system(size: 12, weight: .semibold)).foregroundStyle(grey) }
+                Text(value).font(ForgeFont.fixed(20, .bold)).monospacedDigit().foregroundStyle(.white)
+                if !unit.isEmpty { Text(unit).font(ForgeFont.fixed(12, .semibold)).foregroundStyle(grey) }
             }
-            Text(trend.average.map(format) ?? "–").font(.system(size: 15, weight: .semibold)).monospacedDigit()
+            Text(trend.average.map(format) ?? "–").font(ForgeFont.fixed(15, .semibold)).monospacedDigit()
                 .foregroundStyle(grey).frame(width: 64, alignment: .trailing)
         }
         .padding(.vertical, 14)
@@ -235,7 +235,7 @@ struct ProtoCardValuesMixed: View {
         VStack(spacing: 0) {
             HStack {
                 Spacer()
-                Text("Ø 30 days").font(.system(.caption, design: .rounded, weight: .medium)).foregroundStyle(ForgeColor.secondary)
+                Text("Ø 30 days").font(ForgeFont.roundedText(.caption, .medium)).foregroundStyle(ForgeColor.secondary)
                     .frame(width: 70, alignment: .trailing)
             }
             .padding(.bottom, 2)
@@ -267,20 +267,20 @@ struct ProtoCardValuesMixed: View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 10) {
                 Circle().fill(color).frame(width: 8, height: 8).accessibilityHidden(true)
-                Text(label).font(.system(.subheadline, design: .rounded, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Text(label).font(ForgeFont.roundedText(.subheadline, .semibold)).foregroundStyle(ForgeColor.text)
                 Spacer(minLength: 6)
                 if let a = trend.arrow {
                     Image(systemName: a).font(.system(size: 8)).foregroundStyle(sentence == nil ? ForgeColor.secondary : ForgeColor.effortInk)
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(value).font(.system(size: 22, weight: .semibold, design: .rounded)).monospacedDigit().foregroundStyle(ForgeColor.text)
-                    if !unit.isEmpty { Text(unit).font(.system(.caption, design: .rounded)).foregroundStyle(ForgeColor.secondary) }
+                    Text(value).font(ForgeFont.fixed(22, .semibold, design: .rounded)).monospacedDigit().foregroundStyle(ForgeColor.text)
+                    if !unit.isEmpty { Text(unit).font(ForgeFont.roundedText(.caption)).foregroundStyle(ForgeColor.secondary) }
                 }
-                Text(trend.average.map(format) ?? "–").font(.system(.subheadline, design: .rounded)).monospacedDigit()
+                Text(trend.average.map(format) ?? "–").font(ForgeFont.roundedText(.subheadline)).monospacedDigit()
                     .foregroundStyle(ForgeColor.secondary).frame(width: 70, alignment: .trailing)
             }
             if let sentence {
-                Text(sentence).font(.system(.footnote, design: .rounded)).foregroundStyle(ForgeColor.effortInk)
+                Text(sentence).font(ForgeFont.roundedText(.footnote)).foregroundStyle(ForgeColor.effortInk)
                     .padding(.leading, 18).fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -427,13 +427,13 @@ struct ProtoTodayForgeList: View {
     private var header: some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: title).font(.system(size: 30, weight: .semibold, design: .rounded)).foregroundStyle(pal.text)
+                Text(verbatim: title).font(ForgeFont.fixed(30, .semibold, design: .rounded)).foregroundStyle(pal.text)
                     .contentTransition(.opacity)
                 HStack(spacing: 2) {
                     pageButton("chevron.left", enabled: dayOffset > -6, label: "Previous day") { dayOffset -= 1 }
                     Text(Repository.logicalDay(dayDate).formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)
                         .locale(AppLanguage.activeLocale)))
-                        .font(.system(.subheadline, design: .rounded, weight: .medium)).foregroundStyle(pal.secondary)
+                        .font(ForgeFont.roundedText(.subheadline, .medium)).foregroundStyle(pal.secondary)
                     pageButton("chevron.right", enabled: dayOffset < 0, label: "Next day") { dayOffset += 1 }
                 }
                 .padding(.leading, -10)
@@ -493,16 +493,16 @@ struct ProtoTodayForgeList: View {
                     .stroke(tint, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                     .shadow(color: tint.opacity(pal.glow ? 0.8 : 0), radius: 6)
-                Text(text ?? "–").font(.system(size: 30, weight: .light, design: .rounded)).monospacedDigit()
+                Text(text ?? "–").font(ForgeFont.fixed(30, .light, design: .rounded)).monospacedDigit()
                     .foregroundStyle(pal.text).contentTransition(.numericText())
             }
             .frame(width: 86, height: 86)
             .padding(.bottom, 8)
             HStack(spacing: 3) {
-                Text(label).font(.system(.footnote, design: .rounded, weight: .medium)).foregroundStyle(pal.text)
+                Text(label).font(ForgeFont.roundedText(.footnote, .medium)).foregroundStyle(pal.text)
                 if route != nil { Image(systemName: "chevron.right").font(.system(size: 8, weight: .semibold)).foregroundStyle(pal.secondary) }
             }
-            Text(verbatim: word ?? " ").font(.system(.caption, design: .rounded)).foregroundStyle(pal.secondary)
+            Text(verbatim: word ?? " ").font(ForgeFont.roundedText(.caption)).foregroundStyle(pal.secondary)
                 .lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity)
@@ -517,7 +517,7 @@ struct ProtoTodayForgeList: View {
     // MARK: Sections
 
     private func sectionTitle(_ text: String) -> some View {
-        Text(verbatim: text).font(.system(.subheadline, design: .rounded, weight: .semibold)).foregroundStyle(pal.secondary)
+        Text(verbatim: text).font(ForgeFont.roundedText(.subheadline, .semibold)).foregroundStyle(pal.secondary)
             .padding(.leading, 4)
     }
 
@@ -539,11 +539,11 @@ struct ProtoTodayForgeList: View {
                     }
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Your day").font(.system(.caption, design: .rounded, weight: .semibold)).foregroundStyle(pal.label)
-                    Text(advice).font(.system(size: 17, weight: .semibold, design: .rounded)).foregroundStyle(pal.text)
+                    Text("Your day").font(ForgeFont.roundedText(.caption, .semibold)).foregroundStyle(pal.label)
+                    Text(advice).font(ForgeFont.fixed(17, .semibold, design: .rounded)).foregroundStyle(pal.text)
                         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                     if let r = input.adviceReason {
-                        Text(r).font(.system(.footnote, design: .rounded)).foregroundStyle(pal.secondary)
+                        Text(r).font(ForgeFont.roundedText(.footnote)).foregroundStyle(pal.secondary)
                             .multilineTextAlignment(.leading).lineLimit(3)
                     }
                 }
@@ -551,8 +551,8 @@ struct ProtoTodayForgeList: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(pal.card)
-            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(pal.text.opacity(0.08), lineWidth: 0.5))
+            .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.xl, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: ForgeRadius.xl, style: .continuous).strokeBorder(pal.text.opacity(0.08), lineWidth: 0.5))
         }
         .buttonStyle(.plain)
     }
@@ -636,14 +636,14 @@ struct ProtoTodayForgeList: View {
                     activity(item)
                 }
                 if items.isEmpty {
-                    Text(isToday ? "Nothing yet today" : "Nothing recorded").font(.system(.subheadline, design: .rounded))
+                    Text(isToday ? "Nothing yet today" : "Nothing recorded").font(ForgeFont.roundedText(.subheadline))
                         .foregroundStyle(pal.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 14)
                 }
             }
             .padding(.horizontal, 14)
-            .background(pal.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(pal.text.opacity(0.08), lineWidth: 0.5))
+            .background(pal.card, in: RoundedRectangle(cornerRadius: ForgeRadius.xl, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: ForgeRadius.xl, style: .continuous).strokeBorder(pal.text.opacity(0.08), lineWidth: 0.5))
         }
     }
 
@@ -661,11 +661,11 @@ struct ProtoTodayForgeList: View {
                 }
             }
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: item.title).font(.system(.subheadline, design: .rounded, weight: .medium)).foregroundStyle(pal.text).lineLimit(1)
-                if let times = item.times { Text(verbatim: times).font(.system(.caption, design: .rounded)).foregroundStyle(pal.secondary) }
+                Text(verbatim: item.title).font(ForgeFont.roundedText(.subheadline, .medium)).foregroundStyle(pal.text).lineLimit(1)
+                if let times = item.times { Text(verbatim: times).font(ForgeFont.roundedText(.caption)).foregroundStyle(pal.secondary) }
             }
             Spacer()
-            Text(verbatim: item.tag).font(.system(size: 16, weight: .medium, design: .rounded)).monospacedDigit().foregroundStyle(item.tint)
+            Text(verbatim: item.tag).font(ForgeFont.fixed(16, .medium, design: .rounded)).monospacedDigit().foregroundStyle(item.tint)
         }
         .padding(.vertical, 10)
     }
@@ -757,7 +757,7 @@ struct ProtoTodayForgeList: View {
                     Color.clear.frame(width: Col.unit, height: 1)
                     Text(verbatim: "Ø").frame(width: Col.usual, alignment: .trailing)
                 }
-                .font(.system(.caption, design: .rounded, weight: .medium))
+                .font(ForgeFont.roundedText(.caption, .medium))
                 .foregroundStyle(pal.secondary)
                 .padding(.top, 12)
                 ForEach(Array(rows.enumerated()), id: \.element.id) { i, f in
@@ -770,8 +770,8 @@ struct ProtoTodayForgeList: View {
                 }
             }
             .padding(.horizontal, 14)
-            .background(pal.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(pal.text.opacity(0.08), lineWidth: 0.5))
+            .background(pal.card, in: RoundedRectangle(cornerRadius: ForgeRadius.xl, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: ForgeRadius.xl, style: .continuous).strokeBorder(pal.text.opacity(0.08), lineWidth: 0.5))
         }
     }
 
@@ -786,24 +786,24 @@ struct ProtoTodayForgeList: View {
                         .frame(width: 34, height: 34).background(pal.dot(f.color).opacity(0.14), in: Circle())
                         .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
                         .accessibilityHidden(true)
-                    Text(verbatim: f.label).font(.system(.subheadline, design: .rounded, weight: .medium)).foregroundStyle(pal.text).lineLimit(1)
+                    Text(verbatim: f.label).font(ForgeFont.roundedText(.subheadline, .medium)).foregroundStyle(pal.text).lineLimit(1)
                 }
                 Spacer(minLength: 6)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     if let a = trend.arrow {
                         Image(systemName: a).font(.system(size: 8)).foregroundStyle(f.sentence == nil ? pal.secondary : pal.alert)
                     }
-                    Text(verbatim: f.value.map(f.format) ?? "–").font(.system(size: 19, weight: .medium, design: .rounded))
+                    Text(verbatim: f.value.map(f.format) ?? "–").font(ForgeFont.fixed(19, .medium, design: .rounded))
                         .monospacedDigit().foregroundStyle(pal.text)
                 }
                 .frame(width: Col.value, alignment: .trailing)
-                Text(verbatim: f.unit).font(.system(.caption, design: .rounded)).foregroundStyle(pal.secondary)
+                Text(verbatim: f.unit).font(ForgeFont.roundedText(.caption)).foregroundStyle(pal.secondary)
                     .padding(.leading, 4).frame(width: Col.unit, alignment: .leading)
-                Text(verbatim: trend.average.map(f.format) ?? "–").font(.system(.subheadline, design: .rounded)).monospacedDigit()
+                Text(verbatim: trend.average.map(f.format) ?? "–").font(ForgeFont.roundedText(.subheadline)).monospacedDigit()
                     .foregroundStyle(pal.secondary).frame(width: Col.usual, alignment: .trailing)
             }
             if let sentence = f.sentence {
-                Text(verbatim: sentence).font(.system(.caption, design: .rounded)).foregroundStyle(pal.alert)
+                Text(verbatim: sentence).font(ForgeFont.roundedText(.caption)).foregroundStyle(pal.alert)
                     .padding(.leading, 46).fixedSize(horizontal: false, vertical: true)
             }
         }

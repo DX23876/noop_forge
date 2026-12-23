@@ -90,7 +90,7 @@ struct StudioForecastChart: View {
                     .annotation(position: .top, alignment: .trailing, spacing: 4) {
                         HStack(spacing: 4) {
                             if let word = model.eventWord {
-                                Text(word).font(.system(.caption2, design: .rounded, weight: .semibold))
+                                Text(word).font(ForgeFont.roundedText(.caption2, .semibold))
                             }
                             Image(systemName: "flag.fill").font(.system(.caption2, weight: .bold))
                         }
@@ -111,7 +111,7 @@ struct StudioForecastChart: View {
                 AxisValueLabel {
                     if let y = value.as(Double.self) {
                         Text(StudioForecastChartModel.zoneName(y))
-                            .font(.system(.caption2, design: .rounded))
+                            .font(ForgeFont.roundedText(.caption2))
                             .foregroundStyle(ForgeColor.secondary)
                     }
                 }

@@ -71,7 +71,7 @@ struct ForgeEffortDetailView: View {
                                           return String(localized: "target \(t.low) to \(t.high)")
                                       })
                     if let line = ForgeToday.summary(effortStored: effortStored, charge: charge, scale: effortScale, target: target) {
-                        Text(line).font(.system(.body)).foregroundStyle(ForgeColor.text)
+                        Text(line).font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -185,7 +185,7 @@ struct ForgeRestDetailView: View {
                                       detail: rest.map { ForgeToday.restWord($0).lowercased(with: AppLanguage.activeLocale) })
                     if let m = model {
                         Text("\(ForgeTodayView.hoursMinutes(m.night.stages.asleep)) h asleep, \(m.night.onsetText) to \(m.night.wakeText)")
-                            .font(.system(.body)).foregroundStyle(ForgeColor.text)
+                            .font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text)
                             .multilineTextAlignment(.center)
                     }
                 }
@@ -293,7 +293,7 @@ struct ForgeEffortTargetBar: View {
             }
             .frame(height: 12)
             Text("Effort \(ForgeToday.effortText(effort, scale: scale)), target \(t.low) to \(t.high)")
-                .font(.system(.caption)).foregroundStyle(ForgeColor.secondary)
+                .font(ForgeFont.text(.caption)).foregroundStyle(ForgeColor.secondary)
         }
         .padding(12)
         .background(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(ForgeColor.fill))
@@ -373,7 +373,7 @@ struct ForgeDailyChart: View {
                             if bars {
                                 BarMark(x: .value("Day", "\(index)"), y: .value("Value", p.1), width: .ratio(0.62))
                                     .foregroundStyle(tint.opacity(index == points.count - 1 ? 1 : 0.6))
-                                    .cornerRadius(4)
+                                    .cornerRadius(ForgeRadius.xs)
                             } else {
                                 AreaMark(x: .value("Day", "\(index)"), y: .value("Value", p.1))
                                     .interpolationMethod(.linear)
@@ -395,7 +395,7 @@ struct ForgeDailyChart: View {
                     .chartYAxis {
                         AxisMarks(position: .trailing, values: Self.ticks(maxValue)) { _ in
                             AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5)).foregroundStyle(ForgeColor.separator)
-                            AxisValueLabel().font(.system(.caption2)).foregroundStyle(ForgeColor.tertiary)
+                            AxisValueLabel().font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.tertiary)
                         }
                     }
                     .chartXAxis {
@@ -403,7 +403,7 @@ struct ForgeDailyChart: View {
                             if let raw = value.as(String.self), let index = Int(raw),
                                let label = axisLabel(index) {
                                 AxisValueLabel {
-                                    Text(label).font(.system(.caption2))
+                                    Text(label).font(ForgeFont.text(.caption2))
                                         .foregroundStyle(index == points.count - 1 ? ForgeColor.text : ForgeColor.tertiary)
                                 }
                             }
@@ -500,7 +500,7 @@ struct ForgeScoreCaption: View {
     var body: some View {
         let verdict = detail.map { $0.prefix(1).uppercased(with: AppLanguage.activeLocale) + $0.dropFirst() }
         Text(verdict ?? name)
-            .font(.system(.title3, design: .rounded, weight: .semibold)).foregroundStyle(tint)
+            .font(ForgeFont.roundedText(.title3, .semibold)).foregroundStyle(tint)
             .legibleOnPhoto()
             .accessibilityLabel(Text(verbatim: verdict.map { "\(name), \($0)" } ?? name))
     }

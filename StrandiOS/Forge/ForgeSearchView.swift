@@ -93,7 +93,7 @@ struct ForgeSearchView: View {
                     .accessibilityLabel(Text("Clear search"))
             }
         }
-        .font(.system(.body))
+        .font(ForgeFont.text(.body))
         .padding(.horizontal, 12)
         .frame(minHeight: 44)
         .background(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(ForgeColor.fill))

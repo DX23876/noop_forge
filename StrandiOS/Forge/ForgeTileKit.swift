@@ -143,11 +143,11 @@ struct ForgeWeekStrip: View {
         HStack(spacing: 8) {
             ForEach(days) { day in
                 VStack(spacing: 6) {
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    RoundedRectangle(cornerRadius: ForgeRadius.s, style: .continuous)
                         .fill(fill(day.state))
                         .overlay {
                             if day.state == .planned {
-                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                RoundedRectangle(cornerRadius: ForgeRadius.s, style: .continuous)
                                     .strokeBorder(tint, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
                             }
                         }
@@ -258,7 +258,7 @@ struct ForgeStateChip: View {
     private var content: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             if let symbol { Image(systemName: symbol).font(.system(.caption2, weight: .bold)) }
-            Text(verbatim: text).font(.system(.caption, weight: .semibold)).multilineTextAlignment(.leading)
+            Text(verbatim: text).font(ForgeFont.text(.caption, .semibold)).multilineTextAlignment(.leading)
         }
         .foregroundStyle(tint)
         .padding(.horizontal, 8)

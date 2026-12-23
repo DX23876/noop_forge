@@ -182,7 +182,7 @@ struct StudioYourWeekCard: View {
         } else {
             Button(action: onClose) {
                 Text(String(localized: "Got it"))
-                    .font(.system(.callout, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 44)
+                    .font(ForgeFont.text(.callout, .semibold)).frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.bordered)
         }
@@ -199,13 +199,13 @@ struct StudioYourWeekCard: View {
     @ViewBuilder private func buttonPair(_ primary: String, _ take: @escaping () -> Void, _ secondary: String,
                                          _ keep: @escaping () -> Void) -> some View {
         Button(action: take) {
-            Text(primary).font(.system(.callout, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 44)
+            Text(primary).font(ForgeFont.text(.callout, .semibold)).frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(.borderedProminent)
         .tint(ForgeColor.trainingAccent)
         .modifier(StudioProminentText())
         Button(action: keep) {
-            Text(secondary).font(.system(.callout)).frame(maxWidth: .infinity, minHeight: 44)
+            Text(secondary).font(ForgeFont.text(.callout)).frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(.bordered)
     }
@@ -250,7 +250,7 @@ struct StudioWeekRing: View {
                         .accessibilityHidden(true)
                 }
                 Text(String(localized: "\(done) of \(planned)"))
-                    .font(.system(.headline, design: .rounded, weight: .bold))
+                    .font(ForgeFont.roundedText(.headline, .bold))
                     .monospacedDigit()
                     .foregroundStyle(ForgeColor.text)
                     .lineLimit(1)

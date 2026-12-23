@@ -621,8 +621,8 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                 .drawWithContent {
                     drawContent()
                     drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(
-                        0f to androidx.compose.ui.graphics.Color.Black, 0.4f to androidx.compose.ui.graphics.Color.Black,
-                        0.7f to androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.35f), 0.92f to androidx.compose.ui.graphics.Color.Transparent),
+                        0f to androidx.compose.ui.graphics.Color.Black, 0.4f to androidx.compose.ui.graphics.Color.Black,  // theme-ok: alpha mask, not a drawn colour
+                        0.7f to androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.35f), 0.92f to androidx.compose.ui.graphics.Color.Transparent),  // theme-ok: alpha mask, not a drawn colour
                         blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
                 })
         // Lazy (2026-12-19), as the iPhone's page: a scrolling Column composed every card at once, below the fold
@@ -953,7 +953,7 @@ private fun FoodHero(day: LocalDate, totals: Map<String, Double>, goals: CoreFoo
                             // Past a full turn a second lap in a deeper shade, as iOS `GlowRing(overflow:)` draws it.
                             val lap = (360 * min(1.0, max(0.0, share - 1))).toFloat()
                             if (lap > 0) {
-                                val deep = androidx.compose.ui.graphics.lerp(tint, androidx.compose.ui.graphics.Color.Black, 0.28f)
+                                val deep = androidx.compose.ui.graphics.lerp(tint, androidx.compose.ui.graphics.Color.Black, 0.28f)  // theme-ok: data colour
                                 drawArc(deep, -90f, lap, false, topLeft, box, style = Stroke(w, cap = StrokeCap.Round))
                             }
                         }

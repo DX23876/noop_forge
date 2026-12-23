@@ -83,7 +83,7 @@ struct ForgeFreeDaySleepCard: View {
                     let on = chosen.contains(day)
                     Button { stored = FreeDaySleep.stored(FreeDaySleep.toggled(day, in: chosen)) } label: {
                         Text(verbatim: Self.calendar.veryShortStandaloneWeekdaySymbols[day - 1])
-                            .font(.system(.caption, weight: .semibold))
+                            .font(ForgeFont.text(.caption, .semibold))
                             .foregroundStyle(on ? StrandPalette.forgeOnAccent : ForgeColor.secondary)
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .background(Circle().fill(on ? StrandPalette.forgeAccent : StrandPalette.surfaceInset))
@@ -133,7 +133,7 @@ private struct ForgeFreeDayBars: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(label).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                 Spacer(minLength: 8)
-                Text(FreeDaySleepText.range(from, to)).font(.system(.caption)).foregroundStyle(ForgeColor.secondary)
+                Text(FreeDaySleepText.range(from, to)).font(ForgeFont.text(.caption)).foregroundStyle(ForgeColor.secondary)
             }
             GeometryReader { geo in
                 ZStack(alignment: .topLeading) {
@@ -161,7 +161,7 @@ private struct ForgeFreeDayBars: View {
                 let x = geo.size.width * fraction(tick)
                 // The outer two labels stay inside the card, the rest sit centred under their line.
                 let left = i == 0 ? 0 : i == ticks.count - 1 ? geo.size.width - width : x - width / 2
-                Text(Self.hour(tick)).font(.system(.caption2)).foregroundStyle(ForgeColor.secondary)
+                Text(Self.hour(tick)).font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.secondary)
                     .lineLimit(1).minimumScaleFactor(0.7)
                     .frame(width: width, alignment: i == 0 ? .leading : i == ticks.count - 1 ? .trailing : .center)
                     .offset(x: left)

@@ -32,8 +32,8 @@ struct ForgeVitalBandsSection: View {
         let rows = shown
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Against your usual").font(.system(.subheadline, weight: .medium)).foregroundStyle(ForgeColor.secondary)
-                Text(head.title).font(.system(.title2, weight: .bold)).foregroundStyle(ForgeColor.text)
+                Text("Against your usual").font(ForgeFont.text(.subheadline, .medium)).foregroundStyle(ForgeColor.secondary)
+                Text(head.title).font(ForgeFont.text(.title2, .bold)).foregroundStyle(ForgeColor.text)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 if let detail = head.detail {
@@ -93,7 +93,7 @@ struct ForgeVitalBandRow: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(ForgeHealthView.plainLabel(reading))
-                    .font(isAlert ? .headline : .system(.subheadline, weight: .medium))
+                    .font(isAlert ? .headline : ForgeFont.text(.subheadline, .medium))
                     .foregroundStyle(isAlert ? ForgeColor.text : ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
@@ -102,7 +102,7 @@ struct ForgeVitalBandRow: View {
                 }
                 if let verdict {
                     Text(verbatim: verdict.word)
-                        .font(.system(.caption, weight: .semibold))
+                        .font(ForgeFont.text(.caption, .semibold))
                         .foregroundStyle(verdictInk(verdict.inside))
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(Capsule().fill(verdictInk(verdict.inside).opacity(0.14)))
@@ -113,7 +113,7 @@ struct ForgeVitalBandRow: View {
                 Text(verbatim: value.map(reading.format) ?? "–")
                     .font(ForgeFont.figure(30)).foregroundStyle(ForgeColor.text)
                     .lineLimit(1).minimumScaleFactor(0.7)
-                Text(verbatim: reading.unit).font(.system(.footnote, weight: .medium)).foregroundStyle(ForgeColor.secondary)
+                Text(verbatim: reading.unit).font(ForgeFont.text(.footnote, .medium)).foregroundStyle(ForgeColor.secondary)
                 Spacer(minLength: 8)
                 Text(verbatim: deviationText)
                     .font(ForgeFont.overDate)

@@ -165,10 +165,10 @@ struct ProtoTodayMood: View {
                 header
                 VStack(alignment: .leading, spacing: 8) {
                     Text(ProtoWords.headline(input.charge, loaded: input.loaded))
-                        .font(.system(size: 40, weight: .bold, design: .rounded)).foregroundStyle(.white)
+                        .font(ForgeFont.fixed(40, .bold, design: .rounded)).foregroundStyle(.white)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(ProtoWords.line(input.charge, loaded: input.loaded))
-                        .font(.system(.title3, design: .rounded)).foregroundStyle(.white.opacity(0.72))
+                        .font(ForgeFont.roundedText(.title3)).foregroundStyle(.white.opacity(0.72))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 input.rings.environment(\.colorScheme, .dark)
@@ -189,8 +189,8 @@ struct ProtoTodayMood: View {
     private var header: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Today").font(.system(.headline, design: .rounded)).foregroundStyle(.white)
-                Text(ProtoWords.date()).font(.system(.subheadline, design: .rounded)).foregroundStyle(.white.opacity(0.6))
+                Text("Today").font(ForgeFont.roundedText(.headline)).foregroundStyle(.white)
+                Text(ProtoWords.date()).font(ForgeFont.roundedText(.subheadline)).foregroundStyle(.white.opacity(0.6))
             }
             Spacer()
             input.add
@@ -202,12 +202,12 @@ struct ProtoTodayMood: View {
     private func focus(_ title: String) -> some View {
         Button(action: input.onCoach) {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Focus today").font(.system(.footnote, design: .rounded, weight: .semibold))
+                Text("Focus today").font(ForgeFont.roundedText(.footnote, .semibold))
                     .foregroundStyle(.white.opacity(0.55))
-                Text(title).font(.system(size: 24, weight: .semibold, design: .rounded)).foregroundStyle(.white)
+                Text(title).font(ForgeFont.fixed(24, .semibold, design: .rounded)).foregroundStyle(.white)
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 if let r = input.adviceReason {
-                    Text(r).font(.system(.body, design: .rounded)).foregroundStyle(.white.opacity(0.7))
+                    Text(r).font(ForgeFont.roundedText(.body)).foregroundStyle(.white.opacity(0.7))
                         .multilineTextAlignment(.leading).lineLimit(3)
                 }
             }
@@ -219,10 +219,10 @@ struct ProtoTodayMood: View {
     private var chart: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text("\(DomainTheme.charge.productName), two weeks").font(.system(.footnote, design: .rounded, weight: .semibold))
+                Text("\(DomainTheme.charge.productName), two weeks").font(ForgeFont.roundedText(.footnote, .semibold))
                     .foregroundStyle(.white.opacity(0.55))
                 Spacer()
-                if let avg = average { Text("avg \(avg)").font(.system(.footnote, design: .rounded)).foregroundStyle(.white.opacity(0.55)) }
+                if let avg = average { Text("avg \(avg)").font(ForgeFont.roundedText(.footnote)).foregroundStyle(.white.opacity(0.55)) }
             }
             ProtoDrawnLine(values: data.charge.filter { $0 > 0 }, tint: .white, fill: .white).frame(height: 150)
         }
@@ -239,13 +239,13 @@ struct ProtoTodayMood: View {
             ForEach(rows, id: \.key) { r in
                 NavigationLink(value: TabRoute.metric(r.key)) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(r.label).font(.system(.footnote, design: .rounded, weight: .semibold)).foregroundStyle(.white.opacity(0.55))
+                        Text(r.label).font(ForgeFont.roundedText(.footnote, .semibold)).foregroundStyle(.white.opacity(0.55))
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Text(r.value.map(r.format) ?? "–").font(.system(size: 36, weight: .semibold, design: .rounded))
+                            Text(r.value.map(r.format) ?? "–").font(ForgeFont.fixed(36, .semibold, design: .rounded))
                                 .foregroundStyle(.white).monospacedDigit()
-                            Text(r.unit).font(.system(.subheadline, design: .rounded)).foregroundStyle(.white.opacity(0.6))
+                            Text(r.unit).font(ForgeFont.roundedText(.subheadline)).foregroundStyle(.white.opacity(0.6))
                         }
-                        Text(r.stateText).font(.system(.footnote, design: .rounded))
+                        Text(r.stateText).font(ForgeFont.roundedText(.footnote))
                             .foregroundStyle(r.banding.band == .outOfRange ? Color(protoHex: 0xFFB37A) : .white.opacity(0.6))
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -274,9 +274,9 @@ struct ProtoTodayData2: View {
                 weekChart
                 VStack(alignment: .leading, spacing: 6) {
                     Text(ProtoWords.headline(input.charge, loaded: input.loaded))
-                        .font(.system(size: 30, weight: .bold, design: .rounded)).foregroundStyle(ForgeColor.text)
+                        .font(ForgeFont.fixed(30, .bold, design: .rounded)).foregroundStyle(ForgeColor.text)
                     Text(input.adviceTitle ?? ProtoWords.line(input.charge, loaded: input.loaded))
-                        .font(.system(.body, design: .rounded)).foregroundStyle(ForgeColor.secondary)
+                        .font(ForgeFont.roundedText(.body)).foregroundStyle(ForgeColor.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, 20)
@@ -297,8 +297,8 @@ struct ProtoTodayData2: View {
     private var header: some View {
         HStack {
             VStack(alignment: .leading, spacing: 0) {
-                Text(ProtoWords.date()).font(.system(.subheadline, design: .rounded, weight: .medium)).foregroundStyle(ForgeColor.secondary)
-                Text("Today").font(.system(size: 34, weight: .bold, design: .rounded)).foregroundStyle(ForgeColor.text)
+                Text(ProtoWords.date()).font(ForgeFont.roundedText(.subheadline, .medium)).foregroundStyle(ForgeColor.secondary)
+                Text("Today").font(ForgeFont.fixed(34, .bold, design: .rounded)).foregroundStyle(ForgeColor.text)
             }
             Spacer()
             input.add
@@ -315,20 +315,20 @@ struct ProtoTodayData2: View {
         let last = values.count - 1
         return VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Your last two weeks").font(.system(.headline, design: .rounded)).foregroundStyle(ForgeColor.text)
+                Text("Your last two weeks").font(ForgeFont.roundedText(.headline)).foregroundStyle(ForgeColor.text)
                 Spacer()
-                Text("Charge").font(.system(.subheadline, design: .rounded)).foregroundStyle(ForgeColor.secondary)
+                Text("Charge").font(ForgeFont.roundedText(.subheadline)).foregroundStyle(ForgeColor.secondary)
             }
             .padding(.horizontal, 20)
             GeometryReader { geo in
                 HStack(alignment: .bottom, spacing: 6) {
                     ForEach(Array(values.enumerated()), id: \.offset) { i, v in
                         VStack(spacing: 6) {
-                            if i == last { Text("\(Int(v))").font(.system(.subheadline, design: .rounded, weight: .bold)).foregroundStyle(ForgeColor.text) }
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            if i == last { Text("\(Int(v))").font(ForgeFont.roundedText(.subheadline, .bold)).foregroundStyle(ForgeColor.text) }
+                            RoundedRectangle(cornerRadius: ForgeRadius.m, style: .continuous)
                                 .fill(StrandPalette.recoveryColor(v).opacity(i == last ? 1 : 0.45))
                                 .frame(height: grown ? max(8, (geo.size.height - 44) * CGFloat(v / 100)) : 8)
-                            Text(Self.weekday(data.days[protoSafe: i])).font(.system(size: 10, weight: .medium, design: .rounded))
+                            Text(Self.weekday(data.days[protoSafe: i])).font(ForgeFont.fixed(10, .medium, design: .rounded))
                                 .foregroundStyle(ForgeColor.secondary)
                         }
                         .frame(maxWidth: .infinity)
@@ -354,22 +354,22 @@ struct ProtoTodayData2: View {
                 ForEach(rows, id: \.key) { r in
                     NavigationLink(value: TabRoute.metric(r.key)) {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(r.label).font(.system(.subheadline, design: .rounded, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                            Text(r.label).font(ForgeFont.roundedText(.subheadline, .semibold)).foregroundStyle(ForgeColor.secondary)
                             HStack(alignment: .firstTextBaseline, spacing: 3) {
-                                Text(r.value.map(r.format) ?? "–").font(.system(size: 34, weight: .bold, design: .rounded)).monospacedDigit()
+                                Text(r.value.map(r.format) ?? "–").font(ForgeFont.fixed(34, .bold, design: .rounded)).monospacedDigit()
                                     .foregroundStyle(ForgeColor.text)
-                                Text(r.unit).font(.system(.footnote, design: .rounded)).foregroundStyle(ForgeColor.secondary)
+                                Text(r.unit).font(ForgeFont.roundedText(.footnote)).foregroundStyle(ForgeColor.secondary)
                             }
                             if let s = r.sparkline, s.count > 2 {
                                 ProtoDrawnLine(values: Array(s.suffix(14)), tint: r.metricColor, fill: r.metricColor, lineWidth: 2.5)
                                     .frame(height: 56)
                             }
-                            Text(r.stateText).font(.system(.footnote, design: .rounded, weight: .medium))
+                            Text(r.stateText).font(ForgeFont.roundedText(.footnote, .medium))
                                 .foregroundStyle(r.banding.band == .outOfRange ? ForgeColor.effortInk : ForgeColor.secondary)
                         }
                         .frame(width: 170, alignment: .leading)
                         .padding(16)
-                        .background(.white.opacity(0.85), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .background(.white.opacity(0.85), in: RoundedRectangle(cornerRadius: ForgeRadius.feature, style: .continuous))
                     }
                     .buttonStyle(.plain)
                 }
@@ -394,7 +394,7 @@ struct ProtoTodayTheme: View {
                 stage
                 input.rings
                     .padding(.vertical, 14)
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: ForgeRadius.xxl, style: .continuous))
                     .padding(.horizontal, 16)
                     .padding(.top, -64)
                 bento.padding(.horizontal, 16)
@@ -416,12 +416,12 @@ struct ProtoTodayTheme: View {
                 .clipped()
             LinearGradient(colors: [.black.opacity(0), .black.opacity(0.55)], startPoint: .center, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 6) {
-                Text(ProtoWords.date()).font(.system(.subheadline, design: .rounded, weight: .medium)).foregroundStyle(.white.opacity(0.8))
+                Text(ProtoWords.date()).font(ForgeFont.roundedText(.subheadline, .medium)).foregroundStyle(.white.opacity(0.8))
                 Text(ProtoWords.headline(input.charge, loaded: input.loaded))
-                    .font(.system(size: 38, weight: .bold, design: .rounded)).foregroundStyle(.white)
+                    .font(ForgeFont.fixed(38, .bold, design: .rounded)).foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(input.adviceTitle ?? ProtoWords.line(input.charge, loaded: input.loaded))
-                    .font(.system(.body, design: .rounded, weight: .medium)).foregroundStyle(.white.opacity(0.85))
+                    .font(ForgeFont.roundedText(.body, .medium)).foregroundStyle(.white.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 24).padding(.bottom, 84)
@@ -452,16 +452,16 @@ struct ProtoTodayTheme: View {
         NavigationLink(value: TabRoute.metric(r.key)) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(r.label).font(.system(.headline, design: .rounded)).foregroundStyle(ForgeColor.text)
+                    Text(r.label).font(ForgeFont.roundedText(.headline)).foregroundStyle(ForgeColor.text)
                     Spacer()
-                    Text(r.stateText).font(.system(.subheadline, design: .rounded, weight: .semibold))
+                    Text(r.stateText).font(ForgeFont.roundedText(.subheadline, .semibold))
                         .foregroundStyle(r.banding.band == .outOfRange ? ForgeColor.effortInk : ForgeColor.chargeInk)
                 }
                 HStack(alignment: .bottom, spacing: 16) {
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
-                        Text(r.value.map(r.format) ?? "–").font(.system(size: 52, weight: .bold, design: .rounded)).monospacedDigit()
+                        Text(r.value.map(r.format) ?? "–").font(ForgeFont.fixed(52, .bold, design: .rounded)).monospacedDigit()
                             .foregroundStyle(ForgeColor.text)
-                        Text(r.unit).font(.system(.body, design: .rounded)).foregroundStyle(ForgeColor.secondary)
+                        Text(r.unit).font(ForgeFont.roundedText(.body)).foregroundStyle(ForgeColor.secondary)
                     }
                     if let s = r.sparkline, s.count > 2 {
                         ProtoDrawnLine(values: Array(s.suffix(21)), tint: r.metricColor, fill: r.metricColor).frame(height: 70)
@@ -469,7 +469,7 @@ struct ProtoTodayTheme: View {
                 }
             }
             .padding(20)
-            .background(ForgeColor.card, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .background(ForgeColor.card, in: RoundedRectangle(cornerRadius: ForgeRadius.xxl, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -479,20 +479,20 @@ struct ProtoTodayTheme: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
                     Circle().fill(r.metricColor).frame(width: 8, height: 8)
-                    Text(r.label).font(.system(.subheadline, design: .rounded, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                    Text(r.label).font(ForgeFont.roundedText(.subheadline, .semibold)).foregroundStyle(ForgeColor.secondary)
                 }
                 Spacer(minLength: 0)
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(r.value.map(r.format) ?? "–").font(.system(size: 34, weight: .bold, design: .rounded)).monospacedDigit()
+                    Text(r.value.map(r.format) ?? "–").font(ForgeFont.fixed(34, .bold, design: .rounded)).monospacedDigit()
                         .foregroundStyle(ForgeColor.text)
-                    Text(r.unit).font(.system(.footnote, design: .rounded)).foregroundStyle(ForgeColor.secondary)
+                    Text(r.unit).font(ForgeFont.roundedText(.footnote)).foregroundStyle(ForgeColor.secondary)
                 }
-                Text(r.stateText).font(.system(.footnote, design: .rounded))
+                Text(r.stateText).font(ForgeFont.roundedText(.footnote))
                     .foregroundStyle(r.banding.band == .outOfRange ? ForgeColor.effortInk : ForgeColor.secondary)
             }
             .frame(maxWidth: .infinity, minHeight: 132, alignment: .leading)
             .padding(18)
-            .background(ForgeColor.card, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .background(ForgeColor.card, in: RoundedRectangle(cornerRadius: ForgeRadius.xxl, style: .continuous))
         }
         .buttonStyle(.plain)
     }

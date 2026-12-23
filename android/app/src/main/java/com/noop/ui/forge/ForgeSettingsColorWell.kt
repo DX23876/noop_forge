@@ -45,7 +45,7 @@ internal fun ForgeColorWell(hex: String, onHexChange: (String) -> Unit) {
     // Seeded from the stored colour once: the well only exists while Custom is the chosen accent.
     val seed = remember {
         FloatArray(3).also {
-            val c = AccentColor.parseHex(hex, Color(0xFF149A78))
+            val c = AccentColor.parseHex(hex, Color(ForgeTokens.NoopVisualStyle.mint.light))
             android.graphics.Color.RGBToHSV((c.red * 255).roundToInt(), (c.green * 255).roundToInt(), (c.blue * 255).roundToInt(), it)
         }
     }
@@ -65,8 +65,8 @@ internal fun ForgeColorWell(hex: String, onHexChange: (String) -> Unit) {
             val widthPx = constraints.maxWidth.toFloat()
             val heightPx = constraints.maxHeight.toFloat()
             Box(Modifier.matchParentSize()
-                .background(Brush.horizontalGradient(listOf(Color.White, hsv(hue, 1f, 1f))))
-                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
+                .background(Brush.horizontalGradient(listOf(Color.White, hsv(hue, 1f, 1f))))  // theme-ok: data colour
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))  // theme-ok: data colour
                 .pointerInput(Unit) {
                     awaitEachGesture {
                         // The first touch is taken so the scrolling page cannot steal a drag inside the square.

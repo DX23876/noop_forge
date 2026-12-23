@@ -354,8 +354,8 @@ struct DietPlanLine: View {
             }
             .padding(10)
             // A rounded box, not a capsule: the lines wrap in a long language and at large text sizes.
-            .background(ForgeColor.fill.opacity(0.6), in: .rect(cornerRadius: 30))
-            .contentShape(.rect(cornerRadius: 30))
+            .background(ForgeColor.fill.opacity(0.6), in: .rect(cornerRadius: 30)) // theme-ok: rounded box on purpose
+            .contentShape(.rect(cornerRadius: 30)) // theme-ok: rounded box on purpose
         }
         .buttonStyle(.plain)
     }

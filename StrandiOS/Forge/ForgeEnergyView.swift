@@ -395,7 +395,7 @@ struct ForgeEnergyView: View {
                     HStack(spacing: 8) {
                         ForgeShareBar(fraction: min(max(share, 0), 1), typical: nil, tint: tint)
                         Text(verbatim: share.formatted(.percent.precision(.fractionLength(0)).locale(AppLanguage.activeLocale)))
-                            .font(.system(.caption2, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                            .font(ForgeFont.text(.caption2, .semibold)).foregroundStyle(ForgeColor.secondary)
                             .monospacedDigit()
                             .frame(width: 36, alignment: .trailing)
                     }
@@ -897,9 +897,9 @@ struct ForgeEnergyBalance: View {
             }
             .frame(height: 10)
             HStack {
-                Text("Deficit").font(.system(.caption2)).foregroundStyle(ForgeColor.tertiary)
+                Text("Deficit").font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.tertiary)
                 Spacer()
-                Text("Surplus").font(.system(.caption2)).foregroundStyle(ForgeColor.tertiary)
+                Text("Surplus").font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.tertiary)
             }
         }
         .accessibilityElement(children: .combine)

@@ -132,10 +132,10 @@ struct ForgeDurationFigure: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text(verbatim: "\(minutes / 60)").font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
-            Text("h").font(.system(.footnote, weight: .medium)).foregroundStyle(ForgeColor.secondary)
+            Text("h").font(ForgeFont.text(.footnote, .medium)).foregroundStyle(ForgeColor.secondary)
             Text(verbatim: String(minutes % 60)).font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
                 .padding(.leading, 4)
-            Text("min").font(.system(.footnote, weight: .medium)).foregroundStyle(ForgeColor.secondary)
+            Text("min").font(ForgeFont.text(.footnote, .medium)).foregroundStyle(ForgeColor.secondary)
         }
         .accessibilityElement(children: .combine)
     }
@@ -226,7 +226,7 @@ struct ForgeSleepWeekWidget: View {
                 if let minutes = n.minutes {
                     BarMark(x: .value("Day", n.day), y: .value("Hours", Double(minutes) / 60), width: .ratio(0.58))
                         .foregroundStyle(ForgeColor.rest.opacity(n.day == last ? 1 : 0.45))
-                        .cornerRadius(4)
+                        .cornerRadius(ForgeRadius.xs)
                 }
             }
             if let usual = glance.usualMinutes {

@@ -112,7 +112,7 @@ struct ForgeJetLagCard: View {
                         Image(systemName: "airplane").font(.system(.footnote, weight: .semibold))
                             .foregroundStyle(ForgeColor.restInk)
                             .accessibilityHidden(true)
-                        Text("Time zone change").font(.system(.headline, design: .rounded, weight: .medium))
+                        Text("Time zone change").font(ForgeFont.roundedText(.headline, .medium))
                             .foregroundStyle(ForgeColor.text)
                     }
                     Text("Day \(card.day.index) of \(card.totalDays): \(JetLagText.shift(card.plan.shiftMinutes)) compared with before.")
@@ -394,7 +394,7 @@ struct ForgeJetLagEntrySheet: View {
                     ForgeGroup {
                         Stepper(value: $difference, in: -720...840, step: 30) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Time difference").font(.system(.callout)).foregroundStyle(ForgeColor.text)
+                                Text("Time difference").font(ForgeFont.text(.callout)).foregroundStyle(ForgeColor.text)
                                 Text(difference == 0 ? String(localized: "Same time as here")
                                      : String(localized: "\(JetLagText.shift(difference)) of here"))
                                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
@@ -403,7 +403,7 @@ struct ForgeJetLagEntrySheet: View {
                         .padding(.horizontal, 16).padding(.vertical, 10)
                         ForgeRowDivider(inset: 16)
                         DatePicker(selection: $start, in: Calendar.current.startOfDay(for: Date())..., displayedComponents: .date) {
-                            Text("Travel day").font(.system(.callout)).foregroundStyle(ForgeColor.text)
+                            Text("Travel day").font(ForgeFont.text(.callout)).foregroundStyle(ForgeColor.text)
                         }
                         .padding(.horizontal, 16).padding(.vertical, 10)
                     }

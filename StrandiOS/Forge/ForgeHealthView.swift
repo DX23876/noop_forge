@@ -212,13 +212,13 @@ struct ForgeHealthView: View {
                 }
                 if !days.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Last 7 days").font(.system(.caption, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                        Text("Last 7 days").font(ForgeFont.text(.caption, .semibold)).foregroundStyle(ForgeColor.secondary)
                         HStack(spacing: 0) {
                             ForEach(days, id: \.day) { d in
                                 VStack(spacing: 4) {
                                     ForgeMiniRings(charge: d.recovery, effort: d.strain, rest: rest(d.day))
                                         .frame(width: 34, height: 34)
-                                    Text(Self.weekday(d.day)).font(.system(.caption2)).foregroundStyle(ForgeColor.secondary)
+                                    Text(Self.weekday(d.day)).font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.secondary)
                                 }
                                 .frame(maxWidth: .infinity)
                             }
@@ -366,7 +366,7 @@ extension ForgeHealthView {
                     }
                 }
                 .padding(14)
-                .background(ForgeCardSurface(radius: 22))
+                .background(ForgeCardSurface(radius: ForgeRadius.xl))
             }
             ForEach(rows, id: \.first!.id) { row in
                 HStack(alignment: .top, spacing: 10) {
@@ -379,7 +379,7 @@ extension ForgeHealthView {
                     Label("Add a tile", systemImage: "plus.circle.fill")
                         .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.accent)
                         .frame(maxWidth: .infinity, minHeight: 52)
-                        .background(ForgeCardSurface(radius: 22))
+                        .background(ForgeCardSurface(radius: ForgeRadius.xl))
                 }
                 .buttonStyle(.plain)
             }

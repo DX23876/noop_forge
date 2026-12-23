@@ -88,7 +88,7 @@ struct StudioSessionCard: View {
                     if let detail {
                         // Full white: on the lighter kinds (running's green) the softened white fell under 4.5:1.
                         Text(detail)
-                            .font(.system(.caption, weight: .medium))
+                            .font(ForgeFont.text(.caption, .medium))
                             .foregroundStyle(ForgeColor.onDarkPhoto)
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
@@ -101,7 +101,7 @@ struct StudioSessionCard: View {
                         .font(.system(compact ? .title3 : .title2, design: .rounded, weight: .bold))
                         .monospacedDigit()
                     Text(String(localized: "min"))
-                        .font(.system(.caption2, weight: .semibold))
+                        .font(ForgeFont.text(.caption2, .semibold))
                         .foregroundStyle(ForgeColor.onDarkPhotoSecondary)
                 }
                 .foregroundStyle(ForgeColor.onDarkPhoto)
@@ -190,11 +190,11 @@ struct StudioSessionCard: View {
                         .opacity(0.8)
                 }
             }
-            .font(.system(.caption, weight: .medium))
+            .font(ForgeFont.text(.caption, .medium))
             .foregroundStyle(ForgeColor.onDarkPhotoSecondary)
         case .mobility(let drills):
             Text(String(localized: "\(drills.count) drills"))
-                .font(.system(.caption, weight: .medium)).foregroundStyle(ForgeColor.onDarkPhotoSecondary)
+                .font(ForgeFont.text(.caption, .medium)).foregroundStyle(ForgeColor.onDarkPhotoSecondary)
         case .fixed, .rest:
             EmptyView()
         }
@@ -256,7 +256,7 @@ struct StudioWeekMix: View {
                     .frame(height: 12)
                     // The same hours as the plan's photo shows for the week, so the two never read differently.
                     Text(StudioStrategyText.duration(total))
-                        .font(.system(.subheadline, design: .rounded, weight: .bold))
+                        .font(ForgeFont.roundedText(.subheadline, .bold))
                         .monospacedDigit()
                         .foregroundStyle(ForgeColor.text)
                         .fixedSize()
@@ -282,7 +282,7 @@ struct StudioWeekMix: View {
                     .foregroundStyle(ForgeColor.secondary)
                     .monospacedDigit()
             }
-            .font(.system(.caption, weight: .medium))
+            .font(ForgeFont.text(.caption, .medium))
             .fixedSize()
         }
     }

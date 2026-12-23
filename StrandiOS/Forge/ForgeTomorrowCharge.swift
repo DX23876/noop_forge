@@ -35,7 +35,7 @@ struct ForgeTomorrowChargeCard: View {
             HStack(alignment: .center, spacing: 16) {
                 rangeRing(e)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Tomorrow morning").font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text("Tomorrow morning").font(ForgeFont.text(.body, .semibold)).foregroundStyle(ForgeColor.text)
                     Text("\(name) likely \(e.low) to \(e.high)")
                         .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -62,7 +62,7 @@ struct ForgeTomorrowChargeCard: View {
                 .stroke(ForgeColor.charge.opacity(0.55), style: StrokeStyle(lineWidth: 8, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             VStack(spacing: 0) {
-                Text("about").font(.system(.caption2)).foregroundStyle(ForgeColor.secondary)
+                Text("about").font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.secondary)
                 Text(verbatim: "\(e.charge)").font(ForgeFont.figure(20)).foregroundStyle(ForgeColor.chargeInk)
                     .lineLimit(1).minimumScaleFactor(0.7)
             }

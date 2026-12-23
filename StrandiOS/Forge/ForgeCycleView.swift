@@ -109,7 +109,7 @@ struct ForgeCycleView: View {
     private var optIn: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Track your cycle privately")
-                .font(.system(.title3, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                .font(ForgeFont.text(.title3, .semibold)).foregroundStyle(ForgeColor.text)
             Text("Log your period and NOOP reads the rest from your nights: the phase you are in, the rise in temperature after the middle of the cycle and when the next period is likely. Nothing leaves this iPhone.")
                 .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -120,7 +120,7 @@ struct ForgeCycleView: View {
             } label: {
                 // In the page's own accent, the period red the dial and the log use, not the app's blue.
                 Text("Turn on cycle tracking")
-                    .font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.onCyclePeriod)
+                    .font(ForgeFont.text(.body, .semibold)).foregroundStyle(ForgeColor.onCyclePeriod)
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .background(Capsule().fill(ForgeColor.cyclePeriod))
             }
@@ -157,7 +157,7 @@ struct ForgeCycleView: View {
                         Image(systemName: "info.circle").font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
                     }
                     .padding(.horizontal, 16).padding(.vertical, 8).frame(minHeight: 44)
-                    .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(ForgeColor.cycleFertile.opacity(ForgeOpacity.wash)))
+                    .background(RoundedRectangle(cornerRadius: ForgeRadius.xl, style: .continuous).fill(ForgeColor.cycleFertile.opacity(ForgeOpacity.wash)))
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint(Text("How the fertile days are estimated"))
@@ -203,7 +203,7 @@ struct ForgeCycleView: View {
         VStack(spacing: 0) {
             Toggle(isOn: $learning) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Learn from my training").font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text("Learn from my training").font(ForgeFont.text(.callout, .semibold)).foregroundStyle(ForgeColor.text)
                     Text("Compares how hard your sessions felt and how much you lifted in each phase, to tell you when to push.")
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -214,7 +214,7 @@ struct ForgeCycleView: View {
             Rectangle().fill(ForgeColor.separator).frame(height: 0.5).padding(.leading, 14)
             Toggle(isOn: $showFertile) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Show likely fertile days").font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text("Show likely fertile days").font(ForgeFont.text(.callout, .semibold)).foregroundStyle(ForgeColor.text)
                     Text("A rough estimate from your past cycles. Not birth control.")
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -244,7 +244,7 @@ struct ForgeCycleView: View {
             // Phase 3 (Q55): the cloud coach gets the phase only with this separate consent, off by default.
             Toggle(isOn: $coachCycleConsent) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Share my cycle phase with the coach").font(.system(.callout))
+                    Text("Share my cycle phase with the coach").font(ForgeFont.text(.callout))
                     Text("Off by default. The phase goes to your coach's AI provider with your question.")
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -258,7 +258,7 @@ struct ForgeCycleView: View {
                 appModel.cycleAwarenessEnabled = false
                 Task { await appModel.refreshV5Signals() }
             } label: {
-                Text("Turn off cycle tracking").font(.system(.callout)).frame(maxWidth: .infinity, alignment: .leading)
+                Text("Turn off cycle tracking").font(ForgeFont.text(.callout)).frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(14)
         }
@@ -551,7 +551,7 @@ struct ForgeCycleTopicCard: View {
                 Text(topic.title).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
             }
             if let push {
-                Text(push.headline).font(.system(.callout, weight: .semibold)).foregroundStyle(push.tone)
+                Text(push.headline).font(ForgeFont.text(.callout, .semibold)).foregroundStyle(push.tone)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(push.reason).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -564,7 +564,7 @@ struct ForgeCycleTopicCard: View {
                 Text("More")
                 Image(systemName: "chevron.right").font(.caption.weight(.semibold))
             }
-            .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.accent)
+            .font(ForgeFont.text(.subheadline, .semibold)).foregroundStyle(ForgeColor.accent)
         }
         .frame(width: 250, alignment: .topLeading)
         .frame(minHeight: 190, alignment: .topLeading)
@@ -608,7 +608,7 @@ struct ForgeCycleTopicView: View {
                 .padding(.top, 8)
                 VStack(alignment: .leading, spacing: 12) {
                     if let push {
-                        Text(push.headline).font(.system(.title3, weight: .semibold)).foregroundStyle(push.tone)
+                        Text(push.headline).font(ForgeFont.text(.title3, .semibold)).foregroundStyle(push.tone)
                         Text(push.reason).foregroundStyle(ForgeColor.secondary)
                     }
                     Text(topic.summary(phase))
@@ -722,7 +722,7 @@ struct ForgeCycleCalendar: View {
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: 6) {
                 ForEach(Array(weekdaySymbols.enumerated()), id: \.offset) { _, s in
-                    Text(s).font(.system(.caption2, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                    Text(s).font(ForgeFont.text(.caption2, .semibold)).foregroundStyle(ForgeColor.secondary)
                 }
                 ForEach(days, id: \.self) { d in
                     let key = Repository.localDayKey(d)
@@ -748,7 +748,7 @@ struct ForgeCycleCalendar: View {
 
     private func cell(_ d: Date, isToday: Bool, period: Bool, likely: Bool, fertile: Bool) -> some View {
         Text("\(Calendar.current.component(.day, from: d))")
-            .font(.system(.subheadline, weight: isToday ? .bold : .regular))
+            .font(ForgeFont.text(.subheadline, isToday ? .bold : .regular))
             .foregroundStyle(isToday ? ForgeColor.card : (period ? .white : ForgeColor.text))
             .frame(width: 32, height: 32)
             .background {
@@ -842,7 +842,7 @@ struct ForgeCycleLogSheet: View {
 
     private func chip(_ title: String, on: Bool, tint: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(.system(.subheadline, weight: on ? .semibold : .regular))
+            Text(title).font(ForgeFont.text(.subheadline, on ? .semibold : .regular))
                 .foregroundStyle(on ? Color.white : ForgeColor.text)
                 .padding(.horizontal, 14).frame(minHeight: 40)
                 .background(Capsule().fill(on ? tint : ForgeColor.fill))

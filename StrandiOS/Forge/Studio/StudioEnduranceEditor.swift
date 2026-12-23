@@ -63,7 +63,7 @@ struct StudioEnduranceEditor: View {
                     .foregroundStyle(ForgeColor.text)
                 Spacer()
                 Text(String(localized: "Tap a bar to change it"))
-                    .font(.system(.caption, weight: .medium))
+                    .font(ForgeFont.text(.caption, .medium))
                     .foregroundStyle(ForgeColor.secondary)
             }
             // The tallest step sets the height, so an easy run is a calm low band, not a tall empty box.
@@ -123,10 +123,10 @@ struct StudioEnduranceEditor: View {
                                  size: 40)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(StudioEnduranceEdit.title(step))
-                        .font(.system(.body, design: .rounded, weight: .bold))
+                        .font(ForgeFont.roundedText(.body, .bold))
                         .foregroundStyle(ForgeColor.text)
                     Text(StudioStepText.target(step.target, detailed: detailed))
-                        .font(.system(.footnote, weight: .medium))
+                        .font(ForgeFont.text(.footnote, .medium))
                         .foregroundStyle(ForgeColor.secondary)
                     if let tip = StudioStepText.tip(step.cue) {
                         Text(tip)
@@ -162,7 +162,7 @@ struct StudioEnduranceEditor: View {
             }
         } label: {
             Label(String(localized: "Add step"), systemImage: "plus.circle.fill")
-                .font(.system(.callout, weight: .semibold))
+                .font(ForgeFont.text(.callout, .semibold))
         }
     }
 

@@ -425,7 +425,7 @@ struct ForgeStageGraph: View {
                             .offset(x: CGFloat((iv.start - origin) / span) * geo.size.width)
                     }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.xs, style: .continuous))
             }
             .frame(height: 20)
         }
@@ -536,15 +536,15 @@ struct ForgeSleepWeekStrip: View {
                 let shown = row.day == wakeDay
                 VStack(spacing: 6) {
                     Text(verbatim: row.hours.map { Self.clockHours($0) } ?? "–")
-                        .font(.system(.footnote, design: .rounded, weight: shown ? .bold : .medium)).monospacedDigit()
+                        .font(ForgeFont.roundedText(.footnote, shown ? .bold : .medium)).monospacedDigit()
                         .foregroundStyle(shown ? ForgeColor.text : ForgeColor.tertiary)
                         .lineLimit(1).minimumScaleFactor(0.6)
                     GeometryReader { geo in
                         let h = geo.size.height
                         ZStack(alignment: .bottom) {
-                            RoundedRectangle(cornerRadius: 6, style: .continuous).fill(ForgeColor.text.opacity(0.05))
+                            RoundedRectangle(cornerRadius: ForgeRadius.s, style: .continuous).fill(ForgeColor.text.opacity(0.05))
                             if let hours = row.hours {
-                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                RoundedRectangle(cornerRadius: ForgeRadius.s, style: .continuous)
                                     .fill(ForgeColor.rest.opacity(shown ? 1 : 0.45))
                                     .frame(height: max(4, h * hours / top))
                             }
@@ -557,7 +557,7 @@ struct ForgeSleepWeekStrip: View {
                     }
                     .frame(height: 72)
                     Text(row.date.formatted(.dateTime.weekday(.narrow).locale(AppLanguage.activeLocale)))
-                        .font(.system(.caption, weight: shown ? .bold : .medium))
+                        .font(ForgeFont.text(.caption, shown ? .bold : .medium))
                         .foregroundStyle(shown ? ForgeColor.text : ForgeColor.secondary)
                 }
                 .frame(maxWidth: .infinity)

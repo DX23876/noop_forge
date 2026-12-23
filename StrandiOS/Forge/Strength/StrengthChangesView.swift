@@ -43,7 +43,7 @@ struct StrengthChangesView: View {
                 if row != rows.first { ForgeRowDivider(inset: 16) }
                 HStack(alignment: .center, spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(row.title).font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                        Text(row.title).font(ForgeFont.text(.callout, .semibold)).foregroundStyle(ForgeColor.text)
                         Text(row.line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         Text(Date(timeIntervalSince1970: TimeInterval(row.at)), format: .dateTime.day().month().hour().minute())
                             .font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)

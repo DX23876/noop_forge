@@ -88,7 +88,7 @@ struct StudioStrengthPrefsCard: View {
                     Button(String(localized: "Recommended for you")) {
                         prefs = StudioStrengthPrefsEdit.reset(prefs, to: recommended)
                     }
-                    .font(.system(.footnote, weight: .semibold))
+                    .font(ForgeFont.text(.footnote, .semibold))
                     .tint(ForgeColor.trainingAccent)
                     .padding(.top, 4)
                 }
@@ -133,7 +133,7 @@ struct StudioStrengthPrefsCard: View {
     private func group<Content: View>(_ title: String, caption: String?,
                                       @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
+            Text(title).font(ForgeFont.text(.callout, .semibold)).foregroundStyle(ForgeColor.text)
             content()
             if let caption {
                 Text(caption)
@@ -194,7 +194,7 @@ struct StudioWantedExercisesCard: View {
             }
             Button { adding = true } label: {
                 Label(String(localized: "Add exercise"), systemImage: "plus.circle.fill")
-                    .font(.system(.callout, weight: .semibold))
+                    .font(ForgeFont.text(.callout, .semibold))
                     .frame(minHeight: 44)
             }
         }
@@ -223,7 +223,7 @@ struct StudioReasonChip: View {
                 Text(StudioStrengthText.reason(reasons[0]))
                 if reasons.count > 1 { Text(verbatim: "+" + String(reasons.count - 1)).monospacedDigit() }
             }
-            .font(.system(.caption, weight: .semibold))
+            .font(ForgeFont.text(.caption, .semibold))
             .foregroundStyle(StudioKind.tint(.strength).color)
             .padding(.horizontal, 8).padding(.vertical, 4)
             .background(Capsule().fill(StudioKind.tint(.strength).color.opacity(0.12)))

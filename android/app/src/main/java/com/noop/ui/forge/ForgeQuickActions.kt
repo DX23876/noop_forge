@@ -262,7 +262,7 @@ private fun ActionRow(title: String, icon: ImageVector, tint: Color, subtitle: S
     val colors = Forge.colors
     val shape = RoundedCornerShape(18.dp)
     Row(Modifier.fillMaxWidth().heightIn(min = 64.dp)
-            .shadow(3.dp, shape, ambientColor = Color.Black.copy(alpha = 0.06f), spotColor = Color.Black.copy(alpha = 0.10f))
+            .shadow(3.dp, shape, ambientColor = Color.Black.copy(alpha = 0.06f), spotColor = Color.Black.copy(alpha = 0.10f))  // theme-ok: drop shadow
             .background(colors.surfaceTop, shape).clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically) {

@@ -211,7 +211,7 @@ struct StudioGoalDetailSheet: View {
     private func chip(_ day: TrainingWeekday, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(StudioWeekdayText.short(day))
-                .font(.system(.footnote, weight: on ? .semibold : .regular))
+                .font(ForgeFont.text(.footnote, on ? .semibold : .regular))
                 .frame(maxWidth: .infinity, minHeight: 36)
                 .foregroundStyle(on ? ForgeColor.onTrainingAccent : ForgeColor.text)
                 .background(Capsule().fill(on ? ForgeColor.trainingAccent : ForgeColor.fill))

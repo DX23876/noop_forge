@@ -107,7 +107,7 @@ struct StudioSeasonBand: View {
                 let current = (run.start..<(run.start + run.count)).contains(selected)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(width >= 48 ? StudioPhaseText.name(run.kind) : " ")
-                        .font(.system(.caption2, weight: .semibold))
+                        .font(ForgeFont.text(.caption2, .semibold))
                         .foregroundStyle(current ? ForgeColor.text : ForgeColor.tertiary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)

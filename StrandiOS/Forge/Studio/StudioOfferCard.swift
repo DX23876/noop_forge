@@ -49,7 +49,7 @@ struct StudioOfferCard: View {
             HStack(spacing: 10) {
                 Button(action: onTake) {
                     Text(String(localized: "Take it"))
-                        .font(.system(.callout, weight: .semibold))
+                        .font(ForgeFont.text(.callout, .semibold))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
@@ -57,7 +57,7 @@ struct StudioOfferCard: View {
                 .modifier(StudioProminentText())
                 Button(action: onKeep) {
                     Text(String(localized: "Keep my plan"))
-                        .font(.system(.callout))
+                        .font(ForgeFont.text(.callout))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.bordered)

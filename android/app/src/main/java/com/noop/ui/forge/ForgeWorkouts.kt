@@ -223,7 +223,7 @@ private fun ActionChip(icon: androidx.compose.ui.graphics.vector.ImageVector, ti
     val colors = Forge.colors
     // The Training tab's orange, as iOS: Charge's green is a score's colour, not an action's.
     val fill = if (prominent) forgeTabTint(ForgeTab.Training) else colors.inset
-    val ink = if (prominent) (if (colors.dark) Color.Black else Color.White) else colors.text
+    val ink = if (prominent) ForgeTokens.StrandPalette.forgeOnTrainingAccent.resolve() else colors.text
     Row(Modifier.heightIn(min = 44.dp).clip(CircleShape).background(fill).combinedClickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = ForgeMetrics.space4), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -278,8 +278,8 @@ private fun CalendarCard(quarter: WorkoutQuarter, today: LocalDate) {
     }
 }
 
-private val HEAT_DARK = listOf(Color(0xFF6E2412), Color(0xFFA83A16), Color(0xFFE0601E), Color(0xFFFF9447))
-private val HEAT_LIGHT = listOf(Color(0xFFFFD8BF), Color(0xFFFFB07A), Color(0xFFF5803A), Color(0xFFD4560F))
+private val HEAT_DARK = listOf(Color(0xFF6E2412), Color(0xFFA83A16), Color(0xFFE0601E), Color(0xFFFF9447))  // theme-ok: data colour
+private val HEAT_LIGHT = listOf(Color(0xFFFFD8BF), Color(0xFFFFB07A), Color(0xFFF5803A), Color(0xFFD4560F))  // theme-ok: data colour
 
 /** This week's count, time and Effort total, as iOS's `weekNumbers`. */
 @Composable

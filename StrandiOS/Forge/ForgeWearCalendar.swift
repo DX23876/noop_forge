@@ -83,7 +83,7 @@ struct ForgeWearStrip: View {
                 ForEach(weeks) { week in
                     if let label = week.monthLabel {
                         Text(verbatim: label)
-                            .font(.system(.caption2))
+                            .font(ForgeFont.text(.caption2))
                             .foregroundStyle(ForgeColor.tertiary)
                             .fixedSize()
                             .offset(x: gutterWidth + spacing + CGFloat(week.id) * (cellSize + spacing))
@@ -94,7 +94,7 @@ struct ForgeWearStrip: View {
                 VStack(alignment: .trailing, spacing: spacing) {
                     ForEach(0..<7, id: \.self) { r in
                         Text(verbatim: Self.rowLabels[r])
-                            .font(.system(.caption2))
+                            .font(ForgeFont.text(.caption2))
                             .foregroundStyle(ForgeColor.tertiary)
                             .frame(width: gutterWidth, height: cellSize, alignment: .trailing)
                     }

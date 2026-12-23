@@ -353,7 +353,7 @@ fun ExerciseMusclePicture(exerciseId: String, primary: List<String>, secondary: 
     val colors = Forge.colors
     val shape = RoundedCornerShape(ForgeMetrics.innerRadius)
     Box(Modifier.size(side).clip(shape)
-            .background(if (still != null) Color.White else colors.surfaceTop)
+            .background(if (still != null) Color.White else colors.surfaceTop)  // theme-ok: white plate under a white-background picture
             // A hairline, as iOS draws it: in the light theme the plate and the row are both near
             // white, and without an edge the body floats in the middle of nothing.
             .then(if (still != null || !outlined) Modifier else Modifier.border(ForgeMetrics.hairline, colors.border, shape)),

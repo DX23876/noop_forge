@@ -1471,23 +1471,23 @@ private fun LongTermPhotoCard(goal: CoreGoals.LongTerm, onClick: () -> Unit) {
         androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(goalPhotoRes(goal.kind)), contentDescription = null,
             contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.matchParentSize())
         Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
-            listOf(Color.Transparent, Color.Black.copy(alpha = 0.15f), Color.Black.copy(alpha = 0.72f)))))
+            listOf(Color.Transparent, Color.Black.copy(alpha = 0.15f), Color.Black.copy(alpha = 0.72f)))))  // theme-ok: scrim over picture
         Column(Modifier.align(Alignment.BottomStart).padding(ForgeMetrics.space5), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(7.dp).background(tint, CircleShape))
                 Spacer(Modifier.width(ForgeMetrics.space2))
-                Text(state.uppercase(), style = Forge.type.caption, color = Color.White.copy(alpha = 0.85f))
+                Text(state.uppercase(), style = Forge.type.caption, color = ForgePhoto.ink.copy(alpha = 0.85f))
             }
-            Text(goal.title, style = Forge.type.headline, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(goal.title, style = Forge.type.headline, color = ForgePhoto.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
             goal.targetDate?.let { day ->
                 Text(stringResource(R.string.forge_goals_by_date, longDate(day)), style = Forge.type.caption,
-                     color = Color.White.copy(alpha = 0.75f))
+                     color = ForgePhoto.ink.copy(alpha = 0.75f))
             }
             goal.progress?.let { p ->
                 Box(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space2).height(3.dp)
-                        .background(Color.White.copy(alpha = 0.22f), RoundedCornerShape(percent = 50))) {
+                        .background(ForgePhoto.ink.copy(alpha = 0.22f), RoundedCornerShape(percent = 50))) {
                     Box(Modifier.fillMaxWidth(p.coerceIn(0.015, 1.0).toFloat()).fillMaxHeight()
-                            .background(Color.White, RoundedCornerShape(percent = 50)))
+                            .background(ForgePhoto.ink, RoundedCornerShape(percent = 50)))
                 }
             }
         }

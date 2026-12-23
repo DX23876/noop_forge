@@ -49,7 +49,7 @@ struct ForgeNightHeartRateCard: View {
                 .font(ForgeFont.overDate).foregroundStyle(ForgeColor.secondary)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(verbatim: "\(bpm)").font(ForgeFont.figure(24)).foregroundStyle(ForgeColor.text)
-                Text(verbatim: "bpm").font(.system(.footnote, weight: .medium)).foregroundStyle(ForgeColor.secondary)
+                Text(verbatim: "bpm").font(ForgeFont.text(.footnote, .medium)).foregroundStyle(ForgeColor.secondary)
             }
             Text(line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)

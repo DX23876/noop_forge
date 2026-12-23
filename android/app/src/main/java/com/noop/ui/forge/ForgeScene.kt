@@ -237,7 +237,7 @@ fun ForgeSceneBackdrop(kind: ForgeBackdrop, modifier: Modifier = Modifier, conte
                 Box(Modifier.matchParentSize().background(Brush.verticalGradient(*washStops)))
                 if (kind == ForgeBackdrop.Night) {
                     Box(Modifier.fillMaxWidth().height(250.dp).background(Brush.verticalGradient(
-                        listOf(Color.Black.copy(alpha = 0.5f), Color.Black.copy(alpha = 0.18f), Color.Transparent))))
+                        listOf(Color.Black.copy(alpha = 0.5f), Color.Black.copy(alpha = 0.18f), Color.Transparent))))  // theme-ok: scrim over picture
                 }
             }
             kind == ForgeBackdrop.Scene -> Box(Modifier.fillMaxWidth().height(SCENE_HEIGHT)) {
@@ -250,7 +250,7 @@ fun ForgeSceneBackdrop(kind: ForgeBackdrop, modifier: Modifier = Modifier, conte
                       alignment = Alignment.TopCenter, modifier = Modifier.matchParentSize())
                 // A fixed protection wash keeps the on-dark heading readable over every frame of the artwork.
                 Box(Modifier.fillMaxWidth().height(250.dp).background(Brush.verticalGradient(
-                    listOf(Color.Black.copy(alpha = 0.5f), Color.Black.copy(alpha = 0.18f), Color.Transparent))))
+                    listOf(Color.Black.copy(alpha = 0.5f), Color.Black.copy(alpha = 0.18f), Color.Transparent))))  // theme-ok: scrim over picture
             }
             else -> {
                 val sky = LiquidSky.at(hour + Calendar.getInstance().get(Calendar.MINUTE) / 60.0, light = !colors.dark)

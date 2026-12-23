@@ -363,7 +363,7 @@ struct ForgeFoodView: View {
     private var addButton: some View {
         Button(action: openAdd) {
             Label("Add food", systemImage: "plus")
-                .font(.system(.headline))
+                .font(ForgeFont.text(.headline))
                 .foregroundStyle(ForgeColor.onNutritionAccent)
                 .padding(.horizontal, 24)
                 .frame(minHeight: 48)

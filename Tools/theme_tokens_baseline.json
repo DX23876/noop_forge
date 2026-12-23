@@ -349,14 +349,8 @@
     "android/app/src/main/java/com/noop/ui/forge/ForgeAllIn.kt": {
       "radius": 1
     },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeBodyMap.kt": {
-      "colour": 1
-    },
     "android/app/src/main/java/com/noop/ui/forge/ForgeChargeBreakdown.kt": {
       "radius": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeClassicRing.kt": {
-      "colour": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeCoachButton.kt": {
       "colour": 2
@@ -403,7 +397,6 @@
       "radius": 2
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeFood.kt": {
-      "colour": 4,
       "font": 1,
       "radius": 3
     },
@@ -439,7 +432,7 @@
       "radius": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeGoals.kt": {
-      "colour": 11,
+      "colour": 4,
       "font": 1,
       "radius": 4
     },
@@ -500,7 +493,7 @@
       "radius": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeQuickActions.kt": {
-      "colour": 3,
+      "colour": 1,
       "font": 1,
       "radius": 2
     },
@@ -512,16 +505,13 @@
       "radius": 2
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeScene.kt": {
-      "colour": 70
+      "colour": 66
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeSetEffort.kt": {
       "radius": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeSettingsBackupSync.kt": {
       "radius": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeSettingsColorWell.kt": {
-      "colour": 3
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeSettingsComponents.kt": {
       "colour": 6,
@@ -540,7 +530,7 @@
       "colour": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeShell.kt": {
-      "colour": 11,
+      "colour": 7,
       "radius": 2
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeSleepCards.kt": {
@@ -596,14 +586,8 @@
     "android/app/src/main/java/com/noop/ui/forge/ForgeStrengthPicture.kt": {
       "radius": 1
     },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeTileFoot.kt": {
-      "colour": 1
-    },
     "android/app/src/main/java/com/noop/ui/forge/ForgeTileKit.kt": {
       "radius": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeToday.kt": {
-      "colour": 4
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeTodayGoalsBoard.kt": {
       "font": 1
@@ -631,7 +615,7 @@
       "font": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeTraining.kt": {
-      "colour": 7,
+      "colour": 3,
       "radius": 3
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeTrainingFlagship.kt": {
@@ -641,7 +625,6 @@
       "radius": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeTrainingKit.kt": {
-      "colour": 24,
       "radius": 2
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeTrainingLoad.kt": {
@@ -668,15 +651,12 @@
     "android/app/src/main/java/com/noop/ui/forge/ForgeWeightSheets.kt": {
       "radius": 1
     },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeWorkouts.kt": {
-      "colour": 10
-    },
     "android/app/src/main/java/com/noop/ui/forge/ForgeYou.kt": {
       "font": 3,
       "radius": 2
     },
     "android/app/src/main/java/com/noop/ui/forge/OrganicRing.kt": {
-      "colour": 4
+      "colour": 1
     },
     "android/app/src/main/java/com/noop/ui/forge/studio/ForgeStudioBuilderParts.kt": {
       "radius": 4

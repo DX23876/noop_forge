@@ -63,7 +63,7 @@ struct StudioGoalStackView: View {
                         .foregroundStyle(.white)
                         .accessibilityHidden(true)
                     Text(title)
-                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                        .font(ForgeFont.roundedText(.subheadline, .semibold))
                         .foregroundStyle(.white)
                         .multilineTextAlignment(.leading)
                         .lineLimit(2)
@@ -140,7 +140,7 @@ struct StudioGoalStackView: View {
                             .multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
                         Text(String(localized: "Why"))
-                            .font(.system(.caption, weight: .semibold))
+                            .font(ForgeFont.text(.caption, .semibold))
                             .foregroundStyle(ForgeColor.trainingAccent)
                     }
                 }
@@ -160,16 +160,16 @@ struct StudioGoalStackView: View {
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 1) {
                 Text(StudioGoalText.title(goal))
-                    .font(.system(.callout, weight: .semibold))
+                    .font(ForgeFont.text(.callout, .semibold))
                     .foregroundStyle(ForgeColor.text)
                 if let detail = StudioGoalNeeds.detailLine(goal) {
-                    Text(detail).font(.system(.caption)).foregroundStyle(ForgeColor.secondary)
+                    Text(detail).font(ForgeFont.text(.caption)).foregroundStyle(ForgeColor.secondary)
                 }
             }
             Spacer(minLength: 4)
             if rank == 1 {
                 Text(String(localized: "Leads"))
-                    .font(.system(.caption2, weight: .semibold))
+                    .font(ForgeFont.text(.caption2, .semibold))
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(Capsule().fill(StudioGoalText.tint(goal).color.opacity(ForgeOpacity.band)))
             }
@@ -197,7 +197,7 @@ struct StudioConflictSheet: View {
                 .font(ForgeFont.headerTitle)
                 .foregroundStyle(ForgeColor.text)
             Text(StudioConflictText.why(conflict.code))
-                .font(.system(.body))
+                .font(ForgeFont.text(.body))
                 .foregroundStyle(ForgeColor.secondary)
             Spacer(minLength: 0)
         }

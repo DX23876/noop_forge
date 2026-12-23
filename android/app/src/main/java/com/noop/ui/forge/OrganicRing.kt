@@ -249,7 +249,7 @@ private fun DrawScope.drawParticles(f: RingFrame, tint: Color, onLight: Boolean,
     val side = min(size.width, size.height) / OVERSCAN
     val radius = side * OrganicScoreModel.BASE_RADIUS_FRACTION.toFloat()
     val particleScale = side / (104f * pt)
-    val core = if (onLight) tint else lerp(tint, Color.White, 0.55f)
+    val core = if (onLight) tint else lerp(tint, Color.White, 0.55f)  // theme-ok: data colour
     for (p in f.particles) {
         val s = (p.size * particleScale).toFloat() * pt
         val point = Offset(center.x + (p.x * radius).toFloat(), center.y + (p.y * radius).toFloat())
@@ -272,8 +272,8 @@ private fun ScoreNumber(score: Double?, diameter: Dp, still: Boolean, onLight: B
         animationSpec = if (still) snap() else tween(950, easing = FastOutSlowInEasing), label = "score",
     )
     val size = with(LocalDensity.current) { (diameter * 0.27f).toSp() }
-    val shadow = if (!onLight) Shadow(Color.Black.copy(alpha = 0.72f), Offset(0f, 2f), 8f)
-                 else Shadow(Color.White.copy(alpha = 0.85f), Offset.Zero, 6f)
+    val shadow = if (!onLight) Shadow(Color.Black.copy(alpha = 0.72f), Offset(0f, 2f), 8f)  // theme-ok: drop shadow
+                 else Shadow(Color.White.copy(alpha = 0.85f), Offset.Zero, 6f)  // theme-ok: drop shadow
     Text(if (score == null) (if (loading) "" else DASH) else format(shown.toDouble()),
          style = Forge.type.heroNumber.copy(fontSize = size, shadow = shadow), textAlign = TextAlign.Center,
          color = if (!onLight) colors.onDark else colors.text, maxLines = 1,

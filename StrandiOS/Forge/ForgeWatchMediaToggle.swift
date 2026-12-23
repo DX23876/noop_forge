@@ -18,7 +18,7 @@ struct ForgeWatchMediaToggle: View {
             })) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Exercise animations on Apple Watch")
-                        .font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                        .font(ForgeFont.text(.callout, .semibold)).foregroundStyle(ForgeColor.text)
                     Text("Copies small animations of the exercises in your routines to your watch, up to 40 MB. They go from your iPhone to your watch only.")
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         .fixedSize(horizontal: false, vertical: true)

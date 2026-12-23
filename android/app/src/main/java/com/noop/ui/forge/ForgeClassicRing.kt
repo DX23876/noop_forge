@@ -105,7 +105,7 @@ internal fun ClassicScoreRing(score: Double?, tint: Color, diameter: Dp, modifie
                 val angle = Math.toRadians((sweep - 90f).toDouble())
                 val r = d / 2
                 val tip = Offset(center.x + (r * kotlin.math.cos(angle)).toFloat(), center.y + (r * kotlin.math.sin(angle)).toFloat())
-                drawCircle(Color.Black.copy(alpha = shadowAlpha * 0.5f), radius = stroke / 2 + stroke * 0.22f, center = tip)
+                drawCircle(Color.Black.copy(alpha = shadowAlpha * 0.5f), radius = stroke / 2 + stroke * 0.22f, center = tip)  // theme-ok: drop shadow
                 drawCircle(tint, radius = stroke / 2, center = tip)
             }
         }

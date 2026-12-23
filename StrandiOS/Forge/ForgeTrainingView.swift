@@ -228,10 +228,10 @@ struct ForgeTrainingView: View {
                 } else {
                     Text(workouts.isEmpty ? String(localized: "No workouts yet")
                                           : String(localized: "\(workouts.count) workouts"))
-                        .font(.system(.title2, weight: .bold)).foregroundStyle(ForgeColor.text)
+                        .font(ForgeFont.text(.title2, .bold)).foregroundStyle(ForgeColor.text)
                 }
                 if !workouts.isEmpty {
-                    Text(Self.duration(minutes)).font(.system(.body, weight: .medium))
+                    Text(Self.duration(minutes)).font(ForgeFont.text(.body, .medium))
                         .foregroundStyle(ForgeColor.secondary)
                 }
             }
@@ -272,7 +272,7 @@ struct ForgeTrainingView: View {
                                 }
                             }
                         Text(day, format: .dateTime.weekday(.narrow).locale(AppLanguage.activeLocale))
-                            .font(.system(.caption, weight: isToday ? .bold : .regular))
+                            .font(ForgeFont.text(.caption, isToday ? .bold : .regular))
                             .foregroundStyle(isToday ? ForgeColor.text : ForgeColor.secondary)
                     }
                     .frame(maxWidth: .infinity)
@@ -346,7 +346,7 @@ struct ForgeTrainingView: View {
     /// The prototype's quick-start chip: a light glass capsule with a dark icon and title.
     private func chipLabel(_ title: LocalizedStringKey, _ image: String) -> some View {
         Label(title, systemImage: image)
-            .font(.system(.subheadline, weight: .semibold))
+            .font(ForgeFont.text(.subheadline, .semibold))
             .foregroundStyle(ForgeColor.text)
             // Two lines rather than an ellipsis where a translation is long.
             .lineLimit(2).minimumScaleFactor(0.85)
@@ -544,7 +544,7 @@ struct ForgeTrainingView: View {
                 // Two lines each, so a long name or a distance is not cut ("Funktionelles Krafttraini…",
                 // "10,1…"), design critique 2026-11-28.
                 Text(Repository.sessionName(row, titles: repo.sessionTitles))
-                    .font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text).lineLimit(2)
+                    .font(ForgeFont.text(.callout, .semibold)).foregroundStyle(ForgeColor.text).lineLimit(2)
                 Text(detail(row)).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(2)
             }
             Spacer(minLength: 8)
@@ -552,7 +552,7 @@ struct ForgeTrainingView: View {
                 VStack(alignment: .trailing, spacing: 0) {
                     Text(ForgeToday.effortText(strain, scale: effortScale))
                         .font(ForgeFont.figure(19)).foregroundStyle(ForgeColor.text)
-                    Text(DomainTheme.effort.productName).font(.system(.caption2)).foregroundStyle(ForgeColor.secondary)
+                    Text(DomainTheme.effort.productName).font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.secondary)
                 }
             }
         }
@@ -590,7 +590,7 @@ struct ForgeTrainingView: View {
     }
 
     private func analysisTile<R: Hashable>(_ route: R, symbol: String, tint: Color, title: String, caption: String) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: ForgeRadius.feature, style: .continuous)
         return NavigationLink(value: route) {
             VStack(alignment: .leading, spacing: 6) {
                 Image(systemName: symbol)
@@ -610,7 +610,7 @@ struct ForgeTrainingView: View {
             .padding(16)
             .frame(maxWidth: .infinity, minHeight: 168, alignment: .leading)
             .background {
-                ForgeCardSurface(radius: 24)
+                ForgeCardSurface(radius: ForgeRadius.feature)
                     .overlay(shape.fill(LinearGradient(colors: [tint.opacity(0.22), tint.opacity(0.03)],
                                                        startPoint: .top, endPoint: .bottom)))
             }

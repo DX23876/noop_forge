@@ -91,7 +91,7 @@ struct StudioAthleteProfileView: View {
                                      tint: StudioProfileText.storyTint(sentence).color, size: 36)
                         .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 6 }
                     Text(StudioProfileText.story(sentence))
-                        .font(.system(.title3, design: .rounded, weight: .semibold))
+                        .font(ForgeFont.roundedText(.title3, .semibold))
                         .foregroundStyle(ForgeColor.text)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -187,7 +187,7 @@ struct StudioAthleteProfileView: View {
             if !best.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(String(localized: "Days you train most reliably"))
-                        .font(.system(.callout, weight: .semibold))
+                        .font(ForgeFont.text(.callout, .semibold))
                     Text(best.map { StudioWeekdayText.name($0) }.joined(separator: ", "))
                         .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                 }
@@ -221,7 +221,7 @@ struct StudioAthleteProfileView: View {
     private func valueRow(_ title: String, _ value: String, _ estimate: StudioEstimate, note: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .firstTextBaseline) {
-                Text(title).font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Text(title).font(ForgeFont.text(.callout, .semibold)).foregroundStyle(ForgeColor.text)
                 Spacer(minLength: 8)
                 Text(value).font(ForgeFont.headerTitle).monospacedDigit()
                     .foregroundStyle(ForgeColor.text)
@@ -229,7 +229,7 @@ struct StudioAthleteProfileView: View {
             if let note { Text(note).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary) }
             if StudioAthleteProfileLogic.showsBasis(estimate, detailed: detailed) {
                 Text(StudioProfileText.basis(estimate))
-                    .font(.system(.caption2))
+                    .font(ForgeFont.text(.caption2))
                     .foregroundStyle(estimate.basis == .population ? ForgeColor.tertiary : ForgeColor.secondary)
             }
         }

@@ -815,9 +815,8 @@ private fun TrainingPagePicker(selected: Int, onPick: (Int) -> Unit) {
  */
 @Composable
 private fun TrainingStartHero(onStart: () -> Unit, onAdd: () -> Unit, onImported: () -> Unit) {
-    val dark = Forge.colors.dark
-    val fill = if (dark) Color(0xFFFF7A00) else Color(0xFFF05A00)
-    val ink = if (dark) Color.Black else Color.White
+    val fill = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    val ink = ForgeTokens.StrandPalette.forgeOnTrainingAccent.resolve()
     val context = androidx.compose.ui.platform.LocalContext.current
     val vm: com.noop.ui.AppViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
     val scope = androidx.compose.runtime.rememberCoroutineScope()

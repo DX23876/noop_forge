@@ -205,7 +205,7 @@ struct ForgeAgeLessDriverView: View {
                 .padding(14)
                 .background(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous).fill(ForgeColor.fill))
             }
-            Text(ForgeDriverExplainer.motivation(helping: years <= 0)).font(.system(.body, weight: .semibold))
+            Text(ForgeDriverExplainer.motivation(helping: years <= 0)).font(ForgeFont.text(.body, .semibold))
                 .foregroundStyle(years <= 0 ? ForgeColor.chargeInk : ForgeColor.effortInk)
                 .fixedSize(horizontal: false, vertical: true)
         }

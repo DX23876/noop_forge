@@ -42,7 +42,7 @@ struct StudioDraftReview: View {
                                     experience: studio.profile.experience)
                 } label: {
                     Label(String(localized: "Check the whole plan"), systemImage: "checklist")
-                        .font(.system(.callout, weight: .semibold))
+                        .font(ForgeFont.text(.callout, .semibold))
                 }
             }
             .padding(16)
@@ -58,7 +58,7 @@ struct StudioDraftReview: View {
         } icon: {
             Image(systemName: plan.origin == .coach || plan.origin == .imported ? "sparkles" : "square.and.pencil")
         }
-        .font(.system(.footnote, weight: .semibold))
+        .font(ForgeFont.text(.footnote, .semibold))
         .foregroundStyle(ForgeColor.secondary)
     }
 

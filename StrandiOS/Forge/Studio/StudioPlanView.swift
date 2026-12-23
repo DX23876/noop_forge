@@ -113,7 +113,7 @@ struct StudioPlanView: View {
             ToolbarItem(placement: .principal) {
                 // The name stands on the photo; once the photo is gone it moves into the bar.
                 Text(heroGone ? StudioPlanText.title(plan) : "")
-                    .font(.system(.headline, design: .rounded, weight: .bold))
+                    .font(ForgeFont.roundedText(.headline, .bold))
                     .lineLimit(1)
                     .accessibilityHidden(!heroGone)
             }
@@ -239,7 +239,7 @@ struct StudioPlanView: View {
         let next = min(StudioBalanceLevel.levels.upperBound, StudioBalanceLevel.clamped(plan.setup.balanceLevel) + 1)
         return VStack(alignment: .leading, spacing: 10) {
             Label(String(localized: "Ready for the next level?"), systemImage: "figure.stand")
-                .font(.system(.headline, design: .rounded)).foregroundStyle(ForgeColor.text)
+                .font(ForgeFont.roundedText(.headline)).foregroundStyle(ForgeColor.text)
             Text(StudioBalanceText.level(next))
                 .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -253,7 +253,7 @@ struct StudioPlanView: View {
                 }
                 .buttonStyle(.bordered)
             }
-            .font(.system(.footnote, weight: .semibold))
+            .font(ForgeFont.text(.footnote, .semibold))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .forgeCard()
@@ -275,7 +275,7 @@ struct StudioPlanView: View {
                 Button { answeringAgeLess = true } label: {
                     Text(gain.level == .yours ? String(localized: "Change your answers")
                                               : String(localized: "Start from your own week"))
-                        .font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.chargeInk)
+                        .font(ForgeFont.text(.footnote, .semibold)).foregroundStyle(ForgeColor.chargeInk)
                         .frame(minHeight: 32)
                         .tapArea(6)
                 }
@@ -324,7 +324,7 @@ struct StudioPlanView: View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(String(localized: "Week \(selected + 1) of \(plan.totalWeeks)"))
-                    .font(.system(.title, design: .rounded, weight: .bold)).foregroundStyle(ForgeColor.text)
+                    .font(ForgeFont.roundedText(.title, .bold)).foregroundStyle(ForgeColor.text)
                     .contentTransition(.numericText(value: Double(selected)))
                 Text(StudioDateText.range(plan.weekStart(selected), StudioDay.add(plan.weekStart(selected), 6)))
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
@@ -458,7 +458,7 @@ struct StudioOutlookRow: View {
                 StudioDeepSymbol(symbol: StudioGoalText.symbol(goal), tint: StudioGoalText.tint(goal).color, size: 40)
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text(goal.map(StudioGoalText.title) ?? "").font(.system(.callout, weight: .semibold))
+                Text(goal.map(StudioGoalText.title) ?? "").font(ForgeFont.text(.callout, .semibold))
                 Text(StudioOutlookText.line(outlook))
                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)

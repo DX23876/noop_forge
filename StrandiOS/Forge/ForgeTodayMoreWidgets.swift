@@ -185,7 +185,7 @@ struct ForgeNextSessionWidget: View {
                     if Calendar.current.isDateInToday(next.day) {
                         Button { session.requestStrength(routines: [next.routine]) } label: {
                             Label("Start", systemImage: "play.fill")
-                                .font(.system(.subheadline, weight: .semibold))
+                                .font(ForgeFont.text(.subheadline, .semibold))
                                 .foregroundStyle(ForgeColor.onTrainingAccent)
                                 .padding(.horizontal, 16).frame(minHeight: 40)
                                 .background(Capsule().fill(ForgeColor.trainingAccent))
@@ -198,12 +198,12 @@ struct ForgeNextSessionWidget: View {
                 if !titles.isEmpty {
                     FlowRows(spacing: 6) {
                         ForEach(Array(titles.prefix(3).enumerated()), id: \.offset) { _, name in
-                            Text(verbatim: name).font(.system(.caption, weight: .medium)).foregroundStyle(ForgeColor.text)
+                            Text(verbatim: name).font(ForgeFont.text(.caption, .medium)).foregroundStyle(ForgeColor.text)
                                 .padding(.horizontal, 10).padding(.vertical, 5)
                                 .background(Capsule().fill(ForgeColor.fill))
                         }
                         if titles.count > 3 {
-                            Text(verbatim: "+" + String(titles.count - 3)).font(.system(.caption, weight: .medium))
+                            Text(verbatim: "+" + String(titles.count - 3)).font(ForgeFont.text(.caption, .medium))
                                 .foregroundStyle(ForgeColor.secondary)
                                 .padding(.horizontal, 10).padding(.vertical, 5)
                                 .background(Capsule().fill(ForgeColor.fill))
@@ -215,7 +215,7 @@ struct ForgeNextSessionWidget: View {
                                tint: ForgeColor.trainingAccent)
                 NavigationLink(value: ForgeRoute.weekPlan) {
                     Label("Plan this week", systemImage: "plus")
-                        .font(.system(.subheadline, weight: .semibold))
+                        .font(ForgeFont.text(.subheadline, .semibold))
                         .foregroundStyle(ForgeColor.onTrainingAccent)
                         .padding(.horizontal, 16).frame(minHeight: 40)
                         .background(Capsule().fill(ForgeColor.trainingAccent))

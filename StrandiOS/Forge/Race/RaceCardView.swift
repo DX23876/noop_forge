@@ -40,7 +40,7 @@ struct RaceCardView: View {
                 if let info = card.info { SettingsInfoButton(title: Text(card.title), text: Text(info)) }
             }
             if let headline = card.headline {
-                Text(headline).font(.system(.title, design: .rounded, weight: .bold)).monospacedDigit()
+                Text(headline).font(ForgeFont.roundedText(.title, .bold)).monospacedDigit()
                     .foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
             }
             if let sub = card.sub {

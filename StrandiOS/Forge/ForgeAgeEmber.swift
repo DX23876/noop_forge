@@ -64,7 +64,7 @@ struct ForgeAgeEmber: View {
                     .minimumScaleFactor(0.6).lineLimit(1)
                 Text(steady ? String(localized: "years from your birthday")
                      : younger ? String(localized: "years younger") : String(localized: "years older"))
-                    .font(.system(compact ? .caption : .title3, weight: .semibold))
+                    .font(ForgeFont.text(compact ? .caption : .title3, .semibold))
                     .foregroundStyle(ink)
             }
             .frame(maxWidth: compact ? 92 : 190)
@@ -120,7 +120,7 @@ struct ForgeAgeEmber: View {
         }
 
         // The ring's names: zero at the top, younger and older at the open ends.
-        let small = Font.system(.footnote, weight: .semibold)
+        let small = ForgeFont.text(.footnote, .semibold)
         ctx.draw(ctx.resolve(Text("0").font(small).foregroundStyle(ForgeColor.secondary)), at: point(c, radius + 20, 0))
         if compact { return }
         let leftEnd = point(c, radius, -Self.halfSpan), rightEnd = point(c, radius, Self.halfSpan)

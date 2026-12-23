@@ -112,7 +112,7 @@ struct ForgeArrangeBoard: View {
                     .padding(.trailing, NoopMetrics.space2)
                 }
                 Button(String(localized: "Done")) { store.finish() }
-                    .buttonStyle(.plain).font(.system(.body, weight: .semibold)).foregroundStyle(tint)
+                    .buttonStyle(.plain).font(ForgeFont.text(.body, .semibold)).foregroundStyle(tint)
             }
             Text("Drag a card onto another to move it. The minus hides it.")
                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
@@ -165,7 +165,7 @@ struct ForgeArrangeBoard: View {
             Image(systemName: section.symbol).frame(width: 24)
                 .foregroundStyle(hidden ? ForgeColor.tertiary : tint)
                 .accessibilityHidden(true)
-            Text(section.title).font(.system(.body, weight: .semibold))
+            Text(section.title).font(ForgeFont.text(.body, .semibold))
                 .foregroundStyle(hidden ? ForgeColor.secondary : ForgeColor.text)
             Spacer()
             if !hidden {

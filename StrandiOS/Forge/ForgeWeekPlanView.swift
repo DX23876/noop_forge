@@ -245,7 +245,7 @@ struct ForgeWeekPlanView: View {
                     .font(ForgeFont.figure(20))
                     .foregroundStyle(past && day.done.isEmpty ? ForgeColor.secondary : ForgeColor.text)
                 Text(day.date, format: .dateTime.weekday(.abbreviated).locale(AppLanguage.activeLocale))
-                    .font(.system(.caption)).foregroundStyle(ForgeColor.secondary)
+                    .font(ForgeFont.text(.caption)).foregroundStyle(ForgeColor.secondary)
             }
             .frame(width: 44)
             VStack(alignment: .leading, spacing: 2) {
@@ -254,7 +254,7 @@ struct ForgeWeekPlanView: View {
                         .accessibilityElement()
                         .accessibilityLabel(Text("loading"))
                 } else {
-                    Text(title).font(.system(.callout, weight: .semibold))
+                    Text(title).font(ForgeFont.text(.callout, .semibold))
                         .foregroundStyle(past && day.done.isEmpty ? ForgeColor.secondary : ForgeColor.text)
                 }
                 if let detail { Text(detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary) }

@@ -70,12 +70,12 @@ struct ForgeStrengthView: View {
                     Spacer()
                     Text(Self.dayText(next.day)).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 }
-                Text(next.routine.title).font(.system(.title2, weight: .bold)).foregroundStyle(ForgeColor.text)
+                Text(next.routine.title).font(ForgeFont.text(.title2, .bold)).foregroundStyle(ForgeColor.text)
                 Text("\(next.routine.exercises.count) exercises")
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 Button { session.requestStrength(routines: [next.routine]) } label: {
                     Label("Start", systemImage: "play.fill")
-                        .font(.system(.body, weight: .semibold))
+                        .font(ForgeFont.text(.body, .semibold))
                         .foregroundStyle(ForgeColor.onTrainingAccent)
                         .frame(maxWidth: .infinity, minHeight: 50)
                         .background(Capsule().fill(ForgeColor.trainingAccent))

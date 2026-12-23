@@ -146,7 +146,7 @@ struct StudioCompletionView: View {
     private var feelingPicker: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(String(localized: "How did it feel?"))
-                .font(.system(.headline, design: .rounded))
+                .font(ForgeFont.roundedText(.headline))
                 .foregroundStyle(ForgeColor.text)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], alignment: .leading, spacing: 8) {
                 ForEach(Self.feelings, id: \.value) { option in
@@ -155,7 +155,7 @@ struct StudioCompletionView: View {
                         feeling = selected ? nil : option.value
                     } label: {
                         Text(option.word)
-                            .font(.system(.callout, weight: selected ? .semibold : .regular))
+                            .font(ForgeFont.text(.callout, selected ? .semibold : .regular))
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .foregroundStyle(selected ? ForgeColor.onAccent : ForgeColor.text)
                             .background(Capsule().fill(selected ? tint : ForgeColor.raised))
@@ -175,7 +175,7 @@ struct StudioCompletionView: View {
                 if case .strength(let strength) = session.content, !strength.exercises.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(String(localized: "The exercises"))
-                            .font(.system(.headline, design: .rounded))
+                            .font(ForgeFont.roundedText(.headline))
                             .foregroundStyle(ForgeColor.text)
                         ForEach(strength.exercises, id: \.id) { ex in
                             VStack(alignment: .leading, spacing: 8) {
@@ -194,7 +194,7 @@ struct StudioCompletionView: View {
                 }
                 VStack(alignment: .leading, spacing: 12) {
                     Text(String(localized: "Length"))
-                        .font(.system(.headline, design: .rounded))
+                        .font(ForgeFont.roundedText(.headline))
                         .foregroundStyle(ForgeColor.text)
                     HStack(spacing: 8) {
                         chip(String(localized: "Too short"), selected: length == -1) { length = length == -1 ? nil : -1 }
@@ -203,7 +203,7 @@ struct StudioCompletionView: View {
                 }
                 VStack(alignment: .leading, spacing: 12) {
                     Text(String(localized: "Something hurt?"))
-                        .font(.system(.headline, design: .rounded))
+                        .font(ForgeFont.roundedText(.headline))
                         .foregroundStyle(ForgeColor.text)
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], alignment: .leading, spacing: 8) {
                         ForEach(BodyCare.Part.allCases, id: \.self) { part in
@@ -226,7 +226,7 @@ struct StudioCompletionView: View {
                 withAnimation(reduceMotion ? nil : .snappy) { tellingMore = true }
             } label: {
                 Label(String(localized: "Tell me more"), systemImage: "plus.circle")
-                    .font(.system(.callout, weight: .semibold))
+                    .font(ForgeFont.text(.callout, .semibold))
                     .frame(minHeight: 44)
             }
             .buttonStyle(.plain)
@@ -237,7 +237,7 @@ struct StudioCompletionView: View {
     private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.system(.callout, weight: selected ? .semibold : .regular))
+                .font(ForgeFont.text(.callout, selected ? .semibold : .regular))
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .foregroundStyle(selected ? ForgeColor.onAccent : ForgeColor.text)
                 .background(Capsule().fill(selected ? tint : ForgeColor.raised))
@@ -252,7 +252,7 @@ struct StudioCompletionView: View {
                 onSave(StudioCompletionAnswers(effort: effort, feeling: feeling, length: length, sore: sore, liked: liked))
             } label: {
                 Text(String(localized: "Save session"))
-                    .font(.system(.headline, design: .rounded, weight: .bold))
+                    .font(ForgeFont.roundedText(.headline, .bold))
                     .foregroundStyle(ForgeColor.onTrainingAccent)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 20)
@@ -264,7 +264,7 @@ struct StudioCompletionView: View {
             .buttonStyle(StudioPressStyle())
             Button(action: onNotNow) {
                 Text(String(localized: "Not now"))
-                    .font(.system(.callout))
+                    .font(ForgeFont.text(.callout))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.plain)
@@ -282,7 +282,7 @@ struct StudioEffortPicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(String(localized: "How hard was it?"))
-                .font(.system(.headline, design: .rounded))
+                .font(ForgeFont.roundedText(.headline))
                 .foregroundStyle(ForgeColor.text)
             Grid(horizontalSpacing: 8, verticalSpacing: 8) {
                 ForEach([1, 6], id: \.self) { start in
@@ -309,7 +309,7 @@ struct StudioEffortPicker: View {
             value = selected ? nil : n
         } label: {
             Text("\(n)")
-                .font(.system(.body, design: .rounded, weight: selected ? .bold : .medium))
+                .font(ForgeFont.roundedText(.body, selected ? .bold : .medium))
                 .monospacedDigit()
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .foregroundStyle(selected ? ForgeColor.onAccent : ForgeColor.text)
@@ -358,7 +358,7 @@ struct StudioLoggedCompletionGate<Summary: View>: View {
                         HStack {
                             Spacer()
                             Button(String(localized: "See the workout")) { showsSummary = true }
-                                .font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                                .font(ForgeFont.text(.callout, .semibold)).foregroundStyle(ForgeColor.secondary)
                                 .frame(minHeight: 44).padding(.horizontal, 24)
                         }
                     }

@@ -82,7 +82,7 @@ struct ForgeAgeLessView: View {
         return VStack(alignment: .leading, spacing: 8) {
             Text("\(HealthspanSection.years(age)) instead of \(HealthspanSection.years(actual)) years")
                 .font(ForgeFont.overDate).foregroundStyle(ForgeColor.secondary)
-            Text(HealthspanDetailView.title(n.kind)).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
+            Text(HealthspanDetailView.title(n.kind)).font(ForgeFont.text(.body, .semibold)).foregroundStyle(ForgeColor.text)
             Text(HealthspanDetailView.body(n)).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Text(isLatest ? String(localized: "Based on \(week.coveredDays) of 182 days")
@@ -134,7 +134,7 @@ struct ForgeAgeLessView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
                             Text(HealthspanSection.componentName(c.component))
-                                .font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                                .font(ForgeFont.text(.callout, .semibold)).foregroundStyle(ForgeColor.text)
                             Spacer()
                             Text(HealthspanSection.signedYears(c.years)).font(ForgeFont.figure(15))
                                 .foregroundStyle(c.years <= 0 ? ForgeColor.chargeInk : ForgeColor.effortInk)
@@ -295,12 +295,12 @@ struct ForgeAgeLine: View {
                         .fixedSize()
                         .position(x: min(max((x(actual) + x(age)) / 2, 60), w - 60), y: 6)
                 }
-                Text("actual").font(.system(.caption2)).foregroundStyle(ForgeColor.secondary).fixedSize()
+                Text("actual").font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.secondary).fixedSize()
                     .position(x: x(actual), y: mid + 24)
                 if let projected {
                     // On the same line as "actual" unless the two words would touch; then one row lower.
                     let crowded = abs(x(projected) - x(actual)) < 80
-                    Text("in 6 months").font(.system(.caption2)).foregroundStyle(ForgeColor.secondary).fixedSize()
+                    Text("in 6 months").font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.secondary).fixedSize()
                         .position(x: min(max(x(projected), 36), w - 36), y: mid + (crowded ? 38 : 24))
                 }
             }
@@ -341,7 +341,7 @@ struct ForgeAgeLessSummary: View {
         NavigationLink(value: ForgeRoute.ageless) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Label("AgeLess", systemImage: "hourglass").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Label("AgeLess", systemImage: "hourglass").font(ForgeFont.text(.subheadline, .semibold)).foregroundStyle(ForgeColor.text)
                     Spacer()
                     Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.tertiary)
                 }
@@ -382,10 +382,10 @@ struct ForgeAgeLessLevers: View {
             ForEach(Array(week.levers.enumerated()), id: \.element.component) { i, lever in
                 if i > 0 { Rectangle().fill(ForgeColor.separator).frame(height: 0.5).padding(.vertical, 8) }
                 HStack(alignment: .top, spacing: 12) {
-                    Text(verbatim: "\(i + 1)").font(.system(.subheadline, weight: .bold)).foregroundStyle(ForgeColor.chargeInk)
+                    Text(verbatim: "\(i + 1)").font(ForgeFont.text(.subheadline, .bold)).foregroundStyle(ForgeColor.chargeInk)
                         .frame(width: 28, height: 28).background(Circle().fill(ForgeColor.charge.opacity(ForgeOpacity.wash)))
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(HealthspanSection.componentName(lever.component)).font(.system(.callout, weight: .semibold))
+                        Text(HealthspanSection.componentName(lever.component)).font(ForgeFont.text(.callout, .semibold))
                             .foregroundStyle(ForgeColor.text)
                         Text(verbatim: "\(HealthspanSection.value(lever.component, lever.currentValue)) → \(HealthspanSection.value(lever.component, lever.newValue))")
                             .font(ForgeFont.caption.monospacedDigit()).foregroundStyle(ForgeColor.secondary)
@@ -417,12 +417,12 @@ struct ForgeAgeLessGoalButton: View {
         if let running = AgeLessGoalLink.runningGoal(for: lever.component, in: goals.goals) {
             NavigationLink { LongTermGoalPage(goalId: running.id) } label: {
                 Label("Goal running", systemImage: "chevron.right").labelStyle(.titleAndIcon)
-                    .font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                    .font(ForgeFont.text(.footnote, .semibold)).foregroundStyle(ForgeColor.secondary)
             }
             .buttonStyle(.plain)
         } else if let prefill = AgeLessGoalLink.prefill(for: lever) {
             NavigationLink { LongTermGoalSetupView(prefill: prefill) } label: {
-                Label("Set as goal", systemImage: "target").font(.system(.footnote, weight: .semibold))
+                Label("Set as goal", systemImage: "target").font(ForgeFont.text(.footnote, .semibold))
                     .foregroundStyle(ForgeColor.chargeInk).padding(.horizontal, 10).frame(minHeight: 30)
                     .background(Capsule().fill(ForgeColor.charge.opacity(ForgeOpacity.wash)))
                     .tapArea(7)
