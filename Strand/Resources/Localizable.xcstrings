@@ -15207,6 +15207,64 @@
         }
       }
     },
+    "No note yet. The coach writes one with its morning brief." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Notiz. Der Coach schreibt eine mit seinem Morgenbrief."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay ninguna nota. El coach escribe una con su resumen de la mañana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore de note. Le coach en écrit une avec son bilan du matin."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora nessuna nota. Il coach ne scrive una con il suo riepilogo del mattino."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie ma jeszcze notatki. Trener pisze ją razem z porannym podsumowaniem."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não há nenhuma nota. O coach escreve uma com o seu resumo da manhã."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заметки пока нет. Тренер напишет её вместе с утренней сводкой."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有笔记。教练会随早间简报写一条。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒有筆記。教練會隨早間簡報寫一則。"
+          }
+        }
+      }
+    },
     "None of your habits clearly moves your Charge yet." : {
       "localizations" : {
         "de" : {

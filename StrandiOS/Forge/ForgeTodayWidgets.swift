@@ -1135,26 +1135,6 @@ struct ForgeWeekPlanWidget: View {
     }
 }
 
-/// The coach's latest stored brief line, the same one the Home Screen widget quotes.
-struct ForgeCoachNoteWidget: View {
-    private var note: String? {
-        guard let text = UserDefaults(suiteName: WidgetSnapshot.suiteName)?.string(forKey: "coachBrief.widgetText")?
-            .replacingOccurrences(of: "**", with: "")
-            .trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
-        return text.split(separator: "\n").first.map(String.init)
-    }
-
-    var body: some View {
-        ForgePictureTile(symbol: "sparkles", accent: "text.bubble.fill", tint: StrandPalette.metricPurple) {
-            Text("Coach note").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-            Text(note ?? String(localized: "No note yet."))
-                .font(.system(.subheadline, weight: .medium))
-                .foregroundStyle(note == nil ? ForgeColor.secondary : ForgeColor.text)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-}
-
 /// Momentum on Today, drawn as what it is: the app's messages, not a measure (owner 2026-12-07). The open messages lie
 /// as a stack of cards: the first one whole, with its check mark, and the next ones peeking out under it. Ticking the
 /// first one off puts it away for today and the next slides up; a swipe to the left hides it from the tile only; a tap
@@ -2372,26 +2352,3 @@ struct ForgeWidgetGallery: View {
     }
 }
 #endif
-
-/// A Today tile with its picture: the subject drawn small in its colour on the left, the words on the
-/// right, the card washed in the same colour, as Trends' coach cards are.
-struct ForgePictureTile<Content: View>: View {
-    let symbol: String
-    let accent: String
-    let tint: Color
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            CoachPicture(main: symbol, accentA: accent, accentB: "sparkle", tint: tint)
-                .frame(width: CoachPictureSize.small, height: CoachPictureSize.small)
-            VStack(alignment: .leading, spacing: 4) { content() }
-            Spacer(minLength: 0)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        // The colour stays in the picture: Today holds many tiles side by side, and a wash on each
-        // card in its own colour turned the board into a rainbow.
-        .background(ForgeCardSurface(radius: ForgeRadius.card))
-    }
-}

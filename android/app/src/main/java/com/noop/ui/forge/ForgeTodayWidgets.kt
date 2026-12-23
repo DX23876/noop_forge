@@ -768,7 +768,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                             TodayWidget.Kind.Water -> WaterTile(viewModel, dense = columns > 2, modifier = Modifier.fillMaxSize(), onOpen = onOpenHydration, detailed = w.size == TodayWidget.Size.Medium)
                             TodayWidget.Kind.AgeLess -> if (w.size == TodayWidget.Size.Wide) AgeLessWideCard(onOpenAgeLess)
                                 else AgeLessTile(dense = columns > 2, modifier = Modifier.fillMaxSize(), onOpen = onOpenAgeLess, detailed = w.size == TodayWidget.Size.Medium)
-                            TodayWidget.Kind.CoachNote -> CoachNoteCard()
+                            TodayWidget.Kind.CoachNote -> ForgeCoachNoteCard { onOpenDest(MoreDest.Coach) }
                             TodayWidget.Kind.DietGoal -> TodayDietGoalCard(onOpenFood)
                             TodayWidget.Kind.DayHeart -> DayHeartWideCard(viewModel) { onOpenDest(MoreDest.Stress) }
                         }
@@ -1767,29 +1767,4 @@ internal fun AgeLessWideCard(onOpen: () -> Unit) {
         }
     }
     ForgeAgeLessSummary(week, onOpen)
-}
-
-/** iOS's `ForgeCoachNoteWidget`: the coach's latest line, the same note Today's rail shows first. */
-@Composable
-private fun CoachNoteCard() {
-    val colors = Forge.colors
-    val note by produceState<String?>(null) {
-        value = withContext(Dispatchers.IO) {
-            runCatching { com.noop.core.CoreCoach.notes().maxByOrNull { it.date }?.headline?.replace("**", "")?.trim() }
-                .getOrNull()?.takeIf { it.isNotEmpty() }
-        }
-    }
-    ForgeCard(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).background(colors.accent.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Bolt, contentDescription = null, tint = colors.accent, modifier = Modifier.size(20.dp))
-            }
-            Spacer(Modifier.width(ForgeMetrics.space3))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.forge_w_coach_note), style = Forge.type.caption, color = colors.textSecondary)
-                Text(note ?: stringResource(R.string.forge_w_no_note), style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium),
-                     color = if (note == null) colors.textSecondary else colors.text)
-            }
-        }
-    }
 }
