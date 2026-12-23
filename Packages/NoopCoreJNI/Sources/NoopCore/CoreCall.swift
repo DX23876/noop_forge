@@ -238,6 +238,7 @@ public enum CoreCall {
         // Records from before a strap was paired: the question and its two answers.
         if op.hasPrefix("older."), let answer = await CoreOlderStrapData.run(op, args) { return answer }
         if op.hasPrefix("about."), let answer = CoreAcknowledgements.run(op, args) { return answer }
+        if op.hasPrefix("theme.font."), let answer = CoreFontInspect.run(op, args) { return answer }
         if op.hasPrefix("accuracy."), let answer = CoreAccuracy.run(op, args) { return answer }
         if op.hasPrefix("trends.window."), let answer = CoreTrendWindow.run(op, args) { return answer }
         if op.hasPrefix("page.layout."), let answer = CorePageLayout.run(op, args) { return answer }

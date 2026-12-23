@@ -96,11 +96,13 @@ Calls that skip a test at run time (`XCTSkip`, Kotlin `assume…`/`@Ignore`, Pyt
 | File | Count |
 |---|---|
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreAcknowledgementsTests.swift` | 2 |
+| `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreFontInspectTests.swift` | 1 |
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreReadMeasurementTests.swift` | 2 |
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreStrapTests.swift` | 1 |
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/RealDataLabPassTests.swift` | 1 |
 | `Packages/StrandCore/Tests/StrandCoreTests/BackupRoundTripBenchTests.swift` | 1 |
 | `Packages/StrandCore/Tests/StrandCoreTests/EnergyRealDataComparisonTests.swift` | 1 |
+| `Packages/StrandCore/Tests/StrandCoreTests/FontFileInfoTests.swift` | 2 |
 | `Packages/StrandCore/Tests/StrandCoreTests/ProjectFeedTests.swift` | 1 |
 | `Packages/StrandCore/Tests/StrandCoreTests/RawHistoryArchiveReplayTests.swift` | 2 |
 | `Packages/StrandImport/Tests/StrandImportTests/XiaomiBandImporterTests.swift` | 1 |
@@ -123,6 +125,7 @@ Calls that skip a test at run time (`XCTSkip`, Kotlin `assume…`/`@Ignore`, Pyt
 | `StrandiOSTests/NomicTextEmbeddingProviderTests.swift` | 1 |
 | `Tools/MemoryBench/Tests/memorybenchTests/SplitTests.swift` | 1 |
 | `Tools/test_compare_analysis_snapshots.py` | 2 |
+| `Tools/test_gen_font_manifest.py` | 1 |
 | `Tools/test_home_i18n.py` | 1 |
 | `Tools/test_i18n_audit.py` | 1 |
 | `Tools/test_project_limits.py` | 2 |
