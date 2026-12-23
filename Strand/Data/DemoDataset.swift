@@ -99,6 +99,30 @@ public enum DemoDataset {
             for blank in existing where blank.id != p.program.id {
                 try? await store.deleteTrainingProgram(id: blank.id)
             }
+            try await seedTrainingChanges(store: store, today: today)
+        }
+    }
+
+    /// Two entries for "Changes to your plan": a set a workout added, which can be taken back, and one from the coach
+    /// that was. Both are drawn from the routines as stored, because an undo needs them unchanged. Fixed ids, so that a
+    /// second seed replaces them.
+    static func seedTrainingChanges(store: WhoopStore, today: Date) async throws {
+        let routines = try await store.trainingRoutines().filter { ($0.exercises.first?.sets.count ?? 0) > 1 }
+        let now = Int(today.timeIntervalSince1970)
+        func fewer(_ routine: TrainingRoutine) -> TrainingRoutine {
+            var value = routine
+            value.exercises[0].sets.removeLast()
+            return value
+        }
+        if let routine = routines.first {
+            try await store.recordTrainingChange(.init(
+                id: UUID(uuidString: "D0000000-0000-4000-A000-0000000000C1")!, at: now - 2 * 86_400, source: .workout,
+                routinesBefore: [fewer(routine)], routinesAfter: [routine]))
+        }
+        if let routine = routines.dropFirst().first {
+            try await store.recordTrainingChange(.init(
+                id: UUID(uuidString: "D0000000-0000-4000-A000-0000000000C2")!, at: now - 5 * 86_400, source: .coach,
+                routinesBefore: [routine], routinesAfter: [fewer(routine)], undoneAt: now - 4 * 86_400))
         }
     }
 

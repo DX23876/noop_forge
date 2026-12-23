@@ -47,10 +47,10 @@ extension WhoopStore {
         }
     }
 
-    /// How many changes are kept to be taken back.
+    /// How many changes are kept, those taken back included.
     public static let keptTrainingChanges = 20
 
-    /// The changes that can be taken back, newest first.
+    /// What was changed, newest first; one that was taken back says so (`TrainingChange.undoneAt`).
     public func trainingChanges() async throws -> [TrainingChange] {
         try syncRead { db in
             try String.fetchAll(db, sql: "SELECT json FROM trainingChange ORDER BY atTs DESC, rowid DESC")
@@ -79,7 +79,8 @@ extension WhoopStore {
             """, arguments: [keptTrainingChanges])
     }
 
-    /// Takes a change back. False when something was edited, deleted or started since, or when the change is unknown;
+    /// Takes a change back. False when something was edited, deleted or started since, or when the change is unknown or
+    /// was taken back before;
     /// nothing is written then.
     public func undoTrainingChange(id: UUID, now: Int) async throws -> Bool {
         let routines = try await trainingRoutines()
@@ -89,6 +90,9 @@ extension WhoopStore {
         let plan = row
         guard case .restore(let back, let delete, let restore) = change.undo(
             routines: routines, plan: plan?.json, planIsDraft: plan?.status == .draft, now: now) else { return false }
+        var record = change
+        record.undoneAt = now
+        let undone = record
         try syncWrite { db in
             for routine in back { try Self.writeTrainingRoutine(routine, in: db) }
             for id in delete {
@@ -103,7 +107,8 @@ extension WhoopStore {
             case nil:
                 break
             }
-            try db.execute(sql: "DELETE FROM trainingChange WHERE id = ?", arguments: [change.id.uuidString])
+            try db.execute(sql: "UPDATE trainingChange SET json = ? WHERE id = ?",
+                           arguments: [try Self.json(undone), undone.id.uuidString])
         }
         return true
     }

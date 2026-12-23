@@ -266,6 +266,8 @@ internal object RestNotification {
 
     private const val PENDING_END = "pendingEnd"
     private const val DELIVERED_END = "deliveredEnd"
+    /** Whether the pending end is a timed set's; a rest and a timed set never run at once. */
+    private const val PENDING_TIMED_SET = "pendingTimedSet"
 
     internal fun alertTime(endMs: Long, early: Boolean) = if (early) endMs - 5_000L else endMs
 
@@ -276,10 +278,10 @@ internal object RestNotification {
         Intent(context, RestEndReceiver::class.java).putExtra(PENDING_END, endMs),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
-    fun schedule(context: Context, endMs: Long, atMs: Long) {
+    fun schedule(context: Context, endMs: Long, atMs: Long, timedSet: Boolean = false) {
         val state = state(context)
         if (state.getLong(DELIVERED_END, 0L) == endMs) return
-        state.edit().putLong(PENDING_END, endMs).apply()
+        state.edit().putLong(PENDING_END, endMs).putBoolean(PENDING_TIMED_SET, timedSet).apply()
         val alarms = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         runCatching {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()) {
@@ -291,9 +293,22 @@ internal object RestNotification {
     }
 
     fun cancel(context: Context) {
-        state(context).edit().remove(PENDING_END).apply()
+        state(context).edit().remove(PENDING_END).remove(PENDING_TIMED_SET).apply()
         (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pending(context, 0L))
     }
+
+    /** The end of a timed set, on time and never early: the set is held until then (iOS `TrainingRestNotification`). */
+    fun scheduleTimedSet(context: Context, endMs: Long) = schedule(context, endMs, endMs, timedSet = true)
+
+    /** Withdraws a timed set's end and leaves a rest's alone. */
+    fun cancelTimedSet(context: Context) {
+        if (state(context).getBoolean(PENDING_TIMED_SET, false)) cancel(context)
+    }
+
+    /** Whether the notification of an end reaches the strap by itself, so the page need not buzz it too. */
+    fun reachesStrap(context: Context) = !loggerOnScreen && RestTimerPrefs.feedback(context) &&
+        NotificationManagerCompat.from(context).areNotificationsEnabled() &&
+        WristAlertPolicy.enabled(context, context.packageName, activeChannel(context))
 
     /** Creates the channel for these settings (a no-op when it exists) and drops the pre-split ones; its id. */
     internal fun ensureChannel(context: Context, sound: Boolean, haptics: Boolean, tone: String = "standard",
@@ -335,8 +350,11 @@ internal object RestNotification {
     fun deliver(context: Context, endMs: Long, playChannel: (String) -> Unit = { id ->
         (context.applicationContext as? NoopApplication)?.ble?.playChannelAlert(context.packageName, id)
     }) {
+        val timedSet = state(context).getBoolean(PENDING_TIMED_SET, false)
         if (!claim(context, endMs)) return
         if (loggerOnScreen) {
+            // The page counts a timed set down itself and says its end on the phone and on the strap.
+            if (timedSet) return
             val id = activeChannel(context)
             if (WristAlertPolicy.enabled(context, context.packageName, id)) {
                 playChannel(id)
@@ -348,8 +366,10 @@ internal object RestNotification {
         val channel = ensureChannel(context, RestTimerPrefs.sound(context), RestTimerPrefs.haptics(context), RestRules.sound)
         val n = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_stat_heart)
-            .setContentTitle(context.getString(if (early) R.string.forge_rest_channel else R.string.forge_rest_done_title))
-            .setContentText(context.getString(if (early) R.string.forge_rest_ending else R.string.forge_rest_done_body))
+            .setContentTitle(context.getString(if (timedSet) R.string.strength_timed_done_title
+                else if (early) R.string.forge_rest_channel else R.string.forge_rest_done_title))
+            .setContentText(context.getString(if (timedSet) R.string.strength_timed_done_body
+                else if (early) R.string.forge_rest_ending else R.string.forge_rest_done_body))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(PendingIntent.getActivity(context, NOTIFICATION_ID, com.noop.ui.appLaunchIntent(context),
