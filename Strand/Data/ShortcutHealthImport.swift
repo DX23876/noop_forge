@@ -1,6 +1,7 @@
 import Foundation
 import WhoopStore
 import StrandCore
+import StrandImport
 
 /// PR #581 — HealthKit-free Apple Health **import** for sideloaded iOS installs. The mirror of the
 /// #155 export (`ShortcutHealthExport`): a free (7-day) signing identity can't carry the HealthKit
@@ -309,7 +310,7 @@ enum ShortcutHealthImport {
             try? await store.checkpointWAL()   // a Shortcut import can still be sizeable (#590)
             return .imported(days: parsed.days.count, workouts: parsed.workouts.count)
         } catch {
-            return .rejected("Import failed: \(error.localizedDescription)")
+            return .rejected("Import failed: \(ImportFailure(error).technical)")
         }
     }
 }

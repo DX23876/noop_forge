@@ -273,7 +273,7 @@ data class LiveState(
     val lastSyncAt: Long? = null,
     /** Set when an offload ended abnormally (strap went quiet mid-sync / idle-watchdog fired), so a
      *  stalled history download isn't silent. Cleared on the next successful HISTORY_COMPLETE. (PR #85) */
-    val lastSyncError: String? = null,
+    val lastSyncError: SyncProblem? = null,
     /** True once this strap can actually hand over history — the UI mirror of the client's
      *  `connectHandshakeDone`, which [beginBackfill] already requires before it will request an offload.
      *
@@ -1112,15 +1112,13 @@ class WhoopBleClient(
          *  advertising nearby but not answering connection requests, which is a wedged strap/phone radio,
          *  NOT a pairing problem — so the fix is charge-kick / radio toggle / phone restart, deliberately
          *  different steps from the re-pair guides. Mirrored into [statusNote] so the existing Live status
-         *  surface shows it with no UI change (same two-surface pattern as PAIRING_HINT_TEXT). */
-        private const val ESTABLISH_TIMEOUT_HINT_TEXT =
-            "NOOP can see your strap, but it isn't answering connection requests, " +
-                "so every attempt times out. This usually means the strap's Bluetooth has locked up - " +
-                "it's not a pairing problem. To fix it: " +
-                "1. Put the strap on its charger for a minute or two, then take it off. " +
-                "2. Turn your phone's Bluetooth off and on. " +
-                "3. If it still won't connect, restart your phone. " +
-                "Your data is safe - the strap keeps recording to its own memory."
+         *  surface shows it with no UI change (same two-surface pattern as pairingHintText). */
+        private fun establishTimeoutHintText(): String =
+            com.noop.core.StudioText.t("NOOP sees your strap, but it doesn't answer. Put it on its charger for a minute or two, then take it off. Switch Bluetooth off and on. If that doesn't help, restart your phone. The strap keeps its data meanwhile.")
+
+        /** The search could not start for a reason Android only names in a number: that goes to the log. */
+        private fun scanNotStartedText(): String =
+            com.noop.core.StudioText.t("The search for your strap could not start. Switch Bluetooth off and on, then try again.")
 
         /**
          * #982: should this involuntary disconnect feed the #971 bond-watchdog give-up counter? A WHOOP 4.0
@@ -1204,12 +1202,8 @@ class WhoopBleClient(
         /** Concrete pairing-mode guidance for a WHOOP 5/MG that keeps refusing the encrypted bond because
          *  it's still bonded to the official WHOOP app (#78). Plain, country-neutral wording; Android
          *  settings path. Parity with the macOS pairingHint text. */
-        private const val PAIRING_HINT_TEXT =
-            "Your WHOOP won't pair because it's still bonded to the official WHOOP app. To fix it: " +
-                "1. Close the official WHOOP app (or turn off Bluetooth on that phone). " +
-                "2. Hold or tap the band until its LEDs flash blue (pairing mode). " +
-                "3. Open Settings > Bluetooth, find your WHOOP, and choose Forget This Device. " +
-                "Then come back and tap Connect."
+        private fun pairingHintText(): String =
+            com.noop.core.StudioText.t("Your strap refuses to pair. Close the WHOOP app, remove the strap from your phone's Bluetooth settings, tap it until it flashes blue, then connect again.")
 
         /** 5/MG raw-capture file (app filesDir; shared via Settings → "Share 5/MG capture"). */
         const val WHOOP5_CAPTURE_FILE = "whoop5-backfill-capture.jsonl"
@@ -1609,11 +1603,12 @@ class WhoopBleClient(
          *  does stall.
          *
          *  A future-dated clock still wins: it names a cause and a remedy, and #324/#928 showed that strap
-         *  times out precisely BECAUSE of the bad clock. Twin of the Swift `timeoutSyncError`. */
-        fun timeoutSyncError(futureClockBanner: String?, bankedThisOffload: Boolean): String? =
-            futureClockBanner
-                ?: if (bankedThisOffload) null
-                else "Sync interrupted - the strap went quiet. It will retry on the next sync."
+         *  times out precisely BECAUSE of the bad clock. Twin of the Swift `timeoutSyncProblem`. */
+        internal fun timeoutSyncProblem(clockAhead: Boolean, bankedThisOffload: Boolean): SyncProblem? = when {
+            clockAhead -> SyncProblem.ClockAhead
+            bankedThisOffload -> null
+            else -> SyncProblem.StrapQuiet
+        }
 
         /**
          * Pure classification of a COMPLETED (HISTORY_COMPLETE) offload, extracted from exitBackfilling
@@ -2081,24 +2076,6 @@ class WhoopBleClient(
         fun derivesClockCorrelation(family: DeviceFamily): Boolean = family == DeviceFamily.WHOOP4
 
         /**
-         * #324/#928: the post-sync banner for a strap whose clock is set in the FUTURE. Unlike the
-         * "clock lost / not banking" case ([classifyCompletedOffload]'s bankedNothing), this strap DOES
-         * bank records every pass — but its RTC relatched to a future base, so every banked timestamp
-         * reads ahead of the wall clock and NOOP won't import them (importing would misfile the night
-         * days or years ahead). The clock-lost banner is gated on empty syncs and never fires here, so
-         * this failure mode was silent (#324). Returns the user-facing string when the strap-reported
-         * newest is future-dated beyond the 48 h skew allowance ([isFutureDatedNewest]), else null. Pure
-         * and deterministic — one detection is decisive (nothing legitimate banks 48 h ahead), so no
-         * streak gate is needed. Mirrors the Swift `BLEManager.futureDatedStrapBanner`.
-         */
-        fun futureDatedStrapBanner(strapNewestTs: Long?, wallNowUnix: Long): String? =
-            if (!isFutureDatedNewest(strapNewestTs, wallNowUnix)) null
-            else "Synced, but your strap's clock is set in the future - its banked history is dated ahead of " +
-                "today, so NOOP can't trust those timestamps and didn't import them (importing them would " +
-                "misfile your data days or years ahead). Fully charge the strap to 100% and power-cycle it so " +
-                "its clock re-syncs, then reconnect."
-
-        /**
          * Decides whether a backfill session that ended on the 60s IDLE cap (NOT a true HISTORY_COMPLETE)
          * should immediately re-kick another offload instead of tearing down to wait the 900s periodic
          * floor (#364). The strap offloads OLDEST-first at ~60s/session with no auto-continue, so on a
@@ -2405,7 +2382,7 @@ class WhoopBleClient(
                 log("Heard ${choice.choices.size} WHOOPs and this install names none — " +
                         "asking which one is the wearer's: " +
                         choice.choices.joinToString { "${logSafeDeviceName(it.name ?: "unknown")} ${it.rssi}" })
-                _state.update { it.copy(scanning = false, statusNote = "More than one WHOOP nearby") }
+                _state.update { it.copy(scanning = false, statusNote = com.noop.core.StudioText.t("More than one WHOOP is nearby.")) }
             }
             else -> Unit
         }
@@ -2417,7 +2394,7 @@ class WhoopBleClient(
         handler.removeCallbacks(scanFallbackRunnable)
         persistSelectedModel(selectedModel)
         log("Connecting to ${logSafeDeviceName(heard.name ?: "unknown")} (rssi ${heard.rssi})")
-        _state.update { it.copy(statusNote = "Found ${heard.name ?: "WHOOP"}, connecting…") }
+        _state.update { it.copy(statusNote = com.noop.core.StudioText.t("Found %@, connecting…", heard.name ?: "WHOOP")) }
         stopScan()
         connectToDevice(device, alreadyAuthorised = true)
     }
@@ -3280,9 +3257,7 @@ class WhoopBleClient(
             log("No WHOOP strap found within ${SCAN_TIMEOUT_MS / 1000}s")
             _state.update { it.copy(
                 scanning = false,
-                statusNote = "No strap found. Check it's charged and on your wrist, and that the " +
-                    "official WHOOP app isn't connected to it (a strap will only pair with one app " +
-                    "at a time). Then tap Connect again.",
+                statusNote = com.noop.core.StudioText.t("No strap found. Check that it is charged and on your wrist. No other app may be connected to it. Then search again."),
             ) }
         }
     }
@@ -3358,6 +3333,7 @@ class WhoopBleClient(
             .put("handshakeOff", runCatching { com.noop.ui.NoopPrefs.helloSuppressed(context, address) }.getOrDefault(false))
             .put("pairingRefused", autoReconnectPausedForBondLoop)
             .put("historyAccess", historyAccess())
+            .put("radio", StrapRadio.read(context).wire)
         connectedSinceSec?.let { facts.put("connectedSinceSec", it) }
         return facts.toString()
     }
@@ -3634,7 +3610,7 @@ class WhoopBleClient(
      *  `connectGatt`, so every attempt dies ~30s in without reaching STATE_CONNECTED. Distinct from every
      *  detector above — no link ever comes up, so no bond/pairing logic runs and none of the re-pair
      *  guides apply; the fix is a strap charge-kick / radio toggle / phone restart, which
-     *  ESTABLISH_TIMEOUT_HINT_TEXT walks through. Reset on STATE_CONNECTED (the strap answered) and on a
+     *  establishTimeoutHintText() walks through. Reset on STATE_CONNECTED (the strap answered) and on a
      *  user teardown/release. Android-only (147 is an Android 14+ stack code; no CoreBluetooth analogue). */
     private val establishTimeout = EstablishTimeoutTracker()
     /** Monotonic per-connection token, bumped on every connect. The #711 bond-loop stabilization check
@@ -4126,22 +4102,20 @@ class WhoopBleClient(
         // No Bluetooth LE hardware at all (most often an emulator / virtual device).
         if (adp == null || !context.packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE)) {
             log("No Bluetooth LE on this device")
-            _state.update { it.copy(
-                scanning = false,
-                statusNote = "This device has no Bluetooth LE. NOOP has to run on a real phone with " +
-                    "Bluetooth, near your strap. It can't connect from an emulator or virtual device.") }
+            // The pages name this cause themselves, from [StrapRadio].
+            _state.update { it.copy(scanning = false, statusNote = null) }
             return
         }
         if (!adp.isEnabled) {
             log("Bluetooth is off")
-            _state.update { it.copy(
-                scanning = false, statusNote = "Bluetooth is off. Turn it on, then tap Connect.") }
+            // The pages name this cause themselves, from [StrapRadio].
+            _state.update { it.copy(scanning = false, statusNote = null) }
             return
         }
         val sc = scanner
         if (sc == null) {
             log("No BLE scanner available")
-            _state.update { it.copy(statusNote = "Bluetooth isn't ready yet. Try again in a moment.") }
+            _state.update { it.copy(statusNote = com.noop.core.StudioText.t("Bluetooth isn't ready yet. Try again in a moment.")) }
             return
         }
         if (scanning) {
@@ -4207,7 +4181,7 @@ class WhoopBleClient(
         log("Easy-connect: attaching directly to ${direct.name ?: "WHOOP"} (no scan needed)")
         _state.update { it.copy(
             scanning = false, whoop5Detected = false,
-            statusNote = "Connecting to your ${resolved.displayName}…",
+            statusNote = com.noop.core.StudioText.t("Connecting to your %@…", resolved.displayName),
         ) }
         connectToDevice(direct, alreadyAuthorised = userInitiated)
         bondedDirectAttempt = true   // after connectToDevice: reset() must not clear it
@@ -4248,7 +4222,7 @@ class WhoopBleClient(
         selectedModel = model
         val sc = scanner ?: run {
             log("No BLE scanner available")
-            _state.update { it.copy(scanning = false, statusNote = "Bluetooth isn't ready yet. Try again in a moment.") }
+            _state.update { it.copy(scanning = false, statusNote = com.noop.core.StudioText.t("Bluetooth isn't ready yet. Try again in a moment.")) }
             return
         }
         // Filter to the strap we're targeting plus diagnostic-only WHOOP service families. The callback
@@ -4273,7 +4247,7 @@ class WhoopBleClient(
             .build()
         log("Scanning for ${model.displayName}…")
         scanning = true
-        _state.update { it.copy(scanning = true, whoop5Detected = false, statusNote = "Searching for your ${model.displayName}…") }
+        _state.update { it.copy(scanning = true, whoop5Detected = false, statusNote = com.noop.core.StudioText.t("Searching for your %@…", model.displayName)) }
         try {
             scanRegistrationNeedsCleanup = true
             sc.startScan(filters, settings, scanCallback)
@@ -4283,13 +4257,13 @@ class WhoopBleClient(
             log("Scan blocked (permission): ${se.message}")
             _state.update { it.copy(
                 scanning = false,
-                statusNote = "NOOP needs the Nearby devices / Bluetooth permission. Allow it in " +
-                    "Settings → Apps → NOOP → Permissions, then tap Connect.") }
+                // A missing permission is named by the pages themselves, from [StrapRadio].
+                statusNote = if (StrapRadio.read(context) == StrapRadio.NOT_ALLOWED) null else scanNotStartedText()) }
             return
         } catch (t: Throwable) {
             scanning = false
             log("Scan failed to start: ${t.message}")
-            _state.update { it.copy(scanning = false, statusNote = "Couldn't start scanning: ${t.message}") }
+            _state.update { it.copy(scanning = false, statusNote = scanNotStartedText()) }
             return
         }
         // Stop and explain if nothing turns up in time.
@@ -4357,11 +4331,11 @@ class WhoopBleClient(
             }
             log("Bluetooth radio turned off — tearing down the orphaned link (#314)")
             teardownAfterGattFailure()
-            // teardownAfterGattFailure → handleDisconnect already publishes connected=false; make the
-            // "off" reason explicit for the UI so it reads "Bluetooth is off" rather than "Reconnecting…".
+            // teardownAfterGattFailure → handleDisconnect already publishes connected=false; clear its
+            // "Reconnecting…": the pages read "Bluetooth is off" from [StrapRadio] until it is on again.
             _state.update { it.copy(
                 connected = false, scanning = false, streamingLiveHR = false,   // #56: keep streamingLiveHR ⟹ connected
-                statusNote = "Bluetooth is off. Turn it on to reconnect.",
+                statusNote = null,
             ) }
         }
     }
@@ -7013,7 +6987,7 @@ class WhoopBleClient(
             if (!scanDecision.shouldConnect) {
                 scanDecision.unsupportedFamily?.let { family ->
                     log("Discovered $safeName (rssi ${result.rssi}) — ${family.diagnosticUnsupportedMessage}")
-                    _state.update { it.copy(statusNote = family.diagnosticUnsupportedMessage) }
+                    _state.update { it.copy(statusNote = com.noop.core.StudioText.t("%@ can't be used with NOOP yet.", family.displayName)) }
                     return
                 }
                 log("Discovered $safeName (rssi ${result.rssi}) without ${selectedModel.displayName} service — ignoring")
@@ -7065,7 +7039,7 @@ class WhoopBleClient(
             // Persist the family that actually advertised so the next scan starts on the right service —
             // this is what makes a one-time rotation stick after a stale-preference reconnect. (PR#195)
             persistSelectedModel(selectedModel)
-            _state.update { it.copy(statusNote = "Found $name, connecting…") }
+            _state.update { it.copy(statusNote = com.noop.core.StudioText.t("Found %@, connecting…", name)) }
             // Port of didDiscover: stop scanning, then connect to this peripheral.
             stopScan()
             connectToDevice(device, alreadyAuthorised = true)   // #1881: a scan result is already authorised
@@ -7078,7 +7052,7 @@ class WhoopBleClient(
             stopScan()
             handler.removeCallbacks(scanTimeoutRunnable)
             val failureLine = "Scan failed: ${scanFailureLabel(errorCode)}"
-            _state.update { it.copy(scanning = false, statusNote = failureLine) }
+            _state.update { it.copy(scanning = false, statusNote = scanNotStartedText()) }
             log(failureLine)
         }
     }
@@ -7604,11 +7578,11 @@ class WhoopBleClient(
             if (_state.value.pairingHint == null) {
                 log("WHOOP 5/MG: encrypted bond refused $bondRefusalStreak times — surfacing pairing guidance (#78)")
             }
-            // PAIRING_HINT_TEXT names a specific cause (still bonded to the official app). Only an auth
+            // pairingHintText names a specific cause (still bonded to the official app). Only an auth
             // refusal is evidence for that; an unanswered handshake is not, so it waits for the give-up's
             // honest paused hint rather than being told to close an app that may be irrelevant.
             if (authRefusal) {
-                _state.update { it.copy(pairingHint = PAIRING_HINT_TEXT, statusNote = PAIRING_HINT_TEXT) }
+                _state.update { it.copy(pairingHint = pairingHintText(), statusNote = pairingHintText()) }
             }
         }
         // #747 / #750: feed the same refusal into the give-up tracker. Once it crosses the higher threshold
@@ -7678,7 +7652,7 @@ class WhoopBleClient(
         bondLoopPausedAtMs = null
         if (_state.value.pairingHint != null) {
             _state.update {
-                val clearedNote = if (it.statusNote == PAIRING_HINT_TEXT) null else it.statusNote
+                val clearedNote = if (it.statusNote == pairingHintText()) null else it.statusNote
                 it.copy(pairingHint = null, statusNote = clearedNote)
             }
         }
@@ -8074,9 +8048,7 @@ class WhoopBleClient(
                 log("WHOOP 5/MG detected — will send CLIENT_HELLO after subscribing (experimental).")
                 _state.update { it.copy(
                     whoop5Detected = true,
-                    statusNote = "WHOOP 5/MG connected - experimental. After bonding, NOOP brings up live " +
-                        "heart rate from the strap's realtime stream. Deeper metrics (recovery, strain, " +
-                        "sleep) for 5/MG are still being figured out. WHOOP 4.0 is fully supported today.",
+                    statusNote = com.noop.core.StudioText.t("Your WHOOP 5.0/MG is connected."),
                 ) }
                 cmdCharacteristic = whoop5.getCharacteristic(WHOOP5_CMD_WRITE_CHAR)
                 // #1635: dump what the strap actually OFFERS, once per strap. Every characteristic in this
@@ -12358,9 +12330,9 @@ class WhoopBleClient(
         // #324/#928: a strap whose newest banked record is dated in the FUTURE (RTC relatched ahead) is
         // future-dated regardless of HOW this offload ended — a deep future-dated backlog TIMES OUT as
         // readily as it completes (the reporter's #324 session ended on timeout, not HISTORY_COMPLETE).
-        // Compute the banner once so BOTH outcomes name the real cause instead of "strap went quiet".
-        val futureClockBanner = futureDatedStrapBanner(strapNewestTs, nowSec)
-        if (futureClockBanner != null) {
+        // Decided once so BOTH outcomes name the real cause instead of "strap went quiet".
+        val clockAhead = isFutureDatedNewest(strapNewestTs, nowSec)
+        if (clockAhead) {
             val aheadH = ((strapNewestTs ?: 0L) - nowSec) / 3600
             log("Backfill: the strap's newest banked record is ${aheadH}h AHEAD of the wall clock (#324/#928) - clock set in the future; showing the future-clock banner and importing nothing from this range.")
         }
@@ -12438,14 +12410,12 @@ class WhoopBleClient(
                         // advancing flash cursor that banks no sensor records has a different problem
                         // - the sensor front-end or power, not the clock - and telling the user to
                         // charge it sends them away from the real cause.
-                        staleNewestSeen?.let { Backfiller.staleRecordBanner(it, nowSec) }
-                            ?: if (backfiller.sawNoFlashCursor) Backfiller.noFlashCursorBanner
-                                else Backfiller.noSensorRecordsBanner
+                        SyncProblem.Empty(staleNewestSeen, nowSec, backfiller.sawNoFlashCursor)
                     bankedNothing -> null   // banked nothing but not yet sustained - stay silent (matches Swift)
                     // #324/#928: the strap banked records but its newest is dated implausibly in the future
                     // (RTC relatched ahead). #773 drops the samples so nothing is misfiled, but this path
                     // would otherwise report a clean sync and leave the user with no data + no reason.
-                    else -> futureClockBanner
+                    else -> SyncProblem.ClockAhead.takeIf { clockAhead }
                 },
                 historySyncExperimental = whoop5HistoryExperimental,
                 // #612: set on EVERY HISTORY_COMPLETE (not just the empty branch) so a productive sync
@@ -12470,8 +12440,8 @@ class WhoopBleClient(
                 // this lambda on a CAS retry, so a fresh read could answer from a different state than the
                 // one this copy is built from.
                 lastSyncError = if (isWhoop5) null
-                    else timeoutSyncError(
-                        futureClockBanner,
+                    else timeoutSyncProblem(
+                        clockAhead,
                         offloadBankedAnything(
                             chunks = ackedChunksThisSession,
                             rows = rowsThisSession,
@@ -13074,7 +13044,7 @@ class WhoopBleClient(
                 "(${establishTimeout.consecutiveTimeouts} establishment timeouts, status=147) — " +
                 "surfacing the charge-kick/radio-restart guidance")
             _state.update { it.copy(
-                statusNote = ESTABLISH_TIMEOUT_HINT_TEXT,
+                statusNote = establishTimeoutHintText(),
                 reconnectGuide = it.reconnectGuide ?: """
                 NOOP can see your strap, but it isn't answering connection requests, so every attempt times out. This usually means the strap's Bluetooth has locked up - it's not a pairing problem, so re-pairing won't help. To recover:
 

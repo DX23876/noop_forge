@@ -56,14 +56,8 @@ public enum CoreBackup {
                                                          platform: "android"),
                 scratchRoot: snapshotDirectory)
             return .done
-        } catch BackupArchive.WriteError.integrity(let complaint) {
-            return .failed("integrity:\(complaint)")
-        } catch BackupArchive.WriteError.incomplete {
-            return .failed("incomplete")
-        } catch BackupArchive.WriteError.unverified {
-            return .failed("unverified")
         } catch {
-            return .failed("write:\(error.localizedDescription)")
+            return .failed(BackupProblemText.code(writing: error))
         }
     }
 
@@ -136,7 +130,7 @@ public enum CoreBackup {
         case .tooLarge(let name):
             return .tooLarge(name)
         case .failure(let failure):
-            return .failed(reason(failure))
+            return .failed(BackupProblemText.code(failure))
         }
     }
 
@@ -159,24 +153,5 @@ public enum CoreBackup {
         store(report.dismissedSleepTokens, "sleep.dismissedSessions")
         store(report.hiddenDismissedSleepTokens, "sleep.dismissedSessions.hiddenFromList")
         store(report.dismissedWorkoutTokens, WorkoutSource.dismissedDefaultsKey)
-    }
-
-    private static func reason(_ failure: BackupArchive.RestoreFailure) -> String {
-        switch failure {
-        case .archiveUnreadable: return "archiveUnreadable"
-        case .noDatabaseEntry: return "noDatabaseEntry"
-        case .notSQLite: return "notSQLite"
-        case .foreignBackup: return "foreignBackup"
-        case .damaged: return "damaged"
-        case .contentDamaged: return "contentDamaged"
-        case .copyFailedKept: return "copyFailedKept"
-        case .postRestoreRolledBack: return "postRestoreRolledBack"
-        case .postRestoreRemoved: return "postRestoreRemoved"
-        // The cause travels with the code, as an export failure's does ("write:…"): a tester's screenshot of
-        // a bare "importFailed" left nothing to diagnose (tester report, 2026-11-25).
-        case .importFailed(let detail):
-            let cause = detail.trimmingCharacters(in: .whitespacesAndNewlines)
-            return cause.isEmpty ? "importFailed" : "importFailed: \(cause)"
-        }
     }
 }

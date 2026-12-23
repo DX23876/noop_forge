@@ -50,7 +50,7 @@ enum FullExport {
                 try ReadableExport.zip(folder: folder, to: archive)
             }.value
         } catch {
-            return .failure(String(localized: "Export failed: \(error.localizedDescription)"))
+            return .failure(BackupProblemText.say(BackupProblemText.code(writing: error), restoring: false))
         }
 
         #if os(macOS)
@@ -68,7 +68,7 @@ enum FullExport {
             }
             return .exported(dest)
         } catch {
-            return .failure(String(localized: "Export failed: \(error.localizedDescription)"))
+            return .failure(BackupProblemText.say(BackupProblemText.code(writing: error), restoring: false))
         }
         #else
         guard let dest = await DocumentPicker.export(archive) else { return .cancelled }

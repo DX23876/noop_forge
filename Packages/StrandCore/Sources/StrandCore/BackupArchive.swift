@@ -1,6 +1,7 @@
 import Crypto
 import Foundation
 import GRDB   // re-exports the SQLite C API on every platform (Apple's SQLite3 module, CSQLite elsewhere)
+import StrandImport
 import WhoopStore
 import ZIPFoundation
 #if canImport(Android)
@@ -16,6 +17,14 @@ public enum BackupArchive {
     /// files; restores of different stores (a backup check unpacks into its own folder) may overlap.
     private static var replacing: Set<String> = []
     private static let replacingLock = NSLock()
+
+    /// The cause a failure carries when the disk is full, whatever the layer below called it.
+    public static let noSpaceCause = "noSpace"
+
+    /// The technical cause of a failure for the log and the diagnostics, without a path or a file name.
+    public static func cause(_ error: Error) -> String {
+        ImportProblem.isOutOfSpace(error) ? noSpaceCause : ImportFailure(error).technical
+    }
 
     /// Canonical entry name for the SQLite inside a `.noopbak` ZIP. Matches the Android exporter so
     /// a backup produced on either platform restores on the other.
@@ -192,7 +201,7 @@ public enum BackupArchive {
         do {
             try LiveDatabaseCopy.copy(fromPath: dbURL.path, toPath: snapshot.path)
         } catch {
-            throw WriteError.snapshot(complaint: error.localizedDescription)
+            throw WriteError.snapshot(complaint: cause(error))
         }
         // The snapshot is checked on its own, not the live file again: the live file was whole a moment ago
         // and this is the one that will be restored from. Before #2885 nothing asked this question at all.
@@ -387,7 +396,7 @@ public enum BackupArchive {
             } catch {
                 try? fm.removeItem(at: tmpExtract)
                 if isContentDamage(error, readingFileAt: pickedSource) { return .failure(.contentDamaged) }
-                return .failure(.archiveUnreadable(error.localizedDescription))
+                return .failure(.archiveUnreadable(cause(error)))
             }
             guard let sqliteEntry = (try? fm.contentsOfDirectory(
                 at: tmpExtract, includingPropertiesForKeys: nil))?
@@ -430,7 +439,7 @@ public enum BackupArchive {
                 let converted = directory.appendingPathComponent(entryName)
                 try adoptRoomStore(source, converted)
                 source = converted
-            } catch { return .failure(.importFailed(error.localizedDescription)) }
+            } catch { return .failure(.importFailed(cause(error))) }
         } else if origin == .android || (origin == .unknown && holdsData) {
             return .failure(.foreignBackup)
         }
@@ -479,7 +488,7 @@ public enum BackupArchive {
                 if let complaint = DatabaseIntegrity.quickCheckFailure(atPath: replacementSource.path) {
                     return .failure(.damaged(complaint: complaint))
                 }
-            } catch { return .failure(.importFailed(error.localizedDescription)) }
+            } catch { return .failure(.importFailed(cause(error))) }
         }
 
         let dbURL = URL(fileURLWithPath: dbPath)
@@ -514,7 +523,7 @@ public enum BackupArchive {
                 defer { try? file.close() }
                 try file.synchronize()
             } catch {
-                return .failure(.copyFailedKept(error.localizedDescription))
+                return .failure(.copyFailedKept(cause(error)))
             }
             if let complaint = DatabaseIntegrity.quickCheckFailure(atPath: incoming.path) {
                 return .failure(.damaged(complaint: complaint))
@@ -527,7 +536,7 @@ public enum BackupArchive {
             defer { sqlite3_close(writeLock) }
             if hadStore {
                 do { writeLock = try lockWithEmptyWAL(dbPath) } catch {
-                    return .failure(.copyFailedKept(error.localizedDescription))
+                    return .failure(.copyFailedKept(cause(error)))
                 }
             }
 
@@ -552,7 +561,7 @@ public enum BackupArchive {
             let wal = dbPath + "-wal", walAside = dbPath + "-wal.replaced-" + attempt
             let movedWAL = rename(wal, walAside) == 0
             guard movedWAL || errno == ENOENT, rename(incoming.path, dbPath) == 0 else {
-                let why = String(cString: strerror(errno))
+                let why = errno == ENOSPC ? noSpaceCause : String(cString: strerror(errno))
                 if movedWAL, rename(walAside, wal) != 0 {
                     didReplaceDatabase?()   // open connections would go on writing to the WAL that was set aside
                     return .failure(.importFailed(why))
@@ -587,7 +596,7 @@ public enum BackupArchive {
             }
             return .imported(sidecar: sidecar)
         } catch {
-            return .failure(.importFailed(error.localizedDescription))
+            return .failure(.importFailed(cause(error)))
         }
     }
 

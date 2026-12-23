@@ -30,6 +30,16 @@ public enum HelloRetrySchedule {
     }
 }
 
+/// What this device's system says about Bluetooth for the strap, as far as it said anything. Only the three causes the
+/// system names stop a strap from being found; everything else (starting up, resetting, not asked yet) is `unknown`,
+/// which claims nothing.
+public enum StrapRadioState: String, Codable, CaseIterable, Sendable {
+    case ready, off, notAllowed, unsupported, unknown
+
+    /// The system named a reason why no strap can be reached.
+    public var isProblem: Bool { self == .off || self == .notAllowed || self == .unsupported }
+}
+
 /// What the app knows about the strap's link at this moment. The store supplies the rest (`StrapSyncHealth.read`).
 public struct StrapLinkFacts: Equatable, Sendable {
     /// A WHOOP strap is set up as the active device. Nothing to warn about without one.
@@ -43,15 +53,18 @@ public struct StrapLinkFacts: Equatable, Sendable {
     public var pairingRefused: Bool
     /// Whether the strap gives its stored history (`StrapHistoryAccess`): a locked strap names the warning.
     public var historyAccess: StrapHistoryAccess
+    /// What the system says about Bluetooth: a radio that is off explains a strap that is not reached.
+    public var radio: StrapRadioState
 
     public init(hasStrap: Bool, connected: Bool, connectedSince: Date?, handshakeOff: Bool, pairingRefused: Bool,
-                historyAccess: StrapHistoryAccess = .open) {
+                historyAccess: StrapHistoryAccess = .open, radio: StrapRadioState = .unknown) {
         self.hasStrap = hasStrap
         self.connected = connected
         self.connectedSince = connectedSince
         self.handshakeOff = handshakeOff
         self.pairingRefused = pairingRefused
         self.historyAccess = historyAccess
+        self.radio = radio
     }
 }
 
@@ -62,11 +75,15 @@ public struct StrapSyncWarning: Equatable, Codable, Sendable {
         case noHistory
         /// The strap has not been reachable for hours. Not a pairing fault: out of range, flat or left behind.
         case outOfRange
+        /// This device cannot reach any strap: Bluetooth is off, not allowed or missing (`radio` says which).
+        case noBluetooth
     }
 
     public enum Cause: String, Codable, Sendable {
         /// `locked`: the strap's firmware holds the history back; reconnecting does not help.
         case handshakeOff, pairingRefused, locked, unknown
+        /// What the system said about Bluetooth (`StrapRadioState`).
+        case bluetoothOff, bluetoothNotAllowed, bluetoothUnsupported
     }
 
     public var kind: Kind
@@ -81,6 +98,16 @@ public struct StrapSyncWarning: Equatable, Codable, Sendable {
         self.cause = cause
         self.since = since
         self.urgent = urgent
+    }
+
+    /// The Bluetooth state this warning stands for, or nil when it is about the strap.
+    public var radio: StrapRadioState? {
+        switch cause {
+        case .bluetoothOff: return .off
+        case .bluetoothNotAllowed: return .notAllowed
+        case .bluetoothUnsupported: return .unsupported
+        case .handshakeOff, .pairingRefused, .locked, .unknown: return nil
+        }
     }
 }
 
@@ -105,6 +132,14 @@ public enum StrapSyncHealth {
         let historyAge = lastHistoryAt.map { now.timeIntervalSince($0) } ?? .infinity
         let historyLate = historyAge > historyGap
         let urgent = historyAge >= urgentAfter
+        // Without Bluetooth nothing else about the strap can be known, so this comes first and at once: no other
+        // cause may stand in for it, and "out of reach" would send the wearer looking for the strap. A held link
+        // proves the radio works, whatever was last heard about it.
+        if !facts.connected, let cause = bluetoothCause(facts.radio) {
+            let contact = [lastHistoryAt, lastSeenAt].compactMap { $0 }.max()
+            return StrapSyncWarning(kind: .noBluetooth, cause: cause, since: contact,
+                                    urgent: contact.map { now.timeIntervalSince($0) >= urgentAfter } ?? false)
+        }
         if historyLate, facts.pairingRefused {
             return StrapSyncWarning(kind: .noHistory, cause: .pairingRefused, since: lastHistoryAt, urgent: urgent)
         }
@@ -126,6 +161,15 @@ public enum StrapSyncHealth {
         guard let lastContact, now.timeIntervalSince(lastContact) > outOfRangeAfter else { return nil }
         return StrapSyncWarning(kind: .outOfRange, cause: .unknown, since: lastContact,
                                 urgent: now.timeIntervalSince(lastContact) >= urgentAfter)
+    }
+
+    private static func bluetoothCause(_ radio: StrapRadioState) -> StrapSyncWarning.Cause? {
+        switch radio {
+        case .off: return .bluetoothOff
+        case .notAllowed: return .bluetoothNotAllowed
+        case .unsupported: return .bluetoothUnsupported
+        case .ready, .unknown: return nil
+        }
     }
 
     /// The warning for the strap stored under `deviceId`, with its last history and last contact from the store.

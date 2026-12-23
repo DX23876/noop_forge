@@ -4,6 +4,7 @@ import StrandAnalytics
 import WhoopProtocol
 import WhoopStore
 import OuraProtocol
+import StrandCore
 
 /// Observable snapshot of the live connection + biometric state, driven by FrameRouter
 /// (from decoded frames) and BLEManager (from CoreBluetooth callbacks).
@@ -584,6 +585,10 @@ public final class LiveState: ObservableObject {
     /// Process-local on purpose (mirrors Android, ed6a31d): the next connect / 15-min tick re-offloads
     /// anyway, so persisting a stale error across launches would outlive its relevance.
     @Published public var lastSyncError: String? = nil
+
+    /// What the system last said about Bluetooth (`StrapRadioState`), written only by `BLEManager` from its central's
+    /// state updates. Setup and Today's strap warning name the cause from here; it ends with the next update.
+    @Published public var strapRadio: StrapRadioState = .unknown
 
     /// True while a historical offload session is running, so screens can say "Syncing strap
     /// history…" instead of presenting half-loaded data as final (#77).

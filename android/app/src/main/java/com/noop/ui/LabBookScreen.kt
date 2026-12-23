@@ -142,14 +142,14 @@ fun LabBookScreen(vm: AppViewModel) {
         scope.launch {
             val summary = withContext(Dispatchers.IO) {
                 runCatching { LabMarkerCsvImport.importCsv(context, uri, vm.repo) }
-                    .getOrElse { ImportSummary.failure("Lab Book CSV", it.message ?: "failed") }
+                    .getOrElse { com.noop.core.ImportFailures.of("Lab Book CSV", com.noop.core.ImportFailures.Source.MARKERS, it) }
             }
             // Mirror into the exported strap log (issue #421 parity): counts only on
             // success, the human reason on failure — never a file name, path or value.
             if (summary.totalRows > 0) {
                 vm.ble.externalLog("Import ${summary.source}: labMarker=${summary.totalRows}")
             } else {
-                vm.ble.externalLog("Import ${summary.source} failed: ${summary.message}")
+                vm.ble.externalLog("Import ${summary.source} failed: ${summary.logDetail ?: summary.message}")
             }
             csvSummary = summary.message
             csvFailed = summary.totalRows == 0

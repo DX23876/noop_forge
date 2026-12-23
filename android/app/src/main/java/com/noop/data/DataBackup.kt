@@ -3,6 +3,7 @@ package com.noop.data
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
+import com.noop.core.BackupFailures
 import com.noop.core.CoreBackup
 import java.io.File
 import java.io.IOException
@@ -46,10 +47,10 @@ object DataBackup {
         val appContext = context.applicationContext
         val resolver = appContext.contentResolver
         val result = (resolver.openOutputStream(uri, "wt")
-            ?: throw IOException("Could not open the chosen file for writing.")).use { CoreBackup.export(appContext, it) }
+            ?: throw IOException(BackupFailures.say(appContext, "openOutput", restoring = false))).use { CoreBackup.export(appContext, it) }
         if (result != CoreBackup.Result.Done) {
             runCatching { DocumentsContract.deleteDocument(resolver, uri) }
-            throw IOException(exportFailure((result as? CoreBackup.Result.Failed)?.why ?: result.toString()))
+            throw IOException(BackupFailures.say(appContext, (result as? CoreBackup.Result.Failed)?.why ?: "write", restoring = false))
         }
         val bytes = runCatching { resolver.openFileDescriptor(uri, "r")?.use { it.statSize } }.getOrNull() ?: 0L
         // The restore counts the database inside the archive, which is compacted; the store file is only the
@@ -84,7 +85,7 @@ object DataBackup {
             throw e as? IOException ?: IOException(e.message ?: e.toString(), e)
         }
         if (result != CoreBackup.Result.Done) {
-            throw IOException(exportFailure((result as? CoreBackup.Result.Failed)?.why ?: result.toString()))
+            throw IOException(BackupFailures.say(appContext, (result as? CoreBackup.Result.Failed)?.why ?: "write", restoring = false))
         }
         return created ?: throw IOException("Could not create the backup file.")
     }
@@ -97,45 +98,22 @@ object DataBackup {
                    withSafetyCopy: Boolean = true): ImportResult {
         val appContext = context.applicationContext
         val input = runCatching { appContext.contentResolver.openInputStream(uri) }.getOrNull()
-            ?: return ImportResult.Failed("Could not open the chosen file.")
+            ?: return ImportResult.Failed(BackupFailures.say(appContext, "openInput", restoring = true))
         return when (val result = input.use { CoreBackup.import(appContext, it, allowOversize, withSafetyCopy) }) {
             CoreBackup.Result.Imported -> ImportResult.NeedsRestart
             is CoreBackup.Result.TooLarge ->
-                ImportResult.TooLarge("The backup archive is too large to restore safely.", MAX_BACKUP_SQLITE_BYTES)
+                ImportResult.TooLarge(appContext.getString(com.noop.R.string.forge_backup_too_large), MAX_BACKUP_SQLITE_BYTES)
             is CoreBackup.Result.Failed ->
                 if (result.why.startsWith(CoreBackup.SAFETY_COPY_PREFIX)) {
                     ImportResult.Failed(appContext.getString(com.noop.R.string.e_safety_failed,
-                                                             result.why.removePrefix(CoreBackup.SAFETY_COPY_PREFIX)),
+                                                             BackupFailures.say(appContext,
+                                                                 result.why.removePrefix(CoreBackup.SAFETY_COPY_PREFIX),
+                                                                 restoring = false)),
                                         safetyStop = true)
                 } else {
-                    ImportResult.Failed(importFailure(result.why))
+                    ImportResult.Failed(BackupFailures.say(appContext, result.why, restoring = true))
                 }
-            CoreBackup.Result.Done -> ImportResult.Failed(importFailure("done"))
+            CoreBackup.Result.Done -> ImportResult.Failed(BackupFailures.say(appContext, "write", restoring = true))
         }
-    }
-
-    internal fun exportFailure(why: String): String = when {
-        why.startsWith("integrity") ->
-            "Couldn't export: the NOOP database failed its integrity check, so a backup of it would not restore. " +
-                "Export the WHOOP-format CSV instead to save what's still readable."
-        why == "incomplete" ->
-            "Couldn't finish the backup: the file written was incomplete, so it was removed rather than left " +
-                "looking like a good backup. The destination may be out of space. Try again, or choose somewhere else."
-        why == "unverified" ->
-            "The backup was written, but couldn't be read back to check it, so it has been left in place rather " +
-                "than deleted on a guess. Open it before you rely on it, or export again somewhere else."
-        why == "noCore" || why == "noSession" -> "No database to export yet."
-        else -> "Couldn't export: $why"
-    }
-
-    internal fun importFailure(why: String): String = when {
-        why == "notSQLite" || why == "foreignBackup" ->
-            "That file is not a NOOP backup - it doesn't look like a .noopbak archive or a SQLite database."
-        why == "noDatabaseEntry" -> "The backup archive doesn't contain a database file."
-        why.startsWith("archiveUnreadable") -> "Could not read the chosen file: ${why.substringAfter(':', why)}"
-        why.startsWith("damaged") || why == "contentDamaged" ->
-            "This backup file is damaged, so nothing was restored. Your current data is untouched. " +
-                "Try an earlier backup file."
-        else -> "Import failed, your data is unchanged: $why"
     }
 }

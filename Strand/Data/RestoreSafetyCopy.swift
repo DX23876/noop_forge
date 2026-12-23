@@ -26,7 +26,7 @@ enum RestoreSafetyCopy {
     /// Writes the copy of everything NOOP holds now. Runs before a restore, after the wearer chose what to restore.
     static func write(checkpoint: @escaping () async -> Bool, now: Date = Date()) async -> Outcome {
         guard let dbPath = try? StorePaths.defaultDatabasePath(), let dest = url() else {
-            return .failed(String(localized: "Couldn't locate the NOOP database."))
+            return .failed(BackupProblemText.say("noSession", restoring: false))
         }
         guard !RestoreSafetyNet.nothingToKeep(databaseAt: dbPath) else {
             dropUnused()

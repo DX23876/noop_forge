@@ -2602,10 +2602,6 @@
     <string name="forge_backup_imported_title">Sauvegarde importée</string>
     <string name="forge_backup_imported_body">NOOP redémarre pour charger les données restaurées.</string>
     <string name="forge_backup_restart">Redémarrer</string>
-    <string name="forge_backup_not_backup">Ce fichier n’est pas une sauvegarde NOOP. Vos données sont inchangées.</string>
-    <string name="forge_backup_foreign">Cette sauvegarde provient d’une autre app ou d’une ancienne version Android de NOOP. Vos données sont inchangées.</string>
-    <string name="forge_backup_damaged">Le fichier de sauvegarde est endommagé. Vos données sont inchangées.</string>
-    <string name="forge_backup_failed">Cela n’a pas fonctionné (%1$s). Vos données sont inchangées.</string>
     <string name="forge_settings_detail">Profil, unités, apparence et mises à jour</string>
     <string name="forge_settings_profile_detail">Ces valeurs définissent vos zones de fréquence cardiaque, vos estimations d\'énergie et vos références. Gardez-les exactes.</string>
     <string name="forge_settings_weight_health_connect">Depuis Health Connect ; modifiez-le là-bas ou dans les réglages classiques.</string>
@@ -2627,7 +2623,6 @@
     <string name="forge_settings_back">Retour</string>
     <string name="forge_settings_units_blurb">Ne change que l’affichage. NOOP enregistre toujours les mêmes valeurs.</string>
     <string name="forge_backup_importing">Importation en cours. Une grande sauvegarde peut prendre de nombreuses minutes ; laissez NOOP ouvert.</string>
-    <string name="forge_backup_not_written">Les données restaurées n\'ont pas pu être écrites, par exemple parce que le téléphone manque d\'espace libre. Vos données sont restées telles quelles.</string>
     <string name="forge_backup_too_large">Cette sauvegarde est inhabituellement volumineuse. L’importer quand même ?</string>
     <string name="forge_backup_import_anyway">Importer quand même</string>
     <string name="forge_cancel">Annuler</string>
@@ -3783,7 +3778,6 @@
     <string name="forge_momentum_swipe_hint">Balayez vers la gauche pour le masquer aujourd’hui.</string>
     <string name="forge_momentum_unavailable">Momentum n’a pas pu être chargé. Rien n’est perdu ; rouvre Aujourd’hui pour réessayer.</string>
     <string name="forge_momentum_hide_failed">Impossible de masquer ce message. Réessayez.</string>
-    <string name="forge_backup_inputs_unavailable">Aucune sauvegarde créée, car vos entrées ne peuvent pas être lues intégralement. Veuillez réessayer.</string>
     <string name="forge_goals_habit_which">Quelle habitude ?</string>
     <string name="forge_goals_habit_none">Ton journal n’a pas encore d’habitudes. Ajoutes-en une dans Journal.</string>
     <string name="forge_goals_habit_do">Le faire</string>

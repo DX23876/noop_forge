@@ -157,6 +157,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
     // REQUESTS it (rather than silently doing nothing), then connects once allowed. Shared with
     // Settings → Re-scan via rememberRequestScan so no entry point can forget the gate (issue #1).
     val requestConnect = rememberRequestScan { viewModel.connect() }
+    val radio = rememberStrapRadio()
 
     // Keep the realtime HR stream on while this screen is visible (ref-counted in the ViewModel, so
     // navigating to Health Monitor — which also wants it — doesn't stop it). Refresh battery on bond.
@@ -299,7 +300,12 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
             }
         }
 
-        // Why it's in this state and what to try (permission, strap busy, not found…).
+        // Bluetooth off, not allowed or missing, from the system itself: it goes away once that has changed.
+        if (activeIsWhoop && !live.connected && radio.isProblem) {
+            item { StrapRadioNotice(radio) }
+        }
+
+        // Why it's in this state and what to try (strap busy, not found…).
         live.statusNote?.let { note ->
             item {
             Text(
@@ -364,7 +370,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
                 )
             }
         } else {
-            val syncError = live.lastSyncError
+            val syncError = remember(live.lastSyncError) { live.lastSyncError?.text() }
             if (syncError != null) {
                 Text(
                     syncError,
@@ -1345,7 +1351,8 @@ private fun SignalTrustRail(
     activeIsWhoop: Boolean,
     ouraBatteryPct: Int?,
 ) {
-    val tiles = signalTiles(live, bpm, activeConnection, activeIsWhoop, ouraBatteryPct)
+    val syncProblem = remember(live.lastSyncError) { live.lastSyncError?.text() }
+    val tiles = signalTiles(live, bpm, activeConnection, activeIsWhoop, ouraBatteryPct, syncProblem)
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         SectionHeader(title = uiString(R.string.l10n_live_screen_signal_trust_4a91fe00), overline = stringResource(R.string.forge_lv_trust_overline))
         // Two tiles per row (a LazyVerticalGrid can't live inside the scrolling ScreenScaffold —
@@ -1375,6 +1382,7 @@ private fun signalTiles(
     activeConnection: Boolean,
     activeIsWhoop: Boolean,
     ouraBatteryPct: Int?,
+    syncProblem: String?,
 ): List<SignalTile> = listOf(
     SignalTile(
         StudioText.t("Heart rate"),
@@ -1408,7 +1416,7 @@ private fun signalTiles(
         StudioText.t("History sync"),
         if (live.backfilling) "${live.syncChunksThisSession} chunks" else lastSyncLabel(live),
         when {
-            live.lastSyncError != null -> live.lastSyncError
+            syncProblem != null -> syncProblem
             live.backfilling -> uiString(R.string.live_history_syncing)
             live.lastSyncAt == null -> StudioText.t("No completed offload yet")
             else -> StudioText.t("Last offload completed")

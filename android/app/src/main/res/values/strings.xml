@@ -2647,10 +2647,6 @@
     <string name="forge_backup_imported_title">Backup imported</string>
     <string name="forge_backup_imported_body">NOOP restarts to load the restored data.</string>
     <string name="forge_backup_restart">Restart</string>
-    <string name="forge_backup_not_backup">That file is not a NOOP backup. Your data was left as it was.</string>
-    <string name="forge_backup_foreign">That backup comes from another app or an older Android version of NOOP. Your data was left as it was.</string>
-    <string name="forge_backup_damaged">The backup file is damaged. Your data was left as it was.</string>
-    <string name="forge_backup_failed">That did not work (%1$s). Your data was left as it was.</string>
     <string name="forge_settings_detail">Profile, units, appearance and updates</string>
     <string name="forge_settings_profile_detail">These set your heart-rate zones, energy estimates and baselines. Keep them accurate.</string>
     <string name="forge_settings_weight_health_connect">From Health Connect; change it there or in the classic Settings.</string>
@@ -2672,7 +2668,6 @@
     <string name="forge_settings_back">Back</string>
     <string name="forge_settings_units_blurb">Only changes what you see. NOOP always stores the same values.</string>
     <string name="forge_backup_importing">Importing. A large backup can take many minutes; keep NOOP open.</string>
-    <string name="forge_backup_not_written">The restored data could not be written, for example because the phone is short of free space. Your data was left as it was.</string>
     <string name="forge_backup_too_large">This backup is unusually large. Import it anyway?</string>
     <string name="forge_backup_import_anyway">Import anyway</string>
     <string name="forge_cancel">Cancel</string>
@@ -3826,7 +3821,6 @@
     <string name="forge_momentum_swipe_hint">Swipe left to hide this for today.</string>
     <string name="forge_momentum_unavailable">Momentum couldn\'t be loaded just now. Nothing was lost; open Today again to retry.</string>
     <string name="forge_momentum_hide_failed">Could not hide this message. Try again.</string>
-    <string name="forge_backup_inputs_unavailable">No backup was created because your entries could not be read completely. Please try again.</string>
     <string name="forge_goals_habit_which">Which habit?</string>
     <string name="forge_goals_habit_none">Your journal has no habits yet. Add one in Journal first.</string>
     <string name="forge_goals_habit_do">Do it</string>

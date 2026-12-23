@@ -159,8 +159,8 @@
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeYourData.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeExportEverything.kt"]
     },
     "onboarding": {
-      "ios": ["Strand/Onboarding/OnboardingWizard.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/OnboardingScreen.kt"]
+      "ios": ["Strand/Onboarding/OnboardingWizard.swift", "Strand/Screens/StrapRadioNotice.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/OnboardingScreen.kt", "android/app/src/main/java/com/noop/ui/StrapRadioNotice.kt"]
     },
     "help": {
       "ios": ["StrandiOS/Forge/ForgeHelpView.swift"],

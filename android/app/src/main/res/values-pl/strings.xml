@@ -2597,10 +2597,6 @@
     <string name="forge_backup_imported_title">Kopia zaimportowana</string>
     <string name="forge_backup_imported_body">NOOP uruchomi się ponownie, aby wczytać przywrócone dane.</string>
     <string name="forge_backup_restart">Uruchom ponownie</string>
-    <string name="forge_backup_not_backup">Ten plik nie jest kopią NOOP. Twoje dane pozostały bez zmian.</string>
-    <string name="forge_backup_foreign">Ta kopia pochodzi z innej aplikacji lub starszej wersji NOOP na Androida. Twoje dane pozostały bez zmian.</string>
-    <string name="forge_backup_damaged">Plik kopii jest uszkodzony. Twoje dane pozostały bez zmian.</string>
-    <string name="forge_backup_failed">Nie udało się (%1$s). Twoje dane pozostały bez zmian.</string>
     <string name="forge_settings_detail">Profil, jednostki, wygląd i aktualizacje</string>
     <string name="forge_settings_profile_detail">Na ich podstawie powstają strefy tętna, szacunki energii i linie bazowe. Dbaj o ich aktualność.</string>
     <string name="forge_settings_weight_health_connect">Z Health Connect; zmień to tam lub w klasycznych ustawieniach.</string>
@@ -2622,7 +2618,6 @@
     <string name="forge_settings_back">Wstecz</string>
     <string name="forge_settings_units_blurb">Zmienia tylko to, co widzisz. NOOP zawsze zapisuje te same wartości.</string>
     <string name="forge_backup_importing">Importowanie. Duża kopia zapasowa może trwać wiele minut; nie zamykaj NOOP.</string>
-    <string name="forge_backup_not_written">Nie udało się zapisać przywróconych danych, na przykład z powodu braku wolnego miejsca w telefonie. Twoje dane pozostały bez zmian.</string>
     <string name="forge_backup_too_large">Ta kopia jest nietypowo duża. Zaimportować mimo to?</string>
     <string name="forge_backup_import_anyway">Importuj mimo to</string>
     <string name="forge_cancel">Anuluj</string>
@@ -3789,7 +3784,6 @@
     <string name="forge_momentum_swipe_hint">Przesuń w lewo, aby ukryć to na dziś.</string>
     <string name="forge_momentum_unavailable">Nie udało się teraz wczytać Momentum. Nic nie zginęło; otwórz ponownie Dzisiaj, aby spróbować jeszcze raz.</string>
     <string name="forge_momentum_hide_failed">Nie udało się ukryć tej wiadomości. Spróbuj ponownie.</string>
-    <string name="forge_backup_inputs_unavailable">Nie utworzono kopii zapasowej, ponieważ nie udało się odczytać wszystkich wpisów. Spróbuj ponownie.</string>
     <string name="forge_goals_habit_which">Który nawyk?</string>
     <string name="forge_goals_habit_none">Twój dziennik nie ma jeszcze nawyków. Najpierw dodaj jeden w Dzienniku.</string>
     <string name="forge_goals_habit_do">Robić</string>
