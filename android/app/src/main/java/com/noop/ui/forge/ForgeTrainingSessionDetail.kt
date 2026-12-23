@@ -44,12 +44,14 @@ fun ForgeTrainingSessionDetailPage(id: String, onClose: () -> Unit) {
     var output by remember { mutableStateOf<CoreTrainingSession.Output?>(null) }
     var goalLines by remember { mutableStateOf<List<String>>(emptyList()) }
     var splits by remember { mutableStateOf<CoreTrainingSession.Splits?>(null) }
+    var measures by remember { mutableStateOf<org.json.JSONObject?>(null) }
     var loaded by remember { mutableStateOf(false) }
     var revision by remember { mutableIntStateOf(0) }
     var editing by rememberSaveable { mutableStateOf(false) }
     var draft by rememberSaveable { mutableFloatStateOf(7f) }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
+    var sharing by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(id, revision) {
         loaded = false
         output = withContext(Dispatchers.IO) {
@@ -69,6 +71,10 @@ fun ForgeTrainingSessionDetailPage(id: String, onClose: () -> Unit) {
             }
         }
         loaded = true
+        // What sensors measured, after the page stands: it reads many earlier sessions for the comparison.
+        measures = output?.takeIf { it.kind != "strength" }?.let { o ->
+            withContext(Dispatchers.IO) { com.noop.core.CoreSensors.workoutCard(context, o.startTs) }
+        }
         goalLines = withContext(Dispatchers.IO) {
             CoreGoals.lines(context, dismissedTrainingWorkouts(context), workoutId = id)?.workout.orEmpty()
         }
@@ -111,6 +117,13 @@ fun ForgeTrainingSessionDetailPage(id: String, onClose: () -> Unit) {
                 }
             }
             ReportFact(stringResource(R.string.forge_report_source), if (s.kind == "strength" && s.summary != null) strengthSource(s.source) else s.source)
+        }
+        measures?.let { WorkoutMeasuresCards(it) }
+        // What only a session logged here has: a tap per muscle, what the routine could keep, and its picture.
+        if (s.source == "noop_native") {
+            StrengthAfterSessionCards(s.id)
+            StrengthButton(com.noop.core.StudioText.t("Share as a picture"), Modifier.fillMaxWidth(), tinted = false) { sharing = true }
+            if (sharing) StrengthPictureSheet(s.id, s.startTs, onDismiss = { sharing = false })
         }
         // A session logged in NOOP can become a routine; one from Hevy or an import has no stored
         // sets of ours to turn into a prescription.

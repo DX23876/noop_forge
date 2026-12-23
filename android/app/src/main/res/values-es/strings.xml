@@ -9415,4 +9415,6 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="food_ideas_energy">%1$s kcal · %2$s g de proteína</string>
     <string name="food_ideas_half">Media ración</string>
     <string name="food_ideas_log">Registrar %1$s</string>
+    <string name="forge_ts_title">Sensores de entrenamiento</string>
+    <string name="forge_ts_test">Probar un sensor</string>
 </resources>

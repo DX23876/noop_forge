@@ -2,8 +2,8 @@ import Foundation
 
 // MARK: - How long a distance takes (S1.5, science.md topic 17)
 //
-// Riegel's relation T2 = T1 (D2 / D1)^k (Riegel 1981, Am Sci 69:285-290), the one the running planner and the plan
-// forecast already use with k = 1.06. For the marathon and beyond a single k is too kind: with k = 1.07 it was at least
+// Riegel's relation T2 = T1 (D2 / D1)^k (Riegel 1981, Am Sci 69:285-290), the one the running planner uses with
+// k = 1.06. For the marathon and beyond a single k is too kind: with k = 1.07 it was at least
 // ten minutes too fast for half of the runners studied (Vickers & Vertosick 2016, BMC Sports Sci Med Rehabil 8:26,
 // doi:10.1186/s13102-016-0052-y). So the exponent rises with the distance and its uncertainty is carried into the range.
 //
@@ -38,8 +38,8 @@ public struct RunReference: Codable, Equatable, Hashable, Sendable {
             && (1.0...8.0).contains(distanceM / seconds)
     }
 
-    /// Critical speed read as an effort of half an hour, between 20 and 40 minutes: the convention of the plan
-    /// forecast (`PlanSimulation.raceOutlook`, science.md topic 7). The spread covers both ends and the estimate's own.
+    /// Critical speed read as an effort of half an hour, between 20 and 40 minutes (science.md topic 7; the plan
+    /// forecast shows the time that follows from it). The spread covers both ends and the estimate's own.
     public static func criticalSpeed(_ e: StudioEstimate) -> RunReference? {
         guard e.value.isFinite, (1.0...7.5).contains(e.value) else { return nil }
         let held = 1 - pow(20.0 / 30.0, 1 - 1 / 1.06)      // moving the anchor by a third of its length

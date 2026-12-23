@@ -1,4 +1,5 @@
 import Foundation
+import StrandCore
 import Combine
 import CoreBluetooth
 import WhoopProtocol
@@ -267,7 +268,11 @@ extension FTMSSource: @preconcurrency CBCentralManagerDelegate {
         loggedFirstReading = false
         latest = nil
         batteryPct = nil
-        if feedsLive { live.connected = false }
+        if feedsLive {
+            live.connected = false
+            live.clearSensorMetrics()
+            SensorRecording.shared.disconnected(sensor: peripheral.identifier.uuidString, at: Date().timeIntervalSince1970)
+        }
         if self.peripheral?.identifier == peripheral.identifier { self.peripheral = nil }
     }
 }
@@ -337,5 +342,9 @@ extension FTMSSource: @preconcurrency CBPeripheralDelegate {
             log("FTMS: receiving \(reading.kind.displayName) data — first reading\(reading.heartRate.map { " HR \($0) bpm" } ?? "")")
         }
         ingest(reading)
+        // Power, cadence and speed for the running workout and its screens, once per device.
+        if feedsLive, !TrainingSensorHub.shared.listens(to: peripheral.identifier) {
+            TrainingSensorHub.shared.received(kind.characteristicUUID16, [UInt8](value), from: peripheral.identifier, by: live)
+        }
     }
 }

@@ -3971,5 +3971,44 @@ Analysis migration required: no
   service, no advice what to eat.
 
 Numbers and what is assumed: `training-studio/science.md`, topics 40 to 44. Not tried on a device.
+### 2026-12-23: What training sensors measure, and who may say it
+
+- **Training sensors have a Bluetooth connection of their own** (`TrainingSensorHub` on both phones), apart from the
+  strap's. They connect while a workout, their page or a test needs them. A heart rate strap stays under Devices.
+- **One recording belongs to one session.** The packets go to the core (`SensorRecording`) and are saved with the
+  workout. For values from the phone's health store each workout is read once and what NOOP wrote is skipped.
+- **Apple Health and Health Connect are asked for power, form and lengths only when the wearer turns it on** under
+  Training sensors. Health Connect knows no running form and no swim strokes, so Android shows none from there.
+- **A Health Connect workout without a known writer does not reach the coach** (G8). New rows store the app that wrote
+  them; older ones stay in the wearer's own lists and get their writer when they are imported again.
+- **The words are shared** (`SensorCards.swift`, `SensorWords.swift`): both phones draw the same card values.
+- **Trainer control** is described in [`TRAINER_CONTROL.md`](TRAINER_CONTROL.md).
+- **The plan goes to intervals.icu only after its preview** (G33): the switch opens what would be sent, Send turns it on.
+  Later runs change and remove only what Forge sent. The sending is the core's on Android too
+  (`intervals-icu/PLAN.md`, direction 5).
+- **A planned session as a file says what it lost** on the way (`SessionFileOffers.swift`), or why there is none.
+
+Unverified: no sensor, trainer or treadmill was connected, no file was opened on a device, nothing was sent to the live
+service; neither app was built for this entry.
+### 2026-12-23: The race page has one finishing time, and the weather is the app's one outside request for training
+
+- **One finishing time.** `EnduranceRace` over the course says how long a race takes, everywhere. `PlanSimulation`'s own
+  outlook, about 3 % faster on a marathon, is replaced by it wherever the wearer sees a race time (`raceTimes` in
+  `StudioController`).
+- **A race's answers live with its goal** (`RaceSetup` in the plan, course file by its hash), as the Studio stores its
+  other answers. Shoes, sweat tests, courses, the weather and its consent are not part of one plan and sit in
+  `raceRecord` (migration v131).
+- **All out is offered only where it is safe**: the wearer's training safety settings and age decide it in the core, and
+  the page says why it is missing.
+- **Weather comes from Open-Meteo** (G15, G25 to G27), off until the wearer said yes once. The core builds the addresses
+  (place rounded to about 10 km, dates) and names what is due; each phone only fetches. The consent is stored in the
+  database, so both phones and a backup find it. Before the forecast reaches the day, the page shows what the day was
+  like in earlier years and says so. Privacy text: `PRIVACY_SECURITY.md` §1.1j.
+- **No event library** (G5): a race is the wearer's own GPX file or a flat distance.
+- **A usual week is asked per sport.** The builder shows the recorded minutes a week of each endurance sport in the
+  goals and lets the wearer put them right. A corrected amount counts before the recorded one for four weeks, the window
+  the recorded amount is read over; after that recorded weeks win again (`StudioSetup.effectiveProfile`).
+
+Unverified: neither app was built with it, and no request was made from a phone.
 
 Analysis migration required: no

@@ -9336,4 +9336,6 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="food_ideas_energy">%1$s kcal · %2$s g Protein</string>
     <string name="food_ideas_half">Eine halbe Portion</string>
     <string name="food_ideas_log">%1$s erfassen</string>
+    <string name="forge_ts_title">Trainingssensoren</string>
+    <string name="forge_ts_test">Einen Sensor testen</string>
 </resources>

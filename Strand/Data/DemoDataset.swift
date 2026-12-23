@@ -202,7 +202,8 @@ public enum DemoDataset {
             exercises: [
                 RoutineExercise(exerciseId: "noop:barbell-bench-press", sets: sets(4, 5, 8, kg: 72.5), restSeconds: 180),
                 RoutineExercise(exerciseId: "noop:overhead-press", sets: sets(3, 8, 10, kg: 42.5), restSeconds: 150),
-                RoutineExercise(exerciseId: "noop:lateral-raise", sets: sets(3, 12, 15, kg: 12), restSeconds: 90),
+                // One set fewer than the log holds, so a finished session has something its routine could keep.
+                RoutineExercise(exerciseId: "noop:lateral-raise", sets: sets(2, 12, 15, kg: 12), restSeconds: 90),
                 RoutineExercise(exerciseId: "noop:triceps-pushdown", sets: sets(3, 10, 12, kg: 30), restSeconds: 90),
             ])
         let pull = TrainingRoutine(
@@ -210,12 +211,16 @@ public enum DemoDataset {
             exercises: [
                 RoutineExercise(exerciseId: "noop:back-squat", sets: sets(4, 5, 8, kg: 95), restSeconds: 210),
                 RoutineExercise(exerciseId: "noop:romanian-deadlift", sets: sets(3, 6, 8, kg: 85), restSeconds: 180),
-                RoutineExercise(exerciseId: "noop:barbell-row", sets: sets(3, 8, 10, kg: 60), restSeconds: 150),
+                RoutineExercise(exerciseId: "noop:barbell-row", sets: sets(2, 8, 10, kg: 60), restSeconds: 150),
                 RoutineExercise(exerciseId: "exdb:0017", sets: sets(3, 6, 10, kg: 0), restSeconds: 120),
             ])
         let program = TrainingProgram(
             id: UUID(uuidString: "D0000000-0000-4000-A000-00000000000F")!, title: "Upper and lower, twice a week",
             kind: .strength, notes: "The demo account's plan.",
+            // The third week of a block whose sets rise with the answers after a session (`VolumeRamp`), so Strength
+            // has a week to show.
+            block: TrainingProgramBlock(weeks: 6, startedOn: dayKey(today.addingTimeInterval(-16 * 86_400)),
+                                        volumeRamp: VolumeRampPlan(experience: .intermediate)),
             schedule: [.monday: [push.id], .tuesday: [pull.id], .thursday: [push.id], .friday: [pull.id]],
             isActive: true, createdAt: Int(today.timeIntervalSince1970) - 60 * 86_400,
             updatedAt: Int(today.timeIntervalSince1970) - 7 * 86_400)

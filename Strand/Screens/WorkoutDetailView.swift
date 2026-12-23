@@ -58,6 +58,8 @@ struct WorkoutDetailView: View {
     @State private var loaded = false
     /// What this sport usually does to the next morning (`ActivityUsualLine`), nil without a reliable figure.
     @State private var usualLine: String?
+    /// What sensors measured, the same route before and the lengths of a swim (`WorkoutMeasuresView`).
+    @State private var measures: WorkoutMeasuresCard?
     /// #516: computed from the recorded workout-end + post-workout HR window. nil when the workout was
     /// not intense enough or the strap did not record enough post-workout coverage.
     @State private var heartRateRecovery: HeartRateRecovery.Result?
@@ -131,6 +133,7 @@ struct WorkoutDetailView: View {
                                              elevation: elevationSeries)
             }
             hrCurveCard
+            WorkoutMeasuresView(card: measures)
             workoutExportCard
             zonesCard
             heartRateRecoveryCard
@@ -151,6 +154,10 @@ struct WorkoutDetailView: View {
         }
         .task { await load() }
         .task { usualLine = await ActivityUsualLine.read(row: row, repo: repo) }
+        .task {
+            measures = await WorkoutMeasuresView.read(row: row, repo: repo, maxHeartRate: Double(profile.hrMax),
+                                                      units: distanceUnitSystem)
+        }
     }
 
     // MARK: - Load
@@ -839,6 +846,7 @@ extension WorkoutDetailView {
                                              sport: recording.row.sport,
                                              elevation: elevationSeries)
             }
+            WorkoutMeasuresView(card: measures)
             forgeHeart
             forgeRecovery
             ActivityUsualLine(line: usualLine)
@@ -859,6 +867,10 @@ extension WorkoutDetailView {
         }
         .task { await load() }
         .task { usualLine = await ActivityUsualLine.read(row: row, repo: repo) }
+        .task {
+            measures = await WorkoutMeasuresView.read(row: row, repo: repo, maxHeartRate: Double(profile.hrMax),
+                                                      units: distanceUnitSystem)
+        }
     }
 
     /// "Sunday, 1 November · 18:36 to 20:03" in the reader's language.

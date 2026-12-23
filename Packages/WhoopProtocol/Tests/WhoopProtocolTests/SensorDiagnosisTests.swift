@@ -84,4 +84,19 @@ final class SensorDiagnosisTests: XCTestCase {
         XCTAssertEqual(back, d)
         XCTAssertEqual(back.report, d.report)
     }
+
+    // What a sensor advertises names the kind of device before anyone connects. In the machine's service data the
+    // second and third byte hold one bit per machine type: 0 treadmill, 4 rower, 5 indoor bike.
+    func testDeviceFromAdvertisement() {
+        typealias Device = SensorDiagnosis.Device
+        XCTAssertEqual(Device(advertised: ["1818"]), .powerMeter)
+        XCTAssertEqual(Device(advertised: ["180F", "1814"]), .footpod)
+        XCTAssertEqual(Device(advertised: ["1816"]), .cyclingSensor)
+        XCTAssertEqual(Device(advertised: ["180D"]), .heartRate)
+        XCTAssertEqual(Device(advertised: ["1818", "1826"], machine: [0x01, 0x20, 0x00]), .trainer)
+        XCTAssertEqual(Device(advertised: ["1826"], machine: [0x01, 0x01, 0x00]), .treadmill)
+        XCTAssertEqual(Device(advertised: ["1826"], machine: [0x01, 0x10, 0x00]), .rower)
+        XCTAssertNil(Device(advertised: ["180F"]))
+        XCTAssertNil(Device(advertised: []))
+    }
 }

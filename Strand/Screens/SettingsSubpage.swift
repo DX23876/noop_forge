@@ -6,6 +6,9 @@ enum SettingsSubpage: Hashable {
     case bodyMeasurements
     case exerciseMedia
     case equipment
+    case warmupSteps
+    case restRules
+    case ownedWeights
     case testCentre
     case dashboard(String)
     case backupSync

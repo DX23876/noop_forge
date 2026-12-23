@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.noop.ble.TrainingSensorHub
 import com.noop.core.CoreStudio
 import com.noop.core.CoreStudio.dbl
 import com.noop.core.CoreStudio.int
@@ -116,6 +117,11 @@ fun StudioGuidedSessionView(script: JSONObject, heartRate: () -> Int?, onFinish:
     val voice = remember { StudioGuidedVoice(context) }
     val buzz = remember { StudioGuidedHaptics(context) }
     DisposableEffect(Unit) { onDispose { voice.shutdown() } }
+    // The wearer's power meter and foot pod are connected as long as the session is on screen.
+    DisposableEffect(Unit) {
+        TrainingSensorHub.need(TrainingSensorHub.Need.GUIDED)
+        onDispose { TrainingSensorHub.done(TrainingSensorHub.Need.GUIDED) }
+    }
 
     fun call(op: String, extra: JSONObject = JSONObject()): JSONObject? =
         CoreStudio.call(context, op, extra.put("token", page?.optString("token")).put("heartRate", pulse() ?: 0))
@@ -281,7 +287,9 @@ private fun GuidedCurrent(p: JSONObject, tint: Color, bpm: Int?, white: Color) {
     val reduceMotion = rememberReduceMotion()
     val big = p.optString("big")
     val nextTitle = p.str("nextTitle")
-    val described = listOfNotNull(stepTitle, big, p.str("aim"), p.str("tip"), nextTitle?.let { StudioText.t("Next: %@", it) }).joinToString(", ")
+    val pacing = p.optJSONObject("pacing")
+    val pace = pacing?.let { "${it.optString("value")} · ${it.optString("advice")}" }
+    val described = listOfNotNull(stepTitle, big, p.str("aim"), p.str("tip"), pace, pacing?.str("standing"), nextTitle?.let { StudioText.t("Next: %@", it) }).joinToString(", ")
     Column(Modifier.clearAndSetSemantics { contentDescription = described },
            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(contentAlignment = Alignment.Center) {
@@ -313,6 +321,11 @@ private fun GuidedCurrent(p: JSONObject, tint: Color, bpm: Int?, white: Color) {
         // The one thing to think of in this step (a drill's technique, looking ahead in open water).
         p.str("tip")?.let {
             Text(it, style = Forge.type.subhead, color = white.copy(alpha = 0.8f), textAlign = TextAlign.Center)
+        }
+        // What the power meter or foot pod says against the step's range.
+        pace?.let {
+            Text(it, style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = white, textAlign = TextAlign.Center)
+            pacing.str("standing")?.let { s -> Text(s, style = Forge.type.footnote, color = white.copy(alpha = 0.7f), textAlign = TextAlign.Center) }
         }
         // The live pulse against the step's band (or the recovery's target), as a short gauge.
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),

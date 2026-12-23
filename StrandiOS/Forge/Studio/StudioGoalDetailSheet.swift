@@ -20,6 +20,8 @@ struct StudioGoalDetailSheet: View {
     /// The played days that are matches (round-2 plan E slice 4a).
     @State var matches: Set<TrainingWeekday> = []
     var onSave: (StudioGoal, Set<TrainingWeekday>, Int, Set<TrainingWeekday>) -> Void
+    /// Keeps the details and opens the race's own questions (course, start, food); nil leaves the row out.
+    var onRaceSetup: ((StudioGoal) -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
 
@@ -55,7 +57,7 @@ struct StudioGoalDetailSheet: View {
             Section(String(localized: "Race")) {
                 if goal.multisport == nil {
                     Picker(String(localized: "Distance"), selection: distance) {
-                        ForEach(StudioGoalDetailLogic.distances(goal.family), id: \.1) { Text($0.0).tag(Optional($0.1)) }
+                        ForEach(StudioGoalDetailLogic.distances(with: goal), id: \.1) { Text($0.0).tag(Optional($0.1)) }
                     }
                     Picker(String(localized: "Sport"), selection: family) {
                         ForEach(StudioGoalDetailLogic.raceFamilies, id: \.self) {
@@ -68,6 +70,21 @@ struct StudioGoalDetailSheet: View {
                     Text(String(localized: "Main race")).tag(Optional(StudioGoal.EventTier.a))
                     Text(String(localized: "Important")).tag(Optional(StudioGoal.EventTier.b))
                     Text(String(localized: "Training race")).tag(Optional(StudioGoal.EventTier.c))
+                }
+            }
+            // Course, start and food are asked of one sport; a race of several has no such page yet.
+            if let onRaceSetup, goal.multisport == nil {
+                Section {
+                    Button {
+                        let goal = finished()
+                        onSave(goal, played, playedMinutes, matches.intersection(played))
+                        onRaceSetup(goal)
+                        dismiss()
+                    } label: {
+                        Label(String(localized: "Course, start and food"), systemImage: "map").frame(minHeight: 36)
+                    }
+                } footer: {
+                    Text(String(localized: "Add your GPX file and see your finishing time right away. You can also do it later."))
                 }
             }
             Section {

@@ -58,9 +58,10 @@ object CoreGymCoach {
         call("training.coach.lighterDay", JSONObject().put("chargeName", chargeName)
             .put("dismissedWorkouts", JSONArray(dismissedWorkouts)))?.let(::parseLighter)
 
-    /** The answer to the lighter-day card; taken, the draft keeps fewer open sets. The draft as saved. */
-    fun answerLighterDay(took: Boolean): CoreTraining.Draft? =
-        call("training.coach.answerLighterDay", JSONObject().put("took", took))?.let(CoreTraining::parseDraft)
+    /** The answer to the lighter-day card; taken, the draft gets easier the way [choice] says (`fewer_sets`,
+     *  `lighter_weight`, `both`). The draft as saved. */
+    fun answerLighterDay(took: Boolean, choice: String? = null): CoreTraining.Draft? =
+        call("training.coach.answerLighterDay", JSONObject().put("took", took).apply { if (choice != null) put("choice", choice) })?.let(CoreTraining::parseDraft)
 
     fun state(liveBpm: List<Int>): State =
         call("training.coach.state", JSONObject().put("liveBpm", JSONArray(liveBpm)))?.let(::parseState)

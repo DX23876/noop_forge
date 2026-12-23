@@ -9215,4 +9215,6 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="food_ideas_energy">%1$s 千卡 · %2$s 克蛋白质</string>
     <string name="food_ideas_half">半份</string>
     <string name="food_ideas_log">记录%1$s</string>
+    <string name="forge_ts_title">训练传感器</string>
+    <string name="forge_ts_test">测试传感器</string>
 </resources>

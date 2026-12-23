@@ -19,7 +19,8 @@ import WhoopStore
 ///   window the daily pass scores (the last 21 days), so no scored day changes;
 /// - how a dozen recent sessions felt and four detected stretches answered as everyday movement or housework, so
 ///   "What Forge learned" lists what the answers taught it. The newest two days are left unanswered, so Today still
-///   asks about the last session.
+///   asks about the last session;
+/// - what sensors measured: rides with watts, swims with pool lengths and running form (`DemoMeasuresSeed`).
 ///
 /// The year letter is not written here: the inbox is each platform's own store, so the hosts post it.
 ///
@@ -62,6 +63,7 @@ public enum DemoExtrasSeed {
         for answer in activityAnswers(now: now, calendar: calendar) {
             _ = try? await store.recordActivitySuggestionAnswer(answer)
         }
+        await DemoMeasuresSeed.write(store: store, now: now, calendar: calendar)
         try? await store.setCursor(seededCursor, nowTs)
         return true
     }

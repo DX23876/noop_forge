@@ -519,6 +519,8 @@ object HealthConnectImporter {
         // Once, after the last block, so it reads everything the import wrote rather than one month's
         // worth. See the skipped call inside [import].
         syncProfileWeight(context, repo)
+        // What sensors measured in the workouts that are stored now; does nothing until the wearer turned it on.
+        TrainingHealthConnect.run(context)
 
         val total = counts.values.sum()
         // Stamped once, with the whole import's totals. Per block it would have reported the last month
@@ -668,6 +670,8 @@ object HealthConnectImporter {
         // silently fall back to the phone's zone and undo the fix for exactly the travelled sessions
         // it exists for. Index-parallel to [workouts] — append to both together.
         val workoutDays = ArrayList<String>()
+        // The app that wrote each session, index-parallel too; stored beside it so the coach can leave out Strava's.
+        val workoutWriters = ArrayList<String>()
         // (startEpochS, endEpochS, kcal) of every active-calorie record, so an imported exercise
         // session can be credited with the calories burned inside its window (#117). Garmin/Fit write
         // ActiveCaloriesBurned as interval records; ExerciseSessionRecord itself carries no energy.
@@ -902,6 +906,7 @@ object HealthConnectImporter {
                 // Count exercises per local day on the start day for the WHOOP daily backfill.
                 val startDay = dayOf(r.startTime, r.startZoneOffset)
                 workoutDays.add(startDay)   // #1002: index-parallel to the add() just above
+                workoutWriters.add(r.metadata.dataOrigin.packageName)   // index-parallel as well
                 bucket(startDay).exerciseCount += 1
             }
 
@@ -1226,7 +1231,8 @@ object HealthConnectImporter {
                 val longest = workouts.indices.groupBy { workouts[it].startTs to workouts[it].sport }
                     .map { (_, same) -> same.maxBy { workouts[it].endTs } }
                 fileWorkoutHeartRate(context, longest.map { workouts[it] },
-                                     longest.mapIndexed { i, from -> i to workoutSamples[from].orEmpty() }.toMap())
+                                     longest.mapIndexed { i, from -> i to workoutSamples[from].orEmpty() }.toMap(),
+                                     longest.map { workoutWriters[it] })
             }
         } catch (e: Exception) {
             ImportProgress.problem(context, kindKey = null, reason = e.message ?: e::class.java.simpleName)
@@ -1875,15 +1881,18 @@ object HealthConnectImporter {
      * Hands each session's heart rate to the shared core, which files it by the minute and works out the session's
      * Effort from it (or from the strap's trace when the strap was worn), as iOS does for Apple Health's workouts
      * (`WorkoutHeartRateFills.fillHealthConnect`, AI-35). Best effort: a failure leaves the sessions without Effort.
+     * [writers] are the apps that wrote them: Strava's never reach the coach, and neither does an unknown one (G8).
      */
-    private fun fileWorkoutHeartRate(context: Context, workouts: List<WorkoutRow>, samples: Map<Int, List<Pair<Long, Long>>>) {
+    private fun fileWorkoutHeartRate(context: Context, workouts: List<WorkoutRow>, samples: Map<Int, List<Pair<Long, Long>>>,
+                                     writers: List<String>) {
         if (!com.noop.core.SwiftCore.available || workouts.isEmpty()) return
         runCatching {
             val list = org.json.JSONArray()
             workouts.forEachIndexed { i, w ->
                 val pts = org.json.JSONArray()
                 samples[i].orEmpty().forEach { (ts, bpm) -> pts.put(org.json.JSONArray().put(ts).put(bpm)) }
-                list.put(org.json.JSONObject().put("startTs", w.startTs).put("sport", w.sport).put("samples", pts))
+                list.put(org.json.JSONObject().put("startTs", w.startTs).put("sport", w.sport).put("samples", pts)
+                    .put("writer", writers[i]))
             }
             val args = org.json.JSONObject().put("workouts", list)
                 .put("maxHR", com.noop.ui.ProfileStore.from(context).hrMax.toDouble())

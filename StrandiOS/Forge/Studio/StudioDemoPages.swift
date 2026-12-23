@@ -4,7 +4,8 @@ import StrandTraining
 
 // Screenshots only (DEBUG): `--demo-studio <page>` opens one Studio page over the Training tab once the followed plan
 // has loaded, so a photo round needs no taps. Pages: plan, audit, forecast, profile, guided, builder, completion
-// (the screen after a guided session), strength (a strength session's editor) and triathlon (the plan of one).
+// (the screen after a guided session), strength (a strength session's editor), triathlon (the plan of one), and of a
+// plan with a race: race, raceSetup, shoes, sweat and weather (the switch in Settings).
 //
 // Analysis migration required: no. Nothing outside DEBUG changes.
 
@@ -12,7 +13,10 @@ enum StudioDemoPage: String, Identifiable {
     case plan, audit, forecast, profile, guided, builder, completion, strength
     /// The plan of a triathlon; the demo's is written when it is asked for.
     case triathlon
+    case race, raceSetup, shoes, sweat, weather
     var id: String { rawValue }
+    /// These pages need a race; the demo's is written when they are asked for.
+    var showsRace: Bool { [.race, .raceSetup, .shoes, .sweat, .weather].contains(self) }
 
     /// Opens once per launch.
     @MainActor private static var opened = false
@@ -53,7 +57,7 @@ struct StudioDemoPageView: View {
                 NavigationStack {
                     StudioAthleteProfileView(profile: plan.setup.effectiveProfile(studio.profile),
                                              detailed: plan.setup.detailed,
-                                             exerciseName: studio.exerciseName)
+                                             exerciseName: studio.exerciseName, setup: plan.setup)
                 }
                 .tint(ForgeColor.trainingAccent)
             case .guided:
@@ -79,6 +83,17 @@ struct StudioDemoPageView: View {
                     StudioSessionSheet(session: strength, detailed: plan.setup.detailed, exercises: studio.exercises,
                                        onSave: { _ in }, onRemove: {}, setup: plan.setup)
                 }
+            case .race:
+                if let race = studio.leadingRace(plan) {
+                    NavigationStack { RacePageView(studio: studio, plan: plan, goalId: race.id) }.tint(ForgeColor.trainingAccent)
+                }
+            case .raceSetup:
+                if let race = studio.leadingRace(plan) {
+                    RaceSetupView(studio: studio, goal: race, setup: plan.setup, followed: false) { _, _ in }
+                }
+            case .shoes: NavigationStack { RaceShoesView(studio: studio) }.tint(ForgeColor.trainingAccent)
+            case .sweat: NavigationStack { RaceSweatView(studio: studio) }.tint(ForgeColor.trainingAccent)
+            case .weather: NavigationStack { WeatherSettingsView() }
             case .builder:
                 EmptyView()
             }

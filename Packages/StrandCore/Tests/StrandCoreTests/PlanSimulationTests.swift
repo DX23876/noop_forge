@@ -192,19 +192,33 @@ final class PlanSimulationTests: XCTestCase {
         let many = PlanSimulation.outlooks(plan: p, profile: profile(cs: StudioEstimate(value: 4, basis: .personal,
                                                                                           observations: 12)), from: start)
         let a = few.first!.expected!, b = many.first!.expected!
-        // Central value: CS held 30 minutes (7200 m), carried to 10 km by Riegel.
-        XCTAssertEqual(a.value, 1800 * pow(10_000 / 7200, 1.06), accuracy: 1e-6)
+        // The course model on a level course: CS held 30 minutes (7200 m), carried to 10 km by Riegel, run a little
+        // inside the limit (steady, 98 percent of the speed).
+        XCTAssertEqual(a.value, 1800 * pow(10_000 / 7200, 1.06) / 0.98, accuracy: 2)
         XCTAssertEqual(a.basis, .personal)
         XCTAssertLessThan(a.low, a.value)
         XCTAssertGreaterThan(a.high, a.value)
         XCTAssertGreaterThan(a.high - a.low, b.high - b.low)
     }
 
-    func testMarathonModelHoldsAShareOfCriticalSpeedInsideSmyth2020() {
-        let seconds = PlanSimulation.raceSeconds(meters: 42_195, cs: 4, holdMinutes: PlanSimulation.csHoldCentralMinutes)
-        let share = 42_195 / seconds / 4
-        XCTAssertGreaterThan(share, 0.848 - 0.136)
-        XCTAssertLessThan(share, 0.848 + 0.136)
+    /// The forecast, the solver and the race page answer "how long will I take" with one number.
+    func testForecastShowsTheCourseModelsTime() throws {
+        let cs = StudioEstimate(value: 4, basis: .personal, observations: 6)
+        var race = StudioGoal(id: "r", kind: .race, dueDay: StudioDay.add(start, 27), family: .running, distanceM: 42_195)
+        let p = plan([StudioPhase(kind: .build, weeks: 4, template: [run(.tuesday, 45, .easy)])], goals: [race])
+        let level = try XCTUnwrap(EnduranceRace.levelTime(race, profile: profile(cs: cs)))
+        let shown = PlanSimulation.outlooks(plan: p, profile: profile(cs: cs), from: start).first?.expected
+        XCTAssertEqual(shown?.value ?? 0, level.valueS, accuracy: 1e-9)
+        // Inside the 84.8 +/- 13.6 percent of critical speed Smyth & Muniz-Pumares (2020) saw in 25,000 marathoners.
+        XCTAssertEqual(42_195 / level.valueS / 4, 0.848, accuracy: 0.136)
+        // With the race page's own time (hills, weather) the forecast shows that one.
+        let page = TimeRange(lowS: 13_000, valueS: 14_000, highS: 15_000)
+        XCTAssertEqual(PlanSimulation.outlooks(plan: p, profile: profile(cs: cs), from: start, raceTimes: ["r": page])
+            .first?.expected?.value, 14_000)
+        // A result the wearer named goes before the speed read from training.
+        race.race = RaceSetup(known: RunReference(distanceM: 21_097.5, seconds: 6_000))
+        let known = try XCTUnwrap(EnduranceRace.levelTime(race, profile: profile()))
+        XCTAssertEqual(known.valueS, 6_000 * pow(2, 1.10) / 0.98, accuracy: 5)
     }
 
     func testStrengthBandOnlyWithAPersonalGainRate() {

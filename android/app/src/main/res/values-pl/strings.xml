@@ -9487,4 +9487,6 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="food_ideas_energy">%1$s kcal · %2$s g białka</string>
     <string name="food_ideas_half">Pół porcji</string>
     <string name="food_ideas_log">Zapisz %1$s</string>
+    <string name="forge_ts_title">Czujniki treningowe</string>
+    <string name="forge_ts_test">Przetestuj czujnik</string>
 </resources>

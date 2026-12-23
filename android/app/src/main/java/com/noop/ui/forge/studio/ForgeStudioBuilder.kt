@@ -125,6 +125,7 @@ fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: Strin
     var working by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
     var editingGoal by remember { mutableStateOf<String?>(null) }
+    var racing by remember { mutableStateOf<String?>(null) }
     var editingFixed by remember { mutableStateOf(false) }
     var auditOpen by remember { mutableStateOf(false) }
     // A session of the review's first week opened for editing, and what its sheet collects for the whole plan.
@@ -167,7 +168,11 @@ fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: Strin
             }
         }
     }
-    fun set(field: String, value: Any?) = call("studio.builder.set", JSONObject().put("set", JSONObject().put(field, value ?: JSONObject.NULL)))
+    fun set(field: String, value: Any?) = call("studio.builder.set", JSONObject().put("set", JSONObject().put(field, value ?: JSONObject.NULL))) {
+        // A value the wearer enters goes before a learned one they accepted earlier.
+        val kind = when (field) { "criticalPower" -> "cyclingPower"; "swim400", "swim200" -> "swimSpeed"; else -> null }
+        if (kind != null && value != null) scope.launch(Dispatchers.IO) { com.noop.core.CoreSensors.clear(context, kind) }
+    }
 
     // Next reads the device calendar first while the week uses it, as the iPhone reads it inside its solve (S7).
     var pendingNext by remember { mutableStateOf(false) }
@@ -222,6 +227,8 @@ fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: Strin
         LinearProgressIndicator(progress = { (index + 1f) / count }, color = builderAccent(), trackColor = studioFill(),
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
                                     .semantics { contentDescription = StudioText.t("Step %lld of %lld", index + 1, count) })
+        // What the answers so far add up to, in view on every card before the plan itself (G38).
+        p?.optJSONObject("preview")?.let { RacePreviewStrip(it) }
         Box(Modifier.weight(1f)) {
             if (p == null) {
                 CircularProgressIndicator(Modifier.align(Alignment.Center), color = builderAccent())
@@ -272,7 +279,12 @@ fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: Strin
     val builder = id
     if (builder != null) editingGoal?.let { goal ->
         StudioGoalDetailSheet(builder, goal, onSaved = { answer -> if (answer.has("card")) page = answer },
-                              onClose = { editingGoal = null })
+                              onRaceSetup = { racing = it }, onClose = { editingGoal = null })
+    }
+    // The race's own questions, once its details are closed.
+    if (builder != null && editingGoal == null) racing?.let { goal ->
+        RaceSetupPage(JSONObject().put("builder", builder).put("goalId", goal), onClose = { racing = null },
+                      onSaved = { answer -> racing = null; if (answer.has("card")) page = answer })
     }
     if (editingFixed) p?.optJSONObject("week")?.let { week ->
         StudioFixedSessionsSheet(week, onAdd = { set("fixedAdd", it) }, onDelete = { set("fixedDelete", JSONArray().put(it)) },
@@ -417,20 +429,26 @@ private fun BodyCard(body: JSONObject, set: (String, Any?) -> Unit, onAddWanted:
             BuilderCaption(StudioText.t("This system is made for more experience. The plan starts where you are and grows from there."))
         }
     }
-    body.optJSONObject("running")?.let { r ->
-        // A running goal with no recorded runs: where the wearer stands, so the plan does not start at the floor.
+    body.optJSONObject("usualWeek")?.let { w ->
+        // A usual week of each endurance sport in the goals, filled in from the recorded weeks; a running goal without
+        // recorded runs asks for the longest run too, so the plan does not start at the floor.
         BuilderCard {
-            BuilderSection(StudioText.t("Your running now"))
-            BuilderCaption(StudioText.t("There are no runs of yours here yet. Say where you stand and the plan starts there; recorded runs take over as soon as there are some."),
-                           Modifier.padding(top = 4.dp, bottom = 8.dp))
-            BuilderMenuRow(StudioText.t("Longest recent run"),
-                           listOf<Pair<Int?, String>>(null to StudioText.t("Not sure")) + ints(r.optJSONArray("longestOptions")).map { it to StudioText.t("%lld min", it) },
-                           r.optionalInt("longest"), { set("longestRun", it) })
-            BuilderDivider()
-            BuilderMenuRow(StudioText.t("Running in a usual week"),
-                           listOf<Pair<Int?, String>>(null to StudioText.t("None yet")) +
-                               r.optJSONArray("weeklyOptions").objects().map { it.optInt("minutes") to it.optString("label") },
-                           r.optionalInt("weekly"), { set("weeklyRun", it) })
+            BuilderSection(StudioText.t("Your training in a usual week"))
+            BuilderCaption(w.optString("caption"), Modifier.padding(top = 4.dp, bottom = 8.dp))
+            w.optJSONArray("sports").objects().forEachIndexed { i, sport ->
+                if (i > 0) BuilderDivider()
+                val none = if (sport.optBoolean("recorded")) emptyList() else listOf<Pair<Int?, String>>(null to StudioText.t("None yet"))
+                BuilderMenuRow(sport.optString("name"),
+                               none + sport.optJSONArray("options").objects().map { it.optInt("minutes") to it.optString("label") },
+                               sport.optionalInt("minutes"),
+                               { set("weeklyMinutes", JSONObject().put("family", sport.optString("family")).put("minutes", it ?: JSONObject.NULL)) })
+            }
+            body.optJSONObject("running")?.let { r ->
+                BuilderDivider()
+                BuilderMenuRow(StudioText.t("Longest recent run"),
+                               listOf<Pair<Int?, String>>(null to StudioText.t("Not sure")) + ints(r.optJSONArray("longestOptions")).map { it to StudioText.t("%lld min", it) },
+                               r.optionalInt("longest"), { set("longestRun", it) })
+            }
         }
     }
     body.optJSONObject("cycling")?.let { c ->

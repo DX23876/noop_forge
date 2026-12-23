@@ -136,6 +136,7 @@ internal fun TrainingSettingsSection(
     fromStrapActions: Boolean,
     onOpenMedia: () -> Unit,
     onOpenEquipment: () -> Unit,
+    onOpenStrength: (ForgeSettingsSub) -> Unit,
     onOpenDonation: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -223,6 +224,10 @@ internal fun TrainingSettingsSection(
             Stepper("", onMinus = { val v = (restPause - 5).coerceAtLeast(5); restPause = v; TrainingStepPrefs.setRestPauseSeconds(context, v) },
                     onPlus = { val v = (restPause + 5).coerceAtMost(60); restPause = v; TrainingStepPrefs.setRestPauseSeconds(context, v) })
         }
+        RowDivider()
+        LinkRow(stringResource(R.string.strength_rest_timer), null) { onOpenStrength(ForgeSettingsSub.RestTimer) }
+        RowDivider()
+        LinkRow(stringResource(R.string.strength_warmup_steps), null) { onOpenStrength(ForgeSettingsSub.WarmupSteps) }
     }
     SettingsCard(stringResource(R.string.forge_st_timer_ends), stringResource(R.string.forge_st_timer_note)) {
         ToggleRow(stringResource(R.string.forge_st_show_notification), null, feedback) {
@@ -236,7 +241,7 @@ internal fun TrainingSettingsSection(
             early = it
             prefs.edit().putBoolean(RestTimerPrefs.EARLY, it).apply()
         }
-        if (feedback) WristChannelShortcut(RestNotification.channelId(sound, vibration))
+        if (feedback) WristChannelShortcut(RestNotification.channelId(sound, vibration, RestRules.sound))
     }
     SettingsShortcutTarget(scroll, target == NotificationTarget.Training) { TrainingAlertsCard(viewModel) }
     SettingsShortcutTarget(scroll, target == NotificationTarget.TargetZone) { TrainingWristCard() }
@@ -273,6 +278,8 @@ internal fun TrainingSettingsSection(
         LinkRow(stringResource(R.string.forge_st_manage_media), null, onClick = onOpenMedia)
         RowDivider()
         LinkRow(stringResource(R.string.fsp1_equipment_title), null, onClick = onOpenEquipment)
+        RowDivider()
+        LinkRow(stringResource(R.string.strength_owned_weights), null) { onOpenStrength(ForgeSettingsSub.OwnedWeights) }
     }
     SettingsCard(null, stringResource(R.string.forge_st_keep_screen_note)) {
         ToggleRow(stringResource(R.string.forge_st_keep_screen), null, keepOn) {
@@ -383,6 +390,19 @@ internal object TrainingStepPrefs {
             prefs.getString(PLATES_LB, null)?.let { put("platesLbKg", it) }
         }
     }
+
+    /**
+     * The same for the core to keep (`training.round.settings`), with the training places. Every key is named, so one the
+     * wearer cleared here is cleared there; an older copy in the core cannot outlive it.
+     */
+    fun roundArgs(context: Context): org.json.JSONObject = coreArgs(context).apply {
+        listOf("unit", "stepKg", "stepLbKg", "platesKg", "platesLbKg").forEach { if (!has(it)) put(it, org.json.JSONObject.NULL) }
+        put("profiles", NoopPrefs.of(context).getString(EQUIPMENT_PROFILES, null) ?: org.json.JSONObject.NULL)
+    }
+
+    /** Where "Available equipment" keeps the places and today's one. */
+    const val EQUIPMENT_PROFILES = "training.equipmentProfiles"
+
     /** The plate calculator's plates per unit (`ForgePlateCalculator`, iOS `platePairsKey`), in kilograms. */
     private const val PLATES_KG = "training.plateCalculator.available"
     private const val PLATES_LB = "training.plateCalculator.availableLbKg"

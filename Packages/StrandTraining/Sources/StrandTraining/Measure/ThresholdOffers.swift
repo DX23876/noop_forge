@@ -108,3 +108,14 @@ public enum ThresholdOffers {
         return p
     }
 }
+
+extension StudioSetup {
+    /// What the wearer typed in for the plan, so that the same number is not offered back.
+    public var statedThresholds: [ThresholdKind: Double] {
+        let p = effectiveProfile(AthleteProfile(computedFor: ""))
+        var out: [ThresholdKind: Double] = [:]
+        out[.cyclingPower] = p.criticalPower?.value
+        out[.swimSpeed] = p.criticalSwimSpeed?.value
+        return out
+    }
+}

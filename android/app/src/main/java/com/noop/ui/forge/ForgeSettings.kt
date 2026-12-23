@@ -229,6 +229,9 @@ enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCar
     StrapConnection(R.string.fsw8_strap_conn_title),
     HeartRateSharing(R.string.fsp2_hrs_title),
     Devices(R.string.nav_devices),
+    /** Power meter, foot pod, cadence sensor, treadmill and smart trainer beside the strap. */
+    TrainingSensors(R.string.forge_ts_title),
+    SensorTest(R.string.forge_ts_test),
     DevicesSources(R.string.forge_set_devices_sources),
     FusedRecord(R.string.fsp2_values_title),
     Charge(R.string.l10n_settings_screen_charge_d4e1aee4, cards = setOf(ClassicSettingsCard.Charge)),
@@ -265,6 +268,9 @@ enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCar
     ExerciseMedia(R.string.forge_st_manage_media),
     HrZones(R.string.fsp1_hz_title),
     Equipment(R.string.fsp1_equipment_title),
+    WarmupSteps(R.string.strength_warmup_steps),
+    RestTimer(R.string.strength_rest_timer),
+    OwnedWeights(R.string.strength_owned_weights),
     ProjectRoadmap(R.string.forge_roadmap_title),
     ProjectProblems(R.string.project_card_problems_title),
     ProjectWishes(R.string.project_card_wishes_title),
@@ -600,7 +606,7 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                 ForgeSettingsPage.Training -> {
                     TrainingSettingsSection(viewModel, scroll, notificationTarget, fromStrapActions,
                                             onOpenMedia = { onOpen(ForgeSettingsSub.ExerciseMedia) },
-                                            onOpenEquipment = { onOpen(ForgeSettingsSub.Equipment) },
+                                            onOpenEquipment = { onOpen(ForgeSettingsSub.Equipment) }, onOpenStrength = onOpen,
                                             onOpenDonation = { onOpen(ForgeSettingsSub.RawDonation) })
                 }
                 ForgeSettingsPage.LanguageUnits -> LanguageUnitsSection(context, ::change)
@@ -786,7 +792,11 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
             PageTitle(stringResource(sub.titleRes), onBack)
             HeartRateSharingSettings(viewModel)
         }
-        ForgeSettingsSub.Devices -> DevicesSettingsPage(viewModel, onBack, stringResource(sub.titleRes))
+        ForgeSettingsSub.Devices -> DevicesSettingsPage(viewModel, onBack, stringResource(sub.titleRes)) {
+            onOpen(ForgeSettingsSub.TrainingSensors)
+        }
+        ForgeSettingsSub.TrainingSensors -> TrainingSensorsPage(stringResource(sub.titleRes), onBack) { onOpen(ForgeSettingsSub.SensorTest) }
+        ForgeSettingsSub.SensorTest -> SensorTestPage(stringResource(sub.titleRes), onBack)
         ForgeSettingsSub.DevicesSources -> SettingsColumn {
             PageTitle(stringResource(sub.titleRes), onBack)
             DevicesSourcesSettings(viewModel.watchActive(), onOpen, viewModel::pickWearable)
@@ -824,6 +834,9 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.ExerciseMedia -> ForgeExerciseMediaSettings(onBack)
         ForgeSettingsSub.HrZones -> HrZonesSettingsPage(onBack)
         ForgeSettingsSub.Equipment -> EquipmentSettingsPage(onBack)
+        ForgeSettingsSub.WarmupSteps -> WarmupStepsSettingsPage(stringResource(sub.titleRes), onBack)
+        ForgeSettingsSub.RestTimer -> RestRulesSettingsPage(stringResource(sub.titleRes), onBack)
+        ForgeSettingsSub.OwnedWeights -> OwnedWeightsSettingsPage(stringResource(sub.titleRes), onBack)
         ForgeSettingsSub.Storage -> StorageSettingsPage(onBack)
         ForgeSettingsSub.YourData -> YourDataPage(onBack, onOpen, onOpenPage)
         ForgeSettingsSub.ConversationDial -> ForgeConversationDialPage(onBack)

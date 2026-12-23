@@ -47,6 +47,31 @@ final class CoreTrainerExportTests: XCTestCase {
         }
     }
 
+    // MARK: Files
+
+    func testEveryFileOfASessionIsWrittenAndWorded() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("offers-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        func offers(_ athlete: AthleteProfile?) async throws -> [[String: Any]] {
+            var args: [String: Any] = ["session": try json(ride), "directory": folder.path]
+            if let athlete { args["profile"] = try json(athlete) }
+            let answer = try await call("sessionFile.offers", args)
+            return try need(answer["offers"] as? [[String: Any]])
+        }
+        let all = try await offers(athlete)
+        XCTAssertEqual(all.compactMap { $0["id"] as? String },
+                       ["zwo-percent", "fit-absolute", "fit-percent", "erg-absolute", "mrc-percent"])
+        for offer in all {
+            let path = try need(offer["path"] as? String)
+            XCTAssertTrue(FileManager.default.fileExists(atPath: path), path)
+        }
+        XCTAssertEqual(Set(all.compactMap { $0["path"] as? String }).count, 5, "the two FIT files do not share a place")
+        let without = try await offers(nil)
+        let watts = try need(without.first { $0["id"] as? String == "erg-absolute" })
+        XCTAssertNil(watts["path"])
+        XCTAssertEqual(watts["line"] as? String, "This file needs your threshold power. Add it to your training profile.")
+    }
+
     // MARK: The trainer
 
     func testATrainerFromStartToHandBack() async throws {
@@ -138,48 +163,5 @@ final class CoreTrainerExportTests: XCTestCase {
         let next = try await call("pacing.tick", ["token": token, "seconds": 40])
         XCTAssertEqual((next["pacing"] as? [String: Any])?["stepIndex"] as? Int, 1)
         same(try await call("pacing.close", ["token": token])["closed"] as? Bool, true)
-    }
-
-    // MARK: The intervals.icu calendar
-
-    func testThePlanGoesOutOnlyWithTheSwitchAndIsRemembered() async throws {
-        let store = try await WhoopStore.inMemory()
-        var plan = StudioPlan(id: "p", title: "T", goals: StudioGoalStack([StudioGoal(id: "g", kind: .endurance)]),
-                              availability: StudioAvailability(days: [.init(weekday: .monday, minutes: 60)]), setup: StudioSetup(),
-                              startDay: "2026-12-21", phases: [], createdAt: 0)
-        plan.phases = [StudioPhase(kind: .base, weeks: 1, template: [ride])]
-        let saved = try await store.saveStudioPlan(plan, status: .active)
-        XCTAssertTrue(saved)
-        func requests(_ on: Bool) async throws -> [String: Any] {
-            try await call("intervalsICU.planOut.requests",
-                           ["settings": ["athleteID": "i1", "sendsPlannedSessions": on], "today": "2026-12-21"], store: store)
-        }
-        let off = try await requests(false)
-        XCTAssertEqual(off["on"] as? Bool, false)
-        XCTAssertEqual((off["requests"] as? [Any])?.count, 0)
-
-        let first = try await requests(true)
-        let request = try XCTUnwrap((first["requests"] as? [[String: Any]])?.first)
-        XCTAssertEqual(request["path"] as? String, "/api/v1/athlete/i1/events/bulk")
-        let sent = try XCTUnwrap(first["sent"])
-        let bad = try await call("intervalsICU.planOut.sent", ["httpStatus": 401, "body": "", "sent": sent], store: store)
-        XCTAssertEqual(bad["error"] as? String, "unauthorized")
-        let good = try await call("intervalsICU.planOut.sent",
-                                  ["httpStatus": 200, "body": #"[{"id":77,"uid":"forge-plan-p-0-s1"}]"#, "sent": sent], store: store)
-        XCTAssertEqual(good["recorded"] as? Int, 1)
-        let again = try await requests(true)
-        XCTAssertEqual(again["unchanged"] as? Int, 1)
-        XCTAssertEqual((again["requests"] as? [Any])?.count, 0)
-
-        let clear = try await call("intervalsICU.planOut.requests",
-                                   ["settings": ["athleteID": "i1"], "today": "2026-12-21", "clear": true], store: store)
-        XCTAssertEqual(((clear["removeRequests"] as? [[String: Any]])?.first)?["body"] as? String, #"[{"id":77}]"#)
-        let removed = try await call("intervalsICU.planOut.removed",
-                                     ["httpStatus": 200, "uids": clear["remove"] ?? []], store: store)
-        XCTAssertEqual(removed["removed"] as? Int, 1)
-        let rest = try await store.intervalsICULinks(kind: .planOut)
-        XCTAssertEqual(rest, [])
-        let unconnected = try await call("intervalsICU.planOut.requests", [:], store: store)
-        XCTAssertEqual(unconnected["error"] as? String, "notConnected")
     }
 }

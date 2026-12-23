@@ -350,6 +350,12 @@ final class StudioMultisportTests: XCTestCase {
         XCTAssertNil(MultisportRace.plan(MultisportRaceInput(format: .triSprint, safety: EnduranceSafety(stop: true))))
     }
 
+    func testARaceOfSeveralSportsIsNeverTimedAsOneRun() {
+        let goal = StudioGoal(id: "tri", kind: .race, dueDay: "2027-06-06", multisport: StudioMultisport(format: .triOlympic))
+        XCTAssertNil(RaceSetup().sport(of: goal))
+        XCTAssertEqual(RaceSetup().sport(of: StudioGoal(id: "run", kind: .race)), .running)
+    }
+
     func testFoodGoesOntoTheBike() throws {
         var x = Self.athlete; x.format = .triHalf
         let legs = try XCTUnwrap(MultisportRace.plan(x)).legs

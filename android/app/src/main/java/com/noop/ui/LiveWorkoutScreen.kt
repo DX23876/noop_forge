@@ -84,9 +84,12 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
     // read ALONGSIDE HR by the SourceCoordinator's isolated StandardHrSource. Empty (all-null) when no such
     // sensor is feeding, so the readout below hides entirely — a plain HR-only workout looks unchanged. HR
     // / zone / effort above are untouched.
-    val sensor by remember(context) {
+    val paired by remember(context) {
         (context.applicationContext as com.noop.NoopApplication).sourceCoordinator.sensorMetrics
     }.collectAsStateWithLifecycle()
+    // Fork: the added training sensors, which also hear what the paired one says (core `SensorRecorder`).
+    val added by com.noop.ble.TrainingSensorHub.live.collectAsStateWithLifecycle()
+    val sensor = if (added == com.noop.ble.StandardHrSource.SensorMetrics()) paired else added
 
     // Keep the live HR stream on for the duration of the workout screen (ref-counted with Live/Health).
     DisposableEffect(Unit) {

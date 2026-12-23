@@ -541,6 +541,43 @@ struct StudioGuidedFinish: Equatable {
     var sore: Set<BodyCare.Part> = []
     /// "Tell me more" for strength: exercise id → liked or not (B.2.4).
     var liked: [String: Bool] = [:]
+    /// The sensors were recorded for this session, so what they measured is saved with it.
+    var sensors = false
+}
+
+/// Live pacing in words: what the power meter or foot pod says, what to do about it, and ahead or behind.
+struct StudioPacingLine: Codable, Equatable {
+    var value: String
+    var advice: String
+    var standing: String?
+
+    /// nil while nothing measures what the step is held by. The pulse has its own gauge.
+    static func make(_ p: LivePacing) -> StudioPacingLine? {
+        guard !p.paused, !p.finished, let band = p.band, band.measure != .heartRate, let value = p.value, let position = p.position else {
+            return nil
+        }
+        let shown: String
+        switch band.measure {
+        case .power: shown = "\(value) W"
+        case .pace: shown = p.swim ? StudioStepText.swimPace(value) + " /100 m" : StudioStepText.pace(value) + " /km"
+        case .heartRate: return nil
+        }
+        let advice: String
+        switch position {
+        case .below: advice = String(localized: "A little harder")
+        case .inside: advice = String(localized: "Good, hold this")
+        case .above: advice = String(localized: "Ease off a little")
+        }
+        let standing = p.standing.map { s -> String in
+            let time = Duration.seconds(p.standingSeconds ?? 0).formatted(.time(pattern: .minuteSecond))
+            switch s {
+            case .ahead: return String(localized: "\(time) ahead of the plan")
+            case .behind: return String(localized: "\(time) behind the plan")
+            case .onPlan: return String(localized: "On plan")
+            }
+        }
+        return StudioPacingLine(value: shown, advice: advice, standing: standing)
+    }
 }
 
 /// Words of the guided session: what the step is, the big figure, the aim and the spoken cue.

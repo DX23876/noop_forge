@@ -18,13 +18,13 @@ final class EnduranceMirrorTests: XCTestCase {
         XCTAssertEqual(CourseGeo.grades(distancesM: [0], elevationsM: [4]), ElevationProfile.grades(distancesM: [0], elevationsM: [4]))
     }
 
-    /// Up to the half marathon the course model and the plan forecast give one time for one critical speed.
-    func testRaceTimeFromCriticalSpeedMatchesTheForecast() throws {
+    /// Up to the half marathon the course model and the running planner's anchor give one time for one effort.
+    func testRaceTimeFromCriticalSpeedMatchesTheRunningPlanner() throws {
         for cs in [2.6, 3.4, 4.5] { for m in [5_000.0, 10_000, 21_097.5] {
             let ref = try XCTUnwrap(RunReference.criticalSpeed(StudioEstimate(value: cs, basis: .personal)))
             let mine = try XCTUnwrap(RunTime.predict(distanceM: m, from: ref)).valueS
-            XCTAssertEqual(mine, PlanSimulation.raceSeconds(meters: m, cs: cs, holdMinutes: PlanSimulation.csHoldCentralMinutes),
-                           accuracy: 0.01)
+            let anchor = RunAnchor.Performance(day: "", meters: cs * 1_800, seconds: 1_800, source: .test)
+            XCTAssertEqual(mine, RunAnchor.riegelSeconds(from: anchor, toMeters: m), accuracy: 0.01)
         } }
     }
 }

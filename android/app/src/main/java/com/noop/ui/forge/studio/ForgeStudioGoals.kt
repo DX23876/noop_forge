@@ -281,7 +281,8 @@ fun StudioConflictSheet(sentence: String, why: String, onDismiss: () -> Unit) {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun StudioGoalDetailSheet(builderId: String, goalId: String, onSaved: (JSONObject) -> Unit, onClose: () -> Unit) {
+fun StudioGoalDetailSheet(builderId: String, goalId: String, onSaved: (JSONObject) -> Unit, onRaceSetup: (String) -> Unit = {},
+                          onClose: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var view by remember { mutableStateOf<JSONObject?>(null) }
@@ -303,11 +304,12 @@ fun StudioGoalDetailSheet(builderId: String, goalId: String, onSaved: (JSONObjec
             }?.let { view = it }
         }
     }
-    fun save() {
+    fun save(then: () -> Unit = {}) {
         val sheet = view?.optJSONObject("sheet") ?: return
         scope.launch {
             withContext(Dispatchers.IO) { CoreStudio.call(context, "studio.goals.save", args().put("sheet", sheet)) }
                 ?.let(onSaved)
+            then()
             onClose()
         }
     }
@@ -341,6 +343,14 @@ fun StudioGoalDetailSheet(builderId: String, goalId: String, onSaved: (JSONObjec
                     BuilderDivider()
                     BuilderMenuRow(StudioText.t("Importance"), listOf("a" to StudioText.t("Main race"), "b" to StudioText.t("Important"), "c" to StudioText.t("Training race")),
                                    v.optString("tier", "a"), { edit(JSONObject().put("tier", it)) })
+                }
+                // Course, start and food are asked of one sport; a race of several has no such page yet.
+                if (multisport == null) BuilderFormSection(null, footer = StudioText.t("Add your GPX file and see your finishing time right away. You can also do it later.")) {
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { save { onRaceSetup(goalId) } },
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Icon(studioSymbol("map"), null, tint = builderAccent())
+                        Text(StudioText.t("Course, start and food"), style = Forge.type.body, color = builderAccent())
+                    }
                 }
                 BuilderFormSection(null, footer = StudioText.t("Without a target the plan trains for your best on the day.")) {
                     val hasTime = sheet.optBoolean("hasTime")

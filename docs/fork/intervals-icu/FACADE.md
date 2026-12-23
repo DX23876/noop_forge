@@ -78,9 +78,8 @@ stores those directions of it and keeps the others. Errors: `{"error": code, "st
 |---|---|---|
 | `intervalsICU.settings.read` | | normalized settings |
 | `intervalsICU.settings.write` | `athleteId`, or `direction` + `enabled`/`mode` (`automatic`, `onButton`), or `field` + `on`, or `sendsPlannedSessions` | normalized settings to store |
-| `intervalsICU.planOut.requests` | `settings`, `today`, optional `profile`, `texts` (session id to name), `populationMaxHR`, `clear` | `on`, the preview (`send`, `remove`, `unchanged`, `skipped`, `withoutSteps`), `requests` and `removeRequests` to carry (without the key), `sent` to hand back |
-| `intervalsICU.planOut.sent` | `httpStatus`, `body`, `sent` | `recorded`, or `error` |
-| `intervalsICU.planOut.removed` | `httpStatus`, `uids` | `removed`, or `error` |
+| `intervalsICU.calendar.preview` | common arguments, `populationMaxHR` | `rows` (`id`, `day`, `name`, `minutes`, `stepsMissing`), `removing`, `unchanged`, `empty`, `left` (entries still there), or `error` |
+| `intervalsICU.calendar.send` / `.clear` | common arguments, `populationMaxHR`, `planOutStatus` | `ran`, `sent`, `removed`, `planOutStatus` to store, or `error` |
 | `intervalsICU.status.read` | | `{status, inbox: [direction]}` |
 | `intervalsICU.test` | | `{ok, athleteId, name}` |
 | `intervalsICU.preview` | `days` or `count`, `pounds` | `{days: [{day, items: [{key, value}]}]}` |

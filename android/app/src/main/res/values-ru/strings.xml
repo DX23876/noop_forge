@@ -9488,4 +9488,6 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="food_ideas_energy">%1$s ккал · %2$s г белка</string>
     <string name="food_ideas_half">Полпорции</string>
     <string name="food_ideas_log">Записать %1$s</string>
+    <string name="forge_ts_title">Датчики для тренировок</string>
+    <string name="forge_ts_test">Проверить датчик</string>
 </resources>

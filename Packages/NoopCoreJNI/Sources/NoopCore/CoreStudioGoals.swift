@@ -200,7 +200,7 @@ enum CoreStudioGoals {
                     "sides": m.format.families.map { ["key": $0.rawValue, "name": StudioKind.name($0)] },
                 ] as [String: Any]
             }
-            out["distances"] = StudioGoalDetailLogic.distances(g.family).map { ["label": $0.0, "meters": $0.1] as [String: Any] }
+            out["distances"] = StudioGoalDetailLogic.distances(with: s.goal).map { ["label": $0.0, "meters": $0.1] as [String: Any] }
             out["families"] = StudioGoalDetailLogic.raceFamilies.map { ["key": $0.rawValue, "name": StudioKind.name($0)] }
             out["tier"] = (g.tier ?? .a).rawValue
             out["raceDayText"] = StudioDateText.dayOfMonth(s.raceDay)

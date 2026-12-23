@@ -44,6 +44,10 @@ enum ForgeRoute: Hashable, Codable {
     case fitnessProgress
     /// The jet-lag plan: a trip's days of light and sleep, or the form for one ahead (Forge wave 2).
     case jetLag
+    /// What a workout, the coach or an offer changed in the training plan, each with its undo.
+    case strengthChanges
+    /// Strength beside running or cycling, by the distance to the race.
+    case enduranceStrength
 }
 
 extension View {
@@ -59,6 +63,8 @@ extension View {
                 ForgeScoreDayHost(kind: kind, day: day) { ForgeScoreToday(kind: kind, onAsk: onAsk) }
             case .weeklyReport: ForgeWeeklyReportView(onAsk: onAsk, coach: coach)
             case .strength: ForgeStrengthView()
+            case .strengthChanges: StrengthChangesView()
+            case .enduranceStrength: StrengthEnduranceView()
             case .muscles: ForgeMusclesView()
             case .workouts: ForgeWorkoutsView()
             case .weekPlan: ForgeWeekPlanView(onAsk: onAsk)
@@ -223,7 +229,7 @@ struct ForgeChargeDetailView: View {
                 ForgeDailyChart(title: String(localized: "Last 14 days"),
                                 points: repo.days.suffix(14).compactMap { d in d.recovery.map { (d.day, $0) } },
                                 maxValue: 100, tint: ForgeColor.charge, bars: false,
-                                history: TabRoute.metric(HeroRingMetric.charge))
+                                history: TabRoute.metric(HeroRingMetric.charge), loading: !repo.loaded)
 
                 ForgeExplainer(title: "How Charge is made",
                                text: "Charge compares last night's heart rate variability, resting heart rate, breathing, skin temperature and sleep with your own usual values. Everything is calculated on this iPhone.") { ExplainerScoreInputs.charge }

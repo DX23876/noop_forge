@@ -12,13 +12,45 @@ import WhoopStore
 enum CoreStrengthRound {
     static func perform(_ op: String, _ args: [String: Any], store: WhoopStore, reader: StoreReader) async -> String? {
         func string(_ key: String) -> String? { args[key] as? String }
-        func uuid(_ key: String) -> UUID? { string(key).flatMap(UUID.init(uuidString:)) }
+        // A session's id comes as the history spells it (`NativeTrainingProjection.projectedId`) or bare.
+        func uuid(_ key: String) -> UUID? {
+            string(key).flatMap { UUID(uuidString: $0.replacingOccurrences(of: "noop-native:", with: "")) }
+        }
         func int(_ key: String) -> Int? { (args[key] as? NSNumber)?.intValue }
         func ok(_ done: Bool) -> String { done ? #"{"ok":true}"# : #"{"ok":false}"# }
         let today = StoreReader.localDayKey(Date())
         let now = Int(Date().timeIntervalSince1970)
 
         switch op {
+        case "training.round.settings":
+            mirrorSettings(args)
+            return ok(true)
+        case "training.round.cards":
+            return CoreRead.json(await StrengthRound.cards(store: store, history: await history(store, reader, args)))
+        case "training.round.afterSession":
+            guard let id = uuid("workoutId") else { return "null" }
+            return CoreRead.json(await StrengthRound.afterSession(store: store, workoutId: id,
+                                                                  history: await history(store, reader, args)))
+        case "training.round.picture":
+            guard let id = uuid("workoutId") else { return "null" }
+            let days = TrainingHistoryWindow.allDays
+            guard let workout = ((try? await store.nativeWorkouts(from: now - days * 86_400, to: now + 86_400)) ?? [])
+                .first(where: { $0.id == id }) else { return "null" }
+            let library = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, $0) },
+                                     uniquingKeysWith: { a, _ in a })
+            return CoreRead.json(StrengthWorkoutPicture(workout: workout, exercises: library,
+                                                        showsWeights: args["weights"] as? Bool ?? true))
+        case "training.round.changeRows":
+            return CoreRead.json(((try? await store.trainingChanges()) ?? []).map(TrainingChangeRow.init))
+        case "training.round.owned":
+            return CoreRead.json(owned(place: string("place").flatMap(EquipmentProfiles.Place.init(rawValue:))))
+        case "training.round.setOwned":
+            guard let kind = string("kind"), OwnedWeights.kinds.contains(kind),
+                  let weights = args["weightsKg"] as? [NSNumber] else { return ok(false) }
+            let place = string("place").flatMap(EquipmentProfiles.Place.init(rawValue:))
+            TrainingPreferences.setOwnedWeights(TrainingPreferences.ownedWeights
+                .setting(weights.map(\.doubleValue), kind: kind, place: place))
+            return CoreRead.json(owned(place: place))
         case "training.round.offers":
             return CoreRead.json(await StrengthRound.offers(store: store, history: await history(store, reader, args)))
         case "training.round.takeDay":
@@ -78,33 +110,47 @@ enum CoreStrengthRound {
                                                        recent: Set(args["recent"] as? [String] ?? []),
                                                        limit: int("limit") ?? 60).map(\.id))
         case "training.round.trainingMax":
-            guard let exercise = ((try? await store.trainingExercises()) ?? []).first(where: { $0.id == string("exerciseId") })
+            guard let id = string("exerciseId"),
+                  let view = await StrengthRound.trainingMax(store: store, history: await history(store, reader, args),
+                                                             exerciseId: id, plan: decode(TrainingMaxPlan.self, args["plan"]))
             else { return "null" }
-            let resolved = await history(store, reader, args)
-            let days = TrainingHistoryWindow.allDays
-            let workouts = (try? await store.nativeWorkouts(from: now - days * 86_400, to: now + 86_400)) ?? []
-            let library = (try? await store.trainingExercises()) ?? []
-            return CoreRead.json(StrengthRound.trainingMax(
-                exercise: exercise, plan: decode(TrainingMaxPlan.self, args["plan"]),
-                performance: TrainingPerformanceHistory(native: workouts, resolved: resolved, exercises: library)))
+            return CoreRead.json(TrainingMaxAnswer(
+                range: view.range, suggestedKg: view.suggestedKg, state: view.state, sets: view.sets,
+                rangeText: view.range.map(StrengthRoundText.range), stateText: view.state.map(StrengthRoundText.waveState),
+                setTexts: view.sets.map(StrengthRoundText.planned)))
+        case "training.round.progressionWords":
+            return CoreRead.json(ProgressionPolicy.allCases.map {
+                ChoiceWords(kind: $0.rawValue, title: StrengthRoundText.method($0), line: StrengthRoundText.methodLine($0))
+            })
         case "training.round.endurance":
             // Preview, and with "create" the routines saved to the library: `titles` name them, the mobility session last.
             guard let sport = string("sport").flatMap(EnduranceStrength.Sport.init(rawValue:)) else { return "null" }
-            let phase = string("phase").flatMap(EnduranceStrength.Phase.init(rawValue:))
-                ?? EnduranceStrength.phase(daysToRace: int("daysToRace"))
-            let gear = string("gear").flatMap(EnduranceStrength.Gear.init(rawValue:)) ?? .gym
-            let library = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, $0) },
-                                     uniquingKeysWith: { a, _ in a })
-            let titles = args["titles"] as? [String] ?? []
-            var routines = EnduranceStrength.routines(sport, phase: phase, gear: gear, library: library, titles: titles, now: now)
-            if args["mobility"] as? Bool == true {
-                routines.append(EnduranceStrength.mobilityRoutine(sport, library: library, title: titles.last ?? "", now: now))
-            }
-            if args["create"] as? Bool == true {
-                for routine in routines where (try? await store.upsertTrainingRoutine(routine)) == nil { return ok(false) }
-            }
-            return CoreRead.json(Endurance(phase: phase, prescription: EnduranceStrength.prescription(sport, phase: phase),
-                                           routines: routines))
+            let page = await StrengthRound.endurance(store: store, .init(
+                sport: sport, phase: string("phase").flatMap(EnduranceStrength.Phase.init(rawValue:)),
+                gear: string("gear").flatMap(EnduranceStrength.Gear.init(rawValue:)) ?? .gym,
+                mobility: args["mobility"] as? Bool == true, daysToRace: int("daysToRace"),
+                titles: args["titles"] as? [String]))
+            guard args["create"] as? Bool == true else { return CoreRead.json(page) }
+            guard let change = await StrengthRound.createEndurance(store: store, page) else { return ok(false) }
+            return CoreRead.json(Applied(ok: true, changeId: change.uuidString))
+        case "training.round.enduranceWords":
+            return CoreRead.json(EnduranceWords(
+                sports: EnduranceStrength.Sport.allCases.map { .init(kind: $0.rawValue, title: StrengthRoundText.sport($0), line: "") },
+                gears: EnduranceStrength.Gear.allCases.map { .init(kind: $0.rawValue, title: StrengthRoundText.gear($0), line: "") },
+                phases: EnduranceStrength.Phase.allCases.map { .init(kind: $0.rawValue, title: StrengthRoundText.phase($0), line: "") },
+                source: StrengthRoundText.enduranceSource))
+        case "training.round.circuitWords":
+            return CoreRead.json(CircuitPlan.Kind.allCases.map {
+                ChoiceWords(kind: $0.rawValue, title: StrengthRoundText.circuit($0), line: StrengthRoundText.circuitLine($0))
+            })
+        case "training.round.rest":
+            // The rest a just-ticked set starts, zero when none is due: Android's timer runs on the page.
+            guard let draft = (try? await store.workoutDraft()) ?? nil, let exercise = uuid("exercise"), let set = uuid("set"),
+                  let e = draft.exercises.firstIndex(where: { $0.id == exercise }),
+                  let i = draft.exercises[e].sets.firstIndex(where: { $0.id == set }) else { return CoreRead.json(Rest(seconds: 0)) }
+            let timer = NativeWorkoutEngine.restTimer(afterSet: i, ofExercise: e, in: draft, restPauseSeconds: int("restPauseSeconds") ?? 20,
+                                                   rules: TrainingPreferences.restRules, now: now)
+            return CoreRead.json(Rest(seconds: timer.map { $0.endsAtTs - $0.startedAtTs } ?? 0))
         case "training.round.clock":
             return CoreRead.json(await clock(store: store, now: int("now") ?? now))
         default:
@@ -112,6 +158,16 @@ enum CoreStrengthRound {
         }
     }
 
+    private struct TrainingMaxAnswer: Encodable {
+        let range: OneRepMaxRange?
+        let suggestedKg: Double?
+        let state: TrainingMaxPlan.State?
+        let sets: [RoutineSetPlan]
+        let rangeText: String?
+        let stateText: String?
+        let setTexts: [String]
+    }
+    private struct ChoiceWords: Encodable { let kind: String; let title: String; let line: String }
     private struct Applied: Encodable { let ok: Bool; let changeId: String }
     private struct Undoable: Encodable {
         let id: String
@@ -120,10 +176,47 @@ enum CoreStrengthRound {
         let routineIds: [String]
         let planId: String?
     }
-    private struct Endurance: Encodable {
-        let phase: EnduranceStrength.Phase
-        let prescription: EnduranceStrength.Prescription
-        let routines: [TrainingRoutine]
+    private struct EnduranceWords: Encodable {
+        let sports: [ChoiceWords], gears: [ChoiceWords], phases: [ChoiceWords]
+        let source: String
+    }
+
+    /// The weights named for a place, one row for every kind that can have a list.
+    struct Owned: Encodable {
+        struct Row: Encodable { let kind: String; let title: String; let weightsKg: [Double] }
+        let rows: [Row]
+    }
+
+    static func owned(place: EquipmentProfiles.Place?) -> Owned {
+        let weights = TrainingPreferences.ownedWeights
+        return Owned(rows: OwnedWeights.kinds.map {
+            Owned.Row(kind: $0, title: TrainingDisplayNames.equipment($0),
+                      weightsKg: weights.loads(equipmentIds: [$0], place: place) ?? [])
+        })
+    }
+
+    /// What Android keeps in its own preferences and the core reads from UserDefaults: the unit, the weight steps, the
+    /// plates and the training places. Sent before a session starts and before the offers are read, so a session starts
+    /// with the wearer's step on Android too. A value named without content is removed, so an older copy cannot outlive
+    /// it; a value not named stays.
+    static func mirrorSettings(_ args: [String: Any], defaults: UserDefaults = .standard) {
+        func set(_ key: String, _ value: Any?) {
+            if let value { defaults.set(value, forKey: key) } else { defaults.removeObject(forKey: key) }
+        }
+        func number(_ key: String) -> Double? { (args[key] as? NSNumber).map(\.doubleValue).flatMap { $0 > 0 ? $0 : nil } }
+        func text(_ key: String) -> String? { (args[key] as? String).flatMap { $0.isEmpty ? nil : $0 } }
+        if args.keys.contains("stepKg") { set(TrainingPreferences.weightIncrementKey, number("stepKg")) }
+        if args.keys.contains("stepLbKg") { set(TrainingPreferences.imperialWeightIncrementKey, number("stepLbKg")) }
+        if args.keys.contains("platesKg") { set(TrainingPreferences.platePairsKey, text("platesKg")) }
+        if args.keys.contains("platesLbKg") { set(TrainingPreferences.imperialPlatePairsKey, text("platesLbKg")) }
+        if args.keys.contains("weightSteps") { set(TrainingPreferences.weightStepsKey, text("weightSteps")) }
+        if args.keys.contains("weightStepsImperial") {
+            set(TrainingPreferences.imperialWeightStepsKey, text("weightStepsImperial"))
+        }
+        if args.keys.contains("profiles") { set(EquipmentProfiles.settingsKey, text("profiles")) }
+        // The core holds the unit itself (`CorePrefs`); Android's copy only fills it in.
+        if let unit = text("unit") { defaults.set(unit, forKey: TrainingPreferences.weightUnitKey) }
+        if let system = text("system") { defaults.set(system, forKey: UnitPrefs.systemKey) }
     }
 
     /// What the running clocks read: each circuit of the draft, the timer, and the repetition a held set is at. The
@@ -133,13 +226,22 @@ enum CoreStrengthRound {
             let groupId: String
             let run: CircuitRun
             let moment: CircuitMoment?
+            /// The kind, the plan and the result in words, as on the iPhone.
+            let title: String
+            let line: String
+            let result: String?
         }
         let circuits: [Circuit]
         let timerRemaining: Int?
         let timerOver: Int?
         let hold: RepetitionHold.Moment?
+        let holdText: String?
+        /// The set a running timed set belongs to, nil without one.
+        let timedSetId: String?
         let rules: RestTimerRules
     }
+
+    private struct Rest: Encodable { let seconds: Int }
 
     static func clock(store: WhoopStore, now: Int) async -> Clock? {
         guard let draft = (try? await store.workoutDraft()) ?? nil else { return nil }
@@ -147,7 +249,8 @@ enum CoreStrengthRound {
         let circuits = (draft.circuits ?? []).map { run in
             Clock.Circuit(groupId: run.plan.groupId.uuidString, run: run, moment: CircuitClock.moment(
                 run, stations: draft.exercises.filter { $0.supersetId == run.plan.groupId }.count,
-                pauses: draft.pauseIntervals ?? [], now: now))
+                pauses: draft.pauseIntervals ?? [], now: now), title: StrengthRoundText.circuit(run.plan.kind),
+                line: StrengthRoundText.circuitPlan(run.plan), result: StrengthRoundText.circuitResult(run))
         }
         let reading = draft.timer.map { rules.reading($0, now: now) }
         var hold: RepetitionHold.Moment?
@@ -156,7 +259,9 @@ enum CoreStrengthRound {
            let holdS = set.holdPerRepS, let reps = ProgressionReference.reps(of: set) {
             hold = RepetitionHold(reps: reps, holdS: holdS).moment(elapsed: NativeWorkoutEngine.timedSeconds(timer, now: now))
         }
-        return Clock(circuits: circuits, timerRemaining: reading?.remaining, timerOver: reading?.over, hold: hold, rules: rules)
+        return Clock(circuits: circuits, timerRemaining: reading?.remaining, timerOver: reading?.over, hold: hold,
+                     holdText: hold.map(StrengthRoundText.hold),
+                     timedSetId: draft.timer.flatMap { $0.kind == .timedSet ? $0.setId?.uuidString : nil }, rules: rules)
     }
 
     private static func history(_ store: WhoopStore, _ reader: StoreReader, _ args: [String: Any]) async -> ResolvedStrengthHistory {
@@ -192,10 +297,16 @@ extension CoreTraining {
                 guard let place = NativeWorkoutEngine.finishTimedSet(in: &draft, now: now) else { return false }
                 draft.exercises[place.exercise].sets[place.set].isCompleted = true
             case "holdPerRep":
-                guard let exercise = uuid("exercise"), let set = uuid("set"),
-                      let e = draft.exercises.firstIndex(where: { $0.id == exercise }),
-                      let s = draft.exercises[e].sets.firstIndex(where: { $0.id == set }) else { return false }
-                draft.exercises[e].sets[s].holdPerRepS = int("seconds").flatMap { $0 > 0 ? min(60, $0) : nil }
+                // One named set, or every open working set of the exercise, as the iPhone's sheet sets it.
+                guard let exercise = uuid("exercise"), let e = draft.exercises.firstIndex(where: { $0.id == exercise })
+                else { return false }
+                let only = uuid("set"), hold = int("seconds").flatMap { $0 > 0 ? min(60, $0) : nil }
+                let places = draft.exercises[e].sets.indices.filter { at in
+                    let set = draft.exercises[e].sets[at]
+                    return only.map { $0 == set.id } ?? (set.phase == .work && !set.isCompleted)
+                }
+                guard !places.isEmpty else { return false }
+                for at in places { draft.exercises[e].sets[at].holdPerRepS = hold }
             case "formSuperset":
                 let members = (args["exercises"] as? [String] ?? []).compactMap(UUID.init(uuidString:))
                 try NativeWorkoutEngine.formSuperset(members, in: &draft)

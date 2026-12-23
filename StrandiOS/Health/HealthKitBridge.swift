@@ -1328,6 +1328,7 @@ final class HealthKitBridge: ObservableObject {
                 // full-history import, which runs this pass without one.
                 HealthQueryWait.$limit.withValue(HealthQueryWait.normalLimit) {
                     scheduleWorkoutHistoryBackfill()
+                    Task { @MainActor [repo] in await TrainingHealthReader.run(repo: repo) }
                     scheduleWorkoutElevationBackfill()
                     scheduleImportHistoryRepair()
                     schedulePendingWorkoutImports()

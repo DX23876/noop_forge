@@ -77,6 +77,37 @@ internal object RestTimerPrefs {
     fun early(c: Context) = NoopPrefs.of(c).getBoolean(EARLY, true)
 }
 
+/**
+ * How the wearer wants the rest timer (`RestTimerRules` in the core, set under Settings › Training › Rest timer). Kept
+ * in memory: the end of a rest is drawn and heard on the main thread, which never waits for the core.
+ */
+internal object RestRules {
+    const val KEY = "training.restRules"
+    @Volatile var countsPastZero = false
+        private set
+    /** `standard` is the phone's own notification sound; `soft` and `bell` are the app's. */
+    @Volatile var sound = "standard"
+        private set
+
+    fun take(raw: String?) {
+        val o = raw?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }
+        countsPastZero = o?.optBoolean("countPastZero") == true
+        sound = o?.optString("sound")?.takeIf { it == "soft" || it == "bell" } ?: "standard"
+    }
+
+    /** Reads what the core holds; blocking. */
+    fun load(context: Context) {
+        com.noop.core.CorePrefs.readOrNull(context)?.let { take(it.optString(KEY).ifEmpty { null }) }
+    }
+
+    /** The chosen sound's file in the app, null for the phone's own. */
+    fun uri(context: Context, sound: String = this.sound): android.net.Uri? = when (sound) {
+        "soft" -> R.raw.rest_soft
+        "bell" -> R.raw.rest_bell
+        else -> null
+    }?.let { android.net.Uri.parse("android.resource://${context.packageName}/$it") }
+}
+
 /** The rest in progress: which set it follows, when it started and ends (epoch ms), and the time left while paused. */
 internal data class RunningRest(val setId: String, val endsAtMs: Long, val startedAtMs: Long = System.currentTimeMillis(),
                                 val pausedLeftMs: Long? = null) {
@@ -136,6 +167,8 @@ internal fun RestDock(rest: RunningRest, onChange: (RunningRest?) -> Unit,
     }
     LaunchedEffect(rest) {
         var alerted = false
+        // A rest that comes back past its end (a rotation) was already heard.
+        var ended = System.currentTimeMillis() - rest.endsAtMs > 1_500
         while (!paused) {
             now = System.currentTimeMillis()
             val left = rest.endsAtMs - now
@@ -144,11 +177,16 @@ internal fun RestDock(rest: RunningRest, onChange: (RunningRest?) -> Unit,
                 alerted = true
                 RestNotification.deliver(context, rest.endsAtMs)
             }
-            if (left <= 0) { restEnded(context); onChange(null); break }
+            if (left <= 0) {
+                if (!ended) { ended = true; timerEnded(context) }
+                // Counting on past zero shows how much longer than planned the rest is; Skip or the next set ends it.
+                if (!RestRules.countsPastZero) { onChange(null); break }
+            }
             delay(250)
         }
     }
     val leftMs = rest.pausedLeftMs ?: (rest.endsAtMs - now)
+    val over = RestRules.countsPastZero && !paused && leftMs < 0
     val totalMs = (rest.endsAtMs - rest.startedAtMs).coerceAtLeast(1)
     val accent = Forge.colors.accent
     Column(modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space2)
@@ -160,7 +198,7 @@ internal fun RestDock(rest: RunningRest, onChange: (RunningRest?) -> Unit,
             Column(Modifier.weight(1f)) {
                 // "Ready" once the gym coach's cue says the heart rate is back most of the way (W2-1).
                 GymRestCaption(cue, stringResource(R.string.forge_lg_rest))
-                Text(clock((leftMs / 1000).coerceAtLeast(0)), color = Forge.colors.text,
+                Text(if (over) "+" + clock(-leftMs / 1000) else clock((leftMs / 1000).coerceAtLeast(0)), color = Forge.colors.text,
                      style = Forge.type.title1.copy(fontSize = 30.sp, fontFeatureSettings = "tnum"),
                      modifier = Modifier.semantics { contentDescription = context.getString(R.string.forge_lg_rest_remaining) })
             }
@@ -172,9 +210,9 @@ internal fun RestDock(rest: RunningRest, onChange: (RunningRest?) -> Unit,
             Text("+15", style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = accent,
                  modifier = Modifier.clickable {
                      onChange(if (paused) rest.copy(pausedLeftMs = rest.pausedLeftMs!! + 15_000, endsAtMs = rest.endsAtMs + 15_000)
-                              else rest.copy(endsAtMs = rest.endsAtMs + 15_000))
+                              else rest.copy(endsAtMs = maxOf(rest.endsAtMs, System.currentTimeMillis()) + 15_000))
                  }.semantics { contentDescription = context.getString(R.string.forge_lg_plus15) })
-            Icon(if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+            if (!over) Icon(if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
                  stringResource(if (paused) R.string.forge_lg_resume else R.string.forge_lg_pause), tint = accent,
                  modifier = Modifier.size(22.dp).clickable {
                      val t = System.currentTimeMillis()
@@ -195,12 +233,13 @@ internal fun RestDock(rest: RunningRest, onChange: (RunningRest?) -> Unit,
 /** Minutes and seconds left, as the rest clock shows them. */
 private fun clock(seconds: Long): String = "%d:%02d".format(seconds / 60, seconds % 60)
 
-/** iOS: while the workout is open a timer ends with the sound only, no banner; vibration as set. */
-private fun restEnded(context: Context) {
+/** iOS: while the workout is open a timer ends with the sound only, no banner; vibration as set. A timed set too. */
+internal fun timerEnded(context: Context) {
     // In the background the notification carries the sound; the band only speaks while the logger is seen.
     if (!RestNotification.loggerOnScreen) return
     if (RestTimerPrefs.sound(context)) runCatching {
-        RingtoneManager.getRingtone(context, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))?.play()
+        RingtoneManager.getRingtone(context, RestRules.uri(context)
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))?.play()
     }
     if (RestTimerPrefs.haptics(context)) runCatching {
         @Suppress("DEPRECATION")
@@ -215,10 +254,12 @@ internal object RestNotification {
      * A channel's sound and vibration are fixed once it exists, so each combination of the two Training settings has
      * its own channel, and a change in Settings picks the matching one instead of re-creating a channel the system
      * keeps as it was first made. The two channels before this split carried whatever vibration they were created
-     * with; they are deleted.
+     * with; they are deleted. A [tone] of the app's own has its channels beside them for the same reason.
      */
-    internal fun channelId(sound: Boolean, haptics: Boolean): String =
-        "training_rest_" + (if (sound) "sound" else "silent") + "_" + (if (haptics) "vibrate" else "still")
+    internal fun channelId(sound: Boolean, haptics: Boolean, tone: String = "standard"): String =
+        "training_rest_" + (if (sound) "sound" else "silent") + "_" + (if (haptics) "vibrate" else "still") +
+            (if (sound && tone != "standard") "_$tone" else "")
+    internal val TONES = listOf("soft", "bell")
     internal val LEGACY_CHANNEL_IDS = listOf("training_rest", "training_rest_silent")
     private const val NOTIFICATION_ID = 7310
     @Volatile var loggerOnScreen = false
@@ -255,15 +296,19 @@ internal object RestNotification {
     }
 
     /** Creates the channel for these settings (a no-op when it exists) and drops the pre-split ones; its id. */
-    internal fun ensureChannel(context: Context, sound: Boolean, haptics: Boolean,
+    internal fun ensureChannel(context: Context, sound: Boolean, haptics: Boolean, tone: String = "standard",
                                name: () -> String = { context.getString(R.string.forge_rest_channel) }): String {
-        val id = channelId(sound, haptics)
+        val id = channelId(sound, haptics, tone)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             LEGACY_CHANNEL_IDS.forEach { legacy -> if (manager.getNotificationChannel(legacy) != null) manager.deleteNotificationChannel(legacy) }
             if (manager.getNotificationChannel(id) == null) {
                 val c = NotificationChannel(id, name(), NotificationManager.IMPORTANCE_HIGH)
                 if (!sound) c.setSound(null, null)
+                else RestRules.uri(context, tone)?.let {
+                    c.setSound(it, android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                }
                 c.enableVibration(haptics)
                 manager.createNotificationChannel(c)
             }
@@ -284,7 +329,7 @@ internal object RestNotification {
     }
 
     internal fun activeChannel(context: Context) =
-        channelId(RestTimerPrefs.sound(context), RestTimerPrefs.haptics(context))
+        channelId(RestTimerPrefs.sound(context), RestTimerPrefs.haptics(context), RestRules.sound)
 
     @SuppressLint("MissingPermission") // guarded by areNotificationsEnabled()
     fun deliver(context: Context, endMs: Long, playChannel: (String) -> Unit = { id ->
@@ -300,7 +345,7 @@ internal object RestNotification {
         }
         if (!RestTimerPrefs.feedback(context) || !NotificationManagerCompat.from(context).areNotificationsEnabled()) return
         val early = System.currentTimeMillis() < endMs
-        val channel = ensureChannel(context, RestTimerPrefs.sound(context), RestTimerPrefs.haptics(context))
+        val channel = ensureChannel(context, RestTimerPrefs.sound(context), RestTimerPrefs.haptics(context), RestRules.sound)
         val n = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_stat_heart)
             .setContentTitle(context.getString(if (early) R.string.forge_rest_channel else R.string.forge_rest_done_title))

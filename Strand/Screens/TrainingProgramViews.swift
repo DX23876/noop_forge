@@ -38,6 +38,33 @@ extension TrainingProgram {
     }
 }
 
+/// The switch for sets that follow how each muscle copes, with the experience that sets their upper end.
+struct RisingSetsSection: View {
+    @Binding var block: TrainingProgramBlock
+    @State private var showsSource = false
+
+    var body: some View {
+        Section {
+            Toggle("Sets that rise when you cope", isOn: Binding(
+                get: { block.volumeRamp != nil },
+                set: { on in
+                    block.volumeRamp = on ? VolumeRampPlan(experience: .intermediate) : nil
+                    // One rule at a time: a fixed set more each week would be added on top.
+                    if on, block.progression == .weeklyVolume { block.progression = .none }
+                }))
+            if let ramp = block.volumeRamp {
+                Picker("How long have you been lifting?", selection: Binding(
+                    get: { ramp.experience }, set: { block.volumeRamp = VolumeRampPlan(experience: $0) })) {
+                    ForEach(TrainingExperience.allCases, id: \.self) { Text(PlanBoardText.experience($0)).tag($0) }
+                }
+                DisclosureGroup("Where this comes from", isExpanded: $showsSource) {
+                    Text(StrengthRoundText.risingSource).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                }
+            }
+        } footer: { Text(StrengthRoundText.risingLine) }
+    }
+}
+
 /// A plan's own settings: what it is called, what kind it is, what it asks of a week, and whether it
 /// runs for a fixed number of weeks.
 ///
@@ -112,7 +139,10 @@ struct TrainingProgramEditorView: View {
                     Picker("Prescriptions over the block", selection: $block.progression) {
                         Text("Only what you earn").tag(BlockProgressionPolicy.none)
                         Text("A weight step each week").tag(BlockProgressionPolicy.weeklyLoad)
-                        Text("A set more each week").tag(BlockProgressionPolicy.weeklyVolume)
+                        // The adaptive rise below takes the place of the fixed one while it is on.
+                        if block.volumeRamp == nil || block.progression == .weeklyVolume {
+                            Text("A set more each week").tag(BlockProgressionPolicy.weeklyVolume)
+                        }
                     }
                 }
             } header: {
@@ -122,6 +152,7 @@ struct TrainingProgramEditorView: View {
                      ? String(localized: "A lighter week keeps \(Int((block.deloadFactor * 100).rounded())) % of the load. The plan reports when its last week is behind you, and changes nothing by itself.")
                      : String(localized: "Without a block the plan simply runs on."))
             }
+            if hasBlock, program.kind == .strength { RisingSetsSection(block: $block) }
         }
         .forgeListBackground()
         .navigationTitle(Text("Plan"))

@@ -9414,4 +9414,6 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="food_ideas_energy">%1$s kcal · %2$s g de protéines</string>
     <string name="food_ideas_half">Une demi-portion</string>
     <string name="food_ideas_log">Enregistrer %1$s</string>
+    <string name="forge_ts_title">Capteurs d\'entraînement</string>
+    <string name="forge_ts_test">Tester un capteur</string>
 </resources>

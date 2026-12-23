@@ -9383,4 +9383,6 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="food_ideas_energy">%1$s kcal · %2$s g di proteine</string>
     <string name="food_ideas_half">Mezza porzione</string>
     <string name="food_ideas_log">Registra %1$s</string>
+    <string name="forge_ts_title">Sensori di allenamento</string>
+    <string name="forge_ts_test">Prova un sensore</string>
 </resources>

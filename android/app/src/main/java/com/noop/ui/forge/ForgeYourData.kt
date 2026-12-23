@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.SwiftCore
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
@@ -84,6 +85,7 @@ internal object CoreYourData {
             .put("hevyAutoSync", runCatching { com.noop.core.CoreHevyImport.autoPlan(context).seconds != null }.getOrDefault(false))
             .put("projectSharing", ProjectSharingState.isOn)
             .put("updateCheck", com.noop.update.UpdateWatch.isEnabled(context))
+            .put("weather", com.noop.core.CoreRace.call(context, "weatherConsent")?.optBoolean("on") == true)
         val o = SwiftCore.call("coach.yourData", args.toString())?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
         fun JSONObject.s(k: String) = if (!has(k) || isNull(k)) null else optString(k)
         val groups = o.optJSONArray("groups") ?: return null
@@ -122,6 +124,7 @@ private fun yourDataIcon(id: String): Pair<ImageVector, Color> = when (id) {
     "hevy" -> Icons.Rounded.FitnessCenter to MenuTopic.training.color()
     "projectSharing" -> Icons.Rounded.ThumbUp to MenuTopic.goals.color()   // thumbs and wishes for the roadmap
     "updateCheck" -> Icons.Rounded.ArrowCircleDown to MenuTopic.device.color()
+    "weather" -> Icons.Rounded.WbCloudy to MenuHue.brown.color()           // blue is the device's
     "manualExport" -> Icons.Rounded.Upload to MenuHue.indigo.color()       // water teal is the backup's
     // What NOOP does not do: statements, not menu rows.
     "account" -> Icons.Rounded.PersonOff to MenuTopic.neutral.color()
@@ -141,6 +144,8 @@ internal fun YourDataPage(onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit
     // "Export everything" opens over this page, as a pushed page does on the iPhone.
     var exportOpen by rememberSaveable { mutableStateOf(false) }
     if (exportOpen) { ExportEverythingPage(onBack = { exportOpen = false }); return }
+    var weatherOpen by rememberSaveable { mutableStateOf(false) }
+    if (weatherOpen) { WeatherSettingsPage(onBack = { weatherOpen = false }); return }
     // "Delete everything on this phone" (iOS `DeleteEverythingView`): what goes and what stays first, then a
     // confirmation that it cannot be undone.
     var deleteStep by rememberSaveable { mutableIntStateOf(0) }
@@ -173,6 +178,7 @@ internal fun YourDataPage(onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit
                         "projectSharing" -> { { onOpen(ForgeSettingsSub.ProjectRoadmap) } }
                         "coach" -> { { onOpenPage(ForgeSettingsPage.Coach) } }
                         "updateCheck" -> { { onOpenPage(ForgeSettingsPage.About) } }
+                        "weather" -> { { weatherOpen = true } }
                         "manualExport" -> { { exportOpen = true } }
                         else -> null
                     }
@@ -246,6 +252,26 @@ private fun DeleteEverythingDialogs(step: Int, onStep: (Int) -> Unit, onExportFi
             },
         )
         else -> {}
+    }
+}
+
+/** iOS `WeatherSettingsView`: the weather's one switch. Off until the wearer said yes; off again, nothing more is asked. */
+@Composable
+internal fun WeatherSettingsPage(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var consent by remember { mutableStateOf<JSONObject?>(null) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { consent = com.noop.core.CoreRace.call(context, "weatherConsent") }
+    SettingsColumn {
+        PageTitle(com.noop.core.StudioText.t("Weather"), onBack)
+        val c = consent
+        if (c == null) { ForgePageLoading(cards = 1); return@SettingsColumn }
+        SettingsCard(title = null, blurb = null) {
+            com.noop.ui.forge.studio.BuilderToggle(com.noop.core.StudioText.t("Read the weather"), c.optBoolean("on"), { on ->
+                scope.launch { com.noop.core.CoreRace.call(context, "weatherConsent", JSONObject().put("on", on))?.let { consent = it } }
+            }, subtitle = c.optString("info"))
+        }
+        Text(com.noop.core.StudioText.t("Weather: Open-Meteo"), style = Forge.type.footnote, color = Forge.colors.textSecondary)
     }
 }
 

@@ -111,6 +111,8 @@ public struct StudioGoal: Codable, Equatable, Hashable, Sendable, Identifiable {
     public var multisport: StudioMultisport?
     /// Whether some swims of a race or swim goal are planned for open water.
     public var openWater: Bool?
+    /// What the wearer said about a race: course, start, eating, equipment. nil until the race setup was opened.
+    public var race: RaceSetup?
 
     public struct Lift: Codable, Equatable, Hashable, Sendable {
         public var exerciseId: String
@@ -122,7 +124,7 @@ public struct StudioGoal: Codable, Equatable, Hashable, Sendable, Identifiable {
                 family: PlannedDay.Family? = nil, distanceM: Double? = nil, targetTimeS: Int? = nil,
                 targetWeightKg: Double? = nil, lifts: [Lift] = [], regions: [TrainingBodyRegion] = [],
                 sport: Sport? = nil, seasonStart: String? = nil, seasonEnd: String? = nil,
-                multisport: StudioMultisport? = nil, openWater: Bool? = nil) {
+                multisport: StudioMultisport? = nil, openWater: Bool? = nil, race: RaceSetup? = nil) {
         let multisport = kind == .race ? multisport : nil
         self.multisport = multisport
         self.openWater = openWater
@@ -139,6 +141,7 @@ public struct StudioGoal: Codable, Equatable, Hashable, Sendable, Identifiable {
         self.sport = sport
         self.seasonStart = seasonStart.flatMap { $0.count == 10 ? $0 : nil }
         self.seasonEnd = seasonEnd.flatMap { $0.count == 10 ? $0 : nil }
+        self.race = race
     }
 
     /// The tier a dated goal is planned with: a race without one is an A race, anything else a B event.

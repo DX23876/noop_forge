@@ -1552,6 +1552,14 @@ internal fun WorkoutDetailSheet(vm: AppViewModel, row: WorkoutRow, onDismiss: ()
     // Steps for an on-foot sport (#398): the strap's own counter over the window, computed at display time
     // so it "fills in after sync". null for non-foot sports or when no strap counter covers the window.
     var steps by remember(row.startTs) { mutableStateOf<Int?>(null) }
+    // Fork: what sensors measured (core `measures.card`), read apart because it looks at many earlier sessions.
+    var measures by remember(row.startTs) { mutableStateOf<org.json.JSONObject?>(null) }
+    val measuresContext = LocalContext.current
+    LaunchedEffect(row.startTs, row.sport) {
+        measures = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            com.noop.core.CoreSensors.workoutCard(measuresContext, row.startTs)
+        }
+    }
     LaunchedEffect(row.startTs, row.endTs) {
         hrCurve = vm.workoutHrBuckets(row.startTs, row.endTs, row.source, row.deviceId)
         steps = if (WorkoutSport.isOnFoot(row.sport)) vm.workoutSteps(row.startTs, row.endTs) else null
@@ -1626,6 +1634,8 @@ internal fun WorkoutDetailSheet(vm: AppViewModel, row: WorkoutRow, onDismiss: ()
                 CardDivider()
                 SessionEffortCard(strain = strain, effortScale = effortScale)
             }
+
+            measures?.let { com.noop.ui.forge.WorkoutMeasuresCards(it) }
 
             // HR curve over the session window (#410). A faint baseline shows under 2 points.
             if (hrCurve.size > 1) {
