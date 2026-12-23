@@ -307,9 +307,10 @@ internal fun ManualWorkoutDialog(
                         Text("+", style = NoopType.title2)
                     }
                 }
-                DialogField("Distance ($distUnit, optional)", distance, onChange = { distance = it }, numeric = true)
-                DialogField("Avg HR (bpm, optional)", avgHr, onChange = { avgHr = it }, numeric = true)
-                DialogField("Calories (kcal, optional)", kcal, onChange = { kcal = it }, numeric = true)
+                val optional = com.noop.core.StudioText.t("optional")
+                DialogField("${com.noop.core.StudioText.t("Distance")} ($distUnit, $optional)", distance, onChange = { distance = it }, numeric = true)
+                DialogField("${com.noop.core.StudioText.t("Avg HR")} (bpm, $optional)", avgHr, onChange = { avgHr = it }, numeric = true)
+                DialogField("${com.noop.core.StudioText.t("Calories")} (kcal, $optional)", kcal, onChange = { kcal = it }, numeric = true)
                 if (built == null) {
                     Text(
                         uiString(R.string.l10n_workouts_screen_enter_a_sport_a_positive_duration_3da88ad5),
@@ -443,7 +444,7 @@ internal fun SportPickerField(value: String, onChange: (String) -> Unit) {
 
     val pick = { name: String -> typed = null; onChange(name) }
 
-    DialogField("Sport", text, onChange = { typed = it; onChange(WorkoutEditing.storedSport(it)) }, placeholder = uiString(R.string.l10n_workouts_screen_e_g_running_7dc6eba4))
+    DialogField(com.noop.core.StudioText.t("Sport"), text, onChange = { typed = it; onChange(WorkoutEditing.storedSport(it)) }, placeholder = uiString(R.string.l10n_workouts_screen_e_g_running_7dc6eba4))
     if (showList) {
         Column(
             modifier = Modifier

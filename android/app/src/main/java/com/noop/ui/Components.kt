@@ -1747,6 +1747,11 @@ fun noopFieldColors() = androidx.compose.material3.OutlinedTextFieldDefaults.col
 @Composable
 @Suppress("DEPRECATION")
 fun NoopPageSurface(onDismissRequest: () -> Unit, content: @Composable () -> Unit) {
+    // Drawn by the overlay host, a page does not inherit the colours of the screen that opened it: a form from the
+    // workout history had the classic beige fields on the Forge ground (2026-12-23). It brings them itself.
+    val page: @Composable () -> Unit = if (com.noop.ui.forge.ForgeDesign.preview) {
+        { com.noop.ui.forge.ForgeHostedClassic { content() } }
+    } else content
     val ground = if (com.noop.ui.forge.ForgeDesign.preview) {
         com.noop.ui.forge.forgeColors(com.noop.ui.forge.forgeDark()).canvas
     } else {
@@ -1763,7 +1768,7 @@ fun NoopPageSurface(onDismissRequest: () -> Unit, content: @Composable () -> Uni
                     // Takes every touch, so nothing reaches the page underneath.
                     .pointerInput(Unit) { detectTapGestures {} }
                     .safeDrawingPadding(),
-            ) { content() }
+            ) { page() }
         }
         return
     }
@@ -1789,7 +1794,7 @@ fun NoopPageSurface(onDismissRequest: () -> Unit, content: @Composable () -> Uni
         }
         Box(
             Modifier.fillMaxSize().background(ground).safeDrawingPadding(),
-        ) { content() }
+        ) { page() }
     }
 }
 

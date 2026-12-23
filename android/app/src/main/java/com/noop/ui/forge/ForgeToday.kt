@@ -382,14 +382,17 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 androidx.compose.foundation.layout.Box(Modifier.windowInsetsPadding(WindowInsets.systemBars)) {
                     Column {
                         PageTitle(null, onBack = { updatesOpen = false })
-                        com.noop.ui.UpdatesInboxScreen(store = com.noop.ui.UpdateStore.from(context), onClose = { updatesOpen = false },
-                                                       onDeepLink = { key ->
-                                                           updatesOpen = false
-                                                           // A coach message opens the coach on the chat it set up;
-                                                           // the other message keys ("devices", "backupSync") are help targets.
-                                                           if (key == "coach") openCoachFromInbox?.invoke(null)
-                                                           else ForgeHelpRequest.target = key
-                                                       }, onRestore = {})
+                        // In the Forge colours, as the iPhone's inbox: its links and button were the classic green.
+                        ForgeHostedClassic {
+                            com.noop.ui.UpdatesInboxScreen(store = com.noop.ui.UpdateStore.from(context), onClose = { updatesOpen = false },
+                                                           onDeepLink = { key ->
+                                                               updatesOpen = false
+                                                               // A coach message opens the coach on the chat it set up;
+                                                               // the other message keys ("devices", "backupSync") are help targets.
+                                                               if (key == "coach") openCoachFromInbox?.invoke(null)
+                                                               else ForgeHelpRequest.target = key
+                                                           }, onRestore = {})
+                        }
                     }
                 }
             }
