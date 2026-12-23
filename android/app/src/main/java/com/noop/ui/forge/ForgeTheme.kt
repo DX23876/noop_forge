@@ -45,6 +45,8 @@ data class ForgeColors(
     val accent: Color,
     val charge: Color, val effort: Color, val rest: Color, val missing: Color,
     val recoveryStops: List<Pair<Float, Color>>,
+    /** One colour per Charge band, low to high (`chargeRing`). */
+    val chargeBands: List<Color>,
     val sleepDeep: Color, val sleepLight: Color, val sleepRem: Color, val sleepAwake: Color,
     val heart: Color,
     // The food log's colours, the values of iOS `ForgeColor.food`/`protein`/`carbs`/`fat`.
@@ -164,8 +166,8 @@ private object ForgeText {
     val tertiary = ForgeColor(light = 0xC43C3C43, dark = 0x94EBEBF5)
 }
 
-/** One appearance's sleep stage colours under the chosen chart style. */
-private fun sleepRamp(dark: Boolean) = com.noop.ui.ChartStyleTable.of(com.noop.ui.ChartStylePrefs.style, light = !dark)
+/** One appearance's data colours under the chosen chart style: the sleep stages and the Charge bands. */
+private fun styleRamp(dark: Boolean) = com.noop.ui.ChartStyleTable.of(com.noop.ui.ChartStylePrefs.style, light = !dark)
 
 /**
  * The palette for one appearance. The new design ([newDesign]) wears the chosen colour profile and iOS's forge text,
@@ -187,14 +189,12 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
     accent = (c.accent?.takeIf { newDesign } ?: (if (newDesign) ForgeAccent.pair() else ForgeTokens.Color.systemBlue)).pick(dark),
     charge = P.chargeColor.pick(dark), effort = P.organicEffort.pick(dark), rest = P.organicRest.pick(dark),
     missing = P.organicMissing.pick(dark),
-    // The Signature style's recovery ramp, the stops `StrandPalette.recoveryStops` gives the score ring.
-    recoveryStops = listOf(
-        0.00f to P.recovery000.pick(dark), 0.30f to P.recovery030.pick(dark), 0.55f to P.recovery055.pick(dark),
-        0.78f to P.recovery078.pick(dark), 1.00f to P.recovery100.pick(dark),
-    ),
+    // Follows the chart style, as iOS's `StrandPalette.recoveryStops` and `chargeBandColor` do. Fixed to Signature
+    // before, so a Charge of 27 was red-orange here and the default style's orange on the iPhone.
+    recoveryStops = styleRamp(dark).recoveryStops, chargeBands = styleRamp(dark).chargeBands,
     // The sleep stages follow the chart style, as iOS's Forge pages read `StrandPalette.sleepStageColor`.
-    sleepDeep = sleepRamp(dark).sleepDeep, sleepLight = sleepRamp(dark).sleepLight, sleepRem = sleepRamp(dark).sleepREM,
-    sleepAwake = sleepRamp(dark).sleepAwake,
+    sleepDeep = styleRamp(dark).sleepDeep, sleepLight = styleRamp(dark).sleepLight, sleepRem = styleRamp(dark).sleepREM,
+    sleepAwake = styleRamp(dark).sleepAwake,
     heart = P.liquidHeart.pick(dark),
     food = FoodInk.food.pick(dark), protein = FoodInk.protein.pick(dark), carbs = FoodInk.carbs.pick(dark),
     fat = FoodInk.fat.pick(dark),

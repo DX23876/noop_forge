@@ -39,10 +39,13 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.noop.R
+import com.noop.ui.ChartStyle
+import com.noop.ui.ChartStyleTable
 import com.noop.ui.EffortScale
 import com.noop.ui.MainActivity
 import com.noop.ui.UnitPrefs
 import com.noop.ui.UnitSystem
+import com.noop.ui.forge.ChargeBand
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.NumberFormat
@@ -209,12 +212,10 @@ internal class WidgetInk(val dark: Boolean) {
     val accent = pick(0xFF007AFF, 0xFF0A84FF)
     val green = pick(0xFF34C759, 0xFF30D158)
     val weight = pick(0xFFFF2D55, 0xFFFF375F)
-    /** The iPhone's `chargeRingColor`: red below 34, yellow below 67, green above. */
-    fun charge(v: Double) = when {
-        v >= 67 -> green
-        v >= 34 -> pick(0xFFFFCC00, 0xFFFFD60A)
-        else -> pick(0xFFFF3B30, 0xFFFF453A)
-    }
+    /** The iPhone widgets' `chargeRingColor`: the colour of the score's band in the default chart style, which the
+     *  iPhone's widgets always draw in. */
+    fun charge(v: Double): Color =
+        ChartStyleTable.of(ChartStyle.DEFAULT, light = !dark).chargeBands[ChargeBand.of(v).ordinal]
 }
 
 private fun whole(v: Double): String = NumberFormat.getIntegerInstance(Locale.getDefault()).format(v.roundToInt())
