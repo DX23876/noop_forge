@@ -404,7 +404,7 @@ struct SmartAlarmView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Button {
                             whoop5AlarmAllowed = true
-                            model.applySmartAlarm()
+                            rearmStrapAlarmIfOn()
                         } label: {
                             Text("Switch on the strap alarm")
                         }
