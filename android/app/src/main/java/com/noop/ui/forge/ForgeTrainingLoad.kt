@@ -1256,7 +1256,7 @@ private fun RecoveryTile(o: CoreTrainingLoad.Output, title: String, icon: ImageV
     val flagging = key in o.flaggingOnLatestNight
     val color = if (!read) Forge.colors.textTertiary else if (flagging) TrainingTint.warning else TrainingTint.positive
     val state = stringResource(if (!read) R.string.forge_tl_no_data else if (flagging) R.string.forge_tl_flagging else R.string.forge_tl_normal)
-    Column(modifier.background(color.copy(alpha = if (read) 0.13f else 0.05f), RoundedCornerShape(16.dp))
+    Column(modifier.background(color.copy(alpha = if (read) 0.13f else 0.05f), RoundedCornerShape(ForgeMetrics.lRadius))
                .padding(vertical = ForgeMetrics.space3),
            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (read) StatusBadge(icon, color, 44.dp)

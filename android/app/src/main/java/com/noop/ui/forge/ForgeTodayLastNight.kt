@@ -183,7 +183,7 @@ private fun rememberSleepGlance(night: CoreRead.Night?, days: List<DailyMetric>)
 @Composable
 private fun DurationFigure(minutes: Int) {
     val colors = Forge.colors
-    val figure = Forge.type.title1.copy(fontSize = 28.sp, fontWeight = FontWeight.Normal)
+    val figure = Forge.type.title1.copy(fontSize = ForgeDisplaySize.title, fontWeight = FontWeight.Normal)
     val unit = Forge.type.footnote.copy(fontWeight = FontWeight.Medium)
     Row(verticalAlignment = Alignment.Bottom) {
         Text((minutes / 60).toString(), style = figure, color = colors.text)

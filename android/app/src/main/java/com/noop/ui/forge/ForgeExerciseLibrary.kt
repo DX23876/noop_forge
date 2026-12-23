@@ -324,7 +324,7 @@ private fun LibraryChip(selected: Boolean, onClick: () -> Unit, label: String, i
     Row(Modifier.clip(CircleShape).background(if (selected) colors.accent else colors.surface)
             .clickable(role = Role.Tab, onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        val tint = if (selected) Color.White else colors.textSecondary
+        val tint = if (selected) colors.onAccentFixed else colors.textSecondary
         icon?.let { Icon(it, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp)) }
         Text(label, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = tint, maxLines = 1)
     }

@@ -175,7 +175,8 @@ private fun ForgeTabBar(current: ForgeTab, onSelect: (ForgeTab) -> Unit, modifie
                   .shadow(18.dp, RoundedCornerShape(32.dp),
                           ambientColor = Color.Black.copy(alpha = 0.16f),  // theme-ok: drop shadow
                           spotColor = Color.Black.copy(alpha = 0.26f))  // theme-ok: drop shadow
-                  .border(BorderStroke(0.5.dp, Color.Black.copy(alpha = 0.10f)), RoundedCornerShape(32.dp)), radius = 32.dp,
+                  .border(BorderStroke(0.5.dp, Forge.colors.tabBarBorder.let { it.copy(alpha = it.alpha * 0.10f) }),
+                          RoundedCornerShape(32.dp)), radius = 32.dp,
               fill = Forge.colors.surface, contentPadding = 6.dp) {
         Row(Modifier.fillMaxWidth().height(58.dp), horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically) {
@@ -207,14 +208,13 @@ private fun ForgeRail(current: ForgeTab, onSelect: (ForgeTab) -> Unit) {
 internal fun forgeTabTint(tab: ForgeTab): Color {
     val colors = Forge.colors
     if (ForgeColorProfile.current != ForgeColorProfile.Colorful) return colors.accent
-    fun dyn(light: Long, dark: Long) = Color(if (colors.dark) dark else light)
     return when (tab) {
         ForgeTab.Today -> ForgeTokens.Color.systemBlue.resolve()
         ForgeTab.Training -> ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
-        ForgeTab.Sleep -> dyn(0xFF5856D6, 0xFF7D7AFF)
-        ForgeTab.Health -> dyn(0xFF13896B, 0xFF3DDC97)
+        ForgeTab.Sleep -> colors.tabSleep
+        ForgeTab.Health -> colors.tabHealth
         ForgeTab.Nutrition -> colors.food
-        else -> dyn(0xFF0071A4, 0xFF64D2FF)
+        else -> colors.tabOther
     }
 }
 

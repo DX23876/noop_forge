@@ -258,7 +258,7 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                             }
                         }
                         if (editingTiles && placed.size < VitalTilePrefs.MAX) {
-                            Row(Modifier.fillMaxWidth().background(colors.surface, androidx.compose.foundation.shape.RoundedCornerShape(22.dp))
+                            Row(Modifier.fillMaxWidth().background(colors.surface, androidx.compose.foundation.shape.RoundedCornerShape(ForgeMetrics.xlRadius))
                                     .clickable(role = Role.Button) { tilePick = "" }.padding(vertical = 16.dp),
                                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Rounded.AddCircle, contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp))
@@ -480,7 +480,7 @@ private fun VitalTile(v: Vital, modifier: Modifier) {
             },
             // The figure at 22 rather than 34, and the course as a thin line in the page's accent rather than each
             // vital's own colour (calm round, 2026-12-18, as iOS's `ForgeMetricTile`).
-            style = Forge.type.heroNumber.copy(fontSize = 22.sp), color = colors.text, maxLines = 1,
+            style = Forge.type.heroNumber.copy(fontSize = ForgeDisplaySize.title2), color = colors.text, maxLines = 1,
         )
         Spacer(Modifier.height(ForgeMetrics.space2))
         vitalRecencyText(v)?.let { Text(it, style = Forge.type.caption, color = colors.textSecondary) }
@@ -595,7 +595,7 @@ private fun MoveButton(icon: androidx.compose.ui.graphics.vector.ImageVector, la
 private fun VitalTilePicker(replacing: String?, placed: List<String>, vitals: List<Vital>, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     val colors = Forge.colors
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
-        Column(Modifier.background(colors.surface, androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).padding(20.dp)
+        Column(Modifier.background(colors.surface, androidx.compose.foundation.shape.RoundedCornerShape(ForgeMetrics.sheetRadius)).padding(20.dp)
                    .verticalScroll(rememberScrollState())) {
             Text(replacing?.let { r -> stringResource(R.string.forge_vt_swap, vitals.firstOrNull { it.key == r }?.label ?: measureTitle(r)) }
                      ?: stringResource(R.string.forge_hv_add), style = Forge.type.headline, color = colors.text)
@@ -628,19 +628,19 @@ private fun VitalsEditHeader(columns: Int, onColumns: (Int) -> Unit, onDone: () 
     ForgeCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.forge_hv_edit_vitals), style = Forge.type.headline, color = colors.text, modifier = Modifier.weight(1f))
-            Text(stringResource(R.string.forge_hv_done), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = androidx.compose.ui.graphics.Color.White,
+            Text(stringResource(R.string.forge_hv_done), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.onAccentFixed,
                  modifier = Modifier.background(colors.accent, CircleShape).clickable(role = Role.Button, onClick = onDone)
                      .padding(horizontal = 16.dp, vertical = 8.dp))
         }
         Spacer(Modifier.height(ForgeMetrics.space3))
         Text(stringResource(R.string.forge_hv_per_row), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.textSecondary)
         Spacer(Modifier.height(ForgeMetrics.space1))
-        Row(Modifier.fillMaxWidth().background(colors.inset, androidx.compose.foundation.shape.RoundedCornerShape(9.dp)).padding(2.dp)) {
+        Row(Modifier.fillMaxWidth().background(colors.inset, androidx.compose.foundation.shape.RoundedCornerShape(ForgeMetrics.segmentRadius)).padding(2.dp)) {
             listOf(2, 3).forEach { n ->
                 Text(n.toString(), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
                      textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                      modifier = Modifier.weight(1f).background(if (n == columns) colors.surface else androidx.compose.ui.graphics.Color.Transparent,
-                                                               androidx.compose.foundation.shape.RoundedCornerShape(7.dp))
+                                                               androidx.compose.foundation.shape.RoundedCornerShape(ForgeMetrics.segmentThumbRadius))
                          .clickable(role = Role.Tab) { onColumns(n) }.padding(vertical = 6.dp))
             }
         }
@@ -672,7 +672,7 @@ internal fun HealthLinkRow(icon: androidx.compose.ui.graphics.vector.ImageVector
         ForgeMenuIcon(icon, tint, MenuTileSize)
         Spacer(Modifier.size(ForgeMetrics.space3))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text(title, style = Forge.type.body.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = colors.text)
+            Text(title, style = Forge.type.body.copy(fontSize = ForgeDisplaySize.callout, fontWeight = FontWeight.SemiBold), color = colors.text)
             // As many lines as it takes: a German sentence does not fit the English one's.
             subtitle?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) }
         }

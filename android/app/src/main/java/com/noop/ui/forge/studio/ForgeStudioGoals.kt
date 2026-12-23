@@ -71,6 +71,7 @@ import com.noop.core.StudioText
 import com.noop.ui.UnitPrefs
 import com.noop.ui.UnitSystem
 import com.noop.ui.forge.Forge
+import com.noop.ui.forge.ForgeMetrics
 import com.noop.ui.forge.LongTermSetupPage
 import com.noop.ui.forge.RaceDatePicker
 import com.noop.ui.forge.ForgeTokens
@@ -478,7 +479,7 @@ private fun DateRow(label: String, value: String, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(role = Role.Button, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), style = Forge.type.body, color = Forge.colors.text)
-        Text(value, Modifier.clip(RoundedCornerShape(6.dp)).background(studioFill()).padding(horizontal = 10.dp, vertical = 6.dp),
+        Text(value, Modifier.clip(RoundedCornerShape(ForgeMetrics.sRadius)).background(studioFill()).padding(horizontal = 10.dp, vertical = 6.dp),
              style = Forge.type.body, color = Forge.colors.text)
     }
 }

@@ -259,7 +259,7 @@ private fun FoodNoteTrend(notes: List<com.noop.core.CoreFoodNotes.Note>) {
         notes.forEach { note ->
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(noteText(note.score), style = Forge.type.footnote, color = colors.textSecondary)
-                Box(Modifier.fillMaxWidth().height((120 * note.score / 10).dp.coerceAtLeast(2.dp)).background(leaf, RoundedCornerShape(4.dp)))
+                Box(Modifier.fillMaxWidth().height((120 * note.score / 10).dp.coerceAtLeast(2.dp)).background(leaf, RoundedCornerShape(ForgeMetrics.xsRadius)))
                 val date = java.time.LocalDate.parse(note.day)
                 // Day and short month in the app language, without a fixed pattern.
                 Text(listOf(date.dayOfMonth.toString(), date.month.getDisplayName(java.time.format.TextStyle.SHORT, Locale.getDefault()))

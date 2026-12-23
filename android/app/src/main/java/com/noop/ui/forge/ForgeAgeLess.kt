@@ -161,7 +161,7 @@ private fun AgeLessHero(week: CoreAgeLess.Week, isLatest: Boolean) {
     val gap = week.age - week.actualAge
     AgelessCard {
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(years(week.age), style = Forge.type.title1.copy(fontSize = 52.sp, fontWeight = FontWeight.Bold), color = ageColor(gap))
+            Text(years(week.age), style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.heroMax, fontWeight = FontWeight.Bold), color = ageColor(gap))
             Column(Modifier.padding(bottom = 8.dp)) {
                 Text(stringResource(R.string.forge_al_age), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
                 Text(stringResource(R.string.forge_al_actual_age, years(week.actualAge)), style = Forge.type.caption, color = Forge.colors.textSecondary)
@@ -195,7 +195,7 @@ internal fun ForgeAgeLessSummary(week: CoreAgeLess.Week?, onOpen: () -> Unit) {
             }
             if (week != null) {
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                    Text(years(week.age), style = Forge.type.title1.copy(fontSize = 34.sp, fontWeight = FontWeight.Bold),
+                    Text(years(week.age), style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.largeTitle, fontWeight = FontWeight.Bold),
                          color = ageColor(week.age - week.actualAge))
                     Text(stringResource(R.string.forge_al_actual_age, years(week.actualAge)), style = Forge.type.caption,
                          color = colors.textSecondary, modifier = Modifier.padding(bottom = 6.dp))
@@ -228,7 +228,7 @@ internal fun ForgeAgeLine(actual: Double, age: Double, projected: Double?, modif
     val sixMonths = stringResource(R.string.forge_al_in_6_months)
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val gapStyle = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold, color = ink)
-    val smallStyle = Forge.type.caption.copy(fontSize = 11.sp, color = colors.textSecondary)
+    val smallStyle = Forge.type.caption.copy(fontSize = ForgeDisplaySize.caption2, color = colors.textSecondary)
     val track = colors.inset
     val card = colors.surface
     val secondary = colors.textSecondary

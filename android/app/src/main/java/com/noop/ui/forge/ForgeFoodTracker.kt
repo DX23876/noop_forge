@@ -148,6 +148,6 @@ private fun BurnBar(label: String, kcal: Double, top: Double, tint: Color) {
 private fun BurnButton(label: String, onClick: () -> Unit) {
     val colors = Forge.colors
     Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent,
-         modifier = Modifier.background(colors.accent.copy(alpha = 0.15f), RoundedCornerShape(8.dp))
+         modifier = Modifier.background(colors.accent.copy(alpha = 0.15f), RoundedCornerShape(ForgeMetrics.mRadius))
              .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = 8.dp))
 }

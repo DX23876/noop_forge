@@ -109,7 +109,7 @@ private fun CircuitClockRow(circuit: CoreStrengthRound.Circuit, moment: CoreStre
     val label = if (moment.countsDown) StudioText.t("Time remaining") else StudioText.t("Time so far")
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(workoutClock(moment.shown.toLong()), color = if (moment.isResting) Forge.colors.textSecondary else Forge.colors.text,
-             style = Forge.type.title1.copy(fontSize = 48.sp, fontFeatureSettings = "tnum"),
+             style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.heroLarge, fontFeatureSettings = "tnum"),
              modifier = Modifier.weight(1f).semantics { contentDescription = label })
         Column(horizontalAlignment = Alignment.End) {
             Text(when {
@@ -125,7 +125,7 @@ private fun CircuitClockRow(circuit: CoreStrengthRound.Circuit, moment: CoreStre
 /** 60 dp high: pressed between two exercises, out of breath. */
 @Composable
 private fun CircuitFilledButton(title: String, onClick: () -> Unit) {
-    Box(Modifier.fillMaxWidth().heightIn(min = 60.dp).background(Forge.colors.accent, RoundedCornerShape(18.dp))
+    Box(Modifier.fillMaxWidth().heightIn(min = 60.dp).background(Forge.colors.accent, RoundedCornerShape(ForgeMetrics.tileRadius))
             .clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
         Text(title, style = Forge.type.headline, color = Forge.colors.onAccent)
     }
@@ -254,14 +254,14 @@ internal fun holdLabel(seconds: Int): String =
 internal fun TimedSetDock(timed: CoreStrengthRound.TimedSet, onFinish: () -> Unit, modifier: Modifier = Modifier) {
     val label = StudioText.t("Time remaining")
     Row(modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space2)
-            .background(Forge.colors.surfaceTop, RoundedCornerShape(20.dp))
-            .border(1.dp, Forge.colors.border, RoundedCornerShape(20.dp)).padding(16.dp),
+            .background(Forge.colors.surfaceTop, RoundedCornerShape(ForgeMetrics.sheetRadius))
+            .border(1.dp, Forge.colors.border, RoundedCornerShape(ForgeMetrics.sheetRadius)).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(timed.hold ?: StudioText.t("Time"), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold),
                  color = if (timed.hold == null) Forge.colors.textSecondary else Forge.colors.accent)
             Text(workoutClock((timed.remaining ?: 0).toLong()), color = Forge.colors.text,
-                 style = Forge.type.title1.copy(fontSize = 30.sp, fontFeatureSettings = "tnum"),
+                 style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.figureLarge, fontFeatureSettings = "tnum"),
                  modifier = Modifier.semantics { contentDescription = label })
         }
         Box(Modifier.heightIn(min = 48.dp).background(Forge.colors.accent, RoundedCornerShape(50))

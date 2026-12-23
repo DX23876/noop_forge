@@ -450,7 +450,7 @@ private fun JumpRow(earliest: LocalDate, today: LocalDate, jumpDay: String?, onJ
     val colors = Forge.colors
     var open by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable { open = true }.padding(horizontal = 4.dp, vertical = 6.dp),
+        Row(Modifier.clip(RoundedCornerShape(ForgeMetrics.mRadius)).clickable { open = true }.padding(horizontal = 4.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.EventAvailable, null, tint = colors.accent, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(ForgeMetrics.space2))
@@ -1179,9 +1179,9 @@ private fun ForgeExportReportCard(vm: com.noop.ui.AppViewModel) {
                     com.noop.ui.TrendsReportShare.export(context, days, range, stressByDay)
                 }, contentAlignment = Alignment.Center) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                androidx.compose.material3.Icon(Icons.Rounded.IosShare, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                androidx.compose.material3.Icon(Icons.Rounded.IosShare, contentDescription = null, tint = colors.onAccentFixed, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.l10n_trends_report_export_pdf_3dd7d56a), style = Forge.type.headline, color = Color.White)
+                Text(stringResource(R.string.l10n_trends_report_export_pdf_3dd7d56a), style = Forge.type.headline, color = colors.onAccentFixed)
             }
         }
     }

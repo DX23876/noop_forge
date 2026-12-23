@@ -344,7 +344,7 @@ private fun SleepHeartChart(buckets: List<HrBucket>, stretches: List<CoreRead.Ni
     val description = stringResource(R.string.forge_sl_graph_hr_desc)
     val selColor = selected?.let { stageColor(it) }
     val baseColor = if (selected == null) colors.rest.copy(alpha = 0.9f) else colors.textTertiary.copy(alpha = 0.45f)
-    val gridLabel = Forge.type.caption.copy(fontSize = 9.sp, color = colors.textTertiary)
+    val gridLabel = Forge.type.caption.copy(fontSize = ForgeDisplaySize.micro, color = colors.textTertiary)
     val tipValue = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold, color = colors.text)
     val tipLabel = Forge.type.caption.copy(color = colors.textSecondary)
     val ranges = remember(stretches, selected) { stretches.filter { it.stage == selected }.map { it.start to it.end } }

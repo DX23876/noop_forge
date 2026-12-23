@@ -76,7 +76,7 @@ internal fun StrengthPictureSheet(workoutId: String, startTs: Long, onDismiss: (
                   }) {
         val shown = content
         when {
-            shown != null -> StrengthPictureCard(shown, Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(24.dp)).recordInto(recording))
+            shown != null -> StrengthPictureCard(shown, Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(ForgeMetrics.featureRadius)).recordInto(recording))
             failed -> ReportNote(StudioText.t("That could not be read. Try again."))
             else -> ForgePageLoading(cards = 1)
         }

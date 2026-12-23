@@ -139,7 +139,7 @@ internal fun HealthWeekInRings(days: List<DailyMetric>, onOpen: () -> Unit) {
 @Composable
 internal fun HealthLiveReadingsRow(onClick: () -> Unit) {
     val colors = Forge.colors
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(forgeCardSurface(colors.surface))
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.xlRadius)).background(forgeCardSurface(colors.surface))
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(width = 24.dp, height = 30.dp), contentAlignment = Alignment.Center) {

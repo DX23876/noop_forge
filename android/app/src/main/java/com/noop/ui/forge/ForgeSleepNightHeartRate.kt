@@ -116,7 +116,7 @@ private fun HeartRateRow(icon: ImageVector, label: String, bpm: Int, line: Strin
             Text(label, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.textSecondary)
         }
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(bpm.toString(), style = Forge.type.title1.copy(fontSize = 24.sp, fontWeight = FontWeight.SemiBold),
+            Text(bpm.toString(), style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.figureSmall, fontWeight = FontWeight.SemiBold),
                  color = colors.text, maxLines = 1)
             Text("bpm", style = Forge.type.footnote.copy(fontWeight = FontWeight.Medium), color = colors.textSecondary,
                  modifier = Modifier.padding(start = 3.dp, bottom = 4.dp))

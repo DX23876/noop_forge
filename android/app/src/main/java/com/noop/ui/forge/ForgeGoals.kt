@@ -698,7 +698,7 @@ private fun GoalSetupPage(onBack: () -> Unit, onCreated: () -> Unit) {
                                  }
                              }
                          }.padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.forge_goals_create), style = Forge.type.headline, color = Color.White)
+                    Text(stringResource(R.string.forge_goals_create), style = Forge.type.headline, color = Forge.colors.onAccentFixed)
                 }
             }
         }
@@ -779,7 +779,7 @@ private fun DailyGoalPage(slot: CoreGoals.DailySlot?, onBack: () -> Unit, onSave
                                     weekdays = if (on) weekdays - weekday else weekdays + weekday
                                 },
                             contentAlignment = Alignment.Center) {
-                            Text(name, style = Forge.type.subhead, color = if (on) Color.White else Forge.colors.textSecondary)
+                            Text(name, style = Forge.type.subhead, color = if (on) Forge.colors.onAccentFixed else Forge.colors.textSecondary)
                         }
                     }
                 }
@@ -800,7 +800,7 @@ private fun DailyGoalPage(slot: CoreGoals.DailySlot?, onBack: () -> Unit, onSave
                         onSaved()
                     }
                 }.padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
-            Text(stringResource(R.string.forge_goals_save), style = Forge.type.headline, color = Color.White)
+            Text(stringResource(R.string.forge_goals_save), style = Forge.type.headline, color = Forge.colors.onAccentFixed)
         }
         if (slot.value != null) {
             ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
@@ -1424,7 +1424,7 @@ private fun GoalsWeekHero(goals: List<CoreGoals.Period>) {
                 }
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(reached.toString(), style = Forge.type.title1.copy(fontSize = 46.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraLight), color = colors.text)
+                Text(reached.toString(), style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.hero, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraLight), color = colors.text)
                 Text(stringResource(R.string.forge_goals_hero_of, goals.size), style = Forge.type.caption, color = colors.textSecondary)
             }
         }
@@ -1467,7 +1467,7 @@ private fun goalPhotoRes(kind: String): Int = when (kind) {
 private fun LongTermPhotoCard(goal: CoreGoals.LongTerm, onClick: () -> Unit) {
     val state = goal.statusText ?: healthWord(goal.health)
     val tint = if (goal.statusText != null) toneColor(goal.statusTone) else healthColor(goal.health)
-    Box(Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(28.dp)).clickable(role = Role.Button, onClick = onClick)) {
+    Box(Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(ForgeMetrics.xxlRadius)).clickable(role = Role.Button, onClick = onClick)) {
         androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(goalPhotoRes(goal.kind)), contentDescription = null,
             contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.matchParentSize())
         Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(

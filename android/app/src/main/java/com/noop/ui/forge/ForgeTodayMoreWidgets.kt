@@ -122,7 +122,7 @@ internal fun TodayTonightForge(viewModel: AppViewModel, onOpen: () -> Unit, comp
 private fun TonightHalf(title: String, figure: String, line: String, modifier: Modifier) {
     Column(modifier.semantics(mergeDescendants = true) { }) {
         Text(title, style = Forge.type.caption, color = Forge.colors.textSecondary)
-        ShrinkText(figure, Forge.type.title1.copy(fontSize = 28.sp, fontWeight = FontWeight.Normal), Forge.colors.text, minScale = 0.7f)
+        ShrinkText(figure, Forge.type.title1.copy(fontSize = ForgeDisplaySize.title, fontWeight = FontWeight.Normal), Forge.colors.text, minScale = 0.7f)
         Text(line, style = Forge.type.caption, color = Forge.colors.textSecondary)
     }
 }

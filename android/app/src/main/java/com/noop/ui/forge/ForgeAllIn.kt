@@ -87,7 +87,7 @@ internal fun ForgeAllInFooter(tab: AllInTab, actions: Map<String, () -> Unit> = 
                 Text(it, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.textSecondary,
                      modifier = Modifier.padding(top = ForgeMetrics.space2, start = ForgeMetrics.space1))
             }
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(forgeCardSurface(colors.surface))) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.xlRadius)).background(forgeCardSurface(colors.surface))) {
                 group.rows.forEach { row ->
                     val dest = MoreDest.entries.firstOrNull { it.page == row.id }
                     val open = actions[row.id] ?: dest?.let { d -> { onOpen(d) } }

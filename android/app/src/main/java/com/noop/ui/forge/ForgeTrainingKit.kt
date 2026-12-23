@@ -519,10 +519,10 @@ fun StatusHistoryStrip(weeks: List<Triple<String, String?, String?>>) {
             weeks.forEachIndexed { i, week ->
                 val band = pick(week)
                 val current = i == weeks.lastIndex
-                val shape = RoundedCornerShape(7.dp)
+                val shape = RoundedCornerShape(ForgeMetrics.segmentThumbRadius)
                 Box(Modifier.weight(1f).height(26.dp)
                         .then(if (current) Modifier.border(BorderStroke(1.5.dp, Forge.colors.text.copy(alpha = 0.7f)),
-                                                           RoundedCornerShape(9.dp)).padding(2.5.dp) else Modifier)
+                                                           RoundedCornerShape(ForgeMetrics.segmentRadius)).padding(2.5.dp) else Modifier)
                         .background(if (band != null) bandColor(band) else Forge.colors.inset, shape)
                         .background(if (band != null) Brush.verticalGradient(0f to ink.copy(alpha = 0.3f), 0.5f to Color.Transparent)
                                     else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)), shape),

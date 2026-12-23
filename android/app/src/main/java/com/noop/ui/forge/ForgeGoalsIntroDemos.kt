@@ -159,7 +159,7 @@ private fun ProtectedDemo() {
         }
         Row(Modifier.fillMaxWidth().height(34.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
             listOf(1f to green, 0.85f to green, 0.3f to colors.accent.copy(alpha = 0.45f), 1f to green).forEach { (f, c) ->
-                Box(Modifier.weight(1f).fillMaxHeight(f).background(c, RoundedCornerShape(4.dp)))
+                Box(Modifier.weight(1f).fillMaxHeight(f).background(c, RoundedCornerShape(ForgeMetrics.xsRadius)))
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {

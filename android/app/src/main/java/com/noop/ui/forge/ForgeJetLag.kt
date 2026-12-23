@@ -262,7 +262,7 @@ private fun JetLagHeadline(plan: CoreJetLag.Plan) {
     Column(Modifier.padding(horizontal = 4.dp).semantics(mergeDescendants = true) {},
            verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(jetLagShift(plan.shiftMinutes).capitalizedFirst(),
-             style = Forge.type.title1.copy(fontFamily = roundedFamily, fontWeight = FontWeight.SemiBold, fontSize = 30.sp),
+             style = Forge.type.title1.copy(fontFamily = roundedFamily, fontWeight = FontWeight.SemiBold, fontSize = ForgeDisplaySize.figureLarge),
              color = Forge.colors.text)
         val current = plan.days.firstOrNull { it.day == today }
         val first = plan.days.first()

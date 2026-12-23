@@ -219,7 +219,7 @@ internal fun ForgeCyclePage(viewModel: AppViewModel, onBack: () -> Unit, startLo
                 Spacer(Modifier.height(ForgeMetrics.space3))
                 val hint = stringResource(R.string.forge_cy_how_the_fertile_days_are)
                 Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
-                        .background(colors.cycleFertile.copy(alpha = 0.14f), RoundedCornerShape(22.dp))
+                        .background(colors.cycleFertile.copy(alpha = 0.14f), RoundedCornerShape(ForgeMetrics.xlRadius))
                         .clickable(role = Role.Button, onClickLabel = hint) { sub = CycleSub.Fertile }
                         .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space2),
                     verticalAlignment = Alignment.CenterVertically) {
@@ -865,7 +865,7 @@ internal fun ForgeCycleSummaryCard(viewModel: AppViewModel, onOpen: () -> Unit, 
             ForgeTileHeader(StudioText.t("Cycle"), Icons.Rounded.WaterDrop, colors.cyclePeriod)
             Spacer(Modifier.height(ForgeMetrics.space3))
             // The phase stands here and nowhere else on the card.
-            Text(snap.cycleDayText.text(), style = Forge.type.title1.copy(fontSize = 28.sp, fontWeight = FontWeight.Normal), color = colors.text)
+            Text(snap.cycleDayText.text(), style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.title, fontWeight = FontWeight.Normal), color = colors.text)
             Text(snap.phase?.let { stringResource(it.title) } ?: stringResource(R.string.forge_cy_no_clear_pattern_yet),
                  style = Forge.type.caption, color = colors.textSecondary)
             Spacer(Modifier.height(ForgeMetrics.space3))

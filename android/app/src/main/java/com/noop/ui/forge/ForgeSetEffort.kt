@@ -76,7 +76,7 @@ internal object SetEffort {
 /** A value on its effort colour: tinted fill, coloured edge and the normal text colour; unrated reads as a dash. */
 @Composable
 internal fun EffortBadge(text: String, color: Color?, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(8.dp)
+    val shape = RoundedCornerShape(ForgeMetrics.mRadius)
     Box(modifier
             .background(color?.copy(alpha = 0.28f) ?: Forge.colors.inset, shape)
             .then(if (color != null) Modifier.border(1.5.dp, color, shape) else Modifier),

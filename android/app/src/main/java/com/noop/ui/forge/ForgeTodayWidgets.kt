@@ -1151,7 +1151,7 @@ private fun WideMeasureCard(key: String?, keyTiles: KeyTiles, history: CoreTile.
 @Composable
 internal fun ForgeLeadFigure(value: String, beside: String, trailing: String? = null) {
     Row(verticalAlignment = Alignment.Bottom) {
-        Text(value, style = Forge.type.title1.copy(fontSize = 28.sp, fontWeight = FontWeight.Normal), color = Forge.colors.text)
+        Text(value, style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.title, fontWeight = FontWeight.Normal), color = Forge.colors.text)
         Text(beside, style = Forge.type.subhead, color = Forge.colors.textSecondary,
              modifier = Modifier.weight(1f).padding(start = 5.dp, bottom = 4.dp))
         if (trailing != null) Text(trailing, style = Forge.type.caption, color = Forge.colors.textSecondary,

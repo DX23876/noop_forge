@@ -544,7 +544,7 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit, adj
 private fun CoachEntry(t: Map<String, String>, filled: Boolean, onClick: () -> Unit) {
     val purple = ForgeTokens.StrandPalette.metricPurple.resolve()
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(purple.copy(alpha = 0.12f))
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.xlRadius)).background(purple.copy(alpha = 0.12f))
                 .clickable(role = Role.Button, onClick = onClick).padding(ForgeMetrics.space4),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             PlanOrb(Icons.Rounded.Forum, purple, 40.dp)
@@ -572,7 +572,7 @@ private fun Critiques(brief: CorePlans.CoachBrief, a: BoardAnswers, t: Map<Strin
         }
         brief.critiques.forEach { c ->
             val taken = c.id in a.recommended
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Forge.colors.surface.copy(alpha = 0.6f))
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.sheetRadius)).background(Forge.colors.surface.copy(alpha = 0.6f))
                        .padding(ForgeMetrics.space4),
                    verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                 Text(c.why, style = Forge.type.subhead, color = Forge.colors.text)
@@ -612,7 +612,7 @@ private fun BoardNotes(notes: List<String>, t: Map<String, String>) {
         notes.forEach { note ->
             val tint = if (note == "stopped") ForgeTokens.StrandPalette.statusCritical.resolve()
                        else ForgeTokens.StrandPalette.metricAmber.resolve()
-            Row(Modifier.fillMaxWidth().background(tint.copy(alpha = 0.12f), RoundedCornerShape(18.dp)).padding(ForgeMetrics.space4),
+            Row(Modifier.fillMaxWidth().background(tint.copy(alpha = 0.12f), RoundedCornerShape(ForgeMetrics.tileRadius)).padding(ForgeMetrics.space4),
                 horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                 Icon(if (note == "stopped") Icons.Rounded.MonitorHeart else Icons.Rounded.Flag, contentDescription = null,
                      tint = tint, modifier = Modifier.size(20.dp))
@@ -626,7 +626,7 @@ private fun BoardNotes(notes: List<String>, t: Map<String, String>) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun IfThenCard(a: BoardAnswers, t: Map<String, String>, accent: Color, change: (BoardAnswers) -> Unit) {
-    Column(Modifier.fillMaxWidth().background(Forge.colors.surface.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
+    Column(Modifier.fillMaxWidth().background(Forge.colors.surface.copy(alpha = 0.5f), RoundedCornerShape(ForgeMetrics.xlRadius))
                .padding(ForgeMetrics.space4),
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         SectionTitle(t["if_then_title"] ?: "", Icons.Rounded.EventRepeat, accent)
@@ -641,7 +641,7 @@ private fun IfThenCard(a: BoardAnswers, t: Map<String, String>, accent: Color, c
 /** A day without strength: a run or walk day in grey, else a rest day a session can be moved to. */
 @Composable
 private fun RestColumn(day: Int, run: Boolean, key: Boolean, t: Map<String, String>) {
-    Column(Modifier.width(112.dp).heightIn(min = 160.dp).clip(RoundedCornerShape(24.dp))
+    Column(Modifier.width(112.dp).heightIn(min = 160.dp).clip(RoundedCornerShape(ForgeMetrics.featureRadius))
                .background(Forge.colors.surface.copy(alpha = 0.35f)).padding(ForgeMetrics.space4),
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         Text(boardDayName(day, java.time.format.TextStyle.SHORT).uppercase(java.util.Locale.getDefault()),
@@ -857,7 +857,7 @@ private fun CardHead(card: String, step: String, title: String, line: String) {
                  fontWeight = FontWeight.Bold, color = tint, letterSpacing = 1.2.sp)
         }
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-            Text(title, style = Forge.type.title1.merge(rounded).copy(fontSize = 34.sp, lineHeight = 39.sp),
+            Text(title, style = Forge.type.title1.merge(rounded).copy(fontSize = ForgeDisplaySize.largeTitle, lineHeight = 39.sp),
                  fontWeight = FontWeight.Bold, color = Forge.colors.text)
             Text(line, style = Forge.type.body, color = Forge.colors.textSecondary)
         }
@@ -954,7 +954,7 @@ private fun CardContent(card: String, a: BoardAnswers, t: Map<String, String>, p
             }
             if (lifeStage?.first == true) {
                 val stored = lifeStage?.second
-                Column(Modifier.fillMaxWidth().background(Forge.colors.surface.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
+                Column(Modifier.fillMaxWidth().background(Forge.colors.surface.copy(alpha = 0.5f), RoundedCornerShape(ForgeMetrics.xlRadius))
                            .padding(ForgeMetrics.space4),
                        verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                     SectionTitle(tx("life_state_title"), Icons.Rounded.ChildCare, tint)
@@ -1029,7 +1029,7 @@ private fun GoalCard(a: BoardAnswers, t: Map<String, String>, path: CorePlans.In
     if (picking) {
         ForgeSheet(onDismiss = { picking = false }, title = tx("templates_title")) {
             path.templates.forEach { p ->
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Forge.colors.surface)
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.tileRadius)).background(Forge.colors.surface)
                         .clickable { picking = false; change(a.copy(template = p.id)) }
                         .padding(ForgeMetrics.space4),
                     verticalAlignment = Alignment.Top) {
@@ -1109,7 +1109,7 @@ private fun BodyCard(a: BoardAnswers, t: Map<String, String>, path: CorePlans.In
 @Composable
 private fun YesNo(title: String, caption: String, icon: ImageVector, value: Boolean?, t: Map<String, String>, tint: Color,
                   change: (Boolean) -> Unit) {
-    Column(Modifier.fillMaxWidth().background(Forge.colors.surface.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
+    Column(Modifier.fillMaxWidth().background(Forge.colors.surface.copy(alpha = 0.5f), RoundedCornerShape(ForgeMetrics.xlRadius))
                .padding(ForgeMetrics.space4),
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
@@ -1176,7 +1176,7 @@ private fun ChoiceTile(icon: ImageVector, title: String, caption: String?, chose
     val scale by animateFloatAsState(if (chosen || compact) 1f else 0.985f, label = "tile")
     // One line, icon beside the words: for yes and no and other short answers that need no big tile (as on iOS).
     if (compact) {
-        Row(modifier.heightIn(min = 60.dp).then(if (fillsRow) Modifier.fillMaxHeight() else Modifier).clip(RoundedCornerShape(18.dp))
+        Row(modifier.heightIn(min = 60.dp).then(if (fillsRow) Modifier.fillMaxHeight() else Modifier).clip(RoundedCornerShape(ForgeMetrics.tileRadius))
                 .background(if (chosen) wash else SolidColor(Forge.colors.surface))
                 .clickable(onClick = onClick)
                 .semantics { selected = chosen; role = Role.Button }
@@ -1192,7 +1192,7 @@ private fun ChoiceTile(icon: ImageVector, title: String, caption: String?, chose
         }
         return
     }
-    Column(modifier.heightIn(min = 112.dp).fillMaxHeight().scale(scale).clip(RoundedCornerShape(20.dp))
+    Column(modifier.heightIn(min = 112.dp).fillMaxHeight().scale(scale).clip(RoundedCornerShape(ForgeMetrics.sheetRadius))
                .background(if (chosen) wash else SolidColor(Forge.colors.surface))
                .clickable(onClick = onClick)
                .semantics { selected = chosen; role = Role.Button }
@@ -1278,7 +1278,7 @@ private fun BoardHero(a: BoardAnswers, t: Map<String, String>, shown: CorePlans.
     val hurt = hurtTint()
     val fills = remember(shown, tint) { workedMuscles(context, shown.routines.flatMap { it.entries }, tint) }
     val goalTitle = title ?: tx("goal.${a.goal}")
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.featureRadius))
                .background(Brush.verticalGradient(listOf(tint.copy(alpha = 0.22f), Forge.colors.surface.copy(alpha = 0.7f))))
                .padding(ForgeMetrics.space5),
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space5)) {
@@ -1286,7 +1286,7 @@ private fun BoardHero(a: BoardAnswers, t: Map<String, String>, shown: CorePlans.
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 Text(tx("board_title").uppercase(java.util.Locale.getDefault()), style = Forge.type.caption.merge(rounded),
                      fontWeight = FontWeight.Bold, color = tint, letterSpacing = 1.2.sp)
-                Text(goalTitle, style = Forge.type.title2.merge(rounded).copy(fontSize = 22.sp), fontWeight = FontWeight.Bold,
+                Text(goalTitle, style = Forge.type.title2.merge(rounded).copy(fontSize = ForgeDisplaySize.title2), fontWeight = FontWeight.Bold,
                      color = Forge.colors.text)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
                         verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
@@ -1437,7 +1437,7 @@ private fun DayColumn(routine: CorePlans.PreviewRoutine, weekday: Int, endurance
     val context = LocalContext.current
     val units = strengthUnits()
     val fills = remember(routine, tint) { workedMuscles(context, routine.entries, tint) }
-    Column(Modifier.width(316.dp).clip(RoundedCornerShape(24.dp))
+    Column(Modifier.width(316.dp).clip(RoundedCornerShape(ForgeMetrics.featureRadius))
                .background(Brush.verticalGradient(0f to tint.copy(alpha = 0.18f), 0.35f to Forge.colors.surface.copy(alpha = 0.6f),
                                                   1f to Forge.colors.surface.copy(alpha = 0.6f)))
                .padding(ForgeMetrics.space4)
@@ -1469,7 +1469,7 @@ private fun DayColumn(routine: CorePlans.PreviewRoutine, weekday: Int, endurance
         }
         routine.entries.forEach { e ->
             Row(Modifier.fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(ForgeMetrics.tileRadius))
                     .background(Forge.colors.canvas.copy(alpha = 0.55f))
                     .clickable { swap(e) }
                     .padding(ForgeMetrics.space3),

@@ -194,7 +194,7 @@ internal fun EditorStepperButtons(stepper: JSONObject?, onStep: (Boolean) -> Uni
     val colors = Forge.colors
     val down = stepper?.optBoolean("down", true) ?: true
     val up = stepper?.optBoolean("up", true) ?: true
-    Row(Modifier.clip(RoundedCornerShape(8.dp)).background(studioFill()), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.clip(RoundedCornerShape(ForgeMetrics.mRadius)).background(studioFill()), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(width = 46.dp, height = 32.dp).clickable(enabled = down, role = Role.Button) { onStep(false) },
             contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.Remove, null, tint = if (down) colors.text else colors.textTertiary, modifier = Modifier.size(18.dp))

@@ -189,7 +189,7 @@ private fun GoalShapeRow(icon: ImageVector, tint: Color, fill: Color, title: Str
         val figure = shape?.figure
         if (figure != null || caption != null) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                if (figure != null) Text(figure, style = Forge.type.title2.copy(fontSize = 22.sp, fontWeight = FontWeight.Medium),
+                if (figure != null) Text(figure, style = Forge.type.title2.copy(fontSize = ForgeDisplaySize.title2, fontWeight = FontWeight.Medium),
                                          color = colors.text)
                 if (caption != null) Text(caption, style = Forge.type.caption, color = colors.textSecondary)
             }

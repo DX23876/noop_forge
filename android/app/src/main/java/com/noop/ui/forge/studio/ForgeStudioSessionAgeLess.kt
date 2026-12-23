@@ -42,6 +42,7 @@ import com.noop.core.CoreStudio.objects
 import com.noop.core.CoreStudio.str
 import com.noop.core.StudioText
 import com.noop.ui.forge.Forge
+import com.noop.ui.forge.ForgeMetrics
 import com.noop.ui.forge.ForgeCard
 import com.noop.ui.forge.LongTermSetupPage
 import kotlinx.coroutines.Dispatchers
@@ -201,14 +202,14 @@ fun StudioAgeLessAnswersSheet(onClose: () -> Unit) {
             }
             FormSection(StudioText.t("How much of it leaves you out of breath?")) {
                 val label = StudioText.t("Out of breath")
-                Row(Modifier.fillMaxWidth().background(studioFill(), RoundedCornerShape(9.dp)).padding(2.dp)
+                Row(Modifier.fillMaxWidth().background(studioFill(), RoundedCornerShape(ForgeMetrics.segmentRadius)).padding(2.dp)
                         .semantics { contentDescription = label }) {
                     listOf("none" to StudioText.t("Hardly any"), "some" to StudioText.t("Some"),
                            "much" to StudioText.t("Much of it")).forEach { (raw, word) ->
                         val chosen = breathless == raw
                         Box(Modifier.weight(1f).heightIn(min = 32.dp)
                                 .background(if (chosen) Forge.colors.surface else androidx.compose.ui.graphics.Color.Transparent,
-                                            RoundedCornerShape(7.dp))
+                                            RoundedCornerShape(ForgeMetrics.segmentThumbRadius))
                                 .clickable(role = Role.Tab) { breathless = raw }.semantics { selected = chosen },
                             contentAlignment = Alignment.Center) {
                             Text(word, style = Forge.type.subhead.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal),

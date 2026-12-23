@@ -313,7 +313,7 @@ internal fun SleepEditDialog(night: CoreRead.Night, onSave: (Long, Long, Boolean
     }
 
     Dialog(onDismissRequest = onDismiss) {
-        Column(Modifier.background(colors.surface, RoundedCornerShape(20.dp)).padding(20.dp).verticalScroll(rememberScrollState()),
+        Column(Modifier.background(colors.surface, RoundedCornerShape(ForgeMetrics.sheetRadius)).padding(20.dp).verticalScroll(rememberScrollState()),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             Text(stringResource(R.string.forge_sl_edit_times), style = Forge.type.headline, color = colors.text)
             Text(stringResource(R.string.forge_se_blurb), style = Forge.type.caption, color = colors.textSecondary)
@@ -466,7 +466,7 @@ internal fun SleepAddDialog(seedStart: Long, seedEnd: Long, viewModel: AppViewMo
             }) { androidx.compose.material3.DatePicker(state) }
     }
     Dialog(onDismissRequest = onDismiss) {
-        Column(Modifier.background(colors.surface, RoundedCornerShape(20.dp)).padding(20.dp).verticalScroll(rememberScrollState()),
+        Column(Modifier.background(colors.surface, RoundedCornerShape(ForgeMetrics.sheetRadius)).padding(20.dp).verticalScroll(rememberScrollState()),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             Text(stringResource(R.string.forge_sl_add_title), style = Forge.type.headline, color = colors.text)
             Text(stringResource(R.string.forge_sl_add_blurb), style = Forge.type.caption, color = colors.textSecondary)

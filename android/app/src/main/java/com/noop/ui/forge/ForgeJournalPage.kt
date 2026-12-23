@@ -115,14 +115,14 @@ internal fun ForgeJournalPage(
             val unwritten = journal.week?.daysAnswered == 0 && journal.page?.answered == 0 && journal.effects.isEmpty()
             if (unwritten) ForgePagePhoto(R.drawable.empty_journal)
             JournalDayCard(journal, offset, onDayOffset = { offset = it }, dayAnchor = dayKey)
-            JournalCard(Modifier.clip(RoundedCornerShape(22.dp)).clickable(onClick = onWhatWorks)) {
+            JournalCard(Modifier.clip(RoundedCornerShape(ForgeMetrics.xlRadius)).clickable(onClick = onWhatWorks)) {
                 WhatWentTogether(journal, whatWorks, whatWorksRead)
                 WhatWorksLines(whatWorks)
             }
             SettingsShortcutTarget(scroll, showNotifications) { JournalNotificationsCard() }
             // The old journal page's experiments, effects and activity costs, now part of this one.
             onExperiments?.let { open ->
-                JournalCard(Modifier.clip(RoundedCornerShape(22.dp)).clickable(onClick = open)) {
+                JournalCard(Modifier.clip(RoundedCornerShape(ForgeMetrics.xlRadius)).clickable(onClick = open)) {
                     HealthLinkRow(Icons.Rounded.Science, MenuTopic.coach.symbol(),
                                   stringResource(R.string.f_journal_experiments), stringResource(R.string.f_journal_experiments_sub),
                                   open)

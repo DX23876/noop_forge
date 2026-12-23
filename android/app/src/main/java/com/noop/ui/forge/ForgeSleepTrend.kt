@@ -150,12 +150,12 @@ internal fun SleepHistory(viewModel: AppViewModel, days: List<DailyMetric>, need
     val consistency = read?.let { storedConsistency + it } ?: storedConsistency
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SleepSectionTitle(stringResource(R.string.forge_sl_history))
-        Row(Modifier.fillMaxWidth().background(colors.inset, RoundedCornerShape(9.dp)).padding(2.dp)) {
+        Row(Modifier.fillMaxWidth().background(colors.inset, RoundedCornerShape(ForgeMetrics.segmentRadius)).padding(2.dp)) {
             listOf(7 to R.string.forge_sl_week, 30 to R.string.forge_sl_month, 365 to R.string.forge_sl_year).forEach { (n, label) ->
                 val on = range == n
                 Text(stringResource(label), style = Forge.type.footnote.copy(fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium),
                      color = colors.text, textAlign = TextAlign.Center, maxLines = 1,
-                     modifier = Modifier.weight(1f).background(if (on) colors.surface else Color.Transparent, RoundedCornerShape(7.dp))
+                     modifier = Modifier.weight(1f).background(if (on) colors.surface else Color.Transparent, RoundedCornerShape(ForgeMetrics.segmentThumbRadius))
                          .selectable(selected = on, role = Role.Tab) { range = n }.padding(vertical = 6.dp))
             }
         }
@@ -247,7 +247,7 @@ private fun SleepTrendChart(metric: SleepTrendMetric, days: List<DailyMetric>, c
     Spacer(Modifier.height(10.dp))
 
     val measurer = rememberTextMeasurer()
-    val axisStyle = TextStyle(fontSize = 11.sp, color = colors.textTertiary)
+    val axisStyle = TextStyle(fontSize = 11.sp, color = colors.textTertiary) // theme-ok: chart axis
     val description = stringResource(R.string.forge_tr_chart, stringResource(metric.label))
     val axisWidth = 40.dp
     Canvas(Modifier.fillMaxWidth().height(200.dp)

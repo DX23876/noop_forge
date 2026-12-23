@@ -128,7 +128,7 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
     // iOS: opacity 0.06, radius 8, y 5 under an opaque card in the light appearance (`NoopCardChrome`).
     val lifted = !glass && !colors.dark && opacity > 0f && (!newDesign || cardStyle.shadow)
     // The new design rests on iOS's warm shadow tint (`NoopVisualStyle.shadowTint`) at 0.12 instead of neutral black.
-    val shadow = (if (newDesign) Color(0xFF5C3D1F).copy(alpha = 0.16f) else CARD_SHADOW).let { it.copy(alpha = it.alpha * opacity) }
+    val shadow = (if (newDesign) colors.shadowTint.let { it.copy(alpha = it.alpha * 0.16f) } else CARD_SHADOW).let { it.copy(alpha = it.alpha * opacity) }
     val rim = when {
         glass -> colors.heroBorder
         transparent -> colors.divider.copy(alpha = colors.divider.alpha * opacity)
@@ -147,7 +147,7 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
                             val paint = android.graphics.Paint().apply { isAntiAlias = true }
                             fun layer(blur: Float, dy: Float, alpha: Float) {
                                 paint.setShadowLayer(blur.dp.toPx(), 0f, dy.dp.toPx(),
-                                    Color(0xFF5C3D1F).copy(alpha = alpha * opacity).toArgb())
+                                    colors.shadowTint.let { it.copy(alpha = it.alpha * alpha * opacity) }.toArgb())
                                 paint.color = android.graphics.Color.BLACK
                                 canvas.nativeCanvas.drawRoundRect(0f, 0f, size.width, size.height, radius.toPx(), radius.toPx(), paint)
                             }
@@ -173,12 +173,12 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
         val themeGlass = cardStyle.glass
         if (newDesign && !glass && themeGlass != null) {
             Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
-                listOf(Color.White.copy(alpha = themeGlass.top), Color.White.copy(alpha = themeGlass.bottom)))))
+                colors.cardHighlight.let { listOf(it.copy(alpha = it.alpha * themeGlass.top), it.copy(alpha = it.alpha * themeGlass.bottom)) })))
         }
         // A theme's flat white rim (none for the calm and colourful profiles).
         if (newDesign && !glass && cardStyle.borderWidth > 0f) {
             Box(Modifier.matchParentSize().border(
-                BorderStroke(cardStyle.borderWidth.dp, Color.White.copy(alpha = cardStyle.borderOpacity)), shape))
+                BorderStroke(cardStyle.borderWidth.dp, colors.cardHighlight.let { it.copy(alpha = it.alpha * cardStyle.borderOpacity) }), shape))
         }
         // iOS's Forge card catches light from above: a 1 px white rim fading out by a third of the height (light only).
         if (newDesign && !colors.dark && !glass && cardStyle.topHighlight) {
@@ -186,7 +186,7 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
                 val w = 1.dp.toPx()
                 drawRoundRect(
                     androidx.compose.ui.graphics.Brush.verticalGradient(
-                        listOf(Color.White.copy(alpha = 0.9f * opacity), Color.White.copy(alpha = 0f)),
+                        colors.cardHighlight.let { listOf(it.copy(alpha = it.alpha * 0.9f * opacity), it.copy(alpha = 0f)) },
                         startY = 0f, endY = size.height * 0.35f),
                     topLeft = Offset(w / 2, w / 2), size = androidx.compose.ui.geometry.Size(size.width - w, size.height - w),
                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius.toPx()),
@@ -321,7 +321,7 @@ fun MetricTile(icon: ImageVector, tint: Color, label: String, value: String?, un
                     Text(delta, style = Forge.type.captionNumber, color = colors.textSecondary, maxLines = 1,
                          softWrap = false,
                          modifier = Modifier.padding(bottom = 4.dp)
-                             .background(colors.inset.copy(alpha = 0.6f), RoundedCornerShape(8.dp))
+                             .background(colors.inset.copy(alpha = 0.6f), RoundedCornerShape(ForgeMetrics.mRadius))
                              .padding(horizontal = 5.dp, vertical = 2.dp))
                 }
             }
@@ -331,7 +331,7 @@ fun MetricTile(icon: ImageVector, tint: Color, label: String, value: String?, un
         if (delta != null && newDesignTile && value != null) {
             Spacer(Modifier.padding(top = ForgeMetrics.space1))
             Text(delta, style = Forge.type.captionNumber, color = colors.textSecondary, maxLines = 1, softWrap = false,
-                 modifier = Modifier.background(colors.inset.copy(alpha = 0.6f), RoundedCornerShape(8.dp))
+                 modifier = Modifier.background(colors.inset.copy(alpha = 0.6f), RoundedCornerShape(ForgeMetrics.mRadius))
                      .padding(horizontal = 6.dp, vertical = 2.dp))
         }
         if (below != null) {
@@ -343,7 +343,7 @@ fun MetricTile(icon: ImageVector, tint: Color, label: String, value: String?, un
 
 /** A key metric tile's figure: 22 rather than the title's 28 (calm round, 2026-12-18, as iOS's `ForgeMetricTile`). */
 @Composable
-private fun metricTileFigure() = Forge.type.title1.copy(fontSize = 22.sp)
+private fun metricTileFigure() = Forge.type.title1.copy(fontSize = ForgeDisplaySize.title2)
 
 /** The smallest a tile value shrinks to before it is cut. */
 private const val MIN_TILE_SCALE = 0.6f
