@@ -505,6 +505,11 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             if (shown == today) healthAlert?.let { ForgeIllnessHint(it, today.toString()) }
             // When the strap sends only live heart rate, said where the wearer looks (iOS `StrapSyncWarningCard`).
             if (shown == today) StrapSyncWarningCard(viewModel) { devicesOpen = true }
+            // Records from before the strap was paired: Keep or Delete, until it is answered (iOS `OlderStrapRecordsCard`).
+            if (shown == today) {
+                OlderStrapRecordsTicker(viewModel)
+                OlderStrapRecordsCard(viewModel, everything = false)
+            }
             // A trip's plan while the phone's zone moved, through the conversation ledger (iOS `ForgeJetLagCard`).
             if (shown == today) ForgeJetLagCard { jetLagOpen = true }
             // What NOOP is doing in the first week (`FirstWeekLine` in the core), so a new wearer knows why Charge is

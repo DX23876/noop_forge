@@ -257,6 +257,8 @@ private struct DevicesContent: View {
             } else if model.whoopFoldOffered {
                 whoopFoldOffer
             }
+            // Records from before a strap was paired, whatever became of that strap since.
+            OlderStrapRecordsCard(place: .devices)
             DeviceSyncStatusCard()
             // UPPERCASE overline section header, matching the liquid Today. Counts the paired bands so the
             // multi-WHOOP reality reads at a glance.
@@ -269,6 +271,7 @@ private struct DevicesContent: View {
                 // heading, which always stands: the sync card above draws nothing without a link, and a task on
                 // nothing never runs.
                 .task(id: activeDevices.count) { await loadStrapCompare() }
+                .background { OlderStrapRecordsTicker() }
             // #1300: a prominent switcher to flip which strap is active — the "switch, don't combine"
             // option for a user with two straps (e.g. a 4.0 + a 5/MG). Shown only with 2+ straps, so it
             // auto-collapses when one is forgotten. Reuses the existing active-strap confirmation.

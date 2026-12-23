@@ -214,6 +214,8 @@ fun DevicesScreen(
         else mergeBackupPicker.launch(viewModel.whoopMergeBackupName())
     }
 
+    com.noop.ui.forge.OlderStrapRecordsTicker(viewModel)
+    val olderRecords by com.noop.ui.forge.OlderStrapRecordsHolder.state.collectAsStateWithLifecycle()
     val all = devices.orEmpty()
     val activeDevices = all.filter { it.status != DeviceStatus.archived.name }
     // #1300 tier 2: recompute the two-strap comparison when the strap set changes.
@@ -295,6 +297,9 @@ fun DevicesScreen(
                 }
             }
         }
+
+        // Records from before a strap was paired, whatever became of that strap since. As on Apple.
+        if (olderRecords.any) item { com.noop.ui.forge.OlderStrapRecordsCard(viewModel, everything = true) }
 
         // #1300: a prominent switcher to flip which strap is active — the "switch, don't combine" option
         // for a user with two straps (e.g. a 4.0 + a 5/MG). Shown only with 2+ straps, so it collapses
@@ -1418,7 +1423,7 @@ private fun WhoopMergeConfirmDialog(
 
 /** The typed word against the expected one, ignoring case, surrounding space and accents — so a wearer
  *  who types "bestatigen" is not refused over an umlaut. Same comparison as the Apple sheet. */
-private fun confirmWordMatches(typed: String, word: String): Boolean =
+internal fun confirmWordMatches(typed: String, word: String): Boolean =
     foldForConfirm(typed) == foldForConfirm(word) && word.isNotEmpty()
 
 private fun foldForConfirm(text: String): String =
@@ -1980,7 +1985,7 @@ internal object SignalBars {
 // MARK: - Field colours
 
 @Composable
-private fun devicesFieldColors() = OutlinedTextFieldDefaults.colors(
+internal fun devicesFieldColors() = OutlinedTextFieldDefaults.colors(
     focusedTextColor = Palette.textPrimary,
     unfocusedTextColor = Palette.textPrimary,
     cursorColor = Palette.accent,
