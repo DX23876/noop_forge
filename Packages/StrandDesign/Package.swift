@@ -12,7 +12,14 @@ let package = Package(
     products: [.library(name: "StrandDesign", targets: ["StrandDesign"])],
     dependencies: [],
     targets: [
-        .target(name: "StrandDesign", resources: [.process("Resources")]),
+        // Fonts are copied as a folder, so each family keeps its own directory and its own OFL.txt (processing
+        // flattens the bundle and refuses two files of one name). Everything else is processed as before.
+        .target(name: "StrandDesign", resources: [
+            .process("Resources/Localizable.xcstrings"),
+            .process("Resources/MuscleMapPaths.json"),
+            .process("Resources/MuscleMapPaths.LICENSE"),
+            .copy("Resources/Fonts"),
+        ]),
         .testTarget(name: "StrandDesignTests", dependencies: ["StrandDesign"]),
     ]
 )

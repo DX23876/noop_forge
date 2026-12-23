@@ -169,6 +169,7 @@ enum class ForgeColorProfile(val raw: String) {
             private set
 
         fun load(context: android.content.Context) {
+            ThemeFontFiles.init(context)
             current = resolve(context.getSharedPreferences(com.noop.ui.NoopPrefs.NAME, android.content.Context.MODE_PRIVATE)
                 .getString(KEY, null))
         }
@@ -366,16 +367,70 @@ val forgeType = ForgeType(
     heroNumber = ForgeTokens.StrandFont.heroNumber.style(),
 )
 
+/** One font file of a bundled family; [weight] is null for a variable file (iOS `ThemeFontFile`). */
+@Immutable
+data class ThemeFontFile(val name: String, val weight: Int?)
+
+/**
+ * A family bundled in `assets/fonts/<directory>/` with its `OFL.txt`, as the manifest lists it (iOS
+ * `ThemeFontFamily`): the scripts it covers (`latin`, `latin-ext`, `cyrillic`, `greek`, `vietnamese`), whether it
+ * has tabular figures, whether it is one variable file, and its weight range.
+ */
+@Immutable
+data class ThemeFontFamily(
+    val family: String, val directory: String, val files: List<ThemeFontFile>, val scripts: List<String>,
+    val tabularFigures: Boolean, val variable: Boolean, val weightMin: Int, val weightMax: Int,
+) {
+    /** The weights it draws, 100 to 900: every step of a variable range, a static family's files. */
+    val weights: List<Int> get() =
+        if (variable) (100..900 step 100).filter { it in weightMin..weightMax } else files.mapNotNull { it.weight }.sorted()
+}
+
+/**
+ * The bundled fonts as Compose families, loaded from the assets on first use (iOS `ThemeFonts.registerBundled`).
+ * [init] keeps the application's asset manager; until it ran, every named family falls back to the role's default.
+ */
+object ThemeFontFiles {
+    @Volatile private var assets: android.content.res.AssetManager? = null
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, FontFamily>()
+
+    val ready: Boolean get() = assets != null
+
+    fun init(context: android.content.Context) {
+        if (assets == null) assets = context.applicationContext.assets
+    }
+
+    /** The Compose family a theme names (case and spaces ignored), null for a system face or an unknown name. */
+    fun family(name: String): FontFamily? {
+        val entry = ThemeFontCatalog.byFamily(name) ?: return null
+        val manager = assets ?: return null
+        return cache.getOrPut(entry.family) { build(entry, manager) }
+    }
+
+    @OptIn(ExperimentalTextApi::class)
+    private fun build(entry: ThemeFontFamily, manager: android.content.res.AssetManager): FontFamily {
+        val folder = "${ThemeFontCatalog.ASSET_ROOT}/${entry.directory}"
+        return if (entry.variable) {
+            val path = "$folder/${entry.files.first().name}"
+            FontFamily(entry.weights.map { w ->
+                Font(path, manager, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
+            })
+        } else {
+            FontFamily(entry.files.map { f -> Font("$folder/${f.name}", manager, FontWeight(f.weight ?: 400)) })
+        }
+    }
+}
+
 /**
  * The face of a theme role: the system stand-ins (Nunito for `system-rounded`, Inter for `system`, the platform
- * serif for `system-serif`). A named family is not bundled yet (`ThemeFonts.registerBundled` on iOS, a later step),
- * so it falls back to the face of the role's default.
+ * serif for `system-serif`), then a bundled family ([ThemeFontFiles]). A family that is neither falls back to the
+ * face of the role's default.
  */
 private fun themeFamily(family: String, fallback: String): FontFamily = when (family) {
     ThemeCatalog.FAMILY_SYSTEM_ROUNDED -> roundedFamily
     ThemeCatalog.FAMILY_SYSTEM -> textFamily
     ThemeCatalog.FAMILY_SYSTEM_SERIF -> FontFamily.Serif
-    else -> if (fallback == family) textFamily else themeFamily(fallback, fallback)
+    else -> ThemeFontFiles.family(family) ?: if (fallback == family) textFamily else themeFamily(fallback, fallback)
 }
 
 /** A style in a themed role: the role's face, weight and tracking at the style's own size. */
@@ -412,6 +467,9 @@ private val forgeTypeCache = java.util.concurrent.ConcurrentHashMap<String, Forg
 internal fun activeForgeType(): ForgeType {
     if (!ForgeDesign.preview) return forgeType
     val theme = ForgeColorProfile.current.theme
+    // Before the fonts can load (no asset manager yet) a theme's type is built but not kept, so it is built again
+    // with its own faces once they can.
+    if (!ThemeFontFiles.ready) return forgeTypeFor(theme)
     return forgeTypeCache.getOrPut(theme.id) { forgeTypeFor(theme) }
 }
 

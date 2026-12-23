@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(CoreText)
+import CoreText
+#endif
 #if canImport(UIKit)
 import UIKit
 #elseif canImport(AppKit)
@@ -6,8 +9,9 @@ import AppKit
 #endif
 
 /// Fonts by theme role. A role names a family; three names stand for the system faces (`system`,
-/// `system-rounded`, `system-serif`), any other is an installed family. A family that is not installed falls back
-/// to the system face of the role's default design, so a theme never draws in a missing font.
+/// `system-rounded`, `system-serif`), any other is a bundled family (`catalog`, registered by `registerBundled()`)
+/// or an installed one. A family that resolves to neither falls back to the system face of the role's default
+/// design, so a theme never draws in a missing font.
 public enum ThemeFonts {
     public static let systemFamily = "system"
     public static let systemRoundedFamily = "system-rounded"
@@ -18,31 +22,77 @@ public enum ThemeFonts {
         case figure, title, section, headline, body, label, caption, editorial
     }
 
-    /// Registers the fonts that ship inside the app, so a theme can name them.
-    ///
-    /// Not built yet: the curated font set and its licence files are a later step of the theme engine
-    /// (`docs/fork/design/THEME_ENGINE_PLAN.md`, decision 9). Until then every non-system family a theme names
-    /// falls back through `isInstalled(_:)`. Call it once at launch, before the first frame, when it exists.
-    public static func registerBundled() {}
+    /// Registers every font that ships inside the app (`Resources/Fonts/Bundled`, listed in its `manifest.json` and
+    /// generated into `catalog`) with CoreText, for this process only, so a theme can name them. Registering all
+    /// 79 files takes about half a second, so it runs on a background queue and the call returns at once; a family
+    /// asked for before its turn (`resolvedFamily(_:)`, so every themed `font`) is registered on the spot. Safe from
+    /// any thread and any number of times: each file is registered once. Call it at launch, in the app and in each
+    /// extension that draws themed text.
+    public static func registerBundled() {
+        guard registry.startBackgroundOnce() else { return }
+        DispatchQueue.global(qos: .utility).async {
+            for family in BundledFontCatalog.families { _ = registry.register(family) }
+        }
+    }
 
-    /// Whether `family` can be drawn: a system face always, any other only when the system lists it.
+    /// Registers every bundled family now, on the calling thread, and reports the files that would not register.
+    @discardableResult
+    static func registerBundledNow() -> [String] {
+        BundledFontCatalog.families.flatMap { registry.register($0).failed }
+    }
+
+    /// Whether `family` can be drawn: a system face always, a bundled or installed family once it resolves.
     public static func isInstalled(_ family: String) -> Bool {
-        if isSystem(family) { return true }
-        return installedFamilies.contains(family)
+        isSystem(family) || resolvedFamily(family) != nil
+    }
+
+    /// The name the system knows a theme's family by: a bundled family by its registered name (registering it now
+    /// if the background pass has not reached it), an installed one as it is. Case and spaces are ignored
+    /// ("instrumentsans" finds Instrument Sans). Nil for a system face and for a family that is neither bundled nor
+    /// installed.
+    public static func resolvedFamily(_ family: String) -> String? {
+        guard !isSystem(family) else { return nil }
+        let key = familyKey(family)
+        if let bundled = bundledByKey[key] { return registry.register(bundled).name }
+        return installedFamilies[key]
     }
 
     static func isSystem(_ family: String) -> Bool {
         family == systemFamily || family == systemRoundedFamily || family == systemSerifFamily
     }
 
-    private static let installedFamilies: Set<String> = {
+    static func familyKey(_ family: String) -> String {
+        family.filter { !$0.isWhitespace }.lowercased()
+    }
+
+    /// The bundled families, in the manifest's order: name, scripts, tabular figures, variable axis and weights,
+    /// for a picker that marks what each font lacks.
+    public static var catalog: [ThemeFontFamily] { BundledFontCatalog.families }
+
+    /// The bundled family a theme names (case and spaces ignored), nil for a system face or an unknown name.
+    public static func bundledFamily(_ family: String) -> ThemeFontFamily? { bundledByKey[familyKey(family)] }
+
+    private static let bundledByKey: [String: ThemeFontFamily] =
+        Dictionary(BundledFontCatalog.families.map { (familyKey($0.family), $0) }, uniquingKeysWith: { first, _ in first })
+
+    /// The bundled font files' folder inside the package's resource bundle.
+    static var bundledFontsURL: URL? {
+        Bundle.module.url(forResource: "Fonts", withExtension: nil)?.appendingPathComponent("Bundled", isDirectory: true)
+    }
+
+    static let registry = BundledFontRegistry()
+
+    /// Installed families by key (fonts of the system or of the device). Bundled ones are looked up first, so this
+    /// list may be read before they are registered.
+    private static let installedFamilies: [String: String] = {
         #if canImport(UIKit)
-        return Set(UIFont.familyNames)
+        let names = UIFont.familyNames
         #elseif canImport(AppKit)
-        return Set(NSFontManager.shared.availableFontFamilies)
+        let names = NSFontManager.shared.availableFontFamilies
         #else
-        return []
+        let names: [String] = []
         #endif
+        return Dictionary(names.map { (familyKey($0), $0) }, uniquingKeysWith: { first, _ in first })
     }()
 
     /// The system design a family stands for, or the role's own default design when the family is not drawable.
@@ -111,8 +161,8 @@ public enum ThemeFonts {
         guard r != defaultRole(role) else {
             return .system(style, design: defaultDesign, weight: defaultWeight)
         }
-        if !isSystem(r.family), isInstalled(r.family) {
-            return Font.custom(r.family, size: baseSize(style), relativeTo: style).weight(r.weight.fontWeight)
+        if let family = resolvedFamily(r.family) {
+            return Font.custom(family, size: baseSize(style), relativeTo: style).weight(r.weight.fontWeight)
         }
         return .system(style, design: design(for: r.family, fallback: fallbackDesign(role)), weight: r.weight.fontWeight)
     }
@@ -123,8 +173,8 @@ public enum ThemeFonts {
         let r = self.role(role, in: theme.fonts)
         let isDefault = r == defaultRole(role)
         let family = isDefault ? defaultRole(role).family : r.family
-        if !isSystem(family), isInstalled(family) {
-            return Font.custom(family, fixedSize: size).weight(weight)
+        if let resolved = resolvedFamily(family) {
+            return Font.custom(resolved, fixedSize: size).weight(weight)
         }
         let design = isDefault ? defaultDesign : self.design(for: family, fallback: fallbackDesign(role))
         return .system(size: size, weight: weight, design: design)
@@ -135,5 +185,145 @@ public enum ThemeFonts {
     public static func figureWeight(size: CGFloat, theme: Theme = ThemeStore.active) -> ThemeFontWeight {
         let w = theme.fonts.figure.weight
         return size >= 40 ? w : size >= 24 ? w.stepped(1) : w.stepped(2)
+    }
+}
+
+/// A writing system a bundled font covers, as its manifest names it (measured from each font's character map).
+public enum ThemeFontScript: String, Hashable, Sendable, CaseIterable {
+    /// The basic Latin letters.
+    case latin
+    /// Latin Extended-A, which Polish, Czech or Turkish need beyond the basic letters.
+    case latinExtended = "latin-ext"
+    case cyrillic, greek, vietnamese
+
+    /// The scripts an app language needs, by its language code ("pl", "ru", "pt-BR"): Latin always, the extended
+    /// Latin letters for the languages that use them, Cyrillic, Greek or Vietnamese where the language is written so.
+    public static func required(forLanguage code: String) -> Set<ThemeFontScript> {
+        let language = code.lowercased().split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map(String.init) ?? ""
+        switch language {
+        case "ru", "uk", "be", "bg", "sr", "mk", "kk", "ky", "mn", "tg": return [.latin, .cyrillic]
+        case "el": return [.latin, .greek]
+        case "vi": return [.latin, .vietnamese]
+        case "pl", "cs", "sk", "sl", "hr", "bs", "hu", "ro", "tr", "lv", "lt", "et", "mt", "eo", "cy", "az":
+            return [.latin, .latinExtended]
+        default: return [.latin]
+        }
+    }
+}
+
+/// One font file of a bundled family; `weight` is nil for a variable file, which carries every weight of its range.
+public struct ThemeFontFile: Hashable, Sendable {
+    public let name: String
+    public let weight: Int?
+
+    public init(name: String, weight: Int?) {
+        self.name = name
+        self.weight = weight
+    }
+}
+
+/// A family bundled with the app, as `Resources/Fonts/Bundled/manifest.json` lists it.
+public struct ThemeFontFamily: Hashable, Sendable, Identifiable {
+    /// The name a theme writes, and the picker shows.
+    public let family: String
+    /// The family's folder under `Bundled`, beside its `OFL.txt`.
+    public let directory: String
+    public let files: [ThemeFontFile]
+    public let scripts: Set<ThemeFontScript>
+    /// Whether the font has tabular figures (the `tnum` feature), which the figure roles need so numbers keep
+    /// their width as they change.
+    public let tabularFigures: Bool
+    /// One file with a weight axis rather than one file per weight.
+    public let variable: Bool
+    public let weightMin: Int
+    public let weightMax: Int
+
+    public var id: String { family }
+
+    public init(family: String, directory: String, files: [ThemeFontFile], scripts: Set<ThemeFontScript>,
+                tabularFigures: Bool, variable: Bool, weightMin: Int, weightMax: Int) {
+        self.family = family
+        self.directory = directory
+        self.files = files
+        self.scripts = scripts
+        self.tabularFigures = tabularFigures
+        self.variable = variable
+        self.weightMin = weightMin
+        self.weightMax = weightMax
+    }
+
+    /// The named weights the family draws, 100 to 900: every step of a variable font's range, a static family's
+    /// files.
+    public var weights: [ThemeFontWeight] {
+        let numbers: [Int] = variable
+            ? Array(stride(from: max(100, weightMin + (100 - weightMin % 100) % 100), through: min(900, weightMax), by: 100))
+            : files.compactMap(\.weight).sorted()
+        return ThemeFontWeight.allCases.filter { numbers.contains($0.numeric) }
+    }
+
+    /// The scripts of `required` this family lacks (empty when it covers them all).
+    public func missingScripts(_ required: Set<ThemeFontScript>) -> Set<ThemeFontScript> { required.subtracting(scripts) }
+
+    /// Whether the family covers every script an app language needs.
+    public func supports(language code: String) -> Bool { missingScripts(ThemeFontScript.required(forLanguage: code)).isEmpty }
+}
+
+/// Registers bundled families with CoreText, each once, under one lock (a family takes a few milliseconds).
+final class BundledFontRegistry: @unchecked Sendable {
+    struct Result {
+        /// The name CoreText draws the family under; nil when no file of it registered.
+        let name: String?
+        let failed: [String]
+    }
+
+    private let lock = NSLock()
+    private var done: [String: Result] = [:]
+    private var backgroundStarted = false
+
+    /// True the first time only.
+    func startBackgroundOnce() -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        if backgroundStarted { return false }
+        backgroundStarted = true
+        return true
+    }
+
+    func register(_ family: ThemeFontFamily) -> Result {
+        lock.lock()
+        defer { lock.unlock() }
+        if let result = done[family.family] { return result }
+        let result = Self.registerFiles(of: family)
+        done[family.family] = result
+        return result
+    }
+
+    private static func registerFiles(of family: ThemeFontFamily) -> Result {
+        #if canImport(CoreText)
+        guard let root = ThemeFonts.bundledFontsURL else { return Result(name: nil, failed: family.files.map(\.name)) }
+        var name: String?
+        var failed: [String] = []
+        for file in family.files {
+            let url = root.appendingPathComponent(family.directory, isDirectory: true)
+                .appendingPathComponent(file.name, isDirectory: false) as CFURL
+            var error: Unmanaged<CFError>?
+            let registered = CTFontManagerRegisterFontsForURL(url, .process, &error)
+            // Registered earlier in this process (another bundle loading the same file): drawable all the same.
+            let already = error.map { CFErrorGetCode($0.takeRetainedValue()) == CTFontManagerError.alreadyRegistered.rawValue } ?? false
+            guard registered || already else {
+                failed.append("\(family.directory)/\(file.name)")
+                continue
+            }
+            if name == nil {
+                let descriptors = CTFontManagerCreateFontDescriptorsFromURL(url) as? [CTFontDescriptor] ?? []
+                name = descriptors.lazy
+                    .compactMap { CTFontDescriptorCopyAttribute($0, kCTFontFamilyNameAttribute) as? String }
+                    .first ?? family.family
+            }
+        }
+        return Result(name: name, failed: failed)
+        #else
+        return Result(name: nil, failed: family.files.map(\.name))
+        #endif
     }
 }
