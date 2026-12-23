@@ -3411,6 +3411,248 @@
         }
       },
       "extractionState" : "manual"
+    },
+    "More Effort than before." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr Belastung als davor."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Less Effort than before." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weniger Belastung als davor."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "About as much Effort as before." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwa so viel Belastung wie davor."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Your Effort rose over this time." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Belastung ist in dieser Zeit gestiegen."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Your Effort fell over this time." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Belastung ist in dieser Zeit gesunken."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Your Effort went neither clearly up nor down." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Belastung ging weder klar nach oben noch nach unten."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Your Charge is where it usually is." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Erholung ist so wie sonst."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Your Charge is lower than usual." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Erholung ist niedriger als sonst."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Your Charge is higher than usual." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Erholung ist höher als sonst."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Your Charge rose over this time." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Erholung ist in dieser Zeit gestiegen."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Your Charge fell over this time." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Erholung ist in dieser Zeit gesunken."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Your Charge went neither clearly up nor down." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Erholung ging weder klar nach oben noch nach unten."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Days with a Charge in the last three months: %lld. From %lld on, this page also says what is usual for you. Until then it shows what is there." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tage mit Erholung in den letzten drei Monaten: %lld. Ab %lld sagt diese Seite auch, was für dich üblich ist. Bis dahin zeigt sie, was da ist."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "After ten hard days, your Charge on the mornings after them stands here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach zehn harten Tagen steht hier deine Erholung an den Morgen danach."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "The morning after your hardest days your Charge averaged %@, after the other days %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am Morgen nach deinen härtesten Tagen lag deine Erholung im Schnitt bei %@, nach den anderen Tagen bei %@."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Effort higher" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belastung höher"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Charge higher" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erholung höher"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "One bar per week: how far Effort and Charge stood apart, each measured against your own last 90 days." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Balken pro Woche: wie weit Belastung und Erholung auseinanderlagen, beide gemessen an deinen eigenen letzten 90 Tagen."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "In this chart Effort runs from 0 to 100, like the other two." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In diesem Diagramm geht Belastung von 0 bis 100, wie die anderen beiden."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Today is not over yet, so Effort and steps count up to yesterday." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der heutige Tag läuft noch, darum zählen Belastung und Schritte bis gestern."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Show Effort from the day before" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belastung vom Vortag zeigen"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Once 28 days have a Charge, your weekly balance shows here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobald 28 Tage einen Erholungswert haben, zeigt sich hier deine Bilanz pro Woche."
+          }
+        }
+      },
+      "extractionState" : "manual"
     }
   },
   "version" : "1.0"

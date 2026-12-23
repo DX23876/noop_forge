@@ -4036,3 +4036,25 @@ Open: the ride is worked out for a flat course; a GPX file of the bike leg is no
 Unverified: neither app was built with it.
 
 Analysis migration required: no
+### 2026-12-23: The Trends page answers one question, how am I developing
+
+- **One model, three pages.** `TrendsPageRead` reads the stored values once, `TrendsPageModel` turns them into every
+  figure, sentence and spoken line, and the iPhone, the Mac and Android (`trends.page`) draw it. No score is recalculated.
+- **Three scores on one axis from 0 to 100**, not ranks. Ranks against the last 90 days stay in the arithmetic (what is
+  usual, the weekly balance) and are never drawn. A wearer who reads Effort from 0 to 21 is told so beside the chart.
+- **What changed means moved further than usual**: more than two spreads, against the stretch before or the average of the
+  year before, each move measured by how much earlier stretches of the same length differ. Two is a display choice, not a
+  finding. Nothing moved is an answer and is said. The advice sentences of the old rows are gone, because they claimed causes.
+- **Under 28 days with a Charge** the page shows what is there and says from when on it can speak of usual.
+- **Changed from the October plan**: no pager for periods (the weeks and "Jump to date" cover it); from ranges over 90
+  days the headline names a direction, because a long range compared with a part of itself always reads as usual; the
+  stored sleep consistency stands in for a spread of bedtimes; ill comes only from the journal; a gap is three days or
+  more; the week rings stay; the marks in the chart are not a setting.
+- **The unfinished day is not judged.** Strain and steps grow until midnight, so their averages, comparisons, balance and
+  weekdays end with yesterday, over stretches as long as the others. The chart still shows today's point and the page
+  says so once. Stress stays: it comes from the night and is written once.
+- **Every measure opens its own page**, on Android too, there and from Today's "What changed".
+
+Unverified: the three apps were not built with it here, and nothing was seen on a phone.
+
+Analysis migration required: no

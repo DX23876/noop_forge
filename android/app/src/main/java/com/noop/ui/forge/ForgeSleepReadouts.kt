@@ -389,7 +389,7 @@ private fun BedtimeWeekBars(b: CoreSleepReadouts.Bedtime) {
  * A monotone cubic through [points] (Fritsch and Carlson), as Swift Charts draws `.monotone`: smooth, and never above or
  * below its neighbours between two nights.
  */
-private fun monotonePath(points: List<Offset>): Path {
+internal fun monotonePath(points: List<Offset>): Path {
     val path = Path()
     if (points.isEmpty()) return path
     path.moveTo(points[0].x, points[0].y)

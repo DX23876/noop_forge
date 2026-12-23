@@ -15,14 +15,12 @@ extension CoreCall {
         func double(_ k: String, _ fallback: Double) -> Double { (args[k] as? NSNumber)?.doubleValue ?? fallback }
         func ok(_ done: Bool) -> String { done ? #"{"ok":true}"# : #"{"ok":false}"# }
         switch op {
+        case "trends.page":
+            // The Trends page for one range (`TrendsPageModel`): figures, sentences and spoken lines, read once.
+            return CoreRead.json(await CoreTrendsPage.page(reader: reader, args: args))
         case "trends.wearCalendar":
             // The Trends calendar's worn view (`WearCalendar`), at least a year back or the span asked for.
             return CoreRead.json(await CoreWearCalendar.read(reader: reader, span: int("span", 365), now: Date()))
-        case "trends.importEnd":
-            // The first day each score is calculated here after an imported WHOOP history (`ImportedHistoryEnd`),
-            // by the series' name; `{}` when there is no line to draw.
-            let ends = await ImportedHistoryEnd.read(reader: reader, to: StoreReader.localDayKey(Date()))
-            return CoreRead.json(Dictionary(uniqueKeysWithValues: ends.map { ($0.key.rawValue, $0.value) }))
         case "trends.changeSummary":
             // Trends' "What changed" (`CoreTrendsChange`): the measures, their verdicts and order, the lead and
             // the headline the iPhone shows, from the store, for a span in days.

@@ -2547,7 +2547,6 @@
     <string name="forge_blood_oxygen">SpO₂</string>
     <string name="forge_breathing">Respiración</string>
     <string name="forge_sleep">Sueño</string>
-    <string name="forge_steps">Pasos</string>
     <string name="forge_no_data">Aún no hay datos</string>
     <string name="forge_previous_day">Día anterior</string>
     <string name="forge_next_day">Día siguiente</string>
@@ -4446,22 +4445,6 @@
     <string name="forge_tr_hrv">Variabilidad de la frecuencia cardíaca</string>
     <string name="forge_tr_rhr">Frecuencia cardíaca en reposo</string>
     <string name="forge_tr_trend">Tendencia</string>
-    <string name="forge_tr_no_change">Sin cambios reales. Estable está bien si el nivel es el que quieres.</string>
-    <string name="forge_tr_steady_word">estable</string>
-    <string name="forge_tr_worse">peor</string>
-    <string name="forge_tr_better">mejor</string>
-    <string name="forge_tr_moved_most">%1$s es lo que más cambió.</string>
-    <string name="forge_tr_needs_attention">%1$s es lo que más atención necesita.</string>
-    <string name="forge_tr_improved_most">%1$s es lo que más mejoró.</string>
-    <string name="forge_tr_steady_title">Estable</string>
-    <string name="forge_tr_mixed">Panorama mixto</string>
-    <string name="forge_tr_tougher">Racha más dura</string>
-    <string name="forge_tr_strong">Buena racha</string>
-    <plurals name="forge_tr_compared">
-        <item quantity="one">Comparado con el %1$d día anterior</item>
-        <item quantity="many">Comparado con los %1$d días anteriores</item>
-        <item quantity="other">Comparado con los %1$d días anteriores</item>
-    </plurals>
     <string name="forge_tr_changed">Qué cambió</string>
     <string name="forge_tr_training_history">Historial de entrenamiento</string>
     <string name="forge_tr_training_history_sub">Fuerza, cardio y carga de sesión a lo largo de meses y años</string>

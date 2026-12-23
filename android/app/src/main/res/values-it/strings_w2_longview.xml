@@ -5,7 +5,6 @@
     <!-- Trends ranges -->
     <string name="forge_lv_2y_short">2 anni</string>
     <string name="forge_lv_last_2_years">Ultimi 2 anni</string>
-    <string name="forge_lv_monthly_averages">Medie mensili</string>
     <!-- Jump to a date -->
     <string name="forge_lv_jump">Vai a una data</string>
     <string name="forge_lv_today">Oggi</string>

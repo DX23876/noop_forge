@@ -2476,7 +2476,6 @@
     <string name="forge_blood_oxygen">SpO₂</string>
     <string name="forge_breathing">Дыхание</string>
     <string name="forge_sleep">Сон</string>
-    <string name="forge_steps">Шаги</string>
     <string name="forge_no_data">Пока нет данных</string>
     <string name="forge_previous_day">Предыдущий день</string>
     <string name="forge_next_day">Следующий день</string>
@@ -4387,23 +4386,6 @@
     <string name="forge_tr_hrv">Вариабельность сердечного ритма</string>
     <string name="forge_tr_rhr">Пульс в покое</string>
     <string name="forge_tr_trend">Тренд</string>
-    <string name="forge_tr_no_change">Существенных изменений нет. Стабильность хороша, если уровень вас устраивает.</string>
-    <string name="forge_tr_steady_word">стабильно</string>
-    <string name="forge_tr_worse">хуже</string>
-    <string name="forge_tr_better">лучше</string>
-    <string name="forge_tr_moved_most">%1$s изменилось сильнее всего.</string>
-    <string name="forge_tr_needs_attention">%1$s требует больше всего внимания.</string>
-    <string name="forge_tr_improved_most">%1$s улучшилось больше всего.</string>
-    <string name="forge_tr_steady_title">Стабильно</string>
-    <string name="forge_tr_mixed">Смешанная картина</string>
-    <string name="forge_tr_tougher">Более тяжёлый период</string>
-    <string name="forge_tr_strong">Сильный период</string>
-    <plurals name="forge_tr_compared">
-        <item quantity="one">По сравнению с %1$d днём до этого</item>
-        <item quantity="few">По сравнению с %1$d днями до этого</item>
-        <item quantity="many">По сравнению с %1$d днями до этого</item>
-        <item quantity="other">По сравнению с %1$d днями до этого</item>
-    </plurals>
     <string name="forge_tr_changed">Что изменилось</string>
     <string name="forge_tr_training_history">История тренировок</string>
     <string name="forge_tr_training_history_sub">Сила, кардио и нагрузка сессии за месяцы и годы</string>

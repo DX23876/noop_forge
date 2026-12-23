@@ -52,18 +52,23 @@ public enum DemoDataset {
 
     static func seed(store: WhoopStore, today: Date) async throws {
         let plan = build(today: today)
-        _ = try await store.upsertDailyMetrics(plan.daily, deviceId: deviceId)
+        // The days as they were lived: five without the strap, four ill, and a strap changed on the way.
+        let lastDay = dayKey(today)
+        let daily = DemoTrendsSeed.lived(plan.daily, today: lastDay)
+        let nights = DemoTrendsSeed.lived(plan.sleeps, today: lastDay)
+        _ = try await store.upsertDailyMetrics(daily, deviceId: deviceId)
         // The same days and nights under the computed owner too, as a strap NOOP scores itself keeps them. AgeLess
         // reads only NOOP's own scored days (`DailyAnalysis.healthspanDays`), so without these the demo's AgeLess
         // had no night at all and named every core measure as missing (seen in the simulator 2026-12-11).
-        _ = try await store.upsertDailyMetrics(plan.daily, deviceId: computedDeviceId)
-        _ = try await store.upsertSleepSessions(plan.sleeps, deviceId: computedDeviceId)
+        _ = try await store.upsertDailyMetrics(daily, deviceId: computedDeviceId)
+        _ = try await store.upsertSleepSessions(nights, deviceId: computedDeviceId)
         _ = try await store.upsertBodyWeights(plan.weights)
-        _ = try await store.upsertSleepSessions(plan.sleeps, deviceId: deviceId)
-        _ = try await store.upsertMetricSeries(plan.series, deviceId: deviceId)
-        _ = try await store.upsertMetricSeries(plan.computedSeries, deviceId: computedDeviceId)
+        _ = try await store.upsertSleepSessions(nights, deviceId: deviceId)
+        _ = try await store.upsertMetricSeries(DemoTrendsSeed.lived(plan.series, today: lastDay), deviceId: deviceId)
+        _ = try await store.upsertMetricSeries(DemoTrendsSeed.lived(plan.computedSeries, today: lastDay), deviceId: computedDeviceId)
         _ = try await store.upsertMetricSeries(plan.hydration, deviceId: "hydration")
         _ = try await store.upsertAppleDaily(plan.apple, deviceId: appleId)
+        await DemoTrendsSeed.seed(store: store, now: today)
         if !plan.whoopWorkouts.isEmpty { _ = try await store.upsertWorkouts(plan.whoopWorkouts, deviceId: deviceId) }
         if !plan.appleWorkouts.isEmpty { _ = try await store.upsertWorkouts(plan.appleWorkouts, deviceId: appleId) }
         if !plan.cycle.isEmpty { _ = try await store.upsertMetricSeries(plan.cycle, deviceId: CycleTrackingStore.sourceId) }

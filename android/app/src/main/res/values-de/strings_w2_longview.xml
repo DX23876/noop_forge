@@ -2,7 +2,6 @@
 <resources>
     <string name="forge_lv_2y_short">2 J.</string>
     <string name="forge_lv_last_2_years">Letzte 2 Jahre</string>
-    <string name="forge_lv_monthly_averages">Monatsdurchschnitte</string>
     <string name="forge_lv_jump">Zu Datum springen</string>
     <string name="forge_lv_today">Heute</string>
     <string name="forge_lv_nothing_recorded">An diesem Tag wurde nichts aufgezeichnet.</string>
