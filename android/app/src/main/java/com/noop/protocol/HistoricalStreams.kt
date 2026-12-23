@@ -230,7 +230,7 @@ private val WHOOP4_SPO2_STATUS_BYTES = setOf(
  * Swift `if !r.ok || r.crcOK == false { continue }` + unmapped-layout guard.
  *
  * Keys emitted (only when present in the frame): `hist_version`, `unix`, `heart_rate`, `rr_count`,
- * `rr_intervals` (List<Int>), `spo2_red`, `spo2_ir`, `skin_temp_raw`, `resp_rate_raw`, `gravity_x`,
+ * `rr_intervals` (List<Int>), `rr_as_read` (List<Int>, a v24 record with a stand-in), `spo2_red`, `spo2_ir`, `skin_temp_raw`, `resp_rate_raw`, `gravity_x`,
  * `gravity_y`, `gravity_z`. These match the keys [extractHistoricalStreams] reads.
  */
 fun decodeHistorical(frame: ByteArray, family: DeviceFamily = DeviceFamily.WHOOP4): Map<String, Any?>? {
@@ -309,12 +309,20 @@ fun decodeHistorical(frame: ByteArray, family: DeviceFamily = DeviceFamily.WHOOP
     out["rr_count"] = rrn
 
     // Up to 4 R-R intervals (u16, ms). Drop 0 ms placeholders, matching PostHooks (`v != 0`).
+    // `rr_intervals` holds beats: a v24 stand-in ([Whoop4RrStandIn]) is left out, and a record that carries one
+    // keeps the whole list as the strap wrote it under `rr_as_read`. Version 24 only, never the fallback.
     val rrVals = ArrayList<Int>()
+    val rrAsRead = ArrayList<Int>()
+    val standInFlag = if (version == 24 && !usingFallback) frame.histU8(Whoop4RrStandIn.FLAG_OFFSET, limit) else null
     for (i in 0 until minOf(rrn, 4)) {
         val v = frame.histU16(layout.rrFirstOff + i * 2, limit)
-        if (v != null && v != 0) rrVals.add(v)
+        if (v != null && v != 0) {
+            rrAsRead.add(v)
+            if (!Whoop4RrStandIn.isStandIn(v, standInFlag)) rrVals.add(v)
+        }
     }
     out["rr_intervals"] = rrVals
+    if (rrAsRead.size != rrVals.size) out["rr_as_read"] = rrAsRead
 
     // Full DSP block (V24/V12 only). Each read is guarded; absent fields are simply not emitted.
     layout.spo2RedOff?.let { off -> frame.histU16(off, limit)?.let { out["spo2_red"] = it } }

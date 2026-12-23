@@ -484,18 +484,27 @@ func registerPostHooks() {
             }
             fb.add(fld.off, fld.len, fld.name, fld.cat, value: value, note: fld.note)
         }
+        // `rr_intervals` holds beats. A v24 stand-in (`Whoop4RRStandIn`: exactly 333, 500 or 2400 ms while bit 0
+        // of @32 is set) stays in the decode as its `rr[i]` entry and, when a record carries one, the whole list as
+        // the strap wrote it stays under `rr_as_read`. Version 24 only, never the fallback.
         var rrVals: [Int] = []
+        var rrAsRead: [Int] = []
+        let standInFlag = version == 24 && !usingFallback ? u8(frame, Whoop4RRStandIn.flagOffset, limit) : nil
         if let rrFirst = entry.rrFirstOff {
             let rrn = fb.parsed["rr_count"]?.intValue ?? 0
             for i in 0..<min(rrn, 4) {
                 let o = rrFirst + i * 2
                 if let v = u16(frame, o, limit), v != 0 {
-                    fb.add(o, 2, "rr[\(i)]", "rr", value: .int(v), note: "ms")
-                    rrVals.append(v)
+                    let standIn = Whoop4RRStandIn.isStandIn(rrMs: v, flagByte: standInFlag)
+                    fb.add(o, 2, "rr[\(i)]", "rr", value: .int(v),
+                           note: standIn ? "ms, a stand-in and not a beat (@32 bit 0)" : "ms")
+                    rrAsRead.append(v)
+                    if !standIn { rrVals.append(v) }
                 }
             }
         }
         fb.parsed["rr_intervals"] = .intArray(rrVals)
+        if rrAsRead.count != rrVals.count { fb.parsed["rr_as_read"] = .intArray(rrAsRead) }
 
         // WHOOP 4.0 v24 @86 (`spo2_candidate_86`) carries two kinds of output, and reading bits out of a
         // percent-like value would invent flags (97 = 0x61 would look like 0x01). On one WHOOP 4.0 (41.17.6.0,
