@@ -106,7 +106,8 @@ struct RacePageModel: Codable, Equatable {
 
 enum RacePage {
     static func photo(_ goal: StudioGoal) -> String {
-        goal.family == .cycling ? "goalPhoto_ride" : "studioPhoto_race"
+        if goal.multisport != nil { return "studioPhoto_quick" }
+        return goal.family == .cycling ? "goalPhoto_ride" : "studioPhoto_race"
     }
 
     /// `others` are the finishing times of the other strategies, for their difference.
@@ -126,6 +127,8 @@ enum RacePage {
             if !s.flat, route.hasElevation {
                 figures.append(.init(value: RaceUnits.height(route.ascentM), label: String(localized: "Uphill")))
             }
+        } else if let m = s.multisport {
+            figures.append(.init(value: RaceUnits.distance(m.format.distanceM), label: String(localized: "Distance")))
         }
         return RacePageModel(goalId: goal.id, title: title, subtitle: subtitle, photo: photo(goal), figures: figures,
                              cards: cards(s, others: others, busy: weatherBusy), sheet: sheet(s, title: title),
@@ -145,15 +148,35 @@ enum RacePage {
             }
             return out
         }
-        guard let plan = s.plan else { return [] }
+        guard let b = s.basics else {
+            // A race of several sports shows the parts it knows while another still lacks its value.
+            return s.multisport.map { [missing($0), weather(s, busy: busy), MultisportCards.pacing($0), shoes(s)].compactMap { $0 } } ?? []
+        }
         let after = (s.daysLeft ?? 1) < 0
-        if after { return [recovery(s, plan), time(s, plan), course(s), shoes(s)].compactMap { $0 } }
+        if after { return [recovery(s, b), time(s, b), course(s), shoes(s)].compactMap { $0 } }
         let near = s.daysLeft.map { $0 <= 7 } ?? false
-        let calendar = [week(s, plan), day(s, plan)]
-        let body: [RaceCardModel?] = [course(s), pacing(s, plan, others: others), food(s, plan),
-                                      RaceCardModel(kind: .radar, title: ""), sheetCard(s)]
-        return ([time(s, plan), weather(s, busy: busy)] + (near ? calendar + body : body + calendar)
-            + [recovery(s, plan), shoes(s)]).compactMap { $0 }
+        let calendar = [week(s, b), day(s, b)]
+        let pace = s.plan.map { pacing(s, $0, others: others) } ?? s.multisport.map(MultisportCards.pacing)
+        // The radar reads swim, ride and run together; a duathlon has no swim.
+        let radar = s.multisport?.format.isTriathlon == false ? nil : RaceCardModel(kind: .radar, title: "")
+        let body: [RaceCardModel?] = [course(s), pace, food(s, b), radar, sheetCard(s)]
+        return ([time(s, b), weather(s, busy: busy)] + (near ? calendar + body : body + calendar)
+            + [recovery(s, b), shoes(s)]).compactMap { $0 }
+    }
+
+    /// What a race of several sports still needs, all of it at once.
+    private static func missing(_ m: MultisportRacePlan) -> RaceCardModel {
+        let all = m.missing.map { (id: $0.rawValue, symbol: MultisportCards.symbol($0), words: RaceText.missing($0)) }
+        var card = RaceCardModel(kind: .missing, title: all.first?.words.title ?? "", sub: all.first?.words.text)
+        if all.count > 1 {
+            card.title = String(localized: "Still missing for your time")
+            card.sub = nil
+            card.lines = all.map { RaceLine(id: $0.id, title: $0.words.title, detail: $0.words.text, symbol: $0.symbol) }
+        }
+        if m.missing.contains(where: { $0 != .bodyWeight }) {
+            card.actions = [RaceAction(kind: .setup, title: String(localized: "Enter it"), prominent: true, step: RaceSetupStep.you.rawValue)]
+        }
+        return card
     }
 
     private static func missing(_ p: RaceSnapshot.Problem) -> RaceCardModel {
@@ -171,8 +194,8 @@ enum RacePage {
 
     // MARK: Time
 
-    private static func time(_ s: RaceSnapshot, _ plan: EnduranceRacePlan) -> RaceCardModel {
-        let f = plan.course.finish
+    private static func time(_ s: RaceSnapshot, _ b: RaceBasics) -> RaceCardModel {
+        let f = b.finish
         var card = RaceCardModel(kind: .time, title: String(localized: "Your finishing time"), headline: RaceUnits.range(f))
         var values = [f.lowS, f.highS]
         if let t = s.ifToday { values.append(t.valueS) }
@@ -191,8 +214,13 @@ enum RacePage {
         card.sub = String(localized: "Estimate")
         var why: [String] = []
         if let form = s.form { why.append(RaceText.form(form)) }
-        why += plan.course.notes.compactMap(RaceText.note)
+        why += (s.plan?.course.notes ?? []).compactMap(RaceText.note)
         card.note = why.isEmpty ? nil : why.prefix(2).joined(separator: " ")
+        if let m = s.multisport {
+            card.lines = MultisportCards.times(m)
+            card.info = String(localized: "Worked out from your pace or power in each sport, for a flat course without wind. Heat counts on the run. It does not count training still to come.")
+            return card
+        }
         card.info = s.setup.known == nil && s.sport != .cycling
             ? String(localized: "Worked out from your fastest recorded runs, the course and the weather. It does not count training still to come. A recent race result makes it more exact.")
             : String(localized: "Worked out from the value you entered or trained, the course and the weather. It does not count training still to come.")
@@ -205,7 +233,8 @@ enum RacePage {
         guard let left = s.daysLeft, left >= 0 else { return nil }
         var card = RaceCardModel(kind: .weather, title: String(localized: "Weather on the day"))
         if s.sources.weatherConsent == nil {
-            card.sub = String(localized: "NOOP can read the forecast for your race and count heat and wind into your time.")
+            card.sub = s.multisport == nil ? String(localized: "NOOP can read the forecast for your race and count heat and wind into your time.")
+                                           : String(localized: "NOOP can read the forecast for your race and count the heat into your run.")
             card.info = consentInfo
             card.actions = [RaceAction(kind: .allowWeather, title: String(localized: "Turn weather on")),
                             RaceAction(kind: .denyWeather, title: String(localized: "Not now"))]
@@ -218,7 +247,8 @@ enum RacePage {
             return card
         }
         guard s.setup.lat != nil else {
-            card.sub = String(localized: "Where is the race? A GPX file tells it, or take the place where you train.")
+            card.sub = s.multisport == nil ? String(localized: "Where is the race? A GPX file tells it, or take the place where you train.")
+                                           : String(localized: "Where is the race? Take the place where you train if it is close by.")
             card.actions = [RaceAction(kind: .trainingPlace, title: String(localized: "Near where I train"))]
             return card
         }
@@ -229,7 +259,7 @@ enum RacePage {
             if !busy { card.actions = [RaceAction(kind: .fetchWeather, title: String(localized: "Try again"))] }
             return card
         }
-        let hours = min(w.hours.count, max(1, Int((s.plan?.course.finish.valueS ?? 7_200) / 3_600) + 1))
+        let hours = min(w.hours.count, max(1, Int((s.basics?.finish.valueS ?? 7_200) / 3_600) + 1))
         let during = w.hours.prefix(hours)
         let low = during.map(\.temperatureC).min() ?? first.temperatureC, high = during.map(\.temperatureC).max() ?? first.temperatureC
         if w.kind == .usual {
@@ -248,7 +278,7 @@ enum RacePage {
                                 value: RaceUnits.temperature(c.temperatureC), symbol: RaceText.symbol(c))
             }
         }
-        card.note = s.plan?.heat.flatMap(RaceText.heat)
+        card.note = s.basics?.heat.flatMap(RaceText.heat)
         card.source = RaceText.source
         return card
     }
@@ -353,9 +383,9 @@ enum RacePage {
 
     // MARK: Food
 
-    private static func food(_ s: RaceSnapshot, _ plan: EnduranceRacePlan) -> RaceCardModel {
+    private static func food(_ s: RaceSnapshot, _ b: RaceBasics) -> RaceCardModel {
         var card = RaceCardModel(kind: .food, title: String(localized: "Eating and drinking"))
-        guard let f = plan.fuel else {
+        guard let f = b.fuel else {
             card.sub = s.sources.weightKg == nil ? String(localized: "Log your weight once, then the amounts show here.")
                                                  : RaceText.food(.askDoctor)
             return card
@@ -389,8 +419,9 @@ enum RacePage {
                      value: "\(c.mg) mg", symbol: "cup.and.saucer.fill")
         }
         // What to take from one station to the next; without stations one leg says the same as the hour above.
-        if plan.legs.count > 1 {
-            lines += plan.legs.enumerated().map { i, l in
+        if let m = s.multisport { lines = MultisportCards.food(m) + lines }
+        if b.legs.count > 1 {
+            lines += b.legs.enumerated().map { i, l in
                 RaceLine(id: "leg\(i)", title: String(localized: "To \(RaceUnits.distance(l.toM))"), detail: RaceUnits.drink(Double(l.drinkMl)),
                          value: "\(l.carbsG) g", symbol: "mappin")
             }
@@ -412,11 +443,11 @@ enum RacePage {
 
     // MARK: Week, day, card
 
-    private static func week(_ s: RaceSnapshot, _ plan: EnduranceRacePlan) -> RaceCardModel {
+    private static func week(_ s: RaceSnapshot, _ b: RaceBasics) -> RaceCardModel {
         var card = RaceCardModel(kind: .week, title: String(localized: "Race week"))
         card.shown = s.daysLeft.map { $0 <= 7 } == true ? 20 : 4
         let left = s.daysLeft
-        card.lines = plan.week.sorted { $0.daysBefore > $1.daysBefore }.enumerated().map { i, x in
+        card.lines = b.week.sorted { $0.daysBefore > $1.daysBefore }.enumerated().map { i, x in
             let w = RaceText.week(x.kind)
             let day = s.goal.dueDay.map { StudioDay.add($0, -x.daysBefore) }
             return RaceLine(id: "w\(i)", title: w.text, detail: day.map { StudioDateText.weekday($0) + " " + StudioDateText.dayOfMonth($0) }
@@ -426,19 +457,19 @@ enum RacePage {
         return card
     }
 
-    private static func day(_ s: RaceSnapshot, _ plan: EnduranceRacePlan) -> RaceCardModel {
+    private static func day(_ s: RaceSnapshot, _ b: RaceBasics) -> RaceCardModel {
         var card = RaceCardModel(kind: .day, title: String(localized: "Race day"))
-        guard !plan.day.isEmpty else {
+        guard !b.day.isEmpty else {
             card.sub = String(localized: "With the start time, NOOP lays out the morning for you.")
             card.actions = [RaceAction(kind: .setup, title: String(localized: "Set the start time"), step: RaceSetupStep.day.rawValue)]
             return card
         }
         card.shown = s.daysLeft.map { $0 <= 1 } == true ? 20 : 4
-        card.lines = plan.day.enumerated().map { i, x in
+        card.lines = b.day.enumerated().map { i, x in
             let w = RaceText.day(x.kind)
             return RaceLine(id: "d\(i)", title: w.text, value: RaceUnits.timeOfDay(x.minute), symbol: w.symbol, current: x.kind == .start)
         }
-        if case .rises(_, let set)? = s.sun, let start = s.setup.startMinute, let f = plan.day.last(where: { $0.kind == .finish }),
+        if case .rises(_, let set)? = s.sun, let start = s.setup.startMinute, let f = b.day.last(where: { $0.kind == .finish }),
            Double(start) < set, Double(start) + Double(f.offset) > set {
             card.note = String(localized: "The sun sets at \(RaceUnits.timeOfDay(Int(set))). Take a lamp.")
         }
@@ -450,11 +481,16 @@ enum RacePage {
         var card = RaceCardModel(kind: .sheet, title: ride ? String(localized: "Handlebar card") : String(localized: "Run card"))
         card.sub = ride ? String(localized: "Every section with its power, as a narrow strip for your handlebar.")
                         : String(localized: "Your times on one small page, to print or keep on your phone.")
+        if s.multisport != nil {
+            card.title = String(localized: "Race card")
+            card.sub = String(localized: "Every part with its target, the clock and what to eat, on one small page.")
+        }
         card.actions = [RaceAction(kind: .share, title: String(localized: "Share as PDF"))]
         return card
     }
 
     static func sheet(_ s: RaceSnapshot, title: String) -> RaceSheetModel? {
+        if let m = s.multisport { return MultisportCards.sheet(m, title: title) }
         guard let plan = s.plan, let route = s.route else { return nil }
         let ride = s.sport == .cycling, c = plan.course
         var rows: [RaceSheetModel.Row]
@@ -496,8 +532,8 @@ enum RacePage {
 
     // MARK: Recovery and shoes
 
-    private static func recovery(_ s: RaceSnapshot, _ plan: EnduranceRacePlan) -> RaceCardModel {
-        let r = plan.recovery
+    private static func recovery(_ s: RaceSnapshot, _ b: RaceBasics) -> RaceCardModel {
+        let r = b.recovery
         var card = RaceCardModel(kind: .recovery, title: String(localized: "After the race"))
         let after = (s.daysLeft ?? 1) < 0
         if after, let p = s.recovery {
@@ -520,7 +556,7 @@ enum RacePage {
     }
 
     private static func shoes(_ s: RaceSnapshot) -> RaceCardModel? {
-        guard s.sport != .cycling, s.sport != nil else { return nil }
+        guard s.multisport != nil || (s.sport != .cycling && s.sport != nil) else { return nil }
         var card = RaceCardModel(kind: .shoes, title: String(localized: "Race shoes"))
         let pairs = s.sources.shoes.filter { !$0.retired }
         guard let pair = pairs.first(where: { $0.id == s.setup.shoeId }) ?? pairs.first(where: { $0.everydaySince != nil }) ?? pairs.first else {
@@ -531,12 +567,119 @@ enum RacePage {
         let used = s.sources.shoeMetres[pair.id] ?? pair.startM
         card.headline = pair.name
         card.sub = RaceUnits.distance(used)
-        let raceM = s.route?.lengthM ?? 0
+        let raceM = s.multisport?.legs.filter { $0.family == .running }.reduce(0) { $0 + $1.distanceM } ?? s.route?.lengthM ?? 0
         let ready = ShoeMileage.readyForRace(usedM: used, plannedBeforeM: 0, raceM: raceM, kind: pair.kind)
         if ready { card.note = String(localized: "Worn in and good for the race.") }
         else if used < ShoeMileage.wornInM { card.note = String(localized: "Run at least \(RaceUnits.distance(ShoeMileage.wornInM)) in them before the race.") }
         else { card.note = String(localized: "They would be worn out by the finish. Think about a fresh pair, worn in before.") }
         card.actions = [RaceAction(kind: .shoes, title: String(localized: "Your shoes"))]
         return card
+    }
+}
+
+// MARK: - Triathlon and duathlon
+
+/// The parts of the race page only a race of several sports has: `MultisportRacePlan` in words.
+private enum MultisportCards {
+    static func title(_ leg: MultisportRacePlan.Leg) -> String {
+        "\(StudioKind.name(leg.family)), \(RaceUnits.distance(leg.distanceM))"
+    }
+
+    /// The change after part `i`, named by where it leads.
+    static func change(_ m: MultisportRacePlan, after i: Int) -> String {
+        m.legs.indices.contains(i + 1) && m.legs[i + 1].family == .cycling ? String(localized: "Change to the bike")
+                                                                           : String(localized: "Change to the run")
+    }
+
+    static let changeSymbol = "arrow.left.arrow.right"
+
+    static func symbol(_ m: MultisportRacePlan.Missing) -> String {
+        switch m {
+        case .swimThreshold: return StudioKind.symbol(.swimming)
+        case .rideThreshold: return StudioKind.symbol(.cycling)
+        case .runThreshold: return StudioKind.symbol(.running)
+        case .bodyWeight: return "scalemass"
+        }
+    }
+
+    /// One row for each part and each change, in the order of the race.
+    static func times(_ m: MultisportRacePlan) -> [RaceLine] {
+        var out: [RaceLine] = []
+        for (i, leg) in m.legs.enumerated() {
+            out.append(RaceLine(id: "part\(i)", title: title(leg), detail: leg.time.map(RaceUnits.range),
+                                value: leg.time.map { RaceUnits.short($0.valueS) }, symbol: StudioKind.symbol(leg.family)))
+            guard i < m.changes.count else { continue }
+            out.append(RaceLine(id: "change\(i)", title: change(m, after: i), detail: RaceUnits.range(m.changes[i]),
+                                value: RaceUnits.short(m.changes[i].valueS), symbol: changeSymbol))
+        }
+        return out
+    }
+
+    /// What to hold: watts on the bike, a pace in the water and on foot; how it feels while the value is unknown.
+    static func target(_ leg: MultisportRacePlan.Leg) -> String {
+        if let w = leg.watts { return String(localized: "\(w.lowerBound) to \(w.upperBound) W") }
+        guard let p = leg.pace else { return StudioKind.effortWord(leg.effort) }
+        if leg.family == .swimming {
+            return String(localized: "\(RaceUnits.clock(Double(p.lowerBound))) to \(RaceUnits.clock(Double(p.upperBound)))") + " /100 m"
+        }
+        return RaceUnits.pace(Double(p.lowerBound + p.upperBound) / 2)
+    }
+
+    static func pacing(_ m: MultisportRacePlan) -> RaceCardModel {
+        var card = RaceCardModel(kind: .pacing, title: String(localized: "How to pace it"))
+        card.sub = String(localized: "Each part a little calmer than you could do it alone, so the next one still works.")
+        card.lines = m.legs.enumerated().map { i, leg in
+            var line = RaceLine(id: "pace\(i)", title: title(leg), value: target(leg), symbol: StudioKind.symbol(leg.family))
+            switch leg.family {
+            case .cycling:
+                line.detail = leg.thresholdShare.map { String(localized: "Race effort on the bike: \(Int(($0 * 100).rounded())) % of your threshold power") }
+            case .running where i == 0:
+                line.detail = String(localized: "Held back a little for what follows")
+            case .running:
+                line.detail = leg.slowerAfterRide.map { String(localized: "About \(Int(($0.value * 100).rounded())) % slower than without the ride") }
+            default:
+                line.detail = String(localized: "Find a calm rhythm, do not chase the first group")
+            }
+            return line
+        }
+        card.info = String(localized: "The ride stays below what you could hold for its length, so your legs still run afterwards. The first minutes on foot feel heavy for almost everyone.")
+        return card
+    }
+
+    /// What goes in on each part. The water has none.
+    static func food(_ m: MultisportRacePlan) -> [RaceLine] {
+        m.legs.enumerated().compactMap { i, leg in
+            guard leg.family != .swimming, let carbs = leg.carbsG, let drink = leg.drinkMl, carbs + drink > 0 else { return nil }
+            let title = leg.family == .cycling ? String(localized: "On the bike")
+                : (i == 0 ? String(localized: "On the first run") : String(localized: "On the run"))
+            return RaceLine(id: "eat\(i)", title: title, detail: carbs > 0 ? String(localized: "Carbohydrate, with \(RaceUnits.drink(Double(drink))) to drink") : nil,
+                            value: carbs > 0 ? "\(carbs) g" : RaceUnits.drink(Double(drink)), symbol: StudioKind.symbol(leg.family))
+        }
+    }
+
+    /// The race on one small page: each part and change with its target, the race clock at its end and the food.
+    static func sheet(_ m: MultisportRacePlan, title: String) -> RaceSheetModel? {
+        guard let finish = m.finish else { return nil }
+        var rows: [RaceSheetModel.Row] = [], clock = 0.0
+        for (i, leg) in m.legs.enumerated() {
+            clock += leg.time?.valueS ?? 0
+            var note: [String] = []
+            if let g = leg.carbsG, g > 0 { note.append("\(g) g") }
+            if let ml = leg.drinkMl, ml > 0 { note.append(RaceUnits.drink(Double(ml))) }
+            rows.append(.init(place: MultisportCards.title(leg), target: target(leg), clock: RaceUnits.clock(clock), note: note.joined(separator: ", ")))
+            guard i < m.changes.count else { continue }
+            clock += m.changes[i].valueS
+            rows.append(.init(place: change(m, after: i), target: RaceUnits.short(m.changes[i].valueS), clock: RaceUnits.clock(clock), note: ""))
+        }
+        var foot: [String] = []
+        if let f = m.fuel {
+            if f.carbsPerHour.upperBound > 0 {
+                foot.append(String(localized: "Eat \(f.carbsPerHour.lowerBound) to \(f.carbsPerHour.upperBound) g an hour"))
+            }
+            foot.append(String(localized: "Drink \(RaceUnits.drink(f.drinkMlPerHour)) an hour"))
+        }
+        return RaceSheetModel(title: title, subtitle: RaceUnits.range(finish),
+                              columns: [String(localized: "Part"), String(localized: "Target"), String(localized: "Clock"), ""],
+                              rows: rows, foot: foot, strip: false)
     }
 }

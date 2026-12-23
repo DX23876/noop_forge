@@ -35,6 +35,14 @@ public struct RaceSetup: Codable, Equatable, Hashable, Sendable {
     public var usedToCaffeine: Bool
     public var travelMinutes: Int
     public var shoeId: String?
+    /// Triathlon and duathlon: seconds in the changing area after the first and the second part, nil for the usual time.
+    public var firstChangeS: Int?
+    public var secondChangeS: Int?
+    /// The swim is in a pool instead of open water.
+    public var poolSwim = false
+    public var wetsuit = false
+    /// Seconds per 100 m the wearer can swim for about half an hour, for the time before a pool session has shown it.
+    public var swimPace100S: Int?
 
     public init(courseId: String? = nil, lat: Double? = nil, lon: Double? = nil, startMinute: Int? = nil,
                 trail: Bool = false, strategy: PaceStrategy = .steady, shape: SplitShape = .even,
@@ -65,6 +73,9 @@ public struct RaceSetup: Codable, Equatable, Hashable, Sendable {
                   usedToHeat: read(.usedToHeat) ?? false, trainedCarbs: read(.trainedCarbs),
                   usedToCaffeine: read(.usedToCaffeine) ?? false, travelMinutes: read(.travelMinutes) ?? 0,
                   shoeId: read(.shoeId))
+        firstChangeS = read(.firstChangeS); secondChangeS = read(.secondChangeS)
+        poolSwim = read(.poolSwim) ?? false; wetsuit = read(.wetsuit) ?? false
+        swimPace100S = read(.swimPace100S)
     }
 
     /// The sport the course model reads for a race of this family; nil for a sport it has no model of.
@@ -138,6 +149,34 @@ public struct StoredCourse: Codable, Equatable, Sendable {
 }
 
 // MARK: - The one race time
+
+extension MultisportRaceInput {
+    /// A goal's race of several sports with everything the wearer answered; nil for every other goal. A value learned
+    /// from training goes before a typed one, a race result named here before the speed from training.
+    public init?(goal: StudioGoal, profile: AthleteProfile, weightKg: Double?, fuel: FuelInput? = nil,
+                 weather: RaceWeather? = nil, safety: EnduranceSafety = EnduranceSafety()) {
+        guard goal.kind == .race, let format = goal.multisport?.format else { return nil }
+        let s = goal.race ?? RaceSetup()
+        self.init(format: format,
+                  swimThreshold: profile.criticalSwimSpeed ?? s.swimPace100S.flatMap(Self.stated),
+                  rideThreshold: profile.criticalPower,
+                  run: s.known.flatMap { $0.isUsable ? $0 : nil }
+                    ?? profile.criticalSpeed.map(EnduranceRace.widened).flatMap(RunReference.criticalSpeed),
+                  rider: weightKg.flatMap { $0 > 0 ? Rider(weightKg: $0, gearKg: s.gearKg, position: s.position, surface: s.surface) : nil },
+                  fuel: fuel, safety: safety)
+        self.weather = weather
+        usedToHeat = s.usedToHeat; poolSwim = s.poolSwim; wetsuit = s.wetsuit
+        changeS = [s.firstChangeS, s.secondChangeS]
+        startMinute = s.startMinute; travelMinutes = s.travelMinutes
+    }
+
+    /// A pace a person names is good to about one twentieth (assumption).
+    static func stated(_ secondsPer100: Int) -> StudioEstimate? {
+        guard (50...300).contains(secondsPer100) else { return nil }
+        let v = 100 / Double(secondsPer100)
+        return StudioEstimate(value: v, low: v * 0.95, high: v * 1.05, basis: .personal)
+    }
+}
 
 extension EnduranceRace {
     /// What is known about a runner or rider before a course is chosen.

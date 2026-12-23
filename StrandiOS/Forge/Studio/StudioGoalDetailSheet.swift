@@ -72,8 +72,7 @@ struct StudioGoalDetailSheet: View {
                     Text(String(localized: "Training race")).tag(Optional(StudioGoal.EventTier.c))
                 }
             }
-            // Course, start and food are asked of one sport; a race of several has no such page yet.
-            if let onRaceSetup, goal.multisport == nil {
+            if let onRaceSetup {
                 Section {
                     Button {
                         let goal = finished()
@@ -84,7 +83,9 @@ struct StudioGoalDetailSheet: View {
                         Label(String(localized: "Course, start and food"), systemImage: "map").frame(minHeight: 36)
                     }
                 } footer: {
-                    Text(String(localized: "Add your GPX file and see your finishing time right away. You can also do it later."))
+                    Text(goal.multisport == nil
+                         ? String(localized: "Add your GPX file and see your finishing time right away. You can also do it later.")
+                         : String(localized: "One value for each sport and you see your finishing time right away. You can also do it later."))
                 }
             }
             Section {

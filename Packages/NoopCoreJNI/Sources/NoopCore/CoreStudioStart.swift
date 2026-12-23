@@ -49,6 +49,7 @@ enum CoreStudioStart {
         case "studio.entry.demoPage":
             // `StudioDemoPageView` (DEBUG screenshots): the followed plan and what its pages need.
             if args["page"] as? String == "triathlon" { await studio.seedDemoTriathlon(repo: host) }
+            if args["page"] as? String == "triathlonRace" { await studio.seedDemoTriathlonRace(repo: host) }
             return CoreStudio.object(demoPage(studio: studio, host: host))
         default: return nil
         }

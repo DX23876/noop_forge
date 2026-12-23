@@ -22,4 +22,18 @@ final class RadarRaceGoalTests: XCTestCase {
         let next = try XCTUnwrap(RadarRace.next(in: stack, today: "2026-12-18"))
         XCTAssertEqual(try XCTUnwrap(next.weeksLeft), 2, accuracy: 0.001)
     }
+
+    func testATriathlonSharesItsTargetBetweenItsPartsAndADuathlonHasNoRadar() throws {
+        func goal(_ f: StudioMultisport.Format, _ target: Int?) -> StudioGoal {
+            StudioGoal(kind: .race, targetTimeS: target, multisport: StudioMultisport(format: f))
+        }
+        XCTAssertNil(RadarRace(goal: goal(.triOlympic, nil)))
+        XCTAssertNil(RadarRace(goal: goal(.duStandard, 9_000)))
+        let race = try XCTUnwrap(RadarRace(goal: goal(.triOlympic, 9_000)))
+        XCTAssertEqual(race.sport, .triathlon)
+        let parts = try [race.swim, race.bike, race.run].map { try XCTUnwrap($0) }
+        XCTAssertEqual(parts.reduce(0) { $0 + $1.seconds }, 9_000 - 5 * 60, accuracy: 60, "without the changes")
+        XCTAssertEqual(parts.map(\.distanceM), [1_500, 40_000, 10_000])
+        XCTAssertGreaterThan(parts[1].seconds, parts[2].seconds)
+    }
 }

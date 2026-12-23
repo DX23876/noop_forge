@@ -658,15 +658,15 @@ internal object StudioImportReader {
  * iOS `StudioDemoPage` (DEBUG only): the Intent string extra `demo_studio` (iOS `--demo-studio <page>`) opens one
  * Studio page over the Training tab once the followed plan has loaded, so a photo round needs no taps. Pages: plan,
  * audit, forecast, profile, guided, builder, completion (the screen after a guided session), strength (a strength
- * session's editor), triathlon (the plan of one, written when it is asked for), and of a plan with a race: race,
- * raceSetup, shoes, sweat and weather. Release builds never read the extra; it opens once per launch.
+ * session's editor), triathlon (the plan of one) and triathlonRace (the race page of one in nine days), both
+ * written when they are asked for, and of a plan with a race: race, raceSetup, shoes, sweat and weather. Release builds never read the extra; it opens once per launch.
  */
 object StudioDemoPage {
     const val EXTRA = "demo_studio"
     val pages = setOf("plan", "audit", "forecast", "profile", "guided", "builder", "completion", "strength",
-                      "triathlon", "race", "raceSetup", "shoes", "sweat", "weather")
+                      "triathlon", "triathlonRace", "race", "raceSetup", "shoes", "sweat", "weather")
     /** These pages need a race; the demo's is written when they are asked for. */
-    val racePages = setOf("race", "raceSetup", "shoes", "sweat", "weather")
+    val racePages = setOf("triathlonRace", "race", "raceSetup", "shoes", "sweat", "weather")
     private var opened = false
 
     /** The requested page, once per launch; null in a release build, without the extra or for an unknown name. */
@@ -686,7 +686,7 @@ fun StudioDemoPageView(page: String, onClose: () -> Unit, heartRate: () -> Int? 
     val context = LocalContext.current
     var race by remember { mutableStateOf<String?>(null) }
     val model by produceState<JSONObject?>(null) {
-        if (page in StudioDemoPage.racePages) race = com.noop.core.CoreRace.call(context, "demo")?.str("goalId")
+        if (page in StudioDemoPage.racePages) race = com.noop.core.CoreRace.call(context, "demo", JSONObject().put("page", page))?.str("goalId")
         value = withContext(Dispatchers.IO) { CoreStudio.call(context, "studio.entry.demoPage", JSONObject().put("page", page)) }
     }
     val m = model ?: return
@@ -721,7 +721,7 @@ fun StudioDemoPageView(page: String, onClose: () -> Unit, heartRate: () -> Int? 
             StudioSessionSheet(session, detailed = m.optBoolean("detailed"), onSave = {}, onRemove = {},
                                setup = plan.optJSONObject("setup"), onDismiss = onClose)
         }
-        "race" -> RacePageView(plan, race, onClose = onClose)
+        "race", "triathlonRace" -> RacePageView(plan, race, onClose = onClose)
         "raceSetup" -> race?.let { RaceSetupPage(JSONObject().put("plan", plan).put("goalId", it), onClose = onClose, onSaved = { onClose() }) }
         "shoes" -> RaceShoesPage(onClose)
         "sweat" -> RaceSweatPage(onClose)

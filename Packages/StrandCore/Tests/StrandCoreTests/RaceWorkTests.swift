@@ -258,4 +258,37 @@ final class RaceWorkTests: XCTestCase {
         XCTAssertEqual(setup.strategy, .steady)
         XCTAssertEqual(setup.startMinute, 480)
     }
+
+    // MARK: Several sports
+
+    private func several(_ f: StudioMultisport.Format, setup: RaceSetup? = nil) -> StudioGoal {
+        StudioGoal(id: "r", kind: .race, dueDay: "2027-03-08", multisport: StudioMultisport(format: f), race: setup)
+    }
+
+    func testATriathlonNamesWhatItLacksAndIsTimedOnceItIsKnown() {
+        let bare = RaceWork.snapshot(RaceSources(goal: several(.triOlympic), profile: profile(cs: nil), weightKg: nil, today: today))
+        XCTAssertNil(bare.problem)
+        XCTAssertEqual(bare.multisport?.missing, [.swimThreshold, .rideThreshold, .runThreshold])
+        XCTAssertNil(bare.basics)
+        XCTAssertNil(bare.plan, "never a run")
+
+        var setup = RaceSetup()
+        setup.swimPace100S = 110; setup.startMinute = 9 * 60
+        let sources = RaceSources(goal: several(.triOlympic, setup: setup), profile: profile(cp: 230), weightKg: 75, today: today)
+        let known = RaceWork.snapshot(sources)
+        XCTAssertEqual(known.multisport?.missing, [])
+        XCTAssertNotNil(known.basics?.fuel)
+        XCTAssertFalse(known.basics?.day.isEmpty ?? true)
+        XCTAssertNil(known.ifToday, "without weather today is the same as the day")
+        XCTAssertEqual(RaceWork.times([sources])["r"], known.multisport?.finish)
+        var stopped = sources
+        stopped.safety = EnduranceSafety(stop: true)
+        XCTAssertEqual(RaceWork.snapshot(stopped).problem, .stopped)
+    }
+
+    func testADuathlonNeedsNoSwim() {
+        let s = RaceWork.snapshot(RaceSources(goal: several(.duStandard), profile: profile(cp: 230), weightKg: 75, today: today))
+        XCTAssertEqual(s.multisport?.missing, [])
+        XCTAssertEqual(s.multisport?.legs.map(\.family), [.running, .cycling, .running])
+    }
 }

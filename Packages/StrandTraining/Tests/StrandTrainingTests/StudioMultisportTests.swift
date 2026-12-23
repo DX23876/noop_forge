@@ -374,4 +374,75 @@ final class StudioMultisportTests: XCTestCase {
         XCTAssertGreaterThan(warm.legs[2].time!.valueS, cool.legs[2].time!.valueS)
         XCTAssertGreaterThanOrEqual(warm.fuel!.drinkMlPerHour.upperBound, cool.fuel!.drinkMlPerHour.upperBound)
     }
+
+    func testTheWearersAnswersMoveOnlyWhatTheyAreAbout() throws {
+        let usual = try XCTUnwrap(MultisportRace.plan(Self.athlete))
+        var x = Self.athlete
+        x.changeS = [90, nil]
+        let quick = try XCTUnwrap(MultisportRace.plan(x))
+        XCTAssertEqual(quick.changes[0].valueS, 90)
+        XCTAssertEqual(quick.changes[1], usual.changes[1], "the other change keeps its usual time")
+        XCTAssertEqual(quick.legs[0].time, usual.legs[0].time)
+        XCTAssertEqual(usual.finish!.valueS - quick.finish!.valueS, usual.changes[0].valueS - 90, accuracy: 0.001)
+
+        x = Self.athlete; x.wetsuit = true
+        let suit = try XCTUnwrap(MultisportRace.plan(x)?.legs[0])
+        XCTAssertEqual(suit.time!.valueS / usual.legs[0].time!.valueS, 0.97, accuracy: 1e-6)
+        XCTAssertGreaterThanOrEqual(suit.time!.highS, usual.legs[0].time!.valueS, "it may also bring nothing")
+        x.poolSwim = true
+        let pool = try XCTUnwrap(MultisportRace.plan(x)?.legs[0])
+        XCTAssertEqual(pool.time!.valueS, usual.legs[0].time!.valueS, accuracy: 0.001, "no wetsuit in a pool")
+        XCTAssertLessThan(pool.time!.highS, usual.legs[0].time!.highS, "and no way around the buoys")
+    }
+
+    func testTheRunTakesTheHourItFallsInto() throws {
+        // Cool until the third hour, then hot: the Olympic run starts after about two hours.
+        let cool = RaceConditions(temperatureC: 12, dewPointC: 6), hot = RaceConditions(temperatureC: 33, dewPointC: 20)
+        var x = Self.athlete
+        x.weather = RaceWeather(kind: .forecast, hours: [cool, cool, hot, hot])
+        let late = try XCTUnwrap(MultisportRace.plan(x))
+        x.weather = RaceWeather(kind: .forecast, hours: [hot, cool, cool, cool])
+        let early = try XCTUnwrap(MultisportRace.plan(x))
+        XCTAssertGreaterThan(late.legs[2].time!.valueS, early.legs[2].time!.valueS * 1.02)
+        XCTAssertEqual(late.heat, early.heat, "eating and drinking go by the hottest hour")
+    }
+
+    func testTheDaysAroundTheRace() throws {
+        for f in Format.allCases {
+            var x = Self.athlete; x.format = f; x.startMinute = 9 * 60; x.travelMinutes = 30
+            let plan = try XCTUnwrap(MultisportRace.plan(x))
+            XCTAssertEqual(plan.week.filter { $0.kind == .practiseChanges }.map(\.daysBefore), [4], "\(f)")
+            XCTAssertEqual(plan.week.map(\.daysBefore), plan.week.map(\.daysBefore).sorted(by: >), "\(f)")
+            let place = try XCTUnwrap(plan.day.first { $0.kind == .setUpPlace }), leave = try XCTUnwrap(plan.day.first { $0.kind == .leave })
+            XCTAssertGreaterThanOrEqual(place.offset, leave.offset + 30, "there before the place is set up")
+            XCTAssertEqual(plan.day.map(\.offset), plan.day.map(\.offset).sorted())
+            XCTAssertNotNil(plan.basics)
+        }
+        func hardDay(_ f: Format) throws -> Int {
+            var x = Self.athlete; x.format = f
+            return try XCTUnwrap(MultisportRace.plan(x)).recovery.firstHardDay
+        }
+        let days = try [Format.triSprint, .triOlympic, .triHalf, .triFull].map(hardDay)
+        XCTAssertEqual(days, days.sorted())
+        XCTAssertGreaterThanOrEqual(days[3], RaceRecovery.after(sport: .running, seconds: 4 * 3_600).firstHardDay)
+    }
+
+    func testAGoalsAnswersReachTheRace() throws {
+        var profile = AthleteProfile(computedFor: Self.start)
+        profile.criticalPower = StudioEstimate(value: 230, basis: .personal)
+        var race = RaceSetup(known: RunReference(distanceM: 10_000, seconds: 2_880), position: .aeroBars)
+        race.swimPace100S = 100; race.firstChangeS = 120; race.wetsuit = true
+        let goal = StudioGoal(id: "t", kind: .race, multisport: StudioMultisport(format: .triOlympic), race: race)
+        let x = try XCTUnwrap(MultisportRaceInput(goal: goal, profile: profile, weightKg: 75))
+        XCTAssertEqual(x.swimThreshold?.value, 1)
+        XCTAssertEqual(x.rider?.position, .aeroBars)
+        XCTAssertNotNil(MultisportRace.plan(x)?.finish)
+        // A speed learned in the pool goes before the typed one.
+        profile.criticalSwimSpeed = StudioEstimate(value: 1.2, basis: .personal)
+        XCTAssertEqual(MultisportRaceInput(goal: goal, profile: profile, weightKg: 75)?.swimThreshold?.value, 1.2)
+        XCTAssertNil(MultisportRaceInput(goal: StudioGoal(id: "r", kind: .race, family: .running), profile: profile, weightKg: 75))
+        // The answers survive storing.
+        let back = try JSONDecoder().decode(StudioGoal.self, from: JSONEncoder().encode(goal))
+        XCTAssertEqual(back.race, race)
+    }
 }

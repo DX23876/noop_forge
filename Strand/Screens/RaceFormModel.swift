@@ -84,9 +84,14 @@ private extension RaceFormField {
 enum RaceSetupStep: Int, CaseIterable, Codable {
     case course, day, you, way, food
 
-    var title: String {
+    /// The steps of a goal's race. A race of several sports has no aid stations or ground to name here.
+    static func steps(_ goal: StudioGoal) -> [RaceSetupStep] {
+        goal.multisport == nil ? allCases : [.course, .day, .you, .food]
+    }
+
+    func title(_ goal: StudioGoal) -> String {
         switch self {
-        case .course: return String(localized: "The course")
+        case .course: return goal.multisport == nil ? String(localized: "The course") : String(localized: "The race")
         case .day: return String(localized: "Day and start")
         case .you: return String(localized: "You")
         case .way: return String(localized: "On the way")
@@ -113,7 +118,8 @@ struct RaceSetupDraft: Sendable {
     var setup: RaceSetup { get { goal.race ?? RaceSetup() } set { goal.race = newValue } }
 
     init(sources: RaceSources, measured: AthleteProfile, powerW: Int?, followed: Bool, step: RaceSetupStep = .course) {
-        self.sources = sources; self.measured = measured; self.powerW = powerW; self.followed = followed; self.step = step
+        self.sources = sources; self.measured = measured; self.powerW = powerW; self.followed = followed
+        self.step = RaceSetupStep.steps(sources.goal).contains(step) ? step : .course
         if goal.race == nil { goal.race = RaceSetup() }
     }
 
@@ -121,7 +127,8 @@ struct RaceSetupDraft: Sendable {
 
     mutating func go(_ by: Int) {
         error = nil
-        step = RaceSetupStep(rawValue: step.rawValue + by) ?? step
+        let next = at + by
+        if steps.indices.contains(next) { step = steps[next] }
     }
 
     /// Takes a read course in, or says why there is none.
@@ -131,19 +138,27 @@ struct RaceSetupDraft: Sendable {
         sources.course = course
     }
 
+    private var steps: [RaceSetupStep] { RaceSetupStep.steps(goal) }
+    private var at: Int { steps.firstIndex(of: step) ?? 0 }
+    private var format: StudioMultisport.Format? { goal.multisport?.format }
+
     // MARK: The rows
 
     func page() -> RaceFormPage {
         let s = RaceWork.snapshot(sources)
-        var page = RaceFormPage(title: step.title, lead: lead, sections: sections(s), preview: preview(s), step: step.rawValue,
-                                steps: RaceSetupStep.allCases.count,
-                                done: step == RaceSetupStep.allCases.last ? String(localized: "Done") : String(localized: "Next"))
+        var page = RaceFormPage(title: step.title(goal), lead: lead, sections: sections(s), preview: preview(s), step: at,
+                                steps: steps.count,
+                                done: at == steps.count - 1 ? String(localized: "Done") : String(localized: "Next"))
         page.error = error
         return page
     }
 
     private var lead: String {
         switch step {
+        case .course where format != nil:
+            return format?.isTriathlon == true ? String(localized: "Where you swim, and how long your two changes take.")
+                                               : String(localized: "How long your two changes take.")
+        case .you where format != nil: return String(localized: "One value for each sport. What your training has shown is already filled in.")
         case .course: return String(localized: "Your own GPX file makes the time and the pacing right for its hills.")
         case .day: return String(localized: "The start time decides heat, darkness and when you get up.")
         case .you: return ride ? String(localized: "What you can hold and how you sit on the bike.")
@@ -156,24 +171,73 @@ struct RaceSetupDraft: Sendable {
     private var ride: Bool { goal.family == .cycling }
 
     private func preview(_ s: RaceSnapshot) -> RaceFormPage.Preview {
-        if let f = s.plan?.course.finish {
+        if let f = s.basics?.finish {
             let hills = !s.flat && s.route?.hasElevation == true
             return .init(title: String(localized: "Your finishing time"), value: RaceUnits.range(f),
                          detail: hills ? String(localized: "with \(RaceUnits.height(s.route?.ascentM ?? 0)) uphill") : nil)
         }
-        let p = s.problem.map(RaceText.problem)
+        let p = s.problem.map(RaceText.problem) ?? s.multisport?.missing.first.map(RaceText.missing)
         return .init(title: String(localized: "Your finishing time"), value: "–", detail: p?.title)
     }
 
     private func sections(_ s: RaceSnapshot) -> [RaceFormSection] {
         switch step {
-        case .course: return courseSections(s)
+        case .course: return format.map(multisportSections) ?? courseSections(s)
         case .day: return daySections
+        case .you where format != nil: return youSections
         case .you: return ride ? rideSections : runSections
         case .way: return waySections(s)
         case .food: return foodSections
         }
     }
+
+    /// Where the swim is and how long the changes take: all a race of several sports asks about its course.
+    private func multisportSections(_ f: StudioMultisport.Format) -> [RaceFormSection] {
+        var out: [RaceFormSection] = []
+        if f.isTriathlon {
+            var swim: [RaceFormField] = [
+                .choice("poolSwim", String(localized: "Where you swim"), [("false", String(localized: "Open water")), ("true", String(localized: "Pool"))],
+                        setup.poolSwim ? "true" : "false", kind: .tiles),
+            ]
+            if !setup.poolSwim {
+                swim.append(.toggle("wetsuit", String(localized: "I will wear a wetsuit"), setup.wetsuit,
+                                    detail: String(localized: "It makes most swimmers a little faster. Your race decides on the day whether it is allowed.")))
+            }
+            out.append(RaceFormSection(id: "swim", fields: swim))
+        }
+        let usual = MultisportRace.usualChange(f)
+        func change(_ id: String, _ title: String, _ own: Int?, _ detail: String) -> RaceFormField {
+            let s = own.map(Double.init) ?? usual
+            return .stepper(id, title, RaceUnits.clock(s) + " min", s, Self.changeRange, by: 15, detail: detail)
+        }
+        out.append(RaceFormSection(id: "changes", title: String(localized: "Your changes"),
+                                   footer: String(localized: "It starts at what is usual for this distance. From the end of one part until you are moving again."), fields: [
+            change("change1", String(localized: "Change to the bike"), setup.firstChangeS, String(localized: "Shoes, helmet, number")),
+            change("change2", String(localized: "Change to the run"), setup.secondChangeS, String(localized: "Put the bike back, change shoes")),
+        ]))
+        return out
+    }
+
+    static let changeRange = 15.0...1_800
+
+    /// One value for each sport, the bicycle, and nothing about how to race it: the shares of a race of several sports
+    /// follow from its length.
+    private var youSections: [RaceFormSection] {
+        var out: [RaceFormSection] = []
+        if format?.isTriathlon == true {
+            let title = String(localized: "Swim pace for half an hour")
+            let field: RaceFormField = sources.profile.criticalSwimSpeed.map {
+                RaceFormField(id: "swimShown", kind: .button, title: title, detail: String(localized: "From your swims or your swim test"),
+                              value: Self.swimPace(Int((100 / max(0.1, $0.value)).rounded())))
+            } ?? .choice("swimPace", title, [("", String(localized: "Not sure"))] + Self.swimPaces.map { ("\($0)", Self.swimPace($0)) },
+                         setup.swimPace100S.map(String.init) ?? "")
+            out.append(RaceFormSection(id: "swimPace", fields: [field]))
+        }
+        return out + rideSections.filter { $0.id != "strategy" } + runSections.filter { $0.id == "known" }
+    }
+
+    static let swimPaces = Array(stride(from: 70, through: 240, by: 5))
+    static func swimPace(_ s: Int) -> String { RaceUnits.clock(Double(s)) + " /100 m" }
 
     private func courseSections(_ s: RaceSnapshot) -> [RaceFormSection] {
         var out: [RaceFormSection] = []
@@ -234,7 +298,8 @@ struct RaceSetupDraft: Sendable {
             place.append(RaceFormField(id: "placeTraining", kind: .button, title: String(localized: "Near where I train"), symbol: "location.fill"))
         }
         out.append(RaceFormSection(id: "place", title: String(localized: "Where it starts"),
-                                   footer: String(localized: "Rounded to about 10 km before it is stored. A GPX file sets it by itself."), fields: place))
+                                   footer: format != nil ? String(localized: "Rounded to about 10 km before it is stored.")
+                                       : String(localized: "Rounded to about 10 km before it is stored. A GPX file sets it by itself."), fields: place))
         out.append(RaceFormSection(id: "weather", footer: RacePage.consentInfo, fields: [
             .toggle("weather", String(localized: "Read the weather for this race"), sources.weatherConsent == true),
         ]))
@@ -244,11 +309,11 @@ struct RaceSetupDraft: Sendable {
 
     private var heightFields: [RaceFormField] {
         let unit = RaceUnits.imperial ? 304.8 : 100.0
-        return [
-            .stepper("lives", String(localized: "How high you live"), RaceUnits.height(setup.livesAtM), setup.livesAtM, 0...4_000, by: unit),
-            .toggle("heat", String(localized: "I have trained in the heat"), setup.usedToHeat,
-                    detail: String(localized: "On most days of the two weeks before the race.")),
-        ]
+        let heat = RaceFormField.toggle("heat", String(localized: "I have trained in the heat"), setup.usedToHeat,
+                                        detail: String(localized: "On most days of the two weeks before the race."))
+        // Without a course there is no height to compare with.
+        guard format == nil else { return [heat] }
+        return [.stepper("lives", String(localized: "How high you live"), RaceUnits.height(setup.livesAtM), setup.livesAtM, 0...4_000, by: unit), heat]
     }
 
     private var runSections: [RaceFormSection] {
@@ -388,9 +453,9 @@ struct RaceSetupDraft: Sendable {
         error = nil
         let on = value == "true", number = Double(value).flatMap { $0.isFinite ? $0 : nil }
         switch id {
-        case "distance": if let number, !followed { goal.distanceM = min(1_000_000, max(400, number)) }
+        case "distance": if let number, !followed, format == nil { goal.distanceM = min(1_000_000, max(400, number)) }
         case "family":
-            guard !followed, let f = PlannedDay.Family(rawValue: value), f != goal.family else { return }
+            guard !followed, format == nil, let f = PlannedDay.Family(rawValue: value), f != goal.family else { return }
             goal.family = f
             if f == .cycling { setup.trail = false; goal.distanceM = setup.courseId == nil ? 100_000 : goal.distanceM }
             else if setup.courseId == nil { goal.distanceM = 10_000 }
@@ -412,12 +477,19 @@ struct RaceSetupDraft: Sendable {
         case "position": if let p = RidePosition(rawValue: value) { setup.position = p }
         case "surface": if let s = RideSurface(rawValue: value) { setup.surface = s }
         case "gear": if let number { setup.gearKg = min(40, max(5, number)) }
+        case "poolSwim": setup.poolSwim = on; if on { setup.wetsuit = false }
+        case "wetsuit": setup.wetsuit = on
+        case "change1": if let number { setup.firstChangeS = Self.change(number) }
+        case "change2": if let number { setup.secondChangeS = Self.change(number) }
+        case "swimPace": setup.swimPace100S = Int(value)
         case "carbs": setup.trainedCarbs = number
         case "caffeine": setup.usedToCaffeine = on
         case "shoe": setup.shoeId = value.isEmpty ? nil : value
         default: applyStation(id, value, number)
         }
     }
+
+    private static func change(_ s: Double) -> Int { Int(min(changeRange.upperBound, max(changeRange.lowerBound, s)).rounded()) }
 
     private mutating func applyKnown(_ id: String, _ number: Double) {
         guard var k = setup.known else { return }

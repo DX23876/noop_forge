@@ -1596,6 +1596,14 @@ Code: `MultisportRace.plan`.
 | Amounts an hour | as `RaceFuel` | topic 20 | |
 | Nothing in the water, the upper amount on the ride, the lower on the run | | Annahme | |
 | Both changes together | 4, 5, 8, 15 min | Annahme | |
+| Width of a change the wearer names | −20 to +25 % | Annahme | |
+| Wetsuit in open water | 3 % faster, 0 to 5 % | belegt for the middle: 1500 m 3.2 %, 400 m 5.0 % faster in 14 swimmers | Cordain 1991, Quagliarotti 2021 (size uncertain) |
+| Pace a wearer names for half an hour in the water | ±5 % | Annahme | |
+| Weather | the hour each run falls into, nothing for swim and ride | topic 18 for the run, the rest Annahme | |
+| At the start | 90 min before, place set up 80 min before | Annahme | |
+| Both changes practised | once, 4 days before | Annahme | |
+| Days after the race | the longer of the running alone and the whole length as a ride | Annahme on topic 21 | |
+| Target time of a triathlon for the radar | shared by the planner's round paces | Annahme | |
 | Ride time | −2.5 to +5 % for wind and corners | Annahme | |
 | Range of the finishing time | the parts' ranges added as squares | Annahme that they miss independently | |
 
@@ -1604,6 +1612,7 @@ Code: `MultisportRace.plan`.
 - Andrade VFDS et al. 2023. *Eur J Sport Sci* 23:885-895. doi:10.1080/17461391.2022.2072772, PMID 35502595.
 - Banister EW et al. 1999. *Eur J Appl Physiol* 79:182-191. PMID 10029340.
 - Clemente-Suárez VJ, Ramos-Campo DJ 2019. *Int J Environ Res Public Health* 16:2807. PMID 31390818.
+- Cordain L, Kopriva R 1991. *Br J Sports Med* 25:31-33. doi:10.1136/bjsm.25.1.31, PMID 1913028.
 - Esteve-Lanao J et al. 2017. *Front Physiol* 8:298. doi:10.3389/fphys.2017.00298. Full text, PMC5447032.
 - Falk Neto JH et al. 2021. *Sports* 9:94. doi:10.3390/sports9070094. Full text, PMC8309729.
 - Figueiredo P et al. 2016. *J Strength Cond Res* 30:2406-2415. PMID 26808853.
@@ -1616,4 +1625,5 @@ Code: `MultisportRace.plan`.
 - Olcina G et al. 2019. *Sports* 7:115. PMID 31100906.
 - Peeling PD et al. 2005. *Br J Sports Med* 39:960-964. doi:10.1136/bjsm.2005.020370, PMID 16306507.
 - Pfeiffer B et al. 2012. *Med Sci Sports Exerc* 44:344-351. doi:10.1249/MSS.0b013e31822dc809, PMID 21775906.
+- Quagliarotti C et al. 2021. *Int J Sports Physiol Perform* 16:1217-1224. doi:10.1123/ijspp.2020-0808, PMID 34311439.
 - Weich C et al. 2022. *Front Sports Act Living* 4:1065741. PMID 36589784.

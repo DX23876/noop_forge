@@ -344,8 +344,8 @@ fun StudioGoalDetailSheet(builderId: String, goalId: String, onSaved: (JSONObjec
                     BuilderMenuRow(StudioText.t("Importance"), listOf("a" to StudioText.t("Main race"), "b" to StudioText.t("Important"), "c" to StudioText.t("Training race")),
                                    v.optString("tier", "a"), { edit(JSONObject().put("tier", it)) })
                 }
-                // Course, start and food are asked of one sport; a race of several has no such page yet.
-                if (multisport == null) BuilderFormSection(null, footer = StudioText.t("Add your GPX file and see your finishing time right away. You can also do it later.")) {
+                BuilderFormSection(null, footer = if (multisport == null) StudioText.t("Add your GPX file and see your finishing time right away. You can also do it later.")
+                                                  else StudioText.t("One value for each sport and you see your finishing time right away. You can also do it later.")) {
                     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { save { onRaceSetup(goalId) } },
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Icon(studioSymbol("map"), null, tint = builderAccent())

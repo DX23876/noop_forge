@@ -67,7 +67,7 @@ public struct RaceSnapshot: Sendable {
         case noDistance
         /// The stored course is gone or damaged.
         case courseLost
-        /// A sport without a race model (swimming, rowing).
+        /// A sport without a race model (a swim or a row alone).
         case otherSport
     }
 
@@ -79,6 +79,8 @@ public struct RaceSnapshot: Sendable {
     public var flat: Bool
     public var courseName: String?
     public var plan: EnduranceRacePlan?
+    /// A triathlon or duathlon: its parts, also when some have no time yet (`MultisportRacePlan.missing`).
+    public var multisport: MultisportRacePlan? = nil
     public var problem: Problem?
     public var ifToday: TimeRange?
     public var climbs: [CourseClimb]
@@ -90,6 +92,9 @@ public struct RaceSnapshot: Sendable {
     public var daysLeft: Int?
     public var recovery: RaceRecovery.Phase?
     public var sources: RaceSources
+
+    /// What every race has, of one sport or several; nil while there is no time.
+    public var basics: RaceBasics? { plan?.basics ?? multisport?.basics }
 }
 
 public enum RaceWork {
@@ -107,10 +112,7 @@ public enum RaceWork {
     static func input(_ s: RaceSources, sport: CourseSport, route: CourseRoute, ability: RaceAbility,
                       weather: RaceWeather?, sun: Daylight.Sun?) -> EnduranceRaceInput {
         let setup = s.goal.race ?? RaceSetup()
-        let fuel = s.weightKg.map { kg in
-            FuelInput(seconds: 0, sport: sport, weightKg: kg, heightCm: s.heightCm, trainedCarbsPerHour: setup.trainedCarbs,
-                      sweatLitresPerHour: s.sweat?.litresPerHour, usedToCaffeine: setup.usedToCaffeine)
-        }
+        let fuel = s.weightKg.map { habits(s, setup, sport: sport, kg: $0) }
         return EnduranceRaceInput(
             sport: sport, route: route, ability: ability, strategy: setup.strategy,
             setting: RaceSetting(startMinute: setup.startMinute, weather: weather, sun: sun, livesAtM: setup.livesAtM,
@@ -129,6 +131,10 @@ public enum RaceWork {
             out.form = RaceDayForm.read(forecast, raceDay: day, today: s.today)
         }
         guard !s.safety.stop else { out.problem = .stopped; return out }
+        if s.goal.multisport != nil {
+            multisport(s, into: &out)
+            return out
+        }
         guard let sport else { out.problem = .otherSport; return out }
         if setup.courseId != nil {
             guard let route = s.course?.route else { out.problem = .courseLost; return out }
@@ -139,16 +145,10 @@ public enum RaceWork {
         guard let route = out.route else { return out }
         if !out.flat { out.climbs = CourseSections.climbs(route, sport: sport) }
 
-        if var weather = s.weather.flatMap({ $0.wish == wish(s.goal) ? $0.race(startMinute: setup.startMinute) : nil }) {
-            // A level stand-in points nowhere, so the wind has no direction on it.
-            if out.flat { for i in weather.hours.indices { weather.hours[i].windFromDeg = nil } }
-            out.weather = weather
-        }
-        if let day = s.goal.dueDay, let lat = setup.lat, let lon = setup.lon {
-            // Without an answer the offset is the sun's own time at the place; good to about an hour.
-            let offset = s.weather?.answers.first?.utcOffsetSeconds ?? Int((lon / 15).rounded()) * 3_600
-            out.sun = Daylight.sun(lat: lat, lon: lon, day: day, utcOffsetSeconds: offset)
-        }
+        out.weather = weather(s, setup)
+        // A level stand-in points nowhere, so the wind has no direction on it.
+        if out.flat, let n = out.weather?.hours.count { for i in 0..<n { out.weather?.hours[i].windFromDeg = nil } }
+        out.sun = sun(s, setup)
 
         guard let ability = EnduranceRace.ability(s.goal, profile: s.profile, weightKg: s.weightKg, gradient: s.gradient) else {
             out.problem = sport != .cycling ? .noSpeed : (s.profile.criticalPower == nil ? .noPower : .noWeight)
@@ -165,6 +165,38 @@ public enum RaceWork {
         } catch EnduranceRaceError.noElevation { out.problem = .noHeights
         } catch { out.problem = sport == .cycling ? .noPower : .noSpeed }
         return out
+    }
+
+    private static func weather(_ s: RaceSources, _ setup: RaceSetup) -> RaceWeather? {
+        s.weather.flatMap { $0.wish == wish(s.goal) ? $0.race(startMinute: setup.startMinute) : nil }
+    }
+
+    private static func sun(_ s: RaceSources, _ setup: RaceSetup) -> Daylight.Sun? {
+        guard let day = s.goal.dueDay, let lat = setup.lat, let lon = setup.lon else { return nil }
+        // Without an answer the offset is the sun's own time at the place; good to about an hour.
+        let offset = s.weather?.answers.first?.utcOffsetSeconds ?? Int((lon / 15).rounded()) * 3_600
+        return Daylight.sun(lat: lat, lon: lon, day: day, utcOffsetSeconds: offset)
+    }
+
+    /// A race of several sports: no course, one plan over its parts (`MultisportRace`). What it still lacks stands in
+    /// that plan, so the page can show the parts it knows.
+    private static func multisport(_ s: RaceSources, into out: inout RaceSnapshot) {
+        let setup = out.setup
+        out.weather = weather(s, setup)
+        out.sun = sun(s, setup)
+        let fuel = s.weightKg.map { habits(s, setup, sport: .cycling, kg: $0) }
+        guard var x = MultisportRaceInput(goal: s.goal, profile: s.profile, weightKg: s.weightKg, fuel: fuel,
+                                          weather: out.weather, safety: s.safety) else { return }
+        out.multisport = MultisportRace.plan(x)
+        guard let plan = out.multisport, plan.finish != nil else { return }
+        if x.weather != nil { x.weather = nil; out.ifToday = MultisportRace.plan(x)?.finish }
+        if let day = s.goal.dueDay { out.recovery = plan.recovery.phase(on: s.today, raceDay: day) }
+    }
+
+    /// Weight and habits as the food model takes them.
+    private static func habits(_ s: RaceSources, _ setup: RaceSetup, sport: CourseSport, kg: Double) -> FuelInput {
+        FuelInput(seconds: 0, sport: sport, weightKg: kg, heightCm: s.heightCm, trainedCarbsPerHour: setup.trainedCarbs,
+                  sweatLitresPerHour: s.sweat?.litresPerHour, usedToCaffeine: setup.usedToCaffeine)
     }
 
     // MARK: Reading
@@ -185,7 +217,7 @@ public enum RaceWork {
     /// The finishing times of a plan's races for its forecast, so it repeats the race page's number.
     public static func times(_ all: [RaceSources]) -> [String: TimeRange] {
         var out: [String: TimeRange] = [:]
-        for s in all { out[s.goal.id] = snapshot(s).plan?.course.finish }
+        for s in all { out[s.goal.id] = snapshot(s).basics?.finish }
         return out
     }
 

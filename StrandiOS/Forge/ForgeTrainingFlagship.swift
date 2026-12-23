@@ -273,6 +273,7 @@ struct ForgeTrainingFlagship: View {
         #if DEBUG
         if let page = StudioDemoPage.requested {
             if page == .triathlon { await studio.seedDemoTriathlon(repo: repo) }
+            if page == .triathlonRace { await studio.seedDemoTriathlonRace(repo: repo) }
             if page.showsRace { await studio.seedDemoRace(repo: repo) }
             if page == .builder { buildingStudio = StudioBuildRequest(system: nil) } else { demoPage = page }
         }

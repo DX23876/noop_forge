@@ -22,16 +22,33 @@ public struct MultisportRaceInput: Codable, Equatable, Sendable {
     public var run: RunReference?
     /// Rider and bicycle. Without a weight there is no speed from watts.
     public var rider: Rider?
+    /// One weather for the whole race; `weather` goes before it.
     public var conditions: RaceConditions?
-    /// Weight and habits for eating; `seconds`, `sport`, `heat` and `safety` are filled in.
+    /// Weight and habits for eating; `seconds`, `sport`, `heat`, `startMinute` and `safety` are filled in.
     public var fuel: FuelInput?
     public var safety: EnduranceSafety
+    /// The weather hour by hour from the start: each run takes the hour it falls into.
+    public var weather: RaceWeather?
+    public var usedToHeat = false
+    /// Swum in a pool: no way around the buoys and no wetsuit.
+    public var poolSwim = false
+    public var wetsuit = false
+    /// The wearer's own seconds for the first and the second change; nil or a missing one is the format's usual time.
+    public var changeS: [Int?] = []
+    public var startMinute: Int?
+    public var travelMinutes = 0
 
     public init(format: StudioMultisport.Format, swimThreshold: StudioEstimate? = nil,
                 rideThreshold: StudioEstimate? = nil, run: RunReference? = nil, rider: Rider? = nil,
                 conditions: RaceConditions? = nil, fuel: FuelInput? = nil, safety: EnduranceSafety = EnduranceSafety()) {
         self.format = format; self.swimThreshold = swimThreshold; self.rideThreshold = rideThreshold; self.run = run
         self.rider = rider; self.conditions = conditions; self.fuel = fuel; self.safety = safety
+    }
+
+    /// What the weather `at` seconds after the start costs a run of this length.
+    func weatherLoss(at: Double, runSeconds s: Double) -> WeatherEffect.Loss {
+        if let weather { return weather.temperatureLoss(at: at, total: s, usedToHeat: usedToHeat) }
+        return conditions.map { WeatherEffect.temperature($0, seconds: s, usedToHeat: usedToHeat) } ?? .none
     }
 
     /// The input as the planner's profile knows the athlete.
@@ -78,6 +95,12 @@ public struct MultisportRacePlan: Codable, Equatable, Sendable {
     public var finish: TimeRange?
     public var fuel: FuelPlan?
     public var missing: [Missing]
+    /// The days around the race. The week needs no time and always stands; the race day needs a start and a finish.
+    public var week: [RaceWeekItem] = []
+    public var day: [RaceDayItem] = []
+    public var recovery = RaceRecovery(restDays: 0, easyDays: 0, returnDays: 0)
+    /// The hottest hour of the race. nil without weather.
+    public var heat: HeatClass?
 
     /// The three parts as the radar takes them, nil while a leg has no time or for a duathlon.
     public var radarRace: RadarRace? {
@@ -138,6 +161,9 @@ public enum MultisportRace {
     static let firstRunLoss = WeatherEffect.Loss(low: 0.01, value: 0.03, high: 0.06)
     /// Swimmers in open water cover more than the course: up to one twentieth. Assumption.
     static let detour = 0.05
+    /// A wetsuit made 1500 m 3.2 % and 400 m 5.0 % faster in fourteen swimmers (Cordain & Kopriva 1991); a review calls
+    /// the size of the gain uncertain (Quagliarotti 2021). Taken a little below the longer distance, from nothing to 5 %.
+    static let wetsuitGain = 0.03
     /// Wind, corners and traffic on the ride, as a share of its time. Assumption.
     static let rideSpread = 0.05
 
@@ -154,12 +180,13 @@ public enum MultisportRace {
             switch part.family {
             case .swimming:
                 guard let css = x.swimThreshold, css.value > 0 else { lacks(.swimThreshold); break }
-                let share = swimShare(x.format)
-                let time = part.distanceM / (css.value * share)
+                let suit = x.wetsuit && !x.poolSwim ? wetsuitGain : 0
+                let share = swimShare(x.format), speed = css.value / (1 - suit)
+                let time = part.distanceM / (speed * share)
                 let own = spread(css)
                 leg.time = TimeRange(lowS: time * (1 - own - 0.02), valueS: time,
-                                     highS: time * (1 + RunTime.combine(own, detour)))
-                leg.pace = whole(100 / (css.value * (share + 0.02))...100 / (css.value * (share - 0.02)))
+                                     highS: time * (1 + RunTime.combine(own, x.poolSwim ? 0 : detour, suit)))
+                leg.pace = whole(100 / (speed * (share + 0.02))...100 / (speed * (share - 0.02)))
             case .cycling:
                 leg.thresholdShare = rideShare(x.format)
                 guard let cp = x.rideThreshold, RidePower(critical: cp).isUsable else { lacks(.rideThreshold); break }
@@ -180,8 +207,8 @@ public enum MultisportRace {
                 }
                 let loss = i == 0 ? firstRunLoss : runLoss(x.format)
                 if i > 0 { leg.slowerAfterRide = loss }
-                let heat = x.conditions.map { WeatherEffect.temperature($0, seconds: alone.valueS) }
-                    ?? WeatherEffect.Loss(low: 0, value: 0, high: 0)
+                let before = legs.indices.reduce(0.0) { $0 + (legs[$1].time?.valueS ?? 0) + changeS(x, $1).valueS }
+                let heat = x.weatherLoss(at: before + alone.valueS / 2, runSeconds: alone.valueS)
                 let time = alone.valueS * (1 + loss.value) * (1 + heat.value)
                 let up = RunTime.combine(alone.highS / alone.valueS - 1, loss.high - loss.value, heat.high - heat.value)
                 let down = RunTime.combine(1 - alone.lowS / alone.valueS, loss.value - loss.low, heat.value - heat.low)
@@ -191,19 +218,49 @@ public enum MultisportRace {
             }
             legs.append(leg)
         }
-        let each = Double(x.format.transitionMinutes) * 60 / Double(x.format.legs.count - 1)
-        let changes = (1..<x.format.legs.count).map { _ in TimeRange(lowS: each * 0.6, valueS: each, highS: each * 1.8) }
+        let changes = (0..<x.format.legs.count - 1).map { changeS(x, $0) }
         let times = legs.compactMap(\.time)
         let finish = times.count == legs.count ? sum(times + changes) : nil
+        let during = x.weather.map { Array($0.hours.prefix(Int((finish?.valueS ?? 0) / 3_600) + 1)) }
+            ?? x.conditions.map { [$0] } ?? []
+        let heat = during.max { $0.heatLoad < $1.heatLoad }.map(HeatClass.of)
         var fuel: FuelPlan?
         if let finish, var f = x.fuel {
             f.seconds = finish.valueS; f.sport = .cycling; f.safety = x.safety
-            f.heat = x.conditions.map(HeatClass.of) ?? f.heat
+            f.startMinute = x.startMinute
+            f.heat = heat ?? f.heat
             fuel = RaceFuel.plan(f)
             if let fuel { share(fuel, over: &legs) }
         }
-        return MultisportRacePlan(format: x.format, legs: legs, changes: changes, finish: finish, fuel: fuel,
-                                  missing: missing)
+        // Without a time the days around the race go by the planner's round paces.
+        let usual = x.format.legs.map { $0.distanceM / 1_000 * (StudioDuration.defaultPaceSPerKm[$0.family] ?? 360) }
+        let each = zip(legs, usual).map { (family: $0.family, s: $0.time?.valueS ?? $1) }
+        let seconds = finish?.valueS ?? each.reduce(0) { $0 + $1.s }
+        let runS = each.filter { $0.family == .running }.reduce(0) { $0 + $1.s }
+        return MultisportRacePlan(
+            format: x.format, legs: legs, changes: changes, finish: finish, fuel: fuel, missing: missing,
+            week: RaceCalendar.week(multisportSeconds: seconds, fuel: fuel),
+            day: finish.flatMap { f in x.startMinute.map {
+                RaceCalendar.day(startMinute: $0, multisportFinish: f, fuel: fuel, travelMinutes: x.travelMinutes)
+            } } ?? [],
+            recovery: .after(multisportSeconds: seconds, runSeconds: runS),
+            heat: heat)
+    }
+
+    /// The change after leg `i`: the wearer's own time a quarter either way, else the format's usual one. The last leg
+    /// has none. The widths are assumptions.
+    private static func changeS(_ x: MultisportRaceInput, _ i: Int) -> TimeRange {
+        guard i < x.format.legs.count - 1 else { return TimeRange(lowS: 0, valueS: 0, highS: 0) }
+        if i < x.changeS.count, let own = x.changeS[i].map(Double.init), own > 0 {
+            return TimeRange(lowS: own * 0.8, valueS: own, highS: own * 1.25)
+        }
+        let each = usualChange(x.format)
+        return TimeRange(lowS: each * 0.6, valueS: each, highS: each * 1.8)
+    }
+
+    /// Seconds one change usually takes at this format (science.md topic 44, an assumption).
+    public static func usualChange(_ f: StudioMultisport.Format) -> Double {
+        Double(f.transitionMinutes) * 60 / Double(f.legs.count - 1)
     }
 
     /// The watts of the ride and the seconds they take on the flat: the format's share, never more than the rider can
