@@ -684,9 +684,9 @@ struct ForgeSectionHeading: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
+            // A theme's own section label (`ThemeSectionLabel`) where it sets one, else title2 as before.
             Text(title)
-                .font(StrandFont.title2)
-                .foregroundStyle(StrandPalette.textPrimary)
+                .themedSectionLabel(otherwise: StrandFont.title2, color: StrandPalette.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: NoopMetrics.space2)
             if let note {

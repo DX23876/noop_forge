@@ -13,11 +13,9 @@ struct ForgeTabBarFade: View {
     var body: some View {
         let fade = forge ? CGFloat(NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme.resolvedTabBar.contentFade) : 0
         if fade > 0 {
-            // The bar is the page's bottom safe area. The reader reaches the screen's bottom edge whatever frame
-            // the page has (a ScrollView's already runs under the bar, a fixed page's stops above it) and is still
-            // told the bar's height, so the fade always ends where the bar begins and the canvas fills the bar's
-            // own height below it. The earlier version faded inside the page's frame, which for a scrolling page
-            // lay wholly behind the bar and never showed (photo round 2026-12-23).
+            // The reader keeps to the safe area, so it is told the bar's height (a reader that itself ignores the
+            // safe area reads none, which left the fade behind the bar). The fade is then drawn taller than the
+            // reader by that height: it ends where the bar begins and the canvas fills the bar's own strip.
             GeometryReader { proxy in
                 let bar = proxy.safeAreaInsets.bottom
                 VStack(spacing: 0) {
@@ -30,9 +28,8 @@ struct ForgeTabBarFade: View {
                         .frame(height: fade)
                     ForgeColor.canvas.frame(height: bar)
                 }
-                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottom)
+                .frame(width: proxy.size.width, height: proxy.size.height + bar, alignment: .bottom)
             }
-            .ignoresSafeArea(.container, edges: .bottom)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
         }
@@ -67,8 +64,9 @@ extension View {
     func forgeSheetChrome(forge: Bool) -> some View { environment(\.forgeSheet, forge) }
 }
 
-/// The platform tab bar dressed by the theme (`ThemeTabBar`): its fill, its hairline and the chosen tab's pill. The
-/// standard bar, every theme without a `tabBar` group, is the bar as it was set before themes.
+/// The platform bars dressed by the theme (`ThemeTabBar`): the tab bar's fill, its hairline and its label face,
+/// and the face of the navigation titles. The chosen
+/// tab keeps the platform's selection, tinted by the theme (`ForgeColor.tabTint`). The standard bar, every theme without a `tabBar` group, is the bar as it was set before themes.
 enum ForgeTabBarAppearance {
     @MainActor
     static func apply(forge: Bool) {
@@ -83,21 +81,6 @@ enum ForgeTabBarAppearance {
         if let stroke = bar.strokeOpacity {
             appearance.shadowColor = faded(theme.resolvedChrome.tabBarBorder.color, stroke)
         }
-        if bar.selectedPill == .accent {
-            // The chosen tab sits on a filled accent pill with onAccent ink. iOS 26's bar fills its own selection
-            // capsule with this tint; earlier systems draw no capsule of their own, so they get the pill as the
-            // selection image (same items, order, taps and accessibility: only the platform bar's look changes).
-            appearance.selectionIndicatorTintColor = UIColor(ForgeColor.accent) // theme-ok: bridges a theme token to UIKit
-            if #unavailable(iOS 26.0) {
-                appearance.selectionIndicatorImage = pillImage()
-            }
-            let ink = UIColor(ForgeColor.onAccent) // theme-ok: bridges a theme token to UIKit
-            for item in [appearance.stackedLayoutAppearance, appearance.inlineLayoutAppearance,
-                         appearance.compactInlineLayoutAppearance] {
-                item.selected.iconColor = ink
-                item.selected.titleTextAttributes[.foregroundColor] = ink
-            }
-        }
         // The labels in the theme's caption face (Instrument Sans in Lumen); a theme whose caption is the
         // system's keeps the platform's label font.
         if forge, let font = labelFont(theme) {
@@ -107,6 +90,7 @@ enum ForgeTabBarAppearance {
                 item.selected.titleTextAttributes[.font] = font
             }
         }
+        applyNavigationTitles(forge: forge, theme: theme)
         UITabBar.appearance().standardAppearance = appearance
         UITabBar.appearance().scrollEdgeAppearance = appearance
         // Bars already on screen keep the appearance they were made with; hand them the new one.
@@ -120,26 +104,28 @@ enum ForgeTabBarAppearance {
         }
     }
 
-    /// The chosen tab's pill for systems whose bar draws no selection capsule (before iOS 26): a rounded shape
-    /// inset in the item, a template tinted by `selectionIndicatorTintColor`, stretched only across its middle.
-    private static func pillImage() -> UIImage {
-        let size = CGSize(width: 64, height: 49)
-        let pill = CGRect(x: 6, y: 5, width: size.width - 12, height: size.height - 10)
-        let image = UIGraphicsImageRenderer(size: size).image { _ in
-            UIColor.black.setFill() // theme-ok: a template mask, coloured by the selection tint
-            UIBezierPath(roundedRect: pill, cornerRadius: pill.height / 2).fill()
-        }
-        let cap = pill.height / 2 + 6
-        return image.withRenderingMode(.alwaysTemplate)
-            .resizableImage(withCapInsets: UIEdgeInsets(top: 22, left: cap, bottom: 22, right: cap), resizingMode: .stretch)
+    /// The system navigation bar's titles (the pages in sheets) in the theme's title face, so they do not stay in
+    /// the system face beside a theme's own headings. A theme with the system face leaves the bar untouched.
+    @MainActor
+    private static func applyNavigationTitles(forge: Bool, theme: Theme) {
+        let bar = UINavigationBar.appearance()
+        let inline = forge ? uiFont(.title, theme: theme, style: .headline, size: 17) : nil
+        let large = forge ? uiFont(.title, theme: theme, style: .largeTitle, size: 34) : nil
+        bar.titleTextAttributes = inline.map { [.font: $0] }
+        bar.largeTitleTextAttributes = large.map { [.font: $0] }
     }
 
     /// The tab label in the theme's caption face at the bar's own size, nil while the caption is the system's.
     private static func labelFont(_ theme: Theme) -> UIFont? {
-        guard !ThemeFonts.isDefault(.caption, theme: theme) else { return nil }
-        let choice = ThemeFonts.choice(.caption, theme: theme)
+        uiFont(.caption, theme: theme, style: .caption2, size: 10)
+    }
+
+    /// A theme role as a UIKit font at `size` points, scaled with `style`; nil while the role is the system's.
+    private static func uiFont(_ role: ThemeFonts.Role, theme: Theme, style: UIFont.TextStyle,
+                               size: CGFloat) -> UIFont? {
+        guard !ThemeFonts.isDefault(role, theme: theme) else { return nil }
+        let choice = ThemeFonts.choice(role, theme: theme)
         guard let family = ThemeFonts.resolvedFamily(choice.family) else { return nil }
-        let size = UIFontMetrics(forTextStyle: .caption2).scaledValue(for: 10)
         let weight: UIFont.Weight
         switch choice.weight {
         case .ultraLight: weight = .ultraLight
@@ -156,7 +142,7 @@ enum ForgeTabBarAppearance {
             .family: family,
             .traits: [UIFontDescriptor.TraitKey.weight: weight]
         ])
-        return UIFont(descriptor: descriptor, size: size)
+        return UIFontMetrics(forTextStyle: style).scaledFont(for: UIFont(descriptor: descriptor, size: size))
     }
 
     /// `color` at `alpha` of its own opacity, resolved per appearance.

@@ -2755,7 +2755,9 @@ private struct MetricDetailLegend: View {
         HStack(spacing: 16) {
             if showsBand {
                 HStack(spacing: 6) {
-                    RoundedRectangle(cornerRadius: 3).fill(StrandPalette.statusPositive.opacity(0.25))
+                    // The band's own colour source (`TrendChart`'s normal range), so swatch and band cannot differ.
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(ThemePalette.chartRange(or: StrandPalette.statusPositive).opacity(0.25))
                         .frame(width: 16, height: 10)
                     Text("Your normal range")
                 }

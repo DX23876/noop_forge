@@ -7,6 +7,10 @@ import SwiftUI
 final class ThemeTokenLadderTests: XCTestCase {
     private typealias Profile = NoopVisualStyle.ForgeColorProfile
 
+    /// The corners the screens drew before themes, written out so a change of the generated defaults fails here.
+    private static let ladderBeforeThemes: [String: Double] = ["xs": 4, "s": 6, "m": 8, "l": 16, "tile": 18, "sheet": 20,
+                                                               "xl": 22, "feature": 24, "xxl": 28]
+
     func testEveryBundledThemeKeepsTheLadderDefaults() {
         // Lumen sets its own corners (a board tile at its 22 point card, the hero card 24, a sheet and the largest
         // stage 26, as the reference reads); every other bundled theme draws the numbers the screens drew before themes.
@@ -14,8 +18,11 @@ final class ThemeTokenLadderTests: XCTestCase {
             let r = theme.radii
             let ladder = ["xs": r.xs, "s": r.s, "m": r.m, "l": r.l, "tile": r.tile, "sheet": r.sheet, "xl": r.xl,
                           "feature": r.feature, "xxl": r.xxl]
-            XCTAssertEqual(ladder, ThemeRadii.ladderDefaults, theme.id)
+            XCTAssertEqual(ladder, Self.ladderBeforeThemes, theme.id)
         }
+        let d = ThemeDefaults.Radius.self
+        XCTAssertEqual(["xs": d.xs, "s": d.s, "m": d.m, "l": d.l, "tile": d.tile, "sheet": d.sheet, "xl": d.xl,
+                        "feature": d.feature, "xxl": d.xxl], Self.ladderBeforeThemes, "the generated defaults")
         let lumen = Profile.lumen.theme.radii
         XCTAssertEqual([lumen.tile, lumen.sheet, lumen.xl, lumen.feature, lumen.xxl], [22, 26, 22, 24, 26])
     }

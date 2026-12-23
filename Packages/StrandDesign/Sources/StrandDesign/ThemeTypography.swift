@@ -16,8 +16,11 @@ public struct ThemeTypography: Hashable, Codable, Sendable {
     /// 1 before this key, 0 draws every figure at the theme's figure weight.
     public let figureWeightStep: Int
 
-    public init(headerTitleScale: Double = 1, unitScale: Double? = nil, unitWeight: ThemeFontWeight? = nil,
-                unitTone: ThemeTextTone? = nil, figureWeightStep: Int = 1) {
+    public init(headerTitleScale: Double = ThemeDefaults.Typography.headerTitleScale,
+                unitScale: Double? = ThemeDefaults.Typography.unitScale,
+                unitWeight: ThemeFontWeight? = ThemeDefaults.Typography.unitWeight,
+                unitTone: ThemeTextTone? = ThemeDefaults.Typography.unitTone,
+                figureWeightStep: Int = ThemeDefaults.Typography.figureWeightStep) {
         self.headerTitleScale = headerTitleScale
         self.unitScale = unitScale
         self.unitWeight = unitWeight
@@ -29,11 +32,12 @@ public struct ThemeTypography: Hashable, Codable, Sendable {
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        self.init(headerTitleScale: try c.decodeIfPresent(Double.self, forKey: .headerTitleScale) ?? 1,
-                  unitScale: try c.decodeIfPresent(Double.self, forKey: .unitScale),
-                  unitWeight: try c.decodeIfPresent(ThemeFontWeight.self, forKey: .unitWeight),
-                  unitTone: try c.decodeIfPresent(ThemeTextTone.self, forKey: .unitTone),
-                  figureWeightStep: try c.decodeIfPresent(Int.self, forKey: .figureWeightStep) ?? 1)
+        let d = ThemeDefaults.Typography.self
+        self.init(headerTitleScale: try c.decodeIfPresent(Double.self, forKey: .headerTitleScale) ?? d.headerTitleScale,
+                  unitScale: try c.decodeIfPresent(Double.self, forKey: .unitScale) ?? d.unitScale,
+                  unitWeight: try c.decodeIfPresent(ThemeFontWeight.self, forKey: .unitWeight) ?? d.unitWeight,
+                  unitTone: try c.decodeIfPresent(ThemeTextTone.self, forKey: .unitTone) ?? d.unitTone,
+                  figureWeightStep: try c.decodeIfPresent(Int.self, forKey: .figureWeightStep) ?? d.figureWeightStep)
     }
 
     /// The drawing before themes.
@@ -43,7 +47,7 @@ public struct ThemeTypography: Hashable, Codable, Sendable {
 
     /// The typography the new design draws with now: the active theme's, the standard one in the shipped design.
     public static var active: ThemeTypography {
-        NoopVisualStyle.skin == .forge ? (ThemeStore.active.typography ?? .standard) : .standard
+        NoopVisualStyle.skin == .forge ? ThemeStore.current.typography : .standard
     }
 
     /// Every number moved into `ThemeLimits`.

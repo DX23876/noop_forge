@@ -313,7 +313,7 @@ struct StressView: View {
         if repo.activeDeviceIsAppleWatch { watchHourlyNote() }
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Markers").font(Font.title3.weight(.bold)).foregroundStyle(StrandPalette.textPrimary)
+                Text("Markers").themedSectionLabel(otherwise: Font.title3.weight(.bold), color: StrandPalette.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Text("vs your 30 days").font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
@@ -859,7 +859,7 @@ struct StressView: View {
     private func trendSection(_ model: StressModel) -> some View {
         let points = windowedTrend(model)
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Stress Trend", overline: "History", trailing: range.name)
+            ThemedSectionHeader("Stress Trend", overline: "History", trailing: range.name)
             if points.count >= 2 {
                 let avg = points.map(\.value).reduce(0, +) / Double(points.count)
                 // Axis top = highest reading rounded up, plus a little headroom, so a peak curve and

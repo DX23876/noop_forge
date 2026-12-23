@@ -5,7 +5,11 @@ One JSON file per theme is the source of truth (schema: `Packages/StrandDesign/T
 validates every file, then writes:
 
 - `Packages/StrandDesign/Sources/StrandDesign/Generated/ThemeCatalog.swift` (Swift, read by `ThemeStore`)
-- `android/app/src/main/java/com/noop/ui/forge/ThemeCatalog.kt` (Kotlin, read by `ForgeColorProfile`)
+- `android/app/src/main/java/com/noop/ui/forge/ThemeCatalog.kt` (Kotlin, read by `ThemeRegistry`)
+
+Both files also carry `ThemeDefaults`: every default a theme file may leave out (the radius and spacing ladders, the
+optional groups' keys) and the scripts each app language needs. They are written here once, so Swift, Kotlin and
+this validator cannot drift apart.
 
 The output is deterministic: themes sorted by `order`, then `id`; numbers printed in one fixed spelling.
 `--check` writes nothing and exits 1 when either file differs from what would be generated.
@@ -82,7 +86,11 @@ SCENE_COLORS = {
     "atmosphereGlow": ("#FFC77A", "#FFC77A"),  # Ember's warm glow at the top edge (drawn at 0.34)
     "atmosphereFoot": ("#DBBD8F", "#DBBD8F"),  # Ember's deeper sand toward the bottom (drawn at 0.38)
 }
-SCENE_KEYS = ("sky",) + tuple(SCENE_COLORS)
+# Two switches of the scene, both off unless a theme turns them on (a theme file may write any subset):
+# `daySky` turns the day-cycle sky on when the theme is chosen (Colorful), `atmosphere` draws the warm glow at the top
+# edge and the deeper foot (`atmosphereGlow`, `atmosphereFoot`) on a plain page (Ember).
+SCENE_FLAGS = {"daySky": False, "atmosphere": False}
+SCENE_KEYS = ("sky",) + tuple(SCENE_COLORS) + tuple(SCENE_FLAGS)
 DEFAULT_CHROME = {
     "shadowTint": ("#5C3D1F", "#5C3D1F"),      # the warm card shadow (iOS `NoopVisualStyle.shadowTint`)
     "cardHighlight": ("#FFFFFF", "#FFFFFF"),   # a card's glass gradient, flat rim and top-lit rim
@@ -132,11 +140,13 @@ DEFAULT_SECTION_LABEL = {"uppercase": False, "tracking": 0.0, "style": "title3",
 GLOW_TABS = ("today", "training", "sleep", "health", "nutrition")
 GLOW_KEYS = {"color", "height", "opacity", "tabs"}
 # The tab bar's look (optional group, every key optional): the bar's fill and hairline opacity (null keeps the
-# platform's own bar), the chosen tab's pill (`plain`, the platform's, or `accent`, a filled accent pill with
-# onAccent ink) and `contentFade`, how far above the bar a page fades into its canvas (0: no fade). The defaults
+# platform's own bar) and `contentFade`, how far above the bar a page fades into its canvas (0: no fade). The defaults
 # are the bar as it was drawn before themes.
-TAB_PILLS = ("plain", "accent")
-DEFAULT_TAB_BAR = {"fillOpacity": None, "strokeOpacity": None, "selectedPill": "plain", "contentFade": 0.0}
+# `tint` is the open tab's colour and every tint that names a tab: `accent` (the theme's accent on every tab) or `areas`
+# (each area its own colour, `chrome.tabSleep` and its neighbours: Colorful).
+TAB_TINTS = ("accent", "areas")
+DEFAULT_TAB_BAR = {"fillOpacity": None, "strokeOpacity": None, "contentFade": 0.0,
+                   "tint": "accent"}
 
 # The ranges an imported theme is clamped to. A bundled theme must already lie inside them.
 LIMITS = {
@@ -154,14 +164,14 @@ LIMITS = {
 
 # What the code drew before themes existed. A role equal to its default keeps each call site's own weight.
 DEFAULT_FONTS = {
-    "figure": {"family": "system-rounded", "weight": "light", "tracking": 0},
-    "title": {"family": "system-rounded", "weight": "bold", "tracking": 0},
-    "section": {"family": "system", "weight": "bold", "tracking": 0},
-    "headline": {"family": "system", "weight": "semibold", "tracking": 0},
-    "body": {"family": "system", "weight": "regular", "tracking": 0},
-    "label": {"family": "system", "weight": "semibold", "tracking": 0},
-    "caption": {"family": "system", "weight": "regular", "tracking": 0},
-    "editorial": {"family": "system-serif", "weight": "regular", "tracking": 0},
+    "figure": {"family": "system-rounded", "weight": "light"},
+    "title": {"family": "system-rounded", "weight": "bold"},
+    "section": {"family": "system", "weight": "bold"},
+    "headline": {"family": "system", "weight": "semibold"},
+    "body": {"family": "system", "weight": "regular"},
+    "label": {"family": "system", "weight": "semibold"},
+    "caption": {"family": "system", "weight": "regular"},
+    "editorial": {"family": "system-serif", "weight": "regular"},
 }
 
 # The iPhone's Charge, Effort and Rest before themes existed (`ForgeColor` in StrandiOS/Forge/ForgeTheme.swift).
@@ -181,6 +191,15 @@ OPTIONAL_TOP_KEYS = {"typography", "washes", "scene", "chrome", "palette", "cont
 # (optional) maps one of them to the bundled family a role draws in when the app language needs that script and the
 # role's own family lacks it (Lumen: Cyrillic in Onest).
 SCRIPTS = ("latin", "latin-ext", "cyrillic", "greek", "vietnamese")
+# The scripts an app language needs beyond the basic Latin letters, by language code (the part before `-` or `_`,
+# lower case). A language not listed needs Latin only. Swift `ThemeFontScript.required(forLanguage:)` and Kotlin
+# `ThemeFontScripts.required` read this table from the generated files.
+LANGUAGE_SCRIPTS = {
+    "cyrillic": ("ru", "uk", "be", "bg", "sr", "mk", "kk", "ky", "mn", "tg"),
+    "greek": ("el",),
+    "vietnamese": ("vi",),
+    "latin-ext": ("pl", "cs", "sk", "sl", "hr", "bs", "hu", "ro", "tr", "lv", "lt", "et", "mt", "eo", "cy", "az"),
+}
 CARD_KEYS = {"borderWidth", "borderOpacity", "shadow", "topHighlight", "glass"}
 RING_KEYS = {"trackOpacity", "cap", "thickness"}
 
@@ -351,14 +370,13 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
     fonts = {}
     for role in FONT_ROLES:
         r = raw["fonts"][role]
-        _keys(r, {"family", "weight", "tracking"}, f"{tid}.fonts.{role}")
+        _keys(r, {"family", "weight"}, f"{tid}.fonts.{role}")
         family = r["family"]
         if not isinstance(family, str) or not family.strip() or len(family) > 64:
             raise ThemeError(f"{tid}.fonts.{role}.family: 1 to 64 characters")
         if r["weight"] not in WEIGHTS:
             raise ThemeError(f"{tid}.fonts.{role}.weight: one of {WEIGHTS}")
-        fonts[role] = {"family": family, "weight": r["weight"],
-                       "tracking": ranged(r["tracking"], "tracking", f"{tid}.fonts.{role}.tracking")}
+        fonts[role] = {"family": family, "weight": r["weight"]}
 
     _keys(raw["radii"], set(ALL_RADII), f"{tid}.radii", optional=frozenset() if strict else frozenset(RADIUS_LADDER))
     radii = {k: ranged(raw["radii"].get(k, RADIUS_LADDER.get(k)), "radius", f"{tid}.radii.{k}") for k in ALL_RADII}
@@ -403,6 +421,11 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
         for k in SCENE_COLORS:
             if k in scene:
                 out[k] = _pair(scene[k], f"{tid}.scene.{k}")
+        for k in SCENE_FLAGS:
+            if k in scene:
+                if not isinstance(scene[k], bool):
+                    raise ThemeError(f"{tid}.scene.{k}: true or false")
+                out[k] = scene[k]
         scene = out
     chrome = raw.get("chrome")
     if chrome is not None:
@@ -470,8 +493,8 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
         for k in ("fillOpacity", "strokeOpacity"):
             if tb[k] is not None:
                 tb[k] = ranged(tb[k], "opacity", f"{tid}.tabBar.{k}")
-        if tb["selectedPill"] not in TAB_PILLS:
-            raise ThemeError(f"{tid}.tabBar.selectedPill: one of {TAB_PILLS}")
+        if tb["tint"] not in TAB_TINTS:
+            raise ThemeError(f"{tid}.tabBar.tint: one of {TAB_TINTS}")
         tb["contentFade"] = ranged(tb["contentFade"], "contentFade", f"{tid}.tabBar.contentFade")
         tab_bar = tb
 
@@ -633,7 +656,7 @@ def emit_swift(themes: list[dict]) -> str:
         return "nil" if p is None else pair(p)
 
     def role(r):
-        return f'.init(family: {swift_string(r["family"])}, weight: .{r["weight"]}, tracking: {num(r["tracking"])})'
+        return f'.init(family: {swift_string(r["family"])}, weight: .{r["weight"]})'
 
     def theme(t):
         c = t["colors"]
@@ -687,8 +710,8 @@ def emit_swift(themes: list[dict]) -> str:
             def opt(v):
                 return "nil" if v is None else num(v)
             groups += (f",\n        tabBar: ThemeTabBar(fillOpacity: {opt(tb['fillOpacity'])}, "
-                       f"strokeOpacity: {opt(tb['strokeOpacity'])}, selectedPill: .{tb['selectedPill']}, "
-                       f"contentFade: {num(tb['contentFade'])})")
+                       f"strokeOpacity: {opt(tb['strokeOpacity'])}, "
+                       f"contentFade: {num(tb['contentFade'])}, tint: .{tb['tint']})")
         if t.get("scriptFallbacks"):
             groups += (",\n        scriptFallbacks: [" + ", ".join(
                 f"{swift_string(k)}: {swift_string(v)}" for k, v in t["scriptFallbacks"].items()) + "]")
@@ -721,6 +744,7 @@ def emit_swift(themes: list[dict]) -> str:
         if "sky" in sc:
             args.append(f"{pad}sky: [\n" + ",\n".join(f"{pad}    {keyframe(f)}" for f in sc["sky"]) + "]")
         args.extend(f"{pad}{k}: {pair(sc[k])}" for k in SCENE_COLORS if k in sc)
+        args.extend(f"{pad}{k}: {'true' if sc[k] else 'false'}" for k in SCENE_FLAGS if k in sc)
         return "ThemeScene(\n" + ",\n".join(args) + ")"
 
     def chrome(ch, pad):
@@ -735,7 +759,7 @@ def emit_swift(themes: list[dict]) -> str:
            f"    public static let fallbackId = {swift_string(FALLBACK_ID)}\n",
            "    public static let all: [Theme] = [" + ", ".join(ident(t["id"]) for t in themes) + "]\n", "\n",
            "    /// The fonts the code drew before themes existed. A role equal to its default keeps each call site's\n",
-           "    /// own weight; a changed role sets family, weight and tracking for every use of it.\n",
+           "    /// own weight; a changed role sets family and weight for every use of it.\n",
            "    public static let defaultFonts = ThemeFontSet(\n", defaults, ")\n", "\n",
            "    /// The scene and chrome colours the screens drew before themes; a key a theme leaves out takes these.\n",
            f"    public static let defaultScene = {scene(default_scene(), '        ')}\n",
@@ -744,7 +768,8 @@ def emit_swift(themes: list[dict]) -> str:
     out[-1] = out[-1].rstrip("\n") + "\n"
     out.append("}\n\n")
     out.append("/// The ranges an imported theme's numbers are clamped to.\n")
-    out.append("public enum ThemeLimits {\n" + limits + "\n}\n")
+    out.append("public enum ThemeLimits {\n" + limits + "\n}\n\n")
+    out.append(swift_defaults())
     return "".join(out)
 
 
@@ -769,7 +794,7 @@ def emit_kotlin(themes: list[dict]) -> str:
         return "FAMILY_" + re.sub(r"[^A-Za-z0-9]+", "_", family).strip("_").upper()
 
     def role(r):
-        return f'ThemeFontRole({family_const(r["family"])}, ThemeFontWeight.{WEIGHT_ENUM[r["weight"]]}, {num(r["tracking"])}f)'
+        return f'ThemeFontRole({family_const(r["family"])}, ThemeFontWeight.{WEIGHT_ENUM[r["weight"]]})'
 
     def theme(t):
         c = t["colors"]
@@ -824,8 +849,7 @@ def emit_kotlin(themes: list[dict]) -> str:
                 return "null" if v is None else f"{num(v)}f"
             groups += (f"        tabBar = ThemeTabBar(fillOpacity = {kopt(tb['fillOpacity'])}, "
                        f"strokeOpacity = {kopt(tb['strokeOpacity'])}, "
-                       f"selectedPill = ThemeTabPill.{tb['selectedPill'].upper()}, "
-                       f"contentFade = {num(tb['contentFade'])}f),\n")
+                       f"contentFade = {num(tb['contentFade'])}f, tint = ThemeTabTint.{tb['tint'].upper()}),\n")
         if t.get("scriptFallbacks"):
             groups += ("        scriptFallbacks = mapOf(" + ", ".join(
                 f"\"{k}\" to {family_const(v)}" for k, v in t["scriptFallbacks"].items()) + "),\n")
@@ -863,6 +887,7 @@ def emit_kotlin(themes: list[dict]) -> str:
         if "sky" in sc:
             args.append(f"{pad}sky = listOf(\n" + "".join(f"{pad}    {keyframe(f)},\n" for f in sc["sky"]) + f"{pad})")
         args.extend(f"{pad}{k} = {pair(sc[k])}" for k in SCENE_COLORS if k in sc)
+        args.extend(f"{pad}{k} = {'true' if sc[k] else 'false'}" for k in SCENE_FLAGS if k in sc)
         return "ThemeScene(\n" + "".join(a + ",\n" for a in args) + f"{close})"
 
     def chrome(ch, pad, close):
@@ -886,11 +911,124 @@ def emit_kotlin(themes: list[dict]) -> str:
     out.append("    fun byId(id: String?): Theme? = all.firstOrNull { it.id == id }\n")
     out.append("}\n\n")
     out.append("/** The ranges an imported theme's numbers are clamped to (iOS `ThemeLimits`). */\n")
-    out.append("object ThemeLimits {\n" + limits + "\n}\n")
+    out.append("object ThemeLimits {\n" + limits + "\n}\n\n")
+    out.append(kotlin_defaults())
     return "".join(out)
 
 
 WEIGHT_ENUM = {w: re.sub(r"(?<!^)([A-Z])", r"_\1", w).upper() for w in WEIGHTS}
+SWIFT_SCRIPT_CASE = {"latin": "latin", "latin-ext": "latinExtended", "cyrillic": "cyrillic", "greek": "greek",
+                     "vietnamese": "vietnamese"}
+
+
+def scripts_by_language() -> dict[str, list[str]]:
+    """`LANGUAGE_SCRIPTS` turned round: each listed language code and the scripts it needs beyond Latin."""
+    out: dict[str, list[str]] = {}
+    for script in SCRIPTS:
+        for code in LANGUAGE_SCRIPTS.get(script, ()):
+            out.setdefault(code, []).append(script)
+    return dict(sorted(out.items()))
+
+
+def constant(name: str) -> str:
+    """`gutterToday` as `GUTTER_TODAY`."""
+    return re.sub(r"(?<!^)([A-Z])", r"_\1", name).upper()
+
+
+def swift_defaults() -> str:
+    def opt(v, enum=False):
+        if v is None:
+            return "nil"
+        if isinstance(v, bool):
+            return "true" if v else "false"
+        return f".{v}" if enum else num(v)
+
+    lines = ["/// Every default a theme file may leave out, and the scripts each app language needs. Written once in",
+             "/// `Tools/gen_themes.py`; the theme types take their defaults from here, so the generator, Swift and Kotlin",
+             "/// cannot disagree.",
+             "public enum ThemeDefaults {",
+             "    /// The radius ladder: the numbers the screens drew before themes (`RADIUS_LADDER`).",
+             "    public enum Radius {"]
+    lines += [f"        public static let {k}: Double = {num(v)}" for k, v in RADIUS_LADDER.items()]
+    lines += ["    }", "",
+              "    /// The per-page spacing steps (`SPACING_LADDER`).", "    public enum Spacing {"]
+    lines += [f"        public static let {k}: Double = {num(v)}" for k, v in SPACING_LADDER.items()]
+    lines += ["    }", "",
+              "    public enum Controls {",
+              f"        public static let buttons: ThemeButtonFill = .{DEFAULT_CONTROLS['buttons']}",
+              f"        public static let icons: ThemeIconStyle = .{DEFAULT_CONTROLS['icons']}",
+              "    }", "",
+              "    public enum SectionLabel {",
+              f"        public static let uppercase = {opt(DEFAULT_SECTION_LABEL['uppercase'])}",
+              f"        public static let tracking: Double = {num(DEFAULT_SECTION_LABEL['tracking'])}",
+              f"        public static let style: ThemeTextStyle = .{DEFAULT_SECTION_LABEL['style']}",
+              f"        public static let role: ThemeFonts.Role = .{DEFAULT_SECTION_LABEL['role']}",
+              f"        public static let tone: ThemeTextTone = .{DEFAULT_SECTION_LABEL['tone']}",
+              "    }", "",
+              "    public enum TabBar {",
+              f"        public static let fillOpacity: Double? = {opt(DEFAULT_TAB_BAR['fillOpacity'])}",
+              f"        public static let strokeOpacity: Double? = {opt(DEFAULT_TAB_BAR['strokeOpacity'])}",
+              f"        public static let contentFade: Double = {num(DEFAULT_TAB_BAR['contentFade'])}",
+              f"        public static let tint: ThemeTabTint = .{DEFAULT_TAB_BAR['tint']}",
+              "    }", "",
+              "    public enum Typography {",
+              f"        public static let headerTitleScale: Double = {num(DEFAULT_TYPOGRAPHY['headerTitleScale'])}",
+              f"        public static let unitScale: Double? = {opt(DEFAULT_TYPOGRAPHY['unitScale'])}",
+              f"        public static let unitWeight: ThemeFontWeight? = {opt(DEFAULT_TYPOGRAPHY['unitWeight'], True)}",
+              f"        public static let unitTone: ThemeTextTone? = {opt(DEFAULT_TYPOGRAPHY['unitTone'], True)}",
+              f"        public static let figureWeightStep: Int = {DEFAULT_TYPOGRAPHY['figureWeightStep']}",
+              "    }", "",
+              "    public enum Scene {"]
+    lines += [f"        public static let {k} = {opt(v)}" for k, v in SCENE_FLAGS.items()]
+    lines += ["    }", "",
+              "    /// The scripts a language code needs beyond the basic Latin letters (`LANGUAGE_SCRIPTS`); any other code",
+              "    /// needs Latin only.",
+              "    public static let languageScripts: [String: Set<ThemeFontScript>] = ["]
+    lines += [f'        "{code}": [' + ", ".join(f".{SWIFT_SCRIPT_CASE[s]}" for s in scripts) + "],"
+              for code, scripts in scripts_by_language().items()]
+    lines += ["    ]", "}", ""]
+    return "\n".join(lines)
+
+
+def kotlin_defaults() -> str:
+    def opt(v, text=False):
+        if v is None:
+            return "null"
+        if isinstance(v, bool):
+            return "true" if v else "false"
+        return f'"{v}"' if text else f"{num(v)}f"
+
+    lines = ["/**",
+             " * Every default a theme file may leave out, and the scripts each app language needs (iOS `ThemeDefaults`).",
+             " * Written once in `Tools/gen_themes.py`; the theme classes take their defaults from here.",
+             " */",
+             "object ThemeDefaults {"]
+    lines += [f"    const val RADIUS_{constant(k)} = {num(v)}f" for k, v in RADIUS_LADDER.items()]
+    lines += [f"    const val SPACING_{constant(k)} = {num(v)}f" for k, v in SPACING_LADDER.items()]
+    lines += [f"    val CONTROLS_BUTTONS = ThemeButtonFill.{CONTROL_ENUM[DEFAULT_CONTROLS['buttons']]}",
+              f"    val CONTROLS_ICONS = ThemeIconStyle.{CONTROL_ENUM[DEFAULT_CONTROLS['icons']]}",
+              f"    const val SECTION_UPPERCASE = {opt(DEFAULT_SECTION_LABEL['uppercase'])}",
+              f"    const val SECTION_TRACKING = {num(DEFAULT_SECTION_LABEL['tracking'])}f",
+              f"    const val SECTION_STYLE = \"{DEFAULT_SECTION_LABEL['style']}\"",
+              f"    const val SECTION_ROLE = \"{DEFAULT_SECTION_LABEL['role']}\"",
+              f"    const val SECTION_TONE = \"{DEFAULT_SECTION_LABEL['tone']}\"",
+              f"    val TAB_BAR_FILL_OPACITY: Float? = {opt(DEFAULT_TAB_BAR['fillOpacity'])}",
+              f"    val TAB_BAR_STROKE_OPACITY: Float? = {opt(DEFAULT_TAB_BAR['strokeOpacity'])}",
+              f"    const val TAB_BAR_CONTENT_FADE = {num(DEFAULT_TAB_BAR['contentFade'])}f",
+              f"    val TAB_BAR_TINT = ThemeTabTint.{DEFAULT_TAB_BAR['tint'].upper()}",
+              f"    const val TYPOGRAPHY_HEADER_TITLE_SCALE = {num(DEFAULT_TYPOGRAPHY['headerTitleScale'])}f",
+              f"    val TYPOGRAPHY_UNIT_SCALE: Float? = {opt(DEFAULT_TYPOGRAPHY['unitScale'])}",
+              f"    val TYPOGRAPHY_UNIT_WEIGHT: String? = {opt(DEFAULT_TYPOGRAPHY['unitWeight'], True)}",
+              f"    val TYPOGRAPHY_UNIT_TONE: String? = {opt(DEFAULT_TYPOGRAPHY['unitTone'], True)}",
+              f"    const val TYPOGRAPHY_FIGURE_WEIGHT_STEP = {DEFAULT_TYPOGRAPHY['figureWeightStep']}"]
+    lines += [f"    const val SCENE_{constant(k)} = {opt(v)}" for k, v in SCENE_FLAGS.items()]
+    lines += ["",
+              "    /** The scripts a language code needs beyond the basic Latin letters; any other code needs Latin only. */",
+              "    val LANGUAGE_SCRIPTS: Map<String, Set<String>> = mapOf("]
+    lines += [f'        "{code}" to setOf(' + ", ".join(f'"{s}"' for s in scripts) + "),"
+              for code, scripts in scripts_by_language().items()]
+    lines += ["    )", "}", ""]
+    return "\n".join(lines)
 CONTROL_ENUM = {v: re.sub(r"(?<!^)([A-Z])", r"_\1", v).upper() for opts in CONTROL_OPTIONS.values() for v in opts}
 
 

@@ -10,10 +10,14 @@ final class ThemeShellTests: XCTestCase {
         for profile in [Profile.colorful, .stone, .slate, .sage, .ember] {
             let t = profile.theme
             XCTAssertNil(t.pageGlow, profile.rawValue)
-            XCTAssertNil(t.tabBar, profile.rawValue)
-            XCTAssertEqual(t.resolvedTabBar, .standard, profile.rawValue)
+            // Colorful's bar is the standard one but tints each tab in its area's colour (`tint: areas`), as the
+            // code did for Colorful by name before; the bar itself is the platform's.
+            let expected = profile == .colorful ? ThemeTabBar(tint: .areas) : .standard
+            XCTAssertEqual(t.resolvedTabBar, expected, profile.rawValue)
+            XCTAssertEqual(t.tabBar == nil, profile != .colorful, profile.rawValue)
             XCTAssertEqual(t.resolvedTabBar.contentFade, 0, profile.rawValue)
         }
+        XCTAssertEqual(Profile.lumen.theme.resolvedTabBar.tint, .accent)
     }
 
     func testLumenBringsItsGlowAndBar() throws {
@@ -22,7 +26,6 @@ final class ThemeShellTests: XCTestCase {
         XCTAssertGreaterThan(glow.opacity, 0)
         XCTAssertEqual(glow.color(forTab: \.today), glow.color)
         XCTAssertNotEqual(glow.color(forTab: \.sleep), glow.color)
-        XCTAssertEqual(t.resolvedTabBar.selectedPill, .accent)
         XCTAssertGreaterThan(t.resolvedTabBar.contentFade, 0)
         XCTAssertFalse(t.resolvedTabBar.isStandard)
     }
@@ -31,7 +34,6 @@ final class ThemeShellTests: XCTestCase {
         let bar = try JSONDecoder().decode(ThemeTabBar.self, from: Data(#"{"contentFade": 40}"#.utf8))
         XCTAssertNil(bar.fillOpacity)
         XCTAssertNil(bar.strokeOpacity)
-        XCTAssertEqual(bar.selectedPill, .plain)
         XCTAssertEqual(bar.contentFade, 40)
     }
 
@@ -40,7 +42,7 @@ final class ThemeShellTests: XCTestCase {
         let wild = Theme(id: "wild", name: "Wild", scheme: .dark, colors: t.colors, fonts: t.fonts, radii: t.radii,
                          spacing: t.spacing, card: t.card, ring: t.ring,
                          pageGlow: ThemePageGlow(color: t.colors.accent!, height: 9, opacity: -1),
-                         tabBar: ThemeTabBar(fillOpacity: 3, strokeOpacity: -2, selectedPill: .accent, contentFade: 999))
+                         tabBar: ThemeTabBar(fillOpacity: 3, strokeOpacity: -2, contentFade: 999))
             .clamped()
         XCTAssertEqual(wild.pageGlow?.height, ThemeLimits.glowHeight.upperBound)
         XCTAssertEqual(wild.pageGlow?.opacity, 0)

@@ -73,43 +73,68 @@ public enum NoopVisualStyle {
     /// the wearer's accent choice.
     typealias ForgeProfileHex = ThemeColors
 
-    /// How the new design colours the whole app. Colorful is the default; Ember forces the light appearance and
-    /// Lumen the dark one (`Theme.scheme`). Each case is a bundled theme of the same id, so its values live in
-    /// that theme's JSON and nowhere else.
-    public enum ForgeColorProfile: String, CaseIterable, Identifiable, Sendable {
-        case colorful, stone, slate, sage, ember, lumen
+    /// How the new design colours the whole app: a theme, by its id. Colorful is the default; Ember forces the light
+    /// appearance and Lumen the dark one (`Theme.scheme`). The bundled themes have a name here; any other id a theme
+    /// was registered under (`ThemeStore.register`) is a profile too, so an imported theme is chosen as a bundled one
+    /// is. The values live in each theme's JSON and nowhere else.
+    public struct ForgeColorProfile: RawRepresentable, Hashable, Identifiable, Sendable, CaseIterable {
+        public let rawValue: String
+
+        /// The profile of a theme the store knows (bundled or registered); nil for any other id.
+        public init?(rawValue: String) {
+            guard ThemeStore.theme(id: rawValue) != nil else { return nil }
+            self.rawValue = rawValue
+        }
+
+        init(unchecked id: String) { rawValue = id }
+
+        public static let colorful = ForgeColorProfile(unchecked: "colorful")
+        public static let stone = ForgeColorProfile(unchecked: "stone")
+        public static let slate = ForgeColorProfile(unchecked: "slate")
+        public static let sage = ForgeColorProfile(unchecked: "sage")
+        public static let ember = ForgeColorProfile(unchecked: "ember")
+        public static let lumen = ForgeColorProfile(unchecked: "lumen")
+
+        /// Every theme the picker offers, in its order (`ThemeStore.all`).
+        public static var allCases: [ForgeColorProfile] { ThemeStore.all.map { ForgeColorProfile(unchecked: $0.id) } }
+
         public var id: String { rawValue }
         public static let storageKey = "noop.forgeDesign.colorProfile"
+        /// The stored id's profile; a missing or unknown id is Colorful.
         public static func resolve(_ raw: String?) -> ForgeColorProfile { raw.flatMap(ForgeColorProfile.init) ?? .colorful }
 
-        /// The theme behind the profile; `ThemeStoreTests` holds every case to a bundled theme.
+        /// The theme behind the profile, the fallback for an id no longer known.
         public var theme: Theme { ThemeStore.theme(id: rawValue) ?? ThemeStore.fallback }
 
         var hex: ForgeProfileHex { theme.colors }
     }
-    public static var forgeProfile: ForgeColorProfile = .colorful
+
+    /// The chosen profile: the theme the new design draws with (`ThemeStore.current`). Setting it selects the theme of
+    /// its id; reading it gives the theme drawn now (the fallback's while the chosen id is unknown).
+    public static var forgeProfile: ForgeColorProfile {
+        get { ForgeColorProfile(unchecked: ThemeStore.current.id) }
+        set { ThemeStore.select(newValue.rawValue) }
+    }
 
     /// Which chrome the shared tokens resolve to. The iOS shell sets it from the "New design" switch
-    /// before its first frame and again when the switch changes; macOS and the watch never touch it.
+    /// before its first frame and again when the switch changes; macOS and the watch never touch it. A change dresses
+    /// the system controls again (`ThemeControlChrome`), so turning the design off gives them back the system look.
     public enum ChromeSkin: Sendable { case standard, forge }
-    public static var skin: ChromeSkin = .standard
+    public static var skin: ChromeSkin {
+        get { ThemeStore.skin }
+        set { ThemeStore.skin = newValue }
+    }
 
     private static func token(_ pair: ChromeHex.Pair, forge: ChromeHex.Pair,
                               profile: KeyPath<ThemeColors, ThemeColorPair>? = nil) -> Color {
         let standard = Color(light: pair.light, dark: pair.dark)
         #if canImport(UIKit) && !os(watchOS)
-        // Resolved per draw, so a token follows the switch and the profile without being rebuilt.
+        // Resolved per draw, so a token follows the switch and the theme without being rebuilt; the theme's own
+        // `UIColor` is built once per theme (`ResolvedTheme.uiColor`).
         let s = UIColor(standard), f = UIColor(Color(light: forge.light, dark: forge.dark))
-        var byProfile: [ForgeColorProfile: UIColor] = [:]
-        if let profile {
-            for option in ForgeColorProfile.allCases {
-                let hex = option.hex[keyPath: profile]
-                byProfile[option] = UIColor(Color(light: hex.light, dark: hex.dark))
-            }
-        }
         return Color(UIColor { trait in
-            let chosen = skin != .forge ? s : (byProfile[forgeProfile] ?? f)
-            return chosen.resolvedColor(with: trait)
+            guard skin == .forge else { return s.resolvedColor(with: trait) }
+            return (profile.map { ThemeStore.current.uiColor($0) } ?? f).resolvedColor(with: trait)
         })
         #else
         return standard
@@ -136,15 +161,12 @@ public enum NoopVisualStyle {
     /// rebuild. For the new design's own tokens (`ForgeColor` on the iPhone), which have no standard twin.
     public static func themed(_ key: KeyPath<ThemeColors, ThemeColorPair>) -> Color {
         #if canImport(UIKit) && !os(watchOS)
-        var byProfile: [ForgeColorProfile: UIColor] = [:]
-        for option in ForgeColorProfile.allCases {
-            let hex = option.hex[keyPath: key]
-            byProfile[option] = UIColor(Color(light: hex.light, dark: hex.dark))
+        // One `Color` per key, made once; its provider asks the theme drawn now for its colour, built once per theme.
+        return ThemedColorMemo.shared.color(key) {
+            Color(UIColor { trait in ThemeStore.current.uiColor(key).resolvedColor(with: trait) })
         }
-        let fallback = byProfile[.colorful] ?? .label
-        return Color(UIColor { trait in (byProfile[forgeProfile] ?? fallback).resolvedColor(with: trait) })
         #else
-        let hex = forgeProfile.hex[keyPath: key]
+        let hex = ThemeStore.current.colors[keyPath: key]
         return Color(light: hex.light, dark: hex.dark)
         #endif
     }
@@ -168,6 +190,24 @@ public enum NoopVisualStyle {
     public static let itemGap: CGFloat = 12
     public static let sectionGap: CGFloat = 26
 }
+
+#if canImport(UIKit) && !os(watchOS)
+/// The colours `NoopVisualStyle.themed` hands out, one per key (at most one per `ThemeColors` field).
+private final class ThemedColorMemo: @unchecked Sendable {
+    static let shared = ThemedColorMemo()
+    private let lock = NSLock()
+    private var colors: [KeyPath<ThemeColors, ThemeColorPair>: Color] = [:]
+
+    func color(_ key: KeyPath<ThemeColors, ThemeColorPair>, make: () -> Color) -> Color {
+        lock.lock()
+        defer { lock.unlock() }
+        if let hit = colors[key] { return hit }
+        let made = make()
+        colors[key] = made
+        return made
+    }
+}
+#endif
 
 /// Shared card/panel treatment: a quiet vertical gradient, a top-lit rim, and deep soft elevation.
 /// `tint` is intentionally faint so metric identity never turns the whole card into a coloured tile.
@@ -204,7 +244,7 @@ public struct NoopPanelSurface: View {
         self.tint = tint
         // The new design's panels take Apple's tighter corner where a caller kept the shipped default.
         self.cornerRadius = NoopVisualStyle.skin == .forge && cornerRadius == NoopVisualStyle.cardRadius
-            ? CGFloat(ThemeStore.active.radii.card) : cornerRadius
+            ? CGFloat(ThemeStore.current.radii.card) : cornerRadius
         self.elevated = elevated
         self.surfaceOpacity = surfaceOpacity
         self.kind = kind

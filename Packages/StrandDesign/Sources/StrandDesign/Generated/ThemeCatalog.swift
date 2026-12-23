@@ -9,16 +9,16 @@ public enum ThemeCatalog {
     public static let all: [Theme] = [colorful, stone, slate, sage, ember, lumen]
 
     /// The fonts the code drew before themes existed. A role equal to its default keeps each call site's
-    /// own weight; a changed role sets family, weight and tracking for every use of it.
+    /// own weight; a changed role sets family and weight for every use of it.
     public static let defaultFonts = ThemeFontSet(
-        figure: .init(family: "system-rounded", weight: .light, tracking: 0),
-        title: .init(family: "system-rounded", weight: .bold, tracking: 0),
-        section: .init(family: "system", weight: .bold, tracking: 0),
-        headline: .init(family: "system", weight: .semibold, tracking: 0),
-        body: .init(family: "system", weight: .regular, tracking: 0),
-        label: .init(family: "system", weight: .semibold, tracking: 0),
-        caption: .init(family: "system", weight: .regular, tracking: 0),
-        editorial: .init(family: "system-serif", weight: .regular, tracking: 0))
+        figure: .init(family: "system-rounded", weight: .light),
+        title: .init(family: "system-rounded", weight: .bold),
+        section: .init(family: "system", weight: .bold),
+        headline: .init(family: "system", weight: .semibold),
+        body: .init(family: "system", weight: .regular),
+        label: .init(family: "system", weight: .semibold),
+        caption: .init(family: "system", weight: .regular),
+        editorial: .init(family: "system-serif", weight: .regular))
 
     /// The scene and chrome colours the screens drew before themes; a key a theme leaves out takes these.
     public static let defaultScene = ThemeScene(
@@ -72,14 +72,14 @@ public enum ThemeCatalog {
                 effortInk: .init(light: "#8C3911", dark: "#FFB07A"),
                 restInk: .init(light: "#3F3398", dark: "#C2B5FB")),
         fonts: ThemeFontSet(
-                figure: .init(family: "system-rounded", weight: .light, tracking: 0),
-                title: .init(family: "system-rounded", weight: .bold, tracking: 0),
-                section: .init(family: "system", weight: .bold, tracking: 0),
-                headline: .init(family: "system", weight: .semibold, tracking: 0),
-                body: .init(family: "system", weight: .regular, tracking: 0),
-                label: .init(family: "system", weight: .semibold, tracking: 0),
-                caption: .init(family: "system", weight: .regular, tracking: 0),
-                editorial: .init(family: "system-serif", weight: .regular, tracking: 0)),
+                figure: .init(family: "system-rounded", weight: .light),
+                title: .init(family: "system-rounded", weight: .bold),
+                section: .init(family: "system", weight: .bold),
+                headline: .init(family: "system", weight: .semibold),
+                body: .init(family: "system", weight: .regular),
+                label: .init(family: "system", weight: .semibold),
+                caption: .init(family: "system", weight: .regular),
+                editorial: .init(family: "system-serif", weight: .regular)),
         radii: ThemeRadii(card: 14, inner: 10, control: 10, button: 12, panel: 14, xs: 4, s: 6, m: 8, l: 16, tile: 18, sheet: 20, xl: 22, feature: 24, xxl: 28),
         spacing: ThemeSpacing(gutter: 16, cardPadding: 16, cardGap: 12, gutterToday: 22, gutterDetail: 16, cardGapTab: 14, cardGapDetail: 16),
         card: ThemeCardStyle(borderWidth: 0, borderOpacity: 0, shadow: true, topHighlight: true, glass: nil),
@@ -90,7 +90,10 @@ public enum ThemeCatalog {
             sleep: .init(light: "#E0DAFF", dark: "#2A2270"),
             health: .init(light: "#CDEFDC", dark: "#0D4A2F"),
             nutrition: .init(light: "#FFE0D6", dark: "#4A1810"),
-            energy: .init(light: "#FFE4C2", dark: "#4A2509")))
+            energy: .init(light: "#FFE4C2", dark: "#4A2509")),
+        scene: ThemeScene(
+            daySky: true),
+        tabBar: ThemeTabBar(fillOpacity: nil, strokeOpacity: nil, contentFade: 0, tint: .areas))
 
     public static let stone = Theme(
         id: "stone", name: "Stone", scheme: .system,
@@ -115,14 +118,14 @@ public enum ThemeCatalog {
                 effortInk: .init(light: "#8C3911", dark: "#FFB07A"),
                 restInk: .init(light: "#3F3398", dark: "#C2B5FB")),
         fonts: ThemeFontSet(
-                figure: .init(family: "system-rounded", weight: .light, tracking: 0),
-                title: .init(family: "system-rounded", weight: .bold, tracking: 0),
-                section: .init(family: "system", weight: .bold, tracking: 0),
-                headline: .init(family: "system", weight: .semibold, tracking: 0),
-                body: .init(family: "system", weight: .regular, tracking: 0),
-                label: .init(family: "system", weight: .semibold, tracking: 0),
-                caption: .init(family: "system", weight: .regular, tracking: 0),
-                editorial: .init(family: "system-serif", weight: .regular, tracking: 0)),
+                figure: .init(family: "system-rounded", weight: .light),
+                title: .init(family: "system-rounded", weight: .bold),
+                section: .init(family: "system", weight: .bold),
+                headline: .init(family: "system", weight: .semibold),
+                body: .init(family: "system", weight: .regular),
+                label: .init(family: "system", weight: .semibold),
+                caption: .init(family: "system", weight: .regular),
+                editorial: .init(family: "system-serif", weight: .regular)),
         radii: ThemeRadii(card: 14, inner: 10, control: 10, button: 12, panel: 14, xs: 4, s: 6, m: 8, l: 16, tile: 18, sheet: 20, xl: 22, feature: 24, xxl: 28),
         spacing: ThemeSpacing(gutter: 16, cardPadding: 16, cardGap: 12, gutterToday: 22, gutterDetail: 16, cardGapTab: 14, cardGapDetail: 16),
         card: ThemeCardStyle(borderWidth: 0, borderOpacity: 0, shadow: true, topHighlight: true, glass: nil),
@@ -158,14 +161,14 @@ public enum ThemeCatalog {
                 effortInk: .init(light: "#8C3911", dark: "#FFB07A"),
                 restInk: .init(light: "#3F3398", dark: "#C2B5FB")),
         fonts: ThemeFontSet(
-                figure: .init(family: "system-rounded", weight: .light, tracking: 0),
-                title: .init(family: "system-rounded", weight: .bold, tracking: 0),
-                section: .init(family: "system", weight: .bold, tracking: 0),
-                headline: .init(family: "system", weight: .semibold, tracking: 0),
-                body: .init(family: "system", weight: .regular, tracking: 0),
-                label: .init(family: "system", weight: .semibold, tracking: 0),
-                caption: .init(family: "system", weight: .regular, tracking: 0),
-                editorial: .init(family: "system-serif", weight: .regular, tracking: 0)),
+                figure: .init(family: "system-rounded", weight: .light),
+                title: .init(family: "system-rounded", weight: .bold),
+                section: .init(family: "system", weight: .bold),
+                headline: .init(family: "system", weight: .semibold),
+                body: .init(family: "system", weight: .regular),
+                label: .init(family: "system", weight: .semibold),
+                caption: .init(family: "system", weight: .regular),
+                editorial: .init(family: "system-serif", weight: .regular)),
         radii: ThemeRadii(card: 14, inner: 10, control: 10, button: 12, panel: 14, xs: 4, s: 6, m: 8, l: 16, tile: 18, sheet: 20, xl: 22, feature: 24, xxl: 28),
         spacing: ThemeSpacing(gutter: 16, cardPadding: 16, cardGap: 12, gutterToday: 22, gutterDetail: 16, cardGapTab: 14, cardGapDetail: 16),
         card: ThemeCardStyle(borderWidth: 0, borderOpacity: 0, shadow: true, topHighlight: true, glass: nil),
@@ -201,14 +204,14 @@ public enum ThemeCatalog {
                 effortInk: .init(light: "#8C3911", dark: "#FFB07A"),
                 restInk: .init(light: "#3F3398", dark: "#C2B5FB")),
         fonts: ThemeFontSet(
-                figure: .init(family: "system-rounded", weight: .light, tracking: 0),
-                title: .init(family: "system-rounded", weight: .bold, tracking: 0),
-                section: .init(family: "system", weight: .bold, tracking: 0),
-                headline: .init(family: "system", weight: .semibold, tracking: 0),
-                body: .init(family: "system", weight: .regular, tracking: 0),
-                label: .init(family: "system", weight: .semibold, tracking: 0),
-                caption: .init(family: "system", weight: .regular, tracking: 0),
-                editorial: .init(family: "system-serif", weight: .regular, tracking: 0)),
+                figure: .init(family: "system-rounded", weight: .light),
+                title: .init(family: "system-rounded", weight: .bold),
+                section: .init(family: "system", weight: .bold),
+                headline: .init(family: "system", weight: .semibold),
+                body: .init(family: "system", weight: .regular),
+                label: .init(family: "system", weight: .semibold),
+                caption: .init(family: "system", weight: .regular),
+                editorial: .init(family: "system-serif", weight: .regular)),
         radii: ThemeRadii(card: 14, inner: 10, control: 10, button: 12, panel: 14, xs: 4, s: 6, m: 8, l: 16, tile: 18, sheet: 20, xl: 22, feature: 24, xxl: 28),
         spacing: ThemeSpacing(gutter: 16, cardPadding: 16, cardGap: 12, gutterToday: 22, gutterDetail: 16, cardGapTab: 14, cardGapDetail: 16),
         card: ThemeCardStyle(borderWidth: 0, borderOpacity: 0, shadow: true, topHighlight: true, glass: nil),
@@ -244,14 +247,14 @@ public enum ThemeCatalog {
                 effortInk: .init(light: "#8C3911", dark: "#FFB07A"),
                 restInk: .init(light: "#3F3398", dark: "#C2B5FB")),
         fonts: ThemeFontSet(
-                figure: .init(family: "system-rounded", weight: .light, tracking: 0),
-                title: .init(family: "system-rounded", weight: .bold, tracking: 0),
-                section: .init(family: "system", weight: .bold, tracking: 0),
-                headline: .init(family: "system", weight: .semibold, tracking: 0),
-                body: .init(family: "system", weight: .regular, tracking: 0),
-                label: .init(family: "system", weight: .semibold, tracking: 0),
-                caption: .init(family: "system", weight: .regular, tracking: 0),
-                editorial: .init(family: "system-serif", weight: .regular, tracking: 0)),
+                figure: .init(family: "system-rounded", weight: .light),
+                title: .init(family: "system-rounded", weight: .bold),
+                section: .init(family: "system", weight: .bold),
+                headline: .init(family: "system", weight: .semibold),
+                body: .init(family: "system", weight: .regular),
+                label: .init(family: "system", weight: .semibold),
+                caption: .init(family: "system", weight: .regular),
+                editorial: .init(family: "system-serif", weight: .regular)),
         radii: ThemeRadii(card: 14, inner: 10, control: 10, button: 12, panel: 14, xs: 4, s: 6, m: 8, l: 16, tile: 18, sheet: 20, xl: 22, feature: 24, xxl: 28),
         spacing: ThemeSpacing(gutter: 16, cardPadding: 16, cardGap: 12, gutterToday: 22, gutterDetail: 16, cardGapTab: 14, cardGapDetail: 16),
         card: ThemeCardStyle(borderWidth: 0, borderOpacity: 0, shadow: true, topHighlight: true, glass: nil),
@@ -262,7 +265,9 @@ public enum ThemeCatalog {
             sleep: .init(light: "#E2D2C4", dark: "#2E1F1A"),
             health: .init(light: "#E6D8B8", dark: "#30270F"),
             nutrition: .init(light: "#F0D2BC", dark: "#3F2013"),
-            energy: .init(light: "#E6D8B8", dark: "#30270F")))
+            energy: .init(light: "#E6D8B8", dark: "#30270F")),
+        scene: ThemeScene(
+            atmosphere: true))
 
     public static let lumen = Theme(
         id: "lumen", name: "Lumen", scheme: .dark,
@@ -287,14 +292,14 @@ public enum ThemeCatalog {
                 effortInk: .init(light: "#F7CD8F", dark: "#F7CD8F"),
                 restInk: .init(light: "#B4BEE6", dark: "#B4BEE6")),
         fonts: ThemeFontSet(
-                figure: .init(family: "Outfit", weight: .light, tracking: 0),
-                title: .init(family: "Outfit", weight: .regular, tracking: 0),
-                section: .init(family: "Outfit", weight: .regular, tracking: 0),
-                headline: .init(family: "Instrument Sans", weight: .semibold, tracking: 0),
-                body: .init(family: "Instrument Sans", weight: .regular, tracking: 0),
-                label: .init(family: "Instrument Sans", weight: .medium, tracking: 0),
-                caption: .init(family: "Instrument Sans", weight: .regular, tracking: 0),
-                editorial: .init(family: "Instrument Serif", weight: .regular, tracking: 0)),
+                figure: .init(family: "Outfit", weight: .light),
+                title: .init(family: "Outfit", weight: .regular),
+                section: .init(family: "Outfit", weight: .regular),
+                headline: .init(family: "Instrument Sans", weight: .semibold),
+                body: .init(family: "Instrument Sans", weight: .regular),
+                label: .init(family: "Instrument Sans", weight: .medium),
+                caption: .init(family: "Instrument Sans", weight: .regular),
+                editorial: .init(family: "Instrument Serif", weight: .regular)),
         radii: ThemeRadii(card: 22, inner: 12, control: 12, button: 16, panel: 22, xs: 4, s: 6, m: 8, l: 16, tile: 22, sheet: 26, xl: 22, feature: 24, xxl: 26),
         spacing: ThemeSpacing(gutter: 20, cardPadding: 16, cardGap: 12, gutterToday: 20, gutterDetail: 20, cardGapTab: 12, cardGapDetail: 12),
         card: ThemeCardStyle(borderWidth: 0.75, borderOpacity: 0.08, shadow: false, topHighlight: false, glass: .init(top: 0.025, bottom: 0)),
@@ -344,7 +349,7 @@ public enum ThemeCatalog {
         controls: ThemeControls(buttons: .filledPill, icons: .plain),
         sectionLabel: ThemeSectionLabel(uppercase: true, tracking: 1.4, style: .caption, role: .label, tone: .tertiary),
         pageGlow: ThemePageGlow(color: .init(light: "#0F6E96", dark: "#0F6E96"), height: 0.55, opacity: 0.42, tabs: ThemePageGlowTabs(sleep: .init(light: "#2F4AA8", dark: "#2F4AA8"))),
-        tabBar: ThemeTabBar(fillOpacity: 0.94, strokeOpacity: 0.08, selectedPill: .accent, contentFade: 56),
+        tabBar: ThemeTabBar(fillOpacity: 0.94, strokeOpacity: 0.08, contentFade: 56, tint: .accent),
         scriptFallbacks: ["cyrillic": "Onest"],
         typography: ThemeTypography(headerTitleScale: 1.35, unitScale: 0.5, unitWeight: .light, unitTone: .secondary, figureWeightStep: 0))
 }
@@ -361,4 +366,96 @@ public enum ThemeLimits {
     public static let contentFade: ClosedRange<Double> = 0...160
     public static let titleScale: ClosedRange<Double> = 1...2
     public static let unitScale: ClosedRange<Double> = 0.3...1
+}
+
+/// Every default a theme file may leave out, and the scripts each app language needs. Written once in
+/// `Tools/gen_themes.py`; the theme types take their defaults from here, so the generator, Swift and Kotlin
+/// cannot disagree.
+public enum ThemeDefaults {
+    /// The radius ladder: the numbers the screens drew before themes (`RADIUS_LADDER`).
+    public enum Radius {
+        public static let xs: Double = 4
+        public static let s: Double = 6
+        public static let m: Double = 8
+        public static let l: Double = 16
+        public static let tile: Double = 18
+        public static let sheet: Double = 20
+        public static let xl: Double = 22
+        public static let feature: Double = 24
+        public static let xxl: Double = 28
+    }
+
+    /// The per-page spacing steps (`SPACING_LADDER`).
+    public enum Spacing {
+        public static let gutterToday: Double = 22
+        public static let gutterDetail: Double = 16
+        public static let cardGapTab: Double = 14
+        public static let cardGapDetail: Double = 16
+    }
+
+    public enum Controls {
+        public static let buttons: ThemeButtonFill = .tinted
+        public static let icons: ThemeIconStyle = .tile
+    }
+
+    public enum SectionLabel {
+        public static let uppercase = false
+        public static let tracking: Double = 0
+        public static let style: ThemeTextStyle = .title3
+        public static let role: ThemeFonts.Role = .section
+        public static let tone: ThemeTextTone = .primary
+    }
+
+    public enum TabBar {
+        public static let fillOpacity: Double? = nil
+        public static let strokeOpacity: Double? = nil
+        public static let contentFade: Double = 0
+        public static let tint: ThemeTabTint = .accent
+    }
+
+    public enum Typography {
+        public static let headerTitleScale: Double = 1
+        public static let unitScale: Double? = nil
+        public static let unitWeight: ThemeFontWeight? = nil
+        public static let unitTone: ThemeTextTone? = nil
+        public static let figureWeightStep: Int = 1
+    }
+
+    public enum Scene {
+        public static let daySky = false
+        public static let atmosphere = false
+    }
+
+    /// The scripts a language code needs beyond the basic Latin letters (`LANGUAGE_SCRIPTS`); any other code
+    /// needs Latin only.
+    public static let languageScripts: [String: Set<ThemeFontScript>] = [
+        "az": [.latinExtended],
+        "be": [.cyrillic],
+        "bg": [.cyrillic],
+        "bs": [.latinExtended],
+        "cs": [.latinExtended],
+        "cy": [.latinExtended],
+        "el": [.greek],
+        "eo": [.latinExtended],
+        "et": [.latinExtended],
+        "hr": [.latinExtended],
+        "hu": [.latinExtended],
+        "kk": [.cyrillic],
+        "ky": [.cyrillic],
+        "lt": [.latinExtended],
+        "lv": [.latinExtended],
+        "mk": [.cyrillic],
+        "mn": [.cyrillic],
+        "mt": [.latinExtended],
+        "pl": [.latinExtended],
+        "ro": [.latinExtended],
+        "ru": [.cyrillic],
+        "sk": [.latinExtended],
+        "sl": [.latinExtended],
+        "sr": [.cyrillic],
+        "tg": [.cyrillic],
+        "tr": [.latinExtended],
+        "uk": [.cyrillic],
+        "vi": [.vietnamese],
+    ]
 }

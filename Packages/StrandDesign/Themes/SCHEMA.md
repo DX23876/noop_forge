@@ -11,7 +11,7 @@ keys are rejected.
 | Key | Type | Meaning |
 |---|---|---|
 | `schema` | `1` | The schema version. |
-| `id` | string | Lower case letters, digits and `-`, 2 to 32 long. Stored under `noop.forgeDesign.colorProfile`; an unknown stored id falls back to `colorful`. |
+| `id` | string | Lower case letters, digits and `-`, 2 to 32 long, starting with a letter. Stored under `noop.forgeDesign.colorProfile`; the stored id is the selection (see Themes at runtime), and an id no theme is known by draws `colorful`. |
 | `name` | string | The theme's own name (1 to 40 characters). The pickers show a localised label for bundled themes. |
 | `order` | integer | Position in the picker (ties by id). |
 | `scheme` | `light`, `dark` or `system` | `light` and `dark` force that appearance (Ember, Lumen); `system` follows the Appearance setting. |
@@ -25,7 +25,7 @@ keys are rejected.
 | `scene` | object, optional | The scene behind a page, every key optional (see below). |
 | `chrome` | object, optional | The chrome's small colours, every key optional (see below). |
 | `pageGlow` | object, optional | A tinted wash at the top of a page (see Page glow and tab bar). |
-| `tabBar` | object, optional | The tab bar's fill, hairline, chosen pill and the fade above it, every key optional. |
+| `tabBar` | object, optional | The tab bar's fill, hairline, the fade above it and the open tab's tint, every key optional. |
 | `palette` | object, optional | The data palette beside Charge, Effort and Rest, every key optional (see below). |
 | `controls` | object, optional | `buttons` (`tinted` or `filledPill`) and `icons` (`tile` or `plain`), each optional (see below). |
 | `sectionLabel` | object, optional | A section's title: `uppercase`, `tracking`, `style`, `role`, `tone`, each optional (see below). |
@@ -45,7 +45,9 @@ turns a gloss off. The tokens apply in the new design; the shipped design keeps 
 |---|---|---|---|
 | `scene` | `sky` | ten keyframes (iOS `liquidSkyAt`) | the time-of-day sky: a list of `{"hour", "top", "middle", "horizon"}`, 2 to 24 keyframes, hours rising from 0 to 24 |
 | `scene` | `settle` | `#F2F2F7` / `#1D1E23` | the colour the sky settles into at its foot |
-| `scene` | `atmosphereGlow`, `atmosphereFoot` | `#FFC77A`, `#DBBD8F` | Ember's warm glow at the top edge (0.34) and its deeper sand at the foot (0.38); drawn under Ember only |
+| `scene` | `atmosphereGlow`, `atmosphereFoot` | `#FFC77A`, `#DBBD8F` | the warm glow at the top edge (0.34) and the deeper sand at the foot (0.38), drawn on a plain page only under a theme with `atmosphere` |
+| `scene` | `daySky` | `false` | `true` turns the day-cycle sky on when the theme is chosen (Colorful); the switch stays the wearer's after that |
+| `scene` | `atmosphere` | `false` | `true` draws `atmosphereGlow` and `atmosphereFoot` behind a plain page (Ember) |
 | `chrome` | `shadowTint` | `#5C3D1F` | the warm card shadow (iOS `NoopVisualStyle.shadowTint`) |
 | `chrome` | `cardHighlight` | white | a card's `glass` gradient, flat rim and top-lit rim |
 | `chrome` | `switchThumb` | white | a switch's thumb |
@@ -54,7 +56,7 @@ turns a gloss off. The tokens apply in the new design; the shipped design keeps 
 | `chrome` | `tileGloss`, `tileEdge` | white, black | a menu tile's light from above (0.24 to 0) and its hairline edge (0.08) |
 | `chrome` | `ringHighlight` | white | the organic ring's lit edge in the dark appearance (0.18 to 0.53) |
 | `chrome` | `onAccentFixed` | white | text and symbols on an accent fill that stayed white in the older themes; checked at 4.5:1 on `accent` when set |
-| `chrome` | `tabSleep`, `tabHealth`, `tabOther` | `#5856D6`/`#7D7AFF`, `#13896B`/`#3DDC97`, `#0071A4`/`#64D2FF` | Colorful's tab tints (the other profiles tint every tab with the accent) |
+| `chrome` | `tabSleep`, `tabHealth`, `tabOther` | `#5856D6`/`#7D7AFF`, `#13896B`/`#3DDC97`, `#0071A4`/`#64D2FF` | the tab tints under `tabBar.tint` `areas` (Colorful); a theme with `accent` tints every tab with its accent |
 
 Lumen sets its sky and settle to its canvas, `tileGloss` and `ringHighlight` to `#FFFFFF00` and `onAccentFixed` to its
 `onAccent`.
@@ -102,8 +104,8 @@ exactly as before themes (no glow, the platform's own bar, no fade). Swift: `The
 | `pageGlow` | `tabs` | none | optional per-tab colours (`today`, `training`, `sleep`, `health`, `nutrition`) over `color` |
 | `tabBar` | `fillOpacity` | null | null keeps the platform's bar; else the bar's fill, the canvas at this opacity |
 | `tabBar` | `strokeOpacity` | null | null keeps the platform's hairline; else `chrome.tabBarBorder` at this opacity |
-| `tabBar` | `selectedPill` | `plain` | `plain` (the platform's) or `accent` (the chosen tab on a filled accent pill with onAccent symbol and label; the iPhone keeps its platform bar and fills its selection capsule, before iOS 26 a drawn pill) |
 | `tabBar` | `contentFade` | 0 | points above the bar over which a tab's page fades into its canvas, 0 to 160; 0 draws no fade |
+| `tabBar` | `tint` | `accent` | the open tab's colour: `accent` on every tab, or `areas`, each area its own (`chrome.tabSleep` and its neighbours; Colorful). Not part of the bar's look: a `tabBar` with only `tint` keeps the platform's bar |
 
 The iPhone also lays the glow, at half strength, behind the shell's sheets (`ForgeSheetBackdrop`), and a theme whose
 `caption` role is not the system's sets the tab labels in that face.
@@ -150,8 +152,9 @@ composited over the opaque fill). A theme with a forced scheme still carries bot
 ## Fonts
 
 Roles: `figure`, `title`, `section`, `headline`, `body`, `label`, `caption`, `editorial`. Each is
-`{"family": string, "weight": name, "tracking": points}`, weight one of `ultraLight`, `thin`, `light`, `regular`,
-`medium`, `semibold`, `bold`, `heavy`, `black`, tracking -2 to 4. Sizes stay with the call sites (text styles).
+`{"family": string, "weight": name}`, weight one of `ultraLight`, `thin`, `light`, `regular`, `medium`, `semibold`,
+`bold`, `heavy`, `black`. Sizes and letter spacing stay with the call sites (text styles); a role carries no tracking
+(the key was never drawn and is gone; a file that writes it is rejected).
 A literal text style at a call site maps to a role by one rule (`ThemeFonts.role(style:weight:design:)`, mapping in
 `docs/fork/design/THEME_TOKEN_MAP.md`); Android names its sizes on a ladder (`ForgeDisplaySize`), not in the theme.
 
@@ -161,8 +164,8 @@ A literal text style at a call site maps to a role by one rule (`ThemeFonts.role
   system face or a bundled family (`gen_themes.py` refuses any other); an imported theme may name any, and falls
   back when the family is missing.
 - A role equal to its default (`DEFAULT_FONTS` in the generator, `ThemeCatalog.defaultFonts` in code) draws
-  exactly what each call site drew before themes, with that site's own weight. A changed role sets the family,
-  weight and tracking for every use of it.
+  exactly what each call site drew before themes, with that site's own weight. A changed role sets the family and
+  weight for every use of it.
 - `figure`: its weight applies from 40 points up; figures from 24 points draw one weight heavier, smaller ones two
   (the default `light` gives light, regular and medium).
 
@@ -174,11 +177,33 @@ Outfit, Instrument Sans and Instrument Serif have no Cyrillic and the app ships 
 none. One rule on both platforms (iOS `ThemeFonts.choice`, Android `themeFontChoice`): when the app language needs a
 script (`ThemeFontScript.required(forLanguage:)`) that a themed role's bundled family lacks and the theme names a
 fallback for that script, the role draws in the fallback at the same weight, moved to the nearest weight the
-fallback has. Every role takes it, figures too (month names and units in figure roles). A role at its default, a
+fallback has. Which scripts a language needs is one table, `LANGUAGE_SCRIPTS` in the generator, written into both
+catalogues (`ThemeDefaults.languageScripts`, `ThemeDefaults.LANGUAGE_SCRIPTS`). Every role takes it, figures too (month names and units in figure roles). A role at its default, a
 system face and an installed family keep their own. The app language is, on iOS, the localisation the app resolves
 (`Bundle.main.preferredLocalizations.first`, else `Locale.preferredLanguages.first`), read again after a locale
 change; on Android the app's current locale (`Locale.getDefault()`, which `AppLanguagePrefs` sets), with the type
 cached per theme and language.
+
+## Defaults
+
+Every default a key left out takes is written once, in the generator (`RADIUS_LADDER`, `SPACING_LADDER`,
+`DEFAULT_CONTROLS`, `DEFAULT_SECTION_LABEL`, `DEFAULT_TAB_BAR`, `DEFAULT_TYPOGRAPHY`, `SCENE_FLAGS`,
+`LANGUAGE_SCRIPTS`), and generated into `ThemeDefaults` in both catalogues; the Swift and Kotlin types read them from
+there and carry no literal of their own.
+
+## Themes at runtime
+
+The bundled themes are compiled in; a theme that does not ship (an import, an editor's draft) is registered while the
+app runs. On iOS `ThemeStore.register(_:)` clamps it into the ranges and adds it, or replaces the one registered
+under its id; a bundled id or an id outside the pattern is refused. `ThemeStore.unregister(id:)` removes it.
+`ThemeStore.select(_:)` sets the selection, an id (`noop.forgeDesign.colorProfile`): an id no theme is known by stays
+selected and draws `colorful` until a theme of it is registered. The theme drawn now is one immutable reference,
+`ThemeStore.current` (`ResolvedTheme`), replaced when the selection, the skin or the selected registered theme changes;
+read it once per operation. `ThemeStore.didChange` is posted after such a change, and the system controls are
+dressed again then (`ThemeControlChrome`). Android has the same registry (`ThemeRegistry`) and an id-based
+`ForgeColorProfile`. One theme file is a complete theme: names, previews (`Theme.previewSwatches`), the day sky, the
+atmosphere, the tab tints and the accent choice all come from its data. The widget extensions see bundled themes
+only.
 
 ## Ranges
 

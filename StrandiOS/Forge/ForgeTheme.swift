@@ -111,7 +111,7 @@ enum ForgeColor {
     /// The per-tab wash at the top of a plain screen, from the active theme (`washes` in its JSON). Colorful gives
     /// each area its own colour; the calm profiles stay close to their canvas and differ only slightly from tab to tab.
     static func wash(_ tab: ForgeTab) -> Color {
-        let washes = ThemeStore.active.resolvedWashes
+        let washes = ThemeStore.current.resolvedWashes
         switch tab {
         case .today: return washes.today.color
         case .training: return washes.training.color
@@ -122,20 +122,21 @@ enum ForgeColor {
     }
 
     /// The Energy page's wash: a warm amber glow in Colorful, the Health wash in the calm profiles.
-    static var energyWash: Color { ThemeStore.active.resolvedWashes.energy.color }
+    static var energyWash: Color { ThemeStore.current.resolvedWashes.energy.color }
 
-    /// The tab bar's colour for the open tab. Colorful gives each area its own, as Apple's apps do.
+    /// The tab bar's colour for the open tab: each area its own, as Apple's apps do, under a theme whose tab tint is
+    /// `areas` (`ThemeTabBar.tint`, Colorful); the accent on every tab otherwise.
     static func tabTint(_ tab: ForgeTab?) -> Color {
-        guard NoopVisualStyle.forgeProfile == .colorful else { return accent }
+        guard ThemeStore.current.resolvedTabBar.tint == .areas else { return accent }
         switch tab {
         case .today: return dyn(0x007AFF, 0x0A84FF)
         // The page's own orange (calm-chrome round, 2026-12-14): the bar was green while the page spoke orange.
         case .training: return trainingAccent
         // The theme's chrome tokens (`ThemeChrome.tabSleep` ...), the same values as before themes by default.
-        case .sleep: return ThemeStore.active.resolvedChrome.tabSleep.color
-        case .health: return ThemeStore.active.resolvedChrome.tabHealth.color
+        case .sleep: return ThemeStore.current.resolvedChrome.tabSleep.color
+        case .health: return ThemeStore.current.resolvedChrome.tabHealth.color
         case .nutrition: return food
-        case nil: return ThemeStore.active.resolvedChrome.tabOther.color
+        case nil: return ThemeStore.current.resolvedChrome.tabOther.color
         }
     }
 }
@@ -171,15 +172,12 @@ enum ForgeFont {
         ThemeFonts.isDefault(.title) ? StrandFont.title1 : ThemeFonts.font(.title, style: .title, defaultWeight: .bold)
     }
     /// A tab's title in its one-row header: small, the picture and the rings are the page. A theme's
-    /// `ThemeTypography.headerTitleScale` grows it (Lumen's large title); at 1 it is the title3 it always was.
+    /// `ThemeTypography.headerTitleScale` grows it (Lumen's large title); at 1 it is the title3 it always was. The
+    /// grown title is relative to title3, so it follows the text size and the app's cap on it (`.dynamicTypeSize`) live.
     static var headerTitle: Font {
         let scale = ThemeTypography.active.headerTitleScale
-        guard scale != 1 else {
-            return ThemeFonts.font(.title, style: .title3, defaultWeight: .bold, defaultDesign: .rounded)
-        }
-        let size = UIFont.preferredFont(forTextStyle: .title3).pointSize * CGFloat(scale)
-        let weight: Font.Weight = ThemeFonts.isDefault(.title) ? .bold : ThemeStore.active.fonts.title.weight.fontWeight
-        return ThemeFonts.font(.title, size: size, weight: weight, defaultDesign: .rounded)
+        return ThemeFonts.font(.title, style: .title3, scale: CGFloat(scale), defaultWeight: .bold,
+                               defaultDesign: .rounded)
     }
     static var section: Font { ThemeFonts.font(.section, style: .title3, defaultWeight: .bold) }
     static var cardTitle: Font { ThemeFonts.font(.headline, style: .headline, defaultWeight: .semibold) }
@@ -242,21 +240,21 @@ enum ForgeFont {
 /// The three spacing tokens of the active theme; every other spacing stays a number at its call site.
 enum ForgeSpacing {
     /// The page's side margin.
-    static var gutter: CGFloat { CGFloat(ThemeStore.active.spacing.gutter) }
+    static var gutter: CGFloat { CGFloat(ThemeStore.current.spacing.gutter) }
     /// Inside a card.
-    static var cardPadding: CGFloat { CGFloat(ThemeStore.active.spacing.cardPadding) }
+    static var cardPadding: CGFloat { CGFloat(ThemeStore.current.spacing.cardPadding) }
     /// Between two cards.
-    static var cardGap: CGFloat { CGFloat(ThemeStore.active.spacing.cardGap) }
+    static var cardGap: CGFloat { CGFloat(ThemeStore.current.spacing.cardGap) }
     // The pages did not share one margin before themes, so each class of page has its own step, defaulting to its
     // own number: `gutter` (16) on Training, Sleep, Health and Nutrition, 22 on Today, 16 on a pushed page.
     /// Today's side margin (22 before themes).
-    static var gutterToday: CGFloat { CGFloat(ThemeStore.active.spacing.gutterToday) }
+    static var gutterToday: CGFloat { CGFloat(ThemeStore.current.spacing.gutterToday) }
     /// A pushed page's side margin (Trends, Energy, AgeLess, Cycle; 16 before themes).
-    static var gutterDetail: CGFloat { CGFloat(ThemeStore.active.spacing.gutterDetail) }
+    static var gutterDetail: CGFloat { CGFloat(ThemeStore.current.spacing.gutterDetail) }
     /// The gap between the cards of a page's stack where it was 14 (the tabs, Trends).
-    static var cardGapTab: CGFloat { CGFloat(ThemeStore.active.spacing.cardGapTab) }
+    static var cardGapTab: CGFloat { CGFloat(ThemeStore.current.spacing.cardGapTab) }
     /// The gap between the cards of a page's stack where it was 16 (Energy, AgeLess, Cycle, Nutrition).
-    static var cardGapDetail: CGFloat { CGFloat(ThemeStore.active.spacing.cardGapDetail) }
+    static var cardGapDetail: CGFloat { CGFloat(ThemeStore.current.spacing.cardGapDetail) }
 }
 
 // MARK: - Background
@@ -312,8 +310,9 @@ struct ForgeBackground: View {
     var body: some View {
         ZStack(alignment: .top) {
             ForgeColor.canvas
-            // Ember's sand is not one flat tone: morning light from the top, a deeper sand toward the bottom.
-            if NoopVisualStyle.ForgeColorProfile.resolve(profileRaw) == .ember && !photo.isActive {
+            // A theme with an atmosphere (`ThemeScene.atmosphere`, Ember's sand) is not one flat tone: morning light
+            // from the top, a deeper sand toward the bottom.
+            if NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme.drawsAtmosphere && !photo.isActive {
                 ForgeEmberAtmosphere()
             }
             // A theme's glow at the top of the page (`ThemePageGlow`); none for a theme without one.
@@ -385,14 +384,16 @@ struct ForgePageGlow: View {
     }
 }
 
-/// Depth for the Ember look: a soft warm glow at the top edge and a slow fade to a deeper sand at the bottom.
-/// It carries no information and stays quiet behind every card.
+/// Depth for a theme with an atmosphere (`ThemeScene.atmosphere`, Ember): a soft warm glow at the top edge and a slow
+/// fade to a deeper sand at the bottom, in the theme's `atmosphereGlow` and `atmosphereFoot` (#FFC77A and #DBBD8F by
+/// default, the colours Ember always drew). It carries no information and stays quiet behind every card.
 struct ForgeEmberAtmosphere: View {
     var body: some View {
+        let scene = ThemeStore.current.resolvedScene
         ZStack {
-            LinearGradient(colors: [.clear, Color(red: 0.86, green: 0.74, blue: 0.56).opacity(0.38)],
+            LinearGradient(colors: [.clear, scene.atmosphereFoot.color.opacity(0.38)],
                            startPoint: .center, endPoint: .bottom)
-            RadialGradient(colors: [Color(red: 1.0, green: 0.78, blue: 0.48).opacity(0.34), .clear],
+            RadialGradient(colors: [scene.atmosphereGlow.color.opacity(0.34), .clear],
                            center: UnitPoint(x: 0.5, y: 0.0), startRadius: 0, endRadius: 420)
         }
     }
@@ -511,7 +512,7 @@ struct ForgeCardSurface: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        let style = ThemeStore.active.card
+        let style = ThemeStore.current.card
         shape
             .fill(tone.opacity(reduceTransparency ? 1 : surfaceOpacity ?? Double(opacityPercent) / 100))
             // The theme's flat rim on a card's own tone, as `forgeCard` draws it (none for the calm and colourful
@@ -547,7 +548,7 @@ struct ForgeCardModifier: ViewModifier {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         let opacity = reduceTransparency ? 1 : surfaceOpacity ?? Double(opacityPercent) / 100
         let light = colorScheme == .light
-        let style = ThemeStore.active.card
+        let style = ThemeStore.current.card
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -594,35 +595,35 @@ struct ForgeCardModifier: ViewModifier {
 enum ForgeRadius {
     // From the active theme. The calm and colourful profiles keep Apple's tight grouped cards, 14 and 10, where 22
     // and 16 read as soft and bubbly.
-    static var card: CGFloat { CGFloat(ThemeStore.active.radii.card) }
-    static var inner: CGFloat { CGFloat(ThemeStore.active.radii.inner) }
+    static var card: CGFloat { CGFloat(ThemeStore.current.radii.card) }
+    static var inner: CGFloat { CGFloat(ThemeStore.current.radii.inner) }
     /// A field, a segmented control, a menu.
-    static var control: CGFloat { CGFloat(ThemeStore.active.radii.control) }
+    static var control: CGFloat { CGFloat(ThemeStore.current.radii.control) }
     /// A button that is not a capsule.
-    static var button: CGFloat { CGFloat(ThemeStore.active.radii.button) }
+    static var button: CGFloat { CGFloat(ThemeStore.current.radii.button) }
     /// A large panel or sheet.
-    static var panel: CGFloat { CGFloat(ThemeStore.active.radii.panel) }
+    static var panel: CGFloat { CGFloat(ThemeStore.current.radii.panel) }
 
     // The ladder for every other corner (docs/fork/design/THEME_TOKEN_MAP.md), each step the number the screens drew
     // before themes. Hairline marks of 3 points and less and drawings keep their literal.
     /// 4: a small mark or fill inside a card (a bar, a lane, a swatch).
-    static var xs: CGFloat { CGFloat(ThemeStore.active.radii.xs) }
+    static var xs: CGFloat { CGFloat(ThemeStore.current.radii.xs) }
     /// 6: a small block (a stage lane's well, a badge, a thumbnail).
-    static var s: CGFloat { CGFloat(ThemeStore.active.radii.s) }
+    static var s: CGFloat { CGFloat(ThemeStore.current.radii.s) }
     /// 8: a chip or a small tile.
-    static var m: CGFloat { CGFloat(ThemeStore.active.radii.m) }
+    static var m: CGFloat { CGFloat(ThemeStore.current.radii.m) }
     /// 16: a large tile or a row block.
-    static var l: CGFloat { CGFloat(ThemeStore.active.radii.l) }
+    static var l: CGFloat { CGFloat(ThemeStore.current.radii.l) }
     /// 18: a board tile.
-    static var tile: CGFloat { CGFloat(ThemeStore.active.radii.tile) }
+    static var tile: CGFloat { CGFloat(ThemeStore.current.radii.tile) }
     /// 20: a dialog or a sheet drawn by hand.
-    static var sheet: CGFloat { CGFloat(ThemeStore.active.radii.sheet) }
+    static var sheet: CGFloat { CGFloat(ThemeStore.current.radii.sheet) }
     /// 22: a soft card (an explainer, a highlighted block).
-    static var xl: CGFloat { CGFloat(ThemeStore.active.radii.xl) }
+    static var xl: CGFloat { CGFloat(ThemeStore.current.radii.xl) }
     /// 24: a large picture or feature card.
-    static var feature: CGFloat { CGFloat(ThemeStore.active.radii.feature) }
+    static var feature: CGFloat { CGFloat(ThemeStore.current.radii.feature) }
     /// 28: the largest stage (a hero card, a full-width picture).
-    static var xxl: CGFloat { CGFloat(ThemeStore.active.radii.xxl) }
+    static var xxl: CGFloat { CGFloat(ThemeStore.current.radii.xxl) }
 }
 
 /// Opacities of the redesign, by role, instead of a dozen near-equal literals.

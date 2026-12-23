@@ -85,43 +85,35 @@
   "fonts": {
     "figure": {
       "family": "system-rounded",
-      "weight": "light",
-      "tracking": 0
+      "weight": "light"
     },
     "title": {
       "family": "system-rounded",
-      "weight": "bold",
-      "tracking": 0
+      "weight": "bold"
     },
     "section": {
       "family": "system",
-      "weight": "bold",
-      "tracking": 0
+      "weight": "bold"
     },
     "headline": {
       "family": "system",
-      "weight": "semibold",
-      "tracking": 0
+      "weight": "semibold"
     },
     "body": {
       "family": "system",
-      "weight": "regular",
-      "tracking": 0
+      "weight": "regular"
     },
     "label": {
       "family": "system",
-      "weight": "semibold",
-      "tracking": 0
+      "weight": "semibold"
     },
     "caption": {
       "family": "system",
-      "weight": "regular",
-      "tracking": 0
+      "weight": "regular"
     },
     "editorial": {
       "family": "system-serif",
-      "weight": "regular",
-      "tracking": 0
+      "weight": "regular"
     }
   },
   "radii": {

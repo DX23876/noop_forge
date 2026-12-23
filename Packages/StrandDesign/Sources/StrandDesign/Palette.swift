@@ -4,26 +4,53 @@ import SwiftUI
 
 /// The dynamic colours already built, by their hex pair. The pairs come from the palette's own tables, so
 /// the memo holds a fixed handful and never needs evicting. Locked: a token can be read off the main thread.
-private final class DynamicColorMemo: @unchecked Sendable {
+/// The colours `Color(light:dark:)` built, by their hex pair, bounded: an editor's slider makes a new pair per step, so
+/// the memo keeps two generations of at most `generation` pairs each. A pair asked for again moves to the newer
+/// generation; when that fills, the older one is dropped whole. Lookups and stores stay O(1), and a pair in use on screen
+/// is asked for again long before it could fall out.
+final class DynamicColorMemo: @unchecked Sendable {
     struct Pair: Hashable {
         let light: String
         let dark: String
     }
 
     static let shared = DynamicColorMemo()
+    /// Pairs per generation: more than every token and theme colour the app draws at once.
+    static let generation = 512
+
     private let lock = NSLock()
-    private var colors: [Pair: Color] = [:]
+    private var recent: [Pair: Color] = [:]
+    private var older: [Pair: Color] = [:]
 
     func color(_ pair: Pair) -> Color? {
         lock.lock()
         defer { lock.unlock() }
-        return colors[pair]
+        if let hit = recent[pair] { return hit }
+        guard let hit = older[pair] else { return nil }
+        insert(hit, pair)
+        return hit
     }
 
     func store(_ color: Color, _ pair: Pair) {
         lock.lock()
         defer { lock.unlock() }
-        colors[pair] = color
+        insert(color, pair)
+    }
+
+    /// How many pairs the memo holds now (both generations), for tests.
+    var count: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return recent.count + older.filter { recent[$0.key] == nil }.count
+    }
+
+    private func insert(_ color: Color, _ pair: Pair) {
+        if recent.count >= Self.generation {
+            older = recent
+            recent = [:]
+            recent.reserveCapacity(Self.generation)
+        }
+        recent[pair] = color
     }
 }
 
@@ -212,12 +239,12 @@ public enum StrandPalette {
     /// The redesign's accent. Colorful follows the wearer's accent choice (system blue unless changed);
     /// each calm profile has its own, replacing the choice everywhere.
     public static var forgeAccent: Color {
-        guard let hex = NoopVisualStyle.forgeProfile.hex.accent else { return accentChoice.accent }
+        guard let hex = ThemeStore.current.colors.accent else { return accentChoice.accent }
         return Color(light: hex.light, dark: hex.dark)
     }
     /// Text and icons on a `forgeAccent` fill.
     public static var forgeOnAccent: Color {
-        if let hex = NoopVisualStyle.forgeProfile.hex.onAccent { return Color(light: hex.light, dark: hex.dark) }
+        if let hex = ThemeStore.current.colors.onAccent { return Color(light: hex.light, dark: hex.dark) }
         // Mint turns light in Dark, where white would not read on it.
         return accentChoice == .mint ? Color(light: "#FFFFFF", dark: "#06281E") : .white
     }

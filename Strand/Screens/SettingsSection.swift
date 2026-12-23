@@ -222,9 +222,9 @@ struct SettingsGroupHeader: View {
         if title != nil || info != nil || action != nil {
             HStack(alignment: .center, spacing: 2) {
                 if let title {
+                    // The theme's section label when the theme sets one, as `SettingsListTitle` draws it.
                     Text(title)
-                        .font(.system(.subheadline, weight: .semibold))
-                        .foregroundStyle(StrandPalette.textSecondary)
+                        .themedSectionLabel(otherwise: .system(.subheadline, weight: .semibold), color: StrandPalette.textSecondary)
                         .accessibilityAddTraits(.isHeader)
                 }
                 if let info {

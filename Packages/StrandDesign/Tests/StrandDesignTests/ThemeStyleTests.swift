@@ -62,7 +62,12 @@ final class ThemeStyleTests: XCTestCase {
 
     func testTheOlderThemesDrawTheSceneAndChromeAsBefore() {
         for theme in [ThemeCatalog.colorful, ThemeCatalog.stone, ThemeCatalog.slate, ThemeCatalog.sage, ThemeCatalog.ember] {
-            XCTAssertNil(theme.scene, theme.id)
+            // The scene's colours are the defaults; only its switches turn on what the code did by name before
+            // (Colorful's day sky, Ember's atmosphere).
+            XCTAssertEqual(theme.scene, theme.id == "colorful" ? ThemeScene(daySky: true)
+                                       : theme.id == "ember" ? ThemeScene(atmosphere: true) : nil, theme.id)
+            XCTAssertEqual(theme.daySky, theme.id == "colorful", theme.id)
+            XCTAssertEqual(theme.drawsAtmosphere, theme.id == "ember", theme.id)
             XCTAssertNil(theme.chrome, theme.id)
             let chrome = theme.resolvedChrome
             XCTAssertEqual(chrome.shadowTint, ThemeColorPair(light: "#5C3D1F", dark: "#5C3D1F"), theme.id)

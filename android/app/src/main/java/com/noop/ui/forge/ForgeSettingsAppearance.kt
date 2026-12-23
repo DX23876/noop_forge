@@ -184,7 +184,8 @@ import kotlinx.coroutines.launch
 
 // Settings › Language and units, Appearance, Today cards and the background.
 
-internal val ForgeColorProfile.settingsLabelRes: Int
+/** A bundled theme's translated name; null for a registered one, which is named as its file writes it. */
+internal val ForgeColorProfile.settingsLabelRes: Int?
     get() = when (this) {
         ForgeColorProfile.Colorful -> R.string.forge_ap_colorful
         ForgeColorProfile.Stone -> R.string.forge_ap_stone
@@ -192,7 +193,12 @@ internal val ForgeColorProfile.settingsLabelRes: Int
         ForgeColorProfile.Sage -> R.string.forge_ap_sage
         ForgeColorProfile.Ember -> R.string.forge_ap_ember
         ForgeColorProfile.Lumen -> R.string.forge_ap_lumen
+        else -> null
     }
+
+/** The profile's name for the wearer (iOS `ForgeDesignPrefs.themeName`). */
+@Composable
+internal fun ForgeColorProfile.settingsLabel(): String = settingsLabelRes?.let { stringResource(it) } ?: theme.name
 
 @Composable
 internal fun LanguageUnitsSection(context: Context, change: (() -> Unit) -> Unit) {
@@ -377,14 +383,15 @@ internal fun AppearanceSection(change: (() -> Unit) -> Unit) {
         if (ForgeDesign.preview) {
             RowDivider()
             SettingRow(stringResource(R.string.forge_ap_color_profile)) {
-                val profileLabel: @Composable (ForgeColorProfile) -> String = { stringResource(it.settingsLabelRes) }
+                val profileLabel: @Composable (ForgeColorProfile) -> String = { it.settingsLabel() }
                 MenuPicker(profileLabel(ForgeColorProfile.current), ForgeColorProfile.entries.toList(), label = profileLabel,
                           onSelect = { profile ->
                               change {
-                                  // The profile brings its backdrop along, as on iOS: the sky under Colorful, none under
-                                  // the calm ones; the switch stays the wearer's after that.
+                                  // The profile brings its backdrop along, as on iOS: the sky under a theme that turns it
+                                  // on (`scene.daySky`, Colorful), none under the calm ones; the switch stays the
+                                  // wearer's after that.
                                   ForgeColorProfile.set(context, profile)
-                                  ForgeBackground.setDayCycle(context, profile == ForgeColorProfile.Colorful)
+                                  ForgeBackground.setDayCycle(context, profile.theme.daySky)
                               }
                           })
             }
@@ -393,8 +400,8 @@ internal fun AppearanceSection(change: (() -> Unit) -> Unit) {
         RowDivider()
         ScoreRingsRow(change)
         if (ForgeDesign.preview) {
-            // iOS shows the accent choice only for the colourful profile; the calm ones bring their own.
-            if (ForgeColorProfile.current == ForgeColorProfile.Colorful) {
+            // iOS shows the accent choice only for a theme without its own accent (Colorful); the calm ones bring theirs.
+            if (ForgeColorProfile.current.theme.followsWearerAccent) {
                 RowDivider()
                 val accents = listOf("systemBlue", "mint", "whoopBlue", "custom")
                 val accentLabel: @Composable (String) -> String = { stringResource(when (it) {

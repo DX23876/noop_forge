@@ -11,6 +11,10 @@ struct GoalsIntroSheet: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var page = 0
     @State private var demo = 0
+    @AppStorage(NoopVisualStyle.ForgeColorProfile.storageKey) private var profileRaw = NoopVisualStyle.ForgeColorProfile.colorful.rawValue
+    #if os(iOS)
+    @Environment(\.forgeTab) private var forgeTab
+    #endif
     private let pages = 5
 
     var body: some View {
@@ -56,6 +60,16 @@ struct GoalsIntroSheet: View {
                 .controlSize(.large)
                 .padding(.horizontal, 24)
                 .padding(.bottom, 12)
+            }
+            .background {
+                // A theme with a page glow (Lumen) dresses the sheet like the shell's other sheets
+                // (`ForgeSheetBackdrop`); every other theme keeps the sheet's own background, as before.
+                #if os(iOS)
+                if NoopVisualStyle.skin == .forge,
+                   NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme.pageGlow != nil {
+                    ForgeSheetBackdrop(tab: forgeTab)
+                }
+                #endif
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Skip") { finish() } }

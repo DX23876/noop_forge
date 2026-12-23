@@ -492,7 +492,7 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
         val language = AppLanguagePrefs.selected(context)
         group(R.string.forge_hub_look_language, listOf(
             // device blue is the strap actions' above
-            page(ForgeSettingsPage.Appearance, value = stringResource(ForgeColorProfile.current.settingsLabelRes), hue = MenuHue.cyan),
+            page(ForgeSettingsPage.Appearance, value = ForgeColorProfile.current.settingsLabel(), hue = MenuHue.cyan),
             // no topic of its own; the free hue
             page(ForgeSettingsPage.TodayTrends, hue = MenuHue.green),
             page(ForgeSettingsPage.LanguageUnits, value = language.autonym.takeUnless { language == AppLanguage.SYSTEM }, hue = MenuHue.gray),

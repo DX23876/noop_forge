@@ -95,7 +95,10 @@ struct StrengthOffersCard: View {
     /// Neutral grey: the one colour to press is the offer's.
     private func keepButton(_ keep: @escaping () -> Void, fills: Bool = false) -> some View {
         Button(action: keep) {
+            // Beside "Take it" the words keep their own width (`fixedSize`): a flexible label was squeezed to an
+            // ellipsis ("Meinen Plan beh…") while the row still counted as fitting, so it never stacked.
             Text("Keep my plan").font(ForgeFont.text(.callout)).foregroundStyle(ForgeColor.text).lineLimit(1)
+                .fixedSize(horizontal: !fills, vertical: false)
                 .frame(maxWidth: fills ? .infinity : nil, minHeight: 32)
         }
         .tint(ForgeColor.secondary)

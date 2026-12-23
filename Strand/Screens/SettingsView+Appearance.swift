@@ -307,8 +307,8 @@ extension SettingsPageContent {
             if NoopVisualStyle.skin != .forge { scoreRingsExplanation }
             // Accent controls links, buttons, focus, and selection. Chart colours controls health data
             // only (recovery, strain, sleep); it never changes chrome. Custom reveals a colour well.
-            // A calm profile brings its own accent, so there is nothing to choose then.
-            if NoopVisualStyle.skin != .forge || NoopVisualStyle.forgeProfile == .colorful {
+            // A theme with its own accent (every calm profile) leaves nothing to choose then.
+            if NoopVisualStyle.skin != .forge || ThemeStore.current.theme.followsWearerAccent {
             rowDivider
             FormRow(icon: SettingsIcon("paintpalette.fill", hue: .pink), label: "Accent") {
                 Picker("Accent", selection: $accentRaw) {
@@ -381,29 +381,17 @@ extension SettingsPageContent {
 
     #if os(iOS)
     var colorProfileTiles: some View {
-        SettingsPreviewTiles(title: "Color profile", options: [
-            (NoopVisualStyle.ForgeColorProfile.colorful.rawValue, Text("Colorful")),
-            (NoopVisualStyle.ForgeColorProfile.stone.rawValue, Text("Stone")),
-            (NoopVisualStyle.ForgeColorProfile.slate.rawValue, Text("Slate")),
-            (NoopVisualStyle.ForgeColorProfile.sage.rawValue, Text("Sage")),
-            (NoopVisualStyle.ForgeColorProfile.ember.rawValue, Text("Ember")),
-            (NoopVisualStyle.ForgeColorProfile.lumen.rawValue, Text("Lumen")),
-        // Three to a row: six tiles in one row pressed the previews over each other and shrank the names.
-        ], selection: $forgeProfileRaw, columns: 3) { raw in
-            switch NoopVisualStyle.ForgeColorProfile.resolve(raw) {
-            case .colorful: ProfilePreview(colors: [.pink, .green, .cyan])
-            case .stone: ProfilePreview(colors: [Color(red: 0.91, green: 0.71, blue: 0.29), Color(red: 0.76, green: 0.46, blue: 0.20), Color(red: 0.60, green: 0.24, blue: 0.11)])
-            case .slate: ProfilePreview(colors: [Color(red: 0.56, green: 0.70, blue: 0.86), Color(red: 0.40, green: 0.53, blue: 0.69), Color(red: 0.25, green: 0.37, blue: 0.52)])
-            case .ember: ProfilePreview(colors: [Color(red: 0.94, green: 0.57, blue: 0.29), Color(red: 0.72, green: 0.31, blue: 0.10), Color(red: 0.36, green: 0.29, blue: 0.23)])
-            case .sage: ProfilePreview(colors: [Color(red: 0.61, green: 0.78, blue: 0.66), Color(red: 0.45, green: 0.60, blue: 0.49), Color(red: 0.29, green: 0.42, blue: 0.32)])
-            // The theme's accent blue, Rest's lavender and Effort's amber.
-            case .lumen: ProfilePreview(colors: [Color(red: 0.09, green: 0.64, blue: 0.90), Color(red: 0.55, green: 0.60, blue: 0.84), Color(red: 0.95, green: 0.71, blue: 0.36)])
-            }
+        // Every theme the store knows, bundled and registered, named and previewed from its own data
+        // (`Theme.previewSwatches`). Three to a row: six tiles in one row pressed the previews over each other.
+        SettingsPreviewTiles(title: "Color profile", options: ThemeStore.all.map { theme in
+            (theme.id, Text(verbatim: ForgeDesignPrefs.themeName(theme)))
+        }, selection: $forgeProfileRaw, columns: 3) { raw in
+            ProfilePreview(colors: ThemeStore.resolve(raw).previewColors)
         }
         .onChangeCompat(of: forgeProfileRaw) { raw in
-            // The profile brings its backdrop along; the switch stays the person's after that.
-            showDayCycleBackground = NoopVisualStyle.ForgeColorProfile.resolve(raw) == .colorful
-            NoopVisualStyle.forgeProfile = NoopVisualStyle.ForgeColorProfile.resolve(raw)
+            // The theme brings its backdrop along (`scene.daySky`); the switch stays the person's after that.
+            showDayCycleBackground = ThemeStore.resolve(raw).daySky
+            ThemeStore.select(raw)
             ForgeDesignPrefs.mirrorToAppGroup()
         }
     }

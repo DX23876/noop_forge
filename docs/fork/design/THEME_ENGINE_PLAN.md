@@ -113,6 +113,26 @@ titles, Instrument Sans for interface text, Instrument Serif for editorial text;
   missing); the six bundled themes carry the earlier values. Android draws no page wash; the data rides along.
 
 
+## As built: themes that do not ship, and speed (2026-12-24)
+
+- **Selection is an id.** `ForgeColorProfile` is an id (a struct on iOS, a class on Android) with the six bundled ids
+  as constants; `ThemeStore` (iOS) and `ThemeRegistry` (Android) take themes registered at runtime
+  (`register`, `unregister`; a bundled id is refused, an unknown id draws Colorful while it stays selected). Same
+  stored key and widget mirroring as before.
+- **Behaviour from data.** New optional keys `scene.daySky` (Colorful), `scene.atmosphere` (Ember) and `tabBar.tint`
+  (`accent` or `areas`, Colorful) replace the checks by theme name; the accent choice shows for a theme without an
+  accent; picker previews come from the theme's colours (`Theme.previewSwatches`); a registered theme is named by its
+  file. `fonts.*.tracking` is gone (never drawn).
+- **One source for defaults.** `gen_themes.py` writes `ThemeDefaults` (radius and spacing ladders, optional groups,
+  scene switches, the language-to-script table) into both catalogues.
+- **Speed.** The drawn theme is one immutable `ResolvedTheme` reference (`ThemeStore.current`) under an unfair lock,
+  replaced on a change, with its resolved groups, role bitmask, script fallbacks and `UIColor`s built once.
+  `NoopVisualStyle.themed` hands out one `Color` per key; font lookups are memoised per name; CoreText registration
+  runs outside the registry's lock; `DynamicColorMemo` keeps two bounded generations. `ThemeControlChrome` is applied
+  by the store on every change, so turning the new design off restores the system controls. The header title scales
+  relative to title3 and follows the Dynamic Type cap.
+
+
 ## Theme
 
 **Release note draft** (for the release that ships the theme engine; the credit decided in point 7):

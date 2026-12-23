@@ -853,7 +853,17 @@ struct CoachView: View {
 
     // MARK: - Not connected (no key yet)
 
+    /// Whole when it fits under the header; scrolling when it does not. A half-height sheet is shorter than this
+    /// content under a theme's larger faces, and the overflowing stack was centred, which pushed the header above
+    /// the sheet's top edge and cut its close and menu buttons (photo round 2026-12-23).
     private var notConnected: some View {
+        ViewThatFits(in: .vertical) {
+            notConnectedContent
+            ScrollView { notConnectedContent }
+        }
+    }
+
+    private var notConnectedContent: some View {
         VStack(spacing: 16) {
             Spacer()
             // The coach's own face rather than a sparkle: it is a person to talk to once connected.

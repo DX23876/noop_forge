@@ -178,11 +178,11 @@ public extension View {
     }
 }
 
-/// Applies the new design's colour profile and keys the content so a change re-renders live.
+/// Applies the new design's theme (by its stored id) and keys the content so a change re-renders live. The store dresses
+/// the system controls when the theme drawn changes (`ThemeControlChrome`).
 public extension View {
     func noopForgeProfile(_ raw: String) -> some View {
-        NoopVisualStyle.forgeProfile = NoopVisualStyle.ForgeColorProfile.resolve(raw)
-        ThemeControlChrome.apply()
+        ThemeStore.select(raw.isEmpty ? nil : raw)
         return self.id("noop.forgeProfile.\(raw)")
     }
 }

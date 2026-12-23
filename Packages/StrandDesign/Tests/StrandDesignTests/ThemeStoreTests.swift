@@ -86,7 +86,7 @@ final class ThemeStoreTests: XCTestCase {
         let t = Profile.lumen.theme
         let wild = Theme(
             id: "wild", name: "Wild", scheme: .system, colors: t.colors,
-            fonts: ThemeFontSet(figure: .init(family: "x", weight: .light, tracking: 99), title: t.fonts.title,
+            fonts: ThemeFontSet(figure: .init(family: "x", weight: .light), title: t.fonts.title,
                                 section: t.fonts.section, headline: t.fonts.headline, body: t.fonts.body,
                                 label: t.fonts.label, caption: t.fonts.caption, editorial: t.fonts.editorial),
             radii: ThemeRadii(card: 500, inner: -3, control: 12, button: 16, panel: 40),
@@ -95,7 +95,6 @@ final class ThemeStoreTests: XCTestCase {
                                  glass: ThemeGlass(top: -1, bottom: 3)),
             ring: ThemeRingStyle(trackOpacity: 5, cap: .butt, thickness: 0))
         let c = wild.clamped()
-        XCTAssertEqual(c.fonts.figure.tracking, ThemeLimits.tracking.upperBound)
         XCTAssertEqual(c.radii.card, 32)
         XCTAssertEqual(c.radii.inner, 0)
         XCTAssertEqual(c.radii.panel, 32)

@@ -56,9 +56,10 @@ public struct ThemePageGlow: Hashable, Codable, Sendable {
     }
 }
 
-/// How the chosen tab is marked: the platform's own way, or a filled accent pill with onAccent ink.
-public enum ThemeTabPill: String, Codable, Sendable, CaseIterable {
-    case plain, accent
+/// The colour of the open tab and of every tint that names a tab: the theme's accent on every tab, or each area its own
+/// (`ThemeChrome.tabSleep` and its neighbours, Colorful's).
+public enum ThemeTabTint: String, Codable, Sendable, CaseIterable {
+    case accent, areas
 }
 
 /// The tab bar's look. A nil opacity keeps the platform's own bar.
@@ -67,27 +68,30 @@ public struct ThemeTabBar: Hashable, Codable, Sendable {
     public let fillOpacity: Double?
     /// The bar's hairline, `chrome.tabBarBorder` at this opacity.
     public let strokeOpacity: Double?
-    public let selectedPill: ThemeTabPill
     /// How far above the bar a page fades into its canvas, in points; 0 for no fade.
     public let contentFade: Double
+    /// The open tab's colour, and every tint that names a tab.
+    public let tint: ThemeTabTint
 
-    public init(fillOpacity: Double? = nil, strokeOpacity: Double? = nil, selectedPill: ThemeTabPill = .plain,
-                contentFade: Double = 0) {
+    public init(fillOpacity: Double? = ThemeDefaults.TabBar.fillOpacity,
+                strokeOpacity: Double? = ThemeDefaults.TabBar.strokeOpacity,
+                contentFade: Double = ThemeDefaults.TabBar.contentFade, tint: ThemeTabTint = ThemeDefaults.TabBar.tint) {
         self.fillOpacity = fillOpacity
         self.strokeOpacity = strokeOpacity
-        self.selectedPill = selectedPill
         self.contentFade = contentFade
+        self.tint = tint
     }
 
-    private enum CodingKeys: String, CodingKey { case fillOpacity, strokeOpacity, selectedPill, contentFade }
+    private enum CodingKeys: String, CodingKey { case fillOpacity, strokeOpacity, contentFade, tint }
 
     /// Every key is optional; one left out takes the standard bar's.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        self.init(fillOpacity: try c.decodeIfPresent(Double.self, forKey: .fillOpacity),
-                  strokeOpacity: try c.decodeIfPresent(Double.self, forKey: .strokeOpacity),
-                  selectedPill: try c.decodeIfPresent(ThemeTabPill.self, forKey: .selectedPill) ?? .plain,
-                  contentFade: try c.decodeIfPresent(Double.self, forKey: .contentFade) ?? 0)
+        let d = ThemeDefaults.TabBar.self
+        self.init(fillOpacity: try c.decodeIfPresent(Double.self, forKey: .fillOpacity) ?? d.fillOpacity,
+                  strokeOpacity: try c.decodeIfPresent(Double.self, forKey: .strokeOpacity) ?? d.strokeOpacity,
+                  contentFade: try c.decodeIfPresent(Double.self, forKey: .contentFade) ?? d.contentFade,
+                  tint: try c.decodeIfPresent(ThemeTabTint.self, forKey: .tint) ?? d.tint)
     }
 
     /// The bar as it was drawn before themes.
@@ -98,8 +102,7 @@ public struct ThemeTabBar: Hashable, Codable, Sendable {
     func clamped() -> ThemeTabBar {
         func unit(_ v: Double?) -> Double? { v.map { min(max($0, 0), 1) } }
         let fade = ThemeLimits.contentFade
-        return ThemeTabBar(fillOpacity: unit(fillOpacity), strokeOpacity: unit(strokeOpacity), selectedPill: selectedPill,
-                           contentFade: min(max(contentFade, fade.lowerBound), fade.upperBound))
+        return ThemeTabBar(fillOpacity: unit(fillOpacity), strokeOpacity: unit(strokeOpacity), contentFade: min(max(contentFade, fade.lowerBound), fade.upperBound), tint: tint)
     }
 }
 

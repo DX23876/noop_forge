@@ -28,43 +28,35 @@
   "fonts": {
     "figure": {
       "family": "Outfit",
-      "weight": "light",
-      "tracking": 0
+      "weight": "light"
     },
     "title": {
       "family": "Outfit",
-      "weight": "regular",
-      "tracking": 0
+      "weight": "regular"
     },
     "section": {
       "family": "Outfit",
-      "weight": "regular",
-      "tracking": 0
+      "weight": "regular"
     },
     "headline": {
       "family": "Instrument Sans",
-      "weight": "semibold",
-      "tracking": 0
+      "weight": "semibold"
     },
     "body": {
       "family": "Instrument Sans",
-      "weight": "regular",
-      "tracking": 0
+      "weight": "regular"
     },
     "label": {
       "family": "Instrument Sans",
-      "weight": "medium",
-      "tracking": 0
+      "weight": "medium"
     },
     "caption": {
       "family": "Instrument Sans",
-      "weight": "regular",
-      "tracking": 0
+      "weight": "regular"
     },
     "editorial": {
       "family": "Instrument Serif",
-      "weight": "regular",
-      "tracking": 0
+      "weight": "regular"
     }
   },
   "radii": {
@@ -218,7 +210,6 @@
   "tabBar": {
     "fillOpacity": 0.94,
     "strokeOpacity": 0.08,
-    "selectedPill": "accent",
     "contentFade": 56
   },
   "typography": {

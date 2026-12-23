@@ -325,7 +325,9 @@ struct ForgeTrainingView: View {
             // Two buttons with one job each (owner 2026-12-12): workout files from a watch or another app, and a
             // session that already happened but was not recorded. Live readings moved to Health; intervals are
             // part of starting a workout.
-            HStack(spacing: 10) {
+            // Side by side at equal widths while both titles fit on one line there; otherwise one under the
+            // other, so a long title ("Training nachtragen") never wraps next to a one-line neighbour.
+            ForgeChipPairLayout(spacing: 10) {
                 Button {
                     guard !importing else { return }
                     importing = true
@@ -642,4 +644,49 @@ struct ForgeTrainingView: View {
         await hubRead
     }
 }
+/// Two chips in one row at equal widths when the wider one's single-line width fits half the row; otherwise
+/// stacked at full width. A plain `HStack` gave each half the row and let the longer title wrap to two lines.
+private struct ForgeChipPairLayout: Layout {
+    var spacing: CGFloat
+
+    private func fitsInRow(_ width: CGFloat?, _ subviews: Subviews) -> Bool {
+        guard let width, subviews.count > 1 else { return true }
+        let widest = subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+        let cell = (width - spacing * CGFloat(subviews.count - 1)) / CGFloat(subviews.count)
+        return widest <= cell
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? subviews.map { $0.sizeThatFits(.unspecified).width }.reduce(0, +)
+        let gaps = spacing * CGFloat(max(subviews.count - 1, 0))
+        if fitsInRow(proposal.width, subviews) {
+            let cell = (width - gaps) / CGFloat(max(subviews.count, 1))
+            let height = subviews.map { $0.sizeThatFits(ProposedViewSize(width: cell, height: nil)).height }.max() ?? 0
+            return CGSize(width: width, height: height)
+        }
+        let height = subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }.reduce(0, +)
+        return CGSize(width: width, height: height + gaps)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let gaps = spacing * CGFloat(max(subviews.count - 1, 0))
+        if fitsInRow(bounds.width, subviews) {
+            let cell = (bounds.width - gaps) / CGFloat(max(subviews.count, 1))
+            let height = subviews.map { $0.sizeThatFits(ProposedViewSize(width: cell, height: nil)).height }.max() ?? 0
+            var x = bounds.minX
+            for subview in subviews {
+                subview.place(at: CGPoint(x: x, y: bounds.minY), proposal: ProposedViewSize(width: cell, height: height))
+                x += cell + spacing
+            }
+        } else {
+            var y = bounds.minY
+            for subview in subviews {
+                let size = subview.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil))
+                subview.place(at: CGPoint(x: bounds.minX, y: y), proposal: ProposedViewSize(width: bounds.width, height: size.height))
+                y += size.height + spacing
+            }
+        }
+    }
+}
+
 #endif

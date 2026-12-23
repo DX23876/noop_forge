@@ -100,16 +100,14 @@ public enum ThemeFontWeight: String, Codable, Sendable, CaseIterable {
     }
 }
 
-/// One named role of the type: which family, at which weight, with how much tracking (points).
+/// One named role of the type: which family, at which weight.
 public struct ThemeFontRole: Hashable, Codable, Sendable {
     public let family: String
     public let weight: ThemeFontWeight
-    public let tracking: Double
 
-    public init(family: String, weight: ThemeFontWeight, tracking: Double) {
+    public init(family: String, weight: ThemeFontWeight) {
         self.family = family
         self.weight = weight
-        self.tracking = tracking
     }
 }
 
@@ -178,13 +176,14 @@ public struct ThemeRadii: Hashable, Codable, Sendable {
     /// 28: the largest stage (a hero card, a full-width picture).
     public let xxl: Double
 
-    /// The ladder's defaults, the numbers the screens drew before themes (`RADIUS_LADDER` in `Tools/gen_themes.py`).
-    public static let ladderDefaults: [String: Double] =
-        ["xs": 4, "s": 6, "m": 8, "l": 16, "tile": 18, "sheet": 20, "xl": 22, "feature": 24, "xxl": 28]
+    /// The ladder's defaults, the numbers the screens drew before themes (`ThemeDefaults.Radius`, generated from
+    /// `RADIUS_LADDER` in `Tools/gen_themes.py`).
+    public typealias Defaults = ThemeDefaults.Radius
 
     public init(card: Double, inner: Double, control: Double, button: Double, panel: Double,
-                xs: Double = 4, s: Double = 6, m: Double = 8, l: Double = 16, tile: Double = 18, sheet: Double = 20,
-                xl: Double = 22, feature: Double = 24, xxl: Double = 28) {
+                xs: Double = Defaults.xs, s: Double = Defaults.s, m: Double = Defaults.m, l: Double = Defaults.l,
+                tile: Double = Defaults.tile, sheet: Double = Defaults.sheet, xl: Double = Defaults.xl,
+                feature: Double = Defaults.feature, xxl: Double = Defaults.xxl) {
         self.card = card
         self.inner = inner
         self.control = control
@@ -208,14 +207,16 @@ public struct ThemeRadii: Hashable, Codable, Sendable {
     /// The five roles are required; a ladder step a theme file leaves out takes its default.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        func step(_ key: CodingKeys) throws -> Double {
-            try c.decodeIfPresent(Double.self, forKey: key) ?? Self.ladderDefaults[key.stringValue] ?? 0
+        func step(_ key: CodingKeys, _ fallback: Double) throws -> Double {
+            try c.decodeIfPresent(Double.self, forKey: key) ?? fallback
         }
         self.init(card: try c.decode(Double.self, forKey: .card), inner: try c.decode(Double.self, forKey: .inner),
                   control: try c.decode(Double.self, forKey: .control), button: try c.decode(Double.self, forKey: .button),
                   panel: try c.decode(Double.self, forKey: .panel),
-                  xs: try step(.xs), s: try step(.s), m: try step(.m), l: try step(.l), tile: try step(.tile),
-                  sheet: try step(.sheet), xl: try step(.xl), feature: try step(.feature), xxl: try step(.xxl))
+                  xs: try step(.xs, Defaults.xs), s: try step(.s, Defaults.s), m: try step(.m, Defaults.m),
+                  l: try step(.l, Defaults.l), tile: try step(.tile, Defaults.tile), sheet: try step(.sheet, Defaults.sheet),
+                  xl: try step(.xl, Defaults.xl), feature: try step(.feature, Defaults.feature),
+                  xxl: try step(.xxl, Defaults.xxl))
     }
 
     /// Every radius moved into `range`.
@@ -247,12 +248,12 @@ public struct ThemeSpacing: Hashable, Codable, Sendable {
     /// The gap between the cards of a pushed page (16).
     public let cardGapDetail: Double
 
-    /// The per-page steps' defaults.
-    public static let ladderDefaults: [String: Double] =
-        ["gutterToday": 22, "gutterDetail": 16, "cardGapTab": 14, "cardGapDetail": 16]
+    /// The per-page steps' defaults (`ThemeDefaults.Spacing`, generated from `SPACING_LADDER`).
+    public typealias Defaults = ThemeDefaults.Spacing
 
-    public init(gutter: Double, cardPadding: Double, cardGap: Double, gutterToday: Double = 22,
-                gutterDetail: Double = 16, cardGapTab: Double = 14, cardGapDetail: Double = 16) {
+    public init(gutter: Double, cardPadding: Double, cardGap: Double, gutterToday: Double = Defaults.gutterToday,
+                gutterDetail: Double = Defaults.gutterDetail, cardGapTab: Double = Defaults.cardGapTab,
+                cardGapDetail: Double = Defaults.cardGapDetail) {
         self.gutter = gutter
         self.cardPadding = cardPadding
         self.cardGap = cardGap
@@ -269,14 +270,16 @@ public struct ThemeSpacing: Hashable, Codable, Sendable {
     /// The three base tokens are required; a per-page step a theme file leaves out takes its default.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        func step(_ key: CodingKeys) throws -> Double {
-            try c.decodeIfPresent(Double.self, forKey: key) ?? Self.ladderDefaults[key.stringValue] ?? 0
+        func step(_ key: CodingKeys, _ fallback: Double) throws -> Double {
+            try c.decodeIfPresent(Double.self, forKey: key) ?? fallback
         }
         self.init(gutter: try c.decode(Double.self, forKey: .gutter),
                   cardPadding: try c.decode(Double.self, forKey: .cardPadding),
                   cardGap: try c.decode(Double.self, forKey: .cardGap),
-                  gutterToday: try step(.gutterToday), gutterDetail: try step(.gutterDetail),
-                  cardGapTab: try step(.cardGapTab), cardGapDetail: try step(.cardGapDetail))
+                  gutterToday: try step(.gutterToday, Defaults.gutterToday),
+                  gutterDetail: try step(.gutterDetail, Defaults.gutterDetail),
+                  cardGapTab: try step(.cardGapTab, Defaults.cardGapTab),
+                  cardGapDetail: try step(.cardGapDetail, Defaults.cardGapDetail))
     }
 
     /// Every spacing moved into `range`.
@@ -344,7 +347,7 @@ public struct ThemeRingStyle: Hashable, Codable, Sendable {
     public static let standard = ThemeRingStyle(trackOpacity: nil, cap: .round, thickness: 1)
 
     /// The style rings draw with now: the active theme's in the new design, the standard one in the shipped design.
-    public static var active: ThemeRingStyle { NoopVisualStyle.skin == .forge ? ThemeStore.active.ring : .standard }
+    public static var active: ThemeRingStyle { NoopVisualStyle.skin == .forge ? ThemeStore.current.ring : .standard }
 
     public var isStandard: Bool { self == .standard }
 
@@ -401,23 +404,30 @@ public struct ThemeSkyKeyframe: Hashable, Codable, Sendable {
 }
 
 /// The scene behind a page: the time-of-day sky (Android's shipped-design sky, iOS `liquidSkyAt`), the colour it settles
-/// into at its foot, and Ember's atmosphere. Every key is optional; one a theme leaves out takes
-/// `ThemeCatalog.defaultScene`, the colours drawn before themes. A colour's alpha multiplies the opacity its call site
-/// draws it at.
+/// into at its foot, the warm atmosphere and whether the day-cycle sky comes on with the theme. Every key is optional;
+/// a colour a theme leaves out takes `ThemeCatalog.defaultScene`, the colours drawn before themes, and a switch takes
+/// `ThemeDefaults.Scene` (off). A colour's alpha multiplies the opacity its call site draws it at.
 public struct ThemeScene: Hashable, Codable, Sendable {
     public let sky: [ThemeSkyKeyframe]?
     public let settle: ThemeColorPair?
-    /// Ember's warm glow at the top edge (drawn at 0.34).
+    /// The atmosphere's warm glow at the top edge (drawn at 0.34).
     public let atmosphereGlow: ThemeColorPair?
-    /// Ember's deeper sand toward the bottom (drawn at 0.38).
+    /// The atmosphere's deeper sand toward the bottom (drawn at 0.38).
     public let atmosphereFoot: ThemeColorPair?
+    /// Whether choosing the theme turns the day-cycle sky on (Colorful); nil is off.
+    public let daySky: Bool?
+    /// Whether a plain page draws the atmosphere, `atmosphereGlow` from the top and `atmosphereFoot` toward the bottom
+    /// (Ember); nil is off.
+    public let atmosphere: Bool?
 
     public init(sky: [ThemeSkyKeyframe]? = nil, settle: ThemeColorPair? = nil, atmosphereGlow: ThemeColorPair? = nil,
-                atmosphereFoot: ThemeColorPair? = nil) {
+                atmosphereFoot: ThemeColorPair? = nil, daySky: Bool? = nil, atmosphere: Bool? = nil) {
         self.sky = sky
         self.settle = settle
         self.atmosphereGlow = atmosphereGlow
         self.atmosphereFoot = atmosphereFoot
+        self.daySky = daySky
+        self.atmosphere = atmosphere
     }
 }
 
@@ -455,6 +465,7 @@ public struct ThemeChrome: Hashable, Codable, Sendable {
 public struct ResolvedThemeScene: Hashable, Sendable {
     public let sky: [ThemeSkyKeyframe]
     public let settle, atmosphereGlow, atmosphereFoot: ThemeColorPair
+    public let daySky, atmosphere: Bool
 }
 
 /// A theme's chrome colours with every key filled from the defaults.
@@ -535,7 +546,7 @@ public struct ThemePalette: Hashable, Codable, Sendable {
     /// The colour the active theme gives `key` in the new design; nil keeps the chart style's own colour (every
     /// older theme, and the shipped design always).
     public static func active(_ key: KeyPath<ThemePalette, ThemeColorPair?>) -> Color? {
-        guard NoopVisualStyle.skin == .forge, let pair = ThemeStore.active.palette?[keyPath: key] else { return nil }
+        guard NoopVisualStyle.skin == .forge, let pair = ThemeStore.current.palette?[keyPath: key] else { return nil }
         return pair.color
     }
 
@@ -552,7 +563,7 @@ public struct ThemePalette: Hashable, Codable, Sendable {
 
     /// A deeper and a brighter tone of a themed line colour, for the two-stop domain gradients.
     public static func activeTone(_ key: KeyPath<ThemePalette, ThemeColorPair?>, deeper: Bool) -> Color? {
-        guard NoopVisualStyle.skin == .forge, let pair = ThemeStore.active.palette?[keyPath: key] else { return nil }
+        guard NoopVisualStyle.skin == .forge, let pair = ThemeStore.current.palette?[keyPath: key] else { return nil }
         let toward = ThemeColorPair(light: deeper ? "#000000" : "#FFFFFF", dark: deeper ? "#000000" : "#FFFFFF")
         return pair.mixed(with: toward, amount: deeper ? 0.22 : 0.28).color
     }
@@ -621,20 +632,20 @@ public extension ThemeArea {
     /// The area's chrome colour in the active theme, else `literal` (every older theme and the shipped design).
     func accent(or literal: Color) -> Color {
         guard NoopVisualStyle.skin == .forge,
-              let pair = ThemeStore.active.palette?.areas?[self]?.accent else { return literal }
+              let pair = ThemeStore.current.palette?.areas?[self]?.accent else { return literal }
         return pair.color
     }
 
     /// The area's colour for words and small marks on a card: its `ink`, else its `accent`, else `literal`.
     func ink(or literal: Color) -> Color {
-        guard NoopVisualStyle.skin == .forge, let area = ThemeStore.active.palette?.areas?[self],
+        guard NoopVisualStyle.skin == .forge, let area = ThemeStore.current.palette?.areas?[self],
               let pair = area.ink ?? area.accent else { return literal }
         return pair.color
     }
 
     /// Text on the area's accent fill: its `on` when the theme recolours the accent, else `literal`.
     func onAccent(or literal: Color) -> Color {
-        guard NoopVisualStyle.skin == .forge, let area = ThemeStore.active.palette?.areas?[self],
+        guard NoopVisualStyle.skin == .forge, let area = ThemeStore.current.palette?.areas?[self],
               area.accent != nil, let pair = area.on else { return literal }
         return pair.color
     }
@@ -643,19 +654,19 @@ public extension ThemeArea {
 public extension ThemePalette {
     /// A warning's chrome colour (a notification dot, an off-normal hint) from the active theme, else `literal`.
     static func warning(or literal: Color) -> Color {
-        guard NoopVisualStyle.skin == .forge, let pair = ThemeStore.active.palette?.status?.warning else { return literal }
+        guard NoopVisualStyle.skin == .forge, let pair = ThemeStore.current.palette?.status?.warning else { return literal }
         return pair.color
     }
 
     /// An alert's chrome colour from the active theme, else `literal`.
     static func alert(or literal: Color) -> Color {
-        guard NoopVisualStyle.skin == .forge, let pair = ThemeStore.active.palette?.status?.alert else { return literal }
+        guard NoopVisualStyle.skin == .forge, let pair = ThemeStore.current.palette?.status?.alert else { return literal }
         return pair.color
     }
 
     /// The normal-range band behind a chart line from the active theme, else `literal`.
     static func chartRange(or literal: Color) -> Color {
-        guard NoopVisualStyle.skin == .forge, let pair = ThemeStore.active.palette?.chartRange else { return literal }
+        guard NoopVisualStyle.skin == .forge, let pair = ThemeStore.current.palette?.chartRange else { return literal }
         return pair.color
     }
 }
@@ -681,7 +692,7 @@ public struct ThemeControls: Hashable, Codable, Sendable {
     public let buttons: ThemeButtonFill
     public let icons: ThemeIconStyle
 
-    public init(buttons: ThemeButtonFill = .tinted, icons: ThemeIconStyle = .tile) {
+    public init(buttons: ThemeButtonFill = ThemeDefaults.Controls.buttons, icons: ThemeIconStyle = ThemeDefaults.Controls.icons) {
         self.buttons = buttons
         self.icons = icons
     }
@@ -690,8 +701,8 @@ public struct ThemeControls: Hashable, Codable, Sendable {
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        self.init(buttons: try c.decodeIfPresent(ThemeButtonFill.self, forKey: .buttons) ?? .tinted,
-                  icons: try c.decodeIfPresent(ThemeIconStyle.self, forKey: .icons) ?? .tile)
+        self.init(buttons: try c.decodeIfPresent(ThemeButtonFill.self, forKey: .buttons) ?? ThemeDefaults.Controls.buttons,
+                  icons: try c.decodeIfPresent(ThemeIconStyle.self, forKey: .icons) ?? ThemeDefaults.Controls.icons)
     }
 
     /// The drawing before themes.
@@ -699,7 +710,7 @@ public struct ThemeControls: Hashable, Codable, Sendable {
 
     /// The controls the new design draws with now: the active theme's, the standard ones in the shipped design.
     public static var active: ThemeControls {
-        NoopVisualStyle.skin == .forge ? (ThemeStore.active.controls ?? .standard) : .standard
+        NoopVisualStyle.skin == .forge ? ThemeStore.current.controls : .standard
     }
 }
 
@@ -740,8 +751,9 @@ public struct ThemeSectionLabel: Hashable, Codable, Sendable {
     public let role: ThemeFonts.Role
     public let tone: ThemeTextTone
 
-    public init(uppercase: Bool = false, tracking: Double = 0, style: ThemeTextStyle = .title3,
-                role: ThemeFonts.Role = .section, tone: ThemeTextTone = .primary) {
+    public init(uppercase: Bool = ThemeDefaults.SectionLabel.uppercase, tracking: Double = ThemeDefaults.SectionLabel.tracking,
+                style: ThemeTextStyle = ThemeDefaults.SectionLabel.style, role: ThemeFonts.Role = ThemeDefaults.SectionLabel.role,
+                tone: ThemeTextTone = ThemeDefaults.SectionLabel.tone) {
         self.uppercase = uppercase
         self.tracking = tracking
         self.style = style
@@ -753,11 +765,12 @@ public struct ThemeSectionLabel: Hashable, Codable, Sendable {
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        self.init(uppercase: try c.decodeIfPresent(Bool.self, forKey: .uppercase) ?? false,
-                  tracking: try c.decodeIfPresent(Double.self, forKey: .tracking) ?? 0,
-                  style: try c.decodeIfPresent(ThemeTextStyle.self, forKey: .style) ?? .title3,
-                  role: try c.decodeIfPresent(ThemeFonts.Role.self, forKey: .role) ?? .section,
-                  tone: try c.decodeIfPresent(ThemeTextTone.self, forKey: .tone) ?? .primary)
+        let d = ThemeDefaults.SectionLabel.self
+        self.init(uppercase: try c.decodeIfPresent(Bool.self, forKey: .uppercase) ?? d.uppercase,
+                  tracking: try c.decodeIfPresent(Double.self, forKey: .tracking) ?? d.tracking,
+                  style: try c.decodeIfPresent(ThemeTextStyle.self, forKey: .style) ?? d.style,
+                  role: try c.decodeIfPresent(ThemeFonts.Role.self, forKey: .role) ?? d.role,
+                  tone: try c.decodeIfPresent(ThemeTextTone.self, forKey: .tone) ?? d.tone)
     }
 
     /// The section title drawn before themes.
@@ -767,7 +780,7 @@ public struct ThemeSectionLabel: Hashable, Codable, Sendable {
 
     /// The section label the new design draws with now: the active theme's, the standard one in the shipped design.
     public static var active: ThemeSectionLabel {
-        NoopVisualStyle.skin == .forge ? (ThemeStore.active.sectionLabel ?? .standard) : .standard
+        NoopVisualStyle.skin == .forge ? ThemeStore.current.sectionLabel : .standard
     }
 
     /// The label's font: under the standard label exactly `ForgeFont.section` (title3 bold), else its role at its style.
@@ -857,8 +870,35 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
             scene?[keyPath: key] ?? d[keyPath: key] ?? ThemeColorPair(light: "#000000", dark: "#000000")
         }
         return ResolvedThemeScene(sky: scene?.sky ?? d.sky ?? [], settle: pick(\.settle),
-                                  atmosphereGlow: pick(\.atmosphereGlow), atmosphereFoot: pick(\.atmosphereFoot))
+                                  atmosphereGlow: pick(\.atmosphereGlow), atmosphereFoot: pick(\.atmosphereFoot),
+                                  daySky: daySky, atmosphere: drawsAtmosphere)
     }
+
+    /// Whether choosing this theme turns the day-cycle sky on (`scene.daySky`, Colorful).
+    public var daySky: Bool { scene?.daySky ?? ThemeDefaults.Scene.daySky }
+
+    /// Whether a plain page draws the warm atmosphere (`scene.atmosphere`, Ember).
+    public var drawsAtmosphere: Bool { scene?.atmosphere ?? ThemeDefaults.Scene.atmosphere }
+
+    /// Whether the theme follows the wearer's accent choice (no accent of its own, Colorful), so a picker offers it.
+    public var followsWearerAccent: Bool { colors.accent == nil }
+
+    /// Three swatches for a picker, from the theme's own colours (dark appearance, opaque hex): an accent that differs
+    /// between the appearances as a ramp from its dark to its light tone; one accent for both beside Rest's and
+    /// Effort's line colours; no accent (the wearer's) as Charge, Effort and Rest.
+    public var previewSwatches: [String] {
+        let rest = palette?.restLine ?? colors.rest, effort = palette?.effortLine ?? colors.effort
+        guard let accent = colors.accent else { return [colors.charge.dark, colors.effort.dark, colors.rest.dark].map(Self.opaque) }
+        if accent.light.prefix(7) != accent.dark.prefix(7) {
+            return [accent.dark, ThemeColorPair.mix(accent.dark, accent.light, 0.5), accent.light].map(Self.opaque)
+        }
+        return [accent.dark, rest.dark, effort.dark].map(Self.opaque)
+    }
+
+    /// `previewSwatches` as colours, for a picker tile.
+    public var previewColors: [Color] { previewSwatches.map { Color(hex: $0) } }
+
+    private static func opaque(_ hex: String) -> String { String(hex.prefix(7)) }
 
     /// The chrome colours this theme draws: its own keys over the defaults. The segment thumb without one is white in
     /// light and this theme's raised surface (`surfaceTop`) in dark.
@@ -878,15 +918,10 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
     /// This theme with every number moved into `ThemeLimits`, for a theme that did not come from the bundle.
     public func clamped() -> Theme {
         func c(_ v: Double, _ r: ClosedRange<Double>) -> Double { min(max(v, r.lowerBound), r.upperBound) }
-        func role(_ r: ThemeFontRole) -> ThemeFontRole {
-            ThemeFontRole(family: r.family, weight: r.weight, tracking: c(r.tracking, ThemeLimits.tracking))
-        }
         let rad = ThemeLimits.radius, sp = ThemeLimits.spacing, op = ThemeLimits.opacity
         return Theme(
             id: id, name: name, scheme: scheme, colors: colors,
-            fonts: ThemeFontSet(figure: role(fonts.figure), title: role(fonts.title), section: role(fonts.section),
-                                headline: role(fonts.headline), body: role(fonts.body), label: role(fonts.label),
-                                caption: role(fonts.caption), editorial: role(fonts.editorial)),
+            fonts: fonts,
             radii: radii.clamped(to: rad),
             spacing: spacing.clamped(to: sp),
             card: ThemeCardStyle(borderWidth: c(card.borderWidth, ThemeLimits.borderWidth),
@@ -906,25 +941,4 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
 
     /// The family this theme draws `script` in when a role's own family lacks it; nil when it names none.
     public func fallbackFamily(for script: ThemeFontScript) -> String? { scriptFallbacks?[script.rawValue] }
-}
-
-/// The way in to the themes: lookup by id with the fallback, and the theme the app draws with now.
-public enum ThemeStore {
-    /// Every bundled theme, in picker order.
-    public static var all: [Theme] { ThemeCatalog.all }
-
-    public static func theme(id: String) -> Theme? { byId[id] }
-
-    /// Read on every draw of a themed token, so a lookup rather than a search.
-    private static let byId: [String: Theme] = Dictionary(ThemeCatalog.all.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-
-    /// The stored id's theme; a missing or unknown id is the fallback (Colorful).
-    public static func resolve(_ raw: String?) -> Theme {
-        raw.flatMap(theme(id:)) ?? fallback
-    }
-
-    public static var fallback: Theme { theme(id: ThemeCatalog.fallbackId) ?? ThemeCatalog.colorful }
-
-    /// The theme the new design draws with: the chosen colour profile's.
-    public static var active: Theme { NoopVisualStyle.forgeProfile.theme }
 }

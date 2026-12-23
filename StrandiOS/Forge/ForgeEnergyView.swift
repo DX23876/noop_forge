@@ -734,7 +734,7 @@ struct ForgeEnergyRing: View {
             if total == nil, compact {
                 // The tile says it in a sentence beside the ring; the ring holds only the flame.
                 Image(systemName: "flame.fill").font(.system(size: 26))
-                    .foregroundStyle(StrandPalette.forgeEnergyActive.opacity(0.45))
+                    .foregroundStyle(ThemeArea.energy.accent(or: StrandPalette.forgeEnergyActive).opacity(0.45))
             } else if total == nil {
                 // Nothing measured yet: words in the ring rather than a dash over "kcal".
                 Text("No data yet")

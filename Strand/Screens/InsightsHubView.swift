@@ -51,8 +51,8 @@ struct InsightsHubView: View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             // Header and the 4-segment outcome control each get their own row — one HStack
             // crushed the pill control on narrow widths and truncated the segment labels.
-            SectionHeader("What moves your \(outcome.outcomeName)",
-                          overline: "Ranked · your data")
+            ThemedSectionHeader("What moves your \(outcome.outcomeName)",
+                                overline: "Ranked · your data")
             SegmentedPillControl(InsightsHubViewModel.Outcome.allCases, selection: $outcome) { $0.label }
                 .accessibilityLabel("Outcome metric")
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -226,7 +226,7 @@ struct InsightsHubView: View {
 
     private var doseSection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Dose-response", overline: "Personal curve · prior-shrunk")
+            ThemedSectionHeader("Dose-response", overline: "Personal curve · prior-shrunk")
             if model.doseCards.isEmpty {
                 NoopCard {
                     Text(String(localized: "Log alcohol or caffeine with an amount on at least eight days and NOOP reads how much each extra drink or 100 mg tends to move your numbers. Until it is mostly yours, the card says so."))

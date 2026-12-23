@@ -446,10 +446,10 @@ struct AppleHealthView: View {
             // the controls on the card, and the plain explanation as the footer under it.
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
+                    // A theme's section label where it sets one (its own case wins, being nearer the text).
                     Text("Apple Health (Live)")
-                        .font(StrandFont.footnote.weight(.semibold))
+                        .themedSectionLabel(otherwise: StrandFont.footnote.weight(.semibold), color: StrandPalette.textSecondary)
                         .textCase(.uppercase)
-                        .foregroundStyle(StrandPalette.textSecondary)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: NoopMetrics.space2)
                     if health.auth == .authorized {

@@ -229,7 +229,7 @@ fun ForgeSceneBackdrop(kind: ForgeBackdrop, modifier: Modifier = Modifier, conte
     }) {
         when {
             image -> BackgroundImageBackdrop(Modifier.matchParentSize())
-            plain -> if (ForgeDesign.preview && ForgeColorProfile.current == ForgeColorProfile.Ember) EmberAtmosphere()
+            plain -> if (ForgeDesign.preview && ForgeColorProfile.current.theme.drawsAtmosphere) EmberAtmosphere()
             fullScene -> Box(Modifier.fillMaxWidth().height(SCENE_BEHIND_CARDS_HEIGHT)) {
                 Image(painter, contentDescription = null, contentScale = ContentScale.Crop,
                       alignment = Alignment.TopCenter, modifier = Modifier.matchParentSize(),

@@ -48,7 +48,7 @@ class ThemeFilesTest(unittest.TestCase):
         self.assertIsNone(self.by_id["colorful"]["colors"]["accent"])
         for tid in ("colorful", "stone", "slate", "sage", "ember"):
             t = self.by_id[tid]
-            self.assertEqual(t["fonts"], {k: {**v, "tracking": float(v["tracking"])} for k, v in g.DEFAULT_FONTS.items()}, tid)
+            self.assertEqual(t["fonts"], g.DEFAULT_FONTS, tid)
             self.assertEqual((t["radii"]["card"], t["radii"]["inner"]), (14, 10), tid)
             self.assertTrue(g.data_colors_are_default(t), tid)
         self.assertFalse(g.data_colors_are_default(self.by_id["lumen"]))
@@ -79,11 +79,15 @@ class ThemeFilesTest(unittest.TestCase):
                                                "unitTone": "secondary", "figureWeightStep": 0})
 
     def test_the_shell_groups_are_lumens_alone(self):
-        # Page glow and tab bar: absent from the older themes, so they draw as before themes.
+        # Page glow and the bar's look: absent from the older themes, so they draw as before themes. Colorful's
+        # tab bar is the standard one with each tab in its area's colour (`tint: areas`), as the code did by name.
         for tid, t in self.by_id.items():
             if tid == "lumen":
                 self.assertIsNotNone(t["pageGlow"])
-                self.assertEqual(t["tabBar"]["selectedPill"], "accent")
+                self.assertEqual(t["tabBar"]["tint"], "accent")
+            elif tid == "colorful":
+                self.assertIsNone(t["pageGlow"], tid)
+                self.assertEqual(t["tabBar"], {**g.DEFAULT_TAB_BAR, "tint": "areas"})
             else:
                 self.assertIsNone(t["pageGlow"], tid)
                 self.assertIsNone(t["tabBar"], tid)
@@ -93,17 +97,30 @@ class ThemeFilesTest(unittest.TestCase):
         raw["tabBar"] = {"contentFade": 40}
         t = g.normalise(raw)
         self.assertEqual(t["tabBar"], {**g.DEFAULT_TAB_BAR, "contentFade": 40})
-        raw["tabBar"] = {"selectedPill": "neon"}
+        raw["tabBar"] = {"tint": "neon"}
         with self.assertRaises(g.ThemeError):
             g.normalise(raw)
 
-    def test_the_ladder_defaults_match_swift_and_kotlin(self):
-        swift = (g.ROOT / "Packages/StrandDesign/Sources/StrandDesign/Theme.swift").read_text(encoding="utf-8")
-        kotlin = (g.ROOT / "android/app/src/main/java/com/noop/ui/forge/ForgeTheme.kt").read_text(encoding="utf-8")
+    def test_the_defaults_are_generated_into_swift_and_kotlin(self):
+        # One source: the generator writes the defaults (`ThemeDefaults`) into both catalogues, and the hand-written
+        # types read them instead of carrying their own literals.
+        themes = g.load_themes()
+        swift, kotlin = g.emit_swift(themes), g.emit_kotlin(themes)
         for k, v in g.RADIUS_LADDER.items():
-            self.assertIn(f"{k}: Double = {v}", swift, k)
-            self.assertIn(f'"{k}": {v}', swift, k)
-            self.assertIn(f"val {k}: Float = {v}f", kotlin, k)
+            self.assertIn(f"public static let {k}: Double = {v}", swift, k)
+            self.assertIn(f"const val RADIUS_{k.upper()} = {v}f", kotlin, k)
+        for lang, scripts in g.scripts_by_language().items():
+            self.assertIn(f'"{lang}" to setOf({", ".join(f"{chr(34)}{s}{chr(34)}" for s in sorted(scripts))})', kotlin, lang)
+        theme_swift = (g.ROOT / "Packages/StrandDesign/Sources/StrandDesign/Theme.swift").read_text(encoding="utf-8")
+        theme_kotlin = (g.ROOT / "android/app/src/main/java/com/noop/ui/forge/ForgeTheme.kt").read_text(encoding="utf-8")
+        self.assertIn("ThemeDefaults.Radius", theme_swift)
+        self.assertIn("ThemeDefaults.RADIUS_XXL", theme_kotlin)
+        self.assertIn("ThemeDefaults.LANGUAGE_SCRIPTS", theme_kotlin)
+        fonts_swift = (g.ROOT / "Packages/StrandDesign/Sources/StrandDesign/ThemeFonts.swift").read_text(encoding="utf-8")
+        self.assertIn("ThemeDefaults.languageScripts", fonts_swift)
+        # No hand twin of the language table is left on either side.
+        self.assertNotIn('"ru", "uk"', theme_kotlin)
+        self.assertNotIn('case "ru"', fonts_swift)
 
     def test_a_bundled_theme_must_write_the_ladder_and_an_import_may_leave_it_out(self):
         raw = _raw("lumen")
@@ -187,9 +204,12 @@ class ThemeFilesTest(unittest.TestCase):
             g.normalise(raw)
 
     def test_the_older_themes_carry_no_scene_or_chrome_and_the_defaults_are_the_old_literals(self):
-        # A theme without the groups draws the colours the Android screens wrote before themes.
+        # A theme without the groups draws the colours the Android screens wrote before themes. Colorful and Ember
+        # carry only the scene's switches, for what the code once did by their names (the day sky, the atmosphere).
         for tid in ("colorful", "stone", "slate", "sage", "ember"):
-            self.assertIsNone(self.by_id[tid]["scene"], tid)
+            expected = {"colorful": {"daySky": True}, "ember": {"atmosphere": True}}.get(tid)
+            scene = self.by_id[tid]["scene"]
+            self.assertEqual(scene and {k: v for k, v in scene.items() if v is not None}, expected, tid)
             self.assertIsNone(self.by_id[tid]["chrome"], tid)
         scene = g.default_scene()
         self.assertEqual([f["hour"] for f in scene["sky"]], [0, 5, 6.5, 8.5, 11, 14, 17.5, 19.5, 22, 24])
@@ -323,7 +343,6 @@ class SchemaTest(unittest.TestCase):
         raw["radii"]["card"] = 80
         raw["spacing"]["gutter"] = -4
         raw["card"]["borderOpacity"] = 1.5
-        raw["fonts"]["figure"]["tracking"] = 10
         raw["ring"]["thickness"] = 0.1
         raw["card"]["glass"]["top"] = -0.2
         with self.assertRaises(g.ThemeError):
@@ -332,7 +351,6 @@ class SchemaTest(unittest.TestCase):
         self.assertEqual(t["radii"]["card"], 32)
         self.assertEqual(t["spacing"]["gutter"], 0)
         self.assertEqual(t["card"]["borderOpacity"], 1)
-        self.assertEqual(t["fonts"]["figure"]["tracking"], 4)
         self.assertEqual(t["ring"]["thickness"], 0.5)
         self.assertEqual(t["card"]["glass"]["top"], 0)
 
@@ -374,15 +392,29 @@ class GeneratedFilesTest(unittest.TestCase):
         self.assertIn("val defaultChrome = ThemeChrome(", kotlin)
         self.assertIn("public static let defaultScene = ThemeScene(", swift)
 
-    def test_every_profile_case_names_a_theme(self):
+    def test_every_bundled_theme_has_a_named_profile(self):
+        # The profile is a theme id on both sides; the bundled ids are named constants there.
         ids = {t["id"] for t in g.load_themes()}
         swift = (g.ROOT / "Packages/StrandDesign/Sources/StrandDesign/NoopVisualStyle.swift").read_text(encoding="utf-8")
-        line = next(l for l in swift.splitlines() if l.strip().startswith("case colorful"))
-        cases = {c.strip() for c in line.strip()[len("case "):].split(",")}
-        self.assertEqual(cases, ids)
         kotlin = (g.ROOT / "android/app/src/main/java/com/noop/ui/forge/ForgeTheme.kt").read_text(encoding="utf-8")
         for tid in ids:
-            self.assertIn(f'("{tid}")', kotlin, f"ForgeColorProfile has no entry for {tid}")
+            self.assertIn(f'ForgeColorProfile(unchecked: "{tid}")', swift, f"no Swift profile for {tid}")
+            self.assertIn(f'ForgeColorProfile("{tid}")', kotlin, f"no Kotlin profile for {tid}")
+
+    def test_a_theme_without_the_flags_draws_none_of_them(self):
+        raw = _raw("stone")
+        raw.pop("scene", None)
+        raw.pop("tabBar", None)
+        t = g.normalise(raw)
+        self.assertIsNone(t["scene"])
+        self.assertIsNone(t["tabBar"])
+        raw["scene"] = {"daySky": "yes"}
+        with self.assertRaises(g.ThemeError):
+            g.normalise(copy.deepcopy(raw))
+        raw["scene"] = {}
+        raw["tabBar"] = {"tint": "rainbow"}
+        with self.assertRaises(g.ThemeError):
+            g.normalise(raw)
 
 
 if __name__ == "__main__":

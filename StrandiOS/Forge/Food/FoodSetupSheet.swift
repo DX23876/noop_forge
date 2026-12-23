@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import StrandDesign
 import StrandCore
 import StrandAnalytics
 
@@ -13,6 +14,7 @@ struct FoodSetupSheet: View {
     @AppStorage(FoodProductDataPrefs.unknownBarcodesOnlineKey) private var unknownBarcodesOnline = false
     @State private var packs = FoodPacksModel()
     @State private var showExtras = false
+    @AppStorage(NoopVisualStyle.ForgeColorProfile.storageKey) private var profileRaw = NoopVisualStyle.ForgeColorProfile.colorful.rawValue
 
     private var mode: FoodProductDataMode { FoodProductDataMode(rawValue: modeRaw) ?? .none }
 
@@ -44,13 +46,16 @@ struct FoodSetupSheet: View {
                 }
             }
             .animation(.smooth, value: modeRaw)
+            .foodSetupBackdrop(glow: hasGlow)
             .navigationTitle("Set up Nutrition")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Later", action: close) }
                 ToolbarItem(placement: .confirmationAction) { Button("Continue", action: openExtras) }
             }
-            .navigationDestination(isPresented: $showExtras) { FoodSetupExtras(done: close) }
+            .navigationDestination(isPresented: $showExtras) {
+                FoodSetupExtras(done: close).foodSetupBackdrop(glow: hasGlow)
+            }
             .task(id: modeRaw) { await packs.refresh(fetchManifest: mode != .none) }
         }
         .tint(ForgeColor.accent)
@@ -76,6 +81,10 @@ struct FoodSetupSheet: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(mode == value ? [.isButton, .isSelected] : .isButton)
     }
+
+    /// A theme with a page glow (Lumen) dresses the sheet like the shell's other sheets; every other theme keeps
+    /// the form's own grouped background, as before.
+    private var hasGlow: Bool { NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme.pageGlow != nil }
 
     private func openExtras() { showExtras = true }
     private func close() { dismiss() }
@@ -114,11 +123,24 @@ private struct FoodSetupExtras: View {
     }
 }
 
+private extension View {
+    /// The sheet's backdrop under a theme with a page glow (`ForgeSheetBackdrop`, the nutrition area's colour);
+    /// without one the form keeps its system background exactly as before.
+    @ViewBuilder func foodSetupBackdrop(glow: Bool) -> some View {
+        if glow {
+            scrollContentBackground(.hidden).background { ForgeSheetBackdrop(tab: .nutrition) }
+        } else {
+            self
+        }
+    }
+}
+
 /// A setup step's picture, title and one sentence, standing free above the form.
 private struct FoodSetupHeader: View {
     let image: String
     let title: String
     let text: String
+    @AppStorage(NoopVisualStyle.ForgeColorProfile.storageKey) private var profileRaw = NoopVisualStyle.ForgeColorProfile.colorful.rawValue
 
     var body: some View {
         Section {
@@ -139,6 +161,10 @@ private struct FoodSetupHeader: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, 4)
+                // Clear of the row's rounded bottom corner: the cell still clips to it with a clear background,
+                // and under a theme's own body face it cut the stem of the last line's first letter (the "k" of
+                // "kommen", photo round 2026-12-23). The standard face keeps its spacing as before.
+                .padding(.bottom, ThemeFonts.isDefault(.body, theme: NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme) ? 0 : 16)
             }
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())

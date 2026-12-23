@@ -114,7 +114,7 @@ enum class ThemeFontWeight(val value: Int) {
 }
 
 @Immutable
-data class ThemeFontRole(val family: String, val weight: ThemeFontWeight, val tracking: Float)
+data class ThemeFontRole(val family: String, val weight: ThemeFontWeight)
 
 @Immutable
 data class ThemeFontSet(
@@ -140,8 +140,10 @@ data class ThemeColors(
 @Immutable
 data class ThemeRadii(
     val card: Float, val inner: Float, val control: Float, val button: Float, val panel: Float,
-    val xs: Float = 4f, val s: Float = 6f, val m: Float = 8f, val l: Float = 16f, val tile: Float = 18f,
-    val sheet: Float = 20f, val xl: Float = 22f, val feature: Float = 24f, val xxl: Float = 28f,
+    val xs: Float = ThemeDefaults.RADIUS_XS, val s: Float = ThemeDefaults.RADIUS_S, val m: Float = ThemeDefaults.RADIUS_M,
+    val l: Float = ThemeDefaults.RADIUS_L, val tile: Float = ThemeDefaults.RADIUS_TILE,
+    val sheet: Float = ThemeDefaults.RADIUS_SHEET, val xl: Float = ThemeDefaults.RADIUS_XL,
+    val feature: Float = ThemeDefaults.RADIUS_FEATURE, val xxl: Float = ThemeDefaults.RADIUS_XXL,
 )
 
 /**
@@ -151,7 +153,8 @@ data class ThemeRadii(
 @Immutable
 data class ThemeSpacing(
     val gutter: Float, val cardPadding: Float, val cardGap: Float,
-    val gutterToday: Float = 22f, val gutterDetail: Float = 16f, val cardGapTab: Float = 14f, val cardGapDetail: Float = 16f,
+    val gutterToday: Float = ThemeDefaults.SPACING_GUTTER_TODAY, val gutterDetail: Float = ThemeDefaults.SPACING_GUTTER_DETAIL,
+    val cardGapTab: Float = ThemeDefaults.SPACING_CARD_GAP_TAB, val cardGapDetail: Float = ThemeDefaults.SPACING_CARD_GAP_DETAIL,
 )
 
 @Immutable
@@ -209,6 +212,10 @@ data class ThemeSkyKeyframe(val hour: Double, val top: ForgeColor, val middle: F
 data class ThemeScene(
     val sky: List<ThemeSkyKeyframe>? = null, val settle: ForgeColor? = null,
     val atmosphereGlow: ForgeColor? = null, val atmosphereFoot: ForgeColor? = null,
+    /** Whether choosing the theme turns the day-cycle sky on (Colorful); null is [ThemeDefaults.SCENE_DAY_SKY]. */
+    val daySky: Boolean? = null,
+    /** Whether a plain page draws the warm atmosphere (Ember); null is [ThemeDefaults.SCENE_ATMOSPHERE]. */
+    val atmosphere: Boolean? = null,
 )
 
 /**
@@ -241,16 +248,18 @@ data class ThemePageGlow(
 )
 
 /** How the chosen tab is marked: the platform's own way, or a filled accent pill with onAccent ink. */
-enum class ThemeTabPill { PLAIN, ACCENT }
+
+/** The open tab's colour (iOS `ThemeTabTint`): the accent on every tab, or each area its own (Colorful). */
+enum class ThemeTabTint { ACCENT, AREAS }
 
 /**
  * The tab bar's look (iOS `ThemeTabBar`). A null opacity keeps the bar's own fill or hairline; [contentFade] is how far
- * above the bar a page fades into its canvas, in dp, 0 for none.
+ * above the bar a page fades into its canvas, in dp, 0 for none; [tint] colours the open tab.
  */
 @Immutable
 data class ThemeTabBar(
-    val fillOpacity: Float? = null, val strokeOpacity: Float? = null, val selectedPill: ThemeTabPill = ThemeTabPill.PLAIN,
-    val contentFade: Float = 0f,
+    val fillOpacity: Float? = ThemeDefaults.TAB_BAR_FILL_OPACITY, val strokeOpacity: Float? = ThemeDefaults.TAB_BAR_STROKE_OPACITY,
+    val contentFade: Float = ThemeDefaults.TAB_BAR_CONTENT_FADE, val tint: ThemeTabTint = ThemeDefaults.TAB_BAR_TINT,
 ) {
     companion object {
         /** The bar as it was drawn before themes. */
@@ -304,7 +313,9 @@ enum class ThemeIconStyle { TILE, PLAIN }
 
 /** How controls and menu symbols are drawn (iOS `ThemeControls`). */
 @Immutable
-data class ThemeControls(val buttons: ThemeButtonFill = ThemeButtonFill.TINTED, val icons: ThemeIconStyle = ThemeIconStyle.TILE) {
+data class ThemeControls(
+    val buttons: ThemeButtonFill = ThemeDefaults.CONTROLS_BUTTONS, val icons: ThemeIconStyle = ThemeDefaults.CONTROLS_ICONS,
+) {
     companion object {
         /** The drawing before themes. */
         val STANDARD = ThemeControls()
@@ -317,8 +328,9 @@ data class ThemeControls(val buttons: ThemeButtonFill = ThemeButtonFill.TINTED, 
  */
 @Immutable
 data class ThemeSectionLabel(
-    val uppercase: Boolean = false, val tracking: Float = 0f, val style: String = "title3", val role: String = "section",
-    val tone: String = "primary",
+    val uppercase: Boolean = ThemeDefaults.SECTION_UPPERCASE, val tracking: Float = ThemeDefaults.SECTION_TRACKING,
+    val style: String = ThemeDefaults.SECTION_STYLE, val role: String = ThemeDefaults.SECTION_ROLE,
+    val tone: String = ThemeDefaults.SECTION_TONE,
 ) {
     companion object {
         val STANDARD = ThemeSectionLabel()
@@ -333,8 +345,9 @@ data class ThemeSectionLabel(
  */
 @Immutable
 data class ThemeTypography(
-    val headerTitleScale: Float = 1f, val unitScale: Float? = null, val unitWeight: String? = null,
-    val unitTone: String? = null, val figureWeightStep: Int = 1,
+    val headerTitleScale: Float = ThemeDefaults.TYPOGRAPHY_HEADER_TITLE_SCALE,
+    val unitScale: Float? = ThemeDefaults.TYPOGRAPHY_UNIT_SCALE, val unitWeight: String? = ThemeDefaults.TYPOGRAPHY_UNIT_WEIGHT,
+    val unitTone: String? = ThemeDefaults.TYPOGRAPHY_UNIT_TONE, val figureWeightStep: Int = ThemeDefaults.TYPOGRAPHY_FIGURE_WEIGHT_STEP,
 ) {
     companion object {
         val STANDARD = ThemeTypography()
@@ -374,45 +387,122 @@ data class Theme(
      * colours ([ForgeTokens.StrandPalette]), as before themes; a theme with its own data colours draws them.
      */
     val dataColorsAreDefault: Boolean,
-)
+) {
+    /** Whether choosing this theme turns the day-cycle sky on (`scene.daySky`, Colorful; iOS `Theme.daySky`). */
+    val daySky: Boolean get() = scene?.daySky ?: ThemeDefaults.SCENE_DAY_SKY
+
+    /** Whether a plain page draws the warm atmosphere (`scene.atmosphere`, Ember; iOS `Theme.drawsAtmosphere`). */
+    val drawsAtmosphere: Boolean get() = scene?.atmosphere ?: ThemeDefaults.SCENE_ATMOSPHERE
+
+    /** Whether the wearer's accent choice applies: the theme brings no accent of its own (iOS `followsWearerAccent`). */
+    val followsWearerAccent: Boolean get() = colors.accent == null
+
+    /** The tab bar this theme draws, the standard one when it has none. */
+    val resolvedTabBar: ThemeTabBar get() = tabBar ?: ThemeTabBar.STANDARD
+}
 
 /**
- * The new design's colour profiles, as iOS's `NoopVisualStyle.ForgeColorProfile` (2026-11-03): colourful (Apple's
- * neutral greys and white cards, the default), the calm Stone, Slate and Sage, Ember (light only) and Lumen (dark
- * only). Each is a bundled theme of the same id; same key and values as iOS.
+ * The themes the app can draw, by id (iOS `ThemeStore`): the bundled ones ([ThemeCatalog.all]) and any registered at
+ * runtime (an import, an editor draft). A bundled id cannot be registered; an unknown id resolves to the fallback.
+ * Every change bumps [version], a Compose state, so a screen that read a theme redraws when a registered one changes.
  */
-enum class ForgeColorProfile(val raw: String) {
-    Colorful("colorful"), Stone("stone"), Slate("slate"), Sage("sage"), Ember("ember"), Lumen("lumen");
+object ThemeRegistry {
+    private val bundled: Map<String, Theme> = ThemeCatalog.all.associateBy { it.id }
+    private val registered = java.util.concurrent.ConcurrentHashMap<String, Theme>()
+    private val order = java.util.concurrent.CopyOnWriteArrayList<String>()
+    private val idPattern = Regex("^[a-z][a-z0-9-]{1,31}$")
 
+    /** Bumped on every registration change; read by [ForgeColorProfile.current]. */
+    var version by mutableStateOf(0)
+        private set
+
+    /** Every theme in picker order: the bundled ones, then the registered ones in the order first registered. */
+    val all: List<Theme> get() = ThemeCatalog.all + order.mapNotNull { registered[it] }
+
+    fun byId(id: String?): Theme? = id?.let { bundled[it] ?: registered[it] }
+
+    fun isBundled(id: String): Boolean = bundled.containsKey(id)
+
+    fun isValidId(id: String): Boolean = idPattern.matches(id)
+
+    /** Adds or replaces a theme that does not ship with the app; false for a bundled or malformed id. */
+    fun register(theme: Theme): Boolean {
+        if (isBundled(theme.id) || !isValidId(theme.id)) return false
+        if (registered.put(theme.id, theme) == null) order.add(theme.id)
+        version++
+        return true
+    }
+
+    /** Removes a registered theme; a bundled one stays. */
+    fun unregister(id: String): Boolean {
+        if (registered.remove(id) == null) return false
+        order.remove(id)
+        version++
+        return true
+    }
+}
+
+/**
+ * The new design's colour profile, as iOS's `NoopVisualStyle.ForgeColorProfile`: a theme, by its id. Colorful (Apple's
+ * neutral greys and white cards) is the default; the bundled ones are named below, and any id registered in
+ * [ThemeRegistry] is a profile too. Same key and values as iOS. Two profiles of one id are equal.
+ */
+class ForgeColorProfile private constructor(val raw: String) {
     internal class Chrome(val canvas: ForgeColor, val surface: ForgeColor, val surfaceTop: ForgeColor, val inset: ForgeColor,
                           val border: ForgeColor, val divider: ForgeColor, val accent: ForgeColor?,
                           val onAccent: ForgeColor? = null)
 
-    /** The theme behind the profile; the fallback theme if the catalogue lost it. */
-    val theme: Theme get() = ThemeCatalog.byId(raw) ?: ThemeCatalog.colorful
+    /** The theme behind the profile; the fallback theme while no theme of its id is known. */
+    val theme: Theme get() = ThemeRegistry.byId(raw) ?: ThemeCatalog.colorful
 
     internal val chrome: Chrome get() = theme.colors.let { c ->
         Chrome(c.canvas, c.surface, c.surfaceTop, c.inset, c.border, c.divider, c.accent, c.onAccent)
     }
 
+    override fun equals(other: Any?): Boolean = other is ForgeColorProfile && other.raw == raw
+    override fun hashCode(): Int = raw.hashCode()
+    override fun toString(): String = raw
+
     companion object {
         const val KEY = "noop.forgeDesign.colorProfile"
-        fun resolve(raw: String?) = entries.firstOrNull { it.raw == raw } ?: Colorful
 
-        /** Observed by [ForgeTheme], so a new profile redraws every screen at once. */
-        var current by mutableStateOf(Colorful)
+        val Colorful = ForgeColorProfile("colorful")
+        val Stone = ForgeColorProfile("stone")
+        val Slate = ForgeColorProfile("slate")
+        val Sage = ForgeColorProfile("sage")
+        val Ember = ForgeColorProfile("ember")
+        val Lumen = ForgeColorProfile("lumen")
+
+        /** Every theme the picker offers, in its order ([ThemeRegistry.all]). */
+        val entries: List<ForgeColorProfile> get() = ThemeRegistry.all.map { ForgeColorProfile(it.id) }
+
+        /** The stored id's profile; a missing or unknown id is Colorful. */
+        fun resolve(raw: String?): ForgeColorProfile =
+            raw?.takeIf { ThemeRegistry.byId(it) != null }?.let { ForgeColorProfile(it) } ?: Colorful
+
+        /** The chosen id as it was stored, kept while no theme of it is known (it draws the fallback until then). */
+        var selectedId by mutableStateOf(Colorful.raw)
             private set
+
+        /**
+         * The profile drawn now, observed by [ForgeTheme], so a new profile, or a registered theme replaced, redraws
+         * every screen at once.
+         */
+        val current: ForgeColorProfile get() {
+            ThemeRegistry.version
+            return resolve(selectedId)
+        }
 
         fun load(context: android.content.Context) {
             ThemeFontFiles.init(context)
-            current = resolve(context.getSharedPreferences(com.noop.ui.NoopPrefs.NAME, android.content.Context.MODE_PRIVATE)
-                .getString(KEY, null))
+            selectedId = context.getSharedPreferences(com.noop.ui.NoopPrefs.NAME, android.content.Context.MODE_PRIVATE)
+                .getString(KEY, null) ?: Colorful.raw
         }
 
         fun set(context: android.content.Context, profile: ForgeColorProfile) {
             context.getSharedPreferences(com.noop.ui.NoopPrefs.NAME, android.content.Context.MODE_PRIVATE).edit()
                 .putString(KEY, profile.raw).apply()
-            current = profile
+            selectedId = profile.raw
         }
     }
 }
@@ -653,16 +743,12 @@ data class ThemeFontFamily(
 object ThemeFontScripts {
     val all = listOf("latin", "latin-ext", "cyrillic", "greek", "vietnamese")
 
-    /** By language code ("pl", "ru", "pt-BR"): Latin always, with the extended Latin, Cyrillic, Greek or Vietnamese letters. */
+    /**
+     * By language code ("pl", "ru", "pt-BR"): Latin always, plus what [ThemeDefaults.LANGUAGE_SCRIPTS] (generated from
+     * `LANGUAGE_SCRIPTS` in `Tools/gen_themes.py`, the table iOS reads too) lists for it.
+     */
     fun required(language: String): Set<String> =
-        when (language.lowercase().split('-', '_').firstOrNull().orEmpty()) {
-            "ru", "uk", "be", "bg", "sr", "mk", "kk", "ky", "mn", "tg" -> setOf("latin", "cyrillic")
-            "el" -> setOf("latin", "greek")
-            "vi" -> setOf("latin", "vietnamese")
-            "pl", "cs", "sk", "sl", "hr", "bs", "hu", "ro", "tr", "lv", "lt", "et", "mt", "eo", "cy", "az" ->
-                setOf("latin", "latin-ext")
-            else -> setOf("latin")
-        }
+        setOf("latin") + (ThemeDefaults.LANGUAGE_SCRIPTS[language.lowercase().split('-', '_').firstOrNull().orEmpty()] ?: emptySet())
 }
 
 /** The family and weight a themed role draws in (iOS `ThemeFontChoice`). */
@@ -741,14 +827,15 @@ private fun themeFamily(family: String, fallback: String): FontFamily = when (fa
 
 /**
  * A style in a themed role: the role's face ([themeFontChoice], so a script its family lacks draws in the theme's
- * fallback), weight and tracking at the style's own size.
+ * fallback) and weight at the style's own size and spacing.
  */
 private fun TextStyle.inRole(theme: Theme, language: String, role: ThemeFontRole, default: ThemeFontRole,
                              weight: ThemeFontWeight = role.weight): TextStyle =
     if (role == default) this
     else themeFontChoice(theme, role, default, language, weight).let { drawn ->
+        // A themed role sets its spacing to none, as it always drew (a theme's font role carries no tracking).
         copy(fontFamily = themeFamily(drawn.family, default.family), fontWeight = FontWeight(drawn.weight.value),
-             letterSpacing = role.tracking.sp)
+             letterSpacing = 0.sp)
     }
 
 /**
@@ -789,7 +876,8 @@ internal fun activeForgeType(): ForgeType {
     // with its own faces once they can.
     val language = appFontLanguage()
     if (!ThemeFontFiles.ready) return forgeTypeFor(theme, language)
-    return forgeTypeCache.getOrPut("${theme.id}|$language") { forgeTypeFor(theme, language) }
+    // Keyed by the theme's identity too, so a registered theme replaced under its id builds its type again.
+    return forgeTypeCache.getOrPut("${theme.id}|${System.identityHashCode(theme)}|$language") { forgeTypeFor(theme, language) }
 }
 
 /** Spacing and shapes in dp, from the same tokens; the radii and the three spacing tokens from the active theme. */

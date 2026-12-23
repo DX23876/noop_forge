@@ -152,16 +152,7 @@ struct ForgeSettingsView<DeviceRow: View>: View {
 
     @AppStorage(NoopVisualStyle.ForgeColorProfile.storageKey) private var profileRaw = NoopVisualStyle.ForgeColorProfile.colorful.rawValue
 
-    private var profileValue: String {
-        switch NoopVisualStyle.ForgeColorProfile.resolve(profileRaw) {
-        case .colorful: return String(localized: "Colorful")
-        case .stone: return String(localized: "Stone")
-        case .slate: return String(localized: "Slate")
-        case .sage: return String(localized: "Sage")
-        case .ember: return String(localized: "Ember")
-        case .lumen: return String(localized: "Lumen")
-        }
-    }
+    private var profileValue: String { ForgeDesignPrefs.themeName(ThemeStore.resolve(profileRaw)) }
 
     /// The language the wearer picked, in its own name; nothing while the app follows the system.
     private var languageValue: String? {

@@ -17,14 +17,14 @@ object ThemeCatalog {
 
     /** The fonts the code drew before themes existed; a role equal to its default keeps each style's own weight. */
     val defaultFonts = ThemeFontSet(
-        figure = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.LIGHT, 0f),
-        title = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.BOLD, 0f),
-        section = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.BOLD, 0f),
-        headline = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD, 0f),
-        body = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR, 0f),
-        label = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD, 0f),
-        caption = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR, 0f),
-        editorial = ThemeFontRole(FAMILY_SYSTEM_SERIF, ThemeFontWeight.REGULAR, 0f),
+        figure = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.LIGHT),
+        title = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.BOLD),
+        section = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.BOLD),
+        headline = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD),
+        body = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR),
+        label = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD),
+        caption = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR),
+        editorial = ThemeFontRole(FAMILY_SYSTEM_SERIF, ThemeFontWeight.REGULAR),
     )
 
     /** The scene and chrome colours the screens drew before themes; a key a theme leaves out takes these. */
@@ -83,14 +83,14 @@ object ThemeCatalog {
             restInk = ForgeColor(0xFF3F3398, 0xFFC2B5FB),
         ),
         fonts = ThemeFontSet(
-            figure = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.LIGHT, 0f),
-            title = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.BOLD, 0f),
-            section = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.BOLD, 0f),
-            headline = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD, 0f),
-            body = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR, 0f),
-            label = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD, 0f),
-            caption = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR, 0f),
-            editorial = ThemeFontRole(FAMILY_SYSTEM_SERIF, ThemeFontWeight.REGULAR, 0f),
+            figure = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.LIGHT),
+            title = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.BOLD),
+            section = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.BOLD),
+            headline = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD),
+            body = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR),
+            label = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD),
+            caption = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR),
+            editorial = ThemeFontRole(FAMILY_SYSTEM_SERIF, ThemeFontWeight.REGULAR),
         ),
         radii = ThemeRadii(card = 14f, inner = 10f, control = 10f, button = 12f, panel = 14f, xs = 4f, s = 6f, m = 8f, l = 16f, tile = 18f, sheet = 20f, xl = 22f, feature = 24f, xxl = 28f),
         spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f, gutterToday = 22f, gutterDetail = 16f, cardGapTab = 14f, cardGapDetail = 16f),
@@ -104,6 +104,10 @@ object ThemeCatalog {
             nutrition = ForgeColor(0xFFFFE0D6, 0xFF4A1810),
             energy = ForgeColor(0xFFFFE4C2, 0xFF4A2509),
         ),
+        scene = ThemeScene(
+            daySky = true,
+        ),
+        tabBar = ThemeTabBar(fillOpacity = null, strokeOpacity = null, contentFade = 0f, tint = ThemeTabTint.AREAS),
         dataColorsAreDefault = true,
     )
 
@@ -131,14 +135,14 @@ object ThemeCatalog {
             restInk = ForgeColor(0xFF3F3398, 0xFFC2B5FB),
         ),
         fonts = ThemeFontSet(
-            figure = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.LIGHT, 0f),
-            title = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.BOLD, 0f),
-            section = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.BOLD, 0f),
-            headline = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD, 0f),
-            body = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR, 0f),
-            label = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD, 0f),
-            caption = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR, 0f),
-            editorial = ThemeFontRole(FAMILY_SYSTEM_SERIF, ThemeFontWeight.REGULAR, 0f),
+            figure = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.LIGHT),
+            title = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.BOLD),
+            section = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.BOLD),
+            headline = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD),
+            body = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR),
+            label = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD),
+            caption = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR),
+            editorial = ThemeFontRole(FAMILY_SYSTEM_SERIF, ThemeFontWeight.REGULAR),
         ),
         radii = ThemeRadii(card = 14f, inner = 10f, control = 10f, button = 12f, panel = 14f, xs = 4f, s = 6f, m = 8f, l = 16f, tile = 18f, sheet = 20f, xl = 22f, feature = 24f, xxl = 28f),
         spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f, gutterToday = 22f, gutterDetail = 16f, cardGapTab = 14f, cardGapDetail = 16f),
@@ -179,14 +183,14 @@ object ThemeCatalog {
             restInk = ForgeColor(0xFF3F3398, 0xFFC2B5FB),
         ),
         fonts = ThemeFontSet(
-            figure = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.LIGHT, 0f),
-            title = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.BOLD, 0f),
-            section = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.BOLD, 0f),
-            headline = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD, 0f),
-            body = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR, 0f),
-            label = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD, 0f),
-            caption = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR, 0f),
-            editorial = ThemeFontRole(FAMILY_SYSTEM_SERIF, ThemeFontWeight.REGULAR, 0f),
+            figure = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.LIGHT),
+            title = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.BOLD),
+            section = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.BOLD),
+            headline = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD),
+            body = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR),
+            label = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD),
+            caption = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR),
+            editorial = ThemeFontRole(FAMILY_SYSTEM_SERIF, ThemeFontWeight.REGULAR),
         ),
         radii = ThemeRadii(card = 14f, inner = 10f, control = 10f, button = 12f, panel = 14f, xs = 4f, s = 6f, m = 8f, l = 16f, tile = 18f, sheet = 20f, xl = 22f, feature = 24f, xxl = 28f),
         spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f, gutterToday = 22f, gutterDetail = 16f, cardGapTab = 14f, cardGapDetail = 16f),
@@ -227,14 +231,14 @@ object ThemeCatalog {
             restInk = ForgeColor(0xFF3F3398, 0xFFC2B5FB),
         ),
         fonts = ThemeFontSet(
-            figure = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.LIGHT, 0f),
-            title = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.BOLD, 0f),
-            section = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.BOLD, 0f),
-            headline = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD, 0f),
-            body = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR, 0f),
-            label = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD, 0f),
-            caption = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR, 0f),
-            editorial = ThemeFontRole(FAMILY_SYSTEM_SERIF, ThemeFontWeight.REGULAR, 0f),
+            figure = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.LIGHT),
+            title = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.BOLD),
+            section = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.BOLD),
+            headline = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD),
+            body = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR),
+            label = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD),
+            caption = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR),
+            editorial = ThemeFontRole(FAMILY_SYSTEM_SERIF, ThemeFontWeight.REGULAR),
         ),
         radii = ThemeRadii(card = 14f, inner = 10f, control = 10f, button = 12f, panel = 14f, xs = 4f, s = 6f, m = 8f, l = 16f, tile = 18f, sheet = 20f, xl = 22f, feature = 24f, xxl = 28f),
         spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f, gutterToday = 22f, gutterDetail = 16f, cardGapTab = 14f, cardGapDetail = 16f),
@@ -275,14 +279,14 @@ object ThemeCatalog {
             restInk = ForgeColor(0xFF3F3398, 0xFFC2B5FB),
         ),
         fonts = ThemeFontSet(
-            figure = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.LIGHT, 0f),
-            title = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.BOLD, 0f),
-            section = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.BOLD, 0f),
-            headline = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD, 0f),
-            body = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR, 0f),
-            label = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD, 0f),
-            caption = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR, 0f),
-            editorial = ThemeFontRole(FAMILY_SYSTEM_SERIF, ThemeFontWeight.REGULAR, 0f),
+            figure = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.LIGHT),
+            title = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.BOLD),
+            section = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.BOLD),
+            headline = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD),
+            body = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR),
+            label = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD),
+            caption = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR),
+            editorial = ThemeFontRole(FAMILY_SYSTEM_SERIF, ThemeFontWeight.REGULAR),
         ),
         radii = ThemeRadii(card = 14f, inner = 10f, control = 10f, button = 12f, panel = 14f, xs = 4f, s = 6f, m = 8f, l = 16f, tile = 18f, sheet = 20f, xl = 22f, feature = 24f, xxl = 28f),
         spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f, gutterToday = 22f, gutterDetail = 16f, cardGapTab = 14f, cardGapDetail = 16f),
@@ -295,6 +299,9 @@ object ThemeCatalog {
             health = ForgeColor(0xFFE6D8B8, 0xFF30270F),
             nutrition = ForgeColor(0xFFF0D2BC, 0xFF3F2013),
             energy = ForgeColor(0xFFE6D8B8, 0xFF30270F),
+        ),
+        scene = ThemeScene(
+            atmosphere = true,
         ),
         dataColorsAreDefault = true,
     )
@@ -323,14 +330,14 @@ object ThemeCatalog {
             restInk = ForgeColor(0xFFB4BEE6, 0xFFB4BEE6),
         ),
         fonts = ThemeFontSet(
-            figure = ThemeFontRole(FAMILY_OUTFIT, ThemeFontWeight.LIGHT, 0f),
-            title = ThemeFontRole(FAMILY_OUTFIT, ThemeFontWeight.REGULAR, 0f),
-            section = ThemeFontRole(FAMILY_OUTFIT, ThemeFontWeight.REGULAR, 0f),
-            headline = ThemeFontRole(FAMILY_INSTRUMENT_SANS, ThemeFontWeight.SEMIBOLD, 0f),
-            body = ThemeFontRole(FAMILY_INSTRUMENT_SANS, ThemeFontWeight.REGULAR, 0f),
-            label = ThemeFontRole(FAMILY_INSTRUMENT_SANS, ThemeFontWeight.MEDIUM, 0f),
-            caption = ThemeFontRole(FAMILY_INSTRUMENT_SANS, ThemeFontWeight.REGULAR, 0f),
-            editorial = ThemeFontRole(FAMILY_INSTRUMENT_SERIF, ThemeFontWeight.REGULAR, 0f),
+            figure = ThemeFontRole(FAMILY_OUTFIT, ThemeFontWeight.LIGHT),
+            title = ThemeFontRole(FAMILY_OUTFIT, ThemeFontWeight.REGULAR),
+            section = ThemeFontRole(FAMILY_OUTFIT, ThemeFontWeight.REGULAR),
+            headline = ThemeFontRole(FAMILY_INSTRUMENT_SANS, ThemeFontWeight.SEMIBOLD),
+            body = ThemeFontRole(FAMILY_INSTRUMENT_SANS, ThemeFontWeight.REGULAR),
+            label = ThemeFontRole(FAMILY_INSTRUMENT_SANS, ThemeFontWeight.MEDIUM),
+            caption = ThemeFontRole(FAMILY_INSTRUMENT_SANS, ThemeFontWeight.REGULAR),
+            editorial = ThemeFontRole(FAMILY_INSTRUMENT_SERIF, ThemeFontWeight.REGULAR),
         ),
         radii = ThemeRadii(card = 22f, inner = 12f, control = 12f, button = 16f, panel = 22f, xs = 4f, s = 6f, m = 8f, l = 16f, tile = 22f, sheet = 26f, xl = 22f, feature = 24f, xxl = 26f),
         spacing = ThemeSpacing(gutter = 20f, cardPadding = 16f, cardGap = 12f, gutterToday = 20f, gutterDetail = 20f, cardGapTab = 12f, cardGapDetail = 12f),
@@ -387,7 +394,7 @@ object ThemeCatalog {
         controls = ThemeControls(buttons = ThemeButtonFill.FILLED_PILL, icons = ThemeIconStyle.PLAIN),
         sectionLabel = ThemeSectionLabel(uppercase = true, tracking = 1.4f, style = "caption", role = "label", tone = "tertiary"),
         pageGlow = ThemePageGlow(color = ForgeColor(0xFF0F6E96, 0xFF0F6E96), height = 0.55f, opacity = 0.42f, tabs = ThemePageGlowTabs(sleep = ForgeColor(0xFF2F4AA8, 0xFF2F4AA8))),
-        tabBar = ThemeTabBar(fillOpacity = 0.94f, strokeOpacity = 0.08f, selectedPill = ThemeTabPill.ACCENT, contentFade = 56f),
+        tabBar = ThemeTabBar(fillOpacity = 0.94f, strokeOpacity = 0.08f, contentFade = 56f, tint = ThemeTabTint.ACCENT),
         scriptFallbacks = mapOf("cyrillic" to FAMILY_ONEST),
         typography = ThemeTypography(headerTitleScale = 1.35f, unitScale = 0.5f, unitWeight = "light", unitTone = "secondary", figureWeightStep = 0),
         dataColorsAreDefault = false,
@@ -410,4 +417,74 @@ object ThemeLimits {
     val contentFade: ClosedFloatingPointRange<Float> = 0f..160f
     val titleScale: ClosedFloatingPointRange<Float> = 1f..2f
     val unitScale: ClosedFloatingPointRange<Float> = 0.3f..1f
+}
+
+/**
+ * Every default a theme file may leave out, and the scripts each app language needs (iOS `ThemeDefaults`).
+ * Written once in `Tools/gen_themes.py`; the theme classes take their defaults from here.
+ */
+object ThemeDefaults {
+    const val RADIUS_XS = 4f
+    const val RADIUS_S = 6f
+    const val RADIUS_M = 8f
+    const val RADIUS_L = 16f
+    const val RADIUS_TILE = 18f
+    const val RADIUS_SHEET = 20f
+    const val RADIUS_XL = 22f
+    const val RADIUS_FEATURE = 24f
+    const val RADIUS_XXL = 28f
+    const val SPACING_GUTTER_TODAY = 22f
+    const val SPACING_GUTTER_DETAIL = 16f
+    const val SPACING_CARD_GAP_TAB = 14f
+    const val SPACING_CARD_GAP_DETAIL = 16f
+    val CONTROLS_BUTTONS = ThemeButtonFill.TINTED
+    val CONTROLS_ICONS = ThemeIconStyle.TILE
+    const val SECTION_UPPERCASE = false
+    const val SECTION_TRACKING = 0f
+    const val SECTION_STYLE = "title3"
+    const val SECTION_ROLE = "section"
+    const val SECTION_TONE = "primary"
+    val TAB_BAR_FILL_OPACITY: Float? = null
+    val TAB_BAR_STROKE_OPACITY: Float? = null
+    const val TAB_BAR_CONTENT_FADE = 0f
+    val TAB_BAR_TINT = ThemeTabTint.ACCENT
+    const val TYPOGRAPHY_HEADER_TITLE_SCALE = 1f
+    val TYPOGRAPHY_UNIT_SCALE: Float? = null
+    val TYPOGRAPHY_UNIT_WEIGHT: String? = null
+    val TYPOGRAPHY_UNIT_TONE: String? = null
+    const val TYPOGRAPHY_FIGURE_WEIGHT_STEP = 1
+    const val SCENE_DAY_SKY = false
+    const val SCENE_ATMOSPHERE = false
+
+    /** The scripts a language code needs beyond the basic Latin letters; any other code needs Latin only. */
+    val LANGUAGE_SCRIPTS: Map<String, Set<String>> = mapOf(
+        "az" to setOf("latin-ext"),
+        "be" to setOf("cyrillic"),
+        "bg" to setOf("cyrillic"),
+        "bs" to setOf("latin-ext"),
+        "cs" to setOf("latin-ext"),
+        "cy" to setOf("latin-ext"),
+        "el" to setOf("greek"),
+        "eo" to setOf("latin-ext"),
+        "et" to setOf("latin-ext"),
+        "hr" to setOf("latin-ext"),
+        "hu" to setOf("latin-ext"),
+        "kk" to setOf("cyrillic"),
+        "ky" to setOf("cyrillic"),
+        "lt" to setOf("latin-ext"),
+        "lv" to setOf("latin-ext"),
+        "mk" to setOf("cyrillic"),
+        "mn" to setOf("cyrillic"),
+        "mt" to setOf("latin-ext"),
+        "pl" to setOf("latin-ext"),
+        "ro" to setOf("latin-ext"),
+        "ru" to setOf("cyrillic"),
+        "sk" to setOf("latin-ext"),
+        "sl" to setOf("latin-ext"),
+        "sr" to setOf("cyrillic"),
+        "tg" to setOf("cyrillic"),
+        "tr" to setOf("latin-ext"),
+        "uk" to setOf("cyrillic"),
+        "vi" to setOf("vietnamese"),
+    )
 }

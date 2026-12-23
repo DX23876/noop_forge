@@ -68,14 +68,29 @@ enum ForgeDesignPrefs {
         defaults.set(true, forKey: retiredKey)
     }
 
-    /// The day-cycle sky follows the colour profile until the person sets it: on under Colorful, off under
-    /// the calm ones. Choosing a profile also writes the switch, and a person's own choice stays after that.
-    static var skyDefaultInNewDesign: Bool { NoopVisualStyle.forgeProfile == .colorful }
+    /// The day-cycle sky follows the colour profile until the person sets it: on under a theme that turns it on
+    /// (`scene.daySky`, Colorful), off under the calm ones. Choosing a profile also writes the switch, and a person's
+    /// own choice stays after that.
+    static var skyDefaultInNewDesign: Bool { ThemeStore.current.theme.daySky }
 
-    /// The stored colour profile, read before the first frame.
+    /// The stored colour profile, read before the first frame. An id no theme is known by yet stays chosen and draws
+    /// the fallback until a theme of that id is registered.
     static func applyStoredProfile(_ defaults: UserDefaults = .standard) {
-        NoopVisualStyle.forgeProfile = NoopVisualStyle.ForgeColorProfile.resolve(
-            defaults.string(forKey: NoopVisualStyle.ForgeColorProfile.storageKey))
+        ThemeStore.select(defaults.string(forKey: NoopVisualStyle.ForgeColorProfile.storageKey))
+    }
+
+    /// A theme's name for the wearer: the bundled ones translated (their names are catalogue keys), any other as its
+    /// file writes it.
+    static func themeName(_ theme: Theme) -> String {
+        switch theme.id {
+        case "colorful": return String(localized: "Colorful")
+        case "stone": return String(localized: "Stone")
+        case "slate": return String(localized: "Slate")
+        case "sage": return String(localized: "Sage")
+        case "ember": return String(localized: "Ember")
+        case "lumen": return String(localized: "Lumen")
+        default: return theme.name
+        }
     }
 
     /// `--new-design` in a DEBUG build turns the design on for simulator checks without writing the switch.

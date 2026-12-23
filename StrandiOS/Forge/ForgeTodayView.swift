@@ -2902,7 +2902,7 @@ private struct ForgeHeroChamber: ViewModifier {
                         }
                     }
                     .overlay {
-                        shape.strokeBorder(ThemeStore.active.resolvedChrome.cardHighlight.color.opacity(flat.borderOpacity),
+                        shape.strokeBorder(ThemeStore.current.resolvedChrome.cardHighlight.color.opacity(flat.borderOpacity),
                                            lineWidth: flat.borderWidth)
                     }
                     .opacity(presence)
@@ -2924,7 +2924,7 @@ private struct ForgeHeroChamber: ViewModifier {
     /// The active theme's card style when it is a flat rimmed card without shadows; nil for the calm and colourful
     /// profiles, which keep the dark chamber.
     private static var flatCard: ThemeCardStyle? {
-        let style = ThemeStore.active.card
+        let style = ThemeStore.current.card
         return style.borderWidth > 0 && !style.shadow ? style : nil
     }
 }

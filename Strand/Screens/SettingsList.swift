@@ -400,7 +400,7 @@ extension View {
                     }
                     ToolbarItem(placement: .topBarLeading) {
                         Text(title)
-                            .font(.system(.title2, weight: .semibold))
+                            .font(ThemeFonts.font(.title, style: .title2, defaultWeight: .semibold))
                             .foregroundStyle(StrandPalette.textPrimary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
