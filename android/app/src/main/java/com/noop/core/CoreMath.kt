@@ -44,9 +44,6 @@ object CoreMath {
         return Answer(optDouble(answer, "value"))
     }
 
-    fun profile(p: com.noop.analytics.UserProfile): JSONObject = JSONObject().put("weightKg", p.weightKg)
-        .put("heightCm", p.heightCm).put("age", p.age).put("sex", p.sex).put("stepTicksPerStep", p.stepTicksPerStep)
-
     /** The workouts of the last 30 days (by start) and how many fall in each of the four weeks under them. */
     data class WorkoutWeeks(val counts: List<Double>, val recent: Set<Long>)
 
@@ -58,16 +55,6 @@ object CoreMath {
         val recent = answer.optJSONArray("recent") ?: return null
         return WorkoutWeeks((0 until counts.length()).map { counts.optDouble(it, 0.0) },
                             (0 until recent.length()).mapTo(HashSet()) { recent.optLong(it) })
-    }
-
-    /** `WorkoutDetector.estimateBoutCalories` in the core: (active, total) kcal for one bout. */
-    fun boutCalories(hr: List<com.noop.data.HrSample>, profile: com.noop.analytics.UserProfile, hrmax: Double?,
-                     restingHR: Double?): Pair<Double, Double>? {
-        val args = JSONObject().put("hr", hr(hr, { it.ts }, { it.bpm })).put("profile", profile(profile))
-        if (hrmax != null) args.put("hrmax", hrmax)
-        if (restingHR != null) args.put("restingHR", restingHR)
-        val answer = call("math.boutCalories", args) ?: return null
-        return answer.optDouble("active", 0.0) to answer.optDouble("total", 0.0)
     }
 
     /** `ReadinessEngine.evaluate` in the core, carrying the core's wording for the card. */
