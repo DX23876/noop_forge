@@ -6,14 +6,20 @@ import StrandCore
 /// tap logs one. Shown only while something fits, so the page never holds an empty card.
 struct FoodIdeasCard: View {
     let ideas: [FoodIdea]
-    let log: (FoodIdea) -> Void
+    let log: (FoodIdea) async -> Void
+    /// The page reads again after each one, so a quick second press would log it twice.
+    @State private var logging = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Your own dishes that fit what is left today.")
                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             ForEach(ideas) { idea in
-                FoodIdeaRow(idea: idea) { log(idea) }
+                FoodIdeaRow(idea: idea) {
+                    guard !logging else { return }
+                    logging = true
+                    Task { await log(idea); logging = false }
+                }
             }
         }
         .forgeCard(padding: 16)

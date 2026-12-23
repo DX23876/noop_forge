@@ -72,6 +72,12 @@ class MainActivity : ComponentActivity() {
         super.attachBaseContext(AppLanguagePrefs.wrap(newBase))
     }
 
+    /** A turned phone, a resized window and the dark mode change the pages in place, so nothing typed or running is lost. */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        (resources as? ScoreNamesResources)?.follow()
+        super.onConfigurationChanged(newConfig)
+    }
+
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
             // Permission results flow back into the BLE client's own runtime checks;

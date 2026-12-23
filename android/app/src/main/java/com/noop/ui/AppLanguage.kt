@@ -65,8 +65,9 @@ object AppLanguagePrefs {
         // The scores' translated names ride on the same wrap, so every context that has the language has them too.
         if (language == AppLanguage.SYSTEM) return ScoreNames.wrap(context)
 
-        val configuration = Configuration(context.resources.configuration)
-        configuration.setLocales(locales)
+        // Only the language: a whole copy would keep the orientation and the dark mode of this moment for good, while
+        // the activity stays when the phone is turned.
+        val configuration = Configuration().apply { fontScale = 0f; setLocales(locales) }
         return ScoreNames.wrap(context.createConfigurationContext(configuration))
     }
 

@@ -116,7 +116,19 @@ fun StudioGuidedSessionView(script: JSONObject, heartRate: () -> Int?, onFinish:
     var closing by remember { mutableStateOf(false) }
     val voice = remember { StudioGuidedVoice(context) }
     val buzz = remember { StudioGuidedHaptics(context) }
-    DisposableEffect(Unit) { onDispose { voice.shutdown() } }
+    DisposableEffect(Unit) {
+        onDispose {
+            voice.shutdown()
+            // The page went without an answer (the activity is gone): the core lets go of the session and its sensors.
+            val token = page?.str("token")
+            if (!closing && token != null) {
+                val app = context.applicationContext
+                kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
+                    CoreStudio.call(app, "studio.session.guidedEnd", JSONObject().put("token", token))
+                }
+            }
+        }
+    }
     // The wearer's power meter and foot pod are connected as long as the session is on screen.
     DisposableEffect(Unit) {
         TrainingSensorHub.need(TrainingSensorHub.Need.GUIDED)

@@ -90,7 +90,7 @@ struct StudioDemoPageView: View {
                 }
             case .raceSetup:
                 if let race = studio.leadingRace(plan) {
-                    RaceSetupView(studio: studio, goal: race, setup: plan.setup, followed: false) { _, _ in }
+                    RaceSetupView(studio: studio, goal: race, setup: plan.setup, followed: false) { _, _ in true }
                 }
             case .shoes: NavigationStack { RaceShoesView(studio: studio) }.tint(ForgeColor.trainingAccent)
             case .sweat: NavigationStack { RaceSweatView(studio: studio) }.tint(ForgeColor.trainingAccent)

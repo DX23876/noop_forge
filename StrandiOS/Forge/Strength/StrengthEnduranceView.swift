@@ -14,6 +14,7 @@ struct StrengthEnduranceView: View {
     @State private var page: StrengthEndurancePage?
     @State private var saved: UUID?
     @State private var failed = false
+    @State private var saving = false
     @State private var photoGone = false
     @State private var explains = false
 
@@ -136,7 +137,10 @@ struct StrengthEnduranceView: View {
     }
 
     private func save(_ page: StrengthEndurancePage) {
+        guard !saving else { return }
+        saving = true
         Task {
+            defer { saving = false }
             guard let store = await repo.storeHandle() else { failed = true; return }
             saved = await StrengthRound.createEndurance(store: store, page)
             failed = saved == nil

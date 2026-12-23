@@ -49,6 +49,9 @@ object ScoreNames {
 internal class ScoreNamesResources(private val base: Resources) :
     Resources(base.assets, base.displayMetrics, base.configuration) {
 
+    /** The phone was turned or went dark: these resources are a copy, so the system does not tell them. */
+    fun follow() = updateConfiguration(base.configuration, base.displayMetrics)
+
     /** id → variant id, 0 when the string has none. Filled on first use of each id. */
     private val variants = SparseIntArray()
 

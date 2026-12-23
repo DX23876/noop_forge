@@ -18,14 +18,17 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
@@ -195,14 +198,23 @@ private fun WeightField(kg: Double, units: UnitSystem, onWeight: (Double) -> Uni
     val focus = LocalFocusManager.current
     val stored = if (kg > 0) strengthWeight(kg, units).substringBefore(' ') else ""
     var text by remember(stored) { mutableStateOf(stored) }
+    // Taken over once: with Done, on leaving the field or on leaving the page.
+    var taken by remember(stored) { mutableStateOf(stored) }
+    fun take() {
+        if (text == taken) return
+        strengthKilograms(text, units)?.let { taken = text; onWeight(it) }
+    }
+    val leave by rememberUpdatedState(::take)
+    DisposableEffect(Unit) { onDispose { leave() } }
+    var focused by remember { mutableStateOf(false) }
     OutlinedTextField(text, { new -> text = new.filter { it.isDigit() || it == '.' || it == ',' }.take(7) }, singleLine = true,
                       colors = forgeFieldColors(), suffix = { Text(UnitFormatter.massUnit(units)) },
-                      label = { Text(StudioText.t("Training max")) }, modifier = Modifier.fillMaxWidth(),
+                      label = { Text(StudioText.t("Training max")) }, modifier = Modifier.fillMaxWidth().onFocusChanged {
+                          if (focused && !it.isFocused) take()
+                          focused = it.isFocused
+                      },
                       keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
-                      keyboardActions = KeyboardActions(onDone = {
-                          focus.clearFocus()
-                          strengthKilograms(text, units)?.takeIf { text != stored }?.let(onWeight)
-                      }))
+                      keyboardActions = KeyboardActions(onDone = { focus.clearFocus(); take() }))
 }
 
 @Composable

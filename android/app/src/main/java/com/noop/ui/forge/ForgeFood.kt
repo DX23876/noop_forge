@@ -207,6 +207,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     var celebrating by remember { mutableStateOf<String?>(null) }
     var keptMeals by remember { mutableStateOf<List<com.noop.core.CoreFoodNotes.Meal>>(emptyList()) }
     var ideas by remember { mutableStateOf<List<com.noop.core.CoreFoodNotes.Idea>>(emptyList()) }
+    var loggingIdea by remember { mutableStateOf(false) }
     var favouriteFoods by remember { mutableStateOf<List<CoreFood.Item>>(emptyList()) }
     var favouriteMotifs by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var lastGrams by remember { mutableStateOf<Map<String, Double?>>(emptyMap()) }
@@ -705,7 +706,9 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
                         FoodSectionHeader(stringResource(R.string.food_ideas_title))
                         FoodIdeasCard(ideas) { idea ->
-                            scope.launch {
+                            // The page reads again after each one, so a quick second press would log it twice.
+                            if (!loggingIdea) scope.launch {
+                                loggingIdea = true
                                 val at = Instant.now().epochSecond
                                 withContext(Dispatchers.IO) {
                                     FoodHealthConnect.wrote(context, if (idea.kind == "pot")
@@ -714,6 +717,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                                 }
                                 haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                                 reload()
+                                loggingIdea = false
                             }
                         }
                     }

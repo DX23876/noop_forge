@@ -16,8 +16,8 @@ struct RaceSetupView: View {
     let setup: StudioSetup
     let followed: Bool
     var step = RaceSetupStep.course
-    /// Keeps the answers; the view closes after it.
-    var onSave: (StudioGoal, Int?) async -> Void
+    /// Keeps the answers; the view closes after it, and stays with them when it says false.
+    var onSave: (StudioGoal, Int?) async -> Bool
     @EnvironmentObject private var repo: Repository
     @Environment(\.dismiss) private var dismiss
     @State private var draft: RaceSetupDraft?
@@ -25,6 +25,7 @@ struct RaceSetupView: View {
     @State private var failed = false
     @State private var choosingFile = false
     @State private var saving = false
+    @State private var notSaved = false
 
     var body: some View {
         NavigationStack {
@@ -64,6 +65,10 @@ struct RaceSetupView: View {
         ScrollView { RaceFormView(page: page, apply: apply).padding(16) }
             .id(page.step)
             .scrollDismissesKeyboard(.interactively)
+        if notSaved {
+            Text("That could not be saved. Nothing was changed.").font(ForgeFont.caption).foregroundStyle(ForgeColor.text)
+                .padding(.horizontal, 16)
+        }
         RaceStepBar(title: page.done ?? "", onBack: page.step > 0 ? { move(-1) } : nil) {
             if page.step + 1 == page.steps { save() } else { move(1) }
         }
@@ -98,9 +103,9 @@ struct RaceSetupView: View {
     private func save() {
         guard let draft, !saving else { return }
         saving = true
+        notSaved = false
         Task {
-            await onSave(draft.finished, draft.powerW)
-            dismiss()
+            if await onSave(draft.finished, draft.powerW) { dismiss() } else { notSaved = true; saving = false }
         }
     }
 }

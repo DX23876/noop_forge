@@ -88,11 +88,15 @@ internal object RestRules {
     /** `standard` is the phone's own notification sound; `soft` and `bell` are the app's. */
     @Volatile var sound = "standard"
         private set
+    /** False in a process only an alarm started: nobody read the settings yet. */
+    @Volatile var known = false
+        private set
 
     fun take(raw: String?) {
         val o = raw?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }
         countsPastZero = o?.optBoolean("countPastZero") == true
         sound = o?.optString("sound")?.takeIf { it == "soft" || it == "bell" } ?: "standard"
+        known = true
     }
 
     /** Reads what the core holds; blocking. */
@@ -202,7 +206,7 @@ internal fun RestDock(rest: RunningRest, onChange: (RunningRest?) -> Unit,
                      style = Forge.type.title1.copy(fontSize = 30.sp, fontFeatureSettings = "tnum"),
                      modifier = Modifier.semantics { contentDescription = context.getString(R.string.forge_lg_rest_remaining) })
             }
-            Text("−15", style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = accent,
+            if (!over) Text("−15", style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = accent,
                  modifier = Modifier.clickable {
                      onChange(if (paused) rest.copy(pausedLeftMs = (rest.pausedLeftMs!! - 15_000).coerceAtLeast(0))
                               else rest.copy(endsAtMs = maxOf(System.currentTimeMillis(), rest.endsAtMs - 15_000)))
@@ -268,6 +272,8 @@ internal object RestNotification {
     private const val DELIVERED_END = "deliveredEnd"
     /** Whether the pending end is a timed set's; a rest and a timed set never run at once. */
     private const val PENDING_TIMED_SET = "pendingTimedSet"
+    /** The chosen sound, for an alarm that starts the app and cannot wait for the core. */
+    private const val PENDING_TONE = "pendingTone"
 
     internal fun alertTime(endMs: Long, early: Boolean) = if (early) endMs - 5_000L else endMs
 
@@ -281,7 +287,8 @@ internal object RestNotification {
     fun schedule(context: Context, endMs: Long, atMs: Long, timedSet: Boolean = false) {
         val state = state(context)
         if (state.getLong(DELIVERED_END, 0L) == endMs) return
-        state.edit().putLong(PENDING_END, endMs).putBoolean(PENDING_TIMED_SET, timedSet).apply()
+        state.edit().putLong(PENDING_END, endMs).putBoolean(PENDING_TIMED_SET, timedSet)
+            .putString(PENDING_TONE, RestRules.sound).apply()
         val alarms = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         runCatching {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()) {
@@ -343,8 +350,11 @@ internal object RestNotification {
         return true
     }
 
+    private fun tone(context: Context): String =
+        if (RestRules.known) RestRules.sound else state(context).getString(PENDING_TONE, null) ?: RestRules.sound
+
     internal fun activeChannel(context: Context) =
-        channelId(RestTimerPrefs.sound(context), RestTimerPrefs.haptics(context), RestRules.sound)
+        channelId(RestTimerPrefs.sound(context), RestTimerPrefs.haptics(context), tone(context))
 
     @SuppressLint("MissingPermission") // guarded by areNotificationsEnabled()
     fun deliver(context: Context, endMs: Long, playChannel: (String) -> Unit = { id ->

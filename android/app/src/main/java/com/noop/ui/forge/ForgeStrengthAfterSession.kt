@@ -43,6 +43,8 @@ import com.noop.core.CoreStrengthRound
 import com.noop.core.StudioText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 
 // Fork (DX23876): after a session, as iOS `StrengthAfterSessionCard.swift`: one tap per muscle, what follows from it as
@@ -70,6 +72,9 @@ private class AfterSessionState(private val context: android.content.Context, pr
         private set
     var busy by mutableStateOf(false)
         private set
+    /** Answers wait for each other; a quick second one is not lost. */
+    private val turn = Mutex()
+    private var open = 0
 
     suspend fun load() {
         val dismissed = dismissedTrainingWorkouts(context)
@@ -77,13 +82,16 @@ private class AfterSessionState(private val context: android.content.Context, pr
     }
 
     private fun run(change: suspend () -> Boolean) {
-        if (busy) return
+        open += 1
         busy = true
         scope.launch {
-            failed = !change()
-            load()
-            busy = false
-            if (!failed) CoreShadow.noteDataChanged()
+            turn.withLock {
+                failed = !change()
+                if (open == 1) load()
+                if (!failed) CoreShadow.noteDataChanged()
+            }
+            open -= 1
+            busy = open > 0
         }
     }
 

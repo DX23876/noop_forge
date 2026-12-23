@@ -267,7 +267,11 @@ final class StudioController: ObservableObject {
                       repo: any StudioRepository) async {
         let now = Int(Date().timeIntervalSince1970)
         guard let row = StudioSessionRecord.workout(session, activeSeconds: finish.seconds, startTs: finish.startTs,
-                                                    endTs: finish.endTs) else { return }
+                                                    endTs: finish.endTs) else {
+            // The next session must find the recorder free.
+            if finish.sensors { SensorRecording.shared.discard() }
+            return
+        }
         await repo.studioSaveManualWorkout(row)
         if finish.sensors {
             if let store = await repo.studioStore(),

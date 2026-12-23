@@ -57,6 +57,7 @@ internal fun ForgeStrengthEndurancePage(onClose: () -> Unit) {
     var saved by remember { mutableStateOf<String?>(null) }
     var failed by remember { mutableStateOf(false) }
     val words by produceState<CoreStrengthRound.EnduranceWords?>(null) { value = core(context) { CoreStrengthRound.enduranceWords() } }
+    var saving by remember { mutableStateOf(false) }
     val scroll = rememberScrollState()
     val gone = with(LocalDensity.current) { 220.dp.toPx() }
     val photoGone by remember(gone) { derivedStateOf { scroll.value > gone } }
@@ -74,10 +75,14 @@ internal fun ForgeStrengthEndurancePage(onClose: () -> Unit) {
                 Prescription(shown, named.source)
                 shown.sessions.forEach { SessionPreview(it) }
                 Actions(shown, saved, failed, onSave = {
-                    scope.launch {
-                        saved = core(context) { CoreStrengthRound.createEndurance(ask) }
-                        failed = saved == null
-                        if (saved != null) CoreShadow.noteDataChanged()
+                    if (!saving) {
+                        saving = true
+                        scope.launch {
+                            saved = core(context) { CoreStrengthRound.createEndurance(ask) }
+                            failed = saved == null
+                            saving = false
+                            if (saved != null) CoreShadow.noteDataChanged()
+                        }
                     }
                 }, onUndo = { id ->
                     scope.launch {

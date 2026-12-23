@@ -112,6 +112,7 @@ struct StudioBuilderView: View {
                     b.goals.replace(saved)
                     b.setup.statedCriticalPowerW = power
                     await studio.loadRaceTimes(goals: [saved], setup: b.setup, repo: repo)
+                    return true
                 }
             }
             .sheet(isPresented: $editingFixed) {

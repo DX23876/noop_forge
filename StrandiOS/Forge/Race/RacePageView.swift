@@ -65,7 +65,8 @@ struct RacePageView: View {
         .sheet(item: $setup, onDismiss: { Task { await load(); await readWeather() } }) { item in
             if let goal = current.goals.goals.first(where: { $0.id == goalId }) {
                 RaceSetupView(studio: studio, goal: goal, setup: current.setup, followed: true, step: item.step) { saved, power in
-                    await studio.saveRace(saved, powerW: power, plan: current, repo: repo)
+                    let before = current
+                    return await studio.saveRace(saved, powerW: power, plan: before, repo: repo).updatedAt > before.updatedAt
                 }
             }
         }

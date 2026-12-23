@@ -220,6 +220,7 @@
         -->
         <activity
             android:name="com.noop.ui.MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode"
             android:exported="true"
             android:label="@string/app_name"
             android:theme="@style/Theme.NOOP">

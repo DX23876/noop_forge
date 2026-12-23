@@ -233,6 +233,7 @@ internal fun RaceSetupPage(open: JSONObject, onClose: () -> Unit, onSaved: (JSON
     var form by remember { mutableStateOf<JSONObject?>(null) }
     var failed by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
+    var notSaved by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         val out = CoreRace.call(context, "open", open)
         id = out?.str("id"); form = out?.optJSONObject("form"); failed = out == null
@@ -254,9 +255,11 @@ internal fun RaceSetupPage(open: JSONObject, onClose: () -> Unit, onSaved: (JSON
         val setup = id ?: return
         if (saving) return
         saving = true
+        notSaved = false
         scope.launch {
             val out = turn.withLock { CoreRace.call(context, "save", JSONObject().put("id", setup)) }
-            if (out != null) onSaved(out) else onClose()
+            // The answers stay on the page, so saving can be tried again.
+            if (out != null) onSaved(out) else { notSaved = true; saving = false }
         }
     }
     val close: () -> Unit = {
@@ -295,6 +298,7 @@ internal fun RaceSetupPage(open: JSONObject, onClose: () -> Unit, onSaved: (JSON
                     }
                 }
             }
+            if (notSaved) Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) { com.noop.ui.forge.StrengthNotSaved() }
             RaceStepBar(f.optString("done"), enabled = !saving,
                 onBack = if (step > 0) ({ focus.clearFocus(); send("go", JSONObject().put("by", -1)) }) else null) {
                 if (step + 1 == steps) save() else { focus.clearFocus(); send("go", JSONObject().put("by", 1)) }
@@ -352,9 +356,10 @@ internal fun RaceSweatPage(onClose: () -> Unit) {
     val turn = remember { Mutex() }
     var model by remember { mutableStateOf<JSONObject?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
-    fun send(op: String, args: JSONObject, then: (JSONObject) -> Unit) {
+    var saving by remember { mutableStateOf(false) }
+    fun send(op: String, args: JSONObject, failed: () -> Unit = {}, then: (JSONObject) -> Unit) {
         scope.launch { turn.withLock {
-            CoreRace.call(context, op, args.apply { model?.optJSONObject("sweat")?.let { put("sweat", it) } })?.let(then)
+            CoreRace.call(context, op, args.apply { model?.optJSONObject("sweat")?.let { put("sweat", it) } })?.let(then) ?: failed()
         } }
     }
     LaunchedEffect(Unit) { model = CoreRace.call(context, "sweat") }
@@ -369,10 +374,18 @@ internal fun RaceSweatPage(onClose: () -> Unit) {
                 send("sweatSet", JSONObject().put("field", field).put("value", value)) { model = it }
             }
         }
-        RaceStepBar(form.optString("done"), enabled = true, onBack = null) {
-            send("sweatSave", JSONObject()) {
+        RaceStepBar(form.optString("done"), enabled = !saving, onBack = null) {
+            if (saving) return@RaceStepBar
+            saving = true
+            send("sweatSave", JSONObject(), failed = {
+                saving = false
+                error = StudioText.t("That could not be saved. Nothing was changed.")
+            }) {
                 if (it.optBoolean("saved")) onClose()
-                else error = StudioText.t("These numbers do not fit together. Check the weights and the time.")
+                else {
+                    saving = false
+                    error = StudioText.t("These numbers do not fit together. Check the weights and the time.")
+                }
             }
         }
     }

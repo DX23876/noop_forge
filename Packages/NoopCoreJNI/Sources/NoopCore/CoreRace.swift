@@ -82,17 +82,21 @@ enum CoreRace {
             let data = (args["data"] as? String).flatMap { Data(base64Encoded: $0) } ?? Data()
             await studio.addCourse(data, name: args["name"] as? String ?? "", to: &open.draft, repo: host)
         case "studio.race.save":
-            opened[id] = nil
             let goal = open.draft.finished
             if let builder = open.builder, var b = CoreStudioBuilder.builders[builder] {
                 b.goals.replace(goal)
                 b.setup.statedCriticalPowerW = open.draft.powerW
                 CoreStudioBuilder.builders[builder] = b
+                opened[id] = nil
                 await studio.loadRaceTimes(goals: [goal], setup: b.setup, repo: host)
                 return CoreStudioBuilder.page(builder, studio: studio, host: host)
             }
             guard let plan = open.plan else { return CoreStudio.error("plan") }
-            return answer("plan", await studio.saveRace(goal, powerW: open.draft.powerW, plan: plan, repo: host))
+            // The answers stay open until they are stored, so a failed save can be tried again.
+            let stored = await studio.saveRace(goal, powerW: open.draft.powerW, plan: plan, repo: host)
+            guard stored.updatedAt > plan.updatedAt else { return CoreStudio.error("store") }
+            opened[id] = nil
+            return answer("plan", stored)
         case "studio.race.close":
             opened[id] = nil
             return CoreStudio.object([:])
