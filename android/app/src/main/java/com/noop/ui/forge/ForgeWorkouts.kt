@@ -1,6 +1,7 @@
 package com.noop.ui.forge
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -41,7 +40,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -52,6 +55,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.data.WorkoutRow
@@ -66,8 +71,8 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.temporal.TemporalAdjusters
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * Fork (DX23876), Forge parity 2026-11: the Workouts page as iOS's `ForgeWorkoutsView`: thirteen weeks of activity as a
@@ -93,19 +98,17 @@ internal fun ForgeWorkoutsPage(viewModel: AppViewModel, onBack: () -> Unit) {
     // the page at once and is deleted when the bar goes.
     val undo = rememberForgeUndoState()
     var hidden by remember { mutableStateOf(emptySet<String>()) }
-    val all = if (hidden.isEmpty()) loaded else loaded.filter { workoutKey(it) !in hidden }
+    val all = remember(loaded, hidden) { if (hidden.isEmpty()) loaded else loaded.filter { workoutKey(it) !in hidden } }
     val zone = ZoneId.systemDefault()
     val today = LocalDate.now(zone)
     val sundayFirst = WeekStartPrefs.sundayFirst(context)
     val firstDay = if (sundayFirst) DayOfWeek.SUNDAY else DayOfWeek.MONDAY
-    fun weekStart(d: LocalDate): LocalDate = d.with(TemporalAdjusters.previousOrSame(firstDay))
-    fun dayOf(r: WorkoutRow): LocalDate = Instant.ofEpochSecond(r.startTs).atZone(zone).toLocalDate()
-    val thisWeek = weekStart(today)
-    val first = thisWeek.minusWeeks(12)
-    val rows = remember(all, first) { all.filter { !dayOf(it).isBefore(first) }.sortedByDescending { it.startTs } }
-    val weeks = remember(rows, sundayFirst) {
-        rows.groupBy { weekStart(dayOf(it)) }.toSortedMap(compareByDescending { it }).toList()
-    }
+    // Worked out once per change of the list, the day or the first weekday, as iOS's `Memo`: the page draws again on
+    // every read that comes back, and each time grouped the quarter anew.
+    val quarter = remember(all, zone, today, firstDay) { WorkoutQuarter.of(all, zone, today, firstDay) }
+    val rows = quarter.rows
+    val weeks = quarter.weeks
+    val thisWeek = quarter.thisWeek
     var editing by remember { mutableStateOf<Pair<WorkoutRow?, Boolean>?>(null) }
     var detail by remember { mutableStateOf<WorkoutRow?>(null) }
     val titles = rememberSessionTitles(rows)
@@ -138,8 +141,8 @@ internal fun ForgeWorkoutsPage(viewModel: AppViewModel, onBack: () -> Unit) {
                     ActionChip(Icons.Rounded.Add, stringResource(R.string.forge_wk_add), prominent = true) { editing = null to false }
                     ActionChip(Icons.Rounded.FilterList, stringResource(R.string.forge_wk_manage), prominent = false, onClick = onManage)
                 }
-                CalendarCard(rows, first, today, ::dayOf)
-                WeekNumbers(rows.filter { !dayOf(it).isBefore(thisWeek) }, loading = !read)
+                CalendarCard(quarter, today)
+                WeekNumbers(quarter.current, loading = !read)
                 // Heart rate after training over time (wave 2, the long view); hidden until enough sessions.
                 ForgeHeartRecoveryCard()
             }
@@ -228,16 +231,18 @@ private fun ActionChip(icon: androidx.compose.ui.graphics.vector.ImageVector, ti
     }
 }
 
-/** Active energy (or Effort when energy is missing) per day for the last 13 weeks, one column per week. */
+/**
+ * Active energy (or Effort when energy is missing) per day for the last 13 weeks, one column per week. One drawing:
+ * the 91 days as boxes of their own were measured, clipped and layered one by one when the page opened.
+ */
 @Composable
-private fun CalendarCard(rows: List<WorkoutRow>, first: LocalDate, today: LocalDate, dayOf: (WorkoutRow) -> LocalDate) {
+private fun CalendarCard(quarter: WorkoutQuarter, today: LocalDate) {
     val colors = Forge.colors
-    val load = rows.groupBy(dayOf).mapValues { (_, r) -> r.sumOf { it.energyKcal ?: (it.strain ?: 0.0) * 8 } }
+    val load = quarter.load
     val top = (load.values.maxOrNull() ?: 1.0).coerceAtLeast(1.0)
-    val dark = colors.dark
-    val steps = if (dark) listOf(0xFF6E2412, 0xFFA83A16, 0xFFE0601E, 0xFFFF9447) else listOf(0xFFFFD8BF, 0xFFFFB07A, 0xFFF5803A, 0xFFD4560F)
+    val steps = if (colors.dark) HEAT_DARK else HEAT_LIGHT
     val label = stringResource(R.string.forge_wk_cal_label)
-    val value = pluralStringResource(R.plurals.forge_wk_cal_value, load.keys.size, load.keys.size)
+    val value = pluralStringResource(R.plurals.forge_wk_cal_value, load.size, load.size)
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = ForgeMetrics.space4) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text(stringResource(R.string.forge_wk_13), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
@@ -245,25 +250,35 @@ private fun CalendarCard(rows: List<WorkoutRow>, first: LocalDate, today: LocalD
             Text(stringResource(R.string.forge_wk_13_sub), style = Forge.type.caption, color = colors.textSecondary)
         }
         Spacer(Modifier.height(ForgeMetrics.space2))
-        Row(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = label; stateDescription = value },
-            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Canvas(Modifier.fillMaxWidth().layout { measurable, constraints ->
+            // Square days: seven rows of a cell that thirteen columns leave room for.
+            val gap = 4.dp.toPx()
+            val cell = ((constraints.maxWidth - 12 * gap) / 13).coerceAtLeast(0f)
+            val height = (7 * cell + 6 * gap).roundToInt()
+            val placeable = measurable.measure(Constraints.fixed(constraints.maxWidth, height))
+            layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+        }.clearAndSetSemantics { contentDescription = label; stateDescription = value }) {
+            val gap = 4.dp.toPx()
+            val cell = (size.width - 12 * gap) / 13
+            val corner = CornerRadius(4.dp.toPx())
             repeat(13) { w ->
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    repeat(7) { d ->
-                        val day = first.plusDays((w * 7 + d).toLong())
-                        val v = load[day] ?: 0.0
-                        val fill = when {
-                            day.isAfter(today) -> Color.Transparent
-                            v > 0 -> Color(steps[minOf(3, (v / top * 4).toInt())])
-                            else -> colors.inset
-                        }
-                        Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(4.dp)).background(fill))
+                // The oldest week stands where reading starts.
+                val x = (if (layoutDirection == LayoutDirection.Rtl) 12 - w else w) * (cell + gap)
+                repeat(7) { d ->
+                    val day = quarter.first.plusDays((w * 7 + d).toLong())
+                    val v = load[day] ?: 0.0
+                    if (!day.isAfter(today)) {
+                        drawRoundRect(if (v > 0) steps[minOf(3, (v / top * 4).toInt())] else colors.inset,
+                                      Offset(x, d * (cell + gap)), Size(cell, cell), corner)
                     }
                 }
             }
         }
     }
 }
+
+private val HEAT_DARK = listOf(Color(0xFF6E2412), Color(0xFFA83A16), Color(0xFFE0601E), Color(0xFFFF9447))
+private val HEAT_LIGHT = listOf(Color(0xFFFFD8BF), Color(0xFFFFB07A), Color(0xFFF5803A), Color(0xFFD4560F))
 
 /** This week's count, time and Effort total, as iOS's `weekNumbers`. */
 @Composable
