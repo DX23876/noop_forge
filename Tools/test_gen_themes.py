@@ -53,6 +53,33 @@ class ThemeFilesTest(unittest.TestCase):
             self.assertTrue(g.data_colors_are_default(t), tid)
         self.assertFalse(g.data_colors_are_default(self.by_id["lumen"]))
 
+    def test_every_bundled_theme_keeps_the_radius_ladder_defaults(self):
+        # The ladder reproduces the numbers the screens drew before themes (docs/fork/design/THEME_TOKEN_MAP.md).
+        self.assertEqual(g.RADIUS_LADDER, {"xs": 4, "s": 6, "m": 8, "l": 16, "tile": 18, "sheet": 20, "xl": 22,
+                                           "feature": 24, "xxl": 28})
+        for tid, t in self.by_id.items():
+            self.assertEqual({k: t["radii"][k] for k in g.RADIUS_LADDER}, g.RADIUS_LADDER, tid)
+
+    def test_the_ladder_defaults_match_swift_and_kotlin(self):
+        swift = (g.ROOT / "Packages/StrandDesign/Sources/StrandDesign/Theme.swift").read_text(encoding="utf-8")
+        kotlin = (g.ROOT / "android/app/src/main/java/com/noop/ui/forge/ForgeTheme.kt").read_text(encoding="utf-8")
+        for k, v in g.RADIUS_LADDER.items():
+            self.assertIn(f"{k}: Double = {v}", swift, k)
+            self.assertIn(f'"{k}": {v}', swift, k)
+            self.assertIn(f"val {k}: Float = {v}f", kotlin, k)
+
+    def test_a_bundled_theme_must_write_the_ladder_and_an_import_may_leave_it_out(self):
+        raw = _raw("lumen")
+        del raw["radii"]["xxl"]
+        with self.assertRaises(g.ThemeError):
+            g.normalise(copy.deepcopy(raw), strict=True)
+        t = g.normalise(raw, strict=False)
+        self.assertEqual(t["radii"]["xxl"], 28)
+        raw = _raw("lumen")
+        raw["radii"]["huge"] = 3
+        with self.assertRaises(g.ThemeError):
+            g.normalise(raw, strict=False)
+
     def test_forced_schemes(self):
         self.assertEqual(self.by_id["ember"]["scheme"], "light")
         self.assertEqual(self.by_id["lumen"]["scheme"], "dark")

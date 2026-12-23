@@ -153,18 +153,58 @@ public enum ThemeFonts {
         }
     }
 
-    /// A role at a text style. `defaultWeight` and `defaultDesign` are what the call site drew before themes: a
-    /// role the theme leaves at its default draws exactly that; a themed role takes its family and weight.
-    public static func font(_ role: Role, style: Font.TextStyle, defaultWeight: Font.Weight,
-                            defaultDesign: Font.Design = .default, theme: Theme = ThemeStore.active) -> Font {
+    /// A role at a text style. `defaultWeight` and `defaultDesign` are what the call site drew before themes (nil
+    /// weight: the style's own, semibold for `.headline`): a role the theme leaves at its default draws exactly that;
+    /// a themed role takes its family and its weight, or `themedWeight` when the caller derives one (figures).
+    public static func font(_ role: Role, style: Font.TextStyle, defaultWeight: Font.Weight?,
+                            defaultDesign: Font.Design = .default, themedWeight: ThemeFontWeight? = nil,
+                            theme: Theme = ThemeStore.active) -> Font {
         let r = self.role(role, in: theme.fonts)
         guard r != defaultRole(role) else {
             return .system(style, design: defaultDesign, weight: defaultWeight)
         }
+        let weight = (themedWeight ?? r.weight).fontWeight
         if let family = resolvedFamily(r.family) {
-            return Font.custom(family, size: baseSize(style), relativeTo: style).weight(r.weight.fontWeight)
+            return Font.custom(family, size: baseSize(style), relativeTo: style).weight(weight)
         }
-        return .system(style, design: design(for: r.family, fallback: fallbackDesign(role)), weight: r.weight.fontWeight)
+        return .system(style, design: design(for: r.family, fallback: fallbackDesign(role)), weight: weight)
+    }
+
+    /// The role a text drawn at `style`, `weight` and `design` belongs to, so a literal `.system(style, design:,
+    /// weight:)` can become a themed font by rule rather than by a name per combination
+    /// (`docs/fork/design/THEME_TOKEN_MAP.md`): rounded text is a title from `.title3` up and a figure below it;
+    /// other text is a section from `.title3` up, the headline at `.headline`, a label when semibold or heavier, and
+    /// body or caption text (by size) otherwise. A nil weight is the style's own.
+    public static func role(style: Font.TextStyle, weight: Font.Weight?, design: Font.Design) -> Role {
+        let large: Set<Font.TextStyle> = [.largeTitle, .title, .title2, .title3]
+        let small: Set<Font.TextStyle> = [.footnote, .caption, .caption2]
+        if design == .rounded { return large.contains(style) ? .title : .figure }
+        if design == .serif { return .editorial }
+        if large.contains(style) { return .section }
+        if style == .headline { return .headline }
+        let strong: Set<Font.Weight> = [.semibold, .bold, .heavy, .black]
+        if let weight, strong.contains(weight) { return .label }
+        return small.contains(style) ? .caption : .body
+    }
+
+    /// A text style's font by `role(style:weight:design:)`: exactly `.system(style, design:, weight:)` while the theme
+    /// leaves that role at its default. A themed figure takes the figure weight for the style's size
+    /// (`figureWeight(size:)`), as `ForgeFont.figure` does.
+    public static func text(_ style: Font.TextStyle, weight: Font.Weight? = nil, design: Font.Design = .default,
+                            theme: Theme = ThemeStore.active) -> Font {
+        let role = self.role(style: style, weight: weight, design: design)
+        let themed: ThemeFontWeight? = role == .figure ? figureWeight(size: baseSize(style), theme: theme) : nil
+        return font(role, style: style, defaultWeight: weight, defaultDesign: design, themedWeight: themed, theme: theme)
+    }
+
+    /// A text at a fixed point size (no Dynamic Type): exactly `.system(size:weight:design:)` while the theme leaves
+    /// its role at the default; a themed role takes its family at the call site's weight. Rounded text at a fixed
+    /// size is a figure; other text takes the rule above with the size's nearest style.
+    public static func fixed(_ size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default,
+                             theme: Theme = ThemeStore.active) -> Font {
+        let style: Font.TextStyle = size >= 20 ? .title3 : size >= 16 ? .body : size >= 13 ? .subheadline : .caption
+        let role: Role = design == .rounded ? .figure : self.role(style: style, weight: weight, design: design)
+        return font(role, size: size, weight: weight, defaultDesign: design, theme: theme)
     }
 
     /// A role at a fixed point size (already scaled by the caller), with the weight the call site asks for.

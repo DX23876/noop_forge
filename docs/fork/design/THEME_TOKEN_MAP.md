@@ -1,0 +1,186 @@
+# Theme token map: every remaining font and radius literal and its token (2026-12-23)
+
+The first migration rounds moved fonts and radii onto tokens only where an existing token drew the same thing. This
+page gives every literal that stayed a token that draws **exactly** the same under the five calm and colourful
+themes (same text style or size, weight and design; same corner), so the rest of the migration is mechanical. Lumen
+and any later theme then reach these spots too. The tokens live in `StrandiOS/Forge/ForgeTheme.swift`
+(`ForgeFont`, `ForgeRadius`), `Packages/StrandDesign/Sources/StrandDesign/ThemeFonts.swift` (the font rule),
+`android/.../ui/forge/ForgeTheme.kt` (`ForgeDisplaySize`, `ForgeMetrics`) and the theme files
+(`Packages/StrandDesign/Themes/*.json`, `radii`).
+
+How to apply: replace the literal by the token in the same place, keep every other argument (`.monospacedDigit()`,
+`lineHeight`, `color`, `fontFeatureSettings`, `style: .continuous`). Never pick a token whose default differs from
+the literal, even by a point: that is a visual change and needs the owner and a photo round. A literal with no
+token below stays, with `// theme-ok: <reason>` when the gate (`Tools/check_theme_tokens.py`) should not count it.
+
+## iOS fonts
+
+### The rule
+
+A literal `.system(style, design:, weight:)` maps to a role by one rule, `ThemeFonts.role(style:weight:design:)`:
+
+| Literal | Role a theme sets |
+|---|---|
+| `design: .rounded`, style `.title3` or larger | `title` |
+| `design: .rounded`, smaller style | `figure` (weight: the figure weight for the style's size) |
+| `design: .serif` | `editorial` |
+| default design, style `.title3` or larger | `section` |
+| default design, `.headline` | `headline` |
+| default design, weight semibold, bold, heavy or black | `label` |
+| default design, `.footnote`, `.caption`, `.caption2` otherwise | `caption` |
+| default design, `.body`, `.callout`, `.subheadline` otherwise | `body` |
+
+While the theme leaves that role at its default, the token draws the literal itself (`.system(style, design:,
+weight:)`, a missing weight staying the style's own: semibold for `.headline`). A themed role takes its family and
+weight.
+
+### Generic tokens
+
+| Literal | Token |
+|---|---|
+| `.system(.S)` | `ForgeFont.text(.S)` |
+| `.system(.S, weight: .W)` | `ForgeFont.text(.S, .W)` |
+| `.system(.S, design: .rounded)` | `ForgeFont.roundedText(.S)` |
+| `.system(.S, design: .rounded, weight: .W)` | `ForgeFont.roundedText(.S, .W)` |
+| `.system(size: N)`, `.system(size: N, weight: .W)`, `.system(size: N, weight: .W, design: .D)` on text | `ForgeFont.fixed(N)`, `ForgeFont.fixed(N, .W)`, `ForgeFont.fixed(N, .W, design: .D)` |
+
+`ForgeFont.fixed` does not follow Dynamic Type, as `.system(size:)` does not. `ForgeFont.rounded(N, .W)` does
+follow it (up to 1.5 times, below 34 points), so it is **not** a replacement for `.system(size: N, ..., design:
+.rounded)`.
+
+### Named tokens (use these where they apply; they equal the generic form)
+
+| Literal | Token |
+|---|---|
+| `.system(.callout, weight: .semibold)` | `ForgeFont.calloutStrong` |
+| `.system(.body, weight: .semibold)` | `ForgeFont.bodyStrong` |
+| `.system(.subheadline, weight: .semibold)` | `ForgeFont.rowLabel` |
+| `.system(.footnote, weight: .semibold)` | `ForgeFont.footnoteStrong` (same font as `ForgeFont.overDate`, which stays for dates over a title) |
+| `.system(.caption, weight: .semibold)` | `ForgeFont.captionStrong` |
+| `.system(.caption2)` | `ForgeFont.micro` |
+| `.system(.caption2, weight: .semibold)` | `ForgeFont.microStrong` |
+| `.system(.caption2, weight: .medium)` | `ForgeFont.axis` |
+| `.system(.headline, design: .rounded, weight: .bold)` | `ForgeFont.headlineFigure` |
+| `.system(.subheadline)`, `.system(.subheadline, weight: .regular)` | `ForgeFont.body` |
+| `.system(.footnote)`, `.system(.footnote, weight: .regular)` | `ForgeFont.caption` |
+| `.system(.headline)`, `.system(.headline, weight: .semibold)` | `ForgeFont.cardTitle` |
+| `.system(.title3, weight: .bold)` | `ForgeFont.section` |
+| `.system(.title3, design: .rounded, weight: .bold)` | `ForgeFont.headerTitle` |
+| `.system(.body, design: .serif)` | `ForgeFont.editorial` |
+
+Every other combination takes the generic form, for example `.system(.callout)` becomes `ForgeFont.text(.callout)`,
+`.system(.footnote, weight: .medium)` becomes `ForgeFont.text(.footnote, .medium)`, `.system(.title2, design:
+.rounded, weight: .bold)` becomes `ForgeFont.roundedText(.title2, .bold)`, `.system(.caption, design: .rounded)`
+becomes `ForgeFont.roundedText(.caption)`.
+
+The same applies where the font is passed as a value (`font: .system(...)`, `let f = Font.system(...)`), and to the
+short forms, which the gate does not count but which a theme cannot reach either: `.font(.S)` is `.system(.S)` and
+`.font(.S.weight(.W))` is `.system(.S, weight: .W)` (`.font(.footnote)` becomes `ForgeFont.caption`,
+`.font(.subheadline.weight(.semibold))` becomes `ForgeFont.rowLabel`).
+
+### iOS fonts that stay literal
+
+- A symbol's size: `.font(...)` on an `Image(systemName:)` (the glyph follows the font, a theme must not change it).
+  A `.font` on a `Label` or an `HStack` of glyph and words is text and takes the token.
+- `.system(.S, design: .monospaced)`: a monospaced figure the theme faces cannot draw. Mark it `// theme-ok:
+  monospaced`.
+- Text drawn in a `Canvas`, a `GraphicsContext`, a `UIGraphicsPDFRenderer` or with `UIFont` (charts, PDF export).
+- `ForgeFont.rounded(N, .W)` and `ForgeFont.figure(N)` calls: they already are tokens.
+
+## Android fonts
+
+### The size ladder
+
+Sizes are not theme data: a theme changes the face, the size stays with the call site. A `Forge.type.R.copy(fontSize
+= N.sp, ...)` keeps its role `R` and names its size with `ForgeDisplaySize`:
+
+| `N.sp` | `ForgeDisplaySize.` | iOS meaning |
+|---|---|---|
+| 9 | `micro` | a badge count, a chart grid label |
+| 10 | `tiny` | a line under a small tile |
+| 11 | `caption2` | `.caption2` |
+| 12 | `caption` | `.caption` |
+| 13 | `footnote` | `.footnote` |
+| 15 | `subheadline` | `.subheadline` |
+| 16 | `callout` | `.callout` |
+| 17 | `headline` | `.headline`, `.body` |
+| 20 | `stat` | `.title3` |
+| 22 | `title2` | `.title2` |
+| 24 | `figureSmall` | a small figure |
+| 26 | `figureMedium` | a figure beside a label |
+| 28 | `title` | `.title` |
+| 30 | `figureLarge` | a timer, a vital's figure |
+| 34 | `largeTitle` | `.largeTitle` |
+| 36 | `display` | a day's total |
+| 40 | `largeTitleLine` | a large head figure |
+| 46 | `hero` | a page's hero figure |
+| 48 | `heroLarge` | a circuit's countdown |
+| 52 | `heroMax` | the largest figure |
+
+Example: `Forge.type.caption.copy(fontSize = 11.sp)` becomes `Forge.type.caption.copy(fontSize =
+ForgeDisplaySize.caption2)`; `Forge.type.title1.copy(fontSize = 52.sp, fontWeight = FontWeight.Bold)` becomes
+`Forge.type.title1.copy(fontSize = ForgeDisplaySize.heroMax, fontWeight = FontWeight.Bold)`.
+
+`lineHeight = N.sp` may stay a number (the gate does not count it).
+
+### Android fonts that stay literal, or need a decision
+
+- `fontSize = 25.sp` (`ForgeDashboards.kt`, one site): no step. Keep it, `// theme-ok: dashboard figure, no step`,
+  until its iOS twin is checked.
+- A bare `TextStyle(fontSize = 11.sp, color = ...)` for a chart axis (`ForgeSleepTrend.kt`): it draws the platform
+  face, not Inter. `Forge.type.caption.copy(fontSize = ForgeDisplaySize.caption2, color = ...)` is the token but
+  changes the face (to Inter, as iOS's SF), so it needs a photo round; until then `// theme-ok: chart axis`.
+- Text measured for a `Canvas` (`TextMeasurer`, `drawText`, `Paint`, `textSize`): the gate exempts it.
+- `Icon(...)` sizes: a glyph, not text.
+
+## Radii (both platforms)
+
+The theme's `radii` carries five roles and a ladder. The ladder's defaults are the numbers the screens drew; the
+bundled themes, Lumen included, keep them, so only the roles (`card`, `inner`, `control`, `button`, `panel`) differ
+by theme today.
+
+| Literal | iOS `ForgeRadius.` | Android `ForgeMetrics.` | Use |
+|---|---|---|---|
+| 4 | `xs` | `xsRadius` | a small mark or fill in a card: a bar, a lane, a swatch |
+| 6 | `s` | `sRadius` | a small block: a lane's well, a badge, a thumbnail |
+| 8 | `m` | `mRadius` | a chip, a small tile |
+| 9 (a hand-drawn segmented control's track) | | `segmentRadius` (`control` - 1) | Android only |
+| 7 (that control's thumb, inside a 2 dp padding) | | `segmentThumbRadius` (`control` - 3) | Android only |
+| 10 | `inner` (a block in a card), `control` (a field, a menu) | `innerRadius`, `controlRadius` | by meaning |
+| 12 on a button that is not a capsule | `button` | `buttonRadius` | |
+| 14 on a card or a card-like block | `card` (`panel` for a sheet) | `cardRadius` (`panelRadius`) | |
+| 16 | `l` | `lRadius` | a large tile, a row block |
+| 18 | `tile` | `tileRadius` | a board tile (a plan day, a quick action) |
+| 20 | `sheet` | `sheetRadius` | a dialog or sheet drawn by hand |
+| 22 | `xl` | `xlRadius` | a soft card, an explainer block |
+| 24 | `feature` | `featureRadius` | a large picture or feature card |
+| 28 | `xxl` | `xxlRadius` | the largest stage, a hero card |
+| half the height of the shape | `Capsule()` | `RoundedCornerShape(50)` (percent) | a pill: Android's 17 on a 34 dp box |
+
+iOS forms: `RoundedRectangle(cornerRadius: 6, style: .continuous)` becomes `RoundedRectangle(cornerRadius:
+ForgeRadius.s, style: .continuous)`; `.rect(cornerRadius: 4)` becomes `.rect(cornerRadius: ForgeRadius.xs)`;
+`.cornerRadius(6)` becomes `.cornerRadius(ForgeRadius.s)`; `forgeCard(radius: 22)` becomes `forgeCard(radius:
+ForgeRadius.xl)`. Android: `RoundedCornerShape(8.dp)` becomes `RoundedCornerShape(ForgeMetrics.mRadius)`.
+
+A pill only when its height is fixed at twice the radius; otherwise keep the number.
+
+### Radii that stay literal
+
+- Hairline marks and strokes of 3 points or less (2, 2.5, 3 on both platforms, 1 on Android) and `0.dp`.
+- An icon tile whose corner is a share of its own size (Android 8.4 on 30 dp, 14 on 46 and 60 dp, 12 on 44 and 76 dp,
+  11 on 40 dp, 7 on 26 dp): a theme must not round one tile size and not the next. `// theme-ok: icon tile`.
+- 5 (iOS stage lanes and strength bars, Android once) and 11 on a chip (Android `ForgeTodayStatus.kt`,
+  `ForgeMomentumCard.kt`): no step; keep until the iOS twin is checked, as moving them to 4 or 6 is a visual change.
+  The same for 12 on anything that is not a button (Android rows and pictures).
+- iOS's 30 in `Food/Plan/DietPlanView.swift`: a rounded box on purpose, not a capsule (its lines wrap).
+- The tab bar's 32 (Android `ForgeShell.kt`): a theme never changes the tab bar's shape.
+- Drawings: `Strand/Forge/ForgeExplainerDrawings.swift` (5, 7, 12, 22 inside a picture) and every `Path(roundedRect:)`
+  in a `Canvas` or `GraphicsContext`.
+- A shadow's `radius:` and a blur radius: not a corner.
+
+## Not covered by this map
+
+- Android `copy(fontWeight = ...)`, `fontFamily = roundedFamily` and `.merge(rounded)` on a `Forge.type` role set the
+  weight or the face past the theme. They draw the same as before, but a theme's weight or face does not reach them;
+  moving them needs a role that carries its own weight (a later round).
+- Spacing: still numbers except `ForgeSpacing` (`gutter`, `cardPadding`, `cardGap`) and Android's `ForgeMetrics.space*`.

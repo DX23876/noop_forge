@@ -17,7 +17,7 @@ keys are rejected.
 | `scheme` | `light`, `dark` or `system` | `light` and `dark` force that appearance (Ember, Lumen); `system` follows the Appearance setting. |
 | `colors` | object | See below. |
 | `fonts` | object | See below. |
-| `radii` | object | `card`, `inner`, `control`, `button`, `panel`, in points, 0 to 32. |
+| `radii` | object | Five roles, `card`, `inner`, `control`, `button`, `panel`, and the ladder for every other corner: `xs` 4, `s` 6, `m` 8, `l` 16, `tile` 18, `sheet` 20, `xl` 22, `feature` 24, `xxl` 28 (the defaults, the numbers the screens drew before themes; `RADIUS_LADDER` in the generator). In points, 0 to 32. A bundled theme writes every step; an imported theme may leave a step out and takes its default. Which literal maps to which step: `docs/fork/design/THEME_TOKEN_MAP.md`. |
 | `spacing` | object | `gutter` (page side margin), `cardPadding`, `cardGap`, in points, 0 to 40. Every other spacing stays a number at its call site. |
 | `card` | object | `borderWidth` (0 to 4 pt) and `borderOpacity` (0 to 1) of a flat white rim, `shadow` (the light-mode shadows), `topHighlight` (the top-lit rim), `glass` (null, or `{top, bottom}` white opacities of a gradient over the fill). |
 | `ring` | object | `trackOpacity` (null keeps the design's own track, else a white track at that opacity), `cap` (`round` or `butt`), `thickness` (0.5 to 2, against the size the call site asks for). `{null, round, 1}` is the standard style: every ring keeps its own track, ends and stroke. Any other value applies all three. |
@@ -45,6 +45,8 @@ composited over the opaque fill). A theme with a forced scheme still carries bot
 Roles: `figure`, `title`, `section`, `headline`, `body`, `label`, `caption`, `editorial`. Each is
 `{"family": string, "weight": name, "tracking": points}`, weight one of `ultraLight`, `thin`, `light`, `regular`,
 `medium`, `semibold`, `bold`, `heavy`, `black`, tracking -2 to 4. Sizes stay with the call sites (text styles).
+A literal text style at a call site maps to a role by one rule (`ThemeFonts.role(style:weight:design:)`, mapping in
+`docs/fork/design/THEME_TOKEN_MAP.md`); Android names its sizes on a ladder (`ForgeDisplaySize`), not in the theme.
 
 - Families `system`, `system-rounded` and `system-serif` are the platform faces (on Android: Inter, Nunito and the
   platform serif). Any other name is an installed family; a family that is not installed falls back to the

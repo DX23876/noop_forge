@@ -129,7 +129,16 @@
     "inner": 10,
     "control": 10,
     "button": 12,
-    "panel": 14
+    "panel": 14,
+    "xs": 4,
+    "s": 6,
+    "m": 8,
+    "l": 16,
+    "tile": 18,
+    "sheet": 20,
+    "xl": 22,
+    "feature": 24,
+    "xxl": 28
   },
   "spacing": {
     "gutter": 16,

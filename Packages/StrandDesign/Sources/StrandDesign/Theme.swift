@@ -145,7 +145,9 @@ public struct ThemeFontSet: Hashable, Codable, Sendable {
     }
 }
 
-/// Corner radii in points.
+/// Corner radii in points: five roles (`card` to `panel`) and a ladder of steps for every other corner a screen draws
+/// (`docs/fork/design/THEME_TOKEN_MAP.md`). Each step defaults to the number the screens drew before themes, so a
+/// theme that leaves the ladder alone draws exactly as before; an imported theme may leave any step out.
 public struct ThemeRadii: Hashable, Codable, Sendable {
     /// Every card.
     public let card: Double
@@ -157,13 +159,71 @@ public struct ThemeRadii: Hashable, Codable, Sendable {
     public let button: Double
     /// A large panel or sheet.
     public let panel: Double
+    /// 4: a small mark or fill inside a card (a bar, a lane, a swatch).
+    public let xs: Double
+    /// 6: a small block (a stage lane's well, a badge, a thumbnail).
+    public let s: Double
+    /// 8: a chip or a small tile.
+    public let m: Double
+    /// 16: a large tile or a row block.
+    public let l: Double
+    /// 18: a board tile (a plan day, a quick action).
+    public let tile: Double
+    /// 20: a dialog or a sheet drawn by hand.
+    public let sheet: Double
+    /// 22: a soft card (an explainer, a highlighted block).
+    public let xl: Double
+    /// 24: a large picture or feature card.
+    public let feature: Double
+    /// 28: the largest stage (a hero card, a full-width picture).
+    public let xxl: Double
 
-    public init(card: Double, inner: Double, control: Double, button: Double, panel: Double) {
+    /// The ladder's defaults, the numbers the screens drew before themes (`RADIUS_LADDER` in `Tools/gen_themes.py`).
+    public static let ladderDefaults: [String: Double] =
+        ["xs": 4, "s": 6, "m": 8, "l": 16, "tile": 18, "sheet": 20, "xl": 22, "feature": 24, "xxl": 28]
+
+    public init(card: Double, inner: Double, control: Double, button: Double, panel: Double,
+                xs: Double = 4, s: Double = 6, m: Double = 8, l: Double = 16, tile: Double = 18, sheet: Double = 20,
+                xl: Double = 22, feature: Double = 24, xxl: Double = 28) {
         self.card = card
         self.inner = inner
         self.control = control
         self.button = button
         self.panel = panel
+        self.xs = xs
+        self.s = s
+        self.m = m
+        self.l = l
+        self.tile = tile
+        self.sheet = sheet
+        self.xl = xl
+        self.feature = feature
+        self.xxl = xxl
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case card, inner, control, button, panel, xs, s, m, l, tile, sheet, xl, feature, xxl
+    }
+
+    /// The five roles are required; a ladder step a theme file leaves out takes its default.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func step(_ key: CodingKeys) throws -> Double {
+            try c.decodeIfPresent(Double.self, forKey: key) ?? Self.ladderDefaults[key.stringValue] ?? 0
+        }
+        self.init(card: try c.decode(Double.self, forKey: .card), inner: try c.decode(Double.self, forKey: .inner),
+                  control: try c.decode(Double.self, forKey: .control), button: try c.decode(Double.self, forKey: .button),
+                  panel: try c.decode(Double.self, forKey: .panel),
+                  xs: try step(.xs), s: try step(.s), m: try step(.m), l: try step(.l), tile: try step(.tile),
+                  sheet: try step(.sheet), xl: try step(.xl), feature: try step(.feature), xxl: try step(.xxl))
+    }
+
+    /// Every radius moved into `range`.
+    func clamped(to range: ClosedRange<Double>) -> ThemeRadii {
+        func c(_ v: Double) -> Double { min(max(v, range.lowerBound), range.upperBound) }
+        return ThemeRadii(card: c(card), inner: c(inner), control: c(control), button: c(button), panel: c(panel),
+                          xs: c(xs), s: c(s), m: c(m), l: c(l), tile: c(tile), sheet: c(sheet), xl: c(xl),
+                          feature: c(feature), xxl: c(xxl))
     }
 }
 
@@ -351,8 +411,7 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
             fonts: ThemeFontSet(figure: role(fonts.figure), title: role(fonts.title), section: role(fonts.section),
                                 headline: role(fonts.headline), body: role(fonts.body), label: role(fonts.label),
                                 caption: role(fonts.caption), editorial: role(fonts.editorial)),
-            radii: ThemeRadii(card: c(radii.card, rad), inner: c(radii.inner, rad), control: c(radii.control, rad),
-                              button: c(radii.button, rad), panel: c(radii.panel, rad)),
+            radii: radii.clamped(to: rad),
             spacing: ThemeSpacing(gutter: c(spacing.gutter, sp), cardPadding: c(spacing.cardPadding, sp),
                                   cardGap: c(spacing.cardGap, sp)),
             card: ThemeCardStyle(borderWidth: c(card.borderWidth, ThemeLimits.borderWidth),

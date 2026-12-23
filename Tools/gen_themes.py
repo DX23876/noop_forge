@@ -39,6 +39,11 @@ FONT_ROLES = ("figure", "title", "section", "headline", "body", "label", "captio
 WEIGHTS = ("ultraLight", "thin", "light", "regular", "medium", "semibold", "bold", "heavy", "black")
 WEIGHT_NUMBERS = {w: (i + 1) * 100 for i, w in enumerate(WEIGHTS)}
 RADII = ("card", "inner", "control", "button", "panel")
+# The radius ladder beside the five roles above (`docs/fork/design/THEME_TOKEN_MAP.md`): one step per corner the screens
+# drew as a number before themes, each defaulting to that number, so a theme that leaves them alone draws as before.
+# A bundled theme writes every step; an imported one may leave any out and takes its default.
+RADIUS_LADDER = {"xs": 4, "s": 6, "m": 8, "l": 16, "tile": 18, "sheet": 20, "xl": 22, "feature": 24, "xxl": 28}
+ALL_RADII = RADII + tuple(RADIUS_LADDER)
 SPACING = ("gutter", "cardPadding", "cardGap")
 RING_CAPS = ("round", "butt")
 # The faint colour at the top of a plain page, per area; Energy has its own. Optional: a theme without them takes
@@ -230,8 +235,8 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
         fonts[role] = {"family": family, "weight": r["weight"],
                        "tracking": ranged(r["tracking"], "tracking", f"{tid}.fonts.{role}.tracking")}
 
-    _keys(raw["radii"], set(RADII), f"{tid}.radii")
-    radii = {k: ranged(raw["radii"][k], "radius", f"{tid}.radii.{k}") for k in RADII}
+    _keys(raw["radii"], set(ALL_RADII), f"{tid}.radii", optional=frozenset() if strict else frozenset(RADIUS_LADDER))
+    radii = {k: ranged(raw["radii"].get(k, RADIUS_LADDER.get(k)), "radius", f"{tid}.radii.{k}") for k in ALL_RADII}
     _keys(raw["spacing"], set(SPACING), f"{tid}.spacing")
     spacing = {k: ranged(raw["spacing"][k], "spacing", f"{tid}.spacing.{k}") for k in SPACING}
 
@@ -349,7 +354,7 @@ def emit_swift(themes: list[dict]) -> str:
         colors = ",\n".join(
             f"                {k}: {opt_pair(c[k]) if k in OPTIONAL_COLORS else pair(c[k])}" for k in ALL_COLORS)
         fonts = ",\n".join(f"                {r}: {role(t['fonts'][r])}" for r in FONT_ROLES)
-        radii = ", ".join(f"{k}: {num(t['radii'][k])}" for k in RADII)
+        radii = ", ".join(f"{k}: {num(t['radii'][k])}" for k in ALL_RADII)
         spacing = ", ".join(f"{k}: {num(t['spacing'][k])}" for k in SPACING)
         card = t["card"]
         glass = "nil" if card["glass"] is None else \
@@ -415,7 +420,7 @@ def emit_kotlin(themes: list[dict]) -> str:
         colors = ",\n".join(
             f"            {k} = {opt_pair(c[k]) if k in OPTIONAL_COLORS else pair(c[k])}" for k in ALL_COLORS)
         fonts = ",\n".join(f"            {r} = {role(t['fonts'][r])}" for r in FONT_ROLES)
-        radii = ", ".join(f"{k} = {num(t['radii'][k])}f" for k in RADII)
+        radii = ", ".join(f"{k} = {num(t['radii'][k])}f" for k in ALL_RADII)
         spacing = ", ".join(f"{k} = {num(t['spacing'][k])}f" for k in SPACING)
         card = t["card"]
         glass = "null" if card["glass"] is None else \

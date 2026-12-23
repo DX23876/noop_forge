@@ -180,6 +180,38 @@ enum ForgeFont {
     static var overDate: Font { ThemeFonts.font(.label, style: .footnote, defaultWeight: .semibold) }
     /// Longer editorial text (a note, a coach line): the system serif unless the theme names a face.
     static var editorial: Font { ThemeFonts.font(.editorial, style: .body, defaultWeight: .regular, defaultDesign: .serif) }
+
+    // Text at any text style, themed by rule (`ThemeFonts.role(style:weight:design:)`): exactly the literal
+    // `.system(style, design:, weight:)` it replaces while the theme leaves that role alone. The mapping from every
+    // literal is in docs/fork/design/THEME_TOKEN_MAP.md; the names below are its most frequent combinations.
+
+    /// Interface text at `style`; a nil weight is the style's own (semibold for `.headline`).
+    static func text(_ style: Font.TextStyle, _ weight: Font.Weight? = nil) -> Font {
+        ThemeFonts.text(style, weight: weight)
+    }
+    /// SF Rounded text at `style`: a title from `.title3` up, a figure below (a value, a count, a score word).
+    static func roundedText(_ style: Font.TextStyle, _ weight: Font.Weight? = nil) -> Font {
+        ThemeFonts.text(style, weight: weight, design: .rounded)
+    }
+    /// Text at a fixed point size that does not follow Dynamic Type (a label inside a drawn mark, a fixed tile).
+    static func fixed(_ size: CGFloat, _ weight: Font.Weight = .regular, design: Font.Design = .default) -> Font {
+        ThemeFonts.fixed(size, weight: weight, design: design)
+    }
+
+    /// A button's word, an emphasised line in a card: callout at semibold.
+    static var calloutStrong: Font { text(.callout, .semibold) }
+    /// A row's title or an emphasised paragraph: body at semibold.
+    static var bodyStrong: Font { text(.body, .semibold) }
+    /// A small emphasised label (a column head, a value under a chart): footnote at semibold.
+    static var footnoteStrong: Font { text(.footnote, .semibold) }
+    /// A tag, a chip's word, a legend's name: caption at semibold.
+    static var captionStrong: Font { text(.caption, .semibold) }
+    /// The smallest text (a unit under a figure, a footnote mark): caption2 at its own weight.
+    static var micro: Font { text(.caption2) }
+    /// The smallest emphasised text (a badge, a day letter): caption2 at semibold.
+    static var microStrong: Font { text(.caption2, .semibold) }
+    /// A card's headline figure or short title in SF Rounded: headline at bold.
+    static var headlineFigure: Font { roundedText(.headline, .bold) }
 }
 
 /// The three spacing tokens of the active theme; every other spacing stays a number at its call site.
@@ -470,6 +502,27 @@ enum ForgeRadius {
     static var button: CGFloat { CGFloat(ThemeStore.active.radii.button) }
     /// A large panel or sheet.
     static var panel: CGFloat { CGFloat(ThemeStore.active.radii.panel) }
+
+    // The ladder for every other corner (docs/fork/design/THEME_TOKEN_MAP.md), each step the number the screens drew
+    // before themes. Hairline marks of 3 points and less and drawings keep their literal.
+    /// 4: a small mark or fill inside a card (a bar, a lane, a swatch).
+    static var xs: CGFloat { CGFloat(ThemeStore.active.radii.xs) }
+    /// 6: a small block (a stage lane's well, a badge, a thumbnail).
+    static var s: CGFloat { CGFloat(ThemeStore.active.radii.s) }
+    /// 8: a chip or a small tile.
+    static var m: CGFloat { CGFloat(ThemeStore.active.radii.m) }
+    /// 16: a large tile or a row block.
+    static var l: CGFloat { CGFloat(ThemeStore.active.radii.l) }
+    /// 18: a board tile.
+    static var tile: CGFloat { CGFloat(ThemeStore.active.radii.tile) }
+    /// 20: a dialog or a sheet drawn by hand.
+    static var sheet: CGFloat { CGFloat(ThemeStore.active.radii.sheet) }
+    /// 22: a soft card (an explainer, a highlighted block).
+    static var xl: CGFloat { CGFloat(ThemeStore.active.radii.xl) }
+    /// 24: a large picture or feature card.
+    static var feature: CGFloat { CGFloat(ThemeStore.active.radii.feature) }
+    /// 28: the largest stage (a hero card, a full-width picture).
+    static var xxl: CGFloat { CGFloat(ThemeStore.active.radii.xxl) }
 }
 
 /// Opacities of the redesign, by role, instead of a dozen near-equal literals.

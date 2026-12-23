@@ -111,8 +111,16 @@ data class ThemeColors(
     val chargeInk: ForgeColor, val effortInk: ForgeColor, val restInk: ForgeColor,
 )
 
+/**
+ * Corner radii in dp (iOS `ThemeRadii`): five roles and the ladder of steps for every other corner a screen draws
+ * (`docs/fork/design/THEME_TOKEN_MAP.md`). Each step defaults to the number the screens drew before themes.
+ */
 @Immutable
-data class ThemeRadii(val card: Float, val inner: Float, val control: Float, val button: Float, val panel: Float)
+data class ThemeRadii(
+    val card: Float, val inner: Float, val control: Float, val button: Float, val panel: Float,
+    val xs: Float = 4f, val s: Float = 6f, val m: Float = 8f, val l: Float = 16f, val tile: Float = 18f,
+    val sheet: Float = 20f, val xl: Float = 22f, val feature: Float = 24f, val xxl: Float = 28f,
+)
 
 @Immutable
 data class ThemeSpacing(val gutter: Float, val cardPadding: Float, val cardGap: Float)
@@ -521,6 +529,31 @@ object ForgeMetrics {
     val buttonRadius: Dp get() = themeRadii.button.dp
     /** A large panel or sheet (iOS `ForgeRadius.panel`). */
     val panelRadius: Dp get() = themeRadii.panel.dp
+    // The radius ladder (iOS `ForgeRadius.xs` ... `.xxl`), each step the number the screens drew before themes.
+    /** 4: a small mark or fill inside a card. */
+    val xsRadius: Dp get() = themeRadii.xs.dp
+    /** 6: a small block, a badge, a thumbnail. */
+    val sRadius: Dp get() = themeRadii.s.dp
+    /** 8: a chip or a small tile. */
+    val mRadius: Dp get() = themeRadii.m.dp
+    /** 16: a large tile or a row block. */
+    val lRadius: Dp get() = themeRadii.l.dp
+    /** 18: a board tile (a plan day, a quick action). */
+    val tileRadius: Dp get() = themeRadii.tile.dp
+    /** 20: a dialog or a sheet drawn by hand. */
+    val sheetRadius: Dp get() = themeRadii.sheet.dp
+    /** 22: a soft card. */
+    val xlRadius: Dp get() = themeRadii.xl.dp
+    /** 24: a large picture or feature card. */
+    val featureRadius: Dp get() = themeRadii.feature.dp
+    /** 28: the largest stage. */
+    val xxlRadius: Dp get() = themeRadii.xxl.dp
+    /**
+     * A hand-drawn segmented control's track, a point under [controlRadius] (9 by default), and its thumb, inset by
+     * the track's 2 dp padding (7 by default), so the two stay concentric under every theme.
+     */
+    val segmentRadius: Dp get() = (themeRadii.control - 1f).coerceAtLeast(0f).dp
+    val segmentThumbRadius: Dp get() = (themeRadii.control - 3f).coerceAtLeast(0f).dp
     /** The page's side margin, inside a card, between two cards (iOS `ForgeSpacing`). */
     val gutter: Dp get() = ForgeColorProfile.current.theme.spacing.gutter.dp
     val themeCardPadding: Dp get() = ForgeColorProfile.current.theme.spacing.cardPadding.dp
@@ -629,12 +662,52 @@ object ForgePhoto {
 /** Apple's system fill (`Color(.systemFill)`, iOS `ForgeColor.fill`): a neutral track or chip under a value. */
 val ForgeColors.systemFill: Color get() = Color(0xFF767680).copy(alpha = if (dark) 0.26f else 0.13f)
 
-/** The fixed display sizes the Studio's iOS views set beside the type scale (`.system(size:)` and Dynamic Type steps). */
+/**
+ * The size ladder for a [Forge.type] role drawn at a size of its own: `Forge.type.caption.copy(fontSize =
+ * ForgeDisplaySize.caption2)` instead of `11.sp`. The role keeps the theme's face; the step names the size. Apple's
+ * text styles at the default text size where iOS uses one (`caption2` 11 to `largeTitle` 34), named figure steps
+ * above and below them. The mapping from each literal is in `docs/fork/design/THEME_TOKEN_MAP.md`. Sizes are not
+ * theme data: a theme changes the face, never the size.
+ */
 object ForgeDisplaySize {
+    /** 9: a count in a badge, a grid label under a chart. */
+    val micro = 9.sp
+    /** 10: a line under a small tile. */
+    val tiny = 10.sp
+    /** 11: iOS `.caption2`. */
     val caption2 = 11.sp
+    /** 12: iOS `.caption`. */
+    val caption = 12.sp
+    /** 13: iOS `.footnote`. */
+    val footnote = 13.sp
+    /** 15: iOS `.subheadline`. */
+    val subheadline = 15.sp
+    /** 16: iOS `.callout`. */
+    val callout = 16.sp
+    /** 17: iOS `.headline` and `.body`. */
     val headline = 17.sp
+    /** 20: iOS `.title3`, a stat in a tile. */
     val stat = 20.sp
+    /** 22: iOS `.title2`, a tile's figure. */
+    val title2 = 22.sp
+    /** 24: a small figure in a card. */
+    val figureSmall = 24.sp
+    /** 26: a figure beside a label (a bedtime, a stage's share). */
+    val figureMedium = 26.sp
+    /** 28: iOS `.title`. */
     val title = 28.sp
+    /** 30: a timer or a vital's figure. */
+    val figureLarge = 30.sp
+    /** 34: iOS `.largeTitle`. */
     val largeTitle = 34.sp
+    /** 36: a day's total. */
+    val display = 36.sp
+    /** 40: a large head figure. */
     val largeTitleLine = 40.sp
+    /** 46: a page's hero figure. */
+    val hero = 46.sp
+    /** 48: a circuit's countdown. */
+    val heroLarge = 48.sp
+    /** 52: the largest figure on a page. */
+    val heroMax = 52.sp
 }
