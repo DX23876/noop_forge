@@ -53,6 +53,13 @@ class AllInLists(unittest.TestCase):
             self.assertIn(f"ForgeAllIn.groups(.{tab}", ios)
             self.assertRegex(android, rf"ForgeAllInFooter\(\s*AllInTab\.{tab}\b")
 
+    def test_an_android_overlay_page_can_open_another_tab(self):
+        """The host draws overlay pages outside the place that opened them, so the tab switch has to be handed over."""
+        source = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "android/app/src/main/java/com/noop/ui").rglob("*.kt")
+                         if "fun ForgeOverlayPage(" in p.read_text(encoding="utf-8"))
+        body = source[source.index("fun ForgeOverlayPage("):][:1200]
+        self.assertIn("LocalForgeTabSelect provides", body)
+
 
 if __name__ == "__main__":
     unittest.main()

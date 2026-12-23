@@ -413,8 +413,13 @@ fun ForgeOverlayPage(onDismiss: () -> Unit, content: @Composable () -> Unit) {
     val overlay = LocalForgeOverlay.current
     val page by rememberUpdatedState(content)
     val dismiss by rememberUpdatedState(onDismiss)
+    // The host draws the page above the place that opened it, where the way to another tab is not set: a routine opened
+    // from the search closed its page and then went nowhere. The page takes the way along from where it was opened.
+    val select by rememberUpdatedState(LocalForgeTabSelect.current)
     DisposableEffect(overlay) {
-        val token = overlay.open(page = { page() }, dismiss = { dismiss() })
+        val token = overlay.open(
+            page = { CompositionLocalProvider(LocalForgeTabSelect provides { tab -> select(tab) }) { page() } },
+            dismiss = { dismiss() })
         onDispose { overlay.close(token) }
     }
 }
