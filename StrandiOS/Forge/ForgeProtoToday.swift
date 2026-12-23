@@ -116,7 +116,7 @@ struct ForgeProtoMeasures: View {
         NavigationLink(value: TabRoute.metric(r.key)) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Worth a look").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.effortInk)
+                    Text("Worth a look").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.effortInk)
                     Spacer()
                     Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.tertiary)
                 }
@@ -132,7 +132,7 @@ struct ForgeProtoMeasures: View {
                         .frame(height: 84)
                 }
                 Text(r.stateText + (r.secondary.map { " · \($0)" } ?? ""))
-                    .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                    .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .forgeCard(radius: ForgeRadius.card, padding: 18)

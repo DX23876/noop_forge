@@ -132,7 +132,7 @@ struct FoodScoreView: View {
         HStack(alignment: .top, spacing: 12) {
             Image(Self.thumbnail(part.component)).resizable().scaledToFill()
                 .frame(width: 44, height: 44)
-                .clipShape(.rect(cornerRadius: 10))
+                .clipShape(.rect(cornerRadius: ForgeRadius.inner))
                 .accessibilityHidden(true)
             details(part)
         }

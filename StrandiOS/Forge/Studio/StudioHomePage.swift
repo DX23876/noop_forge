@@ -99,7 +99,7 @@ struct StudioHomePage: View {
                 if kind == .studio { choosing = true } else { building = StudioBuildRequest(system: nil, race: true) }
             } label: {
                 Text(kind == .studio ? TrainingFlagshipText.newPlan : String(localized: "Plan a race"))
-                    .font(.system(.headline)).foregroundStyle(ForgeColor.onTrainingAccent)
+                    .font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.onTrainingAccent)
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .background(Capsule().fill(ForgeColor.trainingAccent))
                     .contentShape(Capsule())

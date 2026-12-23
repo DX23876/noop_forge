@@ -85,7 +85,7 @@ struct StudioStepSheet: View {
                 }
             case .open:
                 Text(String(localized: "You end this step yourself."))
-                    .font(.system(.footnote)).foregroundStyle(ForgeColor.secondary)
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }
         }
     }

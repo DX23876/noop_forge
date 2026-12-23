@@ -37,7 +37,7 @@ struct StudioPictureTile: View {
             VStack(alignment: .leading, spacing: 4) {
                 if let symbol {
                     Image(systemName: symbol)
-                        .font(.system(.subheadline, weight: .semibold))
+                        .font(ForgeFont.rowLabel)
                         .accessibilityHidden(true)
                 }
                 Text(title)
@@ -113,7 +113,7 @@ struct StudioStartSheet: View {
                                 .foregroundStyle(ForgeColor.onDarkPhoto)
                                 Spacer(minLength: 8)
                                 Image(systemName: "bolt.fill")
-                                    .font(.system(.title3, weight: .bold))
+                                    .font(ForgeFont.section)
                                     .foregroundStyle(ForgeColor.onTrainingAccent)
                                     .frame(width: 52, height: 52)
                                     .background(Circle().fill(ForgeColor.trainingAccent))
@@ -473,7 +473,7 @@ struct StudioImportView: View {
     private func source(symbol: String, title: String) -> some View {
         VStack(spacing: 8) {
             Image(systemName: symbol).font(.system(.title3)).foregroundStyle(ForgeColor.trainingAccent)
-            Text(title).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+            Text(title).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
         }
         .frame(maxWidth: .infinity, minHeight: 88)
         .background(ForgeCardSurface(radius: ForgeRadius.card))

@@ -46,7 +46,7 @@ struct ForgeNightHeartRateCard: View {
     private func row(symbol: String, label: String, bpm: Int, line: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Label(label, systemImage: symbol)
-                .font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                .font(ForgeFont.overDate).foregroundStyle(ForgeColor.secondary)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(verbatim: "\(bpm)").font(ForgeFont.figure(24)).foregroundStyle(ForgeColor.text)
                 Text(verbatim: "bpm").font(.system(.footnote, weight: .medium)).foregroundStyle(ForgeColor.secondary)

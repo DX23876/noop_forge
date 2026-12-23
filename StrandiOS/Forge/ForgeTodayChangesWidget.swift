@@ -25,7 +25,7 @@ struct ForgeChangesWidget: View {
             } else {
                 let head = TrendsChangeSummary.headline(rows)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: head.title).font(.system(.title3, weight: .bold)).foregroundStyle(ForgeColor.text)
+                    Text(verbatim: head.title).font(ForgeFont.section).foregroundStyle(ForgeColor.text)
                     Text(verbatim: head.detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

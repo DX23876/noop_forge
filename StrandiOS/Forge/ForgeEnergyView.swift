@@ -169,7 +169,7 @@ struct ForgeEnergyView: View {
                 showDayPicker = true
             } label: {
                 HStack(spacing: 6) {
-                    Text(dayTitle).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text(dayTitle).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                     Image(systemName: "calendar").font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.accent)
                 }
                 .padding(.horizontal, 14).frame(minHeight: 36)
@@ -201,7 +201,7 @@ struct ForgeEnergyView: View {
             if let target { withAnimation(.snappy) { selectedDay = Repository.localDayKey(target) } }
         } label: {
             Image(systemName: symbol)
-                .font(.system(.subheadline, weight: .semibold))
+                .font(ForgeFont.rowLabel)
                 .foregroundStyle(allowed ? ForgeColor.text : ForgeColor.tertiary)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
@@ -251,7 +251,7 @@ struct ForgeEnergyView: View {
             VStack(spacing: 4) {
                 if s.totalBurnedSoFar != nil {
                     Text(isToday ? "Burned so far" : "Burned")
-                        .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                        .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                 }
                 if let line = usualLine(s) {
                     Text(verbatim: line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
@@ -384,12 +384,12 @@ struct ForgeEnergyView: View {
                 .frame(width: 32, height: 32).background(Circle().fill(tint.opacity(ForgeOpacity.wash)))
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(title).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text(title).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                     if let info { info.frame(width: 28, height: 20) }
                     Spacer(minLength: 8)
                     Text(value.map(kcal) ?? "–").font(ForgeFont.figure(17)).foregroundStyle(ForgeColor.text)
                         .monospacedDigit()
-                    Text(verbatim: "kcal").font(.system(.caption2, weight: .medium)).foregroundStyle(ForgeColor.secondary)
+                    Text(verbatim: "kcal").font(ForgeFont.axis).foregroundStyle(ForgeColor.secondary)
                 }
                 if let share {
                     HStack(spacing: 8) {
@@ -423,7 +423,7 @@ struct ForgeEnergyView: View {
                     .frame(width: 34, height: 34).background(Circle().fill(ForgeColor.canvas))
                 VStack(alignment: .leading, spacing: 2) {
                     Text("No minute-by-minute record for this day")
-                        .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                        .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                     Text("\(EnergyProvenance.sourceLabel(s.source)) gives a daily figure, not a curve.")
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -594,7 +594,7 @@ struct ForgeEnergyView: View {
                     .frame(width: 36, height: 36)
                     .background(Circle().fill(EnergyProvenance.confidenceColor(s.confidence).opacity(ForgeOpacity.wash)))
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Data quality & calculation").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text("Data quality & calculation").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                     Text(EnergyProvenance.compactLine(s) ?? EnergyProvenance.sourceLabel(s.source))
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(2)
                 }
@@ -612,7 +612,7 @@ struct ForgeEnergyView: View {
                 .frame(width: 48, height: 48).background(Circle().fill(StrandPalette.forgeEnergyActive.opacity(ForgeOpacity.wash)))
             VStack(alignment: .leading, spacing: 3) {
                 Text(isToday ? "Nothing recorded yet today." : "Nothing was recorded on this day.")
-                    .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                 Text("Energy appears as soon as a connected source records activity.")
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }
@@ -737,7 +737,7 @@ struct ForgeEnergyRing: View {
             } else if total == nil {
                 // Nothing measured yet: words in the ring rather than a dash over "kcal".
                 Text("No data yet")
-                    .font(compact ? ForgeFont.caption : .system(.subheadline, weight: .semibold))
+                    .font(compact ? ForgeFont.caption : ForgeFont.rowLabel)
                     .foregroundStyle(ForgeColor.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, line + 6)
@@ -747,7 +747,7 @@ struct ForgeEnergyRing: View {
                         .font(ForgeFont.rounded(compact ? 21 : 36, .bold)).foregroundStyle(ForgeColor.text)
                         .lineLimit(1).minimumScaleFactor(0.6).monospacedDigit()
                         .contentTransition(.numericText())
-                    Text(verbatim: "kcal").font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                    Text(verbatim: "kcal").font(ForgeFont.overDate).foregroundStyle(ForgeColor.secondary)
                 }
                 .padding(.horizontal, line + 6)
             }

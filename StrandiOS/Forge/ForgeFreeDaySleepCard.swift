@@ -65,10 +65,10 @@ struct ForgeFreeDaySleepCard: View {
         let order = Self.weekOrder
         Button { withAnimation(.easeInOut(duration: 0.2)) { editing.toggle() } } label: {
             HStack(spacing: 8) {
-                Text(FreeDaySleepText.editTitle).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Text(FreeDaySleepText.editTitle).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                 Spacer(minLength: 8)
                 Text(order.filter(chosen.contains).map { Self.calendar.shortWeekdaySymbols[$0 - 1] }.joined(separator: ", "))
-                    .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                    .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                     .multilineTextAlignment(.trailing)
                 Image(systemName: "chevron.down").font(.system(.caption, weight: .semibold))
                     .foregroundStyle(ForgeColor.tertiary).rotationEffect(.degrees(editing ? 180 : 0))
@@ -131,7 +131,7 @@ private struct ForgeFreeDayBars: View {
         let from = Self.clock(night.onsetMin), to = Self.clock(night.wakeMin)
         return VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                Text(label).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Text(label).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                 Spacer(minLength: 8)
                 Text(FreeDaySleepText.range(from, to)).font(.system(.caption)).foregroundStyle(ForgeColor.secondary)
             }

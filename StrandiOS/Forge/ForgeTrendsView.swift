@@ -412,7 +412,7 @@ struct ForgeTrendsView: View {
                     jumpDay = nil
                 }
                 VStack(spacing: 2) {
-                    Text(verbatim: weekTitle).font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                    Text(verbatim: weekTitle).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                     Text(verbatim: "\(weeklyDigestRangeLabel(digest)) · \(String(localized: "\(digest.daysWithData)/7 days"))")
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         .lineLimit(1).minimumScaleFactor(0.85)
@@ -449,7 +449,7 @@ struct ForgeTrendsView: View {
                 DatePicker(selection: Binding(get: { jumpDay.flatMap(StoreReader.localDay(fromKey:)) ?? today },
                                               set: { jump(to: Repository.localDayKey($0)) }),
                            in: min(first, today)...today, displayedComponents: .date) {
-                    Text("Jump to date").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text("Jump to date").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                 }
                 .tint(ForgeColor.accent)
                 if jumpDay != nil {
@@ -487,7 +487,7 @@ struct ForgeTrendsView: View {
         ]
         return VStack(alignment: .leading, spacing: 12) {
             Text(date.formatted(.dateTime.weekday(.wide).day().month(.wide).year().locale(AppLanguage.activeLocale)))
-                .font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                .font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
             if day == nil, store.restByDay[key] == nil {
                 Text("Nothing was recorded on this day.").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
             } else {

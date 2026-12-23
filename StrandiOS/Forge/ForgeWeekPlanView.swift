@@ -172,7 +172,7 @@ struct ForgeWeekPlanView: View {
         let cal = Calendar.current
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Effort").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Text("Effort").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                 Spacer()
                 Text("filled: done · dashed: planned").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }
@@ -181,12 +181,12 @@ struct ForgeWeekPlanView: View {
                     let future = cal.startOfDay(for: day.date) > cal.startOfDay(for: Date())
                     VStack(spacing: 6) {
                         ZStack(alignment: .bottom) {
-                            RoundedRectangle(cornerRadius: 10, style: .continuous).fill(ForgeColor.fill)
+                            RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(ForgeColor.fill)
                             if let e = day.effort, !future, e > 0 {
-                                RoundedRectangle(cornerRadius: 10, style: .continuous).fill(ForgeColor.effort)
+                                RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(ForgeColor.effort)
                                     .frame(height: 96 * min(1, e / 100))
                             } else if let p = day.plannedEffort {
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous)
                                     .strokeBorder(ForgeColor.effort, style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
                                     .frame(height: 96 * min(1, p / 100))
                             }

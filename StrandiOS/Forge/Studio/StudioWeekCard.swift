@@ -44,7 +44,7 @@ struct StudioWeekCard: View {
                         Text(String(localized: "Use my calendar"))
                             .font(.system(.callout, weight: .semibold))
                         Text(String(localized: "Only free times are read, never what is in your appointments."))
-                            .font(.system(.footnote))
+                            .font(ForgeFont.caption)
                             .foregroundStyle(ForgeColor.secondary)
                     }
                 }
@@ -117,12 +117,12 @@ struct StudioWeekCard: View {
                         get: { Self.time(entry.preferredStart ?? StudioWeekCardLogic.defaultStart) },
                         set: { date in update(weekday) { $0.preferredStart = Self.minutes(date) } }),
                                displayedComponents: .hourAndMinute)
-                        .font(.system(.footnote))
+                        .font(ForgeFont.caption)
                         .fixedSize()
                     Spacer()
                     Toggle(String(localized: "Two sessions"), isOn: Binding(
                         get: { entry.allowsDouble }, set: { v in update(weekday) { $0.allowsDouble = v } }))
-                        .font(.system(.footnote))
+                        .font(ForgeFont.caption)
                         .fixedSize()
                 }
                 .foregroundStyle(ForgeColor.secondary)

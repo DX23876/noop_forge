@@ -51,7 +51,7 @@ struct StudioStrategyHero: View {
                                 .foregroundStyle(ForgeColor.text)
                             Spacer(minLength: 8)
                             Text(StudioGoalText.coverageWord(coverage))
-                                .font(.system(.footnote, weight: .semibold))
+                                .font(ForgeFont.overDate)
                                 .foregroundStyle(ForgeColor.secondary)
                         }
                         StudioMeterBar(value: coverage, tint: StudioGoalText.tint(goal).color)

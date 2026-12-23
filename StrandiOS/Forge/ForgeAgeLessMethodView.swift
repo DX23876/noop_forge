@@ -24,7 +24,7 @@ struct ForgeAgeLessMethodView: View {
                             Text(HealthspanSection.componentName(c)).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
                             Spacer()
                             Text(has ? (thin ? String(localized: "Partial") : String(localized: "Reading")) : String(localized: "Missing"))
-                                .font(.system(.footnote, weight: .semibold))
+                                .font(ForgeFont.overDate)
                                 .foregroundStyle(has ? (thin ? ForgeColor.effortInk : ForgeColor.chargeInk) : ForgeColor.secondary)
                                 .padding(.horizontal, 10).frame(minHeight: 28)
                                 .background(Capsule().fill((has ? (thin ? ForgeColor.effort : ForgeColor.charge) : ForgeColor.fill)
@@ -36,7 +36,7 @@ struct ForgeAgeLessMethodView: View {
                 Text("\(reading.count) of \(all.count) measures are reading. A missing one is left out, never guessed.")
                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("What it is not").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                    Text("What it is not").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.secondary)
                     bullet(String(localized: "Not a prediction about you. It compares your recent weeks with people of your age and sex."))
                     bullet(String(localized: "Not a diagnosis, and not a screen for anything. A good number does not rule anything out."))
                     bullet(String(localized: "Not blood work. Signals from the wrist cannot see your cholesterol, and this does not pretend to."))

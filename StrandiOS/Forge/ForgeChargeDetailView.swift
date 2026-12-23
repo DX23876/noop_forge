@@ -189,7 +189,7 @@ struct ForgeChargeDetailView: View {
                                                                ownCharge: display.carriedCaption == nil ? pct : nil) {
                         let t = ForgeToday.targetText(target, scale: UnitPrefs.currentEffortScale())
                         Text("Today's Effort target: \(t.low) to \(t.high).")
-                            .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.effortInk)
+                            .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.effortInk)
                             .legibleOnPhoto()
                             .padding(.top, 4)
                     }

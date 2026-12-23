@@ -202,7 +202,7 @@ struct ForgeHealthView: View {
                         .frame(width: 28)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Trends").font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                        Text("Trends").font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                         Text("Charge, Effort and Rest over months").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                             .lineLimit(2)
                     }
@@ -344,10 +344,10 @@ extension ForgeHealthView {
             if editingTiles {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
-                        Text("Edit Vitals").font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                        Text("Edit Vitals").font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                         Spacer()
                         Button { withAnimation(.snappy) { editingTiles = false } } label: {
-                            Text("Done").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.onAccent)
+                            Text("Done").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.onAccent)
                                 .padding(.horizontal, 16).frame(minHeight: 36)
                                 .background(Capsule().fill(ForgeColor.accent))
                                 .tapArea(4)
@@ -358,7 +358,7 @@ extension ForgeHealthView {
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Tiles per row").font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                        Text("Tiles per row").font(ForgeFont.overDate).foregroundStyle(ForgeColor.secondary)
                         Picker("Tiles per row", selection: Binding(get: { tileColumns }, set: { tileColumnsRaw = $0 })) {
                             ForEach(KeyMetricPrefs.columnChoices, id: \.self) { Text(verbatim: "\($0)").tag($0) }
                         }
@@ -377,7 +377,7 @@ extension ForgeHealthView {
             if editingTiles && current.count < ForgeVitalTileStore.maxTiles {
                 Button { tilePick = .add } label: {
                     Label("Add a tile", systemImage: "plus.circle.fill")
-                        .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.accent)
+                        .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.accent)
                         .frame(maxWidth: .infinity, minHeight: 52)
                         .background(ForgeCardSurface(radius: 22))
                 }
@@ -505,7 +505,7 @@ struct ForgeLiveReadingsRow: View {
                     .foregroundStyle(ForgeColor.food)
                     .frame(width: 24, height: 30)
                     .accessibilityHidden(true)
-                Text("Live readings").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Text("Live readings").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.right").font(.system(.caption, weight: .bold))
                     .foregroundStyle(ForgeColor.secondary).accessibilityHidden(true)

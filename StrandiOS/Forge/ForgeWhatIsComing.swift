@@ -26,7 +26,7 @@ struct ForgeWhatIsComingLine: View {
                             Text(WhatIsComing.title)
                             Image(systemName: "chevron.right").imageScale(.small).accessibilityHidden(true)
                         }
-                        .font(.system(.footnote, weight: .semibold))
+                        .font(ForgeFont.overDate)
                         .foregroundStyle(ForgeColor.accent)
                         // Under the words of the line above, past its symbol.
                         .padding(.leading, 28)
@@ -104,7 +104,7 @@ private struct ForgeWhatIsComingSheet: View {
                     .multilineTextAlignment(.trailing)
             }
         }
-        .font(.system(.subheadline, weight: .semibold))
+        .font(ForgeFont.rowLabel)
         .padding(.vertical, 12)
         .accessibilityElement(children: .combine)
     }

@@ -257,7 +257,7 @@ struct SleepTrendChart: View {
                 Text(weekly
                      ? String(localized: "Week of \(p.date.addingTimeInterval(-3.5 * Self.day).formatted(.dateTime.day().month(.abbreviated)))")
                      : p.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
-                    .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
             } else if let last = s.nightly.last {
                 Text(metric.format(last.value))
                     .font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(metric.tint)
@@ -379,7 +379,7 @@ struct SleepTrendChart: View {
     private func zoomButton(_ symbol: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button { withAnimation(.snappy) { action() } } label: {
             Image(systemName: symbol)
-                .font(.system(.subheadline, weight: .semibold))
+                .font(ForgeFont.rowLabel)
                 .foregroundStyle(ForgeColor.text)
                 .frame(width: 34, height: 34)
                 .background(Circle().fill(ForgeColor.fill))

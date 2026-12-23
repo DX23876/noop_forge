@@ -26,12 +26,12 @@ struct ForgeTileHeader: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: symbol)
-                .font(.system(.subheadline, weight: .semibold))
+                .font(ForgeFont.rowLabel)
                 .foregroundStyle(tint)
                 .frame(minWidth: 20)
                 .accessibilityHidden(true)
             Text(verbatim: title)
-                .font(.system(.subheadline, weight: .semibold))
+                .font(ForgeFont.rowLabel)
                 .foregroundStyle(ForgeColor.text)
                 .lineLimit(2)
             Spacer(minLength: 8)
@@ -43,7 +43,7 @@ struct ForgeTileHeader: View {
             }
             if chevron {
                 Image(systemName: "chevron.right")
-                    .font(.system(.footnote, weight: .semibold))
+                    .font(ForgeFont.overDate)
                     .foregroundStyle(ForgeColor.tertiary)
                     .accessibilityHidden(true)
             }
@@ -62,14 +62,16 @@ struct ForgeGlowRing<Center: View>: View {
 
     var body: some View {
         let share = min(max(fraction, 0), 1)
+        // The theme's ring style; the standard one (the five older profiles) draws as before.
+        let style = ThemeRingStyle.active
         ZStack {
-            Circle().stroke(tint.opacity(0.16), lineWidth: lineWidth)
+            Circle().stroke(style.track(tint.opacity(0.16)), lineWidth: style.lineWidth(lineWidth))
             if share > 0 {
                 Circle()
                     .trim(from: 0, to: share)
                     .stroke(AngularGradient(colors: [tint.opacity(0.65), tint], center: .center,
                                             startAngle: .degrees(0), endAngle: .degrees(360 * share)),
-                            style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                            style: style.stroke(lineWidth))
                     .rotationEffect(.degrees(-90))
                     .shadow(color: tint.opacity(ForgeGlow.opacity(scheme)), radius: ForgeGlow.radius)
             }
@@ -182,7 +184,7 @@ struct ForgeTileEmpty: View {
         HStack(spacing: 12) {
             if let symbol {
                 Image(systemName: symbol)
-                    .font(.system(.subheadline, weight: .semibold))
+                    .font(ForgeFont.rowLabel)
                     // In the measure's colour without a disc (calm-chrome round, 2026-12-14).
                     .foregroundStyle(tint)
                     .frame(width: 24, height: 36)
@@ -249,7 +251,7 @@ struct ForgeStateChip: View {
             content.lineLimit(1).fixedSize()
                 .background(Capsule().fill(tint.opacity(ForgeOpacity.wash)))
             content.fixedSize(horizontal: false, vertical: true)
-                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(tint.opacity(ForgeOpacity.wash)))
+                .background(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(tint.opacity(ForgeOpacity.wash)))
         }
     }
 

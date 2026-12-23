@@ -84,7 +84,7 @@ struct ForgeDayHeartWidget: View {
             Image(systemName: "heart.fill").font(.system(.subheadline, weight: .semibold))
                 .foregroundStyle(StrandPalette.metricRose)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Your day").font(.system(.subheadline, weight: .semibold))
+                Text("Your day").font(ForgeFont.rowLabel)
                     .foregroundStyle(ForgeColor.text)
                 if let window {
                     Text("\(Self.clock(window.lowerBound)) to now").font(ForgeFont.caption)
@@ -142,7 +142,7 @@ struct ForgeDayHeartWidget: View {
             Capsule().fill(LinearGradient(gradient: StressRamp.gradient, startPoint: .leading, endPoint: .trailing))
                 .frame(width: 22, height: 7)
                 .accessibilityHidden(true)
-            Text("Stress").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+            Text("Stress").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
             if let level = summary.stressNow {
                 Text("now \(Self.stressWord(level))").font(.subheadline)
                     .foregroundStyle(StressRamp.color(level))

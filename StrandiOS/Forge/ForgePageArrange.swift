@@ -129,7 +129,7 @@ struct ForgeArrangeBoard: View {
                     .accessibilityAction(named: Text("Move later")) { store.update { $0.moveLater(id) } }
             }
             if !store.layout.hiddenInOrder.isEmpty {
-                Text("Hidden").font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                Text("Hidden").font(ForgeFont.overDate).foregroundStyle(ForgeColor.secondary)
                     .padding(.top, NoopMetrics.space2)
                 ForEach(store.layout.hiddenInOrder, id: \.self) { id in row(id, hidden: true) }
             }

@@ -751,11 +751,11 @@ struct ForgeTodayView: View {
             Circle().fill(ForgeColor.text).frame(width: 10, height: 10)
                 .frame(width: Self.railLineWidth)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(dayTitle(date)).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Text(dayTitle(date)).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                 Text(date, format: Self.isNamedDay(date)
                     ? .dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale)
                     : .dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale))
-                    .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondaryOnPicture)
+                    .font(ForgeFont.body).foregroundStyle(ForgeColor.secondaryOnPicture)
             }
             .lineLimit(1).minimumScaleFactor(0.8)
             .legibleOnPhoto()
@@ -787,7 +787,7 @@ struct ForgeTodayView: View {
     private func railed<Content: View>(time: String?, tint: Color, @ViewBuilder content: () -> Content) -> some View {
         HStack(alignment: .top, spacing: 0) {
             Text(verbatim: time ?? "")
-                .font(.system(.footnote).monospacedDigit())
+                .font(ForgeFont.caption.monospacedDigit())
                 .foregroundStyle(ForgeColor.secondaryOnPicture)
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .frame(width: Self.railTimeWidth - 6, alignment: .trailing)
@@ -819,7 +819,7 @@ struct ForgeTodayView: View {
     private var nowMark: some View {
         HStack(alignment: .center, spacing: 0) {
             Text(Self.railTimeText(Date()))
-                .font(.system(.footnote, weight: .semibold).monospacedDigit())
+                .font(ForgeFont.overDate.monospacedDigit())
                 .foregroundStyle(ForgeColor.effortInk)
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .frame(width: Self.railTimeWidth - 6, alignment: .trailing)
@@ -1144,13 +1144,13 @@ struct ForgeTodayView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Label(coachLabel(entry, origin: origin), systemImage: "waveform.path.ecg")
-                    .font(.system(.footnote, weight: .semibold))
+                    .font(ForgeFont.overDate)
                     .foregroundStyle(ForgeColor.accent)
                     .lineLimit(1).minimumScaleFactor(0.8)
                 Spacer()
                 Button { whyEntry = entry } label: {
                     Image(systemName: "info.circle")
-                        .font(.system(.subheadline))
+                        .font(ForgeFont.body)
                         .foregroundStyle(ForgeColor.tertiary)
                         .frame(width: 32, height: 28)
                         // A 44 pt hit area around the same look (item 7).
@@ -1162,7 +1162,7 @@ struct ForgeTodayView: View {
                 .accessibilityLabel(Text("Why am I seeing this?"))
             }
             Text(entry.title)
-                .font(.system(.title3, weight: .bold))
+                .font(ForgeFont.section)
                 .foregroundStyle(ForgeColor.text)
                 .fixedSize(horizontal: false, vertical: true)
             if ForgeNoteBasis.isOutdated(stored: entry.basis, current: snapshot.basis) {
@@ -1170,7 +1170,7 @@ struct ForgeTodayView: View {
             }
             if askLessOften == entry.id, let kind = Self.noteKind(origin) {
                 HStack(spacing: 8) {
-                    Text("Hear notes like this less often?").font(.system(.subheadline, weight: .semibold))
+                    Text("Hear notes like this less often?").font(ForgeFont.rowLabel)
                         .foregroundStyle(ForgeColor.text)
                     Spacer(minLength: 4)
                     ForgeChip(title: String(localized: "Yes"), prominent: true) {
@@ -1199,7 +1199,7 @@ struct ForgeTodayView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if !opened {
                     Button("Read more") { withAnimation(.snappy) { _ = openedNotes.insert(entry.id) } }
-                        .font(.system(.subheadline, weight: .semibold))
+                        .font(ForgeFont.rowLabel)
                         .foregroundStyle(ForgeColor.accent)
                         .buttonStyle(.plain)
                         .frame(minHeight: 44, alignment: .leading)
@@ -1251,7 +1251,7 @@ struct ForgeTodayView: View {
                     CoachBriefStamp.invalidateForNewFigures()
                     Task { _ = await coach.startBriefIfNeeded() }
                 }
-                .font(.system(.footnote, weight: .semibold))
+                .font(ForgeFont.overDate)
                 .foregroundStyle(ForgeColor.accent)
                 .buttonStyle(.plain)
                 .frame(minHeight: 44)
@@ -1266,7 +1266,7 @@ struct ForgeTodayView: View {
         return HStack(spacing: 0) {
             Button { rate(entry, origin: origin, 1) } label: {
                 Image(systemName: rated > 0 ? "hand.thumbsup.fill" : "hand.thumbsup")
-                    .font(.system(.subheadline)).foregroundStyle(rated > 0 ? ForgeColor.accent : ForgeColor.tertiary)
+                    .font(ForgeFont.body).foregroundStyle(rated > 0 ? ForgeColor.accent : ForgeColor.tertiary)
                     .frame(width: 36, height: 36)
                     .frame(minWidth: NoopButtonMetrics.minHitTarget, minHeight: NoopButtonMetrics.minHitTarget)
                     .contentShape(Rectangle())
@@ -1277,7 +1277,7 @@ struct ForgeTodayView: View {
             .accessibilityLabel(Text("Helpful"))
             Button { rate(entry, origin: origin, -1) } label: {
                 Image(systemName: rated < 0 ? "hand.thumbsdown.fill" : "hand.thumbsdown")
-                    .font(.system(.subheadline)).foregroundStyle(rated < 0 ? ForgeColor.accent : ForgeColor.tertiary)
+                    .font(ForgeFont.body).foregroundStyle(rated < 0 ? ForgeColor.accent : ForgeColor.tertiary)
                     .frame(width: 36, height: 36)
                     .frame(minWidth: NoopButtonMetrics.minHitTarget, minHeight: NoopButtonMetrics.minHitTarget)
                     .contentShape(Rectangle())
@@ -1308,7 +1308,7 @@ struct ForgeTodayView: View {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(Array(entry.followUps.suffix(2).enumerated()), id: \.offset) { _, item in
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(item.question).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                        Text(item.question).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                         Text(Self.markdown(Self.firstSentences(item.answer, 2)))
                             .font(ForgeFont.body).foregroundStyle(ForgeColor.secondaryOnPicture)
                             .fixedSize(horizontal: false, vertical: true)
@@ -1318,7 +1318,7 @@ struct ForgeTodayView: View {
                     ProgressView().controlSize(.small)
                 } else {
                     Button { focusNote(entry); onCoach() } label: {
-                        Text("More in the chat").font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.accent)
+                        Text("More in the chat").font(ForgeFont.overDate).foregroundStyle(ForgeColor.accent)
                             .frame(minHeight: 36, alignment: .leading).tapArea(4)
                     }
                     .buttonStyle(.plain)
@@ -1580,7 +1580,7 @@ struct ForgeTodayView: View {
                 Text(TrainingGuidanceText.reason(advice)).lineLimit(2)
             }
         }
-        .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+        .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
         .fixedSize(horizontal: false, vertical: true)
         if advice.state == .done {
             Text(TrainingGuidanceText.doneLine).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
@@ -1673,7 +1673,7 @@ struct ForgeTodayView: View {
         // What to do leads, set apart; the reasons run on as one paragraph; the Effort range closes the card on a
         // line of its own, so it reads as the number to take away.
         VStack(alignment: .leading, spacing: 10) {
-            Text(m.headline).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+            Text(m.headline).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
             let paragraph = [m.detail, m.actionLine].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ")
             if !paragraph.isEmpty {
                 // Two lines on Today (owner, 2026-12-18); the whole message stands on the Momentum page.
@@ -1732,7 +1732,7 @@ struct ForgeTodayView: View {
             HStack(spacing: 12) {
                 TrendsChangeSummary.categoryMark("calendar.badge.plus", tint: ForgeColor.accent, size: 32)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(p.sport).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text(p.sport).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                     Text("A suggestion waits for your answer").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 }
                 Spacer(minLength: 0)
@@ -1880,7 +1880,7 @@ struct ForgeTodayView: View {
                         .background(Circle().fill(ForgeColor.fill))
                     VStack(alignment: .leading, spacing: 1) {
                         Text(Repository.sessionName(row, titles: repo.sessionTitles))
-                            .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                            .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                         Text(workoutDetail(row)).font(.system(.caption)).foregroundStyle(ForgeColor.secondaryOnPicture)
                     }
                     Spacer()
@@ -2021,7 +2021,7 @@ struct ForgeTodayView: View {
                     // Once the morning advice is given, the Today card says what the day is for; the night card
                     // then keeps only the way into it, so it can neither repeat nor contradict the advice.
                     if repo.trainingGuidance == nil {
-                        Text(line).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                        Text(line).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                     }
                     // The line leads somewhere: a calm breath on a low day, a session on a good one.
                     if [ChargeBand.depleted, .low].contains(ChargeBand.of(score: charge)) {
@@ -2065,8 +2065,8 @@ struct ForgeTodayView: View {
                     NavigationLink(value: ForgeRoute.workout(startTs: row.startTs, sport: row.sport)) {
                         HStack {
                             Text(Self.timeText(Date(timeIntervalSince1970: TimeInterval(row.startTs))))
-                                .font(.system(.subheadline).monospacedDigit()).foregroundStyle(ForgeColor.secondaryOnPicture)
-                            Text(workoutDetail(row)).font(.system(.subheadline)).foregroundStyle(ForgeColor.text)
+                                .font(ForgeFont.body.monospacedDigit()).foregroundStyle(ForgeColor.secondaryOnPicture)
+                            Text(workoutDetail(row)).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
                             Spacer()
                             Image(systemName: "chevron.right").font(.caption).foregroundStyle(ForgeColor.tertiary)
                         }
@@ -2089,7 +2089,7 @@ struct ForgeTodayView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Label("Your day", systemImage: "moon.stars.fill")
-                    .font(.system(.footnote, weight: .semibold))
+                    .font(ForgeFont.overDate)
                     .foregroundStyle(ForgeColor.secondary)
                 Spacer(minLength: 6)
             }
@@ -2223,7 +2223,7 @@ struct ForgeTodayView: View {
                     Text(title).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text).lineLimit(2)
                     Spacer(minLength: 6)
                     if let time {
-                        Text(time).font(.system(.footnote).monospacedDigit()).foregroundStyle(ForgeColor.secondaryOnPicture)
+                        Text(time).font(ForgeFont.caption.monospacedDigit()).foregroundStyle(ForgeColor.secondaryOnPicture)
                     }
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -2901,7 +2901,7 @@ struct ForgeFirstWeekLine: View {
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "calendar.badge.clock")
-                .font(.system(.footnote, weight: .semibold))
+                .font(ForgeFont.overDate)
                 .foregroundStyle(ForgeColor.accent)
                 .accessibilityHidden(true)
             Text(text)
@@ -2950,7 +2950,7 @@ private struct ForgeTourCard: View {
                     .padding(.vertical, -12)
             }
             Text(topic.title)
-                .font(.system(.headline))
+                .font(ForgeFont.cardTitle)
                 .foregroundStyle(ForgeColor.text)
             Text(topic.body)
                 .font(ForgeFont.caption)
@@ -3118,16 +3118,16 @@ private struct ForgeIllnessHintCard: View {
                         .foregroundStyle(ForgeColor.text)
                 }
                 ForEach(hint.signals, id: \.self) { line in
-                    Text(verbatim: line).font(.system(.subheadline)).foregroundStyle(ForgeColor.text)
+                    Text(verbatim: line).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Text(hint.note).font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                Text(hint.note).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack {
                     Text(hint.notDiagnosis).font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
                     Spacer(minLength: 8)
                     Button { doesntFit(today) } label: {
-                        Text(hint.doesntFit).font(.system(.subheadline, weight: .semibold))
+                        Text(hint.doesntFit).font(ForgeFont.rowLabel)
                             .frame(minHeight: NoopButtonMetrics.minHitTarget)
                             .contentShape(Rectangle())
                     }

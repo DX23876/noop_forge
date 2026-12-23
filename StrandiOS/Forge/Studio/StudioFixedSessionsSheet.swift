@@ -77,7 +77,7 @@ struct StudioFixedSessionsSheet: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(session.title).font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
                 Text(verbatim: StudioWeekdayText.name(session.weekday) + " · " + String(localized: "\(session.minutes) min"))
-                    .font(.system(.footnote)).foregroundStyle(ForgeColor.secondary)
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }
         }
         .accessibilityElement(children: .combine)

@@ -431,8 +431,8 @@ struct ForgeStageGraph: View {
         }
         .padding(.vertical, 8)
         .padding(.horizontal, 10)
-        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(ForgeColor.text.opacity(0.045)))
-        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+        .background(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(ForgeColor.text.opacity(0.045)))
+        .overlay(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous)
             .stroke(isSelected ? StrandPalette.hairlineStrong : Color.clear, lineWidth: 1.5))
         .contentShape(Rectangle())
         .onTapGesture {

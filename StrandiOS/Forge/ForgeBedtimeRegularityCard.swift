@@ -47,7 +47,7 @@ struct ForgeBedtimeRegularityCard: View {
                         .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Text("\(max(1, BedtimeRegularity.minimumNights - shown.nightsRecorded)) nights to go")
-                        .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.restInk)
+                        .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.restInk)
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -107,7 +107,7 @@ struct ForgeBedtimeRegularityCard: View {
         Rectangle().fill(ForgeColor.separator).frame(height: 0.5)
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Longest steady stretch").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Text("Longest steady stretch").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                 Text("In the last 30 nights. Steady means within half an hour of your usual.")
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -164,7 +164,7 @@ struct ForgeBedtimeWeekBars: View {
             HStack(spacing: 0) {
                 ForEach(week) { slotDay in
                     Text(slotDay.date.formatted(.dateTime.weekday(.narrow).locale(AppLanguage.activeLocale)))
-                        .font(.system(.caption2, weight: .medium))
+                        .font(ForgeFont.axis)
                         .foregroundStyle(ForgeColor.secondary)
                         .frame(maxWidth: .infinity)
                 }

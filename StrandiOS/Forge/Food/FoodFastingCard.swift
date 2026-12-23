@@ -123,7 +123,7 @@ struct FoodFastingCard: View {
 
     private var icon: some View {
         Image(systemName: "timer")
-            .font(.system(.subheadline, weight: .semibold))
+            .font(ForgeFont.rowLabel)
             .foregroundStyle(ForgeColor.nutritionInk)
             .frame(width: 34, height: 34)
             .background(Circle().fill(ForgeColor.nutritionAccent.opacity(0.35)))

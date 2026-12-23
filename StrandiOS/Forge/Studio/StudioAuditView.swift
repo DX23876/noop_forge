@@ -64,7 +64,7 @@ struct StudioAuditView: View {
             Spacer()
             VStack(spacing: 2) {
                 Text(String(localized: "Week \(week + 1) of \(plan.totalWeeks)"))
-                    .font(.system(.headline))
+                    .font(ForgeFont.cardTitle)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 if let phase = plan.phase(ofWeek: week)?.phase {

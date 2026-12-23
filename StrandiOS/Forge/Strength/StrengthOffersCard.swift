@@ -49,7 +49,7 @@ struct StrengthOffersCard: View {
                     }
                     .padding(.horizontal, 14).padding(.vertical, 10)
                     .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(ForgeColor.trainingAccent.opacity(0.12)))
+                    .background(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous).fill(ForgeColor.trainingAccent.opacity(0.12)))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -131,7 +131,7 @@ struct StrengthOffersCard: View {
             .accessibilityElement(children: .combine)
             Spacer(minLength: 8)
             Button("Take back", action: run)
-                .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.trainingAccent)
+                .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.trainingAccent)
                 .frame(minHeight: 44)
                 .accessibilityLabel(Text("Take back: \(title)"))
         }
