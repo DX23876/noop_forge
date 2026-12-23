@@ -8754,5 +8754,8 @@
   "Your file is not changed. NOOP removes its sets too and will not import this session again.": "Plik się nie zmienia. NOOP usunie też serie i nie zaimportuje ponownie tej sesji.",
   "Your file is not changed. NOOP will not import this session again.": "Plik się nie zmienia. NOOP nie zaimportuje ponownie tej sesji.",
   "Switch on the strap alarm": "Włącz alarm na opasce",
-  "Your strap will not buzz yet. On a WHOOP 5.0 or MG the strap alarm is still being tested, so it has to be switched on once. Keep a second alarm for anything you cannot miss.": "Twoja opaska jeszcze nie zawibruje. W WHOOP 5.0 i MG alarm na opasce jest wciąż testowany, dlatego trzeba go raz włączyć. Ustaw drugi budzik, jeśli czegoś nie możesz przegapić."
+  "Your strap will not buzz yet. On a WHOOP 5.0 or MG the strap alarm is still being tested, so it has to be switched on once. Keep a second alarm for anything you cannot miss.": "Twoja opaska jeszcze nie zawibruje. W WHOOP 5.0 i MG alarm na opasce jest wciąż testowany, dlatego trzeba go raz włączyć. Ustaw drugi budzik, jeśli czegoś nie możesz przegapić.",
+  "Your strap hardly records": "Twoja opaska prawie nic nie zapisuje",
+  "Your strap reported that it was not on your wrist. If you did wear it, clean the sensor, wear it a little tighter and charge the strap fully before tonight.": "Twoja opaska zgłosiła, że nie była na nadgarstku. Jeśli jednak ją nosisz, wyczyść czujnik, zapnij ją trochę ciaśniej i naładuj do pełna przed dzisiejszą nocą.",
+  "The strap has handed over last night, but it recorded almost nothing. Clean the sensor, wear it a little tighter and charge the strap fully before tonight.": "Opaska przekazała ostatnią noc, ale prawie nic nie zapisała. Wyczyść czujnik, zapnij ją trochę ciaśniej i naładuj do pełna przed dzisiejszą nocą."
 }

@@ -2971,14 +2971,13 @@ final class AppModel: ObservableObject {
         await checkPatternLetters()
         let window = await SleepWindowProvider.refresh(repo: repo)
         let now = Int(Date().timeIntervalSince1970)
-        guard let finding = await MissingNightRead.check(reader: repo.storeReader(store), now: now,
-                                                         wakeMinute: window.wakeMinute) else {
+        guard let found = await MissingNightRead.check(reader: repo.storeReader(store), now: now, window: window) else {
             // The night is there (or it is too early to tell): a message saying otherwise must not stay.
             AppMessageNotifier.withdraw(.nightMissing)
             AppMessageNotifier.withdraw(.notWorn)
             return
         }
-        let m = AppMessageText.message(for: finding, now: now)
+        let m = AppMessageText.message(for: found.finding, reason: found.reason, now: now)
         // A missing night and a strap left off are one fact told two ways; only the current one stays.
         AppMessageNotifier.withdraw(m.kind == .nightMissing ? .notWorn : .nightMissing)
         guard let words = AppMessageText.words(m.kind, numbers: m.numbers) else { return }

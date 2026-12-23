@@ -7649,5 +7649,8 @@
   "Your file is not changed. NOOP removes its sets too and will not import this session again.": "你的文件不会改变。NOOP 也会移除其中的组，并且不会再导入这次训练。",
   "Your file is not changed. NOOP will not import this session again.": "你的文件不会改变。NOOP 不会再导入这次训练。",
   "Switch on the strap alarm": "开启手环闹钟",
-  "Your strap will not buzz yet. On a WHOOP 5.0 or MG the strap alarm is still being tested, so it has to be switched on once. Keep a second alarm for anything you cannot miss.": "你的手环暂时不会振动。在 WHOOP 5.0 或 MG 上，手环闹钟仍在测试中，需要手动开启一次。重要的事情请再设一个闹钟。"
+  "Your strap will not buzz yet. On a WHOOP 5.0 or MG the strap alarm is still being tested, so it has to be switched on once. Keep a second alarm for anything you cannot miss.": "你的手环暂时不会振动。在 WHOOP 5.0 或 MG 上，手环闹钟仍在测试中，需要手动开启一次。重要的事情请再设一个闹钟。",
+  "Your strap hardly records": "你的手环几乎没有记录",
+  "Your strap reported that it was not on your wrist. If you did wear it, clean the sensor, wear it a little tighter and charge the strap fully before tonight.": "你的手环报告它不在手腕上。如果你确实戴着，请清洁传感器，戴紧一点，并在今晚之前充满电。",
+  "The strap has handed over last night, but it recorded almost nothing. Clean the sensor, wear it a little tighter and charge the strap fully before tonight.": "手环已传来昨晚的数据，但几乎没有记录。请清洁传感器，戴紧一点，并在今晚之前充满电。"
 }

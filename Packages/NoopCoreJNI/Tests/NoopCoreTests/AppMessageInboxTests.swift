@@ -33,6 +33,21 @@ final class AppMessageInboxTests: XCTestCase {
         XCTAssertFalse(AppMessageText.nightMissing().body.localizedCaseInsensitiveContains("whoop"))
     }
 
+    func testAMissingNightSaysWhyWhenTheStrapsDataShowsIt() {
+        let off = AppMessageText.message(for: .nightMissing, reason: .offWrist, now: now)
+        XCTAssertEqual(off.numbers, ["reason": 1])
+        let thin = AppMessageText.message(for: .notWorn(lastNightEnd: 500, nights: 2), reason: .hardlyRecorded, now: now)
+        XCTAssertEqual(thin.numbers["reason"], 2)
+        XCTAssertEqual(thin.id, AppMessageText.message(for: .notWorn(lastNightEnd: 500, nights: 2), now: now).id)
+        // The page rebuilds the words from the stored figures, so the reason must survive that way.
+        let plain = AppMessageText.words(.nightMissing, numbers: [:])
+        let offWords = AppMessageText.words(off.kind, numbers: off.numbers)
+        XCTAssertEqual(offWords?.title, plain?.title)
+        XCTAssertNotEqual(offWords?.body, plain?.body)
+        XCTAssertNotEqual(AppMessageText.words(thin.kind, numbers: thin.numbers)?.title,
+                          AppMessageText.words(.notWorn, numbers: ["nights": 2])?.title)
+    }
+
     func testABodySignalIsOneMessageADayWithItsFiguresAndTheHeadsUpIsUrgent() {
         let rhr = AppMessageText.message(for: .restingHRUp(nights: 3, bpm: 6), now: now)
         XCTAssertEqual(rhr.kind, .restingHRUp)

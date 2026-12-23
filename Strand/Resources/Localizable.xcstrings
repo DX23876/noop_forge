@@ -929,6 +929,64 @@
         }
       }
     },
+    "The strap has handed over last night, but it recorded almost nothing. Clean the sensor, wear it a little tighter and charge the strap fully before tonight." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Strap hat die letzte Nacht übergeben, aber fast nichts aufgezeichnet. Reinige den Sensor, trag ihn etwas enger und lade den Strap vor heute Nacht voll auf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pulsera ya entregó la última noche, pero no registró casi nada. Limpia el sensor, ajústala un poco más y cárgala por completo antes de esta noche."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet a transmis la nuit dernière, mais n’a presque rien enregistré. Nettoie le capteur, serre-le un peu plus et recharge-le complètement avant ce soir."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia ha consegnato l’ultima notte, ma non ha registrato quasi nulla. Pulisci il sensore, stringila un po’ di più e caricala del tutto prima di stanotte."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opaska przekazała ostatnią noc, ale prawie nic nie zapisała. Wyczyść czujnik, zapnij ją trochę ciaśniej i naładuj do pełna przed dzisiejszą nocą."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira entregou a última noite, mas quase não registou nada. Limpa o sensor, aperta-a um pouco mais e carrega-a por completo antes desta noite."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет передал прошлую ночь, но почти ничего не записал. Протрите датчик, затяните браслет чуть плотнее и полностью зарядите его до ночи."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环已传来昨晚的数据，但几乎没有记录。请清洁传感器，戴紧一点，并在今晚之前充满电。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環已傳來昨晚的資料，但幾乎沒有記錄。請清潔感測器，戴緊一點，並在今晚之前充滿電。"
+          }
+        }
+      }
+    },
     "Your file is not changed. NOOP removes its sets too and will not import this session again." : {
       "localizations" : {
         "de" : {
@@ -1041,6 +1099,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的檔案不會改變。NOOP 不會再匯入這次訓練。"
+          }
+        }
+      }
+    },
+    "Your strap hardly records" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap zeichnet kaum auf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pulsera apenas registra datos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton bracelet n’enregistre presque rien"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua fascia registra pochissimo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja opaska prawie nic nie zapisuje"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua pulseira quase não regista"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш браслет почти ничего не записывает"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手环几乎没有记录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手環幾乎沒有記錄"
           }
         }
       }
@@ -2641,6 +2757,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 目前還不能與 NOOP 一起使用。"
+          }
+        }
+      }
+    },
+    "Your strap reported that it was not on your wrist. If you did wear it, clean the sensor, wear it a little tighter and charge the strap fully before tonight." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap hat gemeldet, dass er nicht am Handgelenk war. Falls du ihn doch getragen hast, reinige den Sensor, trag ihn etwas enger und lade den Strap vor heute Nacht voll auf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pulsera indicó que no estaba en tu muñeca. Si la llevabas puesta, limpia el sensor, ajústala un poco más y cárgala por completo antes de esta noche."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton bracelet a signalé qu’il n’était pas à ton poignet. Si tu le portais, nettoie le capteur, serre-le un peu plus et recharge-le complètement avant ce soir."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua fascia ha segnalato di non essere al polso. Se la indossavi, pulisci il sensore, stringila un po’ di più e caricala del tutto prima di stanotte."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja opaska zgłosiła, że nie była na nadgarstku. Jeśli jednak ją nosisz, wyczyść czujnik, zapnij ją trochę ciaśniej i naładuj do pełna przed dzisiejszą nocą."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua pulseira indicou que não estava no pulso. Se a usaste, limpa o sensor, aperta-a um pouco mais e carrega-a por completo antes desta noite."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет сообщил, что он не был на запястье. Если вы его носили, протрите датчик, затяните браслет чуть плотнее и полностью зарядите его до ночи."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手环报告它不在手腕上。如果你确实戴着，请清洁传感器，戴紧一点，并在今晚之前充满电。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手環回報它不在手腕上。如果你確實戴著，請清潔感測器，戴緊一點，並在今晚之前充滿電。"
           }
         }
       }

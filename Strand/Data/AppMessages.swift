@@ -483,9 +483,9 @@ enum AppMessageText {
         case .batteryBedtime: return batteryBedtime(leftLabel: hours("left"), neededLabel: hours("needed"))
         case .batteryStale: return batteryStale(pct: int("pct"), ageLabel: ageLabel(int("ageSeconds")))
         case .batteryFull: return batteryFull()
-        case .nightMissing: return nightMissing()
+        case .nightMissing: return nightMissing(reason: MissingNightRule.Reason(rawValue: int(reasonKey)))
         case .strapLocked: return strapLocked()
-        case .notWorn: return notWorn(nights: int("nights"))
+        case .notWorn: return notWorn(nights: int("nights"), reason: MissingNightRule.Reason(rawValue: int(reasonKey)))
         case .restingHRUp: return restingHRUp(nights: int("nights"), bpm: int("bpm"))
         case .skinTempUp: return skinTempUp()
         case .sleepDebt: return sleepDebt(debtLabel: clock(numbers["debtMin"] ?? 0))
@@ -508,26 +508,48 @@ enum AppMessageText {
     }
 
     /// Two hours past the usual wake time and no night has arrived (`MissingNightRule`).
-    static func nightMissing() -> Words {
-        Words(title: String(localized: "Last night is missing"),
+    static func nightMissing(reason: MissingNightRule.Reason? = nil) -> Words {
+        if let reason { return Words(title: String(localized: "Last night is missing"), body: reasonBody(reason)) }
+        return Words(title: String(localized: "Last night is missing"),
               body: String(localized: "No sleep has reached NOOP since you woke. If you wore the strap, keep it near the phone and open NOOP so it can catch up."))
     }
 
     /// Several nights in a row without a recording.
-    static func notWorn(nights: Int) -> Words {
-        Words(title: String(localized: "Strap not worn?"),
+    static func notWorn(nights: Int, reason: MissingNightRule.Reason? = nil) -> Words {
+        switch reason {
+        case .offWrist: return Words(title: String(localized: "Strap not worn?"), body: reasonBody(.offWrist))
+        case .hardlyRecorded:
+            return Words(title: String(localized: "Your strap hardly records"), body: reasonBody(.hardlyRecorded))
+        case nil: break
+        }
+        return Words(title: String(localized: "Strap not worn?"),
               body: String(localized: "Nights without a recording: \(nights). Wear the strap tonight and NOOP picks up from there."))
+    }
+
+    /// The figure a missing night's reason is stored under (`MissingNightRule.Reason`); absent when it is not known.
+    static let reasonKey = "reason"
+
+    /// What the strap's own data says about the night, and what is worth trying before the next one.
+    private static func reasonBody(_ reason: MissingNightRule.Reason) -> String {
+        switch reason {
+        case .offWrist:
+            return String(localized: "Your strap reported that it was not on your wrist. If you did wear it, clean the sensor, wear it a little tighter and charge the strap fully before tonight.")
+        case .hardlyRecorded:
+            return String(localized: "The strap has handed over last night, but it recorded almost nothing. Clean the sensor, wear it a little tighter and charge the strap fully before tonight.")
+        }
     }
 
     /// The finding as a message: its kind, figures and episode id (one per day for a missing night, one per gap for a
     /// strap left off).
-    static func message(for finding: MissingNightRule.Finding, now: Int) -> (kind: AppMessageKind, id: String, numbers: [String: Double]) {
+    static func message(for finding: MissingNightRule.Finding, reason: MissingNightRule.Reason? = nil,
+                        now: Int) -> (kind: AppMessageKind, id: String, numbers: [String: Double]) {
+        let why = reason.map { [reasonKey: Double($0.rawValue)] } ?? [:]
         switch finding {
         case .nightMissing:
-            return (.nightMissing, AppMessageInbox.dayID(.nightMissing, now: now), [:])
+            return (.nightMissing, AppMessageInbox.dayID(.nightMissing, now: now), why)
         case .notWorn(let lastNightEnd, let nights):
             return (.notWorn, "\(AppMessageKind.notWorn.rawValue):\(lastNightEnd)",
-                    ["nights": Double(nights), "lastNightEnd": Double(lastNightEnd)])
+                    ["nights": Double(nights), "lastNightEnd": Double(lastNightEnd)].merging(why) { a, _ in a })
         }
     }
 

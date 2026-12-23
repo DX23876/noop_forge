@@ -42,11 +42,10 @@ enum CoreRhythm {
             // its kind, episode id and figures; `kind` null when nothing is missing.
             struct Wire: Encodable { let kind: String?; let id: String?; let numbers: [String: Double] }
             let at = now()
-            guard let finding = await MissingNightRead.check(reader: reader, now: at,
-                                                             wakeMinute: await window().wakeMinute) else {
+            guard let found = await MissingNightRead.check(reader: reader, now: at, window: await window()) else {
                 return CoreRead.json(Wire(kind: nil, id: nil, numbers: [:]))
             }
-            let m = AppMessageText.message(for: finding, now: at)
+            let m = AppMessageText.message(for: found.finding, reason: found.reason, now: at)
             return CoreRead.json(Wire(kind: m.kind.rawValue, id: m.id, numbers: m.numbers))
         case "messages.sleepDebtCheck":
             // Whether sleep debt is growing (`SleepDebtRead`, messages page plan B3), as the message to raise (`kind`

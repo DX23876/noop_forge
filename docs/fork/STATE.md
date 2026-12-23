@@ -35,6 +35,10 @@ Last updated: 2026-12-23 night (big round on `feature/forge-next`, everything go
   `removableImportSources`, both lanes at once), and Android sets the strap alarm again when it has rung (the callback
   only posted a notification). The 5.0/MG alarm opt-in now sits on the Alarms page. Neither alarm change was tried on a
   strap, and the reporter's strap and phone are not known yet.
+- Third Discord report of 2026-12-23, two nights missing on a WHOOP 4.0: its log shows the strap handing over almost no
+  readings and reporting off-wrist from 21 December 14:09, about 13 hours before the testing build was installed. No sign
+  of the app dropping records. A missing night now names its reason (`MissingNightRule.Reason`: off the wrist, or handed
+  over nearly empty) and says nothing while the night may still be on the strap. The message is unchanged otherwise.
 - Goals on Android's Today: cards reading at the same moment lost to each other (`CoreGoalState.change` now tries again on
   the newer image). The test fails without the change; the card and Nutrition were seen on new photos.
 - Checked at ea9db7cec and f041f2b61: all seven core packages (9,886 tests at the former, NoopCoreJNI again at the
