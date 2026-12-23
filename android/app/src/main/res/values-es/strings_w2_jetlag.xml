@@ -16,7 +16,7 @@
     </plurals>
     <string name="w2_jetlag_hm_ahead">%1$d h %2$d min por delante</string>
     <string name="w2_jetlag_hm_behind">%1$d h %2$d min por detrás</string>
-    <string name="w2_jetlag_card_day">Día %1$d de %2$d: %3$s respecto a casa.</string>
+    <string name="w2_jetlag_card_day">Día %1$d de %2$d: %3$s respecto a antes.</string>
     <string name="w2_jetlag_card_today">Hoy: luz del día de %1$s a %2$s, luz tenue de %3$s a %4$s, a la cama hacia las %5$s.</string>
     <string name="w2_jetlag_see_plan">Ver el plan</string>
     <string name="w2_jetlag_not_this_trip">No para este viaje</string>
@@ -27,9 +27,9 @@
     <string name="w2_jetlag_day_of">Día %1$d de %2$d de tu plan</string>
     <string name="w2_jetlag_starts">Empieza el %1$s, %2$d días</string>
     <string name="w2_jetlag_ended">Este plan ha terminado. Tu reloj biológico ya debería estar en la hora local.</string>
-    <string name="w2_jetlag_pace">Tu reloj biológico se mueve cerca de una hora al día. Este plan lleva tu sueño de la hora de casa a la hora local en %1$d días.</string>
+    <string name="w2_jetlag_pace">Tu reloj biológico se mueve cerca de una hora al día. Este plan lleva tu sueño de la hora anterior a la hora local en %1$d días.</string>
     <string name="w2_jetlag_basis_standard">Parte de una noche estándar, de %1$s a %2$s, porque el strap aún no ha visto suficientes noches tuyas.</string>
-    <string name="w2_jetlag_basis_nights">Parte de tu sueño habitual en casa, de %1$s a %2$s, según tus últimas %3$d noches.</string>
+    <string name="w2_jetlag_basis_nights">Parte de tu sueño habitual antes del viaje, de %1$s a %2$s, según tus últimas %3$d noches.</string>
     <string name="w2_jetlag_guidance">Orientación general basada en la investigación sobre el reloj biológico, la luz y el horario de sueño, no una medición de tu reloj biológico. Las horas son la hora local del lugar al que vas.</string>
     <string name="w2_jetlag_day">Día %1$d</string>
     <string name="w2_jetlag_today">Hoy</string>
@@ -37,7 +37,7 @@
     <string name="w2_jetlag_dim">Mantén la luz tenue de %1$s a %2$s</string>
     <string name="w2_jetlag_bed">A la cama hacia las %1$s, levantarte hacia las %2$s</string>
     <string name="w2_jetlag_coffee">Si tomas café, el último antes de las %1$s</string>
-    <string name="w2_jetlag_no_plan_needed">A menos de una hora de diferencia: tu reloj biológico se adapta en un día, no hace falta plan.</string>
+    <string name="w2_jetlag_no_plan_needed">Tu reloj biológico se desvía menos de una hora y se adapta en un día, no hace falta plan.</string>
     <string name="w2_jetlag_plan_different">Planificar otro viaje</string>
     <string name="w2_jetlag_decline">No ofrecerlo para este viaje</string>
     <string name="w2_jetlag_decline_sub">Sin tarjeta en Hoy y sin notificación</string>

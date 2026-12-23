@@ -16,7 +16,7 @@
     </plurals>
     <string name="w2_jetlag_hm_ahead">%1$d h %2$d min avanti</string>
     <string name="w2_jetlag_hm_behind">%1$d h %2$d min indietro</string>
-    <string name="w2_jetlag_card_day">Giorno %1$d di %2$d: %3$s rispetto a casa.</string>
+    <string name="w2_jetlag_card_day">Giorno %1$d di %2$d: %3$s rispetto a prima.</string>
     <string name="w2_jetlag_card_today">Oggi: luce del giorno da %1$s a %2$s, luce bassa da %3$s a %4$s, a letto verso le %5$s.</string>
     <string name="w2_jetlag_see_plan">Vedi il piano</string>
     <string name="w2_jetlag_not_this_trip">Non per questo viaggio</string>
@@ -27,9 +27,9 @@
     <string name="w2_jetlag_day_of">Giorno %1$d di %2$d del tuo piano</string>
     <string name="w2_jetlag_starts">Inizia il %1$s, %2$d giorni</string>
     <string name="w2_jetlag_ended">Questo piano è finito. Il tuo orologio biologico dovrebbe ormai essere sull\'ora locale.</string>
-    <string name="w2_jetlag_pace">Il tuo orologio biologico si sposta di circa un\'ora al giorno. Questo piano sposta il tuo sonno dall\'ora di casa all\'ora locale in %1$d giorni.</string>
+    <string name="w2_jetlag_pace">Il tuo orologio biologico si sposta di circa un\'ora al giorno. Questo piano sposta il tuo sonno dall\'ora di prima all\'ora locale in %1$d giorni.</string>
     <string name="w2_jetlag_basis_standard">Parte da una notte standard, da %1$s a %2$s, perché la fascia non ha ancora visto abbastanza delle tue notti.</string>
-    <string name="w2_jetlag_basis_nights">Parte dal tuo sonno abituale a casa, da %1$s a %2$s, ricavato dalle tue ultime %3$d notti.</string>
+    <string name="w2_jetlag_basis_nights">Parte dal tuo sonno abituale prima del viaggio, da %1$s a %2$s, ricavato dalle tue ultime %3$d notti.</string>
     <string name="w2_jetlag_guidance">Indicazioni generali tratte dalla ricerca sull\'orologio biologico, sulla luce e sugli orari del sonno, non una misura del tuo orologio biologico. Gli orari sono l\'ora locale di dove vai.</string>
     <string name="w2_jetlag_day">Giorno %1$d</string>
     <string name="w2_jetlag_today">Oggi</string>
@@ -37,7 +37,7 @@
     <string name="w2_jetlag_dim">Tieni la luce bassa da %1$s a %2$s</string>
     <string name="w2_jetlag_bed">A letto verso le %1$s, sveglia verso le %2$s</string>
     <string name="w2_jetlag_coffee">Se bevi caffè, l\'ultimo entro le %1$s</string>
-    <string name="w2_jetlag_no_plan_needed">Meno di un\'ora di differenza: il tuo orologio biologico si adegua in un giorno, nessun piano necessario.</string>
+    <string name="w2_jetlag_no_plan_needed">Il tuo orologio biologico è sfasato di meno di un\'ora e si adegua in un giorno, nessun piano necessario.</string>
     <string name="w2_jetlag_plan_different">Pianifica un altro viaggio</string>
     <string name="w2_jetlag_decline">Non proporlo per questo viaggio</string>
     <string name="w2_jetlag_decline_sub">Nessuna scheda in Oggi e nessuna notifica</string>

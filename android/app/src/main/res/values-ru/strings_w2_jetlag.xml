@@ -18,7 +18,7 @@
     </plurals>
     <string name="w2_jetlag_hm_ahead">на %1$d ч %2$d мин вперёд</string>
     <string name="w2_jetlag_hm_behind">на %1$d ч %2$d мин назад</string>
-    <string name="w2_jetlag_card_day">День %1$d из %2$d: %3$s относительно дома.</string>
+    <string name="w2_jetlag_card_day">День %1$d из %2$d: %3$s относительно прежнего времени.</string>
     <string name="w2_jetlag_card_today">Сегодня: дневной свет с %1$s до %2$s, приглушённый свет с %3$s до %4$s, сон около %5$s.</string>
     <string name="w2_jetlag_see_plan">Смотреть план</string>
     <string name="w2_jetlag_not_this_trip">Не для этой поездки</string>
@@ -29,9 +29,9 @@
     <string name="w2_jetlag_day_of">День %1$d из %2$d вашего плана</string>
     <string name="w2_jetlag_starts">Начало %1$s, дней: %2$d</string>
     <string name="w2_jetlag_ended">Этот план завершён. Ваши биологические часы уже должны идти по местному времени.</string>
-    <string name="w2_jetlag_pace">Биологические часы сдвигаются примерно на час в день. Этот план переводит ваш сон с домашнего времени на местное за дни: %1$d.</string>
+    <string name="w2_jetlag_pace">Биологические часы сдвигаются примерно на час в день. Этот план переводит ваш сон с прежнего времени на местное за дни: %1$d.</string>
     <string name="w2_jetlag_basis_standard">Он начинается со стандартной ночи, с %1$s до %2$s, потому что браслет пока видел слишком мало ваших ночей.</string>
-    <string name="w2_jetlag_basis_nights">Он начинается с вашего обычного сна дома, с %1$s до %2$s, по последним ночам: %3$d.</string>
+    <string name="w2_jetlag_basis_nights">Он начинается с вашего обычного сна до поездки, с %1$s до %2$s, по последним ночам: %3$d.</string>
     <string name="w2_jetlag_guidance">Общие рекомендации из исследований биологических часов о времени света и сна, а не измерение ваших часов. Время указано местное, там, куда вы едете.</string>
     <string name="w2_jetlag_day">День %1$d</string>
     <string name="w2_jetlag_today">Сегодня</string>
@@ -39,7 +39,7 @@
     <string name="w2_jetlag_dim">Приглушите свет с %1$s до %2$s</string>
     <string name="w2_jetlag_bed">Сон около %1$s, подъём около %2$s</string>
     <string name="w2_jetlag_coffee">Если пьёте кофе, последнюю чашку выпейте до %1$s</string>
-    <string name="w2_jetlag_no_plan_needed">Разница меньше часа: биологические часы подстроятся за сутки, план не нужен.</string>
+    <string name="w2_jetlag_no_plan_needed">Биологические часы расходятся меньше чем на час и подстроятся за сутки, план не нужен.</string>
     <string name="w2_jetlag_plan_different">Запланировать другую поездку</string>
     <string name="w2_jetlag_decline">Не предлагать для этой поездки</string>
     <string name="w2_jetlag_decline_sub">Без карточки в «Сегодня» и без уведомления</string>

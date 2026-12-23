@@ -83,7 +83,7 @@ enum JetLagText {
         if usual.nights == 0 {
             return String(localized: "It starts from a standard night, \(clock(usual.bedMinute)) to \(clock(usual.wakeMinute)), because the strap has not seen enough of your nights yet.")
         }
-        return String(localized: "It starts from your usual sleep at home, \(clock(usual.bedMinute)) to \(clock(usual.wakeMinute)), read from your last \(usual.nights) nights.")
+        return String(localized: "It starts from your usual sleep before the trip, \(clock(usual.bedMinute)) to \(clock(usual.wakeMinute)), read from your last \(usual.nights) nights.")
     }
 
     static var guidance: String {
@@ -91,7 +91,7 @@ enum JetLagText {
     }
 
     static func pace(days: Int) -> String {
-        String(localized: "Your body clock moves about an hour a day. This plan moves your sleep from home time to local time over \(days) days.")
+        String(localized: "Your body clock moves about an hour a day. This plan moves your sleep from your old time to local time over \(days) days.")
     }
 }
 
@@ -115,7 +115,7 @@ struct ForgeJetLagCard: View {
                         Text("Time zone change").font(.system(.headline, design: .rounded, weight: .medium))
                             .foregroundStyle(ForgeColor.text)
                     }
-                    Text("Day \(card.day.index) of \(card.totalDays): \(JetLagText.shift(card.plan.shiftMinutes)) of home.")
+                    Text("Day \(card.day.index) of \(card.totalDays): \(JetLagText.shift(card.plan.shiftMinutes)) compared with before.")
                         .font(.system(.subheadline)).foregroundStyle(ForgeColor.text)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(JetLagText.todayLine(card.day)).font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
@@ -208,7 +208,7 @@ struct ForgeJetLagView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(JetLagText.shift(trip.shiftMinutes).capitalizedFirst)
                             .font(ForgeFont.rounded(30, .semibold)).foregroundStyle(ForgeColor.text)
-                        Text("Less than an hour apart: your body clock follows within a day, no plan needed.")
+                        Text("Your body clock is off by less than an hour and follows within a day, no plan needed.")
                             .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }

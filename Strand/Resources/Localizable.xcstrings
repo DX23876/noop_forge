@@ -876505,66 +876505,66 @@
         }
       }
     },
-    "Day %lld of %lld: %@ of home." : {
+    "Day %lld of %lld: %@ compared with before." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Day %lld of %lld: %@ compared with home."
+            "value" : "Day %lld of %lld: %@ compared with before."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tag %lld von %lld: %@ als zu Hause."
+            "value" : "Tag %lld von %lld: %@ als vorher."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Día %lld de %lld: %@ respecto a casa."
+            "value" : "Día %lld de %lld: %@ respecto a antes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jour %lld sur %lld : %@ par rapport à chez toi."
+            "value" : "Jour %lld sur %lld : %@ par rapport à avant."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dia %lld de %lld: %@ de casa."
+            "value" : "Dia %lld de %lld: %@ em relação a antes."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dzień %lld z %lld: %@ względem domu."
+            "value" : "Dzień %lld z %lld: %@ względem poprzedniej strefy."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Giorno %lld di %lld: %@ rispetto a casa."
+            "value" : "Giorno %lld di %lld: %@ rispetto a prima."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "День %lld из %lld: %@ относительно дома."
+            "value" : "День %lld из %lld: %@ относительно прежнего времени."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "第 %lld 天，共 %lld 天：比家乡时间%@。"
+            "value" : "第 %lld 天，共 %lld 天：比之前的时间%@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "第 %lld 天，共 %lld 天：比家鄉時間%@。"
+            "value" : "第 %lld 天，共 %lld 天：比之前的時間%@。"
           }
         }
       }
@@ -879333,7 +879333,7 @@
         }
       }
     },
-    "It starts from your usual sleep at home, %@ to %@, read from your last %lld nights." : {
+    "It starts from your usual sleep before the trip, %@ to %@, read from your last %lld nights." : {
       "localizations" : {
         "de" : {
           "variations" : {
@@ -879341,13 +879341,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Er geht von deinem üblichen Schlaf zu Hause aus, %@ bis %@, abgelesen aus deiner letzten %lld Nacht."
+                  "value" : "Er geht von deinem üblichen Schlaf vor der Reise aus, %@ bis %@, abgelesen aus deiner letzten %lld Nacht."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Er geht von deinem üblichen Schlaf zu Hause aus, %@ bis %@, abgelesen aus deinen letzten %lld Nächten."
+                  "value" : "Er geht von deinem üblichen Schlaf vor der Reise aus, %@ bis %@, abgelesen aus deinen letzten %lld Nächten."
                 }
               }
             }
@@ -879359,13 +879359,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "It starts from your usual sleep at home, %@ to %@, read from your last %lld night."
+                  "value" : "It starts from your usual sleep before the trip, %@ to %@, read from your last %lld night."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "It starts from your usual sleep at home, %@ to %@, read from your last %lld nights."
+                  "value" : "It starts from your usual sleep before the trip, %@ to %@, read from your last %lld nights."
                 }
               }
             }
@@ -879377,13 +879377,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Parte de tu sueño habitual en casa, de %@ a %@, según tu última %lld noche."
+                  "value" : "Parte de tu sueño habitual antes del viaje, de %@ a %@, según tu última %lld noche."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Parte de tu sueño habitual en casa, de %@ a %@, según tus últimas %lld noches."
+                  "value" : "Parte de tu sueño habitual antes del viaje, de %@ a %@, según tus últimas %lld noches."
                 }
               }
             }
@@ -879395,13 +879395,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Il part de ton sommeil habituel à la maison, de %@ à %@, d'après ta %lld dernière nuit."
+                  "value" : "Il part de ton sommeil habituel avant le voyage, de %@ à %@, d'après ta %lld dernière nuit."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Il part de ton sommeil habituel à la maison, de %@ à %@, d'après tes %lld dernières nuits."
+                  "value" : "Il part de ton sommeil habituel avant le voyage, de %@ à %@, d'après tes %lld dernières nuits."
                 }
               }
             }
@@ -879413,13 +879413,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Parte dal tuo sonno abituale a casa, da %@ a %@, ricavato dalle tua ultima %lld notte."
+                  "value" : "Parte dal tuo sonno abituale prima del viaggio, da %@ a %@, ricavato dalle tua ultima %lld notte."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Parte dal tuo sonno abituale a casa, da %@ a %@, ricavato dalle tue ultime %lld notti."
+                  "value" : "Parte dal tuo sonno abituale prima del viaggio, da %@ a %@, ricavato dalle tue ultime %lld notti."
                 }
               }
             }
@@ -879431,25 +879431,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Plan zaczyna od Twojego zwykłego snu w domu, od %@ do %@, na podstawie ostatniej %lld nocy."
+                  "value" : "Plan zaczyna od Twojego zwykłego snu przed podróżą, od %@ do %@, na podstawie ostatniej %lld nocy."
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Plan zaczyna od Twojego zwykłego snu w domu, od %@ do %@, na podstawie ostatnich %lld nocy."
+                  "value" : "Plan zaczyna od Twojego zwykłego snu przed podróżą, od %@ do %@, na podstawie ostatnich %lld nocy."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Plan zaczyna od Twojego zwykłego snu w domu, od %@ do %@, na podstawie ostatnich %lld nocy."
+                  "value" : "Plan zaczyna od Twojego zwykłego snu przed podróżą, od %@ do %@, na podstawie ostatnich %lld nocy."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Plan zaczyna od Twojego zwykłego snu w domu, od %@ do %@, na podstawie ostatnich nocy: %lld."
+                  "value" : "Plan zaczyna od Twojego zwykłego snu przed podróżą, od %@ do %@, na podstawie ostatnich nocy: %lld."
                 }
               }
             }
@@ -879461,13 +879461,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Parte do teu sono habitual em casa, das %@ às %@, lido da tua última %lld noite."
+                  "value" : "Parte do teu sono habitual antes da viagem, das %@ às %@, lido da tua última %lld noite."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Parte do teu sono habitual em casa, das %@ às %@, lido das tuas últimas %lld noites."
+                  "value" : "Parte do teu sono habitual antes da viagem, das %@ às %@, lido das tuas últimas %lld noites."
                 }
               }
             }
@@ -879479,25 +879479,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Он начинается с вашего обычного сна дома, с %@ до %@, по последней %lld ночи."
+                  "value" : "Он начинается с вашего обычного сна до поездки, с %@ до %@, по последней %lld ночи."
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Он начинается с вашего обычного сна дома, с %@ до %@, по последним %lld ночам."
+                  "value" : "Он начинается с вашего обычного сна до поездки, с %@ до %@, по последним %lld ночам."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Он начинается с вашего обычного сна дома, с %@ до %@, по последним %lld ночам."
+                  "value" : "Он начинается с вашего обычного сна до поездки, с %@ до %@, по последним %lld ночам."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Он начинается с вашего обычного сна дома, с %@ до %@, по последним ночам: %lld."
+                  "value" : "Он начинается с вашего обычного сна до поездки, с %@ до %@, по последним ночам: %lld."
                 }
               }
             }
@@ -879509,7 +879509,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "计划以你在家的日常睡眠（%@ 至 %@）为起点，依据你最近 %lld 个夜晚得出。"
+                  "value" : "计划以你出行前的日常睡眠（%@ 至 %@）为起点，依据你最近 %lld 个夜晚得出。"
                 }
               }
             }
@@ -879521,7 +879521,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "計畫以你在家的日常睡眠（%@ 至 %@）為起點，依據你最近 %lld 個夜晚得出。"
+                  "value" : "計畫以你出行前的日常睡眠（%@ 至 %@）為起點，依據你最近 %lld 個夜晚得出。"
                 }
               }
             }
@@ -880301,66 +880301,66 @@
         }
       }
     },
-    "Less than an hour apart: your body clock follows within a day, no plan needed." : {
+    "Your body clock is off by less than an hour and follows within a day, no plan needed." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Less than an hour apart: your body clock follows within a day, no plan needed."
+            "value" : "Your body clock is off by less than an hour and follows within a day, no plan needed."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weniger als eine Stunde Unterschied: Deine innere Uhr folgt innerhalb eines Tages, kein Plan nötig."
+            "value" : "Deine innere Uhr liegt weniger als eine Stunde daneben und folgt innerhalb eines Tages, kein Plan nötig."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A menos de una hora de diferencia: tu reloj biológico se adapta en un día, no hace falta plan."
+            "value" : "Tu reloj biológico se desvía menos de una hora y se adapta en un día, no hace falta plan."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moins d'une heure d'écart : ton horloge interne suit en moins d'un jour, aucun plan nécessaire."
+            "value" : "Ton horloge interne a moins d'une heure d'écart et suit en moins d'un jour, aucun plan nécessaire."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menos de uma hora de diferença: o teu relógio biológico acompanha num dia, sem precisar de plano."
+            "value" : "O teu relógio biológico está desfasado menos de uma hora e acompanha num dia, sem precisar de plano."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Różnica poniżej godziny: Twój zegar biologiczny nadąży w ciągu doby, plan nie jest potrzebny."
+            "value" : "Twój zegar biologiczny różni się o mniej niż godzinę i nadąży w ciągu doby, plan nie jest potrzebny."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meno di un'ora di differenza: il tuo orologio biologico si adegua in un giorno, nessun piano necessario."
+            "value" : "Il tuo orologio biologico è sfasato di meno di un'ora e si adegua in un giorno, nessun piano necessario."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Разница меньше часа: биологические часы подстроятся за сутки, план не нужен."
+            "value" : "Биологические часы расходятся меньше чем на час и подстроятся за сутки, план не нужен."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "相差不到一小时：你的生物钟一天内就会跟上，不需要计划。"
+            "value" : "你的生物钟相差不到一小时，一天内就会跟上，不需要计划。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "相差不到一小時：你的生物鐘一天內就會跟上，不需要計畫。"
+            "value" : "你的生物鐘相差不到一小時，一天內就會跟上，不需要計畫。"
           }
         }
       }
@@ -886981,7 +886981,7 @@
         }
       }
     },
-    "Your body clock moves about an hour a day. This plan moves your sleep from home time to local time over %lld days." : {
+    "Your body clock moves about an hour a day. This plan moves your sleep from your old time to local time over %lld days." : {
       "localizations" : {
         "de" : {
           "variations" : {
@@ -886989,13 +886989,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Deine innere Uhr verschiebt sich um etwa eine Stunde pro Tag. Dieser Plan verschiebt deinen Schlaf über %lld Tag von der Heimatzeit zur Ortszeit."
+                  "value" : "Deine innere Uhr verschiebt sich um etwa eine Stunde pro Tag. Dieser Plan verschiebt deinen Schlaf über %lld Tag von der bisherigen Zeit zur Ortszeit."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Deine innere Uhr verschiebt sich um etwa eine Stunde pro Tag. Dieser Plan verschiebt deinen Schlaf über %lld Tage von der Heimatzeit zur Ortszeit."
+                  "value" : "Deine innere Uhr verschiebt sich um etwa eine Stunde pro Tag. Dieser Plan verschiebt deinen Schlaf über %lld Tage von der bisherigen Zeit zur Ortszeit."
                 }
               }
             }
@@ -887007,13 +887007,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Your body clock moves about an hour a day. This plan moves your sleep from home time to local time over %lld day."
+                  "value" : "Your body clock moves about an hour a day. This plan moves your sleep from your old time to local time over %lld day."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Your body clock moves about an hour a day. This plan moves your sleep from home time to local time over %lld days."
+                  "value" : "Your body clock moves about an hour a day. This plan moves your sleep from your old time to local time over %lld days."
                 }
               }
             }
@@ -887025,13 +887025,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tu reloj biológico se mueve cerca de una hora al día. Este plan lleva tu sueño de la hora de casa a la hora local en %lld día."
+                  "value" : "Tu reloj biológico se mueve cerca de una hora al día. Este plan lleva tu sueño de la hora anterior a la hora local en %lld día."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tu reloj biológico se mueve cerca de una hora al día. Este plan lleva tu sueño de la hora de casa a la hora local en %lld días."
+                  "value" : "Tu reloj biológico se mueve cerca de una hora al día. Este plan lleva tu sueño de la hora anterior a la hora local en %lld días."
                 }
               }
             }
@@ -887043,13 +887043,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ton horloge interne se décale d'environ une heure par jour. Ce plan fait passer ton sommeil de l'heure de chez toi à l'heure locale en %lld jour."
+                  "value" : "Ton horloge interne se décale d'environ une heure par jour. Ce plan fait passer ton sommeil de l'heure d'avant à l'heure locale en %lld jour."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ton horloge interne se décale d'environ une heure par jour. Ce plan fait passer ton sommeil de l'heure de chez toi à l'heure locale en %lld jours."
+                  "value" : "Ton horloge interne se décale d'environ une heure par jour. Ce plan fait passer ton sommeil de l'heure d'avant à l'heure locale en %lld jours."
                 }
               }
             }
@@ -887061,13 +887061,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Il tuo orologio biologico si sposta di circa un'ora al giorno. Questo piano sposta il tuo sonno dall'ora di casa all'ora locale in %lld giorno."
+                  "value" : "Il tuo orologio biologico si sposta di circa un'ora al giorno. Questo piano sposta il tuo sonno dall'ora di prima all'ora locale in %lld giorno."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Il tuo orologio biologico si sposta di circa un'ora al giorno. Questo piano sposta il tuo sonno dall'ora di casa all'ora locale in %lld giorni."
+                  "value" : "Il tuo orologio biologico si sposta di circa un'ora al giorno. Questo piano sposta il tuo sonno dall'ora di prima all'ora locale in %lld giorni."
                 }
               }
             }
@@ -887079,25 +887079,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Zegar biologiczny przesuwa się o około godzinę dziennie. Ten plan przesuwa Twój sen z czasu domowego na lokalny w ciągu %lld dnia."
+                  "value" : "Zegar biologiczny przesuwa się o około godzinę dziennie. Ten plan przesuwa Twój sen z poprzedniego czasu na lokalny w ciągu %lld dnia."
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Zegar biologiczny przesuwa się o około godzinę dziennie. Ten plan przesuwa Twój sen z czasu domowego na lokalny w ciągu %lld dni."
+                  "value" : "Zegar biologiczny przesuwa się o około godzinę dziennie. Ten plan przesuwa Twój sen z poprzedniego czasu na lokalny w ciągu %lld dni."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Zegar biologiczny przesuwa się o około godzinę dziennie. Ten plan przesuwa Twój sen z czasu domowego na lokalny w ciągu %lld dni."
+                  "value" : "Zegar biologiczny przesuwa się o około godzinę dziennie. Ten plan przesuwa Twój sen z poprzedniego czasu na lokalny w ciągu %lld dni."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Zegar biologiczny przesuwa się o około godzinę dziennie. Ten plan przesuwa Twój sen z czasu domowego na lokalny w ciągu dni: %lld."
+                  "value" : "Zegar biologiczny przesuwa się o około godzinę dziennie. Ten plan przesuwa Twój sen z poprzedniego czasu na lokalny w ciągu dni: %lld."
                 }
               }
             }
@@ -887109,13 +887109,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "O teu relógio biológico avança cerca de uma hora por dia. Este plano leva o teu sono da hora de casa para a hora local ao longo de %lld dia."
+                  "value" : "O teu relógio biológico avança cerca de uma hora por dia. Este plano leva o teu sono da hora anterior para a hora local ao longo de %lld dia."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "O teu relógio biológico avança cerca de uma hora por dia. Este plano leva o teu sono da hora de casa para a hora local ao longo de %lld dias."
+                  "value" : "O teu relógio biológico avança cerca de uma hora por dia. Este plano leva o teu sono da hora anterior para a hora local ao longo de %lld dias."
                 }
               }
             }
@@ -887127,25 +887127,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Биологические часы сдвигаются примерно на час в день. Этот план переводит ваш сон с домашнего времени на местное за %lld день."
+                  "value" : "Биологические часы сдвигаются примерно на час в день. Этот план переводит ваш сон с прежнего времени на местное за %lld день."
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Биологические часы сдвигаются примерно на час в день. Этот план переводит ваш сон с домашнего времени на местное за %lld дня."
+                  "value" : "Биологические часы сдвигаются примерно на час в день. Этот план переводит ваш сон с прежнего времени на местное за %lld дня."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Биологические часы сдвигаются примерно на час в день. Этот план переводит ваш сон с домашнего времени на местное за %lld дней."
+                  "value" : "Биологические часы сдвигаются примерно на час в день. Этот план переводит ваш сон с прежнего времени на местное за %lld дней."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Биологические часы сдвигаются примерно на час в день. Этот план переводит ваш сон с домашнего времени на местное за дни: %lld."
+                  "value" : "Биологические часы сдвигаются примерно на час в день. Этот план переводит ваш сон с прежнего времени на местное за дни: %lld."
                 }
               }
             }
@@ -887157,7 +887157,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "你的生物钟每天大约调整一小时。这个计划会用 %lld 天把你的睡眠从家乡时间调到当地时间。"
+                  "value" : "你的生物钟每天大约调整一小时。这个计划会用 %lld 天把你的睡眠从之前的时间调到当地时间。"
                 }
               }
             }
@@ -887169,7 +887169,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "你的生物鐘每天大約調整一小時。這個計畫會用 %lld 天把你的睡眠從家鄉時間調到當地時間。"
+                  "value" : "你的生物鐘每天大約調整一小時。這個計畫會用 %lld 天把你的睡眠從之前的時間調到當地時間。"
                 }
               }
             }

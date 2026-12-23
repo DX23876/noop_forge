@@ -16,7 +16,7 @@
     </plurals>
     <string name="w2_jetlag_hm_ahead">%1$d h %2$d min d\'avance</string>
     <string name="w2_jetlag_hm_behind">%1$d h %2$d min de retard</string>
-    <string name="w2_jetlag_card_day">Jour %1$d sur %2$d : %3$s par rapport à chez toi.</string>
+    <string name="w2_jetlag_card_day">Jour %1$d sur %2$d : %3$s par rapport à avant.</string>
     <string name="w2_jetlag_card_today">Aujourd\'hui : lumière du jour de %1$s à %2$s, lumière faible de %3$s à %4$s, coucher vers %5$s.</string>
     <string name="w2_jetlag_see_plan">Voir le plan</string>
     <string name="w2_jetlag_not_this_trip">Pas pour ce voyage</string>
@@ -27,9 +27,9 @@
     <string name="w2_jetlag_day_of">Jour %1$d sur %2$d de ton plan</string>
     <string name="w2_jetlag_starts">Début le %1$s, %2$d jours</string>
     <string name="w2_jetlag_ended">Ce plan est terminé. Ton horloge interne devrait être à l\'heure locale à présent.</string>
-    <string name="w2_jetlag_pace">Ton horloge interne se décale d\'environ une heure par jour. Ce plan fait passer ton sommeil de l\'heure de chez toi à l\'heure locale en %1$d jours.</string>
+    <string name="w2_jetlag_pace">Ton horloge interne se décale d\'environ une heure par jour. Ce plan fait passer ton sommeil de l\'heure d\'avant à l\'heure locale en %1$d jours.</string>
     <string name="w2_jetlag_basis_standard">Il part d\'une nuit standard, de %1$s à %2$s, car le bracelet n\'a pas encore vu assez de tes nuits.</string>
-    <string name="w2_jetlag_basis_nights">Il part de ton sommeil habituel à la maison, de %1$s à %2$s, d\'après tes %3$d dernières nuits.</string>
+    <string name="w2_jetlag_basis_nights">Il part de ton sommeil habituel avant le voyage, de %1$s à %2$s, d\'après tes %3$d dernières nuits.</string>
     <string name="w2_jetlag_guidance">Conseils généraux issus de la recherche sur l\'horloge interne, la lumière et les horaires de sommeil, pas une mesure de ton horloge interne. Les heures sont l\'heure locale de ta destination.</string>
     <string name="w2_jetlag_day">Jour %1$d</string>
     <string name="w2_jetlag_today">Aujourd\'hui</string>
@@ -37,7 +37,7 @@
     <string name="w2_jetlag_dim">Garde une lumière faible de %1$s à %2$s</string>
     <string name="w2_jetlag_bed">Coucher vers %1$s, lever vers %2$s</string>
     <string name="w2_jetlag_coffee">Si tu bois du café, le dernier avant %1$s</string>
-    <string name="w2_jetlag_no_plan_needed">Moins d\'une heure d\'écart : ton horloge interne suit en moins d\'un jour, aucun plan nécessaire.</string>
+    <string name="w2_jetlag_no_plan_needed">Ton horloge interne a moins d\'une heure d\'écart et suit en moins d\'un jour, aucun plan nécessaire.</string>
     <string name="w2_jetlag_plan_different">Planifier un autre voyage</string>
     <string name="w2_jetlag_decline">Ne pas le proposer pour ce voyage</string>
     <string name="w2_jetlag_decline_sub">Pas de carte sur Aujourd\'hui et pas de notification</string>
