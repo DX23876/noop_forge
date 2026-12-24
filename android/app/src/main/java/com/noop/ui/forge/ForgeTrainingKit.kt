@@ -96,9 +96,13 @@ private object LaneColors {
 
 /** The two training lanes and the identity each carries on every screen (`TrainingLane`). */
 enum class TrainingLane { Strength, Cardio;
-    val color: Color @Composable get() = (if (this == Strength) LaneColors.strength else LaneColors.cardio).resolve()
-    val deep: Color @Composable get() = (if (this == Strength) LaneColors.strengthDeep else LaneColors.cardioDeep).resolve()
-    val bright: Color @Composable get() = (if (this == Strength) LaneColors.strengthBright else LaneColors.cardioBright).resolve()
+    // A theme with a data palette gives the lanes its own two colours (iOS `StrandPalette.strengthLane`, `cardioLane`).
+    val color: Color @Composable get() =
+        if (this == Strength) forgeStrengthLane(or = LaneColors.strength.resolve()) else forgeCardioLane(or = LaneColors.cardio.resolve())
+    val deep: Color @Composable get() = forgeLaneTone(this == Strength, deeper = true)
+        ?: (if (this == Strength) LaneColors.strengthDeep else LaneColors.cardioDeep).resolve()
+    val bright: Color @Composable get() = forgeLaneTone(this == Strength, deeper = false)
+        ?: (if (this == Strength) LaneColors.strengthBright else LaneColors.cardioBright).resolve()
     val icon: ImageVector get() = if (this == Strength) Icons.Rounded.FitnessCenter else Icons.Rounded.Favorite
     val title: String @Composable get() = stringResource(if (this == Strength) R.string.forge_th_strength else R.string.forge_tl_cardio)
 }

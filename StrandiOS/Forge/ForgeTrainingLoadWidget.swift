@@ -67,7 +67,10 @@ private struct ForgeTrainingLoadLane: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var name: String { lane.kind == .strength ? String(localized: "Strength") : String(localized: "Cardio") }
-    private var color: Color { lane.kind == .strength ? StrandPalette.strengthColor : StrandPalette.cardioColor }
+    private var color: Color {
+        lane.kind == .strength ? StrandPalette.strengthLane(or: StrandPalette.strengthColor)
+                               : StrandPalette.cardioLane(or: StrandPalette.cardioColor)
+    }
     private var verdict: String { lane.verdict?.label ?? String(localized: "Learning your usual") }
 
     static func word(_ band: RelativeLoadBand) -> String {

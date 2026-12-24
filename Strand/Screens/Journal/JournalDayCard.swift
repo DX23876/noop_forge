@@ -72,7 +72,7 @@ struct JournalDayCard: View {
         HStack(alignment: .center, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: title ?? Self.dayTitle(dayOffset))
-                    .font(.system(.title, design: .rounded).weight(.semibold))
+                    .font(StrandFont.text(.title, weight: .semibold, design: .rounded))
                     .foregroundStyle(StrandPalette.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(verbatim: subtitle ?? Self.dateLine(page.day))
@@ -589,7 +589,7 @@ struct JournalProgressRing: View {
             } else {
                 VStack(spacing: 0) {
                     Text(verbatim: "\(answered)")
-                        .font(.system(.headline, design: .rounded, weight: .semibold).monospacedDigit())
+                        .font(StrandFont.text(.headline, weight: .semibold, design: .rounded).monospacedDigit())
                         .contentTransition(.numericText())
                         .foregroundStyle(StrandPalette.textPrimary)
                     Text(verbatim: "/" + String(asked))

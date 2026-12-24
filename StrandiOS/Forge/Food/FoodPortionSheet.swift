@@ -92,7 +92,7 @@ struct FoodPortionSheet: View {
                             Image(systemName: "slider.horizontal.3").foregroundStyle(ForgeColor.accent)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Check values").foregroundStyle(ForgeColor.text)
-                                if let warning { Text(warning).font(.footnote).foregroundStyle(ForgeColor.effortInk) }
+                                if let warning { Text(warning).font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.effortInk) }
                             }
                             Spacer(minLength: 8)
                             Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(ForgeColor.tertiary)
@@ -103,7 +103,7 @@ struct FoodPortionSheet: View {
                     if let note = FoodText.estimateNote(item) { Text(note) }
                     Text(FoodText.sourceNote(item))
                 }
-                .font(.footnote).foregroundStyle(ForgeColor.secondary)
+                .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
             }
             .navigationTitle("Amount")
             .navigationBarTitleDisplayMode(.inline)

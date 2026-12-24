@@ -210,7 +210,7 @@ struct TrainingLoadView: View {
     private func forgeSummaryTile(_ kind: TrainingLane, lane: TrainingLoadModel.Lane?) -> some View {
         let missing = lane == nil || (kind == .cardio && lane?.isLowerBound == true
                                      && lane?.sevenDayTotal == 0 && cardioCaveat != nil)
-        let tint = kind == .strength ? StrandPalette.forgeTrainingAccent : StrandPalette.metricCyan
+        let tint = kind == .strength ? StrandPalette.strengthLane(or: StrandPalette.forgeTrainingAccent) : StrandPalette.cardioLane(or: StrandPalette.metricCyan)
         return laneLink(to: kind) {
             NoopCard {
                 VStack(alignment: .leading, spacing: NoopMetrics.space1) {
@@ -319,7 +319,7 @@ struct TrainingLoadView: View {
                             Capsule().fill(StrandPalette.textSecondary.opacity(0.25))
                                 .frame(width: max(8, width * (typical.upperBound - typical.lowerBound)), height: 10)
                                 .offset(x: width * typical.lowerBound)
-                            Circle().fill(laneKind == .strength ? StrandPalette.forgeTrainingAccent : StrandPalette.metricCyan).frame(width: 14, height: 14)
+                            Circle().fill(laneKind == .strength ? StrandPalette.strengthLane(or: StrandPalette.forgeTrainingAccent) : StrandPalette.cardioLane(or: StrandPalette.metricCyan)).frame(width: 14, height: 14)
                                 .offset(x: max(0, min(width - 14, width * point - 7)))
                         }
                         .frame(height: 14)

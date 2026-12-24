@@ -25,11 +25,11 @@ struct FoodNutrientRow: View {
                                 Image(systemName: "exclamationmark.circle.fill").font(.caption).foregroundStyle(ForgeColor.effort)
                             }
                             Spacer()
-                            Text(FoodText.amount(row.average, row.nutrient)).font(.subheadline).bold().foregroundStyle(ForgeColor.text)
+                            Text(FoodText.amount(row.average, row.nutrient)).font(ForgeFont.text(.subheadline)).bold().foregroundStyle(ForgeColor.text)
                             if let reference = row.reference {
                                 Text(reference.kind == .atLeast ? "of \(FoodText.amount(reference.amount, row.nutrient))"
                                                                 : "max \(FoodText.amount(reference.amount, row.nutrient))")
-                                    .font(.footnote).foregroundStyle(ForgeColor.secondary)
+                                    .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
                             }
                         }
                         if let reference = row.reference {
@@ -37,7 +37,7 @@ struct FoodNutrientRow: View {
                             FoodShareBar(share: row.average / max(0.0001, scale), tint: tint, height: 4)
                         }
                         if let note {
-                            Text(note).font(.caption).foregroundStyle(ForgeColor.secondary)
+                            Text(note).font(ForgeFont.text(.caption)).foregroundStyle(ForgeColor.secondary)
                         }
                     }
                 }
@@ -46,9 +46,9 @@ struct FoodNutrientRow: View {
             .buttonStyle(.plain)
             if expanded, !row.topFoods.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Mostly from").font(.caption).bold().foregroundStyle(ForgeColor.secondary)
+                    Text("Mostly from").font(ForgeFont.text(.caption)).bold().foregroundStyle(ForgeColor.secondary)
                     ForEach(row.topFoods, id: \.name) { source in
-                        LabeledContent(source.name, value: FoodText.amount(source.amount, row.nutrient)).font(.footnote)
+                        LabeledContent(source.name, value: FoodText.amount(source.amount, row.nutrient)).font(ForgeFont.text(.footnote))
                     }
                 }
                 .padding(.leading, 44)

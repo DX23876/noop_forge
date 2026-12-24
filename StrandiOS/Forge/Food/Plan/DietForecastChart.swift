@@ -37,7 +37,7 @@ struct DietForecastChart: View {
                     .foregroundStyle(ForgeColor.secondary)
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                     .annotation(position: .top, alignment: .leading) {
-                        Text("Goal \(DietText.weight(goalKg))").font(.caption2).foregroundStyle(ForgeColor.secondary)
+                        Text("Goal \(DietText.weight(goalKg))").font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.secondary)
                     }
             }
         }
@@ -112,14 +112,14 @@ struct DietChoiceCard: View {
                         .accessibilityHidden(true)
                 }
                 HStack(alignment: .firstTextBaseline) {
-                    Text(title).font(.headline).foregroundStyle(ForgeColor.text)
+                    Text(title).font(ForgeFont.text(.headline)).foregroundStyle(ForgeColor.text)
                     Spacer(minLength: 4)
                     if let effort { DietEffortDots(effort: effort) }
                 }
                 if let badge {
-                    Text(badge).font(.caption.weight(.semibold)).foregroundStyle(ForgeColor.accent)
+                    Text(badge).font(ForgeFont.text(.caption, .semibold)).foregroundStyle(ForgeColor.accent)
                 }
-                Text(detail).font(.footnote).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(detail).font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -179,16 +179,16 @@ struct DietExplainCard: View {
                     .clipShape(.rect(cornerRadius: ForgeRadius.inner))
                     .accessibilityHidden(true)
             }
-            Text(title).font(.headline).foregroundStyle(ForgeColor.text)
-            Text(expanded ? text : lead).font(.subheadline).foregroundStyle(ForgeColor.secondary)
+            Text(title).font(ForgeFont.text(.headline)).foregroundStyle(ForgeColor.text)
+            Text(expanded ? text : lead).font(ForgeFont.text(.subheadline)).foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if expanded {
-                Text(sources).font(.caption).foregroundStyle(ForgeColor.secondary)
+                Text(sources).font(ForgeFont.text(.caption)).foregroundStyle(ForgeColor.secondary)
             }
             Button(expanded ? String(localized: "Show less") : String(localized: "Read more")) {
                 withAnimation(.smooth) { expanded.toggle() }
             }
-            .font(.subheadline.weight(.semibold)).tint(ForgeColor.accent)
+            .font(ForgeFont.text(.subheadline, .semibold)).tint(ForgeColor.accent)
             .frame(minHeight: 44)
         }
         .forgeCard(padding: 12)

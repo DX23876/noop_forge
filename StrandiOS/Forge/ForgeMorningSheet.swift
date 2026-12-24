@@ -99,7 +99,7 @@ struct ForgeLastNightHeader: View {
 
     private var ratingCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("How did you sleep?").font(.headline).foregroundStyle(ForgeColor.text)
+            Text("How did you sleep?").font(ForgeFont.text(.headline)).foregroundStyle(ForgeColor.text)
             HStack(spacing: 10) {
                 ratingButton(1, "Poorly", symbol: "face.dashed", tint: StrandPalette.metricAmber)
                 ratingButton(2, "Okay", symbol: "circle.dotted", tint: StrandPalette.sleepLight)
@@ -107,7 +107,7 @@ struct ForgeLastNightHeader: View {
             }
             if saveFailed {
                 Text("Not saved. Your answer is as it was, tap again to try once more.")
-                    .font(.footnote).foregroundStyle(ForgeColor.destructive)
+                    .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.destructive)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -119,7 +119,7 @@ struct ForgeLastNightHeader: View {
         return Button { setRating(on ? nil : value) } label: {
             VStack(spacing: 8) {
                 Image(systemName: symbol).font(.system(size: 30)).foregroundStyle(tint)
-                Text(label).font(.subheadline.weight(.medium)).foregroundStyle(ForgeColor.text)
+                Text(label).font(ForgeFont.text(.subheadline, .medium)).foregroundStyle(ForgeColor.text)
             }
             .frame(maxWidth: .infinity, minHeight: 96)
             .background(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous)

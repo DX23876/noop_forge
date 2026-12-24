@@ -785,13 +785,16 @@ internal object SearchRecents {
 private fun MoreDest.picture(): PagePicture? {
     val c = Forge.colors
     return when (this) {
-        MoreDest.Insights -> PagePicture(Icons.Rounded.Lightbulb, Icons.Rounded.AutoAwesome, ForgeTokens.Color.systemYellow.resolve())
+        MoreDest.Insights -> PagePicture(Icons.Rounded.Lightbulb, Icons.Rounded.AutoAwesome,
+                                         ForgeArea.INSIGHTS.accent(or = ForgeTokens.Color.systemYellow.resolve()))
         MoreDest.Scoring -> PagePicture(Icons.Rounded.Psychology, Icons.Rounded.AutoAwesome, ForgeTokens.StrandPalette.metricPurple.resolve())
         MoreDest.Explore -> PagePicture(Icons.Rounded.GridView, Icons.Rounded.Search, ForgeTokens.Color.systemBlue.resolve())
         MoreDest.Compare -> PagePicture(Icons.Rounded.CompareArrows, Icons.Rounded.ShowChart, ForgeTokens.Color.systemBlue.resolve())
         MoreDest.Fused -> PagePicture(Icons.Rounded.Layers, Icons.Rounded.Verified, ForgeTokens.Color.systemIndigo.resolve())
-        MoreDest.Stress -> PagePicture(Icons.Rounded.Eco, Icons.Rounded.Air, ForgeTokens.StrandPalette.metricCyan.resolve())
-        MoreDest.Live -> PagePicture(Icons.Rounded.Favorite, Icons.Rounded.MonitorHeart, ForgeTokens.StrandPalette.metricRose.resolve())
+        MoreDest.Stress -> PagePicture(Icons.Rounded.Eco, Icons.Rounded.Air,
+                                       ForgeArea.STRESS.accent(or = ForgeTokens.StrandPalette.metricCyan.resolve()))
+        MoreDest.Live -> PagePicture(Icons.Rounded.Favorite, Icons.Rounded.MonitorHeart,
+                                     ForgeArea.HEALTH.accent(or = ForgeTokens.StrandPalette.metricRose.resolve()))
         MoreDest.Alarms -> PagePicture(Icons.Rounded.Alarm, Icons.Rounded.Bedtime, c.rest)
         // Workouts has none: its orange disc with a runner and a badge was decoration only (unslop round 2026-12-18, as iOS).
         MoreDest.Goals -> PagePicture(Icons.Rounded.EmojiEvents, Icons.Rounded.Star, ForgeTokens.Color.systemYellow.resolve())

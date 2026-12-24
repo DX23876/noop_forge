@@ -283,7 +283,7 @@ struct JournalEntryEditor: View {
                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(tint.opacity(0.18)))
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: entry?.name ?? row.id)
-                    .font(.system(.title3, design: .rounded).weight(.semibold))
+                    .font(StrandFont.text(.title3, weight: .semibold, design: .rounded))
                     .foregroundStyle(StrandPalette.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let category = entry?.categoryName {
@@ -486,7 +486,7 @@ struct JournalEntryEditor: View {
                         #if os(iOS)
                         .keyboardType(.decimalPad)
                         #endif
-                        .font(.system(.title, design: .rounded).weight(.light).monospacedDigit())
+                        .font(StrandFont.text(.title, weight: .light, design: .rounded).monospacedDigit())
                         .multilineTextAlignment(.center)
                         .fixedSize()
                     // The counted form ("1 drink", "2 drinks"), as the chip writes it.
@@ -555,7 +555,7 @@ struct JournalEntryEditor: View {
             HStack(spacing: 12) {
                 roundButton("minus", label: String(localized: "Less")) { minutes = max(0, minutes - 5) }
                 Text("\(Int(minutes)) minutes")
-                    .font(.system(.title3, design: .rounded).weight(.light).monospacedDigit())
+                    .font(StrandFont.text(.title3, weight: .light, design: .rounded).monospacedDigit())
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(StrandPalette.surfaceInset))
                 roundButton("plus", label: String(localized: "More")) { minutes = min(600, minutes + 5) }

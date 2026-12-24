@@ -16,7 +16,7 @@ struct FoodQualityRing: View {
                 Text(score.map(FoodText.note) ?? "–")
                     .font(ForgeFont.rounded(size * 0.3, .bold)).foregroundStyle(ForgeColor.text)
                     .monospacedDigit().contentTransition(.numericText())
-                Text(verbatim: "/ 10").font(.caption2).foregroundStyle(ForgeColor.secondary)
+                Text(verbatim: "/ 10").font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.secondary)
             }
         }
         .frame(width: size, height: size)

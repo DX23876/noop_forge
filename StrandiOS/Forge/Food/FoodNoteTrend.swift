@@ -14,7 +14,7 @@ struct FoodNoteTrend: View {
                 .foregroundStyle(ForgeColor.nutrientLeaf.gradient)
                 .clipShape(.rect(cornerRadius: ForgeRadius.xs))
                 .annotation(position: .top) {
-                    Text(FoodText.note(note.score)).font(.caption2.weight(.semibold)).foregroundStyle(ForgeColor.secondary)
+                    Text(FoodText.note(note.score)).font(ForgeFont.text(.caption2, .semibold)).foregroundStyle(ForgeColor.secondary)
                         .monospacedDigit()
                 }
         }

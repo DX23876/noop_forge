@@ -820,7 +820,7 @@ struct ForgeScaleCard: View {
                     if let scaleKcal = snapshot.scaleKcal, let strapKcal = snapshot.strapKcal {
                         Text(watch ? "Your weigh-ins say \(kcal(scaleKcal)) kcal a day, your Apple Watch \(kcal(strapKcal)). Adjust the watch figures to your weigh-ins?"
                                    : "Your weigh-ins say \(kcal(scaleKcal)) kcal a day, the strap \(kcal(strapKcal)). Adjust the strap to your weigh-ins?")
-                            .font(.body).foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
+                            .font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
                     }
                     HStack {
                         Button("Adjust") { act(.accept) }.buttonStyle(.borderedProminent).tint(ForgeColor.accent)
@@ -830,7 +830,7 @@ struct ForgeScaleCard: View {
                     let since = snapshot.sinceDay.flatMap(WeightSeries.date(forDay:))?
                         .formatted(date: .abbreviated, time: .omitted) ?? ""
                     Text("Adjusted to your weigh-ins since \(since): \(percent).")
-                        .font(.body).foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
+                        .font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
                     if snapshot.holding {
                         Text("Paused for a few weeks: something just changed your water balance.")
                             .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
@@ -838,7 +838,7 @@ struct ForgeScaleCard: View {
                     Button("Switch off") { act(.off) }.buttonStyle(.bordered)
                 case "off":
                     Text(watch ? "Off. Days show what your Apple Watch measured." : "Off. Days show what the strap measured.")
-                        .font(.body).foregroundStyle(ForgeColor.text)
+                        .font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text)
                     Button("Switch on again") { act(.on) }.buttonStyle(.bordered)
                 default:
                     Group {
@@ -852,7 +852,7 @@ struct ForgeScaleCard: View {
                                        : "Your weigh-ins can check the strap's calorie figure after six weeks: \(min(snapshot.completeDays, 21)) of 21 fully logged days, \(min(snapshot.weighIns, 10)) of 10 weigh-ins.")
                         }
                     }
-                    .font(.body).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
+                    .font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
                     if let direction = snapshot.earlyDirection, !snapshot.holding, !snapshot.tooUncertain {
                         Text(Self.earlyLook(direction: direction, percent: snapshot.earlyPercent ?? 0, watch: watch))
                             .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)

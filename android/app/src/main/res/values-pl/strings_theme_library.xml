@@ -171,4 +171,9 @@
     <string name="tl_pn_second_text">Tekst drugi</string>
     <string name="tl_pn_quiet_text">Tekst cichy</string>
     <string name="tl_pn_part">Część motywu</string>
+    <string name="tl_card_style">Styl kart</string>
+    <string name="tl_card_flat">Płaski</string>
+    <string name="tl_card_outlined">Z obramowaniem</string>
+    <string name="tl_card_glass">Szkło</string>
+    <string name="tl_reset_colours">Przywróć kolory</string>
 </resources>

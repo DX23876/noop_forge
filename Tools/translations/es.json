@@ -7866,7 +7866,7 @@
   "Wide · what the day has burned and its parts": "Ancho · lo que ha quemado el día y sus partes",
   "Wide · your pulse since last night, with sleep and sessions": "Ancho · tu pulso desde anoche, con sueño y sesiones",
   "Wide · your pulse, large, with the last half hour": "Ancho · tu pulso, grande, con la última media hora",
-  "Your days' shape": "La forma de tus días",
+  "Day shape": "Tus días",
   "Your recorded workout appears here after it ends.": "Tu entreno registrado aparece aquí al terminar.",
   "active %@": "activo %@",
   "all in zone": "todo en zona",
@@ -7879,5 +7879,10 @@
   "resting %@": "reposo %@",
   "resting %lld": "reposo %lld",
   "tile.sleepDebt": "Deuda sueño",
-  "· high for about %@": "· alto durante unos %@"
+  "· high for about %@": "· alto durante unos %@",
+  "Card style": "Estilo de tarjeta",
+  "cardStyle.flat": "Plano",
+  "cardStyle.outlined": "Con borde",
+  "cardStyle.glass": "Cristal",
+  "Reset colours": "Restablecer colores"
 }

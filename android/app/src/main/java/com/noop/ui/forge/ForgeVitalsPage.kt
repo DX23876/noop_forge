@@ -50,7 +50,8 @@ internal fun ForgeVitalsPage(viewModel: AppViewModel, onBack: () -> Unit) {
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_hh_your_vitals), onBack, trailing = {
             ForgeCoachPicture(Icons.Rounded.Favorite, Icons.Rounded.MonitorHeart,
-                              ForgeTokens.StrandPalette.liquidHeart.resolve(), Modifier.size(CoachPictureSize.medium))
+                              ForgeArea.HEALTH.accent(or = ForgeTokens.StrandPalette.liquidHeart.resolve()),
+                              Modifier.size(CoachPictureSize.medium))
         })
         // Loading is not empty (W2-7): "No readings yet" only once the days were read.
         val lastDay = remember(days, vitals) {

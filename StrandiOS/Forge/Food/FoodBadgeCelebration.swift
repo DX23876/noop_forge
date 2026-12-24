@@ -21,7 +21,7 @@ struct FoodBadgeCelebration: View {
             Text(FoodText.badgeDetail(earned.badge)).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                 .multilineTextAlignment(.center)
             Button(action: done) {
-                Text("Nice").font(.headline).foregroundStyle(ForgeColor.onAccent)
+                Text("Nice").font(ForgeFont.text(.headline)).foregroundStyle(ForgeColor.onAccent)
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .background(ForgeColor.accent, in: .capsule)
             }

@@ -247,7 +247,7 @@ struct ForgeWeeklyReportView: View {
                 }
                 if let weight, let change = weight.changes.first(where: { $0.days == 7 })?.kg {
                     NavigationLink(value: TabRoute.weight) {
-                        highlightTile(String(localized: "Weight"), "scalemass.fill", .pink,
+                        highlightTile(String(localized: "Weight"), "scalemass.fill", ThemeArea.weight.ink(or: .pink),
                                       value: UnitFormatter.massFromKilograms(weight.trendKg, system: Self.units),
                                       unit: nil, detail: String(localized: "\(Self.signedKg(change)) on the trend this week"))
                     }

@@ -203,7 +203,7 @@ struct LiveView: View {
             }
             }
         }
-        .pagePicture("heart.fill", accent: "waveform.path.ecg", tint: StrandPalette.metricRose)
+        .pagePicture("heart.fill", accent: "waveform.path.ecg", tint: ThemeArea.health.accent(or: StrandPalette.metricRose))
         #if DEBUG
         // Screenshot QA of the connected page: `--demo-live` fakes a bonded strap on this screen.
         .onAppear {

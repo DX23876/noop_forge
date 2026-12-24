@@ -96,7 +96,7 @@ struct LumenTileView: View {
         case .weight: return weightFace
         case .food: return foodFace
         case .breathe: return Face(title: String(localized: "Breathe"), subtitle: String(localized: "Two minutes"))
-        case .rhythm: return Face(title: String(localized: "Rhythm"), subtitle: String(localized: "Your days' shape"))
+        case .rhythm: return Face(title: String(localized: "Rhythm"), subtitle: String(localized: "Day shape"))
         default: return Face(title: "—", subtitle: piece.galleryTitle)
         }
     }

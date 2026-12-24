@@ -69,7 +69,9 @@ struct ProgressTrackText {
         }
     }
 
-    var color: Color { track.isLift ? StrandPalette.strengthColor : StrandPalette.cardioColor }
+    var color: Color {
+        track.isLift ? StrandPalette.strengthLane(or: StrandPalette.strengthColor) : StrandPalette.cardioLane(or: StrandPalette.cardioColor)
+    }
 
     var symbol: String {
         switch track.subject {

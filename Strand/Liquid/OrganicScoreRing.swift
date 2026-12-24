@@ -146,6 +146,9 @@ struct OrganicScoreRing: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
+    /// A still picture (the theme editor's preview) shows the score itself, since its single render never sees the
+    /// count-up, and draws its canvas in place.
+    @Environment(\.drawsStill) private var drawsStill
     @State private var shown: Double = 0
     @State private var morph: OrganicScoreMorph?
     @State private var previousTint: Color?
@@ -158,7 +161,8 @@ struct OrganicScoreRing: View {
     var body: some View {
         let frame = model.awaitsEffort ? OrganicScoreFrame.still : self.frame
         ZStack {
-            Canvas(opaque: false, rendersAsynchronously: true) { context, size in
+            // Drawn in place for a still picture (`drawsStill`): a one-shot render does not wait for an asynchronous one.
+            Canvas(opaque: false, rendersAsynchronously: !drawsStill) { context, size in
                 let current = frame.isAnimating
                     ? (morph ?? .settled(model)).model(at: frame.time)
                     : model
@@ -189,7 +193,7 @@ struct OrganicScoreRing: View {
             Group {
                 if score != nil {
                     CountUpNumber(
-                        value: shown,
+                        value: drawsStill ? (score ?? 0) : shown,
                         font: StrandFont.rounded(diameter * 0.27, weight: NoopVisualStyle.skin == .forge ? .regular : .bold),
                         decimals: decimals
                     )

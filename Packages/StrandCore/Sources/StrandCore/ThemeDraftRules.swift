@@ -33,11 +33,14 @@ public struct ThemeDraftValues: Codable, Equatable, Sendable {
     public var glowColor: String
     /// The source theme's `scheme` (`light`, `dark` or `system`).
     public var sourceScheme: String
+    /// The card preset (`ThemeCardPreset` raw value), nil while the theme's card matches none and no preset was picked.
+    public var cardStyle: String?
 
     public init(name: String, dark: Bool, accent: String?, canvas: String, surface: String, primaryText: String,
                 secondaryText: String, tertiaryText: String, charge: String, effort: String, rest: String,
                 titleFamily: String, figureFamily: String, textFamily: String, cornerRadius: Double,
-                pageMargin: Double, uppercaseLabels: Bool, glowOn: Bool, glowColor: String, sourceScheme: String) {
+                pageMargin: Double, uppercaseLabels: Bool, glowOn: Bool, glowColor: String, sourceScheme: String,
+                cardStyle: String? = nil) {
         self.name = name
         self.dark = dark
         self.accent = accent
@@ -58,6 +61,29 @@ public struct ThemeDraftValues: Codable, Equatable, Sendable {
         self.glowOn = glowOn
         self.glowColor = glowColor
         self.sourceScheme = sourceScheme
+        self.cardStyle = cardStyle
+    }
+
+    /// These values with every colour taken from `original` (the editor's reset): accent, canvas, surface, the three
+    /// text colours, the three score colours and the page glow's colour. Nothing else changes.
+    public func withColours(of original: ThemeDraftValues) -> ThemeDraftValues {
+        var out = self
+        out.accent = original.accent
+        out.canvas = original.canvas
+        out.surface = original.surface
+        out.primaryText = original.primaryText
+        out.secondaryText = original.secondaryText
+        out.tertiaryText = original.tertiaryText
+        out.charge = original.charge
+        out.effort = original.effort
+        out.rest = original.rest
+        out.glowColor = original.glowColor
+        return out
+    }
+
+    /// Whether any colour differs from `original`'s (the reset has something to do).
+    public func coloursDiffer(from original: ThemeDraftValues) -> Bool {
+        withColours(of: original) != self
     }
 }
 
@@ -179,6 +205,12 @@ public enum ThemeDraftRules {
             json["sectionLabel"] = label.value
         }
 
+        // A picked preset writes the whole card; a changed appearance (which reset the card above) writes it again.
+        if d.cardStyle != o.cardStyle || d.dark != o.dark,
+           let preset = d.cardStyle.flatMap(ThemeCardPreset.init(rawValue:)) {
+            json["card"] = .object(preset.card)
+        }
+
         if d.glowOn != o.glowOn || d.glowColor != o.glowColor {
             if d.glowOn {
                 var glow = EditableObject(json["pageGlow"]) ?? EditableObject([("height", .number(0.5)), ("opacity", .number(0.35))])
@@ -251,6 +283,65 @@ public enum ThemeDraftRules {
 
     /// A number as a theme file writes it: whole points stay whole, others keep two places.
     static func rounded(_ value: Double) -> Double { (value * 100).rounded() / 100 }
+}
+
+/// The theme editor's three ready card looks, each a whole `card` group. A theme whose card is none of them keeps its
+/// own until one is picked (`matching` answers nil for it).
+public enum ThemeCardPreset: String, CaseIterable, Codable, Sendable {
+    /// The fill alone: no rim, no shadow, no top light, no glass.
+    case flat
+    /// The fill with a thin white rim.
+    case outlined
+    /// A faint white gradient over the fill, a hairline rim and the top light.
+    case glass
+
+    /// The `card` group this preset writes, in the canonical key order.
+    var card: [(String, ThemeJSON)] {
+        let v = values
+        return [("borderOpacity", .number(v.borderOpacity)), ("borderWidth", .number(v.borderWidth)),
+                ("glass", v.glass.map { .object([("bottom", .number($0.bottom)), ("top", .number($0.top))]) } ?? .null),
+                ("shadow", .bool(v.shadow)), ("topHighlight", .bool(v.topHighlight))]
+    }
+
+    /// The preset's card values.
+    public var values: (borderWidth: Double, borderOpacity: Double, shadow: Bool, topHighlight: Bool,
+                        glass: (top: Double, bottom: Double)?) {
+        switch self {
+        case .flat: return (0, 0, false, false, nil)
+        case .outlined: return (1, 0.14, false, false, nil)
+        case .glass: return (0.75, 0.1, false, true, (0.06, 0.01))
+        }
+    }
+
+    /// The preset a card's values are, nil when they match none (compared to a hundredth of a point or a percent).
+    public static func matching(borderWidth: Double, borderOpacity: Double, shadow: Bool, topHighlight: Bool,
+                                glassTop: Double?, glassBottom: Double?) -> ThemeCardPreset? {
+        func same(_ a: Double, _ b: Double) -> Bool { abs(a - b) < 0.005 }
+        return allCases.first { preset in
+            let v = preset.values
+            guard same(v.borderWidth, borderWidth), same(v.borderOpacity, borderOpacity), v.shadow == shadow,
+                  v.topHighlight == topHighlight else { return false }
+            switch (v.glass, glassTop, glassBottom) {
+            case (nil, nil, _): return true
+            case let (g?, top?, bottom): return same(g.top, top) && same(g.bottom, bottom ?? 0)
+            default: return false
+            }
+        }
+    }
+
+    /// The preset of the `card` group in `file`, a theme file's JSON; nil when it matches none or cannot be read.
+    public static func matching(file: Data) -> ThemeCardPreset? {
+        guard file.count <= ThemeDocument.maxBytes,
+              let root = try? ThemeJSON.parse(file, maxDepth: ThemeDocumentRules.maxDepth),
+              let card = EditableObject(EditableObject(root)?["card"]) else { return nil }
+        func number(_ key: String) -> Double? { card[key]?.numberValue }
+        func flag(_ key: String) -> Bool? { if case let .bool(b)? = card[key] { return b }; return nil }
+        let glass = EditableObject(card["glass"])
+        guard let width = number("borderWidth"), let opacity = number("borderOpacity"), let shadow = flag("shadow"),
+              let highlight = flag("topHighlight") else { return nil }
+        return matching(borderWidth: width, borderOpacity: opacity, shadow: shadow, topHighlight: highlight,
+                        glassTop: glass?["top"]?.numberValue, glassBottom: glass?["bottom"]?.numberValue)
+    }
 }
 
 /// The small colour sums the theme editor needs, by the contrast maths of the theme check (`Contrast`).

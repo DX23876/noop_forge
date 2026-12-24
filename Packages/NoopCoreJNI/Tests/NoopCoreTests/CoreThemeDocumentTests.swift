@@ -68,5 +68,21 @@ final class CoreThemeDocumentTests: XCTestCase {
         XCTAssertEqual(object["name"] as? String, "Harbour")
         let bad = try await answer(["json": text, "draft": ["name": "x"], "original": original], op: "theme.draft.apply")
         XCTAssertEqual(bad["error"] as? String, "badArgs")
+        values["cardStyle"] = "outlined"
+        let card = try await answer(["json": text, "draft": values, "original": original], op: "theme.draft.apply")
+        let carded = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(try XCTUnwrap(card["json"] as? String).utf8))
+            as? [String: Any])
+        XCTAssertEqual(((carded["card"] as? [String: Any])?["borderWidth"] as? NSNumber)?.doubleValue, 1)
+    }
+
+    func testACardAnswersItsPreset() async throws {
+        let flat = try await answer(["borderWidth": 0, "borderOpacity": 0, "shadow": false, "topHighlight": false,
+                                     "glass": NSNull()], op: "theme.card.preset")
+        XCTAssertEqual(flat["preset"] as? String, "flat")
+        let own = try await answer(["borderWidth": 0.75, "borderOpacity": 0.08, "shadow": false, "topHighlight": false,
+                                    "glass": ["top": 0.025, "bottom": 0]], op: "theme.card.preset")
+        XCTAssertTrue(own["preset"] is NSNull)
+        let bad = try await answer(["shadow": false], op: "theme.card.preset")
+        XCTAssertEqual(bad["error"] as? String, "badArgs")
     }
 }

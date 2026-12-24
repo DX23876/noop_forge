@@ -1,11 +1,13 @@
 #if os(iOS)
 import SwiftUI
 import UIKit
+import StrandCore
 import StrandDesign
 
-/// The editor for one of the wearer's own themes: name, light or dark, the colours, three fonts, corners, page margin,
-/// section labels and the page glow, under a live preview of the theme being edited (`ThemeDraftPreview`). The preview
-/// draws the draft by itself, so the app keeps its theme while the editor is open; Cancel throws the draft away and
+/// The editor for one of the wearer's own themes: name, light or dark, the colours (and one reset back to the theme's
+/// own), three fonts, corners, page margin, the card style, section labels and the page glow, under a live preview of
+/// the theme being edited (`ThemeDraftPreview`, Today, Sleep or Training). The preview draws the draft by itself, so
+/// the app keeps its theme while the editor is open; Cancel throws the draft away and
 /// leaves everything as it was. Save checks the theme (`UserThemeStore.check`), stores it and chooses it.
 struct SettingsThemeEditor: View {
     let session: ThemeEditorSession
@@ -24,6 +26,8 @@ struct SettingsThemeEditor: View {
     /// The theme the preview draws: the edited file, clamped as the store would register it. Built when the draft
     /// changes, not on every redraw.
     @State private var previewTheme: Theme
+    /// Which page the preview shows.
+    @State private var previewKind = ThemePreviewKind.today
     /// The name field's keyboard. Put away before anything else is opened (a colour, a font, a dialog), so the
     /// first tap after typing reaches what it was aimed at and a closing alert does not hand the keyboard back.
     @FocusState private var focused: Field?
@@ -51,22 +55,25 @@ struct SettingsThemeEditor: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                ThemeDraftPreview(theme: previewTheme, dark: draft.dark)
-                    .padding(.horizontal, NoopMetrics.space4)
-                    .padding(.vertical, NoopMetrics.space2)
-                ScrollView {
-                    VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
-                        nameGroup
-                        colourGroup
-                        dataGroup
-                        fontGroup
-                        shapeGroup
+            // The preview takes its height from the editor's, so the page stays whole above the form on any phone.
+            GeometryReader { proxy in
+                VStack(spacing: 0) {
+                    previewArea(height: Self.previewHeight(proxy.size.height))
+                        .padding(.horizontal, NoopMetrics.space4)
+                        .padding(.vertical, NoopMetrics.space2)
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
+                            nameGroup
+                            colourGroup
+                            dataGroup
+                            fontGroup
+                            shapeGroup
+                        }
+                        .padding(.horizontal, NoopMetrics.space4)
+                        .padding(.bottom, NoopMetrics.space4)
                     }
-                    .padding(.horizontal, NoopMetrics.space4)
-                    .padding(.bottom, NoopMetrics.space4)
+                    .scrollDismissesKeyboard(.interactively)
                 }
-                .scrollDismissesKeyboard(.interactively)
             }
             // The rows stay where they are while the keyboard comes and goes: the name field sits at the top, and a
             // page that moved under a finger as the keyboard closed swallowed that tap.
@@ -110,6 +117,27 @@ struct SettingsThemeEditor: View {
             }
         }
         .interactiveDismissDisabled(draft != original)
+    }
+
+    // MARK: Preview
+
+    /// The preview's height for an editor `available` points tall: about a third of it, so the whole page stays in
+    /// sight above the form, never so small that its words cannot be told apart.
+    static func previewHeight(_ available: CGFloat) -> CGFloat {
+        min(max(available * 0.34, 190), 320)
+    }
+
+    /// The page drawn in the draft, and the choice of page under it.
+    private func previewArea(height: CGFloat) -> some View {
+        VStack(spacing: NoopMetrics.space2) {
+            ThemeDraftPreview(theme: previewTheme, dark: draft.dark, kind: previewKind, height: height)
+            SettingsSegments(options: ThemePreviewKind.allCases.map { (value: $0, label: Text($0.title)) },
+                             selection: $previewKind)
+                .frame(maxWidth: 320)
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(Text("Page"))
+        }
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: Groups
@@ -172,6 +200,18 @@ struct SettingsThemeEditor: View {
             textColourRow("Main text", hex: $draft.primaryText)
             textColourRow("Second text", hex: $draft.secondaryText)
             textColourRow("Quiet text", hex: $draft.tertiaryText)
+            // Every colour back to the theme's the editor opened with (the scores and the glow's too); nothing else.
+            Button {
+                draft.resetColours(to: original)
+            } label: {
+                Label("Reset colours", systemImage: "arrow.uturn.backward")
+                    .font(.system(.body))
+                    .frame(maxWidth: .infinity, minHeight: SettingsRowFont.rowHeight, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .themeControlTint()
+            .disabled(!draft.coloursDiffer(from: original))
         }
     }
 
@@ -197,11 +237,33 @@ struct SettingsThemeEditor: View {
                       low: "Square", high: "Rounded")
             sliderRow("Page margin", value: $draft.pageMargin, range: ThemeLimits.spacing,
                       low: "Narrow", high: "Wide")
+            // Three ready looks for every card; a theme with its own card shows none chosen and keeps it.
+            SettingsChoiceRow(icon: SettingsIcon("rectangle.on.rectangle"), title: "Card style",
+                              options: Self.cardStyles, selection: $draft.cardStyle) {
+                FormRow(label: "Card style") {
+                    Picker("Card style", selection: $draft.cardStyle) {
+                        ForEach(Self.cardStyles, id: \.value) { option in option.label.tag(option.value) }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.segmented)
+                }
+            }
             SettingsToggleRow(title: "Section labels in capitals", isOn: $draft.uppercaseLabels)
             SettingsToggleRow(title: "Page glow", info: Text("A soft colour at the top of each page."),
                               isOn: $draft.glowOn)
             if draft.glowOn {
                 colourRow("Glow colour", hex: $draft.glowColor)
+            }
+        }
+    }
+
+    /// The card presets in the order the core lists them, with their names.
+    private static var cardStyles: [(value: ThemeCardPreset?, label: Text)] {
+        ThemeCardPreset.allCases.map { preset -> (value: ThemeCardPreset?, label: Text) in
+            switch preset {
+            case .flat: return (value: preset, label: Text("cardStyle.flat"))
+            case .outlined: return (value: preset, label: Text("cardStyle.outlined"))
+            case .glass: return (value: preset, label: Text("cardStyle.glass"))
             }
         }
     }

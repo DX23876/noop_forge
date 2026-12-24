@@ -195,12 +195,12 @@ struct ForgeDayHeartWidget: View {
                 .accessibilityHidden(true)
             Text("Stress").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
             if let level = summary.stressNow {
-                Text("now \(Self.stressWord(level))").font(.subheadline)
+                Text("now \(Self.stressWord(level))").font(ForgeFont.text(.subheadline))
                     .foregroundStyle(StressRamp.color(level))
             }
             if summary.highStressMinutes > 0 {
                 Text("high for about \(ForgeNightNeed.durationWords(summary.highStressMinutes))")
-                    .font(.subheadline).foregroundStyle(ForgeColor.secondary)
+                    .font(ForgeFont.text(.subheadline)).foregroundStyle(ForgeColor.secondary)
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(ForgeColor.tertiary)

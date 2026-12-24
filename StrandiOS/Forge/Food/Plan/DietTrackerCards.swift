@@ -22,10 +22,10 @@ struct DietProgressCard: View {
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(ForgeFont.rounded(compact ? 20 : 24, .bold)).foregroundStyle(ForgeColor.text)
-                Text(detail).font(.subheadline).foregroundStyle(ForgeColor.secondary)
+                Text(detail).font(ForgeFont.text(.subheadline)).foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if !compact, let forecastLine {
-                    Text(forecastLine).font(.subheadline).foregroundStyle(ForgeColor.secondary)
+                    Text(forecastLine).font(ForgeFont.text(.subheadline)).foregroundStyle(ForgeColor.secondary)
                 }
             }
             .padding(.horizontal, 4)
@@ -133,9 +133,9 @@ struct DietRecompLines: View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: symbol)
                 .foregroundStyle(ok == nil ? ForgeColor.tertiary : ok == true ? ForgeColor.chargeInk : ForgeColor.effortInk)
-            Text(name).font(.subheadline.weight(.semibold)).foregroundStyle(ForgeColor.text)
+            Text(name).font(ForgeFont.text(.subheadline, .semibold)).foregroundStyle(ForgeColor.text)
             Spacer(minLength: 8)
-            Text(value).font(.subheadline).foregroundStyle(ForgeColor.secondary).multilineTextAlignment(.trailing)
+            Text(value).font(ForgeFont.text(.subheadline)).foregroundStyle(ForgeColor.secondary).multilineTextAlignment(.trailing)
         }
         .accessibilityElement(children: .combine)
     }
@@ -218,7 +218,7 @@ struct DietBurnCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Your burn").font(.headline).foregroundStyle(ForgeColor.text)
+                Text("Your burn").font(ForgeFont.text(.headline)).foregroundStyle(ForgeColor.text)
                 Spacer()
                 Button("How this works", systemImage: "info.circle") { showInfo = true }
                     .labelStyle(.iconOnly).foregroundStyle(ForgeColor.secondary)
@@ -226,10 +226,10 @@ struct DietBurnCard: View {
             switch model.expenditure {
             case .estimate(let e):
                 bars(e)
-                Text(comparison(e)).font(.subheadline).foregroundStyle(ForgeColor.text)
+                Text(comparison(e)).font(ForgeFont.text(.subheadline)).foregroundStyle(ForgeColor.text)
                     .fixedSize(horizontal: false, vertical: true)
                 Text("From \(e.completeDays) completely logged days and your weight trend.")
-                    .font(.footnote).foregroundStyle(ForgeColor.secondary)
+                    .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
                 Button(model.plan?.burnSource == .scale ? String(localized: "Back to the strap") : String(localized: "Base the plan on it")) {
                     Task { await model.setBurnSource(model.plan?.burnSource == .scale ? .strap : .scale, repo: repo) }
                 }
@@ -237,14 +237,14 @@ struct DietBurnCard: View {
                 .tint(ForgeColor.accent)
             case .missing(let days, let weighIns):
                 Text("For your real burn Forge needs \(DietExpenditure.minCompleteDays) days on which you logged everything, and \(DietExpenditure.minWeighIns) weigh-ins in four weeks. So far \(days) and \(weighIns).")
-                    .font(.subheadline).foregroundStyle(ForgeColor.text)
+                    .font(ForgeFont.text(.subheadline)).foregroundStyle(ForgeColor.text)
                     .fixedSize(horizontal: false, vertical: true)
                 Text("A day counts once it is over and you logged at least 80 % of what you usually eat.")
-                    .font(.footnote).foregroundStyle(ForgeColor.secondary)
+                    .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
                 // The plan was set to stand on the scale, but the figure is gone for now: say so, and let it go back.
                 if model.plan?.burnSource == .scale {
                     Text("Until then your plan uses what your strap measures.")
-                        .font(.subheadline).foregroundStyle(ForgeColor.text)
+                        .font(ForgeFont.text(.subheadline)).foregroundStyle(ForgeColor.text)
                     Button(String(localized: "Back to the strap")) {
                         Task { await model.setBurnSource(.strap, repo: repo) }
                     }
@@ -280,9 +280,9 @@ struct DietBurnCard: View {
     private func bar(_ label: String, _ kcal: Double, _ top: Double, _ tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text(label).font(.subheadline).foregroundStyle(ForgeColor.secondary)
+                Text(label).font(ForgeFont.text(.subheadline)).foregroundStyle(ForgeColor.secondary)
                 Spacer()
-                Text("\(FoodText.kcal(kcal)) kcal").font(.subheadline.weight(.semibold).monospacedDigit())
+                Text("\(FoodText.kcal(kcal)) kcal").font(ForgeFont.text(.subheadline, .semibold).monospacedDigit())
                     .foregroundStyle(ForgeColor.text)
             }
             GeometryReader { geo in
@@ -327,15 +327,15 @@ struct DietAdviceCard: View {
                     .font(.subheadline.weight(.semibold)).foregroundStyle(ForgeColor.secondary)
                 ForEach(model.advice) { s in
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(DietText.adviceTitle(s.kind)).font(.headline).foregroundStyle(ForgeColor.text)
-                        Text(DietText.adviceReason(s.kind)).font(.subheadline).foregroundStyle(ForgeColor.secondary)
+                        Text(DietText.adviceTitle(s.kind)).font(ForgeFont.text(.headline)).foregroundStyle(ForgeColor.text)
+                        Text(DietText.adviceReason(s.kind)).font(ForgeFont.text(.subheadline)).foregroundStyle(ForgeColor.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 10) {
                             action(s)
                             Button("Not this week") { withAnimation(.smooth) { model.dismissAdvice(s) } }
                                 .buttonStyle(.borderless).foregroundStyle(ForgeColor.secondary)
                         }
-                        .font(.subheadline.weight(.semibold))
+                        .font(ForgeFont.text(.subheadline, .semibold))
                     }
                     if s.id != model.advice.last?.id { Divider() }
                 }

@@ -90,6 +90,7 @@ import kotlin.math.abs
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.shadow
 import com.noop.core.StudioText
+import com.noop.ui.forge.ForgeMetrics
 
 // MARK: - Stress Monitor (ported from Strand/Screens/StressView.swift)
 //
@@ -542,6 +543,21 @@ private fun ForgeStressBands(score: Double) {
     }
 }
 
+/**
+ * A day's bar colour (iOS `StressView.recentBarColor`). A theme with its own data palette draws each day in its band's
+ * colour: blending its blue into amber across the ramp gave olive and brown bars on a dark canvas. Every other theme
+ * keeps the blended ramp.
+ */
+private fun recentBarColor(value: Double, today: Boolean): Color {
+    if (ForgeMetrics.palette?.chargeLine == null) return StressRamp.color(value).copy(alpha = if (today) 1f else 0.55f)
+    val color = when {
+        value < 1.0 -> StressRamp.CALM
+        value < 2.0 -> StressRamp.STEADY
+        else -> StressRamp.TENSE
+    }
+    return color.copy(alpha = if (today) 1f else 0.7f)
+}
+
 /** The last two weeks as bars on the same three bands, today brightest. */
 @Composable
 private fun ForgeStressRecent(values: List<Double>) {
@@ -553,7 +569,7 @@ private fun ForgeStressRecent(values: List<Double>) {
             horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             values.forEachIndexed { i, v ->
                 Box(Modifier.weight(1f).height(maxOf(4f, 54f * (v.coerceIn(0.0, 3.0) / 3).toFloat()).dp)
-                    .background(StressRamp.color(v).copy(alpha = if (i == values.lastIndex) 1f else 0.55f), RoundedCornerShape(3.dp)))
+                    .background(recentBarColor(v, today = i == values.lastIndex), RoundedCornerShape(3.dp)))
             }
         }
         Text(caption, style = NoopType.footnote, color = Palette.textSecondary)

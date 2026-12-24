@@ -7843,7 +7843,7 @@
   "Wide · what the day has burned and its parts": "Широко · сколько сожжено за день и из чего",
   "Wide · your pulse since last night, with sleep and sessions": "Широко · пульс с прошлой ночи, со сном и тренировками",
   "Wide · your pulse, large, with the last half hour": "Широко · крупный пульс и последние полчаса",
-  "Your days' shape": "Форма твоих дней",
+  "Day shape": "Твои дни",
   "Your recorded workout appears here after it ends.": "Записанная тренировка появится здесь после окончания.",
   "active %@": "активные %@",
   "all in zone": "всё в зоне",
@@ -7856,5 +7856,10 @@
   "resting %@": "покой %@",
   "resting %lld": "покой %lld",
   "tile.sleepDebt": "Недосып",
-  "· high for about %@": "· высокий около %@"
+  "· high for about %@": "· высокий около %@",
+  "Card style": "Стиль карточек",
+  "cardStyle.flat": "Плоский",
+  "cardStyle.outlined": "С обводкой",
+  "cardStyle.glass": "Стекло",
+  "Reset colours": "Сбросить цвета"
 }

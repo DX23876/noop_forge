@@ -1524,7 +1524,8 @@ private struct BreathOrb: View {
     @ObservedObject private var motion = NoopMotionState.shared
 
     var body: some View {
-        let tint = Color.teal
+        // The calm area's colour under a theme that sets one (`palette.areas.stress`); teal otherwise.
+        let tint = ThemeArea.stress.accent(or: .teal)
         ZStack {
             ForEach(0..<3, id: \.self) { i in
                 Circle()

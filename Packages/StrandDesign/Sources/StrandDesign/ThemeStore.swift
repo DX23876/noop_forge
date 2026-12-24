@@ -206,6 +206,30 @@ public enum ThemeStore {
         return removed
     }
 
+    /// Runs `draw` with `theme` as the theme drawn now and the new design's chrome, then puts back what was there:
+    /// the theme editor's preview renders the app's own views of a draft into a picture this way (`ImageRenderer`,
+    /// which evaluates and draws synchronously inside `draw`). The selection, `revision` and the system controls are
+    /// left alone and `didChange` is not posted, so nothing outside the picture redraws. Main thread only, and only for
+    /// a synchronous render: a view drawn after `draw` returns sees the selected theme again. A theme registered or
+    /// selected meanwhile keeps its new reference.
+    @MainActor
+    public static func drawingPreview<T>(of theme: Theme, _ draw: () -> T) -> T {
+        let preview = ResolvedTheme(theme.clamped())
+        let saved = state.withLockUnchecked { s -> (theme: ResolvedTheme, skin: NoopVisualStyle.ChromeSkin) in
+            let saved = (theme: s.current, skin: s.skin)
+            s.current = preview
+            s.skin = .forge
+            return saved
+        }
+        defer {
+            state.withLockUnchecked { s in
+                if s.current === preview { s.current = saved.theme }
+                s.skin = saved.skin
+            }
+        }
+        return draw()
+    }
+
     /// Whether `id` follows the schema's pattern for a theme id.
     public static func isValidId(_ id: String) -> Bool {
         let scalars = Array(id.unicodeScalars)

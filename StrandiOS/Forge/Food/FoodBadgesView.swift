@@ -26,7 +26,7 @@ struct FoodBadgesView: View {
                                 .multilineTextAlignment(.center)
                             Text(earned.flatMap { WeightSeries.date(forDay: $0.day) }?.formatted(date: .abbreviated, time: .omitted)
                                  ?? FoodText.badgeDetail(badge))
-                                .font(.caption2).foregroundStyle(ForgeColor.secondary)
+                                .font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.secondary)
                                 .multilineTextAlignment(.center)
                         }
                         .frame(maxWidth: .infinity)

@@ -171,4 +171,9 @@
     <string name="tl_pn_second_text">Texto secundario</string>
     <string name="tl_pn_quiet_text">Texto discreto</string>
     <string name="tl_pn_part">Una parte del tema</string>
+    <string name="tl_card_style">Estilo de tarjeta</string>
+    <string name="tl_card_flat">Plano</string>
+    <string name="tl_card_outlined">Con borde</string>
+    <string name="tl_card_glass">Cristal</string>
+    <string name="tl_reset_colours">Restablecer colores</string>
 </resources>

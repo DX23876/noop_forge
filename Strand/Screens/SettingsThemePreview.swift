@@ -3,188 +3,339 @@ import SwiftUI
 import UIKit
 import StrandDesign
 
-/// The editor's and the importer's live preview: a small Today page drawn from the edited theme's own data, in the
-/// appearance it forces. It shows what the theme changes in the app: the canvas and its page glow (the app's own
-/// `ForgePageGlow`, fed the draft's glow), the page margin, the title face, the section label (case, tracking, role,
-/// tone), a card with its corner, rim, padding and shadow, the three rings through the theme's own ring helpers
-/// (`ThemeRingStyle.track` and `stroke`, as `FlatScoreRing` draws them), the figure face, the score's ink, text in its
-/// three tones, the main button as the theme's controls fill it, and the tab bar with the chosen tab in the theme's
-/// tint. It reads only `theme`, never the theme the app draws with, so nothing outside changes until it is saved.
+/// The pages the theme editor's preview can show: Today with its three rings, Sleep and Training, each with its own
+/// page glow and area colour.
+enum ThemePreviewKind: String, CaseIterable, Identifiable {
+    case today, sleep, training
+
+    var id: String { rawValue }
+
+    /// The tab the page belongs to, for its glow, its tint and the chosen tab in the bar.
+    var tab: ForgeTab {
+        switch self {
+        case .today: return .today
+        case .sleep: return .sleep
+        case .training: return .training
+        }
+    }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .today: return "Today"
+        case .sleep: return "Sleep"
+        case .training: return "Training"
+        }
+    }
+}
+
+/// The editor's and the importer's live preview: a phone page of the app drawn by the app's own views (the score
+/// rings through `ScoreRing`, the rings' card `ForgeHeroChamber`, `.forgeCard()`, `ForgeSectionTitle`,
+/// `ForgeTodayTile` with its line, `NoopButton`, the page glow) with fixed sample values, shrunk to `height`.
+///
+/// The page is drawn once per change into a picture (`ImageRenderer`) while the store draws `theme`
+/// (`ThemeStore.drawingPreview`): every token those views read is then the draft's, and the app keeps its own theme.
+/// A still picture costs nothing between changes, needs no frame clock and shows the rings settled
+/// (`drawsStill`). The tab bar is drawn from the theme's tab-bar tokens, since the app's is the system's bar.
 struct ThemeDraftPreview: View {
     let theme: Theme
     let dark: Bool
+    var kind: ThemePreviewKind = .today
+    /// The preview's height on screen; the width follows the page's shape.
+    var height: CGFloat = 300
+
+    @Environment(\.displayScale) private var displayScale
+    @State private var picture: UIImage?
+
+    /// What a picture is drawn from: a new one is drawn when any of it changes.
+    private struct Input: Equatable {
+        let theme: Theme
+        let dark: Bool
+        let kind: ThemePreviewKind
+        let height: CGFloat
+        let scale: CGFloat
+    }
 
     var body: some View {
-        let c = theme.colors
-        VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .center, spacing: 8) {
-                    // The theme's name in its title face, so a change of the title font shows here as the figure
-                    // font shows in the score below.
-                    Text(verbatim: theme.name.isEmpty ? String(localized: "My theme") : theme.name)
-                        .font(ThemeFonts.font(.title, style: .title3, defaultWeight: .bold, defaultDesign: .rounded,
-                                              theme: theme))
-                        .foregroundStyle(color(c.primaryText))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    Spacer(minLength: 4)
-                    mainButton
-                }
-                sectionLabel
-                card
-            }
-            .padding(.horizontal, CGFloat(theme.spacing.gutter))
-            .padding(.top, 12)
-            .padding(.bottom, 10)
-            tabBar
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            ZStack(alignment: .top) {
-                color(c.canvas)
-                if let glow = theme.pageGlow {
-                    ForgePageGlow(glow: glow, tab: .today)
-                }
+        let size = ThemePreviewPage.size
+        let shrink = height / size.height
+        let shape = RoundedRectangle(cornerRadius: ThemePreviewPage.screenCorner * shrink, style: .continuous)
+        ZStack {
+            Color(hex: dark ? theme.colors.canvas.dark : theme.colors.canvas.light)
+            if let picture {
+                Image(uiImage: picture).resizable().interpolation(.high)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: CGFloat(theme.radii.panel), style: .continuous))
-        .environment(\.colorScheme, dark ? .dark : .light)
-        // A fixed size, so the preview keeps to its quarter of the screen under large text.
-        .dynamicTypeSize(.medium)
+        .frame(width: size.width * shrink, height: height)
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(StrandPalette.hairline, lineWidth: 1))
+        .task(id: Input(theme: theme, dark: dark, kind: kind, height: height, scale: displayScale)) {
+            // A slider dragged across its range draws only where it rests.
+            if picture != nil { try? await Task.sleep(nanoseconds: 70_000_000) }
+            guard !Task.isCancelled else { return }
+            picture = ThemePreviewPage.picture(of: theme, dark: dark, kind: kind, scale: displayScale * shrink)
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Preview of the theme"))
+    }
+}
+
+/// One page of the app with sample values, drawn by the app's own views from the tokens of the theme drawn now.
+struct ThemePreviewPage: View {
+    let kind: ThemePreviewKind
+
+    /// The page's size in points, an ordinary phone's.
+    static let size = CGSize(width: 390, height: 700)
+    /// The phone screen's corner.
+    static let screenCorner: CGFloat = 44
+    /// The status bar's room above the header, and the home indicator's below the tab bar.
+    private static let topInset: CGFloat = 50
+    private static let bottomInset: CGFloat = 20
+
+    /// The page as a picture `scale` times its size in points, drawn with `theme` as the store's theme.
+    @MainActor
+    static func picture(of theme: Theme, dark: Bool, kind: ThemePreviewKind, scale: CGFloat) -> UIImage? {
+        ThemeStore.drawingPreview(of: theme) {
+            let page = ThemePreviewPage(kind: kind)
+                .frame(width: size.width, height: size.height)
+                .environment(\.colorScheme, dark ? .dark : .light)
+                .environment(\.locale, AppLanguage.activeLocale)
+                .environment(\.dynamicTypeSize, .large)
+                .environment(\.drawsStill, true)
+                .environment(\.forgeTab, kind.tab)
+            let renderer = ImageRenderer(content: page)
+            renderer.scale = max(1, scale)
+            renderer.isOpaque = true
+            return renderer.uiImage
+        }
+    }
+
+    private var theme: ResolvedTheme { ThemeStore.current }
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            background
+            VStack(alignment: .leading, spacing: kind == .today ? ForgeSpacing.cardGapDetail : ForgeSpacing.cardGapTab) {
+                header
+                content
+            }
+            .padding(.horizontal, kind == .today ? ForgeSpacing.gutterToday : ForgeSpacing.gutter)
+            .padding(.top, Self.topInset)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            ThemePreviewTabBar(selected: kind.tab, bottomInset: Self.bottomInset)
+                .frame(maxHeight: .infinity, alignment: .bottom)
+        }
+        .frame(width: Self.size.width, height: Self.size.height)
+        .clipped()
     }
 
     // MARK: Parts
 
-    /// The section label as `ThemeSectionLabel.font` and `color` draw it, from this theme instead of the active one.
-    private var sectionLabel: some View {
-        let label = theme.sectionLabel ?? .standard
-        let text = String(localized: "Today")
-        let font = label.isStandard
-            ? ThemeFonts.font(.section, style: .headline, defaultWeight: .bold, theme: theme)
-            : ThemeFonts.font(label.role, style: label.style.textStyle, defaultWeight: .semibold, theme: theme)
-        return Text(verbatim: label.uppercase ? text.uppercased() : text)
-            .font(font)
-            .tracking(CGFloat(label.tracking))
-            .foregroundStyle(tone(label.tone))
-            .lineLimit(1)
+    /// The page backdrop as `ForgeBackground` draws it without a photo or sky: the canvas, the theme's atmosphere and
+    /// its glow for this page's tab.
+    private var background: some View {
+        ZStack(alignment: .top) {
+            ForgeColor.canvas
+            if theme.theme.drawsAtmosphere { ForgeEmberAtmosphere() }
+            if let glow = theme.theme.pageGlow { ForgePageGlow(glow: glow, tab: kind.tab) }
+        }
     }
 
-    private var card: some View {
-        let c = theme.colors
-        let shape = RoundedRectangle(cornerRadius: CGFloat(theme.radii.card), style: .continuous)
-        return HStack(alignment: .center, spacing: 12) {
-            rings
-            VStack(alignment: .leading, spacing: 1) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(verbatim: "72")
-                        .font(ThemeFonts.font(.figure, style: .title2, defaultWeight: .semibold,
-                                              defaultDesign: .rounded, theme: theme))
-                        .monospacedDigit()
-                        .foregroundStyle(color(c.primaryText))
-                    Text("Charge")
-                        .font(ThemeFonts.font(.headline, style: .subheadline, defaultWeight: .semibold, theme: theme))
-                        .foregroundStyle(color(c.chargeInk))
-                }
-                Text("Ready for a hard day.")
-                    .font(ThemeFonts.font(.body, style: .footnote, defaultWeight: nil, theme: theme))
-                    .foregroundStyle(color(c.secondaryText))
-                Text("You slept well.")
-                    .font(ThemeFonts.font(.caption, style: .caption, defaultWeight: nil, theme: theme))
-                    .foregroundStyle(color(c.tertiaryText))
+    /// A tab's header row as `ForgeLargeHeader` lays it out: the title in the header face and the gear.
+    private var header: some View {
+        HStack(alignment: .center, spacing: 0) {
+            Text(kind.title)
+                .font(ForgeFont.headerTitle)
+                .foregroundStyle(ForgeColor.text)
+                .lineLimit(1)
+            Spacer(minLength: 8)
+            ForgeHeaderIcon(symbol: "gearshape")
+        }
+        .padding(.leading, 20 - (kind == .today ? ForgeSpacing.gutterToday : ForgeSpacing.gutter))
+        .padding(.trailing, 12 - (kind == .today ? ForgeSpacing.gutterToday : ForgeSpacing.gutter))
+    }
+
+    @ViewBuilder private var content: some View {
+        switch kind {
+        case .today: today
+        case .sleep: sleep
+        case .training: training
+        }
+    }
+
+    private var today: some View {
+        VStack(alignment: .leading, spacing: ForgeSpacing.cardGapDetail) {
+            let rowWidth = Self.size.width - 2 * ForgeSpacing.gutterToday - 16
+            let diameter = LiquidHeroRingLayout.diameter(rowWidth: rowWidth) * ForgeTodayView.ringScale
+            let hit = LiquidHeroRingLayout.hitDiameter(rowWidth: rowWidth) * ForgeTodayView.ringScale
+            HStack(alignment: .top, spacing: 0) {
+                ring(.charge, score: 72, diameter: diameter, hit: hit,
+                     band: ChargeBand.of(score: 72).word.lowercased(with: AppLanguage.activeLocale))
+                ring(.effort, score: 46, diameter: diameter, hit: hit)
+                ring(.rest, score: 84, diameter: diameter, hit: hit,
+                     band: ForgeToday.restWord(84).lowercased(with: AppLanguage.activeLocale))
             }
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
+            .padding(.vertical, 14)
+            .padding(.horizontal, 8)
+            .modifier(ForgeHeroChamber())
+            tiles(ForgeTodayTile(label: String(localized: "HRV"), symbol: "waveform.path.ecg", value: "62", unit: "ms",
+                                 tint: StrandPalette.metricPurple, trend: Self.trendUp),
+                  ForgeTodayTile(label: String(localized: "Resting heart rate"), symbol: "heart.fill", value: "54",
+                                 unit: "bpm", tint: StrandPalette.liquidHeart, trend: Self.trendDown))
+            textCard(title: "Charge", line: "Ready for a hard day.", button: "Start workout")
+        }
+    }
+
+    private var sleep: some View {
+        VStack(alignment: .leading, spacing: ForgeSpacing.cardGapTab) {
+            ringCard(.rest, score: 84, title: "Last night", line: "You slept well.")
+            ForgeSectionTitle(title: "This week")
+            tiles(ForgeTodayTile(label: String(localized: "Time asleep"), symbol: "bed.double.fill", value: "7:42",
+                                 unit: "h", tint: ForgeColor.rest, trend: Self.trendUp),
+                  ForgeTodayTile(label: String(localized: "HRV"), symbol: "waveform.path.ecg", value: "62", unit: "ms",
+                                 tint: StrandPalette.metricPurple, trend: Self.trendDown))
+            textCard(title: "Sleep need", line: "You slept well.", button: "Timeline")
+        }
+    }
+
+    private var training: some View {
+        VStack(alignment: .leading, spacing: ForgeSpacing.cardGapTab) {
+            ringCard(.effort, score: 46, title: "Strain", line: "Ready for a hard day.")
+            ForgeSectionTitle(title: "This week")
+            tiles(ForgeTodayTile(label: String(localized: "Workouts"), symbol: "figure.run", value: "4", unit: "",
+                                 tint: ForgeColor.trainingAccent, trend: Self.trendUp),
+                  ForgeTodayTile(label: String(localized: "Steps"), symbol: "figure.walk",
+                                 value: 8412.formatted(.number.locale(AppLanguage.activeLocale)), unit: "",
+                                 tint: ForgeColor.effort, trend: Self.trendDown))
+            textCard(title: "Strain", line: "Ready for a hard day.", button: "Start workout")
+                .environment(\.appleInspiredControlColor, ForgeColor.trainingAccent)
+        }
+    }
+
+    /// One of Today's rings as `ForgeTodayView` draws a ring cell: the ring in the wearer's ring style and its name.
+    private func ring(_ metric: OrganicScoreMetric, score: Double, diameter: CGFloat, hit: CGFloat,
+                      band: String? = nil) -> some View {
+        VStack(spacing: 2) {
+            ScoreRing(model: OrganicScoreVisualModel.resolve(metric: metric, value: score),
+                      tint: ForgeScoreTint.living(metric, score: score), score: score, decimals: 0,
+                      frame: .still, diameter: diameter, hitDiameter: hit)
+                .frame(width: hit, height: diameter)
+            HStack(spacing: 4) {
+                Text(verbatim: Self.name(metric)).font(ForgeFont.text(.subheadline, .medium))
+                Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
+            }
+            .foregroundStyle(ForgeColor.secondaryOnPicture)
+            .lineLimit(1).minimumScaleFactor(0.8)
+            .padding(.top, 8)
+            if let band {
+                Text(verbatim: band).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondaryOnPicture)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    /// A tab's lead card: one score ring beside its title and a line.
+    private func ringCard(_ metric: OrganicScoreMetric, score: Double, title: LocalizedStringKey,
+                          line: LocalizedStringKey) -> some View {
+        HStack(spacing: 14) {
+            ScoreRing(model: OrganicScoreVisualModel.resolve(metric: metric, value: score),
+                      tint: ForgeScoreTint.living(metric, score: score), score: score, decimals: 0,
+                      frame: .still, diameter: 104)
+                .frame(width: 104, height: 104)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
+                Text(line).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+            }
             Spacer(minLength: 0)
         }
-        .padding(min(CGFloat(theme.spacing.cardPadding), 18))
-        .background(shape.fill(LinearGradient(colors: [color(c.surfaceTop), color(c.surfaceBottom)],
-                                              startPoint: .top, endPoint: .bottom)))
-        .overlay {
-            if theme.card.borderWidth > 0 {
-                shape.strokeBorder(Color.white.opacity(theme.card.borderOpacity), lineWidth: CGFloat(theme.card.borderWidth))
-            }
-        }
-        // Cards cast their shadow only in light, as `StrandCard` does.
-        .shadow(color: theme.card.shadow && !dark ? color(theme.resolvedChrome.shadowTint).opacity(0.12) : .clear,
-                radius: 10, y: 4)
+        .forgeCard(radius: ForgeRadius.card, padding: ForgeSpacing.cardPadding)
     }
 
-    /// Charge, Effort and Rest as the score rings draw them, through this theme's ring style.
-    private var rings: some View {
-        let style = theme.ring
-        let colours = [theme.palette?.chargeLine ?? theme.colors.charge,
-                       theme.palette?.ringEffort ?? theme.palette?.effortLine ?? theme.colors.effort,
-                       theme.palette?.ringRest ?? theme.palette?.restLine ?? theme.colors.rest]
-        let base: CGFloat = 5
-        return ZStack {
-            ForEach(0..<3, id: \.self) { index in
-                let inset = CGFloat(index) * (style.lineWidth(base) + 2.5)
-                Circle()
-                    .stroke(style.track(StrandPalette.coloredRingTrack), lineWidth: style.lineWidth(base))
-                    .padding(inset)
-                Circle()
-                    .trim(from: 0, to: [0.72, 0.55, 0.84][index])
-                    .rotation(.degrees(-90))
-                    .stroke(color(colours[index]), style: style.stroke(base))
-                    .padding(inset)
-            }
+    /// Two tiles side by side, as Today's tile grid places them.
+    private func tiles(_ first: ForgeTodayTile, _ second: ForgeTodayTile) -> some View {
+        HStack(spacing: ForgeSpacing.cardGap) {
+            first
+            second
         }
-        .padding(style.lineWidth(base) / 2)
-        .frame(width: 58, height: 58)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// The main button as the theme's controls fill it: the accent filling a capsule (`filledPill`), or the accent
-    /// washed behind accent text (`tinted`), as `NoopButtonAppearance` draws a primary button.
-    private var mainButton: some View {
-        let filled = (theme.controls ?? .standard).buttons == .filledPill
-        return Text("Start")
-            .font(ThemeFonts.font(.label, style: .subheadline, defaultWeight: .semibold, theme: theme))
-            .foregroundStyle(filled ? onAccent : accent.legibleText)
-            .lineLimit(1)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 6)
-            .background(Capsule().fill(filled ? accent : accent.opacity(NoopButtonMetrics.forgeTintOpacity)))
+    /// A card with a title, a line of text, a quiet line and the main button.
+    private func textCard(title: LocalizedStringKey, line: LocalizedStringKey, button: LocalizedStringKey) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
+            Text(line).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+            Text("You slept well.").font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
+            NoopButton(button, systemImage: "play.fill") {}
+                .padding(.top, 6)
+        }
+        .forgeCard(radius: ForgeRadius.card, padding: ForgeSpacing.cardPadding)
     }
 
-    /// The tab bar with Today chosen: the canvas at the bar's fill and its hairline when the theme sets them, the
-    /// chosen tab in the accent, or in Today's own blue under a theme whose tabs take their area's colour.
-    private var tabBar: some View {
-        let bar = theme.resolvedTabBar
-        let chrome = theme.resolvedChrome
-        let chosen = bar.tint == .areas ? Color(uiColor: .systemBlue) : accent
-        let symbols = ["sun.max.fill", "figure.run", "moon.fill", "heart.fill"]
-        return HStack(spacing: 0) {
-            ForEach(symbols.indices, id: \.self) { index in
-                Image(systemName: symbols[index])
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(index == 0 ? chosen : color(theme.colors.tertiaryText))
-                    .frame(maxWidth: .infinity)
+    private static func name(_ metric: OrganicScoreMetric) -> String {
+        switch metric {
+        case .charge: return DomainTheme.charge.productName
+        case .effort: return DomainTheme.effort.productName
+        case .rest: return DomainTheme.rest.productName
+        }
+    }
+
+    private static let trendUp: [Double] = [52, 55, 53, 58, 57, 60, 62]
+    private static let trendDown: [Double] = [58, 57, 58, 56, 55, 55, 54]
+}
+
+/// The tab bar as the theme dresses the system's (`ForgeTabBarAppearance`): the canvas at the bar's fill, its
+/// hairline, the labels in the caption face, the chosen tab in its tint (`ForgeColor.tabTint`).
+private struct ThemePreviewTabBar: View {
+    let selected: ForgeTab
+    let bottomInset: CGFloat
+
+    /// The tabs in the shell's order (`RootTabView`).
+    private static let order: [ForgeTab] = [.today, .training, .nutrition, .sleep, .health]
+
+    private static func title(_ tab: ForgeTab) -> LocalizedStringKey {
+        switch tab {
+        case .today: return "Today"
+        case .training: return "Training"
+        case .nutrition: return "Nutrition"
+        case .sleep: return "Sleep"
+        case .health: return "Health"
+        }
+    }
+
+    /// The shell's symbol, filled for the chosen tab as the system bar shows it (the runner has no filled form).
+    private static func symbol(_ tab: ForgeTab, chosen: Bool) -> String {
+        switch tab {
+        case .today: return chosen ? "sun.max.fill" : "sun.max"
+        case .training: return "figure.run"
+        case .nutrition: return "fork.knife"
+        case .sleep: return chosen ? "moon.fill" : "moon"
+        case .health: return chosen ? "heart.fill" : "heart"
+        }
+    }
+
+    var body: some View {
+        let bar = ThemeStore.current.resolvedTabBar
+        let chrome = ThemeStore.current.resolvedChrome
+        HStack(spacing: 0) {
+            ForEach(Self.order, id: \.self) { tab in
+                let chosen = tab == selected
+                VStack(spacing: 3) {
+                    Image(systemName: Self.symbol(tab, chosen: chosen))
+                        .font(.system(size: 21, weight: .medium))
+                        .frame(height: 26)
+                    Text(Self.title(tab))
+                        .font(ThemeFonts.font(.caption, style: .caption2, defaultWeight: .medium))
+                        .lineLimit(1)
+                }
+                .foregroundStyle(chosen ? ForgeColor.tabTint(tab) : ForgeColor.secondary)
+                .frame(maxWidth: .infinity)
             }
         }
-        .frame(height: 34)
-        .background(color(bar.fillOpacity == nil ? theme.colors.surface : theme.colors.canvas)
-            .opacity(bar.fillOpacity ?? 0.9))
+        .padding(.top, 6)
+        .padding(.bottom, bottomInset)
+        .background(ForgeColor.canvas.opacity(bar.fillOpacity ?? 0.94))
         .overlay(alignment: .top) {
-            Rectangle().fill(color(chrome.tabBarBorder).opacity(bar.strokeOpacity ?? 0.5)).frame(height: 0.5)
-        }
-    }
-
-    // MARK: Colours
-
-    /// The theme's accent, or the wearer's own accent when the theme follows it.
-    private var accent: Color { theme.colors.accent.map(color) ?? StrandPalette.accentChoice.accent }
-
-    private var onAccent: Color { theme.colors.onAccent.map(color) ?? StrandPalette.wearerOnAccent }
-
-    private func color(_ pair: ThemeColorPair) -> Color { Color(hex: dark ? pair.dark : pair.light) }
-
-    private func tone(_ tone: ThemeTextTone) -> Color {
-        switch tone {
-        case .primary: return color(theme.colors.primaryText)
-        case .secondary: return color(theme.colors.secondaryText)
-        case .tertiary: return color(theme.colors.tertiaryText)
+            Rectangle().fill(chrome.tabBarBorder.color.opacity(bar.strokeOpacity ?? 0.3)).frame(height: 0.5)
         }
     }
 }

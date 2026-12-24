@@ -229,7 +229,7 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
         val weightFmt = rememberWeightFormat(com.noop.ui.UnitPrefs.system(context))
         weightPage?.snapshot?.let { w ->
             w.changes.firstOrNull { it.days == 7 }?.let { change ->
-                tiles += { m -> Highlight(m, Icons.Rounded.MonitorWeight, stringResource(R.string.wt_title), WEIGHT_TINT.resolve(), weightFmt.mass(w.trendKg), null,
+                tiles += { m -> Highlight(m, Icons.Rounded.MonitorWeight, stringResource(R.string.wt_title), ForgeArea.WEIGHT.ink(or = WEIGHT_TINT.resolve()), weightFmt.mass(w.trendKg), null,
                     stringResource(R.string.wt_week_trend_change, weightFmt.signed(change.kg))) }
             }
         }

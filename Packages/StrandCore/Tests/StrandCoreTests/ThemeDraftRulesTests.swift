@@ -309,6 +309,61 @@ final class ThemeDraftRulesTests: XCTestCase {
         XCTAssertNil(ThemeDraftRules.apply(v, from: v, to: Data(count: ThemeDocument.maxBytes + 1)))
     }
 
+    func testACardPresetWritesTheWholeCardAndNothingElse() throws {
+        let file = try lumen()
+        XCTAssertNil(ThemeCardPreset.matching(file: try JSONSerialization.data(withJSONObject: file)),
+                     "Lumen's own card is none of the presets, so the editor leaves it alone")
+        let v = values(file)
+        XCTAssertNil(v.cardStyle)
+        for preset in ThemeCardPreset.allCases {
+            var d = v
+            d.cardStyle = preset.rawValue
+            let out = try apply(d, v, to: file)
+            XCTAssertEqual(try changedGroups(file, out), ["card"], preset.rawValue)
+            let card = try XCTUnwrap(out["card"] as? [String: Any])
+            let p = preset.values
+            XCTAssertEqual((card["borderWidth"] as? NSNumber)?.doubleValue, p.borderWidth)
+            XCTAssertEqual((card["borderOpacity"] as? NSNumber)?.doubleValue, p.borderOpacity)
+            XCTAssertEqual(card["shadow"] as? Bool, p.shadow)
+            XCTAssertEqual(card["topHighlight"] as? Bool, p.topHighlight)
+            XCTAssertEqual(card["glass"] is NSNull, p.glass == nil)
+            XCTAssertEqual(ThemeCardPreset.matching(file: try JSONSerialization.data(withJSONObject: out)), preset)
+        }
+    }
+
+    func testAPresetSurvivesASwitchOfAppearance() throws {
+        let file = try lumen()
+        var v = values(file)
+        v.cardStyle = ThemeCardPreset.glass.rawValue
+        var d = v
+        d.dark.toggle()
+        let out = try apply(d, v, to: file)
+        XCTAssertEqual(ThemeCardPreset.matching(file: try JSONSerialization.data(withJSONObject: out)), .glass)
+        // Without a preset the switch takes the standard card, as before.
+        v.cardStyle = nil
+        d.cardStyle = nil
+        let plain = try apply(d, v, to: file)
+        XCTAssertEqual((plain["card"] as? [String: Any])?["shadow"] as? Bool, true)
+    }
+
+    func testTheColourResetTakesBackColoursOnly() throws {
+        let v = values(try lumen())
+        var d = v
+        XCTAssertFalse(d.coloursDiffer(from: v))
+        d.canvas = "#101010"
+        d.rest = "#00C7BE"
+        d.glowColor = "#123456"
+        d.cornerRadius = v.cornerRadius + 4
+        d.name = "Other"
+        XCTAssertTrue(d.coloursDiffer(from: v))
+        let reset = d.withColours(of: v)
+        XCTAssertFalse(reset.coloursDiffer(from: v))
+        XCTAssertEqual(reset.canvas, v.canvas)
+        XCTAssertEqual(reset.rest, v.rest)
+        XCTAssertEqual(reset.cornerRadius, v.cornerRadius + 4)
+        XCTAssertEqual(reset.name, "Other")
+    }
+
     func testColourSums() {
         XCTAssertEqual(ThemeColours.contrast("#FFFFFF", on: "#000000"), 21, accuracy: 0.01)
         XCTAssertEqual(ThemeColours.readableInk(on: "#FFD60A"), "#0A0A0A")

@@ -471,7 +471,9 @@ internal fun ThemeIssuesSheet(title: String, check: ThemeCheck, confirm: String,
             if (showsPreview && theme != null) {
                 SheetGroup(null) {
                     SettingRow(stringResource(R.string.forge_library_name)) { Text(themeDisplayName(theme), style = Forge.type.body, color = colors.textSecondary) }
-                    ThemeDraftPreview(theme, previewIsDark(theme, colors.dark))
+                    Box(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space2), contentAlignment = Alignment.Center) {
+                        ThemeDraftPreview(theme, previewIsDark(theme, colors.dark))
+                    }
                 }
             }
             failure?.let { SheetGroup(null) { IssueLine(it, error = true) } }

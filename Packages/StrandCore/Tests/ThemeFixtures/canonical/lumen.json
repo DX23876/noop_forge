@@ -57,12 +57,12 @@
       "light": "#414846"
     },
     "effort": {
-      "dark": "#F2B45C",
-      "light": "#F2B45C"
+      "dark": "#38CCD1",
+      "light": "#38CCD1"
     },
     "effortInk": {
-      "dark": "#F7CD8F",
-      "light": "#F7CD8F"
+      "dark": "#98E5E8",
+      "light": "#98E5E8"
     },
     "inset": {
       "dark": "#1C211F",
@@ -290,8 +290,8 @@
       "light": "#4FB3EA"
     },
     "effortLine": {
-      "dark": "#F2B45C",
-      "light": "#F2B45C"
+      "dark": "#38CCD1",
+      "light": "#38CCD1"
     },
     "metricAmber": {
       "dark": "#F2B45C",
@@ -314,8 +314,8 @@
       "light": "#8B99D6"
     },
     "ringEffort": {
-      "dark": "#F2B45C",
-      "light": "#F2B45C"
+      "dark": "#38CCD1",
+      "light": "#38CCD1"
     },
     "ringRest": {
       "dark": "#8B99D6",
@@ -447,8 +447,8 @@
       "light": "#0F1A21"
     },
     "training": {
-      "dark": "#1E1710",
-      "light": "#1E1710"
+      "dark": "#0D1D1F",
+      "light": "#0D1D1F"
     }
   },
   "widgetSet": "lumen"

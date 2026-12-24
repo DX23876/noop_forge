@@ -18,9 +18,9 @@ struct FoodHabitCard: View {
                 FoodMealPicture(source: picture, height: 56).frame(width: 56).clipped()
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text("As usual · \(FoodText.meal(habit.kind))").font(.footnote).foregroundStyle(ForgeColor.secondary)
-                Text(names).font(.body).foregroundStyle(ForgeColor.text).lineLimit(2)
-                Text("\(FoodText.kcal(kcal)) kcal").font(.footnote).foregroundStyle(ForgeColor.secondary)
+                Text("As usual · \(FoodText.meal(habit.kind))").font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
+                Text(names).font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text).lineLimit(2)
+                Text("\(FoodText.kcal(kcal)) kcal").font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
             }
             Spacer(minLength: 8)
             Button("Add", systemImage: "plus.circle.fill", action: add)

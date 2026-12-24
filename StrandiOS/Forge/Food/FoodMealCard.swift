@@ -32,7 +32,7 @@ struct FoodMealCard: View {
                 Text(FoodText.meal(meal.kind)).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                 Text(meal.start, format: .dateTime.hour().minute()).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 Spacer()
-                Text("\(FoodText.kcal(meal.totals[.energyKcal])) kcal").font(.subheadline).foregroundStyle(ForgeColor.secondary)
+                Text("\(FoodText.kcal(meal.totals[.energyKcal])) kcal").font(ForgeFont.text(.subheadline)).foregroundStyle(ForgeColor.secondary)
                 Button("Add food", systemImage: "plus", action: onAdd)
                     .labelStyle(.iconOnly)
                     .font(.body.weight(.semibold))
@@ -107,7 +107,7 @@ struct FoodPortionRow: View {
             } label: {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(name ?? String(localized: "Portion from a pot")).font(.body).foregroundStyle(ForgeColor.text).lineLimit(2)
+                        Text(name ?? String(localized: "Portion from a pot")).font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text).lineLimit(2)
                         // The fold mark sits by the count, so the calories stay in the column of every other row.
                         HStack(spacing: 4) {
                             Text("\(dish.entries.count) ingredients")
@@ -115,7 +115,7 @@ struct FoodPortionRow: View {
                                 .font(.caption2.weight(.semibold))
                                 .rotationEffect(.degrees(expanded ? 180 : 0))
                         }
-                        .font(.footnote).foregroundStyle(ForgeColor.secondary)
+                        .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
                     }
                     Spacer(minLength: 8)
                     Text(FoodText.kcal(dish.totals[.energyKcal])).font(ForgeFont.rounded(17, .medium)).monospacedDigit()

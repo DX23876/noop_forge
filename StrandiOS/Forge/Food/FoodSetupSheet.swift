@@ -65,8 +65,8 @@ struct FoodSetupSheet: View {
         Button { modeRaw = value.rawValue } label: {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(.body.weight(.semibold)).foregroundStyle(ForgeColor.text)
-                    Text(detail).font(.footnote).foregroundStyle(ForgeColor.secondary)
+                    Text(title).font(ForgeFont.text(.body, .semibold)).foregroundStyle(ForgeColor.text)
+                    Text(detail).font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 8)

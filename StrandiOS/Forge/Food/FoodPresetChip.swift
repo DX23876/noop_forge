@@ -9,7 +9,7 @@ struct FoodPresetChip: View {
 
     var body: some View {
         Button(title, action: action)
-            .font(.footnote)
+            .font(ForgeFont.text(.footnote))
             .foregroundStyle(ForgeColor.text)
             .padding(.horizontal, 12).padding(.vertical, 8)
             .background(selected ? ForgeColor.food.opacity(ForgeOpacity.band) : ForgeColor.fill, in: .capsule)

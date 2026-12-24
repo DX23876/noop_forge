@@ -171,4 +171,9 @@
     <string name="tl_pn_second_text">Второй текст</string>
     <string name="tl_pn_quiet_text">Тихий текст</string>
     <string name="tl_pn_part">Часть темы</string>
+    <string name="tl_card_style">Стиль карточек</string>
+    <string name="tl_card_flat">Плоский</string>
+    <string name="tl_card_outlined">С обводкой</string>
+    <string name="tl_card_glass">Стекло</string>
+    <string name="tl_reset_colours">Сбросить цвета</string>
 </resources>

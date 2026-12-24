@@ -36,8 +36,10 @@ public struct FlatScoreRing: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var appeared = false
+    @Environment(\.drawsStill) private var drawsStill
 
-    private var filled: CGFloat { appeared ? CGFloat(min(max(fraction, 0), 1)) : 0 }
+    /// The arc's share: none until the ring appeared, at once in a still picture (`drawsStill`).
+    private var filled: CGFloat { appeared || drawsStill ? CGFloat(min(max(fraction, 0), 1)) : 0 }
 
     public var body: some View {
         ZStack {

@@ -39,6 +39,8 @@ struct ThemeDraft: Equatable {
     var uppercaseLabels: Bool
     var glowOn: Bool
     var glowColor: String
+    /// The card preset, nil while the theme's own card matches none and no preset was picked (`ThemeCardPreset`).
+    var cardStyle: ThemeCardPreset?
 
     /// The source's appearance when it follows the system setting; the draft then starts from `prefersDark`.
     let sourceScheme: ThemeScheme
@@ -72,6 +74,29 @@ struct ThemeDraft: Equatable {
         glowOn = theme.pageGlow != nil
         glowColor = theme.pageGlow.map { pick($0.color) } ?? accent ?? pick(c.rest)
         sourceScheme = theme.scheme
+        let card = theme.card
+        cardStyle = ThemeCardPreset.matching(borderWidth: card.borderWidth, borderOpacity: card.borderOpacity,
+                                             shadow: card.shadow, topHighlight: card.topHighlight,
+                                             glassTop: card.glass?.top, glassBottom: card.glass?.bottom)
+    }
+
+    /// Whether any colour differs from `original`'s, so the editor's colour reset has something to do (the core's
+    /// `ThemeDraftValues.coloursDiffer`).
+    func coloursDiffer(from original: ThemeDraft) -> Bool { values.coloursDiffer(from: original.values) }
+
+    /// Takes every colour back from `original` (`ThemeDraftValues.withColours`); nothing else changes.
+    mutating func resetColours(to original: ThemeDraft) {
+        let v = values.withColours(of: original.values)
+        accent = v.accent
+        canvas = v.canvas
+        surface = v.surface
+        primaryText = v.primaryText
+        secondaryText = v.secondaryText
+        tertiaryText = v.tertiaryText
+        charge = v.charge
+        effort = v.effort
+        rest = v.rest
+        glowColor = v.glowColor
     }
 
     /// These values as the core's write-back rules read them.
@@ -81,7 +106,7 @@ struct ThemeDraft: Equatable {
                          charge: charge, effort: effort, rest: rest, titleFamily: titleFamily,
                          figureFamily: figureFamily, textFamily: textFamily, cornerRadius: cornerRadius,
                          pageMargin: pageMargin, uppercaseLabels: uppercaseLabels, glowOn: glowOn,
-                         glowColor: glowColor, sourceScheme: sourceScheme.rawValue)
+                         glowColor: glowColor, sourceScheme: sourceScheme.rawValue, cardStyle: cardStyle?.rawValue)
     }
 
     /// Writes every value that differs from `original` into `json`, a theme file's object, and leaves every other key

@@ -53,12 +53,12 @@ struct FoodScoreView: View {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text(note.map { FoodText.note($0.score) } ?? "–").font(ForgeFont.rounded(56, .bold))
                                 .foregroundStyle(ForgeColor.text).monospacedDigit().contentTransition(.numericText())
-                            Text(verbatim: "/ 10").font(.headline).foregroundStyle(ForgeColor.secondary)
+                            Text(verbatim: "/ 10").font(ForgeFont.text(.headline)).foregroundStyle(ForgeColor.secondary)
                         }
                         if let note {
-                            Text(FoodText.noteWord(note.score)).font(.headline).foregroundStyle(ForgeColor.text)
+                            Text(FoodText.noteWord(note.score)).font(ForgeFont.text(.headline)).foregroundStyle(ForgeColor.text)
                         }
-                        Text(caption).font(.footnote).foregroundStyle(ForgeColor.secondary)
+                        Text(caption).font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
                     }
                     // The calm left part of the photo only, so the words never run over the food.
                     .frame(maxWidth: 170, alignment: .leading)
@@ -161,15 +161,15 @@ struct FoodScoreView: View {
     private func details(_ part: FoodScore.Part) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text(FoodText.component(part.component)).font(.body).foregroundStyle(ForgeColor.text)
+                Text(FoodText.component(part.component)).font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text)
                 Spacer()
-                Text(signed(part)).font(.subheadline.weight(.semibold)).monospacedDigit()
+                Text(signed(part)).font(ForgeFont.text(.subheadline, .semibold)).monospacedDigit()
                     .foregroundStyle(abs(effect(part)) < 0.05 ? ForgeColor.secondary : effect(part) > 0 ? ForgeColor.nutrientLeaf : ForgeColor.nutrientRed)
             }
             FoodScoreBar(effect: effect(part))
 
             Text("\(FoodText.componentAmount(part)) · \(FoodText.componentGoal(part.component, male: male))")
-                .font(.footnote).foregroundStyle(ForgeColor.secondary)
+                .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
         }
     }
 

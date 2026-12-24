@@ -19,10 +19,10 @@
     "secondaryText": "#EDF1EFC2",
     "tertiaryText": "#EDF1EF9E",
     "charge": "#4FB3EA",
-    "effort": "#F2B45C",
+    "effort": "#38CCD1",
     "rest": "#8B99D6",
     "chargeInk": "#9BD3F2",
-    "effortInk": "#F7CD8F",
+    "effortInk": "#98E5E8",
     "restInk": "#B4BEE6"
   },
   "fonts": {
@@ -101,7 +101,7 @@
   },
   "washes": {
     "today": "#0F1A21",
-    "training": "#1E1710",
+    "training": "#0D1D1F",
     "sleep": "#14172A",
     "health": "#0F1D17",
     "nutrition": "#1F1512",
@@ -132,9 +132,9 @@
   },
   "palette": {
     "chargeLine": "#4FB3EA",
-    "effortLine": "#F2B45C",
+    "effortLine": "#38CCD1",
     "restLine": "#8B99D6",
-    "ringEffort": "#F2B45C",
+    "ringEffort": "#38CCD1",
     "ringRest": "#8B99D6",
     "chargeDepleted": "#E07A88",
     "chargeLow": "#7C95C9",

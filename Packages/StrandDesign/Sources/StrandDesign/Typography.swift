@@ -116,6 +116,14 @@ public enum StrandFont {
     public static let footnote = Font.footnote
     #endif
 
+    /// Text at any text style for a screen shared with macOS: in the new design the theme's face by
+    /// `ThemeFonts.role(style:weight:design:)` (exactly the system font while the theme leaves that role alone), and
+    /// always `.system(style, design:, weight:)` in the shipped design.
+    public static func text(_ style: Font.TextStyle, weight: Font.Weight? = nil, design: Font.Design = .default) -> Font {
+        guard NoopVisualStyle.skin == .forge else { return .system(style, design: design, weight: weight) }
+        return ThemeFonts.text(style, weight: weight, design: design)
+    }
+
     /// Compact section overline. Semibold rather than bold, with restrained tracking below.
     ///
     /// This fork keeps its own face here (upstream ryanbr/noop uses `.rounded` at +1.4 tracking); the

@@ -1,7 +1,6 @@
 package com.noop.ui.forge
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
@@ -29,9 +29,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DirectionsRun
+import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.MonitorHeart
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -40,6 +43,7 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -48,36 +52,37 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.noop.R
+import com.noop.ui.LocalPoseStill
+import kotlin.math.roundToInt
 import org.json.JSONObject
 
 /** Which part of the editor is open: the form, or the font list for one of the three roles. */
 private enum class FontRole { Titles, Numbers, Text }
 
 /**
- * The editor for one of the wearer's own themes (iOS `SettingsThemeEditor`): name, light or dark, the colours, three
- * fonts, corners, page margin, section labels and the page glow, under a live preview of the theme being edited
- * ([ThemeDraftPreview]). The preview draws the draft by itself, so the app keeps its theme while the editor is open;
+ * The editor for one of the wearer's own themes (iOS `SettingsThemeEditor`): name, light or dark, the colours (and one
+ * reset back to the theme's own), three fonts, corners, page margin, the card style, section labels and the page glow,
+ * under a live preview of the theme being edited ([ThemeDraftPreview], Today, Sleep or Training). The preview draws the draft by itself, so the app keeps its theme while the editor is open;
  * Cancel throws the draft away. Save has the core check the theme, stores it and chooses it.
  */
 @Composable
@@ -92,6 +97,7 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
     var saveError by remember { mutableStateOf<String?>(null) }
     var picking by remember { mutableStateOf<FontRole?>(null) }
     var openWell by remember { mutableStateOf<String?>(null) }
+    var previewKind by remember { mutableStateOf(ThemePreviewKind.Today) }
     // Held above the font list, so Back from it returns to the same place in the editor, as a pushed page does on iOS.
     val scroll = rememberScrollState()
 
@@ -167,8 +173,14 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
                      style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold))
             }
         }
-        Box(Modifier.padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space2).widthIn(max = ForgeMetrics.maxContentWidth)) {
-            ThemeDraftPreview(preview, draft.dark)
+        // The page drawn in the draft at about a third of the screen, so it stays whole above the form, and the page
+        // choice under it (iOS `previewArea`).
+        Column(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space2),
+               horizontalAlignment = Alignment.CenterHorizontally,
+               verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            ThemeDraftPreview(preview, draft.dark, previewKind, themePreviewHeight(LocalConfiguration.current.screenHeightDp.dp))
+            Segmented(ThemePreviewKind.entries, previewKind, label = { stringResource(it.titleRes) },
+                      onSelect = { previewKind = it })
         }
         Column(Modifier.weight(1f).verticalScroll(scroll).padding(horizontal = ForgeMetrics.gutterDetail)
                    .widthIn(max = ForgeMetrics.maxContentWidth).padding(bottom = ForgeMetrics.space4),
@@ -208,6 +220,17 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
                 TextColourRow("secondary", stringResource(R.string.tl_second_text), draft.secondaryText, draft, openWell, ::toggleWell) { draft = draft.copy(secondaryText = it) }
                 RowDivider()
                 TextColourRow("tertiary", stringResource(R.string.tl_quiet_text), draft.tertiaryText, draft, openWell, ::toggleWell) { draft = draft.copy(tertiaryText = it) }
+                RowDivider()
+                // Every colour back to the theme's the editor opened with (the scores and the glow's too); nothing else.
+                val canReset = draft.coloursDiffer(original)
+                Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
+                        .clickable(enabled = canReset, role = Role.Button) { openWell = null; draft = draft.withColours(original) },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                    val tint = if (canReset) colors.accent else colors.textTertiary
+                    Icon(Icons.Rounded.Replay, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+                    Text(stringResource(R.string.tl_reset_colours), style = Forge.type.body, color = tint)
+                }
             }
             SettingsCard(title = stringResource(R.string.forge_settings_scores), blurb = null) {
                 ColourRow("charge", stringResource(R.string.tl_charge), draft.charge, openWell, ::toggleWell) { draft = draft.copy(charge = it) }
@@ -229,6 +252,13 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
                 RowDivider()
                 SliderRow(stringResource(R.string.tl_page_margin), draft.pageMargin, ThemeLimits.spacing,
                           stringResource(R.string.tl_narrow), stringResource(R.string.tl_wide)) { draft = draft.copy(pageMargin = it) }
+                RowDivider()
+                // Three ready looks for every card; a theme with its own card shows none chosen and keeps it.
+                Column(Modifier.padding(vertical = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                    Text(stringResource(R.string.tl_card_style), style = Forge.type.body, color = colors.text)
+                    Segmented(ThemeDraft.CARD_PRESETS, draft.cardStyle, label = { stringResource(cardStyleLabel(it)) },
+                              onSelect = { draft = draft.copy(cardStyle = it) })
+                }
                 RowDivider()
                 ToggleRow(stringResource(R.string.tl_caps_labels), null, draft.uppercaseLabels) { draft = draft.copy(uppercaseLabels = it) }
                 RowDivider()
@@ -265,6 +295,13 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
             confirmButton = { TextButton(onClick = { saveError = null }) { Text(stringResource(R.string.forge_library_ok)) } },
         )
     }
+}
+
+/** A card preset's name. */
+private fun cardStyleLabel(preset: String?): Int = when (preset) {
+    "outlined" -> R.string.tl_card_outlined
+    "glass" -> R.string.tl_card_glass
+    else -> R.string.tl_card_flat
 }
 
 /** A font role and the family it draws, at the row's end before the chevron (iOS `SettingsLinkLabel` with a value). */
@@ -336,123 +373,224 @@ private fun SliderRow(title: String, value: Float, range: ClosedFloatingPointRan
     }
 }
 
+/** The pages the editor's preview can show (iOS `ThemePreviewKind`), each with its tab's glow and colour. */
+internal enum class ThemePreviewKind(val tab: ForgeTab, val titleRes: Int) {
+    Today(ForgeTab.Today, R.string.nav_today),
+    Sleep(ForgeTab.Sleep, R.string.nav_sleep),
+    Training(ForgeTab.Training, R.string.forge_training),
+}
+
+/** The preview's height for a screen [screenHeight] tall (iOS `SettingsThemeEditor.previewHeight`): about a third. */
+internal fun themePreviewHeight(screenHeight: Dp): Dp = (screenHeight * 0.34f).coerceIn(190.dp, 320.dp)
+
+/** The page's size: an ordinary phone's, as on iOS (`ThemePreviewPage.size`). */
+private val PAGE_WIDTH = 390.dp
+private val PAGE_HEIGHT = 700.dp
+private val SCREEN_CORNER = 44.dp
+/** The status bar's room above the header, and the gesture bar's below the tab bar. */
+private val PAGE_TOP = 40.dp
+private val PAGE_BOTTOM = 16.dp
+
 /**
- * The editor's and the importer's live preview (iOS `ThemeDraftPreview`): a small Today page drawn from the edited
- * theme's own data in the appearance it forces: the canvas and its page glow, the page margin, the title face, the
- * section label, a card with its corner, rim, padding and shadow, the three rings in the theme's ring style, the figure
- * face, the score's ink, text in its three tones, the main button as the theme's controls fill it, and the tab bar with
- * the chosen tab in the theme's tint. It reads only [theme], never the theme the app draws with.
+ * The editor's and the importer's live preview (iOS `ThemeDraftPreview`): a phone page of the app drawn by the app's
+ * own components ([TabHeader], [ScoreSlot] with the score rings, [ForgeCard], [SectionHeader], [ForgeTodayTile] with
+ * its line, the page glow, [ForgeTabBar]) with fixed sample values, shrunk to [height].
+ *
+ * The page is composed, measured and drawn while [ForgeColorProfile.current] is [theme]
+ * ([ForgeColorProfile.drawingPreview]), so every token those components read is the draft's and the app keeps its
+ * own theme. It holds still ([LocalPoseStill]): the rings stand settled and no frame loop runs, and each change of the
+ * draft composes it afresh. Touches stop at the preview.
  */
 @Composable
-internal fun ThemeDraftPreview(theme: Theme, dark: Boolean) {
-    val c = theme.colors
-    val type = remember(theme, UserFontStore.revision) { forgeTypeFor(theme) }
-    fun col(p: ForgeColor) = themeColor(p, dark)
-    val wearerAccent = ForgeAccent.pair()
-    val accent = c.accent?.let(::col) ?: themeColor(wearerAccent, dark)
-    val onAccent = c.onAccent?.let(::col) ?: Color(android.graphics.Color.WHITE)
+internal fun ThemeDraftPreview(theme: Theme, dark: Boolean, kind: ThemePreviewKind = ThemePreviewKind.Today,
+                               height: Dp = 300.dp) {
     val description = stringResource(R.string.tl_preview)
-    val glow = theme.pageGlow
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(theme.radii.panel.dp)).background(col(c.canvas))
-               .drawBehind {
-                   if (glow != null) {
-                       val g = col(glow.color)
-                       drawRect(Brush.verticalGradient(listOf(g.copy(alpha = g.alpha * glow.opacity), g.copy(alpha = 0f)),
-                                                       startY = 0f, endY = size.height * glow.height))
-                   }
-               }
-               .clearAndSetSemantics { contentDescription = description }) {
-        Column(Modifier.padding(horizontal = theme.spacing.gutter.dp).padding(top = 12.dp, bottom = 10.dp),
-               verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(theme.name.ifEmpty { stringResource(R.string.tl_my_theme) }, style = type.title2, color = col(c.primaryText),
-                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                Spacer(Modifier.size(4.dp))
-                val filled = (theme.controls ?: ThemeControls.STANDARD).buttons == ThemeButtonFill.FILLED_PILL
-                Text(stringResource(R.string.forge_nx_start),
-                     style = type.subhead.copy(fontFamily = type.overline.fontFamily, fontWeight = FontWeight.SemiBold),
-                     color = if (filled) onAccent else accent, maxLines = 1,
-                     modifier = Modifier.background(if (filled) accent else accent.copy(alpha = 0.15f), CircleShape)
-                         .padding(horizontal = 14.dp, vertical = 6.dp))
-            }
-            val label = theme.sectionLabel ?: ThemeSectionLabel.STANDARD
-            val today = stringResource(R.string.tl_today)
-            val labelStyle = if (label == ThemeSectionLabel.STANDARD) type.title2.copy(fontSize = type.headline.fontSize, fontWeight = FontWeight.Bold)
-                             else type.overline.copy(letterSpacing = label.tracking.sp)
-            Text(if (label.uppercase) today.uppercase() else today, style = labelStyle, maxLines = 1,
-                 color = col(when (label.tone) { "secondary" -> c.secondaryText; "tertiary" -> c.tertiaryText; else -> c.primaryText }))
-            PreviewCard(theme, dark, type)
+    val shrink = height / PAGE_HEIGHT
+    val shape = RoundedCornerShape(SCREEN_CORNER * shrink)
+    val config = LocalConfiguration.current
+    // The page's own screen, so a glow sized by the screen's height (`ForgePageGlow`) fits the page.
+    val pageConfig = remember(config) {
+        android.content.res.Configuration(config).apply {
+            screenWidthDp = PAGE_WIDTH.value.toInt(); screenHeightDp = PAGE_HEIGHT.value.toInt()
         }
-        PreviewTabBar(theme, dark, accent)
+    }
+    Box(Modifier.size(PAGE_WIDTH * shrink, height).clip(shape).border(ForgeMetrics.hairline, Forge.colors.border, shape)
+            .clearAndSetSemantics { contentDescription = description }) {
+        Box(Modifier
+                .layout { measurable, _ ->
+                    val placeable = ForgeColorProfile.drawingPreview(theme) {
+                        measurable.measure(Constraints.fixed(PAGE_WIDTH.roundToPx(), PAGE_HEIGHT.roundToPx()))
+                    }
+                    layout((placeable.width * shrink).roundToInt(), (placeable.height * shrink).roundToInt()) {
+                        placeable.placeWithLayer(0, 0) {
+                            scaleX = shrink; scaleY = shrink; transformOrigin = TransformOrigin(0f, 0f)
+                        }
+                    }
+                }
+                .drawWithContent { ForgeColorProfile.drawingPreview(theme) { drawContent() } }) {
+            key(theme, dark, kind) {
+                PreviewScope(theme) {
+                    CompositionLocalProvider(LocalPoseStill provides true, LocalConfiguration provides pageConfig,
+                                             LocalForgeTab provides kind.tab, LocalSceneInk provides null,
+                                             LocalSceneGlass provides null, LocalForgeLoading provides false) {
+                        ForgeTheme(dark) { PreviewPage(kind) }
+                    }
+                }
+            }
+        }
+        // The page's buttons are pictures here.
+        Box(Modifier.matchParentSize().pointerInput(Unit) {
+            awaitPointerEventScope {
+                while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+            }
+        })
+    }
+}
+
+/** Composes [content] with [theme] as the theme drawn now; what it reads later is read in the layout and draw passes. */
+@Composable
+private fun PreviewScope(theme: Theme, content: @Composable () -> Unit) {
+    val saved = ForgeColorProfile.beginPreview(theme)
+    content()
+    ForgeColorProfile.endPreview(saved)
+}
+
+/** One page with sample values: the backdrop, the header, the page's cards and the tab bar. */
+@Composable
+private fun PreviewPage(kind: ThemePreviewKind) {
+    val colors = Forge.colors
+    val today = kind == ThemePreviewKind.Today
+    Box(Modifier.fillMaxSize().background(colors.canvas)) {
+        // The plain page backdrop (`ForgeSceneBackdrop` without a photo or sky): the glow and a theme's atmosphere.
+        ForgePageGlow(tab = kind.tab)
+        if (ForgeColorProfile.current.theme.drawsAtmosphere) EmberAtmosphere()
+        Column(Modifier.fillMaxSize().padding(top = PAGE_TOP)
+                   .padding(horizontal = if (today) ForgeMetrics.gutterToday else ForgeMetrics.gutter),
+               verticalArrangement = Arrangement.spacedBy(
+                   if (today) ForgeMetrics.cardGapDetail(ForgeMetrics.gap) else ForgeMetrics.cardGapTab(ForgeMetrics.gap))) {
+            TabHeader(stringResource(kind.titleRes), onProfile = {}, showsDate = false)
+            when (kind) {
+                ThemePreviewKind.Today -> PreviewToday()
+                ThemePreviewKind.Sleep -> PreviewSleep()
+                ThemePreviewKind.Training -> PreviewTraining()
+            }
+        }
+        ForgeTabBar(kind.tab, onSelect = {}, modifier = Modifier.align(Alignment.BottomCenter)
+            .padding(horizontal = ForgeMetrics.screenPadding).padding(top = 8.dp, bottom = 8.dp + PAGE_BOTTOM))
     }
 }
 
 @Composable
-private fun PreviewCard(theme: Theme, dark: Boolean, type: ForgeType) {
-    val c = theme.colors
-    fun col(p: ForgeColor) = themeColor(p, dark)
-    val shape = RoundedCornerShape(theme.radii.card.dp)
-    val shadowTint = col(theme.chrome?.shadowTint ?: ThemeCatalog.defaultChrome.shadowTint!!)
-    Row(Modifier.fillMaxWidth()
-            .then(if (theme.card.shadow && !dark) Modifier.shadow(6.dp, shape, ambientColor = shadowTint.copy(alpha = 0.12f),
-                                                                  spotColor = shadowTint.copy(alpha = 0.12f)) else Modifier)
-            .background(Brush.verticalGradient(listOf(col(c.surfaceTop), col(c.surfaceBottom))), shape)
-            .then(if (theme.card.borderWidth > 0f) Modifier.border(theme.card.borderWidth.dp,
-                Color(android.graphics.Color.WHITE).copy(alpha = theme.card.borderOpacity), shape) else Modifier)
-            .padding(minOf(theme.spacing.cardPadding, 18f).dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        PreviewRings(theme, dark)
-        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("72", style = type.bodyNumber.copy(fontSize = type.title2.fontSize), color = col(c.primaryText), maxLines = 1)
-                Text(stringResource(R.string.tl_charge), style = type.headline.copy(fontSize = type.subhead.fontSize),
-                     color = col(c.chargeInk), maxLines = 1)
+private fun PreviewToday() {
+    val colors = Forge.colors
+    val purple = previewPurple()
+    // Today's rings card (`Hero`): the three rings at Today's size for this page's width.
+    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.heroRadius, glass = true, contentPadding = 0.dp) {
+        val row = PAGE_WIDTH - ForgeMetrics.gutterToday * 2 - HeroRingLayout.horizontalPadding * 2
+        val diameter = HeroRingLayout.todayDiameter(row)
+        Row(Modifier.fillMaxWidth().padding(horizontal = HeroRingLayout.horizontalPadding,
+                                            vertical = HeroRingLayout.verticalPadding)) {
+            ScoreSlot(R.string.forge_charge, 72.0, colors.chargeRing(72.0), diameter, OrganicMetric.Charge, Modifier.weight(1f),
+                      band = stringResource(chargeBandWord(72.0))) {}
+            ScoreSlot(R.string.forge_effort, 46.0, colors.effort, diameter, OrganicMetric.Effort, Modifier.weight(1f)) {}
+            ScoreSlot(R.string.forge_rest, 84.0, colors.rest, diameter, OrganicMetric.Rest, Modifier.weight(1f),
+                      band = stringResource(RestWord.of(84.0))) {}
+        }
+    }
+    PreviewTiles(
+        { ForgeTodayTile(Icons.Rounded.MonitorHeart, purple, stringResource(R.string.forge_hrv), "62", "ms", null,
+                         "", dense = false, modifier = it, trend = TREND_UP) },
+        { ForgeTodayTile(Icons.Rounded.Favorite, colors.heart, stringResource(R.string.forge_rhr_long), "54", "bpm", null,
+                         "", dense = false, modifier = it, trend = TREND_DOWN) },
+    )
+    PreviewTextCard(R.string.forge_charge, R.string.tl_ready, R.string.forge_qa_start_workout, colors.accent, colors.onAccent)
+}
+
+@Composable
+private fun PreviewSleep() {
+    val colors = Forge.colors
+    val purple = previewPurple()
+    PreviewRingCard(R.string.forge_rest, 84.0, colors.rest, OrganicMetric.Rest, R.string.forge_last_night, R.string.tl_slept_well)
+    SectionHeader(stringResource(R.string.trends_this_week))
+    PreviewTiles(
+        { ForgeTodayTile(Icons.Rounded.Bedtime, colors.rest, stringResource(R.string.forge_sl_time_asleep), "7:42", "h", null,
+                         "", dense = false, modifier = it, trend = TREND_UP) },
+        { ForgeTodayTile(Icons.Rounded.MonitorHeart, purple, stringResource(R.string.forge_hrv), "62", "ms", null,
+                         "", dense = false, modifier = it, trend = TREND_DOWN) },
+    )
+    PreviewTextCard(R.string.forge_you_sleep_need, R.string.tl_slept_well, R.string.forge_timeline_title, colors.accent,
+                    colors.onAccent)
+}
+
+@Composable
+private fun PreviewTraining() {
+    val colors = Forge.colors
+    PreviewRingCard(R.string.forge_effort, 46.0, colors.effort, OrganicMetric.Effort, R.string.forge_effort, R.string.tl_ready)
+    SectionHeader(stringResource(R.string.trends_this_week))
+    PreviewTiles(
+        { ForgeTodayTile(Icons.Rounded.DirectionsRun, colors.trainingAccent, stringResource(R.string.forge_more_workouts), "4", "",
+                         null, "", dense = false, modifier = it, trend = TREND_UP) },
+        { ForgeTodayTile(Icons.Rounded.DirectionsWalk, colors.effort, stringResource(R.string.forge_mt_steps),
+                         java.text.NumberFormat.getIntegerInstance().format(8412), "", null, "", dense = false, modifier = it,
+                         trend = TREND_DOWN) },
+    )
+    PreviewTextCard(R.string.forge_effort, R.string.tl_ready, R.string.forge_qa_start_workout, colors.trainingAccent,
+                    colors.onTrainingAccent)
+}
+
+/** A tab's lead card: one score ring beside its title and a line. */
+@Composable
+private fun PreviewRingCard(labelRes: Int, score: Double, tint: Color, metric: OrganicMetric, titleRes: Int, lineRes: Int) {
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
+            Box(Modifier.size(104.dp), contentAlignment = Alignment.Center) {
+                OrganicRing(score, tint, 104.dp, metric, Modifier.requiredSize(104.dp))
             }
-            Text(stringResource(R.string.tl_ready), style = type.footnote.copy(fontFamily = type.body.fontFamily),
-                 color = col(c.secondaryText), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(stringResource(R.string.tl_slept_well), style = type.caption, color = col(c.tertiaryText),
-                 maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+                Text(stringResource(titleRes), style = Forge.type.headline, color = Forge.colors.text, maxLines = 1)
+                Text(stringResource(lineRes), style = Forge.type.subhead, color = Forge.colors.textSecondary, maxLines = 2)
+                Text(stringResource(labelRes), style = Forge.type.caption, color = Forge.colors.textTertiary, maxLines = 1)
+            }
         }
     }
 }
 
-/** Charge, Effort and Rest as the score rings draw them, through this theme's ring style. */
+/** Two tiles side by side, as Today's tile grid places them. */
 @Composable
-private fun PreviewRings(theme: Theme, dark: Boolean) {
-    val style = theme.ring
-    val p = theme.palette
-    val colours = listOf(p?.chargeLine ?: theme.colors.charge, p?.ringEffort ?: p?.effortLine ?: theme.colors.effort,
-                         p?.ringRest ?: p?.restLine ?: theme.colors.rest).map { themeColor(it, dark) }
-    val track = style.track(themeColor(theme.colors.primaryText, dark).copy(alpha = 0.12f))
-    val cap = if (style.isStandard) StrokeCap.Round else if (style.cap == ThemeRingCap.BUTT) StrokeCap.Butt else StrokeCap.Round
-    Canvas(Modifier.size(58.dp)) {
-        val w = style.lineWidth(5.dp).toPx()
-        val gap = w + 2.5.dp.toPx()
-        listOf(0.72f, 0.55f, 0.84f).forEachIndexed { i, share ->
-            val inset = w / 2 + i * gap
-            val s = Size(size.width - 2 * inset, size.height - 2 * inset)
-            if (s.width <= 0f) return@forEachIndexed
-            drawArc(track, 0f, 360f, false, Offset(inset, inset), s, style = Stroke(w))
-            drawArc(colours[i], -90f, 360f * share, false, Offset(inset, inset), s, style = Stroke(w, cap = cap))
+private fun PreviewTiles(first: @Composable (Modifier) -> Unit, second: @Composable (Modifier) -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+        first(Modifier.weight(1f))
+        second(Modifier.weight(1f))
+    }
+}
+
+/**
+ * A card with a title, a line, a quiet line and the main button, filled with [fill] under a theme with filled controls
+ * (`controls.buttons` `filledPill`) and washed behind words in [fill] otherwise, as the pages draw their main buttons.
+ */
+@Composable
+private fun PreviewTextCard(titleRes: Int, lineRes: Int, buttonRes: Int, fill: Color, onFill: Color) {
+    val colors = Forge.colors
+    val filled = forgeFilledControls
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Text(stringResource(titleRes), style = Forge.type.headline, color = colors.text, maxLines = 1)
+        Text(stringResource(lineRes), style = Forge.type.subhead, color = colors.textSecondary, maxLines = 2)
+        Text(stringResource(R.string.tl_slept_well), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1)
+        Spacer(Modifier.height(ForgeMetrics.space3))
+        Row(Modifier.background(if (filled) fill else fill.copy(alpha = fill.alpha * 0.15f), RoundedCornerShape(ForgeMetrics.buttonRadius))
+                .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
+            verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = if (filled) onFill else fill, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(ForgeMetrics.space2))
+            Text(stringResource(buttonRes), style = Forge.type.headline, color = if (filled) onFill else fill, maxLines = 1)
         }
     }
 }
 
-/** The tab bar with Today chosen: the bar's fill and hairline as the theme sets them, the chosen tab in its tint. */
+/** The HRV tile's purple: the theme's `palette.metricPurple`, else the app's (iOS `StrandPalette.metricPurple`). */
 @Composable
-private fun PreviewTabBar(theme: Theme, dark: Boolean, accent: Color) {
-    val bar = theme.resolvedTabBar
-    val c = theme.colors
-    val border = themeColor(theme.chrome?.tabBarBorder ?: ThemeCatalog.defaultChrome.tabBarBorder!!, dark)
-    val chosen = if (bar.tint == ThemeTabTint.AREAS) themeColor(ForgeTokens.Color.systemBlue, dark) else accent
-    val fill = themeColor(if (bar.fillOpacity == null) c.surface else c.canvas, dark)
-    Row(Modifier.fillMaxWidth().height(34.dp).background(fill.copy(alpha = fill.alpha * (bar.fillOpacity ?: 0.9f)))
-            .drawBehind { drawRect(border.copy(alpha = border.alpha * (bar.strokeOpacity ?: 0.5f)), size = Size(size.width, 0.5.dp.toPx())) },
-        verticalAlignment = Alignment.CenterVertically) {
-        listOf(Icons.Rounded.WbSunny, Icons.Rounded.DirectionsRun, Icons.Rounded.Bedtime, Icons.Rounded.Favorite).forEachIndexed { i, icon ->
-            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = if (i == 0) chosen else themeColor(c.tertiaryText, dark), modifier = Modifier.size(16.dp))
-            }
-        }
-    }
-}
+private fun previewPurple(): Color =
+    (ForgeMetrics.palette?.metricPurple ?: ForgeTokens.StrandPalette.metricPurple).resolve()
+
+private val TREND_UP = listOf(52.0, 55.0, 53.0, 58.0, 57.0, 60.0, 62.0)
+private val TREND_DOWN = listOf(58.0, 57.0, 58.0, 56.0, 55.0, 55.0, 54.0)

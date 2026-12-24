@@ -36,7 +36,7 @@ struct FoodQuickSheet: View {
                 if failed {
                     Section {
                         Text("Not saved. Your entry is still here, try again.")
-                            .font(.footnote).foregroundStyle(ForgeColor.destructive)
+                            .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.destructive)
                     }
                 }
             }

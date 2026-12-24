@@ -108,7 +108,7 @@ struct FoodDataSettingsView: View {
                     Text("German Nutrient Database (Bundeslebensmittelschlüssel) 4.0, Max Rubner-Institut, CC BY 4.0.")
                     Text("Open Food Facts, openfoodfacts.org, ODbL 1.0. Product values are entered by volunteers.")
                 }
-                .font(.footnote)
+                .font(ForgeFont.text(.footnote))
             }
             .alert("Notifications are off", isPresented: $remindersDenied) {
                 Button("OK", role: .cancel) {}

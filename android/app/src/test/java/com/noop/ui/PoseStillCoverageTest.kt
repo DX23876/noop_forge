@@ -121,7 +121,7 @@ class PoseStillCoverageTest {
         }
     }
 
-    /** The gate combines all three live signals. Losing one is silent, so pin their exact census here. */
+    /** The gate combines all three live signals and the still picture of the theme preview (`LocalPoseStill`). Losing one is silent, so pin their exact census here. */
     @Test
     fun poseStillGateCombinesAllThreeLiveSignals() {
         val motion = File(uiDir(), "NoopMotion.kt")
@@ -130,7 +130,8 @@ class PoseStillCoverageTest {
         assertTrue(
             "rememberPoseStill must OR system motion, battery saver, and the in-app preference: $code",
             code.contains(
-                "fun rememberPoseStill(): Boolean = rememberReduceMotion() || rememberPowerSaveMode() || rememberQuietMotion()",
+                "fun rememberPoseStill(): Boolean = LocalPoseStill.current || rememberReduceMotion() || " +
+                    "rememberPowerSaveMode() || rememberQuietMotion()",
             ),
         )
         assertTrue(

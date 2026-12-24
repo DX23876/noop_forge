@@ -582,7 +582,7 @@ extension View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text(title).font(.headline).foregroundStyle(ForgeColor.text)
+                    Text(title).font(ForgeFont.text(.headline)).foregroundStyle(ForgeColor.text)
                         .opacity(showsTitle ? 1 : 0)
                         .accessibilityHidden(!showsTitle)
                 }

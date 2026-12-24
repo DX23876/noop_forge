@@ -11,12 +11,12 @@ struct FoodPlateLegend: View {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 8) {
                         Circle().fill(macro.tint).frame(width: 8, height: 8)
-                        Text(macro.name).font(.footnote).foregroundStyle(ForgeColor.secondary)
+                        Text(macro.name).font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Text("\(FoodText.grams(macro.grams))").font(ForgeFont.rounded(20, .semibold)).foregroundStyle(ForgeColor.text)
                             .contentTransition(.numericText())
-                        Text(macro.goal.map { "/ \(FoodText.grams($0)) g" } ?? "g").font(.footnote).foregroundStyle(ForgeColor.secondary)
+                        Text(macro.goal.map { "/ \(FoodText.grams($0)) g" } ?? "g").font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
                     }
                     .padding(.leading, 16)
                     .monospacedDigit()

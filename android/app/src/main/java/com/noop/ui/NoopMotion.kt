@@ -185,7 +185,13 @@ fun rememberQuietMotion(): Boolean {
  */
 @Composable
 fun rememberPoseStill(): Boolean =
-    rememberReduceMotion() || rememberPowerSaveMode() || rememberQuietMotion()
+    LocalPoseStill.current || rememberReduceMotion() || rememberPowerSaveMode() || rememberQuietMotion()
+
+/**
+ * True for a subtree drawn as one still picture (the theme editor's preview): every pose holds and every value stands
+ * settled at once, as under Reduce Motion ([rememberPoseStill]).
+ */
+val LocalPoseStill = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 // MARK: - NoopMotion springs / tokens
 

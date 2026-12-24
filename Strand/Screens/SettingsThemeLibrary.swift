@@ -317,6 +317,7 @@ struct ThemeIssuesSheet: View {
                         }
                         .themedSheetRow()
                         ThemeDraftPreview(theme: theme.clamped(), dark: previewIsDark(theme))
+                            .frame(maxWidth: .infinity)
                             .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
                             .themedSheetRow()
                     }

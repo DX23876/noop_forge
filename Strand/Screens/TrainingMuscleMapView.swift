@@ -10,7 +10,7 @@ enum TrainingMuscleMapAppearance {
     /// The lit muscles take the Training area's orange (2026-12-05): worked muscles are load, which reads warm, and
     /// graphite sat too close to the figure's own shading. From the design system, so Android's generated token
     /// draws the same figure in the same colour.
-    private static let forgeStrength = StrandPalette.forgeTrainingAccent
+    private static var forgeStrength: Color { StrandPalette.forgeTrainingAccent }
 
     /// The colour training work is drawn in: the lit muscles, a plan's training days, a session's
     /// figure. One place, so the pictures of one subject are one colour.

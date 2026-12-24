@@ -20,13 +20,13 @@ struct DietChangeCard: View {
                 .font(.subheadline.weight(.semibold)).foregroundStyle(ForgeColor.secondary)
             ForEach(lines, id: \.self) { Label($0, systemImage: "arrow.right.circle.fill").font(.subheadline.weight(.semibold)).foregroundStyle(ForgeColor.text) }
             if !change.rationale.isEmpty {
-                Text(change.rationale).font(.subheadline).foregroundStyle(ForgeColor.secondary)
+                Text(change.rationale).font(ForgeFont.text(.subheadline)).foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let plan = model.plan, let next, let before = model.plannedKcal(on: today, plan: plan),
                let after = model.plannedKcal(on: today, plan: next) {
                 Text("Today: \(FoodText.kcal(before)) kcal → \(FoodText.kcal(after)) kcal")
-                    .font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(ForgeColor.text)
+                    .font(ForgeFont.text(.subheadline, .semibold).monospacedDigit()).foregroundStyle(ForgeColor.text)
             }
             HStack(spacing: 10) {
                 Button("Apply") {
@@ -36,7 +36,7 @@ struct DietChangeCard: View {
                 .buttonStyle(.borderedProminent).tint(ForgeColor.accent)
                 Button("Not now", action: onDone).buttonStyle(.borderless).foregroundStyle(ForgeColor.secondary)
             }
-            .font(.subheadline.weight(.semibold))
+            .font(ForgeFont.text(.subheadline, .semibold))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .forgeCard(padding: 14)

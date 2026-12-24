@@ -140,10 +140,10 @@ struct ForgeLoadCalendar: View {
                         .frame(height: Self.dateHeight)
                         bar(drawn.strength, unknown: !day.isFuture && day.strengthLoad == nil,
                             usual: week.strength.usualHighPerDay == nil ? nil : layout.usualLine,
-                            tint: StrandPalette.forgeTrainingAccent)
+                            tint: StrandPalette.strengthLane(or: StrandPalette.forgeTrainingAccent))
                         bar(drawn.cardio, unknown: !day.isFuture && day.cardioLoad == nil,
                             usual: week.cardio.usualHighPerDay == nil ? nil : layout.usualLine,
-                            tint: StrandPalette.metricCyan)
+                            tint: StrandPalette.cardioLane(or: StrandPalette.metricCyan))
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, NoopMetrics.space1)
@@ -203,7 +203,7 @@ struct ForgeLoadCalendar: View {
             ForEach(day.done, id: \.id) { session in
                 HStack(alignment: .top, spacing: NoopMetrics.space3) {
                     RoundedRectangle(cornerRadius: NoopMetrics.space1)
-                        .fill(session.lane == .strength ? StrandPalette.forgeTrainingAccent : StrandPalette.metricCyan)
+                        .fill(session.lane == .strength ? StrandPalette.strengthLane(or: StrandPalette.forgeTrainingAccent) : StrandPalette.cardioLane(or: StrandPalette.metricCyan))
                         .frame(width: NoopMetrics.space1)
                     VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                         Text(WorkoutSource.localizedDisplaySport(session.sport)).font(ForgeFont.body).foregroundStyle(ForgeColor.text)

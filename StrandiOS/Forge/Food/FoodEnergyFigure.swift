@@ -13,7 +13,7 @@ struct FoodEnergyFigure: View {
                 Text(title)
                 if showsInfo { Image(systemName: "info.circle").imageScale(.small) }
             }
-            .font(.footnote).foregroundStyle(ForgeColor.secondary)
+            .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
             Text(value).font(ForgeFont.rounded(17, .semibold)).foregroundStyle(ForgeColor.text)
                 .monospacedDigit().contentTransition(.numericText())
         }

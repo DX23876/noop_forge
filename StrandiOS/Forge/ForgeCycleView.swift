@@ -620,7 +620,7 @@ struct ForgeCycleTopicView: View {
                     Text(topic.summary(phase))
                     Text(topic.more(phase))
                 }
-                .font(.body).foregroundStyle(ForgeColor.text)
+                .font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text)
                 .fixedSize(horizontal: false, vertical: true)
                 .forgeCard(radius: ForgeRadius.card, padding: 16)
                 let lines = dataLines

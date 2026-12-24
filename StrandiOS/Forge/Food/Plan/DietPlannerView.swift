@@ -173,7 +173,7 @@ struct DietPlannerView: View {
                 LabeledContent("Today", value: DietText.weight(person.weightKg))
                 LabeledContent("Usual burn", value: "\(FoodText.kcal(burn)) kcal")
                 Text("Forge takes these from your weigh-ins and from what your strap measured over the last weeks.")
-                    .font(.footnote).foregroundStyle(ForgeColor.secondary)
+                    .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
             }
             .forgeCard(padding: 12)
             if draft.goal != .maintain && draft.goal != .recomp {
@@ -232,7 +232,7 @@ struct DietPlannerView: View {
                             Spacer()
                             Text(DietText.weight(person.weightKg * draft.pacePercent / 100)).foregroundStyle(ForgeColor.secondary)
                         }
-                        .font(.headline)
+                        .font(ForgeFont.text(.headline))
                         Slider(value: $draft.pacePercent, in: 0.1...DietPlan.paceLimit(goal: draft.goal, mode: .advanced), step: 0.05)
                             .tint(ForgeColor.food)
                     }
@@ -260,7 +260,7 @@ struct DietPlannerView: View {
         VStack(alignment: .leading, spacing: 12) {
             header("dietPhoto_preferences", why: String(localized: "The plan you keep up beats the strictest one. Forge suggests ways of eating around your life."))
             title("What would you not give up?")
-            Text("Forge suggests ways of eating that keep these.").font(.footnote).foregroundStyle(ForgeColor.secondary)
+            Text("Forge suggests ways of eating that keep these.").font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
             DietChips(items: DietPlan.Keep.allCases, label: DietText.keep, isOn: { draft.keep.contains($0) }) { k in
                 if let i = draft.keep.firstIndex(of: k) { draft.keep.remove(at: i) } else { draft.keep.append(k) }
             }
@@ -275,11 +275,11 @@ struct DietPlannerView: View {
         VStack(alignment: .leading, spacing: 12) {
             title("How do you want to eat?")
             if !suggestions.isEmpty {
-                Text("Suggested for you").font(.subheadline.weight(.semibold)).foregroundStyle(ForgeColor.secondary)
+                Text("Suggested for you").font(ForgeFont.text(.subheadline, .semibold)).foregroundStyle(ForgeColor.secondary)
                 ForEach(suggestions, id: \.form) { s in formCard(s.form, badge: DietText.reason(s.reason)) }
             }
             DietExplainCard(image: nil, title: DietText.explainFormsTitle, text: DietText.explainForms)
-            Text("All ways of eating").font(.subheadline.weight(.semibold)).foregroundStyle(ForgeColor.secondary)
+            Text("All ways of eating").font(ForgeFont.text(.subheadline, .semibold)).foregroundStyle(ForgeColor.secondary)
             ForEach(DietForm.allCases.filter { f in
                 (draft.mode == .advanced || !f.advancedOnly) && !suggestions.contains { $0.form == f }
             }, id: \.self) { formCard($0, badge: nil) }
@@ -328,16 +328,16 @@ struct DietPlannerView: View {
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
                     DietEffortDots(effort: Int(r.effortScore.rounded()))
-                    Text(DietText.effort(r.effort)).font(.caption).foregroundStyle(DietText.effortTint(r.effortScore))
+                    Text(DietText.effort(r.effort)).font(ForgeFont.text(.caption)).foregroundStyle(DietText.effortTint(r.effortScore))
                 }
             }
             if let split = DietTargets.trainingAndRestKcal(plan: draft, result: r, training: model.training, day: Repository.logicalDayKey(.now)) {
                 Text("Training days \(FoodText.kcal(split.training)) kcal · rest days \(FoodText.kcal(split.rest)) kcal")
-                    .font(.footnote).foregroundStyle(ForgeColor.secondary)
+                    .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
             }
             if let fast = r.fastingDayKcal, let days = r.fastingDaysPerWeek {
                 Text("Eating days \(FoodText.kcal(r.eatingDayKcal)) kcal · \(days.formatted(.number.precision(.fractionLength(0...1)))) fasting days a week at \(FoodText.kcal(fast)) kcal")
-                    .font(.footnote).foregroundStyle(ForgeColor.secondary)
+                    .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
             }
             HStack(spacing: 0) {
                 macro(String(localized: "Protein"), r.proteinG, ForgeColor.protein)
@@ -348,7 +348,7 @@ struct DietPlannerView: View {
                  ? String(localized: "Your usual burn is \(FoodText.kcal(r.burnKcal)) kcal. The plan eats \(FoodText.kcal(-r.dailyDeltaKcal)) less a day.")
                  : r.dailyDeltaKcal > 0 ? String(localized: "Your usual burn is \(FoodText.kcal(r.burnKcal)) kcal. The plan eats \(FoodText.kcal(r.dailyDeltaKcal)) more a day.")
                  : String(localized: "Your usual burn is \(FoodText.kcal(r.burnKcal)) kcal. The plan eats as much."))
-                .font(.footnote).foregroundStyle(ForgeColor.secondary)
+                .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
         }
         .forgeCard(padding: 14)
         .animation(.smooth, value: r.averageKcal)
@@ -356,7 +356,7 @@ struct DietPlannerView: View {
 
     private func macro(_ name: String, _ grams: Double, _ tint: Color) -> some View {
         VStack(spacing: 2) {
-            HStack(spacing: 4) { Circle().fill(tint).frame(width: 8, height: 8); Text(name).font(.footnote).foregroundStyle(ForgeColor.secondary) }
+            HStack(spacing: 4) { Circle().fill(tint).frame(width: 8, height: 8); Text(name).font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary) }
             Text("\(FoodText.grams(grams)) g").font(ForgeFont.rounded(18, .semibold)).monospacedDigit()
         }
         .frame(maxWidth: .infinity)
@@ -418,15 +418,15 @@ struct DietPlannerView: View {
                 .frame(height: 76)
                 .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card))
             Text("\(DietText.goal(r.goal)) · \(DietText.form(draft.form))\(draft.addon.map { " · " + DietText.addon($0) } ?? "")")
-                .font(.headline)
+                .font(ForgeFont.text(.headline))
             if r.goal != .maintain && r.goal != .recomp {
                 VStack(alignment: .leading, spacing: 8) {
                     DietForecastChart(forecast: forecast, goalKg: r.goalWeightKg)
                     if let line = DietForecastText.goal(forecast, hasGoal: r.goalWeightKg != nil) {
-                        Text(line).font(.subheadline)
+                        Text(line).font(ForgeFont.text(.subheadline))
                     }
                     Text("A band, not a promise. Forge redraws it every week with your real weight.")
-                        .font(.footnote).foregroundStyle(ForgeColor.secondary)
+                        .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
                 }
                 .forgeCard(padding: 12)
             }
@@ -447,14 +447,14 @@ struct DietPlannerView: View {
         HStack(spacing: 12) {
             if current == .pace || current == .form || current == .addon {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("\(FoodText.kcal(result.averageKcal)) kcal").font(.headline).monospacedDigit()
-                    Text(DietText.effort(result.effort)).font(.caption).foregroundStyle(DietText.effortTint(result.effortScore))
+                    Text("\(FoodText.kcal(result.averageKcal)) kcal").font(ForgeFont.text(.headline)).monospacedDigit()
+                    Text(DietText.effort(result.effort)).font(ForgeFont.text(.caption)).foregroundStyle(DietText.effortTint(result.effortScore))
                 }
             }
             Spacer()
             Button(action: next) {
                 Text(current == .summary ? String(localized: "Start my plan") : String(localized: "Next"))
-                    .font(.headline).foregroundStyle(ForgeColor.onAccent)
+                    .font(ForgeFont.text(.headline)).foregroundStyle(ForgeColor.onAccent)
                     .padding(.horizontal, 28).frame(minHeight: 50)
                     .background(ForgeColor.accent, in: .capsule)
             }
@@ -546,8 +546,8 @@ struct DietPlannerView: View {
                             }
                         }
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(stop.when).font(.subheadline.weight(.semibold)).foregroundStyle(ForgeColor.text)
-                            Text(stop.what).font(.subheadline).foregroundStyle(ForgeColor.secondary)
+                            Text(stop.when).font(ForgeFont.text(.subheadline, .semibold)).foregroundStyle(ForgeColor.text)
+                            Text(stop.what).font(ForgeFont.text(.subheadline)).foregroundStyle(ForgeColor.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         .padding(.bottom, 14)
@@ -570,10 +570,10 @@ struct DietPlannerView: View {
         VStack(alignment: .leading, spacing: 6) {
             if let bf = person.bodyFatPercent {
                 LabeledContent("Body fat", value: "\(bf.formatted(.number.precision(.fractionLength(0...1)).locale(AppLanguage.activeLocale))) %")
-                Text("Forge reckons your protein on your weight without fat.").font(.footnote).foregroundStyle(ForgeColor.secondary)
+                Text("Forge reckons your protein on your weight without fat.").font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
             } else {
                 Text("No body fat measurement yet. Forge reckons protein on your weight; a reading from Apple Health or the tape measure on the Body page makes it more precise.")
-                    .font(.footnote).foregroundStyle(ForgeColor.secondary)
+                    .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -597,7 +597,7 @@ struct DietPlannerView: View {
             Text(draft.goal == .recomp
                  ? String(localized: "At least two days a week. Training days get more carbohydrate, rest days a little less; the week stays the same.")
                  : String(localized: "Training days can get more carbohydrate and rest days a little less; the week stays the same."))
-                .font(.footnote).foregroundStyle(ForgeColor.secondary)
+                .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
             let fromPlanner = model.plannedTrainingDaysThisWeek
             if !fromPlanner.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
@@ -606,11 +606,11 @@ struct DietPlannerView: View {
                             .joined(separator: ", "))
                         .font(ForgeFont.rounded(20, .bold)).foregroundStyle(ForgeColor.text)
                     Text("Forge follows your training plan week by week. Move a session there, and the extra calories move with it.")
-                        .font(.footnote).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
+                        .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .forgeCard(padding: 12)
-                Text("For weeks without a training plan:").font(.subheadline.weight(.semibold)).foregroundStyle(ForgeColor.secondary)
+                Text("For weeks without a training plan:").font(ForgeFont.text(.subheadline, .semibold)).foregroundStyle(ForgeColor.secondary)
             }
             DietChips(items: order, label: DietText.weekday, isOn: { (draft.trainingWeekdays ?? []).contains($0) }) { w in
                 var days = draft.trainingWeekdays ?? []
@@ -622,10 +622,10 @@ struct DietPlannerView: View {
                 Button(String(localized: "Use the days from your log: \(usual.map(DietText.weekday).joined(separator: ", "))")) {
                     draft.trainingWeekdays = usual
                 }
-                .font(.subheadline)
+                .font(ForgeFont.text(.subheadline))
             }
             Text("A day with logged strength training counts as a training day too.")
-                .font(.footnote).foregroundStyle(ForgeColor.secondary)
+                .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
             if (draft.trainingWeekdays ?? []).count == 7 {
                 notice(String(localized: "With every day a training day there is no rest day to move calories from, so all days stay the same."))
             }
@@ -646,7 +646,7 @@ struct DietPlannerView: View {
 
     private func choicePill(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(.subheadline.weight(.semibold))
+            Text(title).font(ForgeFont.text(.subheadline, .semibold))
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .foregroundStyle(on ? ForgeColor.onAccent : ForgeColor.text)
                 .background(on ? ForgeColor.accent : ForgeColor.fill, in: .capsule)
@@ -691,7 +691,7 @@ struct DietChips<Item: Hashable>: View {
         DietFlowLayout(spacing: 8) {
             ForEach(items, id: \.self) { item in
                 Button { toggle(item) } label: {
-                    Text(label(item)).font(.subheadline)
+                    Text(label(item)).font(ForgeFont.text(.subheadline))
                         .padding(.horizontal, 14).padding(.vertical, 10)
                         .foregroundStyle(isOn(item) ? ForgeColor.onAccent : ForgeColor.text)
                         .background(isOn(item) ? ForgeColor.accent : ForgeColor.fill, in: .capsule)
@@ -715,7 +715,7 @@ struct DietCheckRow: View {
     var body: some View {
         Button { isOn.toggle() } label: {
             HStack(spacing: 12) {
-                Text(title).font(.body).foregroundStyle(ForgeColor.text).multilineTextAlignment(.leading)
+                Text(title).font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text).multilineTextAlignment(.leading)
                 Spacer(minLength: 8)
                 Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
                     .font(.title2).foregroundStyle(isOn ? ForgeColor.accent : ForgeColor.secondary)

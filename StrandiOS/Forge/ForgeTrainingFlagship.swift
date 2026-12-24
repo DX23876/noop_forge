@@ -1307,7 +1307,7 @@ struct ForgeSelfTestsSection: View {
         NavigationStack {
             Form {
                 Section { Text(SelfTestText.how(kind, age: age)) }
-                Section { Stepper(value: $count, in: 0...200) { Text(verbatim: "\(count)").font(.title2.monospacedDigit()) } }
+                Section { Stepper(value: $count, in: 0...200) { Text(verbatim: "\(count)").font(ForgeFont.text(.title2).monospacedDigit()) } }
                 Section { Text(SelfTestText.warning).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary) }
             }
             .navigationTitle(SelfTestText.name(kind, age: age))

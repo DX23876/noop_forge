@@ -319,7 +319,7 @@ struct SleepTrendChart: View {
             AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { value in
                 AxisGridLine().foregroundStyle(ForgeColor.separator.opacity(0.45))
                 AxisValueLabel {
-                    if let v = value.as(Double.self) { Text(metric.format(v)).font(.caption2) }
+                    if let v = value.as(Double.self) { Text(metric.format(v)).font(ForgeFont.text(.caption2)) }
                 }
             }
         }

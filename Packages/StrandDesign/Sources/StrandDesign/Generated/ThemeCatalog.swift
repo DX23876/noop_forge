@@ -286,10 +286,10 @@ public enum ThemeCatalog {
                 secondaryText: .init(light: "#EDF1EFC2", dark: "#EDF1EFC2"),
                 tertiaryText: .init(light: "#EDF1EF9E", dark: "#EDF1EF9E"),
                 charge: .init(light: "#4FB3EA", dark: "#4FB3EA"),
-                effort: .init(light: "#F2B45C", dark: "#F2B45C"),
+                effort: .init(light: "#38CCD1", dark: "#38CCD1"),
                 rest: .init(light: "#8B99D6", dark: "#8B99D6"),
                 chargeInk: .init(light: "#9BD3F2", dark: "#9BD3F2"),
-                effortInk: .init(light: "#F7CD8F", dark: "#F7CD8F"),
+                effortInk: .init(light: "#98E5E8", dark: "#98E5E8"),
                 restInk: .init(light: "#B4BEE6", dark: "#B4BEE6")),
         fonts: ThemeFontSet(
                 figure: .init(family: "Outfit", weight: .light),
@@ -306,7 +306,7 @@ public enum ThemeCatalog {
         ring: ThemeRingStyle(trackOpacity: 0.06, cap: .round, thickness: 1),
         washes: ThemeWashes(
             today: .init(light: "#0F1A21", dark: "#0F1A21"),
-            training: .init(light: "#1E1710", dark: "#1E1710"),
+            training: .init(light: "#0D1D1F", dark: "#0D1D1F"),
             sleep: .init(light: "#14172A", dark: "#14172A"),
             health: .init(light: "#0F1D17", dark: "#0F1D17"),
             nutrition: .init(light: "#1F1512", dark: "#1F1512"),
@@ -323,9 +323,9 @@ public enum ThemeCatalog {
             onAccentFixed: .init(light: "#04121A", dark: "#04121A")),
         palette: ThemePalette(
             chargeLine: .init(light: "#4FB3EA", dark: "#4FB3EA"),
-            effortLine: .init(light: "#F2B45C", dark: "#F2B45C"),
+            effortLine: .init(light: "#38CCD1", dark: "#38CCD1"),
             restLine: .init(light: "#8B99D6", dark: "#8B99D6"),
-            ringEffort: .init(light: "#F2B45C", dark: "#F2B45C"),
+            ringEffort: .init(light: "#38CCD1", dark: "#38CCD1"),
             ringRest: .init(light: "#8B99D6", dark: "#8B99D6"),
             chargeDepleted: .init(light: "#E07A88", dark: "#E07A88"),
             chargeLow: .init(light: "#7C95C9", dark: "#7C95C9"),

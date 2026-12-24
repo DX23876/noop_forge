@@ -22,6 +22,11 @@ Last updated: 2026-12-24 (theme engine round on `feature/aura-theme`; the strap 
   Today layout keeps what 13.1.1 can read beside the full list (`LayoutMerge`). iPhone checked in the simulator,
   Android in the emulator (demo, German). Not checked: live heart rate (needs a strap), side by side photos,
   reduced motion, TalkBack.
+- Lumen follow-up (2026-12-24): Effort is turquoise in Lumen, training load, hearts, breathe orb, stress bars,
+  themed fonts on Food and Journal, tab bar fade on pushed pages. The editor preview draws a real app page (Today,
+  Sleep, Training) from the app's own components, with card style presets and a colour reset on both phones.
+  Built: iPhone, Mac, Android unit tests; iPhone pages and editor looked at in the simulator (English). Not looked
+  at: the Android editor preview. The branch is behind `origin/main` (i18n gate passes against the merge base).
 - Open: simulator re-check of the latest iPhone fixes, widget check on a device, the Android theme pictures against the
   iPhone once more, `Tools/local-tests.sh`. Photo notes: git-ignored `backlog/research/lumen-round3-2026-12-23.md`.
 

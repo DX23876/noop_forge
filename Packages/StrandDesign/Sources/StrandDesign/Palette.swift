@@ -198,6 +198,11 @@ public enum StrandPalette {
     static func themedOr(_ key: KeyPath<ThemePalette, ThemeColorPair?>, _ literal: Color) -> Color {
         ThemePalette.active(key) ?? literal
     }
+    /// `literal`, or in the new design the active theme's chrome colour for `area` (its text colour with `onAccent`),
+    /// the same single wrapper as above.
+    static func themedOr(_ area: ThemeArea, onAccent: Bool = false, _ literal: Color) -> Color {
+        onAccent ? area.onAccent(or: literal) : area.accent(or: literal)
+    }
     public static let organicMissing = Color(light: "#AAB2C0", dark: "#8A94A4")
 
     // MARK: Coloured score rings (Settings, Style, Rings: Colored) — flat rings in fixed, clear colours on a
@@ -221,8 +226,21 @@ public enum StrandPalette {
     public static let trainingData = Color(light: "#3A3A3F", dark: "#C7C7CC")
     /// The Training tab's content colour (its main buttons, its tab mark), here so a screen shared with macOS can
     /// use it too; `ForgeColor.trainingAccent` on iOS is the same pair. With its text colour.
-    public static let forgeTrainingAccent = Color(light: "#F05A00", dark: "#FF7A00")
-    public static let forgeOnTrainingAccent = Color(light: "#FFFFFF", dark: "#000000")
+    /// A theme may recolour both as the training area's chrome (`palette.areas.training`); every older theme keeps them.
+    public static var forgeTrainingAccent: Color { themedOr(.training, Color(light: "#F05A00", dark: "#FF7A00")) }
+    public static var forgeOnTrainingAccent: Color { themedOr(.training, onAccent: true, Color(light: "#FFFFFF", dark: "#000000")) }
+
+    /// Training Load's strength lane (bars, dots, its tile) in the new design: the theme's Effort line when the theme
+    /// carries a data palette, else `literal`, so every theme without one draws exactly as before.
+    public static func strengthLane(or literal: Color) -> Color {
+        ThemePalette.active(\.effortLine) ?? literal
+    }
+
+    /// Training Load's cardio lane beside `strengthLane`: the theme's purple measure accent when the theme carries a
+    /// data palette (its cyan sits too close to an Effort turquoise and Charge's blue), else `literal`.
+    public static func cardioLane(or literal: Color) -> Color {
+        ThemePalette.active(\.metricPurple) ?? literal
+    }
 
     // MARK: Glow — neutral Apple-blue bloom behind heroes / charts. Mint remains an optional user accent,
     // never a default cast over otherwise neutral surfaces.

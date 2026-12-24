@@ -296,7 +296,8 @@ private fun ForgeSummaryTile(lane: TrainingLane, value: CoreTrainingLoad.Lane, m
                              onOpen: (() -> Unit)?, modifier: Modifier) {
     val colors = Forge.colors
     val strength = lane == TrainingLane.Strength
-    val tint = (if (strength) ForgeTokens.StrandPalette.forgeTrainingAccent else ForgeTokens.StrandPalette.metricCyan).resolve()
+    val tint = if (strength) forgeStrengthLane(or = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve())
+               else forgeCardioLane(or = ForgeTokens.StrandPalette.metricCyan.resolve())
     ForgeCard(modifier.then(if (onOpen == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onOpen))) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
@@ -366,7 +367,8 @@ private fun ForgeLaneRow(lane: TrainingLane, l: CoreTrainingLoad.Lane, verdict: 
         if (low != null && high != null) {
             val top = maxOf(high * 1.35, l.sevenDayTotal, 1.0)
             TypicalRangeBar((l.sevenDayTotal / top).toFloat(), (low / top).toFloat(), (high / top).toFloat(),
-                (if (lane == TrainingLane.Strength) ForgeTokens.StrandPalette.forgeTrainingAccent else ForgeTokens.StrandPalette.metricCyan).resolve())
+                if (lane == TrainingLane.Strength) forgeStrengthLane(or = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve())
+                else forgeCardioLane(or = ForgeTokens.StrandPalette.metricCyan.resolve()))
         }
         // The change against usual in words, as iOS's `TrainingGuidanceText.loadChange`.
         l.percent?.let { Text(loadChange(it), style = Forge.type.subhead, color = colors.text) }

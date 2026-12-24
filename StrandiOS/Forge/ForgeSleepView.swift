@@ -115,7 +115,7 @@ struct ForgeSleepView: View {
                                     Image(systemName: words.symbol).font(.headline).foregroundStyle(ForgeColor.accent)
                                         .accessibilityHidden(true)
                                     VStack(alignment: .leading, spacing: 4) {
-                                        Text(words.title).font(.headline).foregroundStyle(ForgeColor.text)
+                                        Text(words.title).font(ForgeFont.text(.headline)).foregroundStyle(ForgeColor.text)
                                         if let message = words.message {
                                             Text(message).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                                                 .fixedSize(horizontal: false, vertical: true)

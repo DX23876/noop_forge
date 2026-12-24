@@ -171,4 +171,9 @@
     <string name="tl_pn_second_text">Second text</string>
     <string name="tl_pn_quiet_text">Quiet text</string>
     <string name="tl_pn_part">A part of the theme</string>
+    <string name="tl_card_style">Card style</string>
+    <string name="tl_card_flat">Flat</string>
+    <string name="tl_card_outlined">Outlined</string>
+    <string name="tl_card_glass">Glass</string>
+    <string name="tl_reset_colours">Reset colours</string>
 </resources>

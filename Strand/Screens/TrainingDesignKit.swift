@@ -13,9 +13,19 @@ import StrandCore
 enum TrainingLane: Sendable {
     case strength, cardio
 
-    var color: Color { self == .strength ? StrandPalette.strengthColor : StrandPalette.cardioColor }
-    var deep: Color { self == .strength ? StrandPalette.strengthDeep : StrandPalette.cardioDeep }
-    var bright: Color { self == .strength ? StrandPalette.strengthBright : StrandPalette.cardioBright }
+    // A theme with a data palette gives the lanes its own two colours (`StrandPalette.strengthLane`, `cardioLane`).
+    var color: Color {
+        self == .strength ? StrandPalette.strengthLane(or: StrandPalette.strengthColor)
+                          : StrandPalette.cardioLane(or: StrandPalette.cardioColor)
+    }
+    var deep: Color {
+        self == .strength ? ThemePalette.activeTone(\.effortLine, deeper: true) ?? StrandPalette.strengthDeep
+                          : ThemePalette.activeTone(\.metricPurple, deeper: true) ?? StrandPalette.cardioDeep
+    }
+    var bright: Color {
+        self == .strength ? ThemePalette.activeTone(\.effortLine, deeper: false) ?? StrandPalette.strengthBright
+                          : ThemePalette.activeTone(\.metricPurple, deeper: false) ?? StrandPalette.cardioBright
+    }
     var symbol: String { self == .strength ? "figure.strengthtraining.traditional" : "heart.fill" }
     var title: String {
         self == .strength ? String(localized: "Strength") : String(localized: "Cardio")

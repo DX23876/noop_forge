@@ -82,7 +82,7 @@ struct FoodCopySheet: View {
             if on { weekdays.remove(weekday) } else { weekdays.insert(weekday) }
         } label: {
             Text(calendar.veryShortStandaloneWeekdaySymbols[weekday - 1])
-                .font(.subheadline.weight(.semibold))
+                .font(ForgeFont.text(.subheadline, .semibold))
                 .frame(maxWidth: .infinity, minHeight: 36)
                 .foregroundStyle(on ? ForgeColor.onAccent : ForgeColor.text)
                 .background(on ? ForgeColor.accent : ForgeColor.fill, in: .circle)

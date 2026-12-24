@@ -14,11 +14,11 @@ struct FoodPinnedRow: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(FoodText.nutrient(nutrient)).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
                     Spacer()
-                    Text(FoodText.amount(eaten, nutrient)).font(.subheadline).bold().foregroundStyle(ForgeColor.text)
+                    Text(FoodText.amount(eaten, nutrient)).font(ForgeFont.text(.subheadline)).bold().foregroundStyle(ForgeColor.text)
                     if let reference = row?.reference {
                         Text(reference.kind == .atLeast ? "of \(FoodText.amount(reference.amount, nutrient))"
                                                         : "max \(FoodText.amount(reference.amount, nutrient))")
-                            .font(.footnote).foregroundStyle(ForgeColor.secondary)
+                            .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
                     }
                 }
                 if let reference = row?.reference {

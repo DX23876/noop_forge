@@ -125,7 +125,8 @@ struct LiquidTrainingLoadSection: View {
             Image(systemName: lane.kind == .strength ? "dumbbell.fill" : "figure.run")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(NoopVisualStyle.skin == .forge
-                                 ? (lane.kind == .strength ? StrandPalette.strengthColor : StrandPalette.cardioColor)
+                                 ? (lane.kind == .strength ? StrandPalette.strengthLane(or: StrandPalette.strengthColor)
+                                                            : StrandPalette.cardioLane(or: StrandPalette.cardioColor))
                                  : (lane.kind == .strength ? StrandPalette.metricPurple : StrandPalette.metricCyan))
                 .frame(width: 22)
                 .accessibilityHidden(true)

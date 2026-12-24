@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
@@ -159,6 +160,31 @@ internal fun forgeWarning(or: Color): Color = ForgeMetrics.palette?.status?.warn
 /** An alert's chrome (a concern mark, the new-items dot): the theme's `palette.status.alert`, else [or]. */
 @Composable
 internal fun forgeAlert(or: Color): Color = ForgeMetrics.palette?.status?.alert?.resolve() ?: or
+
+/**
+ * Training Load's strength lane: the theme's Effort line when it carries a data palette, else [or] (iOS
+ * `StrandPalette.strengthLane`).
+ */
+@Composable
+internal fun forgeStrengthLane(or: Color): Color = ForgeMetrics.palette?.effortLine?.resolve() ?: or
+
+/**
+ * Training Load's cardio lane: the theme's purple measure accent when it carries a data palette, its cyan sitting too
+ * close to an Effort turquoise and Charge's blue; else [or] (iOS `StrandPalette.cardioLane`).
+ */
+@Composable
+internal fun forgeCardioLane(or: Color): Color = ForgeMetrics.palette?.metricPurple?.resolve() ?: or
+
+/**
+ * A lane's deeper or brighter tone when the theme carries a data palette (iOS `ThemePalette.activeTone`: 22 % toward
+ * black, 28 % toward white), else null to keep the lane's own.
+ */
+@Composable
+internal fun forgeLaneTone(strength: Boolean, deeper: Boolean): Color? {
+    val p = ForgeMetrics.palette ?: return null
+    val base = (if (strength) p.effortLine else p.metricPurple)?.resolve() ?: return null
+    return if (deeper) lerp(base, Color.Black, 0.22f) else lerp(base, Color.White, 0.28f) // theme-ok: the tone mix's ends, as iOS
+}
 
 /** The normal-range band behind a chart line: the theme's `palette.chartRange`, else [or]. */
 @Composable

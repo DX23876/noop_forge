@@ -102,7 +102,7 @@ struct ForgeArrangeBoard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
             HStack {
-                Text("Arrange page").font(.headline).foregroundStyle(ForgeColor.text)
+                Text("Arrange page").font(ForgeFont.text(.headline)).foregroundStyle(ForgeColor.text)
                 Spacer()
                 if !store.layout.isDefault {
                     Button(String(localized: "Reset")) {

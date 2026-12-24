@@ -398,13 +398,22 @@ struct StressView: View {
         .accessibilityLabel(String(localized: "Stress \(Self.forgeLevel(score)) of 3"))
     }
 
+    /// A day's bar colour. A theme with its own data palette draws each day in its band's colour: blending its blue
+    /// into amber across the ramp gave olive and brown bars on a dark canvas. Every other theme keeps the blended ramp.
+    private static func recentBarColor(_ value: Double, today: Bool) -> Color {
+        guard ThemePalette.active(\.chargeLine) != nil else { return StressRamp.color(value).opacity(today ? 1 : 0.55) }
+        let band = StressBand(score: value)
+        let color = band == .low ? StressRamp.calm : band == .medium ? StressRamp.steady : StressRamp.tense
+        return color.opacity(today ? 1 : 0.7)
+    }
+
     /// The last two weeks as bars on the same three bands, today brightest.
     private func forgeRecent(_ values: [Double]) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .bottom, spacing: 4) {
                 ForEach(Array(values.enumerated()), id: \.offset) { i, v in
                     RoundedRectangle(cornerRadius: 3, style: .continuous)
-                        .fill(StressRamp.color(v).opacity(i == values.count - 1 ? 1 : 0.55))
+                        .fill(Self.recentBarColor(v, today: i == values.count - 1))
                         .frame(height: max(4, 54 * CGFloat(min(max(v, 0), 3) / 3)))
                         .frame(maxWidth: .infinity)
                 }

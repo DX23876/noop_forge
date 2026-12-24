@@ -21,7 +21,7 @@ struct DietProteinSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Your plan: \(Int(goalG.rounded())) g a day").font(.title3.weight(.semibold)).foregroundStyle(ForgeColor.text)
+                        Text("Your plan: \(Int(goalG.rounded())) g a day").font(ForgeFont.text(.title3, .semibold)).foregroundStyle(ForgeColor.text)
                         if let meanG {
                             Text("Last week on average \(Int(meanG.rounded())) g, about \(Int(max(0, goalG - meanG).rounded())) g short.")
                                 .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)

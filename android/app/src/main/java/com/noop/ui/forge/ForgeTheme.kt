@@ -457,13 +457,13 @@ object ThemeRegistry {
  * neutral greys and white cards) is the default; the bundled ones are named below, and any id registered in
  * [ThemeRegistry] is a profile too. Same key and values as iOS. Two profiles of one id are equal.
  */
-class ForgeColorProfile private constructor(val raw: String) {
+class ForgeColorProfile private constructor(val raw: String, private val pinned: Theme? = null) {
     internal class Chrome(val canvas: ForgeColor, val surface: ForgeColor, val surfaceTop: ForgeColor, val inset: ForgeColor,
                           val border: ForgeColor, val divider: ForgeColor, val accent: ForgeColor?,
                           val onAccent: ForgeColor? = null)
 
     /** The theme behind the profile; the fallback theme while no theme of its id is known. */
-    val theme: Theme get() = ThemeRegistry.byId(raw) ?: ThemeCatalog.colorful
+    val theme: Theme get() = pinned ?: ThemeRegistry.byId(raw) ?: ThemeCatalog.colorful
 
     internal val chrome: Chrome get() = theme.colors.let { c ->
         Chrome(c.canvas, c.surface, c.surfaceTop, c.inset, c.border, c.divider, c.accent, c.onAccent)
@@ -499,8 +499,38 @@ class ForgeColorProfile private constructor(val raw: String) {
          * every screen at once.
          */
         val current: ForgeColorProfile get() {
+            previewTheme?.let { return ForgeColorProfile(it.id, it) }
             ThemeRegistry.version
             return resolve(selectedId)
+        }
+
+        /** The draft the theme editor's preview draws while it composes, measures and draws its page (main thread). */
+        private var previewTheme: Theme? = null
+
+        /** Whether [current] is the editor's draft now ([drawingPreview]). */
+        internal val drawsPreview: Boolean get() = previewTheme != null
+
+        /**
+         * Runs [block] with [theme] as [current], then puts back what was there (iOS `ThemeStore.drawingPreview`): the
+         * theme editor's preview composes, measures and draws the app's own components of a draft inside it, so every
+         * token they read is the draft's. The selection is left alone and nothing outside the preview redraws. Main
+         * thread only, and only around work done inside [block].
+         */
+        internal fun <T> drawingPreview(theme: Theme, block: () -> T): T {
+            val saved = beginPreview(theme)
+            try {
+                return block()
+            } finally {
+                endPreview(saved)
+            }
+        }
+
+        /** [drawingPreview] in two halves, for a composition, which cannot run inside a try: returns what to put back. */
+        internal fun beginPreview(theme: Theme): Theme? = previewTheme.also { previewTheme = theme }
+
+        /** Puts back what [beginPreview] returned. */
+        internal fun endPreview(saved: Theme?) {
+            previewTheme = saved
         }
 
         fun load(context: android.content.Context) {
@@ -894,6 +924,9 @@ internal fun forgeTypeFor(theme: Theme, language: String = appFontLanguage()): F
 /** Built once per theme and app language, so [Forge.type] costs a lookup and a new locale builds its own type. */
 private val forgeTypeCache = java.util.concurrent.ConcurrentHashMap<String, ForgeType>()
 
+/** The editor preview's type, one at a time: every change of the draft is a new theme, which the cache would keep. */
+private var previewTypeSlot: Triple<Theme, String, ForgeType>? = null
+
 /** The active theme's type in the new design, the shipped type otherwise. */
 internal fun activeForgeType(): ForgeType {
     if (!ForgeDesign.preview) return forgeType
@@ -902,6 +935,11 @@ internal fun activeForgeType(): ForgeType {
     // with its own faces once they can.
     val language = appFontLanguage()
     if (!ThemeFontFiles.ready) return forgeTypeFor(theme, language)
+    if (ForgeColorProfile.drawsPreview) {
+        val key = "$language|${UserFontStore.revision}"
+        previewTypeSlot?.takeIf { it.first === theme && it.second == key }?.let { return it.third }
+        return forgeTypeFor(theme, language).also { previewTypeSlot = Triple(theme, key, it) }
+    }
     // Keyed by the theme's identity too, so a registered theme replaced under its id builds its type again.
     // And by the imported fonts' revision, so a family imported or removed after the type was built is drawn.
     val fonts = UserFontStore.revision

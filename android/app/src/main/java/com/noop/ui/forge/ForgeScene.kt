@@ -307,7 +307,7 @@ object LiquidSky {
  * deeper sand toward the bottom. It carries no information and stays quiet behind every card.
  */
 @Composable
-private fun BoxScope.EmberAtmosphere() {
+internal fun BoxScope.EmberAtmosphere() {
     val colors = Forge.colors
     Box(Modifier.matchParentSize().background(Brush.verticalGradient(
         0f to Color.Transparent, 0.5f to Color.Transparent,

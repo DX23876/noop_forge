@@ -17,10 +17,10 @@ struct FoodNoteLine: View {
                 Spacer(minLength: 8)
                 if let note {
                     Text("\(FoodText.note(note.score)) · \(FoodText.noteWord(note.score))")
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(FoodQualityRing.tint(note.score))
+                        .font(ForgeFont.text(.subheadline, .semibold)).foregroundStyle(FoodQualityRing.tint(note.score))
                         .monospacedDigit().contentTransition(.numericText())
                 } else {
-                    Text(verbatim: "–").font(.subheadline).foregroundStyle(ForgeColor.secondary)
+                    Text(verbatim: "–").font(ForgeFont.text(.subheadline)).foregroundStyle(ForgeColor.secondary)
                 }
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(ForgeColor.tertiary)
             }

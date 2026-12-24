@@ -71,9 +71,9 @@ struct FoodAddSheet: View {
                         Section {
                             Button(action: openProductData) {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text("Find branded products too").font(.headline).foregroundStyle(ForgeColor.text)
+                                    Text("Find branded products too").font(ForgeFont.text(.headline)).foregroundStyle(ForgeColor.text)
                                     Text("Choose online search or a download for your country. Until then Forge searches the German Nutrient Database and your own foods, offline.")
-                                        .font(.footnote).foregroundStyle(ForgeColor.secondary)
+                                        .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
                                 }
                             }
                         }
@@ -84,7 +84,7 @@ struct FoodAddSheet: View {
                     if mode == .online {
                         Section("Open Food Facts") {
                             if search.onlineFailed {
-                                Text("Online search is not reachable right now.").font(.footnote).foregroundStyle(ForgeColor.secondary)
+                                Text("Online search is not reachable right now.").font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
                             }
                             ForEach(search.online) { item in
                                 FoodItemRow(item: item, lastGrams: nil, isFavourite: model.favouriteIds.contains(item.id),

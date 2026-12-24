@@ -323,10 +323,10 @@ object ThemeCatalog {
             secondaryText = ForgeColor(0xC2EDF1EF, 0xC2EDF1EF),
             tertiaryText = ForgeColor(0x9EEDF1EF, 0x9EEDF1EF),
             charge = ForgeColor(0xFF4FB3EA, 0xFF4FB3EA),
-            effort = ForgeColor(0xFFF2B45C, 0xFFF2B45C),
+            effort = ForgeColor(0xFF38CCD1, 0xFF38CCD1),
             rest = ForgeColor(0xFF8B99D6, 0xFF8B99D6),
             chargeInk = ForgeColor(0xFF9BD3F2, 0xFF9BD3F2),
-            effortInk = ForgeColor(0xFFF7CD8F, 0xFFF7CD8F),
+            effortInk = ForgeColor(0xFF98E5E8, 0xFF98E5E8),
             restInk = ForgeColor(0xFFB4BEE6, 0xFFB4BEE6),
         ),
         fonts = ThemeFontSet(
@@ -345,7 +345,7 @@ object ThemeCatalog {
         ring = ThemeRingStyle(trackOpacity = 0.06f, cap = ThemeRingCap.ROUND, thickness = 1f),
         washes = ThemeWashes(
             today = ForgeColor(0xFF0F1A21, 0xFF0F1A21),
-            training = ForgeColor(0xFF1E1710, 0xFF1E1710),
+            training = ForgeColor(0xFF0D1D1F, 0xFF0D1D1F),
             sleep = ForgeColor(0xFF14172A, 0xFF14172A),
             health = ForgeColor(0xFF0F1D17, 0xFF0F1D17),
             nutrition = ForgeColor(0xFF1F1512, 0xFF1F1512),
@@ -366,9 +366,9 @@ object ThemeCatalog {
         ),
         palette = ThemePalette(
             chargeLine = ForgeColor(0xFF4FB3EA, 0xFF4FB3EA),
-            effortLine = ForgeColor(0xFFF2B45C, 0xFFF2B45C),
+            effortLine = ForgeColor(0xFF38CCD1, 0xFF38CCD1),
             restLine = ForgeColor(0xFF8B99D6, 0xFF8B99D6),
-            ringEffort = ForgeColor(0xFFF2B45C, 0xFFF2B45C),
+            ringEffort = ForgeColor(0xFF38CCD1, 0xFF38CCD1),
             ringRest = ForgeColor(0xFF8B99D6, 0xFF8B99D6),
             chargeDepleted = ForgeColor(0xFFE07A88, 0xFFE07A88),
             chargeLow = ForgeColor(0xFF7C95C9, 0xFF7C95C9),

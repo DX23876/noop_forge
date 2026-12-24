@@ -21,6 +21,11 @@ internal data class ThemeDraft(
     val glowOn: Boolean, val glowColor: String,
     /** The source's appearance when it follows the system; the draft then starts from the phone's. */
     val sourceScheme: ThemeScheme,
+    /**
+     * The card preset ([CARD_PRESETS], the core's `ThemeCardPreset`), null while the theme's own card matches none and
+     * no preset was picked.
+     */
+    val cardStyle: String? = null,
 ) {
     companion object {
         fun of(theme: Theme, prefersDark: Boolean): ThemeDraft {
@@ -41,10 +46,37 @@ internal data class ThemeDraft(
                 cornerRadius = theme.radii.card, pageMargin = theme.spacing.gutter,
                 uppercaseLabels = (theme.sectionLabel ?: ThemeSectionLabel.STANDARD).uppercase,
                 glowOn = theme.pageGlow != null, glowColor = theme.pageGlow?.let { pick(it.color) } ?: accent ?: pick(c.rest),
-                sourceScheme = theme.scheme,
+                sourceScheme = theme.scheme, cardStyle = cardPreset(theme.card),
             )
         }
+
+        /** The card presets the editor offers, in the core's order (`ThemeCardPreset`). */
+        val CARD_PRESETS = listOf("flat", "outlined", "glass")
+
+        /** Which preset [card] is, by the core's `ThemeCardPreset.matching` (`theme.card.preset`); null for none. */
+        private fun cardPreset(card: ThemeCardStyle): String? {
+            if (!SwiftCore.available) return null
+            val glass = card.glass?.let { JSONObject().put("top", it.top.toDouble()).put("bottom", it.bottom.toDouble()) }
+            val args = JSONObject().put("borderWidth", card.borderWidth.toDouble()).put("borderOpacity", card.borderOpacity.toDouble())
+                .put("shadow", card.shadow).put("topHighlight", card.topHighlight).put("glass", glass ?: JSONObject.NULL)
+            val answer = SwiftCore.call("theme.card.preset", args.toString())?.let { runCatching { JSONObject(it) }.getOrNull() }
+            return answer?.takeIf { it.has("preset") && !it.isNull("preset") }?.optString("preset")?.takeIf { it in CARD_PRESETS }
+        }
     }
+
+    /**
+     * These values with every colour taken from [original], the editor's reset (the core's
+     * `ThemeDraftValues.withColours`, field for field): accent, canvas, card, the three text colours, the three score
+     * colours and the glow's colour. Nothing else changes.
+     */
+    fun withColours(original: ThemeDraft): ThemeDraft = copy(
+        accent = original.accent, canvas = original.canvas, surface = original.surface, primaryText = original.primaryText,
+        secondaryText = original.secondaryText, tertiaryText = original.tertiaryText, charge = original.charge,
+        effort = original.effort, rest = original.rest, glowColor = original.glowColor,
+    )
+
+    /** Whether any colour differs from [original]'s, so the reset has something to do. */
+    fun coloursDiffer(original: ThemeDraft): Boolean = withColours(original) != this
 
     /**
      * Writes every value that differs from [original] into [json], a theme file's object, and leaves the rest (the
@@ -70,6 +102,7 @@ internal data class ThemeDraft(
         .put("cornerRadius", cornerRadius.toDouble()).put("pageMargin", pageMargin.toDouble())
         .put("uppercaseLabels", uppercaseLabels).put("glowOn", glowOn).put("glowColor", glowColor)
         .put("sourceScheme", sourceScheme.name.lowercase(java.util.Locale.ROOT))
+        .put("cardStyle", cardStyle ?: JSONObject.NULL)
 }
 
 /**

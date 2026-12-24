@@ -940,7 +940,7 @@ internal fun heroSourceLabel(tokens: List<String>): String? {
 }
 
 @Composable
-private fun ScoreSlot(labelRes: Int, score: Double?, tint: Color, diameter: androidx.compose.ui.unit.Dp,
+internal fun ScoreSlot(labelRes: Int, score: Double?, tint: Color, diameter: androidx.compose.ui.unit.Dp,
                       metric: OrganicMetric, modifier: Modifier = Modifier, format: (Double) -> String = WHOLE_NUMBER,
                       onHold: (() -> Unit)? = null, band: String? = null, night: String? = null, loading: Boolean = false,
                       onOpen: () -> Unit) {

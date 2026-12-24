@@ -1685,7 +1685,7 @@ struct ForgeTodayView: View {
             let paragraph = [m.detail, m.actionLine].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ")
             if !paragraph.isEmpty {
                 // Two lines on Today (owner, 2026-12-18); the whole message stands on the Momentum page.
-                Text(paragraph).font(.subheadline).foregroundStyle(ForgeColor.secondary).lineSpacing(3)
+                Text(paragraph).font(ForgeFont.text(.subheadline)).foregroundStyle(ForgeColor.secondary).lineSpacing(3)
                     .lineLimit(2).truncationMode(.tail)
                 NavigationLink(value: MoreDestination.momentum) {
                     Text("Read more").font(ForgeFont.text(.subheadline, .medium)).foregroundStyle(ForgeColor.accent)
@@ -2873,8 +2873,9 @@ private struct ForgeTodayEdges: View {
 
 /// The rings' own card, as Liquid Today draws it: a light raised card in light appearance (never thinner than
 /// a readable floor over a photo), a dark chamber in dark appearance so the glowing rings have darkness
-/// behind them, with large rounded corners and a soft shadow that set it apart from the tiles under it.
-private struct ForgeHeroChamber: ViewModifier {
+/// behind them, with large rounded corners and a soft shadow that set it apart from the tiles under it. The theme
+/// editor's preview draws its rings on it too (`ThemePreviewPage`).
+struct ForgeHeroChamber: ViewModifier {
     @AppStorage(CardAppearancePrefs.opacityKey) private var opacityPercent = ForgeCardModifier.defaultGlassPercent
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.forgeSurfaceOpacity) private var surfaceOpacity

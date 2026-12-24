@@ -23,7 +23,7 @@ struct FoodCartBar: View {
                             Text("\(line.item.name) · \(FoodText.grams(line.grams)) g").lineLimit(1)
                             Button("Remove", systemImage: "xmark.circle.fill") { remove(line) }.labelStyle(.iconOnly)
                         }
-                        .font(.footnote)
+                        .font(ForgeFont.text(.footnote))
                         .padding(.horizontal, 12).padding(.vertical, 8)
                         .background(ForgeColor.fill, in: .capsule)
                         .transition(.scale.combined(with: .opacity))
@@ -64,7 +64,7 @@ struct FoodCartBar: View {
                 Group {
                     if saving { ProgressView() } else { Text("Add \(cart.count) · \(FoodText.kcal(total)) kcal").lineLimit(1).minimumScaleFactor(0.7) }
                 }
-                .font(.headline).foregroundStyle(ForgeColor.onAccent)
+                .font(ForgeFont.text(.headline)).foregroundStyle(ForgeColor.onAccent)
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .background(ForgeColor.accent, in: .capsule)
             }

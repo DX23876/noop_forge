@@ -59,8 +59,8 @@ internal fun ForgeLoadCalendar(revision: Int) {
         loading = false
     }
     val colors = Forge.colors
-    val strength = Forge.colors.trainingAccent
-    val cardio = ForgeTokens.StrandPalette.metricCyan.resolve()
+    val strength = forgeStrengthLane(or = Forge.colors.trainingAccent)
+    val cardio = forgeCardioLane(or = ForgeTokens.StrandPalette.metricCyan.resolve())
     val laneHeight = ForgeMetrics.space8 + ForgeMetrics.space6
     val dateHeight = ForgeMetrics.space8
     ForgeCard(Modifier.fillMaxWidth()) {

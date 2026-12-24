@@ -26,7 +26,7 @@ struct FoodDayPicker: View {
             Spacer(minLength: 0)
             Button { choosing = true } label: {
                 HStack(spacing: 6) {
-                    Text(Self.title(model.day)).font(.headline).foregroundStyle(ForgeColor.text)
+                    Text(Self.title(model.day)).font(ForgeFont.text(.headline)).foregroundStyle(ForgeColor.text)
                     Image(systemName: "calendar").font(.subheadline).foregroundStyle(ForgeColor.secondary)
                 }
                 .frame(minHeight: 44)
@@ -34,7 +34,7 @@ struct FoodDayPicker: View {
             .accessibilityHint(Text("Choose a day"))
             if !model.isToday {
                 Button("Today") { model.day = Repository.logicalDayKey(.now) }
-                    .font(.subheadline.weight(.semibold))
+                    .font(ForgeFont.text(.subheadline, .semibold))
                     .padding(.horizontal, 12).padding(.vertical, 6)
                     .background(Capsule().fill(ForgeColor.nutritionAccent.opacity(0.35)))
                     .transition(.opacity)

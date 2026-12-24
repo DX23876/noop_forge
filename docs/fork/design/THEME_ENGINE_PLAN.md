@@ -70,6 +70,9 @@ Canvas `#0A0C0B`, card `#141817`, ink `#EDF1EF`, accent blue `#17A2E6`, Rest lav
 as a white 7.5 % to 4.5 % gradient; round-capped rings with a white 6 % track. Type: Outfit light for figures and
 titles, Instrument Sans for interface text, Instrument Serif for editorial text; all three are OFL.
 
+Owner decision 2026-12-24: in Lumen, Effort is turquoise `#38CCD1` instead of the amber above; energy and warnings stay
+amber. Cardio takes the lavender so it stays apart from Effort and Charge on the training load pages.
+
 ## Open
 
 - The curated font list and its download (needs the owner's yes per file source and size).

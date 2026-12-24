@@ -1,5 +1,19 @@
 import SwiftUI
 
+private struct DrawsStillKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+public extension EnvironmentValues {
+    /// True for a subtree drawn as one still picture (the theme editor's preview, rendered once by `ImageRenderer`):
+    /// a view that would animate in on appearing draws its settled state at once, since a single render shows
+    /// whatever its first frame holds. The score rings read it (`GlowRing`, `FlatScoreRing`, the organic ring's figure).
+    var drawsStill: Bool {
+        get { self[DrawsStillKey.self] }
+        set { self[DrawsStillKey.self] = newValue }
+    }
+}
+
 // MARK: - GlowRing — the classic score ring
 //
 // A crisp arc with rounded caps over a faint full-circle track in the arc's own colour (so the ring reads
@@ -48,6 +62,7 @@ public struct GlowRing: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
     @State private var appeared = false
+    @Environment(\.drawsStill) private var drawsStill
 
     /// The centre-number font for a ring of the given diameter — the house numeral at `diameter * 0.36`,
     /// bold. Exposed so an EMPTY / carried / "No data" ring (which doesn't draw a `GlowRing`) can render
@@ -65,10 +80,12 @@ public struct GlowRing: View {
     }
 
     private var clamped: CGFloat { CGFloat(min(max(fraction, 0), 1)) }
-    private var filled: CGFloat { appeared ? clamped : 0 }
+    /// Whether the ring stands at its value: once it appeared, or at once in a still picture (`drawsStill`).
+    private var settled: Bool { appeared || drawsStill }
+    private var filled: CGFloat { settled ? clamped : 0 }
     /// The second turn's share, 0 unless `overflow` is on and the fraction is past 1.
-    private var lap: CGFloat { overflow && appeared ? CGFloat(min(max(fraction - 1, 0), 1)) : 0 }
-    private var shown: Double { appeared ? value : 0 }
+    private var lap: CGFloat { overflow && settled ? CGFloat(min(max(fraction - 1, 0), 1)) : 0 }
+    private var shown: Double { settled ? value : 0 }
     private var drawSpring: Animation { .spring(response: 0.9, dampingFraction: 0.86) }
 
     public var body: some View {

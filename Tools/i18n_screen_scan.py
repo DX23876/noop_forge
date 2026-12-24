@@ -52,7 +52,8 @@ GLOSSARY = Path("docs/fork/i18n/glossary.json")
 I18N_ALLOW = Path("Tools/i18n_allow.json")
 SCAN_ALLOW = Path("Tools/screens/scan_allow.json")
 CORE_PACKAGES = ("StrandCore", "StrandAnalytics", "StrandTraining", "StrandImport", "WhoopStore", "NoopCoreJNI")
-SKIP_DIRS = {".build", "build", "DerivedData", "artifacts", "node_modules", ".git", ".gradle"}
+SKIP_DIRS = {".build", "build", "DerivedData", "artifacts", "node_modules", ".git", ".gradle",
+             "backlog", ".claude"}  # git-ignored: other projects' sources and session worktrees are not this app
 
 # printf placeholders on both platforms, String Catalog substitutions, App Intents parameters (as the audit).
 PLACEHOLDER = re.compile(

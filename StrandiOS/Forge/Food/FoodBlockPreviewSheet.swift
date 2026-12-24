@@ -275,11 +275,11 @@ private struct FoodBlockLineRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(line.line.original).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                 Text(line.item?.name ?? String(localized: "Nothing found"))
-                    .font(.footnote).foregroundStyle(ForgeColor.secondary)
+                    .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
                     .lineLimit(2)
             }
             Spacer(minLength: 8)
-            Text(amount).font(.subheadline).monospacedDigit().foregroundStyle(ForgeColor.text)
+            Text(amount).font(ForgeFont.text(.subheadline)).monospacedDigit().foregroundStyle(ForgeColor.text)
         }
         .contentShape(.rect)
     }

@@ -39,7 +39,7 @@ struct FoodEntrySheet: View {
                         // Until the wearer types an amount of their own, the photo's estimate stays marked.
                         if FoodEstimate.isAmountEstimated(entry.estimatedKeys), abs(grams - (entry.grams ?? grams)) < 0.01 {
                             Text("The amount is estimated from your photo. Change it if you know better.")
-                                .font(.footnote).foregroundStyle(ForgeColor.secondary)
+                                .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
                         }
                     }
                 }
@@ -52,7 +52,7 @@ struct FoodEntrySheet: View {
                                 FoodNutrientBadge(nutrient: nutrient)
                                 Text(FoodText.nutrient(nutrient))
                                 if entry.estimatedKeys.contains(nutrient.rawValue) || entry.estimatedKeys.contains(FoodEstimate.aiPrefix + nutrient.rawValue) {
-                                    Text("estimated").font(.caption).foregroundStyle(ForgeColor.secondary)
+                                    Text("estimated").font(ForgeFont.text(.caption)).foregroundStyle(ForgeColor.secondary)
                                 }
                             }
                         }

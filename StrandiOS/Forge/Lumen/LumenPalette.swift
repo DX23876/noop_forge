@@ -22,7 +22,7 @@ enum LumenPalette {
     // MARK: Tile icons
 
     static let heart = tint("FF8A98", "D93A55")
-    static let effort = tint("FFE3A3", "E89A2E")
+    static let effort = tint("A8F0F2", "1FA6B8")
     static let steps = tint("D4F27A", "7AA81E")
     static let calories = tint("FFB56E", "E0622A")
     static let stress = tint("7FE6D6", "1F9C8F")

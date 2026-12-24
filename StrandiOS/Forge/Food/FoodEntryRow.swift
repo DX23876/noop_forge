@@ -14,8 +14,8 @@ struct FoodEntryRow: View {
         Button(action: edit) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.body).foregroundStyle(ForgeColor.text).lineLimit(2)
-                    Text(detail).font(.footnote).foregroundStyle(ForgeColor.secondary).lineLimit(1)
+                    Text(title).font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text).lineLimit(2)
+                    Text(detail).font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 8)
                 Text(FoodText.kcal(entry.totals["energy_kcal"])).font(ForgeFont.rounded(17, .medium)).monospacedDigit()

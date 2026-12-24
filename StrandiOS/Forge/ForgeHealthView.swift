@@ -178,7 +178,7 @@ struct ForgeHealthView: View {
             Text("Your vitals").themedSectionLabel(otherwise: .headline, color: ForgeColor.text)
                 .accessibilityAddTraits(.isHeader)
             Text(head.title)
-                .font(.subheadline).foregroundStyle(ForgeColor.secondary)
+                .font(ForgeFont.text(.subheadline)).foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if let detail = head.detail {
                 Text(detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)

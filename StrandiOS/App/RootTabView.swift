@@ -1395,12 +1395,13 @@ struct RootTabView: View {
                     view
                 }
             }
-            // A theme's fade above the tab bar on the tab's own page (none for a theme without one).
-            .overlay { ForgeTabBarFade(forge: forgeDesign) }
             .background(StrandPalette.surfaceBase.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .tabRouteDestinations()
         }
+        // A theme's fade above the tab bar (none for a theme without one), over the whole stack: on the root alone it
+        // left every pushed page's text running into the bar's labels.
+        .overlay { ForgeTabBarFade(forge: forgeDesign) }
         .environment(\.scrollToTopSignal, scrollSignal)
     }
 

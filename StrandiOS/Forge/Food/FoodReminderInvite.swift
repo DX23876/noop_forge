@@ -18,7 +18,7 @@ struct FoodReminderInvite: View {
                 Button(action: accept) {
                     // The Nutrition tab's own colour, as its other main buttons (one colour per place, review
                     // 2026-11-28), not the look's blue.
-                    Text("Turn on").font(.headline).foregroundStyle(ForgeColor.onNutritionAccent)
+                    Text("Turn on").font(ForgeFont.text(.headline)).foregroundStyle(ForgeColor.onNutritionAccent)
                         .padding(.horizontal, 20).frame(minHeight: 44)
                         .background(ForgeColor.nutritionAccent, in: .capsule)
                 }

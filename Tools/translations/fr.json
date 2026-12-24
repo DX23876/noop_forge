@@ -7867,7 +7867,7 @@
   "Wide · what the day has burned and its parts": "Large · ce que la journée a brûlé et ses parts",
   "Wide · your pulse since last night, with sleep and sessions": "Large · ton pouls depuis la nuit dernière, avec sommeil et séances",
   "Wide · your pulse, large, with the last half hour": "Large · ton pouls, en grand, avec la dernière demi-heure",
-  "Your days' shape": "La forme de tes journées",
+  "Day shape": "Tes journées",
   "Your recorded workout appears here after it ends.": "Ta séance enregistrée apparaît ici une fois terminée.",
   "active %@": "actif %@",
   "all in zone": "tout dans la zone",
@@ -7880,5 +7880,10 @@
   "resting %@": "repos %@",
   "resting %lld": "repos %lld",
   "tile.sleepDebt": "Dette sommeil",
-  "· high for about %@": "· élevé pendant environ %@"
+  "· high for about %@": "· élevé pendant environ %@",
+  "Card style": "Style des cartes",
+  "cardStyle.flat": "Plat",
+  "cardStyle.outlined": "Bordé",
+  "cardStyle.glass": "Verre",
+  "Reset colours": "Rétablir les couleurs"
 }

@@ -22,7 +22,7 @@ internal object LumenPalette {
 
     // Tile icons.
     val heart = tint(0xFFFF8A98, 0xFFD93A55) // theme-ok: the set's own drawing colour
-    val effort = tint(0xFFFFE3A3, 0xFFE89A2E) // theme-ok: the set's own drawing colour
+    val effort = tint(0xFFA8F0F2, 0xFF1FA6B8) // theme-ok: the set's own drawing colour
     val steps = tint(0xFFD4F27A, 0xFF7AA81E) // theme-ok: the set's own drawing colour
     val calories = tint(0xFFFFB56E, 0xFFE0622A) // theme-ok: the set's own drawing colour
     val stress = tint(0xFF7FE6D6, 0xFF1F9C8F) // theme-ok: the set's own drawing colour

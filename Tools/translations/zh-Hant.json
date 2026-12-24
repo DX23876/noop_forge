@@ -8021,7 +8021,7 @@
   "Wide · what the day has burned and its parts": "寬 · 今天消耗的熱量及其組成",
   "Wide · your pulse since last night, with sleep and sessions": "寬 · 自昨晚以來的脈搏，含睡眠和訓練",
   "Wide · your pulse, large, with the last half hour": "寬 · 大號脈搏及最近半小時",
-  "Your days' shape": "你每天的節律",
+  "Day shape": "你每天的節律",
   "Your recorded workout appears here after it ends.": "記錄的訓練結束後會顯示在這裡。",
   "active %@": "活動 %@",
   "all in zone": "全部在區間內",
@@ -8034,5 +8034,10 @@
   "resting %@": "靜息 %@",
   "resting %lld": "靜息 %lld",
   "tile.sleepDebt": "睡眠債",
-  "· high for about %@": "· 高壓約 %@"
+  "· high for about %@": "· 高壓約 %@",
+  "Card style": "卡片樣式",
+  "cardStyle.flat": "扁平",
+  "cardStyle.outlined": "描邊",
+  "cardStyle.glass": "玻璃",
+  "Reset colours": "恢復顏色"
 }
