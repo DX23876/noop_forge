@@ -60,6 +60,8 @@ final class HeartZoneMinutesTests: XCTestCase {
         _ = try await store.upsertDailyMetrics([DailyMetric(day: day, totalSleepMin: 420, efficiency: nil, deepMin: nil,
             remMin: nil, lightMin: nil, disturbances: nil, restingHr: 60, avgHrv: nil, recovery: nil, strain: nil,
             exerciseCount: nil, steps: nil)], deviceId: computed)
+        // The zones are shares of the heart rate reserve, which starts at the night's mean heart rate.
+        _ = try await store.upsertMetricSeries([.init(day: day, key: "rhr_primary_session", value: 60)], deviceId: computed)
         _ = try await store.upsertWorkouts([WorkoutRow(startTs: start, endTs: start + 1_800, sport: "Walking", source: "my-whoop",
             durationS: 1_800, energyKcal: nil, avgHr: 140, maxHr: nil, strain: nil, distanceM: nil, zonesJSON: nil, notes: nil,
             steps: nil)], deviceId: "my-whoop")
