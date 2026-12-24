@@ -582,7 +582,7 @@ Source: assembled in `AnalyticsEngine` from the `SleepStager` outputs above. Res
   `sleep_consistency` in percent), and every Rest rebuilt from a daily row and every sleep need on screen reads
   them (`RestTraitLookup`). A night not yet scored carries the newest earlier night's traits; with none stored it
   is 8 h and a neutral regularity. The hours-vs-need term clamps at 100.
-- Rest consumes whatever stages each device provides (v25 motion on 4.0; PPG/IMU on 5/MG as it unlocks) — the sleep-staging algorithm itself is unchanged.
+- Rest consumes whatever stages each device provides (v24 motion on 4.0; PPG/IMU on 5/MG as it unlocks) — the sleep-staging algorithm itself is unchanged.
 - The `sleep_performance` key now stores this 0–100 composite. The **Charge** "Rest quality" driver reads it (÷100) instead of raw efficiency.
 
 This composite is similar *in spirit* to WHOOP's Sleep Performance %, but the blend is our own.

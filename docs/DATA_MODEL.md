@@ -381,7 +381,7 @@ inserts, identical range-read shape).
 | --- | --- | --- |
 | `deviceId` | TEXT NOT NULL | Part of PK. |
 | `ts` | INTEGER NOT NULL | Unix seconds. Part of PK. |
-| `samples` | BLOB NOT NULL | The raw optical waveform for this second. |
+| `samples` | BLOB NOT NULL | The raw optical waveform for this second: 24 i16 deltas from `baseCode`. A 5/MG v26 record, or a WHOOP 4.0 v25 record, whose windows are 0.96 s apart: two that share a second keep the first. |
 | `burstIndex` | INTEGER | *(v42)* Per-burst counter beside the waveform it segments (#979). Nullable — pre-v42 rows can't be reconstructed. |
 
 **Primary key:** `(deviceId, ts)`. **Deliberately has zero production readers** — the writer is

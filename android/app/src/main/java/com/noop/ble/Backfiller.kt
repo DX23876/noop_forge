@@ -757,8 +757,8 @@ class Backfiller(
                 decoded.hr.maxOfOrNull { it.ts }?.let { newest -> historyFrontierUnix = maxOf(historyFrontierUnix ?: newest, newest) }
                 // #2019: the v26 optical census, folded per chunk. Counted on what the DECODER produced
                 // rather than on what the store kept, because an un-reconstructable window is a decode
-                // fact: the base is either on the wire or it is not.
-                for (w in decoded.ppgWaveform) {
+                // fact: the base is either on the wire or it is not. 5/MG only: a 4.0's windows are v25.
+                if (family == DeviceFamily.WHOOP5) for (w in decoded.ppgWaveform) {
                     sessionPpgWindows += 1
                     w.baseCode?.let { b ->
                         sessionPpgWithBase += 1
