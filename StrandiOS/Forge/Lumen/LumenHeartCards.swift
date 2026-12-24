@@ -287,9 +287,7 @@ struct LumenOrbCard: View {
                 }
             }
             .background(dial)
-            .onGeometryChange(for: Bool.self) { proxy in
-                proxy.bounds(of: .scrollView)?.intersects(CGRect(origin: .zero, size: proxy.size)) ?? true
-            } action: { onScreen = $0 }
+            .forgeTracksOnScreen($onScreen)
             .contentShape(Rectangle())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Breathe"))

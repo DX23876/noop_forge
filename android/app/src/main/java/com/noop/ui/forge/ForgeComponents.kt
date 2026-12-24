@@ -388,6 +388,16 @@ val LocalForgeOverlay = staticCompositionLocalOf { ForgeOverlay() }
  */
 val LocalForgeCovered = androidx.compose.runtime.compositionLocalOf { false }
 
+/**
+ * Whether what animates here is covered and should hold its pose: a page lies over it ([LocalForgeCovered]), or a
+ * sheet, dialog or menu took the window's focus. Every Forge sheet and dialog opens its own window, so this covers all
+ * of them without each call site saying so (the Log sheet over Today's rings kept a slow device's input queue full
+ * and ended in an input-dispatch ANR). What is drawn inside the sheet reads its own, focused window and runs on.
+ */
+@Composable
+internal fun rememberForgeCovered(): Boolean =
+    LocalForgeCovered.current || !androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
+
 /** Draws [content] and, over it, the page a [ForgeOverlayPage] has open; Back closes that page. */
 @Composable
 fun ForgeOverlayHost(content: @Composable () -> Unit) {

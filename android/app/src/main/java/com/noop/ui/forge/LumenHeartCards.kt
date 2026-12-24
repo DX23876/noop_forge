@@ -291,8 +291,10 @@ internal fun LumenOrbCard(viewModel: AppViewModel, nav: LumenNav) {
     val still = rememberPoseStill()
     var onScreen by remember { mutableStateOf(false) }
     var t by remember { mutableDoubleStateOf(0.0) }
-    LaunchedEffect(still, onScreen) {
-        if (still || !onScreen) return@LaunchedEffect
+    // Held, not reset, while a page, sheet or dialog lies over it (as the score rings).
+    val covered = rememberForgeCovered()
+    LaunchedEffect(still, onScreen, covered) {
+        if (still || !onScreen || covered) return@LaunchedEffect
         cappedFrameLoop(30) { dt -> t += dt }
     }
     val phase = if (still) 0.5 else lumenOrbFill(t)

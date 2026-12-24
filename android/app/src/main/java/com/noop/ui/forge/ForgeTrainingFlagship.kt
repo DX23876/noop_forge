@@ -996,17 +996,20 @@ internal fun ForgeFitnessProfileCard(revision: Int, workoutRunning: Boolean, onS
                         verticalAlignment = Alignment.CenterVertically) {
                         PlanSymbolTile(icon, tint, 32.dp)
                         Spacer(Modifier.width(12.dp))
-                        Text(r.name, style = Forge.type.body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-                             color = colors.text, maxLines = 2, modifier = Modifier.weight(1f))
-                        Spacer(Modifier.width(8.dp))
-                        PlanChip(when (r.direction) {
-                                     "better" -> Icons.Rounded.NorthEast
-                                     "worse" -> Icons.Rounded.SouthEast
-                                     "same" -> Icons.Rounded.DragHandle
-                                     else -> Icons.Rounded.HourglassEmpty
-                                 }, r.shortText,
-                                 when (r.direction) { "better" -> green; "worse" -> colors.effort; else -> colors.textSecondary },
-                                 colors.inset)
+                        // The chip beside the name while both fit, else under it: a narrow column never breaks a
+                        // word ("measurements") in two, in any theme font or text size.
+                        ForgeSideBySideOrStacked(Modifier.weight(1f), gap = 8.dp, stackGap = 4.dp) {
+                            Text(r.name, style = Forge.type.body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+                                 color = colors.text)
+                            PlanChip(when (r.direction) {
+                                         "better" -> Icons.Rounded.NorthEast
+                                         "worse" -> Icons.Rounded.SouthEast
+                                         "same" -> Icons.Rounded.DragHandle
+                                         else -> Icons.Rounded.HourglassEmpty
+                                     }, r.shortText,
+                                     when (r.direction) { "better" -> green; "worse" -> colors.effort; else -> colors.textSecondary },
+                                     colors.inset)
+                        }
                     }
                 }
             }

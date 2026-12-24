@@ -1721,6 +1721,11 @@ private fun StressTrendSection(model: StressModel, modifier: Modifier = Modifier
                         modifier = Modifier.height(Metrics.chartHeight),
                         color = StressRamp.STEADY,
                         fill = true,
+                        // Coloured by value as on iPhone (`TrendChart` with `StressRamp.gradient` over 0...3): calm
+                        // at the bottom, amber in the middle, high at the top, so one amber line no longer muddies
+                        // a calm and a tense day into the same colour.
+                        valueStops = StressRamp.stops,
+                        valueRange = 0.0..3.0,
                         selectionEnabled = true,
                         // #1600: the same omission the Vital Signs detail chart had — a dated daily
                         // trend that opted into selection and then had nothing to say but the number.

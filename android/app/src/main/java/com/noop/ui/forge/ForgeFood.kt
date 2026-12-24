@@ -605,8 +605,15 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     Box(Modifier.fillMaxSize()) {
         // drawable-night holds the night photo, drawable the daylight one, so it never sits as a dark block on light.
-        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.food_hero), contentDescription = null,
+        // Picked by the theme's appearance, not the system's (iOS resolves `foodHero` by the forced scheme): a dark
+        // theme on a light phone drew the bright daylight photo behind the white title. Calmer than the photo itself,
+        // as iOS's `FoodHeroPicture` (saturation 0.7).
+        androidx.compose.foundation.Image(themedPainterResource(R.drawable.food_hero, Forge.colors.dark), contentDescription = null,
             contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.TopEnd,
+            colorFilter = remember {
+                androidx.compose.ui.graphics.ColorFilter.colorMatrix(
+                    androidx.compose.ui.graphics.ColorMatrix().apply { setToSaturation(FOOD_HERO_SATURATION) })
+            },
             // Short enough to fade out before the compact plate, which must stay readable on the light canvas.
             // The picture runs on under the status bar, as iOS's does: the shell pads the page below it, so the
             // picture reaches up by that much and is that much taller.
@@ -1997,3 +2004,6 @@ private fun FoodAddButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
         }
     }
 }
+
+/** How much of the food photo's colour stays (iOS `FoodHeroPicture`'s `.saturation(0.7)`). */
+private const val FOOD_HERO_SATURATION = 0.7f

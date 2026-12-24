@@ -405,4 +405,40 @@ extension View {
         }
     }
 }
+
+extension String {
+    /// The text with a no-break space between a number and its percent sign ("about 10 % lighter"), so a line never
+    /// breaks between the two in any font or language.
+    var keepingPercentWithNumber: String {
+        replacingOccurrences(of: "(\\d) +%", with: "$1\u{00A0}%", options: .regularExpression)
+    }
+}
+
+extension View {
+    /// Keeps every word of `text`, drawn in `font`, whole: the view is never laid out narrower than the widest word,
+    /// so a narrow column cannot break a word in two ("measuremen / ts"). The view's own ideal width gives way to that
+    /// floor, which lets a `ViewThatFits` choose a stacked layout when the words do not fit side by side.
+    func keepingWordsWhole(_ text: String, font: Font) -> some View {
+        let words = text.split(whereSeparator: \.isWhitespace).map(String.init)
+        return ZStack(alignment: .topLeading) {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(words.enumerated()), id: \.offset) { _, word in Text(word).font(font).fixedSize() }
+            }
+            .frame(height: 0, alignment: .top)
+            .hidden()
+            .accessibilityHidden(true)
+            self.frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .topLeading)
+        }
+    }
+}
 #endif
+
+extension View {
+    /// Tells a looping animation whether its view is in the scroll view's visible part. The page's scroll view does
+    /// not build lazily, so a loop that does not ask keeps drawing frames far below the fold.
+    func forgeTracksOnScreen(_ onScreen: Binding<Bool>) -> some View {
+        onGeometryChange(for: Bool.self) { proxy in
+            proxy.bounds(of: .scrollView)?.intersects(CGRect(origin: .zero, size: proxy.size)) ?? true
+        } action: { onScreen.wrappedValue = $0 }
+    }
+}

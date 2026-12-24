@@ -41,11 +41,19 @@ struct StrengthOffersCard: View {
             words(day.title, day.line)
             ForEach(day.ways) { way in
                 Button { model.take(way, of: day, repo: repo) } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(way.title).font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.trainingAccent)
-                        Spacer(minLength: 8)
-                        Text(way.detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                            .multilineTextAlignment(.trailing)
+                    // Side by side while both fit on one line; otherwise the detail goes under the title at the full
+                    // width, so neither a word nor "10 %" is broken in a narrow column.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            wayTitle(way)
+                            Spacer(minLength: 8)
+                            wayDetail(way).fixedSize()
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            wayTitle(way)
+                            wayDetail(way).fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .padding(.horizontal, 14).padding(.vertical, 10)
                     .frame(maxWidth: .infinity, minHeight: 48)
@@ -60,6 +68,14 @@ struct StrengthOffersCard: View {
                 .font(ForgeFont.text(.callout)).foregroundStyle(ForgeColor.secondary)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
+    }
+
+    private func wayTitle(_ way: StrengthRoundCards.Way) -> some View {
+        Text(way.title).font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.trainingAccent)
+    }
+
+    private func wayDetail(_ way: StrengthRoundCards.Way) -> some View {
+        Text(way.detail.keepingPercentWithNumber).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
     }
 
     private func offer(_ title: String, _ line: String, take: @escaping () -> Void, keep: @escaping () -> Void,

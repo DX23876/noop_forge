@@ -364,6 +364,90 @@ final class ThemeDraftRulesTests: XCTestCase {
         XCTAssertEqual(reset.name, "Other")
     }
 
+    /// Lumen draws its upper Charge bands as shades of its Recovery colour: a new colour moves them (the ring follows),
+    /// keeps their lightness steps and leaves the warning bands; the reset gives back the file's own bands.
+    func testShadedChargeBandsFollowTheRecoveryColour() throws {
+        let file = try lumen()
+        let before = try XCTUnwrap(file["palette"] as? [String: Any])
+        let v = values(file)
+        var d = v
+        d.charge = "#E0465A"
+        let out = try apply(d, v, to: file)
+        let palette = try XCTUnwrap(out["palette"] as? [String: Any])
+        XCTAssertEqual(palette["chargeDepleted"] as? String, before["chargeDepleted"] as? String)
+        XCTAssertEqual(palette["chargeLow"] as? String, before["chargeLow"] as? String)
+        let base = ThemeColours.hsl(d.charge), old = ThemeColours.hsl(v.charge)
+        for key in ["chargeModerate", "chargePrimed", "chargePeak"] {
+            let band = try XCTUnwrap(palette[key] as? String, key)
+            XCTAssertNotEqual(band, before[key] as? String, key)
+            let was = ThemeColours.hsl(try XCTUnwrap(before[key] as? String))
+            let now = ThemeColours.hsl(band)
+            XCTAssertLessThanOrEqual(abs(ThemeColours.hueStep(from: base.h, to: now.h)), ThemeColours.shadeHueTolerance, key)
+            XCTAssertEqual(now.l - base.l, was.l - old.l, accuracy: 0.01, key)
+        }
+        // The other groups and colours are the ones a Recovery change writes anyway.
+        XCTAssertEqual(try changedGroups(file, out), ["colors", "palette"])
+
+        // The reset takes the colour back, so nothing is written and the file keeps its bands.
+        let reset = d.withColours(of: v)
+        let restored = try apply(reset, v, to: file)
+        XCTAssertEqual(try canonical(restored), try canonical(file))
+
+        // Choosing the old colour again in a later session brings the bands back to within a rounding step.
+        let again = try apply(v, values(out), to: out)
+        let back = try XCTUnwrap(again["palette"] as? [String: Any])
+        for key in ["chargeModerate", "chargePrimed", "chargePeak"] {
+            let a = Contrast.rgba(try XCTUnwrap(back[key] as? String)), b = Contrast.rgba(try XCTUnwrap(before[key] as? String))
+            for (x, y) in [(a.0, b.0), (a.1, b.1), (a.2, b.2)] { XCTAssertEqual(x, y, accuracy: 3.0 / 255, key) }
+        }
+    }
+
+    /// A traffic-light ramp (a hue per band) keeps its meaning whatever the Recovery colour, and a theme without
+    /// bands gains none.
+    func testATrafficLightRampAndAThemeWithoutBandsAreLeftAlone() throws {
+        var file = try lumen()
+        var palette = try XCTUnwrap(file["palette"] as? [String: Any])
+        let ramp = ["chargeDepleted": "#C0392B", "chargeLow": "#D9682A", "chargeModerate": "#C99A00",
+                    "chargePrimed": "#6FB23A", "chargePeak": "#0F9D62"]
+        for (key, value) in ramp { palette[key] = value }
+        file["palette"] = palette
+        var colors = try XCTUnwrap(file["colors"] as? [String: Any])
+        colors["charge"] = "#6FB23A"
+        file["colors"] = colors
+        let v = values(file)
+        var d = v
+        d.charge = "#4FB3EA"
+        let out = try XCTUnwrap(try apply(d, v, to: file)["palette"] as? [String: Any])
+        for (key, value) in ramp { XCTAssertEqual(out[key] as? String, value, key) }
+        XCTAssertEqual(out["chargeLine"] as? String, "#4FB3EA")
+
+        // No bands in the file: the ring keeps the chart style's, nothing is added.
+        var bare = try lumen()
+        var plain = try XCTUnwrap(bare["palette"] as? [String: Any])
+        for key in ramp.keys { plain[key] = nil }
+        bare["palette"] = plain
+        let w = values(bare)
+        var e = w
+        e.charge = "#E0465A"
+        let none = try XCTUnwrap(try apply(e, w, to: bare)["palette"] as? [String: Any])
+        for key in ramp.keys { XCTAssertNil(none[key], key) }
+    }
+
+    func testHueSums() {
+        let red = ThemeColours.hsl("#FF0000")
+        XCTAssertEqual(red.h, 0, accuracy: 0.001)
+        XCTAssertEqual(red.s, 1, accuracy: 0.001)
+        XCTAssertEqual(red.l, 0.5, accuracy: 0.001)
+        for hex in ["#4FB3EA", "#7DD3F7", "#E07A88", "#0F9D62", "#808080"] {
+            let c = ThemeColours.hsl(hex)
+            XCTAssertEqual(ThemeColours.hex(h: c.h, s: c.s, l: c.l), hex)
+        }
+        XCTAssertEqual(ThemeColours.hueStep(from: 350, to: 10), 20, accuracy: 0.001)
+        XCTAssertEqual(ThemeColours.hueStep(from: 10, to: 350), -20, accuracy: 0.001)
+        XCTAssertFalse(ThemeColours.isColour("blue"))
+        XCTAssertTrue(ThemeColours.isColour("#4FB3EA80"))
+    }
+
     func testColourSums() {
         XCTAssertEqual(ThemeColours.contrast("#FFFFFF", on: "#000000"), 21, accuracy: 0.01)
         XCTAssertEqual(ThemeColours.readableInk(on: "#FFD60A"), "#0A0A0A")

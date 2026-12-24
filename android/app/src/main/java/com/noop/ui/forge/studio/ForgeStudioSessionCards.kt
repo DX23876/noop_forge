@@ -58,6 +58,7 @@ import com.noop.core.StudioText
 import com.noop.ui.forge.Forge
 import com.noop.ui.forge.ForgeCard
 import com.noop.ui.forge.ForgeMetrics
+import com.noop.ui.forge.keepingPercentWithNumber
 import com.noop.ui.rememberReduceMotion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -186,7 +187,7 @@ fun StudioYourWeekCard(week: JSONObject, onAnswer: (Int) -> Unit, onTakeAnswer: 
                             a.optInt("answer") == 1 -> StudioText.t("Because you said too much: next week about 10 % lighter.")
                             else -> StudioText.t("Because you said too little: a little more next week, within what your body is used to.")
                         }
-                        Text(text, style = Forge.type.caption, color = Forge.colors.textSecondary)
+                        Text(text.keepingPercentWithNumber(), style = Forge.type.caption, color = Forge.colors.textSecondary)
                     }
                 }
             }

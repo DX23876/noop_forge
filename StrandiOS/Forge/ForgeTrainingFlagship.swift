@@ -849,11 +849,19 @@ struct ForgeFitnessProfileCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                     // The areas as compact tiles side by side (design round 2026-12-02, third pass): three short
                     // answers read at a glance, where three full-width rows made a list of them.
-                    // Under each other at the accessibility text sizes, where a third of the width breaks the words.
-                    let areas = dynamicTypeSize.isAccessibilitySize
-                        ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
-                    areas {
-                        ForEach(profile.changes, id: \.dimension) { c in dimensionTile(c) }
+                    // Under each other whenever a word of a tile would not fit a third of the width (the accessibility
+                    // text sizes, a wide theme font, a long language): a word is never broken in two.
+                    Group {
+                        if dynamicTypeSize.isAccessibilitySize {
+                            VStack(spacing: 8) { ForEach(profile.changes, id: \.dimension) { c in dimensionTile(c) } }
+                        } else {
+                            ViewThatFits(in: .horizontal) {
+                                HStack(alignment: .top, spacing: 8) {
+                                    ForEach(profile.changes, id: \.dimension) { c in dimensionTile(c) }
+                                }
+                                VStack(spacing: 8) { ForEach(profile.changes, id: \.dimension) { c in dimensionTile(c) } }
+                            }
+                        }
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     // The self tests belong to the profile they feed (critique 2026-12-01), not to a card of their own.
@@ -885,6 +893,9 @@ struct ForgeFitnessProfileCard: View {
 
     private func dimensionTile(_ c: FitnessProfile.Change) -> some View {
         let look = Self.look(c.dimension)
+        let status = c.dimension == .endurance && c.direction == .unknown
+            ? String(localized: "No VO₂max yet") : FitnessProfileText.shortDirection(c.direction)
+        let statusFont = ForgeFont.text(.footnote, c.direction == .unknown ? .regular : .semibold)
         return VStack(alignment: .leading, spacing: 4) {
             Image(systemName: look.symbol)
                 .font(.system(.subheadline, weight: .semibold))
@@ -899,13 +910,15 @@ struct ForgeFitnessProfileCard: View {
             // Plain words in the direction's colour, no capsule or symbol (design round 2026-12-02). Endurance reads
             // measured VO₂max only. "Too few measurements" there read as a contradiction beside the heart-rate
             // evidence lower on the page, so it names what is missing.
-            Text(c.dimension == .endurance && c.direction == .unknown
-                 ? String(localized: "No VO₂max yet") : FitnessProfileText.shortDirection(c.direction))
-                .font(ForgeFont.text(.footnote, c.direction == .unknown ? .regular : .semibold))
+            Text(status)
+                .font(statusFont)
                 .foregroundStyle(c.direction == .better ? ForgeColor.trainingAccent
                                  : (c.direction == .worse ? ForgeColor.effort : ForgeColor.secondary))
                 .fixedSize(horizontal: false, vertical: true)
         }
+        // The tile is never narrower than its longest status word, so "measurements" cannot break in two; the row of
+        // tiles above gives way to a column instead.
+        .keepingWordsWhole(status, font: statusFont)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(12)
         .background(ForgeColor.fill.opacity(0.5), in: RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous))

@@ -160,6 +160,11 @@ public enum ThemeDraftRules {
         }
         if changed(d.charge, o.charge) {
             writeData(d.charge, colour: "charge", ink: "chargeInk", paletteKey: "chargeLine", ring: nil)
+            // The Charge ring draws from the bands, not from `charge`: bands drawn as shades of the old colour
+            // follow the new one.
+            if let palette0 = palette, let bands = shadedChargeBands(in: palette0, from: o.charge, to: d.charge) {
+                for (key, value) in bands { palette?[key] = .string(value) }
+            }
         }
         if changed(d.effort, o.effort) {
             writeData(d.effort, colour: "effort", ink: "effortInk", paletteKey: "effortLine", ring: "ringEffort")
@@ -252,6 +257,36 @@ public enum ThemeDraftRules {
         func held(_ v: Double) -> Double { min(max(v, limit.lowerBound), limit.upperBound) }
         return base.map { key, value in
             key == "card" ? (key, rounded(held(newCard))) : (key, held((value * factor).rounded()))
+        }
+    }
+
+    /// The Charge bands the ring shows as shades of the Recovery colour, re-derived for `new`.
+    static let shadedBandKeys = ["chargeModerate", "chargePrimed", "chargePeak"]
+
+    /// The upper Charge bands (`chargeModerate`, `chargePrimed`, `chargePeak`) of `palette` moved from `old` to `new`,
+    /// when all three are shades of `old`: each keeps its hue step, its saturation in proportion and its lightness
+    /// step from the Recovery colour. `chargeDepleted` and `chargeLow` carry the warning and stay as they are. Nil
+    /// (nothing to write) when the colour did not change, a band is missing or not a plain colour, or the bands are
+    /// a ramp of different hues (a traffic light), which keeps its meaning whatever the Recovery colour is.
+    static func shadedChargeBands(in palette: EditableObject, from old: String, to new: String) -> [(String, String)]? {
+        guard ThemeColours.isColour(old), ThemeColours.isColour(new),
+              old.prefix(7).uppercased() != new.prefix(7).uppercased() else { return nil }
+        let base = ThemeColours.hsl(old)
+        guard base.s >= ThemeColours.shadeMinimumSaturation else { return nil }
+        var bands: [(String, (h: Double, s: Double, l: Double))] = []
+        for key in shadedBandKeys {
+            guard case let .string(value)? = palette[key], ThemeColours.isColour(value) else { return nil }
+            let band = ThemeColours.hsl(value)
+            guard band.s >= ThemeColours.shadeMinimumSaturation,
+                  abs(ThemeColours.hueStep(from: base.h, to: band.h)) <= ThemeColours.shadeHueTolerance else { return nil }
+            bands.append((key, band))
+        }
+        let target = ThemeColours.hsl(new)
+        return bands.map { key, band in
+            let hue = target.h + ThemeColours.hueStep(from: base.h, to: band.h)
+            let saturation = min(max(target.s * band.s / base.s, 0), 1)
+            let lightness = min(max(target.l + band.l - base.l, 0.05), 0.95)
+            return (key, ThemeColours.hex(h: hue, s: saturation, l: lightness))
         }
     }
 
@@ -366,6 +401,59 @@ public enum ThemeColours {
             min(max(Int(((x * (1 - amount) + y * amount) * 255).rounded()), 0), 255)
         }
         return String(format: "#%02X%02X%02X", channel(b.0, o.0), channel(b.1, o.1), channel(b.2, o.2))
+    }
+
+    /// The widest hue step, in degrees, at which a band still counts as a shade of the Recovery colour.
+    static let shadeHueTolerance = 20.0
+    /// Below this saturation a colour has no hue to speak of, so a band cannot be called its shade.
+    static let shadeMinimumSaturation = 0.15
+
+    /// Whether `value` is a `#RRGGBB` or `#RRGGBBAA` colour.
+    static func isColour(_ value: String) -> Bool {
+        guard value.hasPrefix("#") else { return false }
+        let digits = value.dropFirst()
+        return (digits.count == 6 || digits.count == 8) && digits.allSatisfy(\.isHexDigit)
+    }
+
+    /// `hex`'s opaque part as hue (degrees, 0 to 360), saturation and lightness (0 to 1).
+    static func hsl(_ hex: String) -> (h: Double, s: Double, l: Double) {
+        let c = Contrast.rgba(hex)
+        let high = max(c.0, c.1, c.2), low = min(c.0, c.1, c.2), l = (high + low) / 2
+        guard high > low else { return (0, 0, l) }
+        let span = high - low
+        let s = l > 0.5 ? span / (2 - high - low) : span / (high + low)
+        var h: Double
+        if high == c.0 { h = (c.1 - c.2) / span + (c.1 < c.2 ? 6 : 0) }
+        else if high == c.1 { h = (c.2 - c.0) / span + 2 }
+        else { h = (c.0 - c.1) / span + 4 }
+        h *= 60
+        return (h, s, l)
+    }
+
+    /// The signed hue step from `a` to `b`, the short way round: -180 to 180 degrees.
+    static func hueStep(from a: Double, to b: Double) -> Double {
+        var step = (b - a).truncatingRemainder(dividingBy: 360)
+        if step > 180 { step -= 360 }
+        if step < -180 { step += 360 }
+        return step
+    }
+
+    /// The opaque `#RRGGBB` of hue `h` (degrees, any turn), saturation `s` and lightness `l` (0 to 1).
+    static func hex(h: Double, s: Double, l: Double) -> String {
+        let hue = ((h.truncatingRemainder(dividingBy: 360)) + 360).truncatingRemainder(dividingBy: 360) / 360
+        func channel(_ t0: Double) -> Int {
+            var t = t0
+            if t < 0 { t += 1 }
+            if t > 1 { t -= 1 }
+            let q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q
+            let v: Double
+            if t < 1.0 / 6 { v = p + (q - p) * 6 * t }
+            else if t < 0.5 { v = q }
+            else if t < 2.0 / 3 { v = p + (q - p) * (2.0 / 3 - t) * 6 }
+            else { v = p }
+            return min(max(Int((v * 255).rounded()), 0), 255)
+        }
+        return String(format: "#%02X%02X%02X", channel(hue + 1.0 / 3), channel(hue), channel(hue - 1.0 / 3))
     }
 }
 

@@ -426,6 +426,13 @@ fun LineChart(
     // draws nothing, so every existing caller is byte-identical. A value outside the plotted range draws
     // nothing either: `yForValue` returns null rather than clamping a rule to an edge it does not sit on.
     baselineValue: Double? = null,
+    /**
+     * Optional colour by value (iOS `TrendChart`'s `gradient` over `valueRange`): the line and its fill take a vertical
+     * gradient whose stops (0..1 fractions of [valueRange]) sit at those values on this chart's own scale, so a point's
+     * colour says its level. Both null (the default) keeps the one [color] for every existing caller.
+     */
+    valueStops: List<Pair<Float, Color>>? = null,
+    valueRange: ClosedFloatingPointRange<Double>? = null,
 ) {
     val cleanValues = remember(values) { values.filter { it.isFinite() } }
     // Timestamps filtered by the SAME finiteness cut as cleanValues so indices stay aligned;
@@ -589,7 +596,19 @@ fun LineChart(
                                 }
                             }
                         } else emptyList()
-                        val fillBrush = if (fill && cleanPointColors == null) {
+                        // The value gradient, from the bottom of the value range up, on the series' own scale.
+                        val valueBrush = if (valueStops != null && valueRange != null && cleanPointColors == null) {
+                            yBounds(cleanValues, yDomain)?.let { (lo, hi) ->
+                                val usableH = (size.height - topPad - bottomPad).coerceAtLeast(1f)
+                                fun yOf(v: Double): Float =
+                                    topPad + (1f - (if (hi > lo) ((v - lo) / (hi - lo)).toFloat() else 0.5f)) * usableH
+                                Brush.verticalGradient(*valueStops.toTypedArray(),
+                                                       startY = yOf(valueRange.start), endY = yOf(valueRange.endInclusive))
+                            }
+                        } else null
+                        val fillBrush = if (fill && cleanPointColors == null && valueBrush != null) {
+                            valueBrush
+                        } else if (fill && cleanPointColors == null) {
                             Brush.verticalGradient(
                                 colors = listOf(
                                     color.copy(alpha = StrandAlpha.chartFillStrong),
@@ -615,13 +634,17 @@ fun LineChart(
                             if (baselineY != null) drawReferenceRule(baselineY, Palette.hairlineStrong)
                             // Soft gradient fill under the curve.
                             if (fillBrush != null) {
-                                for (path in fillPaths) drawPath(path = path, brush = fillBrush)
+                                val fillAlpha = if (valueBrush != null) StrandAlpha.chartFillSoft else 1f
+                                for (path in fillPaths) drawPath(path = path, brush = fillBrush, alpha = fillAlpha)
                             }
                             for ((path, brush) in zoneFillPaths) drawPath(path = path, brush = brush)
                             // The line itself. A zone-colored chart assigns each sampled interval the
                             // zone at its starting bucket; gaps still follow the same segment ranges.
                             if (cleanPointColors == null) {
-                                for (path in linePaths) drawPath(path = path, color = color, style = lineStroke)
+                                for (path in linePaths) {
+                                    if (valueBrush != null) drawPath(path = path, brush = valueBrush, style = lineStroke)
+                                    else drawPath(path = path, color = color, style = lineStroke)
+                                }
                             } else {
                                 for (range in segments) {
                                     for (i in (range.first + 1)..range.last) {

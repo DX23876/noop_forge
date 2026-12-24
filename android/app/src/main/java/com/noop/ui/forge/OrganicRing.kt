@@ -135,7 +135,8 @@ fun OrganicRing(score: Double?, tint: Color, diameter: Dp, metric: OrganicMetric
     // page laid over the tabs. Paused, it keeps its pose and goes on from there; before, an off-screen or covered
     // ring redrew its blurred layers sixty times a second for nobody.
     var onScreen by remember { mutableStateOf(true) }
-    val covered = LocalForgeCovered.current
+    // A page laid over the tabs, or any sheet or dialog in front of this window.
+    val covered = rememberForgeCovered()
     val live = !still && onScreen && !covered
     if (live) {
         LaunchedEffect(Unit) {

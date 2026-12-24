@@ -163,7 +163,7 @@ struct StudioYourWeekCard: View {
                 ? String(localized: "Because you said too much: next week about 10 % lighter.")
                 : String(localized: "Because you said too little: a little more next week, within what your body is used to.")
         }()
-        Text(text)
+        Text(text.keepingPercentWithNumber)
             .font(ForgeFont.caption)
             .foregroundStyle(ForgeColor.secondary)
             .fixedSize(horizontal: false, vertical: true)

@@ -861,9 +861,14 @@ struct ForgeBeatingHeart: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The gate every never-settling loop consults: when it says still, the heart stands still.
     @ObservedObject private var motion = NoopMotionState.shared
+    @State private var onScreen = true
 
     var body: some View {
-        if let bpm, bpm > 0, !motion.poseStill(reduceMotion) {
+        beating.forgeTracksOnScreen($onScreen)
+    }
+
+    @ViewBuilder private var beating: some View {
+        if let bpm, bpm > 0, onScreen, !motion.poseStill(reduceMotion) {
             TimelineView(.animation(minimumInterval: 1.0 / 30)) { context in
                 heart(tint: StrandPalette.metricRose)
                     .scaleEffect(Self.scale(at: context.date.timeIntervalSinceReferenceDate, bpm: bpm))

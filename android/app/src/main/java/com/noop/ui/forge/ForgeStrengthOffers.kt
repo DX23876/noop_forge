@@ -28,7 +28,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.noop.core.CoreShadow
 import com.noop.core.CoreStrengthRound
@@ -116,10 +115,13 @@ private fun DayOffer(day: CoreStrengthRound.Day, state: StrengthRoundState) {
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).background(accent.copy(alpha = 0.12f), RoundedCornerShape(ForgeMetrics.panelRadius))
                     .clickable(role = Role.Button) { state.act { CoreStrengthRound.takeDay(day, way) } }
                     .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(way.title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = accent)
-                Text(way.detail, style = Forge.type.caption, color = Forge.colors.textSecondary, textAlign = TextAlign.End,
-                     modifier = Modifier.weight(1f))
+                verticalAlignment = Alignment.CenterVertically) {
+                // Side by side while both fit on one line, else the detail under the title (iOS `ViewThatFits`):
+                // neither a word nor "10 %" is broken in a narrow column.
+                ForgeSideBySideOrStacked(Modifier.fillMaxWidth()) {
+                    Text(way.title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = accent)
+                    Text(way.detail.keepingPercentWithNumber(), style = Forge.type.caption, color = Forge.colors.textSecondary)
+                }
             }
         }
         StrengthButton(StudioText.t("Keep my plan"), Modifier.fillMaxWidth(), tinted = false) {
