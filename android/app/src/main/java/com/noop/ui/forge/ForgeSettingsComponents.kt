@@ -270,8 +270,10 @@ internal fun SettingsCard(title: String?, blurb: String?, icon: ImageVector? = n
         if (title != null || headerAction != null) {
             Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space4), verticalAlignment = Alignment.CenterVertically) {
                 if (title != null) {
-                    Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                         color = Forge.colors.textSecondary, modifier = Modifier.semantics { heading() })
+                    // The theme's section label when it sets one (iOS `SettingsListTitle`, `themedSectionLabel`):
+                    // capitals, tracking and tone follow the theme; the others keep the sentence-case header.
+                    ForgeSectionLabel(title, Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                                      Forge.colors.textSecondary, Modifier.semantics { heading() })
                 }
                 // `Section2` on iOS: an active automation shows a small dot beside its name.
                 if (active) {

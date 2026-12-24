@@ -3,10 +3,11 @@ import StrandCore
 @testable import NoopCore
 
 /// The theme import check's core op for Android: a bundled theme passes through the wire by path and by text, a
-/// refused file answers with its issue codes, a call without a file with `badArgs`.
+/// refused file answers with its issue codes, a call without a file with `badArgs`; asked to, the check carries a
+/// file's unknown parts into the kept file, and the editor's draft is written into a file through `theme.draft.apply`.
 final class CoreThemeDocumentTests: XCTestCase {
-    private func answer(_ args: [String: Any]) async throws -> [String: Any] {
-        let json = await CoreCall.run("theme.validate", String(decoding: try JSONSerialization.data(withJSONObject: args), as: UTF8.self))
+    private func answer(_ args: [String: Any], op: String = "theme.validate") async throws -> [String: Any] {
+        let json = await CoreCall.run(op, String(decoding: try JSONSerialization.data(withJSONObject: args), as: UTF8.self))
         return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
     }
 
@@ -37,5 +38,35 @@ final class CoreThemeDocumentTests: XCTestCase {
         XCTAssertEqual(missing["error"] as? String, "unreadable")
         let broken = try await answer(["json": "{"])
         XCTAssertEqual((broken["issues"] as? [[String: Any]])?.first?["code"] as? String, "notJSON")
+    }
+
+    func testTheCheckCarriesUnknownKeysWhenAsked() async throws {
+        var file = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: lumen)) as? [String: Any])
+        file["futureGroup"] = ["x": 1]
+        let text = String(decoding: try JSONSerialization.data(withJSONObject: file), as: UTF8.self)
+        let plain = try await answer(["json": text])
+        XCTAssertNil(plain["kept"])
+        XCTAssertFalse(try XCTUnwrap(plain["json"] as? String).contains("futureGroup"))
+        let carried = try await answer(["json": text, "carryUnknownKeys": true])
+        XCTAssertTrue(try XCTUnwrap(carried["kept"] as? String).contains("futureGroup"))
+    }
+
+    func testADraftIsWrittenIntoTheFile() async throws {
+        let text = String(decoding: try Data(contentsOf: lumen), as: UTF8.self)
+        var values: [String: Any] = [
+            "name": "Lumen", "dark": true, "accent": NSNull(), "canvas": "#000000", "surface": "#111111",
+            "primaryText": "#FFFFFF", "secondaryText": "#CCCCCC", "tertiaryText": "#999999", "charge": "#00FF00",
+            "effort": "#FF0000", "rest": "#0000FF", "titleFamily": "system", "figureFamily": "system",
+            "textFamily": "system", "cornerRadius": 22.0, "pageMargin": 20.0, "uppercaseLabels": false,
+            "glowOn": true, "glowColor": "#0F6E96", "sourceScheme": "dark",
+        ]
+        let original = values
+        values["name"] = "Harbour"
+        let out = try await answer(["json": text, "draft": values, "original": original], op: "theme.draft.apply")
+        let json = try XCTUnwrap(out["json"] as? String)
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+        XCTAssertEqual(object["name"] as? String, "Harbour")
+        let bad = try await answer(["json": text, "draft": ["name": "x"], "original": original], op: "theme.draft.apply")
+        XCTAssertEqual(bad["error"] as? String, "badArgs")
     }
 }

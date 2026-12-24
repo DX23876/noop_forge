@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-23 evening (the strap and trends round is on `origin/main` as 0377b8258; the navigation round is on `feature/forge-next`, not pushed)
+Last updated: 2026-12-24 (theme engine round on `feature/aura-theme`; the strap and trends round is on `origin/main` as 0377b8258; the navigation round is on `feature/forge-next`, not pushed)
 
 ## Theme engine round (2026-12-23/24, branch `feature/aura-theme`, based on `feature/forge-next`, not pushed)
 
@@ -15,8 +15,11 @@ Last updated: 2026-12-23 evening (the strap and trends round is on `origin/main`
 - Checked at 0710d2fc4: iPhone app, Mac app and Android theme tests built under the local Xcode, not the pinned one;
   `Tools/` tests pass except the known `test_i18n_screen_scan.test_known_texts`; translation gate passes.
 - Decided while working: no filled tab pill (iOS 26 does not draw it and the navigation bar stays Forge's).
-- Open: Android screens reading the Lumen tokens (in work), Android theme editor and import, widget check on a device,
-  `Tools/local-tests.sh`. Photo notes: git-ignored `backlog/research/lumen-round3-2026-12-23.md`.
+- Since then: own themes and fonts on Android (tried in the emulator), pages stay where they were when the theme
+  changes, the editor's write-back rules once in the core (`ThemeDraftRules`, op `theme.draft.apply`), Android keeps a
+  theme file's unknown keys.
+- Open: simulator re-check of the latest iPhone fixes, widget check on a device, the Android theme pictures against the
+  iPhone once more, `Tools/local-tests.sh`. Photo notes: git-ignored `backlog/research/lumen-round3-2026-12-23.md`.
 
 ## Navigation round (2026-12-23, branch `feature/forge-next`, not pushed)
 

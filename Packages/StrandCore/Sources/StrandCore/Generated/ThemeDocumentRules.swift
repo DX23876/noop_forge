@@ -29,10 +29,14 @@ enum ThemeDocumentRules {
     static let weights: [String] = ["ultraLight", "thin", "light", "regular", "medium", "semibold", "bold", "heavy", "black"]
     static let radii: [String] = ["card", "inner", "control", "button", "panel"]
     static let radiusLadder: [(String, Double)] = [("xs", 4), ("s", 6), ("m", 8), ("l", 16), ("tile", 18), ("sheet", 20), ("xl", 22), ("feature", 24), ("xxl", 28)]
+    /// The fallback theme's corners, every step: the proportions square cards scale from in the editor.
+    static let standardRadii: [(String, Double)] = [("card", 14), ("inner", 10), ("control", 10), ("button", 12), ("panel", 14), ("xs", 4), ("s", 6), ("m", 8), ("l", 16), ("tile", 18), ("sheet", 20), ("xl", 22), ("feature", 24), ("xxl", 28)]
     static let spacing: [String] = ["gutter", "cardPadding", "cardGap"]
     static let spacingLadder: [(String, Double)] = [("gutterToday", 22), ("gutterDetail", 16), ("cardGapTab", 14), ("cardGapDetail", 16)]
     static let cardKeys: [String] = ["borderOpacity", "borderWidth", "glass", "shadow", "topHighlight"]
     static let cardNullable: Set<String> = ["glass"]
+    /// The fallback theme's card edge, which a theme switched between light and dark in the editor takes.
+    static let standardCard: [(String, ThemeJSON)] = [("borderOpacity", .number(0)), ("borderWidth", .number(0)), ("glass", .null), ("shadow", .bool(true)), ("topHighlight", .bool(true))]
     static let ringKeys: [String] = ["cap", "thickness", "trackOpacity"]
     static let ringNullable: Set<String> = ["trackOpacity"]
     static let ringCaps: [String] = ["round", "butt"]

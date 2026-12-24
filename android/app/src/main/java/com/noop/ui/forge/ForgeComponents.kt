@@ -403,7 +403,11 @@ fun ForgeOverlayHost(content: @Composable () -> Unit) {
             // sees one change at the end of the slide, not one per frame.
             val pageIn by remember { androidx.compose.runtime.derivedStateOf { overlay.page != null && progress.value >= 1f } }
             val coveredBelow = LocalForgeCovered.current
-            CompositionLocalProvider(LocalForgeCovered provides (coveredBelow || pageIn)) { content() }
+            // A page fully in also takes the tabs out of TalkBack, as a pushed page on iOS hides the one under it:
+            // the screen reader read Today behind Settings and the theme editor.
+            Box(Modifier.fillMaxSize().then(if (pageIn) Modifier.clearAndSetSemantics {} else Modifier)) {
+                CompositionLocalProvider(LocalForgeCovered provides (coveredBelow || pageIn)) { content() }
+            }
             LaunchedEffect(current) {
                 if (current != null) {
                     shown = current

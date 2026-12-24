@@ -991,7 +991,11 @@ object ForgeMetrics {
     val typography: ThemeTypography get() =
         (if (ForgeDesign.preview) ForgeColorProfile.current.theme.typography else null) ?: ThemeTypography.STANDARD
     private val themeRadii: ThemeRadii get() = ForgeColorProfile.current.theme.radii
-    val heroRadius = ForgeTokens.NoopMetrics.heroRadius.dp
+    /**
+     * The rings' card and other hero cards (iOS `ForgeHeroChamber`, `ForgeRadius.xxl`): the theme's largest step in the
+     * new design, so a square theme draws them square too; the shipped design keeps its token.
+     */
+    val heroRadius: Dp get() = if (ForgeDesign.preview) themeRadii.xxl.dp else ForgeTokens.NoopMetrics.heroRadius.dp
     val gap = ForgeTokens.NoopMetrics.gap.dp
     val sectionGap = ForgeTokens.NoopMetrics.sectionGap.dp
     /** Between the rings and whatever follows, as iOS keeps it: more than a section break. */

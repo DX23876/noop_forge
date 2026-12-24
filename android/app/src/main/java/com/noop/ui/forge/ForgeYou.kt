@@ -241,7 +241,7 @@ private enum class YouItem(val titleRes: Int, val subRes: Int?, val icon: ImageV
 private fun YouTile(item: YouItem, tall: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val colors = Forge.colors
     val tint = item.tint()
-    val shape = RoundedCornerShape(if (tall) 24.dp else 20.dp)
+    val shape = RoundedCornerShape(if (tall) ForgeMetrics.featureRadius else ForgeMetrics.sheetRadius)
     // Neutral, the colour on the symbol only (calm-chrome round, 2026-12-14, as iOS).
     Box(modifier.clip(shape).background(forgeCardSurface())
             .clickable(role = Role.Button, onClick = onClick)) {

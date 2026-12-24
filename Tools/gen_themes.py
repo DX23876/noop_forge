@@ -1123,11 +1123,17 @@ def _swift_json(value) -> str:
         return f".bool({'true' if value else 'false'})"
     if isinstance(value, (int, float)):
         return f".number({num(value)})"
+    if isinstance(value, dict):
+        return ".object([" + ", ".join(f"({swift_string(k)}, {_swift_json(v)})" for k, v in value.items()) + "])"
     return f".string({swift_string(value)})"
 
 
-def emit_core_rules(families: list[dict] | None = None) -> str:
-    """`ThemeDocumentRules` for StrandCore: everything the import validator checks, from the tables above."""
+def emit_core_rules(families: list[dict] | None = None, themes: list[dict] | None = None) -> str:
+    """`ThemeDocumentRules` for StrandCore: everything the import validator checks, from the tables above, and the
+    fallback theme's corners and card edge the theme editor falls back on."""
+    if themes is None:
+        themes = load_themes()
+    standard = next(t for t in themes if t["id"] == FALLBACK_ID)
     if families is None:
         import gen_font_assets
         families = gen_font_assets.load_manifest(hashes=False)
@@ -1167,10 +1173,15 @@ def emit_core_rules(families: list[dict] | None = None) -> str:
              f"    static let weights: [String] = {_swift_list(WEIGHTS)}",
              f"    static let radii: [String] = {_swift_list(RADII)}",
              f"    static let radiusLadder: [(String, Double)] = {pairs(RADIUS_LADDER, num)}",
+             "    /// The fallback theme's corners, every step: the proportions square cards scale from in the editor.",
+             f"    static let standardRadii: [(String, Double)] = {pairs({k: standard['radii'][k] for k in ALL_RADII}, num)}",
              f"    static let spacing: [String] = {_swift_list(SPACING)}",
              f"    static let spacingLadder: [(String, Double)] = {pairs(SPACING_LADDER, num)}",
              f"    static let cardKeys: [String] = {_swift_list(sorted(CARD_KEYS))}",
              f"    static let cardNullable: Set<String> = {_swift_list(IMPORT_NULLABLE['card'])}",
+             "    /// The fallback theme's card edge, which a theme switched between light and dark in the editor takes.",
+             "    static let standardCard: [(String, ThemeJSON)] = "
+             + pairs({k: standard["card"][k] for k in sorted(CARD_KEYS)}, _swift_json),
              f"    static let ringKeys: [String] = {_swift_list(sorted(RING_KEYS))}",
              f"    static let ringNullable: Set<String> = {_swift_list(IMPORT_NULLABLE['ring'])}",
              f"    static let ringCaps: [String] = {_swift_list(RING_CAPS)}",
@@ -1219,7 +1230,7 @@ def fixtures(themes: list[dict]) -> dict[Path, str]:
 
 
 def generate(themes: list[dict]) -> dict[Path, str]:
-    return {SWIFT_OUT: emit_swift(themes), KOTLIN_OUT: emit_kotlin(themes), CORE_RULES_OUT: emit_core_rules(),
+    return {SWIFT_OUT: emit_swift(themes), KOTLIN_OUT: emit_kotlin(themes), CORE_RULES_OUT: emit_core_rules(themes=themes),
             **fixtures(themes)}
 
 

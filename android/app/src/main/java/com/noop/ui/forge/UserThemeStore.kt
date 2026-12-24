@@ -84,10 +84,13 @@ internal object UserThemeStore {
         themes.firstOrNull { it.first.id == theme.id }?.let { runCatching { JSONObject(it.second) }.getOrNull() }
             ?: ThemeFileCodec.encode(theme, ThemeCatalog.all.indexOfFirst { it.id == theme.id }.let { if (it >= 0) it + 1 else 100 })
 
-    /** The text a theme is exported as: the checked file in its canonical form; null when it does not pass the check. */
+    /**
+     * The text a theme is exported as: the checked file in its canonical form, with the parts of an own theme this app
+     * does not know kept (iOS `exportData`); null when it does not pass the check.
+     */
     fun exportText(theme: Theme): String? {
         val source = themes.firstOrNull { it.first.id == theme.id }?.second ?: fileObject(theme).toString()
-        return validate(source, emptySet())?.let { it.opt("json") as? String }
+        return validate(source, emptySet())?.let { (it.opt("kept") as? String) ?: (it.opt("json") as? String) }
     }
 
     /** Every id a new theme may not take: the bundled ones and the own ones, but [except]. */
@@ -99,11 +102,15 @@ internal object UserThemeStore {
         setOf(ThemeCatalog.FAMILY_SYSTEM, ThemeCatalog.FAMILY_SYSTEM_ROUNDED, ThemeCatalog.FAMILY_SYSTEM_SERIF) +
             ThemeFontCatalog.families.map { it.family } + UserFontStore.familyNames
 
-    /** The core's check of [text]; null while the core cannot be reached or answers nothing readable. */
+    /**
+     * The core's check of [text]; null while the core cannot be reached or answers nothing readable. When it passes,
+     * `kept` is the checked file with the parts of [text] this app does not know carried into it
+     * (`ThemeDocument.carryingUnknownKeys`), so a file written by a newer app keeps them through an edit and an export.
+     */
     private fun validate(text: String, reserved: Set<String>): JSONObject? {
         if (!com.noop.core.SwiftCore.available) return null
         val args = JSONObject().put("json", text).put("knownFonts", JSONArray(knownFontFamilies.toList()))
-            .put("reservedIds", JSONArray(reserved.toList()))
+            .put("reservedIds", JSONArray(reserved.toList())).put("carryUnknownKeys", true)
         return com.noop.core.SwiftCore.call("theme.validate", args.toString())
             ?.let { runCatching { JSONObject(it) }.getOrNull() }?.takeIf { !it.has("error") }
     }
@@ -158,7 +165,10 @@ internal object UserThemeStore {
     private fun JSONObject.issues(): List<JSONObject> =
         optJSONArray("issues")?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) } } ?: emptyList()
 
-    /** A check's issues in words and, when it passed, the canonical file and the theme it draws. */
+    /**
+     * A check's issues in words and, when it passed, the checked file with the parts this app does not know carried
+     * into it (`kept`) and the theme it draws.
+     */
     private fun outcome(context: Context, answer: JSONObject, quietUnknownKeys: Boolean): ThemeCheck {
         val json = answer.opt("json") as? String
         val obj = json?.let { runCatching { JSONObject(it) }.getOrNull() }
@@ -174,9 +184,10 @@ internal object UserThemeStore {
             warnings = emptyList()
         }
         if (json == null) return ThemeCheck(null, null, errors.ifEmpty { listOf(context.getString(R.string.tl_iw_not_a_theme)) }, warnings)
-        val theme = ThemeFileCodec.decode(json)
+        val kept = (answer.opt("kept") as? String) ?: json
+        val theme = ThemeFileCodec.decode(kept)
             ?: return ThemeCheck(null, null, errors + context.getString(R.string.tl_iw_not_a_theme), warnings)
-        return ThemeCheck(json, theme, errors, warnings)
+        return ThemeCheck(kept, theme, errors, warnings)
     }
 
     /** Stores a checked theme and registers it. Null when it was stored, else what went wrong in words. */

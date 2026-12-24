@@ -646,7 +646,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
             // tiles start.
             val showsTimeline by TodayWidgets.showsTimeline.collectAsState()
             val belowTimeline by TodayWidgets.belowTimeline.collectAsState()
-            ForgeCard(Modifier.fillMaxWidth(), radius = 14.dp, contentPadding = ForgeMetrics.space4) {
+            ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.cardRadius, contentPadding = ForgeMetrics.space4) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.forge_w_edit_today), style = Forge.type.headline, color = Forge.colors.text,
                          modifier = Modifier.weight(1f))

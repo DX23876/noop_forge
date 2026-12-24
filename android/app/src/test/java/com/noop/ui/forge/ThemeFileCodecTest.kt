@@ -2,7 +2,6 @@ package com.noop.ui.forge
 
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.io.File
@@ -10,7 +9,9 @@ import java.io.File
 /**
  * The theme file reader the wearer's own themes are registered with: the core's canonical files of the bundled themes
  * (StrandCore's ThemeFixtures) read back to exactly the bundled themes, a theme written out reads back to itself, and
- * the editor's colour sums and the stand-ins for the core's id and name helpers behave as StrandCore's.
+ * the editor's contrast hint and the stand-ins for the core's id and name helpers behave as StrandCore's, and the
+ * editor's draft reaches the core in the shape it reads. The draft's write-back rules are the core's
+ * (`ThemeDraftRules`) and tested there (`ThemeDraftRulesTests`); a JVM test cannot load the core.
  */
 class ThemeFileCodecTest {
     private val fixtures = File("../../Packages/StrandCore/Tests/ThemeFixtures/canonical")
@@ -43,11 +44,9 @@ class ThemeFileCodecTest {
         assertNull(ThemeFileCodec.decode("not json"))
     }
 
-    @Test fun contrastAndMix() {
+    @Test fun contrastHint() {
         assertEquals(21.0, ThemeContrast.ratio("#FFFFFF", "#000000"), 0.01)
-        assertEquals("#0A0A0A", ThemeContrast.readableInk("#FFD60A"))
-        assertEquals("#FFFFFF", ThemeContrast.readableInk("#0A2A6E"))
-        assertEquals("#808080", ThemeContrast.mix("#000000", "#FFFFFF", 0.5020))
+        assertEquals(1.0, ThemeContrast.ratio("#FFFFFF00", "#000000"), 0.001)
     }
 
     @Test fun uniqueNameNumbersAfterTheTakenOnes() {
@@ -56,25 +55,22 @@ class ThemeFileCodecTest {
         assertEquals("Harbour 3", UserThemeStore.uniqueName("Harbour", listOf("Harbour", "Harbour 2")))
     }
 
-    @Test fun aDraftWritesOnlyWhatChanged() {
+    @Test fun aDraftLeavesTheFileAloneWithoutTheCore() {
         val theme = ThemeCatalog.stone
         val original = ThemeDraft.of(theme, prefersDark = false)
         val json = ThemeFileCodec.encode(theme, 2)
-        val before = JSONObject(json.toString())
+        val before = json.toString()
         original.copy(name = "Harbour").apply(json, original)
-        assertEquals("Harbour", json.getString("name"))
-        before.put("name", "Harbour")
-        assertEquals(before.toString(), json.toString())
+        assertEquals(before, json.toString())
     }
 
-    @Test fun aNewCardColourDerivesItsEnds() {
-        val theme = ThemeCatalog.stone
-        val original = ThemeDraft.of(theme, prefersDark = false)
-        val json = ThemeFileCodec.encode(theme, 2)
-        original.copy(surface = "#336699").apply(json, original)
-        val colors = json.getJSONObject("colors")
-        assertNotNull(ThemeFileCodec.decode(json))
-        assertEquals("#336699", colors.getString("surface"))
-        assertEquals("#336699", ThemeFileCodec.hex(ThemeFileCodec.decode(json)!!.colors.surface.light))
+    /** Every field of the core's `ThemeDraftValues` is on the wire, and nothing else. */
+    @Test fun theDraftWireMatchesTheCoreValues() {
+        val source = File("../../Packages/StrandCore/Sources/StrandCore/ThemeDraftRules.swift").readText()
+        val body = source.substringAfter("public struct ThemeDraftValues").substringBefore("public init(")
+        val fields = Regex("public var (\\w+):").findAll(body).map { it.groupValues[1] }.toSet()
+        val wire = ThemeDraft.of(ThemeCatalog.stone, prefersDark = false).wire()
+        assertEquals(fields, wire.keys().asSequence().toSet())
+        assertEquals("system", wire.getString("sourceScheme"))
     }
 }

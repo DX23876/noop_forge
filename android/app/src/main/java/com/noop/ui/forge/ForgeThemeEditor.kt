@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -26,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Warning
@@ -57,6 +59,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -214,11 +217,11 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
                 ColourRow("rest", stringResource(R.string.tl_rest), draft.rest, openWell, ::toggleWell) { draft = draft.copy(rest = it) }
             }
             SettingsCard(title = stringResource(R.string.tl_fonts), blurb = null) {
-                LinkRow(stringResource(R.string.tl_titles), themeFontDisplayName(draft.titleFamily)) { focus.clearFocus(); picking = FontRole.Titles }
+                FontRow(stringResource(R.string.tl_titles), themeFontDisplayName(draft.titleFamily)) { focus.clearFocus(); picking = FontRole.Titles }
                 RowDivider()
-                LinkRow(stringResource(R.string.tl_numbers), themeFontDisplayName(draft.figureFamily)) { focus.clearFocus(); picking = FontRole.Numbers }
+                FontRow(stringResource(R.string.tl_numbers), themeFontDisplayName(draft.figureFamily)) { focus.clearFocus(); picking = FontRole.Numbers }
                 RowDivider()
-                LinkRow(stringResource(R.string.tl_text), themeFontDisplayName(draft.textFamily)) { focus.clearFocus(); picking = FontRole.Text }
+                FontRow(stringResource(R.string.tl_text), themeFontDisplayName(draft.textFamily)) { focus.clearFocus(); picking = FontRole.Text }
             }
             SettingsCard(title = stringResource(R.string.tl_shape), blurb = null) {
                 SliderRow(stringResource(R.string.tl_corner_rounding), draft.cornerRadius, ThemeLimits.radius,
@@ -261,6 +264,22 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
             text = { Text(text) },
             confirmButton = { TextButton(onClick = { saveError = null }) { Text(stringResource(R.string.forge_library_ok)) } },
         )
+    }
+}
+
+/** A font role and the family it draws, at the row's end before the chevron (iOS `SettingsLinkLabel` with a value). */
+@Composable
+private fun FontRow(title: String, family: String, onClick: () -> Unit) {
+    val colors = Forge.colors
+    Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = ForgeMetrics.space2),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(title, style = Forge.type.body, color = colors.text)
+        Spacer(Modifier.width(ForgeMetrics.space2))
+        Text(family, style = Forge.type.body, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+             textAlign = TextAlign.End, modifier = Modifier.weight(1f))
+        Spacer(Modifier.width(ForgeMetrics.space2))
+        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
     }
 }
 

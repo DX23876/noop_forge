@@ -213,10 +213,17 @@ final class UserThemeStore: ObservableObject {
     private static func outcome(of validation: ThemeValidation, source: Data, quietUnknownKeys: Bool) -> ThemeCheck {
         let object = validation.json.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
         let shown = validation.issues.filter { !(quietUnknownKeys && $0.code == "unknownKey") }
-        var errors = shown.filter { $0.severity == .error }.map { ThemeIssueWords.text(for: $0, in: object) }
+        // The light and dark variant of one colour can raise the same issue in the same words: each line once, in
+        // the order the check found them.
+        func lines(_ severity: ThemeIssue.Severity) -> [String] {
+            var seen = Set<String>()
+            return shown.filter { $0.severity == severity }.map { ThemeIssueWords.text(for: $0, in: object) }
+                .filter { seen.insert($0).inserted }
+        }
+        var errors = lines(.error)
         // JSON without the theme's colours and fonts is some other file, not a theme with parts missing.
         let missingTop = Set(validation.issues.filter { $0.code == "missingKey" }.map(\.path))
-        var warnings = shown.filter { $0.severity == .warning }.map { ThemeIssueWords.text(for: $0, in: object) }
+        var warnings = lines(.warning)
         if validation.json == nil, missingTop.isSuperset(of: ["colors", "fonts"]) {
             errors = [ThemeIssueWords.notATheme]
             warnings = []
@@ -279,8 +286,10 @@ final class UserThemeStore: ObservableObject {
     /// The file object of a copy of `theme` under a fresh id and name, not yet stored (the editor stores it on save).
     func duplicate(_ theme: Theme) -> [String: Any] {
         var object = fileObject(for: theme)
-        let name = String(localized: "\(ForgeDesignPrefs.themeName(theme)) copy")
-        object["name"] = String(name.prefix(40))
+        // A second copy of the same theme takes the next free number, as an import does, so no two rows read alike.
+        let label = String(localized: "\(ForgeDesignPrefs.themeName(theme)) copy")
+        let name = ThemeDocument.uniqueName(String(label.prefix(40)), taken: takenNames)
+        object["name"] = name
         object["id"] = newId(for: name)
         object["order"] = 100 + themes.count
         return object

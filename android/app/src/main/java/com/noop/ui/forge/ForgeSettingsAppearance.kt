@@ -383,19 +383,10 @@ internal fun AppearanceSection(change: (() -> Unit) -> Unit, onOpenThemes: () ->
         // The new design's colour profiles, as iOS's Design card: colourful by default, Stone, Slate and Sage calm.
         if (ForgeDesign.preview) {
             RowDivider()
-            SettingRow(stringResource(R.string.forge_ap_color_profile)) {
-                val profileLabel: @Composable (ForgeColorProfile) -> String = { it.settingsLabel() }
-                MenuPicker(profileLabel(ForgeColorProfile.current), ForgeColorProfile.entries.toList(), label = profileLabel,
-                          onSelect = { profile ->
-                              change {
-                                  // The profile brings its backdrop along, as on iOS: the sky under a theme that turns it
-                                  // on (`scene.daySky`, Colorful), none under the calm ones; the switch stays the
-                                  // wearer's after that.
-                                  ForgeColorProfile.set(context, profile)
-                                  ForgeBackground.setDayCycle(context, profile.theme.daySky)
-                              }
-                          })
-            }
+            // As tiles with each theme's rings, as iOS's `ColorProfileTiles`. The profile brings its backdrop along
+            // (`UserThemeStore.select`): the sky under a theme that turns it on (`scene.daySky`, Colorful), none under
+            // the calm ones; the switch stays the wearer's after that.
+            ColorProfileTiles { theme -> change { UserThemeStore.select(context, theme.id) } }
             // The wearer's own themes (iOS `themeLibraryLink`): make one from any theme, import and export theme files.
             RowDivider()
             TileLinkRow(Icons.Rounded.Palette, MenuHue.purple.color(), stringResource(R.string.tl_your_themes),

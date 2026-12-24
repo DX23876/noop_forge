@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,12 +19,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -60,7 +64,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -68,6 +77,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import kotlinx.coroutines.Dispatchers
@@ -301,23 +311,92 @@ private fun ThemeRow(theme: Theme, own: Boolean, onEdit: () -> Unit, onDuplicate
 internal fun themeDisplayName(theme: Theme): String =
     if (ThemeRegistry.isBundled(theme.id)) ForgeColorProfile.resolve(theme.id).settingsLabel() else theme.name
 
-/** A small picture of a theme (iOS `ProfilePreview`): its canvas, a card on it and the accent and Charge marks. */
+/** A small picture of a theme (iOS `ProfilePreview`): three nested rings in the theme's own colours. */
 @Composable
 internal fun ThemeSwatch(theme: Theme) {
-    val dark = previewIsDark(theme, Forge.colors.dark)
+    ThemeProfileRings(themePreviewColors(theme))
+}
+
+/** Three nested rings, 80, 65 and 50 per cent drawn, from the top (iOS `ProfilePreview`). */
+@Composable
+internal fun ThemeProfileRings(colors: List<Color>, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(54.dp)) {
+        val stroke = 5.dp.toPx()
+        val step = 8.dp.toPx()
+        listOf(0.8f, 0.65f, 0.5f).forEachIndexed { i, share ->
+            val inset = i * step
+            val side = size.width - 2 * inset
+            if (side <= 0f || colors.isEmpty()) return@forEachIndexed
+            drawArc(colors[i % colors.size], -90f, 360f * share, useCenter = false, topLeft = Offset(inset, inset),
+                    size = Size(side, side), style = Stroke(stroke, cap = StrokeCap.Round))
+        }
+    }
+}
+
+/**
+ * Three colours for a theme's picker picture, from its own colours in the dark appearance, opaque (iOS
+ * `Theme.previewSwatches`): an accent that differs between the appearances as a ramp from its dark to its light tone;
+ * one accent for both beside Rest's and Effort's line colours; no accent (the wearer's) as Charge, Effort and Rest.
+ */
+internal fun themePreviewColors(theme: Theme): List<Color> {
     val c = theme.colors
-    val shape = RoundedCornerShape(ForgeMetrics.mRadius)
-    Box(Modifier.size(width = 52.dp, height = 40.dp).background(themeColor(c.canvas, dark), shape)
-            .border(ForgeMetrics.hairline, Forge.colors.divider, shape).padding(ForgeMetrics.space1)) {
-        Column(Modifier.fillMaxSize().background(themeColor(c.surface, dark), RoundedCornerShape(ForgeMetrics.space1))
-                   .padding(ForgeMetrics.space1),
-               verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                Box(Modifier.size(8.dp).background(c.accent?.let { themeColor(it, dark) } ?: Forge.colors.accent, CircleShape))
-                Box(Modifier.size(8.dp).background(themeColor(c.charge, dark), CircleShape))
+    fun channel(v: Long, shift: Int): Int = ((v shr shift) and 0xFFL).toInt()
+    fun opaque(v: Long): Color = Color(channel(v, 16), channel(v, 8), channel(v, 0))
+    val accent = c.accent ?: return listOf(c.charge.dark, c.effort.dark, c.rest.dark).map(::opaque)
+    val sameTone = (0..2).all { channel(accent.light, it * 8) == channel(accent.dark, it * 8) }
+    if (!sameTone) {
+        // iOS `ThemeColorPair.mix`: the light tone laid over the dark at half its own opacity.
+        val a = 0.5 * channel(accent.light, 24) / 255.0
+        fun mixed(shift: Int): Int =
+            Math.round(channel(accent.dark, shift) * (1 - a) + channel(accent.light, shift) * a).toInt().coerceIn(0, 255)
+        return listOf(opaque(accent.dark), Color(mixed(16), mixed(8), mixed(0)), opaque(accent.light))
+    }
+    val p = theme.palette
+    return listOf(accent.dark, (p?.restLine ?: c.rest).dark, (p?.effortLine ?: c.effort).dark).map(::opaque)
+}
+
+/**
+ * The colour profile tiles (iOS `ColorProfileTiles`): every bundled theme, then the wearer's own in the order the theme
+ * page lists them, each named and pictured from its own data, three to a row. Only a theme that exists can be chosen;
+ * a stored id whose theme is gone shows the fallback as chosen. The chosen tile is outlined in the chosen theme's
+ * accent (the wearer's own for a theme without one).
+ */
+@Composable
+internal fun ColorProfileTiles(onSelect: (Theme) -> Unit) {
+    val colors = Forge.colors
+    val themes = ThemeCatalog.all + UserThemeStore.themes.map { it.first }.filter { ThemeRegistry.byId(it.id) != null }
+    val chosen = ForgeColorProfile.current.raw
+    val chosenAccent = ForgeColorProfile.resolve(chosen).theme.colors.accent
+    val tint = themeColor(chosenAccent ?: ForgeAccent.pair(), colors.dark)
+    val shape = RoundedCornerShape(ForgeMetrics.space4)
+    Column(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1),
+           verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        Text(stringResource(R.string.forge_ap_color_profile), style = Forge.type.body, color = colors.text)
+        Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            themes.chunked(3).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                    row.forEach { theme ->
+                        val selected = theme.id == chosen
+                        Column(
+                            Modifier.weight(1f).clip(shape)
+                                .background(if (selected) tint.copy(alpha = 0.18f) else colors.inset)
+                                .then(if (selected) Modifier.border(1.5.dp, tint, shape) else Modifier)
+                                .selectable(selected, role = Role.RadioButton, onClick = { if (!selected) onSelect(theme) })
+                                .padding(ForgeMetrics.space2),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
+                        ) {
+                            Box(Modifier.fillMaxWidth().height(68.dp), contentAlignment = Alignment.Center) {
+                                ThemeProfileRings(themePreviewColors(ThemeRegistry.byId(theme.id) ?: theme))
+                            }
+                            Text(themeDisplayName(theme), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                 style = Forge.type.subhead.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal),
+                                 color = if (selected) colors.text else colors.textSecondary)
+                        }
+                    }
+                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                }
             }
-            Box(Modifier.fillMaxWidth().heightIn(min = 3.dp, max = 3.dp).background(themeColor(c.primaryText, dark), CircleShape))
-            Box(Modifier.fillMaxWidth(0.6f).heightIn(min = 3.dp, max = 3.dp).background(themeColor(c.tertiaryText, dark), CircleShape))
         }
     }
 }
