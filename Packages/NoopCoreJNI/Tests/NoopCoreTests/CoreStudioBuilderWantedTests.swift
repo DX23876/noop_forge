@@ -47,4 +47,21 @@ final class CoreStudioBuilderWantedTests: XCTestCase {
         XCTAssertNil(b.setup.statedWeeklyMinutes, "the recorded amount and none are no answer of their own")
         XCTAssertNil(b.setup.statedWeeklyOn)
     }
+
+    /// What the wearer said matters at setup is where the quick start opens; the full path and a system stay as they are.
+    func testTheQuickStartOpensOnTheSetupsPriorities() {
+        func kinds(quick: Bool, _ priorities: [OnboardingPackage]) -> [StudioGoal.Kind] {
+            var b = StudioBuilderState(quick: quick)
+            b.open(experience: .beginner, motivationTags: [], today: "2026-12-24", priorities: priorities)
+            return b.goals.goals.map(\.kind)
+        }
+        XCTAssertEqual(kinds(quick: true, [.strength, .sleep, .endurance]), [.strength, .endurance])
+        XCTAssertEqual(kinds(quick: true, [.healthyAging]), [.health])
+        XCTAssertEqual(kinds(quick: true, [.sleep, .justMeasure]), [])
+        XCTAssertEqual(kinds(quick: false, [.strength]), [])
+        var b = StudioBuilderState(quick: true)
+        b.open(experience: .beginner, motivationTags: [], today: "2026-12-24", priorities: [.endurance])
+        XCTAssertEqual(b.nextHint != nil, !b.canAdvance(candidates: []))
+        XCTAssertNotEqual(StudioBuilderState(quick: true).title, StudioBuilderState().title)
+    }
 }

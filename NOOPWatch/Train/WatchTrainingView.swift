@@ -458,7 +458,7 @@ enum WatchTrainingDemo {
             }.environment(WatchWorkoutSession.demo()))
         case "instructions":
             let content = Content.make()
-            guard let definition = content.exercises.first(where: { !$0.instructions.isEmpty }) else { return nil }
+            guard let definition = content.exercises.first(where: { !ExerciseInstructions.steps($0).isEmpty }) else { return nil }
             return AnyView(NavigationStack { WatchExerciseInstructionsView(definition: definition) })
         case "routine":
             let content = Content.make()

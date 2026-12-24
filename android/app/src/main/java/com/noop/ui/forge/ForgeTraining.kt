@@ -33,6 +33,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.foundation.horizontalScroll
@@ -1289,6 +1290,8 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     var swapping by remember { mutableStateOf<String?>(null) }
     /** "This joint hurts" (Q24): the entry and the core's answer, shown as a choice of swaps. */
     var painFor by remember { mutableStateOf<Pair<String, CoreTraining.JointPain>?>(null) }
+    /** "Machine is taken": the entry and the core's answer, what to do meanwhile. */
+    var takenFor by remember { mutableStateOf<Pair<String, CoreTraining.WhileTaken>?>(null) }
     // The plate calculator's starting total, while it is open (`TrainingPlateRequest`).
     var plateTarget by remember { mutableStateOf<Double?>(null) }
     // The exercise whose library page, with the wearer's history of it, is open ("Exercise history").
@@ -1500,6 +1503,23 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
             },
             confirmButton = { TextButton(onClick = { painFor = null }) { Text(pain.keep) } })
     }
+    takenFor?.let { (entry, taken) ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { takenFor = null },
+            title = { Text(taken.title) },
+            text = {
+                Column {
+                    taken.doLater?.let { label ->
+                        TextButton(onClick = { takenFor = null; change { CoreTraining.postponeExercise(entry) } }) { Text(label) }
+                    }
+                    taken.suggestions.forEach { (id, title) ->
+                        TextButton(onClick = { takenFor = null; change { CoreTraining.replaceExercise(entry, id, standIn = true) } }) { Text(title) }
+                    }
+                    TextButton(onClick = { takenFor = null; swapping = entry }) { Text(taken.library) }
+                }
+            },
+            confirmButton = { TextButton(onClick = { takenFor = null }) { Text(taken.wait) } })
+    }
     historyFor?.let { id ->
         BackHandler { historyFor = null }
         ForgeExerciseDetailPage(id, onClose = { historyFor = null })
@@ -1521,6 +1541,19 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         if (setIds != null) previous = withContext(Dispatchers.IO) {
             CoreTraining.previousSets(dismissedTrainingWorkouts(context), effortScale)
         }
+    }
+    // The line that helps with the weight of an exercise done for the first time (`FirstTimeGuide`): which exercises are
+    // new is asked once per list of exercises, the line again after each change.
+    val exerciseIds = d?.exercises?.map { it.exerciseId }?.toSet()
+    var newExercises by remember { mutableStateOf<List<String>>(emptyList()) }
+    LaunchedEffect(exerciseIds) {
+        if (exerciseIds != null) newExercises = withContext(Dispatchers.IO) {
+            CoreTraining.newExercises(dismissedTrainingWorkouts(context))
+        }
+    }
+    var firstTimeLines by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    LaunchedEffect(d, newExercises) {
+        if (d != null) firstTimeLines = withContext(Dispatchers.IO) { CoreTraining.firstTimeLines(newExercises) }
     }
     var restRequest by remember { mutableStateOf<CoreTraining.DraftExercise?>(null) }
     var noteRequest by remember { mutableStateOf<CoreTraining.DraftExercise?>(null) }
@@ -1619,6 +1652,18 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                             Icon(Icons.Rounded.MoreHoriz, stringResource(R.string.forge_lg_exercise_options), tint = Forge.colors.accent)
                         }
                         DropdownMenu(menu, onDismissRequest = { menu = false }) {
+                            // First in the menu: the one entry the wearer needs in a hurry.
+                            if (exercise.sets.any { !it.done }) DropdownMenuItem(
+                                text = { Text(StudioText.t("Machine is taken")) },
+                                onClick = {
+                                    menu = false
+                                    val entry = exercise.id
+                                    scope.launch {
+                                        val dismissed = dismissedTrainingWorkouts(context)
+                                        withContext(Dispatchers.IO) { CoreTraining.whileTaken(context, entry, dismissed) }
+                                            ?.let { takenFor = entry to it }
+                                    }
+                                })
                             if (mode == "weight_reps") DropdownMenuItem(text = { Text(stringResource(R.string.forge_pl_title)) }, onClick = {
                                 menu = false; plateTarget = exercise.sets.firstOrNull { !it.warmup }?.weightKg ?: 60.0
                             })
@@ -1700,6 +1745,13 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                     // Why today's target is what it is (`forgeGuidance` on the iPhone).
                     progressionLine(exercise.progressionReason)?.let {
                         Text(it, style = Forge.type.caption, color = Forge.colors.accent)
+                    }
+                    firstTimeLines[exercise.id]?.let { line ->
+                        Row(verticalAlignment = Alignment.Top) {
+                            Icon(Icons.Rounded.Lightbulb, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(line, style = Forge.type.caption, color = Forge.colors.text)
+                        }
                     }
                 }
                 // Compact (`compactExerciseCard`) shows only the next open set, or that the exercise is complete.

@@ -161,9 +161,9 @@ object CoreShadow {
     // The BLS food table (`FoodCatalog`); the core builds its search file from it on first use.
     private val RESOURCES = listOf("whoop_protocol.json", "exercise-catalog.json", "food-bls.tsv", "food-bls.json")
 
-    // Read beside the catalogue by `ExerciseTitles` in the core; the codes are its `tableCodes`.
+    // Read beside the catalogue by `ExerciseTitles` and `ExerciseInstructions` in the core; the codes are its `tableCodes`.
     private val OPTIONAL_RESOURCES = listOf("de", "es", "fr", "it", "pl", "pt-PT", "ru", "zh-Hans", "zh-Hant")
-        .map { "exercise-titles.$it.json" }
+        .flatMap { listOf("exercise-titles.$it.json", "exercise-instructions.$it.json") } + "exercise-instructions.en.json"
 
     /**
      * The wearer's language as a tag ("de", "es", "pt-PT"): the app's own choice, or the phone's.

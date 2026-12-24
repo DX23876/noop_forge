@@ -83,6 +83,10 @@ struct StudioBuilderView: View {
                 .id(card)
                 .transition(reduceMotion ? .opacity : .asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
                                                                   removal: .opacity))
+                if let hint = b.nextHint {
+                    Text(hint).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        .frame(maxWidth: .infinity).padding(.horizontal, 16).padding(.top, 10)
+                }
                 footer
             }
             .background(ForgeColor.canvas.ignoresSafeArea())
@@ -154,7 +158,8 @@ struct StudioBuilderView: View {
                 b.fromRace = fromRace
                 b.weekStart = .stored()
                 b.open(experience: studio.profile.experience,
-                       motivationTags: Set(CoachGoalStore.shared.goals.flatMap(\.motivationTags)), today: studio.today)
+                       motivationTags: Set(CoachGoalStore.shared.goals.flatMap(\.motivationTags)), today: studio.today,
+                       priorities: OnboardingPriorities.load())
             }
             .task {
                 b.hasEatingPlan = DietPlan.decode(UserDefaults.standard.string(forKey: DietPlan.storageKey)) != nil
@@ -171,12 +176,17 @@ struct StudioBuilderView: View {
     @ViewBuilder private var content: some View {
         switch card {
         case .goals:
+            // Time and place stand before the picture tiles: below them they were out of sight, with Next in view.
+            if isQuick {
+                quickTime
+                Text(String(localized: "What do you train for?")).font(ForgeFont.section).foregroundStyle(ForgeColor.text)
+                    .accessibilityAddTraits(.isHeader)
+            }
             Text(String(localized: "Pick what matters, then drag to put the most important first. The first goal leads; the others are kept going."))
                 .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
             StudioGoalStackView(stack: $b.goals, onDetails: { editing = $0 })
             strengthOffer
             balanceOffer
-            if isQuick { quickTime }
         case .why:
             StudioMotiveCard(motives: $b.motives, ownWhy: $b.ownWhy)
         case .week:

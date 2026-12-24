@@ -331,6 +331,35 @@ public enum NativeWorkoutEngine {
         try moveExercise(id, to: from + offset, in: &draft)
     }
 
+    /// The exercises that move together: the superset `id` is in, or the exercise alone, in their order.
+    private static func group(of id: UUID, in draft: WorkoutDraft) -> [NativeWorkoutExercise] {
+        guard let exercise = draft.exercises.first(where: { $0.id == id }) else { return [] }
+        guard let superset = exercise.supersetId else { return [exercise] }
+        return draft.exercises.filter { $0.supersetId == superset }
+    }
+
+    /// Whether `postponeExercise` would change anything: an exercise that already stands last has no later place.
+    public static func canPostpone(_ id: UUID, in draft: WorkoutDraft) -> Bool {
+        let ids = Set(group(of: id, in: draft).map(\.id))
+        guard let last = draft.exercises.last else { return false }
+        return !ids.isEmpty && !ids.contains(last.id)
+    }
+
+    /// Moves an exercise to the end of the session, since its machine is taken right now, and the focus on to the next
+    /// one with open sets. A superset moves as a whole.
+    public static func postponeExercise(_ id: UUID, in draft: inout WorkoutDraft) {
+        guard canPostpone(id, in: draft) else { return }
+        let moving = group(of: id, in: draft), ids = Set(moving.map(\.id))
+        let from = draft.exercises.firstIndex { ids.contains($0.id) } ?? 0
+        let rest = draft.exercises.filter { !ids.contains($0.id) }
+        draft.exercises = rest + moving
+        let open = { (e: NativeWorkoutExercise) in e.sets.contains { !$0.isCompleted } }
+        if let next = rest.dropFirst(from).first(where: open) ?? rest.first(where: open) ?? moving.first {
+            draft.cursor = .init(exerciseId: next.id, setId: next.sets.first { !$0.isCompleted }?.id)
+        }
+        touch(&draft)
+    }
+
     /// Changes a set's phase (warm-up or working) and its intensifier (none, to failure, AMRAP). Moved out of the
     /// iPhone's session model so Android's logger answers the same way (`NativeWorkoutSessionModel.setKind`).
     public static func setKind(_ setId: UUID, ofExercise exerciseId: UUID, phase: TrainingSetPhase,
@@ -400,23 +429,46 @@ public enum NativeWorkoutEngine {
     /// Swaps an exercise in a session (Training Load plan Q29, the same on both platforms). An entry with nothing
     /// logged yet takes the replacement in place; once a set was recorded, the entry stays as what happened and the
     /// replacement goes in right after it with one set to fill.
-    public static func replaceExercise(_ id: UUID, with replacement: TrainingExercise, in draft: inout WorkoutDraft) {
+    ///
+    /// The replacement never keeps the weight of the exercise it replaces: 100 kg on a squat say nothing about a leg
+    /// press. It opens on `lastWeightKg`, what the wearer last lifted on it, or on an empty field.
+    ///
+    /// `standIn` marks a swap made only because the station was taken, so the routine is not asked to keep it.
+    public static func replaceExercise(_ id: UUID, with replacement: TrainingExercise, lastWeightKg: Double? = nil,
+                                       standIn: Bool = false, in draft: inout WorkoutDraft) {
         guard let index = draft.exercises.firstIndex(where: { $0.id == id }) else { return }
+        let weight = replacement.mode == .weightReps ? lastWeightKg : nil
         if draft.exercises[index].sets.contains(where: \.isCompleted) {
             let set = replacement.isUnilateral
-                ? NativeWorkoutSet(index: 0, weightKg: replacement.mode == .bodyweightReps ? nil : 0,
-                                   leftReps: 8, rightReps: 8)
-                : NativeWorkoutSet(index: 0, weightKg: replacement.mode == .bodyweightReps ? nil : 0, reps: 8)
+                ? NativeWorkoutSet(index: 0, weightKg: weight, leftReps: 8, rightReps: 8)
+                : NativeWorkoutSet(index: 0, weightKg: weight, reps: 8)
             var inserted = WorkoutDraft(title: draft.title, startedAt: draft.startedAt, plannedDay: draft.plannedDay,
                                         routineIds: draft.routineIds, exercises: [], tracker: draft.tracker)
             addExercise(replacement.id, to: &inserted, sets: [set], definition: replacement)
+            if standIn { inserted.exercises[0].equipmentSnapshot?.standIn = true }
             draft.exercises.insert(inserted.exercises[0], at: index + 1)
         } else {
+            // A warm-up keeps its share of the working weight, in steps a gym has.
+            let before = draft.exercises[index].sets.filter { $0.phase == .work }.compactMap(\.weightKg).max()
+            for s in draft.exercises[index].sets.indices {
+                let old = draft.exercises[index].sets[s]
+                if old.phase == .work {
+                    draft.exercises[index].sets[s].weightKg = weight
+                } else {
+                    let share = before.flatMap { top in old.weightKg.flatMap { top > 0 ? $0 / top : nil } }
+                    draft.exercises[index].sets[s].weightKg = weight.flatMap { kg in
+                        share.map { (kg * $0 / 2.5).rounded(.down) * 2.5 }
+                    }
+                }
+            }
+            // Why the old exercise's target was what it was says nothing about the new one.
+            draft.exercises[index].progressionReason = nil
             draft.exercises[index].exerciseId = replacement.id
             draft.exercises[index].equipmentSnapshot = .init(
                 equipmentIds: replacement.equipmentIds,
                 loadSemantics: ExerciseLoadSemantics.defaultValue(for: replacement.mode,
-                                                                  equipmentIds: replacement.equipmentIds))
+                                                                  equipmentIds: replacement.equipmentIds),
+                standIn: standIn ? true : nil)
         }
     }
 

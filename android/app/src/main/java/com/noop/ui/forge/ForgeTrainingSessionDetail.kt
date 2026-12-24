@@ -95,6 +95,7 @@ fun ForgeTrainingSessionDetailPage(id: String, onClose: () -> Unit) {
             return@SettingsColumn
         }
         ReportNote(sessionDate(s.startTs) + " – " + sessionTime(s.endTs))
+        s.takeaway?.let { Text(it, style = Forge.type.headline, color = Forge.sceneInk.text) }
         ForgeGoalLines(goalLines)
         ForgeCard(Modifier.fillMaxWidth()) {
             s.durationS?.let { ReportFact(stringResource(R.string.forge_report_duration), sessionDuration(it)) }

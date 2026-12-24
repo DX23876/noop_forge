@@ -52,6 +52,12 @@ struct StudioActiveCard: View {
                                 onKeep: { studio.keep(offer) })
                     .transition(.opacity)
             }
+            if let offer = studio.missedOffer(for: plan, advice: advice, illness: TrainingGuidancePrefs.illnessRaised) {
+                StudioOfferCard(offer: offer, before: nil, exerciseName: studio.exerciseName,
+                                onTake: { Task { await studio.take(offer, plan: plan, limits: limits, repo: repo) } },
+                                onKeep: { studio.keep(offer) })
+                    .transition(.opacity)
+            }
             ForEach(studio.answerOffers(for: plan)) { offer in
                 StudioOfferCard(offer: offer, before: offer.changes[offer.day] == nil ? nil
                                     : today.first { offer.changes[offer.day]?.contains($0) != true },
@@ -67,6 +73,7 @@ struct StudioActiveCard: View {
             await studio.loadLighterWeek(plan, repo: repo)
             await studio.loadFeedback(repo: repo)
             await studio.loadAppSignals(repo: repo)
+            await studio.loadMissed(plan, repo: repo)
             // "Your week" opens at 17:00 on the week's last day (`StudioWeekRecap.showing`): a tab already open then
             // reads it again at that moment instead of waiting for the next day.
             guard let opens = Calendar.current.date(bySettingHour: 17, minute: 0, second: 0, of: Date()),

@@ -20,7 +20,9 @@ object CoreTrainingSession {
                       val startTs: Long, val endTs: Long, val durationS: Double?, val notes: String?, val avgHr: Int?,
                       val maxHr: Int?, val distanceM: Double?, val energyKcal: Double?, val summary: Summary?,
                       val groups: List<List<Exercise>>, val heartRate: List<HeartPoint>, val zoneMinutes: List<Double>?,
-                      val bucketSeconds: Int, val rating: Rating?)
+                      val bucketSeconds: Int, val rating: Rating?,
+                      /** The one sentence a session that has just ended closes on, null for an older one. */
+                      val takeaway: String? = null)
 
     fun read(id: String, maxHR: Double, zoneBpmEdges: List<Double>?, dismissed: List<String>): Output? {
         val args = arguments(id, dismissed).put("maxHR", maxHR)
@@ -58,7 +60,8 @@ object CoreTrainingSession {
             o.getLong("startTs"), o.getLong("endTs"), o.number("durationS"), o.text("notes"), o.integer("avgHr"),
             o.integer("maxHr"), o.number("distanceM"), o.number("energyKcal"), summary, groups,
             o.getJSONArray("heartRate").objects().map { HeartPoint(it.getLong("ts"), it.getDouble("bpm")) },
-            o.optJSONArray("zoneMinutes")?.let { a -> (0 until a.length()).map(a::getDouble) }, o.getInt("bucketSeconds"), rating)
+            o.optJSONArray("zoneMinutes")?.let { a -> (0 until a.length()).map(a::getDouble) }, o.getInt("bucketSeconds"), rating,
+            o.optString("takeaway").takeIf { it.isNotEmpty() && !o.isNull("takeaway") })
     }.getOrNull()
     private fun JSONArray.objects(): List<JSONObject> = (0 until length()).map(::getJSONObject)
     private fun JSONObject.number(key: String): Double? = if (isNull(key)) null else getDouble(key)

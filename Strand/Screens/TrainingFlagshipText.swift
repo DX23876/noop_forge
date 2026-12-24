@@ -337,6 +337,13 @@ enum TrainingFlagshipText {
     static var yourPlans: String { String(localized: "Your plans") }
     static var startTraining: String { String(localized: "Start training") }
     static var newPlan: String { String(localized: "New plan") }
+    /// The card in place of "New plan" while no plan is followed: the short way to a first week.
+    static var firstPlanTitle: String { String(localized: "A week that fits you") }
+    static var firstPlanBody: String {
+        String(localized: "Say what you want, how many days you have and where you train. NOOP builds the first week from it.")
+    }
+    static var firstPlanStart: String { String(localized: "Build my first week") }
+    static var firstPlanOther: String { String(localized: "Other ways to start") }
     static var newPlanQuestion: String { String(localized: "Which plan?") }
     static var strengthPlan: String { String(localized: "Strength plan") }
     static var strengthPlanPitch: String {
@@ -911,6 +918,37 @@ enum WeekReviewText {
     static func lastWeek(today: String) -> (from: String, to: String) {
         let monday = PlannedWeek.weekStart(containing: today, weekStart: .monday)
         return (PlannedWeek.addDays(monday, -7), PlannedWeek.addDays(monday, -1))
+    }
+}
+
+/// The words of the first time with an exercise and of a busy station, shared with the Android core.
+enum LoggerHelpText {
+    static func firstTime(_ hint: FirstTimeGuide.Hint) -> String {
+        switch hint {
+        case .startWithBar:
+            return String(localized: "First time? Do a few with the empty bar, then add weight until the last ones feel like work.")
+        case .pickWeight:
+            return String(localized: "First time? Pick a weight you could lift a few times more than asked. The first set shows the rest.")
+        case .goUp: return String(localized: "That was easy. Add a little weight for the next set.")
+        case .goDown: return String(localized: "That was heavy. Take a little less for the next set.")
+        case .askYourself:
+            return String(localized: "Could you have done four more? Then add a little weight. Not even one more? Take a little less.")
+        }
+    }
+
+    static var taken: String { String(localized: "Machine is taken") }
+    static var takenTitle: String { String(localized: "What do you want to do meanwhile?") }
+    static var doLater: String { String(localized: "Do it at the end") }
+    static var wait: String { String(localized: "I will wait") }
+
+    /// What to do while the station is taken: `ExerciseSwap.whileTaken` without the exercises a joint report holds back
+    /// or the workout already has, and with the ones the wearer knows first.
+    static func whileTaken(_ exercise: TrainingExercise, library: [TrainingExercise], equipment: Set<String>,
+                           inWorkout: [String], performance: TrainingPerformanceHistory, today: String) -> [TrainingExercise] {
+        let reports = ExerciseSwap.decode(UserDefaults.standard.string(forKey: ExerciseSwap.settingsKey))
+        return ExerciseSwap.whileTaken(exercise, library: library, equipment: equipment,
+                                       leavingOut: ExerciseSwap.held(reports, today: today).union(inWorkout),
+                                       doneBefore: Set(library.map(\.id).filter(performance.wasDone)))
     }
 }
 

@@ -22,6 +22,7 @@ enum CoreStudioEntry {
                 await studio.loadLighterWeek(plan, repo: host)
                 await studio.loadFeedback(repo: host)
                 await studio.loadAppSignals(repo: host)
+                await studio.loadMissed(plan, repo: host)
             }
             // Today's routines are read on every call: a session logged or skipped since takes its start away.
             await studio.loadTodayRoutines(repo: host)
@@ -130,6 +131,9 @@ enum CoreStudioEntry {
         }
         if let offer = studio.morningOffer(for: plan, advice: advice, illness: TrainingGuidancePrefs.illnessRaised) {
             offers.append(["kind": "morning", "offer": CoreStudio.encode(offer) as Any, "before": before(offer)])
+        }
+        if let offer = studio.missedOffer(for: plan, advice: advice, illness: TrainingGuidancePrefs.illnessRaised) {
+            offers.append(["kind": "missed", "offer": CoreStudio.encode(offer) as Any, "before": NSNull()])
         }
         for offer in studio.answerOffers(for: plan) {
             offers.append(["kind": "answer", "offer": CoreStudio.encode(offer) as Any,

@@ -334,8 +334,17 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
 
     /// Replacing an unlogged entry is safe in place. Once a set was recorded, preserve it as the
     /// historical exercise and insert the replacement beside it instead.
-    func replaceExercise(_ id: UUID, with replacement: TrainingExercise) {
-        NativeWorkoutEngine.replaceExercise(id, with: replacement, in: &draft)
+    /// `standIn`: only because the machine was taken.
+    func replaceExercise(_ id: UUID, with replacement: TrainingExercise, standIn: Bool = false) {
+        NativeWorkoutEngine.replaceExercise(id, with: replacement,
+                                            lastWeightKg: controller.context.performance.lastWeightKg(for: replacement.id),
+                                            standIn: standIn, in: &draft)
+        touchAndPersist()
+    }
+
+    /// "Do it at the end": the machine is taken, so the session goes on with the next exercise.
+    func postponeExercise(_ id: UUID) {
+        NativeWorkoutEngine.postponeExercise(id, in: &draft)
         touchAndPersist()
     }
 
@@ -593,7 +602,7 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
         draft.exercises[exerciseIndex].equipmentSnapshot = EquipmentSnapshot(
             equipmentIds: existing?.equipmentIds ?? [],
             loadSemantics: on ? .addedBodyweight : .bodyweightOnly,
-            implementCount: existing?.implementCount, barWeightKg: existing?.barWeightKg)
+            implementCount: existing?.implementCount, barWeightKg: existing?.barWeightKg, standIn: existing?.standIn)
         touchAndPersist()
     }
 

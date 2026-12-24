@@ -134,20 +134,22 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
     val hold = guidance?.safety?.noProgression ?: false
     // The guidance read writes the plan days, so a new or changed plan shows them once that read is through.
     val synced by com.noop.core.TrainingGuidanceHolder.loads.collectAsState()
-    val plans by produceCachedState("training.flagship.plans.$hold", emptyList<CoreTrainingFlagship.Plan>(),
+    val plansRead by produceCachedState<List<CoreTrainingFlagship.Plan>?>("training.flagship.plans.$hold", null,
                                     reload, guidance?.today, synced) {
         withContext(Dispatchers.IO) {
             listOfNotNull(CoreTrainingFlagship.plan(context, "walk", hold), CoreTrainingFlagship.plan(context, "run", hold))
         }
     }
+    val plans = plansRead.orEmpty()
     // The followed strength plan, the strength side of iOS's "Your plans" (design round 2026-12-02).
+    var strengthRead by remember { mutableStateOf(false) }
     val strength by produceCachedState<com.noop.core.CorePlans.Plan?>("training.flagship.strength.${onNewStrength != null}", null,
                                                                       reload, guidance?.today) {
         // Unless it holds a Studio plan's routines: the Studio card shows those (iOS `strengthProgram`).
         if (onNewStrength == null) null
                 else withContext(Dispatchers.IO) {
                     com.noop.core.CorePlans.snapshot()?.activeStrength?.takeUnless { it.isStudioCarrier }
-                }
+                }.also { strengthRead = true }
     }
     // The Training Studio: the followed plan first, then its drafts (iOS `studio.load` and `studio.loadAgeLess`).
     val studio by produceCachedState<JSONObject?>("training.flagship.studio", null, reload, guidance?.today, hold) {
@@ -243,8 +245,13 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
                                                 onSettings = { setup = p.kind }) }
             // The day's strength offers under the plans, as iOS: an easier session, a lift that stands still, a set more or less.
             if (hub) StrengthOffersCard(rememberStrengthRound())
+            // Everything has been read and no plan is followed or drafted: the first-run moment (iOS `firstPlanCard`).
+            val noPlanYet = hub && plansRead != null && studio != null && strengthRead && !studioActive && studioDrafts == 0 &&
+                plans.isEmpty() && strength == null && strengthToday == null && !stopped
+            if (noPlanYet) FirstPlanCard(green, onStart = { building = JSONObject().put("quick", true) },
+                                         onOther = { choosingPlan = true })
             if (hub) {
-                ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+                if (!noPlanYet) ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
                     Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { choosingPlan = true }
                             .padding(horizontal = ForgeMetrics.space4).heightIn(min = 56.dp),
                         verticalAlignment = Alignment.CenterVertically) {
@@ -1191,5 +1198,28 @@ private fun ForgeSelfTestsSection(revision: Int, workoutRunning: Boolean, onStar
                 }) { Text(v.save) }
             },
             dismissButton = { TextButton(onClick = { counting = null }) { Text(com.noop.core.StudioText.t("Cancel")) } })
+    }
+}
+
+/** The short way to a first week, with every other way one tap behind it (iOS `firstPlanCard`). */
+@Composable
+private fun FirstPlanCard(green: Color, onStart: () -> Unit, onOther: () -> Unit) {
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(com.noop.core.StudioText.t("A week that fits you"), style = Forge.type.title2.copy(fontWeight = FontWeight.Bold),
+                     color = Forge.colors.text)
+                Text(com.noop.core.StudioText.t("Say what you want, how many days you have and where you train. NOOP builds the first week from it."),
+                     style = Forge.type.subhead, color = Forge.colors.textSecondary)
+            }
+            Box(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(CircleShape).background(green)
+                    .clickable(role = Role.Button, onClick = onStart), contentAlignment = Alignment.Center) {
+                Text(com.noop.core.StudioText.t("Build my first week"), style = Forge.type.headline,
+                     color = com.noop.ui.forge.studio.studioOnAccent())
+            }
+            TextButton(onClick = onOther, modifier = Modifier.fillMaxWidth()) {
+                Text(com.noop.core.StudioText.t("Other ways to start"), color = green, fontWeight = FontWeight.SemiBold)
+            }
+        }
     }
 }

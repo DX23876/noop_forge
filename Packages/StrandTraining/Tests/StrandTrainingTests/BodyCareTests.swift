@@ -48,6 +48,38 @@ final class ReplaceExerciseTests: XCTestCase {
         XCTAssertEqual(d.exercises.map(\.exerciseId), ["legpress"])
     }
 
+    /// 60 kg on a squat say nothing about a leg press: its own last weight, or an empty field.
+    func testTheReplacementNeverKeepsTheOldWeight() {
+        var d = draft(completed: false)
+        d.exercises[0].sets.insert(NativeWorkoutSet(index: 0, phase: .warmup, weightKg: 30, reps: 5), at: 0)
+        d.exercises[0].progressionReason = .successfulSession
+        var known = d
+        NativeWorkoutEngine.replaceExercise(d.exercises[0].id, with: press, in: &d)
+        XCTAssertEqual(d.exercises[0].sets.map(\.weightKg), [nil, nil])
+        XCTAssertNil(d.exercises[0].progressionReason)
+        NativeWorkoutEngine.replaceExercise(known.exercises[0].id, with: press, lastWeightKg: 125, in: &known)
+        XCTAssertEqual(known.exercises[0].sets.map(\.weightKg), [62.5, 125])
+        var logged = draft(completed: true)
+        NativeWorkoutEngine.replaceExercise(logged.exercises[0].id, with: press, in: &logged)
+        XCTAssertEqual(logged.exercises[0].sets.first?.weightKg, 60)
+        XCTAssertEqual(logged.exercises[1].sets.map(\.weightKg), [nil])
+    }
+
+    func testATakenMachineIsDoneAtTheEndAndASupersetMovesWhole() throws {
+        var d = draft(completed: false)
+        for e in ["a", "b", "c"] {
+            NativeWorkoutEngine.addExercise(e, to: &d, sets: [NativeWorkoutSet(index: 0, weightKg: 10, reps: 8)])
+        }
+        NativeWorkoutEngine.postponeExercise(d.exercises[0].id, in: &d)
+        XCTAssertEqual(d.exercises.map(\.exerciseId), ["a", "b", "c", "squat"])
+        XCTAssertEqual(d.cursor?.exerciseId, d.exercises[0].id)
+        XCTAssertFalse(NativeWorkoutEngine.canPostpone(d.exercises[3].id, in: d))
+        try NativeWorkoutEngine.formSuperset([d.exercises[0].id, d.exercises[1].id], in: &d)
+        NativeWorkoutEngine.postponeExercise(d.exercises[1].id, in: &d)
+        XCTAssertEqual(d.exercises.map(\.exerciseId), ["c", "squat", "a", "b"])
+        XCTAssertEqual(d.cursor?.exerciseId, d.exercises[0].id)
+    }
+
     func testALoggedEntryStaysAndTheReplacementFollows() {
         var d = draft(completed: true)
         NativeWorkoutEngine.replaceExercise(d.exercises[0].id, with: press, in: &d)

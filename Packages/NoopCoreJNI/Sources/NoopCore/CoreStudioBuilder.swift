@@ -111,7 +111,8 @@ enum CoreStudioBuilder {
         let tags = await CoreGoalHost.with(host.reader.store) {
             Set(CoachGoalStore.shared.goals.flatMap(\.motivationTags))
         }
-        b.open(experience: studio.profile.experience, motivationTags: tags, today: studio.today)
+        b.open(experience: studio.profile.experience, motivationTags: tags, today: studio.today,
+               priorities: OnboardingPriorities.load())
         b.hasEatingPlan = DietPlan.decode(dietPlan(args)) != nil
         b.hasWeight = await host.studioLatestWeightKg() != nil
         let id = UUID().uuidString
@@ -264,6 +265,7 @@ enum CoreStudioBuilder {
         var out: [String: Any] = [
             "id": id, "card": b.card.key, "cardIndex": b.card.rawValue, "cardCount": StudioBuilderCard.allCases.count,
             "title": b.title, "showsTitle": b.showsTitle, "canAdvance": b.canAdvance(candidates: candidates),
+            "nextHint": b.nextHint ?? NSNull(),
             "isQuick": b.isQuick, "solving": studio.solving,
         ]
         // Android reads the device calendar before Next while the week uses it, as the iPhone does inside its solve;

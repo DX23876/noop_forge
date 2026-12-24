@@ -119,7 +119,7 @@ struct ForgeTrainingFlagship: View {
             if !(plansRead && hub.loaded), studio.active == nil, walk == nil, run == nil, !hasStrength {
                 ForgeLinesLoading(lines: 3).forgeCard(radius: ForgeRadius.card, padding: 16)
             }
-            newPlanButton
+            if noPlanYet { firstPlanCard } else { newPlanButton }
             // Asking the coach for today belongs to every kind of training, so it sits under the plans, and only
             // while no plan has a session left today (design check 2026-12-02: it sat inside the strength card).
             if let onAsk, plansRead, hub.loaded, !anythingToday {
@@ -202,6 +202,35 @@ struct ForgeTrainingFlagship: View {
         case .walk: setup = .walk
         case .run: setup = .run
         }
+    }
+
+    /// Everything has been read and no plan is followed or drafted, and training is not stopped.
+    private var noPlanYet: Bool {
+        plansRead && hub.loaded && studio.active == nil && studio.drafts.isEmpty && walk == nil && run == nil
+            && !hasStrength && nextStrength == nil && !stopped
+    }
+
+    /// The first-run moment of the tab: the short way to a first week, with every other way one tap behind it.
+    private var firstPlanCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(TrainingFlagshipText.firstPlanTitle).font(.system(.title3, weight: .bold))
+                    .foregroundStyle(ForgeColor.text)
+                Text(TrainingFlagshipText.firstPlanBody).font(.system(.subheadline))
+                    .foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            Button { buildingStudio = StudioBuildRequest(system: nil, quick: true) } label: {
+                Text(TrainingFlagshipText.firstPlanStart).font(.system(.headline))
+                    .foregroundStyle(ForgeColor.onTrainingAccent)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .background(Capsule().fill(ForgeColor.trainingAccent))
+            }
+            .buttonStyle(.plain)
+            Button(TrainingFlagshipText.firstPlanOther) { choosingPlan = true }
+                .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.trainingAccent)
+                .frame(maxWidth: .infinity, minHeight: 44).buttonStyle(.plain)
+        }
+        .forgeCard(radius: ForgeRadius.card, padding: 16)
     }
 
     /// One plain, clearly placed way to a new plan, under the plans there are.

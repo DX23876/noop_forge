@@ -274,6 +274,11 @@ fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: Strin
                 }
             }
         }
+        // Why Next is still grey when the reason is out of sight.
+        p?.str("nextHint")?.let {
+            Text(it, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp), style = Forge.type.caption,
+                 color = Forge.colors.textSecondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
         Footer(card = card, canAdvance = p?.optBoolean("canAdvance") == true && working == null, saving = saving,
                onBack = ::back, onNext = ::next, onStart = { finish(activate = true) })
     }
@@ -349,6 +354,11 @@ private fun Solving() {
 @Composable
 private fun GoalsCard(goals: JSONObject, onTap: (Int) -> Unit, onMove: (Int, Int) -> Unit, onRemove: (String) -> Unit,
                       onDetails: (String) -> Unit, set: (String, Any?) -> Unit) {
+    // Time and place stand before the picture tiles: below them they were out of sight, with Next in view.
+    goals.optJSONObject("quick")?.let {
+        QuickTime(it, set)
+        BuilderSection(StudioText.t("What do you train for?"))
+    }
     Text(StudioText.t("Pick what matters, then drag to put the most important first. The first goal leads; the others are kept going."),
          style = Forge.type.body, color = Forge.colors.textSecondary)
     StudioGoalStackView(goals.optJSONObject("stack") ?: JSONObject(), onTap, onMove, onRemove, onDetails)
@@ -366,7 +376,6 @@ private fun GoalsCard(goals: JSONObject, onTap: (Int) -> Unit, onMove: (Int, Int
             set("addsBalance", it)
         }
     }
-    goals.optJSONObject("quick")?.let { QuickTime(it, set) }
 }
 
 private fun JSONObject.answer(): Boolean? = if (has("answer") && !isNull("answer")) optBoolean("answer") else null

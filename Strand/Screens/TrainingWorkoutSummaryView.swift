@@ -22,6 +22,8 @@ struct StrengthWorkoutSummaryView: View {
     @State private var targetUpdate: RoutineTargetUpdate?
     @State private var targetUpdateState = TargetUpdateState.offered
     @State private var highlights: StrengthSessionHighlights?
+    /// The one sentence on what the session brought.
+    @State private var takeaway: String?
     @State private var canonicalRow: WorkoutRow?
     @State private var hrPoints: [TrendPoint] = []
     @State private var zoneMinutes: [Double]?
@@ -59,6 +61,10 @@ struct StrengthWorkoutSummaryView: View {
                             Text("Workout complete").font(StrandFont.title1.weight(.bold))
                             Text(workout.title).font(StrandFont.subhead)
                                 .foregroundStyle(StrandPalette.textSecondary)
+                            if let takeaway {
+                                Text(takeaway).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                            }
                             HStack(spacing: NoopMetrics.space4) {
                                 summary("Active", duration(summary.activeDurationS))
                                 summary("Work sets", summary.workingSetCount.formatted())
@@ -111,6 +117,7 @@ struct StrengthWorkoutSummaryView: View {
             }
             .sheet(isPresented: $showsPicture) { StrengthWorkoutPictureSheet(workout: workout, exercises: exerciseById) }
             .task {
+                takeaway = SessionTakeawayText.strength(workout: workout, exercises: exerciseById, history: performance)
                 highlights = StrengthSessionHighlights.make(workout: workout, exercises: exerciseById,
                                                             history: performance)
                 await loadPhysiology()

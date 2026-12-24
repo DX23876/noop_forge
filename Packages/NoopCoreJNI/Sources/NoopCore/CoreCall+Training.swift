@@ -415,6 +415,15 @@ extension CoreCall {
             return CoreRead.json(await CoreTraining.previousSets(store: store, reader: reader,
                                                                  dismissedWorkoutSpans: args["dismissedWorkouts"] as? [String] ?? [],
                                                                  effortScale: args["effortScale"] as? String ?? "off"))
+        case "training.newExercises":
+            return CoreRead.json(await CoreTraining.newExercises(store: store, reader: reader,
+                                                                 dismissedWorkoutSpans: args["dismissedWorkouts"] as? [String] ?? []))
+        case "training.firstTimeLines":
+            return CoreRead.json(await CoreTraining.firstTimeLines(store: store, new: args["new"] as? [String] ?? []))
+        case "training.whileTaken":
+            return CoreRead.json(await CoreTraining.whileTaken(store: store, reader: reader, entry: string("exercise"),
+                                                               equipment: args["equipment"] as? [String] ?? [], today: string("day"),
+                                                               dismissedWorkoutSpans: args["dismissedWorkouts"] as? [String] ?? []))
         case "training.draftFigures":
             return CoreRead.json(await CoreTraining.draftFigures(store: store))
         case "training.strapStep":

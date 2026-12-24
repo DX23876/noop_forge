@@ -462,12 +462,12 @@ private struct TrainingExerciseDetailView: View {
                 VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                     SectionHeader("How to perform it", overline: "Instructions")
                     NoopCard {
-                        if exercise.instructions.isEmpty {
+                        if ExerciseInstructions.steps(exercise).isEmpty {
                             Text("Instructions are not available for this exercise yet. You can still use it for logging.")
                                 .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                         } else {
                             VStack(alignment: .leading, spacing: 12) {
-                                ForEach(Array(exercise.instructions.enumerated()), id: \.offset) { index, instruction in
+                                ForEach(Array(ExerciseInstructions.steps(exercise).enumerated()), id: \.offset) { index, instruction in
                                     HStack(alignment: .top, spacing: 10) {
                                         Text("\(index + 1)")
                                             .font(StrandFont.caption.weight(.bold))
@@ -557,11 +557,11 @@ private struct TrainingExerciseDetailView: View {
                     } else if exercise.mediaId != nil {
                         ExerciseMediaDownloadCard(dismissible: false)
                     }
-                    if exercise.instructions.isEmpty {
+                    if ExerciseInstructions.steps(exercise).isEmpty {
                         Text("Instructions are not available for this exercise yet. You can still use it for logging.")
                             .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                     } else {
-                        ForEach(Array(exercise.instructions.enumerated()), id: \.offset) { index, instruction in
+                        ForEach(Array(ExerciseInstructions.steps(exercise).enumerated()), id: \.offset) { index, instruction in
                             HStack(alignment: .top, spacing: NoopMetrics.space2) {
                                 Text("\(index + 1)")
                                     .font(StrandFont.caption.weight(.bold))

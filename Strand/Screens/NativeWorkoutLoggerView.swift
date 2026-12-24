@@ -47,6 +47,8 @@ struct NativeWorkoutLoggerView: View {
     @State private var replacementExerciseId: UUID?
     /// "This joint hurts" (Q24): the entry it was said for and the swaps the core suggests for it.
     @State private var painSwap: PainSwap?
+    /// "Machine is taken": what to do meanwhile for one entry.
+    @State private var takenSwap: TakenSwap?
     @State private var confirmingPartialFinish = false
     /// Finishing with no completed set: asked before the rating sheet, which could only end in a refusal.
     @State private var confirmingEmptyFinish = false
@@ -225,6 +227,24 @@ struct NativeWorkoutLoggerView: View {
                         replacementExerciseId = swap.entryId; painSwap = nil; showingExercises = true
                     }
                     Button(JointPainText.keep, role: .cancel) { painSwap = nil }
+                }
+            }
+            .confirmationDialog(LoggerHelpText.takenTitle,
+                                isPresented: Binding(get: { takenSwap != nil }, set: { if !$0 { takenSwap = nil } }),
+                                titleVisibility: .visible) {
+                if let swap = takenSwap {
+                    if swap.canPostpone {
+                        Button(LoggerHelpText.doLater) { model.postponeExercise(swap.entryId); takenSwap = nil }
+                    }
+                    ForEach(swap.suggestions, id: \.id) { other in
+                        Button(ExerciseNameText.title(other)) {
+                            model.replaceExercise(swap.entryId, with: other, standIn: true); takenSwap = nil
+                        }
+                    }
+                    Button(JointPainText.library) {
+                        replacementExerciseId = swap.entryId; takenSwap = nil; showingExercises = true
+                    }
+                    Button(LoggerHelpText.wait, role: .cancel) { takenSwap = nil }
                 }
             }
             .sheet(item: $plateRequest) { request in
@@ -441,8 +461,21 @@ struct NativeWorkoutLoggerView: View {
             ProgressionReasonText.text(reason).map { (text: $0, symbol: ProgressionReasonText.symbol(reason)) }
         }
         let plates = plateLine(exercise, definition: definition)
-        if reason != nil || plates != nil {
+        let firstTime = definition.flatMap { definition in
+            FirstTimeGuide.hint(sets: exercise.sets, mode: definition.mode,
+                                equipmentIds: exercise.equipmentSnapshot?.equipmentIds ?? definition.equipmentIds,
+                                doneBefore: performance.wasDone(exercise.exerciseId))
+        }
+        if reason != nil || plates != nil || firstTime != nil {
             VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                if let firstTime {
+                    Label {
+                        Text(LoggerHelpText.firstTime(firstTime)).foregroundStyle(StrandPalette.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "lightbulb").foregroundStyle(StrandPalette.forgeTrainingAccent)
+                    }
+                }
                 if let reason {
                     Label {
                         Text(reason.text).foregroundStyle(StrandPalette.textPrimary)
@@ -842,6 +875,10 @@ struct NativeWorkoutLoggerView: View {
                         .accessibilityLabel(Text("Close this exercise"))
                     }
                     Menu {
+                        // First in the menu: the one entry the wearer needs in a hurry.
+                        if let definition, exercise.sets.contains(where: { !$0.isCompleted }) {
+                            Button(LoggerHelpText.taken) { machineTaken(entryId: exercise.id, definition: definition) }
+                        }
                         if definition?.mode == .weightReps {
                             Button("Plate calculator") {
                                 plateRequest = TrainingPlateRequest(
@@ -1981,6 +2018,19 @@ struct NativeWorkoutLoggerView: View {
                                                                   equipment: TrainingPreferences.availableEquipment,
                                                                   held: ExerciseSwap.held(reports, today: today)),
                             recurring: ExerciseSwap.recurring(definition.id, in: reports, today: today))
+    }
+
+    struct TakenSwap { let entryId: UUID; let suggestions: [TrainingExercise]; let canPostpone: Bool }
+
+    /// Offers what to do while the station is taken (`LoggerHelpText.whileTaken`). Nothing is recorded.
+    private func machineTaken(entryId: UUID, definition: TrainingExercise) {
+        takenSwap = TakenSwap(entryId: entryId,
+                              suggestions: LoggerHelpText.whileTaken(
+                                definition, library: session.context.exercises.isEmpty ? exercises : session.context.exercises,
+                                equipment: TrainingPreferences.availableEquipment,
+                                inWorkout: model.draft.exercises.map(\.exerciseId), performance: performance,
+                                today: Repository.localDayKey(Date())),
+                              canPostpone: NativeWorkoutEngine.canPostpone(entryId, in: model.draft))
     }
 
     /// The one exercise library, in the mode this sheet was opened for: adding to the session or swapping

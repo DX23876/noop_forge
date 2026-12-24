@@ -581,7 +581,7 @@ struct WatchExerciseMediaView: View {
                     .foregroundStyle(ForgeWatchPalette.training)
             }
             .frame(maxHeight: .infinity)
-            if let definition, !definition.instructions.isEmpty {
+            if let definition, !ExerciseInstructions.steps(definition).isEmpty {
                 NavigationLink {
                     WatchExerciseInstructionsView(definition: definition)
                 } label: {
@@ -858,7 +858,7 @@ struct WatchExerciseInstructionsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: ForgeWatchPalette.Metrics.spacing) {
-                ForEach(Array(definition.instructions.enumerated()), id: \.offset) { index, step in
+                ForEach(Array(ExerciseInstructions.steps(definition).enumerated()), id: \.offset) { index, step in
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(verbatim: "\(index + 1)")
                             .font(ForgeWatchPalette.Font.label)

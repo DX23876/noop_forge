@@ -5,6 +5,23 @@ history lives in git and in [`decisions.md`](decisions.md).
 
 Last updated: 2026-12-24 (the navigation round is on `origin/main` as 9ccdb8513, a 13.2 tester build is out; the tester reports below follow)
 
+## First steps in training (2026-12-24, branch `feature/training-first-steps`, not pushed)
+
+Six gaps between the training app and a newcomer, closed on both phones with the logic in the core:
+
+- "Build my first week" asks for time and place before the goal, offers up to 120 minutes and says when a question is still
+  open. Strength sessions stay near fifty minutes whatever the day allows (their sets end them); a long run uses the time.
+- An exercise done for the first time says how to find a weight (`FirstTimeGuide`).
+- Exercise instructions in ten languages as text (`exercise-instructions.<code>.json`). The pictures are the owner's work.
+- "Machine is taken" is the first row of the exercise menu. The stand-in is marked (`EquipmentSnapshot.standIn`) and not
+  suggested for the routine afterwards.
+- One sentence after a workout says what it was (`SessionTakeaway`). Open on Android: no summary opens after a cardio workout, so
+  the sentence stands only on the session's own page there.
+- A session of the last three days that was not done is offered once (`PlanAdaptation.missedSession`), today too when the
+  plan's own days are full.
+- Checked: the core tests, all Android unit tests, the i18n and `Tools/` tests, and the main points in the iPhone simulator in German. Not checked: the Android
+  screens by eye, StrandTests, the Mac build and `Tools/local-tests.sh`.
+
 ## Tester reports of 2026-12-24 (branch `feature/forge-polish-1223`)
 
 - Heart rate zones: `hr_zones13_min`, `hr_zones45_min` and `hr_zones_all_min` came only from a WHOOP export. Days it does not

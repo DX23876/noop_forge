@@ -439,6 +439,39 @@ final class StudioController: ObservableObject {
         return offer
     }
 
+    /// A session of the last days that was not done and still fits, offered once. Read by `loadMissed`.
+    @Published private(set) var missed: StudioOffer?
+
+    /// Looks for a session worth moving (`PlanAdaptation.missedSession`) and where it still fits this week.
+    func loadMissed(_ plan: StudioPlan, repo: any StudioRepository) async {
+        var found: StudioOffer?
+        let from = StudioDay.add(today, -PlanAdaptation.missedWindowDays)
+        if currentWeekIndex(of: plan) != nil, let store = await repo.studioStore() {
+            // The whole plan week, since what is done already decides which easy session may give way.
+            let rows = (try? await store.plannedDays(from: StudioDay.add(today, -7), to: StudioDay.add(today, 7),
+                                                     source: .studio)) ?? []
+            let trained = Set(await repo.studioWorkoutRows(days: PlanAdaptation.missedWindowDays + 2).map {
+                StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval($0.startTs)))
+            }.filter { $0 >= from })
+            if let open = PlanAdaptation.missedSession(rows: rows, plan: plan, today: today, trainedDays: trained) {
+                let done = Set(rows.filter {
+                    $0.status == .done && StudioMaterialize.week(ofRow: $0, planId: plan.id) == open.weekIndex
+                }.map { String($0.id.dropFirst(StudioMaterialize.rowId(planId: plan.id, week: open.weekIndex, sessionId: "").count)) })
+                found = PlanAdaptation.replanMissed(plan: plan, weekIndex: open.weekIndex, missed: open.sessionId,
+                                                    today: today, doneIds: done,
+                                                    library: Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }))
+            }
+        }
+        if found != missed { missed = found }
+    }
+
+    /// The missed session's offer, unless answered. Today's own advice goes first: one question about today at a time.
+    func missedOffer(for plan: StudioPlan, advice: MorningAdviceReading?, illness: Bool) -> StudioOffer? {
+        guard let missed, !illness, !StudioOfferMemory.answered(missed.id),
+              morningOffer(for: plan, advice: advice, illness: illness) == nil else { return nil }
+        return missed
+    }
+
     /// "Your week" (round 2 B.4.2): the week just ending or just ended, from Sunday 17:00 through the first three days
     /// of the next week, until answered.
     struct WeekBehind: Equatable {

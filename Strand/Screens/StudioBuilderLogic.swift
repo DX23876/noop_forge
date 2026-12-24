@@ -100,7 +100,8 @@ struct StudioBuilderState {
 
     /// What the builder takes over when it opens: the profile's experience, the coach goals' motivation tags as
     /// reasons (there is no second "why" store, C.P2.6), the AgeLess start, and a system's goals, week and model.
-    mutating func open(experience: TrainingExperience, motivationTags: Set<CoachGoal.MotivationTag>, today: String) {
+    mutating func open(experience: TrainingExperience, motivationTags: Set<CoachGoal.MotivationTag>, today: String,
+                       priorities: [OnboardingPackage] = []) {
         setup.experience = experience
         if motives.isEmpty {
             let tags = motivationTags
@@ -112,6 +113,8 @@ struct StudioBuilderState {
             motives = StudioMotive.picked([.ageLess] + motives)
         }
         if fromRace, goals.goals.isEmpty { goals = StudioGoalStack([StudioGoal(id: Self.raceGoalId, kind: .race)]) }
+        // The quick start opens on what the wearer said matters to them at setup, for them to keep or change.
+        if quick, system == nil, goals.goals.isEmpty { goals = Self.goals(from: priorities) }
         if let system, goals.goals.isEmpty {
             goals = system.goalStack(startDay: startDay(today: today))
             availability = system.availability
@@ -129,13 +132,27 @@ struct StudioBuilderState {
         }
     }
 
+    /// The goals the setup's priorities stand for, in their order. Sleep, stress and "just measure" name none.
+    static func goals(from priorities: [OnboardingPackage]) -> StudioGoalStack {
+        StudioGoalStack(priorities.compactMap { package -> StudioGoal? in
+            switch package {
+            case .strength: return StudioGoal(id: "strength", kind: .strength)
+            case .endurance: return StudioGoal(id: "endurance", kind: .endurance)
+            case .weightLoss: return StudioGoal(id: "weightLoss", kind: .weightLoss)
+            case .healthyAging: return StudioGoal(id: "health", kind: .health)
+            case .sleep, .stress, .justMeasure: return nil
+            }
+        })
+    }
+
     // MARK: Cards
 
     var isQuick: Bool { quick && !adjusting }
 
     var title: String {
         switch card {
-        case .goals: return String(localized: "What do you train for?")
+        // The quick path asks for time and place first, then what for: its goals carry their own heading.
+        case .goals: return isQuick ? TrainingFlagshipText.firstPlanTitle : String(localized: "What do you train for?")
         case .why: return String(localized: "What should it bring you?")
         case .week: return String(localized: "Your week")
         case .body: return String(localized: "Where and how")
@@ -146,6 +163,12 @@ struct StudioBuilderState {
 
     /// The card's title stands above it, except over the review once its plan is there (the plan's photo leads).
     var showsTitle: Bool { card != .review || checked == nil }
+
+    /// Why Next is still grey when the reason may be out of sight: the strength question stands below the goal tiles.
+    var nextHint: String? {
+        card == .goals && !goals.isEmpty && StudioSetup.offersStrength(goals) && setup.addsStrength == nil
+            ? String(localized: "One question on this page is still open.") : nil
+    }
 
     func canAdvance(candidates: [StudioCandidate]) -> Bool {
         switch card {
@@ -466,7 +489,8 @@ struct StudioBuilderState {
     static let swim400Options = Array(stride(from: 240, through: 720, by: 5))
     static let swim200Options = Array(stride(from: 110, through: 360, by: 5))
     static let quickDayOptions = Array(2...5)
-    static let quickMinuteOptions = [30, 45, 60]
+    /// Up to two hours, which a long run uses. A strength session ends with its sets, near fifty minutes, however long the day.
+    static let quickMinuteOptions = [30, 45, 60, 90, 120]
 }
 
 // MARK: - The cards' own rules
