@@ -9,6 +9,9 @@ import StrandDesign
 /// leaves everything as it was. Save checks the theme (`UserThemeStore.check`), stores it and chooses it.
 struct SettingsThemeEditor: View {
     let session: ThemeEditorSession
+    /// Called once the theme was stored and chosen, just before the editor closes, so the page under it can
+    /// confirm the save.
+    let onSaved: () -> Void
 
     @ObservedObject private var store = UserThemeStore.shared
     @Environment(\.dismiss) private var dismiss
@@ -27,8 +30,9 @@ struct SettingsThemeEditor: View {
 
     private enum Field: Hashable { case name }
 
-    init(session: ThemeEditorSession) {
+    init(session: ThemeEditorSession, onSaved: @escaping () -> Void = {}) {
         self.session = session
+        self.onSaved = onSaved
         let prefersDark = UITraitCollection.current.userInterfaceStyle == .dark
         let start = ThemeDraft(theme: session.theme, prefersDark: prefersDark)
         _draft = State(initialValue: start)
@@ -111,7 +115,7 @@ struct SettingsThemeEditor: View {
     // MARK: Groups
 
     private var nameGroup: some View {
-        SettingsListGroup(title: "Theme") {
+        SettingsListGroup(title: "Theme", note: appearanceNote) {
             HStack(spacing: NoopMetrics.space4) {
                 SettingsRowLabel(title: Text("Name"))
                     .fixedSize()
@@ -142,6 +146,15 @@ struct SettingsThemeEditor: View {
                 }
             }
         }
+    }
+
+    /// Which version of a theme that follows the phone is being edited, and that a changed colour (or this choice)
+    /// keeps the theme in that appearance (`ThemeDraft.apply`); nil for a theme that is always light or dark.
+    private var appearanceNote: Text? {
+        guard draft.sourceScheme == .system else { return nil }
+        return draft.dark
+            ? Text("This theme switches between light and dark with your phone. You are editing its dark version. If you change a colour or this choice, the theme stays dark.")
+            : Text("This theme switches between light and dark with your phone. You are editing its light version. If you change a colour or this choice, the theme stays light.")
     }
 
     private var colourGroup: some View {
@@ -265,6 +278,7 @@ struct SettingsThemeEditor: View {
         pendingCheck = nil
         dismiss()
         store.select(id)
+        onSaved()
         return nil
     }
 

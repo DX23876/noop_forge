@@ -245,8 +245,12 @@ public enum StrandPalette {
     /// Text and icons on a `forgeAccent` fill.
     public static var forgeOnAccent: Color {
         if let hex = ThemeStore.current.colors.onAccent { return Color(light: hex.light, dark: hex.dark) }
-        // Mint turns light in Dark, where white would not read on it.
-        return accentChoice == .mint ? Color(light: "#FFFFFF", dark: "#06281E") : .white
+        return wearerOnAccent
+    }
+    /// Text and icons on the wearer's own accent (`accentChoice`), for a theme without an accent of its own. Mint
+    /// turns light in Dark, where white would not read on it.
+    public static var wearerOnAccent: Color {
+        accentChoice == .mint ? Color(light: "#FFFFFF", dark: "#06281E") : .white
     }
     private static var forgeChrome: Bool { NoopVisualStyle.skin == .forge }
     public static var accent: Color { forgeChrome ? forgeAccent : accentChoice.accent }

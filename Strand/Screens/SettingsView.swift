@@ -497,6 +497,10 @@ struct SettingsPageContent: View, Equatable {
             HeartRateSharingView()
         case .appleHealth:
             AppleHealthView()
+        case .themeLibrary:
+            #if os(iOS)
+            SettingsThemeLibrary()
+            #endif
         case .dataSources:
             DataSourcesView()
         case .shortcutsExport:

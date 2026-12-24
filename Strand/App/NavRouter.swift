@@ -64,6 +64,14 @@ struct NotificationTapHost: ViewModifier {
 // roots (`StrandApp`, `StrandiOSApp`) as an `@EnvironmentObject`.
 @MainActor
 final class NavRouter: ObservableObject {
+    /// Whether the iPhone shell shows the profile sheet. Held here, above the shell, so the sheet comes back when the
+    /// shell is built again for a changed theme; its pages come back from the stored navigation paths.
+    @Published var profileSheetOpen = false
+    /// The iPhone shell's open tab and pages, for the same rebuild. In memory, so unlike the stored paths it holds
+    /// every page; nothing redraws on it.
+    var shellTab: Int?
+    var shellPaths: [NavigationPath]?
+
     /// A top-level destination a screen can ask the shell to open. Deliberately minimal — the Devices
     /// manager, the v5 pillar screens the new in-hub rows deep-link to (Insights hub, Lab Book, the
     /// fused record, the experimental Rhythm visualization), Trends, and the active-workout return route

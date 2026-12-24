@@ -52,7 +52,12 @@ struct RootTabView: View {
     /// The colour profile, so the tab bar takes a new theme's look (`ForgeTabBarAppearance`) when it changes.
     @AppStorage(NoopVisualStyle.ForgeColorProfile.storageKey) private var forgeProfileRaw = NoopVisualStyle.ForgeColorProfile.colorful.rawValue
     /// The redesign has no More tab: the profile button opens the same index, with its own stack, as a sheet.
-    @State private var showAllFeatures = false
+    private var showAllFeatures: Bool {
+        get { router.profileSheetOpen }
+        nonmutating set { router.profileSheetOpen = newValue }
+    }
+    /// A `--demo-route` that starts with the sheet open (the router is not there yet in `init`).
+    @State private var demoOpensProfileSheet = false
     /// A question from an "Ask the coach" entry waiting for the inline data-sharing answer.
     @State private var pendingAsk: String?
     /// The scene-local receiver for actions chosen from NOOP's Home Screen icon menu.
@@ -173,18 +178,18 @@ struct RootTabView: View {
             switch args[i + 1].lowercased() {
             // "settings" is the You page here and the Settings hub on Android; "you" and "settings-hub" name
             // each page the same way on both (docs/fork/pages.json).
-            case "settings", "you": _showAllFeatures = State(initialValue: true)
+            case "settings", "you": _demoOpensProfileSheet = State(initialValue: true)
             case "settings-hub":
                 var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
                 paths[4].append(ForgeYouRoute.settings)
                 _tabPaths = State(initialValue: paths)
-                _showAllFeatures = State(initialValue: true)
+                _demoOpensProfileSheet = State(initialValue: true)
             case "settings-strap", "settings-devices", "settings-scores":
                 let sub: [String: ForgeSettingsRoute] = ["settings-strap": .strap, "settings-devices": .devicesSources, "settings-scores": .scoringGuide]
                 var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
                 if let route = sub[args[i + 1].lowercased()] { paths[4].append(route) }
                 _tabPaths = State(initialValue: paths)
-                _showAllFeatures = State(initialValue: true)
+                _demoOpensProfileSheet = State(initialValue: true)
             case "log": _quickAction = State(initialValue: .forgeLog)
             case "journal": _quickAction = State(initialValue: .journal)
             case "journal-morning": _showMorningJournal = State(initialValue: true)
@@ -193,25 +198,25 @@ struct RootTabView: View {
                 var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
                 paths[4].append(ForgeYouRoute.learned)
                 _tabPaths = State(initialValue: paths)
-                _showAllFeatures = State(initialValue: true)
+                _demoOpensProfileSheet = State(initialValue: true)
             case "accuracy":
                 var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
                 paths[4].append(DemoCaptureRoute.accuracy)
                 _tabPaths = State(initialValue: paths)
-                _showAllFeatures = State(initialValue: true)
+                _demoOpensProfileSheet = State(initialValue: true)
             case "sub-straphealth":
                 // Behind the Devices page. The demo data has no strap; `--demo-strap noPulse` or `outOfRange` picks the
                 // state (`StrapHealthDemo`).
                 var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
                 paths[4].append(DemoCaptureRoute.strapHealth)
                 _tabPaths = State(initialValue: paths)
-                _showAllFeatures = State(initialValue: true)
+                _demoOpensProfileSheet = State(initialValue: true)
             case "sub-trainingsensors", "sub-sensortest":
                 var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
                 paths[4].append(DemoCaptureRoute.trainingSensors)
                 if args[i + 1].lowercased() == "sub-sensortest" { paths[4].append(DemoCaptureRoute.sensorTest) }
                 _tabPaths = State(initialValue: paths)
-                _showAllFeatures = State(initialValue: true)
+                _demoOpensProfileSheet = State(initialValue: true)
             // The year letter in the coach letter view, built as Trends' "Your year" builds it (`.task` below).
             case "yearletter": _demoOpensYearLetter = State(initialValue: true)
             case let key where key.hasPrefix("sub-"):
@@ -232,7 +237,7 @@ struct RootTabView: View {
                     paths[4].append(sub)
                 }
                 _tabPaths = State(initialValue: paths)
-                _showAllFeatures = State(initialValue: true)
+                _demoOpensProfileSheet = State(initialValue: true)
             case let key where key.hasPrefix("page-"):
                 // A Settings page by its name ("page-notifications"), opened over the settings hub.
                 var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
@@ -243,7 +248,7 @@ struct RootTabView: View {
                     paths[4].append(MoreDestination.settingsPage(page))
                 }
                 _tabPaths = State(initialValue: paths)
-                _showAllFeatures = State(initialValue: true)
+                _demoOpensProfileSheet = State(initialValue: true)
             case let key:
                 // Shared screens pushed from the redesign's tabs, by the tab they hang off.
                 let shared: [String: (Int, (inout NavigationPath) -> Void)] = [
@@ -428,17 +433,31 @@ struct RootTabView: View {
         .onAppear {
             guard !shellRestored else { return }
             shellRestored = true
+            if demoOpensProfileSheet { showAllFeatures = true }
+            // Built again (a changed theme): back to the tab and pages that were open.
+            if let paths = router.shellPaths {
+                tabPaths = paths
+                if let tab = router.shellTab { selectedTab = tab }
+                return
+            }
+            if let tab = router.shellTab { selectedTab = tab; return }
             let args = CommandLine.arguments
             guard forgeDesign, !args.contains("--demo-tab"), !args.contains("--demo-route") else { return }
             if [0, 1, 2, 3, Self.forgeNutritionTag].contains(storedTab) { selectedTab = storedTab }
             tabPaths = ForgeShellMemory.decode(storedPaths, into: tabPaths)
         }
-        .onChange(of: selectedTab) { _, tab in if shellRestored, tab != 4 { storedTab = tab } }
+        .onChange(of: selectedTab) { _, tab in
+            router.shellTab = tab
+            if shellRestored, tab != 4 { storedTab = tab }
+        }
         // The theme's tab bar (fill, hairline, chosen pill); the standard bar for every theme without one.
         .onAppear { ForgeTabBarAppearance.apply(forge: forgeDesign) }
         .onChange(of: forgeProfileRaw) { _, _ in ForgeTabBarAppearance.apply(forge: forgeDesign) }
         .onChange(of: forgeDesign) { _, forge in ForgeTabBarAppearance.apply(forge: forge) }
-        .onChange(of: tabPaths) { _, paths in if shellRestored { storedPaths = ForgeShellMemory.encode(paths) } }
+        .onChange(of: tabPaths) { _, paths in
+            router.shellPaths = paths
+            if shellRestored { storedPaths = ForgeShellMemory.encode(paths) }
+        }
         .environment(\.forgeOpenCoach, pageCoachOpener)
         // The plus in every tab's header (decision 11) opens the same Add entry sheet as Today's.
         .environment(\.forgeOpenLog, ForgeLogOpener {
@@ -548,7 +567,7 @@ struct RootTabView: View {
         }
         // The redesign's "You" page (journal, goals, records, tools, then Settings), opened from the profile
         // button; its stack is the old More stack, so every deep link into Settings still lands.
-        .sheet(isPresented: $showAllFeatures) {
+        .sheet(isPresented: $router.profileSheetOpen) {
             NavigationStack(path: $tabPaths[4]) {
                 ForgeYouView()
                     .navigationDestination(for: ForgeYouRoute.self) { route in

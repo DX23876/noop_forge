@@ -23,5 +23,7 @@ enum SettingsSubpage: Hashable {
     case shortcutsExport
     /// iOS only: the self-hosted push and agent inbox (`docs/AGENT_BRIDGE.md`); macOS has no push.
     case selfHostedPush
+    /// iOS only: the wearer's own themes.
+    case themeLibrary
     case noopLimitations
 }

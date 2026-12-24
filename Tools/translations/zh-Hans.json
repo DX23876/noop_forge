@@ -7893,5 +7893,7 @@
   "The file has parts this app does not know. They are kept but not used.": "文件中有此 App 不认识的部分。它们会被保留，但不会被使用。",
   "The theme could not be saved because the app has no folder for themes on this phone.": "无法保存主题，因为 App 在这台手机上没有存放主题的文件夹。",
   "This theme could not be exported.": "无法导出此主题。",
-  "The theme was not saved": "主题未保存"
+  "The theme was not saved": "主题未保存",
+  "This theme switches between light and dark with your phone. You are editing its dark version. If you change a colour or this choice, the theme stays dark.": "此主题会随手机在浅色和深色之间切换。你正在编辑它的深色版本。如果你更改颜色或此选项，主题将保持深色。",
+  "This theme switches between light and dark with your phone. You are editing its light version. If you change a colour or this choice, the theme stays light.": "此主题会随手机在浅色和深色之间切换。你正在编辑它的浅色版本。如果你更改颜色或此选项，主题将保持浅色。"
 }

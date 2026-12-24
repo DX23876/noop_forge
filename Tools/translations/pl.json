@@ -8998,5 +8998,7 @@
   "The file has parts this app does not know. They are kept but not used.": "Plik ma części, których ta aplikacja nie zna. Zostają zachowane, ale nie są używane.",
   "The theme could not be saved because the app has no folder for themes on this phone.": "Nie udało się zapisać motywu, bo aplikacja nie ma na tym telefonie folderu na motywy.",
   "This theme could not be exported.": "Nie udało się wyeksportować tego motywu.",
-  "The theme was not saved": "Motyw nie został zapisany"
+  "The theme was not saved": "Motyw nie został zapisany",
+  "This theme switches between light and dark with your phone. You are editing its dark version. If you change a colour or this choice, the theme stays dark.": "Ten motyw przełącza się między jasnym a ciemnym razem z telefonem. Edytujesz jego ciemną wersję. Jeśli zmienisz kolor lub ten wybór, motyw pozostanie ciemny.",
+  "This theme switches between light and dark with your phone. You are editing its light version. If you change a colour or this choice, the theme stays light.": "Ten motyw przełącza się między jasnym a ciemnym razem z telefonem. Edytujesz jego jasną wersję. Jeśli zmienisz kolor lub ten wybór, motyw pozostanie jasny."
 }

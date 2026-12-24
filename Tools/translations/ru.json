@@ -7769,5 +7769,7 @@
   "The file has parts this app does not know. They are kept but not used.": "В файле есть части, которые это приложение не знает. Они сохраняются, но не используются.",
   "The theme could not be saved because the app has no folder for themes on this phone.": "Не удалось сохранить тему: у приложения нет папки для тем на этом телефоне.",
   "This theme could not be exported.": "Не удалось экспортировать эту тему.",
-  "The theme was not saved": "Тема не сохранена"
+  "The theme was not saved": "Тема не сохранена",
+  "This theme switches between light and dark with your phone. You are editing its dark version. If you change a colour or this choice, the theme stays dark.": "Эта тема переключается между светлой и тёмной вместе с телефоном. Вы редактируете её тёмную версию. Если изменить цвет или этот выбор, тема останется тёмной.",
+  "This theme switches between light and dark with your phone. You are editing its light version. If you change a colour or this choice, the theme stays light.": "Эта тема переключается между светлой и тёмной вместе с телефоном. Вы редактируете её светлую версию. Если изменить цвет или этот выбор, тема останется светлой."
 }

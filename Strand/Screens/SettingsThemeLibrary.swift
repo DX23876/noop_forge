@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 import StrandCore
 import StrandDesign
@@ -19,6 +20,9 @@ struct SettingsThemeLibrary: View {
     @State private var deleting: Theme?
     @State private var problem: String?
     @State private var isReading = false
+    /// Shows "Saved" for a moment after the editor stored a theme; counts up, so a second save restarts it.
+    @State private var savedCount = 0
+    @State private var showsSaved = false
 
     var body: some View {
         ScreenScaffold(title: "Themes", subtitle: "Choose a theme, or make your own from any of them.") {
@@ -39,8 +43,8 @@ struct SettingsThemeLibrary: View {
                 }
             }
         }
-        // `.data` too: a theme file iOS knows only by its name, or one saved without `.json`, is still offered. The
-        // check reads the bytes, so any other file is refused with words, not greyed out.
+        // JSON files only, by type or by their `.json` name; the check still reads the bytes and refuses a JSON file
+        // that is not a theme in words.
         .fileImporter(isPresented: $showsImporter, allowedContentTypes: ThemeFileDocument.importTypes) { result in
             guard case .success(let url) = result else { return }
             isReading = true
@@ -58,11 +62,22 @@ struct SettingsThemeLibrary: View {
                       document: exportFile, contentType: .json,
                       defaultFilename: exportFile?.filename ?? ThemeFileDocument.filename(for: "")) { _ in exportFile = nil }
         .sheet(item: $editing) { session in
-            SettingsThemeEditor(session: session)
+            SettingsThemeEditor(session: session) { savedCount += 1 }
+        }
+        .overlay(alignment: .bottom) {
+            if showsSaved { savedBadge }
+        }
+        .task(id: savedCount) {
+            guard savedCount > 0 else { return }
+            StrandHaptic.success.play()
+            withAnimation(.easeOut(duration: 0.2)) { showsSaved = true }
+            try? await Task.sleep(for: .seconds(1.6))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeIn(duration: 0.3)) { showsSaved = false }
         }
         .sheet(isPresented: Binding(get: { importCheck != nil }, set: { if !$0 { importCheck = nil } })) {
             if let check = importCheck {
-                ThemeIssuesSheet(title: "Import a theme", check: check, confirm: "Import") {
+                ThemeIssuesSheet(title: "Import a theme", check: check, confirm: "Import", showsPreview: true) {
                     if let failure = store.store(check) { return failure }
                     importCheck = nil
                     return nil
@@ -91,6 +106,22 @@ struct SettingsThemeLibrary: View {
         } message: {
             Text(verbatim: problem ?? "")
         }
+    }
+
+    /// The short confirmation after a save: a capsule near the bottom that never takes a tap.
+    private var savedBadge: some View {
+        Label("Saved", systemImage: "checkmark.circle.fill")
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(StrandPalette.textPrimary)
+            .padding(.horizontal, NoopMetrics.space4)
+            .padding(.vertical, NoopMetrics.space2)
+            .background(.regularMaterial, in: Capsule())
+            .padding(.bottom, NoopMetrics.space6)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+            .allowsHitTesting(false)
+            .onAppear {
+                UIAccessibility.post(notification: .announcement, argument: String(localized: "Saved"))
+            }
     }
 
     // MARK: Rows
@@ -217,12 +248,11 @@ struct ThemeEditorSession: Identifiable {
 struct ThemeFileDocument: FileDocument {
     static var readableContentTypes: [UTType] { [.json] }
 
-    /// What the theme importer offers: JSON, a file iOS types only by its `.json` name, and any other file, which
-    /// the theme check then refuses in words.
+    /// What the theme importer offers: JSON files, by their type or, for a file iOS types only by its name, by the
+    /// `.json` ending.
     static var importTypes: [UTType] {
         var types: [UTType] = [.json]
         if let byName = UTType(filenameExtension: "json"), byName != .json { types.append(byName) }
-        types.append(.data)
         return types
     }
 
@@ -259,19 +289,34 @@ struct ThemeFileDocument: FileDocument {
     }
 }
 
-/// What the theme check found, in plain words: errors stop the step, warnings are listed and the wearer decides.
+/// What the theme check found, in plain words: errors stop the step, warnings are listed and the wearer decides. An
+/// import also shows the theme's name and its preview (`ThemeDraftPreview`) before it is added.
 struct ThemeIssuesSheet: View {
     let title: LocalizedStringKey
     let check: ThemeCheck
     let confirm: LocalizedStringKey
+    /// Whether the theme's name and preview lead the sheet (an import; the editor already shows its preview).
+    var showsPreview = false
     /// Stores the theme; nil when it worked, else what went wrong, shown in this sheet.
     let onConfirm: () -> String?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
     @State private var failure: String?
 
     var body: some View {
         NavigationStack {
             List {
+                if showsPreview, let theme = check.theme {
+                    Section {
+                        LabeledContent {
+                            Text(verbatim: ForgeDesignPrefs.themeName(theme))
+                        } label: {
+                            Text("Name")
+                        }
+                        ThemeDraftPreview(theme: theme.clamped(), dark: previewIsDark(theme))
+                            .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
+                    }
+                }
                 if let failure {
                     Section {
                         issue(Text(verbatim: failure), symbol: "xmark.octagon.fill", tint: StrandPalette.statusCritical)
@@ -296,7 +341,8 @@ struct ThemeIssuesSheet: View {
                 }
             }
             .navigationTitle(Text(title))
-            .navigationBarTitleDisplayMode(.inline)
+            // A large title under the buttons: inline between "Cancel" and "Import" it was cut off.
+            .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(check.canStore ? LocalizedStringKey("Cancel") : LocalizedStringKey("Close")) { dismiss() }
@@ -308,7 +354,16 @@ struct ThemeIssuesSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents(showsPreview && check.theme != nil ? [.large] : [.medium, .large])
+    }
+
+    /// The appearance the preview draws in: the one the theme forces, else the phone's.
+    private func previewIsDark(_ theme: Theme) -> Bool {
+        switch theme.scheme {
+        case .dark: return true
+        case .light: return false
+        case .system: return colorScheme == .dark
+        }
     }
 
     private func issue(_ text: Text, symbol: String, tint: Color) -> some View {

@@ -7771,5 +7771,7 @@
   "The file has parts this app does not know. They are kept but not used.": "Die Datei hat Teile, die diese App nicht kennt. Sie bleiben erhalten, werden aber nicht genutzt.",
   "The theme could not be saved because the app has no folder for themes on this phone.": "Das Design ließ sich nicht sichern, weil die App auf diesem Telefon keinen Ordner für Designs hat.",
   "This theme could not be exported.": "Dieses Design ließ sich nicht exportieren.",
-  "The theme was not saved": "Das Design wurde nicht gesichert"
+  "The theme was not saved": "Das Design wurde nicht gesichert",
+  "This theme switches between light and dark with your phone. You are editing its dark version. If you change a colour or this choice, the theme stays dark.": "Dieses Design wechselt mit deinem Telefon zwischen hell und dunkel. Du bearbeitest seine dunkle Version. Wenn du eine Farbe oder diese Auswahl änderst, bleibt das Design dunkel.",
+  "This theme switches between light and dark with your phone. You are editing its light version. If you change a colour or this choice, the theme stays light.": "Dieses Design wechselt mit deinem Telefon zwischen hell und dunkel. Du bearbeitest seine helle Version. Wenn du eine Farbe oder diese Auswahl änderst, bleibt das Design hell."
 }

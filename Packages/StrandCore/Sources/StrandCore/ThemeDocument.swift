@@ -140,6 +140,49 @@ public enum ThemeDocument {
         return trimmed(base, toFit: "-\(n)")
     }
 
+    /// `name`, or when a theme here is already called that (case and accents ignored) the name with a number after it
+    /// (`Lumen 2`, `Lumen 3`, ...), shortened so it stays within the name limit. An imported theme takes it, so two
+    /// themes in the list never share a name.
+    public static func uniqueName(_ name: String, taken: [String]) -> String {
+        func key(_ s: String) -> String {
+            s.trimmingCharacters(in: .whitespacesAndNewlines)
+                .folding(options: [.diacriticInsensitive, .caseInsensitive, .widthInsensitive], locale: nil)
+        }
+        let used = Set(taken.map(key))
+        let base = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !used.contains(key(base)) { return base }
+        var n = 2
+        while true {
+            let suffix = " \(n)"
+            let room = max(ThemeDocumentRules.nameMax - suffix.unicodeScalars.count, 1)
+            var head = base
+            while head.unicodeScalars.count > room { head.removeLast() }
+            let candidate = head.trimmingCharacters(in: .whitespaces) + suffix
+            if !used.contains(key(candidate)) { return candidate }
+            n += 1
+        }
+    }
+
+    /// `data`, a theme file read by the bounded parser, with its top-level `name` set to `name` (added when absent),
+    /// in the canonical spelling. Nil when `data` is larger than `maxBytes`, too deep, not JSON or not an object.
+    public static func settingName(_ name: String, in data: Data) -> Data? {
+        guard data.count <= maxBytes,
+              let root = try? ThemeJSON.parse(data, maxDepth: ThemeDocumentRules.maxDepth),
+              case let .object(members) = root else { return nil }
+        var replaced = false
+        var out: [(String, ThemeJSON)] = []
+        for (key, value) in members {
+            if key == "name" {
+                if !replaced { out.append(("name", .string(name))) }
+                replaced = true
+            } else {
+                out.append((key, value))
+            }
+        }
+        if !replaced { out.append(("name", .string(name))) }
+        return Data(ThemeJSON.object(out).canonicalText.utf8)
+    }
+
     /// The stable issue codes (SCHEMA.md, "Import check").
     enum Code {
         // Errors

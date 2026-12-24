@@ -390,6 +390,9 @@ extension SettingsPageContent {
         }, selection: $forgeProfileRaw, columns: 3) { raw in
             ProfilePreview(colors: ThemeStore.resolve(raw).previewColors)
         }
+        // The chosen tile is outlined in the chosen theme's accent (the wearer's own for a theme without one), not the
+        // page's fixed colour, resolved from the selection so the ring follows a tap at once.
+        .environment(\.settingsTint, ThemeStore.resolve(forgeProfileRaw).colors.accent?.color ?? StrandPalette.accentChoice.accent)
         .onChangeCompat(of: forgeProfileRaw) { raw in
             // The theme brings its backdrop along (`scene.daySky`); the switch stays the person's after that.
             showDayCycleBackground = ThemeStore.resolve(raw).daySky
@@ -400,9 +403,7 @@ extension SettingsPageContent {
 
     /// Under the colour profiles: the page with every theme, the wearer's own ones, import, export and the editor.
     var themeLibraryLink: some View {
-        NavigationLink {
-            SettingsThemeLibrary()
-        } label: {
+        NavigationLink(value: SettingsSubpage.themeLibrary) {
             SettingsLinkLabel(icon: SettingsIcon("swatchpalette.fill", hue: .cyan), title: Text("Your themes"),
                               info: Text("Make your own theme from any theme, or import and export theme files."))
         }

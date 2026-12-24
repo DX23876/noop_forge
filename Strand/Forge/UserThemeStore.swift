@@ -32,8 +32,8 @@ struct ThemeCheck {
     }
 }
 
-/// The wearer's own themes: kept as theme files in the App Group (`UserThemeFiles`), registered with the theme store
-/// at launch, and saved, duplicated, renamed, imported and deleted here. Bundled themes are never written; editing one
+/// The wearer's own themes: kept as theme files in the App Group, or in Application Support without it
+/// (`UserThemeFiles`), registered with the theme store at launch, and saved, duplicated, renamed, imported and deleted here. Bundled themes are never written; editing one
 /// starts from a copy.
 ///
 /// Analysis migration required: no. Themes change how the app looks, never a stored value.
@@ -161,18 +161,36 @@ final class UserThemeStore: ObservableObject {
             return .failed(String(localized: "This file is too large to be a theme."))
         }
         let known = Self.knownFontFamilies, taken = takenIds()
-        let first = ThemeDocument.validate(data, knownFontFamilies: known, reservedIds: taken)
-        let errors = first.issues.filter { $0.severity == .error }
+        var source = data
+        var validation = ThemeDocument.validate(source, knownFontFamilies: known, reservedIds: taken)
+        let errors = validation.issues.filter { $0.severity == .error }
         let onlyTheId = !errors.isEmpty && errors.allSatisfy { $0.path == "id" }
-        guard first.json == nil, onlyTheId else {
-            return Self.outcome(of: first, source: data, quietUnknownKeys: false)
+        if validation.json == nil, onlyTheId {
+            let name = validation.name.flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "My theme")
+            guard let renamed = ThemeDocument.settingID(newId(for: name), in: source) else {
+                return Self.outcome(of: validation, source: source, quietUnknownKeys: false)
+            }
+            source = renamed
+            validation = ThemeDocument.validate(source, knownFontFamilies: known, reservedIds: taken)
         }
-        let name = first.name.flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "My theme")
-        guard let renamed = ThemeDocument.settingID(newId(for: name), in: data) else {
-            return Self.outcome(of: first, source: data, quietUnknownKeys: false)
+        // A name already in the list takes the next free number, so the two themes can be told apart.
+        if validation.json != nil, let name = validation.name {
+            let unique = ThemeDocument.uniqueName(name, taken: takenNames)
+            if unique != name, let renamed = ThemeDocument.settingName(unique, in: source) {
+                let second = ThemeDocument.validate(renamed, knownFontFamilies: known, reservedIds: taken)
+                if second.json != nil {
+                    source = renamed
+                    validation = second
+                }
+            }
         }
-        let second = ThemeDocument.validate(renamed, knownFontFamilies: known, reservedIds: taken)
-        return Self.outcome(of: second, source: renamed, quietUnknownKeys: false)
+        return Self.outcome(of: validation, source: source, quietUnknownKeys: false)
+    }
+
+    /// The names the theme list shows: every bundled theme's, in the app's language and as its file spells it, and
+    /// every own theme's.
+    private var takenNames: [String] {
+        ThemeCatalog.all.flatMap { [$0.name, ForgeDesignPrefs.themeName($0)] } + themes.map(\.theme.name)
     }
 
     /// A check's issues in words and, when it passed, the checked file with the parts of `source` this app does not

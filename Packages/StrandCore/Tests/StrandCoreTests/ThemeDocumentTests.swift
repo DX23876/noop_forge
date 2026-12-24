@@ -348,6 +348,25 @@ final class ThemeDocumentTests: XCTestCase {
         XCTAssertNil(ThemeDocument.settingID("x", in: Data(repeating: 0x20, count: ThemeDocument.maxBytes + 1)))
     }
 
+    func testATakenNameGetsTheNextFreeNumber() throws {
+        XCTAssertEqual(ThemeDocument.uniqueName("Lumen", taken: ["Salbei"]), "Lumen")
+        XCTAssertEqual(ThemeDocument.uniqueName("Lumen", taken: ["lumen"]), "Lumen 2")
+        XCTAssertEqual(ThemeDocument.uniqueName("Lumen", taken: ["Lumen", "Lumen 2"]), "Lumen 3")
+        XCTAssertEqual(ThemeDocument.uniqueName("Café", taken: ["cafe"]), "Café 2")
+        let long = String(repeating: "a", count: 40)
+        let numbered = ThemeDocument.uniqueName(long, taken: [long])
+        XCTAssertEqual(numbered.count, 40)
+        XCTAssertTrue(numbered.hasSuffix(" 2"))
+
+        var theme = try lumen()
+        let renamed = try XCTUnwrap(ThemeDocument.settingName("Lumen 2", in: try JSONSerialization.data(withJSONObject: theme)))
+        XCTAssertEqual(validate(renamed).name, "Lumen 2")
+        theme.removeValue(forKey: "name")
+        let added = try XCTUnwrap(ThemeDocument.settingName("Fresh", in: try JSONSerialization.data(withJSONObject: theme)))
+        XCTAssertEqual(validate(added).name, "Fresh")
+        XCTAssertNil(ThemeDocument.settingName("x", in: Data("[1]".utf8)))
+    }
+
     func testUnknownKeysAreCarriedIntoTheCheckedFileAndStillPass() throws {
         var theme = try lumen()
         theme["future"] = ["level": 2]

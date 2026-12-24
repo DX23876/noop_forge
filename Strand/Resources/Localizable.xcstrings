@@ -976553,6 +976553,122 @@
         }
       }
     },
+    "This theme switches between light and dark with your phone. You are editing its dark version. If you change a colour or this choice, the theme stays dark." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Design wechselt mit deinem Telefon zwischen hell und dunkel. Du bearbeitest seine dunkle Version. Wenn du eine Farbe oder diese Auswahl änderst, bleibt das Design dunkel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este tema cambia entre claro y oscuro con tu teléfono. Estás editando su versión oscura. Si cambias un color o esta opción, el tema se queda oscuro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce thème passe du clair au sombre avec ton téléphone. Tu modifies sa version sombre. Si tu changes une couleur ou ce choix, le thème reste sombre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo tema passa da chiaro a scuro insieme al telefono. Stai modificando la sua versione scura. Se cambi un colore o questa scelta, il tema resta scuro."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten motyw przełącza się między jasnym a ciemnym razem z telefonem. Edytujesz jego ciemną wersję. Jeśli zmienisz kolor lub ten wybór, motyw pozostanie ciemny."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este tema alterna entre claro e escuro com o telemóvel. Estás a editar a versão escura. Se mudares uma cor ou esta escolha, o tema fica escuro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта тема переключается между светлой и тёмной вместе с телефоном. Вы редактируете её тёмную версию. Если изменить цвет или этот выбор, тема останется тёмной."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此主题会随手机在浅色和深色之间切换。你正在编辑它的深色版本。如果你更改颜色或此选项，主题将保持深色。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此主題會隨手機在淺色和深色之間切換。你正在編輯它的深色版本。如果你更改顏色或此選項，主題將保持深色。"
+          }
+        }
+      }
+    },
+    "This theme switches between light and dark with your phone. You are editing its light version. If you change a colour or this choice, the theme stays light." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Design wechselt mit deinem Telefon zwischen hell und dunkel. Du bearbeitest seine helle Version. Wenn du eine Farbe oder diese Auswahl änderst, bleibt das Design hell."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este tema cambia entre claro y oscuro con tu teléfono. Estás editando su versión clara. Si cambias un color o esta opción, el tema se queda claro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce thème passe du clair au sombre avec ton téléphone. Tu modifies sa version claire. Si tu changes une couleur ou ce choix, le thème reste clair."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo tema passa da chiaro a scuro insieme al telefono. Stai modificando la sua versione chiara. Se cambi un colore o questa scelta, il tema resta chiaro."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten motyw przełącza się między jasnym a ciemnym razem z telefonem. Edytujesz jego jasną wersję. Jeśli zmienisz kolor lub ten wybór, motyw pozostanie jasny."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este tema alterna entre claro e escuro com o telemóvel. Estás a editar a versão clara. Se mudares uma cor ou esta escolha, o tema fica claro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта тема переключается между светлой и тёмной вместе с телефоном. Вы редактируете её светлую версию. Если изменить цвет или этот выбор, тема останется светлой."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此主题会随手机在浅色和深色之间切换。你正在编辑它的浅色版本。如果你更改颜色或此选项，主题将保持浅色。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此主題會隨手機在淺色和深色之間切換。你正在編輯它的淺色版本。如果你更改顏色或此選項，主題將保持淺色。"
+          }
+        }
+      }
+    },
     "This theme was made for another version of the app." : {
       "localizations" : {
         "en" : {

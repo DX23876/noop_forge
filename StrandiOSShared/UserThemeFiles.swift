@@ -8,14 +8,22 @@ import StrandDesign
 ///
 /// Analysis migration required: no. Themes change how the app looks, never a stored value.
 enum UserThemeFiles {
-    /// The folder the theme files live in, created on first use; nil without the App Group.
+    /// The folder the theme files live in, created on first use: in the App Group, else (an install re-signed
+    /// without the group) in the app's own Application Support, as the imported fonts do (`UserFontStore.directory`).
+    /// The widget extension has no fallback: without the group it cannot see the app's files and keeps the bundled
+    /// themes, with no error.
     static var folder: URL? {
-        guard let container = FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: WatchScoreSnapshot.appGroupId) else { return nil }
-        let url = container.appendingPathComponent("Themes", isDirectory: true)
-        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        let fm = FileManager.default
+        let root = fm.containerURL(forSecurityApplicationGroupIdentifier: WatchScoreSnapshot.appGroupId)
+            ?? (isExtension ? nil : fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first)
+        guard let root else { return nil }
+        let url = root.appendingPathComponent("Themes", isDirectory: true)
+        try? fm.createDirectory(at: url, withIntermediateDirectories: true)
         return url
     }
+
+    /// Whether this code runs in an app extension (the widgets), whose own folders the app never writes to.
+    private static var isExtension: Bool { Bundle.main.bundleURL.pathExtension == "appex" }
 
     /// The file of the theme `id`.
     static func fileURL(id: String) -> URL? {
