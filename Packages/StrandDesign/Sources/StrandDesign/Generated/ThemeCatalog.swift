@@ -351,7 +351,8 @@ public enum ThemeCatalog {
         pageGlow: ThemePageGlow(color: .init(light: "#0F6E96", dark: "#0F6E96"), height: 0.55, opacity: 0.42, tabs: ThemePageGlowTabs(sleep: .init(light: "#2F4AA8", dark: "#2F4AA8"))),
         tabBar: ThemeTabBar(fillOpacity: 0.94, strokeOpacity: 0.08, contentFade: 56, tint: .accent),
         scriptFallbacks: ["cyrillic": "Onest"],
-        typography: ThemeTypography(headerTitleScale: 1.35, unitScale: 0.5, unitWeight: .light, unitTone: .secondary, figureWeightStep: 0))
+        typography: ThemeTypography(headerTitleScale: 1.35, unitScale: 0.5, unitWeight: .light, unitTone: .secondary, figureWeightStep: 0),
+        widgetSet: "lumen")
 }
 
 /// The ranges an imported theme's numbers are clamped to.

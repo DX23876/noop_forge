@@ -847,13 +847,17 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
     public let scriptFallbacks: [String: String]?
     /// Figure weights, a figure's unit and the header title's size; nil is `ThemeTypography.standard`.
     public let typography: ThemeTypography?
+    /// The extra set of Today widgets this theme offers while it is chosen (`widgetSet`, "lumen"); nil for none.
+    /// Widgets of a set stay in the stored layout under any other theme and return with one that offers it.
+    public let widgetSet: String?
 
     public init(id: String, name: String, scheme: ThemeScheme, colors: ThemeColors, fonts: ThemeFontSet,
                 radii: ThemeRadii, spacing: ThemeSpacing, card: ThemeCardStyle, ring: ThemeRingStyle,
                 washes: ThemeWashes? = nil, scene: ThemeScene? = nil, chrome: ThemeChrome? = nil,
                 palette: ThemePalette? = nil, controls: ThemeControls? = nil, sectionLabel: ThemeSectionLabel? = nil,
                 pageGlow: ThemePageGlow? = nil, tabBar: ThemeTabBar? = nil, scriptFallbacks: [String: String]? = nil,
-                typography: ThemeTypography? = nil) {
+                typography: ThemeTypography? = nil, widgetSet: String? = nil) {
+        self.widgetSet = widgetSet
         self.typography = typography
         self.scriptFallbacks = scriptFallbacks
         self.pageGlow = pageGlow
@@ -951,7 +955,7 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
                                   role: $0.role, tone: $0.tone)
             },
             pageGlow: pageGlow?.clamped(), tabBar: tabBar?.clamped(), scriptFallbacks: scriptFallbacks,
-            typography: typography?.clamped())
+            typography: typography?.clamped(), widgetSet: widgetSet)
     }
 
     /// The family this theme draws `script` in when a role's own family lacks it; nil when it names none.

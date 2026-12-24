@@ -185,7 +185,6 @@
       "German wording corrected across both catalogues",
       "Health Connect permissions",
       "Italian WHOOP exports",
-      "Liquid clocks stand down when still, a short last sleep stretch is kept",
       "Mac menu-bar redraws",
       "Maximum heart rate resolver",
       "MuscleMap body geometry",
@@ -205,8 +204,7 @@
       "The WHOOP MG ECG reading flow, ported from release v0.10.0. Copyright (c) 2026 OpenStrap.",
       "Trends report on the phone",
       "Used for the Exercise Library's muscle picker. melihcolpan / repository contributors, MIT licence.",
-      "Used for the Strength screen's muscle load map. Copyright (c) 2022 ELABBASSI Hicham, MIT licence.",
-      "Weekly sets per muscle (idea), recent naps for the coach"
+      "Used for the Strength screen's muscle load map. Copyright (c) 2022 ELABBASSI Hicham, MIT licence."
     ],
     "Packages/StrandCore/Sources/StrandCore/Backfiller.swift": [
       "Backfill: #1007 \\(…)/\\(…) sampled frame(s) all-zero (empty payload) - hex dump skipped",

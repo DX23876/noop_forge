@@ -75,6 +75,21 @@ extension CoreCall {
             // The Sleep head's verdict against the need (`SleepNeedGap`).
             return CoreRead.json(CoreForgeDisplay.needGap(asleepMin: (args["asleepMin"] as? NSNumber)?.doubleValue ?? 0,
                                                           needMin: (args["needMin"] as? NSNumber)?.doubleValue ?? 0))
+        case "forge.lumenTileFacts":
+            // The Lumen set's steps and weight tiles (`LumenTileFacts`), over the histories the measure tiles read.
+            func numbers(_ k: String) -> [Double] { ((args[k] as? [NSNumber]) ?? []).map(\.doubleValue) }
+            func days(_ k: String) -> [String] { args[k] as? [String] ?? [] }
+            struct Facts: Encodable { let todaySteps: Double?, usualSteps: Double?, weightChange: Double? }
+            let steps = LumenTileFacts.steps(days: days("stepsDays"), values: numbers("stepsValues"), today: string("today"))
+            return CoreRead.json(Facts(todaySteps: steps.today, usualSteps: steps.usual,
+                                       weightChange: LumenTileFacts.weightChange(
+                                           days: days("weightDays"), values: numbers("weightValues"),
+                                           monthAgo: string("monthAgo"), floor: string("floor"))))
+        case "read.hrBuckets":
+            // Heart-rate means over `bucket` seconds across every strap (`StoreReader.hrBuckets`), for a span finer
+            // than `CoreRead.heartRate`'s five minutes (the Lumen heart card's last half hour at 30 s).
+            let rows = await reader.hrBuckets(from: int("from", 0), to: int("to", 0), bucketSeconds: max(1, int("bucket", 300)))
+            return CoreRead.json(rows.map { CoreRead.HeartPoint(ts: $0.ts, bpm: $0.bpm) })
         case "forge.usualBand":
             // A nightly vital on its usual band, for the heart page's "Against your usual" rows. A missing night in
             // the history arrives as null.

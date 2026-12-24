@@ -17,7 +17,7 @@ enum ThemeDocumentRules {
     static let orderRange = -1000000...1000000
     static let contrastFloor = 4.5
 
-    static let topKeys: [String] = ["card", "chrome", "colors", "controls", "fonts", "id", "name", "order", "pageGlow", "palette", "radii", "ring", "scene", "schema", "scheme", "scriptFallbacks", "sectionLabel", "spacing", "tabBar", "typography", "washes"]
+    static let topKeys: [String] = ["card", "chrome", "colors", "controls", "fonts", "id", "name", "order", "pageGlow", "palette", "radii", "ring", "scene", "schema", "scheme", "scriptFallbacks", "sectionLabel", "spacing", "tabBar", "typography", "washes", "widgetSet"]
     static let requiredTopKeys: Set<String> = ["card", "colors", "fonts", "id", "name", "radii", "ring", "scheme", "spacing"]
     static let schemes: [String] = ["light", "dark", "system"]
     static let chromeColors: [String] = ["canvas", "surface", "surfaceTop", "surfaceBottom", "inset", "border", "borderHighlight", "divider"]
@@ -58,6 +58,7 @@ enum ThemeDocumentRules {
     static let glowTabs: [String] = ["today", "training", "sleep", "health", "nutrition"]
     static let glowKeys: [String] = ["color", "height", "opacity", "tabs"]
     static let tabTints: [String] = ["accent", "areas"]
+    static let widgetSets: [String] = ["lumen"]
     static let tabBarDefaults: [(String, ThemeJSON)] = [("fillOpacity", .null), ("strokeOpacity", .null), ("contentFade", .number(0)), ("tint", .string("accent"))]
     static let typographyDefaults: [(String, ThemeJSON)] = [("headerTitleScale", .number(1)), ("unitScale", .null), ("unitWeight", .null), ("unitTone", .null), ("figureWeightStep", .number(1))]
     static let limits: [String: ClosedRange<Double>] = ["radius": 0...32, "spacing": 0...40, "tracking": -2...4, "borderWidth": 0...4, "opacity": 0...1, "ringThickness": 0.5...2, "glowHeight": 0.1...1, "contentFade": 0...160, "titleScale": 1...2, "unitScale": 0.3...1]

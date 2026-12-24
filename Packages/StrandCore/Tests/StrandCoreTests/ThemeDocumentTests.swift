@@ -135,6 +135,8 @@ final class ThemeDocumentTests: XCTestCase {
         try check({ t in var c = t["card"] as! [String: Any]; c["shadow"] = 1; t["card"] = c }, "wrongType", "card.shadow")
         try check({ $0["order"] = 6.5 }, "wrongType", "order")
         try check({ $0["scheme"] = "neon" }, "unknownValue", "scheme")
+        try check({ $0["widgetSet"] = "aurora" }, "unknownValue", "widgetSet")
+        try check({ $0["widgetSet"] = 3 }, "wrongType", "widgetSet")
         try check({ t in var r = t["ring"] as! [String: Any]; r["cap"] = "square"; t["ring"] = r }, "unknownValue", "ring.cap")
         try check({ t in var c = t["colors"] as! [String: Any]; c["surface"] = "#12345"; t["colors"] = c }, "badHex", "colors.surface")
         try check({ t in var c = t["colors"] as! [String: Any]; c["rest"] = ["light": "#FFFFFF", "dark": "red"]; t["colors"] = c },

@@ -96,14 +96,7 @@ internal fun TodayTonightForge(viewModel: AppViewModel, onOpen: () -> Unit, comp
     }
     ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
         WidgetHead(stringResource(R.string.forge_w_tonight), Icons.Rounded.Bedtime, colors.rest)
-        val minutes = ((bed.toEpochSecond() - now) / 60).toInt()
-        // In the evening how long until bed, past it that it is time; earlier in the day the sleep the time makes room for.
-        val bedLine = when {
-            minutes <= 0 -> stringResource(R.string.forge_tn_now)
-            minutes < 60 -> stringResource(R.string.forge_tn_in_min, minutes)
-            minutes <= 4 * 60 -> stringResource(R.string.forge_tn_in_h, TodayTimeline.hoursMinutes(minutes.toDouble()))
-            else -> StudioText.t("for %@ h of sleep", TodayTimeline.hoursMinutes(need.toDouble()))
-        }
+        val bedLine = tonightBedLine(bed.toEpochSecond(), now, need)
         Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
             TonightHalf(StudioText.t("Bedtime"), bed.format(clock), bedLine, Modifier.weight(1f))
             Box(Modifier.padding(horizontal = 16.dp).width(1.dp).fillMaxHeight().background(colors.divider))
@@ -114,6 +107,22 @@ internal fun TodayTonightForge(viewModel: AppViewModel, onOpen: () -> Unit, comp
                 else -> TonightHalf(StudioText.t("Alarm"), StudioText.t("Off"), StudioText.t("Set an alarm"), Modifier.weight(1f))
             }
         }
+    }
+}
+
+/**
+ * The Tonight card's line under the bedtime, also the Lumen bedtime tile's within four hours of bed: in the evening how
+ * long until bed, past it that it is time; earlier in the day the sleep the time makes room for. [bed] and [now] in
+ * unix seconds, [need] in minutes.
+ */
+@Composable
+internal fun tonightBedLine(bed: Long, now: Long, need: Int): String {
+    val minutes = ((bed - now) / 60).toInt()
+    return when {
+        minutes <= 0 -> stringResource(R.string.forge_tn_now)
+        minutes < 60 -> stringResource(R.string.forge_tn_in_min, minutes)
+        minutes <= 4 * 60 -> stringResource(R.string.forge_tn_in_h, TodayTimeline.hoursMinutes(minutes.toDouble()))
+        else -> StudioText.t("for %@ h of sleep", TodayTimeline.hoursMinutes(need.toDouble()))
     }
 }
 
@@ -233,6 +242,17 @@ internal fun TodayStrapTile(viewModel: AppViewModel, onOpen: () -> Unit, dense: 
 private data class NextDay(val day: LocalDate, val routine: com.noop.core.CoreTraining.Routine?)
 
 /**
+ * The routine the plan holds for [day]: the week plan's own pick, else the first routine set for that weekday. The
+ * one reading the next-session card and the Lumen workout tile and session card share.
+ */
+internal fun plannedRoutine(s: com.noop.core.CoreTraining.Snapshot, day: LocalDate): com.noop.core.CoreTraining.Routine? {
+    val byId = s.routines.associateBy { it.id }
+    val ids = s.week.lastOrNull { it.day == day.toString() }?.routineIds
+        ?: s.routines.filter { day.dayOfWeek.value in it.weekdays }.map { it.id }
+    return ids.firstNotNullOfOrNull { byId[it] }
+}
+
+/**
  * Fork (DX23876), Forge parity 2026-11: Today's "Next session" card, as iOS's `ForgeNextSessionWidget`: the next
  * planned routine of the coming seven days with its first exercises, Start when it is today, and a dot per day where
  * one is planned. Days of this training week come from the core's schedule (which knows a moved day); later days from
@@ -251,12 +271,9 @@ internal fun TodayNextSessionForge(onOpenTraining: () -> Unit) {
         withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val s = com.noop.core.CoreTraining.snapshot(days = 14) ?: return@withContext emptyList<NextDay>() to emptyMap()
-            val byId = s.routines.associateBy { it.id }
-            val planned = s.week.associate { it.day to it.routineIds }
             val week = (0L until 7L).map { offset ->
                 val day = today.plusDays(offset)
-                val ids = planned[day.toString()] ?: s.routines.filter { day.dayOfWeek.value in it.weekdays }.map { it.id }
-                NextDay(day, ids.firstNotNullOfOrNull { byId[it] })
+                NextDay(day, plannedRoutine(s, day))
             }
             week to s.exercises.associate { it.id to it.title }
         }

@@ -182,6 +182,16 @@ class ThemeFilesTest(unittest.TestCase):
         del raw["scriptFallbacks"]
         self.assertIsNone(g.normalise(raw)["scriptFallbacks"])
 
+    def test_only_lumen_offers_a_widget_set_and_only_a_known_one(self):
+        self.assertEqual(self.by_id["lumen"]["widgetSet"], "lumen")
+        for tid in ("colorful", "stone", "slate", "sage", "ember"):
+            self.assertIsNone(self.by_id[tid]["widgetSet"], tid)
+        for bad in ("aurora", 3, True, ""):
+            raw = _raw("lumen")
+            raw["widgetSet"] = bad
+            with self.assertRaises(g.ThemeError, msg=repr(bad)):
+                g.normalise(raw)
+
     def test_the_older_themes_keep_their_rings_and_washes(self):
         for tid in ("colorful", "stone", "slate", "sage", "ember"):
             t = self.by_id[tid]

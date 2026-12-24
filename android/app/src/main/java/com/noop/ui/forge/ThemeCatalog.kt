@@ -397,6 +397,7 @@ object ThemeCatalog {
         tabBar = ThemeTabBar(fillOpacity = 0.94f, strokeOpacity = 0.08f, contentFade = 56f, tint = ThemeTabTint.ACCENT),
         scriptFallbacks = mapOf("cyrillic" to FAMILY_ONEST),
         typography = ThemeTypography(headerTitleScale = 1.35f, unitScale = 0.5f, unitWeight = "light", unitTone = "secondary", figureWeightStep = 0),
+        widgetSet = "lumen",
         dataColorsAreDefault = false,
     )
 

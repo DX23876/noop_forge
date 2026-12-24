@@ -46,6 +46,8 @@ enum CoreEnergyDetail {
         /// A finished day's likely range (`EnergyRange.likely`), narrowed once the scale corrects the strap.
         var likelyLow: Double?, likelyHigh: Double?
         var likelyByScale: Bool = false
+        /// The share of the day so far that was measured (`EnergyCoverage.overall`, 0 to 1), for the Lumen energy card.
+        var coverageOverall: Double?
     }
     struct Point: Encodable { var start: Double, duration: Double, kcalPerMinute: Double }
     struct Band: Encodable { var start: Double, end: Double, sport: String }
@@ -119,6 +121,7 @@ enum CoreEnergyDetail {
         out.likelyLow = likely?.low
         out.likelyHigh = likely?.high
         out.likelyByScale = likely?.narrowedByScale ?? false
+        out.coverageOverall = s.coverage.overall
         return out
     }
 

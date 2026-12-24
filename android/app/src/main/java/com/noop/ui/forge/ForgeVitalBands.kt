@@ -47,15 +47,27 @@ import kotlin.math.roundToLong
 /** The vitals the heart page bands, in the order the Health tab shows them (iOS `Snapshot.bandedKeys`). */
 private val BANDED_KEYS = listOf("hrv", "rhr", "spo2", "resp", "skin")
 
+/**
+ * The banded vitals judged against the wearer's own band, as (in range, of): the one count the headline below and the
+ * Lumen set's vitals row read. Null while nothing is judged against a personal band (iOS `Snapshot.headline`).
+ */
+internal fun vitalPersonalCount(vitals: List<Vital>): Pair<Int, Int>? {
+    val personal = vitals.filter {
+        it.key in BANDED_KEYS && it.value != null && it.banding.band != VitalBands.Band.NO_DATA &&
+            it.banding.basis == VitalBands.Basis.PERSONAL
+    }
+    return if (personal.isEmpty()) null else personal.count { it.banding.band == VitalBands.Band.IN_RANGE } to personal.size
+}
+
 /** The Health tab and the heart page use the same headline and exclude population comparisons from the count. */
 @Composable
 internal fun vitalRangeHeadline(vitals: List<Vital>): String {
     val scored = vitals.filter { it.key in BANDED_KEYS && it.value != null && it.banding.band != VitalBands.Band.NO_DATA }
-    val personal = scored.filter { it.banding.basis == VitalBands.Basis.PERSONAL }
+    val counted = vitalPersonalCount(vitals)
     return when {
         scored.isEmpty() -> stringResource(R.string.forge_health_no_readings)
-        personal.isEmpty() -> stringResource(R.string.forge_vb_no_usual)
-        else -> stringResource(R.string.forge_vb_counted, personal.count { it.banding.band == VitalBands.Band.IN_RANGE }, personal.size)
+        counted == null -> stringResource(R.string.forge_vb_no_usual)
+        else -> stringResource(R.string.forge_vb_counted, counted.first, counted.second)
     }
 }
 

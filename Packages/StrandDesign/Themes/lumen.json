@@ -221,5 +221,6 @@
   },
   "scriptFallbacks": {
     "cyrillic": "Onest"
-  }
+  },
+  "widgetSet": "lumen"
 }

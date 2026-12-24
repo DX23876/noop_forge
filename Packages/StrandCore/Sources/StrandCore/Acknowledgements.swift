@@ -94,7 +94,7 @@ public enum Acknowledgements {
         Contributor(handle: "@ayiskakov", work: "Offload data-loss fixes, Bluetooth power-off teardown, deep-sleep onset hold, delete versus re-score, trained sleep-stage model (Lab)"),
         Contributor(handle: "@kavemang", work: "Sleep marks through Shortcuts, DST tests, gravity witness, workout edits shown before the rescore"),
         Contributor(handle: "@Iskrata", work: "Absolute skin temperature on import, beat-to-beat intervals and nightly vitals in Apple Health"),
-        Contributor(handle: "@gdorgian", work: "Liquid clocks stand down when still, a short last sleep stretch is kept"),
+        Contributor(handle: "@gdorgian", work: "Liquid clocks stand down when still, a short last sleep stretch is kept, the Lumen theme's look and Today cards"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "@mohamedchnafy-ds", work: "Weekly sets per muscle (idea), recent naps for the coach"),
         Contributor(handle: "@JohanStefanes", work: "5/MG one-shot buzz without RUN_ALARM"),
         Contributor(handle: "@christophersarmiento", work: "Strap model stamped only after a scan accepts it"),

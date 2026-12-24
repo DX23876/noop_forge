@@ -32,6 +32,7 @@ instead, more leniently (see Import check).
 | `sectionLabel` | object, optional | A section's title: `uppercase`, `tracking`, `style`, `role`, `tone`, each optional (see below). |
 | `typography` | object, optional | Figure weights, a figure's unit and the header title's size (see Typography). |
 | `scriptFallbacks` | object, optional | A bundled family per script, drawn when the app language needs a script a role's family lacks (see Script fallback). |
+| `widgetSet` | string, optional | An extra set of Today widgets the theme offers while it is chosen (see Widget set). |
 
 ## Scene and chrome
 
@@ -184,6 +185,16 @@ system face and an installed family keep their own. The app language is, on iOS,
 (`Bundle.main.preferredLocalizations.first`, else `Locale.preferredLanguages.first`), read again after a locale
 change; on Android the app's current locale (`Locale.getDefault()`, which `AppLanguagePrefs` sets), with the type
 cached per theme and language.
+
+## Widget set
+
+`widgetSet` names one extra set of Today widgets: `lumen` is the only value (`WIDGET_SETS` in the generator, written
+into `ThemeDocumentRules.widgetSets`; `gen_themes.py` and `ThemeDocument` refuse any other). Lumen writes `"lumen"`;
+the other themes leave the key out. While a theme that names a set is chosen, Today's add sheet offers that set's
+widgets in their own section (iOS `StrandiOS/Forge/Lumen/`). Under a theme without it, placed widgets of the set are
+not drawn and edit mode does not show them, but they stay in the stored layout and return with a theme that names the
+set. A copy of a theme and an imported file keep the key like any other optional key (`Theme.widgetSet`, Android
+`Theme.widgetSet`). It is not a look: the editor's appearance groups never drop it.
 
 ## Defaults
 

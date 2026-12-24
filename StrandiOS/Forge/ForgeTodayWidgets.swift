@@ -63,6 +63,9 @@ struct ForgeTodayWidget: Codable, Hashable, Identifiable {
         case dayHeart
         /// Seven nights as bars against the usual (owner, 2026-12-23).
         case sleepWeek
+        /// One piece of the Lumen theme's own set (`LumenPiece`, named by `key`), offered and drawn only while the
+        /// chosen theme declares that set (`Theme.widgetSet`). Kept in the stored layout under any other theme.
+        case lumen
     }
 
     var id = UUID()
@@ -104,6 +107,7 @@ struct ForgeTodayWidget: Codable, Hashable, Identifiable {
 
     var isWide: Bool {
         switch kind {
+        case .lumen: return LumenPiece(rawValue: key ?? "")?.isTile != true
         case .measure: return isWholeRowMeasure || wide == true
         case .water, .breathe, .strap: return false
         case .liveHeart, .ageless: return wide == true
@@ -140,6 +144,8 @@ struct ForgeTodayWidget: Codable, Hashable, Identifiable {
     var resizable: Bool {
         if isWholeRowMeasure { return false }
         switch kind {
+        // Each piece has the one size the set draws it at.
+        case .lumen: return false
         case .measure, .water, .breathe, .strap, .liveHeart, .ageless: return true
         default: return Self.shrinkableCards.contains(kind)
         }
@@ -187,11 +193,25 @@ final class ForgeTodayWidgetStore: ObservableObject {
     /// Set once the cycle card, fixed on Today until 2026-11-08, became a widget for those who saw it.
     private static let cycleSeededKey = "forge.today.cycleWidgetSeeded"
 
+    /// The whole list, every kind this build knows and the entries it does not, in their order. `key` holds the
+    /// same list with only the kinds every released build decodes (`Kind.olderBuildsDecode`).
+    static let fullKey = "forge.today.widgets.full"
+
     @Published private(set) var widgets: [ForgeTodayWidget] = []
+    /// The whole list as it was last read or written, raw, so an entry this build cannot read (a newer build's kind)
+    /// is carried through every save.
+    private var stored: [Any] = []
 
     init() {
-        if let data = UserDefaults.standard.data(forKey: Self.key),
-           let list = try? JSONDecoder().decode([ForgeTodayWidget].self, from: data) {
+        let d = UserDefaults.standard
+        let shared = Self.entries(d.data(forKey: Self.key)), full = Self.entries(d.data(forKey: Self.fullKey))
+        if let base = shared ?? full {
+            // The shared list is the truth for every widget an older build can hold, so an edit made in one of them
+            // stands; the whole list says where the others were.
+            stored = full.map {
+                LayoutMerge.restore(base: base, full: $0, id: Self.entryID, hidden: { !Self.olderBuildsRead($0) })
+            } ?? base
+            let list = stored.compactMap(Self.widget)
             // One age heads anything (Q32): a saved fitness or body age tile becomes the AgeLess card.
             widgets = list.map { w in
                 guard w.kind == .measure, let key = w.key, TileMeasures.retiredAgeKeys.contains(key) else { return w }
@@ -206,7 +226,6 @@ final class ForgeTodayWidgetStore: ObservableObject {
             save()
         }
         // The cycle card stood fixed on Today; whoever saw it keeps it, now as a widget they can remove.
-        let d = UserDefaults.standard
         if !d.bool(forKey: Self.cycleSeededKey) {
             d.set(true, forKey: Self.cycleSeededKey)
             if d.bool(forKey: AppModel.cycleAwarenessKey),
@@ -228,8 +247,31 @@ final class ForgeTodayWidgetStore: ObservableObject {
     }
 
     private func save() {
-        if let data = try? JSONEncoder().encode(widgets) { UserDefaults.standard.set(data, forKey: Self.key) }
+        let d = UserDefaults.standard
+        guard let shared = try? JSONEncoder().encode(widgets.filter(\.kind.olderBuildsDecode)),
+              let mine = Self.entries(try? JSONEncoder().encode(widgets)) else { return }
+        // Entries this build cannot read stay, each after the nearest widget before it that is still there.
+        stored = LayoutMerge.restore(base: mine, full: stored, id: Self.entryID, hidden: { Self.widget($0) == nil })
+        d.set(shared, forKey: Self.key)
+        if let data = try? JSONSerialization.data(withJSONObject: stored) { d.set(data, forKey: Self.fullKey) }
     }
+
+    /// The stored list's entries one by one, so one entry this build cannot read never costs the others.
+    private static func entries(_ data: Data?) -> [Any]? {
+        guard let data else { return nil }
+        return (try? JSONSerialization.jsonObject(with: data)) as? [Any]
+    }
+
+    private static func entryID(_ entry: Any) -> String {
+        (entry as? [String: Any])?["id"] as? String ?? String(describing: entry)
+    }
+
+    private static func widget(_ entry: Any) -> ForgeTodayWidget? {
+        guard let data = try? JSONSerialization.data(withJSONObject: entry) else { return nil }
+        return try? JSONDecoder().decode(ForgeTodayWidget.self, from: data)
+    }
+
+    private static func olderBuildsRead(_ entry: Any) -> Bool { widget(entry)?.kind.olderBuildsDecode == true }
 
     func add(_ w: ForgeTodayWidget) { widgets.append(w); save() }
     /// The onboarding's proposal, kept by the wearer, in place of whatever was placed before (round 7).
@@ -265,10 +307,10 @@ final class ForgeTodayWidgetStore: ObservableObject {
     }
 
     /// Moves `id` one place up or down the list.
-    func shift(_ id: UUID, by delta: Int) {
-        guard let from = widgets.firstIndex(where: { $0.id == id }) else { return }
-        let to = from + delta
-        guard widgets.indices.contains(to) else { return }
+    func shift(_ id: UUID, by delta: Int, among shown: [UUID]) {
+        guard let at = shown.firstIndex(of: id), shown.indices.contains(at + delta),
+              let from = widgets.firstIndex(where: { $0.id == id }),
+              let to = widgets.firstIndex(where: { $0.id == shown[at + delta] }) else { return }
         widgets.swapAt(from, to)
         save()
     }
@@ -390,19 +432,30 @@ struct ForgeTodayWidgetArea: View {
 
     /// The placed widgets on show: AgeLess only while AgeLess is switched on, the cycle only for those it is
     /// for while tracking is on, the strap's battery only while a strap is the active device, so a widget
-    /// with nothing to draw never holds an empty row.
+    /// with nothing to draw never holds an empty row. A piece of a theme's own set shows only while the chosen
+    /// theme declares that set (`LumenSet.isOffered`); under another theme it stays in the stored layout, out of
+    /// sight in the editor too, and returns with the theme.
     private var shown: [ForgeTodayWidget] {
         let cycle = cycleEnabled && ForgeCycleAudience.applies(sex: profile.sex, bodyFormulaSex: profile.bodyFormulaSex)
         let watch = repo.activeDeviceIsAppleWatch
+        let lumen = LumenSet.isOffered
         return store.widgets.filter {
             ($0.kind != .ageless || healthspanEnabled) && ($0.kind != .cycle || cycle) && ($0.kind != .strap || !watch)
+                && ($0.kind != .lumen || (lumen && LumenPiece.shows($0.key, cycle: cycle)))
         }
     }
 
     /// Columns a tile takes in a row: two for a medium tile (the whole row when there are only two).
     private func span(_ w: ForgeTodayWidget) -> Int { w.size == .medium ? min(2, columns) : 1 }
 
-    /// Tiles fill a row of two or three columns, a medium tile taking two; a wide widget takes its own row.
+    /// A tile of the theme's own set is a pill with a figure beside its icon: two to a row whatever the column
+    /// choice, since a third of the width cuts the figure off.
+    private func isSetTile(_ w: ForgeTodayWidget) -> Bool { w.kind == .lumen && !w.isWide }
+
+    private func rowColumns(_ w: ForgeTodayWidget) -> Int { isSetTile(w) ? 2 : columns }
+
+    /// Tiles fill a row of two or three columns, a medium tile taking two; a wide widget takes its own row, and
+    /// the set's pills keep to rows of their own.
     private var rows: [[ForgeTodayWidget]] {
         var out: [[ForgeTodayWidget]] = []
         var pending: [ForgeTodayWidget] = []
@@ -412,11 +465,13 @@ struct ForgeTodayWidgetArea: View {
                 if !pending.isEmpty { out.append(pending); pending = []; used = 0 }
                 out.append([w])
             } else {
-                let n = span(w)
-                if used + n > columns, !pending.isEmpty { out.append(pending); pending = []; used = 0 }
+                let n = span(w), capacity = rowColumns(w)
+                if let first = pending.first, isSetTile(first) != isSetTile(w) || used + n > capacity {
+                    out.append(pending); pending = []; used = 0
+                }
                 pending.append(w)
                 used += n
-                if used >= columns { out.append(pending); pending = []; used = 0 }
+                if used >= capacity { out.append(pending); pending = []; used = 0 }
             }
         }
         if !pending.isEmpty { out.append(pending) }
@@ -428,8 +483,9 @@ struct ForgeTodayWidgetArea: View {
     private func width(_ w: ForgeTodayWidget, in row: [ForgeTodayWidget]) -> CGFloat? {
         guard areaWidth > 0, !w.isWide else { return nil }
         let units = row.reduce(0) { $0 + span($1) }
-        if units >= columns || editing {
-            let column = (areaWidth - Self.gap * CGFloat(columns - 1)) / CGFloat(columns)
+        let capacity = rowColumns(w)
+        if units >= capacity || editing {
+            let column = (areaWidth - Self.gap * CGFloat(capacity - 1)) / CGFloat(capacity)
             return (column * CGFloat(span(w)) + Self.gap * CGFloat(span(w) - 1)).rounded(.down)
         }
         let free = areaWidth - Self.gap * CGFloat(row.count - 1)
@@ -577,8 +633,8 @@ struct ForgeTodayWidgetArea: View {
                 }
                 .onDrop(of: [.text], delegate: ForgeWidgetDropDelegate(target: w.id, dragged: $dragged, store: store))
                 // Dragging is not the only way: VoiceOver and Switch Control move a widget by action.
-                .accessibilityAction(named: Text("Move earlier")) { store.shift(w.id, by: -1) }
-                .accessibilityAction(named: Text("Move later")) { store.shift(w.id, by: 1) }
+                .accessibilityAction(named: Text("Move earlier")) { store.shift(w.id, by: -1, among: shown.map(\.id)) }
+                .accessibilityAction(named: Text("Move later")) { store.shift(w.id, by: 1, among: shown.map(\.id)) }
         } else {
             // Held, a tile starts the editor; a plain tap still opens its page.
             content
@@ -651,6 +707,7 @@ struct ForgeTodayWidgetView: View {
         case .whatWorks: ForgeWhatWorksWidget()
         case .strap: ForgeStrapWidget(detailed: widget.size == .medium)
         case .dayHeart: ForgeDayHeartWidget()
+        case .lumen: LumenPieceView(key: widget.key)
         case .sleepWeek: ForgeSleepWeekWidget()
         }
     }
@@ -2297,6 +2354,17 @@ struct ForgeWidgetGallery: View {
     var body: some View {
         NavigationStack {
             List {
+                // The chosen theme's own set, first and apart (`Theme.widgetSet`).
+                if LumenSet.isOffered {
+                    let cycle = cycleEnabled && ForgeCycleAudience.applies(sex: profile.sex, bodyFormulaSex: profile.bodyFormulaSex)
+                    Section {
+                        ForEach(LumenPiece.allCases.filter { LumenPiece.shows($0.rawValue, cycle: cycle) }) { piece in
+                            row(symbol: piece.symbol, title: piece.galleryTitle, subtitle: piece.gallerySubtitle) {
+                                store.add(.init(kind: .lumen, key: piece.rawValue))
+                            }
+                        }
+                    } header: { Text("This theme's widgets") }
+                }
                 // One section per catalogue group (owner, 2026-11-18): twenty-odd measures in a single run
                 // is a list nobody reads to the end.
                 ForEach(ForgeWidgetMeasures.sections) { group in

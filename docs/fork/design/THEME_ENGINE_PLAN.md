@@ -23,7 +23,9 @@ automatically, so nobody restyles each design by hand.
 5. **Migration.** Fonts and radii are moved to tokens completely, in agent rounds per folder. Spacing stays
    numeric except three tokens: page gutter, card padding, card gap.
 6. **Widgets** read the theme (App Group on iOS, preferences on Android) and are restyled with Lumen's colours,
-   fonts and panel glow. No new widget layouts.
+   fonts and panel glow. No new home screen widget layouts. **Superseded for Today (owner, 2026-12-24):** the
+   Today page's widgets of the app Lumen is modelled on are copied one to one as a set of their own, offered only
+   while a theme declares it (`widgetSet`); see "As built: the Lumen Today set" below.
 7. **Credit.** The theme has its own name. Code comments and commits stay neutral. The note "based on Aura by
    gdorgian" stands in `ATTRIBUTION.md`, the in-app thank-you screen (iOS and Android) and the release notes. The
    fonts are SIL OFL; their licence files ship with them.
@@ -150,3 +152,24 @@ titles, Instrument Sans for interface text, Instrument Serif for editorial text;
 - **Editor.** Settings › Appearance › Your themes (`Strand/Screens/SettingsTheme*.swift`). The editor writes only the
   keys of values the wearer changed into the source file (`ThemeDraft.apply`), so every other key stays. Its preview
   draws the draft from its own data and never switches the app; Cancel discards the draft. Android follows later.
+
+## As built: the Lumen Today set (2026-12-24)
+
+- **Decision.** Replaces the note in point 6 that only existing widgets are restyled: the owner asked for the Today
+  tiles and cards of the app Lumen is modelled on as whole copies, looking as they do there and bound to this app's
+  data, usable only under that theme. Home screen widgets are unchanged.
+- **Gate.** A theme declares its set with the top-level key `widgetSet` (`"lumen"`, the only known set,
+  `Tools/gen_themes.py` `WIDGET_SETS`). It is carried by `lumen.json`, the generated Swift and Kotlin catalogues,
+  `Theme.widgetSet`, `SCHEMA.md` and the core import check (`ThemeDocument`, `ThemeDocumentRules.widgetSets`), so a
+  copy of Lumen and an imported file keep it and an unknown set is refused.
+- **Widgets.** One widget kind, `lumen`, whose `key` names the piece (`LumenPiece`): fifteen half-width tiles
+  (`tile.*`) and twelve full-width cards and rows (`card.*`, `row.*`). Code in `StrandiOS/Forge/Lumen/`; literal
+  drawing colours only in `LumenPalette`, under `// theme-ok:`; type through `ThemeFonts` (body and figure roles).
+  The add sheet shows them in their own first section while the chosen theme declares the set.
+- **Under another theme** placed pieces are not drawn, also not in the editor, and stay in the stored layout.
+- **Older builds.** The layout is stored twice: `forge.today.widgets` without the new kind (what an older build
+  decodes as one array) and `forge.today.widgets.full` with everything. On load the full list wins unless an older
+  build changed the shared one; then the shared list holds and the hidden pieces return after the widget they
+  followed (`StrandCore.LayoutMerge`). Entries a build cannot decode are kept and written back. Backups do not carry
+  the Today layout. Android knows the kind (`TodayWidget.Kind.Lumen`) and never draws it yet.
+- **Not copied:** the supplement-stack tile (no store for stacks here), the night card and the floating coach.

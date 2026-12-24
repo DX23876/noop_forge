@@ -5,6 +5,65 @@ import StrandCore
 import StrandAnalytics
 import WhoopStore
 
+/// One read of the day so far, over one clock, for every card that draws it.
+struct ForgeDayHeartReading {
+    /// What a reload depends on: fresh data, and the day itself, so a card starts over at midnight.
+    struct Key: Equatable {
+        let refresh: Int
+        var dayStart = Calendar.current.startOfDay(for: Date())
+    }
+
+    let samples: [(ts: Int, bpm: Double)]
+    let night: OverviewHRChart.SleepSpan?
+    /// The sessions inside the window.
+    let workouts: [OverviewHRChart.WorkoutSpan]
+    /// From last night's onset, else midnight, to the clock of the read.
+    let window: ClosedRange<Date>
+    let summary: DayHeartSummary?
+
+    /// Same reads and selection as the Deep Timeline's annotations (`FullDayChartView.reloadAnnotations`):
+    /// on-device and imported sleeps, the longest one overlapping today as the night, never a nap; the
+    /// band starts at the effective onset so a hand-corrected bedtime shows here as it does on Sleep.
+    @MainActor static func load(repo: Repository) async -> ForgeDayHeartReading {
+        let now = Date()
+        let midnight = Calendar.current.startOfDay(for: now)
+        let today = midnight...max(now, midnight.addingTimeInterval(1))
+        let sleeps: [OverviewHRChart.SleepSpan] = await repo.allSleepSessions(days: 2).map { s in
+            .init(start: Date(timeIntervalSince1970: TimeInterval(s.effectiveStartTs)),
+                  end: Date(timeIntervalSince1970: TimeInterval(s.endTs)),
+                  label: hoursMinutes(s.endTs - s.effectiveStartTs))
+        }
+        // The night that ended today opens the window, so a card reads from falling asleep to now.
+        let night = OverviewHRChart.mainSleep(sleeps, overlapping: today)
+        let start = min(night?.start ?? midnight, midnight)
+        let window = start...max(now, start.addingTimeInterval(1))
+        let fetched = await repo.hrBuckets(from: Int(start.timeIntervalSince1970),
+                                           to: Int(now.timeIntervalSince1970), bucketSeconds: 300)
+        let workouts: [OverviewHRChart.WorkoutSpan] = await repo.workoutRows(days: 2, reconcileHrCap: 0).map { w in
+            .init(start: Date(timeIntervalSince1970: TimeInterval(w.startTs)),
+                  end: Date(timeIntervalSince1970: TimeInterval(w.endTs)),
+                  symbol: sportSymbol(w.sport))
+        }
+        let stress = await StressDayCurve.today(repo: repo,
+                                                personalBaseline: PuffinExperiment.stressPersonalBaselineEnabled)?
+            .result.timeline ?? []
+        let resting = repo.days.last { $0.day == Repository.localDayKey(now) }?.restingHr.map(Double.init)
+        let samples = fetched.map { (ts: $0.ts, bpm: $0.bpm) }
+        return ForgeDayHeartReading(
+            samples: samples, night: night,
+            workouts: OverviewHRChart.workouts(workouts, overlapping: window), window: window,
+            summary: DayHeartSummary.make(
+                samples: samples,
+                sleep: night.map { Int($0.start.timeIntervalSince1970)...Int($0.end.timeIntervalSince1970) },
+                restingBpm: resting, stress: stress, now: Int(now.timeIntervalSince1970)))
+    }
+
+    private static func hoursMinutes(_ seconds: Int) -> String {
+        let h = max(0, seconds) / 3600, m = (max(0, seconds) % 3600) / 60
+        return "\(h):\(String(format: "%02d", m))"
+    }
+}
+
 /// "Your day": the pulse from falling asleep last night to now as a Today widget, coloured on the one pulse scale
 /// (blue at rest to red in zone 5). The strap's banked 5-minute averages, last night's sleep band, a sport glyph at
 /// each workout, the peak marked on the curve and a dashed line at the resting pulse. Under it the resting pulse,
@@ -28,14 +87,6 @@ struct ForgeDayHeartWidget: View {
     @State private var summary: DayHeartSummary?
     /// Where the window starts: last night's onset, else midnight. Set by `reload` with the one clock it read.
     @State private var window: ClosedRange<Date>?
-
-    /// What a reload depends on: fresh data, and the day itself, so the card starts over at midnight.
-    private struct ReloadKey: Equatable {
-        let refresh: Int
-        let dayStart: Date
-    }
-
-    private var dayStart: Date { Calendar.current.startOfDay(for: Date()) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -76,7 +127,7 @@ struct ForgeDayHeartWidget: View {
             }
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16)
-        .task(id: ReloadKey(refresh: repo.refreshSeq, dayStart: dayStart)) { await reload() }
+        .task(id: ForgeDayHeartReading.Key(refresh: repo.refreshSeq)) { await reload() }
     }
 
     private var header: some View {
@@ -170,42 +221,14 @@ struct ForgeDayHeartWidget: View {
 
     private static func whole(_ v: Double?) -> String { v.map { String(Int($0.rounded())) } ?? "–" }
 
-    /// Same reads and selection as the Deep Timeline's annotations (`FullDayChartView.reloadAnnotations`):
-    /// on-device and imported sleeps, the longest one overlapping today as the night, never a nap; the
-    /// band starts at the effective onset so a hand-corrected bedtime shows here as it does on Sleep.
     private func reload() async {
-        let now = Date()
-        let midnight = Calendar.current.startOfDay(for: now)
-        let today = midnight...max(now, midnight.addingTimeInterval(1))
-        let sleeps: [OverviewHRChart.SleepSpan] = await repo.allSleepSessions(days: 2).map { s in
-            .init(start: Date(timeIntervalSince1970: TimeInterval(s.effectiveStartTs)),
-                  end: Date(timeIntervalSince1970: TimeInterval(s.endTs)),
-                  label: Self.hoursMinutes(s.endTs - s.effectiveStartTs))
-        }
-        // The night that ended today opens the window, so the card reads from falling asleep to now.
-        let night = OverviewHRChart.mainSleep(sleeps, overlapping: today)
-        let start = min(night?.start ?? midnight, midnight)
-        let span = start...max(now, start.addingTimeInterval(1))
-        let fetched = await repo.hrBuckets(from: Int(start.timeIntervalSince1970),
-                                           to: Int(now.timeIntervalSince1970), bucketSeconds: 300)
-        let workouts: [OverviewHRChart.WorkoutSpan] = await repo.workoutRows(days: 2, reconcileHrCap: 0).map { w in
-            .init(start: Date(timeIntervalSince1970: TimeInterval(w.startTs)),
-                  end: Date(timeIntervalSince1970: TimeInterval(w.endTs)),
-                  symbol: sportSymbol(w.sport))
-        }
-        let stress = await StressDayCurve.today(repo: repo,
-                                                personalBaseline: PuffinExperiment.stressPersonalBaselineEnabled)?
-            .result.timeline ?? []
-        let resting = repo.days.last { $0.day == Repository.localDayKey(now) }?.restingHr.map(Double.init)
+        let day = await ForgeDayHeartReading.load(repo: repo)
         guard !Task.isCancelled else { return }
-        points = fetched.map { TrendPoint(date: Date(timeIntervalSince1970: TimeInterval($0.ts)), value: $0.bpm) }
-        sleepSpan = night
-        workoutSpans = OverviewHRChart.workouts(workouts, overlapping: span)
-        window = span
-        summary = DayHeartSummary.make(
-            samples: fetched.map { (ts: $0.ts, bpm: $0.bpm) },
-            sleep: night.map { Int($0.start.timeIntervalSince1970)...Int($0.end.timeIntervalSince1970) },
-            restingBpm: resting, stress: stress, now: Int(now.timeIntervalSince1970))
+        points = day.samples.map { TrendPoint(date: Date(timeIntervalSince1970: TimeInterval($0.ts)), value: $0.bpm) }
+        sleepSpan = day.night
+        workoutSpans = day.workouts
+        window = day.window
+        summary = day.summary
     }
 
     /// Whole tens around the day's range, so a resting day and a race day both fill the card.
@@ -214,11 +237,6 @@ struct ForgeDayHeartWidget: View {
         let floor = max(30, ((lo - 5) / 10).rounded(.down) * 10)
         let ceil = max(floor + 30, ((hi + 5) / 10).rounded(.up) * 10)
         return floor...ceil
-    }
-
-    private static func hoursMinutes(_ seconds: Int) -> String {
-        let h = max(0, seconds) / 3600, m = (max(0, seconds) % 3600) / 60
-        return "\(h):\(String(format: "%02d", m))"
     }
 }
 #endif

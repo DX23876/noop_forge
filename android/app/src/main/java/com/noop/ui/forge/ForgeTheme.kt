@@ -388,6 +388,11 @@ data class Theme(
     /** Figure weights, a figure's unit and the header title's size; null is [ThemeTypography.STANDARD]. */
     val typography: ThemeTypography? = null,
     /**
+     * The extra set of Today widgets this theme offers while it is chosen (`widgetSet`, "lumen"; iOS
+     * `Theme.widgetSet`); null for none. Android reads it once it draws that set.
+     */
+    val widgetSet: String? = null,
+    /**
      * True when Charge, Effort and Rest are the iPhone's defaults. Android then keeps its own design-system data
      * colours ([ForgeTokens.StrandPalette]), as before themes; a theme with its own data colours draws them.
      */

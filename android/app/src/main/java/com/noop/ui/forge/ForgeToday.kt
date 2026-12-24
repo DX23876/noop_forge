@@ -643,6 +643,10 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             if (shown == today && timelineFirst) Box(Modifier.bringIntoViewRequester(timelineAnchor)) {
                 ForgeTodayTimeline(viewModel, onSleep = { selectTab(ForgeTab.Sleep) },
                                    onOpen = { more.push(MoreRoute.Dest(it)) }, openRequest = timelineRequest) }
+            // The rings' own figures for the theme's set, so a tile says what the ring above it says (iOS `LumenTodayRings`).
+            androidx.compose.runtime.CompositionLocalProvider(LocalLumenRings provides LumenRings(
+                ready = scoresRead, charge = heroDay.charge, ownCharge = if (scores != null) scores?.ownCharge else heroDay.charge,
+                rest = heroDay.rest, effortStored = heroDay.effort, restCaption = scores?.restCaption)) {
             ForgeTodayWidgetArea(model, viewModel, width, editing = editingWidgets, onEditing = { editingWidgets = it },
                                  onOpenTrainingLoad = { more.push(MoreRoute.Dest(MoreDest.TrainingLoad)) },
                                  onOpenWeight = { more.push(MoreRoute.Dest(MoreDest.Weight)) },
@@ -657,6 +661,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                                  onOpenAgeLess = { more.push(MoreRoute.Dest(MoreDest.AgeLess)) },
                                  onOpenFood = { more.push(MoreRoute.Dest(MoreDest.Food)) },
                                  onOpenDest = { more.push(MoreRoute.Dest(it)) })
+            }
             if (shown == today && showsTimeline != false && !timelineFirst) Box(Modifier.bringIntoViewRequester(timelineAnchor)) {
                 ForgeTodayTimeline(viewModel, onSleep = { selectTab(ForgeTab.Sleep) },
                                    onOpen = { more.push(MoreRoute.Dest(it)) }, openRequest = timelineRequest) }

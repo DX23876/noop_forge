@@ -450,5 +450,6 @@
       "dark": "#1E1710",
       "light": "#1E1710"
     }
-  }
+  },
+  "widgetSet": "lumen"
 }

@@ -98,18 +98,8 @@ internal fun DayHeartWideCard(viewModel: AppViewModel, onOpenStress: () -> Unit 
     val context = LocalContext.current
     val colors = Forge.colors
     val zone = remember { ZoneId.systemDefault() }
-    val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    val dayStart = LocalDate.now(zone).atStartOfDay(zone).toEpochSecond()
     val allWorkouts by viewModel.workouts.collectAsStateWithLifecycle()
-    val recentDays by viewModel.recentDays.collectAsStateWithLifecycle()
-    val scaleResting = remember(recentDays) { pulseScaleResting(recentDays) }
-    val strapId = viewModel.activeStrapId
-
-    var read by remember { mutableStateOf(false) }
-    val data by produceState<DayHeartData?>(null, coreRevision, dayStart, scaleResting, strapId) {
-        value = withContext(Dispatchers.IO) { runCatching { loadDayHeart(context, viewModel, strapId, dayStart, scaleResting, zone) }.getOrNull() }
-        read = true
-    }
+    val (data, read) = rememberDayHeart(viewModel)
 
     var open by remember { mutableStateOf(false) }
     if (open) {
@@ -246,8 +236,37 @@ private fun clockText(context: Context, epochSec: Long): String =
 
 // MARK: - Data
 
+/**
+ * The day's heart read both day cards draw ("Your day" and the Lumen set's "The day so far"): read again when the core's
+ * data changes, the active strap or the resting anchor moves, and at midnight. The second value says whether a read
+ * has come back.
+ */
+@Composable
+internal fun rememberDayHeart(viewModel: AppViewModel): Pair<DayHeartData?, Boolean> {
+    val context = LocalContext.current
+    val zone = remember { ZoneId.systemDefault() }
+    val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    // The day the window starts on, moved on at midnight so a card left open reads the new day.
+    val dayStart by produceState(LocalDate.now(zone).atStartOfDay(zone).toEpochSecond()) {
+        while (true) {
+            val next = LocalDate.now(zone).plusDays(1).atStartOfDay(zone).toEpochSecond()
+            kotlinx.coroutines.delay(((next - System.currentTimeMillis() / 1000L).coerceAtLeast(1)) * 1000L)
+            value = LocalDate.now(zone).atStartOfDay(zone).toEpochSecond()
+        }
+    }
+    val recentDays by viewModel.recentDays.collectAsStateWithLifecycle()
+    val scaleResting = remember(recentDays) { pulseScaleResting(recentDays) }
+    val strapId = viewModel.activeStrapId
+    var read by remember { mutableStateOf(false) }
+    val data by produceState<DayHeartData?>(null, coreRevision, dayStart, scaleResting, strapId) {
+        value = withContext(Dispatchers.IO) { runCatching { loadDayHeart(context, viewModel, strapId, dayStart, scaleResting, zone) }.getOrNull() }
+        read = true
+    }
+    return data to read
+}
+
 /** What the card draws, all read once over one clock ([now]). */
-private class DayHeartData(
+internal class DayHeartData(
     val windowStart: Long,
     val now: Long,
     val heart: List<CoreRead.HeartPoint>,

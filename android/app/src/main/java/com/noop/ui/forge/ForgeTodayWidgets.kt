@@ -150,7 +150,12 @@ internal data class TodayWidget(
         /** Today's heart rate since midnight, with last night's sleep and the day's workouts (iOS `dayHeart`, #58). */
         DayHeart("dayHeart"),
         /** Seven nights as bars against the usual (iOS `sleepWeek`, owner 2026-12-23). */
-        SleepWeek("sleepWeek");
+        SleepWeek("sleepWeek"),
+        /**
+         * One piece of a theme's own widget set (iOS `lumen`, its `key` naming the piece, [LumenPiece]), offered and
+         * drawn only while the chosen theme declares that set; under another theme it is kept and never shown.
+         */
+        Lumen("lumen");
         companion object { fun of(raw: String?) = entries.firstOrNull { it.raw == raw } }
     }
 
@@ -165,6 +170,8 @@ internal data class TodayWidget(
     val isWholeRowMeasure: Boolean get() = kind == Kind.Measure && key in WHOLE_ROW_MEASURES
 
     val size: Size get() = when {
+        // A piece of the theme's set has the one size the set draws it at: a tile, or a card across the row.
+        kind == Kind.Lumen -> if (LumenPiece.of(key)?.isTile == true) Size.Small else Size.Wide
         // Never Small: a card has two facts, not one, and two columns is where they fit.
         kind in SHRINKABLE_CARDS -> if (wide != false) Size.Wide else Size.Medium
         kind !in TILE_KINDS -> Size.Wide
@@ -323,11 +330,17 @@ internal object TodayWidgets {
         return list.toMutableList().also { it.add(to, it.removeAt(from)) }
     }
 
-    /** [id] one place earlier (-1) or later (+1); the list unchanged at either end. */
-    fun shift(list: List<TodayWidget>, id: String, by: Int): List<TodayWidget> {
+    /**
+     * [id] one place earlier (-1) or later (+1) among the widgets on show ([among], every id when null), trading places
+     * with that neighbour in the stored list: a hidden widget between them keeps its place. Unchanged at either end.
+     */
+    fun shift(list: List<TodayWidget>, id: String, by: Int, among: List<String>? = null): List<TodayWidget> {
+        val order = among ?: list.map { it.id }
+        val at = order.indexOf(id)
+        if (at < 0 || at + by !in order.indices) return list
         val from = list.indexOfFirst { it.id == id }
-        val to = from + by
-        if (from < 0 || to !in list.indices) return list
+        val to = list.indexOfFirst { it.id == order[at + by] }
+        if (from < 0 || to < 0) return list
         return list.toMutableList().also { java.util.Collections.swap(it, from, to) }
     }
 
@@ -340,24 +353,30 @@ internal object TodayWidgets {
         var row = mutableListOf<TodayWidget>(); var used = 0
         fun flush() { if (row.isNotEmpty()) { out += row; row = mutableListOf(); used = 0 } }
         for (w in list) {
-            val width = when (w.size) {
-                TodayWidget.Size.Wide -> columns
-                TodayWidget.Size.Medium -> minOf(2, columns)
-                TodayWidget.Size.Small -> 1
-            }
-            if (used + width > columns) flush()
+            val capacity = rowColumns(w, columns)
+            val width = columnsOf(w, columns)
+            // The set's pills keep to rows of their own (iOS `isSetTile`).
+            if (row.isNotEmpty() && (isSetTile(row.first()) != isSetTile(w) || used + width > capacity)) flush()
             row += w; used += width
-            if (used >= columns) flush()
+            if (used >= capacity) flush()
         }
         flush()
         return out
     }
 
     fun columnsOf(w: TodayWidget, columns: Int): Int = when (w.size) {
-        TodayWidget.Size.Wide -> columns
+        TodayWidget.Size.Wide -> rowColumns(w, columns)
         TodayWidget.Size.Medium -> minOf(2, columns)
         TodayWidget.Size.Small -> 1
     }
+
+    /**
+     * A tile of the theme's own set is a pill with a figure beside its icon: two to a row whatever the column choice,
+     * since a third of the width cuts the figure off (iOS `rowColumns`).
+     */
+    fun rowColumns(w: TodayWidget, columns: Int): Int = if (isSetTile(w)) 2 else columns
+
+    private fun isSetTile(w: TodayWidget): Boolean = w.kind == TodayWidget.Kind.Lumen && w.size != TodayWidget.Size.Wide
 
     /**
      * The tiles a wearer starts the new design with, iOS's `ForgeTodayWidgetStore.firstTiles`.
@@ -533,6 +552,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
             }
         }
     }
+    val lumenNav = LumenNav(openDest = onOpenDest, openMeasure = openMeasure, openTraining = onOpenTraining)
     val noData = stringResource(R.string.forge_no_data)
     val date = model?.date ?: com.noop.ui.logicalDayNow()
     // The latest night as the Sleep tab shows it, read only while a sleep tile is placed (iOS `withLatestNight`).
@@ -686,8 +706,12 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
         // The strap's battery only while a strap is the active device, as iOS's `shown`: a tile with nothing to draw
         // never holds an empty row.
         val watch = viewModel.watchActive()
-        val shown = if (editing) widgets.toList()
+        // A piece of the theme's own set only while the chosen theme offers it, in the editor too (iOS `shown`).
+        val lumen = lumenSetOffered()
+        val lumenShows = { w: TodayWidget -> w.kind != TodayWidget.Kind.Lumen || (lumen && LumenPiece.shows(w.key, cycleOn)) }
+        val shown = if (editing) widgets.filter(lumenShows)
                     else widgets.filter {
+                        lumenShows(it) &&
                         (it.kind != TodayWidget.Kind.Strap || !watch) &&
                         (it.kind != TodayWidget.Kind.Cycle || cycleOn) &&
                             (it.kind != TodayWidget.Kind.AgeLess || com.noop.core.CoreFeatures.healthspan(context)) &&
@@ -736,7 +760,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                         } else Modifier),
                                onRemove = { bounds.remove(w.id); update(widgets.filter { it.id != w.id }) },
                                onSize = { update(widgets.map { if (it.id == w.id) it.nextSize() else it }) },
-                               onShift = { by -> update(TodayWidgets.shift(widgets, w.id, by)) },
+                               onShift = { by -> update(TodayWidgets.shift(widgets, w.id, by, shown.map { it.id })) },
                                onFigure = { update(widgets.map { if (it.id == w.id) it.copy(numbersOnly = !(it.numbersOnly ?: false)) else it }) }) {
                         when (w.kind) {
                             TodayWidget.Kind.Measure -> MeasureTile(w.key, keyTiles, sleepMinutes, sleepTrend,
@@ -771,13 +795,15 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                             TodayWidget.Kind.CoachNote -> ForgeCoachNoteCard { onOpenDest(MoreDest.Coach) }
                             TodayWidget.Kind.DietGoal -> TodayDietGoalCard(onOpenFood)
                             TodayWidget.Kind.DayHeart -> DayHeartWideCard(viewModel) { onOpenDest(MoreDest.Stress) }
+                            TodayWidget.Kind.Lumen -> LumenPieceView(w.key, viewModel, lumenNav)
                         }
                     }
                 } }
                 // As iOS: a short last row shares the width by span instead of leaving a hole; while arranging every row
                 // keeps to the column grid, so a tile lines up with the slot it is carried to.
                 val used = row.sumOf { TodayWidgets.columnsOf(it, columns) }
-                if (used < columns && editing) Spacer(Modifier.weight((columns - used).toFloat()))
+                val capacity = row.firstOrNull()?.let { TodayWidgets.rowColumns(it, columns) } ?: columns
+                if (used < capacity && editing) Spacer(Modifier.weight((capacity - used).toFloat()))
             }
         }
         if (editing) {
@@ -1628,6 +1654,19 @@ private fun WidgetGallery(cycleOn: Boolean, onAdd: (TodayWidget) -> Unit, onClos
             }
             // One group per catalogue section, as iOS lists them: twenty-odd measures in a single run is a
             // list nobody reads to the end.
+            // The chosen theme's own set, first and apart (iOS `Theme.widgetSet`).
+            if (lumenSetOffered()) {
+                val pieces = LumenPiece.entries.filter { LumenPiece.shows(it.raw, cycleOn) }
+                GalleryHeading(stringResource(R.string.lumen_section))
+                ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
+                    pieces.forEachIndexed { i, piece ->
+                        if (i > 0) HubDivider()
+                        GalleryRow(piece.icon, lumenGalleryTitle(piece), stringResource(piece.gallerySub)) {
+                            onAdd(TodayWidget(kind = TodayWidget.Kind.Lumen, key = piece.raw))
+                        }
+                    }
+                }
+            }
             val measureSub = stringResource(R.string.forge_g_measure_sub)
             val wideSub = stringResource(R.string.forge_g_measure_wide_sub)
             TodayWidgets.sections.forEach { (section, keys) ->

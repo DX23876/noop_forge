@@ -121,7 +121,7 @@ struct ForgeTonightWidget: View {
     private static func clock(_ date: Date) -> String { NextStrapAlarm.Style.app.format(date) }
 
     /// In the evening how long until bed, past it that it is time; earlier in the day the sleep the time makes room for.
-    private static func bedLine(bed: Date, wake: Date?, now: Date) -> String {
+    static func bedLine(bed: Date, wake: Date?, now: Date) -> String {
         let minutes = Int(bed.timeIntervalSince(now) / 60)
         if minutes <= 0 { return String(localized: "Time for bed") }
         if minutes < 60 { return String(localized: "In \(minutes) min") }

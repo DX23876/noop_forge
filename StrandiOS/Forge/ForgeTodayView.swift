@@ -340,6 +340,7 @@ struct ForgeTodayView: View {
                             EmptyView()
                         } else if !tilesBelowTimeline || !showsTimeline || editingWidgets {
                             ForgeTodayWidgetArea(editing: $editingWidgets)
+                                .environment(\.lumenTodayRings, lumenRings)
                         }
                     }
                     .padding(.horizontal, ForgeSpacing.gutterToday)
@@ -470,6 +471,12 @@ struct ForgeTodayView: View {
     private var chargeScore: Double? { snapshot.ringsReady ? snapshot.charge.pct : nil }
     private var restScore: Double? { snapshot.ringsReady ? snapshot.rest : nil }
     private var effortScore: Double? { snapshot.effortStored.map { UnitFormatter.effortValue($0, scale: effortScale) } }
+    /// The rings' own figures for the theme set's tiles, so a tile repeats the ring above it exactly.
+    private var lumenRings: LumenTodayRings {
+        LumenTodayRings(ready: snapshot.ringsReady, charge: chargeScore,
+                        ownCharge: snapshot.ringsReady ? snapshot.ownCharge : nil, rest: restScore,
+                        effortStored: snapshot.effortStored)
+    }
     /// Today's Effort target, the one the Effort and Charge pages show (`TodaySnapshot.effortTarget`): the advice's
     /// capped target, else Charge's band, and none from a carried Charge.
     private var effortTarget: ClosedRange<Double>? {
@@ -680,6 +687,7 @@ struct ForgeTodayView: View {
             }
             if tilesBelowTimeline && showsTimeline && !editingWidgets {
                 ForgeTodayWidgetArea(editing: $editingWidgets)
+                    .environment(\.lumenTodayRings, lumenRings)
             }
         }
         .padding(.horizontal, ForgeSpacing.gutterToday)

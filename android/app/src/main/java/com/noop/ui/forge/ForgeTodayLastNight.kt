@@ -147,11 +147,11 @@ internal fun TodaySleepWeekForge(days: List<DailyMetric>, onOpen: () -> Unit) {
 }
 
 /** The place the last night is kept under, by the logical day. */
-private fun lastNightKey() = "today.w.lastNight.${com.noop.ui.logicalDayNow()}"
+internal fun lastNightKey() = "today.w.lastNight.${com.noop.ui.logicalDayNow()}"
 
 /** The newest night of the last three days; opens on the night it held when Today was last shown, and reads again behind it. */
 @Composable
-private fun rememberLastNight(key: String): CoreRead.Night? {
+internal fun rememberLastNight(key: String): CoreRead.Night? {
     val context = LocalContext.current
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     val night by produceCachedState<CoreRead.Night?>(key, null, coreRevision) {

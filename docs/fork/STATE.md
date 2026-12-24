@@ -18,6 +18,10 @@ Last updated: 2026-12-24 (theme engine round on `feature/aura-theme`; the strap 
 - Since then: own themes and fonts on Android (tried in the emulator), pages stay where they were when the theme
   changes, the editor's write-back rules once in the core (`ThemeDraftRules`, op `theme.draft.apply`), Android keeps a
   theme file's unknown keys.
+- Lumen Today set on both phones (16 tiles, 7 cards, 4 rows), offered only while the theme declares it. The saved
+  Today layout keeps what 13.1.1 can read beside the full list (`LayoutMerge`). iPhone checked in the simulator,
+  Android in the emulator (demo, German). Not checked: live heart rate (needs a strap), side by side photos,
+  reduced motion, TalkBack.
 - Open: simulator re-check of the latest iPhone fixes, widget check on a device, the Android theme pictures against the
   iPhone once more, `Tools/local-tests.sh`. Photo notes: git-ignored `backlog/research/lumen-round3-2026-12-23.md`.
 

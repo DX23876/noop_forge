@@ -8,6 +8,11 @@
   ],
   "echo": [
     {"catalog": "android/app/src/main/res", "key": "tl_text", "lang": ["de"], "kind": "cognate", "reason": "Text is the German word"},
+    {"catalog": "android/app/src/main/res", "key": "lumen_dur_m", "lang": ["de", "es", "fr", "it", "pt-PT"], "kind": "unit", "reason": "minute abbreviation, as the iPhone catalogue keeps it"},
+    {"catalog": "android/app/src/main/res", "key": "lumen_dur_hm", "lang": ["de", "es", "fr", "it", "pt-PT"], "kind": "unit", "reason": "hour and minute abbreviations, as the iPhone catalogue keeps them"},
+    {"catalog": "android/app/src/main/res", "key": "lumen_zone", "lang": ["de", "fr"], "kind": "cognate", "reason": "same word, as the iPhone catalogue keeps it"},
+    {"catalog": "android/app/src/main/res", "key": "lumen_t_calories", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
+    {"catalog": "android/app/src/main/res", "key": "lumen_t_cycle", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Text", "lang": ["de"], "kind": "cognate", "reason": "Text is the German word"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Scores", "lang": ["fr"], "kind": "cognate", "reason": "scores is the French word"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Strap Health", "lang": "*", "kind": "name", "reason": "the page's name, the same in every language (owner, 2026-12-23)"},

@@ -176,7 +176,7 @@ makes to it follow as separate commits.
 |---|---|---|
 | [@ayiskakov](https://github.com/ayiskakov) | Offload data-loss paths closed; the link is ended when Bluetooth powers off; an off-wrist empty offload is no clock fault; deep sleep held back after onset; a data delete is not undone by a re-score; the trained sleep-stage model and its sleep-lab fit (`SleepStagerTrained`, Lab "Sleep stages (test)") | [ayiskakov/noop](https://github.com/ayiskakov/noop) |
 | [@Iskrata](https://github.com/Iskrata) | WHOOP's absolute skin temperature stored as such on import; beat-to-beat intervals written to Apple Health; nightly vitals stamped inside the night | [Iskrata/noop](https://github.com/Iskrata/noop) |
-| [@gdorgian](https://github.com/gdorgian) | Liquid clocks stand down once the liquid stops moving; a short last stretch that continues the night is kept | gdorgian/noop |
+| [@gdorgian](https://github.com/gdorgian) | Liquid clocks stand down once the liquid stops moving; a short last stretch that continues the night is kept; the Lumen theme's own Today widgets (tiles, cards and the breathing orb), copied from Aura 12.2.4 and bound to NOOP Forge's data | gdorgian/noop, [gdorgian/aura](https://github.com/gdorgian/aura) |
 | [@mohamedchnafy-ds](https://github.com/mohamedchnafy-ds) | Weekly sets per muscle against the research band (idea); recent naps in the coach's context | [mohamedchnafy-ds/noop](https://github.com/mohamedchnafy-ds/noop) |
 | [@CreasyBear](https://github.com/CreasyBear) | A lost stretch of an ECG is as long as the strap's own clock says; beats marked on the strip, the time between beats and the comparison of two readings (ideas) | [CreasyBear/goose](https://github.com/CreasyBear/goose) |
 | [@shajidahmed](https://github.com/shajidahmed) | A config read-back never confirms with the first byte of a longer value | [shajidahmed/pulsekeep](https://github.com/shajidahmed/pulsekeep) |
@@ -229,8 +229,13 @@ the people above.
 The Lumen theme follows the look of [Aura](https://github.com/gdorgian/aura) by
 [@gdorgian](https://github.com/gdorgian), version 12.2.4, licensed under the
 [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0). What NOOP Forge
-took is a visual specification: colour values, the pairing of typefaces and the spacing. No source code was copied;
-the theme is NOOP Forge's own theme engine filled with those values (`docs/fork/design/THEME_ENGINE_PLAN.md`).
+took is a visual specification: colour values, the pairing of typefaces and the spacing, which NOOP Forge's own theme
+engine carries (`docs/fork/design/THEME_ENGINE_PLAN.md`). On top of that, the Lumen theme offers Aura's Today widgets
+as a set of its own (`StrandiOS/Forge/Lumen/`): the fifteen half-width tiles, the day, energy, session, last-night,
+coach, heart and stress cards, the destination rows and the breathing orb. Their drawing code was copied from Aura's
+source and adapted, its colour values kept in one place (`LumenPalette`), and each piece reads NOOP Forge's own data
+through the resolvers the matching NOOP Forge page uses. The set is offered only while the Lumen theme (or a copy of
+it) is chosen.
 
 Aura's licence notice, which the PolyForm licence asks to pass on:
 

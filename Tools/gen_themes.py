@@ -208,9 +208,13 @@ HEX = re.compile(r"^#[0-9A-F]{6}([0-9A-F]{2})?$")
 ID = re.compile(r"^[a-z][a-z0-9-]{%d,%d}$" % (ID_LENGTH[0] - 1, ID_LENGTH[1] - 1))
 
 TOP_KEYS = {"schema", "id", "name", "order", "scheme", "colors", "fonts", "radii", "spacing", "card", "ring", "washes",
-            "scene", "chrome", "palette", "controls", "sectionLabel", "pageGlow", "tabBar", "scriptFallbacks", "typography"}
+            "scene", "chrome", "palette", "controls", "sectionLabel", "pageGlow", "tabBar", "scriptFallbacks", "typography",
+            "widgetSet"}
 OPTIONAL_TOP_KEYS = {"typography", "washes", "scene", "chrome", "palette", "controls", "sectionLabel", "pageGlow", "tabBar",
-                     "scriptFallbacks"}
+                     "scriptFallbacks", "widgetSet"}
+# The extra Today widget sets a theme can offer (`widgetSet`): a theme that names one makes that set's widgets
+# available on Today while it is chosen. Placed widgets of a set stay stored under any other theme.
+WIDGET_SETS = ("lumen",)
 # The scripts a bundled font covers, as `manifest.json` names them (`ThemeFontScript` in Swift). `scriptFallbacks`
 # (optional) maps one of them to the bundled family a role draws in when the app language needs that script and the
 # role's own family lacks it (Lumen: Cyrillic in Onest).
@@ -539,6 +543,10 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
                 raise ThemeError(f"{tid}.scriptFallbacks.{script}: a family name of 1 to {FAMILY_MAX} characters")
         fallbacks = {k: fallbacks[k] for k in SCRIPTS if k in fallbacks}
 
+    widget_set = raw.get("widgetSet")
+    if widget_set is not None and widget_set not in WIDGET_SETS:
+        raise ThemeError(f"{tid}.widgetSet: null or one of {WIDGET_SETS}")
+
     typography = raw.get("typography")
     if typography is not None:
         _keys(typography, set(DEFAULT_TYPOGRAPHY), f"{tid}.typography", optional=frozenset(DEFAULT_TYPOGRAPHY))
@@ -560,7 +568,7 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
             "radii": radii, "spacing": spacing, "card": card, "ring": ring, "washes": washes,
             "scene": scene, "chrome": chrome, "palette": palette, "controls": controls, "sectionLabel": section_label,
             "pageGlow": page_glow, "tabBar": tab_bar, "scriptFallbacks": fallbacks,
-            "typography": typography}
+            "typography": typography, "widgetSet": widget_set}
 
 
 def _sky(value, where: str) -> list:
@@ -754,6 +762,8 @@ def emit_swift(themes: list[dict]) -> str:
             groups += (f",\n        typography: ThemeTypography(headerTitleScale: {num(ty['headerTitleScale'])}, "
                        f"unitScale: {sopt(ty['unitScale'])}, unitWeight: {sopt(ty['unitWeight'], True)}, "
                        f"unitTone: {sopt(ty['unitTone'], True)}, figureWeightStep: {ty['figureWeightStep']})")
+        if t.get("widgetSet") is not None:
+            groups += f",\n        widgetSet: {swift_string(t['widgetSet'])}"
         return (f"    public static let {ident(t['id'])} = Theme(\n"
                 f"        id: {swift_string(t['id'])}, name: {swift_string(t['name'])}, scheme: .{t['scheme']},\n"
                 f"        colors: ThemeColors(\n{colors}),\n"
@@ -893,6 +903,8 @@ def emit_kotlin(themes: list[dict]) -> str:
             groups += (f"        typography = ThemeTypography(headerTitleScale = {num(ty['headerTitleScale'])}f, "
                        f"unitScale = {unit_scale}, unitWeight = {ktext(ty['unitWeight'])}, "
                        f"unitTone = {ktext(ty['unitTone'])}, figureWeightStep = {ty['figureWeightStep']}),\n")
+        if t.get("widgetSet") is not None:
+            groups += f"        widgetSet = \"{t['widgetSet']}\",\n"
         return (f"    val {kotlin_ident(t['id'])} = Theme(\n"
                 f"        id = \"{t['id']}\", name = {kotlin_string(t['name'])}, scheme = ThemeScheme.{t['scheme'].upper()},\n"
                 f"        colors = ThemeColors(\n{colors},\n        ),\n"
@@ -1204,6 +1216,7 @@ def emit_core_rules(families: list[dict] | None = None, themes: list[dict] | Non
              f"    static let glowTabs: [String] = {_swift_list(GLOW_TABS)}",
              f"    static let glowKeys: [String] = {_swift_list(sorted(GLOW_KEYS))}",
              f"    static let tabTints: [String] = {_swift_list(TAB_TINTS)}",
+             f"    static let widgetSets: [String] = {_swift_list(WIDGET_SETS)}",
              f"    static let tabBarDefaults: [(String, ThemeJSON)] = {pairs(DEFAULT_TAB_BAR, _swift_json)}",
              f"    static let typographyDefaults: [(String, ThemeJSON)] = {pairs(DEFAULT_TYPOGRAPHY, _swift_json)}",
              "    static let limits: [String: ClosedRange<Double>] = ["

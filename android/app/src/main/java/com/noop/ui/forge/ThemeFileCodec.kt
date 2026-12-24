@@ -174,7 +174,8 @@ internal object ThemeFileCodec {
             },
             colors = colors, fonts = fonts, radii = radii, spacing = spacing, card = card, ring = ring, washes = washes,
             scene = scene, chrome = chrome, pageGlow = pageGlow, tabBar = tabBar, palette = palette, controls = controls,
-            sectionLabel = sectionLabel, scriptFallbacks = fallbacks, typography = typography, dataColorsAreDefault = dataDefault,
+            sectionLabel = sectionLabel, scriptFallbacks = fallbacks, typography = typography,
+            widgetSet = o.optText("widgetSet"), dataColorsAreDefault = dataDefault,
         )
     }
 
@@ -320,6 +321,7 @@ internal object ThemeFileCodec {
                 .put("unitScale", y.unitScale?.let(::n) ?: JSONObject.NULL).put("unitWeight", y.unitWeight ?: JSONObject.NULL)
                 .put("unitTone", y.unitTone ?: JSONObject.NULL).put("figureWeightStep", y.figureWeightStep))
         }
+        theme.widgetSet?.let { out.put("widgetSet", it) }
         return out
     }
 

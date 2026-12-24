@@ -554,6 +554,10 @@ private struct Checker {
             })))
         }
 
+        if let v = Self.present(top, "widgetSet"), let checked = choice(v, "widgetSet", R.widgetSets) {
+            out.append(("widgetSet", checked))
+        }
+
         guard !hasError else { return nil }
         let theme = ThemeJSON.object(out)
         readability(theme)

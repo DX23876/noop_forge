@@ -30,6 +30,8 @@ object CoreEnergyDetail {
         val likelyLow: Double? = null, val likelyHigh: Double? = null, val likelyByScale: Boolean = false,
         /** A usual day's burn (`EnergyUsualDay`), only from [today]; the page reads its own from [Detail.usualTotal]. */
         val usualTotal: Double? = null,
+        /** The share of the day so far that was measured, 0 to 1 (`EnergyCoverage.overall`), for the Lumen energy card. */
+        val coverageOverall: Double? = null,
     )
     data class Point(val start: Double, val duration: Double, val kcalPerMinute: Double)
     data class Band(val start: Double, val end: Double, val sport: String)
@@ -104,7 +106,7 @@ object CoreEnergyDetail {
             s.dbl("projectedHigh"), s.dbl("projected"), s.optString("source"), s.optString("sourceLabel"), s.optString("confidence"),
             s.optString("confidenceLabel"), s.str("compactLine"), s.dbl("everyday"), s.dbl("digestion"),
             s.optBoolean("digestionFromLog"), s.dbl("likelyLow"), s.dbl("likelyHigh"), s.optBoolean("likelyByScale"),
-            s.dbl("usualTotal"))
+            s.dbl("usualTotal"), s.dbl("coverageOverall"))
         fun points(a: JSONArray?) = a.objects().map { Point(it.getDouble("start"), it.getDouble("duration"), it.getDouble("kcalPerMinute")) }
         return Detail(
             today = o.getString("today"), day = o.getString("day"), summaries = o.optJSONArray("summaries").objects().map(::summary),
