@@ -1075,6 +1075,104 @@ final class DailyAnalysisSmokeTests: XCTestCase {
         }, "the import must re-derive the day, not reuse it: \(host.lines)")
     }
 
+    /// A changed workout derives the days it touches again and keeps the others, and the stored days are the ones
+    /// a pass over every day stores. New data on a day it does not touch is scored by the same pass.
+    func testAnEditedWorkoutDerivesOnlyItsDaysAgain() async throws {
+        let store = try await WhoopStore.inMemory()
+        // Eight nights and days, ending yesterday at 20:00, so no time of day changes the fixture.
+        let first = Int(dayStart(8).timeIntervalSince1970), end = Int(dayStart(1).timeIntervalSince1970) + 20 * 3_600
+        let hr = stride(from: first, to: end, by: 60).map { ts -> HRSample in
+            let hour = (ts - first) / 3_600 % 24
+            return HRSample(ts: ts, bpm: hour >= 23 || hour < 7 ? 50 : hour == 17 ? 140 : 70)
+        }
+        try await store.insert(Streams(hr: hr, gravity: hr.map { GravitySample(ts: $0.ts, x: 0, y: 0, z: 1) }),
+                               deviceId: "my-whoop")
+        let services = StoreServices(reader: StoreReader(store: store, activeDeviceId: "my-whoop",
+                                                         registeredWhoopIds: []))
+        let host = Host()
+        host.dayCycleMode = .midnight
+        let engine = DailyAnalysis(services: services, profile: Profile(), deviceId: "my-whoop", host: host,
+                                   messages: { "\($0)" })
+        func scanned(_ pass: () async -> Void) async throws -> Int {
+            host.lines.removeAll()
+            await pass()
+            let line = try XCTUnwrap(host.lines.first { $0.contains("re-score: scanned ") }, "\(host.lines)")
+            return try XCTUnwrap(line.split(separator: " ").compactMap { Int($0) }.first)
+        }
+        func stored() async throws -> [DailyMetric] {
+            try await store.dailyMetrics(deviceId: "my-whoop-noop", from: dayKey(9), to: dayKey(0))
+        }
+        /// Every source label in the window (which device a day's scores and series points came from) and every point.
+        func labels() async throws -> [String] {
+            try await store.registryWriter.read { db in
+                try String.fetchAll(db, sql: """
+                    SELECT day || ' ' || key || '=' || sourceId FROM scoreInputProvenance
+                    WHERE deviceId = 'my-whoop-noop' ORDER BY day, key
+                    """) + String.fetchAll(db, sql: """
+                    SELECT 'point ' || deviceId || ' ' || day || ' ' || key || '=' || value FROM metricSeries
+                    ORDER BY deviceId, day, key
+                    """)
+            }
+        }
+        // Twice: the traits the first pass learns are scored with from the second on.
+        for _ in 0..<2 { await engine.analyzeRecent(maxDays: 7, allowDayReuse: false) }
+
+        let start = Int(dayStart(4).timeIntervalSince1970) + 17 * 3_600
+        let added = workout(start, start + 3_600, sport: "Running", source: "manual")
+        _ = try await store.upsertWorkouts([added], deviceId: "my-whoop")
+        let afterAdd = try await scanned { await engine.analyzeRecent(maxDays: 7, editedWorkouts: [added]) }
+        XCTAssertTrue((1...3).contains(afterAdd), "scanned \(afterAdd)")
+        XCTAssertTrue(host.lines.contains { $0.hasPrefix("reuse day=\(dayKey(4)) reuse=false") }, "\(host.lines)")
+        let scoped = try await stored()
+        let scopedLabels = try await labels()
+        await engine.analyzeRecent(maxDays: 7, allowDayReuse: false)
+        let full = try await stored()
+        XCTAssertEqual(scoped, full)
+        let fullLabels = try await labels()
+        XCTAssertTrue(fullLabels.contains { $0.hasPrefix("\(dayKey(6)) active_min") }, "\(fullLabels)")
+        XCTAssertEqual(scopedLabels, fullLabels, "a reused day keeps the labels of the points it keeps")
+
+        // The same workout with other calories: the day's signature does not see it, and the day is still derived again.
+        let corrected = WorkoutRow(startTs: added.startTs, endTs: added.endTs, sport: added.sport, source: added.source,
+                                   durationS: added.durationS, energyKcal: 480, avgHr: added.avgHr, maxHr: added.maxHr,
+                                   strain: added.strain, distanceM: added.distanceM, zonesJSON: added.zonesJSON,
+                                   notes: added.notes, steps: added.steps)
+        _ = try await store.upsertWorkouts([corrected], deviceId: "my-whoop")
+        // Meanwhile a late reading reached another day.
+        let late = Int(dayStart(2).timeIntervalSince1970) + 12 * 3_600 + 30
+        try await store.insert(Streams(hr: [HRSample(ts: late, bpm: 71)]), deviceId: "my-whoop")
+        _ = try await scanned { await engine.analyzeRecent(maxDays: 7, editedWorkouts: [added, corrected]) }
+        XCTAssertTrue(host.lines.contains { $0 == "reuse day=\(dayKey(4)) reuse=false miss=workoutEdited" }, "\(host.lines)")
+        XCTAssertTrue(host.lines.contains { $0.hasPrefix("reuse day=\(dayKey(2)) reuse=false miss=inputRevision") },
+                      "the late reading is scored, not passed over: \(host.lines)")
+        XCTAssertFalse(host.lines.contains { $0.hasPrefix("reuse day=\(dayKey(6)) reuse=false") }, "\(host.lines)")
+
+        // A workout changes, a reading arrives on another day, and motion cannot be read: the days that had to be
+        // derived keep everything they had, as the reused ones do.
+        let rowsBefore = try await stored(), labelsBefore = try await labels()
+        let again = workout(start, start + 5_400, sport: "Running", source: "manual")
+        _ = try await store.upsertWorkouts([again], deviceId: "my-whoop")
+        try await store.insert(Streams(hr: [HRSample(ts: late + 60, bpm: 72)]), deviceId: "my-whoop")
+        try await store.registryWriter.write { try $0.execute(sql: "ALTER TABLE gravitySample RENAME TO gravityGone") }
+        await engine.analyzeRecent(maxDays: 7, editedWorkouts: [corrected, again])
+        let owed = DailyAnalysis.owedDays(host.strings[DailyAnalysis.owedDaysKey])
+        XCTAssertTrue(owed.isSuperset(of: [dayKey(4), dayKey(2)]), "\(owed)")
+        XCTAssertFalse(owed.contains(dayKey(6)), "\(owed)")
+        let unreadRows = try await stored(), unreadLabels = try await labels()
+        XCTAssertEqual(unreadRows, rowsBefore)
+        XCTAssertEqual(unreadLabels, labelsBefore)
+
+        // Once motion is back, the next pass scores both days without being told of the workout again.
+        try await store.registryWriter.write { try $0.execute(sql: "ALTER TABLE gravityGone RENAME TO gravitySample") }
+        await engine.analyzeRecent(maxDays: 7)
+        XCTAssertEqual(DailyAnalysis.owedDays(host.strings[DailyAnalysis.owedDaysKey]), [])
+        let mendedRows = try await stored(), mendedLabels = try await labels()
+        await engine.analyzeRecent(maxDays: 7, allowDayReuse: false)
+        let finalRows = try await stored(), finalLabels = try await labels()
+        XCTAssertEqual(mendedRows, finalRows)
+        XCTAssertEqual(mendedLabels, finalLabels)
+    }
+
     /// Training Load plan, phase 2, Q20 and AI-39: the pass stores each day's active minutes. The walk's twenty
     /// minutes at 155 bpm count as vigorous workout minutes; its warm-up at 100 bpm stays under 40 % of the
     /// reserve, and with no step stream nothing outside the workout counts as everyday movement.
