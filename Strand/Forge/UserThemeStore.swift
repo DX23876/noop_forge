@@ -1,6 +1,7 @@
 #if os(iOS)
 import Foundation
 import SwiftUI
+import UIKit
 import StrandCore
 import StrandDesign
 #if canImport(WidgetKit)
@@ -42,6 +43,18 @@ final class UserThemeStore: ObservableObject {
     static let shared = UserThemeStore()
 
     @Published private(set) var themes: [UserTheme] = []
+    /// The last save the wearer is told about ("Saved"): counted, so a second save starts the notice again, and timed,
+    /// so a page built later (the shell is built again for a changed theme) shows only what is left of it. Kept here,
+    /// above the shell, because a page's own state does not live through that rebuild.
+    @Published private(set) var saveNotice: SaveNotice?
+
+    struct SaveNotice: Equatable {
+        let count: Int
+        let at: Date
+    }
+
+    /// How long "Saved" stays.
+    static let saveNoticeSeconds: Double = 1.6
 
     private init() { reload() }
 
@@ -68,7 +81,9 @@ final class UserThemeStore: ObservableObject {
     }
 
     /// Chooses a theme as the colour profile tiles do: the stored id, the day sky it brings, the store and the widgets.
+    /// An id no theme is known by (a deleted theme) is never chosen.
     func select(_ id: String) {
+        guard ThemeStore.theme(id: id) != nil else { return }
         let defaults = UserDefaults.standard
         defaults.set(id, forKey: NoopVisualStyle.ForgeColorProfile.storageKey)
         defaults.set(ThemeStore.resolve(id).daySky, forKey: SceneBackgroundPrefs.enabledKey)
@@ -240,6 +255,14 @@ final class UserThemeStore: ObservableObject {
         reload()
         if selectedId == theme.id { reloadWidgets() }
         return nil
+    }
+
+    /// Tells the wearer a theme was saved: one haptic and one announcement now, and "Saved" on the page for
+    /// `saveNoticeSeconds` (`SettingsThemeLibrary`).
+    func noteSaved() {
+        saveNotice = SaveNotice(count: (saveNotice?.count ?? 0) + 1, at: Date())
+        StrandHaptic.success.play()
+        UIAccessibility.post(notification: .announcement, argument: String(localized: "Saved"))
     }
 
     /// Renames an own theme; its id stays. Nil when it was renamed (or the name was empty), else what went wrong.

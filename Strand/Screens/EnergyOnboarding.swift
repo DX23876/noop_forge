@@ -171,6 +171,7 @@ struct EnergyOnboardingFlow: View {
             Text(rateText).font(StrandFont.number(24))
                 .foregroundStyle(StrandPalette.textPrimary)
             Slider(value: $model.targetKgPerWeek, in: -1...0.5, step: 0.05)
+                .themeControlTint()
             HStack {
                 Text("\(UnitFormatter.weeklyRate(-1, decimals: 1))/week").font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textTertiary)

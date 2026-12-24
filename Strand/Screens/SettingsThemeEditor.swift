@@ -149,12 +149,13 @@ struct SettingsThemeEditor: View {
     }
 
     /// Which version of a theme that follows the phone is being edited, and that a changed colour (or this choice)
-    /// keeps the theme in that appearance (`ThemeDraft.apply`); nil for a theme that is always light or dark.
+    /// keeps the theme in that appearance, so it no longer follows the phone (`ThemeDraft.apply`); nil for a theme that
+    /// is always light or dark.
     private var appearanceNote: Text? {
         guard draft.sourceScheme == .system else { return nil }
         return draft.dark
-            ? Text("This theme switches between light and dark with your phone. You are editing its dark version. If you change a colour or this choice, the theme stays dark.")
-            : Text("This theme switches between light and dark with your phone. You are editing its light version. If you change a colour or this choice, the theme stays light.")
+            ? Text("This theme switches between light and dark with your phone. You are editing its dark version. If you change a colour or this choice, the theme stays dark and no longer follows your phone.")
+            : Text("This theme switches between light and dark with your phone. You are editing its light version. If you change a colour or this choice, the theme stays light and no longer follows your phone.")
     }
 
     private var colourGroup: some View {
@@ -253,6 +254,7 @@ struct SettingsThemeEditor: View {
             HStack(spacing: NoopMetrics.space2) {
                 Text(low).font(.footnote).foregroundStyle(StrandPalette.textSecondary)
                 Slider(value: value, in: range, step: 1) { Text(title) }
+                    .themeControlTint()
                 Text(high).font(.footnote).foregroundStyle(StrandPalette.textSecondary)
             }
         }

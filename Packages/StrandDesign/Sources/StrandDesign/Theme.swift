@@ -226,6 +226,21 @@ public struct ThemeRadii: Hashable, Codable, Sendable {
                           xs: c(xs), s: c(s), m: c(m), l: c(l), tile: c(tile), sheet: c(sheet), xl: c(xl),
                           feature: c(feature), xxl: c(xxl))
     }
+
+    /// Every corner for a card corner of `newCard`, each in the same proportion to the card as here, rounded to whole
+    /// points and held in `ThemeLimits.radius`. Cards that are square here say nothing about proportions, so then
+    /// the corners take the proportions of `reference` (the fallback theme's), and rounding a square theme rounds
+    /// every corner, not only the cards.
+    public func scaled(toCard newCard: Double, reference: ThemeRadii = ThemeCatalog.colorful.radii) -> ThemeRadii {
+        let base = card > 0 ? self : (reference.card > 0 ? reference : ThemeCatalog.colorful.radii)
+        let factor = newCard / base.card
+        let limit = ThemeLimits.radius
+        func s(_ v: Double) -> Double { min(max((v * factor).rounded(), limit.lowerBound), limit.upperBound) }
+        return ThemeRadii(card: min(max(newCard, limit.lowerBound), limit.upperBound),
+                          inner: s(base.inner), control: s(base.control), button: s(base.button), panel: s(base.panel),
+                          xs: s(base.xs), s: s(base.s), m: s(base.m), l: s(base.l), tile: s(base.tile),
+                          sheet: s(base.sheet), xl: s(base.xl), feature: s(base.feature), xxl: s(base.xxl))
+    }
 }
 
 /// The spacing tokens; every other spacing stays a number at its call site. `gutter`, `cardPadding` and `cardGap` are

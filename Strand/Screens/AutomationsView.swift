@@ -1164,7 +1164,7 @@ private struct ToggleRow: View {
                 SettingsRowLabel(icon: SettingsIcon(symbol, topic: topic, hue: hue), title: Text(label), info: Text(help))
             }
             .toggleStyle(.switch)
-            .tint(StrandPalette.chargeColor)
+            .tint(ThemeControlChrome.controlTint(StrandPalette.chargeColor))
         } else {
             classicBody
         }

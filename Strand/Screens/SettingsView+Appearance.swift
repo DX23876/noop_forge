@@ -383,22 +383,7 @@ extension SettingsPageContent {
 
     #if os(iOS)
     var colorProfileTiles: some View {
-        // Every theme the store knows, bundled and registered, named and previewed from its own data
-        // (`Theme.previewSwatches`). Three to a row: six tiles in one row pressed the previews over each other.
-        SettingsPreviewTiles(title: "Color profile", options: ThemeStore.all.map { theme in
-            (theme.id, Text(verbatim: ForgeDesignPrefs.themeName(theme)))
-        }, selection: $forgeProfileRaw, columns: 3) { raw in
-            ProfilePreview(colors: ThemeStore.resolve(raw).previewColors)
-        }
-        // The chosen tile is outlined in the chosen theme's accent (the wearer's own for a theme without one), not the
-        // page's fixed colour, resolved from the selection so the ring follows a tap at once.
-        .environment(\.settingsTint, ThemeStore.resolve(forgeProfileRaw).colors.accent?.color ?? StrandPalette.accentChoice.accent)
-        .onChangeCompat(of: forgeProfileRaw) { raw in
-            // The theme brings its backdrop along (`scene.daySky`); the switch stays the person's after that.
-            showDayCycleBackground = ThemeStore.resolve(raw).daySky
-            ThemeStore.select(raw)
-            ForgeDesignPrefs.mirrorToAppGroup()
-        }
+        ColorProfileTiles()
     }
 
     /// Under the colour profiles: the page with every theme, the wearer's own ones, import, export and the editor.
@@ -805,6 +790,7 @@ extension SettingsPageContent {
                 ),
                 in: 0...100, step: 1
             )
+            .themeControlTint()
             .appleInspiredTint("settings.controls")
         }
     }
@@ -925,3 +911,32 @@ private extension Color {
                       Int((r * 255).rounded()), Int((g * 255).rounded()), Int((b * 255).rounded()))
     }
 }
+
+#if os(iOS)
+/// The colour profile tiles: every bundled theme, then the wearer's own in the order the theme page lists them, each
+/// named and previewed from its own data (`Theme.previewSwatches`). Three to a row: six tiles in one row pressed the
+/// previews over each other. The list is observed (`UserThemeStore.themes`), so a theme saved, imported or deleted on
+/// the theme page adds or removes its tile at once, and only a theme that exists can be chosen: a tap on an id no
+/// theme is known by does nothing, and a stored id whose theme is gone shows the fallback as chosen.
+struct ColorProfileTiles: View {
+    @ObservedObject private var store = UserThemeStore.shared
+    @AppStorage(NoopVisualStyle.ForgeColorProfile.storageKey) private var selectedRaw = ThemeCatalog.fallbackId
+
+    var body: some View {
+        let themes = ThemeCatalog.all + store.themes.map(\.theme).filter { ThemeStore.theme(id: $0.id) != nil }
+        let chosen = ThemeStore.theme(id: selectedRaw) == nil ? ThemeCatalog.fallbackId : selectedRaw
+        SettingsPreviewTiles(title: "Color profile", options: themes.map { theme in
+            (theme.id, Text(verbatim: ForgeDesignPrefs.themeName(theme)))
+        }, selection: Binding(get: { chosen }, set: { id in
+            // The theme brings its backdrop along (`scene.daySky`); the switch stays the person's after that.
+            guard id != selectedRaw else { return }
+            store.select(id)
+        }), columns: 3) { raw in
+            ProfilePreview(colors: ThemeStore.resolve(raw).previewColors)
+        }
+        // The chosen tile is outlined in the chosen theme's accent (the wearer's own for a theme without one), not the
+        // page's fixed colour, resolved from the selection so the ring follows a tap at once.
+        .environment(\.settingsTint, ThemeStore.resolve(chosen).colors.accent?.color ?? StrandPalette.accentChoice.accent)
+    }
+}
+#endif

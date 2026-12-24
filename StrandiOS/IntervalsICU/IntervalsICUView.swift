@@ -107,7 +107,7 @@ struct IntervalsICUView: View {
                             SettingsRowLabel(title: Text(verbatim: IntervalsICUText.field(field)))
                         }
                         .toggleStyle(.switch)
-                        .tint(StrandPalette.chargeColor)
+                        .tint(ThemeControlChrome.controlTint(StrandPalette.chargeColor))
                     }
                     SettingsSubAction(title: model.busy == .previewing ? "Preparing…" : "Preview and send") {
                         model.openPreview(repo: repo)

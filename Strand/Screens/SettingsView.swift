@@ -1935,6 +1935,7 @@ struct StepsCalibrationSheet: View {
                     // Commit on release — snap a tiny drag back to 0 (auto) so "auto" is reachable.
                     if !editing { profile.stepsManualCoefficient = draftManual < 0.5 ? 0 : draftManual }
                 }
+                .themeControlTint()
                 .appleInspiredTint("settings.controls")
                 .accessibilityValue(draftManual > 0
                                     ? "\(UnitFormatter.localizedMark(String(format: "%.1f", draftManual))) steps per motion unit"

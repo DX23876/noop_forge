@@ -110,7 +110,7 @@ public enum NoopVisualStyle {
     }
 
     /// The chosen profile: the theme the new design draws with (`ThemeStore.current`). Setting it selects the theme of
-    /// its id; reading it gives the theme drawn now (the fallback's while the chosen id is unknown).
+    /// its id (the fallback for an id no theme is known by); reading it gives the theme drawn now.
     public static var forgeProfile: ForgeColorProfile {
         get { ForgeColorProfile(unchecked: ThemeStore.current.id) }
         set { ThemeStore.select(newValue.rawValue) }

@@ -73,10 +73,15 @@ enum ForgeDesignPrefs {
     /// own choice stays after that.
     static var skyDefaultInNewDesign: Bool { ThemeStore.current.theme.daySky }
 
-    /// The stored colour profile, read before the first frame. An id no theme is known by yet stays chosen and draws
-    /// the fallback until a theme of that id is registered.
+    /// The stored colour profile, read before the first frame and after the wearer's own themes are registered. A
+    /// stored id no theme is known by any more (an own theme whose file is gone) is replaced by the fallback's, so the
+    /// tiles, the Settings row and the drawn theme name the same theme.
     static func applyStoredProfile(_ defaults: UserDefaults = .standard) {
-        ThemeStore.select(defaults.string(forKey: NoopVisualStyle.ForgeColorProfile.storageKey))
+        let key = NoopVisualStyle.ForgeColorProfile.storageKey
+        if let stored = defaults.string(forKey: key), ThemeStore.theme(id: stored) == nil {
+            defaults.set(ThemeCatalog.fallbackId, forKey: key)
+        }
+        ThemeStore.select(defaults.string(forKey: key))
     }
 
     /// A theme's name for the wearer: the bundled ones translated (their names are catalogue keys), any other as its

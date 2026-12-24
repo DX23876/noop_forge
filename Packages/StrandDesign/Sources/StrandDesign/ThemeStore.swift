@@ -140,8 +140,7 @@ public enum ThemeStore {
     /// The theme the new design draws with, as a value. Prefer `current` where it is read per draw.
     public static var active: Theme { current.theme }
 
-    /// The chosen id as it was set, even while no theme of that id is known (it resolves to the fallback until one is
-    /// registered).
+    /// The chosen id: always a theme the store knows (an unknown id is never chosen, `select`).
     public static var selectedId: String { state.withLockUnchecked { $0.selectedId } }
 
     /// Counts the times the selected theme's own content changed under the same id (a registered theme replaced or
@@ -149,10 +148,11 @@ public enum ThemeStore {
     /// redraw for that. A root view keys its redraw on this beside the id, so re-saving the chosen theme redraws too.
     public static var revision: Int { state.withLockUnchecked { $0.revision } }
 
-    /// Chooses the theme of `id`; nil or an unknown id draws the fallback until a theme of that id is registered.
+    /// Chooses the theme of `id`. Nil or an id no theme is known by chooses the fallback, so the choice always names a
+    /// theme that exists: register a wearer's own themes before their stored id is chosen.
     public static func select(_ id: String?) {
-        let id = id ?? ThemeCatalog.fallbackId
         update { s in
+            let id = id.flatMap { s.knows($0) ? $0 : nil } ?? ThemeCatalog.fallbackId
             guard s.selectedId != id else { return false }
             s.selectedId = id
             return s.rebuildIfNeeded()
@@ -189,8 +189,8 @@ public enum ThemeStore {
         return true
     }
 
-    /// Removes a registered theme; a bundled one stays. When it was selected, the fallback draws until a theme of that
-    /// id is registered again.
+    /// Removes a registered theme; a bundled one stays. When it was selected, the fallback is chosen in its place
+    /// (counted in `revision`, so a root view keyed on the stored id redraws too).
     @discardableResult
     public static func unregister(id: String) -> Bool {
         var removed = false
@@ -199,6 +199,7 @@ public enum ThemeStore {
             s.registeredOrder.removeAll { $0 == id }
             removed = true
             guard s.selectedId == id else { return false }
+            s.selectedId = ThemeCatalog.fallbackId
             s.revision += 1
             return s.rebuild()
         }
@@ -224,6 +225,9 @@ public enum ThemeStore {
         var registeredOrder: [String] = []
         var current: ResolvedTheme = ResolvedTheme(ThemeStore.fallback)
         var revision = 0
+
+        /// Whether `id` is a bundled or a registered theme.
+        func knows(_ id: String) -> Bool { ThemeStore.bundledById[id] != nil || registered[id] != nil }
 
         /// The theme the selection names now.
         var selectedTheme: Theme { ThemeStore.bundledById[selectedId] ?? registered[selectedId] ?? ThemeStore.fallback }

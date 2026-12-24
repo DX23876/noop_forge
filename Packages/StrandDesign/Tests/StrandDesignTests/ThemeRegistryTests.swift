@@ -91,12 +91,12 @@ final class ThemeRegistryTests: XCTestCase {
         XCTAssertEqual(ThemeStore.current.colors.accent?.light, "#2A7F62")
         XCTAssertEqual(ThemeStore.all.filter { $0.id == "harbour" }.count, 1)
 
-        // Removing it draws the fallback while the choice stays, and registering it again brings it back.
+        // Removing it chooses the fallback in its place; registering it again does not take the choice back.
         XCTAssertTrue(ThemeStore.unregister(id: "harbour"))
         XCTAssertEqual(ThemeStore.current.id, ThemeCatalog.fallbackId)
-        XCTAssertEqual(ThemeStore.selectedId, "harbour")
+        XCTAssertEqual(ThemeStore.selectedId, ThemeCatalog.fallbackId)
         ThemeStore.register(imported())
-        XCTAssertEqual(ThemeStore.current.id, "harbour")
+        XCTAssertEqual(ThemeStore.current.id, ThemeCatalog.fallbackId)
     }
 
     /// The revision a root view keys its redraw on moves when the chosen theme's content changes under its id, and not
@@ -134,9 +134,12 @@ final class ThemeRegistryTests: XCTestCase {
         XCTAssertEqual(ThemeStore.all.map(\.id), ThemeCatalog.all.map(\.id))
     }
 
+    /// An id no theme is known by is never chosen: the fallback is, so every reader of the choice names a theme that
+    /// exists (a deleted theme's tile, a stored id whose file is gone).
     func testAnUnknownIdFallsBack() {
+        ThemeStore.select("stone")
         ThemeStore.select("never-registered")
-        XCTAssertEqual(ThemeStore.selectedId, "never-registered")
+        XCTAssertEqual(ThemeStore.selectedId, ThemeCatalog.fallbackId)
         XCTAssertEqual(ThemeStore.current.id, "colorful")
         XCTAssertEqual(NoopVisualStyle.forgeProfile, .colorful)
         XCTAssertNil(Profile(rawValue: "never-registered"))
@@ -202,5 +205,24 @@ final class ThemeRegistryTests: XCTestCase {
         XCTAssertEqual(ThemeFontScript.required(forLanguage: "el"), [.latin, .greek])
         XCTAssertEqual(ThemeFontScript.required(forLanguage: "vi"), [.latin, .vietnamese])
         XCTAssertEqual(ThemeFonts.familyKey("Instrument Sans"), "instrumentsans")
+    }
+
+    /// Rounding the corners moves the whole ladder in proportion to the card, and from square cards it takes the
+    /// fallback theme's proportions, so no corner (the rings' card, `xxl`, among them) stays square.
+    func testCornersScaleAsOneLadderAlsoFromSquare() {
+        let lumen = ThemeCatalog.lumen.radii
+        let square = lumen.scaled(toCard: 0)
+        XCTAssertEqual(square.card, 0)
+        XCTAssertEqual(square.xxl, 0)
+        XCTAssertEqual(square.inner, 0)
+        let round = square.scaled(toCard: 14)
+        let reference = ThemeCatalog.colorful.radii
+        XCTAssertEqual(round.card, 14)
+        XCTAssertEqual(round.inner, reference.inner)
+        XCTAssertEqual(round.xxl, reference.xxl)
+        XCTAssertGreaterThan(round.feature, 0)
+        let doubled = reference.scaled(toCard: 28)
+        XCTAssertEqual(doubled.inner, reference.inner * 2)
+        XCTAssertEqual(doubled.xxl, ThemeLimits.radius.upperBound, "held in the limits")
     }
 }

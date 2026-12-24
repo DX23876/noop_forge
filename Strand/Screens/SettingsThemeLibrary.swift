@@ -20,8 +20,7 @@ struct SettingsThemeLibrary: View {
     @State private var deleting: Theme?
     @State private var problem: String?
     @State private var isReading = false
-    /// Shows "Saved" for a moment after the editor stored a theme; counts up, so a second save restarts it.
-    @State private var savedCount = 0
+    /// Shows "Saved" while what is left of the store's save notice runs (`UserThemeStore.saveNotice`).
     @State private var showsSaved = false
 
     var body: some View {
@@ -62,16 +61,22 @@ struct SettingsThemeLibrary: View {
                       document: exportFile, contentType: .json,
                       defaultFilename: exportFile?.filename ?? ThemeFileDocument.filename(for: "")) { _ in exportFile = nil }
         .sheet(item: $editing) { session in
-            SettingsThemeEditor(session: session) { savedCount += 1 }
+            SettingsThemeEditor(session: session) { store.noteSaved() }
         }
         .overlay(alignment: .bottom) {
             if showsSaved { savedBadge }
         }
-        .task(id: savedCount) {
-            guard savedCount > 0 else { return }
-            StrandHaptic.success.play()
+        // The notice lives in the store, so it survives the shell being built again for the saved theme: this page
+        // may be a new one by the time it runs, and then shows the rest of it.
+        .task(id: store.saveNotice) {
+            guard let notice = store.saveNotice else { return }
+            let left = UserThemeStore.saveNoticeSeconds - Date().timeIntervalSince(notice.at)
+            guard left > 0 else {
+                showsSaved = false
+                return
+            }
             withAnimation(.easeOut(duration: 0.2)) { showsSaved = true }
-            try? await Task.sleep(for: .seconds(1.6))
+            try? await Task.sleep(for: .seconds(left))
             guard !Task.isCancelled else { return }
             withAnimation(.easeIn(duration: 0.3)) { showsSaved = false }
         }
@@ -119,9 +124,6 @@ struct SettingsThemeLibrary: View {
             .padding(.bottom, NoopMetrics.space6)
             .transition(.move(edge: .bottom).combined(with: .opacity))
             .allowsHitTesting(false)
-            .onAppear {
-                UIAccessibility.post(notification: .announcement, argument: String(localized: "Saved"))
-            }
     }
 
     // MARK: Rows
@@ -313,33 +315,38 @@ struct ThemeIssuesSheet: View {
                         } label: {
                             Text("Name")
                         }
+                        .themedSheetRow()
                         ThemeDraftPreview(theme: theme.clamped(), dark: previewIsDark(theme))
                             .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
+                            .themedSheetRow()
                     }
                 }
                 if let failure {
                     Section {
                         issue(Text(verbatim: failure), symbol: "xmark.octagon.fill", tint: StrandPalette.statusCritical)
+                            .themedSheetRow()
                     }
                 }
                 if !check.errors.isEmpty {
                     Section {
-                        ForEach(check.errors, id: \.self) { issue(Text(verbatim: $0), symbol: "xmark.octagon.fill", tint: StrandPalette.statusCritical) }
+                        ForEach(check.errors, id: \.self) { issue(Text(verbatim: $0), symbol: "xmark.octagon.fill", tint: StrandPalette.statusCritical).themedSheetRow() }
                     } header: {
                         Text("This theme cannot be used")
                     }
                 }
                 if !check.warnings.isEmpty {
                     Section {
-                        ForEach(check.warnings, id: \.self) { issue(Text(verbatim: $0), symbol: "exclamationmark.triangle.fill", tint: StrandPalette.statusWarning) }
+                        ForEach(check.warnings, id: \.self) { issue(Text(verbatim: $0), symbol: "exclamationmark.triangle.fill", tint: StrandPalette.statusWarning).themedSheetRow() }
                     } header: {
                         Text("Worth a look")
                     }
                 }
                 if check.errors.isEmpty && check.warnings.isEmpty {
                     Text("Everything in this theme looks fine.")
+                        .themedSheetRow()
                 }
             }
+            .themedSheetList()
             .navigationTitle(Text(title))
             // A large title under the buttons: inline between "Cancel" and "Import" it was cut off.
             .navigationBarTitleDisplayMode(.large)
@@ -368,6 +375,30 @@ struct ThemeIssuesSheet: View {
 
     private func issue(_ text: Text, symbol: String, tint: Color) -> some View {
         Label { text } icon: { Image(systemName: symbol).foregroundStyle(tint) }
+    }
+}
+
+private extension View {
+    /// A sheet's list on the theme's sheet backdrop (`ForgeSheetBackdrop`) where the theme dresses the system
+    /// controls (`ThemeControlChrome.dressesSystemControls`, Lumen and the wearer's own themes); the system's grouped
+    /// grey everywhere else, exactly as before.
+    @ViewBuilder
+    func themedSheetList() -> some View {
+        if ThemeControlChrome.dressesSystemControls() {
+            scrollContentBackground(.hidden).background(ForgeSheetBackdrop())
+        } else {
+            self
+        }
+    }
+
+    /// A row of such a list on the theme's card colour; the system's row colour where the list stays grey.
+    @ViewBuilder
+    func themedSheetRow() -> some View {
+        if ThemeControlChrome.dressesSystemControls() {
+            listRowBackground(ForgeColor.card)
+        } else {
+            self
+        }
     }
 }
 #endif

@@ -154,17 +154,16 @@ struct ThemeDraft: Equatable {
         if textFamily != original.textFamily { setFamily(textFamily, roles: ["headline", "body", "label", "caption"]) }
         json["fonts"] = fonts
 
-        if cornerRadius != original.cornerRadius, var radii = json["radii"] as? [String: Any] {
-            let limit = ThemeLimits.radius
-            if original.cornerRadius > 0 {
-                let factor = cornerRadius / original.cornerRadius
-                for (key, value) in radii {
-                    guard let number = (value as? NSNumber)?.doubleValue else { continue }
-                    radii[key] = Self.rounded(min(max(number * factor, limit.lowerBound), limit.upperBound))
-                }
-            }
-            radii["card"] = Self.rounded(cornerRadius)
-            json["radii"] = radii
+        // Every corner of the ladder is written, also the steps the file left to their defaults: scaling only the keys
+        // a file happened to hold left the rings' card (`xxl`) and the other defaults where they were, and from square
+        // cards (a card corner of 0) no corner but the card's came back.
+        if cornerRadius != original.cornerRadius,
+           let radiiObject = json["radii"] as? [String: Any],
+           let radiiData = try? JSONSerialization.data(withJSONObject: radiiObject),
+           let radii = try? JSONDecoder().decode(ThemeRadii.self, from: radiiData),
+           let scaledData = try? JSONEncoder().encode(radii.scaled(toCard: cornerRadius)),
+           let scaled = (try? JSONSerialization.jsonObject(with: scaledData)) as? [String: Any] {
+            json["radii"] = radiiObject.merging(scaled) { _, new in new }
         }
 
         if pageMargin != original.pageMargin, var spacing = json["spacing"] as? [String: Any] {

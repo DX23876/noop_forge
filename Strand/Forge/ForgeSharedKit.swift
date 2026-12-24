@@ -90,7 +90,7 @@ struct ForgeToggleRow: View {
                 }
             }
         }
-        .tint(StrandPalette.chargeColor)
+        .tint(ThemeControlChrome.controlTint(StrandPalette.chargeColor))
         .frame(minHeight: 44)
     }
 }

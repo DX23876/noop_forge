@@ -15,8 +15,21 @@ public enum ThemeControlChrome {
         if Thread.isMainThread { apply() } else { DispatchQueue.main.async { apply() } }
     }
 
+    /// Whether the system switches, sliders and sheets wear the theme: its accent on a switch that is on and on a
+    /// slider's filled track, its canvas behind a sheet's list. True in the new design under a theme with filled
+    /// controls (Lumen) and under every theme the wearer made or imported; the five calm and colourful bundled themes
+    /// and the shipped design keep the system's controls exactly as before.
+    public static func dressesSystemControls(_ theme: ResolvedTheme = ThemeStore.current) -> Bool {
+        NoopVisualStyle.skin == .forge && (theme.controls.buttons == .filledPill || !ThemeStore.isBundled(theme.id))
+    }
+
     public static func apply() {
         #if canImport(UIKit) && !os(watchOS)
+        // Switches and sliders: the theme's accent where the theme dresses them, the system's colours (nil) otherwise.
+        // A control with its own `.tint` keeps it.
+        let accent: UIColor? = dressesSystemControls() ? UIColor(StrandPalette.forgeAccent) : nil
+        UISwitch.appearance().onTintColor = accent
+        UISlider.appearance().minimumTrackTintColor = accent
         let proxy = UISegmentedControl.appearance()
         // The segment's words in the theme's label face when the theme sets that role; the system face otherwise.
         let font = labelFont()
@@ -63,4 +76,25 @@ public enum ThemeControlChrome {
         }
     }
     #endif
+}
+
+public extension ThemeControlChrome {
+    /// The colour a switch or slider with a colour of its own is tinted: the theme's accent where the theme dresses the
+    /// system controls (`dressesSystemControls`), `standard` (the colour it was drawn in before) everywhere else.
+    static func controlTint(_ standard: Color) -> Color {
+        dressesSystemControls() ? StrandPalette.forgeAccent : standard
+    }
+}
+
+public extension View {
+    /// A switch or slider without a colour of its own in the theme's accent where the theme dresses the system controls
+    /// (`ThemeControlChrome.dressesSystemControls`); everywhere else the view stays exactly as it was, with no tint set.
+    @ViewBuilder
+    func themeControlTint() -> some View {
+        if ThemeControlChrome.dressesSystemControls() {
+            tint(StrandPalette.forgeAccent)
+        } else {
+            self
+        }
+    }
 }
