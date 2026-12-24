@@ -58,18 +58,20 @@ struct XiaomiBandView: View {
         "stress", "vitality",
     ]
 
-    private static let dayParser: DateFormatter = {
+    static let dayParser: DateFormatter = {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
         f.timeZone = TimeZone(identifier: "UTC")
         f.dateFormat = "yyyy-MM-dd"
         return f
     }()
-    private static let spanFormatter: DateFormatter = {
-        let f = DateFormatter(); f.setLocalizedDateFormatFromTemplate("dMMMyyyy"); return f
+    // Both write a day `dayParser` read, so both stay in its zone: midnight UTC is still the day before in
+    // every zone west of it. `nightFormatter` below shows a real instant and keeps the device's zone.
+    static let spanFormatter: DateFormatter = {
+        let f = DateFormatter(); f.timeZone = TimeZone(identifier: "UTC"); f.setLocalizedDateFormatFromTemplate("dMMMyyyy"); return f
     }()
-    private static let asOfFormatter: DateFormatter = {
-        let f = DateFormatter(); f.setLocalizedDateFormatFromTemplate("dMMM"); return f
+    static let asOfFormatter: DateFormatter = {
+        let f = DateFormatter(); f.timeZone = TimeZone(identifier: "UTC"); f.setLocalizedDateFormatFromTemplate("dMMM"); return f
     }()
     private static let groupedIntFmt: NumberFormatter = {
         let f = NumberFormatter(); f.numberStyle = .decimal; f.maximumFractionDigits = 0; return f

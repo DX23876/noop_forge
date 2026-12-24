@@ -154,7 +154,7 @@ struct AppleHealthView: View {
     ]
 
     // yyyy-MM-dd → Date (en_US_POSIX / UTC), per the project's date contract.
-    private static let dayParser: DateFormatter = {
+    static let dayParser: DateFormatter = {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
         f.timeZone = TimeZone(identifier: "UTC")
@@ -162,21 +162,29 @@ struct AppleHealthView: View {
         return f
     }()
 
-    private static let spanFormatter: DateFormatter = {
+    /// UTC, the zone `dayParser` reads the key in: midnight UTC is still the day before in every zone west of it.
+    static let spanFormatter: DateFormatter = {
         let f = DateFormatter()
+        f.timeZone = TimeZone(identifier: "UTC")
         f.setLocalizedDateFormatFromTemplate("dMMMyyyy")
         return f
     }()
 
     /// "5 Dec", or "5 Dec 2025" for a reading from another year, in the app's language. A day-and-month alone made
     /// a weigh-in from last year read as recent.
-    private static func asOfText(_ date: Date, now: Date = Date()) -> String {
-        let calendar = Calendar.current
-        let style = calendar.isDate(date, equalTo: now, toGranularity: .year)
-            ? Date.FormatStyle.dateTime.day().month(.abbreviated)
-            : Date.FormatStyle.dateTime.day().month(.abbreviated).year()
+    static func asOfText(_ day: String, now: Date = Date()) -> String? {
+        guard let date = dayParser.date(from: day) else { return nil }
+        let isThisYear = day.prefix(4) == Repository.localDayKey(now).prefix(4)
+        let style = isThisYear ? asOfStyle : asOfStyle.year()
         return date.formatted(style.locale(AppLanguage.activeLocale))
     }
+
+    /// UTC for the same reason as `spanFormatter`.
+    static let asOfStyle: Date.FormatStyle = {
+        var style = Date.FormatStyle.dateTime.day().month(.abbreviated)
+        style.timeZone = TimeZone(identifier: "UTC") ?? .gmt
+        return style
+    }()
 
     /// Thousands-grouped integer formatter (steps / calories). Static so it isn't reallocated
     /// per tile on every render. (perf plan Q3)
@@ -873,7 +881,7 @@ struct AppleHealthView: View {
             return ForgeReading(label: label, value: format(mean(values) ?? last), unit: unit,
                                 note: String(localized: "avg · \(values.count)d"))
         }
-        let note = rows.last.flatMap { date($0.day) }.map { Self.asOfText($0) }
+        let note = rows.last.flatMap { Self.asOfText($0.day) }
         return ForgeReading(label: label, value: format(last), unit: unit, note: note)
     }
 
@@ -944,7 +952,7 @@ struct AppleHealthView: View {
             case .latest:
                 let v = values.last ?? 0
                 value = unit.isEmpty ? fmt(v) : "\(fmt(v)) \(unit)"
-                caption = rows.last.flatMap { date($0.day) }.map { String(localized: "as of \(Self.asOfText($0))") }
+                caption = rows.last.flatMap { Self.asOfText($0.day) }.map { String(localized: "as of \($0)") }
             case .mean:
                 let m = mean(values) ?? 0
                 value = unit.isEmpty ? fmt(m) : "\(fmt(m)) \(unit)"

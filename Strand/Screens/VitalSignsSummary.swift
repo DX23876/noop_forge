@@ -528,8 +528,10 @@ enum BodyVitalSigns {
         return f
     }()
 
+    /// UTC, the zone `dayParser` reads the key in: midnight UTC is still the day before in every zone west of it.
     static let dayFormatter: DateFormatter = {
         let f = DateFormatter()
+        f.timeZone = TimeZone(identifier: "UTC")
         f.setLocalizedDateFormatFromTemplate("dMMM")
         return f
     }()
