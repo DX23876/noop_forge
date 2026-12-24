@@ -877,7 +877,27 @@ object Framing {
                     frame.u16(38, limit)?.let { parsed["wear_state_count"] = it }
                 }
             }
+        } else if (EventNumber.fromRaw(evVal) == EventNumber.EXTENDED_BATTERY_INFORMATION) {
+            // Event 63 on a WHOOP 4.0: the battery-gauge record (28-byte body at @16). Twin of Swift PostHooks
+            // "event"; the evidence and the scales are in its comment. No battery_mV: event 3 carries the same one.
+            if (frame.u8(7, limit) == 0 && frame.u16(14, limit) == 28 && limit >= 44) {
+                parsed.putAll(whoop4GaugeFields(frame, 16, limit))
+            }
         }
+    }
+
+    /**
+     * The WHOOP 4.0 battery-gauge record at [base], shared by event 63 and the command 98 reply. Raw integers.
+     * Empty when the voltage is outside 2,500-4,600 mV. Swift twin: `whoop4GaugeFields` in PostHooks.swift.
+     */
+    private fun whoop4GaugeFields(frame: ByteArray, base: Int, limit: Int): Map<String, Int> {
+        val v = (0 until 7).map { frame.u16(base + 1 + it * 2, limit) ?: return emptyMap() }
+        if (v[2] !in 2500..4600) return emptyMap()
+        return linkedMapOf(
+            "gauge_current_raw" to v[0].toShort().toInt(), "gauge_avg_current_raw" to v[1].toShort().toInt(),
+            "gauge_mV" to v[2], "gauge_temp_c_x10" to v[3].toShort().toInt(),
+            "gauge_throughput_count" to v[4], "gauge_charge_mah_x10" to v[5], "gauge_capacity_permille" to v[6],
+        )
     }
 
     /**
@@ -909,6 +929,10 @@ object Framing {
                     val v = (pay[2].toInt() and 0xFF) or ((pay[3].toInt() and 0xFF) shl 8)
                     parsed["battery_pct"] = v.toDouble() / 10.0
                 }
+            }
+            CommandNumber.GET_EXTENDED_BATTERY_INFO -> {
+                // The same record as event 63, at frame @9, only on SUCCESS and when all of it is there.
+                if (pay.size >= 29 && pay[1].toInt() == 1) parsed.putAll(whoop4GaugeFields(frame, 9, limit))
             }
             CommandNumber.GET_CLOCK -> {
                 if (pay.size >= 6) {
