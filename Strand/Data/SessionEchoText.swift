@@ -40,7 +40,7 @@ struct SessionEchoCard: Codable, Equatable {
         title = String(localized: "The night after")
         thisNight = String(localized: "This night")
         axis = String(localized: "Resting heart rate at night. 0 is your usual.")
-        let tonight = Calendar.current.isDate(Date(timeIntervalSince1970: TimeInterval(startTs)), inSameDayAs: now)
+        let tonight = SessionEchoRead.dayKey(startTs) == SessionEchoRead.dayKey(Int(now.timeIntervalSince1970))
         waiting = !echo.waiting ? nil : tonight
             ? String(localized: "Your body answers this workout tonight. Look back here tomorrow.")
             : String(localized: "Last night shows up here as soon as your strap has been read.")
@@ -59,7 +59,7 @@ struct SessionEchoCard: Codable, Equatable {
             rows = [Row(name: String(localized: "After demanding days"), offsets: found.demanding, own: echo.demanding == true ? echo.offset : nil),
                     Row(name: String(localized: "After easy days"), offsets: found.easy, own: echo.demanding == false ? echo.offset : nil)]
         } else {
-            pattern = echo.nightsToGo.map { String(localized: "Nights until NOOP can show your own pattern: \($0)") }
+            pattern = String(localized: "NOOP shows your own pattern once it knows enough nights after demanding and after easy days.")
             rows = []
         }
     }

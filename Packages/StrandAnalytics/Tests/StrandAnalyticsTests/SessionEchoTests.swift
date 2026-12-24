@@ -22,7 +22,6 @@ final class SessionEchoTests: XCTestCase {
             let pattern = try XCTUnwrap(echo.pattern)
             XCTAssertEqual(pattern.difference, answer, accuracy: 0.8, "\(answer)")
             XCTAssertTrue(pattern.clear)
-            XCTAssertNil(echo.nightsToGo)
         }
     }
 
@@ -31,10 +30,10 @@ final class SessionEchoTests: XCTestCase {
         XCTAssertFalse(try XCTUnwrap(echo.pattern).clear)
     }
 
-    func testThinHistorySaysHowManyNightsAreMissing() throws {
+    func testThinHistoryStatesNoPattern() throws {
         let echo = try XCTUnwrap(SessionEcho.read(day: key(27), days: history(29, answer: 6), today: key(28)))
         XCTAssertNil(echo.pattern)
-        XCTAssertGreaterThan(try XCTUnwrap(echo.nightsToGo), 0)
+        XCTAssertNotNil(echo.restingHr)
     }
 
     func testTheNightIsPlacedBesideTheNightsBefore() throws {
@@ -56,5 +55,9 @@ final class SessionEchoTests: XCTestCase {
 
     func testNothingIsPlacedWithoutAUsual() {
         XCTAssertNil(SessionEcho.read(day: key(4), days: history(6, answer: 0), today: key(5)))
+        // Nor is a night promised that could not be placed: a newcomer, and someone who wears no strap at night.
+        XCTAssertNil(SessionEcho.read(day: key(5), days: history(6, answer: 0), today: key(5)))
+        let bare = (0..<60).map { SessionEcho.Day(day: key($0), restingHr: nil, hrv: nil, load: 20) }
+        XCTAssertNil(SessionEcho.read(day: key(59), days: bare, today: key(59)))
     }
 }

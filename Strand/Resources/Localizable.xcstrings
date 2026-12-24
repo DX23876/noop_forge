@@ -975979,64 +975979,6 @@
         }
       }
     },
-    "Nights until NOOP can show your own pattern: %lld" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nächte, bis NOOP dein eigenes Muster zeigen kann: %lld"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noches hasta que NOOP pueda mostrar tu propio patrón: %lld"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuits avant que NOOP puisse montrer ton propre schéma : %lld"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notti prima che NOOP possa mostrare il tuo schema: %lld"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noce, zanim NOOP pokaże twój własny wzorzec: %lld"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noites até o NOOP poder mostrar o teu próprio padrão: %lld"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ночей до того, как NOOP покажет твою закономерность: %lld"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "距离 NOOP 显示你的个人规律还差的夜晚数：%lld"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "距離 NOOP 顯示你的個人規律還差的夜晚數：%lld"
-          }
-        }
-      }
-    },
     "Go running" : {
       "localizations" : {
         "de" : {
@@ -976207,6 +976149,180 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "夜間靜息心率。0 是你的平常值。"
+          }
+        }
+      }
+    },
+    "NOOP shows your own pattern once it knows enough nights after demanding and after easy days." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein eigenes Muster zeigt NOOP, sobald es genug Nächte nach anstrengenden und nach leichten Tagen kennt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP muestra tu propio patrón cuando conoce suficientes noches tras días exigentes y tras días tranquilos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP montre ton propre schéma dès qu'il connaît assez de nuits après des journées exigeantes et après des journées tranquilles."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP mostra il tuo schema quando conosce abbastanza notti dopo giorni impegnativi e dopo giorni leggeri."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP pokaże twój własny wzorzec, gdy pozna dość nocy po wymagających i po lekkich dniach."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP mostra o teu próprio padrão assim que conhecer noites suficientes depois de dias exigentes e de dias leves."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP покажет твою закономерность, когда накопит достаточно ночей после напряжённых и после лёгких дней."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等 NOOP 了解了足够多的高强度日和轻松日之后的夜晚，就会显示你的个人规律。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等 NOOP 了解了足夠多的高強度日和輕鬆日之後的夜晚，就會顯示你的個人規律。"
+          }
+        }
+      }
+    },
+    "When do you start?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wann fängst du an?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cuándo empiezas?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand commences-tu ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando inizi?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiedy zaczynasz?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando começas?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда начинаешь?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你什么时候开始？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你什麼時候開始？"
+          }
+        }
+      }
+    },
+    "You begin with the rest of this week. The full weeks start on %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du beginnst mit dem Rest dieser Woche. Die vollen Wochen starten am %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empiezas con lo que queda de esta semana. Las semanas completas empiezan el %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu commences avec le reste de cette semaine. Les semaines complètes débutent le %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizi con il resto di questa settimana. Le settimane complete partono il %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaczynasz od reszty tego tygodnia. Pełne tygodnie ruszają %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começas com o resto desta semana. As semanas completas começam a %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ты начинаешь с остатка этой недели. Полные недели начнутся %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你从本周剩下的几天开始。完整的训练周从%@开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你從本週剩下的幾天開始。完整的訓練週從%@開始。"
           }
         }
       }

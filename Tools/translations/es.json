@@ -7780,8 +7780,10 @@
   "After demanding days your resting heart rate at night is usually %lld bpm higher than after easy days.": "Tras días exigentes, tu frecuencia cardiaca en reposo por la noche suele ser %lld bpm más alta que tras días tranquilos.",
   "After demanding days your resting heart rate at night is usually %lld bpm lower than after easy days.": "Tras días exigentes, tu frecuencia cardiaca en reposo por la noche suele ser %lld bpm más baja que tras días tranquilos.",
   "Your nights after demanding days look much like those after easy days.": "Tus noches tras días exigentes se parecen mucho a las de días tranquilos.",
-  "Nights until NOOP can show your own pattern: %lld": "Noches hasta que NOOP pueda mostrar tu propio patrón: %lld",
   "Go running": "Correr",
   "Go walking": "Caminar",
-  "Resting heart rate at night. 0 is your usual.": "Pulso en reposo por la noche. 0 es tu valor habitual."
+  "Resting heart rate at night. 0 is your usual.": "Pulso en reposo por la noche. 0 es tu valor habitual.",
+  "NOOP shows your own pattern once it knows enough nights after demanding and after easy days.": "NOOP muestra tu propio patrón cuando conoce suficientes noches tras días exigentes y tras días tranquilos.",
+  "When do you start?": "¿Cuándo empiezas?",
+  "You begin with the rest of this week. The full weeks start on %@.": "Empiezas con lo que queda de esta semana. Las semanas completas empiezan el %@."
 }

@@ -17,20 +17,29 @@ public enum WorkoutDetail: String, CaseIterable, Sendable {
     /// The levels already offered, comma separated: an offer is made once, whatever the answer was.
     public static let offeredKey = "training.detailOffered"
 
+    /// When the wearer's first workout under the guided level began, so "eight guided ones" are counted from there.
+    public static let guidedSinceKey = "training.detailGuidedSince"
+
     public static func resolve(_ raw: String?) -> WorkoutDetail { raw.flatMap(WorkoutDetail.init) ?? .full }
 
     /// Up to this many finished strength workouts the logger offers to guide.
     static let newUntil = 2
-    /// From this many on the guided logger offers to show more.
+    /// From this many guided ones on the logger offers to show more.
     static let settledFrom = 8
 
-    /// The level to offer now, or nil. `sessions` counts the finished strength workouts of this phone.
-    public static func offer(stored: String?, offered: String?, sessions: Int) -> WorkoutDetail? {
+    /// What to keep under `guidedSinceKey` when a workout that began at `start` opens: nil unless it is guided.
+    public static func guidedSince(stored: String?, kept: Int?, start: Int) -> Int? {
+        guard resolve(stored) == .guided else { return nil }
+        return kept.flatMap { $0 > 0 ? $0 : nil } ?? start
+    }
+
+    /// The level to offer now, or nil. `starts` are the start times of the finished strength workouts of this phone.
+    public static func offer(stored: String?, offered: String?, starts: [Int], guidedSince: Int?) -> WorkoutDetail? {
         let asked = Set((offered ?? "").split(separator: ",").map(String.init))
         let level: WorkoutDetail
         switch stored.flatMap(WorkoutDetail.init) {
-        case nil where sessions <= newUntil: level = .guided
-        case .guided? where sessions >= settledFrom: level = .normal
+        case nil where starts.count <= newUntil: level = .guided
+        case .guided? where starts.filter({ $0 >= guidedSince ?? .max }).count >= settledFrom: level = .normal
         default: return nil
         }
         return asked.contains(level.rawValue) ? nil : level

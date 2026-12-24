@@ -23,6 +23,8 @@ final class StudioController: ObservableObject {
     @Published private(set) var loaded = false
     @Published private(set) var active: StudioPlan?
     @Published private(set) var drafts: [StudioPlan] = []
+    /// No Studio plan and hardly any training lately: the tab offers one workout first (`StudioFirstSteps.invites`).
+    @Published private(set) var newcomer = false
     /// Today's open strength routines of the active plan (`StudioPlanSync.todayRoutines`), which its starts look their
     /// own session up in: the followed programme's open routines never hold them, because the carrier rests.
     @Published private(set) var todayRoutines: [TrainingRoutine] = []
@@ -79,6 +81,7 @@ final class StudioController: ObservableObject {
         drafts = rows.filter { $0.status == .draft }.compactMap(\.plan)
         await loadTodayRoutines(repo: repo)
         await loadFirstSteps(repo: repo)
+        newcomer = active == nil && drafts.isEmpty ? await hardlyTrains(repo: repo) : false
         // The cardio lane's own load, the unit `PlanSimulation` prices the plan in (never the day strain).
         history = await repo.studioCardioLaneDailyLoads()
         if let active { await loadRaceTimes(active, repo: repo) }
@@ -240,7 +243,13 @@ final class StudioController: ObservableObject {
     /// Puts the plan aside; done days stay.
     func rest(_ plan: StudioPlan, repo: any StudioRepository) async {
         guard let store = await repo.studioStore() else { return }
-        try? await StudioPlanSync.standDown(store: store, planId: plan.id, today: today)
+        do {
+            try await StudioPlanSync.standDown(store: store, planId: plan.id, today: today)
+        } catch {
+            // Loading again would find the same plan and, for a lapsed first workout, end up here once more.
+            lastError = error.localizedDescription
+            return
+        }
         await repo.studioRefreshGuidance()
         await load(repo: repo)
         await repo.studioRemindersChanged()

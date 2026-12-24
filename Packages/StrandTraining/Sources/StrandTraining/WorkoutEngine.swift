@@ -434,20 +434,33 @@ public enum NativeWorkoutEngine {
     /// press. It opens on `lastWeightKg`, what the wearer last lifted on it, or on an empty field.
     ///
     /// `standIn` marks a swap made only because the station was taken, so the routine is not asked to keep it.
+    /// `movesOn` is for the guided page, which shows one set: with a set logged, the open sets go over to the
+    /// replacement and the step with them, or the page would go on asking for the exercise just swapped away.
+    /// `incrementKg` is the step the replacement's weight moves in, for its warm-ups.
     public static func replaceExercise(_ id: UUID, with replacement: TrainingExercise, lastWeightKg: Double? = nil,
-                                       standIn: Bool = false, in draft: inout WorkoutDraft) {
+                                       standIn: Bool = false, movesOn: Bool = false, incrementKg: Double = 2.5,
+                                       in draft: inout WorkoutDraft) {
         guard let index = draft.exercises.firstIndex(where: { $0.id == id }) else { return }
         let weight = replacement.mode == .weightReps ? lastWeightKg : nil
         if draft.exercises[index].sets.contains(where: \.isCompleted) {
-            let set = replacement.isUnilateral
-                ? NativeWorkoutSet(index: 0, weightKg: weight, leftReps: 8, rightReps: 8)
-                : NativeWorkoutSet(index: 0, weightKg: weight, reps: 8)
+            let open = movesOn ? draft.exercises[index].sets.filter { !$0.isCompleted && $0.phase == .work && $0.parentSetId == nil } : []
+            let reps = open.isEmpty ? [8] : open.map { $0.reps ?? $0.leftReps ?? 8 }
+            let sets = reps.enumerated().map { i, reps in
+                replacement.isUnilateral ? NativeWorkoutSet(index: i, weightKg: weight, leftReps: reps, rightReps: reps)
+                                         : NativeWorkoutSet(index: i, weightKg: weight, reps: reps)
+            }
             var inserted = WorkoutDraft(title: draft.title, startedAt: draft.startedAt, plannedDay: draft.plannedDay,
                                         routineIds: draft.routineIds, exercises: [], tracker: draft.tracker)
-            addExercise(replacement.id, to: &inserted, sets: [set], definition: replacement)
+            addExercise(replacement.id, to: &inserted, sets: sets, definition: replacement)
             if standIn { inserted.exercises[0].equipmentSnapshot?.standIn = true }
             draft.exercises.insert(inserted.exercises[0], at: index + 1)
+            if movesOn {
+                draft.exercises[index].sets.removeAll { !$0.isCompleted }
+                for s in draft.exercises[index].sets.indices { draft.exercises[index].sets[s].index = s }
+                draft.cursor = .init(exerciseId: inserted.exercises[0].id, setId: inserted.exercises[0].sets.first?.id)
+            }
         } else {
+            let step = incrementKg > 0 ? incrementKg : 2.5
             // A warm-up keeps its share of the working weight, in steps a gym has.
             let before = draft.exercises[index].sets.filter { $0.phase == .work }.compactMap(\.weightKg).max()
             for s in draft.exercises[index].sets.indices {
@@ -457,7 +470,7 @@ public enum NativeWorkoutEngine {
                 } else {
                     let share = before.flatMap { top in old.weightKg.flatMap { top > 0 ? $0 / top : nil } }
                     draft.exercises[index].sets[s].weightKg = weight.flatMap { kg in
-                        share.map { (kg * $0 / 2.5).rounded(.down) * 2.5 }
+                        share.map { (kg * $0 / step).rounded(.down) * step }
                     }
                 }
             }

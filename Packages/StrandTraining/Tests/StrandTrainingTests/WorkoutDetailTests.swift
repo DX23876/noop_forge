@@ -9,14 +9,27 @@ final class WorkoutDetailTests: XCTestCase {
     }
 
     func testALevelIsOfferedOnceAndOnlyWhereItFits() {
-        XCTAssertEqual(WorkoutDetail.offer(stored: nil, offered: nil, sessions: 0), .guided)
-        XCTAssertNil(WorkoutDetail.offer(stored: nil, offered: "guided", sessions: 0), "asked before")
-        XCTAssertNil(WorkoutDetail.offer(stored: nil, offered: nil, sessions: 40), "a settled lifter is not asked")
-        XCTAssertNil(WorkoutDetail.offer(stored: "full", offered: nil, sessions: 0), "chosen")
-        XCTAssertNil(WorkoutDetail.offer(stored: "guided", offered: "guided", sessions: 3))
-        XCTAssertEqual(WorkoutDetail.offer(stored: "guided", offered: "guided", sessions: 8), .normal)
-        XCTAssertNil(WorkoutDetail.offer(stored: "guided", offered: WorkoutDetail.adding(.normal, to: "guided"), sessions: 9))
-        XCTAssertNil(WorkoutDetail.offer(stored: "normal", offered: nil, sessions: 90))
+        func offer(_ stored: String?, _ offered: String?, _ count: Int, since: Int? = nil) -> WorkoutDetail? {
+            WorkoutDetail.offer(stored: stored, offered: offered, starts: Array(1..<(count + 1)), guidedSince: since)
+        }
+        XCTAssertEqual(offer(nil, nil, 0), .guided)
+        XCTAssertNil(offer(nil, "guided", 0), "asked before")
+        XCTAssertNil(offer(nil, nil, 40), "a settled lifter is not asked")
+        XCTAssertNil(offer("full", nil, 0), "chosen")
+        XCTAssertNil(offer("guided", "guided", 3, since: 1))
+        XCTAssertEqual(offer("guided", "guided", 8, since: 1), .normal)
+        XCTAssertNil(offer("guided", "guided", 50, since: 44), "seven guided ones, whatever came before")
+        XCTAssertNil(offer("guided", "guided", 50), "the first guided one")
+        XCTAssertNil(offer("guided", WorkoutDetail.adding(.normal, to: "guided"), 9, since: 1))
+        XCTAssertNil(offer("normal", nil, 90))
+    }
+
+    func testGuidedWorkoutsAreCountedFromTheFirstOne() {
+        XCTAssertEqual(WorkoutDetail.guidedSince(stored: "guided", kept: nil, start: 50), 50)
+        XCTAssertEqual(WorkoutDetail.guidedSince(stored: "guided", kept: 0, start: 50), 50)
+        XCTAssertEqual(WorkoutDetail.guidedSince(stored: "guided", kept: 20, start: 50), 20)
+        XCTAssertNil(WorkoutDetail.guidedSince(stored: "normal", kept: 20, start: 50), "left: counted anew next time")
+        XCTAssertNil(WorkoutDetail.guidedSince(stored: nil, kept: nil, start: 50))
     }
 
     private func draft(_ done: [[Bool]], warmup: Bool = false) -> WorkoutDraft {

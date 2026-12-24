@@ -54,9 +54,8 @@ public enum SessionEcho {
         public let offset: Double?
         /// Whether the workout's day itself counts as demanding or easy, nil in between.
         public let demanding: Bool?
+        /// Nil until both groups hold enough nights.
         public let pattern: Pattern?
-        /// Nights still missing in the thinner group before the pattern can be stated; nil once it can.
-        public let nightsToGo: Int?
     }
 
     /// Nights before a day that make its usual, and how many of them it takes.
@@ -74,7 +73,8 @@ public enum SessionEcho {
     /// - Parameters:
     ///   - day: the workout's own day, "yyyy-MM-dd".
     ///   - today: the wearer's day now.
-    /// - Returns: nil when there is nothing to show: an old workout without a night.
+    /// - Returns: nil when there is nothing to show: an old workout without a night, or a coming night that could not be
+    ///   placed beside a usual anyway (a newcomer, or no strap worn at night).
     public static func read(day: String, days: [Day], today: String) -> Echo? {
         guard let on = TrendLongView.epochDay(day), let now = TrendLongView.epochDay(today) else { return nil }
         // Only what the pattern and one usual before it can reach.
@@ -88,21 +88,20 @@ public enum SessionEcho {
             guard let bars else { return nil }
             return value >= bars.high ? true : (value <= bars.low ? false : nil)
         }
-        let thin = min(nights.demanding.count, nights.easy.count)
-        let stated = thin >= minPatternNights ? nights : nil
-        let toGo = stated == nil ? minPatternNights - thin : nil
+        let stated = min(nights.demanding.count, nights.easy.count) >= minPatternNights ? nights : nil
 
         guard let next = stored[on + 1], next.restingHr != nil || next.hrv != nil else {
             // Tonight, or last night before the strap was read.
-            guard on + 1 >= now else { return nil }
+            guard on + 1 >= now, usual(upTo: on, in: stored, \.restingHr) != nil || usual(upTo: on, in: stored, \.hrv) != nil
+            else { return nil }
             return Echo(waiting: true, restingHr: nil, hrv: nil, offset: nil, demanding: demanding,
-                        pattern: stated, nightsToGo: toGo)
+                        pattern: stated)
         }
         let hr = next.restingHr.flatMap { reading($0, after: on, in: stored, \.restingHr) }
         let hrv = next.hrv.flatMap { reading($0, after: on, in: stored, \.hrv) }
         guard hr != nil || hrv != nil else { return nil }
         return Echo(waiting: false, restingHr: hr, hrv: hrv, offset: hr.map { $0.value - $0.usual },
-                    demanding: demanding, pattern: stated, nightsToGo: toGo)
+                    demanding: demanding, pattern: stated)
     }
 
     private static func reading(_ value: Double, after day: Int, in days: [Int: Day],

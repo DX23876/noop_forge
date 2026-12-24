@@ -56,6 +56,7 @@ import com.noop.core.StudioText
 import com.noop.ui.forge.Forge
 import com.noop.ui.forge.ForgeCard
 import com.noop.ui.forge.ForgeOverlayPage
+import com.noop.ui.forge.rememberDataKey
 import com.noop.ui.forge.ForgeSegmented
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -235,7 +236,9 @@ fun StudioFirstCard(revision: Int, starting: JSONObject?, onStarted: () -> Unit,
     var guided by remember { mutableStateOf<JSONObject?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
     var working by remember { mutableStateOf(false) }
-    LaunchedEffect(revision, refresh, followed) { state = if (followed) first(context, "state") else null }
+    // A strength session closes on its own page and cardio elsewhere, so the saved workout itself brings the next card.
+    val data = rememberDataKey("strength", "workouts")
+    LaunchedEffect(revision, refresh, followed, data) { state = if (followed) first(context, "state") else null }
 
     suspend fun start(plan: JSONObject?) {
         val answer = first(context, "start", JSONObject().apply { plan?.let { put("plan", it) } }) ?: return

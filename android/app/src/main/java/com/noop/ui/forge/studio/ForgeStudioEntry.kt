@@ -49,6 +49,7 @@ import com.noop.core.StudioText
 import com.noop.ui.forge.Forge
 import com.noop.ui.forge.ForgeCard
 import com.noop.ui.forge.ForgeOverlayPage
+import com.noop.ui.forge.rememberDataKey
 import com.noop.ui.forge.ForgeTokens
 import com.noop.ui.forge.resolve
 import kotlinx.coroutines.Dispatchers
@@ -83,7 +84,8 @@ fun StudioActiveCard(revision: Int, onStartRoutine: (String) -> Unit, onStartRou
     var guided by remember { mutableStateOf<JSONObject?>(null) }
     // The card's `.task`: the week behind, the lighter week, feedback and signals read again; at 17:00 on a day the
     // tab stays open, "Your week" is read once more (`StudioWeekRecap.showing`).
-    LaunchedEffect(revision, refresh) {
+    val data = rememberDataKey("strength", "workouts")
+    LaunchedEffect(revision, refresh, data) {
         card = withContext(Dispatchers.IO) {
             CoreStudio.call(context, "studio.entry.activeCard", JSONObject().put("refresh", true))
         }

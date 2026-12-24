@@ -65,6 +65,30 @@ final class ReplaceExerciseTests: XCTestCase {
         XCTAssertEqual(logged.exercises[1].sets.map(\.weightKg), [nil])
     }
 
+    /// The guided page shows one set: after a swap it goes on with the replacement, for as many sets as were left.
+    func testTheGuidedPageMovesOnToTheReplacement() throws {
+        var d = draft(completed: true)
+        d.exercises[0].sets += [NativeWorkoutSet(index: 1, weightKg: 60, reps: 10), NativeWorkoutSet(index: 2, weightKg: 60, reps: 10)]
+        d.cursor = .init(exerciseId: d.exercises[0].id, setId: d.exercises[0].sets[1].id)
+        var full = d
+        NativeWorkoutEngine.replaceExercise(d.exercises[0].id, with: press, lastWeightKg: 90, movesOn: true, in: &d)
+        XCTAssertEqual(d.exercises.map { $0.sets.count }, [1, 2])
+        XCTAssertEqual(d.exercises[1].sets.map(\.reps), [10, 10])
+        XCTAssertEqual(d.exercises[1].sets.map(\.weightKg), [90, 90])
+        let step = try XCTUnwrap(GuidedLogStep(d))
+        XCTAssertEqual([step.exerciseIndex, step.setIndex, step.number, step.of], [1, 0, 1, 2])
+        NativeWorkoutEngine.replaceExercise(full.exercises[0].id, with: press, in: &full)
+        XCTAssertEqual(full.exercises.map { $0.sets.count }, [3, 1], "elsewhere the entry keeps its open sets")
+    }
+
+    func testWarmUpsOfAReplacementMoveInTheWearersSteps() {
+        let pound = 0.45359237
+        var d = draft(completed: false)
+        d.exercises[0].sets.insert(NativeWorkoutSet(index: 0, phase: .warmup, weightKg: 30, reps: 5), at: 0)
+        NativeWorkoutEngine.replaceExercise(d.exercises[0].id, with: press, lastWeightKg: 185 * pound, incrementKg: 5 * pound, in: &d)
+        XCTAssertEqual((d.exercises[0].sets[0].weightKg ?? 0) / pound, 90, accuracy: 0.001)
+    }
+
     func testATakenMachineIsDoneAtTheEndAndASupersetMovesWhole() throws {
         var d = draft(completed: false)
         for e in ["a", "b", "c"] {

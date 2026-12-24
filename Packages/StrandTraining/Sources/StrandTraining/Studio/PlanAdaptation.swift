@@ -347,7 +347,7 @@ public enum PlanAdaptation {
         let all = (weekIndex...weekIndex + 2).flatMap { plan.datedWeek($0) }.filter { !isRest($0.session) }
         // A run off the bike only makes sense with its ride, and a race happens once: neither is made up later.
         guard let missed = all.first(where: { $0.session.id == sessionId && plan.weekIndex(of: $0.day) == weekIndex }),
-              missed.session.brickAfter == nil else { return nil }
+              missed.session.brickAfter == nil, makesUp(missed.session) else { return nil }
         let horizon = min(max(7, horizonDays), 14)
         let end = missed.session.isKey ? StudioDay.add(today, horizon) : plan.weekStart(weekIndex + 1)
         let others = all.filter { e in
@@ -407,6 +407,9 @@ public enum PlanAdaptation {
                             availability: withToday, busy: busy, horizonDays: horizonDays, rules: rules, library: library)
     }
 
+    /// Whether a session can be done on another day at all: a race and a fixed date (a match, a round of golf) cannot.
+    static func makesUp(_ s: StudioSession) -> Bool { movable(s) && !s.isRace }
+
     /// How many days back a session that was not done is still worth asking about.
     public static let missedWindowDays = 3
 
@@ -428,7 +431,7 @@ public enum PlanAdaptation {
             guard let week = StudioMaterialize.week(ofRow: row, planId: plan.id) else { return nil }
             let id = String(row.id.dropFirst(StudioMaterialize.rowId(planId: plan.id, week: week, sessionId: "").count))
             // The plan as it stands decides: a session taken out since is not offered back.
-            guard let session = plan.week(week).first(where: { $0.id == id }), !isRest(session) else { return nil }
+            guard let session = plan.week(week).first(where: { $0.id == id }), makesUp(session) else { return nil }
             return (row.day, week, session)
         }
         let best = found.max { a, b in

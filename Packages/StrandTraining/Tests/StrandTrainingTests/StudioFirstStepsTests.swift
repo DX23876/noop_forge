@@ -67,6 +67,10 @@ final class StudioFirstStepsTests: XCTestCase {
         XCTAssertEqual(StudioFirstSteps.movedToToday(first, today: "2026-12-25", now: 300)?.id, first.id)
     }
 
+    func testOnlySomeoneWhoHardlyTrainsIsInvited() {
+        XCTAssertEqual([0, 2, 3, 40].map(StudioFirstSteps.invites), [true, true, false, false])
+    }
+
     func testTheFourWeeksKeepTheDaysAndStayGentle() throws {
         for wish in StudioFirstSteps.Wish.allCases {
             let steps = StudioFirstSteps(wish: wish, minutes: 45, place: .gym, startedOn: today)
@@ -104,15 +108,24 @@ final class StudioFirstStepsTests: XCTestCase {
         }
         XCTAssertEqual(at(one, today), .workout)
         XCTAssertEqual(at(one, today, trained: true), .askDays)
-        XCTAssertEqual(at(one, "2026-12-28"), .lapsed)
+        XCTAssertEqual(at(one, "2026-12-28"), .workout, "a day of grace: Sunday night's workout may end on Monday")
+        XCTAssertEqual(at(one, "2026-12-29"), .lapsed)
         XCTAssertEqual(at(one, "2026-12-28", done: ["0:x"]), .askDays)
 
-        // Not done on Thursday: on Friday the same workout stands on Friday; in another week it is not moved.
+        // Not done on Thursday: on Friday the same workout stands on Friday, on the day of grace in the
+        // next week, later not at all. Its id is new, once, so the row gone by does not answer for it.
         XCTAssertNil(StudioFirstSteps.movedToToday(one, today: today, now: 1))
         let friday = try XCTUnwrap(StudioFirstSteps.movedToToday(one, today: "2026-12-25", now: 1))
         XCTAssertEqual(friday.sessions(on: "2026-12-25").first?.content, one.sessions(on: today).first?.content)
         XCTAssertTrue(friday.sessions(on: today).isEmpty)
-        XCTAssertNil(StudioFirstSteps.movedToToday(one, today: "2026-12-28", now: 1))
+        let id = try XCTUnwrap(one.sessions(on: today).first?.id)
+        XCTAssertEqual(friday.sessions(on: "2026-12-25").first?.id, "\(id)@2026-12-25")
+        let saturday = try XCTUnwrap(StudioFirstSteps.movedToToday(friday, today: "2026-12-26", now: 1))
+        XCTAssertEqual(saturday.sessions(on: "2026-12-26").first?.id, "\(id)@2026-12-26")
+        let grace = try XCTUnwrap(StudioFirstSteps.movedToToday(one, today: "2026-12-28", now: 1))
+        XCTAssertEqual(grace.sessions(on: "2026-12-28").count, 1)
+        XCTAssertEqual(at(grace, "2026-12-28"), .workout)
+        XCTAssertNil(StudioFirstSteps.movedToToday(one, today: "2026-12-29", now: 1))
 
         let four = steps.weeksPlan(from: try solved(steps, steps.availability(days: [.monday, .saturday])), startDay: "2026-12-21",
                                    today: today, now: 0)

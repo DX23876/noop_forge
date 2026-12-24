@@ -13,16 +13,21 @@ object CoreWorkoutDetail {
     const val KEY = "training.detail"
     /** The levels already offered (`WorkoutDetail.offeredKey`). */
     const val OFFERED = "training.detailOffered"
+    /** When the first workout under the guided level began (`WorkoutDetail.guidedSinceKey`). */
+    const val GUIDED_SINCE = "training.detailGuidedSince"
     const val GUIDED = "guided"
     const val FULL = "full"
 
     data class Level(val key: String, val title: String, val line: String)
     /** [offered] is what to store under [OFFERED] once the offer was answered, whatever the answer was. */
     data class Offer(val key: String, val title: String, val body: String, val take: String, val leave: String, val offered: String)
-    data class Page(val level: String, val menu: String, val levels: List<Level>, val everything: String, val offer: Offer?)
+    data class Page(val level: String, val menu: String, val levels: List<Level>, val everything: String, val offer: Offer?,
+                    /** What the logger stores under [GUIDED_SINCE] as its workout opens, 0 while the level is not guided. */
+                    val guidedSince: Long)
 
-    fun page(stored: String?, offered: String?): Page? =
-        call("training.detail", JSONObject().apply { stored?.let { put("stored", it) }; offered?.let { put("offered", it) } })?.let { json ->
+    fun page(stored: String?, offered: String?, guidedSince: Long = 0): Page? =
+        call("training.detail", JSONObject().apply { stored?.let { put("stored", it) }; offered?.let { put("offered", it) }
+            put("guidedSince", guidedSince) })?.let { json ->
             runCatching {
                 val o = JSONObject(json)
                 val levels = o.getJSONArray("levels")
@@ -34,7 +39,7 @@ object CoreWorkoutDetail {
                      o.optJSONObject("offer")?.let {
                          Offer(it.getString("key"), it.getString("title"), it.getString("body"), it.getString("take"),
                                it.getString("leave"), it.getString("offered"))
-                     })
+                     }, o.optLong("guidedSince"))
             }.getOrNull()
         }
 

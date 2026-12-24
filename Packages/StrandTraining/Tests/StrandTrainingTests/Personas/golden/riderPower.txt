@@ -1,5 +1,5 @@
 # Persona riderPower
-engine 4
+engine 5
 Rides four days with a stated critical power of 250 W, strength declined.
 
 ## primaryFirst: 184 min a week, 12 weeks

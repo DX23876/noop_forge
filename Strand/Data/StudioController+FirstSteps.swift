@@ -82,6 +82,15 @@ extension StudioController {
         return active?.firstSteps?.stage == .weeks
     }
 
+    /// Walks and what the strap found by itself do not count: most people have those without training.
+    func hardlyTrains(repo: any StudioRepository) async -> Bool {
+        let workouts = await repo.studioWorkoutRows(days: StudioFirstSteps.inviteDays).filter {
+            $0.endTs - $0.startTs >= 600 && WorkoutSource.classify($0.source) != .detected
+                && AthleteModelPass.family(sport: $0.sport, kind: .other) != .walking
+        }
+        return StudioFirstSteps.invites(recentWorkouts: workouts.count)
+    }
+
     /// Reads where the followed first plan stands; a first workout whose week went by without it is put aside without a
     /// word, so the way in opens again.
     func loadFirstSteps(repo: any StudioRepository) async {

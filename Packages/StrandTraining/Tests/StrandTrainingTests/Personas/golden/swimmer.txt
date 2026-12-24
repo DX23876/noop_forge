@@ -1,5 +1,5 @@
 # Persona swimmer
-engine 4
+engine 5
 Swims three days in a 25 m pool, a 400/200 test of 5:52 and 2:50.
 
 ## primaryFirst: 91 min a week, 12 weeks

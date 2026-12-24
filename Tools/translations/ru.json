@@ -7757,8 +7757,10 @@
   "After demanding days your resting heart rate at night is usually %lld bpm higher than after easy days.": "После напряжённых дней ночной пульс в покое обычно на %lld bpm выше, чем после спокойных.",
   "After demanding days your resting heart rate at night is usually %lld bpm lower than after easy days.": "После напряжённых дней ночной пульс в покое обычно на %lld bpm ниже, чем после спокойных.",
   "Your nights after demanding days look much like those after easy days.": "Твои ночи после напряжённых и после спокойных дней почти не отличаются.",
-  "Nights until NOOP can show your own pattern: %lld": "Ночей до того, как NOOP покажет твою закономерность: %lld",
   "Go running": "Бег",
   "Go walking": "Ходьба",
-  "Resting heart rate at night. 0 is your usual.": "Пульс в покое ночью. 0 — твоё обычное значение."
+  "Resting heart rate at night. 0 is your usual.": "Пульс в покое ночью. 0 — твоё обычное значение.",
+  "NOOP shows your own pattern once it knows enough nights after demanding and after easy days.": "NOOP покажет твою закономерность, когда накопит достаточно ночей после напряжённых и после лёгких дней.",
+  "When do you start?": "Когда начинаешь?",
+  "You begin with the rest of this week. The full weeks start on %@.": "Ты начинаешь с остатка этой недели. Полные недели начнутся %@."
 }

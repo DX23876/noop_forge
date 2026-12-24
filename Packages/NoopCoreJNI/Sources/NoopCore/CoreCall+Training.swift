@@ -426,7 +426,8 @@ extension CoreCall {
                                                                dismissedWorkoutSpans: args["dismissedWorkouts"] as? [String] ?? []))
         case "training.detail":
             return CoreRead.json(await CoreWorkoutDetail.page(store: store, stored: args["stored"] as? String,
-                                                              offered: args["offered"] as? String))
+                                                              offered: args["offered"] as? String,
+                                                              guidedSince: (args["guidedSince"] as? NSNumber)?.intValue))
         case "training.guidedStep":
             return CoreRead.json(await CoreWorkoutDetail.step(store: store))
         case "training.guidedAdjust":

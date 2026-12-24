@@ -83,12 +83,13 @@ fun StudioDraftReview(plan: JSONObject, onClose: () -> Unit, onChanged: () -> Un
     // The draft on the page: the critique switches change it here only, as iOS's `@State var plan`.
     var draft by remember(plan) { mutableStateOf(plan) }
     var selected by remember { mutableIntStateOf(0) }
+    var begins by remember { mutableStateOf("week") }
     var working by remember { mutableStateOf(false) }
     var model by remember { mutableStateOf<JSONObject?>(null) }
     var auditOpen by remember { mutableStateOf(false) }
-    LaunchedEffect(draft, selected) {
+    LaunchedEffect(draft, selected, begins) {
         model = withContext(Dispatchers.IO) {
-            CoreStudio.call(context, "studio.entry.draft", JSONObject().put("plan", draft).put("week", selected))
+            CoreStudio.call(context, "studio.entry.draft", JSONObject().put("plan", draft).put("week", selected).put("begins", begins))
         } ?: model
     }
 
@@ -122,6 +123,7 @@ fun StudioDraftReview(plan: JSONObject, onClose: () -> Unit, onChanged: () -> Un
                             }
                         }
                     }
+                    m.optJSONObject("begin")?.let { begin -> StudioBeginPicker(begin) { begins = it } }
                     StudioSeasonBand(weeks = m.optJSONArray("seasonWeeks").objects(), currentWeek = null,
                                      eventWeek = m.int("eventWeek"), selected = selected,
                                      onSelectedChange = { selected = it })

@@ -7935,8 +7935,10 @@
   "After demanding days your resting heart rate at night is usually %lld bpm higher than after easy days.": "高強度日之後，你夜間的靜止心率通常比輕鬆日之後高 %lld bpm。",
   "After demanding days your resting heart rate at night is usually %lld bpm lower than after easy days.": "高強度日之後，你夜間的靜止心率通常比輕鬆日之後低 %lld bpm。",
   "Your nights after demanding days look much like those after easy days.": "高強度日之後的夜晚與輕鬆日之後的夜晚差不多。",
-  "Nights until NOOP can show your own pattern: %lld": "距離 NOOP 顯示你的個人規律還差的夜晚數：%lld",
   "Go running": "跑步",
   "Go walking": "步行",
-  "Resting heart rate at night. 0 is your usual.": "夜間靜息心率。0 是你的平常值。"
+  "Resting heart rate at night. 0 is your usual.": "夜間靜息心率。0 是你的平常值。",
+  "NOOP shows your own pattern once it knows enough nights after demanding and after easy days.": "等 NOOP 了解了足夠多的高強度日和輕鬆日之後的夜晚，就會顯示你的個人規律。",
+  "When do you start?": "你什麼時候開始？",
+  "You begin with the rest of this week. The full weeks start on %@.": "你從本週剩下的幾天開始。完整的訓練週從%@開始。"
 }

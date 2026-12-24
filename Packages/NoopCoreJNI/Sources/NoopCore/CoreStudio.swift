@@ -88,7 +88,7 @@ enum CoreStudio {
 
     /// What every Studio page reads from the controller: the active plan, the drafts and the flags, plans as JSON.
     static func state(_ studio: StudioController, host: Host) -> String {
-        var out: [String: Any] = ["loaded": studio.loaded, "solving": studio.solving,
+        var out: [String: Any] = ["loaded": studio.loaded, "solving": studio.solving, "newcomer": studio.newcomer,
                                   "drafts": studio.drafts.compactMap { encode($0) }, "today": studio.today]
         out["active"] = studio.active.flatMap { encode($0) }
         // The race the app's own race page opens on, for the page that has no plan in hand yet.

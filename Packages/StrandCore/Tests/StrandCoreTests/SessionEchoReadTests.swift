@@ -34,4 +34,13 @@ final class SessionEchoReadTests: XCTestCase {
         XCTAssertNil(SessionEchoRead.morning(workouts: rows, days: days(1), now: now, timeZone: zone))
         XCTAssertEqual(SessionEchoRead.echo(startTs: rows[0].startTs, days: days(1), now: now, timeZone: zone)?.waiting, true)
     }
+
+    /// 00:30 belongs to the evening before, so the night right after it answers; 05:00 to its own day.
+    func testALateWorkoutIsAnsweredByTheNightRightAfterIt() {
+        let late = workout("Running", hoursAgo: 8.5, minutes: 30), early = workout("Running", hoursAgo: 4, minutes: 30)
+        XCTAssertEqual(SessionEchoRead.dayKey(late.startTs, zone), "2026-12-19")
+        XCTAssertEqual(SessionEchoRead.echo(startTs: late.startTs, days: days(), now: now, timeZone: zone)?.waiting, false)
+        XCTAssertEqual(SessionEchoRead.dayKey(early.startTs, zone), "2026-12-20")
+        XCTAssertEqual(SessionEchoRead.echo(startTs: early.startTs, days: days(), now: now, timeZone: zone)?.waiting, true)
+    }
 }

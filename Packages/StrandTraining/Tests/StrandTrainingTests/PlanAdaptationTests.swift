@@ -236,6 +236,20 @@ final class PlanAdaptationTests: XCTestCase {
         XCTAssertNil(PlanAdaptation.replanMissed(plan: p, weekIndex: 0, missed: "a", today: "2026-12-15", doneIds: []))
     }
 
+    /// A race happens once and a fixed date belongs to others: neither is offered for another day.
+    func testARaceAndAFixedDateAreNotMadeUp() throws {
+        var race = intervals("r", .monday, key: true)
+        race.reasons.append(.raceDay)
+        var match = run("m", .tuesday)
+        match.content = .fixed
+        let p = plan([race, match, run("e", .wednesday)])
+        let rows = [row(p, "r", day: "2026-12-14"), row(p, "m", day: "2026-12-15")]
+        XCTAssertNil(PlanAdaptation.missedSession(rows: rows, plan: p, today: "2026-12-17", trainedDays: []))
+        for id in ["r", "m"] {
+            XCTAssertNil(PlanAdaptation.replanMissed(plan: p, weekIndex: 0, missed: id, today: "2026-12-17", doneIds: []), id)
+        }
+    }
+
     func testAnAnsweredOfferKeepsItsNameTheNextDay() throws {
         let p = plan([intervals("k", .tuesday, key: true)])
         let one = try XCTUnwrap(PlanAdaptation.replanMissed(plan: p, weekIndex: 0, missed: "k", today: "2026-12-16", doneIds: []))

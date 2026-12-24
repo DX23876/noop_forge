@@ -47,11 +47,17 @@ final class CoreWorkoutDetailTests: XCTestCase {
 
     func testTheOfferCarriesWhatTheHostStores() async throws {
         let store = try await store()
-        let new = await CoreWorkoutDetail.page(store: store, stored: nil, offered: nil)
+        let new = await CoreWorkoutDetail.page(store: store, stored: nil, offered: nil, guidedSince: 0)
         XCTAssertEqual(new.level, "full")
         XCTAssertEqual(new.offer?.key, "guided")
-        let after = await CoreWorkoutDetail.page(store: store, stored: nil, offered: new.offer?.offered)
+        let after = await CoreWorkoutDetail.page(store: store, stored: nil, offered: new.offer?.offered, guidedSince: 0)
         XCTAssertNil(after.offer)
+        XCTAssertEqual(after.guidedSince, 0)
+        let start = try await unwrap(await store.workoutDraft()).startedAt
+        let guided = await CoreWorkoutDetail.page(store: store, stored: "guided", offered: "guided", guidedSince: 0)
+        XCTAssertEqual(guided.guidedSince, start, "counted from the workout being opened")
+        let later = await CoreWorkoutDetail.page(store: store, stored: "guided", offered: "guided", guidedSince: 5)
+        XCTAssertEqual(later.guidedSince, 5)
     }
 
     private func unwrap<T>(_ value: @autoclosure () async throws -> T?) async throws -> T {

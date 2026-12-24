@@ -164,7 +164,7 @@ enum CoreStudioBuilder {
     private static func review(_ id: String, studio: StudioController, host: CoreStudio.Host) {
         guard var b = builders[id] else { return }
         let limits = host.limits
-        b.review(studio.candidates) { studio.validated($0, limits: limits) }
+        b.review(studio.candidates, today: studio.today, catalogue: studio.exercises) { studio.validated($0, limits: limits) }
         builders[id] = b
     }
 
@@ -248,6 +248,7 @@ enum CoreStudioBuilder {
             case "eating": b.setup.eating = PlanIntake.EatingGoal(rawValue: value as? String ?? "")
             case "detailed": b.setup.detailed = bool(value) ?? false
             // Strategy card
+            case "begins": if let begin = StudioBegin(rawValue: value as? String ?? "") { b.begins = begin }
             case "comparing": b.comparing = bool(value) ?? false
             default: continue
             }
@@ -488,21 +489,27 @@ enum CoreStudioBuilder {
         return out
     }
 
+    /// `StudioBeginPicker`: the two starts and which one is chosen.
+    static func begin(_ begins: StudioBegin, later: StudioPlan, plan: StudioPlan) -> [String: Any] {
+        ["title": StudioBeginLogic.title, "chosen": begins.rawValue, "line": StudioBeginLogic.line(plan) as Any,
+         "options": [["key": StudioBegin.today.rawValue, "label": String(localized: "Today")],
+                     ["key": StudioBegin.week.rawValue, "label": StudioBeginLogic.laterLabel(later)]]]
+    }
+
     private static func reviewCard(_ b: StudioBuilderState, studio: StudioController, host: CoreStudio.Host) -> [String: Any] {
         guard let checked = b.checked else { return [:] }
         let plan = checked.plan
-        let start = plan.weekStart(0)
         var out: [String: Any] = [
             "hero": CoreStudioKit.planHero(plan, currentWeek: nil, showsWeekTime: true),
-            "days": (0..<7).map { offset -> [String: Any] in
-                let day = StudioDay.add(start, offset)
+            "days": StudioBeginLogic.days(plan, today: studio.today).map { entry -> [String: Any] in
+                let day = entry.day
                 // The board's day shape (`CoreStudioPlan.boardDays`); nothing moves on the review.
                 return ["day": day, "weekday": StudioDateText.weekday(day), "numericDay": StudioDateText.numericDay(day),
                         "movable": false,
-                        "sessions": plan.datedWeek(0).filter { $0.day == day }.map { dated -> [String: Any] in
-                            ["id": dated.session.id, "title": StudioSessionText.title(dated.session),
-                             "card": CoreStudioKit.sessionCard(dated.session, studio: studio),
-                             "session": CoreStudio.encode(dated.session) as Any]
+                        "sessions": entry.sessions.map { session -> [String: Any] in
+                            ["id": session.id, "title": StudioSessionText.title(session),
+                             "card": CoreStudioKit.sessionCard(session, studio: studio),
+                             "session": CoreStudio.encode(session) as Any]
                         }]
             },
             "adjusted": b.adjusted.map { StudioFindingText.sentence($0, goals: b.goals.goals) },
@@ -514,6 +521,7 @@ enum CoreStudioBuilder {
             "today": studio.today,
             "experience": studio.profile.experience.rawValue,
         ]
+        if b.offersToday, let later = b.reviews[.week]?.plan { out["begin"] = begin(b.begins, later: later, plan: plan) }
         if b.isQuick {
             out["reveal"] = b.revealLine
             out["season"] = CoreStudioKit.seasonWeeks(StudioSeasonWeek.weeks(of: plan))

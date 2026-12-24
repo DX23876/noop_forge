@@ -77,7 +77,8 @@ final class ActivityCostCoreTests: XCTestCase {
     func testTheEchoAnswersFromTheStore() async throws {
         let store = try await WhoopStore.inMemory()
         try await store.upsertDevice(id: "my-whoop", mac: nil, name: "WHOOP")
-        let now = Date()
+        // Noon: a workout before four in the morning belongs to the evening before.
+        let now = Calendar.current.startOfDay(for: Date()).addingTimeInterval(12 * 3_600)
         func key(_ daysAgo: Int) -> String { StoreReader.localDayKey(now.addingTimeInterval(-Double(daysAgo) * 86_400)) }
         try await store.upsertDailyMetrics((0..<90).map { ago in
             // Yesterday (1) was demanding, and so was every third day before it.

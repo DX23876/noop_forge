@@ -1,5 +1,5 @@
 # Persona hybrid
-engine 4
+engine 5
 Runs and lifts: endurance running first, then strength, five days.
 
 ## primaryFirst: 200 min a week, 12 weeks

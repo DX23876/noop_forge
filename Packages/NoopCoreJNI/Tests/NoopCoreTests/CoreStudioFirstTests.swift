@@ -71,6 +71,41 @@ final class CoreStudioFirstTests: XCTestCase {
         XCTAssertEqual(builder["canAdvance"] as? Bool, true, "nothing is left to answer")
     }
 
+    /// Given out yesterday and not done: today it still starts, though yesterday's row stays where it is.
+    func testAWorkoutNotDoneStartsTheNextDay() async throws {
+        let r = try await reader()
+        let found = try await call("studio.first.workout", ["wish": "strength", "minutes": 30, "place": "gym"], r)
+        let json = try JSONSerialization.data(withJSONObject: try XCTUnwrap(found["plan"], "\(found)"))
+        var plan = try JSONDecoder().decode(StudioPlan.self, from: json)
+        let today = StoreReader.localDayKey(Date()), yesterday = StudioDay.add(today, -1)
+        plan.startDay = yesterday
+        plan.phases[0].template[0].weekday = try XCTUnwrap(StudioDay.weekday(yesterday))
+        _ = try await r.store.saveStudioPlan(plan)
+        _ = try await StudioPlanSync.activate(store: r.store, planId: plan.id, today: yesterday)
+        _ = try await call("studio.load", [:], r)
+        let started = try await call("studio.first.start", [:], r)
+        XCTAssertEqual(started["start"] as? String, "routine", "\(started)")
+        XCTAssertNotNil(started["routineId"])
+        let again = try await call("studio.first.start", [:], r)
+        XCTAssertEqual(again["routineId"] as? String, started["routineId"] as? String)
+    }
+
+    func testTheWayInIsForThoseWhoHardlyTrain() async throws {
+        let r = try await reader()
+        func newcomer() async throws -> Bool? { try await call("studio.load", [:], r)["newcomer"] as? Bool }
+        let now = Int(Date().timeIntervalSince1970)
+        func row(_ sport: String, _ ago: Int) -> WorkoutRow {
+            WorkoutRow(startTs: now - ago * 86_400, endTs: now - ago * 86_400 + 1_800, sport: sport, source: "manual", durationS: 1_800,
+                       energyKcal: nil, avgHr: nil, maxHr: nil, strain: nil, distanceM: nil, zonesJSON: nil, notes: nil, steps: nil)
+        }
+        try await r.store.upsertWorkouts((1...6).map { row("Walking", $0) } + [row("Running", 2), row("Running", 4)], deviceId: "my-whoop")
+        let few = try await newcomer()
+        XCTAssertEqual(few, true)
+        try await r.store.upsertWorkouts([row("Running", 8)], deviceId: "my-whoop")
+        let trains = try await newcomer()
+        XCTAssertEqual(trains, false)
+    }
+
     func testAWalkStartsAsAGuidedSessionAndCanBePutAside() async throws {
         let r = try await reader()
         let found = try await call("studio.first.workout", ["wish": "walking", "minutes": 20, "place": "gym"], r)

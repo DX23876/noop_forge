@@ -256,8 +256,8 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
                                                 onSettings = { setup = p.kind }) }
             // The day's strength offers under the plans, as iOS: an easier session, a lift that stands still, a set more or less.
             if (hub) StrengthOffersCard(rememberStrengthRound())
-            // Everything has been read and no plan is followed or drafted: the first-run moment (iOS `firstPlanCard`).
-            val noPlanYet = hub && plansRead != null && studio != null && strengthRead && !studioActive && studioDrafts == 0 &&
+            // Everything has been read, no plan is followed or drafted and hardly any training lately: the first-run moment (iOS `firstPlanCard`).
+            val noPlanYet = hub && plansRead != null && studio?.optBoolean("newcomer") == true && strengthRead && !studioActive && studioDrafts == 0 &&
                 plans.isEmpty() && strength == null && strengthToday == null && !stopped
             if (noPlanYet) com.noop.ui.forge.studio.StudioFirstWayIn(onFind = { findingFirst = true },
                 onWeek = { building = JSONObject().put("quick", true) }, onOther = { choosingPlan = true })

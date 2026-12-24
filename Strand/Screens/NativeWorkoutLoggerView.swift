@@ -86,6 +86,7 @@ struct NativeWorkoutLoggerView: View {
     /// How much this page shows (`WorkoutDetail`); empty until the wearer chose, which shows everything.
     @AppStorage(WorkoutDetail.key) private var detailRaw = ""
     @AppStorage(WorkoutDetail.offeredKey) private var detailOffered = ""
+    @AppStorage(WorkoutDetail.guidedSinceKey) private var guidedSince = 0
     /// The level offered at the start of this workout, until it is answered.
     @State private var detailOffer: WorkoutDetail?
     /// The set the guided page just completed, for taking a mistaken tap back.
@@ -232,7 +233,7 @@ struct NativeWorkoutLoggerView: View {
                                 titleVisibility: .visible) {
                 if let swap = painSwap {
                     ForEach(swap.suggestions, id: \.id) { other in
-                        Button(ExerciseNameText.title(other)) { model.replaceExercise(swap.entryId, with: other); painSwap = nil }
+                        Button(ExerciseNameText.title(other)) { model.replaceExercise(swap.entryId, with: other, movesOn: guides); painSwap = nil }
                     }
                     Button(JointPainText.library) {
                         replacementExerciseId = swap.entryId; painSwap = nil; showingExercises = true
@@ -249,7 +250,7 @@ struct NativeWorkoutLoggerView: View {
                     }
                     ForEach(swap.suggestions, id: \.id) { other in
                         Button(ExerciseNameText.title(other)) {
-                            model.replaceExercise(swap.entryId, with: other, standIn: true); takenSwap = nil
+                            model.replaceExercise(swap.entryId, with: other, standIn: true, movesOn: guides); takenSwap = nil
                         }
                     }
                     Button(JointPainText.library) {
@@ -332,8 +333,10 @@ struct NativeWorkoutLoggerView: View {
             // While the logger is visible, a rest-end notification shows no banner over it.
             .task {
                 guard model.completedSetCount == 0, !model.isRetrospective else { return }
-                let sessions = await session.repository.nativeWorkouts().count
-                detailOffer = WorkoutDetail.offer(stored: detailRaw, offered: detailOffered, sessions: sessions)
+                let since = WorkoutDetail.guidedSince(stored: detailRaw, kept: guidedSince, start: model.draft.startedAt)
+                if (since ?? 0) != guidedSince { guidedSince = since ?? 0 }
+                let starts = await session.repository.nativeWorkouts().map(\.startedAt)
+                detailOffer = WorkoutDetail.offer(stored: detailRaw, offered: detailOffered, starts: starts, guidedSince: since)
             }
             #if DEBUG
             .task {
@@ -2231,7 +2234,7 @@ struct NativeWorkoutLoggerView: View {
                 mode: replacementExerciseId == nil ? .addToWorkout : .replace,
                 onPick: { exercise in
                     if let replacementExerciseId {
-                        model.replaceExercise(replacementExerciseId, with: exercise)
+                        model.replaceExercise(replacementExerciseId, with: exercise, movesOn: guides)
                         self.replacementExerciseId = nil
                     } else {
                         model.addExercise(exercise)

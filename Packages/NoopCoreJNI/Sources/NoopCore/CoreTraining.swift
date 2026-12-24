@@ -696,7 +696,10 @@ public enum CoreTraining {
                                                dismissedWorkoutSpans: dismissedWorkoutSpans).lastWeightKg(for: id)
             }
             NativeWorkoutEngine.replaceExercise(exerciseUUID, with: replacement, lastWeightKg: lastWeight,
-                                                standIn: args["standIn"] as? Bool ?? false, in: &draft)
+                                                standIn: args["standIn"] as? Bool ?? false,
+                                                movesOn: args["movesOn"] as? Bool ?? false,
+                                                incrementKg: CoreGymCoach.StepPrefs.from(args).step(for: replacement.equipmentIds),
+                                                in: &draft)
         case "postponeExercise":
             // "Do it at the end": the machine is taken, the session goes on with the next exercise.
             guard let exerciseUUID else { return draft }

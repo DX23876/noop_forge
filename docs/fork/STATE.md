@@ -39,6 +39,21 @@ Six gaps between the training app and a newcomer, closed on both phones with the
 
 Analysis migration required: no for all three.
 
+### Begin today, and the review of the branch (2026-12-25)
+
+- **A plan can begin today** (`PlanStart`, `StudioBeginLogic`): under the finished plan and on a draft the wearer picks between
+  today and the plan's own first day. The rest of this week becomes a short week in front; every later week keeps its date and
+  its content, so a race stays where it is. When the plan has nothing today, one session moves there if the days around it
+  allow it, else the choice is not shown. The growth limits leave the short week out (`PlanStart.weeksBefore`). The next
+  week's start stays the first choice.
+- A review by a fresh agent gave 16 findings; 15 are fixed. The 16th was no fault: a swapped exercise opens on the wearer's own last weight
+  for the new exercise, and only without one on an empty field with the help for a first weight.
+- What changed with it: engine 5 (plans of an older engine keep their exercises), the way in shows only up to two workouts in 28 days,
+  Guided is counted from the first guided workout, a first workout keeps one day of grace, a workout before 04:00 belongs to
+  the evening before, a race or a fixed date is never offered as made up.
+
+Analysis migration required: no.
+
 ## Tester reports of 2026-12-24 (branch `feature/forge-polish-1223`)
 
 - Heart rate zones: `hr_zones13_min`, `hr_zones45_min` and `hr_zones_all_min` came only from a WHOOP export. Days it does not

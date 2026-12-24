@@ -670,7 +670,6 @@ struct StudioBuilderView: View {
     @ViewBuilder private var reviewCard: some View {
         if let checked {
             let plan = checked.plan
-            let start = plan.weekStart(0)
             // The reveal: the plan as it will stand on its own page, its photo, name and figures first.
             StudioPlanHero(plan: plan, currentWeek: nil, height: 300, topInset: 72, showsWeekTime: true)
                 .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
@@ -690,12 +689,12 @@ struct StudioBuilderView: View {
                 }
                 .buttonStyle(.plain)
             }
+            if b.offersToday, let later = b.reviews[.week]?.plan {
+                StudioBeginPicker(begins: $b.begins, later: later, plan: plan)
+            }
             Text(String(localized: "Your first week")).font(ForgeFont.section).foregroundStyle(ForgeColor.text)
                 .accessibilityAddTraits(.isHeader)
-            StudioWeekBoard(days: (0..<7).map { offset in
-                                let day = StudioDay.add(start, offset)
-                                return (day, plan.datedWeek(0).filter { $0.day == day }.map(\.session))
-                            },
+            StudioWeekBoard(days: StudioBeginLogic.days(plan, today: studio.today),
                             canMove: { _, _ in false },
                             onOpen: { reviewing = ReviewedSession(session: $0) },
                             exerciseName: studio.exerciseName,
@@ -809,7 +808,7 @@ struct StudioBuilderView: View {
     }
 
     private func review() {
-        b.review(studio.candidates) { studio.validated($0, limits: limits) }
+        b.review(studio.candidates, today: studio.today, catalogue: studio.exercises) { studio.validated($0, limits: limits) }
     }
 
     private func finish(activate: Bool) async {

@@ -11,17 +11,22 @@ enum CoreWorkoutDetail {
     struct Page: Encodable {
         let level: String, menu: String, levels: [Level], everything: String
         var offer: Offer?
+        /// What the logger stores for `guidedSinceKey` as its workout opens, 0 while the level is not guided.
+        var guidedSince = 0
     }
 
-    /// `stored` and `offered` are the host's settings (`WorkoutDetail.key`, `offeredKey`); `offer.offered` is what the
-    /// host stores for `offeredKey` once the offer was answered.
-    static func page(store: WhoopStore, stored: String?, offered: String?) async -> Page {
-        let sessions = ((try? await store.nativeWorkouts(from: 0, to: Int.max, limit: 50)) ?? []).count
+    /// `stored`, `offered` and `guidedSince` are the host's settings (`WorkoutDetail.key`, `offeredKey`,
+    /// `guidedSinceKey`); `offer.offered` is what the host stores for `offeredKey` once the offer was answered.
+    static func page(store: WhoopStore, stored: String?, offered: String?, guidedSince: Int?) async -> Page {
+        let starts = ((try? await store.nativeWorkouts(from: 0, to: Int.max, limit: 50)) ?? []).map(\.startedAt)
+        let start = ((try? await store.workoutDraft()) ?? nil)?.startedAt ?? Int(Date().timeIntervalSince1970)
+        let since = WorkoutDetail.guidedSince(stored: stored, kept: guidedSince, start: start)
         var page = Page(level: WorkoutDetail.resolve(stored).rawValue, menu: WorkoutDetailText.menu,
                         levels: WorkoutDetail.allCases.map {
                             Level(key: $0.rawValue, title: WorkoutDetailText.title($0), line: WorkoutDetailText.line($0))
                         }, everything: WorkoutDetailText.everything)
-        if let level = WorkoutDetail.offer(stored: stored, offered: offered, sessions: sessions) {
+        page.guidedSince = since ?? 0
+        if let level = WorkoutDetail.offer(stored: stored, offered: offered, starts: starts, guidedSince: since) {
             page.offer = Offer(key: level.rawValue, title: WorkoutDetailText.offerTitle(level),
                                body: WorkoutDetailText.offerBody(level), take: WorkoutDetailText.offerTake(level),
                                leave: WorkoutDetailText.offerLeave(level), offered: WorkoutDetail.adding(level, to: offered))

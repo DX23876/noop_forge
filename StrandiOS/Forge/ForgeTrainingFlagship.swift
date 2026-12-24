@@ -241,9 +241,9 @@ struct ForgeTrainingFlagship: View {
         }
     }
 
-    /// Everything has been read and no plan is followed or drafted, and training is not stopped.
+    /// Everything has been read, no plan is followed or drafted, hardly any training lately, and none is stopped.
     private var noPlanYet: Bool {
-        plansRead && hub.loaded && studio.active == nil && studio.drafts.isEmpty && walk == nil && run == nil
+        plansRead && hub.loaded && studio.newcomer && studio.active == nil && studio.drafts.isEmpty && walk == nil && run == nil
             && !hasStrength && nextStrength == nil && !stopped
     }
 

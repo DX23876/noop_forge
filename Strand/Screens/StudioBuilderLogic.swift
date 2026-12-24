@@ -43,6 +43,43 @@ struct StudioBuilderReview: Equatable {
     var findings: [StudioFinding]
 }
 
+/// When a checked plan begins: with the next week, or at once with the rest of this one (`PlanStart`).
+enum StudioBegin: String {
+    case week, today
+}
+
+/// The choice under a checked plan, the same for the builder's review and for a draft.
+enum StudioBeginLogic {
+    typealias Validate = (StudioPlan) -> (plan: StudioPlan, findings: [StudioFinding])
+
+    static var title: String { String(localized: "When do you start?") }
+
+    /// The plan begun today, checked like every plan; nil when there is nothing to choose.
+    static func today(_ plan: StudioPlan, today: String, catalogue: [TrainingExercise], validate: Validate) -> StudioBuilderReview? {
+        let library = Dictionary(catalogue.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        guard let begun = PlanStart.today(plan, today: today, library: library) else { return nil }
+        let result = validate(begun)
+        return result.plan.sessions(on: today).isEmpty ? nil : StudioBuilderReview(plan: result.plan, findings: result.findings)
+    }
+
+    /// What the other button says: the day of the plan's first session.
+    static func laterLabel(_ plan: StudioPlan) -> String {
+        let day = plan.datedWeek(0).first { $0.session.intent != .rest }?.day ?? plan.startDay
+        return "\(StudioDateText.weekday(day)) \(StudioDateText.dayOfMonth(day))"
+    }
+
+    /// Under a plan that begins with the rest of this week.
+    static func line(_ plan: StudioPlan) -> String? {
+        guard PlanStart.hasStartWeek(plan), plan.totalWeeks > 1 else { return nil }
+        return String(localized: "You begin with the rest of this week. The full weeks start on \(StudioDateText.dayOfMonth(plan.weekStart(1))).")
+    }
+
+    /// The first week's days on the board; days gone by are left out.
+    static func days(_ plan: StudioPlan, today: String) -> [(day: String, sessions: [StudioSession])] {
+        StudioPlanLogic.days(plan, week: 0).filter { $0.day >= today }
+    }
+}
+
 /// Everything one open builder holds, and every rule it follows.
 struct StudioBuilderState {
     /// A proven system to start from: its goals, week and model fill the cards, and the path opens on the week.
@@ -70,7 +107,12 @@ struct StudioBuilderState {
     /// Set once the wearer picks a way in the comparison; until then a new solve starts on the suggestion.
     var pickedByHand = false
     var comparing = false
-    var checked: StudioBuilderReview?
+    /// The checked plan by when it begins; `.today` only where that is a choice.
+    var reviews: [StudioBegin: StudioBuilderReview] = [:]
+    var begins = StudioBegin.week
+    /// The checked plan the review shows and "Start plan" takes up.
+    var checked: StudioBuilderReview? { reviews[begins] ?? reviews[.week] }
+    var offersToday: Bool { reviews[.week] != nil && reviews[.today] != nil }
     var periodization = StudioPeriodization.automatic
     var openEndedWeeks = 12
     /// Busy times from the device calendar, read only while the week card's switch is on.
@@ -359,19 +401,30 @@ struct StudioBuilderState {
                                       swaps: [(String, StudioSwapChoice)], likes: [String],
                                       catalogue: [TrainingExercise], now: Int,
                                       validate: (StudioPlan) -> (plan: StudioPlan, findings: [StudioFinding])) {
-        guard let plan = checked?.plan else { return }
-        let edited = StudioPlanLogic.edited(plan, session: session, sessionId: sessionId, week: 0, swaps: swaps,
-                                            likes: likes, catalogue: catalogue, now: now)
-        let result = validate(edited)
-        checked = StudioBuilderReview(plan: result.plan, findings: result.findings)
+        change(sessionId: sessionId, validate: validate) { plan, own in
+            // Beginning today can put the same session on another day: each plan keeps its own.
+            var edit = session
+            edit.weekday = own.weekday
+            edit.startMinute = own.startMinute
+            return StudioPlanLogic.edited(plan, session: edit, sessionId: sessionId, week: 0, swaps: swaps,
+                                          likes: likes, catalogue: catalogue, now: now)
+        }
     }
 
     /// A session of the first week taken out, leaving a rest day, judged like any other change.
     mutating func removeReviewedSession(sessionId: String, now: Int,
                                         validate: (StudioPlan) -> (plan: StudioPlan, findings: [StudioFinding])) {
-        guard let plan = checked?.plan else { return }
-        let result = validate(plan.removing(sessionId: sessionId, inWeek: 0, now: now))
-        checked = StudioBuilderReview(plan: result.plan, findings: result.findings)
+        change(sessionId: sessionId, validate: validate) { plan, _ in plan.removing(sessionId: sessionId, inWeek: 0, now: now) }
+    }
+
+    /// One change on the review reaches the plan on screen and the one for the other start, so switching loses nothing.
+    private mutating func change(sessionId: String, validate: (StudioPlan) -> (plan: StudioPlan, findings: [StudioFinding]),
+                                 _ edit: (StudioPlan, StudioSession) -> StudioPlan) {
+        for (begin, review) in reviews {
+            guard let own = review.plan.week(0).first(where: { $0.id == sessionId }) else { continue }
+            let result = validate(edit(review.plan, own))
+            reviews[begin] = StudioBuilderReview(plan: result.plan, findings: result.findings)
+        }
     }
 
     /// What the plan already respects from the safety layer, in one line.
@@ -460,11 +513,13 @@ struct StudioBuilderState {
     }
 
     /// The chosen way checked by the one validator.
-    mutating func review(_ candidates: [StudioCandidate],
+    mutating func review(_ candidates: [StudioCandidate], today: String, catalogue: [TrainingExercise],
                          validate: (StudioPlan) -> (plan: StudioPlan, findings: [StudioFinding])) {
         guard let plan = candidate(candidates)?.plan else { return }
         let result = validate(plan)
-        checked = StudioBuilderReview(plan: result.plan, findings: result.findings)
+        reviews = [.week: StudioBuilderReview(plan: result.plan, findings: result.findings)]
+        reviews[.today] = StudioBeginLogic.today(plan, today: today, catalogue: catalogue, validate: validate)
+        if reviews[.today] == nil { begins = .week }
     }
 
     /// What the validator adjusted, as the review card lists it (at most five).

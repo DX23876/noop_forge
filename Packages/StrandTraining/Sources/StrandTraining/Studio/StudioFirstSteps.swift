@@ -105,12 +105,17 @@ public struct StudioFirstSteps: Codable, Equatable, Hashable, Sendable {
     }
 
     /// The one workout given out for another day of its week, when it was not done on the day it was made for. Nil when
-    /// it already stands on `today`.
+    /// it already stands on `today`. The session takes a new id, as a made-up one does (`PlanAdaptation.replanMissed`):
+    /// the row of a day gone by stays as it is, so the old id would leave today without a row and without a routine. On
+    /// the day of grace after the week (`standing`) the plan's week moves along.
     public static func movedToToday(_ plan: StudioPlan, today: String, now: Int) -> StudioPlan? {
-        guard plan.firstSteps?.stage == .workout, plan.weekIndex(of: today) == 0, plan.sessions(on: today).isEmpty,
+        guard plan.firstSteps?.stage == .workout, let since = StudioDay.days(from: plan.startDay, to: today),
+              (0...7).contains(since), plan.sessions(on: today).isEmpty,
               let weekday = StudioDay.weekday(today), var session = plan.phases.first?.template.first else { return nil }
         session.weekday = weekday
+        session = PlanAdaptation.renamed(session, "\(session.id.prefix { $0 != "@" })@\(today)")
         var moved = plan
+        if since == 7 { moved.startDay = StudioDay.add(plan.startDay, 7) }
         moved.phases[0].template = [session]
         moved.overrides = [:]
         moved.availability = StudioAvailability(days: [.init(weekday: weekday, minutes: plan.firstSteps?.minutes ?? session.minutes)])
@@ -167,6 +172,11 @@ public struct StudioFirstSteps: Codable, Equatable, Hashable, Sendable {
         plan.firstSteps = steps
         return plan
     }
+
+    /// Whether the tab opens with "one workout first": for someone who hardly trained in the last `inviteDays` days.
+    /// Whoever trains without a plan keeps the plain row for a new one.
+    public static func invites(recentWorkouts: Int) -> Bool { recentWorkouts <= 2 }
+    public static let inviteDays = 28
 
     static func gentle(_ s: StudioSession) -> Bool { s.family.isStrength || !s.effort.isHard }
 
@@ -246,7 +256,8 @@ public struct StudioFirstSteps: Codable, Equatable, Hashable, Sendable {
         switch steps.stage {
         case .workout:
             if trained || !done.isEmpty { return .askDays }
-            return plan.weekIndex(of: today) == nil ? .lapsed : .workout
+            // One day of grace: a workout begun on the week's last evening may end after midnight.
+            return (StudioDay.days(from: plan.startDay, to: today) ?? .max) > plan.totalWeeks * 7 ? .lapsed : .workout
         case .weeks:
             guard let week = plan.weekIndex(of: today) else { return today < plan.startDay ? .week(1) : .through }
             let last = plan.totalWeeks - 1

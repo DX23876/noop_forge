@@ -1330,7 +1330,9 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     }
     LaunchedEffect(Unit) {
         val prefs = com.noop.ui.NoopPrefs.of(context)
-        detail = core(context) { CoreWorkoutDetail.page(prefs.getString(CoreWorkoutDetail.KEY, null), prefs.getString(CoreWorkoutDetail.OFFERED, null)) }
+        detail = core(context) { CoreWorkoutDetail.page(prefs.getString(CoreWorkoutDetail.KEY, null), prefs.getString(CoreWorkoutDetail.OFFERED, null),
+                                                              prefs.getLong(CoreWorkoutDetail.GUIDED_SINCE, 0)) }
+        detail?.let { prefs.edit().putLong(CoreWorkoutDetail.GUIDED_SINCE, it.guidedSince).apply() }
     }
     // Settings › Training's "Workout view", also switched from the page's menu (`ActiveWorkoutLayout`).
     var layout by remember { mutableStateOf(com.noop.ui.NoopPrefs.of(context).getString(WORKOUT_LAYOUT, "list") ?: "list") }
@@ -1502,6 +1504,11 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     }
     BackHandler { onClose() }
 
+    fun replace(entry: String, with: String, standIn: Boolean = false) {
+        val steps = TrainingStepPrefs.coreArgs(context)
+        val movesOn = level == CoreWorkoutDetail.GUIDED && guidedStep?.leads == true
+        change { CoreTraining.replaceExercise(entry, with, steps, standIn = standIn, movesOn = movesOn) }
+    }
     if (picking) {
         BackHandler { picking = false }
         ExercisePicker(multiple = false, onBack = { picking = false }) { ids ->
@@ -1514,7 +1521,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         BackHandler { swapping = null }
         ExercisePicker(multiple = false, onBack = { swapping = null }) { ids ->
             swapping = null
-            ids.firstOrNull()?.let { id -> change { CoreTraining.replaceExercise(target, id) } }
+            ids.firstOrNull()?.let { id -> replace(target, id) }
         }
         return
     }
@@ -1525,7 +1532,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
             text = {
                 Column {
                     pain.suggestions.forEach { (id, title) ->
-                        TextButton(onClick = { painFor = null; change { CoreTraining.replaceExercise(entry, id) } }) { Text(title) }
+                        TextButton(onClick = { painFor = null; replace(entry, id) }) { Text(title) }
                     }
                     TextButton(onClick = { painFor = null; swapping = entry }) { Text(pain.library) }
                 }
@@ -1542,7 +1549,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                         TextButton(onClick = { takenFor = null; change { CoreTraining.postponeExercise(entry) } }) { Text(label) }
                     }
                     taken.suggestions.forEach { (id, title) ->
-                        TextButton(onClick = { takenFor = null; change { CoreTraining.replaceExercise(entry, id, standIn = true) } }) { Text(title) }
+                        TextButton(onClick = { takenFor = null; replace(entry, id, standIn = true) }) { Text(title) }
                     }
                     TextButton(onClick = { takenFor = null; swapping = entry }) { Text(taken.library) }
                 }

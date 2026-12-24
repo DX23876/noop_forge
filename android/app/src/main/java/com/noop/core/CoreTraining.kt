@@ -252,10 +252,11 @@ object CoreTraining {
         call("training.changeDraft", JSONObject().put("change", "addExercise").put("exerciseId", exerciseId))
             ?.let(::parseDraft)
 
-    /** Swaps an exercise (Q29, `NativeWorkoutEngine.replaceExercise` in the core). [standIn]: only because the machine was taken. */
-    fun replaceExercise(exercise: String, with: String, standIn: Boolean = false): Draft? =
-        call("training.changeDraft", JSONObject().put("change", "replaceExercise").put("exercise", exercise)
-            .put("exerciseId", with).put("standIn", standIn))?.let(::parseDraft)
+    /** Swaps an exercise (Q29, `NativeWorkoutEngine.replaceExercise` in the core). [standIn]: only because the machine was
+     *  taken; [movesOn]: the guided page goes on with the replacement; [stepPrefs]: the wearer's weight steps. */
+    fun replaceExercise(exercise: String, with: String, stepPrefs: JSONObject, standIn: Boolean = false, movesOn: Boolean = false): Draft? =
+        call("training.changeDraft", JSONObject(stepPrefs.toString()).put("change", "replaceExercise").put("exercise", exercise)
+            .put("exerciseId", with).put("standIn", standIn).put("movesOn", movesOn))?.let(::parseDraft)
 
     /** Joins an exercise and the next one into a superset, or dissolves the superset it is in (Q29). */
     fun supersetWithNext(exercise: String): Draft? =

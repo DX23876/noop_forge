@@ -60,7 +60,7 @@ enum CoreStudioFirst {
             return CoreStudio.object(out)
         case "studio.first.state":
             await studio.loadFirstSteps(repo: host)
-            return CoreStudio.object(state(studio))
+            return CoreStudio.object(state(studio, weekStart: weekStart))
         case "studio.first.weeks":
             guard let plan = studio.active else { return CoreStudio.error("plan") }
             let days = Set((args["days"] as? [Any] ?? []).compactMap { ($0 as? NSNumber)?.intValue }
@@ -92,7 +92,7 @@ enum CoreStudioFirst {
     }
 
     /// Which card stands for the followed first plan; `none` when no first plan is followed.
-    static func state(_ studio: StudioController) -> [String: Any] {
+    static func state(_ studio: StudioController, weekStart: TrainingWeekStart) -> [String: Any] {
         guard let plan = studio.active, let first = studio.firstSteps, first.planId == plan.id else { return ["standing": "none"] }
         switch first.standing {
         case .lapsed:
@@ -110,7 +110,7 @@ enum CoreStudioFirst {
                     "start": StudioFirstText.daysStart, "notNow": StudioFirstText.notNow,
                     "max": StudioFirstSteps.dayRange.upperBound,
                     "suggested": StudioFirstSteps.suggestedDays(today: studio.today, count: 3).map(\.rawValue),
-                    "weekdays": TrainingWeekday.allCases.map { ["value": $0.rawValue, "short": StudioWeekdayText.short($0),
+                    "weekdays": StudioWeekCardLogic.order(weekStart).map { ["value": $0.rawValue, "short": StudioWeekdayText.short($0),
                                                                 "name": StudioWeekdayText.name($0)] as [String: Any] }]
         case .week(let n):
             return ["standing": "week", "week": n]

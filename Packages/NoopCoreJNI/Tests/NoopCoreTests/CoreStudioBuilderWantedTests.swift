@@ -64,4 +64,33 @@ final class CoreStudioBuilderWantedTests: XCTestCase {
         XCTAssertEqual(b.nextHint != nil, !b.canAdvance(candidates: []))
         XCTAssertNotEqual(StudioBuilderState(quick: true).title, StudioBuilderState().title)
     }
+
+    /// A plan made on a Thursday can begin that day. A session taken out on the review is gone from both starts, so
+    /// switching between them loses nothing.
+    func testAPlanCanBeginToday() throws {
+        let today = "2026-12-24"
+        var b = StudioBuilderState(quick: true)
+        b.goals = StudioGoalStack([StudioGoal(id: "strength", kind: .strength)])
+        b.availability = StudioAvailability(days: [.init(weekday: .monday, minutes: 60), .init(weekday: .wednesday, minutes: 60),
+                                                   .init(weekday: .saturday, minutes: 60)])
+        let library = TrainingStarterCatalog.exercises
+        let request = b.request(profile: AthleteProfile(computedFor: today), limits: PlanLimits(), today: today, age: nil,
+                                preferred: [], equipmentProfiles: nil, painReports: nil)
+        let ways = PlanSolver.solve(request, catalog: library)
+        _ = b.solved(ways)
+        let same: StudioBeginLogic.Validate = { ($0, []) }
+        b.review(ways, today: today, catalogue: library, validate: same)
+        XCTAssertTrue(b.offersToday)
+        XCTAssertEqual(b.finishedPlan?.startDay, "2026-12-28", "the week start stays the first choice")
+        XCTAssertNil(b.finishedPlan.flatMap(StudioBeginLogic.line))
+        b.begins = .today
+        let begun = try XCTUnwrap(b.finishedPlan)
+        XCTAssertEqual(begun.sessions(on: today).count, 1)
+        XCTAssertEqual(StudioBeginLogic.days(begun, today: today).map(\.day), ["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27"])
+        XCTAssertNotNil(StudioBeginLogic.line(begun))
+        let id = try XCTUnwrap(begun.sessions(on: today).first).id
+        b.removeReviewedSession(sessionId: id, now: 1, validate: same)
+        XCTAssertFalse(try XCTUnwrap(b.reviews[.today]).plan.week(0).contains { $0.id == id })
+        XCTAssertFalse(try XCTUnwrap(b.reviews[.week]).plan.week(0).contains { $0.id == id })
+    }
 }

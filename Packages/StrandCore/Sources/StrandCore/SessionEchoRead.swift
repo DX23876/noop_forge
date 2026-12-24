@@ -30,7 +30,12 @@ public enum SessionEchoRead {
         return (row, echo)
     }
 
-    private static func dayKey(_ ts: Int, _ timeZone: TimeZone) -> String {
-        AnalyticsEngine.dayString(ts, offsetSec: timeZone.secondsFromGMT(for: Date(timeIntervalSince1970: TimeInterval(ts))))
+    /// The day a workout belongs to, which decides its night: until 04:00 the evening before (`LogicalDay`), so a late
+    /// workout is answered by the night right after it.
+    public static func dayKey(_ ts: Int, _ timeZone: TimeZone = .current) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let ts = Int(LogicalDay.date(Date(timeIntervalSince1970: TimeInterval(ts)), calendar: calendar).timeIntervalSince1970)
+        return AnalyticsEngine.dayString(ts, offsetSec: timeZone.secondsFromGMT(for: Date(timeIntervalSince1970: TimeInterval(ts))))
     }
 }

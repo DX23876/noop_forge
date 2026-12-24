@@ -1,5 +1,5 @@
 # Persona littleTime
-engine 4
+engine 5
 Two 30-minute days for strength and health.
 
 ## primaryFirst: 55 min a week, 12 weeks

@@ -115,7 +115,8 @@ public enum CoreTrainingSession {
             var native: NativeWorkout?
             if detailed.workout.id.hasPrefix("noop-native:"),
                let uuid = UUID(uuidString: String(detailed.workout.id.dropFirst("noop-native:".count))) {
-                let logged = (try? await reader.store.nativeWorkouts(from: 0, to: s.end)) ?? []
+                // The whole log is only read for the sentence after a workout.
+                let logged = (try? await reader.store.nativeWorkouts(from: justEnded ? 0 : s.start - 86_400, to: s.end)) ?? []
                 native = logged.first { $0.id == uuid }
                 if let native, justEnded {
                     let exercises = (try? await reader.store.trainingExercises()) ?? []

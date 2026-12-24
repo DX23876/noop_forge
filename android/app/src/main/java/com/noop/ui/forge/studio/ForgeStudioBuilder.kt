@@ -270,7 +270,7 @@ fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: Strin
                                 onPick = { call("studio.builder.pick", JSONObject().put("strategy", it)) })
                             "review" -> ReviewCard(p.optJSONObject("review") ?: JSONObject(), quick = p.optBoolean("isQuick"),
                                                    onAdjust = { call("studio.builder.adjust") }, onAudit = { auditOpen = true },
-                                                   onOpen = { reviewing = it })
+                                                   onOpen = { reviewing = it }, onBegin = { set("begins", it) })
                         }
                     }
                 }
@@ -626,7 +626,7 @@ private fun StrategyCard(s: JSONObject, onCompare: (Boolean) -> Unit, onPick: (S
 
 @Composable
 private fun ReviewCard(r: JSONObject, quick: Boolean, onAdjust: () -> Unit, onAudit: () -> Unit,
-                       onOpen: (JSONObject) -> Unit) {
+                       onOpen: (JSONObject) -> Unit, onBegin: (String) -> Unit) {
     val hero = r.optJSONObject("hero") ?: return
     // The reveal: the plan as it will stand on its own page, its photo, name and figures first.
     StudioPlanHero(hero, Modifier.clip(RoundedCornerShape(studioCardRadius)).semantics { heading() },
@@ -645,6 +645,7 @@ private fun ReviewCard(r: JSONObject, quick: Boolean, onAdjust: () -> Unit, onAu
             Text(StudioText.t("Adjust"), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = builderAccent())
         }
     }
+    r.optJSONObject("begin")?.let { StudioBeginPicker(it, onBegin) }
     BuilderSection(StudioText.t("Your first week"))
     StudioWeekBoard(r.optJSONArray("days").objects(), canMove = { _, _ -> false }, onOpen = onOpen, today = r.str("today"))
     if (r.optBoolean("hasStrength")) {
@@ -664,6 +665,23 @@ private fun ReviewCard(r: JSONObject, quick: Boolean, onAdjust: () -> Unit, onAu
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Icon(Icons.Rounded.Checklist, null, tint = builderAccent(), modifier = Modifier.size(18.dp))
         Text(StudioText.t("Check the whole plan"), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = builderAccent())
+    }
+}
+
+/** "When do you start?" (iOS `StudioBeginPicker`): today with the rest of this week, or the plan's own first day. */
+@Composable
+internal fun StudioBeginPicker(begin: JSONObject, onBegin: (String) -> Unit) {
+    BuilderCard {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            BuilderSection(begin.optString("title"))
+            val options = begin.optJSONArray("options").objects()
+            ForgeSegmented(options.map { it.optString("label") },
+                           options.indexOfFirst { it.optString("key") == begin.optString("chosen") }.coerceAtLeast(0),
+                           Modifier.fillMaxWidth().semantics { contentDescription = begin.optString("title") }) {
+                onBegin(options[it].optString("key"))
+            }
+            begin.str("line")?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textSecondary) }
+        }
     }
 }
 
