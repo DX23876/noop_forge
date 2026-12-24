@@ -164,8 +164,9 @@ internal object UserThemeStore {
         val obj = json?.let { runCatching { JSONObject(it) }.getOrNull() }
         val all = answer.issues()
         val shown = all.filter { !(quietUnknownKeys && it.optString("code") == "unknownKey") }
-        var errors = shown.filter { it.optString("severity") == "error" }.map { ThemeIssueWords.text(context, it, obj) }
-        var warnings = shown.filter { it.optString("severity") == "warning" }.map { ThemeIssueWords.text(context, it, obj) }
+        // The light and dark variant of one colour can raise the same issue in the same words: each line once.
+        var errors = shown.filter { it.optString("severity") == "error" }.map { ThemeIssueWords.text(context, it, obj) }.distinct()
+        var warnings = shown.filter { it.optString("severity") == "warning" }.map { ThemeIssueWords.text(context, it, obj) }.distinct()
         // JSON without the theme's colours and fonts is some other file, not a theme with parts missing.
         val missingTop = all.filter { it.optString("code") == "missingKey" }.map { it.optString("path") }.toSet()
         if (json == null && missingTop.containsAll(listOf("colors", "fonts"))) {
@@ -211,7 +212,8 @@ internal object UserThemeStore {
     fun duplicate(context: Context, theme: Theme): JSONObject {
         val obj = fileObject(theme)
         val label = ForgeColorProfile.resolve(theme.id).takeIf { it.theme.id == theme.id }?.settingsLabelRes?.let(context::getString) ?: theme.name
-        val name = context.getString(R.string.tl_copy_name, label).take(NAME_MAX)
+        // A second copy of the same theme takes the next free number, as an import does, so no two rows read alike.
+        val name = uniqueName(context.getString(R.string.tl_copy_name, label).take(NAME_MAX), takenNames(context))
         return obj.put("name", name).put("id", newId(name)).put("order", 100 + themes.size)
     }
 

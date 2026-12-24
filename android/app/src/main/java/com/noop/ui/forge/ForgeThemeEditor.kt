@@ -89,6 +89,8 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
     var saveError by remember { mutableStateOf<String?>(null) }
     var picking by remember { mutableStateOf<FontRole?>(null) }
     var openWell by remember { mutableStateOf<String?>(null) }
+    // Held above the font list, so Back from it returns to the same place in the editor, as a pushed page does on iOS.
+    val scroll = rememberScrollState()
 
     fun edited(): JSONObject = JSONObject(session.source.toString()).also { draft.apply(it, original) }
     val preview = remember(draft, UserFontStore.revision) { ThemeFileCodec.decode(edited()) ?: session.theme }
@@ -165,7 +167,7 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
         Box(Modifier.padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space2).widthIn(max = ForgeMetrics.maxContentWidth)) {
             ThemeDraftPreview(preview, draft.dark)
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ForgeMetrics.gutterDetail)
+        Column(Modifier.weight(1f).verticalScroll(scroll).padding(horizontal = ForgeMetrics.gutterDetail)
                    .widthIn(max = ForgeMetrics.maxContentWidth).padding(bottom = ForgeMetrics.space4),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.cardGapDetail(ForgeMetrics.gap))) {
             val note = if (draft.sourceScheme != ThemeScheme.SYSTEM) null

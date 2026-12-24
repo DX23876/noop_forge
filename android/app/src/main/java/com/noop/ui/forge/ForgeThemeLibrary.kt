@@ -113,6 +113,8 @@ internal fun ForgeThemeLibraryPage(title: String, onBack: () -> Unit) {
     var reading by remember { mutableStateOf(false) }
     var savedCount by remember { mutableIntStateOf(0) }
     var showsSaved by remember { mutableStateOf(false) }
+    // Held above the editor, so closing it returns to the same place in the list.
+    val listScroll = rememberScrollState()
 
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -154,7 +156,7 @@ internal fun ForgeThemeLibraryPage(title: String, onBack: () -> Unit) {
     }
 
     Box(Modifier.fillMaxSize()) {
-        SettingsColumn {
+        SettingsColumn(listScroll) {
             PageTitle(title, onBack)
             Text(stringResource(R.string.tl_subtitle), style = Forge.type.subhead, color = Forge.colors.textSecondary,
                  modifier = Modifier.padding(horizontal = ForgeMetrics.space4))
