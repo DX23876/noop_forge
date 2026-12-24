@@ -12,11 +12,56 @@ final class CoreGoalsTests: XCTestCase {
     private let settings = CoreGoals.Settings(profileSex: "male", lastSync: nil, agelessEnabled: false,
                                               dismissedWorkoutSpans: [])
 
+    /// Every day of one fixed week, since a goal added late in the week has a smaller target: one workout then
+    /// reaches it, and the answer carries a today line that it does not have earlier.
     func testAddedWeeklyGoalCountsTheStoredWorkoutsOfThisWeek() async throws {
+        let calendar = Calendar.current
+        let noon = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 21, hour: 12)))
+        var answers: [CoreGoals.Output] = []
+        for day in 0..<7 {
+            answers.append(try await answerWithOneWorkout(now: XCTUnwrap(calendar.date(byAdding: .day, value: day, to: noon))))
+        }
+
+        // The answer Kotlin parses (`CoreGoalsTest`): the ids change per run, so the pin compares the shape, every key
+        // at every level. It is one early day's answer with the today line of a later one, so the file names every key
+        // of the week; NOOP_UPDATE_TRAINING_FIXTURES=1 rewrites it.
+        var early = try XCTUnwrap(answers.first { $0.todayLine == nil })
+        early.todayLine = try XCTUnwrap(answers.compactMap(\.todayLine).first)
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0..<5 { root.deleteLastPathComponent() }
+        let file = root.appendingPathComponent("android/app/src/test/resources/goals/snapshot.json")
+        let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        if ProcessInfo.processInfo.environment["NOOP_UPDATE_TRAINING_FIXTURES"] == "1" {
+            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try encoder.encode(early).write(to: file)
+        }
+        // Every key an answer carries must be one the pinned file carries, at every level. What the day of the week
+        // decides may be absent: an optional value left out, or a list that is empty that day (suggested days,
+        // spotlight rows).
+        func fits(_ value: Any, _ pinned: Any, _ path: String) -> [String] {
+            if let object = value as? [String: Any] {
+                guard let other = pinned as? [String: Any] else { return [path] }
+                return object.flatMap { key, child in
+                    other[key].map { fits(child, $0, path + "/" + key) } ?? [path + "/" + key]
+                }
+            }
+            if let array = value as? [Any] {
+                guard let other = pinned as? [Any] else { return [path] }
+                guard let first = array.first, let pinnedFirst = other.first else { return [] }
+                return fits(first, pinnedFirst, path + "[0]")
+            }
+            return []
+        }
+        let pinned = try JSONSerialization.jsonObject(with: Data(contentsOf: file))
+        for (day, answer) in answers.enumerated() {
+            XCTAssertEqual(fits(try JSONSerialization.jsonObject(with: encoder.encode(answer)), pinned, ""), [], "day \(day)")
+        }
+    }
+
+    /// A weekly goal of three workouts added at `now`, with one workout just before it.
+    private func answerWithOneWorkout(now: Date) async throws -> CoreGoals.Output {
         let store = try await WhoopStore.inMemory()
         let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
-        // Noon today, so the hour-long workout before it never falls on yesterday when the suite runs after midnight.
-        let now = Calendar.current.startOfDay(for: Date()).addingTimeInterval(12 * 3_600)
         let start = Int(now.timeIntervalSince1970) - 60
         _ = try await store.upsertWorkouts([WorkoutRow(startTs: start - 3_600, endTs: start, sport: "Running",
             source: "my-whoop", durationS: 3_600, energyKcal: nil, avgHr: 140, maxHr: 170, strain: 10,
@@ -52,37 +97,7 @@ final class CoreGoalsTests: XCTestCase {
         let without = try await CoreGoals.snapshot(reader: reader, settings: settings, now: now)
         XCTAssertNil(without.motivation)
         XCTAssertFalse(without.motivationEnabled)
-
-        // The answer Kotlin parses (`CoreGoalsTest`): the dates and ids change per run, so the pin compares the
-        // shape, every key at every level; NOOP_UPDATE_TRAINING_FIXTURES=1 rewrites the file.
-        var root = URL(fileURLWithPath: #filePath)
-        for _ in 0..<5 { root.deleteLastPathComponent() }
-        let file = root.appendingPathComponent("android/app/src/test/resources/goals/snapshot.json")
-        let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        let data = try encoder.encode(output)
-        if ProcessInfo.processInfo.environment["NOOP_UPDATE_TRAINING_FIXTURES"] == "1" {
-            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try data.write(to: file)
-        }
-        // Every key the answer carries must be one the pinned file carries, at every level. What the day of the week
-        // decides may be absent on either side: an optional value left out, or a list that is empty today (suggested
-        // days, spotlight rows), so the pin does not fail on a Friday for what it passed on a Wednesday.
-        func fits(_ value: Any, _ pinned: Any, _ path: String) -> [String] {
-            if let object = value as? [String: Any] {
-                guard let other = pinned as? [String: Any] else { return [path] }
-                return object.flatMap { key, child in
-                    other[key].map { fits(child, $0, path + "/" + key) } ?? [path + "/" + key]
-                }
-            }
-            if let array = value as? [Any] {
-                guard let other = pinned as? [Any] else { return [path] }
-                guard let first = array.first, let pinnedFirst = other.first else { return [] }
-                return fits(first, pinnedFirst, path + "[0]")
-            }
-            return []
-        }
-        let pinned = try JSONSerialization.jsonObject(with: Data(contentsOf: file))
-        XCTAssertEqual(fits(try JSONSerialization.jsonObject(with: data), pinned, ""), [])
+        return output
     }
 
     func testASavedWorkoutNamesTheGoalItCountedToward() async throws {
