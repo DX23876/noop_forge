@@ -42,7 +42,11 @@ Last updated: 2026-12-24 (theme engine round on `feature/aura-theme`, with `orig
   card on Android, the editor's ring pictures and "Your choice", the day sky after a removed theme, system fonts at the
   theme's figure size). 28 Lumen pages were looked at on the iPhone; Nutrition's button, All sessions, My goals and Live
   readings now follow the theme. Tests: StrandCore theme 40, StrandDesign 365, Android 6003; iPhone and Mac built under the
-  local Xcode. Not looked at: Android pictures, the editor's new ring tiles.
+  local Xcode. Not looked at: the editor's new ring tiles.
+- Android pictures (2026-12-24, optimised demo build, emulator, English): 30 pages in Lumen and Anvil, sheets in the
+  untracked `artifacts/lumen/android-round6/`. Looked at so far: ten Lumen pages. Open there: Weight keeps pink buttons
+  (add, filter, "Add" at Your dates) and bold figures; the weekly report's highlight figures are bold where the iPhone's
+  are thin; Stress Trend's chart card keeps a warm tint. Still to look at: four Lumen pages and all sixteen of Anvil.
 - Tidy-up after a design audit: tile trend lines are eased (`TileTrendLine`, tiles only, ends exact), the living rings
   lost their coloured fog on light cards, training offers stand on a neutral field, Anvil's page light is weaker and its
   Recovery colours reach 3:1 on the light card.
