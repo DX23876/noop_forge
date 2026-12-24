@@ -843,6 +843,28 @@ final class DailyAnalysisSmokeTests: XCTestCase {
         try await assertAFailedReadKeepsTheDay("gravitySample")
     }
 
+    /// A repeat sync should leave the same source for every retained series point as a full scan.
+    @MainActor
+    func testDayReuseKeepsMetricSources() async throws {
+        let rig = try await retryRig()
+        func sources() async throws -> [String] {
+            try await rig.raw.read { db in
+                try String.fetchAll(db, sql: """
+                    SELECT p.day || '/' || p.key || '/' || p.sourceId
+                    FROM scoreInputProvenance p JOIN metricSeries m USING (deviceId, day, key)
+                    WHERE p.deviceId = 'my-whoop-noop' ORDER BY p.day, p.key
+                    """)
+            }
+        }
+        _ = await rig.pass(force: true, reuse: false)
+        let original = try await sources()
+        XCTAssertFalse(original.isEmpty)
+        let repeatPass = await rig.pass(force: true)
+        XCTAssertGreaterThan(repeatPass.reused, 0)
+        let repeated = try await sources()
+        XCTAssertEqual(repeated, original)
+    }
+
     @MainActor
     func testUnreadDayKeepsProvenanceDuringPartialPass() async throws {
         let rig = try await retryRig()

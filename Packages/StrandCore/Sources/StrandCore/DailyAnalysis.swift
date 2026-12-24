@@ -4130,7 +4130,8 @@ public final class DailyAnalysis {
                 replaceMetricKeys: markerKeys,
                 additionalMetricPoints: markerPoints,
                 replaceMetricSourceIds: markerSources,
-                preservingDays: unreadDays
+                preservingDays: unreadDays,
+                reusedDays: reusedDaySet
             )
         } catch {
             scoresPersisted = false
