@@ -301,10 +301,10 @@ struct WorkoutsView: View {
         // No page picture: the orange disc with its runner and badge beside the title was decoration only, and
         // the calm-chrome direction keeps coloured discs out of page heads (unslop round 2026-12-18).
         .forgeUndoBar(undo)
-        // The new design's Training area: its controls in the one Training green.
+        // The new design's Training area: its controls in the theme's training colour, else the one Training green.
         .environment(\.appleInspiredControlColor,
-                     NoopVisualStyle.skin == .forge ? Color(light: "#248A3D", dark: "#30D158") : nil)
-        .tint(NoopVisualStyle.skin == .forge ? Color(light: "#248A3D", dark: "#30D158") : StrandPalette.accent)
+                     NoopVisualStyle.skin == .forge ? Self.trainingControl : nil)
+        .tint(NoopVisualStyle.skin == .forge ? Self.trainingControl : StrandPalette.accent)
         // Keyed on the energy revision too: a correction of stored session energy (recipes AI-13 to AI-15)
         // or a re-priced day changes the rows and the heatmap without a strap refresh, and the list kept
         // showing the old figure until the next one. Likewise heart rate filled into Apple Health rows.
@@ -1315,6 +1315,10 @@ struct WorkoutsView: View {
     // both were previously reachable only from a menu on iOS and nowhere at all in the macOS sidebar. A
     // row here is where someone actually stands when that question occurs to them.
 
+    private static var trainingControl: Color {
+        ThemeArea.training.accent(or: Color(light: "#248A3D", dark: "#30D158"))
+    }
+
     private var analysisRow: some View {
         // Side by side, or one under the other where the text size leaves half a width too little room.
         let pair = dynamicTypeSize.isAccessibilitySize
@@ -1324,10 +1328,10 @@ struct WorkoutsView: View {
             pair {
                 analysisLink(title: String(localized: "Strength"),
                              subtitle: String(localized: "sets, muscles, records"),
-                             icon: "dumbbell.fill", tint: StrandPalette.strengthColor) { StrengthView() }
+                             icon: "dumbbell.fill", tint: StrandPalette.strengthLane(or: StrandPalette.strengthColor)) { StrengthView() }
                 analysisLink(title: String(localized: "Cardio"),
                              subtitle: String(localized: "pace, distance, load"),
-                             icon: "figure.run.circle.fill", tint: StrandPalette.cardioColor) { CardioView() }
+                             icon: "figure.run.circle.fill", tint: StrandPalette.cardioLane(or: StrandPalette.cardioColor)) { CardioView() }
             }
             // The taller of the two sets the height of both.
             .fixedSize(horizontal: false, vertical: true)

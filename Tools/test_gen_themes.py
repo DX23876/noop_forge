@@ -318,7 +318,8 @@ class ThemeFilesTest(unittest.TestCase):
             self.assertNotIn("chartRange", pal, tid)
         lumen = self.by_id["lumen"]["palette"]
         self.assertEqual(lumen["areas"]["training"]["accent"]["dark"], "#17A2E6")
-        self.assertNotIn("nutrition", lumen["areas"])
+        # Nutrition too: its fixed sand button stood beside Lumen's blue controls.
+        self.assertEqual(lumen["areas"]["nutrition"]["accent"]["dark"], "#17A2E6")
         raw = _raw("lumen")
         raw["palette"]["areas"]["weight"] = {"ink": "#202020"}
         self.assertTrue(any("palette.areas.weight ink" in f for f in g.contrast_failures(g.normalise(raw, strict=True))))

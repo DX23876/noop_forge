@@ -871,7 +871,7 @@ private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = 
         com.noop.widget.ScoreNavigation.open.value = null
         CoreRead.Metric.entries.firstOrNull { it.key == key }?.let { open = it }
     }
-    ForgeCard(modifier.fillMaxWidth(), radius = ForgeMetrics.heroRadius, glass = true, contentPadding = 0.dp) {
+    ForgeCard(modifier.fillMaxWidth(), radius = ForgeMetrics.heroRadius, glass = !ringsOnFlatCard(), contentPadding = 0.dp) {
         Column(Modifier.fillMaxWidth()) {
             Box(Modifier.fillMaxWidth()) {
                 BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = HeroRingLayout.horizontalPadding,

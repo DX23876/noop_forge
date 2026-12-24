@@ -82,13 +82,14 @@ final class UserThemeStore: ObservableObject {
 
     /// Chooses a theme as the colour profile tiles do: the stored id, the day sky it brings, the store and the widgets.
     /// An id no theme is known by (a deleted theme) is never chosen.
-    func select(_ id: String) {
+    /// `adoptsRings` puts the ring setting back to "from the theme" where the theme brings its own.
+    func select(_ id: String, adoptsRings: Bool = true) {
         guard ThemeStore.theme(id: id) != nil else { return }
         let defaults = UserDefaults.standard
         defaults.set(id, forKey: NoopVisualStyle.ForgeColorProfile.storageKey)
         defaults.set(ThemeStore.resolve(id).daySky, forKey: SceneBackgroundPrefs.enabledKey)
         ThemeStore.select(id)
-        ScoreRingStyle.adopt(from: ThemeStore.resolve(id), defaults: defaults)
+        if adoptsRings { ScoreRingStyle.adopt(from: ThemeStore.resolve(id), defaults: defaults) }
         ForgeDesignPrefs.mirrorToAppGroup()
     }
 

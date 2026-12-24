@@ -54,8 +54,9 @@ struct GoalsWeekHero: View {
     var body: some View {
         VStack(spacing: NoopMetrics.space4) {
             ZStack {
-                // The forge's light: a soft ember bloom behind the rings, the page's one glow.
-                RadialGradient(colors: [StrandPalette.forgeEmber.opacity(0.22), StrandPalette.forgeEmber.opacity(0.0)],
+                // A soft bloom behind the rings, the page's one glow: the forge's ember, or the theme's training colour.
+                let bloom = ThemeArea.training.accent(or: StrandPalette.forgeEmber)
+                RadialGradient(colors: [bloom.opacity(0.22), bloom.opacity(0.0)],
                                center: .center, startRadius: 20, endRadius: 170)
                     .frame(width: 340, height: 300)
                     .blur(radius: 8)

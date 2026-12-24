@@ -49,7 +49,7 @@ turns a gloss off. The tokens apply in the new design; the shipped design keeps 
 | `scene` | `settle` | `#F2F2F7` / `#1D1E23` | the colour the sky settles into at its foot |
 | `scene` | `atmosphereGlow`, `atmosphereFoot` | `#FFC77A`, `#DBBD8F` | the warm glow at the top edge (0.34) and the deeper sand at the foot (0.38), drawn on a plain page only under a theme with `atmosphere` |
 | `scene` | `daySky` | `false` | `true` turns the day-cycle sky on when the theme is chosen (Colorful); the switch stays the wearer's after that |
-| `scene` | `atmosphere` | `false` | `true` draws `atmosphereGlow` and `atmosphereFoot` behind a plain page (no bundled theme) |
+| `scene` | `atmosphere` | `false` | `true` draws `atmosphereGlow` and `atmosphereFoot` behind a plain page (no bundled theme and no field of the editor; a copy of the retired Ember carries it) |
 | `chrome` | `shadowTint` | `#5C3D1F` | the warm card shadow (iOS `NoopVisualStyle.shadowTint`) |
 | `chrome` | `cardHighlight` | white | a card's `glass` gradient, flat rim and top-lit rim |
 | `chrome` | `switchThumb` | white | a switch's thumb |
@@ -82,7 +82,7 @@ Android screens do not read them yet).
 | `controls` | `buttons` | `tinted` | `filledPill`: a screen's main button (`NoopButtonStyle` primary, `.noopProminent`), a prominent `ForgeChip`, a system segmented control's chosen segment and the app's own `SegmentedPillControl` are filled with the accent, their text in `onAccent` |
 | `controls` | `icons` | `tile` | `plain`: a menu symbol (`MenuSymbolTile`, so Settings, You and the menus) is a line symbol in the accent without its tile; a colour that means something keeps its own. The same holds for You's bedtime symbol, the Insights behaviour marks (in `areas.insights`) and Momentum's mark on Today (accent; caution and concern in `status`) |. `colored`: the same line symbol in its topic's colour
 | `controls` | `lines` | `page` | the trend lines of the metric tiles on Today and Health: `page` draws every line in its tab's tint, `measure` draws each in its measure's colour, the one its symbol has |
-| `controls` | `cards` | `surface` | `tinted`: a card with a colour of its own (a metric tile, a Health tile) lays it over its surface and takes it for its rim, any other card its tab's tint, fainter (`ThemeCardTint`); `surface` leaves every card in the theme's surface. |
+| `controls` | `cards` | `surface` | `tinted`: a card with a colour of its own (a metric tile, a Health tile) lays it over its surface and takes it for its rim, any other card its tab's tint, fainter (`ThemeCardTint`); `surface` leaves every card in the theme's surface. Set by a theme file only: no bundled theme and no field of the editor uses it. |
 | `sectionLabel` | `uppercase`, `tracking` | `false`, `0` | `ForgeSectionTitle` and `strandOverline` in the new design |
 | `sectionLabel` | `style`, `role` | `title3`, `section` | the label's text style (`largeTitle` to `caption2`) and font role |
 | `sectionLabel` | `tone` | `primary` | `primary`, `secondary` or `tertiary` text |
@@ -145,7 +145,7 @@ the generator writes upper case. Kotlin receives `0xAARRGGBB`.
   `border`, `borderHighlight`, `divider`.
 - `accent` and `onAccent`: both a colour, or both `null` to follow the wearer's accent choice (Colorful).
 - Text: `primaryText`, `secondaryText`, `tertiaryText` (translucent greys are composited over the fill).
-- Data: `charge`, `effort`, `rest` and their inks `chargeInk`, `effortInk`, `restInk` (words and small marks).
+- Data: `charge`, `effort`, `rest` and their inks `chargeInk`, `effortInk`, `restInk` (words and small marks). `chargeInk` also says "good" (in your range, helps, younger) and `effortInk` "look here", so a theme whose Charge is not a good-looking colour for that, such as Anvil's gold, keeps `chargeInk` green.
   Android keeps its own design-system data colours while a theme's data colours equal the iPhone's defaults.
 
 The generator refuses a theme whose text is unreadable: primary text 12:1, secondary and tertiary text 4.5:1 on

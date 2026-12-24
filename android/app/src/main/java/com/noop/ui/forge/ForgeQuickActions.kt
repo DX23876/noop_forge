@@ -182,7 +182,7 @@ internal fun TodayHeaderBattery(viewModel: AppViewModel, onBattery: () -> Unit) 
                 if (charging) com.noop.ui.ChargingBolt(tint = colors.text, size = 10.dp)
                 // The number alone, without the per-cent sign: at this size the sign costs a third of the
                 // room and says nothing the ring has not already said.
-                Text(pct.roundToInt().toString(), style = Forge.type.captionNumber.copy(fontWeight = FontWeight.SemiBold, fontSize = ForgeDisplaySize.caption, lineHeight = 13.sp),
+                Text(pct.roundToInt().toString(), style = Forge.type.captionNumber.copy(fontWeight = FontWeight.SemiBold, fontSize = ForgeDisplaySize.caption * forgeFigureScale, lineHeight = 13.sp),
                      // Over the header's sky the band colour was hard to read; the ring carries it.
                      color = colors.text, maxLines = 1)
             }

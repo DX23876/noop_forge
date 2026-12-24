@@ -145,15 +145,15 @@ struct ForgeWeeklyReportView: View {
             OrganicScoreHeroClock(dataReady: true) { frame in
                 HStack(alignment: .top, spacing: 4) {
                     weekRing(.charge, w.this.mean(\.charge), w.last.mean(\.charge), name: DomainTheme.charge.productName,
-                             tint: StrandPalette.chargeColor, ink: ForgeColor.chargeInk,
+                             tint: StrandPalette.chargeColor,
                              scaleMaximum: 100, decimals: 0, frame: frame, format: { "\(Int($0.rounded()))" })
                     weekRing(.effort, w.this.mean(\.effort).map { UnitFormatter.effortValue($0, scale: effortScale) },
                              w.last.mean(\.effort).map { UnitFormatter.effortValue($0, scale: effortScale) },
-                             name: DomainTheme.effort.productName, tint: StrandPalette.organicEffort, ink: ForgeColor.effortInk,
+                             name: DomainTheme.effort.productName, tint: StrandPalette.organicEffort,
                              scaleMaximum: effortScale == .whoop ? 21 : 100, decimals: effortScale == .whoop ? 1 : 0,
                              frame: frame, format: { $0.formatted(.number.precision(.fractionLength(effortScale == .whoop ? 1 : 0))) })
                     weekRing(.rest, w.this.mean(\.rest), w.last.mean(\.rest), name: DomainTheme.rest.productName,
-                             tint: StrandPalette.organicRest, ink: ForgeColor.restInk,
+                             tint: StrandPalette.organicRest,
                              scaleMaximum: 100, decimals: 0, frame: frame, format: { "\(Int($0.rounded()))" })
                 }
             }
@@ -185,22 +185,23 @@ struct ForgeWeeklyReportView: View {
     }
 
     /// One of the week's averages as an organic ring, its name, and the change against last week's average.
+    /// Only the ring is coloured, as on Today.
     private func weekRing(_ metric: OrganicScoreMetric, _ value: Double?, _ previous: Double?, name: String,
-                          tint: Color, ink: Color, scaleMaximum: Double, decimals: Int, frame: OrganicScoreFrame,
+                          tint: Color, scaleMaximum: Double, decimals: Int, frame: OrganicScoreFrame,
                           format: (Double) -> String) -> some View {
         VStack(spacing: 4) {
             ScoreRing(model: OrganicScoreVisualModel.resolve(metric: metric, value: value, scaleMaximum: scaleMaximum),
                              tint: value == nil ? StrandPalette.organicMissing : tint, score: value, decimals: decimals,
                              frame: frame, diameter: 84, hitDiameter: 108)
                 .frame(width: 108, height: 96)
-            Text(name).font(ForgeFont.rowLabel).foregroundStyle(ink)
+            Text(name).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
             if let value, let previous {
                 let delta = value - previous
                 HStack(spacing: 2) {
                     Image(systemName: delta >= 0 ? "arrow.up" : "arrow.down").font(.system(size: 10, weight: .bold))
                     Text("\(format(abs(delta))) vs last week").lineLimit(1).minimumScaleFactor(0.8)
                 }
-                .font(ForgeFont.text(.caption, .medium)).foregroundStyle(ink)
+                .font(ForgeFont.text(.caption, .medium)).foregroundStyle(ForgeColor.secondary)
             }
         }
         .frame(maxWidth: .infinity)

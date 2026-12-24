@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -105,7 +106,7 @@ private fun EverydayTile(label: String, points: List<Pair<String, Double>>, unit
                          onClick: () -> Unit, tint: Color, empty: String? = null, shown: (Double) -> Double) {
     val colors = Forge.colors
     val last = points.lastOrNull()
-    ForgeCard(modifier.clickable(role = Role.Button, onClick = onClick), contentPadding = 14.dp) {
+    ForgeCard(modifier.clickable(role = Role.Button, onClick = onClick), contentPadding = 14.dp, wash = tint) {
         Text(label, style = Forge.type.subhead, color = colors.textSecondary)
         Spacer(Modifier.height(ForgeMetrics.space1))
         if (last == null && !read) {
@@ -117,7 +118,7 @@ private fun EverydayTile(label: String, points: List<Pair<String, Double>>, unit
         }, style = Forge.type.heroNumber.copy(fontSize = ForgeDisplaySize.title2 * forgeFigureScale), color = colors.text, maxLines = 1)
         Spacer(Modifier.height(ForgeMetrics.space2))
         val line = points.takeLast(30).map { it.second }
-        if (line.size > 1) Sparkline(easedTrend(line), color = forgeLineTint(ForgeTab.Health, tint), area = false,
+        if (line.size > 1) Sparkline(remember(line) { easedTrend(line) }, color = forgeLineTint(ForgeTab.Health, tint), area = false,
                                      endDot = ForgeDesign.preview, lineWidth = 1.75.dp)
         val note = last?.let { dayNote(it.first) } ?: empty.takeIf { read }
         if (note != null) Text(note, style = Forge.type.caption, color = colors.textSecondary,

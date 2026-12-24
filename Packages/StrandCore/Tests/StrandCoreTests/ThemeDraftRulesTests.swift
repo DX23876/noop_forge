@@ -284,6 +284,24 @@ final class ThemeDraftRulesTests: XCTestCase {
         XCTAssertEqual((fresh["opacity"] as? NSNumber)?.doubleValue, 0.35)
     }
 
+    /// The figure size belongs to the face it was set for: another number font starts at 1, and nothing else moves.
+    func testANewNumberFontDropsTheOldOnesSize() throws {
+        var file = try lumen()
+        var typography = (file["typography"] as? [String: Any]) ?? [:]
+        typography["figureScale"] = 1.18
+        file["typography"] = typography
+        let v = values(file)
+        var d = v
+        d.titleFamily = "system"
+        let titled = try apply(d, v, to: file)
+        XCTAssertEqual(((titled["typography"] as? [String: Any])?["figureScale"] as? NSNumber)?.doubleValue, 1.18)
+
+        d.figureFamily = "system"
+        let out = try XCTUnwrap(try apply(d, v, to: file)["typography"] as? [String: Any])
+        XCTAssertEqual((out["figureScale"] as? NSNumber)?.doubleValue, 1)
+        XCTAssertEqual(out.count, typography.count)
+    }
+
     func testAnEditedThemeStillPassesTheCheck() throws {
         let file = try lumen()
         let v = values(file)

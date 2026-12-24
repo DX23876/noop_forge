@@ -219,20 +219,28 @@ struct SettingsThemeEditor: View {
 
     /// The kinds the editor offers: every one but the coloured rings, whose colours are fixed and would ignore the
     /// three below.
-    private static let ringKinds = ScoreRingStyle.allCases.filter { $0 != .colored }
+    /// The first choice names none and leaves the rings to the wearer's own setting.
+    private static let ringKinds: [ScoreRingStyle?] = [nil] + ScoreRingStyle.allCases.filter { $0 != .colored }
+
+    /// The kind the draft's rings draw in: its own, else the wearer's setting, else the living rings, as the preview.
+    private var drawnRingKind: ScoreRingStyle {
+        draft.ringStyle ?? ScoreRingStyle(rawValue: ringSetting) ?? .defaultStyle
+    }
 
     /// The score rings: their kind, their colours and their thickness.
     private var dataGroup: some View {
         SettingsListGroup(title: "Score rings") {
-            // The pictures are the real rings in the draft's colour. None is chosen while the theme names none.
-            SettingsPreviewTiles(title: "Ring style", options: Self.ringKinds.map { ($0 as ScoreRingStyle?, $0.label) },
-                                 selection: $draft.ringStyle, columns: 4, height: 64) { kind in
-                RingStylePreview(style: kind ?? .defaultStyle, tint: Color(hex: draft.charge), diameter: 62)
+            // The pictures are the real rings in the draft's colour, ends and thickness.
+            SettingsPreviewTiles(title: "Ring style", options: Self.ringKinds.map { ($0, $0?.label ?? Text("Your choice")) },
+                                 selection: $draft.ringStyle, columns: 3, height: 64) { kind in
+                RingStylePreview(style: kind ?? ScoreRingStyle(rawValue: ringSetting) ?? .defaultStyle,
+                                 tint: Color(hex: draft.charge), diameter: 62)
+                    .environment(\.picturedRings, previewTheme.ring)
             }
             colourRow("Charge", hex: $draft.charge)
             colourRow("Effort", hex: $draft.effort)
             colourRow("Rest", hex: $draft.rest)
-            if (draft.ringStyle ?? ScoreRingStyle.resolve(ringSetting)).hasThickness {
+            if drawnRingKind.hasThickness {
                 sliderRow("Ring thickness", value: $draft.ringThickness, range: ThemeLimits.ringThickness, step: 0.1,
                           low: "Thin", high: "Thick")
             }
@@ -355,9 +363,11 @@ struct SettingsThemeEditor: View {
     private func commit(_ check: ThemeCheck) -> String? {
         if let problem = store.store(check) { return problem }
         guard let id = check.theme?.id else { return String(localized: "The theme could not be saved.") }
+        // Saving the theme in use chooses nothing new: the wearer's own ring setting stands unless its rings changed.
+        let keepsRings = store.selectedId == id && draft.ringStyle == original.ringStyle
         pendingCheck = nil
         dismiss()
-        store.select(id)
+        store.select(id, adoptsRings: !keepsRings)
         onSaved()
         return nil
     }

@@ -74,11 +74,11 @@ internal object UserThemeStore {
      * Chooses a theme, wherever the wearer does (the tiles, the theme list, a saved draft): the stored id, the day sky
      * it brings and, when it brings its own rings, the ring setting back to "from the theme".
      */
-    fun select(context: Context, id: String) {
+    fun select(context: Context, id: String, adoptsRings: Boolean = true) {
         val profile = ForgeColorProfile.resolve(id)
         ForgeColorProfile.set(context, profile)
         ForgeBackground.setDayCycle(context, profile.theme.daySky)
-        ScoreRingStyle.adopt(context, profile.theme)
+        if (adoptsRings) ScoreRingStyle.adopt(context, profile.theme)
     }
 
     // MARK: Files

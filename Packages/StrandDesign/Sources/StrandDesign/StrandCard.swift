@@ -33,6 +33,8 @@ public struct FrostedCardSurface: View {
     public var washStrength: Double
     /// nil follows the subtree default (`noopCardKind(_:)`), which is `.data` unless a screen sets it.
     public var kind: NoopCardKind?
+    /// `cornerRadius` is the one to draw, even where it equals the shipped 22, which otherwise stands for "the theme's".
+    var radiusIsFinal = false
     @Environment(\.colorScheme) private var scheme
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -48,6 +50,12 @@ public struct FrostedCardSurface: View {
         self.cornerRadius = cornerRadius
         self.washStrength = washStrength
         self.kind = kind
+    }
+
+    /// The surface at exactly `finalRadius`, for a card that took the theme's corner itself (`NoopCard`).
+    init(tint: Color?, finalRadius: CGFloat, kind: NoopCardKind?) {
+        self.init(tint: tint, cornerRadius: finalRadius, kind: kind)
+        radiusIsFinal = true
     }
 
     #if os(iOS)
@@ -73,7 +81,7 @@ public struct FrostedCardSurface: View {
         // The card's material comes from the theme, as `forgeCard` draws it: its corner where a caller kept the
         // shipped 22 (`radii.xl`, 22 unless a theme says otherwise), its rim, its light edge and its shadow.
         let material = forge ? ThemeStore.current.card : nil
-        let radius = forge && cornerRadius == NoopMetrics.cardRadius ? CGFloat(ThemeStore.current.radii.xl) : cornerRadius
+        let radius = forge && !radiusIsFinal && cornerRadius == NoopMetrics.cardRadius ? CGFloat(ThemeStore.current.radii.xl) : cornerRadius
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         let percent = CardAppearancePrefs.effectivePercent(stored: cardOpacityPercent, forge: NoopVisualStyle.skin == .forge)
         let op = reduceTransparency ? 1.0 : max(0.0, min(1.0, Double(percent) / 100.0))

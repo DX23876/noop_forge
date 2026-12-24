@@ -255,11 +255,13 @@ public enum ThemeFonts {
         }
         let r = self.role(role, in: t.fonts)
         let drawn = choice(role, weight: themedWeight ?? r.weight, in: t, language: language)
+        let figureScale = role == .figure ? CGFloat(t.typography.figureScale) : 1
         if let family = resolvedFamily(drawn.family) {
-            let figureScale = role == .figure ? CGFloat(t.typography.figureScale) : 1
             return Font.custom(family, size: baseSize(style) * scale * figureScale, relativeTo: style).weight(drawn.weight.fontWeight)
         }
-        return .system(scaledStyle, design: design(for: r.family, fallback: fallbackDesign(role)),
+        // A system face the theme names takes the theme's figure size too, as on Android.
+        let themedStyle = figureScale == 1 ? scaledStyle : nearestStyle(baseSize(style) * scale * figureScale)
+        return .system(themedStyle, design: design(for: r.family, fallback: fallbackDesign(role)),
                        weight: drawn.weight.fontWeight)
     }
 
@@ -332,11 +334,11 @@ public enum ThemeFonts {
             family = fallback.family
             if let named = ThemeFontWeight.named(weight) { drawnWeight = fallback.nearestWeight(named).fontWeight }
         }
+        let scale = role == .figure ? CGFloat(t.typography.figureScale) : 1
         if let resolved = resolvedFamily(family) {
-            let scale = role == .figure ? CGFloat(t.typography.figureScale) : 1
             return Font.custom(resolved, fixedSize: size * scale).weight(drawnWeight)
         }
-        return .system(size: size, weight: drawnWeight, design: design(for: r.family, fallback: fallbackDesign(role)))
+        return .system(size: size * scale, weight: drawnWeight, design: design(for: r.family, fallback: fallbackDesign(role)))
     }
 
     /// The family and weight a themed role draws in for an app language: its own, unless the language needs a

@@ -549,8 +549,15 @@ class ForgeColorProfile private constructor(val raw: String, private val pinned:
 
         fun load(context: android.content.Context) {
             ThemeFontFiles.init(context)
-            selectedId = context.getSharedPreferences(com.noop.ui.NoopPrefs.NAME, android.content.Context.MODE_PRIVATE)
-                .getString(KEY, null) ?: Colorful.raw
+            val stored = context.getSharedPreferences(com.noop.ui.NoopPrefs.NAME, android.content.Context.MODE_PRIVATE)
+                .getString(KEY, null)
+            selectedId = stored ?: Colorful.raw
+            // A theme this build no longer has: the fallback is chosen as the wearer would, with the day sky it brings
+            // (iOS `ForgeDesignPrefs.applyStoredProfile`).
+            if (stored != null && ThemeRegistry.byId(stored) == null) {
+                set(context, Colorful)
+                ForgeBackground.setDayCycle(context, Colorful.theme.daySky)
+            }
         }
 
         fun set(context: android.content.Context, profile: ForgeColorProfile) {

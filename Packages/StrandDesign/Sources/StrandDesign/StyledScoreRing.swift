@@ -48,7 +48,8 @@ public struct StyledScoreRing: View {
     @Environment(\.drawsStill) private var drawsStill
     @State private var appeared = false
 
-    private var style: ThemeRingStyle { .active }
+    @Environment(\.picturedRings) private var picturedRings
+    private var style: ThemeRingStyle { picturedRings ?? .active }
     private var target: CGFloat { CGFloat(min(max(fraction ?? 0, 0), 1)) }
     private var filled: CGFloat { appeared || drawsStill ? target : 0 }
 

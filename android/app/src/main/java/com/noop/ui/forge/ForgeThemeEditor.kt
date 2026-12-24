@@ -115,9 +115,11 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
     fun commit(check: ThemeCheck): String? {
         UserThemeStore.store(context, check)?.let { return it }
         val id = check.theme?.id ?: return context.getString(R.string.tl_not_saved)
+        // Saving the theme in use chooses nothing new: the wearer's own ring setting stands unless its rings changed.
+        val keepsRings = ForgeColorProfile.selectedId == id && draft.ringStyle == original.ringStyle
         pendingCheck = null
         onClose()
-        UserThemeStore.select(context, id)
+        UserThemeStore.select(context, id, adoptsRings = !keepsRings)
         onSaved()
         return null
     }
@@ -316,18 +318,20 @@ private fun cardStyleLabel(preset: String?): Int = when (preset) {
     else -> R.string.tl_card_flat
 }
 
-/** The kinds a theme can bring: every one but the coloured rings, whose colours are fixed and would ignore the theme's. */
-internal val EDITOR_RING_KINDS = ScoreRingStyle.entries.filter { it != ScoreRingStyle.Colored }
+/**
+ * The kinds a theme can bring: every one but the coloured rings, whose colours are fixed and would ignore the theme's.
+ * The first choice names none and leaves the rings to the wearer's own setting.
+ */
+internal val EDITOR_RING_KINDS: List<ScoreRingStyle?> = listOf<ScoreRingStyle?>(null) + ScoreRingStyle.entries.filter { it != ScoreRingStyle.Colored }
 
 /** The ring kinds, each pictured by the real ring in the draft's Charge colour, ends and thickness ([rings]). */
 @Composable
-private fun RingKindTiles(draft: ThemeDraft, rings: ThemeRingStyle, onSelect: (ScoreRingStyle) -> Unit) {
+private fun RingKindTiles(draft: ThemeDraft, rings: ThemeRingStyle, onSelect: (ScoreRingStyle?) -> Unit) {
     val tint = hexColor(draft.charge, Forge.colors.charge)
     Column(Modifier.padding(vertical = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         Text(stringResource(R.string.tl_ring_style), style = Forge.type.body, color = Forge.colors.text)
-        // None is chosen while the theme names none.
         PictureTiles(EDITOR_RING_KINDS, selected = { it == draft.ringStyle }, tint = Forge.colors.accent,
-                     label = { stringResource(ringStyleLabel(it)) }, onSelect = onSelect) { kind ->
+                     label = { stringResource(it?.let(::ringStyleLabel) ?: R.string.tl_ring_your_choice) }, onSelect = onSelect) { kind ->
             CompositionLocalProvider(LocalPicturedRings provides rings.copy(style = kind), LocalPoseStill provides true) {
                 OrganicRing(72.0, tint, 64.dp, OrganicMetric.Charge)
             }
@@ -519,7 +523,7 @@ private fun PreviewToday() {
     val colors = Forge.colors
     val purple = previewPurple()
     // Today's rings card (`Hero`): the three rings at Today's size for this page's width.
-    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.heroRadius, glass = true, contentPadding = 0.dp) {
+    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.heroRadius, glass = !ringsOnFlatCard(), contentPadding = 0.dp) {
         val row = PAGE_WIDTH - ForgeMetrics.gutterToday * 2 - HeroRingLayout.horizontalPadding * 2
         val diameter = HeroRingLayout.todayDiameter(row)
         Row(Modifier.fillMaxWidth().padding(horizontal = HeroRingLayout.horizontalPadding,

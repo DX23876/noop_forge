@@ -464,7 +464,7 @@ private fun VitalTile(v: Vital, modifier: Modifier) {
     val colors = Forge.colors
     // Loading is not empty (`ForgeLoadPhase`, W2-7): before the days' first read a quiet bar, not a dash.
     val phase = ForgeLoadPhase.of(read = !LocalForgeLoading.current, hasValue = v.value != null)
-    ForgeCard(modifier, contentPadding = 14.dp) {
+    ForgeCard(modifier, contentPadding = 14.dp, wash = measureTint(vitalMeasureKey(v.key))) {
         Text(v.label, style = Forge.type.subhead, color = colors.textSecondary, maxLines = 2,
              overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(ForgeMetrics.space1))
@@ -484,7 +484,7 @@ private fun VitalTile(v: Vital, modifier: Modifier) {
         )
         Spacer(Modifier.height(ForgeMetrics.space2))
         vitalRecencyText(v)?.let { Text(it, style = Forge.type.caption, color = colors.textSecondary) }
-        if (v.value != null && v.sparkline.size > 1) Sparkline(easedTrend(v.sparkline), color = forgeLineTint(ForgeTab.Health, measureTint(vitalMeasureKey(v.key))), area = false,
+        if (v.value != null && v.sparkline.size > 1) Sparkline(remember(v.sparkline) { easedTrend(v.sparkline) }, color = forgeLineTint(ForgeTab.Health, measureTint(vitalMeasureKey(v.key))), area = false,
                                             endDot = ForgeDesign.preview, lineWidth = 1.75.dp)
         VitalBadge(v)
     }

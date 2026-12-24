@@ -25,6 +25,17 @@ final class ThemeStyleTests: XCTestCase {
         XCTAssertEqual(thick.track(.red), .red)
     }
 
+    /// Today's rings keep the dark chamber under Colorful only; a rim without a shadow is a flat card too, also with the
+    /// light edge the editor's glass cards have.
+    func testWhichCardsAreFlat() {
+        XCTAssertFalse(ThemeCatalog.colorful.card.isFlat)
+        XCTAssertTrue(ThemeCatalog.lumen.card.isFlat)
+        XCTAssertTrue(ThemeCatalog.anvil.card.isFlat)
+        let glass = ThemeCardStyle(borderWidth: 0.75, borderOpacity: 0.2, shadow: false, topHighlight: true, glass: nil)
+        XCTAssertTrue(glass.isFlat)
+        XCTAssertFalse(ThemeCardStyle(borderWidth: 0.75, borderOpacity: 0.2, shadow: true, topHighlight: true, glass: nil).isFlat)
+    }
+
     func testWashesKeepTheirEarlierValues() {
         let colorful = ThemeCatalog.colorful.resolvedWashes
         XCTAssertEqual(colorful.today, ThemeColorPair(light: "#CFE4FF", dark: "#12335F"))

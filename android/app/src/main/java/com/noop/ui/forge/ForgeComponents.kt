@@ -91,6 +91,13 @@ fun ForgePagePhoto(@androidx.annotation.DrawableRes photo: Int, modifier: Modifi
 }
 
 /**
+ * Whether Today's rings stand on a card like every other one instead of the glass panel: under a theme with flat cards
+ * (no light edge from above, or a rim of its own without a shadow; iOS `ThemeCardStyle.isFlat`).
+ */
+internal fun ringsOnFlatCard(): Boolean = ForgeDesign.preview &&
+    ForgeColorProfile.current.theme.card.let { !it.topHighlight || (it.borderWidth > 0f && !it.shadow) }
+
+/**
  * A card as the iOS screens draw it (`NoopCardChrome` with iOS's quiet edges and quiet rims): an opaque raised
  * surface with no rim, resting on a soft shadow in the light appearance and on its fill alone in the dark. A
  * [glass] card (Today's hero, the tab bar) shows the scene behind it instead, blurred under the translucent [fill]

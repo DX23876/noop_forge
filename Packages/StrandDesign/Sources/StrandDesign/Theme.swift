@@ -328,6 +328,10 @@ public struct ThemeCardStyle: Hashable, Codable, Sendable {
     public let topHighlight: Bool
     public let glass: ThemeGlass?
 
+    /// Whether the theme draws its cards flat: no light edge from above, or a rim of its own without a shadow. Today's
+    /// rings then stand on a card like every other one instead of the dark chamber.
+    public var isFlat: Bool { !topHighlight || (borderWidth > 0 && !shadow) }
+
     public init(borderWidth: Double, borderOpacity: Double, shadow: Bool, topHighlight: Bool, glass: ThemeGlass?) {
         self.borderWidth = borderWidth
         self.borderOpacity = borderOpacity
@@ -1000,4 +1004,17 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
 
     /// The family this theme draws `script` in when a role's own family lacks it; nil when it names none.
     public func fallbackFamily(for script: ThemeFontScript) -> String? { scriptFallbacks?[script.rawValue] }
+}
+
+private struct PicturedRingsKey: EnvironmentKey {
+    static let defaultValue: ThemeRingStyle? = nil
+}
+
+public extension EnvironmentValues {
+    /// The ends, track and thickness of a theme other than the chosen one, for a subtree that pictures its rings (the
+    /// theme editor's ring tiles); nil everywhere else, where the active theme's hold.
+    var picturedRings: ThemeRingStyle? {
+        get { self[PicturedRingsKey.self] }
+        set { self[PicturedRingsKey.self] = newValue }
+    }
 }

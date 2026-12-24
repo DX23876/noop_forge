@@ -63,7 +63,7 @@ struct ForgeTomorrowChargeCard: View {
                 .rotationEffect(.degrees(-90))
             VStack(spacing: 0) {
                 Text("about").font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.secondary)
-                Text(verbatim: "\(e.charge)").font(ForgeFont.figure(20)).foregroundStyle(ForgeColor.chargeInk)
+                Text(verbatim: "\(e.charge)").font(ForgeFont.figure(20)).foregroundStyle(ForgeColor.text)
                     .lineLimit(1).minimumScaleFactor(0.7)
             }
         }

@@ -102,8 +102,8 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
                 } else {
                     Row(verticalAlignment = Alignment.Bottom) {
                         // Calm round (2026-12-18, as iOS): smaller figures at regular weight.
-                        val number = Forge.type.bodyNumber.copy(fontSize = if (figureOnly) (if (dense) 28.sp else 34.sp)
-                                                                          else if (dense) 20.sp else 22.sp,
+                        val number = Forge.type.bodyNumber.copy(fontSize = (if (figureOnly) (if (dense) 28.sp else 34.sp)
+                                                                          else if (dense) 20.sp else 22.sp) * forgeFigureScale,
                                                                 fontWeight = FontWeight.Normal, color = colors.text)
                         Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
                             // An empty tile keeps the figure's line, so it stays as tall as its neighbours.

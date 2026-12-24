@@ -156,6 +156,11 @@
         "ink": "#4FB3EA",
         "on": "#04121A"
       },
+      "nutrition": {
+        "accent": "#17A2E6",
+        "ink": "#4FB3EA",
+        "on": "#04121A"
+      },
       "stress": {
         "accent": "#4FB3EA",
         "ink": "#9BD3F2",

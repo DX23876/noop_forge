@@ -166,6 +166,7 @@ public enum ThemeCatalog {
             areas: ThemeAreas(
                 weight: ThemeAreaColor(accent: .init(light: "#8B99D6", dark: "#8B99D6"), ink: .init(light: "#B4BEE6", dark: "#B4BEE6"), on: .init(light: "#04121A", dark: "#04121A")),
                 training: ThemeAreaColor(accent: .init(light: "#17A2E6", dark: "#17A2E6"), ink: .init(light: "#4FB3EA", dark: "#4FB3EA"), on: .init(light: "#04121A", dark: "#04121A")),
+                nutrition: ThemeAreaColor(accent: .init(light: "#17A2E6", dark: "#17A2E6"), ink: .init(light: "#4FB3EA", dark: "#4FB3EA"), on: .init(light: "#04121A", dark: "#04121A")),
                 stress: ThemeAreaColor(accent: .init(light: "#4FB3EA", dark: "#4FB3EA"), ink: .init(light: "#9BD3F2", dark: "#9BD3F2"), on: .init(light: "#04121A", dark: "#04121A")),
                 energy: ThemeAreaColor(accent: .init(light: "#F2B45C", dark: "#F2B45C"), ink: .init(light: "#F7CD8F", dark: "#F7CD8F"), on: .init(light: "#04121A", dark: "#04121A")),
                 insights: ThemeAreaColor(accent: .init(light: "#5CC6D4", dark: "#5CC6D4"), ink: .init(light: "#9BDDE6", dark: "#9BDDE6"), on: .init(light: "#04121A", dark: "#04121A")),

@@ -38,6 +38,11 @@ Last updated: 2026-12-24 (theme engine round on `feature/aura-theme`, with `orig
   looks write Colorful with their own motif. Circuit, Basalt, Sorbet, Gallery, Arena, Pool, Metro, Racing Green, Bordeaux and
   Porcelain were sketched or built and rejected by the owner, Titan (machined dark metal) as well. Lumen is the bar. No new
   theme is drawn until the owner names an app or a picture to go by; work goes into Lumen, Colorful and Anvil.
+- Review round (2026-12-24 evening): a review of the theme package found 15 points, all handled (figure size and the rings'
+  card on Android, the editor's ring pictures and "Your choice", the day sky after a removed theme, system fonts at the
+  theme's figure size). 28 Lumen pages were looked at on the iPhone; Nutrition's button, All sessions, My goals and Live
+  readings now follow the theme. Tests: StrandCore theme 40, StrandDesign 365, Android 6003; iPhone and Mac built under the
+  local Xcode. Not looked at: Android pictures, the editor's new ring tiles.
 - Tidy-up after a design audit: tile trend lines are eased (`TileTrendLine`, tiles only, ends exact), the living rings
   lost their coloured fog on light cards, training offers stand on a neutral field, Anvil's page light is weaker and its
   Recovery colours reach 3:1 on the light card.

@@ -63,6 +63,7 @@ public struct GlowRing: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var appeared = false
     @Environment(\.drawsStill) private var drawsStill
+    @Environment(\.picturedRings) private var picturedRings
 
     /// The centre-number font for a ring of the given diameter — the house numeral at `diameter * 0.36`,
     /// bold. Exposed so an EMPTY / carried / "No data" ring (which doesn't draw a `GlowRing`) can render
@@ -125,7 +126,7 @@ public struct GlowRing: View {
     }
 
     /// The theme's ring style (`ThemeRingStyle.active`): the standard one leaves this ring exactly as before.
-    private var style: ThemeRingStyle { .active }
+    private var style: ThemeRingStyle { picturedRings ?? .active }
     private var stroke: StrokeStyle { style.stroke(lineWidth) }
     /// The stroke actually drawn, for the tip discs that sit on it.
     private var drawnWidth: CGFloat { style.lineWidth(lineWidth) }

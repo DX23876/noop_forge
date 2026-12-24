@@ -202,7 +202,14 @@ public enum ThemeDraftRules {
             }
         }
         if d.titleFamily != o.titleFamily { setFamily(d.titleFamily, roles: ["title", "section"]) }
-        if d.figureFamily != o.figureFamily { setFamily(d.figureFamily, roles: ["figure"]) }
+        if d.figureFamily != o.figureFamily {
+            setFamily(d.figureFamily, roles: ["figure"])
+            // The figure size was set for the face that just went, and no field of the editor could take it back.
+            if var typography = EditableObject(json["typography"]), typography["figureScale"] != nil {
+                typography["figureScale"] = .number(1)
+                json["typography"] = typography.value
+            }
+        }
         if d.textFamily != o.textFamily { setFamily(d.textFamily, roles: ["headline", "body", "label", "caption"]) }
         json["fonts"] = fonts.value
 

@@ -190,6 +190,7 @@ object ThemeCatalog {
             areas = ThemeAreas(
                 weight = ThemeAreaColor(accent = ForgeColor(0xFF8B99D6, 0xFF8B99D6), ink = ForgeColor(0xFFB4BEE6, 0xFFB4BEE6), on = ForgeColor(0xFF04121A, 0xFF04121A)),
                 training = ThemeAreaColor(accent = ForgeColor(0xFF17A2E6, 0xFF17A2E6), ink = ForgeColor(0xFF4FB3EA, 0xFF4FB3EA), on = ForgeColor(0xFF04121A, 0xFF04121A)),
+                nutrition = ThemeAreaColor(accent = ForgeColor(0xFF17A2E6, 0xFF17A2E6), ink = ForgeColor(0xFF4FB3EA, 0xFF4FB3EA), on = ForgeColor(0xFF04121A, 0xFF04121A)),
                 stress = ThemeAreaColor(accent = ForgeColor(0xFF4FB3EA, 0xFF4FB3EA), ink = ForgeColor(0xFF9BD3F2, 0xFF9BD3F2), on = ForgeColor(0xFF04121A, 0xFF04121A)),
                 energy = ThemeAreaColor(accent = ForgeColor(0xFFF2B45C, 0xFFF2B45C), ink = ForgeColor(0xFFF7CD8F, 0xFFF7CD8F), on = ForgeColor(0xFF04121A, 0xFF04121A)),
                 insights = ThemeAreaColor(accent = ForgeColor(0xFF5CC6D4, 0xFF5CC6D4), ink = ForgeColor(0xFF9BDDE6, 0xFF9BDDE6), on = ForgeColor(0xFF04121A, 0xFF04121A)),

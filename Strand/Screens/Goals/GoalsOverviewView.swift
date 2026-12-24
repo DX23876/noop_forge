@@ -1005,9 +1005,11 @@ enum GoalsOverviewFilter: String, CaseIterable {
 }
 
 /// The chips as the overview pins them above its content, on a soft material so the cards scrolling
-/// under them stay legible without a solid slab.
+/// under them stay legible without a solid slab. At rest there is nothing under them, so on iOS the material comes in
+/// only as the bar leaves its place: it showed as a grey band over a theme's page glow.
 struct GoalsFilterBar: View {
     @AppStorage(GoalPrefs.overviewFilterKey) private var raw = GoalsOverviewFilter.all.rawValue
+    @State private var restY: CGFloat?
 
     var body: some View {
         GoalFilterChips(chips: GoalsOverviewFilter.allCases.map { .init(id: $0.rawValue, label: $0.label) },
@@ -1015,11 +1017,23 @@ struct GoalsFilterBar: View {
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
-                // A material faded out downward instead of a solid page-colour slab: over the sky
-                // backdrop the slab showed as a black bar behind the chips.
-                Rectangle().fill(.ultraThinMaterial)
-                    .mask(LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom))
-                    .padding(.horizontal, -NoopMetrics.screenHPadding)
+                #if os(iOS)
+                GeometryReader { proxy in
+                    let y = proxy.frame(in: .scrollView).minY
+                    band.opacity(restY.map { min(1, max(0, ($0 - y) / 24)) } ?? 0)
+                        .onAppear { if restY == nil { restY = y } }
+                }
+                #else
+                band
+                #endif
             }
+    }
+
+    /// A material faded out downward instead of a solid page-colour slab: over the sky backdrop the slab showed as a
+    /// black bar behind the chips.
+    private var band: some View {
+        Rectangle().fill(.ultraThinMaterial)
+            .mask(LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom))
+            .padding(.horizontal, -NoopMetrics.screenHPadding)
     }
 }

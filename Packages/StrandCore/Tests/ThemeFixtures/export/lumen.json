@@ -219,6 +219,20 @@
           "light": "#04121A"
         }
       },
+      "nutrition": {
+        "accent": {
+          "dark": "#17A2E6",
+          "light": "#17A2E6"
+        },
+        "ink": {
+          "dark": "#4FB3EA",
+          "light": "#4FB3EA"
+        },
+        "on": {
+          "dark": "#04121A",
+          "light": "#04121A"
+        }
+      },
       "stress": {
         "accent": {
           "dark": "#4FB3EA",

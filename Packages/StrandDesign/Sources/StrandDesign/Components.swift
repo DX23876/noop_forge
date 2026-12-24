@@ -203,13 +203,13 @@ public struct NoopCard<Content: View>: View {
     @ViewBuilder private var cardSurface: some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         #if os(macOS)
-        FrostedCardSurface(tint: tint, cornerRadius: cornerRadius, kind: kind)
+        FrostedCardSurface(tint: tint, finalRadius: cornerRadius, kind: kind)
             .overlay(
                 shape.strokeBorder(StrandPalette.hairlineStrong, lineWidth: 1).opacity(hover ? 1 : 0)
             )
             .animation(.easeOut(duration: 0.16), value: hover)
         #else
-        FrostedCardSurface(tint: tint, cornerRadius: cornerRadius, kind: kind)
+        FrostedCardSurface(tint: tint, finalRadius: cornerRadius, kind: kind)
         #endif
     }
 }

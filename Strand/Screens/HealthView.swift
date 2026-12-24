@@ -41,8 +41,15 @@ struct WearableConnectionStateCard: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .fill(StrandPalette.metricCyan.opacity(0.12)))
+        .background {
+            // A theme with flat cards draws it as one of them; else the strap's cyan washes it.
+            let radius = CGFloat(ThemeStore.current.radii.card)
+            if ThemeStore.current.card.isFlat {
+                FrostedCardSurface(cornerRadius: radius)
+            } else {
+                RoundedRectangle(cornerRadius: radius, style: .continuous).fill(StrandPalette.metricCyan.opacity(0.12))
+            }
+        }
     }
 
     private var shippedBody: some View {

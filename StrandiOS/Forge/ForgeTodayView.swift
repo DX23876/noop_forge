@@ -2920,7 +2920,8 @@ struct ForgeHeroChamber: ViewModifier {
                     // A theme without the light edge draws the rings' card as every other card: its surface, its glass,
                     // its rim and its shadow in the light appearance, no dark chamber.
                     ZStack {
-                        shape.fill(ForgeColor.card.opacity(opacity))
+                        // In the light appearance it keeps the readable floor over a photo, as the raised card below.
+                        shape.fill(ForgeColor.card.opacity(colorScheme == .light ? max(0.72, min(1, opacity)) : opacity))
                         if let glass = flat.glass {
                             shape.fill(LinearGradient(colors: [.white.opacity(glass.top), .white.opacity(glass.bottom)],
                                                       startPoint: .top, endPoint: .bottom))
@@ -2960,11 +2961,11 @@ struct ForgeHeroChamber: ViewModifier {
 
     private func lifts(_ style: ThemeCardStyle) -> Bool { colorScheme == .light && style.shadow }
 
-    /// The active theme's card style when its cards carry no light edge from above; nil for the calm and colourful
-    /// profiles, which keep the dark chamber.
+    /// The active theme's card style when it is a flat one (`ThemeCardStyle.isFlat`); nil under Colorful, which keeps
+    /// the dark chamber.
     private static var flatCard: ThemeCardStyle? {
         let style = ThemeStore.current.card
-        return style.topHighlight ? nil : style
+        return style.isFlat ? style : nil
     }
 }
 

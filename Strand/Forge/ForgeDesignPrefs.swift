@@ -79,7 +79,9 @@ enum ForgeDesignPrefs {
     static func applyStoredProfile(_ defaults: UserDefaults = .standard) {
         let key = NoopVisualStyle.ForgeColorProfile.storageKey
         if let stored = defaults.string(forKey: key), ThemeStore.theme(id: stored) == nil {
+            // The fallback is chosen as the wearer would choose it, with the day sky it brings.
             defaults.set(ThemeCatalog.fallbackId, forKey: key)
+            defaults.set(ThemeStore.resolve(ThemeCatalog.fallbackId).daySky, forKey: SceneBackgroundPrefs.enabledKey)
         }
         ThemeStore.select(defaults.string(forKey: key))
     }

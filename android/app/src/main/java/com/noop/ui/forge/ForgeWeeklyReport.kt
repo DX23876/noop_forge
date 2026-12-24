@@ -319,11 +319,11 @@ private fun WeekRing(value: Double?, previous: Double?, name: String, tint: Colo
                      format: (Double) -> String) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         OrganicRing(value, tint, 84.dp, metric, format = format)
-        Text(name, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = tint)
+        Text(name, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
         if (value != null && previous != null) {
             val d = value - previous
             Text(stringResource(R.string.forge_wr_vs_last, (if (d >= 0) "↑ " else "↓ ") + format(abs(d))),
-                 style = Forge.type.caption.copy(fontWeight = FontWeight.Medium), color = tint, textAlign = TextAlign.Center, maxLines = 2)
+                 style = Forge.type.caption.copy(fontWeight = FontWeight.Medium), color = Forge.colors.textSecondary, textAlign = TextAlign.Center, maxLines = 2)
         }
     }
 }

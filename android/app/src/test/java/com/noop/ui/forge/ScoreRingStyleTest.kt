@@ -85,7 +85,7 @@ class ScoreRingStyleTest {
         assertEquals(listOf(ScoreRingStyle.Organic), ScoreRingStyle.entries.filter { !it.still })
         assertEquals(listOf(ScoreRingStyle.Organic, ScoreRingStyle.Level, ScoreRingStyle.Figure),
                      ScoreRingStyle.entries.filter { !it.hasThickness })
-        assertEquals(ScoreRingStyle.entries - ScoreRingStyle.Colored, EDITOR_RING_KINDS)
+        assertEquals(listOf<ScoreRingStyle?>(null) + (ScoreRingStyle.entries - ScoreRingStyle.Colored), EDITOR_RING_KINDS)
     }
 
     @Test fun theKindOfRingDoesNotMakeItsLinesTheThemes() {
