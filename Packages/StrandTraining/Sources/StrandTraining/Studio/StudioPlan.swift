@@ -383,7 +383,7 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
     public static let schemaVersion = 1
 
     public var schema: Int
-    public let id: String
+    public internal(set) var id: String
     public var title: String
     public var goals: StudioGoalStack
     public var availability: StudioAvailability

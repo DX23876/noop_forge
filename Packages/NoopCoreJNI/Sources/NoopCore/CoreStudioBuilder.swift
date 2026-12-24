@@ -11,7 +11,7 @@ import WhoopStore
 /// so every rule (which card follows, when Next may be pressed, the request, the chosen way, the check, what is
 /// stored) is the shared one. Each op answers the whole page.
 ///
-/// Ops: `open` {system?, quick, fromAgeLess, fromRace, weekStartsOn|firstWeekday, dietPlan?} answers the page with its `id`;
+/// Ops: `open` {system?, quick, fromAgeLess, fromRace, afterFirst?, weekStartsOn|firstWeekday, dietPlan?} answers the page with its `id`;
 /// `page` {id}; `set` {id, set: {field: value}}; `next` and `back` {id, busy?, busyRefused?}; `solve` {id, busy?,
 /// busyRefused?}; `pick` {id, strategy}; `adjust` {id}; `finish` {id, activate}; `close` {id}. The device calendar's
 /// busy times come from Android as `busy`: {day: [[startMin, endMin]]}, or `busyRefused` when access was refused.
@@ -112,7 +112,8 @@ enum CoreStudioBuilder {
             Set(CoachGoalStore.shared.goals.flatMap(\.motivationTags))
         }
         b.open(experience: studio.profile.experience, motivationTags: tags, today: studio.today,
-               priorities: OnboardingPriorities.load())
+               priorities: OnboardingPriorities.load(),
+               after: args["afterFirst"] as? Bool == true ? studio.active : nil)
         b.hasEatingPlan = DietPlan.decode(dietPlan(args)) != nil
         b.hasWeight = await host.studioLatestWeightKg() != nil
         let id = UUID().uuidString

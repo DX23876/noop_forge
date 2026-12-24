@@ -166,6 +166,9 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
         }
     }
     var choosingPlan by remember { mutableStateOf(false) }
+    // The way in: three questions and one workout, and the plan it was accepted as until it is taken up.
+    var findingFirst by remember { mutableStateOf(false) }
+    var firstPicked by remember { mutableStateOf<JSONObject?>(null) }
     var unwell by remember { mutableStateOf(false) }
     var caring by remember { mutableStateOf(false) }
     var setup by remember { mutableStateOf<String?>(null) }
@@ -231,9 +234,17 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
                 }
             }
             // The followed Studio plan on top, then its drafts (iOS `StudioActiveCard`, the draft rows).
-            if (studioActive) StudioActiveCard(revision = reload, onStartRoutine = { onStartRoutine?.invoke(it) },
-                                               onStartRoutineFromSheet = onStartRoutine, heartRate = heartRate,
-                                               onChanged = ::changed)
+            val studioCard: @Composable () -> Unit = {
+                StudioActiveCard(revision = reload, onStartRoutine = { onStartRoutine?.invoke(it) },
+                                 onStartRoutineFromSheet = onStartRoutine, heartRate = heartRate, onChanged = ::changed)
+            }
+            // A first workout and the four weeks after it have cards of their own (iOS `StudioFirstCard`).
+            val firstFollowed = studio?.optJSONObject("active")?.has("firstSteps") == true
+            if (studioActive && !firstFollowed) studioCard()
+            if (hub) com.noop.ui.forge.studio.StudioFirstCard(revision = reload, starting = firstPicked, onStarted = { firstPicked = null },
+                followed = firstFollowed, onStartRoutine = { onStartRoutine?.invoke(it) }, heartRate = heartRate,
+                onGoOn = { building = JSONObject().put("quick", true).put("afterFirst", true) }, onChanged = ::changed, week = studioCard)
+            else if (firstFollowed) studioCard()
             if (studioDrafts > 0) StudioDraftRows(revision = reload, onAsk = onAsk, onChanged = ::changed)
             // One strength card, as iOS's `ForgeStrengthPlanCard`: today's routine inside the followed plan, or the plan
             // alone when nothing is due today. Today's routines of a followed Studio plan start from its card instead.
@@ -248,8 +259,8 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
             // Everything has been read and no plan is followed or drafted: the first-run moment (iOS `firstPlanCard`).
             val noPlanYet = hub && plansRead != null && studio != null && strengthRead && !studioActive && studioDrafts == 0 &&
                 plans.isEmpty() && strength == null && strengthToday == null && !stopped
-            if (noPlanYet) FirstPlanCard(green, onStart = { building = JSONObject().put("quick", true) },
-                                         onOther = { choosingPlan = true })
+            if (noPlanYet) com.noop.ui.forge.studio.StudioFirstWayIn(onFind = { findingFirst = true },
+                onWeek = { building = JSONObject().put("quick", true) }, onOther = { choosingPlan = true })
             if (hub) {
                 if (!noPlanYet) ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
                     Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { choosingPlan = true }
@@ -339,13 +350,18 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
             com.noop.ui.forge.studio.StudioDemoPageView(page, onClose = close, heartRate = heartRate)
         }
     }
+    if (findingFirst) ForgeOverlayPage(onDismiss = { findingFirst = false }) {
+        androidx.activity.compose.BackHandler { findingFirst = false }
+        com.noop.ui.forge.studio.StudioFirstWorkoutSheet(onStart = { findingFirst = false; firstPicked = it },
+                                                        onClose = { findingFirst = false })
+    }
     building?.let { request ->
         val close = { building = null }
         ForgeOverlayPage(onDismiss = close) {
             androidx.activity.compose.BackHandler { close() }
             StudioBuilderView(onFinished = { building = null; changed() }, onClose = close,
                               system = request.optString("system").takeIf { it.isNotEmpty() },
-                              quick = request.optBoolean("quick"))
+                              quick = request.optBoolean("quick"), afterFirst = request.optBoolean("afterFirst"))
         }
     }
     if (caring) BodyCareDialog(t, onDismiss = { caring = false }) { part, days ->
@@ -1198,28 +1214,5 @@ private fun ForgeSelfTestsSection(revision: Int, workoutRunning: Boolean, onStar
                 }) { Text(v.save) }
             },
             dismissButton = { TextButton(onClick = { counting = null }) { Text(com.noop.core.StudioText.t("Cancel")) } })
-    }
-}
-
-/** The short way to a first week, with every other way one tap behind it (iOS `firstPlanCard`). */
-@Composable
-private fun FirstPlanCard(green: Color, onStart: () -> Unit, onOther: () -> Unit) {
-    ForgeCard(Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(com.noop.core.StudioText.t("A week that fits you"), style = Forge.type.title2.copy(fontWeight = FontWeight.Bold),
-                     color = Forge.colors.text)
-                Text(com.noop.core.StudioText.t("Say what you want, how many days you have and where you train. NOOP builds the first week from it."),
-                     style = Forge.type.subhead, color = Forge.colors.textSecondary)
-            }
-            Box(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(CircleShape).background(green)
-                    .clickable(role = Role.Button, onClick = onStart), contentAlignment = Alignment.Center) {
-                Text(com.noop.core.StudioText.t("Build my first week"), style = Forge.type.headline,
-                     color = com.noop.ui.forge.studio.studioOnAccent())
-            }
-            TextButton(onClick = onOther, modifier = Modifier.fillMaxWidth()) {
-                Text(com.noop.core.StudioText.t("Other ways to start"), color = green, fontWeight = FontWeight.SemiBold)
-            }
-        }
     }
 }

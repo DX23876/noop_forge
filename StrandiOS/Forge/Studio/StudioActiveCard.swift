@@ -102,6 +102,10 @@ struct StudioActiveCard: View {
             } label: { header }
             .buttonStyle(.plain)
             VStack(alignment: .leading, spacing: 16) {
+                if plan.firstSteps != nil, let current {
+                    Text(StudioFirstText.week(current + 1)).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 StudioSeasonBand(weeks: StudioSeasonWeek.weeks(of: plan), currentWeek: current,
                                  eventWeek: plan.goals.anchorEvent(today: studio.today)?.dueDay.flatMap(plan.weekIndex(of:)),
                                  selected: $selected, compact: true)
@@ -180,7 +184,8 @@ struct StudioActiveCard: View {
     }
 
     private func weekLine(_ index: Int) -> String {
-        let phase = plan.phase(ofWeek: index).map { StudioPhaseText.name($0.phase) }
+        // The first four weeks name no training phase: a newcomer reads the week and what counts in it.
+        let phase = plan.firstSteps != nil ? nil : plan.phase(ofWeek: index).map { StudioPhaseText.name($0.phase) }
         let week = String(localized: "Week \(index + 1) of \(plan.totalWeeks)")
         return phase.map { "\(week) · \($0)" } ?? week
     }

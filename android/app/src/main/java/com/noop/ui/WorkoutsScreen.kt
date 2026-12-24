@@ -1752,6 +1752,12 @@ internal fun WorkoutDetailSheet(vm: AppViewModel, row: WorkoutRow, onDismiss: ()
                 HeartRateRecoveryCard(it)
             }
 
+            // The night after it, beside the wearer's own usual and pattern (iOS `SessionEchoCardView`).
+            com.noop.ui.forge.rememberSessionEcho(row.startTs)?.let { echo ->
+                CardDivider()
+                com.noop.ui.forge.SessionEchoContent(echo)
+            }
+
             // What this sport usually does to the next morning; nothing until the core calls it reliable.
             com.noop.ui.forge.rememberActivityUsual(row.sport)?.let { line ->
                 CardDivider()

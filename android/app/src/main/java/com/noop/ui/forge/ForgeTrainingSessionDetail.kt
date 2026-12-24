@@ -1,5 +1,8 @@
 package com.noop.ui.forge
 
+import com.noop.ui.NoopPrefs
+import com.noop.core.StudioText
+import com.noop.core.CoreWorkoutDetail
 import com.noop.core.ChartFigure
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.width
@@ -52,6 +55,8 @@ fun ForgeTrainingSessionDetailPage(id: String, onClose: () -> Unit) {
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
     var sharing by rememberSaveable { mutableStateOf(false) }
+    // The guided level shows a strength session's figures and what was lifted, and the rest on a tap (`WorkoutDetail`).
+    var everything by rememberSaveable { mutableStateOf(NoopPrefs.of(context).getString(CoreWorkoutDetail.KEY, null) != CoreWorkoutDetail.GUIDED) }
     LaunchedEffect(id, revision) {
         loaded = false
         output = withContext(Dispatchers.IO) {
@@ -86,6 +91,7 @@ fun ForgeTrainingSessionDetailPage(id: String, onClose: () -> Unit) {
         if (ok) { editing = false; revision++ } else error = true
     }
     BackHandler { if (editing) editing = false else onClose() }
+    val echo = rememberSessionEcho(output?.startTs, revision)
     SettingsColumn {
         PageTitle(output?.title ?: stringResource(R.string.forge_session_title), onClose)
         if (!loaded) { ForgePageLoading(cards = 3); return@SettingsColumn }
@@ -120,6 +126,7 @@ fun ForgeTrainingSessionDetailPage(id: String, onClose: () -> Unit) {
             ReportFact(stringResource(R.string.forge_report_source), if (s.kind == "strength" && s.summary != null) strengthSource(s.source) else s.source)
         }
         measures?.let { WorkoutMeasuresCards(it) }
+        echo?.let { ForgeCard(Modifier.fillMaxWidth()) { SessionEchoContent(it) } }
         // What only a session logged here has: a tap per muscle, what the routine could keep, and its picture.
         if (s.source == "noop_native") {
             StrengthAfterSessionCards(s.id)
@@ -128,7 +135,8 @@ fun ForgeTrainingSessionDetailPage(id: String, onClose: () -> Unit) {
         }
         // A session logged in NOOP can become a routine; one from Hevy or an import has no stored
         // sets of ours to turn into a prescription.
-        if (s.source == "noop_native") {
+        val brief = !everything && s.kind == "strength"
+        if (s.source == "noop_native" && !brief) {
             KeepSessionAsRoutineCard(s.id, s.title)
         }
         splits?.let { sp ->
@@ -153,15 +161,15 @@ fun ForgeTrainingSessionDetailPage(id: String, onClose: () -> Unit) {
                 }
             }
         }
-        OverlineHeader(stringResource(R.string.forge_session_heart_rate), stringResource(R.string.forge_session_body_response))
-        ForgeCard(Modifier.fillMaxWidth()) {
+        if (!brief) OverlineHeader(stringResource(R.string.forge_session_heart_rate), stringResource(R.string.forge_session_body_response))
+        if (!brief) ForgeCard(Modifier.fillMaxWidth()) {
             if (s.heartRate.isEmpty()) ReportNote(stringResource(R.string.forge_session_no_hr))
             else {
                 SessionHeartChart(s)
                 ReportNote(stringResource(R.string.forge_session_hr_note))
             }
         }
-        s.zoneMinutes?.takeIf { it.size == 5 && it.sum() > 0 }?.let { zones ->
+        s.zoneMinutes?.takeIf { !brief && it.size == 5 && it.sum() > 0 }?.let { zones ->
             OverlineHeader(stringResource(R.string.forge_report_time_in_zone), stringResource(R.string.forge_session_recorded_hr))
             ForgeCard(Modifier.fillMaxWidth()) {
                 val colors = listOf(ForgeTokens.StrandPalette.cZone1, ForgeTokens.StrandPalette.cZone2,
@@ -222,7 +230,8 @@ fun ForgeTrainingSessionDetailPage(id: String, onClose: () -> Unit) {
             OverlineHeader(stringResource(R.string.forge_session_notes), stringResource(R.string.forge_session_log))
             ForgeCard(Modifier.fillMaxWidth()) { ReportNote(note) }
         }
-        if (s.groups.isNotEmpty()) ReportNote(stringResource(R.string.forge_session_estimate_note))
+        if (brief) StrengthButton(StudioText.t("Show everything"), Modifier.fillMaxWidth(), tinted = false) { everything = true }
+        else if (s.groups.isNotEmpty()) ReportNote(stringResource(R.string.forge_session_estimate_note))
     }
 }
 

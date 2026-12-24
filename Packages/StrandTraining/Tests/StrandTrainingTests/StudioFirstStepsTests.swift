@@ -5,9 +5,10 @@ final class StudioFirstStepsTests: XCTestCase {
     /// A Thursday.
     private let today = "2026-12-24"
 
-    private func solved(_ steps: StudioFirstSteps, _ availability: StudioAvailability) throws -> StudioPlan {
+    private func solved(_ steps: StudioFirstSteps, _ availability: StudioAvailability,
+                        experience: TrainingExperience = .beginner) throws -> StudioPlan {
         let start = StudioFirstSteps.weeksStart(today: today, days: Set(availability.days.map(\.weekday)), weekStart: .monday)
-        let request = StudioRequest(goals: steps.wish.goals, availability: availability, setup: steps.setup(experience: .beginner),
+        let request = StudioRequest(goals: steps.wish.goals, availability: availability, setup: steps.setup(experience: experience),
                                     profile: AthleteProfile(computedFor: today), limits: PlanLimits(), startDay: start, today: today,
                                     openEndedWeeks: StudioFirstSteps.weeks)
         let candidates = PlanSolver.solve(request, catalog: PlanSolverTests.library)
@@ -32,6 +33,38 @@ final class StudioFirstStepsTests: XCTestCase {
                 }
             }
         }
+    }
+
+    /// Whatever experience the profile holds, nobody's first workout here is a heavy triple.
+    func testLiftsAreDoneForEightToTwelveRepetitions() throws {
+        for experience in TrainingExperience.allCases {
+            for minutes in StudioFirstSteps.minuteOptions {
+                let steps = StudioFirstSteps(wish: .strength, minutes: minutes, place: .gym, startedOn: today)
+                let label = "\(experience) \(minutes)"
+                let workout = try XCTUnwrap(steps.workoutPlan(from: try solved(steps, steps.probe(today: today), experience: experience),
+                                                              today: today, weekStart: .monday, now: 0))
+                let weeks = steps.weeksPlan(from: try solved(steps, steps.probe(today: today), experience: experience),
+                                            startDay: "2026-12-28", today: today, now: 0)
+                for session in workout.week(0) + (0..<4).flatMap(weeks.week) {
+                    guard case .strength(let strength) = session.content else { continue }
+                    XCTAssertLessThanOrEqual(session.minutes, minutes + 1, label)
+                    for set in strength.exercises.flatMap(\.sets) where set.kind != .warmup {
+                        XCTAssertGreaterThanOrEqual(set.repsMin ?? 8, 8, label)
+                    }
+                }
+            }
+        }
+    }
+
+    /// The rows and routines carry the plan's id: what was done under one plan must not count for the next.
+    func testEveryPlanGivenOutHasAnIdOfItsOwn() throws {
+        let steps = StudioFirstSteps(wish: .strength, minutes: 30, place: .gym, startedOn: today)
+        let engine = try solved(steps, steps.probe(today: today))
+        let first = try XCTUnwrap(steps.workoutPlan(from: engine, today: today, weekStart: .monday, now: 100))
+        let second = try XCTUnwrap(steps.workoutPlan(from: engine, today: today, weekStart: .monday, now: 200))
+        let weeks = steps.weeksPlan(from: engine, startDay: "2026-12-21", today: today, now: 200)
+        XCTAssertEqual(Set([engine.id, first.id, second.id, weeks.id]).count, 4)
+        XCTAssertEqual(StudioFirstSteps.movedToToday(first, today: "2026-12-25", now: 300)?.id, first.id)
     }
 
     func testTheFourWeeksKeepTheDaysAndStayGentle() throws {
@@ -73,6 +106,13 @@ final class StudioFirstStepsTests: XCTestCase {
         XCTAssertEqual(at(one, today, trained: true), .askDays)
         XCTAssertEqual(at(one, "2026-12-28"), .lapsed)
         XCTAssertEqual(at(one, "2026-12-28", done: ["0:x"]), .askDays)
+
+        // Not done on Thursday: on Friday the same workout stands on Friday; in another week it is not moved.
+        XCTAssertNil(StudioFirstSteps.movedToToday(one, today: today, now: 1))
+        let friday = try XCTUnwrap(StudioFirstSteps.movedToToday(one, today: "2026-12-25", now: 1))
+        XCTAssertEqual(friday.sessions(on: "2026-12-25").first?.content, one.sessions(on: today).first?.content)
+        XCTAssertTrue(friday.sessions(on: today).isEmpty)
+        XCTAssertNil(StudioFirstSteps.movedToToday(one, today: "2026-12-28", now: 1))
 
         let four = steps.weeksPlan(from: try solved(steps, steps.availability(days: [.monday, .saturday])), startDay: "2026-12-21",
                                    today: today, now: 0)

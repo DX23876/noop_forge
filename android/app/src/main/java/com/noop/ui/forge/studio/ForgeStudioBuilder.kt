@@ -95,7 +95,7 @@ import org.json.JSONObject
 
 
 /** Android's own settings the core's builder reads (iOS reads them from UserDefaults). */
-private fun hostArgs(context: android.content.Context, args: JSONObject): JSONObject {
+internal fun studioHostArgs(context: android.content.Context, args: JSONObject): JSONObject {
     val prefs = NoopPrefs.of(context)
     prefs.getString("training.weekStartsOn", null)?.let { args.put("weekStartsOn", it) }
     prefs.getString(CoreDietPlan.KEY, null)?.let { args.put("dietPlan", it) }
@@ -112,12 +112,13 @@ private fun busyJson(busy: Map<String, List<IntRange>>): JSONObject = JSONObject
 /**
  * iOS `StudioBuilderView`. [system] is a proven system's id to start from (its goals, week and model fill the cards
  * and the path opens on the week); [quick] the quick path (goals, time and place on one card, then the plan);
- * [fromAgeLess] opens the goal card with a health goal and the AgeLess reason picked, [fromRace] with a race. [onFinished] runs once the plan
+ * [fromAgeLess] opens the goal card with a health goal and the AgeLess reason picked, [fromRace] with a race;
+ * [afterFirst] opens the quick path on what the first four weeks were. [onFinished] runs once the plan
  * was started or kept as a draft; the caller closes the builder. [onClose] is Cancel.
  */
 @Composable
 fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: String? = null, quick: Boolean = false,
-                      fromAgeLess: Boolean = false, fromRace: Boolean = false) {
+                      fromAgeLess: Boolean = false, fromRace: Boolean = false, afterFirst: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
@@ -140,8 +141,9 @@ fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: Strin
     LaunchedEffect(Unit) {
         page = withContext(Dispatchers.IO) {
             val args = JSONObject().put("quick", quick).put("fromAgeLess", fromAgeLess).put("fromRace", fromRace)
+                .put("afterFirst", afterFirst)
             system?.let { args.put("system", it) }
-            CoreStudio.call(context, "studio.builder.open", hostArgs(context, args))
+            CoreStudio.call(context, "studio.builder.open", studioHostArgs(context, args))
         }
         // The race's own questions open at once (`StudioBuilderState.raceGoalId`).
         if (fromRace && page != null) editingGoal = "race"
@@ -162,7 +164,7 @@ fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: Strin
         val open = id ?: return
         working = op
         scope.launch {
-            val answer = withContext(Dispatchers.IO) { CoreStudio.call(context, op, hostArgs(context, extra.put("id", open))) }
+            val answer = withContext(Dispatchers.IO) { CoreStudio.call(context, op, studioHostArgs(context, extra.put("id", open))) }
             working = null
             if (answer != null) {
                 if (answer.has("card")) page = answer

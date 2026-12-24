@@ -339,9 +339,6 @@ enum TrainingFlagshipText {
     static var newPlan: String { String(localized: "New plan") }
     /// The card in place of "New plan" while no plan is followed: the short way to a first week.
     static var firstPlanTitle: String { String(localized: "A week that fits you") }
-    static var firstPlanBody: String {
-        String(localized: "Say what you want, how many days you have and where you train. NOOP builds the first week from it.")
-    }
     static var firstPlanStart: String { String(localized: "Build my first week") }
     static var firstPlanOther: String { String(localized: "Other ways to start") }
     static var newPlanQuestion: String { String(localized: "Which plan?") }

@@ -58,6 +58,8 @@ struct WorkoutDetailView: View {
     @State private var loaded = false
     /// What this sport usually does to the next morning (`ActivityUsualLine`), nil without a reliable figure.
     @State private var usualLine: String?
+    /// The night after this workout (`SessionEchoCardView`).
+    @State private var echo: SessionEchoCard?
     /// What sensors measured, the same route before and the lengths of a swim (`WorkoutMeasuresView`).
     @State private var measures: WorkoutMeasuresCard?
     /// #516: computed from the recorded workout-end + post-workout HR window. nil when the workout was
@@ -140,6 +142,7 @@ struct WorkoutDetailView: View {
             if let strain = row.strain {
                 effortCard(strain: strain)
             }
+            SessionEchoCardView(card: echo)
             ActivityUsualLine(line: usualLine)
             SessionRPECard(startTs: row.startTs, sport: row.sport,
                            durationS: row.durationS ?? Double(row.endTs - row.startTs))
@@ -154,6 +157,7 @@ struct WorkoutDetailView: View {
         }
         .task { await load() }
         .task { usualLine = await ActivityUsualLine.read(row: row, repo: repo) }
+        .task { echo = await SessionEchoCardView.read(startTs: row.startTs, repo: repo) }
         .task {
             measures = await WorkoutMeasuresView.read(row: row, repo: repo, maxHeartRate: Double(profile.hrMax),
                                                       units: distanceUnitSystem)
@@ -849,6 +853,7 @@ extension WorkoutDetailView {
             WorkoutMeasuresView(card: measures)
             forgeHeart
             forgeRecovery
+            SessionEchoCardView(card: echo)
             ActivityUsualLine(line: usualLine)
             SessionRPECard(startTs: row.startTs, sport: row.sport,
                            durationS: row.durationS ?? Double(row.endTs - row.startTs))
@@ -867,6 +872,7 @@ extension WorkoutDetailView {
         }
         .task { await load() }
         .task { usualLine = await ActivityUsualLine.read(row: row, repo: repo) }
+        .task { echo = await SessionEchoCardView.read(startTs: row.startTs, repo: repo) }
         .task {
             measures = await WorkoutMeasuresView.read(row: row, repo: repo, maxHeartRate: Double(profile.hrMax),
                                                       units: distanceUnitSystem)

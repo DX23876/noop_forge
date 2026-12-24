@@ -133,6 +133,7 @@ fun StudioActiveCard(revision: Int, onStartRoutine: (String) -> Unit, onStartRou
                     }
                 }
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    c.str("firstLine")?.let { Text(it, color = Forge.colors.text, style = Forge.type.body) }
                     StudioSeasonBand(weeks = c.optJSONArray("seasonWeeks").objects(), currentWeek = current,
                                      eventWeek = c.int("eventWeek"), selected = selected,
                                      onSelectedChange = { selected = it }, compact = true)

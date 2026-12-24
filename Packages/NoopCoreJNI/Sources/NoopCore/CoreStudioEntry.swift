@@ -81,8 +81,10 @@ enum CoreStudioEntry {
         out["weekLine"] = current.map { index -> String in
             let phase = plan.phase(ofWeek: index).map { StudioPhaseText.name($0.phase) }
             let week = String(localized: "Week \(index + 1) of \(plan.totalWeeks)")
-            return phase.map { "\(week) · \($0)" } ?? week
+            // The first four weeks name no training phase: a newcomer reads the week and what counts in it.
+            return plan.firstSteps == nil ? phase.map { "\(week) · \($0)" } ?? week : week
         } ?? String(localized: "Starts \(StudioDateText.dayOfMonth(plan.startDay))")
+        if plan.firstSteps != nil, let current { out["firstLine"] = StudioFirstText.week(current + 1) }
         let seasonWeeks = StudioSeasonWeek.weeks(of: plan)
         out["seasonWeeks"] = CoreStudioKit.seasonWeeks(seasonWeeks)
         out["eventWeek"] = plan.goals.anchorEvent(today: studio.today)?.dueDay.flatMap(plan.weekIndex(of:))

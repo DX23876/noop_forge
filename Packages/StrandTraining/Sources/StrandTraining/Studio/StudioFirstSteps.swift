@@ -19,13 +19,15 @@ public struct StudioFirstSteps: Codable, Equatable, Hashable, Sendable {
     public enum Wish: String, Codable, CaseIterable, Sendable {
         case strength, running, walking, both
 
-        /// The goals that stand for it. "Both" is the health plan: two strength sessions and an easy walk.
+        /// The goals that stand for it. "Both" is strength first and walks beside it: the health plan's strength
+        /// sessions are cut to ten minutes and would be another kind of workout than the first one.
         public var goals: StudioGoalStack {
             switch self {
             case .strength: return StudioGoalStack([StudioGoal(id: "strength", kind: .strength)])
             case .running: return StudioGoalStack([StudioGoal(id: "running", kind: .endurance, family: .running)])
             case .walking: return StudioGoalStack([StudioGoal(id: "walking", kind: .endurance, family: .walking)])
-            case .both: return StudioGoalStack([StudioGoal(id: "health", kind: .health)])
+            case .both: return StudioGoalStack([StudioGoal(id: "strength", kind: .strength),
+                                                    StudioGoal(id: "walking", kind: .endurance, family: .walking)])
             }
         }
 
@@ -66,7 +68,8 @@ public struct StudioFirstSteps: Codable, Equatable, Hashable, Sendable {
         var s = StudioSetup()
         s.experience = experience
         s.place = place
-        s.addsStrength = wish == .both
+        // Someone new to lifting starts on machines in a gym: they guide the movement and need nobody to help.
+        if place == .gym, wish.asksPlace, experience == .beginner { s.strength = StudioStrengthPrefs(style: .machines) }
         return s
     }
 
@@ -82,17 +85,37 @@ public struct StudioFirstSteps: Codable, Equatable, Hashable, Sendable {
         guard let weekday = StudioDay.weekday(today) else { return nil }
         let week = solved.week(0).filter { !PlanAdaptation.isRest($0) && $0.content != .fixed }
         let wanted = week.first { (wish.asksPlace ? $0.family.isStrength : !$0.family.isStrength) && Self.gentle($0) }
-        guard var session = wanted ?? week.first(where: Self.gentle) else { return nil }
+        guard let found = wanted ?? week.first(where: Self.gentle) else { return nil }
+        var session = softened(found)
         session.weekday = weekday
         session.startMinute = nil
+        // One walk or run on its own is no "long" one.
+        if StudioSessionTitle.match(session) == .long { session.title = StudioSessionTitle.easy.english(session.family) }
         var plan = solved
         plan.startDay = PlannedWeek.weekStart(containing: today, weekStart: weekStart)
         plan.phases = [StudioPhase(kind: .base, weeks: 1, template: [session])]
         plan.overrides = [:]
         plan.availability = StudioAvailability(days: [.init(weekday: weekday, minutes: minutes)])
+        // The engine names its plans by week and goal. A second first workout of the same day would then pass for the
+        // one already done, so each has a name of its own; the four weeks after it too.
+        plan.id = "\(solved.id)-first-\(now)"
         plan.updatedAt = now
         plan.firstSteps = self
         return plan
+    }
+
+    /// The one workout given out for another day of its week, when it was not done on the day it was made for. Nil when
+    /// it already stands on `today`.
+    public static func movedToToday(_ plan: StudioPlan, today: String, now: Int) -> StudioPlan? {
+        guard plan.firstSteps?.stage == .workout, plan.weekIndex(of: today) == 0, plan.sessions(on: today).isEmpty,
+              let weekday = StudioDay.weekday(today), var session = plan.phases.first?.template.first else { return nil }
+        session.weekday = weekday
+        var moved = plan
+        moved.phases[0].template = [session]
+        moved.overrides = [:]
+        moved.availability = StudioAvailability(days: [.init(weekday: weekday, minutes: plan.firstSteps?.minutes ?? session.minutes)])
+        moved.updatedAt = now
+        return moved
     }
 
     /// The days offered for the four weeks: the weekday of the first workout and others with a day between.
@@ -129,7 +152,7 @@ public struct StudioFirstSteps: Codable, Equatable, Hashable, Sendable {
     /// growth. A first week already under way keeps only the days still to come.
     public func weeksPlan(from solved: StudioPlan, startDay: String, today: String, now: Int) -> StudioPlan {
         var plan = solved
-        let easy = solved.week(0).map(Self.softened)
+        let easy = solved.week(0).map(softened)
         plan.startDay = startDay
         plan.phases = [StudioPhase(kind: .base, weeks: Self.weeks, template: easy,
                                    growth: StudioGrowth(enduranceStep: Self.gentleStep))]
@@ -137,6 +160,7 @@ public struct StudioFirstSteps: Codable, Equatable, Hashable, Sendable {
         if startDay <= today {
             plan.overrides[0] = plan.datedWeek(0).filter { $0.day > today }.map(\.session)
         }
+        plan.id = "\(solved.id)-weeks-\(now)"
         plan.updatedAt = now
         var steps = self
         steps.stage = .weeks
@@ -146,17 +170,55 @@ public struct StudioFirstSteps: Codable, Equatable, Hashable, Sendable {
 
     static func gentle(_ s: StudioSession) -> Bool { s.family.isStrength || !s.effort.isHard }
 
-    /// A hard run or ride of the first weeks becomes an easy one of the same length.
-    static func softened(_ s: StudioSession) -> StudioSession {
-        guard !gentle(s), case .endurance = s.content else { return s }
+    /// The first weeks' form of a session: a hard run or ride becomes an easy one of the same length, and lifts are done
+    /// for eight to twelve repetitions. A heavy triple teaches nothing a newcomer can use yet, and whoever comes back
+    /// after a long time finds their weight more safely with repetitions in hand.
+    func softened(_ s: StudioSession) -> StudioSession {
         var easy = s
-        easy.effort = .easy
-        easy.content = .endurance(StudioEndurance(steps: [
-            StudioStep(id: "main", role: .steady, length: .seconds(s.minutes * 60), target: .effort(.easy)),
-        ]))
-        easy.reasons = []
-        easy.isKey = false
+        switch s.content {
+        case .strength(var strength):
+            for e in strength.exercises.indices {
+                var exercise = strength.exercises[e]
+                guard exercise.sets.contains(where: { ($0.repsMin ?? .max) < Self.reps.lowerBound }) else { continue }
+                exercise.sets = exercise.sets.map(Self.softened)
+                exercise.restSeconds = min(exercise.restSeconds, 120)
+                exercise.variant = nil
+                strength.exercises[e] = exercise
+            }
+            easy.content = .strength(strength)
+            // A lift with one set gets its second one while the time allows it.
+            for e in strength.exercises.indices {
+                let work = strength.exercises[e].sets.filter { $0.kind != .warmup }
+                guard work.count == 1, let only = work.first else { continue }
+                var more = strength
+                more.exercises[e].sets.append(only)
+                var longer = easy
+                longer.content = .strength(more)
+                guard Self.liftMinutes(longer) <= minutes else { continue }
+                strength = more; easy = longer
+            }
+            easy.minutes = max(1, min(Self.liftMinutes(easy), max(minutes, s.minutes)))
+        case .endurance where s.effort.isHard:
+            easy.effort = .easy
+            easy.content = .endurance(StudioEndurance(steps: [
+                StudioStep(id: "main", role: .steady, length: .seconds(s.minutes * 60), target: .effort(.easy)),
+            ]))
+            easy.reasons = []
+            easy.isKey = false
+        default: break
+        }
         return easy
+    }
+
+    static let reps = 8...12
+
+    private static func liftMinutes(_ s: StudioSession) -> Int {
+        StudioDuration.strengthSeconds(s).map { Int(($0 / 60).rounded(.up)) } ?? s.minutes
+    }
+
+    private static func softened(_ set: StudioSet) -> StudioSet {
+        guard set.kind != .warmup, set.repsMin != nil else { return set }
+        return StudioSet(repsMin: reps.lowerBound, repsMax: reps.upperBound, rir: 3, tempo: set.tempo)
     }
 
     // MARK: Where the wearer stands

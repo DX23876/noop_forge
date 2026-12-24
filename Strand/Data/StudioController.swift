@@ -78,6 +78,7 @@ final class StudioController: ObservableObject {
         active = rows.first { $0.status == .active }?.plan
         drafts = rows.filter { $0.status == .draft }.compactMap(\.plan)
         await loadTodayRoutines(repo: repo)
+        await loadFirstSteps(repo: repo)
         // The cardio lane's own load, the unit `PlanSimulation` prices the plan in (never the day strain).
         history = await repo.studioCardioLaneDailyLoads()
         if let active { await loadRaceTimes(active, repo: repo) }
@@ -489,6 +490,9 @@ final class StudioController: ObservableObject {
         let answer: PlanFeedback.WeekAnswer
         let offer: StudioOffer?
     }
+
+    /// Where a newcomer's first plan stands (`StudioController+FirstSteps.swift`), nil for every other plan.
+    @Published var firstSteps: StudioFirstState?
 
     @Published private(set) var weekBehind: WeekBehind?
     @Published private(set) var weekAnswered: WeekAnswered?

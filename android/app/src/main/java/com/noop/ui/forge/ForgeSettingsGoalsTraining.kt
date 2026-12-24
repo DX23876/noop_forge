@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -260,6 +261,21 @@ internal fun TrainingSettingsSection(
     val mediaIds = listOf("large", "small", "hidden")
     val mediaLabels = listOf(stringResource(R.string.forge_st_media_large), stringResource(R.string.forge_st_media_small),
                              stringResource(R.string.forge_st_media_hidden))
+    var detail by remember { mutableStateOf<com.noop.core.CoreWorkoutDetail.Page?>(null) }
+    LaunchedEffect(Unit) {
+        detail = core(context) { com.noop.core.CoreWorkoutDetail.page(prefs.getString(com.noop.core.CoreWorkoutDetail.KEY, null), null) }
+    }
+    detail?.let { d ->
+        val current = d.levels.firstOrNull { it.key == d.level } ?: d.levels.last()
+        SettingsCard(null, d.levels.joinToString("\n") { it.title + ": " + it.line }) {
+            SettingRow(d.menu) {
+                MenuPicker(current.title, d.levels.indices.toList(), label = { d.levels[it].title }) { i ->
+                    prefs.edit().putString(com.noop.core.CoreWorkoutDetail.KEY, d.levels[i].key).apply()
+                    detail = d.copy(level = d.levels[i].key)
+                }
+            }
+        }
+    }
     SettingsCard(stringResource(R.string.forge_st_during), null) {
         SettingRow(stringResource(R.string.forge_wl_view)) {
             MenuPicker(viewLabels[viewIds.indexOf(workoutView).coerceAtLeast(0)], viewLabels.indices.toList(), label = { viewLabels[it] }) { i ->

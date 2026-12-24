@@ -25,6 +25,8 @@ struct StudioBuilderView: View {
     var fromAgeLess = false
     /// "Plan a race": the goal card opens with a race and its details.
     var fromRace = false
+    /// The first four weeks are through: the quick path opens on what they were.
+    var after: StudioPlan? = nil
     @EnvironmentObject private var repo: Repository
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -159,7 +161,7 @@ struct StudioBuilderView: View {
                 b.weekStart = .stored()
                 b.open(experience: studio.profile.experience,
                        motivationTags: Set(CoachGoalStore.shared.goals.flatMap(\.motivationTags)), today: studio.today,
-                       priorities: OnboardingPriorities.load())
+                       priorities: OnboardingPriorities.load(), after: after)
             }
             .task {
                 b.hasEatingPlan = DietPlan.decode(UserDefaults.standard.string(forKey: DietPlan.storageKey)) != nil

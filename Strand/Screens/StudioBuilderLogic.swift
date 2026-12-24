@@ -101,8 +101,16 @@ struct StudioBuilderState {
     /// What the builder takes over when it opens: the profile's experience, the coach goals' motivation tags as
     /// reasons (there is no second "why" store, C.P2.6), the AgeLess start, and a system's goals, week and model.
     mutating func open(experience: TrainingExperience, motivationTags: Set<CoachGoal.MotivationTag>, today: String,
-                       priorities: [OnboardingPackage] = []) {
+                       priorities: [OnboardingPackage] = [], after: StudioPlan? = nil) {
         setup.experience = experience
+        // Going on after the first four weeks: the same goal, days, time and place, all of it changeable.
+        if quick, let after, let steps = after.firstSteps {
+            goals = steps.wish.goals
+            setup.addsStrength = steps.wish == .both
+            quickDays = min(max(after.availability.days.count, Self.quickDayOptions[0]), Self.quickDayOptions.last!)
+            quickMinutes = Self.quickMinuteOptions.last { $0 <= steps.minutes } ?? Self.quickMinuteOptions[0]
+            quickPlace = steps.place
+        }
         if motives.isEmpty {
             let tags = motivationTags
             motives = StudioMotive.picked([tags.contains(.moreEnergy) || tags.contains(.lessExhausted) ? .energy : nil,

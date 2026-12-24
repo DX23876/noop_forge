@@ -36,6 +36,7 @@ enum CoreStudio {
             if let start = await CoreStudioStart.run(op, args, studio: studio, host: host) { answer = start }
             else { answer = await CoreStudioEntry.run(op, args, studio: studio, host: host) }
         case "builder": answer = await CoreStudioBuilder.run(op, args, studio: studio, host: host)
+        case "first": answer = await CoreStudioFirst.run(op, args, studio: studio, host: host)
         case "goals": answer = await CoreStudioGoals.run(op, args, studio: studio, host: host)
         case "plan": answer = await CoreStudioPlan.run(op, args, studio: studio, host: host)
         case "editor": answer = await CoreStudioEditor.run(op, args, studio: studio, host: host)

@@ -30,6 +30,12 @@ struct StrengthWorkoutSummaryView: View {
     @State private var loadedPhysiology = false
     @State private var titleSaveTask: Task<Void, Never>?
     @State private var showsPicture = false
+    /// The guided level shows the sentence and what is asked, and the rest on a tap (`WorkoutDetail`).
+    @AppStorage(WorkoutDetail.key) private var detailRaw = ""
+    @State private var showsEverything = false
+    /// The night to come (`SessionEchoCardView`).
+    @State private var echo: SessionEchoCard?
+    private var brief: Bool { WorkoutDetail.resolve(detailRaw) == .guided && !showsEverything }
     var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
         weightUnitSetting.unit
@@ -73,37 +79,42 @@ struct StrengthWorkoutSummaryView: View {
                     }
                     // Asked while the session is still felt; each muscle is one tap and none is required.
                     StrengthAfterSessionCards(workoutId: workout.id, onRoutinesSaved: onRoutinesSaved)
-                    sessionFacts
-                    routineTargets
-                    // A session run from a routine has the card above, which updates the routine it
-                    // came from; a freestyle one can become a routine of its own.
-                    if workout.routineIds.isEmpty {
-                        KeepSessionAsRoutineCard(workout: workout, onSaved: onRoutinesSaved)
-                    }
-                    progress
-                    let muscles = TrainingMuscleProjection.workout(workout, exercises: exerciseById)
-                    if !muscles.isEmpty {
-                        NoopCard {
-                            HStack(spacing: NoopMetrics.space4) {
-                                TrainingMiniMusclePreview(values: muscles)
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Text("Muscles trained").font(StrandFont.headline)
-                                    Text(topMuscles(muscles).joined(separator: " · "))
-                                        .font(StrandFont.subhead)
-                                        .foregroundStyle(StrandPalette.textSecondary)
+                    SessionEchoCardView(card: echo)
+                    if brief {
+                        WorkoutShowEverythingButton { showsEverything = true }
+                    } else {
+                        sessionFacts
+                        routineTargets
+                        // A session run from a routine has the card above, which updates the routine it
+                        // came from; a freestyle one can become a routine of its own.
+                        if workout.routineIds.isEmpty {
+                            KeepSessionAsRoutineCard(workout: workout, onSaved: onRoutinesSaved)
+                        }
+                        progress
+                        let muscles = TrainingMuscleProjection.workout(workout, exercises: exerciseById)
+                        if !muscles.isEmpty {
+                            NoopCard {
+                                HStack(spacing: NoopMetrics.space4) {
+                                    TrainingMiniMusclePreview(values: muscles)
+                                    VStack(alignment: .leading, spacing: 6) {
+                                        Text("Muscles trained").font(StrandFont.headline)
+                                        Text(topMuscles(muscles).joined(separator: " · "))
+                                            .font(StrandFont.subhead)
+                                            .foregroundStyle(StrandPalette.textSecondary)
+                                    }
+                                    Spacer()
                                 }
-                                Spacer()
                             }
                         }
+                        heartRate
+                        zones
+                        exerciseBreakdown
+                        titleCard
+                        sessionNote
+                        SessionRPECard(startTs: workout.startedAt, sport: workout.title,
+                                       durationS: canonicalRow?.durationS ?? Double(summary.elapsedDurationS))
+                        provenance
                     }
-                    heartRate
-                    zones
-                    exerciseBreakdown
-                    titleCard
-                    sessionNote
-                    SessionRPECard(startTs: workout.startedAt, sport: workout.title,
-                                   durationS: canonicalRow?.durationS ?? Double(summary.elapsedDurationS))
-                    provenance
                 }
                 .padding(NoopMetrics.screenPadding)
             }
@@ -116,6 +127,7 @@ struct StrengthWorkoutSummaryView: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
             .sheet(isPresented: $showsPicture) { StrengthWorkoutPictureSheet(workout: workout, exercises: exerciseById) }
+            .task { echo = await SessionEchoCardView.read(startTs: workout.startedAt, repo: repo) }
             .task {
                 takeaway = SessionTakeawayText.strength(workout: workout, exercises: exerciseById, history: performance)
                 highlights = StrengthSessionHighlights.make(workout: workout, exercises: exerciseById,

@@ -22,17 +22,22 @@ Six gaps between the training app and a newcomer, closed on both phones with the
 - Checked: the core tests, all Android unit tests, the i18n and `Tools/` tests, and the main points in the iPhone simulator in German. Not checked: the Android
   screens by eye, StrandTests, the Mac build and `Tools/local-tests.sh`.
 
-### Next on the same branch (owner's yes of 2026-12-24, in this order; pictures and videos are the owner's own work)
+### The three ideas on the same branch (owner's yes of 2026-12-24; pictures and videos are the owner's own work)
 
-1. Train first, plan afterwards, and the first four weeks. The rules are in the core with tests (`StudioFirstSteps`,
-   `StudioPlan.firstSteps`); no screen calls them yet. To do: `StudioController+FirstSteps.swift` (solve, activate, standing,
-   gains from the logged sets and outings), the words, the iPhone card and sheet, `studio.first.*` in NoopCoreJNI, Android.
-   Flow: three questions (what for, minutes now, place), one workout as a one-week plan that starts at once, then the
-   question for the days, four gentle weeks with one line a week, then what the wearer can do now and "go on".
-2. Guided, Normal, Full: one setting for the logger and the summary. People who train here today stay on Full; the app
-   suggests a level and never changes it by itself. Guided shows one set and one button.
-3. Echo: first check on the owner's own data whether evenings, nights and mornings after training differ enough. Build it
-   only then.
+- **Train first, plan afterwards, and the first four weeks.** Three questions (what for, minutes, place) make one workout that
+  starts at once; afterwards the wearer picks days for four gentle weeks and gets one line a week, then what they can do now.
+  Rules `StudioFirstSteps`, steps `StudioController+FirstSteps`, bridge `studio.first.*`, pages `StudioFirstViews.swift` and
+  `ForgeStudioFirst.kt`. The planner now prefers a main press and pull; the persona golden of `golfer68` was rewritten for it.
+- **Guided, Normal, Full** (`WorkoutDetail`, setting `training.detail`): only the running strength workout and the summaries.
+  Guided shows one set and one button. Nobody is switched: without a choice everything shows as before, and the logger offers
+  Guided within the first two workouts and Normal after eight guided ones, each once.
+- **The night after** (`SessionEcho`): a workout's page places the night's resting heart rate and HRV beside the 30 nights
+  before, and states the wearer's own pattern once eight nights after demanding and eight after easy days exist and differ
+  clearly. Checked on one wearer's 151 nights: +4 bpm after demanding days in both halves of the period. One night is never
+  called the workout's effect, and the evening is left out because ordinary moving changes it more. The Training tab shows one
+  row the morning after a workout that was not a walk.
+
+Analysis migration required: no for all three.
 
 ## Tester reports of 2026-12-24 (branch `feature/forge-polish-1223`)
 

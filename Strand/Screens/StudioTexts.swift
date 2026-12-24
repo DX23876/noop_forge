@@ -1627,6 +1627,9 @@ enum StudioAgeLessText {
 /// A title the wearer or the coach gave stays as written.
 enum StudioPlanText {
     static func title(_ plan: StudioPlan) -> String {
+        if let first = plan.firstSteps {
+            return first.stage == .workout ? StudioFirstText.planWorkout : StudioFirstText.planWeeks
+        }
         guard plan.title == PlanSolver.title(plan.goals) else { return plan.title }
         let names = plan.goals.goals.prefix(2).map(name)
         return names.isEmpty ? String(localized: "Training plan") : names.formatted(.list(type: .and))
