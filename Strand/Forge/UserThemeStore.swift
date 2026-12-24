@@ -113,12 +113,12 @@ final class UserThemeStore: ObservableObject {
         requireNull("colors", "onAccent")
         requireNull("card", "glass")
         requireNull("ring", "trackOpacity")
-        return UserThemeFiles.foldColours(object) as? [String: Any] ?? object
+        return ThemeFile.foldColours(object) as? [String: Any] ?? object
     }
 
     /// A theme file's bytes, readable and in a stable key order.
     static func fileData(_ object: [String: Any]) -> Data {
-        let folded = UserThemeFiles.foldColours(object)
+        let folded = ThemeFile.foldColours(object)
         return (try? JSONSerialization.data(withJSONObject: folded,
                                             options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])) ?? Data()
     }
@@ -180,16 +180,22 @@ final class UserThemeStore: ObservableObject {
     private static func outcome(of validation: ThemeValidation, source: Data, quietUnknownKeys: Bool) -> ThemeCheck {
         let object = validation.json.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
         let shown = validation.issues.filter { !(quietUnknownKeys && $0.code == "unknownKey") }
-        let errors = shown.filter { $0.severity == .error }.map { ThemeIssueWords.text(for: $0, in: object) }
-        let warnings = shown.filter { $0.severity == .warning }.map { ThemeIssueWords.text(for: $0, in: object) }
+        var errors = shown.filter { $0.severity == .error }.map { ThemeIssueWords.text(for: $0, in: object) }
+        // JSON without the theme's colours and fonts is some other file, not a theme with parts missing.
+        let missingTop = Set(validation.issues.filter { $0.code == "missingKey" }.map(\.path))
+        var warnings = shown.filter { $0.severity == .warning }.map { ThemeIssueWords.text(for: $0, in: object) }
+        if validation.json == nil, missingTop.isSuperset(of: ["colors", "fonts"]) {
+            errors = [ThemeIssueWords.notATheme]
+            warnings = []
+        }
         guard let checked = validation.json else {
             return ThemeCheck(data: nil, theme: nil,
-                              errors: errors.isEmpty ? [String(localized: "This file is not a theme.")] : errors,
+                              errors: errors.isEmpty ? [ThemeIssueWords.notATheme] : errors,
                               warnings: warnings)
         }
         let kept = ThemeDocument.carryingUnknownKeys(from: source, into: checked) ?? checked
         guard let theme = UserThemeFiles.decode(kept) else {
-            return ThemeCheck(data: nil, theme: nil, errors: errors + [String(localized: "This file is not a theme.")],
+            return ThemeCheck(data: nil, theme: nil, errors: errors + [ThemeIssueWords.notATheme],
                               warnings: warnings)
         }
         return ThemeCheck(data: kept, theme: theme, errors: errors, warnings: warnings)

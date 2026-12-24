@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreText
 import UniformTypeIdentifiers
 import StrandCore
 import StrandDesign
@@ -22,12 +23,19 @@ struct ThemeFontPicker: View {
     @State private var isKeeping = false
     @State private var pending: PendingUserFont?
     @State private var errorMessage: String?
+    /// The search field's keyboard, put away before a font is chosen, a dialog opens or the page is left.
+    @FocusState private var searchFocused: Bool?
 
     private let language = ThemeFonts.uiLanguage
 
     var body: some View {
         List {
-            section(String(localized: "System fonts"), entries: filtered(systemEntries))
+            // The search field is a row of the list rather than the system search bar: that bar sat over the last
+            // footnote and, while active, took the first tap on the back button to close itself.
+            Section { searchField }
+            if !filtered(systemEntries).isEmpty {
+                section(String(localized: "System fonts"), entries: filtered(systemEntries))
+            }
             if !filtered(importedEntries).isEmpty {
                 Section {
                     ForEach(filtered(importedEntries)) { row($0) }
@@ -36,10 +44,14 @@ struct ThemeFontPicker: View {
                     Text("Your fonts")
                 }
             }
-            section(String(localized: "Included fonts"), entries: filtered(bundledEntries))
+            if !filtered(bundledEntries).isEmpty {
+                section(String(localized: "Included fonts"), entries: filtered(bundledEntries))
+            }
             moreFonts
         }
-        .searchable(text: $query, prompt: Text("Search fonts"))
+        .scrollDismissesKeyboard(.interactively)
+        .dismissesKeyboardOnTap($searchFocused)
+        .onDisappear { searchFocused = nil }
         .navigationTitle(Text("Font"))
         .alert(Text("Before you import a font"), isPresented: $showsLicenceNotice) {
             Button(String(localized: "Choose file")) { showsImporter = true }
@@ -66,6 +78,27 @@ struct ThemeFontPicker: View {
 
     // MARK: Rows
 
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            TextField(String(localized: "Search fonts"), text: $query)
+                .focused($searchFocused, equals: true)
+                .submitLabel(.search)
+                .onSubmit { searchFocused = nil }
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+            if !query.isEmpty {
+                Button { query = "" } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Clear"))
+            }
+        }
+    }
+
     private func section(_ title: String, entries: [ThemeFontEntry]) -> some View {
         Section {
             ForEach(entries) { row($0) }
@@ -77,6 +110,7 @@ struct ThemeFontPicker: View {
     private func row(_ entry: ThemeFontEntry) -> some View {
         ThemeFontRow(entry: entry, language: language,
                      isSelected: UserFontStore.familyKey(entry.id) == UserFontStore.familyKey(selection)) {
+            searchFocused = nil
             selection = entry.id
         }
     }
@@ -84,6 +118,7 @@ struct ThemeFontPicker: View {
     private var moreFonts: some View {
         Section {
             Button {
+                searchFocused = nil
                 showsLicenceNotice = true
             } label: {
                 HStack {
@@ -117,14 +152,11 @@ struct ThemeFontPicker: View {
     // MARK: Entries
 
     private var systemEntries: [ThemeFontEntry] {
-        [
-            ThemeFontEntry(id: ThemeFonts.systemFamily, title: String(localized: "System"), kind: .system(.default),
-                           missesLanguage: false, tabularFigures: true),
-            ThemeFontEntry(id: ThemeFonts.systemRoundedFamily, title: String(localized: "System Rounded"),
-                           kind: .system(.rounded), missesLanguage: false, tabularFigures: true),
-            ThemeFontEntry(id: ThemeFonts.systemSerifFamily, title: String(localized: "System Serif"),
-                           kind: .system(.serif), missesLanguage: false, tabularFigures: true),
-        ]
+        [(ThemeFonts.systemFamily, Font.Design.default), (ThemeFonts.systemRoundedFamily, .rounded),
+         (ThemeFonts.systemSerifFamily, .serif)].map { family, design in
+            ThemeFontEntry(id: family, title: ThemeFontEntry.displayName(family), kind: .system(design),
+                           missesLanguage: false, tabularFigures: true)
+        }
     }
 
     private var bundledEntries: [ThemeFontEntry] {
@@ -217,7 +249,35 @@ struct ThemeFontEntry: Identifiable, Hashable {
     let kind: Kind
     /// The font lacks letters the app language needs.
     let missesLanguage: Bool
+    /// The file offers digits of equal width (`tnum`). A face whose plain digits are already equal (every
+    /// monospaced one) is found when its row draws it (`ThemeFontRow`).
     let tabularFigures: Bool
+
+    /// The name a family is shown by, in the list and in the editor: the system faces in words, any other as it is
+    /// called.
+    static func displayName(_ family: String) -> String {
+        switch family {
+        case ThemeFonts.systemFamily: return String(localized: "System")
+        case ThemeFonts.systemRoundedFamily: return String(localized: "System rounded")
+        case ThemeFonts.systemSerifFamily: return String(localized: "System serif")
+        default: return family
+        }
+    }
+
+    /// Whether the plain digits 0 to 9 of `family` (a registered family name) are all one width, read from the face
+    /// itself. A monospaced face has them without the `tnum` feature, which is all the manifest records.
+    static func digitsOfEqualWidth(_ family: String) -> Bool {
+        let descriptor = CTFontDescriptorCreateWithAttributes([kCTFontFamilyNameAttribute as String: family] as CFDictionary)
+        let font = CTFontCreateWithFontDescriptor(descriptor, 20, nil)
+        guard (CTFontCopyFamilyName(font) as String).caseInsensitiveCompare(family) == .orderedSame else { return false }
+        var characters = Array("0123456789".utf16)
+        var glyphs = [CGGlyph](repeating: 0, count: characters.count)
+        guard CTFontGetGlyphsForCharacters(font, &characters, &glyphs, characters.count) else { return false }
+        var advances = [CGSize](repeating: .zero, count: glyphs.count)
+        CTFontGetAdvancesForGlyphs(font, .horizontal, glyphs, &advances, glyphs.count)
+        guard let first = advances.first?.width, first > 0 else { return false }
+        return advances.allSatisfy { abs($0.width - first) < 0.01 }
+    }
 }
 
 /// A picker row: the name, a sample drawn in the font and its markers. A custom family is resolved (and so
@@ -229,6 +289,10 @@ private struct ThemeFontRow: View {
     let select: () -> Void
 
     @State private var drawnFamily: String?
+    /// The drawn face's plain digits are all one width, read once it is registered.
+    @State private var equalDigits = false
+
+    private var showsEqualDigits: Bool { entry.tabularFigures || equalDigits }
 
     var body: some View {
         Button(action: select) {
@@ -258,7 +322,12 @@ private struct ThemeFontRow: View {
         .task(id: entry.id) {
             guard entry.kind == .custom, drawnFamily == nil else { return }
             let family = entry.id
-            drawnFamily = await Task.detached(priority: .userInitiated) { ThemeFonts.resolvedFamily(family) }.value
+            let found = await Task.detached(priority: .userInitiated) { () -> (String?, Bool) in
+                guard let drawn = ThemeFonts.resolvedFamily(family) else { return (nil, false) }
+                return (drawn, ThemeFontEntry.digitsOfEqualWidth(drawn))
+            }.value
+            drawnFamily = found.0
+            equalDigits = found.1
         }
     }
 
@@ -274,12 +343,12 @@ private struct ThemeFontRow: View {
 
     @ViewBuilder
     private var markers: some View {
-        if entry.missesLanguage || entry.tabularFigures {
+        if entry.missesLanguage || showsEqualDigits {
             HStack(spacing: 10) {
                 if entry.missesLanguage {
                     Label(String(localized: "Missing letters for \(languageName)"), systemImage: "exclamationmark.triangle")
                 }
-                if entry.tabularFigures {
+                if showsEqualDigits {
                     Label(String(localized: "Digits of equal width"), systemImage: "number")
                 }
             }
@@ -313,7 +382,7 @@ private struct ThemeFontImportReview: View {
                     if font.info.variable {
                         Text("Variable font, every weight in one file")
                     }
-                    if font.info.tabularFigures {
+                    if font.info.tabularFigures || font.info.fixedPitch {
                         Text("Digits of equal width")
                     }
                 }

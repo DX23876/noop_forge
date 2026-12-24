@@ -16,6 +16,13 @@ struct ThemeDraftPreview: View {
         let label = theme.sectionLabel ?? .standard
         let labelText = String(localized: "Today")
         VStack(alignment: .leading, spacing: CGFloat(theme.spacing.cardGap) * 0.6) {
+            // The theme's name in its title face, so a change of the title font shows here as the figure font
+            // shows in the score below.
+            Text(verbatim: theme.name.isEmpty ? String(localized: "My theme") : theme.name)
+                .font(ThemeFonts.font(.title, size: 24, weight: .bold, theme: theme))
+                .foregroundStyle(color(c.primaryText))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
             Text(verbatim: label.uppercase ? labelText.uppercased() : labelText)
                 .font(ThemeFonts.font(label.isStandard ? .section : label.role, size: label.isStandard ? 17 : 12,
                                       weight: label.isStandard ? .bold : .semibold, theme: theme))

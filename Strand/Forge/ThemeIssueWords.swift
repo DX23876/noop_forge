@@ -11,7 +11,9 @@ enum ThemeIssueWords {
         let first = issue.args.first ?? ""
         switch issue.code {
         case "notJSON", "tooDeep":
-            return String(localized: "This file is not a theme.")
+            return notReadable
+        case "wrongType" where path.isEmpty:
+            return notATheme
         case "tooLarge":
             return String(localized: "This file is too large to be a theme.")
         case "wrongSchema":
@@ -63,9 +65,20 @@ enum ThemeIssueWords {
         }
     }
 
-    /// The part of the theme a path points into, by the names the editor uses.
+    /// A file that is not JSON at all (or nested past what the check reads).
+    static var notReadable: String {
+        String(localized: "This file cannot be read. A theme file is a text file whose name ends in .json.")
+    }
+
+    /// A file that is JSON but does not hold a theme the app can draw.
+    static var notATheme: String {
+        String(localized: "This file can be read, but it does not hold a theme.")
+    }
+
+    /// The part of the theme a path points into, by the names the editor uses. A colour's `light` or `dark` half is
+    /// named by its colour.
     static func partName(_ path: String) -> String {
-        let keys = path.split(separator: ".").map(String.init)
+        let keys = path.split(separator: ".").map(String.init).filter { $0 != "light" && $0 != "dark" }
         let last = keys.last ?? ""
         let group = keys.first ?? ""
         switch group {
@@ -79,6 +92,17 @@ enum ThemeIssueWords {
         case "card": return String(localized: "The card edge")
         case "ring": return String(localized: "The rings")
         case "scene": return String(localized: "The sky")
+        case "scriptFallbacks": return String(localized: "A font")
+        case "typography": return String(localized: "Text sizes")
+        case "tabBar": return String(localized: "The tab bar")
+        case "washes": return String(localized: "Page colours")
+        case "controls": return String(localized: "Buttons and icons")
+        case "chrome": return String(localized: "Highlights and shadows")
+        case "palette":
+            let second = keys.count > 1 ? keys[1] : ""
+            if second == "areas" { return String(localized: "Area colours") }
+            if second == "status" { return String(localized: "Warning colours") }
+            if second == "chartRange" || last.hasPrefix("metric") { return String(localized: "Chart colours") }
         default: break
         }
         if last.hasPrefix("charge") || last == "chargeLine" { return String(localized: "Charge") }
@@ -87,7 +111,8 @@ enum ThemeIssueWords {
         switch last {
         case "canvas": return String(localized: "Background")
         case "surface", "surfaceTop", "surfaceBottom", "inset": return String(localized: "Card")
-        case "accent", "onAccent", "onAccentFixed": return String(localized: "Accent")
+        case "border", "borderHighlight", "divider": return String(localized: "The card edge")
+        case "accent", "onAccent", "onAccentFixed": return String(localized: "Accent colour")
         case "primaryText": return String(localized: "Main text")
         case "secondaryText": return String(localized: "Second text")
         case "tertiaryText": return String(localized: "Quiet text")

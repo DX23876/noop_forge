@@ -21,6 +21,11 @@ struct SettingsThemeEditor: View {
     /// The theme the preview draws: the edited file, clamped as the store would register it. Built when the draft
     /// changes, not on every redraw.
     @State private var previewTheme: Theme
+    /// The name field's keyboard. Put away before anything else is opened (a colour, a font, a dialog), so the
+    /// first tap after typing reaches what it was aimed at and a closing alert does not hand the keyboard back.
+    @FocusState private var focused: Field?
+
+    private enum Field: Hashable { case name }
 
     init(session: ThemeEditorSession) {
         self.session = session
@@ -57,7 +62,12 @@ struct SettingsThemeEditor: View {
                     .padding(.horizontal, NoopMetrics.space4)
                     .padding(.bottom, NoopMetrics.space4)
                 }
+                .scrollDismissesKeyboard(.interactively)
             }
+            // The rows stay where they are while the keyboard comes and goes: the name field sits at the top, and a
+            // page that moved under a finger as the keyboard closed swallowed that tap.
+            .ignoresSafeArea(.keyboard, edges: .bottom)
+            .dismissesKeyboardOnTap($focused)
             .background(NoopVisualStyle.canvas.ignoresSafeArea())
             .onChange(of: draft) { _, _ in
                 previewTheme = (UserThemeFiles.decode(editedObject) ?? session.theme).clamped()
@@ -67,11 +77,15 @@ struct SettingsThemeEditor: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {
+                        focused = nil
                         if draft != original { confirmsDiscard = true } else { dismiss() }
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }
+                    Button("Save") {
+                        focused = nil
+                        save()
+                    }
                         .disabled(!hasChanges || draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
@@ -98,14 +112,23 @@ struct SettingsThemeEditor: View {
 
     private var nameGroup: some View {
         SettingsListGroup(title: "Theme") {
-            FormRow(label: "Name") {
+            HStack(spacing: NoopMetrics.space4) {
+                SettingsRowLabel(title: Text("Name"))
+                    .fixedSize()
                 TextField("Name", text: $draft.name)
+                    .font(.system(.body))
+                    .foregroundStyle(StrandPalette.textPrimary)
                     .multilineTextAlignment(.trailing)
                     .textInputAutocapitalization(.words)
+                    .submitLabel(.done)
+                    .focused($focused, equals: .name)
+                    .onSubmit { focused = nil }
+                    .frame(maxWidth: .infinity)
                     .onChange(of: draft.name) { _, name in
                         if name.count > 40 { draft.name = String(name.prefix(40)) }
                     }
             }
+            .frame(minHeight: SettingsRowFont.rowHeight)
             SettingsChoiceRow(icon: SettingsIcon("circle.lefthalf.filled"), title: "Light or dark",
                               options: [(false, Text("appearance.light")), (true, Text("Dark"))],
                               selection: $draft.dark) {
@@ -201,6 +224,7 @@ struct SettingsThemeEditor: View {
     private func fontRow(_ title: LocalizedStringKey, family: Binding<String>) -> some View {
         NavigationLink {
             ThemeFontPicker(selection: family, onRemoveFamily: releaseFamily)
+                .onAppear { focused = nil }
                 .navigationTitle(Text(title))
                 .navigationBarTitleDisplayMode(.inline)
         } label: {
@@ -254,15 +278,9 @@ struct SettingsThemeEditor: View {
 
     // MARK: Helpers
 
-    /// The name a family is shown by: the system faces in words, any other as it is called.
-    static func familyName(_ family: String) -> String {
-        switch family {
-        case ThemeFonts.systemFamily: return String(localized: "System")
-        case ThemeFonts.systemRoundedFamily: return String(localized: "System rounded")
-        case ThemeFonts.systemSerifFamily: return String(localized: "System serif")
-        default: return family
-        }
-    }
+    /// The name a family is shown by, the same as in the font list (`ThemeFontEntry.displayName`).
+    static func familyName(_ family: String) -> String { ThemeFontEntry.displayName(family) }
+
 
     /// A picked colour as a theme file writes it, with its opacity when `opacity` and the colour is translucent.
     static func hex(_ color: Color, opacity: Bool) -> String? {

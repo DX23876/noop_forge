@@ -406,7 +406,9 @@ extension SettingsPageContent {
             SettingsLinkLabel(icon: SettingsIcon("swatchpalette.fill", hue: .cyan), title: Text("Your themes"),
                               info: Text("Make your own theme from any theme, or import and export theme files."))
         }
-        .buttonStyle(LiquidPressStyle())
+        // `.plain`, as the Settings hub rows with an info symbol: under a press style the row's tap went to the info
+        // button nested in its label, so the whole row opened the bubble instead of the page.
+        .buttonStyle(.plain)
     }
     #endif
 

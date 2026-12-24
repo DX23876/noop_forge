@@ -34,49 +34,11 @@ enum UserThemeFiles {
         }
     }
 
-    /// A theme from a theme file's JSON object. The file writes a colour as one hex string for both appearances or
-    /// as `{"light", "dark"}`; the Swift model reads the second form, so a single hex is spread over both first.
-    static func decode(_ object: [String: Any]) -> Theme? {
-        let spread = spreadColours(object)
-        guard JSONSerialization.isValidJSONObject(spread),
-              let data = try? JSONSerialization.data(withJSONObject: spread) else { return nil }
-        return try? JSONDecoder().decode(Theme.self, from: data)
-    }
+    /// A theme from a theme file's JSON object (`ThemeFile`).
+    static func decode(_ object: [String: Any]) -> Theme? { ThemeFile.decode(object) }
 
     /// A theme from theme file bytes.
-    static func decode(_ data: Data) -> Theme? {
-        guard let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return nil }
-        return decode(object)
-    }
-
-    /// Whether `string` is a colour as a theme file writes it (`#RRGGBB` or `#RRGGBBAA`).
-    static func isHexColour(_ string: String) -> Bool {
-        guard string.hasPrefix("#") else { return false }
-        let digits = string.dropFirst()
-        return (digits.count == 6 || digits.count == 8) && digits.allSatisfy(\.isHexDigit)
-    }
-
-    /// Every hex string in `value` turned into a `{"light", "dark"}` pair of itself.
-    static func spreadColours(_ value: Any) -> Any {
-        if let string = value as? String, isHexColour(string) { return ["light": string, "dark": string] }
-        if let dictionary = value as? [String: Any] { return dictionary.mapValues(spreadColours) }
-        if let array = value as? [Any] { return array.map(spreadColours) }
-        return value
-    }
-
-    /// Every `{"light", "dark"}` pair whose two colours are the same written back as one hex string, the way the
-    /// bundled theme files are written.
-    static func foldColours(_ value: Any) -> Any {
-        if let dictionary = value as? [String: Any] {
-            if dictionary.count == 2, let light = dictionary["light"] as? String, let dark = dictionary["dark"] as? String,
-               isHexColour(light), light.uppercased() == dark.uppercased() {
-                return light.uppercased()
-            }
-            return dictionary.mapValues(foldColours)
-        }
-        if let array = value as? [Any] { return array.map(foldColours) }
-        return value
-    }
+    static func decode(_ data: Data) -> Theme? { ThemeFile.decode(data) }
 
     /// Registers every theme on disk with the store and removes the registered themes whose file is gone. Reads the
     /// folder again only when a file in it changed, so the widget extension can call it for every entry it draws.

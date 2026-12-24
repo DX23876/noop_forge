@@ -39,7 +39,9 @@ struct SettingsThemeLibrary: View {
                 }
             }
         }
-        .fileImporter(isPresented: $showsImporter, allowedContentTypes: [.json]) { result in
+        // `.data` too: a theme file iOS knows only by its name, or one saved without `.json`, is still offered. The
+        // check reads the bytes, so any other file is refused with words, not greyed out.
+        .fileImporter(isPresented: $showsImporter, allowedContentTypes: ThemeFileDocument.importTypes) { result in
             guard case .success(let url) = result else { return }
             isReading = true
             Task {
@@ -54,7 +56,7 @@ struct SettingsThemeLibrary: View {
         }
         .fileExporter(isPresented: Binding(get: { exportFile != nil }, set: { if !$0 { exportFile = nil } }),
                       document: exportFile, contentType: .json,
-                      defaultFilename: exportFile?.filename ?? "theme") { _ in exportFile = nil }
+                      defaultFilename: exportFile?.filename ?? ThemeFileDocument.filename(for: "")) { _ in exportFile = nil }
         .sheet(item: $editing) { session in
             SettingsThemeEditor(session: session)
         }
@@ -139,7 +141,7 @@ struct SettingsThemeLibrary: View {
             Button {
                 do {
                     exportFile = ThemeFileDocument(data: try store.exportData(for: theme),
-                                                   filename: ForgeDesignPrefs.themeName(theme))
+                                                   filename: ThemeFileDocument.filename(for: ForgeDesignPrefs.themeName(theme)))
                 } catch {
                     problem = String(localized: "This theme could not be exported.")
                 }
@@ -215,6 +217,28 @@ struct ThemeEditorSession: Identifiable {
 struct ThemeFileDocument: FileDocument {
     static var readableContentTypes: [UTType] { [.json] }
 
+    /// What the theme importer offers: JSON, a file iOS types only by its `.json` name, and any other file, which
+    /// the theme check then refuses in words.
+    static var importTypes: [UTType] {
+        var types: [UTType] = [.json]
+        if let byName = UTType(filenameExtension: "json"), byName != .json { types.append(byName) }
+        types.append(.data)
+        return types
+    }
+
+    /// The file name a theme is exported as: its name with the characters Files does not take removed, and `.json`
+    /// at the end, so the importer knows the file again. The exporter does not add the ending by itself.
+    static func filename(for name: String) -> String {
+        let banned = CharacterSet(charactersIn: "/\\:?%*|\"<>").union(.controlCharacters).union(.newlines)
+        var base = String(String.UnicodeScalarView(name.unicodeScalars.filter { !banned.contains($0) }))
+            .trimmingCharacters(in: .whitespaces)
+        while base.hasPrefix(".") { base.removeFirst() }
+        base = String(base.prefix(60)).trimmingCharacters(in: .whitespaces)
+        if base.lowercased().hasSuffix(".json") { base = String(base.dropLast(5)) }
+        if base.isEmpty { base = String(localized: "My theme") }
+        return base + ".json"
+    }
+
     let data: Data
     let filename: String
 
@@ -229,7 +253,9 @@ struct ThemeFileDocument: FileDocument {
     }
 
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: data)
+        let wrapper = FileWrapper(regularFileWithContents: data)
+        wrapper.preferredFilename = filename
+        return wrapper
     }
 }
 

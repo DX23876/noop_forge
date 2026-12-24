@@ -237,9 +237,6 @@
     "android/app/src/main/java/com/noop/ui/forge/ForgeTrainingLoad.kt": {
       "radius": 1
     },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeTrainingMuscles.kt": {
-      "radius": 3
-    },
     "android/app/src/main/java/com/noop/ui/forge/ForgeTrainingReports.kt": {
       "colour": 1,
       "radius": 1
