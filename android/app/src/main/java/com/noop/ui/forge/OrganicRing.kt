@@ -99,6 +99,9 @@ private class RingCache(val preparation: OrganicPreparation) {
     }
 }
 
+/** Whether the page the rings stand on is scrolling now, so the living rings hold their pose until it rests. */
+internal val LocalScoreRingsHeld = androidx.compose.runtime.staticCompositionLocalOf<() -> Boolean> { { false } }
+
 /**
  * The organic score ring, drawn as the iOS `OrganicScoreRing` draws it: an inner atmosphere, a blurred bloom of the
  * whole band, echo contours, drifting smoke, a haze filling the band, fine strands weaving across it, a particle
@@ -138,7 +141,9 @@ fun OrganicRing(score: Double?, tint: Color, diameter: Dp, metric: OrganicMetric
     // A page laid over the tabs, or any sheet or dialog in front of this window.
     val covered = rememberForgeCovered()
     val live = !still && onScreen && !covered
-    if (live) {
+    // The page scrolls under the finger: the pose is held and the frames are left to the scrolling (iOS `ScoreRingHold`).
+    val held = LocalScoreRingsHeld.current()
+    if (live && !held) {
         LaunchedEffect(Unit) {
             // 60 fps, the iOS ring's TimelineView rate. Unbounded, a 120 Hz panel redrew the ring's blurred layers
             // twice as often and left scrolling short of frames.

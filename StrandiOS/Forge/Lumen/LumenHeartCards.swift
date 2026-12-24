@@ -51,7 +51,8 @@ private struct LumenBigHeartFace: View {
                 header
                 if let reading = live ?? reading {
                     figure(reading)
-                    if series.count >= 2 { line } else { Spacer().frame(height: 4) }
+                    let points = series
+                    if points.count >= 2 { line(points) } else { Spacer().frame(height: 4) }
                 } else {
                     Text("Put the strap on to see your pulse live.")
                         .font(LumenType.sans(LumenMetrics.footnote)).foregroundStyle(LumenPalette.copy)
@@ -123,8 +124,7 @@ private struct LumenBigHeartFace: View {
         }
     }
 
-    private var line: some View {
-        let points = series
+    private func line(_ points: [(ts: Int, bpm: Double)]) -> some View {
         let values = points.map(\.bpm)
         let lo = values.min() ?? 0, hi = values.max() ?? 1
         let first = Double(points.first?.ts ?? 0), last = Double(points.last?.ts ?? 1)

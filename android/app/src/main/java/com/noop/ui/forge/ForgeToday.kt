@@ -62,6 +62,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -451,10 +452,13 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     val nextLabel = stringResource(R.string.forge_next_day)
     var drag by remember { mutableStateOf(0f) }
     val scrollState = rememberScrollState()
+    // Asked as a yes or no: the offset itself, read here, composed the whole page again on every scrolled pixel.
+    val ringsGone by remember { derivedStateOf { scrollState.value > 900 } }
     val topScope = rememberCoroutineScope()
     // The three scores for the bar that stays when the rings have scrolled away (iOS `pinnedBar`).
     var pinnedScores by remember { mutableStateOf<List<Double?>?>(null) }
     Box(Modifier.fillMaxSize()) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalScoreRingsHeld provides remember(scrollState) { { scrollState.isScrollInProgress } }) {
     Column(
         Modifier.fillMaxSize()
             // Swipe sideways for another day, as on iOS; screen readers get the same as two actions.
@@ -710,7 +714,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
         }
         Spacer(Modifier.height(ForgeMetrics.space2))
     }
-    if (ForgeDesign.preview) ForgePinnedScores(pinnedScores, visible = scrollState.value > 900,
+    }
+    if (ForgeDesign.preview) ForgePinnedScores(pinnedScores, visible = ringsGone,
                                                onTop = { topScope.launch { scrollState.animateScrollTo(0) } })
     }
 }

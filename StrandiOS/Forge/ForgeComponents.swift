@@ -442,3 +442,16 @@ extension View {
         } action: { onScreen.wrappedValue = $0 }
     }
 }
+
+extension View {
+    /// On a scroll view whose content holds the living score rings: they rest while it moves (`ScoreRingHold`). Nothing
+    /// before iOS 18, which cannot say whether a scroll view is moving.
+    @ViewBuilder func holdsScoreRingsWhileScrolling() -> some View {
+        if #available(iOS 18, *) {
+            onScrollPhaseChange { _, phase in ScoreRingHold.shared.set(phase != .idle) }
+                .onDisappear { ScoreRingHold.shared.set(false) }
+        } else {
+            self
+        }
+    }
+}

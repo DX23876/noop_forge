@@ -419,6 +419,10 @@ struct LumenDayCard: View {
     private func chart(_ window: ClosedRange<Date>) -> some View {
         let domain = self.domain
         let peak = summary.flatMap { s in s.peakBpm.flatMap { bpm in s.peakTs.map { (Date(timeIntervalSince1970: TimeInterval($0)), bpm) } } }
+        // One gradient each for the whole trace, not one per five minutes of the day.
+        let area = LinearGradient(colors: [LumenPalette.dayArea.opacity(0.16), LumenPalette.dayArea.opacity(0)],
+                                  startPoint: .top, endPoint: .bottom)
+        let trace = LinearGradient(colors: LumenPalette.dayLine, startPoint: .top, endPoint: .bottom)
         return Chart {
             if let sleep {
                 band(from: sleep.start, to: min(sleep.end, window.upperBound), tint: ForgeColor.rest, symbol: "moon.fill",
@@ -438,11 +442,10 @@ struct LumenDayCard: View {
             }
             ForEach(Array(points.enumerated()), id: \.offset) { _, p in
                 AreaMark(x: .value("Time", p.time), yStart: .value("Floor", domain.lowerBound), yEnd: .value("bpm", p.bpm))
-                    .foregroundStyle(LinearGradient(colors: [LumenPalette.dayArea.opacity(0.16), LumenPalette.dayArea.opacity(0)],
-                                                    startPoint: .top, endPoint: .bottom))
+                    .foregroundStyle(area)
                     .interpolationMethod(.monotone)
                 LineMark(x: .value("Time", p.time), y: .value("bpm", p.bpm))
-                    .foregroundStyle(LinearGradient(colors: LumenPalette.dayLine, startPoint: .top, endPoint: .bottom))
+                    .foregroundStyle(trace)
                     .lineStyle(StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
                     .interpolationMethod(.monotone)
             }

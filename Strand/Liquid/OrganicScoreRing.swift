@@ -4,12 +4,28 @@ import StrandDesign
 /// One frame of the organic hero: the shared render time, whether it is live, the device-motion input
 /// every ring sees, and the quality step the frame budget allows.
 struct OrganicScoreFrame {
+    /// The wall clock: what a change of score or colour fades by.
     let time: Double
+    /// The ring's own clock, which stands while the page scrolls (`ScoreRingHold`): what its shape moves by, so a
+    /// ring goes on from the pose it was held in.
+    let phase: Double
     let isAnimating: Bool
     let motion: OrganicScoreMotionInput
     let quality: OrganicScoreQuality
 
-    static let still = OrganicScoreFrame(time: 0, isAnimating: false, motion: .still, quality: .full)
+    static let still = OrganicScoreFrame(time: 0, phase: 0, isAnimating: false, motion: .still, quality: .full)
+}
+
+/// Whether the living rings hold their pose. Three rings redraw several blurred layers sixty times a second, the same
+/// time a scrolling page needs for its own frames, so a page that scrolls holds them until it rests.
+@MainActor
+final class ScoreRingHold: ObservableObject {
+    static let shared = ScoreRingHold()
+    @Published private(set) var held = false
+
+    func set(_ value: Bool) {
+        if held != value { held = value }
+    }
 }
 
 /// Steps quality down when frames arrive late and back up after a long healthy stretch. A reference
@@ -47,6 +63,20 @@ private final class OrganicScoreFrameGovernor {
     }
 
     func pause() { lastTime = nil }
+
+    private var heldSince: Double?
+    private var heldTotal = 0.0
+
+    /// The rings' own clock at `time`: the wall clock less every stretch they were held.
+    func phase(_ time: Double, held: Bool) -> Double {
+        if held {
+            if heldSince == nil { heldSince = time }
+        } else if let since = heldSince {
+            heldTotal += max(0, time - since)
+            heldSince = nil
+        }
+        return (heldSince ?? time) - heldTotal
+    }
 }
 
 /// The single display clock for Liquid Today's three score rings. Keeping the timeline here prevents
@@ -60,6 +90,7 @@ struct OrganicScoreHeroClock<Content: View>: View {
     @Environment(\.dashboardIsActive) private var dashboardIsActive
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var motion = NoopMotionState.shared
+    @ObservedObject private var hold = ScoreRingHold.shared
     @AppStorage(OrganicScoreMotionPrefs.reactsToMovementKey)
     private var reactsToMovement = OrganicScoreMotionPrefs.reactsToMovementDefault
     @AppStorage(ScoreRingStyle.storageKey) private var ringStyleRaw = ScoreRingStyle.defaultStyle.rawValue
@@ -101,10 +132,12 @@ struct OrganicScoreHeroClock<Content: View>: View {
     private func rendered(_ gate: OrganicScoreAnimationGate) -> some View {
         if gate.runsFrameClock {
             let readsMotion = gate.readsMotionSensor
-            TimelineView(.animation(minimumInterval: 1.0 / 60.0)) { timeline in
+            let held = hold.held
+            TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: held)) { timeline in
                 let time = liquidSeconds(timeline.date)
                 content(OrganicScoreFrame(
                     time: time,
+                    phase: governor.phase(time, held: held),
                     isAnimating: true,
                     motion: readsMotion ? LiquidMotion.shared.organicMotion : .still,
                     quality: governor.record(time)
@@ -166,7 +199,7 @@ struct OrganicScoreRing: View {
                 let current = frame.isAnimating
                     ? (morph ?? .settled(model)).model(at: frame.time)
                     : model
-                let time = frame.isAnimating ? frame.time : 0
+                let time = frame.isAnimating ? frame.phase : 0
                 let fade = frame.isAnimating ? tintProgress(at: frame.time) : 1
                 let onLight = colorScheme == .light
                 let prepared = preparation.flatMap { $0.seed == current.seed ? $0 : nil }
