@@ -1658,7 +1658,8 @@ class WhoopBleClient(
          *  full banked SPAN (oldest…newest) = the backlog DEPTH a deep oldest-first drain must cover before
          *  recent nights land (#364). Mirrors Swift `BLEManager.dataRangeOldestUnix`. */
         // #286 follow-up: delegate to the pure, twin-tested com.noop.protocol.DataRange (byte-identical Swift).
-        fun dataRangeOldestUnix(frame: ByteArray): Long? = com.noop.protocol.DataRange.oldestUnix(frame)
+        fun dataRangeOldestUnix(frame: ByteArray, cmdOff: Int? = null): Long? =
+            com.noop.protocol.DataRange.oldestUnix(frame, cmdOff)
 
         /** #364 auto-continue cap: consecutive immediate re-kicks per connection before falling back to
          *  the 900s periodic timer. Guards 1-3 in [shouldAutoContinue] (healthy link, genuine backlog,
@@ -9113,7 +9114,7 @@ class WhoopBleClient(
                             log("Strap newest banked record: ${fmt.format(java.util.Date(it * 1000L))} (from data range)")
                             // Also surface the OLDEST banked record → the full backlog SPAN, i.e. the depth a
                             // deep oldest-first drain must cover before recent nights land (#364). Mirrors Swift.
-                            val oldestUnix = dataRangeOldestUnix(frame)
+                            val oldestUnix = dataRangeOldestUnix(frame, cmdOff)
                             if (oldestUnix != null && oldestUnix < it) {
                                 backfiller.sessionOldestUnix = oldestUnix   // #547: closes the session window
                                 val spanDays = (it - oldestUnix) / 86_400L

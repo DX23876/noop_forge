@@ -53,10 +53,11 @@ public struct HistoricalRecordClock: Sendable {
     }
 
     /// Whether a resolved time is one a record can have (#547): on or after the floor, not in the future, and not
-    /// months outside the range the strap itself reported.
-    public func isPlausible(_ ts: Int) -> Bool {
-        isPlausibleHistoricalUnix(ts, wallNow: wallNow, sessionOldestUnix: sessionOldestUnix,
-                                  sessionNewestUnix: sessionNewestUnix)
+    /// months outside the range the strap itself reported. That range is in the strap's own time, so the record's
+    /// `stamp` counts too: on a strap weeks behind, every corrected time lies outside it.
+    public func isPlausible(_ ts: Int, stamp: Int) -> Bool {
+        isPlausibleHistoricalUnix(ts, wallNow: wallNow)
+            && [ts, stamp].contains { isInSessionRange($0, oldest: sessionOldestUnix, newest: sessionNewestUnix) }
     }
 
     /// What a frame of an offload says about when it was recorded.
@@ -75,15 +76,15 @@ public struct HistoricalRecordClock: Sendable {
         guard parsed.ok, parsed.crcOK != false else {
             return raw.count > typeIndex && Int(raw[typeIndex]) == 47 ? .unreadable : .none
         }
-        let own: Int?
+        let stamp: Int?
         switch parsed.typeName {
-        case "HISTORICAL_DATA": own = parsed.parsed["unix"]?.intValue.map(candidate)
-        case "EVENT": own = parsed.parsed["event_timestamp"]?.intValue.map(candidate)
-        case "REALTIME_RAW_DATA":
-            own = parsed.parsed["timestamp"]?.intValue.map { wallClockRef + ($0 - deviceClockRef) }
+        case "HISTORICAL_DATA": stamp = parsed.parsed["unix"]?.intValue
+        case "EVENT": stamp = parsed.parsed["event_timestamp"]?.intValue
+        case "REALTIME_RAW_DATA": stamp = parsed.parsed["timestamp"]?.intValue
         default: return .none
         }
-        guard let own else { return parsed.typeName == "HISTORICAL_DATA" ? .unreadable : .none }
-        return isPlausible(own) ? .at(own) : .implausible
+        guard let stamp else { return parsed.typeName == "HISTORICAL_DATA" ? .unreadable : .none }
+        let own = parsed.typeName == "REALTIME_RAW_DATA" ? wallClockRef + (stamp - deviceClockRef) : candidate(stamp)
+        return isPlausible(own, stamp: stamp) ? .at(own) : .implausible
     }
 }

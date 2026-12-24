@@ -164,6 +164,26 @@ final class HistoricalTimestampGateTests: XCTestCase {
         XCTAssertEqual(st.droppedImplausible, 0)
     }
 
+    /// The strap's range is in its own time. A strap a month behind has every corrected record outside it.
+    func testAStrapWeeksBehindKeepsItsHistory() {
+        let wall = wallNow, device = wall - 30 * 86_400
+        let st = extractHistoricalStreams([histFrame(unix: device - 7200)], deviceClockRef: device, wallClockRef: wall,
+                                          sessionOldestUnix: device - 3 * 86_400, sessionNewestUnix: device)
+        XCTAssertEqual(st.hr.map(\.ts), [wall - 7200])
+        // A record months outside that range is still a wandering clock.
+        let stray = extractHistoricalStreams([histFrame(unix: device - 200 * 86_400)], deviceClockRef: device, wallClockRef: wall,
+                                             sessionOldestUnix: device - 3 * 86_400, sessionNewestUnix: device)
+        XCTAssertEqual(stray.droppedImplausible, 1)
+    }
+
+    /// From before the 2023 floor: its corrected time is what counts.
+    func testAStampBelowTheFloorIsKeptWhenItsCorrectedTimeFits() {
+        let wall = wallNow, device = wall - 1_200 * 86_400   // mid 2023
+        let st = extractHistoricalStreams([histFrame(unix: device - 7200)], deviceClockRef: device, wallClockRef: wall,
+                                          sessionOldestUnix: wall - 600, sessionNewestUnix: wall)
+        XCTAssertEqual(st.hr.map(\.ts), [wall - 7200])
+    }
+
     // MARK: - #324 bad-clock diagnostics capture (epoch span + dropped RTC-state events)
 
     func testCapturesDroppedEpochSpan() {

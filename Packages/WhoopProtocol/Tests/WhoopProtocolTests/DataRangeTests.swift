@@ -78,6 +78,24 @@ final class DataRangeTests: XCTestCase {
         XCTAssertEqual(DataRange.oldestUnix(from: frame), 1_750_000_000)
     }
 
+    /// A full WHOOP 4.0 reply (invented, in the layout of real ones): 15 days waiting. On the grid from 7, the last byte
+    /// of a clock fraction and the next time make a "start" ten days late, and the first ten days were dropped.
+    func testAFullReplyIsReadOnItsOwnGridAndKeepsEveryWaitingRecord() {
+        let first = 1_794_300_000, newest = 1_795_600_000, second = (first + 300) & ~0xFF | 0x6B
+        var f = [UInt8](repeating: 0, count: 10)
+        for v in [1, 1, 60_000, 10_000, 6, 131_072, 400_000, 810_720, first - 90 * 86_400, 4096, first, 4096, second, 4096,
+                  newest, 4096, 0] { for k in 0..<4 { f.append(UInt8((v >> (8 * k)) & 0xFF)) } }
+        XCTAssertGreaterThan(DataRange.oldestUnix(from: f)!, first + 9 * 86_400)
+        XCTAssertEqual(DataRange.oldestUnix(from: f, cmdOff: 6), first - 90 * 86_400)
+        for ts in stride(from: first, through: newest, by: 86_400) {
+            XCTAssertTrue(isPlausibleHistoricalUnix(ts, wallNow: newest, sessionOldestUnix: DataRange.oldestUnix(from: f, cmdOff: 6),
+                                                    sessionNewestUnix: newest))
+        }
+        // Without sane ring words the layout is not the known one: the old scan stays.
+        f[31] = 0xFF; f[32] = 0xFF; f[33] = 0xFF
+        XCTAssertEqual(DataRange.oldestUnix(from: f, cmdOff: 6), DataRange.oldestUnix(from: f))
+    }
+
     // MARK: - #689/#815 pagesBehind (ring backlog). Byte-parity twin of the Kotlin DataRangeScanTest cases.
 
     /// Frame (zero-filled) with W/U/T u32 LE at the pagesBehind offsets (cmdOff+12/16/24).

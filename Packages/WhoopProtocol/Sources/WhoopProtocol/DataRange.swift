@@ -45,10 +45,14 @@ public enum DataRange {
     /// The aligned grid skips that straddle, so real frames with no distinct oldest word return nil here.
     /// Do NOT "make this consistent with `newestUnix`" by scanning every offset without anchoring — see
     /// `DataRangeTests.testOldestAlignedScanSkipsTheSpuriousOffset6Straddle`.
-    public static func oldestUnix(from frame: [UInt8]) -> Int? {
+    ///
+    /// A full reply has its words at `cmdOff + 4 + 4i`, the grid `pagesBehind` reads, and none on the grid from 7: a
+    /// value found there is made of two neighbouring fields. It can lie weeks after the first waiting record, and the
+    /// #547 window then drops real history. So a reply whose ring words check out is read on its own grid.
+    public static func oldestUnix(from frame: [UInt8], cmdOff: Int? = nil) -> Int? {
         guard frame.count > 7 else { return nil }
         var oldest: Int? = nil
-        var i = 7
+        var i = cmdOff.flatMap { pagesBehind(from: frame, cmdOff: $0) == nil ? nil : $0 + 4 } ?? 7
         while i + 4 <= frame.count {
             let w = Int(frame[i]) | Int(frame[i + 1]) << 8 | Int(frame[i + 2]) << 16 | Int(frame[i + 3]) << 24
             if w >= 1_700_000_000 && w <= 1_900_000_000 { oldest = min(oldest ?? .max, w) }

@@ -1020,12 +1020,15 @@ fun extractHistoricalStreams(
     // absolute floor (e.g. 2024-12-25 against a 2026 strap). A legitimately-OLD record WITHIN [oldest, newest]
     // (real banked history) is always kept. Malformed/half markers fall back to absolute-only — never reject
     // real data on a wrong-epoch marker. Mirrors Swift `isPlausibleHistoricalUnix(_:wallNow:sessionOldest:sessionNewest:)`.
-    fun plausible(ts: Long): Boolean {
+    // That window is in the strap's own time, so the record's [stamp] counts too: on a strap weeks behind, every
+    // corrected time lies outside it. Twin of Swift `HistoricalRecordClock.isPlausible(_:stamp:)`.
+    fun plausible(ts: Long, stamp: Long): Boolean {
         if (ts < MIN_PLAUSIBLE_UNIX || ts > wallNow + FUTURE_MARGIN) return false
         val oldest = sessionOldestUnix
         val newest = sessionNewestUnix
         if (oldest == null || newest == null || oldest < MIN_PLAUSIBLE_UNIX || newest < oldest) return true
-        return ts >= oldest - SESSION_RANGE_MARGIN && ts <= newest + SESSION_RANGE_MARGIN
+        val range = oldest - SESSION_RANGE_MARGIN..newest + SESSION_RANGE_MARGIN
+        return ts in range || stamp in range
     }
 
     fun wall(deviceTs: Int?): Int? = if (deviceTs == null) null else wallClockRef + (deviceTs - deviceClockRef)
@@ -1063,7 +1066,7 @@ fun extractHistoricalStreams(
             // so this is a no-op there. (PR #471, @cataboysbusiness-debug)
             if (corrected > wallClockRef + snapGranularity) rawTs else corrected
         }
-        if (!plausible(candidate)) {
+        if (!plausible(candidate, rawTs)) {
             droppedImplausible++
             // #324: track the epoch SPAN of the dropped (bad-clock) records — the strap's OWN dated value,
             // so the Backfiller can log whether the whole poisoned range is future-dated or mixed.
@@ -1338,10 +1341,11 @@ fun extractHistoricalStreams(
                 // read whatever timestamp/HR/RR it surfaced (typically none on this firmware).
                 val parsed = Framing.parseFrame(frame, family)
                 if (!parsed.ok) continue
-                val ts = wall(parsed.parsed.intOrNull("timestamp")) ?: continue
+                val stamp = parsed.parsed.intOrNull("timestamp") ?: continue
+                val ts = wall(stamp) ?: continue
                 // #547: gate the wall()-corrected REALTIME_RAW_DATA ts on the same plausibility window — a
                 // bad device clock here would otherwise inject a far-past / future-dated HR/RR row.
-                if (!plausible(ts.toLong())) { droppedImplausible++; continue }
+                if (!plausible(ts.toLong(), stamp.toLong())) { droppedImplausible++; continue }
                 parsed.parsed.intOrNull("heart_rate")?.let { bpm -> hr.add(HrRow(ts.toLong(), bpm)) }
                 @Suppress("UNCHECKED_CAST")
                 (parsed.parsed["rr_intervals"] as? List<Int>)?.forEach { rrMs ->

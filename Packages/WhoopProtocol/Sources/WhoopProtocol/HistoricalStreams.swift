@@ -63,10 +63,15 @@ public func isPlausibleHistoricalUnix(_ ts: Int, wallNow: Int) -> Bool {
 /// that falls WITHIN [oldest, newest] (real history the strap actually banked) is always kept.
 public func isPlausibleHistoricalUnix(_ ts: Int, wallNow: Int,
                                       sessionOldestUnix: Int?, sessionNewestUnix: Int?) -> Bool {
-    guard isPlausibleHistoricalUnix(ts, wallNow: wallNow) else { return false }
+    isPlausibleHistoricalUnix(ts, wallNow: wallNow)
+        && isInSessionRange(ts, oldest: sessionOldestUnix, newest: sessionNewestUnix)
+}
+
+/// The session-relative half of the check above. True without a usable pair of markers.
+func isInSessionRange(_ ts: Int, oldest: Int?, newest: Int?) -> Bool {
     // Only apply the session-relative window when both markers are trustworthy: present, themselves above
     // the absolute floor, and correctly ordered. A wrong-epoch / partial marker must never reject real data.
-    guard let oldest = sessionOldestUnix, let newest = sessionNewestUnix,
+    guard let oldest, let newest,
           oldest >= MIN_PLAUSIBLE_UNIX, newest >= oldest else { return true }
     return ts >= oldest - SESSION_RANGE_MARGIN && ts <= newest + SESSION_RANGE_MARGIN
 }
@@ -245,7 +250,7 @@ public func extractHistoricalStreams(_ parsed: [ParsedFrame],
         // absolute floor OR, when the strap's GET_DATA_RANGE markers are known, by sitting months outside
         // the strap's OWN banked window (wandering-clock pollution that clears the absolute floor). Counted
         // once per session via `droppedImplausible` so a bad-clock strap is visible in the diag/strap-log seam.
-        guard clock.isPlausible(candidate) else {
+        guard clock.isPlausible(candidate, stamp: rawTs) else {
             droppedImplausible += 1
             // #324: track the epoch SPAN of the dropped (bad-clock) records — the strap's OWN dated value,
             // so the Backfiller can log whether the whole poisoned range is future-dated or mixed.
@@ -470,8 +475,8 @@ public func extractHistoricalStreams(_ parsed: [ParsedFrame],
             // #547 gate: the device-epoch→wall mapping can also land out of bounds on a bad clock, so
             // drop the row unless the resulting wall ts is plausible (mirrors the type-47/EVENT gate).
             var rtTs: Int?
-            if let w = wall(p["timestamp"]?.intValue) {
-                if clock.isPlausible(w) { rtTs = w }
+            if let stamp = p["timestamp"]?.intValue, let w = wall(stamp) {
+                if clock.isPlausible(w, stamp: stamp) { rtTs = w }
                 else { droppedImplausible += 1 }
             }
             if let ts = rtTs, let bpm = p["heart_rate"]?.intValue, bpm > 0 {

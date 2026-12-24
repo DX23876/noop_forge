@@ -8452,15 +8452,15 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
     /// span is the backlog DEPTH at a glance: a strap that banked weeks of un-synced history has a wide
     /// span and simply needs time to drain oldest-first, vs. a narrow span that should clear quickly.
     // #286 follow-up: delegate to the pure, twin-tested WhoopProtocol.DataRange (byte-identical Swift/Kotlin).
-    static func dataRangeOldestUnix(from frame: [UInt8]) -> Int? {
-        DataRange.oldestUnix(from: frame)
+    static func dataRangeOldestUnix(from frame: [UInt8], cmdOff: Int? = nil) -> Int? {
+        DataRange.oldestUnix(from: frame, cmdOff: cmdOff)
     }
 
     /// #695: process a GET_DATA_RANGE COMMAND_RESPONSE — the #451 raw dump, the #689 pagesBehind backlog, and
     /// the strap's newest/oldest banked window. Shared by the WHOOP4 case (cmdOff 6, `feedsSync: true`) and the
     /// 5/MG case (cmdOff 10, `feedsSync: false`); previously only WHOOP4 ran it (the handler keyed on frame[6]).
     /// `dataRangeNewestUnix`/`dataRangeOldestUnix` SCAN the frame (offset-agnostic), so they work on either
-    /// family; only pagesBehind uses cmdOff.
+    /// family; `pagesBehind` and the oldest record use cmdOff.
     ///
     /// `feedsSync` gates the SYNC-affecting side-effects (strapNewestTs liveness watchdog, #547 backfill
     /// session window, LiveState range) — WHOOP4 only for now. The 5/MG path passes `false`: it LOGS the
@@ -8524,7 +8524,7 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
             d.formatOptions = [.withFullDate, .withTime, .withColonSeparatorInTime, .withSpaceBetweenDateAndTime]
             log("Strap newest banked record: \(d.string(from: Date(timeIntervalSince1970: TimeInterval(newest)))) (from data range)")
             // Also surface the OLDEST banked record so one connect shows the full backlog SPAN (#364).
-            let oldest = BLEManager.dataRangeOldestUnix(from: frame)
+            let oldest = BLEManager.dataRangeOldestUnix(from: frame, cmdOff: cmdOff)
             if let oldest, oldest < newest {
                 if feedsSync { backfiller?.sessionOldestUnix = oldest }   // #547: closes the session-relative window
                 let spanDays = (newest - oldest) / 86_400
