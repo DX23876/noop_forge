@@ -7792,6 +7792,6 @@
   "The theme could not be saved because the app has no folder for themes on this phone.": "Não foi possível guardar o tema porque a app não tem uma pasta para temas neste telemóvel.",
   "This theme could not be exported.": "Não foi possível exportar este tema.",
   "The theme was not saved": "O tema não foi guardado",
-  "This theme switches between light and dark with your phone. You are editing its dark version. If you change a colour or this choice, the theme stays dark.": "Este tema alterna entre claro e escuro com o telemóvel. Estás a editar a versão escura. Se mudares uma cor ou esta escolha, o tema fica escuro.",
-  "This theme switches between light and dark with your phone. You are editing its light version. If you change a colour or this choice, the theme stays light.": "Este tema alterna entre claro e escuro com o telemóvel. Estás a editar a versão clara. Se mudares uma cor ou esta escolha, o tema fica claro."
+  "This theme switches between light and dark with your phone. You are editing its dark version. If you change a colour or this choice, the theme stays dark and no longer follows your phone.": "Este tema alterna entre claro e escuro com o telemóvel. Estás a editar a versão escura. Se mudares uma cor ou esta escolha, o tema fica escuro e deixa de seguir o telemóvel.",
+  "This theme switches between light and dark with your phone. You are editing its light version. If you change a colour or this choice, the theme stays light and no longer follows your phone.": "Este tema alterna entre claro e escuro com o telemóvel. Estás a editar a versão clara. Se mudares uma cor ou esta escolha, o tema fica claro e deixa de seguir o telemóvel."
 }

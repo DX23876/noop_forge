@@ -807,11 +807,15 @@ object ThemeFontFiles {
 
     fun init(context: android.content.Context) {
         if (assets == null) assets = context.applicationContext.assets
+        UserFontStore.init(context)
     }
 
-    /** The Compose family a theme names (case and spaces ignored), null for a system face or an unknown name. */
+    /**
+     * The Compose family a theme names (case and spaces ignored): a bundled one, else one the wearer imported
+     * ([UserFontStore]); null for a system face or an unknown name.
+     */
     fun family(name: String): FontFamily? {
-        val entry = ThemeFontCatalog.byFamily(name) ?: return null
+        val entry = ThemeFontCatalog.byFamily(name) ?: return UserFontStore.family(name)
         val manager = assets ?: return null
         return cache.getOrPut(entry.family) { build(entry, manager) }
     }
@@ -894,7 +898,9 @@ internal fun activeForgeType(): ForgeType {
     val language = appFontLanguage()
     if (!ThemeFontFiles.ready) return forgeTypeFor(theme, language)
     // Keyed by the theme's identity too, so a registered theme replaced under its id builds its type again.
-    return forgeTypeCache.getOrPut("${theme.id}|${System.identityHashCode(theme)}|$language") { forgeTypeFor(theme, language) }
+    // And by the imported fonts' revision, so a family imported or removed after the type was built is drawn.
+    val fonts = UserFontStore.revision
+    return forgeTypeCache.getOrPut("${theme.id}|${System.identityHashCode(theme)}|$language|$fonts") { forgeTypeFor(theme, language) }
 }
 
 /** Spacing and shapes in dp, from the same tokens; the radii and the three spacing tokens from the active theme. */

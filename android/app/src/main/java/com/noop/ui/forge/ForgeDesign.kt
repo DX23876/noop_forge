@@ -81,6 +81,8 @@ object ForgeDesign {
         // a release build ignores it, so no other app can flip the wearer's choice through the launcher.
         val override = intent?.takeIf { com.noop.BuildConfig.DEBUG && it.hasExtra(EXTRA) }?.getBooleanExtra(EXTRA, DEFAULT)
         preview = override ?: prefs.getBoolean(KEY, DEFAULT)
+        // The wearer's own themes join the registry first, so a stored id of one of them resolves.
+        UserThemeStore.registerAll(context)
         ForgeColorProfile.load(context)
         ScoreRingStyle.load(context)
         ForgeIconColors.load(context)

@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.runtime.CompositionLocalProvider
 import com.noop.ui.LightTokens
 import com.noop.ui.DarkTokens
@@ -358,7 +359,7 @@ internal fun <T> MenuPicker(enabled: Boolean, current: String, options: List<T>,
 }
 
 @Composable
-internal fun AppearanceSection(change: (() -> Unit) -> Unit) {
+internal fun AppearanceSection(change: (() -> Unit) -> Unit, onOpenThemes: () -> Unit = {}) {
     val context = LocalContext.current
     SettingsCard(title = stringResource(R.string.fsw4_style), blurb = stringResource(R.string.fsw4_style_blurb)) {
         // The preset first, as iOS: recipes of accent, chart colours, sky and card transparency, derived from the live
@@ -395,6 +396,10 @@ internal fun AppearanceSection(change: (() -> Unit) -> Unit) {
                               }
                           })
             }
+            // The wearer's own themes (iOS `themeLibraryLink`): make one from any theme, import and export theme files.
+            RowDivider()
+            TileLinkRow(Icons.Rounded.Palette, MenuHue.purple.color(), stringResource(R.string.tl_your_themes),
+                        stringResource(R.string.tl_entry_detail), onClick = onOpenThemes)
         }
         // The score rings, a look choice since there are three: under the colour profile, as iOS (2026-11-27).
         RowDivider()

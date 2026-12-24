@@ -282,6 +282,8 @@ enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCar
     Rhythm(R.string.forge_more_heart_rhythm),
     /** The intervals.icu lane (docs/fork/intervals-icu/PLAN.md), from the intervals.icu card in Data sources. */
     IntervalsICU(R.string.icu_title),
+    /** The wearer's own themes (iOS `SettingsThemeLibrary`), from Appearance. */
+    ThemeLibrary(R.string.tl_title),
 }
 
 /** One step of the Settings stack: a hub page or a screen below it. */
@@ -614,7 +616,7 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                                             onOpenDonation = { onOpen(ForgeSettingsSub.RawDonation) })
                 }
                 ForgeSettingsPage.LanguageUnits -> LanguageUnitsSection(context, ::change)
-                ForgeSettingsPage.Appearance -> AppearanceSection(::change)
+                ForgeSettingsPage.Appearance -> AppearanceSection(::change) { onOpen(ForgeSettingsSub.ThemeLibrary) }
                 // The dashboard styles were the Today screens under the old design; with no way back to it
                 // they would only offer a Today nobody reaches. The Mac still has them, where there is no
                 // new design (iOS `todayLayoutCard`, macOS only since the same day).
@@ -836,6 +838,7 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
             }
         ForgeSettingsSub.TestCentreCollector -> Hosted(stringResource(sub.titleRes), onBack) { GroundTruthCollectorScreen(viewModel) }
         ForgeSettingsSub.Acknowledgements -> AcknowledgementsPage(onBack)
+        ForgeSettingsSub.ThemeLibrary -> ForgeThemeLibraryPage(stringResource(sub.titleRes), onBack)
         ForgeSettingsSub.Accuracy -> ForgeAccuracyPage(onBack)
         ForgeSettingsSub.ExerciseMedia -> ForgeExerciseMediaSettings(onBack)
         ForgeSettingsSub.HrZones -> HrZonesSettingsPage(onBack)

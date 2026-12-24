@@ -7948,6 +7948,6 @@
   "The theme could not be saved because the app has no folder for themes on this phone.": "無法儲存主題，因為 App 在這支手機上沒有存放主題的資料夾。",
   "This theme could not be exported.": "無法匯出此主題。",
   "The theme was not saved": "主題未儲存",
-  "This theme switches between light and dark with your phone. You are editing its dark version. If you change a colour or this choice, the theme stays dark.": "此主題會隨手機在淺色和深色之間切換。你正在編輯它的深色版本。如果你更改顏色或此選項，主題將保持深色。",
-  "This theme switches between light and dark with your phone. You are editing its light version. If you change a colour or this choice, the theme stays light.": "此主題會隨手機在淺色和深色之間切換。你正在編輯它的淺色版本。如果你更改顏色或此選項，主題將保持淺色。"
+  "This theme switches between light and dark with your phone. You are editing its dark version. If you change a colour or this choice, the theme stays dark and no longer follows your phone.": "此主題會隨手機在淺色和深色之間切換。你正在編輯它的深色版本。如果你更改顏色或此選項，主題將保持深色，不再隨手機切換。",
+  "This theme switches between light and dark with your phone. You are editing its light version. If you change a colour or this choice, the theme stays light and no longer follows your phone.": "此主題會隨手機在淺色和深色之間切換。你正在編輯它的淺色版本。如果你更改顏色或此選項，主題將保持淺色，不再隨手機切換。"
 }

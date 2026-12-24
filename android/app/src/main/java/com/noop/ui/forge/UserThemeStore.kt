@@ -1,0 +1,379 @@
+package com.noop.ui.forge
+
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.noop.R
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+
+/**
+ * What a theme file came to after the core's check (iOS `ThemeCheck`): the canonical file to store, the theme it draws
+ * and the issues in plain words. Errors block storing; warnings are shown and the wearer decides.
+ */
+internal data class ThemeCheck(val json: String?, val theme: Theme?, val errors: List<String>, val warnings: List<String>) {
+    val canStore: Boolean get() = errors.isEmpty() && json != null && theme != null
+
+    companion object {
+        fun failed(message: String) = ThemeCheck(null, null, listOf(message), emptyList())
+    }
+}
+
+/**
+ * The wearer's own themes (iOS `UserThemeStore` and `UserThemeFiles`): theme files in the app's own `Themes` folder,
+ * registered with [ThemeRegistry] at launch, and saved, duplicated, renamed, imported, exported and deleted here.
+ * Every file is checked by the core (`theme.validate`, StrandCore's `ThemeDocument`) before it is stored or exported,
+ * so both phones refuse, clamp and warn by the same rules. Bundled themes are never written; editing one starts from a
+ * copy.
+ *
+ * Two small helpers stand in here for core functions the bridge does not offer yet (`ThemeDocument.newID` and
+ * `uniqueName`): [newId] and [uniqueName] follow them rule for rule and go once the core answers them.
+ *
+ * Analysis migration required: no. Themes change how the app looks, never a stored value.
+ */
+internal object UserThemeStore {
+    /** The largest theme file read (StrandCore `ThemeDocument.maxBytes`). */
+    const val MAX_BYTES = 256 * 1024
+    private const val NAME_MAX = 40
+    private const val ID_MAX = 32
+
+    /** The own themes with the text of their file, sorted by name; observed by the library page. */
+    var themes by mutableStateOf<List<Pair<Theme, String>>>(emptyList())
+        private set
+
+    @Volatile private var root: File? = null
+
+    private val folder: File? get() = root?.let { File(it, "Themes").apply { mkdirs() } }
+
+    private fun fileOf(id: String): File? = if (ThemeRegistry.isValidId(id)) folder?.let { File(it, "$id.json") } else null
+
+    /** Registers every theme on disk and lets go of the registered ones whose file is gone. Call at launch. */
+    fun registerAll(context: Context) {
+        root = context.applicationContext.filesDir
+        UserFontStore.init(context)
+        reload()
+    }
+
+    private fun reload() {
+        val loaded = folder?.listFiles { f -> f.name.endsWith(".json") }?.sortedBy { it.name }?.mapNotNull { f ->
+            runCatching { f.readText() }.getOrNull()?.let { text -> ThemeFileCodec.decode(text)?.let { it to text } }
+        }.orEmpty().sortedWith(compareBy<Pair<Theme, String>>({ it.first.name.lowercase() }, { it.first.id }))
+        val onDisk = loaded.map { it.first.id }.toSet()
+        loaded.forEach { (theme, _) -> if (ThemeRegistry.byId(theme.id) != theme) ThemeRegistry.register(theme) }
+        ThemeRegistry.all.filter { !ThemeRegistry.isBundled(it.id) && it.id !in onDisk }.forEach { ThemeRegistry.unregister(it.id) }
+        themes = loaded
+    }
+
+    fun isOwn(id: String): Boolean = themes.any { it.first.id == id }
+
+    // MARK: Selection
+
+    /** Chooses a theme as the colour profile picker does: the stored id and the day sky it brings. */
+    fun select(context: Context, id: String) {
+        val profile = ForgeColorProfile.resolve(id)
+        ForgeColorProfile.set(context, profile)
+        ForgeBackground.setDayCycle(context, profile.theme.daySky)
+    }
+
+    // MARK: Files
+
+    /** A theme as a theme file's object: an own theme as its file holds it, a bundled one written out in full. */
+    fun fileObject(theme: Theme): JSONObject =
+        themes.firstOrNull { it.first.id == theme.id }?.let { runCatching { JSONObject(it.second) }.getOrNull() }
+            ?: ThemeFileCodec.encode(theme, ThemeCatalog.all.indexOfFirst { it.id == theme.id }.let { if (it >= 0) it + 1 else 100 })
+
+    /** The text a theme is exported as: the checked file in its canonical form; null when it does not pass the check. */
+    fun exportText(theme: Theme): String? {
+        val source = themes.firstOrNull { it.first.id == theme.id }?.second ?: fileObject(theme).toString()
+        return validate(source, emptySet())?.let { it.opt("json") as? String }
+    }
+
+    /** Every id a new theme may not take: the bundled ones and the own ones, but [except]. */
+    fun takenIds(except: String? = null): Set<String> =
+        (ThemeCatalog.all.map { it.id } + themes.map { it.first.id }).toSet() - setOfNotNull(except)
+
+    /** The font families a theme may name here: the system faces, the bundled and the imported ones. */
+    private val knownFontFamilies: Set<String> get() =
+        setOf(ThemeCatalog.FAMILY_SYSTEM, ThemeCatalog.FAMILY_SYSTEM_ROUNDED, ThemeCatalog.FAMILY_SYSTEM_SERIF) +
+            ThemeFontCatalog.families.map { it.family } + UserFontStore.familyNames
+
+    /** The core's check of [text]; null while the core cannot be reached or answers nothing readable. */
+    private fun validate(text: String, reserved: Set<String>): JSONObject? {
+        if (!com.noop.core.SwiftCore.available) return null
+        val args = JSONObject().put("json", text).put("knownFonts", JSONArray(knownFontFamilies.toList()))
+            .put("reservedIds", JSONArray(reserved.toList()))
+        return com.noop.core.SwiftCore.call("theme.validate", args.toString())
+            ?.let { runCatching { JSONObject(it) }.getOrNull() }?.takeIf { !it.has("error") }
+    }
+
+    /**
+     * Checks a theme file's object meant to be stored under its own id (the editor, a rename). The parts this app does
+     * not know are kept quiet: they came from the wearer's own file.
+     */
+    fun check(context: Context, obj: JSONObject): ThemeCheck {
+        val text = obj.toString()
+        if (text.toByteArray().size > MAX_BYTES) return ThemeCheck.failed(context.getString(R.string.tl_too_large))
+        val answer = validate(text, takenIds(except = obj.optString("id").takeIf { it.isNotEmpty() }))
+            ?: return ThemeCheck.failed(context.getString(R.string.tl_not_saved))
+        return outcome(context, answer, quietUnknownKeys = true)
+    }
+
+    /**
+     * Checks a file picked for import. It keeps its own id when that is free, else it gets a fresh one, so an import
+     * never replaces a theme already here; a name already in the list takes the next free number.
+     */
+    fun checkImport(context: Context, raw: String): ThemeCheck {
+        if (raw.toByteArray().size > MAX_BYTES) return ThemeCheck.failed(context.getString(R.string.tl_too_large))
+        val taken = takenIds()
+        var source = raw
+        var answer = validate(source, taken) ?: return ThemeCheck.failed(context.getString(R.string.tl_not_saved))
+        val errors = answer.issues().filter { it.optString("severity") == "error" }
+        val onlyTheId = errors.isNotEmpty() && errors.all { it.optString("path") == "id" }
+        if (answer.opt("json") !is String && onlyTheId) {
+            val name = (answer.opt("name") as? String)?.takeIf { it.isNotEmpty() } ?: context.getString(R.string.tl_my_theme)
+            val renamed = runCatching { JSONObject(source).put("id", newId(name)).toString() }.getOrNull()
+                ?: return outcome(context, answer, quietUnknownKeys = false)
+            source = renamed
+            answer = validate(source, taken) ?: return ThemeCheck.failed(context.getString(R.string.tl_not_saved))
+        }
+        val name = answer.opt("name") as? String
+        if (answer.opt("json") is String && name != null) {
+            val unique = uniqueName(name, takenNames(context))
+            if (unique != name) {
+                val renamed = runCatching { JSONObject(source).put("name", unique).toString() }.getOrNull()
+                val second = renamed?.let { validate(it, taken) }
+                if (second?.opt("json") is String) answer = second
+            }
+        }
+        return outcome(context, answer, quietUnknownKeys = false)
+    }
+
+    /** The names the theme list shows: every bundled theme's, as the app names it and as its file spells it. */
+    private fun takenNames(context: Context): List<String> =
+        ThemeCatalog.all.flatMap { t -> listOfNotNull(t.name, ForgeColorProfile.resolve(t.id).settingsLabelRes?.let(context::getString)) } +
+            themes.map { it.first.name }
+
+    private fun JSONObject.issues(): List<JSONObject> =
+        optJSONArray("issues")?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) } } ?: emptyList()
+
+    /** A check's issues in words and, when it passed, the canonical file and the theme it draws. */
+    private fun outcome(context: Context, answer: JSONObject, quietUnknownKeys: Boolean): ThemeCheck {
+        val json = answer.opt("json") as? String
+        val obj = json?.let { runCatching { JSONObject(it) }.getOrNull() }
+        val all = answer.issues()
+        val shown = all.filter { !(quietUnknownKeys && it.optString("code") == "unknownKey") }
+        var errors = shown.filter { it.optString("severity") == "error" }.map { ThemeIssueWords.text(context, it, obj) }
+        var warnings = shown.filter { it.optString("severity") == "warning" }.map { ThemeIssueWords.text(context, it, obj) }
+        // JSON without the theme's colours and fonts is some other file, not a theme with parts missing.
+        val missingTop = all.filter { it.optString("code") == "missingKey" }.map { it.optString("path") }.toSet()
+        if (json == null && missingTop.containsAll(listOf("colors", "fonts"))) {
+            errors = listOf(context.getString(R.string.tl_iw_not_a_theme))
+            warnings = emptyList()
+        }
+        if (json == null) return ThemeCheck(null, null, errors.ifEmpty { listOf(context.getString(R.string.tl_iw_not_a_theme)) }, warnings)
+        val theme = ThemeFileCodec.decode(json)
+            ?: return ThemeCheck(null, null, errors + context.getString(R.string.tl_iw_not_a_theme), warnings)
+        return ThemeCheck(json, theme, errors, warnings)
+    }
+
+    /** Stores a checked theme and registers it. Null when it was stored, else what went wrong in words. */
+    fun store(context: Context, checked: ThemeCheck): String? {
+        val json = checked.json
+        val theme = checked.theme
+        if (!checked.canStore || json == null || theme == null) return context.getString(R.string.tl_not_saved)
+        val file = fileOf(theme.id) ?: return context.getString(R.string.tl_no_folder)
+        val written = runCatching {
+            val tmp = File(file.parentFile, "${theme.id}.json.tmp")
+            tmp.writeText(json)
+            if (!tmp.renameTo(file)) error("rename")
+        }.isSuccess
+        if (!written) return context.getString(R.string.tl_not_saved)
+        ThemeRegistry.register(theme)
+        reload()
+        return null
+    }
+
+    /** Renames an own theme; its id stays. Null when it was renamed (or the name was empty), else what went wrong. */
+    fun rename(context: Context, id: String, name: String): String? {
+        val trimmed = name.trim()
+        val own = themes.firstOrNull { it.first.id == id } ?: return null
+        if (trimmed.isEmpty()) return null
+        val obj = runCatching { JSONObject(own.second) }.getOrNull() ?: return null
+        obj.put("name", trimmed)
+        val checked = check(context, obj)
+        if (!checked.canStore) return checked.errors.firstOrNull() ?: context.getString(R.string.tl_not_saved)
+        return store(context, checked)
+    }
+
+    /** The file object of a copy of [theme] under a fresh id and name, not yet stored (the editor stores it on save). */
+    fun duplicate(context: Context, theme: Theme): JSONObject {
+        val obj = fileObject(theme)
+        val label = ForgeColorProfile.resolve(theme.id).takeIf { it.theme.id == theme.id }?.settingsLabelRes?.let(context::getString) ?: theme.name
+        val name = context.getString(R.string.tl_copy_name, label).take(NAME_MAX)
+        return obj.put("name", name).put("id", newId(name)).put("order", 100 + themes.size)
+    }
+
+    /** Deletes an own theme's file. The chosen theme gives way to Colorful first, so the app never draws one that is gone. */
+    fun delete(context: Context, id: String) {
+        if (!isOwn(id)) return
+        val file = fileOf(id) ?: return
+        if (ForgeColorProfile.selectedId == id) select(context, ThemeCatalog.FALLBACK_ID)
+        file.delete()
+        ThemeRegistry.unregister(id)
+        reload()
+    }
+
+    // MARK: Stand-ins for core helpers the bridge does not offer yet
+
+    private fun folded(s: String): String =
+        java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFKD).replace(Regex("\\p{Mn}+"), "").lowercase()
+
+    /** A fresh id for a theme called [name] (StrandCore `ThemeDocument.newID`). */
+    fun newId(name: String): String {
+        val taken = takenIds()
+        val slug = StringBuilder()
+        for (ch in folded(name)) {
+            if (ch in 'a'..'z' || ch in '0'..'9') slug.append(ch)
+            else if (slug.isNotEmpty() && slug.last() != '-') slug.append('-')
+        }
+        var s = slug.toString().trimEnd('-')
+        if (s.isNotEmpty() && s.first() !in 'a'..'z') s = "theme-$s"
+        if (s.length < 2) s = if (s.isEmpty()) "theme" else "theme-$s"
+        fun trimmed(base: String, suffix: String) = base.take(ID_MAX - suffix.length).trimEnd('-') + suffix
+        val base = trimmed(s, "")
+        if (base !in taken) return base
+        var n = 2
+        while (n <= taken.size + 2) {
+            val candidate = trimmed(base, "-$n")
+            if (candidate !in taken) return candidate
+            n++
+        }
+        return trimmed(base, "-$n")
+    }
+
+    /** [name], or with the next free number after it when a theme here is already called that (`uniqueName`). */
+    fun uniqueName(name: String, taken: List<String>): String {
+        fun key(s: String) = folded(s.trim())
+        val used = taken.map(::key).toSet()
+        val base = name.trim()
+        if (key(base) !in used) return base
+        var n = 2
+        while (true) {
+            val suffix = " $n"
+            val room = maxOf(NAME_MAX - suffix.length, 1)
+            val candidate = base.take(room).trim() + suffix
+            if (key(candidate) !in used) return candidate
+            n++
+        }
+    }
+
+    /** The file name a theme is exported as (iOS `ThemeFileDocument.filename`): its name, cleaned, and `.json`. */
+    fun exportFileName(context: Context, name: String): String {
+        var base = name.filterNot { it in "/\\:?%*|\"<>" || it.isISOControl() || it == '\n' }.trim()
+        while (base.startsWith(".")) base = base.drop(1)
+        base = base.take(60).trim()
+        if (base.lowercase().endsWith(".json")) base = base.dropLast(5)
+        if (base.isEmpty()) base = context.getString(R.string.tl_my_theme)
+        return "$base.json"
+    }
+}
+
+/**
+ * A theme check's issue in plain words (iOS `ThemeIssueWords`): which part of the theme it is about, by the name the
+ * editor gives that part, and what it means for the wearer. The codes are the core's (`ThemeIssue.code`).
+ */
+internal object ThemeIssueWords {
+    fun text(context: Context, issue: JSONObject, obj: JSONObject?): String {
+        val path = normalisedPath(issue.optString("path"))
+        val part = partName(context, path)
+        val args = issue.optJSONArray("args")?.let { a -> (0 until a.length()).map { a.optString(it) } } ?: emptyList()
+        val first = args.firstOrNull().orEmpty()
+        val error = issue.optString("severity") == "error"
+        return when (val code = issue.optString("code")) {
+            "notJSON", "tooDeep" -> context.getString(R.string.tl_iw_not_readable)
+            "tooLarge" -> context.getString(R.string.tl_too_large)
+            "wrongSchema" -> context.getString(R.string.tl_iw_wrong_schema)
+            "missingKey" -> context.getString(R.string.tl_iw_missing, part)
+            "badHex" -> context.getString(R.string.tl_iw_bad_hex, part)
+            "badId" -> context.getString(R.string.tl_iw_bad_id)
+            "reservedId" -> context.getString(R.string.tl_iw_reserved_id)
+            "nameEmpty" -> context.getString(R.string.tl_iw_name_empty)
+            "nameTooLong" -> context.getString(R.string.tl_iw_name_long)
+            "familyName" -> context.getString(R.string.tl_iw_family_name)
+            "accentPair" -> context.getString(R.string.tl_iw_accent_pair)
+            "outOfRange" -> context.getString(R.string.tl_iw_out_of_range, part)
+            "unknownKey" -> context.getString(R.string.tl_iw_unknown_key)
+            "duplicateKey" -> context.getString(R.string.tl_iw_duplicate_key)
+            "unknownFont" -> {
+                val family = first.ifEmpty { value(path, obj) as? String ?: "" }
+                if (family.isEmpty()) context.getString(R.string.tl_iw_unknown_font_any)
+                else context.getString(R.string.tl_iw_unknown_font, family)
+            }
+            "lowContrast" -> when (args.getOrNull(1).orEmpty()) {
+                "canvas" -> context.getString(R.string.tl_iw_hard_background, part)
+                "surface", "surfaceTop", "surfaceBottom", "inset", "surfaceUnderGlass" -> context.getString(R.string.tl_iw_hard_cards, part)
+                "accent" -> context.getString(R.string.tl_iw_hard_accent, part)
+                else -> context.getString(R.string.tl_iw_hard, part)
+            }
+            "scriptFallbackUncovered", "scriptUncovered" -> context.getString(R.string.tl_iw_script, first)
+            else -> if (code == "wrongType" && path.isEmpty()) context.getString(R.string.tl_iw_not_a_theme)
+                    else if (error) context.getString(R.string.tl_iw_unreadable_part, part)
+                    else context.getString(R.string.tl_iw_check_part, part)
+        }
+    }
+
+    /** The part of the theme a path points into, by the names the editor uses. */
+    fun partName(context: Context, path: String): String {
+        val keys = path.split('.').filter { it.isNotEmpty() && it != "light" && it != "dark" }
+        val last = keys.lastOrNull().orEmpty()
+        val res = when (keys.firstOrNull().orEmpty()) {
+            "name", "id" -> R.string.tl_pn_name
+            "scheme" -> R.string.tl_pn_light_dark
+            "fonts", "scriptFallbacks" -> R.string.tl_pn_font
+            "radii" -> R.string.tl_pn_corners
+            "spacing" -> R.string.tl_pn_margin
+            "pageGlow" -> R.string.tl_pn_glow
+            "sectionLabel" -> R.string.tl_pn_section_labels
+            "card" -> R.string.tl_pn_card_edge
+            "ring" -> R.string.tl_pn_rings
+            "scene" -> R.string.tl_pn_sky
+            "typography" -> R.string.tl_pn_text_sizes
+            "tabBar" -> R.string.tl_pn_tab_bar
+            "washes" -> R.string.tl_pn_page_colours
+            "controls" -> R.string.tl_pn_controls
+            "chrome" -> R.string.tl_pn_chrome
+            "palette" -> when {
+                keys.getOrNull(1) == "areas" -> R.string.tl_pn_areas
+                keys.getOrNull(1) == "status" -> R.string.tl_pn_warning
+                keys.getOrNull(1) == "chartRange" || last.startsWith("metric") -> R.string.tl_pn_chart
+                else -> null
+            }
+            else -> null
+        } ?: when {
+            last.startsWith("charge") -> R.string.tl_charge
+            last.startsWith("effort") || last == "ringEffort" -> R.string.tl_effort
+            last.startsWith("rest") || last == "ringRest" -> R.string.tl_rest
+            last == "canvas" -> R.string.tl_pn_background
+            last in setOf("surface", "surfaceTop", "surfaceBottom", "inset") -> R.string.tl_pn_card
+            last in setOf("border", "borderHighlight", "divider") -> R.string.tl_pn_card_edge
+            last in setOf("accent", "onAccent", "onAccentFixed") -> R.string.tl_pn_accent
+            last == "primaryText" -> R.string.tl_pn_main_text
+            last == "secondaryText" -> R.string.tl_pn_second_text
+            last == "tertiaryText" -> R.string.tl_pn_quiet_text
+            else -> R.string.tl_pn_part
+        }
+        return context.getString(res)
+    }
+
+    /** A path as dots between keys, without list positions (`scene.sky[2].hour` is `scene.sky.hour`). */
+    fun normalisedPath(raw: String): String =
+        raw.split('[', ']', '.').filter { it.isNotEmpty() && it.toIntOrNull() == null }.joinToString(".")
+
+    private fun value(path: String, obj: JSONObject?): Any? {
+        var current: Any? = obj
+        for (key in path.split('.')) current = (current as? JSONObject)?.opt(key)
+        return current
+    }
+}

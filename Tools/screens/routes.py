@@ -138,7 +138,7 @@ def ios_routes(text: str | None = None, settings_pages: list[str] | None = None,
             dest = f"QuickAction.{quick.group(1)}"
         elif "_showMorningJournal" in body:
             dest = "JournalMorningSheet"
-        elif "_showAllFeatures" in body:
+        elif "_demoOpensProfileSheet" in body:
             dest = "ForgeYouView"
         else:
             dest = " ".join(body.split())[:60]
