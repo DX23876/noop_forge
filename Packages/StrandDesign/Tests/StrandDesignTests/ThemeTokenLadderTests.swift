@@ -6,6 +6,8 @@ import SwiftUI
 /// before themes, a theme file may leave the ladder out, and literal text styles map to roles by one rule.
 final class ThemeTokenLadderTests: XCTestCase {
     private typealias Profile = NoopVisualStyle.ForgeColorProfile
+    /// The five themes from before the theme engine.
+    private static let older: Set<String> = ["colorful"]
 
     /// The corners the screens drew before themes, written out so a change of the generated defaults fails here.
     private static let ladderBeforeThemes: [String: Double] = ["xs": 4, "s": 6, "m": 8, "l": 16, "tile": 18, "sheet": 20,
@@ -13,8 +15,8 @@ final class ThemeTokenLadderTests: XCTestCase {
 
     func testEveryBundledThemeKeepsTheLadderDefaults() {
         // Lumen sets its own corners (a board tile at its 22 point card, the hero card 24, a sheet and the largest
-        // stage 26, as the reference reads); every other bundled theme draws the numbers the screens drew before themes.
-        for theme in ThemeStore.all where theme.id != Profile.lumen.rawValue {
+        // stage 26, as the reference reads), and so do the later themes; Colorful draws the numbers the screens drew before themes.
+        for theme in ThemeStore.all where Self.older.contains(theme.id) {
             let r = theme.radii
             let ladder = ["xs": r.xs, "s": r.s, "m": r.m, "l": r.l, "tile": r.tile, "sheet": r.sheet, "xl": r.xl,
                           "feature": r.feature, "xxl": r.xxl]
@@ -29,7 +31,7 @@ final class ThemeTokenLadderTests: XCTestCase {
 
     func testTheOlderThemesKeepEachPagesSpacing() {
         // Today 22, a pushed page 16, the card stacks 14 and 16: the numbers each page drew before themes.
-        for theme in ThemeStore.all where theme.id != Profile.lumen.rawValue {
+        for theme in ThemeStore.all where Self.older.contains(theme.id) {
             let s = theme.spacing
             XCTAssertEqual([s.gutter, s.gutterToday, s.gutterDetail, s.cardGapTab, s.cardGapDetail], [16, 22, 16, 14, 16],
                            theme.id)

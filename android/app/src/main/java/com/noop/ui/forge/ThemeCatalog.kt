@@ -7,9 +7,11 @@ object ThemeCatalog {
     const val FALLBACK_ID = "colorful"
 
     /** The font families the themes name (`ThemeFonts` on iOS); the system ones stand for the platform faces. */
+    const val FAMILY_BIG_SHOULDERS_DISPLAY = "Big Shoulders Display"
     const val FAMILY_INSTRUMENT_SANS = "Instrument Sans"
     const val FAMILY_INSTRUMENT_SERIF = "Instrument Serif"
     const val FAMILY_ONEST = "Onest"
+    const val FAMILY_OSWALD = "Oswald"
     const val FAMILY_OUTFIT = "Outfit"
     const val FAMILY_SYSTEM = "system"
     const val FAMILY_SYSTEM_ROUNDED = "system-rounded"
@@ -54,6 +56,7 @@ object ThemeCatalog {
         tileEdge = ForgeColor(0xFF000000, 0xFF000000),
         ringHighlight = ForgeColor(0xFFFFFFFF, 0xFFFFFFFF),
         onAccentFixed = ForgeColor(0xFFFFFFFF, 0xFFFFFFFF),
+        tabToday = ForgeColor(0xFF007AFF, 0xFF0A84FF),
         tabSleep = ForgeColor(0xFF5856D6, 0xFF7D7AFF),
         tabHealth = ForgeColor(0xFF13896B, 0xFF3DDC97),
         tabOther = ForgeColor(0xFF0071A4, 0xFF64D2FF),
@@ -108,201 +111,6 @@ object ThemeCatalog {
             daySky = true,
         ),
         tabBar = ThemeTabBar(fillOpacity = null, strokeOpacity = null, contentFade = 0f, tint = ThemeTabTint.AREAS),
-        dataColorsAreDefault = true,
-    )
-
-    val stone = Theme(
-        id = "stone", name = "Stone", scheme = ThemeScheme.SYSTEM,
-        colors = ThemeColors(
-            canvas = ForgeColor(0xFFF4EFE8, 0xFF0A0D12),
-            surface = ForgeColor(0xFFFFFDFA, 0xFF161A20),
-            surfaceTop = ForgeColor(0xFFFFFDFA, 0xFF191E25),
-            surfaceBottom = ForgeColor(0xFFFBF7F1, 0xFF13171D),
-            inset = ForgeColor(0xFFF2ECE3, 0xFF1E232B),
-            border = ForgeColor(0xFFB9AE9F, 0xFF454D59),
-            borderHighlight = ForgeColor(0xFFFFFFFF, 0xFF454D58),
-            divider = ForgeColor(0xFFB9AE9F, 0xFF454D59),
-            accent = ForgeColor(0xFF9A3E1C, 0xFFE8B64A),
-            onAccent = ForgeColor(0xFFFFFFFF, 0xFF2A1D00),
-            primaryText = ForgeColor(0xFF000000, 0xFFFFFFFF),
-            secondaryText = ForgeColor(0xD83C3C43, 0xB8EBEBF5),
-            tertiaryText = ForgeColor(0xC43C3C43, 0x94EBEBF5),
-            charge = ForgeColor(0xFF13896B, 0xFF3DDC97),
-            effort = ForgeColor(0xFFD45F28, 0xFFFF8A3D),
-            rest = ForgeColor(0xFF5B4DBF, 0xFFA996FF),
-            chargeInk = ForgeColor(0xFF0E5C4A, 0xFF7FE3B4),
-            effortInk = ForgeColor(0xFF8C3911, 0xFFFFB07A),
-            restInk = ForgeColor(0xFF3F3398, 0xFFC2B5FB),
-        ),
-        fonts = ThemeFontSet(
-            figure = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.LIGHT),
-            title = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.BOLD),
-            section = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.BOLD),
-            headline = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD),
-            body = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR),
-            label = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD),
-            caption = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR),
-            editorial = ThemeFontRole(FAMILY_SYSTEM_SERIF, ThemeFontWeight.REGULAR),
-        ),
-        radii = ThemeRadii(card = 14f, inner = 10f, control = 10f, button = 12f, panel = 14f, xs = 4f, s = 6f, m = 8f, l = 16f, tile = 18f, sheet = 20f, xl = 22f, feature = 24f, xxl = 28f),
-        spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f, gutterToday = 22f, gutterDetail = 16f, cardGapTab = 14f, cardGapDetail = 16f),
-        card = ThemeCardStyle(borderWidth = 0f, borderOpacity = 0f, shadow = true, topHighlight = true, glass = null),
-        ring = ThemeRingStyle(trackOpacity = null, cap = ThemeRingCap.ROUND, thickness = 1f),
-        washes = ThemeWashes(
-            today = ForgeColor(0xFFC9D6E8, 0xFF22314A),
-            training = ForgeColor(0xFFF0D2BC, 0xFF3A2418),
-            sleep = ForgeColor(0xFFDCD4F0, 0xFF241F44),
-            health = ForgeColor(0xFFCFE2E0, 0xFF173040),
-            nutrition = ForgeColor(0xFFEBD3C8, 0xFF3A2219),
-            energy = ForgeColor(0xFFCFE2E0, 0xFF173040),
-        ),
-        dataColorsAreDefault = true,
-    )
-
-    val slate = Theme(
-        id = "slate", name = "Slate", scheme = ThemeScheme.SYSTEM,
-        colors = ThemeColors(
-            canvas = ForgeColor(0xFFEEF1F5, 0xFF0B0F14),
-            surface = ForgeColor(0xFFFFFFFF, 0xFF161B22),
-            surfaceTop = ForgeColor(0xFFFFFFFF, 0xFF191F27),
-            surfaceBottom = ForgeColor(0xFFF9FAFC, 0xFF13181E),
-            inset = ForgeColor(0xFFE4E8EE, 0xFF202730),
-            border = ForgeColor(0xFFA3ADBB, 0xFF4D5764),
-            borderHighlight = ForgeColor(0xFFFFFFFF, 0xFF4D5764),
-            divider = ForgeColor(0xFFA3ADBB, 0xFF4D5764),
-            accent = ForgeColor(0xFF3F5F85, 0xFF8FB3DC),
-            onAccent = ForgeColor(0xFFFFFFFF, 0xFF0B1B2B),
-            primaryText = ForgeColor(0xFF000000, 0xFFFFFFFF),
-            secondaryText = ForgeColor(0xD83C3C43, 0xB8EBEBF5),
-            tertiaryText = ForgeColor(0xC43C3C43, 0x94EBEBF5),
-            charge = ForgeColor(0xFF13896B, 0xFF3DDC97),
-            effort = ForgeColor(0xFFD45F28, 0xFFFF8A3D),
-            rest = ForgeColor(0xFF5B4DBF, 0xFFA996FF),
-            chargeInk = ForgeColor(0xFF0E5C4A, 0xFF7FE3B4),
-            effortInk = ForgeColor(0xFF8C3911, 0xFFFFB07A),
-            restInk = ForgeColor(0xFF3F3398, 0xFFC2B5FB),
-        ),
-        fonts = ThemeFontSet(
-            figure = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.LIGHT),
-            title = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.BOLD),
-            section = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.BOLD),
-            headline = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD),
-            body = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR),
-            label = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD),
-            caption = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR),
-            editorial = ThemeFontRole(FAMILY_SYSTEM_SERIF, ThemeFontWeight.REGULAR),
-        ),
-        radii = ThemeRadii(card = 14f, inner = 10f, control = 10f, button = 12f, panel = 14f, xs = 4f, s = 6f, m = 8f, l = 16f, tile = 18f, sheet = 20f, xl = 22f, feature = 24f, xxl = 28f),
-        spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f, gutterToday = 22f, gutterDetail = 16f, cardGapTab = 14f, cardGapDetail = 16f),
-        card = ThemeCardStyle(borderWidth = 0f, borderOpacity = 0f, shadow = true, topHighlight = true, glass = null),
-        ring = ThemeRingStyle(trackOpacity = null, cap = ThemeRingCap.ROUND, thickness = 1f),
-        washes = ThemeWashes(
-            today = ForgeColor(0xFFD3DBE6, 0xFF1E2835),
-            training = ForgeColor(0xFFD6DEE4, 0xFF1F2A32),
-            sleep = ForgeColor(0xFFD8D9E8, 0xFF20233A),
-            health = ForgeColor(0xFFD4E0E3, 0xFF1C2C33),
-            nutrition = ForgeColor(0xFFE3D8D4, 0xFF2E2422),
-            energy = ForgeColor(0xFFD4E0E3, 0xFF1C2C33),
-        ),
-        dataColorsAreDefault = true,
-    )
-
-    val sage = Theme(
-        id = "sage", name = "Sage", scheme = ThemeScheme.SYSTEM,
-        colors = ThemeColors(
-            canvas = ForgeColor(0xFFEFF2EC, 0xFF0B100D),
-            surface = ForgeColor(0xFFFFFFFF, 0xFF151B17),
-            surfaceTop = ForgeColor(0xFFFFFFFF, 0xFF181F1A),
-            surfaceBottom = ForgeColor(0xFFF9FBF8, 0xFF121714),
-            inset = ForgeColor(0xFFE4E9E0, 0xFF1F2721),
-            border = ForgeColor(0xFFA0AB99, 0xFF4E5A52),
-            borderHighlight = ForgeColor(0xFFFFFFFF, 0xFF4E5A52),
-            divider = ForgeColor(0xFFA0AB99, 0xFF4E5A52),
-            accent = ForgeColor(0xFF4A6B52, 0xFF9CC7A8),
-            onAccent = ForgeColor(0xFFFFFFFF, 0xFF0D2214),
-            primaryText = ForgeColor(0xFF000000, 0xFFFFFFFF),
-            secondaryText = ForgeColor(0xD83C3C43, 0xB8EBEBF5),
-            tertiaryText = ForgeColor(0xC43C3C43, 0x94EBEBF5),
-            charge = ForgeColor(0xFF13896B, 0xFF3DDC97),
-            effort = ForgeColor(0xFFD45F28, 0xFFFF8A3D),
-            rest = ForgeColor(0xFF5B4DBF, 0xFFA996FF),
-            chargeInk = ForgeColor(0xFF0E5C4A, 0xFF7FE3B4),
-            effortInk = ForgeColor(0xFF8C3911, 0xFFFFB07A),
-            restInk = ForgeColor(0xFF3F3398, 0xFFC2B5FB),
-        ),
-        fonts = ThemeFontSet(
-            figure = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.LIGHT),
-            title = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.BOLD),
-            section = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.BOLD),
-            headline = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD),
-            body = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR),
-            label = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD),
-            caption = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR),
-            editorial = ThemeFontRole(FAMILY_SYSTEM_SERIF, ThemeFontWeight.REGULAR),
-        ),
-        radii = ThemeRadii(card = 14f, inner = 10f, control = 10f, button = 12f, panel = 14f, xs = 4f, s = 6f, m = 8f, l = 16f, tile = 18f, sheet = 20f, xl = 22f, feature = 24f, xxl = 28f),
-        spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f, gutterToday = 22f, gutterDetail = 16f, cardGapTab = 14f, cardGapDetail = 16f),
-        card = ThemeCardStyle(borderWidth = 0f, borderOpacity = 0f, shadow = true, topHighlight = true, glass = null),
-        ring = ThemeRingStyle(trackOpacity = null, cap = ThemeRingCap.ROUND, thickness = 1f),
-        washes = ThemeWashes(
-            today = ForgeColor(0xFFD6E0D2, 0xFF1F2C25),
-            training = ForgeColor(0xFFDCE3CE, 0xFF262D1E),
-            sleep = ForgeColor(0xFFD6DDD8, 0xFF20292A),
-            health = ForgeColor(0xFFCFE0D4, 0xFF1A2E25),
-            nutrition = ForgeColor(0xFFE2DCCF, 0xFF2C2820),
-            energy = ForgeColor(0xFFCFE0D4, 0xFF1A2E25),
-        ),
-        dataColorsAreDefault = true,
-    )
-
-    val ember = Theme(
-        id = "ember", name = "Ember", scheme = ThemeScheme.LIGHT,
-        colors = ThemeColors(
-            canvas = ForgeColor(0xFFF1E6D3, 0xFF120E0A),
-            surface = ForgeColor(0xFFFBF4E8, 0xFF1D1712),
-            surfaceTop = ForgeColor(0xFFFBF4E8, 0xFF211A14),
-            surfaceBottom = ForgeColor(0xFFF6EDDD, 0xFF19140F),
-            inset = ForgeColor(0xFFF1E4CF, 0xFF2A2119),
-            border = ForgeColor(0xFFA8957C, 0xFF5A4A3A),
-            borderHighlight = ForgeColor(0xFFFFFFFF, 0xFF5A4A3A),
-            divider = ForgeColor(0xFFA8957C, 0xFF5A4A3A),
-            accent = ForgeColor(0xFFB8501A, 0xFFF0924A),
-            onAccent = ForgeColor(0xFFFFFFFF, 0xFF2A1405),
-            primaryText = ForgeColor(0xFF000000, 0xFFFFFFFF),
-            secondaryText = ForgeColor(0xD83C3C43, 0xB8EBEBF5),
-            tertiaryText = ForgeColor(0xC43C3C43, 0x94EBEBF5),
-            charge = ForgeColor(0xFF13896B, 0xFF3DDC97),
-            effort = ForgeColor(0xFFD45F28, 0xFFFF8A3D),
-            rest = ForgeColor(0xFF5B4DBF, 0xFFA996FF),
-            chargeInk = ForgeColor(0xFF0E5C4A, 0xFF7FE3B4),
-            effortInk = ForgeColor(0xFF8C3911, 0xFFFFB07A),
-            restInk = ForgeColor(0xFF3F3398, 0xFFC2B5FB),
-        ),
-        fonts = ThemeFontSet(
-            figure = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.LIGHT),
-            title = ThemeFontRole(FAMILY_SYSTEM_ROUNDED, ThemeFontWeight.BOLD),
-            section = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.BOLD),
-            headline = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD),
-            body = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR),
-            label = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.SEMIBOLD),
-            caption = ThemeFontRole(FAMILY_SYSTEM, ThemeFontWeight.REGULAR),
-            editorial = ThemeFontRole(FAMILY_SYSTEM_SERIF, ThemeFontWeight.REGULAR),
-        ),
-        radii = ThemeRadii(card = 14f, inner = 10f, control = 10f, button = 12f, panel = 14f, xs = 4f, s = 6f, m = 8f, l = 16f, tile = 18f, sheet = 20f, xl = 22f, feature = 24f, xxl = 28f),
-        spacing = ThemeSpacing(gutter = 16f, cardPadding = 16f, cardGap = 12f, gutterToday = 22f, gutterDetail = 16f, cardGapTab = 14f, cardGapDetail = 16f),
-        card = ThemeCardStyle(borderWidth = 0f, borderOpacity = 0f, shadow = true, topHighlight = true, glass = null),
-        ring = ThemeRingStyle(trackOpacity = null, cap = ThemeRingCap.ROUND, thickness = 1f),
-        washes = ThemeWashes(
-            today = ForgeColor(0xFFEBD2B0, 0xFF3D2410),
-            training = ForgeColor(0xFFE9D3B8, 0xFF33200F),
-            sleep = ForgeColor(0xFFE2D2C4, 0xFF2E1F1A),
-            health = ForgeColor(0xFFE6D8B8, 0xFF30270F),
-            nutrition = ForgeColor(0xFFF0D2BC, 0xFF3F2013),
-            energy = ForgeColor(0xFFE6D8B8, 0xFF30270F),
-        ),
-        scene = ThemeScene(
-            atmosphere = true,
-        ),
         dataColorsAreDefault = true,
     )
 
@@ -391,17 +199,116 @@ object ThemeCatalog {
             status = ThemeStatusColors(warning = ForgeColor(0xFFF2B45C, 0xFFF2B45C), alert = ForgeColor(0xFFE07A88, 0xFFE07A88)),
             chartRange = ForgeColor(0xFF4FB3EA, 0xFF4FB3EA),
         ),
-        controls = ThemeControls(buttons = ThemeButtonFill.FILLED_PILL, icons = ThemeIconStyle.PLAIN),
+        controls = ThemeControls(buttons = ThemeButtonFill.FILLED_PILL, icons = ThemeIconStyle.PLAIN, lines = ThemeLineColor.PAGE, cards = ThemeCardTint.SURFACE),
         sectionLabel = ThemeSectionLabel(uppercase = true, tracking = 1.4f, style = "caption", role = "label", tone = "tertiary"),
         pageGlow = ThemePageGlow(color = ForgeColor(0xFF0F6E96, 0xFF0F6E96), height = 0.55f, opacity = 0.42f, tabs = ThemePageGlowTabs(sleep = ForgeColor(0xFF2F4AA8, 0xFF2F4AA8))),
         tabBar = ThemeTabBar(fillOpacity = 0.94f, strokeOpacity = 0.08f, contentFade = 56f, tint = ThemeTabTint.ACCENT),
         scriptFallbacks = mapOf("cyrillic" to FAMILY_ONEST),
-        typography = ThemeTypography(headerTitleScale = 1.35f, unitScale = 0.5f, unitWeight = "light", unitTone = "secondary", figureWeightStep = 0),
+        typography = ThemeTypography(headerTitleScale = 1.35f, unitScale = 0.5f, unitWeight = "light", unitTone = "secondary", figureWeightStep = 0, figureScale = 1f),
         widgetSet = "lumen",
         dataColorsAreDefault = false,
     )
 
-    val all: List<Theme> = listOf(colorful, stone, slate, sage, ember, lumen)
+    val anvil = Theme(
+        id = "anvil", name = "Anvil", scheme = ThemeScheme.SYSTEM,
+        colors = ThemeColors(
+            canvas = ForgeColor(0xFFDFE7F0, 0xFF0C1424),
+            surface = ForgeColor(0xFFFBFCFE, 0xFF1B2942),
+            surfaceTop = ForgeColor(0xFFFFFFFF, 0xFF21314E),
+            surfaceBottom = ForgeColor(0xFFF6F9FC, 0xFF17233A),
+            inset = ForgeColor(0xFFE9EFF6, 0xFF121C30),
+            border = ForgeColor(0xFF8FA3BD, 0xFF4B6289),
+            borderHighlight = ForgeColor(0xFFFFFFFF, 0xFF6F8AB8),
+            divider = ForgeColor(0xFFB4C3D5, 0xFF33466A),
+            accent = ForgeColor(0xFFC23A0C, 0xFFFF7A3D),
+            onAccent = ForgeColor(0xFFFFFFFF, 0xFF160700),
+            primaryText = ForgeColor(0xFF0E1828, 0xFFF4F7FC),
+            secondaryText = ForgeColor(0xCC0E1828, 0xCCF4F7FC),
+            tertiaryText = ForgeColor(0xB80E1828, 0xADF4F7FC),
+            charge = ForgeColor(0xFFC87400, 0xFFFFC53D),
+            effort = ForgeColor(0xFFD92B57, 0xFFFF5A80),
+            rest = ForgeColor(0xFF2F74D0, 0xFF6FB7FF),
+            chargeInk = ForgeColor(0xFF0E5C4A, 0xFF7FE3B4),
+            effortInk = ForgeColor(0xFFB01F49, 0xFFFF9DB5),
+            restInk = ForgeColor(0xFF1F5FB5, 0xFFA9D3FF),
+        ),
+        fonts = ThemeFontSet(
+            figure = ThemeFontRole(FAMILY_BIG_SHOULDERS_DISPLAY, ThemeFontWeight.BOLD),
+            title = ThemeFontRole(FAMILY_BIG_SHOULDERS_DISPLAY, ThemeFontWeight.HEAVY),
+            section = ThemeFontRole(FAMILY_BIG_SHOULDERS_DISPLAY, ThemeFontWeight.BOLD),
+            headline = ThemeFontRole(FAMILY_ONEST, ThemeFontWeight.SEMIBOLD),
+            body = ThemeFontRole(FAMILY_ONEST, ThemeFontWeight.REGULAR),
+            label = ThemeFontRole(FAMILY_ONEST, ThemeFontWeight.MEDIUM),
+            caption = ThemeFontRole(FAMILY_ONEST, ThemeFontWeight.REGULAR),
+            editorial = ThemeFontRole(FAMILY_ONEST, ThemeFontWeight.REGULAR),
+        ),
+        radii = ThemeRadii(card = 8f, inner = 5f, control = 6f, button = 8f, panel = 10f, xs = 3f, s = 4f, m = 5f, l = 8f, tile = 8f, sheet = 14f, xl = 10f, feature = 10f, xxl = 12f),
+        spacing = ThemeSpacing(gutter = 20f, cardPadding = 16f, cardGap = 12f, gutterToday = 20f, gutterDetail = 20f, cardGapTab = 12f, cardGapDetail = 12f),
+        card = ThemeCardStyle(borderWidth = 1f, borderOpacity = 0.5f, shadow = false, topHighlight = false, glass = null),
+        ring = ThemeRingStyle(trackOpacity = null, cap = ThemeRingCap.BUTT, thickness = 1.35f),
+        washes = ThemeWashes(
+            today = ForgeColor(0xFFC9DAF2, 0xFF16305F),
+            training = ForgeColor(0xFFF6D3C6, 0xFF4A1B1C),
+            sleep = ForgeColor(0xFFC6DBF7, 0xFF14355F),
+            health = ForgeColor(0xFFF6D3DC, 0xFF451B33),
+            nutrition = ForgeColor(0xFFF5E2BC, 0xFF3F3118),
+            energy = ForgeColor(0xFFF5E2BC, 0xFF3F3118),
+        ),
+        scene = ThemeScene(
+            sky = listOf(
+                ThemeSkyKeyframe(0.0, ForgeColor(0xFFDFE7F0, 0xFF0C1424), ForgeColor(0xFFDFE7F0, 0xFF0C1424), ForgeColor(0xFFDFE7F0, 0xFF0C1424)),
+                ThemeSkyKeyframe(24.0, ForgeColor(0xFFDFE7F0, 0xFF0C1424), ForgeColor(0xFFDFE7F0, 0xFF0C1424), ForgeColor(0xFFDFE7F0, 0xFF0C1424)),
+            ),
+            settle = ForgeColor(0xFFDFE7F0, 0xFF0C1424),
+        ),
+        chrome = ThemeChrome(
+            cardHighlight = ForgeColor(0xFF8FA3BD, 0xFF6F8AB8),
+            tabBarBorder = ForgeColor(0xFF6F86A3, 0xFF6F8AB8),
+            tileGloss = ForgeColor(0x00FFFFFFL, 0x00FFFFFFL),
+            onAccentFixed = ForgeColor(0xFFFFFFFF, 0xFF160700),
+            tabToday = ForgeColor(0xFFC23A0C, 0xFFFF7A3D),
+            tabSleep = ForgeColor(0xFF2F74D0, 0xFF6FB7FF),
+            tabHealth = ForgeColor(0xFFB01F49, 0xFFFF7F9F),
+            tabOther = ForgeColor(0xFF1F5FB5, 0xFF6FB7FF),
+        ),
+        palette = ThemePalette(
+            chargeLine = ForgeColor(0xFFC87400, 0xFFFFC53D),
+            effortLine = ForgeColor(0xFFD92B57, 0xFFFF5A80),
+            restLine = ForgeColor(0xFF2F74D0, 0xFF6FB7FF),
+            ringEffort = ForgeColor(0xFFE0325F, 0xFFFF4F78),
+            ringRest = ForgeColor(0xFF2F7BE0, 0xFF5FB0FF),
+            chargeDepleted = ForgeColor(0xFFC4202B, 0xFFF0454C),
+            chargeLow = ForgeColor(0xFFDB431A, 0xFFFF6338),
+            chargeModerate = ForgeColor(0xFFD96600, 0xFFFF9A2E),
+            chargePrimed = ForgeColor(0xFFC47A00, 0xFFFFC53D),
+            chargePeak = ForgeColor(0xFFAD8300, 0xFFFFE27A),
+            metricCyan = ForgeColor(0xFF0F7F93, 0xFF5AD3E6),
+            metricPurple = ForgeColor(0xFF5A55C9, 0xFFA9A3FF),
+            metricAmber = ForgeColor(0xFFB87000, 0xFFFFC53D),
+            metricRose = ForgeColor(0xFFC22A55, 0xFFFF7F9F),
+            areas = ThemeAreas(
+                weight = ThemeAreaColor(accent = ForgeColor(0xFF1F5FB5, 0xFF6FB7FF), ink = ForgeColor(0xFF1F5FB5, 0xFFA9D3FF), on = ForgeColor(0xFFFFFFFF, 0xFF160700)),
+                training = ThemeAreaColor(accent = ForgeColor(0xFFC23A0C, 0xFFFF7A3D), ink = ForgeColor(0xFFB93408, 0xFFFFA47A), on = ForgeColor(0xFFFFFFFF, 0xFF160700)),
+                nutrition = ThemeAreaColor(accent = ForgeColor(0xFF8A5200, 0xFFFFC53D), ink = ForgeColor(0xFF8A5200, 0xFFFFD27A), on = ForgeColor(0xFFFFFFFF, 0xFF160700)),
+                stress = ThemeAreaColor(accent = ForgeColor(0xFF8A5200, 0xFFFFC53D), ink = ForgeColor(0xFF8A5200, 0xFFFFD27A), on = ForgeColor(0xFFFFFFFF, 0xFF160700)),
+                energy = ThemeAreaColor(accent = ForgeColor(0xFFC23A0C, 0xFFFF7A3D), ink = ForgeColor(0xFFB93408, 0xFFFFA47A), on = ForgeColor(0xFFFFFFFF, 0xFF160700)),
+                insights = ThemeAreaColor(accent = ForgeColor(0xFF1F5FB5, 0xFF6FB7FF), ink = ForgeColor(0xFF1F5FB5, 0xFFA9D3FF), on = ForgeColor(0xFFFFFFFF, 0xFF160700)),
+                cycle = ThemeAreaColor(accent = ForgeColor(0xFFB01F49, 0xFFFF7F9F), ink = ForgeColor(0xFFB01F49, 0xFFFF9DB5), on = ForgeColor(0xFFFFFFFF, 0xFF160700)),
+                health = ThemeAreaColor(accent = ForgeColor(0xFFB01F49, 0xFFFF7F9F), ink = ForgeColor(0xFFB01F49, 0xFFFF9DB5), on = ForgeColor(0xFFFFFFFF, 0xFF160700)),
+            ),
+            status = ThemeStatusColors(warning = ForgeColor(0xFF8A5200, 0xFFFFC53D), alert = ForgeColor(0xFFB3202B, 0xFFFF8A8F)),
+            chartRange = ForgeColor(0xFF6E9BD6, 0xFF3F6FB5),
+        ),
+        controls = ThemeControls(buttons = ThemeButtonFill.FILLED_PILL, icons = ThemeIconStyle.COLORED, lines = ThemeLineColor.MEASURE, cards = ThemeCardTint.SURFACE),
+        sectionLabel = ThemeSectionLabel(uppercase = false, tracking = 0f, style = "title2", role = "section", tone = "primary"),
+        pageGlow = ThemePageGlow(color = ForgeColor(0xFF6FA4F0, 0xFF2C68E8), height = 0.5f, opacity = 0.24f, tabs = ThemePageGlowTabs(training = ForgeColor(0xFFF2855E, 0xFFD9401A), health = ForgeColor(0xFFEE7F9C, 0xFFC22F5E), nutrition = ForgeColor(0xFFEDB94A, 0xFFC98A1A))),
+        tabBar = ThemeTabBar(fillOpacity = 0.94f, strokeOpacity = 0.45f, contentFade = 48f, tint = ThemeTabTint.AREAS),
+        scriptFallbacks = mapOf("cyrillic" to FAMILY_OSWALD),
+        typography = ThemeTypography(headerTitleScale = 1.6f, unitScale = 0.5f, unitWeight = "semibold", unitTone = "secondary", figureWeightStep = 0, figureScale = 1.18f),
+        dataColorsAreDefault = false,
+    )
+
+    val all: List<Theme> = listOf(colorful, lumen, anvil)
 
     fun byId(id: String?): Theme? = all.firstOrNull { it.id == id }
 }
@@ -418,6 +325,7 @@ object ThemeLimits {
     val contentFade: ClosedFloatingPointRange<Float> = 0f..160f
     val titleScale: ClosedFloatingPointRange<Float> = 1f..2f
     val unitScale: ClosedFloatingPointRange<Float> = 0.3f..1f
+    val figureScale: ClosedFloatingPointRange<Float> = 0.8f..1.4f
 }
 
 /**
@@ -440,6 +348,8 @@ object ThemeDefaults {
     const val SPACING_CARD_GAP_DETAIL = 16f
     val CONTROLS_BUTTONS = ThemeButtonFill.TINTED
     val CONTROLS_ICONS = ThemeIconStyle.TILE
+    val CONTROLS_LINES = ThemeLineColor.PAGE
+    val CONTROLS_CARDS = ThemeCardTint.SURFACE
     const val SECTION_UPPERCASE = false
     const val SECTION_TRACKING = 0f
     const val SECTION_STYLE = "title3"
@@ -454,6 +364,7 @@ object ThemeDefaults {
     val TYPOGRAPHY_UNIT_WEIGHT: String? = null
     val TYPOGRAPHY_UNIT_TONE: String? = null
     const val TYPOGRAPHY_FIGURE_WEIGHT_STEP = 1
+    const val TYPOGRAPHY_FIGURE_SCALE = 1f
     const val SCENE_DAY_SKY = false
     const val SCENE_ATMOSPHERE = false
 

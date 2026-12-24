@@ -129,7 +129,7 @@ enum ForgeColor {
     static func tabTint(_ tab: ForgeTab?) -> Color {
         guard ThemeStore.current.resolvedTabBar.tint == .areas else { return accent }
         switch tab {
-        case .today: return dyn(0x007AFF, 0x0A84FF)
+        case .today: return ThemeStore.current.resolvedChrome.tabToday.color
         // The page's own orange (calm-chrome round, 2026-12-14): the bar was green while the page spoke orange.
         case .training: return trainingAccent
         // The theme's chrome tokens (`ThemeChrome.tabSleep` ...), the same values as before themes by default.
@@ -138,6 +138,12 @@ enum ForgeColor {
         case .nutrition: return food
         case nil: return ThemeStore.current.resolvedChrome.tabOther.color
         }
+    }
+
+    /// The colour of a measure's trend line on a tile of `tab`: the page's one colour (owner, 2026-12-18), or the
+    /// measure's own under a theme that colours its lines (`ThemeLineColor.measure`).
+    static func line(_ key: String, on tab: ForgeTab) -> Color {
+        ThemeControls.active.lines == .measure ? ForgeMeasureWidget.tint(key) : tabTint(tab)
     }
 }
 
@@ -310,7 +316,7 @@ struct ForgeBackground: View {
     var body: some View {
         ZStack(alignment: .top) {
             ForgeColor.canvas
-            // A theme with an atmosphere (`ThemeScene.atmosphere`, Ember's sand) is not one flat tone: morning light
+            // A theme with an atmosphere (`ThemeScene.atmosphere`) is not one flat tone: morning light
             // from the top, a deeper sand toward the bottom.
             if NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme.drawsAtmosphere && !photo.isActive {
                 ForgeEmberAtmosphere()
@@ -393,9 +399,9 @@ struct ForgePageGlow: View {
     }
 }
 
-/// Depth for a theme with an atmosphere (`ThemeScene.atmosphere`, Ember): a soft warm glow at the top edge and a slow
+/// Depth for a theme with an atmosphere (`ThemeScene.atmosphere`): a soft warm glow at the top edge and a slow
 /// fade to a deeper sand at the bottom, in the theme's `atmosphereGlow` and `atmosphereFoot` (#FFC77A and #DBBD8F by
-/// default, the colours Ember always drew). It carries no information and stays quiet behind every card.
+/// default, warm sand). It carries no information and stays quiet behind every card.
 struct ForgeEmberAtmosphere: View {
     var body: some View {
         let scene = ThemeStore.current.resolvedScene
@@ -534,7 +540,8 @@ struct ForgeCardSurface: View {
             // profiles); a block laid inside a card keeps none.
             .overlay {
                 if style.borderWidth > 0 && tone == ForgeColor.card {
-                    shape.strokeBorder(Color.white.opacity(style.borderOpacity), lineWidth: style.borderWidth)
+                    shape.strokeBorder(ThemeStore.current.resolvedChrome.cardHighlight.color.opacity(style.borderOpacity),
+                                       lineWidth: style.borderWidth)
                 }
             }
     }
@@ -550,18 +557,19 @@ struct ForgeCardModifier: ViewModifier {
     /// A wash of this colour from the top edge, drawn in the card's own shape so it reaches every edge and follows
     /// the corners (the Today card's advice colour, owner 2026-11-28).
     var wash: Color? = nil
-    /// Whether card washes are drawn at all (off since the calm-chrome round).
-    static let drawsWash = false
     /// The redesign's glass when no Card transparency was ever chosen.
     static let defaultGlassPercent = CardAppearancePrefs.forgeDefaultPercent
     @AppStorage(CardAppearancePrefs.opacityKey) private var opacityPercent = ForgeCardModifier.defaultGlassPercent
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.forgeSurfaceOpacity) private var surfaceOpacity
+    @Environment(\.forgeTab) private var tab
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         let opacity = reduceTransparency ? 1 : surfaceOpacity ?? Double(opacityPercent) / 100
+        // The card's own colour, or its tab's, under a theme with tinted cards (`ThemeCardTint`).
+        let tint: Color? = ThemeCardTint.isDrawn ? wash ?? ForgeColor.tabTint(tab) : nil
         let light = colorScheme == .light
         let style = ThemeStore.current.card
         content
@@ -576,11 +584,13 @@ struct ForgeCardModifier: ViewModifier {
                         shape.fill(LinearGradient(colors: [.white.opacity(glass.top), .white.opacity(glass.bottom)],
                                                   startPoint: .top, endPoint: .bottom))
                     }
-                    // The wash is no longer drawn (calm-chrome round, owner 2026-12-14): a colour per card spread the
-                    // colour over the frame. Callers keep passing it so a later profile can bring it back in one place.
-                    if let wash, ForgeCardModifier.drawsWash {
-                        shape.fill(LinearGradient(colors: [wash.opacity(0.22), wash.opacity(0)],
-                                                  startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.6)))
+                    // Off in the calm themes (calm-chrome round, owner 2026-12-14); a theme with tinted cards
+                    // (`ThemeCardTint`) lays each card's colour over its surface, or its tab's, fainter.
+                    if let tint {
+                        let strength = ThemeCardTint.strength(dark: !light)
+                        let share = (wash == nil ? ThemeCardTint.pageShare : 1) * opacity
+                        shape.fill(LinearGradient(colors: [tint.opacity(strength.top * share), tint.opacity(strength.foot * share)],
+                                                  startPoint: .top, endPoint: .bottom))
                     }
                 }
                 // Depth: the card catches light from above, and rests on two shadows, a tight one that
@@ -596,7 +606,9 @@ struct ForgeCardModifier: ViewModifier {
                 // A theme's flat rim (none for the calm and colourful profiles).
                 .overlay {
                     if style.borderWidth > 0 {
-                        shape.strokeBorder(Color.white.opacity(style.borderOpacity), lineWidth: style.borderWidth)
+                        shape.strokeBorder((tint ?? ThemeStore.current.resolvedChrome.cardHighlight.color)
+                                               .opacity(style.borderOpacity),
+                                           lineWidth: style.borderWidth)
                     }
                 }
                 .modifier(ForgeCardShadow(drawn: light && style.shadow))

@@ -115,7 +115,7 @@ struct ForgeNutritionWidget: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .forgeCard(radius: ForgeRadius.card, padding: 16)
+            .forgeCard(radius: ForgeRadius.card, padding: 16, wash: StrandPalette.energyHighlight)
         }
         .buttonStyle(LiquidPressStyle())
     }

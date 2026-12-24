@@ -504,7 +504,7 @@ private fun FactRow(icon: ImageVector, tint: Color, title: String, detail: Strin
             Text(buildAnnotatedString {
                 append(value)
                 withStyle(SpanStyle(fontSize = Forge.type.caption.fontSize, color = colors.textSecondary)) { append(" $unit") }
-            }, style = Forge.type.bodyNumber.copy(fontSize = Forge.type.title2.fontSize), color = colors.text, maxLines = 1)
+            }, style = Forge.type.bodyNumber.copy(fontSize = Forge.type.title2.fontSize * forgeFigureScale), color = colors.text, maxLines = 1)
         }
     }
 }

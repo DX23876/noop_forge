@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "lumen",
   "name": "Lumen",
-  "order": 6,
+  "order": 2,
   "scheme": "dark",
   "colors": {
     "canvas": "#0A0C0B",

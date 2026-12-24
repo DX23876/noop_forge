@@ -69,7 +69,12 @@ public struct FrostedCardSurface: View {
     }
 
     public var body: some View {
-        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        let forge = NoopVisualStyle.skin == .forge
+        // The card's material comes from the theme, as `forgeCard` draws it: its corner where a caller kept the
+        // shipped 22 (`radii.xl`, 22 unless a theme says otherwise), its rim, its light edge and its shadow.
+        let material = forge ? ThemeStore.current.card : nil
+        let radius = forge && cornerRadius == NoopMetrics.cardRadius ? CGFloat(ThemeStore.current.radii.xl) : cornerRadius
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         let percent = CardAppearancePrefs.effectivePercent(stored: cardOpacityPercent, forge: NoopVisualStyle.skin == .forge)
         let op = reduceTransparency ? 1.0 : max(0.0, min(1.0, Double(percent) / 100.0))
         // Base fill: tinted cards deepen into the 150° navy bevel (#15243C → #0B1424,
@@ -78,7 +83,6 @@ public struct FrostedCardSurface: View {
         // Design Reset: a flat raised fill reads cleaner than the navy bevel gradient. Tinted and
         // neutral cards now share the same flat surface; tint identity is carried by the softened
         // hue wash + the tinted hairline below, not a gradient, so cards stay familiar but flatten.
-        let forge = NoopVisualStyle.skin == .forge
         let baseFill = forge ? AnyShapeStyle(NoopVisualStyle.surface) : AnyShapeStyle(StrandPalette.surfaceRaised)
         let chrome = NoopCardChrome.resolve(
             kind: kind ?? environmentKind,
@@ -123,16 +127,22 @@ public struct FrostedCardSurface: View {
             // The Forge look: the card catches light from above and rests on two soft shadows, the same
             // depth every Forge page's own card has, so a shared card and a page card are one material.
             .overlay {
-                if forge {
+                if material?.topHighlight == true {
                     shape.strokeBorder(
                         LinearGradient(colors: [.white.opacity(scheme == .light ? 0.9 : 0.10), .white.opacity(0)],
                                        startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.35)),
                         lineWidth: 1)
                 }
             }
-            .shadow(color: forge ? NoopVisualStyle.shadowTint.opacity(scheme == .light ? 0.10 : 0) : .clear,
+            .overlay {
+                if let material, material.borderWidth > 0 {
+                    shape.strokeBorder(ThemeStore.current.resolvedChrome.cardHighlight.color.opacity(material.borderOpacity),
+                                       lineWidth: material.borderWidth)
+                }
+            }
+            .shadow(color: material?.shadow == true ? NoopVisualStyle.shadowTint.opacity(scheme == .light ? 0.10 : 0) : .clear,
                     radius: 3, x: 0, y: 1)
-            .shadow(color: forge ? NoopVisualStyle.shadowTint.opacity(scheme == .light ? 0.12 : 0) : .clear,
+            .shadow(color: material?.shadow == true ? NoopVisualStyle.shadowTint.opacity(scheme == .light ? 0.12 : 0) : .clear,
                     radius: 18, x: 0, y: 8)
             // "Card transparency": fade the whole glass surface. The card's content sits above this
             // background, so it stays fully readable regardless.

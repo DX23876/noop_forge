@@ -135,7 +135,7 @@ fun deltaText(value: Double?, baseline: Double?, decimals: Int): String? {
     val d = value - baseline
     if (kotlin.math.abs(d) < step) return "±0"
     val number = if (decimals == 0) d.roundToInt().toString() else "%.${decimals}f".format(d)
-    return if (d > 0) "↗ +$number" else "↘ $number"
+    return if (d > 0) "↗\uFE0E +$number" else "↘\uFE0E $number"
 }
 
 /**
@@ -1029,7 +1029,7 @@ internal fun HeartCard(viewModel: AppViewModel, date: LocalDate, live: Boolean) 
             ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeDayHeartRatePage(date, onBack = { open = false }) }
         }
     }
-    ForgeCard(Modifier.fillMaxWidth().clickable { open = true }.semantics(mergeDescendants = true) { contentDescription = spoken }) {
+    ForgeCard(Modifier.fillMaxWidth().clickable { open = true }.semantics(mergeDescendants = true) { contentDescription = spoken }, wash = colors.heart) {
         ForgeTileHeader(stringResource(R.string.forge_heart_rate), Icons.Rounded.Favorite, colors.heart)
         Spacer(Modifier.height(ForgeMetrics.space2))
         Column {
@@ -1117,7 +1117,7 @@ internal fun TodayEnergy(compact: TileSize? = null) {
         // The new design's card, as iOS's ForgeEnergyWidget: the total, one bar of its parts against a usual day, and each
         // part with its figure; before anything is measured one quiet line.
         val activeTint = ForgeTokens.StrandPalette.forgeEnergyActive.resolve()
-        ForgeCard(Modifier.fillMaxWidth().clickable { open = true }) {
+        ForgeCard(Modifier.fillMaxWidth().clickable { open = true }, wash = activeTint) {
             ForgeTileHeader(stringResource(R.string.forge_ew_energy), Icons.Rounded.LocalFireDepartment, activeTint)
             Spacer(Modifier.height(ForgeMetrics.space3))
             if (s.total == null) {

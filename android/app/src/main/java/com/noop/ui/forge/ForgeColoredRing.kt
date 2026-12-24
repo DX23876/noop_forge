@@ -66,7 +66,7 @@ internal fun ColoredScoreRing(score: Double?, metric: OrganicMetric, diameter: D
     val still = rememberPoseStill()
     val ring = diameter * 0.76f
     // The theme's ring style (iOS `ThemeRingStyle.active`); the standard one draws exactly as before.
-    val ringStyle = ThemeRingStyle.active
+    val ringStyle = drawnThemeRings()
     val line = ringStyle.lineWidth(ring * 0.075f)
     var appeared by remember { mutableStateOf(still) }
     LaunchedEffect(Unit) { appeared = true }
@@ -96,7 +96,7 @@ internal fun ColoredScoreRing(score: Double?, metric: OrganicMetric, diameter: D
                 withStyle(SpanStyle(fontSize = unitSize, color = colors.textSecondary)) { append("%") }
             }
         }
-        Text(text, style = Forge.type.heroNumber.copy(fontSize = numberSize), color = colors.text,
+        Text(text, style = Forge.type.heroNumber.copy(fontSize = numberSize * forgeFigureScale), color = colors.text,
              textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.padding(horizontal = line))
     }
 }

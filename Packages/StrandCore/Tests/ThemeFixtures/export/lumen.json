@@ -107,7 +107,9 @@
   },
   "controls": {
     "buttons": "filledPill",
-    "icons": "plain"
+    "cards": "surface",
+    "icons": "plain",
+    "lines": "page"
   },
   "fonts": {
     "body": {
@@ -417,6 +419,7 @@
     "tint": "accent"
   },
   "typography": {
+    "figureScale": 1,
     "figureWeightStep": 0,
     "headerTitleScale": 1.35,
     "unitScale": 0.5,

@@ -176,4 +176,8 @@
     <string name="tl_card_outlined">Outlined</string>
     <string name="tl_card_glass">Glass</string>
     <string name="tl_reset_colours">Reset colours</string>
+    <string name="tl_ring_style">Ring style</string>
+    <string name="tl_ring_thickness">Ring thickness</string>
+    <string name="tl_thin">Thin</string>
+    <string name="tl_thick">Thick</string>
 </resources>

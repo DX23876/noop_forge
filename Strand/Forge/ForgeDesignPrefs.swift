@@ -89,11 +89,8 @@ enum ForgeDesignPrefs {
     static func themeName(_ theme: Theme) -> String {
         switch theme.id {
         case "colorful": return String(localized: "Colorful")
-        case "stone": return String(localized: "Stone")
-        case "slate": return String(localized: "Slate")
-        case "sage": return String(localized: "Sage")
-        case "ember": return String(localized: "Ember")
         case "lumen": return String(localized: "Lumen")
+        case "anvil": return String(localized: "Anvil")
         default: return theme.name
         }
     }

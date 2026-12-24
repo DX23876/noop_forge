@@ -26,6 +26,10 @@ internal data class ThemeDraft(
      * no preset was picked.
      */
     val cardStyle: String? = null,
+    /** The kind of score ring the theme brings (`ring.style`), null while it names none and none was picked. */
+    val ringStyle: ScoreRingStyle? = null,
+    /** The score rings' thickness (`ring.thickness`), a factor on every kind's own line. */
+    val ringThickness: Float = 1f,
 ) {
     companion object {
         fun of(theme: Theme, prefersDark: Boolean): ThemeDraft {
@@ -47,6 +51,7 @@ internal data class ThemeDraft(
                 uppercaseLabels = (theme.sectionLabel ?: ThemeSectionLabel.STANDARD).uppercase,
                 glowOn = theme.pageGlow != null, glowColor = theme.pageGlow?.let { pick(it.color) } ?: accent ?: pick(c.rest),
                 sourceScheme = theme.scheme, cardStyle = cardPreset(theme.card),
+                ringStyle = theme.ring.style, ringThickness = theme.ring.thickness,
             )
         }
 
@@ -103,6 +108,9 @@ internal data class ThemeDraft(
         .put("uppercaseLabels", uppercaseLabels).put("glowOn", glowOn).put("glowColor", glowColor)
         .put("sourceScheme", sourceScheme.name.lowercase(java.util.Locale.ROOT))
         .put("cardStyle", cardStyle ?: JSONObject.NULL)
+        .put("ringStyle", ringStyle?.raw ?: JSONObject.NULL)
+        // Over the float's shortest spelling, so 1.2 reaches the file as 1.2 and not as 1.2000000476837158.
+        .put("ringThickness", ringThickness.toString().toDouble())
 }
 
 /**

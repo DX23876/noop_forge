@@ -40,6 +40,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import com.noop.ui.forge.forgeFigureScale
 import com.noop.ui.forge.resolve
 import androidx.compose.runtime.collectAsState
 import kotlinx.coroutines.Dispatchers
@@ -2001,7 +2002,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                 Text(
                     text = metricDurationSpelling(detail.unit, latest.second)
                         ?: listOf(detail.format(latest.second), detail.unit).filter { it.isNotBlank() }.joinToString(" "),
-                    style = com.noop.ui.forge.Forge.type.heroNumber.copy(fontSize = 56.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, lineHeight = 60.sp),
+                    style = com.noop.ui.forge.Forge.type.heroNumber.copy(fontSize = 56.sp * forgeFigureScale, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, lineHeight = 60.sp),
                     color = fc.text, maxLines = 1,
                 )
                 Text(uiString(if (isStepsDetail) R.string.steps_as_of else R.string.l10n_health_screen_as_of_latest_first_726f20bb, latestLabel),

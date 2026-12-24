@@ -98,7 +98,7 @@ internal fun ForgeBoardGoalsCard(output: CoreGoals.Output, onOpen: () -> Unit, o
     val spot = output.spotlight
     val colors = Forge.colors
     @Composable fun hairline() = Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
-    ForgeCard(Modifier.fillMaxWidth()) {
+    ForgeCard(Modifier.fillMaxWidth(), wash = colors.accent) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             Box(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)) {
                 ForgeTileHeader(stringResource(R.string.forge_goals_more_title), Icons.Rounded.TrackChanges, colors.accent)

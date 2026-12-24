@@ -283,7 +283,7 @@ private struct ForgeScoreDayPage: View {
 
     @EnvironmentObject private var repo: Repository
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
-    @AppStorage(ScoreRingStyle.storageKey) private var ringStyleRaw = ScoreRingStyle.defaultStyle.rawValue
+    @AppStorage(ScoreRingStyle.storageKey) private var ringStyleRaw = ScoreRingStyle.followsTheme
     @State private var page: ScoreDay?
     @State private var workouts: [WorkoutRow]?
     @State private var scrolledPast = false

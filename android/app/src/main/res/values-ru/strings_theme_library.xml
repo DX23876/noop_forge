@@ -176,4 +176,8 @@
     <string name="tl_card_outlined">С обводкой</string>
     <string name="tl_card_glass">Стекло</string>
     <string name="tl_reset_colours">Сбросить цвета</string>
+    <string name="tl_ring_style">Стиль кольца</string>
+    <string name="tl_ring_thickness">Толщина кольца</string>
+    <string name="tl_thin">Тонкое</string>
+    <string name="tl_thick">Толстое</string>
 </resources>

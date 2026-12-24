@@ -94,7 +94,7 @@ internal fun TodayTonightForge(viewModel: AppViewModel, onOpen: () -> Unit, comp
                       StudioText.t("Bedtime"), colors.rest, trailing = alarm?.line.takeIf { compact == TileSize.Medium }, onOpen = onOpen)
         return
     }
-    ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
+    ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen), wash = colors.rest) {
         WidgetHead(stringResource(R.string.forge_w_tonight), Icons.Rounded.Bedtime, colors.rest)
         val bedLine = tonightBedLine(bed.toEpochSecond(), now, need)
         Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
@@ -187,7 +187,7 @@ internal fun TodayWeekPlanForge(viewModel: AppViewModel, onOpen: () -> Unit) {
     }
     val a11y = stringResource(R.string.forge_wp_a11y, done.size)
     val locale = java.util.Locale.getDefault()
-    ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
+    ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen), wash = colors.effort) {
         WidgetHead(stringResource(R.string.forge_w_week_plan), Icons.Rounded.CalendarMonth, colors.effort)
         Box(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = a11y }) {
             ForgeWeekStrip(days.map { day ->
@@ -292,7 +292,7 @@ internal fun TodayNextSessionForge(onOpenTraining: () -> Unit) {
     } ?: stringResource(R.string.forge_w_next)
     val trainingAccent = Forge.colors.trainingAccent
     val onTrainingAccent = Forge.colors.onTrainingAccent
-    ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpenTraining)) {
+    ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpenTraining), wash = trainingAccent) {
         WidgetHead(title, Icons.Rounded.FitnessCenter, trainingAccent)
         val routine = next?.routine
         if (next != null && routine != null) {

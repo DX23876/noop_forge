@@ -48,6 +48,8 @@ public struct TodayCardSurface: View {
             increasedContrast: contrast == .increased,
             quietEdges: Self.quietEdges,
             quietRims: quietRims)
+        // In the redesign the active theme says how a card is edged and whether it casts a shadow.
+        let themed = NoopVisualStyle.skin == .forge ? ThemeStore.current.card : nil
 
         shape
             .fill(StrandPalette.surfaceRaised.opacity(opacity))
@@ -58,13 +60,19 @@ public struct TodayCardSurface: View {
             }
             .overlay {
                 if NoopVisualStyle.skin == .forge, let wash {
-                    shape.fill(LinearGradient(colors: [wash.opacity(colorScheme == .dark ? 0.14 : 0.13), wash.opacity(0)],
-                                              startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.7)))
+                    if ThemeCardTint.isDrawn {
+                        let strength = ThemeCardTint.strength(dark: colorScheme == .dark)
+                        shape.fill(LinearGradient(colors: [wash.opacity(strength.top * opacity), wash.opacity(strength.foot * opacity)],
+                                                  startPoint: .top, endPoint: .bottom))
+                    } else {
+                        shape.fill(LinearGradient(colors: [wash.opacity(colorScheme == .dark ? 0.14 : 0.13), wash.opacity(0)],
+                                                  startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.7)))
+                    }
                 }
             }
             .overlay {
                 // Forge cards catch light from above: a rim that fades out down the side.
-                if NoopVisualStyle.skin == .forge {
+                if themed?.topHighlight == true {
                     shape.strokeBorder(
                         LinearGradient(colors: [.white.opacity(colorScheme == .light ? 0.9 : 0.10), .white.opacity(0)],
                                        startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.35)),
@@ -72,7 +80,14 @@ public struct TodayCardSurface: View {
                 }
             }
             .overlay {
-                // The redesign's cards have no edge of their own.
+                if let themed, themed.borderWidth > 0 {
+                    shape.strokeBorder(((ThemeCardTint.isDrawn ? wash : nil) ?? ThemeStore.current.resolvedChrome.cardHighlight.color)
+                                           .opacity(themed.borderOpacity),
+                                       lineWidth: themed.borderWidth)
+                }
+            }
+            .overlay {
+                // The redesign's cards have no edge beside their theme's.
                 switch NoopVisualStyle.skin == .forge ? .none : chrome.rim {
                 case .none:
                     EmptyView()
@@ -86,10 +101,10 @@ public struct TodayCardSurface: View {
                                        lineWidth: chrome.rim == .tintedStrong ? 1.5 : 1)
                 }
             }
-            .shadow(color: NoopVisualStyle.skin == .forge && colorScheme == .light ? NoopVisualStyle.shadowTint.opacity(0.10) : .clear,
+            .shadow(color: themed?.shadow == true && colorScheme == .light ? NoopVisualStyle.shadowTint.opacity(0.10) : .clear,
                     radius: 3, x: 0, y: 1)
             .shadow(
-                color: colorScheme == .dark ? .black.opacity(0.18)
+                color: themed?.shadow == false ? .clear : colorScheme == .dark ? .black.opacity(0.18)
                                             : (NoopVisualStyle.skin == .forge ? NoopVisualStyle.shadowTint.opacity(0.12) : (chrome.shadow ? .black.opacity(NoopCardChrome.lightShadowOpacity) : .clear)),
                 radius: colorScheme == .dark ? 12 : NoopCardChrome.lightShadowRadius,
                 x: 0,
@@ -211,7 +226,7 @@ public struct TodayMetricTile<Accessory: View>: View {
                 // readable minimum on a phone.
                 label
                     .font(NoopVisualStyle.skin == .forge
-                          ? (dense ? Font.caption.weight(.semibold) : Font.footnote.weight(.semibold))
+                          ? ThemeFonts.font(.label, style: dense ? .caption : .footnote, defaultWeight: .semibold)
                           : dynamicTypeSize.isAccessibilitySize
                           ? StrandFont.overline
                           : StrandFont.overlineScaled(dense ? 9 : 10))
@@ -290,10 +305,12 @@ public struct TodayMetricTile<Accessory: View>: View {
             if sparklineHeight != nil, NoopVisualStyle.skin == .forge { Spacer(minLength: 0) }
             if let sparklineHeight {
                 if !placeholder, let sparkline, sparkline.count > 1 {
+                    // The new design draws one quiet line, without a wash under it.
                     Sparkline(
-                        values: sparkline,
-                        gradient: Gradient(colors: [sparkColor.opacity(0.42), sparkColor]),
-                        lineWidth: NoopVisualStyle.skin == .forge ? 1.5 : 2
+                        values: NoopVisualStyle.skin == .forge ? TileTrendLine.eased(sparkline) : sparkline,
+                        gradient: Gradient(colors: [sparkColor.opacity(0.3), sparkColor]),
+                        lineWidth: NoopVisualStyle.skin == .forge ? 1.75 : 2,
+                        showsArea: NoopVisualStyle.skin != .forge
                     )
                     .frame(height: sparklineHeight)
                     .accessibilityHidden(true)
@@ -317,7 +334,8 @@ public struct TodayMetricTile<Accessory: View>: View {
         // the content only, inside a taller frame.
         .frame(maxWidth: .infinity, minHeight: NoopMetrics.tileHeight, maxHeight: .infinity,
                alignment: .topLeading)
-        .background(TodayCardSurface(tint: tintsSurface ? tint : nil, wash: tintsSurface ? tint : nil, cornerRadius: NoopMetrics.groupedRadius,
+        .background(TodayCardSurface(tint: tintsSurface ? tint : nil, wash: tintsSurface || ThemeCardTint.isDrawn ? tint : nil, cornerRadius: NoopVisualStyle.skin == .forge
+                                        ? CGFloat(ThemeStore.current.radii.tile) : NoopMetrics.groupedRadius,
                                      surfaceOpacity: surfaceOpacity))
         .accessibilityElement(children: .combine)
         // The chip is drawn without a caption and hidden from VoiceOver, so its text is spoken here. A placeholder

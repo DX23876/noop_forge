@@ -73,7 +73,7 @@ public enum NoopVisualStyle {
     /// the wearer's accent choice.
     typealias ForgeProfileHex = ThemeColors
 
-    /// How the new design colours the whole app: a theme, by its id. Colorful is the default; Ember forces the light
+    /// How the new design colours the whole app: a theme, by its id. Colorful is the default; a theme can force the light
     /// appearance and Lumen the dark one (`Theme.scheme`). The bundled themes have a name here; any other id a theme
     /// was registered under (`ThemeStore.register`) is a profile too, so an imported theme is chosen as a bundled one
     /// is. The values live in each theme's JSON and nowhere else.
@@ -89,11 +89,8 @@ public enum NoopVisualStyle {
         init(unchecked id: String) { rawValue = id }
 
         public static let colorful = ForgeColorProfile(unchecked: "colorful")
-        public static let stone = ForgeColorProfile(unchecked: "stone")
-        public static let slate = ForgeColorProfile(unchecked: "slate")
-        public static let sage = ForgeColorProfile(unchecked: "sage")
-        public static let ember = ForgeColorProfile(unchecked: "ember")
         public static let lumen = ForgeColorProfile(unchecked: "lumen")
+        public static let anvil = ForgeColorProfile(unchecked: "anvil")
 
         /// Every theme the picker offers, in its order (`ThemeStore.all`).
         public static var allCases: [ForgeColorProfile] { ThemeStore.all.map { ForgeColorProfile(unchecked: $0.id) } }

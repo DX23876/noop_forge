@@ -176,4 +176,8 @@
     <string name="tl_card_outlined">Com contorno</string>
     <string name="tl_card_glass">Vidro</string>
     <string name="tl_reset_colours">Repor as cores</string>
+    <string name="tl_ring_style">Estilo do anel</string>
+    <string name="tl_ring_thickness">Espessura do anel</string>
+    <string name="tl_thin">Fino</string>
+    <string name="tl_thick">Grosso</string>
 </resources>

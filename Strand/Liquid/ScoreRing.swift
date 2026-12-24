@@ -2,8 +2,9 @@ import SwiftUI
 import StrandDesign
 
 /// A Charge, Effort or Rest score ring in the style the wearer chose (Settings, Style, Rings): the living
-/// `OrganicScoreRing`, a still classic `GlowRing`, or a flat coloured `FlatScoreRing`, the last two drawn from
-/// the same visual model. Every score ring goes through here, so the one setting holds everywhere.
+/// `OrganicScoreRing`, a still classic `GlowRing`, a flat coloured `FlatScoreRing`, or one of the kinds a theme can
+/// bring (`StyledScoreRing`), all drawn from the same visual model. Every score ring goes through here, so the one
+/// setting holds everywhere.
 struct ScoreRing: View {
     let model: OrganicScoreVisualModel
     let tint: Color
@@ -21,7 +22,7 @@ struct ScoreRing: View {
     /// The first read has not come back (`LoadPhase.loading`, wave 3): an empty track without the dash, in every style.
     var loading = false
 
-    @AppStorage(ScoreRingStyle.storageKey) private var styleRaw = ScoreRingStyle.defaultStyle.rawValue
+    @AppStorage(ScoreRingStyle.storageKey) private var styleRaw = ScoreRingStyle.followsTheme
 
     var body: some View {
         switch style ?? ScoreRingStyle.resolve(styleRaw) {
@@ -32,7 +33,18 @@ struct ScoreRing: View {
             classic
         case .colored:
             colored
+        case let kind:
+            styled(kind)
         }
+    }
+
+    private func styled(_ kind: ScoreRingStyle) -> some View {
+        let known = score != nil && model.normalizedValue != nil
+        return StyledScoreRing(kind: kind, metric: model.metric, fraction: known ? model.normalizedValue : nil,
+                               text: known ? format(score ?? 0) : (loading ? "" : "–"), tint: tint,
+                               diameter: diameter * 0.84)
+            .frame(width: diameter, height: diameter)
+            .contentShape(Circle().inset(by: max(0, (diameter - (hitDiameter ?? diameter)) / 2)))
     }
 
     /// Flat and in fixed colours: the caller's tint is not used, so every page draws one score in one colour.

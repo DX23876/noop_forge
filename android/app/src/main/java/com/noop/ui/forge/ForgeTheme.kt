@@ -88,8 +88,8 @@ data class ForgeColors(
     val ringHighlight: Color,
     /** Text and symbols on an accent fill that stayed white in the older themes (Lumen: its own dark ink). */
     val onAccentFixed: Color,
-    /** Colorful's tab tints for Sleep, Health and every other tab (iOS `ForgeColor.tabTint`). */
-    val tabSleep: Color, val tabHealth: Color, val tabOther: Color,
+    /** The tab tints of a theme whose tabs carry their area's colour (iOS `ForgeColor.tabTint`). */
+    val tabToday: Color, val tabSleep: Color, val tabHealth: Color, val tabOther: Color,
     /** The time-of-day sky's keyframes (both appearances), the colour it settles into, Ember's glow and foot. */
     val sceneSky: List<ThemeSkyKeyframe>, val sceneSettle: Color, val atmosphereGlow: Color, val atmosphereFoot: Color,
 )
@@ -172,9 +172,17 @@ data class ThemeCardStyle(val borderWidth: Float, val borderOpacity: Float, val 
 enum class ThemeRingCap { ROUND, BUTT }
 
 @Immutable
-data class ThemeRingStyle(val trackOpacity: Float?, val cap: ThemeRingCap, val thickness: Float) {
-    /** True for the rings as each call site drew them before themes (iOS `ThemeRingStyle.isStandard`). */
-    val isStandard: Boolean get() = this == STANDARD
+data class ThemeRingStyle(
+    val trackOpacity: Float?, val cap: ThemeRingCap, val thickness: Float,
+    /** The kind of score ring the theme brings; null leaves it to the wearer's setting ([ScoreRingStyle.resolve]). */
+    val style: ScoreRingStyle? = null,
+) {
+    /**
+     * True for the rings as each call site drew them before themes (iOS `ThemeRingStyle.isStandard`). The kind of ring
+     * says nothing about a line's track, ends or width, so [style] does not count.
+     */
+    val isStandard: Boolean
+        get() = trackOpacity == STANDARD.trackOpacity && cap == STANDARD.cap && thickness == STANDARD.thickness
 
     /** The stroke for a ring whose call site asks for [base]. */
     fun lineWidth(base: Float): Float = base * thickness
@@ -189,7 +197,7 @@ data class ThemeRingStyle(val trackOpacity: Float?, val cap: ThemeRingCap, val t
     fun track(own: Color): Color = trackOpacity?.let { Color.White.copy(alpha = it) } ?: own
 
     companion object {
-        /** The five older profiles' rings: the call site's own track, ends and stroke. */
+        /** The standard rings (Colorful): the call site's own track, ends and stroke. */
         val STANDARD = ThemeRingStyle(null, ThemeRingCap.ROUND, 1f)
 
         /** The rings' style now: the active theme's in the new design, the standard one otherwise (iOS `.active`). */
@@ -233,7 +241,7 @@ data class ThemeChrome(
     val shadowTint: ForgeColor? = null, val cardHighlight: ForgeColor? = null, val switchThumb: ForgeColor? = null,
     val segmentThumb: ForgeColor? = null, val tabBarBorder: ForgeColor? = null, val tileGloss: ForgeColor? = null,
     val tileEdge: ForgeColor? = null, val ringHighlight: ForgeColor? = null, val onAccentFixed: ForgeColor? = null,
-    val tabSleep: ForgeColor? = null, val tabHealth: ForgeColor? = null, val tabOther: ForgeColor? = null,
+    val tabToday: ForgeColor? = null, val tabSleep: ForgeColor? = null, val tabHealth: ForgeColor? = null, val tabOther: ForgeColor? = null,
 )
 
 /** Per-tab colours of the page glow (iOS `ThemePageGlowTabs`); a tab left null takes the glow's own colour. */
@@ -314,12 +322,19 @@ data class ThemeStatusColors(val warning: ForgeColor? = null, val alert: ForgeCo
 enum class ThemeButtonFill { TINTED, FILLED_PILL }
 
 /** How a menu row's symbol is drawn (iOS `ThemeIconStyle`): on its coloured tile, or a plain line symbol in the accent. */
-enum class ThemeIconStyle { TILE, PLAIN }
+enum class ThemeIconStyle { TILE, PLAIN, COLORED }
+
+/** What colours the trend lines of the metric tiles: the page's one tint or each measure's own (iOS `ThemeLineColor`). */
+enum class ThemeLineColor { PAGE, MEASURE }
+
+/** What a card with a colour of its own does with it: nothing, or lays it over its surface and rim (iOS `ThemeCardTint`). */
+enum class ThemeCardTint { SURFACE, TINTED }
 
 /** How controls and menu symbols are drawn (iOS `ThemeControls`). */
 @Immutable
 data class ThemeControls(
     val buttons: ThemeButtonFill = ThemeDefaults.CONTROLS_BUTTONS, val icons: ThemeIconStyle = ThemeDefaults.CONTROLS_ICONS,
+    val lines: ThemeLineColor = ThemeDefaults.CONTROLS_LINES, val cards: ThemeCardTint = ThemeDefaults.CONTROLS_CARDS,
 ) {
     companion object {
         /** The drawing before themes. */
@@ -353,6 +368,8 @@ data class ThemeTypography(
     val headerTitleScale: Float = ThemeDefaults.TYPOGRAPHY_HEADER_TITLE_SCALE,
     val unitScale: Float? = ThemeDefaults.TYPOGRAPHY_UNIT_SCALE, val unitWeight: String? = ThemeDefaults.TYPOGRAPHY_UNIT_WEIGHT,
     val unitTone: String? = ThemeDefaults.TYPOGRAPHY_UNIT_TONE, val figureWeightStep: Int = ThemeDefaults.TYPOGRAPHY_FIGURE_WEIGHT_STEP,
+    /** A themed figure's size against the call site's, over 1 for a condensed face (see [forgeFigureScale]). */
+    val figureScale: Float = ThemeDefaults.TYPOGRAPHY_FIGURE_SCALE,
 ) {
     companion object {
         val STANDARD = ThemeTypography()
@@ -477,11 +494,8 @@ class ForgeColorProfile private constructor(val raw: String, private val pinned:
         const val KEY = "noop.forgeDesign.colorProfile"
 
         val Colorful = ForgeColorProfile("colorful")
-        val Stone = ForgeColorProfile("stone")
-        val Slate = ForgeColorProfile("slate")
-        val Sage = ForgeColorProfile("sage")
-        val Ember = ForgeColorProfile("ember")
         val Lumen = ForgeColorProfile("lumen")
+        val Anvil = ForgeColorProfile("anvil")
 
         /** Every theme the picker offers, in its order ([ThemeRegistry.all]). */
         val entries: List<ForgeColorProfile> get() = ThemeRegistry.all.map { ForgeColorProfile(it.id) }
@@ -654,7 +668,7 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
     tileGloss = token(ownChrome?.tileGloss, dc.tileGloss), tileEdge = token(ownChrome?.tileEdge, dc.tileEdge),
     ringHighlight = token(ownChrome?.ringHighlight, dc.ringHighlight),
     onAccentFixed = token(ownChrome?.onAccentFixed, dc.onAccentFixed),
-    tabSleep = token(ownChrome?.tabSleep, dc.tabSleep), tabHealth = token(ownChrome?.tabHealth, dc.tabHealth),
+    tabToday = token(ownChrome?.tabToday, dc.tabToday), tabSleep = token(ownChrome?.tabSleep, dc.tabSleep), tabHealth = token(ownChrome?.tabHealth, dc.tabHealth),
     tabOther = token(ownChrome?.tabOther, dc.tabOther),
     sceneSky = ownScene?.sky ?: ds.sky.orEmpty(), sceneSettle = token(ownScene?.settle, ds.settle),
     atmosphereGlow = token(ownScene?.atmosphereGlow, ds.atmosphereGlow),
@@ -901,23 +915,35 @@ private fun TextStyle.inRole(theme: Theme, language: String, role: ThemeFontRole
 private fun figureWeight(role: ThemeFontRole, size: Float, step: Int = 1): ThemeFontWeight =
     if (size >= 40f) role.weight else if (size >= 24f) role.weight.stepped(step) else role.weight.stepped(2 * step)
 
+/** A theme's figure size against the call site's: 1 unless it names a figure face of its own (iOS scales themed figures only). */
+private fun figureScaleOf(theme: Theme): Float =
+    if (theme.fonts.figure == ThemeCatalog.defaultFonts.figure) 1f else (theme.typography ?: ThemeTypography.STANDARD).figureScale
+
+/** The active theme's figure size, for a figure drawn at a size of its own (`Forge.type.bodyNumber.copy(fontSize = x * forgeFigureScale)`). */
+internal val forgeFigureScale: Float get() = if (ForgeDesign.preview) figureScaleOf(ForgeColorProfile.current.theme) else 1f
+
+private fun TextStyle.grown(scale: Float): TextStyle =
+    if (scale == 1f) this else copy(fontSize = if (fontSize.isSp) fontSize * scale else fontSize,
+                                    lineHeight = if (lineHeight.isSp) lineHeight * scale else lineHeight)
+
 /** The type of one theme in an app [language], as iOS's `ForgeFont` roles resolve through `ThemeFonts`. */
 internal fun forgeTypeFor(theme: Theme, language: String = appFontLanguage()): ForgeType {
     val f = theme.fonts
     val d = ThemeCatalog.defaultFonts
     if (f == d) return forgeType
     val figureStep = (theme.typography ?: ThemeTypography.STANDARD).figureWeightStep
+    val figureScale = figureScaleOf(theme)
     val t = forgeType
     fun TextStyle.role(role: ThemeFontRole, default: ThemeFontRole, weight: ThemeFontWeight = role.weight) =
         inRole(theme, language, role, default, weight)
     return ForgeType(
         title1 = t.title1.role(f.title, d.title), title2 = t.title2.role(f.title, d.title),
         headline = t.headline.role(f.headline, d.headline), body = t.body.role(f.body, d.body),
-        bodyNumber = t.bodyNumber.role(f.figure, d.figure, figureWeight(f.figure, step = figureStep, size = ForgeTokens.StrandFont.bodyNumber.size)),
+        bodyNumber = t.bodyNumber.role(f.figure, d.figure, figureWeight(f.figure, step = figureStep, size = ForgeTokens.StrandFont.bodyNumber.size)).grown(figureScale),
         subhead = t.subhead.role(f.body, d.body), caption = t.caption.role(f.caption, d.caption),
-        captionNumber = t.captionNumber.role(f.figure, d.figure, figureWeight(f.figure, step = figureStep, size = ForgeTokens.StrandFont.captionNumber.size)),
+        captionNumber = t.captionNumber.role(f.figure, d.figure, figureWeight(f.figure, step = figureStep, size = ForgeTokens.StrandFont.captionNumber.size)).grown(figureScale),
         footnote = t.footnote.role(f.caption, d.caption), overline = t.overline.role(f.label, d.label),
-        heroNumber = t.heroNumber.role(f.figure, d.figure, figureWeight(f.figure, step = figureStep, size = ForgeTokens.StrandFont.heroNumber.size)),
+        heroNumber = t.heroNumber.role(f.figure, d.figure, figureWeight(f.figure, step = figureStep, size = ForgeTokens.StrandFont.heroNumber.size)).grown(figureScale),
     )
 }
 
@@ -950,7 +976,8 @@ internal fun themedClassicStyle(style: TextStyle, role: ClassicFontRole): TextSt
         val step = (theme.typography ?: ThemeTypography.STANDARD).figureWeightStep
         figureWeight(own, step = step, size = if (style.fontSize.isSp) style.fontSize.value else 17f)
     } else own.weight
-    return style.inRole(theme, appFontLanguage(), own, default, weight)
+    val drawn = style.inRole(theme, appFontLanguage(), own, default, weight)
+    return if (role == ClassicFontRole.FIGURE) drawn.grown(figureScaleOf(theme)) else drawn
 }
 
 /** Built once per theme and app language, so [Forge.type] costs a lookup and a new locale builds its own type. */
@@ -1178,7 +1205,7 @@ val ForgeColors.systemFill: Color get() = Color(0xFF767680).copy(alpha = if (dar
  * ForgeDisplaySize.caption2)` instead of `11.sp`. The role keeps the theme's face; the step names the size. Apple's
  * text styles at the default text size where iOS uses one (`caption2` 11 to `largeTitle` 34), named figure steps
  * above and below them. The mapping from each literal is in `docs/fork/design/THEME_TOKEN_MAP.md`. Sizes are not
- * theme data: a theme changes the face, never the size.
+ * theme data; a figure alone follows the theme's [forgeFigureScale], for a condensed face.
  */
 object ForgeDisplaySize {
     /** 9: a count in a badge, a grid label under a chart. */

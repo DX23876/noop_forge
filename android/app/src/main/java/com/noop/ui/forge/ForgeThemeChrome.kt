@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.sp
 // Fork (DX23876): the theme's shell and chrome tokens on the Forge screens, as iOS draws them (`ForgePageGlow`,
 // `ForgeTabBarFade`, `ForgeSheetBackdrop`, `ThemeArea`, `themedSectionLabel`, `ForgeFont.headerTitle` and `unit`).
 // Every helper takes the call site's own value and keeps it under a theme that leaves the token at its default, so the
-// five older themes draw exactly as before.
+// themes without them draw exactly as before.
 
 /** The tab a page belongs to, set by the shell, so a pushed page's glow takes its tab's colour (iOS `\.forgeTab`). */
 val LocalForgeTab = staticCompositionLocalOf { ForgeTab.Today }

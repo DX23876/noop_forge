@@ -183,7 +183,7 @@ internal fun VitalBandRow(v: Vital, band: CoreForgeDisplay.UsualBand?, isAlert: 
             }
         }
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(v.format(value), style = Forge.type.heroNumber.copy(fontSize = ForgeDisplaySize.figureLarge, lineHeight = 34.sp), color = colors.text, maxLines = 1)
+            Text(v.format(value), style = Forge.type.heroNumber.copy(fontSize = ForgeDisplaySize.figureLarge * forgeFigureScale, lineHeight = 34.sp), color = colors.text, maxLines = 1)
             Spacer(Modifier.width(4.dp))
             Text(v.unit, style = Forge.type.footnote.copy(fontWeight = FontWeight.Medium), color = colors.textSecondary,
                  modifier = Modifier.padding(bottom = 4.dp))

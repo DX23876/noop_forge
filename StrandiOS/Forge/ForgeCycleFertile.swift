@@ -176,7 +176,7 @@ struct ForgeCycleSummaryCard: View {
                 }
             }
         }
-        .forgeCard(radius: ForgeRadius.card, padding: 16)
+        .forgeCard(radius: ForgeRadius.card, padding: 16, wash: ForgeColor.cyclePeriod)
     }
 
     private func subline(_ snap: ForgeCycleSnapshot) -> String? {

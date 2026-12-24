@@ -213,13 +213,13 @@ struct ThemePreviewPage: View {
         }
     }
 
-    /// One of Today's rings as `ForgeTodayView` draws a ring cell: the ring in the wearer's ring style and its name.
+    /// One of Today's rings as `ForgeTodayView` draws a ring cell: the ring in the theme's kind (else the wearer's) and its name.
     private func ring(_ metric: OrganicScoreMetric, score: Double, diameter: CGFloat, hit: CGFloat,
                       band: String? = nil) -> some View {
         VStack(spacing: 2) {
             ScoreRing(model: OrganicScoreVisualModel.resolve(metric: metric, value: score),
                       tint: ForgeScoreTint.living(metric, score: score), score: score, decimals: 0,
-                      frame: .still, diameter: diameter, hitDiameter: hit)
+                      frame: .still, diameter: diameter, hitDiameter: hit, style: ThemeStore.current.ring.style)
                 .frame(width: hit, height: diameter)
             HStack(spacing: 4) {
                 Text(verbatim: Self.name(metric)).font(ForgeFont.text(.subheadline, .medium))
@@ -241,7 +241,7 @@ struct ThemePreviewPage: View {
         HStack(spacing: 14) {
             ScoreRing(model: OrganicScoreVisualModel.resolve(metric: metric, value: score),
                       tint: ForgeScoreTint.living(metric, score: score), score: score, decimals: 0,
-                      frame: .still, diameter: 104)
+                      frame: .still, diameter: 104, style: ThemeStore.current.ring.style)
                 .frame(width: 104, height: 104)
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)

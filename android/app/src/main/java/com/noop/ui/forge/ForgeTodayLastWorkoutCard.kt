@@ -51,7 +51,7 @@ internal fun LatestWorkoutCard(workouts: List<WorkoutRow>, read: Boolean, onOpen
     val now = System.currentTimeMillis() / 1000
     val row = workouts.filter { it.endTs >= now - 60 * 86_400 }.maxByOrNull { it.endTs }
     val effortFormat = rememberEffortFormat()
-    ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(row) }) {
+    ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(row) }, wash = colors.effort) {
         ForgeTileHeader(stringResource(R.string.forge_lw_title), Icons.Rounded.DirectionsRun, colors.effort)
         Spacer(Modifier.height(ForgeMetrics.space3))
         if (row == null) {

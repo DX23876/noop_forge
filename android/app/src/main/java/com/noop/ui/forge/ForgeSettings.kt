@@ -28,6 +28,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -642,10 +643,14 @@ internal fun Hosted(title: String?, onBack: () -> Unit, head: ForgeSettingsPage?
     val colors = Forge.colors
     val ink = Forge.sceneInk
     val tokens = remember(colors) { hostedTokens(colors) }
-    val chrome = remember(title, onBack, ink, head, picture) {
+    val cardStyle = ForgeColorProfile.current.theme.card
+    val chrome = remember(title, onBack, ink, head, picture, colors, cardStyle) {
         HostedChrome(
             horizontalPadding = ForgeMetrics.screenPadding, maxContentWidth = ForgeMetrics.maxContentWidth,
             rowSpacing = ForgeMetrics.gap, cardRadius = ForgeMetrics.groupedRadius,
+            cardRim = cardStyle.takeIf { it.borderWidth > 0f }?.let {
+                BorderStroke(it.borderWidth.dp, colors.cardHighlight.copy(alpha = colors.cardHighlight.alpha * it.borderOpacity))
+            },
         ) { pageTitle, subtitle, trailing ->
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
                 // The page's picture at the end of its title row, after any action, as iOS's scaffold draws it.

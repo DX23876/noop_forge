@@ -602,7 +602,7 @@ private fun signedValue(d: Double, format: (Double) -> String) = (if (d >= 0) "+
 
 /** The week-over-week chip: an arrow and the change; below one percent "<1%", as the digest card says it. */
 private fun weekChip(pct: Double): String {
-    val arrow = if (pct >= 0) "↗" else "↘"
+    val arrow = if (pct >= 0) "↗\uFE0E" else "↘\uFE0E"
     val size = if (kotlin.math.abs(pct) < 1) "<1%" else "${if (pct >= 0) "+" else "−"}${kotlin.math.abs(pct).roundToInt()}%"
     return "$arrow $size"
 }

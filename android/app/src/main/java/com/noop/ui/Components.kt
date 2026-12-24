@@ -150,12 +150,13 @@ fun Modifier.frostedCardSurface(
     // live-preview. Content drawn above the surface is unaffected, so numbers/labels stay readable.
     val op = CardAppearance.opacity
     // Hosted in the Forge Settings: cards without a rim, as the Forge cards are drawn.
-    val rim = if (LocalHostedChrome.current != null) 0f else 1f
+    val hosted = LocalHostedChrome.current
+    val rim = if (hosted != null) 0f else 1f
     this
         // Elevation idiom: DARK is flat (the hairline + hue carry the edge). LIGHT raises the white card
         // off the warm-paper canvas with a soft drop shadow — the hairline alone is too faint on paper.
         .then(
-            if (Palette.isLight && LocalHostedChrome.current == null)
+            if (Palette.isLight && hosted == null)
                 Modifier.shadow(elevation = (6f * op).dp, shape = RoundedCornerShape(cornerRadius), clip = false)
             else Modifier
         )
@@ -193,6 +194,7 @@ fun Modifier.frostedCardSurface(
                 drawRoundRect(color = border, cornerRadius = corner, style = Stroke(width = 1.dp.toPx()))
             }
         }
+        .then(hosted?.cardRim?.let { Modifier.border(it, RoundedCornerShape(cornerRadius)) } ?: Modifier)
 }
 
 // MARK: - Hosted chrome (fork)
@@ -208,6 +210,8 @@ class HostedChrome(
     val maxContentWidth: Dp,
     val rowSpacing: Dp,
     val cardRadius: Dp,
+    /** The theme's own rim around a card, none unless the theme draws one (iOS `FrostedCardSurface`). */
+    val cardRim: androidx.compose.foundation.BorderStroke? = null,
     val header: @Composable (title: String?, subtitle: String?, trailing: (@Composable () -> Unit)?) -> Unit,
 )
 

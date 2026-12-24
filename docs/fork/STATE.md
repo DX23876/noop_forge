@@ -33,6 +33,20 @@ Last updated: 2026-12-24 (theme engine round on `feature/aura-theme`, with `orig
   simulator. NOT measured on a phone, so the cause is not proven. Second package: the living score rings
   (60 frames a second, all themes) hold while Today scrolls (iOS 18 or later, Android), Today is no longer evaluated as a
   whole when the rings leave the screen (iOS) or on every scrolled pixel (Android). To be tried on the owner's iPhone.
+- Themes that ship (2026-12-24): Colorful, Lumen and Anvil. Stone, Slate, Sage and Ember left the app: they differed from
+  Colorful in colour alone (34 to 38 of about 105 values). Whoever had chosen one lands on Colorful; onboarding's Coast and Calm
+  looks write Colorful with their own motif. Circuit, Basalt, Sorbet, Gallery, Arena, Pool, Metro, Racing Green, Bordeaux and
+  Porcelain were sketched or built and rejected by the owner; Lumen is the bar, and no theme is built before its sketch is seen.
+  Titanium (sketch "Titan") is next.
+- Tidy-up after a design audit: tile trend lines are eased (`TileTrendLine`, tiles only, ends exact), the living rings
+  lost their coloured fog on light cards, training offers stand on a neutral field, Anvil's page light is weaker and its
+  Recovery colours reach 3:1 on the light card.
+- Checked: StrandDesign, StrandCore theme and NoopCoreJNI tests, `Tools/` tests, the gates, iPhone and Mac builds under the
+  local Xcode, Android unit tests. Not checked: `Tools/local-tests.sh`, the pinned Xcode, the Android pictures.
+- Ring kinds (2026-12-24): a theme can name its kind of score ring (`ring.style`, nine kinds, `StyledScoreRing` and
+  Android `ForgeStyledRing`). The setting is "From the theme" by default, a fixed kind wins, choosing a theme with its
+  own rings hands it back. The editor picks kind, thickness and the three score colours; a picked Recovery colour now
+  always reaches the ring. Shared cards (`FrostedCardSurface`) take corner, rim, edge and shadow from the theme.
 - Open: simulator re-check of the latest iPhone fixes, widget check on a device, the Android theme pictures against the
   iPhone once more, `Tools/local-tests.sh`. Photo notes: git-ignored `backlog/research/lumen-round3-2026-12-23.md`.
 

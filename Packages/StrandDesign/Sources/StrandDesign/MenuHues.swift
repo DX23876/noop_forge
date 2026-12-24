@@ -112,12 +112,12 @@ public struct MenuSymbolTile: View {
 
     public var body: some View {
         Group {
-            if ThemeControls.active.icons == .plain {
-                // A theme with plain menu symbols (`ThemeIconStyle.plain`): a line symbol without the coloured tile,
-                // in the theme's accent; a colour that means something (a destructive red, a status) keeps its own.
+            if ThemeControls.active.icons != .tile {
+                // A theme without the coloured tile: a line symbol in the theme's accent (`ThemeIconStyle.plain`) or in
+                // its topic's colour (`colored`); a colour that means something (a destructive red) keeps its own.
                 Image(systemName: symbol)
                     .font(.system(size: size * Self.glyphShare, weight: .regular))
-                    .foregroundStyle(followsColourSwitch ? StrandPalette.forgeAccent : tint)
+                    .foregroundStyle(followsColourSwitch && ThemeControls.active.icons == .plain ? StrandPalette.forgeAccent : tint)
                     .frame(width: size, height: size)
             } else if followsColourSwitch && !enabled {
                 Image(systemName: symbol)

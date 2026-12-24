@@ -547,6 +547,7 @@ private struct Checker {
                 switch key {
                 case "headerTitleScale": return c.number(value, path, limit: "titleScale")
                 case "unitScale": return c.optionalNumber(value, path, limit: "unitScale")
+                case "figureScale": return c.number(value, path, limit: "figureScale")
                 case "unitWeight": return c.optionalChoice(value, path, R.weights)
                 case "unitTone": return c.optionalChoice(value, path, R.textTones)
                 default: return c.integer(value, path, range: R.figureWeightSteps)
@@ -651,7 +652,7 @@ private struct Checker {
     }
 
     mutating func ring(_ value: ThemeJSON) -> Members? {
-        guard let o = object(value, "ring", known: R.ringKeys, required: Set(R.ringKeys).subtracting(R.ringNullable))
+        guard let o = object(value, "ring", known: R.ringKeys, required: Set(R.ringKeys).subtracting(R.ringNullable).subtracting(R.ringOptional))
         else { return nil }
         var out: Members = []
         if let t = Self.present(o, "trackOpacity") {
@@ -661,6 +662,7 @@ private struct Checker {
         }
         if let v = o["cap"], let cap = choice(v, "ring.cap", R.ringCaps) { out.append(("cap", cap)) }
         if let v = o["thickness"], let n = number(v, "ring.thickness", limit: "ringThickness") { out.append(("thickness", n)) }
+        if let v = Self.present(o, "style"), let style = choice(v, "ring.style", R.ringStyles) { out.append(("style", style)) }
         return out
     }
 

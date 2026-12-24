@@ -11,8 +11,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_themes as g  # noqa: E402
 
 
+# The one from before the theme engine, which keeps every default the screens drew with.
+OLDER = ("colorful",)
+
+
 def _raw(theme_id):
     return json.loads((g.THEMES_DIR / f"{theme_id}.json").read_text(encoding="utf-8"))
+
+
+def _plain():
+    """A theme that carries none of the optional groups, as the smallest file may look."""
+    return {k: v for k, v in _raw("colorful").items() if k not in ("scene", "tabBar")}
 
 
 class ThemeFilesTest(unittest.TestCase):
@@ -21,7 +30,7 @@ class ThemeFilesTest(unittest.TestCase):
         self.by_id = {t["id"]: t for t in self.themes}
 
     def test_the_bundled_themes_load_in_picker_order(self):
-        self.assertEqual([t["id"] for t in self.themes], ["colorful", "stone", "slate", "sage", "ember", "lumen"])
+        self.assertEqual([t["id"] for t in self.themes], ["colorful", "lumen", "anvil"])
 
     def test_every_theme_clears_the_contrast_floors(self):
         for t in self.themes:
@@ -42,11 +51,9 @@ class ThemeFilesTest(unittest.TestCase):
         self.assertAlmostEqual(g.contrast_ratio("#FFFFFF80", "#000000"), g.contrast_ratio("#808080", "#000000"), places=2)
 
     def test_the_older_profiles_kept_their_values(self):
-        stone = self.by_id["stone"]["colors"]
-        self.assertEqual(stone["canvas"], {"light": "#F4EFE8", "dark": "#0A0D12"})
-        self.assertEqual(stone["accent"], {"light": "#9A3E1C", "dark": "#E8B64A"})
+        self.assertEqual(self.by_id["colorful"]["colors"]["canvas"], {"light": "#F2F2F7", "dark": "#000000"})
         self.assertIsNone(self.by_id["colorful"]["colors"]["accent"])
-        for tid in ("colorful", "stone", "slate", "sage", "ember"):
+        for tid in OLDER:
             t = self.by_id[tid]
             self.assertEqual(t["fonts"], g.DEFAULT_FONTS, tid)
             self.assertEqual((t["radii"]["card"], t["radii"]["inner"]), (14, 10), tid)
@@ -59,7 +66,7 @@ class ThemeFilesTest(unittest.TestCase):
                                            "feature": 24, "xxl": 28})
         # Lumen sets its own large corners close to its 22 point card; every other bundled theme keeps the ladder.
         for tid, t in self.by_id.items():
-            if tid == "lumen":
+            if tid not in OLDER:
                 continue
             self.assertEqual({k: t["radii"][k] for k in g.RADIUS_LADDER}, g.RADIUS_LADDER, tid)
         lumen = self.by_id["lumen"]["radii"]
@@ -69,22 +76,22 @@ class ThemeFilesTest(unittest.TestCase):
         # Each page's earlier margin and gap in the older themes, none of them with a typography group; Lumen 20/12.
         self.assertEqual(g.SPACING_LADDER, {"gutterToday": 22, "gutterDetail": 16, "cardGapTab": 14, "cardGapDetail": 16})
         for tid, t in self.by_id.items():
-            if tid == "lumen":
+            if tid not in OLDER:
                 continue
             self.assertEqual({k: t["spacing"][k] for k in g.SPACING_LADDER}, g.SPACING_LADDER, tid)
             self.assertIsNone(t["typography"], tid)
         lumen = self.by_id["lumen"]
         self.assertEqual([lumen["spacing"][k] for k in g.ALL_SPACING if k != "cardPadding"], [20, 12, 20, 20, 12, 12])
         self.assertEqual(lumen["typography"], {"headerTitleScale": 1.35, "unitScale": 0.5, "unitWeight": "light",
-                                               "unitTone": "secondary", "figureWeightStep": 0})
+                                               "unitTone": "secondary", "figureWeightStep": 0, "figureScale": 1.0})
 
     def test_the_shell_groups_are_lumens_alone(self):
         # Page glow and the bar's look: absent from the older themes, so they draw as before themes. Colorful's
         # tab bar is the standard one with each tab in its area's colour (`tint: areas`), as the code did by name.
         for tid, t in self.by_id.items():
-            if tid == "lumen":
-                self.assertIsNotNone(t["pageGlow"])
-                self.assertEqual(t["tabBar"]["tint"], "accent")
+            if tid not in OLDER:
+                self.assertIsNotNone(t["pageGlow"], tid)
+                self.assertEqual(t["tabBar"]["tint"], "accent" if t["id"] == "lumen" else "areas")
             elif tid == "colorful":
                 self.assertIsNone(t["pageGlow"], tid)
                 self.assertEqual(t["tabBar"], {**g.DEFAULT_TAB_BAR, "tint": "areas"})
@@ -135,7 +142,6 @@ class ThemeFilesTest(unittest.TestCase):
             g.normalise(raw, strict=False)
 
     def test_forced_schemes(self):
-        self.assertEqual(self.by_id["ember"]["scheme"], "light")
         self.assertEqual(self.by_id["lumen"]["scheme"], "dark")
 
     def test_every_theme_font_is_bundled_or_a_system_face(self):
@@ -152,7 +158,7 @@ class ThemeFilesTest(unittest.TestCase):
 
     def test_lumen_falls_back_to_onest_for_cyrillic_and_the_older_themes_have_none(self):
         self.assertEqual(self.by_id["lumen"]["scriptFallbacks"], {"cyrillic": "Onest"})
-        for tid in ("colorful", "stone", "slate", "sage", "ember"):
+        for tid in OLDER:
             self.assertIsNone(self.by_id[tid]["scriptFallbacks"], tid)
         self.assertEqual(g.script_fallback_failures(self.themes), [])
         import gen_font_assets
@@ -162,7 +168,7 @@ class ThemeFilesTest(unittest.TestCase):
         self.assertIn('scriptFallbacks: ["cyrillic": "Onest"]', swift)
         self.assertIn('scriptFallbacks = mapOf("cyrillic" to FAMILY_ONEST)', kotlin)
         self.assertIn('const val FAMILY_ONEST = "Onest"', kotlin)
-        self.assertEqual(swift.count("scriptFallbacks:"), 1)
+        self.assertEqual(swift.count("scriptFallbacks:"), 2, "Lumen and Anvil")
 
     def test_a_script_fallback_must_be_bundled_and_cover_the_script(self):
         t = copy.deepcopy(self.by_id["lumen"])
@@ -184,7 +190,7 @@ class ThemeFilesTest(unittest.TestCase):
 
     def test_only_lumen_offers_a_widget_set_and_only_a_known_one(self):
         self.assertEqual(self.by_id["lumen"]["widgetSet"], "lumen")
-        for tid in ("colorful", "stone", "slate", "sage", "ember"):
+        for tid in OLDER + ("anvil",):
             self.assertIsNone(self.by_id[tid]["widgetSet"], tid)
         for bad in ("aurora", 3, True, ""):
             raw = _raw("lumen")
@@ -193,31 +199,66 @@ class ThemeFilesTest(unittest.TestCase):
                 g.normalise(raw)
 
     def test_the_older_themes_keep_their_rings_and_washes(self):
-        for tid in ("colorful", "stone", "slate", "sage", "ember"):
+        for tid in OLDER:
             t = self.by_id[tid]
             self.assertEqual(t["ring"], {"trackOpacity": None, "cap": "round", "thickness": 1.0}, tid)
             self.assertEqual((t["card"]["shadow"], t["card"]["topHighlight"], t["card"]["glass"], t["card"]["borderWidth"]),
                              (True, True, None, 0.0), tid)
             self.assertEqual(set(t["washes"]), set(g.WASHES), tid)
-            if tid != "colorful":
-                self.assertEqual(t["washes"]["energy"], t["washes"]["health"], tid)
         self.assertEqual(self.by_id["colorful"]["washes"]["today"], {"light": "#CFE4FF", "dark": "#12335F"})
         self.assertEqual(self.by_id["colorful"]["washes"]["energy"], {"light": "#FFE4C2", "dark": "#4A2509"})
 
+    def test_the_newer_themes_differ_in_more_than_colour(self):
+        """Each of them has its own faces, corners and ring; two themes alike in those would be one theme twice."""
+        newer = [t for t in self.themes if t["id"] not in OLDER]
+        for group in ("radii", "fonts", "ring", "card"):
+            seen = [json.dumps(t[group], sort_keys=True) for t in newer]
+            self.assertEqual(len(set(seen)), len(seen), group)
+        kinds = {t["id"]: t["ring"].get("style") for t in self.themes}
+        self.assertEqual({k: v for k, v in kinds.items() if v}, {})
+
+    def test_the_older_looks_keep_one_line_colour_and_plain_cards(self):
+        for tid in OLDER + ("lumen",):
+            controls = self.by_id[tid]["controls"] or g.DEFAULT_CONTROLS
+            self.assertEqual((controls["lines"], controls["cards"]), ("page", "surface"), tid)
+        for tid in ("anvil",):
+            self.assertEqual(self.by_id[tid]["controls"]["lines"], "measure", tid)
+            chrome = self.by_id[tid]["chrome"]
+            tabs = [chrome[k]["dark"] for k in ("tabToday", "tabSleep", "tabHealth")]
+            self.assertEqual(len(set(tabs)), 3, f"{tid}: every tab has a colour of its own")
+
+    def test_a_ring_style_is_one_of_the_known_kinds(self):
+        raw = _raw("anvil")
+        raw["ring"]["style"] = "neon"
+        self.assertEqual(g.normalise(raw)["ring"]["style"], "neon")
+        raw["ring"]["style"] = "spiral"
+        with self.assertRaises(g.ThemeError):
+            g.normalise(raw)
+
+    def test_anvil_has_a_character_of_its_own(self):
+        # Chosen freely on 2026-12-24 because the older themes differ in colour alone: condensed heavy figures, tight
+        # corners and rimmed cards, so its faces, corners and cards differ from every other bundled theme.
+        anvil = self.by_id["anvil"]
+        for tid, other in self.by_id.items():
+            if tid != "anvil":
+                for group in ("fonts", "radii", "card", "ring", "scriptFallbacks"):
+                    self.assertNotEqual(anvil[group], other[group], f"{tid}/{group}")
+        self.assertEqual(anvil["fonts"]["figure"]["family"], "Big Shoulders Display")
+
     def test_washes_are_optional(self):
-        raw = _raw("stone")
+        raw = _plain()
         del raw["washes"]
         self.assertIsNone(g.normalise(raw)["washes"])
-        raw = _raw("stone")
+        raw = _plain()
         del raw["washes"]["energy"]
         with self.assertRaises(g.ThemeError):
             g.normalise(raw)
 
     def test_the_older_themes_carry_no_scene_or_chrome_and_the_defaults_are_the_old_literals(self):
-        # A theme without the groups draws the colours the Android screens wrote before themes. Colorful and Ember
-        # carry only the scene's switches, for what the code once did by their names (the day sky, the atmosphere).
-        for tid in ("colorful", "stone", "slate", "sage", "ember"):
-            expected = {"colorful": {"daySky": True}, "ember": {"atmosphere": True}}.get(tid)
+        # A theme without the groups draws the colours the Android screens wrote before themes. Colorful
+        # carries only the scene's switches, for what the code once did by its name (the day sky).
+        for tid in OLDER:
+            expected = {"daySky": True}
             scene = self.by_id[tid]["scene"]
             self.assertEqual(scene and {k: v for k, v in scene.items() if v is not None}, expected, tid)
             self.assertIsNone(self.by_id[tid]["chrome"], tid)
@@ -229,6 +270,7 @@ class ThemeFilesTest(unittest.TestCase):
         self.assertEqual(scene["atmosphereFoot"], {"light": "#DBBD8F", "dark": "#DBBD8F"})
         chrome = g.default_chrome()
         self.assertEqual(chrome["shadowTint"], {"light": "#5C3D1F", "dark": "#5C3D1F"})
+        self.assertEqual(chrome["tabToday"], {"light": "#007AFF", "dark": "#0A84FF"})
         self.assertEqual(chrome["tabSleep"], {"light": "#5856D6", "dark": "#7D7AFF"})
         self.assertNotIn("segmentThumb", chrome, "white in light, the raised surface in dark")
         for k in ("cardHighlight", "switchThumb", "tileGloss", "ringHighlight", "onAccentFixed"):
@@ -242,7 +284,7 @@ class ThemeFilesTest(unittest.TestCase):
         self.assertEqual(lumen["scene"]["settle"], lumen["colors"]["canvas"])
 
     def test_scene_and_chrome_are_optional_key_by_key(self):
-        raw = _raw("stone")
+        raw = _plain()
         raw["chrome"] = {"tileEdge": "#11223344"}
         raw["scene"] = {"settle": "#101010"}
         t = g.normalise(raw)
@@ -255,11 +297,11 @@ class ThemeFilesTest(unittest.TestCase):
     def test_a_sky_must_run_from_hour_0_to_24_with_rising_hours(self):
         frame = {"top": "#000000", "middle": "#000000", "horizon": "#000000"}
         for hours in ([0], [0, 12], [1, 24], [0, 12, 12, 24], [0, 13, 12, 24]):
-            raw = _raw("stone")
+            raw = _plain()
             raw["scene"] = {"sky": [{"hour": h, **frame} for h in hours]}
             with self.assertRaises(g.ThemeError, msg=hours):
                 g.normalise(raw)
-        raw = _raw("stone")
+        raw = _plain()
         raw["scene"] = {"sky": [{"hour": h, **frame} for h in (0, 12, 24)]}
         self.assertEqual([f["hour"] for f in g.normalise(raw)["scene"]["sky"]], [0, 12, 24])
 
@@ -269,7 +311,7 @@ class ThemeFilesTest(unittest.TestCase):
         self.assertTrue(any("onAccentFixed" in f for f in g.contrast_failures(t)))
 
     def test_area_and_status_colours_are_optional_checked_and_lumens_alone(self):
-        for tid in ("colorful", "stone", "slate", "sage", "ember"):
+        for tid in OLDER:
             pal = self.by_id[tid].get("palette") or {}
             self.assertNotIn("areas", pal, tid)
             self.assertNotIn("status", pal, tid)
@@ -414,7 +456,7 @@ class GeneratedFilesTest(unittest.TestCase):
             self.assertIn(f'ForgeColorProfile("{tid}")', kotlin, f"no Kotlin profile for {tid}")
 
     def test_a_theme_without_the_flags_draws_none_of_them(self):
-        raw = _raw("stone")
+        raw = _plain()
         raw.pop("scene", None)
         raw.pop("tabBar", None)
         t = g.normalise(raw)
@@ -474,7 +516,7 @@ class ThemeDocumentRulesTest(unittest.TestCase):
                 g.normalise(copy.deepcopy(shape), strict=True)
 
     def test_an_import_clamps_its_order(self):
-        raw = _raw("stone")
+        raw = _plain()
         raw["order"] = 10 ** 9
         self.assertEqual(g.normalise(raw, strict=False)["order"], g.ORDER_RANGE[1])
 

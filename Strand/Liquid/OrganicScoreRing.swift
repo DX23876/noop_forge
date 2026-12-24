@@ -79,6 +79,18 @@ private final class OrganicScoreFrameGovernor {
     }
 }
 
+/// The rings' frames: the display's own while they move, one single frame while they are held. A paused `.animation`
+/// timeline keeps the render server busy (`QuietMotionCoverageTests`), and swapping the timeline for a still view would
+/// build the rings anew at every scroll, so the schedule simply has nothing more to give.
+struct OrganicScoreSchedule: TimelineSchedule {
+    let held: Bool
+
+    func entries(from startDate: Date, mode: TimelineScheduleMode) -> AnyIterator<Date> {
+        if held { return AnyIterator(CollectionOfOne(startDate).makeIterator()) }
+        return AnyIterator(AnimationTimelineSchedule(minimumInterval: 1.0 / 60.0).entries(from: startDate, mode: mode).makeIterator())
+    }
+}
+
 /// The single display clock for Liquid Today's three score rings. Keeping the timeline here prevents
 /// three independent 60 Hz loops from drifting out of phase or scheduling redundant view updates, and
 /// makes this the one owner of the hero's claim on the shared motion sensor.
@@ -93,7 +105,7 @@ struct OrganicScoreHeroClock<Content: View>: View {
     @ObservedObject private var hold = ScoreRingHold.shared
     @AppStorage(OrganicScoreMotionPrefs.reactsToMovementKey)
     private var reactsToMovement = OrganicScoreMotionPrefs.reactsToMovementDefault
-    @AppStorage(ScoreRingStyle.storageKey) private var ringStyleRaw = ScoreRingStyle.defaultStyle.rawValue
+    @AppStorage(ScoreRingStyle.storageKey) private var ringStyleRaw = ScoreRingStyle.followsTheme
     @State private var isVisible = true
     @State private var holdsSensor = false
     @State private var governor = OrganicScoreFrameGovernor()
@@ -133,7 +145,7 @@ struct OrganicScoreHeroClock<Content: View>: View {
         if gate.runsFrameClock {
             let readsMotion = gate.readsMotionSensor
             let held = hold.held
-            TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: held)) { timeline in
+            TimelineView(OrganicScoreSchedule(held: held)) { timeline in
                 let time = liquidSeconds(timeline.date)
                 content(OrganicScoreFrame(
                     time: time,
@@ -354,12 +366,13 @@ private enum OrganicScoreRingRenderer {
         drawInnerAtmosphere(context: &context, centre: centre, radius: radius, tint: tint,
                             intensity: model.intensity)
 
-        // Bloom: the whole band, thick and blurred, behind everything else.
+        // Bloom: the whole band, thick and blurred, behind everything else. Light shines in the dark; on the light card
+        // it was a coloured fog around the ring, so there it is close and faint and the strands carry the ring.
         if !isMissing {
             context.drawLayer { layer in
-                layer.addFilter(.blur(radius: 5 + glow * 9))
+                layer.addFilter(.blur(radius: onLight ? 3 + glow * 3 : 5 + glow * 9))
                 layer.stroke(primary,
-                             with: .color(tint.opacity(min(1, ((onLight ? 0.22 : 0.35) + glow * 0.4) * breathe))),
+                             with: .color(tint.opacity(min(1, (onLight ? 0.10 + glow * 0.14 : 0.35 + glow * 0.4) * breathe))),
                              lineWidth: (band * 2.6 + 4) * (0.9 + 0.1 * breathe))
             }
         }
@@ -380,7 +393,7 @@ private enum OrganicScoreRingRenderer {
             context.drawLayer { layer in
                 layer.translateBy(x: drift.width, y: drift.height)
                 layer.addFilter(.blur(radius: 3 + smoke * 4))
-                layer.stroke(primary, with: .color(tint.opacity((onLight ? 0.10 : 0.16) + smoke * 0.2)),
+                layer.stroke(primary, with: .color(tint.opacity(onLight ? 0.05 + smoke * 0.08 : 0.16 + smoke * 0.2)),
                              lineWidth: band * 1.6 + 3)
             }
         }

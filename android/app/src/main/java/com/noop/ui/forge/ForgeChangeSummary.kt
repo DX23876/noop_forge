@@ -64,7 +64,7 @@ internal fun TodayChangesForge(viewModel: com.noop.ui.AppViewModel, onOpen: () -
     val summary by produceCachedState<CoreTrendsChange.Summary?>("today.w.changes.$strapId.$today", null, coreRevision) {
         withContext(Dispatchers.IO) { CoreRead.open(context); CoreTrendsChange.summary(7) }
     }
-    ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
+    ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen), wash = colors.charge) {
         ForgeTileHeader(stringResource(R.string.forge_w_changes), Icons.Rounded.SwapHoriz, colors.charge)
         Spacer(Modifier.height(ForgeMetrics.space3))
         val loaded = summary

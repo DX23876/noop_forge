@@ -402,9 +402,9 @@ final class ThemeDraftRulesTests: XCTestCase {
         }
     }
 
-    /// A traffic-light ramp (a hue per band) keeps its meaning whatever the Recovery colour, and a theme without
-    /// bands gains none.
-    func testATrafficLightRampAndAThemeWithoutBandsAreLeftAlone() throws {
+    /// Under a traffic-light ramp (a hue per band), or without bands, the ring still takes the Recovery colour the
+    /// wearer picks: the upper bands become its shades. The two warning bands stay as the file has them.
+    func testAPickedRecoveryColourReachesTheRingWithoutShadedBands() throws {
         var file = try lumen()
         var palette = try XCTUnwrap(file["palette"] as? [String: Any])
         let ramp = ["chargeDepleted": "#C0392B", "chargeLow": "#D9682A", "chargeModerate": "#C99A00",
@@ -418,10 +418,14 @@ final class ThemeDraftRulesTests: XCTestCase {
         var d = v
         d.charge = "#4FB3EA"
         let out = try XCTUnwrap(try apply(d, v, to: file)["palette"] as? [String: Any])
-        for (key, value) in ramp { XCTAssertEqual(out[key] as? String, value, key) }
+        XCTAssertEqual(out["chargeDepleted"] as? String, ramp["chargeDepleted"])
+        XCTAssertEqual(out["chargeLow"] as? String, ramp["chargeLow"])
+        XCTAssertEqual(out["chargePrimed"] as? String, "#4FB3EA")
+        XCTAssertNotEqual(out["chargeModerate"] as? String, ramp["chargeModerate"])
+        XCTAssertNotEqual(out["chargePeak"] as? String, ramp["chargePeak"])
         XCTAssertEqual(out["chargeLine"] as? String, "#4FB3EA")
 
-        // No bands in the file: the ring keeps the chart style's, nothing is added.
+        // No bands in the file: the upper three are written, the warning ones stay the chart style's.
         var bare = try lumen()
         var plain = try XCTUnwrap(bare["palette"] as? [String: Any])
         for key in ramp.keys { plain[key] = nil }
@@ -430,7 +434,37 @@ final class ThemeDraftRulesTests: XCTestCase {
         var e = w
         e.charge = "#E0465A"
         let none = try XCTUnwrap(try apply(e, w, to: bare)["palette"] as? [String: Any])
-        for key in ramp.keys { XCTAssertNil(none[key], key) }
+        XCTAssertEqual(none["chargePrimed"] as? String, "#E0465A")
+        XCTAssertNil(none["chargeDepleted"])
+        XCTAssertNil(none["chargeLow"])
+    }
+
+    /// The ring kind and its thickness land in `ring`; the rest of it stays, and a draft that changes neither writes
+    /// nothing there. The Effort and Rest rings take a picked colour also in a theme that left them to the chart style.
+    func testRingKindThicknessAndColours() throws {
+        var file = try lumen()
+        file["palette"] = nil
+        let v = values(file)
+        var d = v
+        d.ringStyle = "gauge"
+        d.ringThickness = 1.4
+        d.effort = "#11AA88"
+        let out = try apply(d, v, to: file)
+        let ring = try XCTUnwrap(out["ring"] as? [String: Any])
+        XCTAssertEqual(ring["style"] as? String, "gauge")
+        XCTAssertEqual(ring["thickness"] as? Double, 1.4)
+        XCTAssertEqual(ring["cap"] as? String, "round")
+        XCTAssertEqual((out["palette"] as? [String: Any])?["ringEffort"] as? String, "#11AA88")
+        XCTAssertNil((out["palette"] as? [String: Any])?["ringRest"])
+
+        let same = try apply(v, v, to: file)
+        XCTAssertNil((same["ring"] as? [String: Any])?["style"])
+
+        // Back to none: the key goes.
+        var back = d
+        back.ringStyle = nil
+        let none = try apply(back, d, to: out)
+        XCTAssertNil((none["ring"] as? [String: Any])?["style"])
     }
 
     func testHueSums() {

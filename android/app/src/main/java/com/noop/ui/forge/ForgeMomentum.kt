@@ -158,7 +158,7 @@ internal fun ForgeTodayMomentum(viewModel: com.noop.ui.AppViewModel) {
         val doneRaw by MomentumDoneToday.state(context)
         val open = MomentumDoneToday.open(state.messages.orEmpty(), doneRaw, day)
         val rows = open.filter { it.kind !in tileHidden }
-        ForgeCard(Modifier.fillMaxWidth()) {
+        ForgeCard(Modifier.fillMaxWidth(), wash = amber) {
             Box(Modifier.fillMaxWidth().clickable { page = "momentum" }) {
                 ForgeTileHeader(stringResource(R.string.forge_mw_title), Icons.Rounded.AutoAwesome, amber)
             }

@@ -30,8 +30,8 @@ enum ForgeLook: String, CaseIterable, Codable, Sendable {
     var blurb: String {
         switch self {
         case .daylight: return String(localized: "Colourful, with the mountain sky changing through the day behind light cards.")
-        case .coast: return String(localized: "Cool slate colours by the sea, with firmer cards.")
-        case .calm: return String(localized: "Warm stone colours, a meadow and classic rings.")
+        case .coast: return String(localized: "Colourful, with the sea changing through the day behind firmer cards.")
+        case .calm: return String(localized: "Colourful, with a meadow changing through the day and classic rings.")
         case .clear: return String(localized: "Colourful on a plain background, nothing behind the cards.")
         }
     }
@@ -49,7 +49,7 @@ enum ForgeLook: String, CaseIterable, Codable, Sendable {
         switch self {
         case .daylight: return "orange"
         case .coast: return "teal"
-        case .calm: return "brown"
+        case .calm: return "green"
         case .clear: return "blue"
         }
     }
@@ -64,9 +64,9 @@ enum ForgeLook: String, CaseIterable, Codable, Sendable {
         case .daylight:
             return [s(profile, "colorful"), b(sky, true), s(motif, "alps"), b(behind, true), i(cards, 75), s(rings, "organic")]
         case .coast:
-            return [s(profile, "slate"), b(sky, true), s(motif, "coast"), b(behind, false), i(cards, 90), s(rings, "organic")]
+            return [s(profile, "colorful"), b(sky, true), s(motif, "coast"), b(behind, false), i(cards, 90), s(rings, "organic")]
         case .calm:
-            return [s(profile, "stone"), b(sky, true), s(motif, "meadow"), b(behind, false), i(cards, 96), s(rings, "classic")]
+            return [s(profile, "colorful"), b(sky, true), s(motif, "meadow"), b(behind, false), i(cards, 96), s(rings, "classic")]
         case .clear:
             return [s(profile, "colorful"), b(sky, false), b(behind, false), i(cards, 100), s(rings, "organic")]
         }

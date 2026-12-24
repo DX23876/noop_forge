@@ -106,15 +106,34 @@ struct ProfilePreview: View {
     }
 }
 
-/// The score ring exactly as the app draws it in one of its three styles.
+extension ScoreRingStyle {
+    /// The kind's name in the pickers.
+    var label: Text {
+        switch self {
+        case .organic: return Text("Living")
+        case .classic: return Text("Classic")
+        case .colored: return Text("Colored")
+        case .neon: return Text("Neon")
+        case .segments: return Text("Segments")
+        case .dial: return Text("Fine line")
+        case .gauge: return Text("ringStyle.gauge")
+        case .level: return Text("ringStyle.level")
+        case .figure: return Text("No ring")
+        }
+    }
+}
+
+/// The score ring exactly as the app draws it in one of its kinds.
 struct RingStylePreview: View {
     let style: ScoreRingStyle
+    var tint = StrandPalette.chargeColor
+    var diameter: CGFloat = 80
 
     private let model = OrganicScoreVisualModel.resolve(metric: .charge, value: 72, scaleMaximum: 100)
 
     var body: some View {
-        ScoreRing(model: model, tint: StrandPalette.chargeColor, score: 72, decimals: 0, frame: .still,
-                  diameter: 80, memoKey: "settings.preview", namesBand: false, style: style)
+        ScoreRing(model: model, tint: tint, score: 72, decimals: 0, frame: .still,
+                  diameter: diameter, memoKey: "settings.preview", namesBand: false, style: style)
     }
 }
 

@@ -480,15 +480,19 @@ private fun VitalTile(v: Vital, modifier: Modifier) {
             },
             // The figure at 22 rather than 34, and the course as a thin line in the page's accent rather than each
             // vital's own colour (calm round, 2026-12-18, as iOS's `ForgeMetricTile`).
-            style = Forge.type.heroNumber.copy(fontSize = ForgeDisplaySize.title2), color = colors.text, maxLines = 1,
+            style = Forge.type.heroNumber.copy(fontSize = ForgeDisplaySize.title2 * forgeFigureScale), color = colors.text, maxLines = 1,
         )
         Spacer(Modifier.height(ForgeMetrics.space2))
         vitalRecencyText(v)?.let { Text(it, style = Forge.type.caption, color = colors.textSecondary) }
-        if (v.value != null && v.sparkline.size > 1) Sparkline(v.sparkline, color = forgeTabTint(ForgeTab.Health), area = ForgeDesign.preview,
-                                            endDot = ForgeDesign.preview, lineWidth = 1.5.dp)
+        if (v.value != null && v.sparkline.size > 1) Sparkline(easedTrend(v.sparkline), color = forgeLineTint(ForgeTab.Health, measureTint(vitalMeasureKey(v.key))), area = false,
+                                            endDot = ForgeDesign.preview, lineWidth = 1.75.dp)
         VitalBadge(v)
     }
 }
+
+/** The measure catalogue's key for a vital's (iOS `ForgeHealthView.measureKey`). */
+private fun vitalMeasureKey(key: String): String =
+    when (key) { "resp" -> "resp_rate"; "skin" -> "skin_temp"; "spo2raw" -> "spo2"; else -> key }
 
 /**
  * The judgement under a vital tile, as iOS's `ForgeBadge`: in the wearer's range or the typical one, off it,

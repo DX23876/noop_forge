@@ -250,7 +250,7 @@ struct SettingsPageContent: View, Equatable {
     @AppStorage(QuietMotionPrefs.enabledKey) var quietMotion = false
     @AppStorage(OrganicScoreMotionPrefs.reactsToMovementKey)
     var heroReactsToMovement = OrganicScoreMotionPrefs.reactsToMovementDefault
-    @AppStorage(ScoreRingStyle.storageKey) var scoreRingStyleRaw = ScoreRingStyle.defaultStyle.rawValue
+    @AppStorage(ScoreRingStyle.storageKey) var scoreRingStyleRaw = ScoreRingStyle.followsTheme
     // Hydration tracker (opt-in, MVP). Default OFF — when off the hydration dashboard card + detail are
     // hidden. Mirrors the Android pref so the toggle reads the same on both platforms.
     @AppStorage(HydrationStore.enabledKey) var hydrationEnabled = false

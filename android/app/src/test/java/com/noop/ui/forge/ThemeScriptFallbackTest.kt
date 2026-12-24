@@ -29,7 +29,7 @@ class ThemeScriptFallbackTest {
     @Test fun aThemeWithoutFallbacksIsUnchanged() {
         val bare = lumen.copy(scriptFallbacks = emptyMap())
         assertEquals("Instrument Sans", themeFontChoice(bare, bare.fonts.body, d.body, "ru").family)
-        for (t in ThemeCatalog.all.filter { it.id != "lumen" }) {
+        for (t in ThemeCatalog.all.filter { it.id !in listOf("lumen", "anvil") }) {
             assertEquals(emptyMap<String, String>(), t.scriptFallbacks)
             assertEquals(t.fonts.body.family, themeFontChoice(t, t.fonts.body, d.body, "ru").family)
         }

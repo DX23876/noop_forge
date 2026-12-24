@@ -247,7 +247,11 @@ final class ChromeContrastTests: XCTestCase {
     func testAnUnknownStoredProfileIsColorful() {
         XCTAssertEqual(NoopVisualStyle.ForgeColorProfile.resolve(nil), .colorful)
         XCTAssertEqual(NoopVisualStyle.ForgeColorProfile.resolve("gone"), .colorful)
-        XCTAssertEqual(NoopVisualStyle.ForgeColorProfile.resolve("sage"), .sage)
+        XCTAssertEqual(NoopVisualStyle.ForgeColorProfile.resolve("anvil"), .anvil)
+        // A theme that left the app: whoever had chosen it lands on Colorful.
+        for gone in ["stone", "slate", "sage", "ember"] {
+            XCTAssertEqual(NoopVisualStyle.ForgeColorProfile.resolve(gone), .colorful)
+        }
     }
 
     func testForgeChromeClearsTheSameFloors() {

@@ -24,10 +24,10 @@ final class ThemeRegistryTests: XCTestCase {
         super.tearDown()
     }
 
-    /// A theme as an import would bring it: a JSON document with Stone's values under a new id, its own accent, corners,
+    /// A theme as an import would bring it: a JSON document with Colorful's values under a new id, its own accent, corners,
     /// figure face, day sky and area tints, and every optional group left out.
     private func imported(id: String = "harbour", accent: String = "#1E6FA8") -> Theme {
-        var object = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(ThemeCatalog.stone)) as! [String: Any]
+        var object = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(ThemeCatalog.colorful)) as! [String: Any]
         object["id"] = id
         object["name"] = "Harbour"
         object["scheme"] = "dark"
@@ -74,15 +74,15 @@ final class ThemeRegistryTests: XCTestCase {
 
     func testChoosingAThemeReplacesTheOneReference() {
         ThemeStore.register(imported())
-        ThemeStore.select("stone")
-        let stone = ThemeStore.current
-        XCTAssertTrue(ThemeStore.current === stone, "reading again hands out the same reference")
-        ThemeStore.select("stone")
-        XCTAssertTrue(ThemeStore.current === stone, "choosing the same theme again keeps it")
+        ThemeStore.select("anvil")
+        let anvil = ThemeStore.current
+        XCTAssertTrue(ThemeStore.current === anvil, "reading again hands out the same reference")
+        ThemeStore.select("anvil")
+        XCTAssertTrue(ThemeStore.current === anvil, "choosing the same theme again keeps it")
 
         ThemeStore.select("harbour")
         let harbour = ThemeStore.current
-        XCTAssertFalse(harbour === stone)
+        XCTAssertFalse(harbour === anvil)
         XCTAssertEqual(harbour.id, "harbour")
 
         // Registering the chosen theme again (an editor's next step) replaces the reference with the new values.
@@ -102,7 +102,7 @@ final class ThemeRegistryTests: XCTestCase {
     /// The revision a root view keys its redraw on moves when the chosen theme's content changes under its id, and not
     /// for a change of selection or for a theme that is not chosen.
     func testTheRevisionCountsContentChangesOfTheChosenThemeOnly() {
-        ThemeStore.select("stone")
+        ThemeStore.select("anvil")
         let start = ThemeStore.revision
         ThemeStore.register(imported())
         XCTAssertEqual(ThemeStore.revision, start, "a theme that is not chosen")
@@ -115,9 +115,9 @@ final class ThemeRegistryTests: XCTestCase {
     }
 
     func testAChangePostsTheNotice() {
-        ThemeStore.select("stone")
+        ThemeStore.select("anvil")
         let posted = expectation(forNotification: ThemeStore.didChange, object: nil)
-        ThemeStore.select("slate")
+        ThemeStore.select("lumen")
         wait(for: [posted], timeout: 1)
     }
 
@@ -125,8 +125,8 @@ final class ThemeRegistryTests: XCTestCase {
         XCTAssertFalse(ThemeStore.register(imported(id: "colorful")))
         XCTAssertFalse(ThemeStore.register(imported(id: "lumen")))
         XCTAssertEqual(ThemeStore.theme(id: "colorful"), ThemeCatalog.colorful)
-        XCTAssertFalse(ThemeStore.unregister(id: "stone"))
-        XCTAssertEqual(ThemeStore.theme(id: "stone"), ThemeCatalog.stone)
+        XCTAssertFalse(ThemeStore.unregister(id: "anvil"))
+        XCTAssertEqual(ThemeStore.theme(id: "anvil"), ThemeCatalog.anvil)
         // An id outside the schema's pattern is refused as well.
         for bad in ["", "x", "Harbour", "9lives", "has space", String(repeating: "a", count: 33)] {
             XCTAssertFalse(ThemeStore.register(imported(id: bad)), bad)
@@ -137,7 +137,7 @@ final class ThemeRegistryTests: XCTestCase {
     /// An id no theme is known by is never chosen: the fallback is, so every reader of the choice names a theme that
     /// exists (a deleted theme's tile, a stored id whose file is gone).
     func testAnUnknownIdFallsBack() {
-        ThemeStore.select("stone")
+        ThemeStore.select("anvil")
         ThemeStore.select("never-registered")
         XCTAssertEqual(ThemeStore.selectedId, ThemeCatalog.fallbackId)
         XCTAssertEqual(ThemeStore.current.id, "colorful")
@@ -149,9 +149,9 @@ final class ThemeRegistryTests: XCTestCase {
     }
 
     func testARegisteredThemeIsClamped() {
-        let wild = Theme(id: "wild", name: "Wild", scheme: .system, colors: ThemeCatalog.stone.colors,
+        let wild = Theme(id: "wild", name: "Wild", scheme: .system, colors: ThemeCatalog.colorful.colors,
                          fonts: ThemeCatalog.defaultFonts, radii: ThemeRadii(card: 500, inner: -3, control: 12, button: 16, panel: 20),
-                         spacing: ThemeCatalog.stone.spacing, card: ThemeCatalog.stone.card, ring: ThemeCatalog.stone.ring)
+                         spacing: ThemeCatalog.colorful.spacing, card: ThemeCatalog.colorful.card, ring: ThemeCatalog.colorful.ring)
         XCTAssertTrue(ThemeStore.register(wild))
         XCTAssertEqual(ThemeStore.theme(id: "wild")?.radii.card, ThemeLimits.radius.upperBound)
         XCTAssertEqual(ThemeStore.theme(id: "wild")?.radii.inner, 0)

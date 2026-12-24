@@ -6,7 +6,7 @@ import XCTest
 final class MeasureTileReadingTests: XCTestCase {
     func testTheChangeAndTheSummaryReadTheSameUsual() {
         let rhr: [Double] = [52, 54, 53, 51, 55, 52, 53, 54, 58]
-        XCTAssertEqual(MeasureTileReading.delta(key: "rhr", values: rhr), "↗ +5")
+        XCTAssertEqual(MeasureTileReading.delta(key: "rhr", values: rhr), "↗\u{FE0E} +5")
         XCTAssertEqual(MeasureTileReading.tone(key: "rhr", values: rhr), .large)
         let summary = MeasureTileReading.summary(key: "rhr", values: rhr)
         XCTAssertEqual(summary?.usual, "53")

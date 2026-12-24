@@ -43,7 +43,7 @@ struct ForgeWidgetCard<Route: Hashable, Content: View>: View {
         if bodyOpens {
             NavigationLink(value: route) {
                 VStack(alignment: .leading, spacing: 12) { header; content() }
-                    .forgeCard(radius: ForgeRadius.card, padding: 16)
+                    .forgeCard(radius: ForgeRadius.card, padding: 16, wash: tint)
             }
             .buttonStyle(LiquidPressStyle())
         } else {
@@ -51,7 +51,7 @@ struct ForgeWidgetCard<Route: Hashable, Content: View>: View {
                 NavigationLink(value: route) { header.contentShape(Rectangle()) }.buttonStyle(.plain)
                 content()
             }
-            .forgeCard(radius: ForgeRadius.card, padding: 16)
+            .forgeCard(radius: ForgeRadius.card, padding: 16, wash: tint)
         }
     }
 

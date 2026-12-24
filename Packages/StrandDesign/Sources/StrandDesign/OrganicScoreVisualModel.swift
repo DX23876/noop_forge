@@ -613,23 +613,64 @@ public enum OrganicScoreMotionPrefs {
     public static let reactsToMovementDefault = true
 }
 
-/// How the Charge, Effort and Rest score rings are drawn everywhere in the app: the living organic rings,
-/// still classic arcs like Apple's, or flat coloured rings on a grey track (Charge by its band, Effort blue,
-/// Rest light blue). Display only.
-public enum ScoreRingStyle: String, CaseIterable, Sendable {
+/// How the Charge, Effort and Rest score rings are drawn everywhere in the app. Display only.
+///
+/// A theme can bring a kind (`ThemeRingStyle.style`). The wearer's setting holds "from the theme" (`followsTheme`,
+/// the default) or one fixed kind; choosing a theme that brings its own puts the setting back to "from the theme", so
+/// a freshly chosen theme shows the rings it was drawn with.
+public enum ScoreRingStyle: String, CaseIterable, Codable, Sendable {
+    /// The living rings: they breathe, glow and lean with the phone.
     case organic
+    /// Still arcs with a soft shading, like Apple's.
     case classic
+    /// Flat rings on a grey track in fixed colours (Charge by its band, Effort blue, Rest light blue).
     case colored
+    /// A crisp arc with a soft light around it, the number in the ring's colour.
+    case neon
+    /// Small blocks around the circle that light up with the score.
+    case segments
+    /// A hairline circle, a fine arc and a point at the score.
+    case dial
+    /// An open arc of three quarters, like a speedometer.
+    case gauge
+    /// A disc that fills from below.
+    case level
+    /// No ring: the score's symbol over a large number.
+    case figure
 
     public static let storageKey = "noop.scoreRingStyle"
+    /// The setting's value while the rings follow the theme; a missing or unknown value reads the same.
+    public static let followsTheme = "theme"
+    /// The kind under a theme that names none.
     public static let defaultStyle = ScoreRingStyle.organic
+
+    /// The kinds drawn by `StyledScoreRing`.
+    public var isStyled: Bool {
+        switch self {
+        case .organic, .classic, .colored: return false
+        case .neon, .segments, .dial, .gauge, .level, .figure: return true
+        }
+    }
+    /// Whether the theme's ring thickness shows on this kind.
+    public var hasThickness: Bool {
+        switch self {
+        case .organic, .level, .figure: return false
+        case .classic, .colored, .neon, .segments, .dial, .gauge: return true
+        }
+    }
 
     /// Whether the rings stand still: no frame clock, no motion sensor, no tilt response. Only the living
     /// rings move, so every check of "is this a still ring" asks here rather than naming one still style.
     public var isStill: Bool { self != .organic }
 
-    /// An unknown or missing value keeps the living rings.
+    /// The kind to draw for the stored setting `raw`: the wearer's own, else the active theme's, else the default.
     public static func resolve(_ raw: String?) -> ScoreRingStyle {
-        raw.flatMap(ScoreRingStyle.init(rawValue:)) ?? defaultStyle
+        raw.flatMap(ScoreRingStyle.init(rawValue:)) ?? ThemeRingStyle.active.style ?? defaultStyle
+    }
+
+    /// Puts the setting back to "from the theme" when `theme` brings its own rings; called where the wearer chooses
+    /// a theme.
+    public static func adopt(from theme: Theme, defaults: UserDefaults = .standard) {
+        if theme.ring.style != nil { defaults.set(followsTheme, forKey: storageKey) }
     }
 }

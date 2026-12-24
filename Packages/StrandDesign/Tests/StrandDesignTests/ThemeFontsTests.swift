@@ -119,10 +119,13 @@ final class ThemeFontsTests: XCTestCase {
         XCTAssertEqual(ThemeFonts.choice(.title, theme: lumen, language: "pl").family, "Outfit")
     }
 
+    /// The five themes from before the theme engine.
+    private static let older: Set<String> = ["colorful"]
+
     func testAThemeWithoutFallbacksIsUnchanged() {
         let bare = withoutFallbacks(lumen)
         XCTAssertEqual(ThemeFonts.choice(.body, theme: bare, language: "ru").family, "Instrument Sans")
-        for theme in ThemeStore.all where theme.id != "lumen" {
+        for theme in ThemeStore.all where Self.older.contains(theme.id) {
             XCTAssertNil(theme.scriptFallbacks, theme.id)
             for role in ThemeFonts.Role.allCases {
                 XCTAssertEqual(ThemeFonts.choice(role, theme: theme, language: "ru").family,

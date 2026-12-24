@@ -69,12 +69,17 @@ struct ForgeHealthView: View {
         return NavigationLink(value: TabRoute.metric(r.key == "spo2raw" ? "spo2" : r.key)) {
             // Three to a row leave no room for the state words; the hero above still names what is out.
             ForgeMetricTile(label: name, value: r.value.map(r.format), unit: r.unit,
-                            // One colour for the page's lines (owner, 2026-12-18), not one per vital.
-                            trend: r.sparkline, tint: ForgeColor.tabTint(.health),
+                            // One colour for the page's lines (owner, 2026-12-18) unless the theme colours each.
+                            trend: r.sparkline, tint: ForgeColor.line(Self.measureKey(r.key), on: .health),
                             badge: compact || r.value == nil ? nil : badge(r), minHeight: compact ? 96 : 132, note: line,
                             loading: !vitalsCurrent)
         }
         .buttonStyle(LiquidPressStyle())
+    }
+
+    /// The measure catalogue's key for a vital's.
+    private static func measureKey(_ key: String) -> String {
+        ["resp": "resp_rate", "skin": "skin_temp", "spo2raw": "spo2"][key] ?? key
     }
 
     private static func order(_ key: String) -> Int {

@@ -46,7 +46,7 @@ struct ForgeCoachNoteWidget: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .forgeCard(radius: ForgeRadius.card, padding: 16)
+        .forgeCard(radius: ForgeRadius.card, padding: 16, wash: StrandPalette.metricPurple)
         .accessibilityElement(children: .combine)
     }
 }

@@ -222,7 +222,7 @@ internal fun forgeTabTint(tab: ForgeTab): Color {
     val colors = Forge.colors
     if (ForgeColorProfile.current.theme.resolvedTabBar.tint != ThemeTabTint.AREAS) return colors.accent
     return when (tab) {
-        ForgeTab.Today -> ForgeTokens.Color.systemBlue.resolve()
+        ForgeTab.Today -> colors.tabToday
         ForgeTab.Training -> Forge.colors.trainingAccent
         ForgeTab.Sleep -> colors.tabSleep
         ForgeTab.Health -> colors.tabHealth
@@ -230,6 +230,12 @@ internal fun forgeTabTint(tab: ForgeTab): Color {
         else -> colors.tabOther
     }
 }
+
+/** A measure's trend line on a tile of [tab]: the page's one colour (owner, 2026-12-18), or [own] under a theme that
+ *  colours its lines (iOS `ForgeColor.line`). */
+@Composable
+internal fun forgeLineTint(tab: ForgeTab, own: Color): Color =
+    if (ForgeMetrics.controls.lines == ThemeLineColor.MEASURE) own else forgeTabTint(tab)
 
 @Composable
 private fun TabItem(tab: ForgeTab, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {

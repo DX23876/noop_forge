@@ -27,7 +27,7 @@ enum WidgetTheme {
     /// The theme the widgets draw with: the chosen one in the new design, the default one otherwise.
     static var theme: Theme { isForge ? ThemeStore.active : ThemeStore.fallback }
 
-    /// The appearance a theme made for one appearance forces (Lumen dark, Ember light); nil follows the system.
+    /// The appearance a theme made for one appearance forces (Lumen dark); nil follows the system.
     static var forcedScheme: ColorScheme? { theme.scheme.colorScheme }
 
     // MARK: Colours

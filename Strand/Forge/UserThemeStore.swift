@@ -88,6 +88,7 @@ final class UserThemeStore: ObservableObject {
         defaults.set(id, forKey: NoopVisualStyle.ForgeColorProfile.storageKey)
         defaults.set(ThemeStore.resolve(id).daySky, forKey: SceneBackgroundPrefs.enabledKey)
         ThemeStore.select(id)
+        ScoreRingStyle.adopt(from: ThemeStore.resolve(id), defaults: defaults)
         ForgeDesignPrefs.mirrorToAppGroup()
     }
 

@@ -62,7 +62,7 @@ struct ForgeGlowRing<Center: View>: View {
 
     var body: some View {
         let share = min(max(fraction, 0), 1)
-        // The theme's ring style; the standard one (the five older profiles) draws as before.
+        // The theme's ring style; the standard one (Colorful) draws as before.
         let style = ThemeRingStyle.active
         ZStack {
             Circle().stroke(style.track(tint.opacity(0.16)), lineWidth: style.lineWidth(lineWidth))

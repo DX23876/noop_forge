@@ -107,7 +107,7 @@ struct ForgeChargeDetailView: View {
 
     @EnvironmentObject private var repo: Repository
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachFeatureEnabled = false
-    @AppStorage(ScoreRingStyle.storageKey) private var ringStyleRaw = ScoreRingStyle.defaultStyle.rawValue
+    @AppStorage(ScoreRingStyle.storageKey) private var ringStyleRaw = ScoreRingStyle.followsTheme
     /// Today's Rest from what the repository holds, read directly so the breakdown draws with it on the first frame.
     private var rest: Double? {
         DashboardRestScore.value(day: todayKey, days: repo.days, importedSleep: repo.importedSleep, restTraits: repo.restTraits)

@@ -63,6 +63,7 @@ import com.noop.core.StudioText
 import com.noop.ui.forge.Forge
 import com.noop.ui.forge.ForgeCard
 import com.noop.ui.forge.ForgeTokens
+import com.noop.ui.forge.forgeFigureScale
 import com.noop.ui.forge.resolve
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -281,7 +282,7 @@ private fun Spacing(spacing: JSONObject) {
                         Text(StudioText.t("%lld h", gap.optInt("hours")), modifier = Modifier.weight(1f),
                             textAlign = TextAlign.Center,
                             color = if (gap.optBoolean("short")) Forge.colors.effort else Forge.colors.text,
-                            style = Forge.type.bodyNumber.copy(fontSize = ForgeDisplaySize.stat, fontWeight = FontWeight.SemiBold))
+                            style = Forge.type.bodyNumber.copy(fontSize = ForgeDisplaySize.stat * forgeFigureScale, fontWeight = FontWeight.SemiBold))
                     }
                 }
                 Text(StudioText.t("Hours between one hard session and the next"), style = Forge.type.caption,
@@ -463,7 +464,7 @@ private fun ValueRow(title: String, value: JSONObject, note: String? = null) {
                 modifier = Modifier.weight(1f))
             Spacer(Modifier.width(8.dp))
             Text(value.optString("value"), color = Forge.colors.text,
-                style = Forge.type.bodyNumber.copy(fontSize = ForgeDisplaySize.stat, fontWeight = FontWeight.Bold))
+                style = Forge.type.bodyNumber.copy(fontSize = ForgeDisplaySize.stat * forgeFigureScale, fontWeight = FontWeight.Bold))
         }
         note?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textSecondary) }
         value.str("basis")?.let {

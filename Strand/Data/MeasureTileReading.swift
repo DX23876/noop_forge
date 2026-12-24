@@ -15,7 +15,8 @@ enum MeasureTileReading {
         let diff = ((last - usual) / step).rounded() * step
         if diff == 0 { return "±0" }
         let number = diff.magnitude.formatted(.number.precision(.fractionLength(decimals)).locale(AppLanguage.activeLocale))
-        return diff > 0 ? "↗ +\(number)" : "↘ −\(number)"
+        // The variation selector keeps the arrow text: a theme font without arrows else falls back to the emoji.
+        return diff > 0 ? "↗\u{FE0E} +\(number)" : "↘\u{FE0E} −\(number)"
     }
 
     /// Resting heart rate: up 1 to 4 beats small, 5 or more large. HRV: down up to 15 % small, more large. Breathing:

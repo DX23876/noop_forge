@@ -176,4 +176,8 @@
     <string name="tl_card_outlined">描边</string>
     <string name="tl_card_glass">玻璃</string>
     <string name="tl_reset_colours">恢复颜色</string>
+    <string name="tl_ring_style">圆环样式</string>
+    <string name="tl_ring_thickness">圆环粗细</string>
+    <string name="tl_thin">细</string>
+    <string name="tl_thick">粗</string>
 </resources>

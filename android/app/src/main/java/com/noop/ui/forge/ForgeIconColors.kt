@@ -54,11 +54,12 @@ internal val MenuTileSize = 29.dp
  */
 @Composable
 internal fun ForgeMenuIcon(icon: ImageVector, tint: Color, size: Dp = MenuTileSize) {
-    if (forgePlainIcons) {
-        // A theme with plain menu symbols (`controls.icons` `plain`, iOS `MenuSymbolTile`): a line symbol in the accent,
-        // no tile, whatever "Coloured icons" says.
+    if (ForgeMetrics.controls.icons != ThemeIconStyle.TILE) {
+        // A theme without the coloured tile (`controls.icons`, iOS `MenuSymbolTile`): a line symbol in the accent
+        // (`plain`) or in its topic's colour (`colored`), whatever "Coloured icons" says.
         Box(Modifier.size(size), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(size * 0.6f))
+            Icon(icon, contentDescription = null, tint = if (ForgeMetrics.controls.icons == ThemeIconStyle.PLAIN) Forge.colors.accent else tint,
+                 modifier = Modifier.size(size * 0.6f))
         }
     } else if (ForgeIconColors.enabled) {
         // Apple's soft light from above, a tone shift inside the one hue, and a hairline edge in the same hue (iOS

@@ -114,15 +114,21 @@ fun OrganicRing(score: Double?, tint: Color, diameter: Dp, metric: OrganicMetric
                 format: (Double) -> String = WHOLE_NUMBER, loading: Boolean = false) {
     // `loading`: the first read has not come back (`ForgeLoadPhase.Loading`, wave 3). Every style then draws its quiet
     // empty track without the dash, which would read as "no data" (iOS `ScoreRing.loading`).
-    // Settings, Style, Rings: the classic or the coloured ring draws instead, everywhere a score ring is shown (iOS
-    // `ScoreRing`).
-    when (ScoreRingStyle.current) {
+    // The theme's kind of ring or the wearer's own (Settings, Style, Rings) draws instead of the living one, everywhere
+    // a score ring is shown (iOS `ScoreRing`).
+    when (val kind = drawnScoreRingStyle()) {
         ScoreRingStyle.Classic -> {
             ClassicScoreRing(score, if (score == null) Forge.colors.missing else tint, diameter, modifier, format, loading)
             return
         }
         ScoreRingStyle.Colored -> {
             ColoredScoreRing(score, metric, diameter, modifier, format, loading)
+            return
+        }
+        ScoreRingStyle.Neon, ScoreRingStyle.Segments, ScoreRingStyle.Dial, ScoreRingStyle.Gauge, ScoreRingStyle.Level,
+        ScoreRingStyle.Figure -> {
+            StyledScoreRing(kind, score, if (score == null) Forge.colors.missing else tint, diameter, metric, modifier,
+                            format, loading)
             return
         }
         ScoreRingStyle.Organic -> Unit
@@ -195,13 +201,14 @@ fun OrganicRing(score: Double?, tint: Color, diameter: Dp, metric: OrganicMetric
                                                 0.92f to color.copy(alpha = g), 1f to Color.Transparent,
                                                 center = center, radius = radius), radius = radius, center = center)
             }
-            // Bloom: the whole band, thick and blurred, behind everything else.
-            if (!model.missing) Canvas(blurred((5 + glow * 9).toFloat())) {
+            // Bloom: the whole band, thick and blurred, behind everything else. On the light card it is close and faint
+            // and the strands carry the ring (iOS `OrganicScoreRingRenderer`).
+            if (!model.missing) Canvas(blurred((if (onLight) 3 + glow * 3 else 5 + glow * 9).toFloat())) {
                 val f = cache.at(clock.doubleValue, size, motion())
                 val b = breathe(f)
                 val radius = min(size.width, size.height) / OVERSCAN * OrganicScoreModel.BASE_RADIUS_FRACTION.toFloat()
                 val band = (model.bandHalfWidth * radius).toFloat()
-                val alpha = min(1.0, ((if (onLight) 0.22 else 0.35) + glow * 0.4) * b).toFloat() * soft
+                val alpha = min(1.0, (if (onLight) 0.10 + glow * 0.14 else 0.35 + glow * 0.4) * b).toFloat() * soft
                 drawPath(f.primary, color.copy(alpha = alpha),
                          style = Stroke((band * 2.6f + 4f.pt()) * (0.9f + 0.1f * b.toFloat())))
             }
@@ -219,7 +226,7 @@ fun OrganicRing(score: Double?, tint: Color, diameter: Dp, metric: OrganicMetric
                 val band = (model.bandHalfWidth * radius).toFloat()
                 // Smoke drifts a few points downhill; the contour it surrounds does not.
                 translate((m.gravityX * 6).toFloat().pt(), (m.gravityY * 6).toFloat().pt()) {
-                    drawPath(f.primary, color.copy(alpha = ((if (onLight) 0.10 else 0.16) + smoke * 0.2).toFloat() * soft),
+                    drawPath(f.primary, color.copy(alpha = (if (onLight) 0.05 + smoke * 0.08 else 0.16 + smoke * 0.2).toFloat() * soft),
                              style = Stroke(band * 1.6f + 3f.pt()))
                 }
             }
@@ -236,9 +243,10 @@ fun OrganicRing(score: Double?, tint: Color, diameter: Dp, metric: OrganicMetric
                 val f = cache.at(clock.doubleValue, size, motion())
                 val blend = if (onLight) BlendMode.SrcOver else BlendMode.Plus
                 f.strands.forEach { (path, middle) ->
-                    val alpha = if (model.missing) 0.5 else (0.28 + 0.5 * middle) * (0.55 + glow * 0.45)
+                    val alpha = if (model.missing) 0.5
+                        else min(1.0, (0.28 + 0.5 * middle) * (0.55 + glow * 0.45) * (if (onLight) 1.35 else 1.0))
                     drawPath(path, color.copy(alpha = alpha.toFloat()),
-                             style = Stroke(if (model.missing) 1.15f.pt() else (0.7f + middle.toFloat() * 0.8f).pt()),
+                             style = Stroke(if (model.missing) 1.15f.pt() else ((0.7f + middle.toFloat() * 0.8f) * (if (onLight) 1.25f else 1f)).pt()),
                              blendMode = blend)
                 }
                 drawParticles(f, color, onLight, blend, density.density)
@@ -282,7 +290,7 @@ private fun ScoreNumber(score: Double?, diameter: Dp, still: Boolean, onLight: B
     val shadow = if (!onLight) Shadow(Color.Black.copy(alpha = 0.72f), Offset(0f, 2f), 8f)  // theme-ok: drop shadow
                  else Shadow(Color.White.copy(alpha = 0.85f), Offset.Zero, 6f)  // theme-ok: drop shadow
     Text(if (score == null) (if (loading) "" else DASH) else format(shown.toDouble()),
-         style = Forge.type.heroNumber.copy(fontSize = size, shadow = shadow), textAlign = TextAlign.Center,
+         style = Forge.type.heroNumber.copy(fontSize = size * forgeFigureScale, shadow = shadow), textAlign = TextAlign.Center,
          color = if (!onLight) colors.onDark else colors.text, maxLines = 1,
          modifier = Modifier.requiredWidth(diameter * 0.62f))
 }

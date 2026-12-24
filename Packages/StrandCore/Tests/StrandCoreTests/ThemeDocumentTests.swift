@@ -48,7 +48,7 @@ final class ThemeDocumentTests: XCTestCase {
 
     func testEveryBundledThemeValidatesCleanAndMatchesTheGeneratorsCanonicalForm() throws {
         let files = try Self.bundledFiles()
-        XCTAssertEqual(files.count, 6)
+        XCTAssertEqual(files.count, 3)
         for file in files {
             let id = file.deletingPathExtension().lastPathComponent
             let v = validate(try Data(contentsOf: file))
@@ -226,11 +226,11 @@ final class ThemeDocumentTests: XCTestCase {
     }
 
     func testARepeatedKeyKeepsItsLastValueAndWarns() throws {
-        var text = String(decoding: try Data(contentsOf: Self.themesDir.appendingPathComponent("stone.json")), as: UTF8.self)
-        text = text.replacingOccurrences(of: "\"name\": \"Stone\"", with: "\"name\": \"First\", \"name\": \"Stone\"")
+        var text = String(decoding: try Data(contentsOf: Self.themesDir.appendingPathComponent("colorful.json")), as: UTF8.self)
+        text = text.replacingOccurrences(of: "\"name\": \"Colorful\"", with: "\"name\": \"First\", \"name\": \"Colorful\"")
         let v = validate(Data(text.utf8))
         XCTAssertEqual(v.issues.map(\.code), ["duplicateKey"])
-        XCTAssertEqual(v.name, "Stone")
+        XCTAssertEqual(v.name, "Colorful")
     }
 
     // MARK: New ids

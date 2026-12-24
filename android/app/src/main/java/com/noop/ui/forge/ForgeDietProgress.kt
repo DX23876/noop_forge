@@ -223,7 +223,7 @@ internal fun TodayDietGoalCard(onOpen: () -> Unit) {
     val male = if (sex == "male") true else if (sex == "female") false else null
     Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)) {
         if (progress != null) ForgeDietProgressCard(progress, compact = true, male = male)
-        else ForgeCard(Modifier.fillMaxWidth(), contentPadding = 14.dp) {
+        else ForgeCard(Modifier.fillMaxWidth(), contentPadding = 14.dp, wash = colors.charge) {
             ForgeTileHeader(stringResource(R.string.forge_dg_title), Icons.Rounded.Flag, colors.charge)
             Spacer(Modifier.height(ForgeMetrics.space3))
             // Before the first read: quiet bars, never "no plan" (W2-7).

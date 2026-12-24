@@ -64,8 +64,10 @@ ALL_SPACING = SPACING + tuple(SPACING_LADDER)
 # Figure weights, a figure's unit and the header title's size (optional group, every key optional). The defaults are
 # the drawing before themes: the header title at its own size, each call site's unit, one weight per figure size step.
 DEFAULT_TYPOGRAPHY = {"headerTitleScale": 1.0, "unitScale": None, "unitWeight": None, "unitTone": None,
-                      "figureWeightStep": 1}
+                      "figureWeightStep": 1, "figureScale": 1.0}
 RING_CAPS = ("round", "butt")
+# The score ring kinds a theme can bring (`ScoreRingStyle` on both phones); without one the wearer's setting holds.
+RING_STYLES = ("organic", "classic", "colored", "neon", "segments", "dial", "gauge", "level", "figure")
 # The faint colour at the top of a plain page, per area; Energy has its own. Optional: a theme without them takes
 # washes derived from its canvas and data colours (`ThemeWashes.derived` in Swift).
 WASHES = ("today", "training", "sleep", "health", "nutrition", "energy")
@@ -90,12 +92,12 @@ DEFAULT_SKY = tuple(
 SKY_KEYS = ("top", "middle", "horizon")
 SCENE_COLORS = {
     "settle": ("#F2F2F7", "#1D1E23"),          # the colour the sky settles into at its foot
-    "atmosphereGlow": ("#FFC77A", "#FFC77A"),  # Ember's warm glow at the top edge (drawn at 0.34)
-    "atmosphereFoot": ("#DBBD8F", "#DBBD8F"),  # Ember's deeper sand toward the bottom (drawn at 0.38)
+    "atmosphereGlow": ("#FFC77A", "#FFC77A"),  # the warm glow at the top edge (drawn at 0.34)
+    "atmosphereFoot": ("#DBBD8F", "#DBBD8F"),  # the deeper sand toward the bottom (drawn at 0.38)
 }
 # Two switches of the scene, both off unless a theme turns them on (a theme file may write any subset):
 # `daySky` turns the day-cycle sky on when the theme is chosen (Colorful), `atmosphere` draws the warm glow at the top
-# edge and the deeper foot (`atmosphereGlow`, `atmosphereFoot`) on a plain page (Ember).
+# edge and the deeper foot (`atmosphereGlow`, `atmosphereFoot`) on a plain page.
 SCENE_FLAGS = {"daySky": False, "atmosphere": False}
 SCENE_KEYS = ("sky",) + tuple(SCENE_COLORS) + tuple(SCENE_FLAGS)
 DEFAULT_CHROME = {
@@ -108,7 +110,8 @@ DEFAULT_CHROME = {
     "tileEdge": ("#000000", "#000000"),        # a menu tile's hairline edge (0.08)
     "ringHighlight": ("#FFFFFF", "#FFFFFF"),   # the organic ring's lit edge in dark (0.18 to 0.53)
     "onAccentFixed": ("#FFFFFF", "#FFFFFF"),   # text and symbols on an accent fill that stay white in the older themes
-    "tabSleep": ("#5856D6", "#7D7AFF"),        # Colorful's tab tints (iOS `ForgeColor.tabTint`)
+    "tabToday": ("#007AFF", "#0A84FF"),        # Colorful's tab tints (iOS `ForgeColor.tabTint`)
+    "tabSleep": ("#5856D6", "#7D7AFF"),
     "tabHealth": ("#13896B", "#3DDC97"),
     "tabOther": ("#0071A4", "#64D2FF"),
 }
@@ -134,8 +137,9 @@ AREA_KEYS = ("accent", "ink", "on")
 STATUS_KEYS = ("warning", "alert")
 PALETTE_GROUPS = ("areas", "status", "chartRange")
 # How controls and menu symbols are drawn (optional group, every key optional; defaults are the drawing before themes).
-CONTROL_OPTIONS = {"buttons": ("tinted", "filledPill"), "icons": ("tile", "plain")}
-DEFAULT_CONTROLS = {"buttons": "tinted", "icons": "tile"}
+CONTROL_OPTIONS = {"buttons": ("tinted", "filledPill"), "icons": ("tile", "plain", "colored"), "lines": ("page", "measure"),
+                   "cards": ("surface", "tinted")}
+DEFAULT_CONTROLS = {"buttons": "tinted", "icons": "tile", "lines": "page", "cards": "surface"}
 # A section's title (optional group, every key optional): the defaults are the bold title3 in primary text.
 TEXT_STYLES = ("largeTitle", "title", "title2", "title3", "headline", "body", "callout", "subheadline", "footnote",
                "caption", "caption2")
@@ -167,6 +171,7 @@ LIMITS = {
     "contentFade": (0.0, 160.0),
     "titleScale": (1.0, 2.0),
     "unitScale": (0.3, 1.0),
+    "figureScale": (0.8, 1.4),
 }
 
 # What the code drew before themes existed. A role equal to its default keeps each call site's own weight.
@@ -229,7 +234,8 @@ LANGUAGE_SCRIPTS = {
     "latin-ext": ("pl", "cs", "sk", "sl", "hr", "bs", "hu", "ro", "tr", "lv", "lt", "et", "mt", "eo", "cy", "az"),
 }
 CARD_KEYS = {"borderWidth", "borderOpacity", "shadow", "topHighlight", "glass"}
-RING_KEYS = {"trackOpacity", "cap", "thickness"}
+RING_KEYS = {"trackOpacity", "cap", "thickness", "style"}
+RING_OPTIONAL = frozenset({"style"})
 
 
 class ThemeError(ValueError):
@@ -433,13 +439,17 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
             "shadow": card_raw["shadow"], "topHighlight": card_raw["topHighlight"], "glass": glass}
 
     ring_raw = raw["ring"]
-    _keys(ring_raw, RING_KEYS, f"{tid}.ring", optional=nullable("ring"))
+    _keys(ring_raw, RING_KEYS, f"{tid}.ring", optional=nullable("ring") | RING_OPTIONAL)
     if ring_raw["cap"] not in RING_CAPS:
         raise ThemeError(f"{tid}.ring.cap: one of {RING_CAPS}")
     track = ring_raw.get("trackOpacity")
     ring = {"trackOpacity": None if track is None else ranged(track, "opacity", f"{tid}.ring.trackOpacity"),
             "cap": ring_raw["cap"],
             "thickness": ranged(ring_raw["thickness"], "ringThickness", f"{tid}.ring.thickness")}
+    if ring_raw.get("style") is not None:
+        if ring_raw["style"] not in RING_STYLES:
+            raise ThemeError(f"{tid}.ring.style: one of {RING_STYLES}")
+        ring["style"] = ring_raw["style"]
 
     washes = raw.get("washes")
     if washes is not None:
@@ -562,6 +572,7 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
         lo, hi = FIGURE_WEIGHT_STEPS
         if isinstance(step, bool) or not isinstance(step, int) or not lo <= step <= hi:
             raise ThemeError(f"{tid}.typography.figureWeightStep: an integer from {lo} to {hi}")
+        ty["figureScale"] = ranged(ty["figureScale"], "figureScale", f"{tid}.typography.figureScale")
         typography = ty
 
     return {"id": tid, "name": name, "order": order, "scheme": raw["scheme"], "colors": colors, "fonts": fonts,
@@ -733,7 +744,7 @@ def emit_swift(themes: list[dict]) -> str:
             groups += ",\n        palette: ThemePalette(\n" + ",\n".join(args) + ")"
         if t.get("controls") is not None:
             groups += (f",\n        controls: ThemeControls(buttons: .{t['controls']['buttons']}, "
-                       f"icons: .{t['controls']['icons']})")
+                       f"icons: .{t['controls']['icons']}, lines: .{t['controls']['lines']}, cards: .{t['controls']['cards']})")
         if t.get("sectionLabel") is not None:
             sl = t["sectionLabel"]
             groups += (f",\n        sectionLabel: ThemeSectionLabel(uppercase: {'true' if sl['uppercase'] else 'false'}, "
@@ -761,7 +772,8 @@ def emit_swift(themes: list[dict]) -> str:
                 return "nil" if v is None else (f".{v}" if enum else num(v))
             groups += (f",\n        typography: ThemeTypography(headerTitleScale: {num(ty['headerTitleScale'])}, "
                        f"unitScale: {sopt(ty['unitScale'])}, unitWeight: {sopt(ty['unitWeight'], True)}, "
-                       f"unitTone: {sopt(ty['unitTone'], True)}, figureWeightStep: {ty['figureWeightStep']})")
+                       f"unitTone: {sopt(ty['unitTone'], True)}, figureWeightStep: {ty['figureWeightStep']}, "
+                       f"figureScale: {num(ty['figureScale'])})")
         if t.get("widgetSet") is not None:
             groups += f",\n        widgetSet: {swift_string(t['widgetSet'])}"
         return (f"    public static let {ident(t['id'])} = Theme(\n"
@@ -773,7 +785,8 @@ def emit_swift(themes: list[dict]) -> str:
                 f"        card: ThemeCardStyle(borderWidth: {num(card['borderWidth'])}, borderOpacity: {num(card['borderOpacity'])}, "
                 f"shadow: {'true' if card['shadow'] else 'false'}, topHighlight: {'true' if card['topHighlight'] else 'false'}, "
                 f"glass: {glass}),\n"
-                f"        ring: ThemeRingStyle(trackOpacity: {track}, cap: .{ring['cap']}, thickness: {num(ring['thickness'])}),\n"
+                f"        ring: ThemeRingStyle(trackOpacity: {track}, cap: .{ring['cap']}, thickness: {num(ring['thickness'])}"
+                + (f", style: .{ring['style']}" if "style" in ring else "") + "),\n"
                 f"        washes: {washes}{groups})\n")
 
     def keyframe(f):
@@ -872,7 +885,9 @@ def emit_kotlin(themes: list[dict]) -> str:
             groups += "        palette = ThemePalette(\n" + body + "        ),\n"
         if t.get("controls") is not None:
             groups += (f"        controls = ThemeControls(buttons = ThemeButtonFill.{CONTROL_ENUM[t['controls']['buttons']]}, "
-                       f"icons = ThemeIconStyle.{CONTROL_ENUM[t['controls']['icons']]}),\n")
+                       f"icons = ThemeIconStyle.{CONTROL_ENUM[t['controls']['icons']]}, "
+                       f"lines = ThemeLineColor.{CONTROL_ENUM[t['controls']['lines']]}, "
+                       f"cards = ThemeCardTint.{CONTROL_ENUM[t['controls']['cards']]}),\n")
         if t.get("sectionLabel") is not None:
             sl = t["sectionLabel"]
             groups += (f"        sectionLabel = ThemeSectionLabel(uppercase = {'true' if sl['uppercase'] else 'false'}, "
@@ -902,7 +917,8 @@ def emit_kotlin(themes: list[dict]) -> str:
             unit_scale = "null" if ty["unitScale"] is None else f"{num(ty['unitScale'])}f"
             groups += (f"        typography = ThemeTypography(headerTitleScale = {num(ty['headerTitleScale'])}f, "
                        f"unitScale = {unit_scale}, unitWeight = {ktext(ty['unitWeight'])}, "
-                       f"unitTone = {ktext(ty['unitTone'])}, figureWeightStep = {ty['figureWeightStep']}),\n")
+                       f"unitTone = {ktext(ty['unitTone'])}, figureWeightStep = {ty['figureWeightStep']}, "
+                       f"figureScale = {num(ty['figureScale'])}f),\n")
         if t.get("widgetSet") is not None:
             groups += f"        widgetSet = \"{t['widgetSet']}\",\n"
         return (f"    val {kotlin_ident(t['id'])} = Theme(\n"
@@ -915,7 +931,8 @@ def emit_kotlin(themes: list[dict]) -> str:
                 f"shadow = {'true' if card['shadow'] else 'false'}, topHighlight = {'true' if card['topHighlight'] else 'false'}, "
                 f"glass = {glass}),\n"
                 f"        ring = ThemeRingStyle(trackOpacity = {track}, cap = ThemeRingCap.{ring['cap'].upper()}, "
-                f"thickness = {num(ring['thickness'])}f),\n"
+                f"thickness = {num(ring['thickness'])}f"
+                + (f", style = ScoreRingStyle.{ring['style'].capitalize()}" if "style" in ring else "") + "),\n"
                 f"        washes = {washes},\n"
                 f"{groups}"
                 f"        dataColorsAreDefault = {'true' if data_colors_are_default(t) else 'false'},\n"
@@ -1000,6 +1017,8 @@ def swift_defaults() -> str:
               "    public enum Controls {",
               f"        public static let buttons: ThemeButtonFill = .{DEFAULT_CONTROLS['buttons']}",
               f"        public static let icons: ThemeIconStyle = .{DEFAULT_CONTROLS['icons']}",
+              f"        public static let lines: ThemeLineColor = .{DEFAULT_CONTROLS['lines']}",
+              f"        public static let cards: ThemeCardTint = .{DEFAULT_CONTROLS['cards']}",
               "    }", "",
               "    public enum SectionLabel {",
               f"        public static let uppercase = {opt(DEFAULT_SECTION_LABEL['uppercase'])}",
@@ -1020,6 +1039,7 @@ def swift_defaults() -> str:
               f"        public static let unitWeight: ThemeFontWeight? = {opt(DEFAULT_TYPOGRAPHY['unitWeight'], True)}",
               f"        public static let unitTone: ThemeTextTone? = {opt(DEFAULT_TYPOGRAPHY['unitTone'], True)}",
               f"        public static let figureWeightStep: Int = {DEFAULT_TYPOGRAPHY['figureWeightStep']}",
+              f"        public static let figureScale: Double = {num(DEFAULT_TYPOGRAPHY['figureScale'])}",
               "    }", "",
               "    public enum Scene {"]
     lines += [f"        public static let {k} = {opt(v)}" for k, v in SCENE_FLAGS.items()]
@@ -1050,6 +1070,8 @@ def kotlin_defaults() -> str:
     lines += [f"    const val SPACING_{constant(k)} = {num(v)}f" for k, v in SPACING_LADDER.items()]
     lines += [f"    val CONTROLS_BUTTONS = ThemeButtonFill.{CONTROL_ENUM[DEFAULT_CONTROLS['buttons']]}",
               f"    val CONTROLS_ICONS = ThemeIconStyle.{CONTROL_ENUM[DEFAULT_CONTROLS['icons']]}",
+              f"    val CONTROLS_LINES = ThemeLineColor.{CONTROL_ENUM[DEFAULT_CONTROLS['lines']]}",
+              f"    val CONTROLS_CARDS = ThemeCardTint.{CONTROL_ENUM[DEFAULT_CONTROLS['cards']]}",
               f"    const val SECTION_UPPERCASE = {opt(DEFAULT_SECTION_LABEL['uppercase'])}",
               f"    const val SECTION_TRACKING = {num(DEFAULT_SECTION_LABEL['tracking'])}f",
               f"    const val SECTION_STYLE = \"{DEFAULT_SECTION_LABEL['style']}\"",
@@ -1063,7 +1085,8 @@ def kotlin_defaults() -> str:
               f"    val TYPOGRAPHY_UNIT_SCALE: Float? = {opt(DEFAULT_TYPOGRAPHY['unitScale'])}",
               f"    val TYPOGRAPHY_UNIT_WEIGHT: String? = {opt(DEFAULT_TYPOGRAPHY['unitWeight'], True)}",
               f"    val TYPOGRAPHY_UNIT_TONE: String? = {opt(DEFAULT_TYPOGRAPHY['unitTone'], True)}",
-              f"    const val TYPOGRAPHY_FIGURE_WEIGHT_STEP = {DEFAULT_TYPOGRAPHY['figureWeightStep']}"]
+              f"    const val TYPOGRAPHY_FIGURE_WEIGHT_STEP = {DEFAULT_TYPOGRAPHY['figureWeightStep']}",
+              f"    const val TYPOGRAPHY_FIGURE_SCALE = {num(DEFAULT_TYPOGRAPHY['figureScale'])}f"]
     lines += [f"    const val SCENE_{constant(k)} = {opt(v)}" for k, v in SCENE_FLAGS.items()]
     lines += ["",
               "    /** The scripts a language code needs beyond the basic Latin letters; any other code needs Latin only. */",
@@ -1197,6 +1220,8 @@ def emit_core_rules(families: list[dict] | None = None, themes: list[dict] | Non
              f"    static let ringKeys: [String] = {_swift_list(sorted(RING_KEYS))}",
              f"    static let ringNullable: Set<String> = {_swift_list(IMPORT_NULLABLE['ring'])}",
              f"    static let ringCaps: [String] = {_swift_list(RING_CAPS)}",
+             f"    static let ringStyles: [String] = {_swift_list(RING_STYLES)}",
+             f"    static let ringOptional: Set<String> = {_swift_list(sorted(RING_OPTIONAL))}",
              f"    static let washes: [String] = {_swift_list(WASHES)}",
              f"    static let skyKeys: [String] = {_swift_list(SKY_KEYS)}",
              f"    static let sceneColors: [String] = {_swift_list(SCENE_COLORS)}",

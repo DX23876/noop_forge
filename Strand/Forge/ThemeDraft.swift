@@ -41,6 +41,10 @@ struct ThemeDraft: Equatable {
     var glowColor: String
     /// The card preset, nil while the theme's own card matches none and no preset was picked (`ThemeCardPreset`).
     var cardStyle: ThemeCardPreset?
+    /// The kind of score ring the theme brings, nil while it names none (the wearer's setting then holds).
+    var ringStyle: ScoreRingStyle?
+    /// The rings' thickness against the standard one.
+    var ringThickness: Double
 
     /// The source's appearance when it follows the system setting; the draft then starts from `prefersDark`.
     let sourceScheme: ThemeScheme
@@ -78,6 +82,8 @@ struct ThemeDraft: Equatable {
         cardStyle = ThemeCardPreset.matching(borderWidth: card.borderWidth, borderOpacity: card.borderOpacity,
                                              shadow: card.shadow, topHighlight: card.topHighlight,
                                              glassTop: card.glass?.top, glassBottom: card.glass?.bottom)
+        ringStyle = theme.ring.style
+        ringThickness = theme.ring.thickness
     }
 
     /// Whether any colour differs from `original`'s, so the editor's colour reset has something to do (the core's
@@ -106,7 +112,8 @@ struct ThemeDraft: Equatable {
                          charge: charge, effort: effort, rest: rest, titleFamily: titleFamily,
                          figureFamily: figureFamily, textFamily: textFamily, cornerRadius: cornerRadius,
                          pageMargin: pageMargin, uppercaseLabels: uppercaseLabels, glowOn: glowOn,
-                         glowColor: glowColor, sourceScheme: sourceScheme.rawValue, cardStyle: cardStyle?.rawValue)
+                         glowColor: glowColor, sourceScheme: sourceScheme.rawValue, cardStyle: cardStyle?.rawValue,
+                         ringStyle: ringStyle?.rawValue, ringThickness: ringThickness)
     }
 
     /// Writes every value that differs from `original` into `json`, a theme file's object, and leaves every other key

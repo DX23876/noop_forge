@@ -107,7 +107,9 @@
   },
   "controls": {
     "buttons": "filledPill",
-    "icons": "plain"
+    "cards": "surface",
+    "icons": "plain",
+    "lines": "page"
   },
   "fonts": {
     "body": {
@@ -145,7 +147,7 @@
   },
   "id": "lumen",
   "name": "Lumen",
-  "order": 6,
+  "order": 2,
   "pageGlow": {
     "color": {
       "dark": "#0F6E96",
@@ -419,6 +421,7 @@
     "tint": "accent"
   },
   "typography": {
+    "figureScale": 1,
     "figureWeightStep": 0,
     "headerTitleScale": 1.35,
     "unitScale": 0.5,

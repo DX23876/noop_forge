@@ -2,7 +2,9 @@ package com.noop.ui.forge
 
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
@@ -31,6 +33,25 @@ class ThemeFileCodecTest {
         }
     }
 
+    /** `ring.style` travels when the theme names a kind of ring, is left out when it names none, and an unknown one is none. */
+    @Test fun aThemesRingKindReadsBack() {
+        val base = ThemeCatalog.colorful
+        fun ring(o: JSONObject) = o.getJSONObject("ring")
+        for (kind in ScoreRingStyle.entries) {
+            val theme = base.copy(ring = base.ring.copy(style = kind, thickness = 1.2f))
+            val file = ThemeFileCodec.encode(theme, 2)
+            assertEquals(kind.raw, ring(file).getString("style"))
+            assertEquals(theme, ThemeFileCodec.decode(file.toString()))
+        }
+        val none = ThemeFileCodec.encode(base.copy(ring = base.ring.copy(style = null)), 2)
+        assertFalse(ring(none).has("style"))
+        assertNull(ThemeFileCodec.decode(none)?.ring?.style)
+        ring(none).put("style", JSONObject.NULL)
+        assertNull(ThemeFileCodec.decode(none)!!.ring.style)
+        ring(none).put("style", "spiral")
+        assertNull(ThemeFileCodec.decode(none)!!.ring.style)
+    }
+
     @Test fun hexAndArgb() {
         assertEquals(0xFF17A2E6L, ThemeFileCodec.argb("#17A2E6"))
         assertEquals(0x8017A2E6L, ThemeFileCodec.argb("#17a2e680"))
@@ -50,13 +71,13 @@ class ThemeFileCodecTest {
     }
 
     @Test fun uniqueNameNumbersAfterTheTakenOnes() {
-        assertEquals("Harbour", UserThemeStore.uniqueName("Harbour", listOf("Stone")))
+        assertEquals("Harbour", UserThemeStore.uniqueName("Harbour", listOf("Anvil")))
         assertEquals("Harbour 2", UserThemeStore.uniqueName("Harbour", listOf("harbour")))
         assertEquals("Harbour 3", UserThemeStore.uniqueName("Harbour", listOf("Harbour", "Harbour 2")))
     }
 
     @Test fun aDraftLeavesTheFileAloneWithoutTheCore() {
-        val theme = ThemeCatalog.stone
+        val theme = ThemeCatalog.colorful
         val original = ThemeDraft.of(theme, prefersDark = false)
         val json = ThemeFileCodec.encode(theme, 2)
         val before = json.toString()
@@ -69,8 +90,20 @@ class ThemeFileCodecTest {
         val source = File("../../Packages/StrandCore/Sources/StrandCore/ThemeDraftRules.swift").readText()
         val body = source.substringAfter("public struct ThemeDraftValues").substringBefore("public init(")
         val fields = Regex("public var (\\w+):").findAll(body).map { it.groupValues[1] }.toSet()
-        val wire = ThemeDraft.of(ThemeCatalog.stone, prefersDark = false).wire()
+        val wire = ThemeDraft.of(ThemeCatalog.colorful, prefersDark = false).wire()
         assertEquals(fields, wire.keys().asSequence().toSet())
         assertEquals("system", wire.getString("sourceScheme"))
+    }
+
+    @Test fun theDraftCarriesTheThemesRings() {
+        val base = ThemeCatalog.colorful
+        val plain = ThemeDraft.of(base.copy(ring = ThemeRingStyle.STANDARD), prefersDark = false)
+        assertNull(plain.ringStyle)
+        assertTrue(plain.wire().isNull("ringStyle"))
+        assertEquals(1.0, plain.wire().getDouble("ringThickness"), 0.0)
+        val rings = base.ring.copy(style = ScoreRingStyle.Gauge, thickness = 1.2f)
+        val wire = ThemeDraft.of(base.copy(ring = rings), prefersDark = false).wire()
+        assertEquals("gauge", wire.getString("ringStyle"))
+        assertEquals(1.2, wire.getDouble("ringThickness"), 0.0)
     }
 }

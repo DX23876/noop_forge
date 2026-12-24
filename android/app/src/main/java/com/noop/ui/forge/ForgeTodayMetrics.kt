@@ -163,7 +163,7 @@ internal fun ForgeKeyMetrics(model: TodayModel?, revision: Int, onEdit: () -> Un
             }
             MetricTile(metric.icon, tint, metric.tileLabel(), t.value, t.unit, noData, modifier.then(tap), t.delta,
                        below = sparks[metric]?.let { values -> @Composable {
-                           KeyTileSpark(values, forgeTabTint(ForgeTab.Today), lineWidth = 1.5.dp) } })
+                           KeyTileSpark(values, forgeLineTint(ForgeTab.Today, tint), lineWidth = 1.5.dp) } })
         }
         gridded.chunked(columns).forEach { row ->
             Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
@@ -415,13 +415,39 @@ internal fun KeyMetric.tileTint(): Color = when (this) {
 }
 
 /**
+ * The trend line of a glance tile (iOS `TileTrendLine.eased`): each day leans on its neighbours and the days are joined
+ * by a curve, so thirty values in a narrow tile show a direction instead of a saw blade. The ends stay exact.
+ */
+internal fun easedTrend(values: List<Double>): List<Double> {
+    if (values.size < 5) return values
+    var days = values
+    repeat(2) {
+        val last = days
+        days = last.mapIndexed { i, v -> if (i == 0 || i == last.lastIndex) v else (last[i - 1] + 2 * v + last[i + 1]) / 4 }
+    }
+    val steps = 4
+    val line = ArrayList<Double>(days.size * steps).apply { add(days[0]) }
+    for (i in 0 until days.lastIndex) {
+        val before = days[maxOf(i - 1, 0)]; val from = days[i]; val to = days[i + 1]
+        val after = days[minOf(i + 2, days.lastIndex)]
+        for (step in 1..steps) {
+            val t = step.toDouble() / steps
+            val bend = (2 * before - 5 * from + 4 * to - after) * t * t + (3 * from - before - 3 * to + after) * t * t * t
+            line.add(if (step == steps) to else 0.5 * (2 * from + (to - before) * t + bend))
+        }
+    }
+    return line
+}
+
+/**
  * A detailed tile's trend: the window's values as one line, scaled to their own range, with the latest point marked
  * as iOS's tile sparkline marks it. Inset by the stroke and the dot, so peaks and the last point are drawn whole
  * instead of cut by the canvas edge. [height] is 22 dp in three columns, 28 dp otherwise, as on iOS.
  */
 @Composable
-internal fun KeyTileSpark(values: List<Double>, tint: Color, height: androidx.compose.ui.unit.Dp = 28.dp,
+internal fun KeyTileSpark(raw: List<Double>, tint: Color, height: androidx.compose.ui.unit.Dp = 28.dp,
                           lineWidth: androidx.compose.ui.unit.Dp = 2.5.dp) {
+    val values = remember(raw) { easedTrend(raw) }
     Canvas(Modifier.fillMaxWidth().height(height)) {
         val lo = values.min(); val hi = values.max()
         val span = (hi - lo).takeIf { it > 0 } ?: 1.0
@@ -431,7 +457,7 @@ internal fun KeyTileSpark(values: List<Double>, tint: Color, height: androidx.co
         fun at(i: Int, v: Double) = androidx.compose.ui.geometry.Offset(pad + i * step, pad + h - ((v - lo) / span).toFloat() * h)
         val path = Path()
         values.forEachIndexed { i, v -> val p = at(i, v); if (i == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y) }
-        drawPath(path, tint, style = Stroke(width = lineWidth.toPx(), cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        drawPath(path, androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(tint.copy(alpha = 0.3f), tint)), style = Stroke(width = lineWidth.toPx(), cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
         drawCircle(tint, radius = 2.5.dp.toPx(), center = at(values.lastIndex, values.last()))
     }
 }

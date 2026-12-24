@@ -199,4 +199,4 @@ internal fun lumenSans(size: Float, weight: FontWeight = FontWeight.Normal): Tex
 
 /** Figures in the theme's figure role (Outfit in Lumen), iOS `LumenType.outfit`. */
 internal fun lumenFigure(size: Float, weight: FontWeight = FontWeight.Normal): TextStyle =
-    Forge.type.heroNumber.copy(fontSize = size.sp, lineHeight = (size * 1.15f).sp, fontWeight = weight)
+    Forge.type.heroNumber.copy(fontSize = size.sp * forgeFigureScale, lineHeight = (size * 1.15f).sp, fontWeight = weight)

@@ -6,17 +6,12 @@ import XCTest
 final class ThemeShellTests: XCTestCase {
     private typealias Profile = NoopVisualStyle.ForgeColorProfile
 
-    func testTheOlderThemesDrawNoGlowAndTheStandardBar() {
-        for profile in [Profile.colorful, .stone, .slate, .sage, .ember] {
-            let t = profile.theme
-            XCTAssertNil(t.pageGlow, profile.rawValue)
-            // Colorful's bar is the standard one but tints each tab in its area's colour (`tint: areas`), as the
-            // code did for Colorful by name before; the bar itself is the platform's.
-            let expected = profile == .colorful ? ThemeTabBar(tint: .areas) : .standard
-            XCTAssertEqual(t.resolvedTabBar, expected, profile.rawValue)
-            XCTAssertEqual(t.tabBar == nil, profile != .colorful, profile.rawValue)
-            XCTAssertEqual(t.resolvedTabBar.contentFade, 0, profile.rawValue)
-        }
+    func testColorfulDrawsNoGlowAndTheStandardBar() {
+        // Colorful's bar is the platform's, with each tab in its area's colour (`tint: areas`).
+        let t = Profile.colorful.theme
+        XCTAssertNil(t.pageGlow)
+        XCTAssertEqual(t.resolvedTabBar, ThemeTabBar(tint: .areas))
+        XCTAssertEqual(t.resolvedTabBar.contentFade, 0)
         XCTAssertEqual(Profile.lumen.theme.resolvedTabBar.tint, .accent)
     }
 

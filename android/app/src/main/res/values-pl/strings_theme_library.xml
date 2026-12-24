@@ -176,4 +176,8 @@
     <string name="tl_card_outlined">Z obramowaniem</string>
     <string name="tl_card_glass">Szkło</string>
     <string name="tl_reset_colours">Przywróć kolory</string>
+    <string name="tl_ring_style">Styl pierścienia</string>
+    <string name="tl_ring_thickness">Grubość pierścienia</string>
+    <string name="tl_thin">Cienki</string>
+    <string name="tl_thick">Gruby</string>
 </resources>

@@ -85,7 +85,7 @@ internal fun TodayLastNightForge(days: List<DailyMetric>, onOpen: () -> Unit, co
                       colors.rest, onOpen = onOpen)
         return
     }
-    ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
+    ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen), wash = colors.rest) {
         ForgeTileHeader(stringResource(R.string.forge_w_last_night), Icons.Rounded.Bedtime, colors.rest)
         Spacer(Modifier.height(ForgeMetrics.space3))
         if (night == null && !ForgeTabCache.isRead(nightKey)) {
@@ -127,7 +127,7 @@ internal fun TodaySleepWeekForge(days: List<DailyMetric>, onOpen: () -> Unit) {
     val nightKey = lastNightKey()
     val glance = rememberSleepGlance(rememberLastNight(nightKey), days)
     val average = glance?.averageMinutes
-    ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
+    ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen), wash = colors.rest) {
         ForgeTileHeader(StudioText.t("Sleep duration"), Icons.Rounded.KingBed, colors.rest)
         Spacer(Modifier.height(ForgeMetrics.space3))
         if (glance != null && average != null) {

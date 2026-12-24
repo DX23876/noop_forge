@@ -355,7 +355,7 @@ extension SettingsPageContent {
     }
 
     var themeTiles: some View {
-        // A colour profile made for one appearance forces it (Ember light, Lumen dark, as the app root does): the
+        // A colour profile made for one appearance forces it (Lumen dark, as the app root does): the
         // tiles then show that appearance and wait, the stored choice comes back with another profile.
         let forced = forcedAppearanceMode
         return SettingsPreviewTiles(title: "Theme", options: [
@@ -398,12 +398,18 @@ extension SettingsPageContent {
     }
     #endif
 
+    /// The setting's value as a tile: "from the theme" for a missing or unknown one, so a tile is always chosen.
+    var scoreRingChoice: Binding<String> {
+        Binding(get: { ScoreRingStyle(rawValue: scoreRingStyleRaw)?.rawValue ?? ScoreRingStyle.followsTheme },
+                set: { scoreRingStyleRaw = $0 })
+    }
+
     var scoreRingTiles: some View {
-        SettingsPreviewTiles(title: "Score rings", options: [
-            (ScoreRingStyle.organic.rawValue, Text("Living")),
-            (ScoreRingStyle.classic.rawValue, Text("Classic")),
-            (ScoreRingStyle.colored.rawValue, Text("Colored")),
-        ], selection: $scoreRingStyleRaw, height: 96) { raw in
+        SettingsPreviewTiles(title: "Score rings",
+                             info: Text("The rings follow the theme you chose. Choosing a theme with its own rings brings you back here."),
+                             options: [(ScoreRingStyle.followsTheme, Text("From the theme"))]
+                                + ScoreRingStyle.allCases.map { ($0.rawValue, $0.label) },
+                             selection: scoreRingChoice, columns: 3, height: 84) { raw in
             RingStylePreview(style: ScoreRingStyle.resolve(raw))
         }
     }
@@ -581,10 +587,9 @@ extension SettingsPageContent {
     /// rings, for Today, the score pages, Sleep and the weekly report alike.
     var scoreRingsRow: some View {
         FormRow(label: "Score rings") {
-            Picker("Score rings", selection: $scoreRingStyleRaw) {
-                Text("Living").tag(ScoreRingStyle.organic.rawValue)
-                Text("Classic").tag(ScoreRingStyle.classic.rawValue)
-                Text("Colored").tag(ScoreRingStyle.colored.rawValue)
+            Picker("Score rings", selection: scoreRingChoice) {
+                Text("From the theme").tag(ScoreRingStyle.followsTheme)
+                ForEach(ScoreRingStyle.allCases, id: \.self) { style in style.label.tag(style.rawValue) }
             }
             .labelsHidden()
             .pickerStyle(.menu)
@@ -597,7 +602,13 @@ extension SettingsPageContent {
     @ViewBuilder
     var scoreRingsExplanation: some View {
         Group {
-            switch ScoreRingStyle.resolve(scoreRingStyleRaw) {
+            switch ScoreRingStyle(rawValue: scoreRingStyleRaw) {
+            case nil:
+                Text("The rings follow the theme you chose. Choosing a theme with its own rings brings you back here.")
+            case .neon, .segments, .dial, .gauge, .level:
+                Text("Still rings. They use less battery.")
+            case .figure:
+                Text("Only the number with its symbol, without a ring.")
             case .organic:
                 Text("Living rings move and breathe.")
             case .classic:

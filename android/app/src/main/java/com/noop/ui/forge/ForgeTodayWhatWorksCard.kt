@@ -64,7 +64,7 @@ internal fun TodayWhatWorksForge(viewModel: AppViewModel, onOpen: () -> Unit) {
     val moving = ranked.filter { abs(it.points) >= 0.5 }
     val helps = moving.filter { it.points > 0 }.take(PER_GROUP)
     val costs = moving.filter { it.points < 0 }.take(PER_GROUP)
-    ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)) {
+    ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen), wash = colors.charge) {
         ForgeTileHeader(StudioText.t("What moves your Charge"), Icons.Rounded.TravelExplore, colors.charge)
         Spacer(Modifier.height(ForgeMetrics.space3))
         when {

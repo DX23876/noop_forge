@@ -373,7 +373,9 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
                                 onMore = onMomentum)
             }
             // The advice speaks when it decides something; a plain "steady" day is already said by the message above.
-            guidance?.takeIf { top == null || it.advice.stance != "steady" }?.let { g ->
+            // When the message above IS the advice, only what it does not say follows it.
+            if (guidance != null && top?.kind == "trainingAdvice") AdviceNotes(guidance.advice, basisLine)
+            else guidance?.takeIf { top == null || it.advice.stance != "steady" }?.let { g ->
                 if (top != null) Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
                 AdviceSection(g, words?.first, onCoach = onPlan, basisLine = basisLine)
             }
@@ -553,6 +555,13 @@ private fun AdviceSection(g: com.noop.core.CoreTrainingGuidance.Snapshot, coachW
         Text(a.reasonText.ifEmpty { adviceReason(a) }, style = Forge.type.subhead, color = colors.textSecondary,
              maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
+    AdviceNotes(a, basisLine)
+}
+
+/** The small lines under the advice: done today, ate too little, and what it stands on (iOS `adviceNotes`). */
+@Composable
+private fun AdviceNotes(a: com.noop.core.CoreTrainingGuidance.Advice, basisLine: String?) {
+    val colors = Forge.colors
     if (a.state == "done") Text(stringResource(R.string.forge_tg_done), style = Forge.type.caption, color = colors.textSecondary)
     if (a.ateTooLittle) Text(stringResource(R.string.forge_tg_ate_too_little), style = Forge.type.caption, color = colors.textSecondary)
     // What the advice stands on: the nights behind it and whether last night was measured, worded by the core

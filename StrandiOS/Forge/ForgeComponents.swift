@@ -225,8 +225,8 @@ struct ForgeMetricTile: View {
                 .accessibilityHidden(true)
             } else if value != nil, let trend, trend.count > 1 {
                 // No curve under a missing value: "No data" over a drawn line says two things at once.
-                Sparkline(values: trend, gradient: Gradient(colors: [tint.opacity(0.55), tint]),
-                          lineWidth: 1.5, showsArea: true)
+                Sparkline(values: TileTrendLine.eased(trend), gradient: Gradient(colors: [tint.opacity(0.3), tint]),
+                          lineWidth: 1.75, showsArea: false)
                     .frame(height: 30)
                     .accessibilityHidden(true)
             } else {
@@ -245,7 +245,7 @@ struct ForgeMetricTile: View {
             if let badge { ForgeBadge(text: badge.text, tone: badge.tone) }
         }
         .frame(maxWidth: .infinity, minHeight: max(0, minHeight - 32), alignment: .topLeading)
-        .forgeCard(radius: ForgeRadius.card, padding: 16)
+        .forgeCard(radius: ForgeRadius.card, padding: 16, wash: tint)
         .accessibilityElement(children: .combine)
     }
 }
@@ -379,7 +379,7 @@ struct ForgeMiniRings: View {
     }
 
     private func ring(_ value: Double?, _ color: Color, inset: CGFloat, line: CGFloat) -> some View {
-        // The theme's ring style; the standard one (the five older profiles) draws as before.
+        // The theme's ring style; the standard one (Colorful) draws as before.
         let style = ThemeRingStyle.active
         return ZStack {
             Circle().stroke(style.track(color.opacity(0.2)), lineWidth: style.lineWidth(line))

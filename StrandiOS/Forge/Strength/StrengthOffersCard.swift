@@ -57,7 +57,7 @@ struct StrengthOffersCard: View {
                     }
                     .padding(.horizontal, 14).padding(.vertical, 10)
                     .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous).fill(ForgeColor.trainingAccent.opacity(0.12)))
+                    .background(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous).fill(StrandPalette.surfaceInset))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

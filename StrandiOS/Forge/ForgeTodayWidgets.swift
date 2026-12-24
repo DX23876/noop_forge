@@ -789,8 +789,9 @@ struct ForgeTodayTile: View {
                         delta: value == nil ? nil : delta,
                         deltaColor: deltaColor ?? StrandPalette.textTertiary,
                         sparkline: numbersOnly || band != nil || foot != nil ? nil : trend,
-                        // One colour for every line on the page (owner, 2026-12-18); the symbol keeps the measure's.
-                        sparkColor: ForgeColor.tabTint(.today),
+                        // One colour for every line on the page (owner, 2026-12-18) unless the theme colours its lines;
+                        // the symbol keeps the measure's either way.
+                        sparkColor: ThemeControls.active.lines == .measure ? tint : ForgeColor.tabTint(.today),
                         sparklineHeight: numbersOnly ? nil : (dense ? 18 : 24),
                         dense: dense,
                         surfaceOpacity: surfaceOpacity ?? opacityPercent.map { Double($0) / 100 } ?? 0.92,
@@ -1003,7 +1004,7 @@ struct ForgeLiveHeartWideWidget: View {
                          fallbackTimes: banked.map { Date(timeIntervalSince1970: TimeInterval($0.ts)) },
                          animated: !reduceMotion, underTitle: true)
         }
-            .forgeCard(radius: ForgeRadius.card, padding: 16)
+            .forgeCard(radius: ForgeRadius.card, padding: 16, wash: StrandPalette.metricRose)
             .task(id: repo.derivedReload) {
                 let now = Date()
                 let read = await repo.hrBuckets(from: Int(Calendar.current.startOfDay(for: now).timeIntervalSince1970),
@@ -1047,7 +1048,7 @@ struct ForgeStressDayWidget: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .forgeCard(radius: ForgeRadius.card, padding: 16)
+            .forgeCard(radius: ForgeRadius.card, padding: 16, wash: StressRamp.calm)
         }
         .buttonStyle(LiquidPressStyle())
         .task(id: repo.derivedReload) {
@@ -1134,7 +1135,7 @@ struct ForgeDietGoalWidget: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .forgeCard(radius: ForgeRadius.card, padding: 16)
+                .forgeCard(radius: ForgeRadius.card, padding: 16, wash: ForgeColor.charge)
             }
         }
         .buttonStyle(.plain)
@@ -1281,7 +1282,7 @@ struct ForgeMomentumWidget: View {
                                text: emptyLine(open: open), tint: Self.identity)
             }
         }
-        .forgeCard(radius: ForgeRadius.card, padding: 16)
+        .forgeCard(radius: ForgeRadius.card, padding: 16, wash: Self.identity)
         .animation(.snappy, value: rows.map(\.kind))
     }
 
@@ -1558,7 +1559,7 @@ struct ForgeMeasureWidget: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             // Its own surface: the small and two-column forms get theirs from the tile, this one draws
             // its contents itself and would otherwise float on the page.
-            .forgeCard(radius: ForgeRadius.card, padding: 16)
+            .forgeCard(radius: ForgeRadius.card, padding: 16, wash: Self.tint(key))
         }
         .buttonStyle(LiquidPressStyle())
         .task(id: repo.derivedReload) { await load() }
@@ -1919,7 +1920,7 @@ struct ForgeMeasureWidget: View {
         case "stress": return String(localized: "Stress")
         case "spo2": return "SpO₂"
         case "skin_temp": return String(localized: "Skin Temp")
-        case "resp_rate": return String(localized: "Respiratory")
+        case "resp_rate": return String(localized: "Breathing")
         case "calories_in": return String(localized: "Calories")
         default: return nil
         }
@@ -2124,7 +2125,7 @@ struct ForgeAgeLessWidget: View {
     /// The AgeLess age against the calendar age as a signed change, "↘ −2.1" younger, "↗ +1.4" older.
     static func gapText(_ gap: Double) -> String {
         let n = abs(gap).formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.activeLocale))
-        return abs(gap) < 0.05 ? "±0" : gap < 0 ? "↘ −\(n)" : "↗ +\(n)"
+        return abs(gap) < 0.05 ? "±0" : gap < 0 ? "↘\u{FE0E} −\(n)" : "↗\u{FE0E} +\(n)"
     }
 
     /// The week the AgeLess page opens on, read through the shipped engine; nil without a sex in the profile.
@@ -2318,7 +2319,7 @@ struct ForgeEnergyWidget: View {
                     .accessibilityLabel(Text("loading"))
                 }
             }
-            .forgeCard(radius: ForgeRadius.card, padding: 16)
+            .forgeCard(radius: ForgeRadius.card, padding: 16, wash: StrandPalette.forgeEnergyActive)
         }
         .buttonStyle(LiquidPressStyle())
         .task(id: repo.derivedReload) { await loadEnergy() }

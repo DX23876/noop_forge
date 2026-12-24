@@ -13,9 +13,9 @@ import org.junit.Test
  * comes from the theme's data.
  */
 class ThemeRegistryTest {
-    private val harbour = ThemeCatalog.stone.copy(
+    private val harbour = ThemeCatalog.colorful.copy(
         id = "harbour", name = "Harbour",
-        radii = ThemeCatalog.stone.radii.copy(card = 20f, tile = 15f),
+        radii = ThemeCatalog.colorful.radii.copy(card = 20f, tile = 15f),
         scene = ThemeScene(daySky = true), tabBar = ThemeTabBar(tint = ThemeTabTint.AREAS),
     )
 
@@ -40,7 +40,7 @@ class ThemeRegistryTest {
     @Test fun aBundledIdCannotBeTakenOver() {
         assertFalse(ThemeRegistry.register(harbour.copy(id = "colorful")))
         assertFalse(ThemeRegistry.register(harbour.copy(id = "Bad Id")))
-        assertFalse(ThemeRegistry.unregister("stone"))
+        assertFalse(ThemeRegistry.unregister("anvil"))
         assertEquals(ThemeCatalog.colorful, ThemeRegistry.byId("colorful"))
     }
 
@@ -53,8 +53,8 @@ class ThemeRegistryTest {
     @Test fun theOlderBehaviourComesFromTheThemesData() {
         for (theme in ThemeCatalog.all) {
             assertEquals(theme.id, theme.id == "colorful", theme.daySky)
-            assertEquals(theme.id, theme.id == "ember", theme.drawsAtmosphere)
-            assertEquals(theme.id, theme.id == "colorful", theme.resolvedTabBar.tint == ThemeTabTint.AREAS)
+            assertEquals(theme.id, false, theme.drawsAtmosphere)
+            if (theme.id != "anvil") assertEquals(theme.id, theme.id == "colorful", theme.resolvedTabBar.tint == ThemeTabTint.AREAS)
             assertEquals(theme.id, theme.id == "colorful", theme.followsWearerAccent)
         }
         assertEquals(setOf("latin", "cyrillic"), ThemeFontScripts.required("uk"))

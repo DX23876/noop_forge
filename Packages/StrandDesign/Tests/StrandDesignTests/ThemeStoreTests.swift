@@ -3,7 +3,7 @@ import SwiftUI
 @testable import StrandDesign
 
 /// The theme catalogue and its resolver: every colour profile has its bundled theme, unknown ids fall back to
-/// Colorful, the five profiles that existed before themes kept their values, and every theme's text is readable.
+/// Colorful, which existed before themes, kept its values, and every theme's text is readable.
 final class ThemeStoreTests: XCTestCase {
     private typealias Profile = NoopVisualStyle.ForgeColorProfile
 
@@ -32,30 +32,22 @@ final class ThemeStoreTests: XCTestCase {
     }
 
     func testForcedSchemes() {
-        XCTAssertEqual(Profile.ember.theme.scheme, .light)
         XCTAssertEqual(Profile.lumen.theme.scheme, .dark)
         XCTAssertEqual(ThemeScheme.dark.colorScheme, .dark)
         XCTAssertNil(ThemeScheme.system.colorScheme)
-        for profile in [Profile.colorful, .stone, .slate, .sage] {
+        for profile in [Profile.colorful, .anvil] {
             XCTAssertEqual(profile.theme.scheme, .system, "\(profile)")
         }
     }
 
-    /// The values the five profiles carried before they became themes, so the move changed nothing on screen.
-    func testTheOlderProfilesKeptTheirValues() {
+    /// The values Colorful carried before it became a theme, so the move changed nothing on screen.
+    func testColorfulKeptItsValues() {
         let colorful = Profile.colorful.hex
         XCTAssertEqual(colorful.canvas, .init(light: "#F2F2F7", dark: "#000000"))
         XCTAssertEqual(colorful.borderHighlight, .init(light: "#FFFFFF", dark: "#48484A"))
         XCTAssertNil(colorful.accent)
         XCTAssertNil(colorful.onAccent)
-        XCTAssertEqual(Profile.stone.hex.canvas, NoopVisualStyle.ForgeHex.canvas)
-        XCTAssertEqual(Profile.stone.hex.surfaceBottom, NoopVisualStyle.ForgeHex.surfaceBottom)
-        XCTAssertEqual(Profile.stone.hex.borderHighlight, NoopVisualStyle.ForgeHex.borderHighlight)
-        XCTAssertEqual(Profile.stone.hex.accent, .init(light: "#9A3E1C", dark: "#E8B64A"))
-        XCTAssertEqual(Profile.slate.hex.inset, .init(light: "#E4E8EE", dark: "#202730"))
-        XCTAssertEqual(Profile.sage.hex.onAccent, .init(light: "#FFFFFF", dark: "#0D2214"))
-        XCTAssertEqual(Profile.ember.hex.accent, .init(light: "#B8501A", dark: "#F0924A"))
-        for profile in [Profile.colorful, .stone, .slate, .sage, .ember] {
+        for profile in [Profile.colorful] {
             let t = profile.theme
             XCTAssertEqual(t.colors.primaryText, NoopVisualStyle.ForgeHex.primaryText, "\(profile)")
             XCTAssertEqual(t.colors.secondaryText, NoopVisualStyle.ForgeHex.secondaryText, "\(profile)")

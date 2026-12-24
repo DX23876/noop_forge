@@ -189,11 +189,8 @@ import kotlinx.coroutines.launch
 internal val ForgeColorProfile.settingsLabelRes: Int?
     get() = when (this) {
         ForgeColorProfile.Colorful -> R.string.forge_ap_colorful
-        ForgeColorProfile.Stone -> R.string.forge_ap_stone
-        ForgeColorProfile.Slate -> R.string.forge_ap_slate
-        ForgeColorProfile.Sage -> R.string.forge_ap_sage
-        ForgeColorProfile.Ember -> R.string.forge_ap_ember
         ForgeColorProfile.Lumen -> R.string.forge_ap_lumen
+        ForgeColorProfile.Anvil -> R.string.forge_ap_anvil
         else -> null
     }
 
@@ -380,7 +377,7 @@ internal fun AppearanceSection(change: (() -> Unit) -> Unit, onOpenThemes: () ->
         }
         RowDivider()
         AppearanceModeChoices { change { AppearancePrefs.set(context, it) } }
-        // The new design's colour profiles, as iOS's Design card: colourful by default, Stone, Slate and Sage calm.
+        // The new design's colour profiles, as iOS's Design card.
         if (ForgeDesign.preview) {
             RowDivider()
             // As tiles with each theme's rings, as iOS's `ColorProfileTiles`. The profile brings its backdrop along
@@ -392,7 +389,7 @@ internal fun AppearanceSection(change: (() -> Unit) -> Unit, onOpenThemes: () ->
             TileLinkRow(Icons.Rounded.Palette, MenuHue.purple.color(), stringResource(R.string.tl_your_themes),
                         stringResource(R.string.tl_entry_detail), onClick = onOpenThemes)
         }
-        // The score rings, a look choice since there are three: under the colour profile, as iOS (2026-11-27).
+        // The score rings under the colour profile, whose theme can bring its own, as iOS (2026-11-27).
         RowDivider()
         ScoreRingsRow(change)
         if (ForgeDesign.preview) {
@@ -560,23 +557,41 @@ private fun AppearanceModeSample(dark: Boolean, modifier: Modifier) {
     }
 }
 
-/** The ring style menu of the Style card (iOS `scoreRingsRow`), with what the chosen style looks like under it. */
+/** A ring kind's name (iOS `ScoreRingStyle.label`); null is the setting's "From the theme". */
+internal fun ringStyleLabel(style: ScoreRingStyle?): Int = when (style) {
+    null -> R.string.forge_ap_rings_from_theme
+    ScoreRingStyle.Organic -> R.string.forge_ap_living
+    ScoreRingStyle.Classic -> R.string.forge_ap_classic
+    ScoreRingStyle.Colored -> R.string.forge_ap_colored
+    ScoreRingStyle.Neon -> R.string.forge_ap_neon
+    ScoreRingStyle.Segments -> R.string.forge_ap_segments
+    ScoreRingStyle.Dial -> R.string.forge_ap_fine_line
+    ScoreRingStyle.Gauge -> R.string.forge_ap_gauge
+    ScoreRingStyle.Level -> R.string.forge_ap_level
+    ScoreRingStyle.Figure -> R.string.forge_ap_no_ring
+}
+
+/**
+ * The ring style menu of the Style card (iOS `scoreRingsRow`): from the theme first, then every kind, with what the
+ * choice means under it.
+ */
 @Composable
 private fun ScoreRingsRow(change: (() -> Unit) -> Unit) {
     val context = LocalContext.current
-    val ringLabel: @Composable (ScoreRingStyle) -> String = { stringResource(when (it) {
-        ScoreRingStyle.Organic -> R.string.forge_ap_living
-        ScoreRingStyle.Classic -> R.string.forge_ap_classic
-        ScoreRingStyle.Colored -> R.string.forge_ap_colored
-    }) }
+    val choice = ScoreRingStyle.choice
     SettingRow(stringResource(R.string.forge_ap_score_rings)) {
-        MenuPicker(ringLabel(ScoreRingStyle.current), ScoreRingStyle.entries.toList(), label = ringLabel,
+        MenuPicker(stringResource(ringStyleLabel(choice)), listOf<ScoreRingStyle?>(null) + ScoreRingStyle.entries,
+                   label = { stringResource(ringStyleLabel(it)) },
                    onSelect = { change { ScoreRingStyle.set(context, it) } })
     }
-    Text(stringResource(when (ScoreRingStyle.current) {
+    Text(stringResource(when (choice) {
+             null -> R.string.forge_ap_rings_from_theme_detail
              ScoreRingStyle.Organic -> R.string.forge_ap_rings_living_detail
              ScoreRingStyle.Classic -> R.string.forge_ap_rings_classic_detail
              ScoreRingStyle.Colored -> R.string.forge_ap_rings_colored_detail
+             ScoreRingStyle.Figure -> R.string.forge_ap_rings_figure_detail
+             ScoreRingStyle.Neon, ScoreRingStyle.Segments, ScoreRingStyle.Dial, ScoreRingStyle.Gauge,
+             ScoreRingStyle.Level -> R.string.forge_ap_rings_still_detail
          }),
          style = Forge.type.footnote, color = Forge.colors.textSecondary,
          modifier = Modifier.padding(bottom = ForgeMetrics.space2))

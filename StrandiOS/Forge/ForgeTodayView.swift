@@ -34,7 +34,7 @@ struct ForgeTodayView: View {
     @Environment(\.scrollToTopSignal) private var scrollToTopSignal
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
     /// The ring style, so the pinned bar's dots take the coloured rings' colours when those are drawn.
-    @AppStorage(ScoreRingStyle.storageKey) private var ringStyleRaw = ScoreRingStyle.defaultStyle.rawValue
+    @AppStorage(ScoreRingStyle.storageKey) private var ringStyleRaw = ScoreRingStyle.followsTheme
     private var effortScale: EffortScale { UnitPrefs.resolveEffortScale(effortScaleRaw) }
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     @AppStorage(UnitPrefs.distanceSystemKey) private var distanceSystemRaw = ""
@@ -1476,7 +1476,10 @@ struct ForgeTodayView: View {
                 if let top { momentumSection(top, waiting: feed.count - 1, target: guidance?.advice.effortTarget) }
                 // The training advice speaks when it decides something (push, easy, rest); a plain "steady" day is
                 // already said by the message above, so it is not repeated there.
-                if let guidance, top == nil || guidance.advice.stance != .steady {
+                if let guidance, top?.kind == .trainingAdvice {
+                    // The message above IS the advice, so only what it does not say follows it.
+                    adviceNotes(guidance.advice)
+                } else if let guidance, top == nil || guidance.advice.stance != .steady {
                     if top != nil { Rectangle().fill(ForgeColor.separator).frame(height: 0.5) }
                     adviceSection(guidance)
                 }
@@ -1586,6 +1589,11 @@ struct ForgeTodayView: View {
         }
         .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
         .fixedSize(horizontal: false, vertical: true)
+        adviceNotes(advice)
+    }
+
+    /// The small lines under the advice: done today, ate too little, and what it stands on.
+    @ViewBuilder private func adviceNotes(_ advice: MorningAdviceReading) -> some View {
         if advice.state == .done {
             Text(TrainingGuidanceText.doneLine).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
         }
@@ -2908,19 +2916,9 @@ struct ForgeHeroChamber: ViewModifier {
         content
             .frame(maxWidth: .infinity)
             .background {
-                if colorScheme == .light {
-                    shape.fill(StrandPalette.surfaceRaised.opacity(reduceTransparency ? 1 : max(0.72, min(1, opacity))))
-                        .overlay {
-                            shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.9), .white.opacity(0)],
-                                                              startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.35)),
-                                               lineWidth: 1)
-                        }
-                        .shadow(color: ForgeColor.shadowTint.opacity(0.10), radius: 3, y: 1)
-                        .shadow(color: ForgeColor.shadowTint.opacity(0.12), radius: 18, y: 8)
-                        .opacity(presence)
-                } else if let flat = Self.flatCard {
-                    // A theme with a flat rimmed card (Lumen) draws the rings' card as every other card: its surface,
-                    // its glass and its rim, no dark chamber and no shadow.
+                if let flat = Self.flatCard {
+                    // A theme without the light edge draws the rings' card as every other card: its surface, its glass,
+                    // its rim and its shadow in the light appearance, no dark chamber.
                     ZStack {
                         shape.fill(ForgeColor.card.opacity(opacity))
                         if let glass = flat.glass {
@@ -2932,7 +2930,19 @@ struct ForgeHeroChamber: ViewModifier {
                         shape.strokeBorder(ThemeStore.current.resolvedChrome.cardHighlight.color.opacity(flat.borderOpacity),
                                            lineWidth: flat.borderWidth)
                     }
+                    .shadow(color: lifts(flat) ? ForgeColor.shadowTint.opacity(0.10) : .clear, radius: 3, y: 1)
+                    .shadow(color: lifts(flat) ? ForgeColor.shadowTint.opacity(0.12) : .clear, radius: 18, y: 8)
                     .opacity(presence)
+                } else if colorScheme == .light {
+                    shape.fill(StrandPalette.surfaceRaised.opacity(reduceTransparency ? 1 : max(0.72, min(1, opacity))))
+                        .overlay {
+                            shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.9), .white.opacity(0)],
+                                                              startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.35)),
+                                               lineWidth: 1)
+                        }
+                        .shadow(color: ForgeColor.shadowTint.opacity(0.10), radius: 3, y: 1)
+                        .shadow(color: ForgeColor.shadowTint.opacity(0.12), radius: 18, y: 8)
+                        .opacity(presence)
                 } else {
                     ZStack {
                         shape.fill(StrandPalette.organicHeroChamber.opacity(0.78 + opacity * 0.22))
@@ -2948,11 +2958,13 @@ struct ForgeHeroChamber: ViewModifier {
             }
     }
 
-    /// The active theme's card style when it is a flat rimmed card without shadows; nil for the calm and colourful
+    private func lifts(_ style: ThemeCardStyle) -> Bool { colorScheme == .light && style.shadow }
+
+    /// The active theme's card style when its cards carry no light edge from above; nil for the calm and colourful
     /// profiles, which keep the dark chamber.
     private static var flatCard: ThemeCardStyle? {
         let style = ThemeStore.current.card
-        return style.borderWidth > 0 && !style.shadow ? style : nil
+        return style.topHighlight ? nil : style
     }
 }
 

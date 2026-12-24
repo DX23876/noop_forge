@@ -15,20 +15,25 @@ public struct ThemeTypography: Hashable, Codable, Sendable {
     /// How many weights heavier a themed figure draws per size step (from 24 and under 24 points, `ThemeFonts.figureWeight`):
     /// 1 before this key, 0 draws every figure at the theme's figure weight.
     public let figureWeightStep: Int
+    /// A themed figure's size against the call site's: over 1 for a condensed face, whose figures read small at the
+    /// size the system face needs.
+    public let figureScale: Double
 
     public init(headerTitleScale: Double = ThemeDefaults.Typography.headerTitleScale,
                 unitScale: Double? = ThemeDefaults.Typography.unitScale,
                 unitWeight: ThemeFontWeight? = ThemeDefaults.Typography.unitWeight,
                 unitTone: ThemeTextTone? = ThemeDefaults.Typography.unitTone,
-                figureWeightStep: Int = ThemeDefaults.Typography.figureWeightStep) {
+                figureWeightStep: Int = ThemeDefaults.Typography.figureWeightStep,
+                figureScale: Double = ThemeDefaults.Typography.figureScale) {
         self.headerTitleScale = headerTitleScale
         self.unitScale = unitScale
         self.unitWeight = unitWeight
         self.unitTone = unitTone
         self.figureWeightStep = figureWeightStep
+        self.figureScale = figureScale
     }
 
-    private enum CodingKeys: String, CodingKey { case headerTitleScale, unitScale, unitWeight, unitTone, figureWeightStep }
+    private enum CodingKeys: String, CodingKey { case headerTitleScale, unitScale, unitWeight, unitTone, figureWeightStep, figureScale }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -37,7 +42,8 @@ public struct ThemeTypography: Hashable, Codable, Sendable {
                   unitScale: try c.decodeIfPresent(Double.self, forKey: .unitScale) ?? d.unitScale,
                   unitWeight: try c.decodeIfPresent(ThemeFontWeight.self, forKey: .unitWeight) ?? d.unitWeight,
                   unitTone: try c.decodeIfPresent(ThemeTextTone.self, forKey: .unitTone) ?? d.unitTone,
-                  figureWeightStep: try c.decodeIfPresent(Int.self, forKey: .figureWeightStep) ?? d.figureWeightStep)
+                  figureWeightStep: try c.decodeIfPresent(Int.self, forKey: .figureWeightStep) ?? d.figureWeightStep,
+                  figureScale: try c.decodeIfPresent(Double.self, forKey: .figureScale) ?? d.figureScale)
     }
 
     /// The drawing before themes.
@@ -55,7 +61,8 @@ public struct ThemeTypography: Hashable, Codable, Sendable {
         func c(_ v: Double, _ r: ClosedRange<Double>) -> Double { min(max(v, r.lowerBound), r.upperBound) }
         return ThemeTypography(headerTitleScale: c(headerTitleScale, ThemeLimits.titleScale),
                                unitScale: unitScale.map { c($0, ThemeLimits.unitScale) }, unitWeight: unitWeight,
-                               unitTone: unitTone, figureWeightStep: min(max(figureWeightStep, 0), 2))
+                               unitTone: unitTone, figureWeightStep: min(max(figureWeightStep, 0), 2),
+                               figureScale: c(figureScale, ThemeLimits.figureScale))
     }
 
     /// A figure's unit beside a figure drawn at `figureSize` points (already scaled for the text size): the theme's

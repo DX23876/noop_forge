@@ -74,6 +74,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -368,34 +369,45 @@ internal fun ColorProfileTiles(onSelect: (Theme) -> Unit) {
     val chosen = ForgeColorProfile.current.raw
     val chosenAccent = ForgeColorProfile.resolve(chosen).theme.colors.accent
     val tint = themeColor(chosenAccent ?: ForgeAccent.pair(), colors.dark)
-    val shape = RoundedCornerShape(ForgeMetrics.space4)
     Column(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1),
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         Text(stringResource(R.string.forge_ap_color_profile), style = Forge.type.body, color = colors.text)
-        Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-            themes.chunked(3).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                    row.forEach { theme ->
-                        val selected = theme.id == chosen
-                        Column(
-                            Modifier.weight(1f).clip(shape)
-                                .background(if (selected) tint.copy(alpha = 0.18f) else colors.inset)
-                                .then(if (selected) Modifier.border(1.5.dp, tint, shape) else Modifier)
-                                .selectable(selected, role = Role.RadioButton, onClick = { if (!selected) onSelect(theme) })
-                                .padding(ForgeMetrics.space2),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
-                        ) {
-                            Box(Modifier.fillMaxWidth().height(68.dp), contentAlignment = Alignment.Center) {
-                                ThemeProfileRings(themePreviewColors(ThemeRegistry.byId(theme.id) ?: theme))
-                            }
-                            Text(themeDisplayName(theme), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                 style = Forge.type.subhead.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal),
-                                 color = if (selected) colors.text else colors.textSecondary)
+        PictureTiles(themes, selected = { it.id == chosen }, tint = tint, label = { themeDisplayName(it) }, onSelect = onSelect) { theme ->
+            ThemeProfileRings(themePreviewColors(ThemeRegistry.byId(theme.id) ?: theme))
+        }
+    }
+}
+
+/** A choice of [options] as named pictures, three to a row; the chosen one is outlined and washed in [tint]. */
+@Composable
+internal fun <T> PictureTiles(options: List<T>, selected: (T) -> Boolean, tint: Color, label: @Composable (T) -> String,
+                              onSelect: (T) -> Unit, picture: @Composable (T) -> Unit) {
+    val colors = Forge.colors
+    val shape = RoundedCornerShape(ForgeMetrics.space4)
+    Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+        options.chunked(3).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                row.forEach { option ->
+                    val chosen = selected(option)
+                    Column(
+                        Modifier.weight(1f).clip(shape)
+                            .background(if (chosen) tint.copy(alpha = 0.18f) else colors.inset)
+                            .then(if (chosen) Modifier.border(1.5.dp, tint, shape) else Modifier)
+                            .selectable(chosen, role = Role.RadioButton, onClick = { if (!chosen) onSelect(option) })
+                            .padding(ForgeMetrics.space2),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
+                    ) {
+                        // The name says it; a sample figure in the picture is not read out.
+                        Box(Modifier.fillMaxWidth().height(68.dp).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
+                            picture(option)
                         }
+                        // A long name shrinks a little before it is cut, as iOS's `minimumScaleFactor`.
+                        ShrinkText(label(option), Forge.type.subhead.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal),
+                                   if (chosen) colors.text else colors.textSecondary, minScale = 0.65f)
                     }
-                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                 }
+                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }

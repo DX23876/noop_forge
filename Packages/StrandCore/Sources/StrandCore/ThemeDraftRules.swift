@@ -35,12 +35,17 @@ public struct ThemeDraftValues: Codable, Equatable, Sendable {
     public var sourceScheme: String
     /// The card preset (`ThemeCardPreset` raw value), nil while the theme's card matches none and no preset was picked.
     public var cardStyle: String?
+    /// The kind of score ring the theme brings (`ring.style`), nil while it names none and none was picked.
+    public var ringStyle: String?
+    /// The score rings' thickness (`ring.thickness`); nil in a draft from before the editor had it, which writes
+    /// nothing.
+    public var ringThickness: Double?
 
     public init(name: String, dark: Bool, accent: String?, canvas: String, surface: String, primaryText: String,
                 secondaryText: String, tertiaryText: String, charge: String, effort: String, rest: String,
                 titleFamily: String, figureFamily: String, textFamily: String, cornerRadius: Double,
                 pageMargin: Double, uppercaseLabels: Bool, glowOn: Bool, glowColor: String, sourceScheme: String,
-                cardStyle: String? = nil) {
+                cardStyle: String? = nil, ringStyle: String? = nil, ringThickness: Double? = nil) {
         self.name = name
         self.dark = dark
         self.accent = accent
@@ -62,6 +67,8 @@ public struct ThemeDraftValues: Codable, Equatable, Sendable {
         self.glowColor = glowColor
         self.sourceScheme = sourceScheme
         self.cardStyle = cardStyle
+        self.ringStyle = ringStyle
+        self.ringThickness = ringThickness
     }
 
     /// These values with every colour taken from `original` (the editor's reset): accent, canvas, surface, the three
@@ -151,26 +158,37 @@ public enum ThemeDraftRules {
         if changed(d.tertiaryText, o.tertiaryText) { colors["tertiaryText"] = .string(d.tertiaryText) }
 
         var palette = EditableObject(json["palette"])
-        func writeData(_ value: String, colour: String, ink: String, paletteKey: String, ring: String?) {
+        /// `ring` names the palette key the score's ring draws in; `picked` is a colour the wearer chose, which the
+        /// ring takes even where the theme left it to the chart style.
+        func writeData(_ value: String, colour: String, ink: String, paletteKey: String, ring: String?, picked: Bool) {
             colors[colour] = .string(value)
             // Words in the data colour on a card: the colour moved toward the text, so it stays readable.
             colors[ink] = .string(ThemeColours.mix(value, toward: d.dark ? "#FFFFFF" : "#000000", amount: 0.3))
             if palette?[paletteKey] != nil { palette?[paletteKey] = .string(value) }
-            if let ring, palette?[ring] != nil { palette?[ring] = .string(value) }
+            if let ring, picked || palette?[ring] != nil {
+                if palette == nil { palette = EditableObject() }
+                palette?[ring] = .string(value)
+            }
         }
         if changed(d.charge, o.charge) {
-            writeData(d.charge, colour: "charge", ink: "chargeInk", paletteKey: "chargeLine", ring: nil)
-            // The Charge ring draws from the bands, not from `charge`: bands drawn as shades of the old colour
-            // follow the new one.
-            if let palette0 = palette, let bands = shadedChargeBands(in: palette0, from: o.charge, to: d.charge) {
+            writeData(d.charge, colour: "charge", ink: "chargeInk", paletteKey: "chargeLine", ring: nil, picked: false)
+            // The Charge ring draws from the bands, not from `charge`: bands drawn as shades of the old colour keep
+            // their steps on the new one, any others (a traffic light, or none) become shades of it. The two lowest
+            // bands carry the warning and stay.
+            if d.charge != o.charge {
+                let bands = shadedChargeBands(in: palette ?? EditableObject(), from: o.charge, to: d.charge)
+                    ?? freshChargeBands(for: d.charge)
+                if palette == nil { palette = EditableObject() }
                 for (key, value) in bands { palette?[key] = .string(value) }
             }
         }
         if changed(d.effort, o.effort) {
-            writeData(d.effort, colour: "effort", ink: "effortInk", paletteKey: "effortLine", ring: "ringEffort")
+            writeData(d.effort, colour: "effort", ink: "effortInk", paletteKey: "effortLine", ring: "ringEffort",
+                      picked: d.effort != o.effort)
         }
         if changed(d.rest, o.rest) {
-            writeData(d.rest, colour: "rest", ink: "restInk", paletteKey: "restLine", ring: "ringRest")
+            writeData(d.rest, colour: "rest", ink: "restInk", paletteKey: "restLine", ring: "ringRest",
+                      picked: d.rest != o.rest)
         }
         json["colors"] = colors.value
         if let palette { json["palette"] = palette.value }
@@ -214,6 +232,17 @@ public enum ThemeDraftRules {
         if d.cardStyle != o.cardStyle || d.dark != o.dark,
            let preset = d.cardStyle.flatMap(ThemeCardPreset.init(rawValue:)) {
             json["card"] = .object(preset.card)
+        }
+
+        if d.ringStyle != o.ringStyle || d.ringThickness != o.ringThickness {
+            var ring = EditableObject(json["ring"])
+                ?? EditableObject([("trackOpacity", .null), ("cap", .string("round")), ("thickness", .number(1))])
+            if d.ringStyle != o.ringStyle { ring["style"] = d.ringStyle.map { .string($0) } }
+            if let thickness = d.ringThickness, thickness != o.ringThickness {
+                let limit = ThemeDocumentRules.limits["ringThickness"] ?? 0.5...2
+                ring["thickness"] = .number(rounded(min(max(thickness, limit.lowerBound), limit.upperBound)))
+            }
+            json["ring"] = ring.value
         }
 
         if d.glowOn != o.glowOn || d.glowColor != o.glowColor {
@@ -266,8 +295,8 @@ public enum ThemeDraftRules {
     /// The upper Charge bands (`chargeModerate`, `chargePrimed`, `chargePeak`) of `palette` moved from `old` to `new`,
     /// when all three are shades of `old`: each keeps its hue step, its saturation in proportion and its lightness
     /// step from the Recovery colour. `chargeDepleted` and `chargeLow` carry the warning and stay as they are. Nil
-    /// (nothing to write) when the colour did not change, a band is missing or not a plain colour, or the bands are
-    /// a ramp of different hues (a traffic light), which keeps its meaning whatever the Recovery colour is.
+    /// when the colour did not change, a band is missing or not a plain colour, or the bands are a ramp of different
+    /// hues (a traffic light).
     static func shadedChargeBands(in palette: EditableObject, from old: String, to new: String) -> [(String, String)]? {
         guard ThemeColours.isColour(old), ThemeColours.isColour(new),
               old.prefix(7).uppercased() != new.prefix(7).uppercased() else { return nil }
@@ -287,6 +316,15 @@ public enum ThemeDraftRules {
             let saturation = min(max(target.s * band.s / base.s, 0), 1)
             let lightness = min(max(target.l + band.l - base.l, 0.05), 0.95)
             return (key, ThemeColours.hex(h: hue, s: saturation, l: lightness))
+        }
+    }
+
+    /// The upper bands as shades of a Recovery colour the wearer picked, for a theme whose bands were not shades of its
+    /// own: a step darker, the colour itself, a step lighter.
+    static func freshChargeBands(for new: String) -> [(String, String)] {
+        let c = ThemeColours.hsl(new)
+        return zip(shadedBandKeys, [-0.08, 0, 0.08]).map { key, step in
+            (key, step == 0 ? String(new.prefix(7)) : ThemeColours.hex(h: c.h, s: c.s, l: min(max(c.l + step, 0.05), 0.95)))
         }
     }
 

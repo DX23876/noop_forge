@@ -79,9 +79,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.noop.ui.CardAppearance
 
-/** Whether card washes are drawn at all (off since the calm-chrome round, iOS `ForgeCardModifier.drawsWash`). */
-private const val DRAWS_CARD_WASH = false
-
 /**
  * A page's picture: a photo across the width, rounded like a card and cropped from the top, above an empty state's
  * title or at the head of a page. Decorative only, so a screen reader skips it.
@@ -116,7 +113,7 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
     // The new design (preview) draws its cards as iOS's `ForgeCardModifier`: its own glass until a transparency is
     // chosen, no rim at any transparency, and the shadow fading with the fill.
     val newDesign = ForgeDesign.preview
-    // The theme's card style (iOS `ThemeCardStyle` in `ForgeCardModifier`): the five older profiles keep the shadow and
+    // The theme's card style (iOS `ThemeCardStyle` in `ForgeCardModifier`): Colorful keeps the shadow and
     // the top-lit rim and have no flat rim or glass, so they draw as before.
     val cardStyle = ForgeColorProfile.current.theme.card
     val opacity = if (glass) 1f else forgeCardOpacity()
@@ -170,6 +167,16 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
         // otherwise ended where its content did, its lower corners cut square under the full-size shadow and clip.
         Box(Modifier.matchParentSize().background(surface)
                 .then(if (rim != null) Modifier.border(BorderStroke(ForgeMetrics.hairline, rim), shape) else Modifier))
+        // The card's own colour over its surface, or its tab's, fainter, under a theme with tinted cards (iOS
+        // `ThemeCardTint`).
+        val tinted = if (newDesign && !glass && ForgeMetrics.controls.cards == ThemeCardTint.TINTED)
+            wash ?: forgeTabTint(LocalForgeTab.current) else null
+        val tintShare = (if (wash == null) 0.4f else 1f) * opacity
+        if (tinted != null) {
+            Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
+                listOf(tinted.copy(alpha = (if (colors.dark) 0.34f else 0.24f) * tintShare),
+                       tinted.copy(alpha = (if (colors.dark) 0.17f else 0.12f) * tintShare)))))
+        }
         // A theme's glass: a faint white from the top edge down, over the fill.
         val themeGlass = cardStyle.glass
         if (newDesign && !glass && themeGlass != null) {
@@ -179,7 +186,7 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
         // A theme's flat white rim (none for the calm and colourful profiles).
         if (newDesign && !glass && cardStyle.borderWidth > 0f) {
             Box(Modifier.matchParentSize().border(
-                BorderStroke(cardStyle.borderWidth.dp, colors.cardHighlight.let { it.copy(alpha = it.alpha * cardStyle.borderOpacity) }), shape))
+                BorderStroke(cardStyle.borderWidth.dp, (tinted ?: colors.cardHighlight).let { it.copy(alpha = it.alpha * cardStyle.borderOpacity) }), shape))
         }
         // iOS's Forge card catches light from above: a 1 px white rim fading out by a third of the height (light only).
         if (newDesign && !colors.dark && !glass && cardStyle.topHighlight) {
@@ -193,12 +200,6 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius.toPx()),
                     style = androidx.compose.ui.graphics.drawscope.Stroke(w))
             })
-        }
-        // A wash of `wash` from the top edge over the surface, in the card's own shape (iOS `ForgeCardModifier.wash`). Not
-        // drawn since the calm-chrome round (owner 2026-12-14), as iOS's `drawsWash`; callers keep passing it.
-        if (wash != null && DRAWS_CARD_WASH) {
-            Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
-                0f to wash.copy(alpha = 0.22f), 0.6f to wash.copy(alpha = 0f))))
         }
         Column(
             Modifier.fillMaxWidth().padding(contentPadding),

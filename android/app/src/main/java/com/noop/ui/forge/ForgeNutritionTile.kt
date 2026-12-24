@@ -116,7 +116,7 @@ internal fun TodayNutrition(compact: TileSize?, onOpen: () -> Unit) {
                       tint, foot = reading?.eatenShare?.let { ForgeTileFoot.Share(it) }, onOpen = onOpen)
         return
     }
-    ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
+    ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen), wash = tint) {
         ForgeTileHeader(stringResource(R.string.forge_nut_title), Icons.Rounded.Restaurant, tint)
         val r = reading
         Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

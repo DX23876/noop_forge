@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -93,7 +94,7 @@ internal fun ForgeSleepHead(viewModel: com.noop.ui.AppViewModel, night: CoreRead
                     if (asleep > 0) {
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text(TodayTimeline.hoursMinutes(asleep), maxLines = 1, color = colors.text,
-                                 style = Forge.type.heroNumber.copy(fontSize = ForgeDisplaySize.hero, lineHeight = 50.sp))
+                                 style = Forge.type.heroNumber.copy(fontSize = ForgeDisplaySize.hero * forgeFigureScale, lineHeight = 50.sp))
                             Spacer(Modifier.width(4.dp))
                             Text(stringResource(R.string.forge_goals_u_h), color = colors.textSecondary,
                                  style = Forge.type.title2.copy(fontWeight = FontWeight.Medium),
@@ -134,7 +135,11 @@ private fun HeadRestRing(rest: Double?, modifier: Modifier = Modifier) {
     val name = stringResource(R.string.forge_rest)
     Column(modifier.semantics { contentDescription = listOfNotNull(name, rest?.roundToInt()?.toString(), word).joinToString(", ") },
            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.size(68.dp), contentAlignment = Alignment.Center) {
+        val kind = drawnScoreRingStyle()
+        // The ring of the other pages where the theme or the wearer chose one of the drawn kinds.
+        if (kind.isStyled && rest != null) {
+            StyledScoreRing(kind, rest, colors.rest, 68.dp / 0.84f, OrganicMetric.Rest, Modifier.requiredSize(68.dp))
+        } else Box(Modifier.size(68.dp), contentAlignment = Alignment.Center) {
             Canvas(Modifier.size(68.dp)) {
                 val stroke = 8.dp.toPx()
                 val inset = stroke / 2
@@ -147,7 +152,7 @@ private fun HeadRestRing(rest: Double?, modifier: Modifier = Modifier) {
                 }
             }
             if (rest != null) {
-                Text(rest.roundToInt().toString(), style = Forge.type.heroNumber.copy(fontSize = ForgeDisplaySize.title2, lineHeight = 24.sp),
+                Text(rest.roundToInt().toString(), style = Forge.type.heroNumber.copy(fontSize = ForgeDisplaySize.title2 * forgeFigureScale, lineHeight = 24.sp),
                      color = colors.text, maxLines = 1)
             } else {
                 Icon(Icons.Rounded.Bedtime, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(20.dp))

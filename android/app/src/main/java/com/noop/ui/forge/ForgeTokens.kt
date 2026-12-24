@@ -351,4 +351,7 @@ object ForgeTokens {
         val zone4 = ForgeColor(light = 0xFFFF9500, dark = 0xFFFF9F0A)
         val zone5 = ForgeColor(light = 0xFFFF3B30, dark = 0xFFFF453A)
     }
+    object StyledRingGeometry {
+        const val blockShare: Float = 0.6f
+    }
 }

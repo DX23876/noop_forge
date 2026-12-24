@@ -21,6 +21,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -65,14 +66,14 @@ internal fun ForgeHealthEverydayTiles(viewModel: AppViewModel, onWeight: () -> U
              color = Forge.sceneInk.text, modifier = Modifier.semantics { heading() })
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             val tile = Modifier.weight(1f).fillMaxHeight()
-            EverydayTile(StudioText.t("Weight"), weight, UnitFormatter.massUnit(units), read("weight"), tile, onWeight) {
+            EverydayTile(StudioText.t("Weight"), weight, UnitFormatter.massUnit(units), read("weight"), tile, onWeight, measureTint("weight")) {
                 UnitFormatter.massValue(it, units)
             }
-            EverydayTile(StudioText.t("Stress"), stress, "/3", read("stress"), tile, onStress) { it }
+            EverydayTile(StudioText.t("Stress"), stress, "/3", read("stress"), tile, onStress, measureTint("stress")) { it }
         }
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             val tile = Modifier.weight(1f).fillMaxHeight()
-            EverydayTile(StudioText.t("Mood"), mood, "/5", read(MoodStore.MOOD_KEY), tile, onMood,
+            EverydayTile(StudioText.t("Mood"), mood, "/5", read(MoodStore.MOOD_KEY), tile, onMood, measureTint("mood"),
                          empty = StudioText.t("Log it with +")) { it }
             BreatheTile(tile, onBreathe)
         }
@@ -101,7 +102,7 @@ private fun everydaySeries(viewModel: AppViewModel, key: String, source: String,
 /** A measure as iOS's `ForgeMetricTile`: its name, the figure with its unit, a month as a line, the day it is from. */
 @Composable
 private fun EverydayTile(label: String, points: List<Pair<String, Double>>, unit: String, read: Boolean, modifier: Modifier,
-                         onClick: () -> Unit, empty: String? = null, shown: (Double) -> Double) {
+                         onClick: () -> Unit, tint: Color, empty: String? = null, shown: (Double) -> Double) {
     val colors = Forge.colors
     val last = points.lastOrNull()
     ForgeCard(modifier.clickable(role = Role.Button, onClick = onClick), contentPadding = 14.dp) {
@@ -113,11 +114,11 @@ private fun EverydayTile(label: String, points: List<Pair<String, Double>>, unit
         } else Text(buildAnnotatedString {
             append(last?.let { String.format(Locale.getDefault(), "%.1f", shown(it.second)) } ?: "–")
             if (last != null) withStyle(Forge.type.footnote.toSpanStyle().copy(color = colors.textSecondary)) { append(" $unit") }
-        }, style = Forge.type.heroNumber.copy(fontSize = ForgeDisplaySize.title2), color = colors.text, maxLines = 1)
+        }, style = Forge.type.heroNumber.copy(fontSize = ForgeDisplaySize.title2 * forgeFigureScale), color = colors.text, maxLines = 1)
         Spacer(Modifier.height(ForgeMetrics.space2))
         val line = points.takeLast(30).map { it.second }
-        if (line.size > 1) Sparkline(line, color = forgeTabTint(ForgeTab.Health), area = ForgeDesign.preview,
-                                     endDot = ForgeDesign.preview, lineWidth = 1.5.dp)
+        if (line.size > 1) Sparkline(easedTrend(line), color = forgeLineTint(ForgeTab.Health, tint), area = false,
+                                     endDot = ForgeDesign.preview, lineWidth = 1.75.dp)
         val note = last?.let { dayNote(it.first) } ?: empty.takeIf { read }
         if (note != null) Text(note, style = Forge.type.caption, color = colors.textSecondary,
                                modifier = Modifier.padding(top = ForgeMetrics.space1))

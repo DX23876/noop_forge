@@ -256,7 +256,8 @@ public enum ThemeFonts {
         let r = self.role(role, in: t.fonts)
         let drawn = choice(role, weight: themedWeight ?? r.weight, in: t, language: language)
         if let family = resolvedFamily(drawn.family) {
-            return Font.custom(family, size: baseSize(style) * scale, relativeTo: style).weight(drawn.weight.fontWeight)
+            let figureScale = role == .figure ? CGFloat(t.typography.figureScale) : 1
+            return Font.custom(family, size: baseSize(style) * scale * figureScale, relativeTo: style).weight(drawn.weight.fontWeight)
         }
         return .system(scaledStyle, design: design(for: r.family, fallback: fallbackDesign(role)),
                        weight: drawn.weight.fontWeight)
@@ -332,7 +333,8 @@ public enum ThemeFonts {
             if let named = ThemeFontWeight.named(weight) { drawnWeight = fallback.nearestWeight(named).fontWeight }
         }
         if let resolved = resolvedFamily(family) {
-            return Font.custom(resolved, fixedSize: size).weight(drawnWeight)
+            let scale = role == .figure ? CGFloat(t.typography.figureScale) : 1
+            return Font.custom(resolved, fixedSize: size * scale).weight(drawnWeight)
         }
         return .system(size: size, weight: drawnWeight, design: design(for: r.family, fallback: fallbackDesign(role)))
     }

@@ -38,7 +38,7 @@ internal fun ForgeCoachNoteCard(onOpenCoach: () -> Unit) {
             }.getOrNull() ?: ("" to null)
         }
     }
-    ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpenCoach)) {
+    ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpenCoach), wash = tint) {
         ForgeTileHeader(stringResource(R.string.forge_w_coach_note), Icons.Rounded.ChatBubble, tint)
         Spacer(Modifier.height(ForgeMetrics.space3))
         val text = note?.first

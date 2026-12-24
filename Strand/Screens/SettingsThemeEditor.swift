@@ -5,7 +5,7 @@ import StrandCore
 import StrandDesign
 
 /// The editor for one of the wearer's own themes: name, light or dark, the colours (and one reset back to the theme's
-/// own), three fonts, corners, page margin, the card style, section labels and the page glow, under a live preview of
+/// own), the score rings' kind, colours and thickness, three fonts, corners, page margin, the card style, section labels and the page glow, under a live preview of
 /// the theme being edited (`ThemeDraftPreview`, Today, Sleep or Training). The preview draws the draft by itself, so
 /// the app keeps its theme while the editor is open; Cancel throws the draft away and
 /// leaves everything as it was. Save checks the theme (`UserThemeStore.check`), stores it and chooses it.
@@ -31,6 +31,8 @@ struct SettingsThemeEditor: View {
     /// The name field's keyboard. Put away before anything else is opened (a colour, a font, a dialog), so the
     /// first tap after typing reaches what it was aimed at and a closing alert does not hand the keyboard back.
     @FocusState private var focused: Field?
+    /// The wearer's own ring setting, which holds for a theme that names no ring.
+    @AppStorage(ScoreRingStyle.storageKey) private var ringSetting = ScoreRingStyle.followsTheme
 
     private enum Field: Hashable { case name }
 
@@ -215,11 +217,25 @@ struct SettingsThemeEditor: View {
         }
     }
 
+    /// The kinds the editor offers: every one but the coloured rings, whose colours are fixed and would ignore the
+    /// three below.
+    private static let ringKinds = ScoreRingStyle.allCases.filter { $0 != .colored }
+
+    /// The score rings: their kind, their colours and their thickness.
     private var dataGroup: some View {
-        SettingsListGroup(title: "Scores") {
+        SettingsListGroup(title: "Score rings") {
+            // The pictures are the real rings in the draft's colour. None is chosen while the theme names none.
+            SettingsPreviewTiles(title: "Ring style", options: Self.ringKinds.map { ($0 as ScoreRingStyle?, $0.label) },
+                                 selection: $draft.ringStyle, columns: 4, height: 64) { kind in
+                RingStylePreview(style: kind ?? .defaultStyle, tint: Color(hex: draft.charge), diameter: 62)
+            }
             colourRow("Charge", hex: $draft.charge)
             colourRow("Effort", hex: $draft.effort)
             colourRow("Rest", hex: $draft.rest)
+            if (draft.ringStyle ?? ScoreRingStyle.resolve(ringSetting)).hasThickness {
+                sliderRow("Ring thickness", value: $draft.ringThickness, range: ThemeLimits.ringThickness, step: 0.1,
+                          low: "Thin", high: "Thick")
+            }
         }
     }
 
@@ -310,12 +326,12 @@ struct SettingsThemeEditor: View {
     }
 
     private func sliderRow(_ title: LocalizedStringKey, value: Binding<Double>, range: ClosedRange<Double>,
-                           low: LocalizedStringKey, high: LocalizedStringKey) -> some View {
+                           step: Double = 1, low: LocalizedStringKey, high: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             SettingsRowLabel(title: Text(title))
             HStack(spacing: NoopMetrics.space2) {
                 Text(low).font(.footnote).foregroundStyle(StrandPalette.textSecondary)
-                Slider(value: value, in: range, step: 1) { Text(title) }
+                Slider(value: value, in: range, step: step) { Text(title) }
                     .themeControlTint()
                 Text(high).font(.footnote).foregroundStyle(StrandPalette.textSecondary)
             }

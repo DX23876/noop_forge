@@ -350,11 +350,14 @@ public struct ThemeRingStyle: Hashable, Codable, Sendable {
     public let cap: ThemeRingCap
     /// The ring's stroke against the size its call site asks for.
     public let thickness: Double
+    /// The kind of score ring the theme brings; nil leaves it to the wearer's setting (`ScoreRingStyle.resolve`).
+    public let style: ScoreRingStyle?
 
-    public init(trackOpacity: Double?, cap: ThemeRingCap, thickness: Double) {
+    public init(trackOpacity: Double?, cap: ThemeRingCap, thickness: Double, style: ScoreRingStyle? = nil) {
         self.trackOpacity = trackOpacity
         self.cap = cap
         self.thickness = thickness
+        self.style = style
     }
 
     /// The rings as each call site drew them before themes: its own track, its own ends, its own stroke. The five
@@ -364,7 +367,8 @@ public struct ThemeRingStyle: Hashable, Codable, Sendable {
     /// The style rings draw with now: the active theme's in the new design, the standard one in the shipped design.
     public static var active: ThemeRingStyle { NoopVisualStyle.skin == .forge ? ThemeStore.current.ring : .standard }
 
-    public var isStandard: Bool { self == .standard }
+    /// Whether the stroke is the standard one; the ring kind says nothing about it.
+    public var isStandard: Bool { trackOpacity == nil && cap == .round && thickness == 1 }
 
     /// The stroke for a ring whose call site asks for `base` points.
     public func lineWidth(_ base: CGFloat) -> CGFloat { base * CGFloat(thickness) }
@@ -432,7 +436,7 @@ public struct ThemeScene: Hashable, Codable, Sendable {
     /// Whether choosing the theme turns the day-cycle sky on (Colorful); nil is off.
     public let daySky: Bool?
     /// Whether a plain page draws the atmosphere, `atmosphereGlow` from the top and `atmosphereFoot` toward the bottom
-    /// (Ember); nil is off.
+    /// (none of the bundled ones does); nil is off.
     public let atmosphere: Bool?
 
     public init(sky: [ThemeSkyKeyframe]? = nil, settle: ThemeColorPair? = nil, atmosphereGlow: ThemeColorPair? = nil,
@@ -455,12 +459,12 @@ public struct ThemeChrome: Hashable, Codable, Sendable {
     /// Nil by default: white in light, the raised surface in dark.
     public let segmentThumb: ThemeColorPair?
     public let tabBarBorder, tileGloss, tileEdge, ringHighlight, onAccentFixed: ThemeColorPair?
-    public let tabSleep, tabHealth, tabOther: ThemeColorPair?
+    public let tabToday, tabSleep, tabHealth, tabOther: ThemeColorPair?
 
     public init(shadowTint: ThemeColorPair? = nil, cardHighlight: ThemeColorPair? = nil, switchThumb: ThemeColorPair? = nil,
                 segmentThumb: ThemeColorPair? = nil, tabBarBorder: ThemeColorPair? = nil, tileGloss: ThemeColorPair? = nil,
                 tileEdge: ThemeColorPair? = nil, ringHighlight: ThemeColorPair? = nil, onAccentFixed: ThemeColorPair? = nil,
-                tabSleep: ThemeColorPair? = nil, tabHealth: ThemeColorPair? = nil, tabOther: ThemeColorPair? = nil) {
+                tabToday: ThemeColorPair? = nil, tabSleep: ThemeColorPair? = nil, tabHealth: ThemeColorPair? = nil, tabOther: ThemeColorPair? = nil) {
         self.shadowTint = shadowTint
         self.cardHighlight = cardHighlight
         self.switchThumb = switchThumb
@@ -470,6 +474,7 @@ public struct ThemeChrome: Hashable, Codable, Sendable {
         self.tileEdge = tileEdge
         self.ringHighlight = ringHighlight
         self.onAccentFixed = onAccentFixed
+        self.tabToday = tabToday
         self.tabSleep = tabSleep
         self.tabHealth = tabHealth
         self.tabOther = tabOther
@@ -486,7 +491,7 @@ public struct ResolvedThemeScene: Hashable, Sendable {
 /// A theme's chrome colours with every key filled from the defaults.
 public struct ResolvedThemeChrome: Hashable, Sendable {
     public let shadowTint, cardHighlight, switchThumb, segmentThumb, tabBarBorder, tileGloss, tileEdge, ringHighlight,
-               onAccentFixed, tabSleep, tabHealth, tabOther: ThemeColorPair
+               onAccentFixed, tabToday, tabSleep, tabHealth, tabOther: ThemeColorPair
 }
 
 extension ThemeColorPair {
@@ -700,24 +705,59 @@ public enum ThemeIconStyle: String, Codable, Sendable, CaseIterable {
     case tile
     /// A line symbol in the theme's accent, no tile; a colour that means something (a destructive red) stays.
     case plain
+    /// A line symbol in its topic's colour, no tile.
+    case colored
+}
+
+/// What colours the trend lines of the metric tiles (Today, Health).
+public enum ThemeLineColor: String, Codable, Sendable, CaseIterable {
+    /// One colour for every line of a page, its tab's tint.
+    case page
+    /// Each line in its measure's own colour, the one its symbol has.
+    case measure
+}
+
+/// What a card with a colour of its own (a metric tile, an area's card) does with it.
+public enum ThemeCardTint: String, Codable, Sendable, CaseIterable {
+    /// Every card in the theme's surface.
+    case surface
+    /// The card's colour laid over the surface, its rim in that colour too. A card without one takes its tab's tint,
+    /// fainter (`pageShare`).
+    case tinted
+
+    /// How much of the strength a card without a colour of its own gets, in its tab's tint.
+    public static let pageShare = 0.4
+
+    /// How strongly the colour covers the card at its top and its foot.
+    public static func strength(dark: Bool) -> (top: Double, foot: Double) { dark ? (0.34, 0.17) : (0.24, 0.12) }
+
+    /// Whether the new design draws a card's own colour now.
+    public static var isDrawn: Bool { ThemeControls.active.cards == .tinted }
 }
 
 /// How controls and menu symbols are drawn. Either key may be left out of a theme file and takes its default.
 public struct ThemeControls: Hashable, Codable, Sendable {
     public let buttons: ThemeButtonFill
     public let icons: ThemeIconStyle
+    public let lines: ThemeLineColor
+    public let cards: ThemeCardTint
 
-    public init(buttons: ThemeButtonFill = ThemeDefaults.Controls.buttons, icons: ThemeIconStyle = ThemeDefaults.Controls.icons) {
+    public init(buttons: ThemeButtonFill = ThemeDefaults.Controls.buttons, icons: ThemeIconStyle = ThemeDefaults.Controls.icons,
+                lines: ThemeLineColor = ThemeDefaults.Controls.lines, cards: ThemeCardTint = ThemeDefaults.Controls.cards) {
         self.buttons = buttons
         self.icons = icons
+        self.lines = lines
+        self.cards = cards
     }
 
-    private enum CodingKeys: String, CodingKey { case buttons, icons }
+    private enum CodingKeys: String, CodingKey { case buttons, icons, lines, cards }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.init(buttons: try c.decodeIfPresent(ThemeButtonFill.self, forKey: .buttons) ?? ThemeDefaults.Controls.buttons,
-                  icons: try c.decodeIfPresent(ThemeIconStyle.self, forKey: .icons) ?? ThemeDefaults.Controls.icons)
+                  icons: try c.decodeIfPresent(ThemeIconStyle.self, forKey: .icons) ?? ThemeDefaults.Controls.icons,
+                  lines: try c.decodeIfPresent(ThemeLineColor.self, forKey: .lines) ?? ThemeDefaults.Controls.lines,
+                  cards: try c.decodeIfPresent(ThemeCardTint.self, forKey: .cards) ?? ThemeDefaults.Controls.cards)
     }
 
     /// The drawing before themes.
@@ -896,7 +936,7 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
     /// Whether choosing this theme turns the day-cycle sky on (`scene.daySky`, Colorful).
     public var daySky: Bool { scene?.daySky ?? ThemeDefaults.Scene.daySky }
 
-    /// Whether a plain page draws the warm atmosphere (`scene.atmosphere`, Ember).
+    /// Whether a plain page draws the warm atmosphere (`scene.atmosphere`).
     public var drawsAtmosphere: Bool { scene?.atmosphere ?? ThemeDefaults.Scene.atmosphere }
 
     /// Whether the theme follows the wearer's accent choice (no accent of its own, Colorful), so a picker offers it.
@@ -931,7 +971,7 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
             shadowTint: pick(\.shadowTint), cardHighlight: pick(\.cardHighlight), switchThumb: pick(\.switchThumb),
             segmentThumb: thumb, tabBarBorder: pick(\.tabBarBorder), tileGloss: pick(\.tileGloss),
             tileEdge: pick(\.tileEdge), ringHighlight: pick(\.ringHighlight), onAccentFixed: pick(\.onAccentFixed),
-            tabSleep: pick(\.tabSleep), tabHealth: pick(\.tabHealth), tabOther: pick(\.tabOther))
+            tabToday: pick(\.tabToday), tabSleep: pick(\.tabSleep), tabHealth: pick(\.tabHealth), tabOther: pick(\.tabOther))
     }
 
     /// This theme with every number moved into `ThemeLimits`, for a theme that did not come from the bundle.
@@ -948,7 +988,7 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
                                  topHighlight: card.topHighlight,
                                  glass: card.glass.map { ThemeGlass(top: c($0.top, op), bottom: c($0.bottom, op)) }),
             ring: ThemeRingStyle(trackOpacity: ring.trackOpacity.map { c($0, op) }, cap: ring.cap,
-                                 thickness: c(ring.thickness, ThemeLimits.ringThickness)),
+                                 thickness: c(ring.thickness, ThemeLimits.ringThickness), style: ring.style),
             washes: washes, scene: scene, chrome: chrome, palette: palette, controls: controls,
             sectionLabel: sectionLabel.map {
                 ThemeSectionLabel(uppercase: $0.uppercase, tracking: c($0.tracking, ThemeLimits.tracking), style: $0.style,

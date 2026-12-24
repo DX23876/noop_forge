@@ -33,7 +33,7 @@ class ForgeTextContrastTest(unittest.TestCase):
                              "ForgeColor.%s no longer reads the theme's %s" % (name, key))
 
     def test_the_themes_were_found(self):
-        self.assertGreaterEqual(len(self.themes), 6)
+        self.assertGreaterEqual({t["id"] for t in self.themes}, {"colorful", "lumen", "anvil"})
 
     def test_secondary_and_tertiary_clear_aa_on_every_surface(self):
         for t in self.themes:

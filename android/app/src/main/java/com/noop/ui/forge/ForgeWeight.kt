@@ -273,7 +273,7 @@ private fun Hero(s: CoreWeight.Snapshot, fromPlan: Boolean, fmt: WeightFormat) {
  * the token styles stood in a size smaller and in the text face, so the two phones looked differently weighted.
  */
 @Composable
-private fun weightNumber(size: Int, weight: FontWeight) = Forge.type.heroNumber.copy(fontSize = size.sp, fontWeight = weight)
+private fun weightNumber(size: Int, weight: FontWeight) = Forge.type.heroNumber.copy(fontSize = size.sp * forgeFigureScale, fontWeight = weight)
 
 @Composable
 private fun SectionTitle(text: String) {

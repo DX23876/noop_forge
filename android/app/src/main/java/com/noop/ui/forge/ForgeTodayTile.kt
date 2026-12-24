@@ -133,9 +133,9 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
                         ForgeTileFootView(foot, tint, sparkHeight)
                     }
                     else if (figureOnly) Unit
-                    // A thin line in the Today page's accent; the symbol above keeps the measure's colour (calm round).
-                    else if (trend != null && trend.size > 1) KeyTileSpark(trend, forgeTabTint(ForgeTab.Today), sparkHeight,
-                                                                            lineWidth = 1.5.dp)
+                    // A thin line in the page's colour or, under a theme that colours its lines, the measure's.
+                    else if (trend != null && trend.size > 1) KeyTileSpark(trend, forgeLineTint(ForgeTab.Today, tint), sparkHeight,
+                                                                            lineWidth = 1.75.dp)
                     else if (trend != null) Spacer(Modifier.height(sparkHeight))
                 }
             }

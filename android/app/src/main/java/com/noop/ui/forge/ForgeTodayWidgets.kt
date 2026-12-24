@@ -1146,7 +1146,7 @@ private fun WideMeasureCard(key: String?, keyTiles: KeyTiles, history: CoreTile.
         // Where the strip under the chart names the range, the caption leaves it out: one card said it twice.
         summaryLine(it, unit, namesRange = facts?.strip?.any { e -> e.item == "range" } != true)
     }
-    ForgeCard(modifier) {
+    ForgeCard(modifier, wash = tint) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ForgeTileHeader(measureLabel(key.orEmpty()), measureIcon(key.orEmpty()), tint)
             if (value == null) {
@@ -1377,7 +1377,7 @@ private fun StressDayWideCard(open: Modifier) {
         withContext(Dispatchers.IO) { com.noop.core.CoreStress.day(personal) }
     }
     val dayRead = ForgeTabCache.isRead(dayKey)
-    ForgeCard(Modifier.fillMaxWidth().then(open)) {
+    ForgeCard(Modifier.fillMaxWidth().then(open), wash = Forge.colors.effort) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             ForgeTileHeader(com.noop.core.StudioText.t("Stress through the day"), Icons.Rounded.Bolt, Forge.colors.effort)
             val hours = day?.result?.timeline.orEmpty()
@@ -1835,7 +1835,7 @@ private fun AgeLessTile(dense: Boolean, modifier: Modifier, onOpen: () -> Unit, 
 /** The AgeLess age against the calendar age as a signed change, as iOS's `gapText`. */
 private fun agelessGap(gap: Double): String {
     val n = String.format(java.util.Locale.getDefault(), "%.1f", kotlin.math.abs(gap))
-    return if (kotlin.math.abs(gap) < 0.05) "±0" else if (gap < 0) "↘ −$n" else "↗ +$n"
+    return if (kotlin.math.abs(gap) < 0.05) "±0" else if (gap < 0) "↘\uFE0E −$n" else "↗\uFE0E +$n"
 }
 
 /** iOS's `ForgeAgeLessWideWidget`: the top of the AgeLess page on its age line, across the row. */

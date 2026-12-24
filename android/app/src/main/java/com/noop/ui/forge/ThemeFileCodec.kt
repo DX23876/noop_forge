@@ -73,7 +73,8 @@ internal object ThemeFileCodec {
         val rg = o.getJSONObject("ring")
         val ring = ThemeRingStyle(rg.optNum("trackOpacity")?.coerceIn(ThemeLimits.opacity),
                                   if (rg.getString("cap") == "butt") ThemeRingCap.BUTT else ThemeRingCap.ROUND,
-                                  rg.num("thickness", 1f).coerceIn(ThemeLimits.ringThickness))
+                                  rg.num("thickness", 1f).coerceIn(ThemeLimits.ringThickness),
+                                  ScoreRingStyle.ofRaw(rg.optText("style")))
         val washes = o.optJSONObject("washes")?.let { w ->
             ThemeWashes(w.pair("today"), w.pair("training"), w.pair("sleep"), w.pair("health"), w.pair("nutrition"), w.pair("energy"))
         }
@@ -97,7 +98,7 @@ internal object ThemeFileCodec {
                 switchThumb = h.optPair("switchThumb"), segmentThumb = h.optPair("segmentThumb"),
                 tabBarBorder = h.optPair("tabBarBorder"), tileGloss = h.optPair("tileGloss"), tileEdge = h.optPair("tileEdge"),
                 ringHighlight = h.optPair("ringHighlight"), onAccentFixed = h.optPair("onAccentFixed"),
-                tabSleep = h.optPair("tabSleep"), tabHealth = h.optPair("tabHealth"), tabOther = h.optPair("tabOther"),
+                tabToday = h.optPair("tabToday"), tabSleep = h.optPair("tabSleep"), tabHealth = h.optPair("tabHealth"), tabOther = h.optPair("tabOther"),
             )
         }
         val palette = o.optJSONObject("palette")?.let { p ->
@@ -122,7 +123,13 @@ internal object ThemeFileCodec {
         val controls = o.optJSONObject("controls")?.let { k ->
             ThemeControls(
                 buttons = if (k.optString("buttons") == "filledPill") ThemeButtonFill.FILLED_PILL else ThemeButtonFill.TINTED,
-                icons = if (k.optString("icons") == "plain") ThemeIconStyle.PLAIN else ThemeIconStyle.TILE,
+                icons = when (k.optString("icons")) {
+                    "plain" -> ThemeIconStyle.PLAIN
+                    "colored" -> ThemeIconStyle.COLORED
+                    else -> ThemeIconStyle.TILE
+                },
+                lines = if (k.optString("lines") == "measure") ThemeLineColor.MEASURE else ThemeLineColor.PAGE,
+                cards = if (k.optString("cards") == "tinted") ThemeCardTint.TINTED else ThemeCardTint.SURFACE,
             )
         }
         val sectionLabel = o.optJSONObject("sectionLabel")?.let { l ->
@@ -160,6 +167,7 @@ internal object ThemeFileCodec {
                 unitScale = y.optNum("unitScale")?.coerceIn(ThemeLimits.unitScale),
                 unitWeight = y.optText("unitWeight"), unitTone = y.optText("unitTone"),
                 figureWeightStep = y.optInt("figureWeightStep", ThemeDefaults.TYPOGRAPHY_FIGURE_WEIGHT_STEP),
+                figureScale = y.num("figureScale", ThemeDefaults.TYPOGRAPHY_FIGURE_SCALE).coerceIn(ThemeLimits.figureScale),
             )
         }
         val standard = ThemeCatalog.colorful.colors
@@ -249,6 +257,8 @@ internal object ThemeFileCodec {
             .put("glass", theme.card.glass?.let { JSONObject().put("top", n(it.top)).put("bottom", n(it.bottom)) } ?: JSONObject.NULL)
         val ring = JSONObject().put("trackOpacity", theme.ring.trackOpacity?.let(::n) ?: JSONObject.NULL)
             .put("cap", if (theme.ring.cap == ThemeRingCap.BUTT) "butt" else "round").put("thickness", n(theme.ring.thickness))
+        // Only a theme that brings its own kind of ring names one.
+        theme.ring.style?.let { ring.put("style", it.raw) }
         val out = JSONObject().put("schema", 1).put("id", theme.id).put("name", theme.name).put("order", order)
             .put("scheme", when (theme.scheme) { ThemeScheme.LIGHT -> "light"; ThemeScheme.DARK -> "dark"; ThemeScheme.SYSTEM -> "system" })
             .put("colors", colors).put("fonts", fonts).put("radii", radii).put("spacing", spacing).put("card", card).put("ring", ring)
@@ -274,7 +284,7 @@ internal object ThemeFileCodec {
                 .putPair("switchThumb", h.switchThumb).putPair("segmentThumb", h.segmentThumb)
                 .putPair("tabBarBorder", h.tabBarBorder).putPair("tileGloss", h.tileGloss).putPair("tileEdge", h.tileEdge)
                 .putPair("ringHighlight", h.ringHighlight).putPair("onAccentFixed", h.onAccentFixed)
-                .putPair("tabSleep", h.tabSleep).putPair("tabHealth", h.tabHealth).putPair("tabOther", h.tabOther))
+                .putPair("tabToday", h.tabToday).putPair("tabSleep", h.tabSleep).putPair("tabHealth", h.tabHealth).putPair("tabOther", h.tabOther))
         }
         theme.palette?.let { p ->
             val o = JSONObject().putPair("chargeLine", p.chargeLine).putPair("effortLine", p.effortLine)
@@ -296,7 +306,8 @@ internal object ThemeFileCodec {
         }
         theme.controls?.let {
             out.put("controls", JSONObject().put("buttons", if (it.buttons == ThemeButtonFill.FILLED_PILL) "filledPill" else "tinted")
-                .put("icons", if (it.icons == ThemeIconStyle.PLAIN) "plain" else "tile"))
+                .put("icons", it.icons.name.lowercase())
+                .put("lines", it.lines.name.lowercase()).put("cards", it.cards.name.lowercase()))
         }
         theme.sectionLabel?.let {
             out.put("sectionLabel", JSONObject().put("uppercase", it.uppercase).put("tracking", n(it.tracking))
@@ -319,7 +330,8 @@ internal object ThemeFileCodec {
         theme.typography?.let { y ->
             out.put("typography", JSONObject().put("headerTitleScale", n(y.headerTitleScale))
                 .put("unitScale", y.unitScale?.let(::n) ?: JSONObject.NULL).put("unitWeight", y.unitWeight ?: JSONObject.NULL)
-                .put("unitTone", y.unitTone ?: JSONObject.NULL).put("figureWeightStep", y.figureWeightStep))
+                .put("unitTone", y.unitTone ?: JSONObject.NULL).put("figureWeightStep", y.figureWeightStep)
+                .put("figureScale", n(y.figureScale)))
         }
         theme.widgetSet?.let { out.put("widgetSet", it) }
         return out

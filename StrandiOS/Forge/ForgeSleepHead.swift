@@ -167,11 +167,18 @@ struct ForgeHeadRestRing: View {
     let rest: Double?
     @State private var drawn = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(ScoreRingStyle.storageKey) private var styleRaw = ScoreRingStyle.followsTheme
 
     private var fraction: Double { min(max((rest ?? 0) / 100, 0), 1) }
 
     var body: some View {
+        let kind = ScoreRingStyle.resolve(styleRaw)
         VStack(spacing: 6) {
+            // The ring of the other pages where the theme or the wearer chose one of the drawn kinds.
+            if kind.isStyled, let rest {
+                StyledScoreRing(kind: kind, metric: .rest, fraction: fraction, text: "\(Int(rest.rounded()))",
+                                tint: ForgeColor.rest, diameter: 68)
+            } else {
             ZStack {
                 Circle().stroke(ForgeColor.rest.opacity(ForgeOpacity.wash), lineWidth: 8)
                 Circle()
@@ -189,6 +196,7 @@ struct ForgeHeadRestRing: View {
                 }
             }
             .frame(width: 68, height: 68)
+            }
             Text(DomainTheme.rest.productName).font(ForgeFont.captionStrong).foregroundStyle(ForgeColor.text)
             Text(rest.map { ForgeToday.restWord($0) } ?? String(localized: "Not scored yet"))
                 .font(ForgeFont.micro).foregroundStyle(ForgeColor.secondary)

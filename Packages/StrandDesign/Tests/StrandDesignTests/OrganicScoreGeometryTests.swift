@@ -229,6 +229,7 @@ final class OrganicScoreGeometryTests: XCTestCase {
         XCTAssertEqual(ScoreRingStyle.resolve("something else"), .organic)
         XCTAssertEqual(ScoreRingStyle.resolve("classic"), .classic)
         XCTAssertEqual(ScoreRingStyle.resolve("colored"), .colored)
+        XCTAssertEqual(ScoreRingStyle.resolve(ScoreRingStyle.followsTheme), .organic, "a theme without a ring")
     }
 
     /// Only the living rings move: the classic and the coloured rings both stop the frame clock and the

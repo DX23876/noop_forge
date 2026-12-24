@@ -82,9 +82,10 @@ private enum class FontRole { Titles, Numbers, Text }
 
 /**
  * The editor for one of the wearer's own themes (iOS `SettingsThemeEditor`): name, light or dark, the colours (and one
- * reset back to the theme's own), three fonts, corners, page margin, the card style, section labels and the page glow,
- * under a live preview of the theme being edited ([ThemeDraftPreview], Today, Sleep or Training). The preview draws the draft by itself, so the app keeps its theme while the editor is open;
- * Cancel throws the draft away. Save has the core check the theme, stores it and chooses it.
+ * reset back to the theme's own), the score rings' kind, colours and thickness, three fonts, corners, page margin, the
+ * card style, section labels and the page glow, under a live preview of the theme being edited ([ThemeDraftPreview],
+ * Today, Sleep or Training). The preview draws the draft by itself, so the app keeps its theme while the editor is
+ * open; Cancel throws the draft away. Save has the core check the theme, stores it and chooses it.
  */
 @Composable
 internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, onSaved: () -> Unit) {
@@ -233,12 +234,22 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
                     Text(stringResource(R.string.tl_reset_colours), style = Forge.type.body, color = tint)
                 }
             }
-            SettingsCard(title = stringResource(R.string.forge_settings_scores), blurb = null) {
+            // The score rings: their kind, their colours and their thickness.
+            SettingsCard(title = stringResource(R.string.forge_ap_score_rings), blurb = null) {
+                RingKindTiles(draft, preview.ring) { focus.clearFocus(); draft = draft.copy(ringStyle = it) }
+                RowDivider()
                 ColourRow("charge", stringResource(R.string.tl_charge), draft.charge, openWell, ::toggleWell) { draft = draft.copy(charge = it) }
                 RowDivider()
                 ColourRow("effort", stringResource(R.string.tl_effort), draft.effort, openWell, ::toggleWell) { draft = draft.copy(effort = it) }
                 RowDivider()
                 ColourRow("rest", stringResource(R.string.tl_rest), draft.rest, openWell, ::toggleWell) { draft = draft.copy(rest = it) }
+                // Only for a kind drawn as a line: the one picked, else the wearer's own, which such a theme leaves standing.
+                if (ScoreRingStyle.resolve(draft.ringStyle ?: ScoreRingStyle.choice, null).hasThickness) {
+                    RowDivider()
+                    SliderRow(stringResource(R.string.tl_ring_thickness), draft.ringThickness, ThemeLimits.ringThickness,
+                              stringResource(R.string.tl_thin), stringResource(R.string.tl_thick),
+                              perUnit = 10) { draft = draft.copy(ringThickness = it) }
+                }
             }
             SettingsCard(title = stringResource(R.string.tl_fonts), blurb = null) {
                 FontRow(stringResource(R.string.tl_titles), themeFontDisplayName(draft.titleFamily)) { focus.clearFocus(); picking = FontRole.Titles }
@@ -305,6 +316,25 @@ private fun cardStyleLabel(preset: String?): Int = when (preset) {
     else -> R.string.tl_card_flat
 }
 
+/** The kinds a theme can bring: every one but the coloured rings, whose colours are fixed and would ignore the theme's. */
+internal val EDITOR_RING_KINDS = ScoreRingStyle.entries.filter { it != ScoreRingStyle.Colored }
+
+/** The ring kinds, each pictured by the real ring in the draft's Charge colour, ends and thickness ([rings]). */
+@Composable
+private fun RingKindTiles(draft: ThemeDraft, rings: ThemeRingStyle, onSelect: (ScoreRingStyle) -> Unit) {
+    val tint = hexColor(draft.charge, Forge.colors.charge)
+    Column(Modifier.padding(vertical = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        Text(stringResource(R.string.tl_ring_style), style = Forge.type.body, color = Forge.colors.text)
+        // None is chosen while the theme names none.
+        PictureTiles(EDITOR_RING_KINDS, selected = { it == draft.ringStyle }, tint = Forge.colors.accent,
+                     label = { stringResource(ringStyleLabel(it)) }, onSelect = onSelect) { kind ->
+            CompositionLocalProvider(LocalPicturedRings provides rings.copy(style = kind), LocalPoseStill provides true) {
+                OrganicRing(72.0, tint, 64.dp, OrganicMetric.Charge)
+            }
+        }
+    }
+}
+
 /** A font role and the family it draws, at the row's end before the chevron (iOS `SettingsLinkLabel` with a value). */
 @Composable
 private fun FontRow(title: String, family: String, onClick: () -> Unit) {
@@ -359,15 +389,16 @@ private fun TextColourRow(id: String, title: String, hex: String, draft: ThemeDr
     }
 }
 
+/** A slider between two words, in whole steps, or in [perUnit] steps to one (10: tenths). */
 @Composable
 private fun SliderRow(title: String, value: Float, range: ClosedFloatingPointRange<Float>, low: String, high: String,
-                      onChange: (Float) -> Unit) {
+                      perUnit: Int = 1, onChange: (Float) -> Unit) {
     Column(Modifier.padding(vertical = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
         Text(title, style = Forge.type.body, color = Forge.colors.text)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             Text(low, style = Forge.type.footnote, color = Forge.colors.textSecondary)
-            Slider(value = value.coerceIn(range), onValueChange = { onChange(Math.round(it).toFloat()) }, valueRange = range,
-                   steps = (range.endInclusive - range.start).toInt() - 1, modifier = Modifier.weight(1f),
+            Slider(value = value.coerceIn(range), onValueChange = { onChange(Math.round(it * perUnit) / perUnit.toFloat()) }, valueRange = range,
+                   steps = ((range.endInclusive - range.start) * perUnit).roundToInt() - 1, modifier = Modifier.weight(1f),
                    colors = SliderDefaults.colors(thumbColor = Forge.colors.accent, activeTrackColor = Forge.colors.accent))
             Text(high, style = Forge.type.footnote, color = Forge.colors.textSecondary)
         }
@@ -433,7 +464,9 @@ internal fun ThemeDraftPreview(theme: Theme, dark: Boolean, kind: ThemePreviewKi
                 PreviewScope(theme) {
                     CompositionLocalProvider(LocalPoseStill provides true, LocalConfiguration provides pageConfig,
                                              LocalForgeTab provides kind.tab, LocalSceneInk provides null,
-                                             LocalSceneGlass provides null, LocalForgeLoading provides false) {
+                                             LocalSceneGlass provides null, LocalForgeLoading provides false,
+                                             // The rings the draft brings, whatever the wearer's own setting is.
+                                             LocalPicturedRings provides theme.ring) {
                         ForgeTheme(dark) { PreviewPage(kind) }
                     }
                 }

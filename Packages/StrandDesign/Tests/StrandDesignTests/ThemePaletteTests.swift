@@ -19,7 +19,7 @@ final class ThemePaletteTests: XCTestCase {
 
     func testOlderThemesKeepTodaysDrawing() {
         NoopVisualStyle.skin = .forge
-        for profile in [NoopVisualStyle.ForgeColorProfile.colorful, .stone, .slate, .sage, .ember] {
+        for profile in [NoopVisualStyle.ForgeColorProfile.colorful] {
             NoopVisualStyle.forgeProfile = profile
             XCTAssertNil(profile.theme.palette, profile.rawValue)
             XCTAssertNil(ThemePalette.active(\.chargeLine), profile.rawValue)
@@ -60,7 +60,9 @@ final class ThemePaletteTests: XCTestCase {
 
     func testPartialGroupsDecodeWithDefaults() throws {
         let controls = try JSONDecoder().decode(ThemeControls.self, from: Data(#"{"icons":"plain"}"#.utf8))
-        XCTAssertEqual(controls, ThemeControls(buttons: .tinted, icons: .plain))
+        XCTAssertEqual(controls, ThemeControls(buttons: .tinted, icons: .plain, lines: .page, cards: .surface))
+        let tinted = try JSONDecoder().decode(ThemeControls.self, from: Data(#"{"icons":"colored","lines":"measure","cards":"tinted"}"#.utf8))
+        XCTAssertEqual(tinted, ThemeControls(buttons: .tinted, icons: .colored, lines: .measure, cards: .tinted))
         let label = try JSONDecoder().decode(ThemeSectionLabel.self, from: Data(#"{"uppercase":true}"#.utf8))
         XCTAssertEqual(label, ThemeSectionLabel(uppercase: true))
     }

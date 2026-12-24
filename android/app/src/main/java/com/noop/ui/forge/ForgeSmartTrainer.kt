@@ -136,7 +136,7 @@ private fun TrainerPower(shown: Int, range: JSONObject?, onStep: (Int) -> Unit) 
             Text(StudioText.t("Power to hold"), style = Forge.type.headline, color = Forge.colors.text)
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 WattStep(Icons.Rounded.Remove, StudioText.t("%lld W less", press)) { onStep(-press) }
-                Text(StudioText.t("%lld W", shown), style = Forge.type.heroNumber.copy(fontSize = ForgeDisplaySize.largeTitleLine, fontWeight = FontWeight.Bold), color = Forge.colors.text)
+                Text(StudioText.t("%lld W", shown), style = Forge.type.heroNumber.copy(fontSize = ForgeDisplaySize.largeTitleLine * forgeFigureScale, fontWeight = FontWeight.Bold), color = Forge.colors.text)
                 WattStep(Icons.Rounded.Add, StudioText.t("%lld W more", press)) { onStep(press) }
             }
             range?.let {

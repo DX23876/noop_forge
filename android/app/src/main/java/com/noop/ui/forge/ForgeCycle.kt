@@ -852,7 +852,7 @@ internal fun ForgeCycleSummaryCard(viewModel: AppViewModel, onOpen: () -> Unit, 
     if (snap == null || loaded?.starts.isNullOrEmpty()) {
         val enabled by viewModel.cycleTrackingEnabled.collectAsState()
         if (!keepsPlace || !enabled) return
-        ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)) {
+        ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen), wash = colors.cyclePeriod) {
             ForgeTileHeader(StudioText.t("Cycle"), Icons.Rounded.WaterDrop, colors.cyclePeriod)
             Spacer(Modifier.height(ForgeMetrics.space3))
             if (loaded == null && !ForgeTabCache.isRead(cycleKey(enabled, false, showFertile))) ForgeLinesLoading(3)
@@ -860,7 +860,7 @@ internal fun ForgeCycleSummaryCard(viewModel: AppViewModel, onOpen: () -> Unit, 
         }
         return
     }
-    ForgeCard(Modifier.fillMaxWidth()) {
+    ForgeCard(Modifier.fillMaxWidth(), wash = colors.cyclePeriod) {
         Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)) {
             ForgeTileHeader(StudioText.t("Cycle"), Icons.Rounded.WaterDrop, colors.cyclePeriod)
             Spacer(Modifier.height(ForgeMetrics.space3))
