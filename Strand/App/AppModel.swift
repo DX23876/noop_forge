@@ -981,7 +981,9 @@ final class AppModel: ObservableObject {
 
     private func wireSourceCoordinator() async {
         guard sourceCoordinator == nil, let store = await repo.storeHandle() else { return }
-        let registry = DeviceRegistry(store: DeviceRegistryStore(dbQueue: store.registryWriter))
+        let registryStore = DeviceRegistryStore(dbQueue: store.registryWriter)
+        _ = try? registryStore.foldOldWatchRow()
+        let registry = DeviceRegistry(store: registryStore)
         registry.reload()
         repo.adoptRegisteredWhoopIds(registry.devices.compactMap {
             $0.brand.caseInsensitiveCompare("WHOOP") == .orderedSame ? $0.id : nil

@@ -1,4 +1,5 @@
 import Foundation
+import WhoopStore
 
 /// Which wearable's readings stand in for a strap when they come through a health platform (Apple Health,
 /// Health Connect). Only one source is read at a time: two wearables written into one device would count a
@@ -45,18 +46,35 @@ public enum HealthWearableSource {
     /// Every Apple Watch the wearer has owned is one source, whatever HealthKit's per-device bundle id says.
     public static let appleWatchKey = "apple-watch"
 
+    /// The strap NOOP reads itself, handed to the health platform by its maker's app: the same sensor a second
+    /// time, never a second wearable.
+    static func mirrorsStrap(_ key: String) -> Bool { key.lowercased().hasPrefix("com.whoop.") }
+
+    /// Whether NOOP reads a WHOOP itself: one is paired and has been connected.
+    public static func readsStrapItself(_ devices: [PairedDevice]) -> Bool {
+        devices.contains {
+            $0.brand.caseInsensitiveCompare("WHOOP") == .orderedSame && $0.status != .archived
+                && $0.peripheralId?.isEmpty == false
+        }
+    }
+
     /// The source to read: the wearer's pick when it delivered anything in the window; otherwise the source read
     /// last time while it still delivers (so the automatic choice never flips back and forth between two
     /// wearables worn on alternate nights); otherwise the one with the most nights of heart rate and sleep (ties
     /// go to a watch, then a ring, then a band, then by key). Nil when no source measured anything at night. A
-    /// phone is never chosen, not even when picked.
-    public static func choose(_ candidates: [Candidate], preferred: String?, previous: String? = nil) -> Candidate? {
+    /// phone is never chosen, not even when picked. With `strapRead`, the strap's own copy in the health platform
+    /// is left out of the automatic choice while another wearable measured something: it stood in for the wearer's
+    /// watch and the device list then showed the strap a second time.
+    public static func choose(_ candidates: [Candidate], preferred: String?, previous: String? = nil,
+                              strapRead: Bool = false) -> Candidate? {
         let usable = candidates.filter { $0.kind != .phone && ($0.heartRateNights > 0 || $0.sleepNights > 0) }
         if let preferred, preferred != automatic, let picked = usable.first(where: { $0.key == preferred }) {
             return picked
         }
-        if let previous, let kept = usable.first(where: { $0.key == previous }) { return kept }
-        return usable.min { a, b in
+        let others = strapRead ? usable.filter { !mirrorsStrap($0.key) } : usable
+        let pool = others.isEmpty ? usable : others
+        if let previous, let kept = pool.first(where: { $0.key == previous }) { return kept }
+        return pool.min { a, b in
             let sa = a.heartRateNights + a.sleepNights, sb = b.heartRateNights + b.sleepNights
             if sa != sb { return sa > sb }
             if a.kind.rank != b.kind.rank { return a.kind.rank < b.kind.rank }
@@ -67,8 +85,11 @@ public enum HealthWearableSource {
     /// True when the wearer picked another wearable than the one read before, and the pick is read now: the
     /// read window is then cleared and read again from the new one. The automatic choice never counts as a
     /// switch: it may read an older stretch from another wearable (a watch worn last year, a ring now), and
-    /// those stretches do not overlap. Nothing read before (`previous` nil) is no switch either.
-    public static func switched(from previous: String?, to now: String?, preferred: String?) -> Bool {
+    /// those stretches do not overlap. The one exception is leaving the strap's own copy (`mirrorsStrap`), which
+    /// covers the same nights as the wearable read instead. Nothing read before (`previous` nil) is no switch either.
+    public static func switched(from previous: String?, to now: String?, preferred: String?,
+                                strapRead: Bool = false) -> Bool {
+        if strapRead, let previous, let now, previous != now, mirrorsStrap(previous) { return true }
         guard let previous, let now, let preferred, preferred != automatic else { return false }
         return now == preferred && previous != now
     }

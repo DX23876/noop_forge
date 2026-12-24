@@ -118,4 +118,18 @@ final class HealthWearableSourceTests: XCTestCase {
         let (out, chosen, all) = HealthPlatformIngest.selectingSource(input)
         XCTAssertEqual(out.hr.count, 2); XCTAssertNil(chosen); XCTAssertTrue(all.isEmpty)
     }
+
+    /// The strap NOOP reads itself also writes into the health platform through its maker's app. It outnumbered the
+    /// watch there, was read as the wearer's watch and stayed picked for good.
+    func testTheStrapsOwnCopyNeverStandsInForAWatch() {
+        let c = [candidate("com.whoop.iphone", .other, hr: 1, sleep: 18), candidate("apple-watch", .watch, hr: 3, sleep: 2)]
+        XCTAssertEqual(HealthWearableSource.choose(c, preferred: nil, previous: "com.whoop.iphone", strapRead: true)?.key, "apple-watch")
+        XCTAssertTrue(HealthWearableSource.switched(from: "com.whoop.iphone", to: "apple-watch", preferred: nil, strapRead: true),
+                      "both cover the same nights, so what the copy wrote is cleared")
+        // Without a strap of its own NOOP has nothing better to read, and a pick is always the wearer's.
+        XCTAssertEqual(HealthWearableSource.choose(c, preferred: nil)?.key, "com.whoop.iphone")
+        XCTAssertEqual(HealthWearableSource.choose(c, preferred: "com.whoop.iphone", strapRead: true)?.key, "com.whoop.iphone")
+        // The only source there is stays readable.
+        XCTAssertEqual(HealthWearableSource.choose([c[0]], preferred: nil, strapRead: true)?.key, "com.whoop.iphone")
+    }
 }

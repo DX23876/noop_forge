@@ -1266,14 +1266,17 @@ final class HealthKitBridge: ObservableObject {
             // at most `HealthWatchStreams.maxWindowDays` (enough for the Charge baselines).
             var watchStart = max(start, end.addingTimeInterval(-Double(HealthWatchStreams.maxWindowDays) * 86_400))
             let previousSource = HealthWearableSourceSettings.previous()
+            // A strap NOOP reads itself is not read a second time from its maker's app in Health.
+            let strapRead = HealthWearableSource.readsStrapItself(
+                (try? DeviceRegistryStore(dbQueue: store.registryWriter).all()) ?? [])
             var collected = await HealthWatchStreams.collect(store: self.store, start: watchStart, end: end,
                                                              preferred: HealthWearableSourceSettings.preferred(),
-                                                             previous: previousSource)
+                                                             previous: previousSource, strapRead: strapRead)
             // The wearer picked another wearable: the whole read window is cleared and read again from it, so its
             // nights never hold two sensors and it starts with its own history. Older readings stay.
             if let first = collected,
                HealthWearableSource.switched(from: previousSource, to: first.source?.key,
-                                             preferred: HealthWearableSourceSettings.preferred()) {
+                                             preferred: HealthWearableSourceSettings.preferred(), strapRead: strapRead) {
                 let full = end.addingTimeInterval(-Double(HealthWatchStreams.maxWindowDays) * 86_400)
                 _ = try? await store.clearHealthPlatformStreams(
                     deviceId: HealthPlatformDevice.appleWatch,
