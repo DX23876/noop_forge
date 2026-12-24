@@ -27,6 +27,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -54,7 +57,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.R
-import com.noop.alarm.WindDownStore
 import com.noop.ui.AppViewModel
 import com.noop.ui.FullDayChartScreen
 import com.noop.ui.NoopPrefs
@@ -153,11 +155,11 @@ private fun LumenFullDayChart(viewModel: AppViewModel, onDismiss: () -> Unit) {
 
 /**
  * "Last night · 7h 12m, 7m over your need", with the deep and REM time under it (iOS `LumenLastNightLine`). The night
- * is the one the Last night card reads, the need the one the bedtime plan reads.
+ * is the one the Last night card reads, the need the one that night was scored with ([ForgeNightNeed]), as the Sleep
+ * page's head states it.
  */
 @Composable
 internal fun LumenLastNightLine(viewModel: AppViewModel) {
-    val context = LocalContext.current
     val colors = Forge.colors
     val key = lastNightKey()
     val night = rememberLastNight(key)
@@ -165,6 +167,17 @@ internal fun LumenLastNightLine(viewModel: AppViewModel) {
     var open by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(LumenMetrics.rowRadius)
     val m = night?.minutes.orEmpty()
+    // The need this night was scored with and the core's verdict, both as the Sleep page's head reads them
+    // (`ForgeNightNeed`): tonight's bedtime plan named another need, so the two printed different gaps for one night.
+    val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val gap by produceState<Int?>(null, night, coreRevision) {
+        value = night?.let { n ->
+            withContext(Dispatchers.IO) {
+                val wakeDay = Instant.ofEpochSecond(n.endTs).atZone(ZoneId.systemDefault()).toLocalDate().toString()
+                ForgeNightNeed.gap(n, ForgeNightNeed.read(viewModel, wakeDay))
+            }
+        }
+    }
     val headline = if (night == null) {
         stringResource(if (loaded) R.string.lumen_no_sleep_yet else R.string.lumen_t_last_night)
     } else {
@@ -172,13 +185,14 @@ internal fun LumenLastNightLine(viewModel: AppViewModel) {
         val lead = if (System.currentTimeMillis() / 1000 - night.endTs < 36 * 3_600) stringResource(R.string.lumen_t_last_night)
                    else Instant.ofEpochSecond(night.endTs).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern(
                        android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEdMMM"), Locale.getDefault()))
-        val asleep = Math.round((m["deep"] ?: 0.0) + (m["light"] ?: 0.0) + (m["rem"] ?: 0.0)).toDouble()
-        val diff = asleep - WindDownStore.from(context).sleepNeedMinutes
-        val span = lumenDuration(asleep)
+        val span = lumenDuration(SleepSummary.of(night).asleepMin.toDouble())
+        val g = gap
         when {
-            kotlin.math.abs(diff) < 1 -> stringResource(R.string.lumen_need_met, lead, span)
-            diff > 0 -> stringResource(R.string.lumen_need_over, lead, span, lumenDuration(diff))
-            else -> stringResource(R.string.lumen_need_short, lead, span, lumenDuration(-diff))
+            // Before the verdict is read (or with no need to hold it against) the line names the night alone.
+            g == null -> "$lead · $span"
+            g == 0 -> stringResource(R.string.lumen_need_met, lead, span)
+            g > 0 -> stringResource(R.string.lumen_need_over, lead, span, lumenDuration(g.toDouble()))
+            else -> stringResource(R.string.lumen_need_short, lead, span, lumenDuration(-g.toDouble()))
         }
     }
     Row(Modifier.fillMaxWidth().background(colors.rest.copy(alpha = 0.09f), shape)

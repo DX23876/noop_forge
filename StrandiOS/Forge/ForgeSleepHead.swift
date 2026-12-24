@@ -21,7 +21,11 @@ enum ForgeNightNeed {
     /// The need this night was scored with: an imported figure for that day wins, else the one stored beside
     /// its Rest score (AI-34).
     static func needMin(_ night: Night, repo: Repository) -> Double {
-        let day = wakeDay(night)
+        needMin(wakeDay: wakeDay(night), repo: repo)
+    }
+
+    /// The same need by the day's key, for a readout that holds the night in another shape (Today's line).
+    static func needMin(wakeDay day: String, repo: Repository) -> Double {
         return repo.importedSleep[day]?.needMin ?? SleepModel.needMin(forDay: day, restTraits: repo.restTraits)
     }
 

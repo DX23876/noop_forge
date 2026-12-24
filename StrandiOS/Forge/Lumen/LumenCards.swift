@@ -154,11 +154,15 @@ struct LumenLastNightLine: View {
         let lead = Date().timeIntervalSince(night.end) < 36 * 3_600 ? String(localized: "Last night")
             : night.end.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale))
         let asleep = night.asleepMinutes.rounded()
-        let diff = asleep - Double(WindDownNudge.sleepNeedMinutes)
         let span = LumenText.duration(asleep)
-        if abs(diff) < 1 { return String(localized: "\(lead) · \(span), your need met") }
-        return diff > 0 ? String(localized: "\(lead) · \(span), \(LumenText.duration(diff)) over your need")
-                        : String(localized: "\(lead) · \(span), \(LumenText.duration(-diff)) short of your need")
+        // The night against the need it was scored with, as the Sleep page states it, never tonight's plan.
+        let need = ForgeNightNeed.needMin(wakeDay: Repository.localDayKey(night.end), repo: repo)
+        switch SleepNeedGap.resolve(asleepMin: night.asleepMinutes, needMin: need) {
+        case .more(let m)?: return String(localized: "\(lead) · \(span), \(LumenText.duration(Double(m))) over your need")
+        case .short(let m)?: return String(localized: "\(lead) · \(span), \(LumenText.duration(Double(m))) short of your need")
+        case .onNeed?: return String(localized: "\(lead) · \(span), your need met")
+        case nil: return "\(lead) · \(span)"
+        }
     }
 }
 

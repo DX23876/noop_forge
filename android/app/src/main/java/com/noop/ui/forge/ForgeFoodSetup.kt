@@ -78,7 +78,9 @@ internal fun ForgeFoodSetupPage(onDone: () -> Unit) {
     var step by remember { mutableStateOf(0) }
     SettingsColumn {
         PageTitle(stringResource(R.string.food_setup_title), onBack = { if (step == 0) onDone() else step = 0 }) {
-            if (step == 0) TextButton(onClick = onDone) { Text(stringResource(R.string.food_setup_later), color = Forge.colors.accent) }
+            if (step == 0) TextButton(onClick = onDone) {
+                Text(stringResource(R.string.food_setup_later), style = Forge.type.body, color = Forge.colors.accent)
+            }
         }
         if (step == 0) {
             SetupHeader(R.drawable.food_hero, stringResource(R.string.food_setup_products_title), stringResource(R.string.food_setup_products_body))
@@ -89,7 +91,8 @@ internal fun ForgeFoodSetupPage(onDone: () -> Unit) {
         }
         Button(onClick = { if (step == 0) step = 1 else onDone() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                colors = ButtonDefaults.buttonColors(containerColor = Forge.colors.accent)) {
-            Text(stringResource(if (step == 0) R.string.food_setup_continue else R.string.food_setup_done))
+            // The theme's face, not Material's label style (the system font under a theme with its own fonts).
+            Text(stringResource(if (step == 0) R.string.food_setup_continue else R.string.food_setup_done), style = Forge.type.headline)
         }
         Spacer(Modifier.height(ForgeMetrics.space5))
     }

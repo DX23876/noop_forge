@@ -225,7 +225,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
             }.getOrDefault(emptyMap())
         }
     }
-    fun needOf(day: String): Double = importedNeed[day]?.takeIf { it > 0 } ?: (traits.needHoursFor(day) * 60)
+    fun needOf(day: String): Double = ForgeNightNeed.of(day, importedNeed, traits)
     var layoutRevision by remember { mutableIntStateOf(0) }
     val sections = remember(layoutRevision) {
         SleepLayoutDefaults.visible(SleepLayoutPrefs.orderRaw(context), SleepLayoutPrefs.hiddenRaw(context))

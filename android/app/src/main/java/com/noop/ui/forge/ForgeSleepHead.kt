@@ -40,6 +40,32 @@ import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 /**
+ * The need one night is held against (iOS `ForgeNightNeed.needMin`): the need an import brought for the night's wake
+ * day wins, else the stored Rest traits' need for that day. The Sleep page's head and Today's Lumen line both read it
+ * here, so the two state one gap for one night.
+ */
+internal object ForgeNightNeed {
+    /** The rule itself, over values a caller already holds. */
+    fun of(wakeDay: String, imported: Map<String, Double>, traits: com.noop.analytics.RestTraitLookup): Double =
+        imported[wakeDay]?.takeIf { it > 0 } ?: (traits.needHoursFor(wakeDay) * 60)
+
+    /** Reads both from the store for one wake day. */
+    suspend fun read(viewModel: com.noop.ui.AppViewModel, wakeDay: String): Double {
+        val strap = viewModel.activeStrapId
+        val imported = runCatching {
+            viewModel.repo.resolvedSeries("sleep_need_min", "my-whoop", wakeDay, wakeDay, strapDeviceId = strap)
+                .points.associate { it.day to it.value }
+        }.getOrDefault(emptyMap())
+        val traits = runCatching { viewModel.repo.restTraits(strap) }.getOrDefault(com.noop.analytics.RestTraitLookup.EMPTY)
+        return of(wakeDay, imported, traits)
+    }
+
+    /** The night against that need, the core's verdict (`SleepNeedGap`): signed minutes, 0 on the need, null for none. */
+    fun gap(night: CoreRead.Night, needMin: Double): Int? =
+        com.noop.core.CoreForgeDisplay.needGap(SleepSummary.of(night).asleepMin.toDouble(), needMin)
+}
+
+/**
  * The head of the Sleep page, as iOS's `ForgeSleepHead`: the night in words. Time asleep large, the gap to the need
  * under it as a chip, the usual beside, and Rest as a ring on the right. While last night is still syncing or being
  * worked out the head says so on its first line and keeps the night it has below. The gap is the core's
@@ -51,8 +77,8 @@ internal fun ForgeSleepHead(viewModel: com.noop.ui.AppViewModel, night: CoreRead
                             onDuration: () -> Unit, onRest: () -> Unit) {
     val colors = Forge.colors
     val asleep = SleepSummary.of(night).asleepMin.toDouble()
-    val gap by produceState<Int?>(null, asleep, needMin) {
-        value = withContext(Dispatchers.IO) { com.noop.core.CoreForgeDisplay.needGap(asleep, needMin) }
+    val gap by produceState<Int?>(null, night, needMin) {
+        value = withContext(Dispatchers.IO) { ForgeNightNeed.gap(night, needMin) }
     }
     val facts = rememberNightFacts(night, days)
     val typical = facts?.typicalAsleepMin

@@ -484,49 +484,64 @@ object NoopType {
 
     /** Display 64–80 / Bold — the recovery ring number. Tight tracking (≈ -0.04em),
      *  tabular figures so a changing value never reflows. Mirrors StrandFont.display. */
-    fun display(size: Float = 72f) = TextStyle(
+    fun display(size: Float = 72f) = com.noop.ui.forge.themedClassicStyle(TextStyle(
         fontFamily = sans, fontWeight = FontWeight.Bold, fontSize = size.sp,
         letterSpacing = displayTracking(size).sp, fontFeatureSettings = "tnum",
-    )
+    ), com.noop.ui.forge.ClassicFontRole.FIGURE)
 
     /** The tight tracking for big display numbers (≈ -0.04em). Already applied inside
      *  display(); exposed to mirror StrandFont.displayTracking. */
     fun displayTracking(size: Float = 72f): Float = -size * 0.04f
 
-    val title1 = TextStyle(fontFamily = sans, fontWeight = FontWeight.Bold, fontSize = 28.sp)
-    val title2 = TextStyle(fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 22.sp)
-    val headline = TextStyle(fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-    val body = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 15.sp)
-    val subhead = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 13.sp)
-    val caption = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 12.sp)
-    val footnote = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 11.sp)
+    // In the new design each style draws in the active theme's face for its role, as iOS's `StrandFont` does
+    // (`themedOr`); a theme that leaves a role at the system face, and the shipped design, keep these exactly.
+    private val title1Base = TextStyle(fontFamily = sans, fontWeight = FontWeight.Bold, fontSize = 28.sp)
+    private val title2Base = TextStyle(fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 22.sp)
+    private val headlineBase = TextStyle(fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+    private val bodyBase = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 15.sp)
+    private val subheadBase = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 13.sp)
+    private val captionBase = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 12.sp)
+    private val footnoteBase = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 11.sp)
+    val title1: TextStyle get() = com.noop.ui.forge.themedClassicStyle(title1Base, com.noop.ui.forge.ClassicFontRole.TITLE)
+    val title2: TextStyle get() = com.noop.ui.forge.themedClassicStyle(title2Base, com.noop.ui.forge.ClassicFontRole.SECTION)
+    val headline: TextStyle get() = com.noop.ui.forge.themedClassicStyle(headlineBase, com.noop.ui.forge.ClassicFontRole.HEADLINE)
+    val body: TextStyle get() = com.noop.ui.forge.themedClassicStyle(bodyBase, com.noop.ui.forge.ClassicFontRole.BODY)
+    val subhead: TextStyle get() = com.noop.ui.forge.themedClassicStyle(subheadBase, com.noop.ui.forge.ClassicFontRole.BODY)
+    val caption: TextStyle get() = com.noop.ui.forge.themedClassicStyle(captionBase, com.noop.ui.forge.ClassicFontRole.CAPTION)
+    val footnote: TextStyle get() = com.noop.ui.forge.themedClassicStyle(footnoteBase, com.noop.ui.forge.ClassicFontRole.CAPTION)
 
     /** Overline 11 / Bold, +1.4 tracking, ALL-CAPS at use site. */
-    val overline = TextStyle(
+    private val overlineBase = TextStyle(
         fontFamily = sans, fontWeight = FontWeight.Bold, fontSize = 11.sp,
         letterSpacing = 1.4.sp,
     )
+    val overline: TextStyle get() = com.noop.ui.forge.themedClassicStyle(overlineBase, com.noop.ui.forge.ClassicFontRole.LABEL).let {
+        // A themed face keeps the overline's tracking: the caps label is read by its spacing.
+        if (it === overlineBase) it else it.copy(letterSpacing = 1.4.sp)
+    }
 
     /** Mono 13 — raw / log views. */
     val mono = TextStyle(fontFamily = monoFamily, fontWeight = FontWeight.Normal, fontSize = 13.sp)
 
     /** A numeric style at an arbitrary size — the house sans with TABULAR figures
      *  ('tnum') so live values don't reflow. Mirrors StrandFont.number. */
-    fun number(size: Float, weight: FontWeight = FontWeight.SemiBold) = TextStyle(
+    fun number(size: Float, weight: FontWeight = FontWeight.SemiBold) = com.noop.ui.forge.themedClassicStyle(TextStyle(
         fontFamily = sans, fontWeight = weight, fontSize = size.sp, fontFeatureSettings = "tnum",
-    )
+    ), com.noop.ui.forge.ClassicFontRole.FIGURE)
 
     fun mono(size: Float, weight: FontWeight = FontWeight.Normal) = TextStyle(
         fontFamily = monoFamily, fontWeight = weight, fontSize = size.sp,
     )
 
-    val bodyNumber = TextStyle(fontFamily = sans, fontWeight = FontWeight.Medium, fontSize = 15.sp, fontFeatureSettings = "tnum")
-    val captionNumber = TextStyle(fontFamily = sans, fontWeight = FontWeight.Medium, fontSize = 12.sp, fontFeatureSettings = "tnum")
-    val metricInline = number(15f)
-    val chartValue = number(18f)
-    val chartValueLarge = number(22f)
-    val tileValue = number(24f)
-    val tileValueLarge = number(26f)
+    private val bodyNumberBase = TextStyle(fontFamily = sans, fontWeight = FontWeight.Medium, fontSize = 15.sp, fontFeatureSettings = "tnum")
+    private val captionNumberBase = TextStyle(fontFamily = sans, fontWeight = FontWeight.Medium, fontSize = 12.sp, fontFeatureSettings = "tnum")
+    val bodyNumber: TextStyle get() = com.noop.ui.forge.themedClassicStyle(bodyNumberBase, com.noop.ui.forge.ClassicFontRole.FIGURE)
+    val captionNumber: TextStyle get() = com.noop.ui.forge.themedClassicStyle(captionNumberBase, com.noop.ui.forge.ClassicFontRole.FIGURE)
+    val metricInline: TextStyle get() = number(15f)
+    val chartValue: TextStyle get() = number(18f)
+    val chartValueLarge: TextStyle get() = number(22f)
+    val tileValue: TextStyle get() = number(24f)
+    val tileValueLarge: TextStyle get() = number(26f)
 
     const val overlineTracking = 1.4f
 }

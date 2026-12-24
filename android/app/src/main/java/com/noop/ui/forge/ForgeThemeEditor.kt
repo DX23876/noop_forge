@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -558,7 +559,9 @@ private fun PreviewRingCard(labelRes: Int, score: Double, tint: Color, metric: O
 /** Two tiles side by side, as Today's tile grid places them. */
 @Composable
 private fun PreviewTiles(first: @Composable (Modifier) -> Unit, second: @Composable (Modifier) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+    // As tall as the taller tile and no taller (Today's grid, iOS `fixedSize`): the tiles fill their height, so an
+    // unbounded row stretched them down the whole page and pushed the card under them out of the preview.
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
         first(Modifier.weight(1f))
         second(Modifier.weight(1f))
     }
