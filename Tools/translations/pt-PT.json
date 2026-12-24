@@ -7677,5 +7677,9 @@
   "Goals reached": "Objetivos atingidos",
   "Waypoints passed": "Etapas ultrapassadas",
   "Every figure comes from the days with data in Forge. A month with fewer than ten days of data has no bar.": "Todos os números vêm dos dias com dados no Forge. Um mês com menos de dez dias de dados não tem barra.",
-  "Your strap isn't connected yet. It syncs as soon as it is.": "A tua pulseira ainda não está ligada. Sincroniza assim que estiver."
+  "Your strap isn't connected yet. It syncs as soon as it is.": "A tua pulseira ainda não está ligada. Sincroniza assim que estiver.",
+  "Restart strap": "Reiniciar bracelete",
+  "A WHOOP 4.0 can't be restarted from the app.": "Um WHOOP 4.0 não pode ser reiniciado a partir da app.",
+  "Disconnects for about 30 seconds, then reconnects on its own. Your recorded data is kept.": "Desliga-se cerca de 30 segundos e volta a ligar-se sozinha. Os teus dados registados são mantidos.",
+  "Only the readings this device has delivered are listed. Recovery needs about a week of nights to calibrate.": "Só aparecem as leituras que este dispositivo enviou. A recuperação precisa de cerca de uma semana de noites para calibrar."
 }

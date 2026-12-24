@@ -31,7 +31,6 @@ import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -54,22 +53,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.noop.BuildIdentity
 import com.noop.R
 import com.noop.core.CoreBackup
-import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.rounded.SettingsInputAntenna
-import com.noop.ui.AddDeviceWizard
-import com.noop.ui.DevicesScreen
 import com.noop.ui.ProfileAvatar
 import com.noop.ui.ProfileStore
 import com.noop.ui.AppViewModel
 import com.noop.ui.LogExport
 import com.noop.ui.Palette
 import com.noop.ui.StrapLogBuffer
-import com.noop.ui.rememberRequestScan
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -84,12 +77,10 @@ import kotlin.math.roundToInt
 @Composable
 fun ForgeMoreScreen(padding: PaddingValues, viewModel: AppViewModel) {
     val context = LocalContext.current
-    var pairing by remember { mutableStateOf(false) }
     var settings by remember { mutableStateOf(false) }
     var profilePage by remember { mutableStateOf(false) }
     var settingsPage by remember { mutableStateOf<ForgeSettingsPage?>(null) }
     var devices by remember { mutableStateOf(false) }
-    var classicWizard by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val more = rememberMoreNavigator()
 
@@ -139,31 +130,12 @@ fun ForgeMoreScreen(padding: PaddingValues, viewModel: AppViewModel) {
             ForgeSettings(viewModel, onClose = { settingsPage = null }, initialPage = page)
         }
     }
+    // The Settings' own Devices page, so Strap Health and Training sensors are there from here too.
     if (devices) {
         ForgeOverlayPage(onDismiss = { devices = false }) {
-            ForgeSceneBackdrop(ForgeBackdrop.Sky) {
-                BackHandler { devices = false }
-                Hosted(stringResource(R.string.nav_devices), onBack = { devices = false }) {
-                    DevicesScreen(viewModel, onAddDevice = { pairing = true })
-                }
-            }
+            ForgeSettings(viewModel, onClose = { devices = false }, initialSub = ForgeSettingsSub.Devices)
         }
     }
-    if (pairing) {
-        ForgeOverlayPage(onDismiss = { pairing = false }) {
-            ForgePairing(viewModel, onClose = { pairing = false },
-                         onOtherDevice = { pairing = false; classicWizard = true })
-        }
-    }
-    if (classicWizard) {
-        // Heart-rate straps, gym equipment and rings keep the classic wizard; it runs on the same view model.
-        Dialog(onDismissRequest = { classicWizard = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            Surface(Modifier.fillMaxSize(), color = Palette.surfaceBase) {
-                AddDeviceWizard(viewModel = viewModel, onClose = { classicWizard = false })
-            }
-        }
-    }
-
 }
 
 /** The profile on top of More, as iOS draws it (`MoreProfileRow`): the photo, the name or a nudge to set it up. */

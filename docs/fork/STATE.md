@@ -5,6 +5,18 @@ history lives in git and in [`decisions.md`](decisions.md).
 
 Last updated: 2026-12-23 evening (the strap and trends round is on `origin/main` as 0377b8258; the navigation round is on `feature/forge-next`, not pushed)
 
+## Tester reports of 2026-12-24 (branch `feature/forge-polish-1223`, not pushed)
+
+- Heart rate zones: `hr_zones13_min`, `hr_zones45_min` and `hr_zones_all_min` came only from a WHOOP export. Days it does not
+  cover now take the minutes NOOP counts itself (`HeartZoneMinutes`, core, both phones).
+- A second Apple Watch in Devices: an older build wrote the old `apple-watch` row back after the id migration had run. The row
+  is folded away at every start (`foldOldWatchRow`), and Health's row names the wearable it really read.
+- Devices and Strap pages follow one order on both phones. "Restart strap" is a row on the Strap page of both (connected
+  5.0/MG only; a 4.0 cannot be restarted from the app). Android has the sync line, "Sync now" and "Keep screen on".
+- Favourite exercises: a star in the library and the picker, favourites first, in the backup
+  (`training.favoriteExerciseIds`).
+- Not compared yet: Strap Actions and the Test Centre. Not checked on a real strap.
+
 ## Navigation round (2026-12-23, branch `feature/forge-next`, not pushed)
 
 - One page table for both phones, `AppPages` (Strand/Data, reaches Android through `pages.all`): titles, explaining lines,

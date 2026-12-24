@@ -443,7 +443,7 @@ fun ForgeOverlayPage(onDismiss: () -> Unit, content: @Composable () -> Unit) {
 }
 
 /** The tone of a [ForgeBadgePill], as iOS's `ForgeBadge.Tone`. */
-internal enum class ForgeBadgeTone { Good, Attention, Neutral }
+internal enum class ForgeBadgeTone { Good, Attention, Critical, Neutral }
 
 /** iOS `ForgeBadge`: a short judgement on a tinted capsule, green for good, orange to look at, grey otherwise. */
 @Composable
@@ -452,6 +452,7 @@ internal fun ForgeBadgePill(text: String, tone: ForgeBadgeTone) {
     val (ink, wash) = when (tone) {
         ForgeBadgeTone.Good -> colors.charge to colors.charge.copy(alpha = 0.14f)
         ForgeBadgeTone.Attention -> colors.effort to colors.effort.copy(alpha = 0.14f)
+        ForgeBadgeTone.Critical -> com.noop.ui.Palette.statusCritical to com.noop.ui.Palette.statusCritical.copy(alpha = 0.14f)
         ForgeBadgeTone.Neutral -> colors.textSecondary to colors.inset
     }
     // Never cut at a large font scale (review 2026-12-17): the verdict wraps in a rounded box instead.

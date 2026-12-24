@@ -7833,5 +7833,9 @@
   "Goals reached": "達成的目標",
   "Waypoints passed": "通過的階段",
   "Every figure comes from the days with data in Forge. A month with fewer than ten days of data has no bar.": "所有數字均來自 Forge 中有資料的日子。資料少於十天的月份沒有長條。",
-  "Your strap isn't connected yet. It syncs as soon as it is.": "你的手環尚未連接。連接後會立即同步。"
+  "Your strap isn't connected yet. It syncs as soon as it is.": "你的手環尚未連接。連接後會立即同步。",
+  "Restart strap": "重新啟動手環",
+  "A WHOOP 4.0 can't be restarted from the app.": "無法從 App 重新啟動 WHOOP 4.0。",
+  "Disconnects for about 30 seconds, then reconnects on its own. Your recorded data is kept.": "會中斷約 30 秒，然後自動重新連接。已記錄的資料會保留。",
+  "Only the readings this device has delivered are listed. Recovery needs about a week of nights to calibrate.": "僅列出此裝置提供的讀數。恢復評分需要約一週的夜間資料來校準。"
 }

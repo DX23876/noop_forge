@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeviceHub
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
@@ -103,6 +104,7 @@ internal fun strapConfidenceRes(confidence: Double): Int = when {
 private fun StrandTone.badge(): ForgeBadgeTone = when (this) {
     StrandTone.Positive -> ForgeBadgeTone.Good
     StrandTone.Neutral, StrandTone.Accent -> ForgeBadgeTone.Neutral
+    StrandTone.Critical -> ForgeBadgeTone.Critical
     else -> ForgeBadgeTone.Attention
 }
 
@@ -113,8 +115,9 @@ private fun StrandTone.badge(): ForgeBadgeTone = when (this) {
 @Composable
 internal fun StrapSettingsPage(viewModel: AppViewModel, onOpenPage: (ForgeSettingsPage) -> Unit,
                                onOpenSub: (ForgeSettingsSub) -> Unit) {
-    // As iOS's `ForgeStrapSettingsView`: the connection card with its switches, then Continuous HRV and Power
+    // As iOS's `ForgeStrapSettingsView`: "Sync now" first, the connection card with its switches, then Continuous HRV and Power
     // saving (no own Battery & Recording row), then Strap Actions and Devices, then heart-rate sharing last.
+    com.noop.ui.forge.ForgeHostedClassic { com.noop.ui.SyncStatusSection(viewModel) }
     StrapConnectionSettings(viewModel, onOpenSub, withHeartRateSharing = false)
     BatteryRecordingSettings(viewModel)
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
@@ -190,6 +193,7 @@ internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSett
         LinkRow(stringResource(R.string.fsp2_diag_title), stringResource(R.string.fsp2_diag_detail)) {
             onOpen(ForgeSettingsSub.TestCentre)
         }
+        RestartStrapRow(viewModel, live)
         // Rename the strap's Bluetooth name. A WHOOP 4.0 does it from here, connected; a 5/MG carries the experimental
         // rename and the read-only check (#2338), the controls behind Test Centre › Connection.
         if (live.connected && !live.whoop5Detected) {
@@ -211,14 +215,14 @@ internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSett
                 Text(stringResource(R.string.fsp2_name_note), style = Forge.type.footnote, color = colors.textSecondary)
             }
         }
-        if (live.connected && live.whoop5Detected) {
+        // Only with the Connection test on: without it there is nothing to do here, and iOS shows no name for a 5.0/MG.
+        val unlocked = TestCentre.from(context).active(TestDomain.CONNECTION)
+        if (live.connected && live.whoop5Detected && unlocked) {
             RowDivider()
-            val unlocked = TestCentre.from(context).active(TestDomain.CONNECTION)
             var draft5 by remember(live.advertisingName) { mutableStateOf(live.advertisingName ?: "") }
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), modifier = Modifier.padding(vertical = ForgeMetrics.space1)) {
                 Text(stringResource(R.string.l10n_settings_screen_strap_name_350de547), style = Forge.type.body, color = colors.text)
-                Text(stringResource(if (unlocked) R.string.l10n_settings_screen_experimental_on_a_whoop_5_0_711d5341
-                                    else R.string.l10n_settings_screen_renaming_is_not_supported_on_a_02f7af2c),
+                Text(stringResource(R.string.l10n_settings_screen_experimental_on_a_whoop_5_0_711d5341),
                      style = Forge.type.footnote, color = colors.textSecondary)
                 if (unlocked) {
                     OutlinedTextField(value = draft5, onValueChange = { draft5 = it.take(24) }, singleLine = true,
@@ -238,9 +242,37 @@ internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSett
         }
     }
 
+    // Directly under the strap, as iOS's `strapGroups`.
+    var screenOn by remember { mutableStateOf(com.noop.ui.SyncKeepScreenOn.isOn(context)) }
+    SettingsCard(title = null, blurb = com.noop.core.StudioText.t("Only while a sync runs and NOOP is open. Uses a little more battery.")) {
+        ToggleRow(com.noop.core.StudioText.t("Keep screen on while syncing"), null, screenOn) {
+            screenOn = it
+            com.noop.ui.SyncKeepScreenOn.set(context, it)
+        }
+    }
     KeepConnectedCard(viewModel)
     // The steps live with the data sources, as on iOS (`SettingsView.stepsSection`).
     if (withHeartRateSharing) HeartRateSharingLink(onOpen)
+}
+
+/**
+ * Restarting the strap, always in sight (iOS `StrapRestartRow`). Where it cannot work, the row says why instead of
+ * missing: a WHOOP 4.0 has no command for it, and without a link nothing reaches the strap.
+ */
+@Composable
+private fun RestartStrapRow(viewModel: AppViewModel, live: com.noop.ble.LiveState) {
+    val isWhoop by viewModel.activeIsWhoop.collectAsStateWithLifecycle()
+    if (!isWhoop) return
+    var asking by remember { mutableStateOf(false) }
+    val linked = live.connected && live.bonded
+    RowDivider()
+    LinkRow(com.noop.core.StudioText.t("Restart strap"), com.noop.core.StudioText.t(when {
+        !linked -> "Connect your strap first."
+        !live.whoop5Detected -> "A WHOOP 4.0 can't be restarted from the app."
+        else -> "Disconnects for about 30 seconds, then reconnects on its own. Your recorded data is kept."
+    }), enabled = linked && live.whoop5Detected, trailingIcon = Icons.Rounded.RestartAlt) { asking = true }
+    if (asking) com.noop.ui.RestartStrapDialog("WHOOP", onConfirm = { asking = false; viewModel.rebootStrap() },
+                                               onDismiss = { asking = false })
 }
 
 /** The way to heart-rate sharing, the last group of the Strap page as on iOS. */
@@ -253,8 +285,7 @@ private fun HeartRateSharingLink(onOpen: (ForgeSettingsSub) -> Unit) {
 
 /**
  * The controls that keep the link to the strap alive on Android: the foreground service, the two sync-speed
- * experiments and the battery-optimisation prompt. iOS has "Keep screen on while syncing" and Live notifications
- * here instead. Same preferences and view-model calls as the classic Strap card.
+ * experiments and the battery-optimisation prompt. iOS has no use for them. Same preferences and view-model calls as the classic Strap card.
  */
 @Composable
 private fun KeepConnectedCard(viewModel: AppViewModel) {

@@ -7655,5 +7655,9 @@
   "Goals reached": "Достигнуто целей",
   "Waypoints passed": "Пройдено этапов",
   "Every figure comes from the days with data in Forge. A month with fewer than ten days of data has no bar.": "Все цифры взяты из дней с данными в Forge. У месяца, где меньше десяти дней с данными, нет столбца.",
-  "Your strap isn't connected yet. It syncs as soon as it is.": "Браслет ещё не подключён. Синхронизация начнётся сразу после подключения."
+  "Your strap isn't connected yet. It syncs as soon as it is.": "Браслет ещё не подключён. Синхронизация начнётся сразу после подключения.",
+  "Restart strap": "Перезапустить браслет",
+  "A WHOOP 4.0 can't be restarted from the app.": "WHOOP 4.0 нельзя перезапустить из приложения.",
+  "Disconnects for about 30 seconds, then reconnects on its own. Your recorded data is kept.": "Отключается примерно на 30 секунд, затем подключается сам. Записанные данные сохраняются.",
+  "Only the readings this device has delivered are listed. Recovery needs about a week of nights to calibrate.": "Показаны только данные, которые передало это устройство. Для калибровки восстановления нужна примерно неделя ночей."
 }

@@ -57,7 +57,7 @@ MORE_WITNESS = {
     # The intervals.icu page; Android opens it one level below Data sources in Settings.
     "intervalsICU": (SETTINGS, "ForgeSettingsSub.IntervalsICU -> ForgeIntervalsICUPage("),
     "profile": (MORE_TAB, "ProfileRow("),
-    "devices": (MORE_TAB, "DevicesScreen("),
+    "devices": (MORE_TAB, "ForgeSettingsSub.Devices"),
     "training": (MORE, "MoreDest.Training ->"),
     "momentum": (MORE, "MoreDest.Momentum"),
     "insightsHub": (MORE, "InsightsHubScreen("),

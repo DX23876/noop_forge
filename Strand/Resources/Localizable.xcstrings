@@ -969954,6 +969954,238 @@
           }
         }
       }
+    },
+    "Restart strap" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap neu starten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reiniciar pulsera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redémarrer le bracelet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riavvia fascia"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uruchom pasek ponownie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reiniciar bracelete"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перезапустить браслет"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重启手环"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新啟動手環"
+          }
+        }
+      }
+    },
+    "A WHOOP 4.0 can't be restarted from the app." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein WHOOP 4.0 lässt sich nicht aus der App neu starten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un WHOOP 4.0 no se puede reiniciar desde la app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un WHOOP 4.0 ne peut pas être redémarré depuis l'app."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un WHOOP 4.0 non può essere riavviato dall'app."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WHOOP 4.0 nie da się uruchomić ponownie z aplikacji."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um WHOOP 4.0 não pode ser reiniciado a partir da app."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WHOOP 4.0 нельзя перезапустить из приложения."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法从应用中重启 WHOOP 4.0。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法從 App 重新啟動 WHOOP 4.0。"
+          }
+        }
+      }
+    },
+    "Disconnects for about 30 seconds, then reconnects on its own. Your recorded data is kept." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trennt sich für etwa 30 Sekunden und verbindet sich dann von selbst wieder. Deine aufgezeichneten Daten bleiben erhalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se desconecta unos 30 segundos y luego se vuelve a conectar sola. Tus datos registrados se conservan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se déconnecte pendant environ 30 secondes, puis se reconnecte tout seul. Tes données enregistrées sont conservées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si scollega per circa 30 secondi, poi si ricollega da sola. I tuoi dati registrati restano."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozłącza się na około 30 sekund, a potem łączy się samoczynnie. Zapisane dane pozostają."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desliga-se cerca de 30 segundos e volta a ligar-se sozinha. Os teus dados registados são mantidos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключается примерно на 30 секунд, затем подключается сам. Записанные данные сохраняются."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会断开约 30 秒，然后自动重新连接。已记录的数据会保留。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "會中斷約 30 秒，然後自動重新連接。已記錄的資料會保留。"
+          }
+        }
+      }
+    },
+    "Only the readings this device has delivered are listed. Recovery needs about a week of nights to calibrate." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier stehen nur Werte, die dieses Gerät geliefert hat. Recovery braucht etwa eine Woche an Nächten zum Kalibrieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo aparecen las lecturas que este dispositivo ha enviado. La recuperación necesita alrededor de una semana de noches para calibrarse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seules les mesures fournies par cet appareil sont listées. La récupération a besoin d'environ une semaine de nuits pour se calibrer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono elencate solo le letture fornite da questo dispositivo. Il recupero ha bisogno di circa una settimana di notti per calibrarsi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widać tylko odczyty dostarczone przez to urządzenie. Regeneracja potrzebuje około tygodnia nocy na kalibrację."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só aparecem as leituras que este dispositivo enviou. A recuperação precisa de cerca de uma semana de noites para calibrar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показаны только данные, которые передало это устройство. Для калибровки восстановления нужна примерно неделя ночей."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅列出此设备提供的读数。恢复评分需要约一周的夜间数据来校准。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅列出此裝置提供的讀數。恢復評分需要約一週的夜間資料來校準。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
