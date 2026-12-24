@@ -1,0 +1,276 @@
+#if os(iOS)
+import SwiftUI
+import UIKit
+import StrandDesign
+
+/// The editor for one of the wearer's own themes: name, light or dark, the colours, three fonts, corners, page margin,
+/// section labels and the page glow, under a live preview of the theme being edited (`ThemeDraftPreview`). The preview
+/// draws the draft by itself, so the app keeps its theme while the editor is open; Cancel throws the draft away and
+/// leaves everything as it was. Save checks the theme (`UserThemeStore.check`), stores it and chooses it.
+struct SettingsThemeEditor: View {
+    let session: ThemeEditorSession
+
+    @ObservedObject private var store = UserThemeStore.shared
+    @Environment(\.dismiss) private var dismiss
+    @State private var draft: ThemeDraft
+    @State private var original: ThemeDraft
+    @State private var pendingCheck: ThemeCheck?
+    @State private var confirmsDiscard = false
+    /// What went wrong on a save without the issues sheet, shown in the editor.
+    @State private var saveError: String?
+    /// The theme the preview draws: the edited file, clamped as the store would register it. Built when the draft
+    /// changes, not on every redraw.
+    @State private var previewTheme: Theme
+
+    init(session: ThemeEditorSession) {
+        self.session = session
+        let prefersDark = UITraitCollection.current.userInterfaceStyle == .dark
+        let start = ThemeDraft(theme: session.theme, prefersDark: prefersDark)
+        _draft = State(initialValue: start)
+        _original = State(initialValue: start)
+        _previewTheme = State(initialValue: session.theme.clamped())
+    }
+
+    /// The file as it would be saved now.
+    private var editedObject: [String: Any] {
+        var object = session.source
+        draft.apply(to: &object, from: original)
+        return object
+    }
+
+    private var hasChanges: Bool { session.isNew || draft != original }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                ThemeDraftPreview(theme: previewTheme, dark: draft.dark)
+                    .padding(.horizontal, NoopMetrics.space4)
+                    .padding(.vertical, NoopMetrics.space2)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
+                        nameGroup
+                        colourGroup
+                        dataGroup
+                        fontGroup
+                        shapeGroup
+                    }
+                    .padding(.horizontal, NoopMetrics.space4)
+                    .padding(.bottom, NoopMetrics.space4)
+                }
+            }
+            .background(NoopVisualStyle.canvas.ignoresSafeArea())
+            .onChange(of: draft) { _, _ in
+                previewTheme = (UserThemeFiles.decode(editedObject) ?? session.theme).clamped()
+            }
+            .navigationTitle(Text(session.isNew ? LocalizedStringKey("New theme") : LocalizedStringKey("Edit theme")))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") {
+                        if draft != original { confirmsDiscard = true } else { dismiss() }
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { save() }
+                        .disabled(!hasChanges || draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+            .confirmationDialog("Discard your changes?", isPresented: $confirmsDiscard, titleVisibility: .visible) {
+                Button("Discard changes", role: .destructive) { dismiss() }
+                Button("Keep editing", role: .cancel) {}
+            }
+            .sheet(isPresented: Binding(get: { pendingCheck != nil }, set: { if !$0 { pendingCheck = nil } })) {
+                if let check = pendingCheck {
+                    ThemeIssuesSheet(title: "Save theme", check: check, confirm: "Save anyway") { commit(check) }
+                }
+            }
+            .alert("The theme was not saved", isPresented: Binding(get: { saveError != nil },
+                                                                 set: { if !$0 { saveError = nil } })) {
+                Button("OK", role: .cancel) { saveError = nil }
+            } message: {
+                Text(verbatim: saveError ?? "")
+            }
+        }
+        .interactiveDismissDisabled(draft != original)
+    }
+
+    // MARK: Groups
+
+    private var nameGroup: some View {
+        SettingsListGroup(title: "Theme") {
+            FormRow(label: "Name") {
+                TextField("Name", text: $draft.name)
+                    .multilineTextAlignment(.trailing)
+                    .textInputAutocapitalization(.words)
+                    .onChange(of: draft.name) { _, name in
+                        if name.count > 40 { draft.name = String(name.prefix(40)) }
+                    }
+            }
+            SettingsChoiceRow(icon: SettingsIcon("circle.lefthalf.filled"), title: "Light or dark",
+                              options: [(false, Text("appearance.light")), (true, Text("Dark"))],
+                              selection: $draft.dark) {
+                FormRow(label: "Light or dark") {
+                    Picker("Light or dark", selection: $draft.dark) {
+                        Text("appearance.light").tag(false)
+                        Text("Dark").tag(true)
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.segmented)
+                }
+            }
+        }
+    }
+
+    private var colourGroup: some View {
+        SettingsListGroup(title: "Colours", info: Text("Text should stand out clearly from the background and the cards. A warning appears when it does not.")) {
+            SettingsToggleRow(title: "Own accent colour",
+                              info: Text("Off, the theme uses the accent you chose under Appearance."),
+                              isOn: Binding(get: { draft.accent != nil },
+                                            set: { draft.accent = $0 ? (original.accent ?? "#17A2E6") : nil }))
+            if draft.accent != nil {
+                colourRow("Accent", hex: Binding(get: { draft.accent ?? "#17A2E6" }, set: { draft.accent = $0 }))
+            }
+            colourRow("Background", hex: $draft.canvas)
+            colourRow("Card", hex: $draft.surface)
+            textColourRow("Main text", hex: $draft.primaryText)
+            textColourRow("Second text", hex: $draft.secondaryText)
+            textColourRow("Quiet text", hex: $draft.tertiaryText)
+        }
+    }
+
+    private var dataGroup: some View {
+        SettingsListGroup(title: "Scores") {
+            colourRow("Charge", hex: $draft.charge)
+            colourRow("Effort", hex: $draft.effort)
+            colourRow("Rest", hex: $draft.rest)
+        }
+    }
+
+    private var fontGroup: some View {
+        SettingsListGroup(title: "Fonts") {
+            fontRow("Titles", family: $draft.titleFamily)
+            fontRow("Numbers", family: $draft.figureFamily)
+            fontRow("Text", family: $draft.textFamily)
+        }
+    }
+
+    private var shapeGroup: some View {
+        SettingsListGroup(title: "Shape") {
+            sliderRow("Corner rounding", value: $draft.cornerRadius, range: ThemeLimits.radius,
+                      low: "Square", high: "Rounded")
+            sliderRow("Page margin", value: $draft.pageMargin, range: ThemeLimits.spacing,
+                      low: "Narrow", high: "Wide")
+            SettingsToggleRow(title: "Section labels in capitals", isOn: $draft.uppercaseLabels)
+            SettingsToggleRow(title: "Page glow", info: Text("A soft colour at the top of each page."),
+                              isOn: $draft.glowOn)
+            if draft.glowOn {
+                colourRow("Glow colour", hex: $draft.glowColor)
+            }
+        }
+    }
+
+    // MARK: Rows
+
+    private func colourRow(_ title: LocalizedStringKey, hex: Binding<String>, opacity: Bool = false) -> some View {
+        FormRow(label: title) {
+            ColorPicker(selection: Binding(get: { Color(hex: hex.wrappedValue) },
+                                           set: { hex.wrappedValue = Self.hex($0, opacity: opacity) ?? hex.wrappedValue }),
+                        supportsOpacity: opacity) { Text(title) }
+                .labelsHidden()
+        }
+    }
+
+    /// A text colour with its readability: a warning under it when it falls short on the background or the card.
+    private func textColourRow(_ title: LocalizedStringKey, hex: Binding<String>) -> some View {
+        let onCanvas = ThemeContrast.ratio(hex.wrappedValue, on: draft.canvas)
+        let onCard = ThemeContrast.ratio(hex.wrappedValue, on: draft.surface)
+        return VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+            colourRow(title, hex: hex, opacity: true)
+            if min(onCanvas, onCard) < ThemeContrast.minimum {
+                Label {
+                    Text(onCard < onCanvas ? LocalizedStringKey("Hard to read on the cards.") : LocalizedStringKey("Hard to read on the background."))
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(StrandPalette.statusWarning)
+                }
+                .font(.footnote)
+                .foregroundStyle(StrandPalette.textSecondary)
+            }
+        }
+    }
+
+    private func fontRow(_ title: LocalizedStringKey, family: Binding<String>) -> some View {
+        NavigationLink {
+            ThemeFontPicker(selection: family, onRemoveFamily: releaseFamily)
+                .navigationTitle(Text(title))
+                .navigationBarTitleDisplayMode(.inline)
+        } label: {
+            SettingsLinkLabel(title: Text(title), value: Self.familyName(family.wrappedValue))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func sliderRow(_ title: LocalizedStringKey, value: Binding<Double>, range: ClosedRange<Double>,
+                           low: LocalizedStringKey, high: LocalizedStringKey) -> some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            SettingsRowLabel(title: Text(title))
+            HStack(spacing: NoopMetrics.space2) {
+                Text(low).font(.footnote).foregroundStyle(StrandPalette.textSecondary)
+                Slider(value: value, in: range, step: 1) { Text(title) }
+                Text(high).font(.footnote).foregroundStyle(StrandPalette.textSecondary)
+            }
+        }
+        .padding(.vertical, NoopMetrics.space1)
+    }
+
+    // MARK: Saving
+
+    private func save() {
+        let check = store.check(editedObject)
+        if check.canStore && check.warnings.isEmpty {
+            saveError = commit(check)
+        } else {
+            pendingCheck = check
+        }
+    }
+
+    /// Stores and chooses the theme and closes the editor; nil then, else what went wrong, for the place the wearer
+    /// saved from (the editor or the issues sheet).
+    private func commit(_ check: ThemeCheck) -> String? {
+        if let problem = store.store(check) { return problem }
+        guard let id = check.theme?.id else { return String(localized: "The theme could not be saved.") }
+        pendingCheck = nil
+        dismiss()
+        store.select(id)
+        return nil
+    }
+
+    /// A font family removed in the picker: every role that named it draws the system face.
+    private func releaseFamily(_ family: String) {
+        let key = UserFontStore.familyKey(family)
+        if UserFontStore.familyKey(draft.titleFamily) == key { draft.titleFamily = ThemeFonts.systemFamily }
+        if UserFontStore.familyKey(draft.figureFamily) == key { draft.figureFamily = ThemeFonts.systemFamily }
+        if UserFontStore.familyKey(draft.textFamily) == key { draft.textFamily = ThemeFonts.systemFamily }
+    }
+
+    // MARK: Helpers
+
+    /// The name a family is shown by: the system faces in words, any other as it is called.
+    static func familyName(_ family: String) -> String {
+        switch family {
+        case ThemeFonts.systemFamily: return String(localized: "System")
+        case ThemeFonts.systemRoundedFamily: return String(localized: "System rounded")
+        case ThemeFonts.systemSerifFamily: return String(localized: "System serif")
+        default: return family
+        }
+    }
+
+    /// A picked colour as a theme file writes it, with its opacity when `opacity` and the colour is translucent.
+    static func hex(_ color: Color, opacity: Bool) -> String? {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        guard UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a) else { return nil }
+        func byte(_ v: CGFloat) -> Int { Int((min(max(v, 0), 1) * 255).rounded()) }
+        let rgb = String(format: "#%02X%02X%02X", byte(r), byte(g), byte(b))
+        return opacity && byte(a) < 255 ? rgb + String(format: "%02X", byte(a)) : rgb
+    }
+}
+#endif

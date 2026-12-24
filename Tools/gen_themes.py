@@ -6,6 +6,11 @@ validates every file, then writes:
 
 - `Packages/StrandDesign/Sources/StrandDesign/Generated/ThemeCatalog.swift` (Swift, read by `ThemeStore`)
 - `android/app/src/main/java/com/noop/ui/forge/ThemeCatalog.kt` (Kotlin, read by `ThemeRegistry`)
+- `Packages/StrandCore/Sources/StrandCore/Generated/ThemeDocumentRules.swift` (the keys, enums, ranges and required
+  sets the core's import validator `ThemeDocument` checks a theme file against, for both phones)
+- `Packages/StrandCore/Tests/ThemeFixtures/canonical/<id>.json` and `export/<id>.json`: each bundled theme in the
+  canonical form `ThemeDocument.validate` writes, and in the shape `JSONEncoder().encode(theme)` gives (the
+  StrandCore and StrandDesign tests hold both sides to them)
 
 Both files also carry `ThemeDefaults`: every default a theme file may leave out (the radius and spacing ladders, the
 optional groups' keys) and the scripts each app language needs. They are written here once, so Swift, Kotlin and
@@ -28,6 +33,8 @@ ROOT = Path(__file__).resolve().parent.parent
 THEMES_DIR = ROOT / "Packages/StrandDesign/Themes"
 SWIFT_OUT = ROOT / "Packages/StrandDesign/Sources/StrandDesign/Generated/ThemeCatalog.swift"
 KOTLIN_OUT = ROOT / "android/app/src/main/java/com/noop/ui/forge/ThemeCatalog.kt"
+CORE_RULES_OUT = ROOT / "Packages/StrandCore/Sources/StrandCore/Generated/ThemeDocumentRules.swift"
+FIXTURES_DIR = ROOT / "Packages/StrandCore/Tests/ThemeFixtures"
 
 SCHEMA_VERSION = 1
 FALLBACK_ID = "colorful"
@@ -180,8 +187,25 @@ DEFAULT_DATA_COLORS = {
     "chargeInk": ("#0E5C4A", "#7FE3B4"), "effortInk": ("#8C3911", "#FFB07A"), "restInk": ("#3F3398", "#C2B5FB"),
 }
 
+# Bounds of the scalar values (one source for this validator and the core's `ThemeDocument`).
+ID_LENGTH = (2, 32)            # an id: lower case letters, digits and '-', starting with a letter
+NAME_MAX = 40                  # a theme's name, in characters (Unicode scalars)
+FAMILY_MAX = 64                # a font family's name
+SKY_FRAMES = (2, 24)           # keyframes of the day sky
+FIGURE_WEIGHT_STEPS = (0, 2)   # typography.figureWeightStep
+# An imported theme may leave out `schema` (read as SCHEMA_VERSION) and `order` (IMPORT_DEFAULT_ORDER); `order` is
+# clamped into ORDER_RANGE. A key in IMPORT_NULLABLE may be left out and reads as null, as `JSONEncoder` writes a nil.
+IMPORT_DEFAULT_ORDER = 100
+ORDER_RANGE = (-1000000, 1000000)
+IMPORT_OPTIONAL_TOP_KEYS = frozenset({"schema", "order"})
+IMPORT_NULLABLE = {"colors": OPTIONAL_COLORS, "card": ("glass",), "ring": ("trackOpacity",)}
+# An imported theme is not refused for its contrast: each pair `contrast_failures` checks warns under this floor.
+IMPORT_CONTRAST_FLOOR = 4.5
+# The deepest nesting a theme file needs is 6 (palette.areas.weight.accent.light); the core refuses deeper input.
+MAX_DEPTH = 16
+
 HEX = re.compile(r"^#[0-9A-F]{6}([0-9A-F]{2})?$")
-ID = re.compile(r"^[a-z][a-z0-9-]{1,31}$")
+ID = re.compile(r"^[a-z][a-z0-9-]{%d,%d}$" % (ID_LENGTH[0] - 1, ID_LENGTH[1] - 1))
 
 TOP_KEYS = {"schema", "id", "name", "order", "scheme", "colors", "fonts", "radii", "spacing", "card", "ring", "washes",
             "scene", "chrome", "palette", "controls", "sectionLabel", "pageGlow", "tabBar", "scriptFallbacks", "typography"}
@@ -332,18 +356,21 @@ def clamp(value: float, limit: str) -> float:
 def normalise(raw: dict, *, strict: bool = True) -> dict:
     """Validate one theme document and return it in canonical form. `strict` (bundled themes) rejects a number
     outside its range; otherwise (an import) the number is clamped into it."""
-    _keys(raw, TOP_KEYS, "theme", optional=OPTIONAL_TOP_KEYS)
-    if raw["schema"] != SCHEMA_VERSION:
-        raise ThemeError(f"schema {raw['schema']!r}: only {SCHEMA_VERSION} is known")
+    _keys(raw, TOP_KEYS, "theme", optional=OPTIONAL_TOP_KEYS | (frozenset() if strict else IMPORT_OPTIONAL_TOP_KEYS))
+    schema = raw.get("schema", SCHEMA_VERSION)
+    if schema != SCHEMA_VERSION or isinstance(schema, bool):
+        raise ThemeError(f"schema {schema!r}: only {SCHEMA_VERSION} is known")
     tid = raw["id"]
     if not isinstance(tid, str) or not ID.match(tid):
-        raise ThemeError(f"id {tid!r}: lower case letters, digits and '-', 2 to 32 long")
+        raise ThemeError(f"id {tid!r}: lower case letters, digits and '-', {ID_LENGTH[0]} to {ID_LENGTH[1]} long")
     name = raw["name"]
-    if not isinstance(name, str) or not name.strip() or len(name) > 40:
-        raise ThemeError(f"{tid}: name must be 1 to 40 characters")
-    order = raw["order"]
+    if not isinstance(name, str) or not name.strip() or len(name) > NAME_MAX:
+        raise ThemeError(f"{tid}: name must be 1 to {NAME_MAX} characters")
+    order = raw.get("order", IMPORT_DEFAULT_ORDER)
     if isinstance(order, bool) or not isinstance(order, int):
         raise ThemeError(f"{tid}: order must be an integer")
+    if not strict:
+        order = min(max(order, ORDER_RANGE[0]), ORDER_RANGE[1])
     if raw["scheme"] not in SCHEMES:
         raise ThemeError(f"{tid}: scheme must be one of {SCHEMES}")
 
@@ -355,10 +382,13 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
             raise ThemeError(f"{where}: {v} lies outside {lo} to {hi}")
         return c
 
-    _keys(raw["colors"], set(ALL_COLORS), f"{tid}.colors")
+    def nullable(group):
+        return frozenset() if strict else frozenset(IMPORT_NULLABLE[group])
+
+    _keys(raw["colors"], set(ALL_COLORS), f"{tid}.colors", optional=nullable("colors"))
     colors = {}
     for key in ALL_COLORS:
-        value = raw["colors"][key]
+        value = raw["colors"].get(key)
         if key in OPTIONAL_COLORS and value is None:
             colors[key] = None
         else:
@@ -372,8 +402,8 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
         r = raw["fonts"][role]
         _keys(r, {"family", "weight"}, f"{tid}.fonts.{role}")
         family = r["family"]
-        if not isinstance(family, str) or not family.strip() or len(family) > 64:
-            raise ThemeError(f"{tid}.fonts.{role}.family: 1 to 64 characters")
+        if not isinstance(family, str) or not family.strip() or len(family) > FAMILY_MAX:
+            raise ThemeError(f"{tid}.fonts.{role}.family: 1 to {FAMILY_MAX} characters")
         if r["weight"] not in WEIGHTS:
             raise ThemeError(f"{tid}.fonts.{role}.weight: one of {WEIGHTS}")
         fonts[role] = {"family": family, "weight": r["weight"]}
@@ -386,11 +416,11 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
                for k in ALL_SPACING}
 
     card_raw = raw["card"]
-    _keys(card_raw, CARD_KEYS, f"{tid}.card")
+    _keys(card_raw, CARD_KEYS, f"{tid}.card", optional=nullable("card"))
     for flag in ("shadow", "topHighlight"):
         if not isinstance(card_raw[flag], bool):
             raise ThemeError(f"{tid}.card.{flag}: true or false")
-    glass = card_raw["glass"]
+    glass = card_raw.get("glass")
     if glass is not None:
         _keys(glass, {"top", "bottom"}, f"{tid}.card.glass")
         glass = {k: ranged(glass[k], "opacity", f"{tid}.card.glass.{k}") for k in ("top", "bottom")}
@@ -399,10 +429,10 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
             "shadow": card_raw["shadow"], "topHighlight": card_raw["topHighlight"], "glass": glass}
 
     ring_raw = raw["ring"]
-    _keys(ring_raw, RING_KEYS, f"{tid}.ring")
+    _keys(ring_raw, RING_KEYS, f"{tid}.ring", optional=nullable("ring"))
     if ring_raw["cap"] not in RING_CAPS:
         raise ThemeError(f"{tid}.ring.cap: one of {RING_CAPS}")
-    track = ring_raw["trackOpacity"]
+    track = ring_raw.get("trackOpacity")
     ring = {"trackOpacity": None if track is None else ranged(track, "opacity", f"{tid}.ring.trackOpacity"),
             "cap": ring_raw["cap"],
             "thickness": ranged(ring_raw["thickness"], "ringThickness", f"{tid}.ring.thickness")}
@@ -505,8 +535,8 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
         for script, family in fallbacks.items():
             if script not in SCRIPTS:
                 raise ThemeError(f"{tid}.scriptFallbacks: {script!r} is not one of {SCRIPTS}")
-            if not isinstance(family, str) or not family.strip() or len(family) > 64:
-                raise ThemeError(f"{tid}.scriptFallbacks.{script}: a family name of 1 to 64 characters")
+            if not isinstance(family, str) or not family.strip() or len(family) > FAMILY_MAX:
+                raise ThemeError(f"{tid}.scriptFallbacks.{script}: a family name of 1 to {FAMILY_MAX} characters")
         fallbacks = {k: fallbacks[k] for k in SCRIPTS if k in fallbacks}
 
     typography = raw.get("typography")
@@ -521,8 +551,9 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
         if ty["unitTone"] is not None and ty["unitTone"] not in TEXT_TONES:
             raise ThemeError(f"{tid}.typography.unitTone: null or one of {TEXT_TONES}")
         step = ty["figureWeightStep"]
-        if isinstance(step, bool) or not isinstance(step, int) or not 0 <= step <= 2:
-            raise ThemeError(f"{tid}.typography.figureWeightStep: an integer from 0 to 2")
+        lo, hi = FIGURE_WEIGHT_STEPS
+        if isinstance(step, bool) or not isinstance(step, int) or not lo <= step <= hi:
+            raise ThemeError(f"{tid}.typography.figureWeightStep: an integer from {lo} to {hi}")
         typography = ty
 
     return {"id": tid, "name": name, "order": order, "scheme": raw["scheme"], "colors": colors, "fonts": fonts,
@@ -534,8 +565,8 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
 
 def _sky(value, where: str) -> list:
     """The time-of-day sky: 2 to 24 keyframes, hours rising from 0 to 24, each with a top, middle and horizon."""
-    if not isinstance(value, list) or not 2 <= len(value) <= 24:
-        raise ThemeError(f"{where}: a list of 2 to 24 keyframes")
+    if not isinstance(value, list) or not SKY_FRAMES[0] <= len(value) <= SKY_FRAMES[1]:
+        raise ThemeError(f"{where}: a list of {SKY_FRAMES[0]} to {SKY_FRAMES[1]} keyframes")
     out = []
     for i, frame in enumerate(value):
         _keys(frame, {"hour", *SKY_KEYS}, f"{where}[{i}]")
@@ -1032,8 +1063,169 @@ def kotlin_defaults() -> str:
 CONTROL_ENUM = {v: re.sub(r"(?<!^)([A-Z])", r"_\1", v).upper() for opts in CONTROL_OPTIONS.values() for v in opts}
 
 
+# ---------------------------------------------------------------------------
+# The core's import validator: its rules and the canonical form it writes
+# ---------------------------------------------------------------------------
+
+def _integral(value):
+    """Floats that hold a whole number as ints, everywhere in a document, so both writers spell them alike."""
+    if isinstance(value, bool) or value is None:
+        return value
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, dict):
+        return {k: _integral(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_integral(v) for v in value]
+    return value
+
+
+def canonical(theme: dict) -> dict:
+    """A normalised theme as the theme file `ThemeDocument.validate` writes: `schema` first among its keys, every colour
+    as `{light, dark}`, every default filled, an optional group the theme leaves out absent, whole numbers as ints."""
+    out = {"schema": SCHEMA_VERSION}
+    for k, v in theme.items():
+        if v is None and k in OPTIONAL_TOP_KEYS:
+            continue
+        out[k] = v
+    return _integral(out)
+
+
+def canonical_text(theme: dict) -> str:
+    """The canonical file's exact text: sorted keys, two spaces, no ASCII escaping, one final newline. The Swift writer
+    (`ThemeJSON.canonicalText`) spells it byte for byte the same."""
+    return json.dumps(canonical(theme), ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+
+
+def export_shape(theme: dict) -> dict:
+    """A bundled theme as `JSONEncoder().encode(theme)` writes it on the iPhone: no `schema` and no `order` (the Swift
+    `Theme` carries neither), and every nil left out."""
+    def strip(v):
+        if isinstance(v, dict):
+            return {k: strip(x) for k, x in v.items() if x is not None}
+        if isinstance(v, list):
+            return [strip(x) for x in v]
+        return v
+    doc = canonical(theme)
+    doc.pop("schema")
+    doc.pop("order")
+    return strip(doc)
+
+
+def _swift_list(items) -> str:
+    return "[" + ", ".join(swift_string(i) for i in items) + "]"
+
+
+def _swift_json(value) -> str:
+    if value is None:
+        return ".null"
+    if isinstance(value, bool):
+        return f".bool({'true' if value else 'false'})"
+    if isinstance(value, (int, float)):
+        return f".number({num(value)})"
+    return f".string({swift_string(value)})"
+
+
+def emit_core_rules(families: list[dict] | None = None) -> str:
+    """`ThemeDocumentRules` for StrandCore: everything the import validator checks, from the tables above."""
+    if families is None:
+        import gen_font_assets
+        families = gen_font_assets.load_manifest(hashes=False)
+        system = gen_font_assets.SYSTEM_FAMILIES
+    else:
+        system = ("system", "system-rounded", "system-serif")
+
+    def pairs(d: dict, value) -> str:
+        return "[" + ", ".join(f"({swift_string(k)}, {value(v)})" for k, v in d.items()) + "]"
+
+    required_top = sorted(TOP_KEYS - OPTIONAL_TOP_KEYS - IMPORT_OPTIONAL_TOP_KEYS)
+    lines = [f"// {HEADER}", "",
+             "import Foundation", "",
+             "/// What `ThemeDocument` checks an imported or edited theme file against (`Packages/StrandDesign/Themes/SCHEMA.md`).",
+             "/// Written from the same tables as the bundled catalogues, so the generator and both phones judge a file alike.",
+             "// i18n: data", "enum ThemeDocumentRules {",
+             f"    static let schemaVersion = {SCHEMA_VERSION}",
+             f"    static let maxDepth = {MAX_DEPTH}",
+             f"    static let idLength = {ID_LENGTH[0]}...{ID_LENGTH[1]}",
+             f"    static let nameMax = {NAME_MAX}",
+             f"    static let familyMax = {FAMILY_MAX}",
+             f"    static let skyFrames = {SKY_FRAMES[0]}...{SKY_FRAMES[1]}",
+             f"    static let figureWeightSteps = {FIGURE_WEIGHT_STEPS[0]}...{FIGURE_WEIGHT_STEPS[1]}",
+             f"    static let importDefaultOrder = {IMPORT_DEFAULT_ORDER}",
+             f"    static let orderRange = {ORDER_RANGE[0]}...{ORDER_RANGE[1]}",
+             f"    static let contrastFloor = {num(IMPORT_CONTRAST_FLOOR)}",
+             "",
+             f"    static let topKeys: [String] = {_swift_list(sorted(TOP_KEYS))}",
+             f"    static let requiredTopKeys: Set<String> = {_swift_list(required_top)}",
+             f"    static let schemes: [String] = {_swift_list(SCHEMES)}",
+             f"    static let chromeColors: [String] = {_swift_list(CHROME_COLORS)}",
+             f"    static let optionalColors: [String] = {_swift_list(OPTIONAL_COLORS)}",
+             f"    static let textColors: [String] = {_swift_list(TEXT_COLORS)}",
+             f"    static let dataColors: [String] = {_swift_list(DATA_COLORS)}",
+             f"    static let allColors: [String] = {_swift_list(ALL_COLORS)}",
+             f"    static let fontRoles: [String] = {_swift_list(FONT_ROLES)}",
+             f"    static let weights: [String] = {_swift_list(WEIGHTS)}",
+             f"    static let radii: [String] = {_swift_list(RADII)}",
+             f"    static let radiusLadder: [(String, Double)] = {pairs(RADIUS_LADDER, num)}",
+             f"    static let spacing: [String] = {_swift_list(SPACING)}",
+             f"    static let spacingLadder: [(String, Double)] = {pairs(SPACING_LADDER, num)}",
+             f"    static let cardKeys: [String] = {_swift_list(sorted(CARD_KEYS))}",
+             f"    static let cardNullable: Set<String> = {_swift_list(IMPORT_NULLABLE['card'])}",
+             f"    static let ringKeys: [String] = {_swift_list(sorted(RING_KEYS))}",
+             f"    static let ringNullable: Set<String> = {_swift_list(IMPORT_NULLABLE['ring'])}",
+             f"    static let ringCaps: [String] = {_swift_list(RING_CAPS)}",
+             f"    static let washes: [String] = {_swift_list(WASHES)}",
+             f"    static let skyKeys: [String] = {_swift_list(SKY_KEYS)}",
+             f"    static let sceneColors: [String] = {_swift_list(SCENE_COLORS)}",
+             f"    static let sceneFlags: [String] = {_swift_list(SCENE_FLAGS)}",
+             f"    static let chromeKeys: [String] = {_swift_list(CHROME_KEYS)}",
+             f"    static let paletteKeys: [String] = {_swift_list(PALETTE_KEYS)}",
+             f"    static let paletteAreas: [String] = {_swift_list(PALETTE_AREAS)}",
+             f"    static let areaKeys: [String] = {_swift_list(AREA_KEYS)}",
+             f"    static let statusKeys: [String] = {_swift_list(STATUS_KEYS)}",
+             f"    static let paletteGroups: [String] = {_swift_list(PALETTE_GROUPS)}",
+             "    static let controlOptions: [(String, [String])] = ["
+             + ", ".join(f"({swift_string(k)}, {_swift_list(v)})" for k, v in CONTROL_OPTIONS.items()) + "]",
+             f"    static let controlDefaults: [(String, ThemeJSON)] = {pairs(DEFAULT_CONTROLS, _swift_json)}",
+             f"    static let textStyles: [String] = {_swift_list(TEXT_STYLES)}",
+             f"    static let textTones: [String] = {_swift_list(TEXT_TONES)}",
+             f"    static let sectionLabelDefaults: [(String, ThemeJSON)] = {pairs(DEFAULT_SECTION_LABEL, _swift_json)}",
+             f"    static let glowTabs: [String] = {_swift_list(GLOW_TABS)}",
+             f"    static let glowKeys: [String] = {_swift_list(sorted(GLOW_KEYS))}",
+             f"    static let tabTints: [String] = {_swift_list(TAB_TINTS)}",
+             f"    static let tabBarDefaults: [(String, ThemeJSON)] = {pairs(DEFAULT_TAB_BAR, _swift_json)}",
+             f"    static let typographyDefaults: [(String, ThemeJSON)] = {pairs(DEFAULT_TYPOGRAPHY, _swift_json)}",
+             "    static let limits: [String: ClosedRange<Double>] = ["
+             + ", ".join(f"{swift_string(k)}: {num(lo)}...{num(hi)}" for k, (lo, hi) in LIMITS.items()) + "]",
+             f"    static let scripts: [String] = {_swift_list(SCRIPTS)}",
+             "    /// The scripts a language code needs beyond the basic Latin letters (`LANGUAGE_SCRIPTS`).",
+             "    static let languageScripts: [String: [String]] = ["
+             + ", ".join(f"{swift_string(k)}: {_swift_list(v)}" for k, v in scripts_by_language().items()) + "]",
+             f"    static let systemFamilies: [String] = {_swift_list(system)}",
+             "    /// Every bundled font family and the scripts it covers (`Resources/Fonts/Bundled/manifest.json`).",
+             "    static let bundledFamilyScripts: [String: [String]] = ["]
+    lines += [f"        {swift_string(f['family'])}: {_swift_list(f['scripts'])}," for f in families]
+    lines += ["    ]", "}", ""]
+    return "\n".join(lines)
+
+
+def fixtures(themes: list[dict]) -> dict[Path, str]:
+    out = {}
+    for t in themes:
+        out[FIXTURES_DIR / "canonical" / f"{t['id']}.json"] = canonical_text(t)
+        out[FIXTURES_DIR / "export" / f"{t['id']}.json"] = \
+            json.dumps(export_shape(t), ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    return out
+
+
 def generate(themes: list[dict]) -> dict[Path, str]:
-    return {SWIFT_OUT: emit_swift(themes), KOTLIN_OUT: emit_kotlin(themes)}
+    return {SWIFT_OUT: emit_swift(themes), KOTLIN_OUT: emit_kotlin(themes), CORE_RULES_OUT: emit_core_rules(),
+            **fixtures(themes)}
+
+
+def stray_fixtures(expected: dict[Path, str]) -> list[Path]:
+    """Fixture files no bundled theme writes any more (a theme that was removed or renamed)."""
+    return sorted(p for p in FIXTURES_DIR.glob("*/*.json") if p not in expected)
 
 
 def main(argv=None) -> int:
@@ -1046,7 +1238,14 @@ def main(argv=None) -> int:
         print(f"gen_themes: {e}", file=sys.stderr)
         return 1
     stale = []
-    for path, text in generate(themes).items():
+    outputs = generate(themes)
+    for path in stray_fixtures(outputs):
+        if args.check:
+            stale.append(path.relative_to(ROOT))
+        else:
+            path.unlink()
+            print(f"removed {path.relative_to(ROOT)}")
+    for path, text in outputs.items():
         current = path.read_text(encoding="utf-8") if path.exists() else None
         if current == text:
             continue

@@ -99,6 +99,21 @@ final class ThemeRegistryTests: XCTestCase {
         XCTAssertEqual(ThemeStore.current.id, "harbour")
     }
 
+    /// The revision a root view keys its redraw on moves when the chosen theme's content changes under its id, and not
+    /// for a change of selection or for a theme that is not chosen.
+    func testTheRevisionCountsContentChangesOfTheChosenThemeOnly() {
+        ThemeStore.select("stone")
+        let start = ThemeStore.revision
+        ThemeStore.register(imported())
+        XCTAssertEqual(ThemeStore.revision, start, "a theme that is not chosen")
+        ThemeStore.select("harbour")
+        XCTAssertEqual(ThemeStore.revision, start, "a change of selection")
+        ThemeStore.register(imported(accent: "#2A7F62"))
+        XCTAssertEqual(ThemeStore.revision, start + 1, "the chosen theme saved again")
+        ThemeStore.unregister(id: "harbour")
+        XCTAssertEqual(ThemeStore.revision, start + 2, "the chosen theme removed")
+    }
+
     func testAChangePostsTheNotice() {
         ThemeStore.select("stone")
         let posted = expectation(forNotification: ThemeStore.didChange, object: nil)

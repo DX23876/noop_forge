@@ -1,0 +1,454 @@
+{
+  "card": {
+    "borderOpacity": 0.08,
+    "borderWidth": 0.75,
+    "glass": {
+      "bottom": 0,
+      "top": 0.025
+    },
+    "shadow": false,
+    "topHighlight": false
+  },
+  "chrome": {
+    "onAccentFixed": {
+      "dark": "#04121A",
+      "light": "#04121A"
+    },
+    "ringHighlight": {
+      "dark": "#FFFFFF00",
+      "light": "#FFFFFF00"
+    },
+    "tabBarBorder": {
+      "dark": "#FFFFFF",
+      "light": "#FFFFFF"
+    },
+    "tileGloss": {
+      "dark": "#FFFFFF00",
+      "light": "#FFFFFF00"
+    }
+  },
+  "colors": {
+    "accent": {
+      "dark": "#17A2E6",
+      "light": "#17A2E6"
+    },
+    "border": {
+      "dark": "#414846",
+      "light": "#414846"
+    },
+    "borderHighlight": {
+      "dark": "#4A5250",
+      "light": "#4A5250"
+    },
+    "canvas": {
+      "dark": "#0A0C0B",
+      "light": "#0A0C0B"
+    },
+    "charge": {
+      "dark": "#4FB3EA",
+      "light": "#4FB3EA"
+    },
+    "chargeInk": {
+      "dark": "#9BD3F2",
+      "light": "#9BD3F2"
+    },
+    "divider": {
+      "dark": "#414846",
+      "light": "#414846"
+    },
+    "effort": {
+      "dark": "#F2B45C",
+      "light": "#F2B45C"
+    },
+    "effortInk": {
+      "dark": "#F7CD8F",
+      "light": "#F7CD8F"
+    },
+    "inset": {
+      "dark": "#1C211F",
+      "light": "#1C211F"
+    },
+    "onAccent": {
+      "dark": "#04121A",
+      "light": "#04121A"
+    },
+    "primaryText": {
+      "dark": "#EDF1EF",
+      "light": "#EDF1EF"
+    },
+    "rest": {
+      "dark": "#8B99D6",
+      "light": "#8B99D6"
+    },
+    "restInk": {
+      "dark": "#B4BEE6",
+      "light": "#B4BEE6"
+    },
+    "secondaryText": {
+      "dark": "#EDF1EFC2",
+      "light": "#EDF1EFC2"
+    },
+    "surface": {
+      "dark": "#141817",
+      "light": "#141817"
+    },
+    "surfaceBottom": {
+      "dark": "#121615",
+      "light": "#121615"
+    },
+    "surfaceTop": {
+      "dark": "#161A19",
+      "light": "#161A19"
+    },
+    "tertiaryText": {
+      "dark": "#EDF1EF9E",
+      "light": "#EDF1EF9E"
+    }
+  },
+  "controls": {
+    "buttons": "filledPill",
+    "icons": "plain"
+  },
+  "fonts": {
+    "body": {
+      "family": "Instrument Sans",
+      "weight": "regular"
+    },
+    "caption": {
+      "family": "Instrument Sans",
+      "weight": "regular"
+    },
+    "editorial": {
+      "family": "Instrument Serif",
+      "weight": "regular"
+    },
+    "figure": {
+      "family": "Outfit",
+      "weight": "light"
+    },
+    "headline": {
+      "family": "Instrument Sans",
+      "weight": "semibold"
+    },
+    "label": {
+      "family": "Instrument Sans",
+      "weight": "medium"
+    },
+    "section": {
+      "family": "Outfit",
+      "weight": "regular"
+    },
+    "title": {
+      "family": "Outfit",
+      "weight": "regular"
+    }
+  },
+  "id": "lumen",
+  "name": "Lumen",
+  "order": 6,
+  "pageGlow": {
+    "color": {
+      "dark": "#0F6E96",
+      "light": "#0F6E96"
+    },
+    "height": 0.55,
+    "opacity": 0.42,
+    "tabs": {
+      "sleep": {
+        "dark": "#2F4AA8",
+        "light": "#2F4AA8"
+      }
+    }
+  },
+  "palette": {
+    "areas": {
+      "cycle": {
+        "accent": {
+          "dark": "#E07A88",
+          "light": "#E07A88"
+        },
+        "ink": {
+          "dark": "#EBA3AD",
+          "light": "#EBA3AD"
+        },
+        "on": {
+          "dark": "#04121A",
+          "light": "#04121A"
+        }
+      },
+      "energy": {
+        "accent": {
+          "dark": "#F2B45C",
+          "light": "#F2B45C"
+        },
+        "ink": {
+          "dark": "#F7CD8F",
+          "light": "#F7CD8F"
+        },
+        "on": {
+          "dark": "#04121A",
+          "light": "#04121A"
+        }
+      },
+      "health": {
+        "accent": {
+          "dark": "#17A2E6",
+          "light": "#17A2E6"
+        },
+        "ink": {
+          "dark": "#4FB3EA",
+          "light": "#4FB3EA"
+        },
+        "on": {
+          "dark": "#04121A",
+          "light": "#04121A"
+        }
+      },
+      "insights": {
+        "accent": {
+          "dark": "#5CC6D4",
+          "light": "#5CC6D4"
+        },
+        "ink": {
+          "dark": "#9BDDE6",
+          "light": "#9BDDE6"
+        },
+        "on": {
+          "dark": "#04121A",
+          "light": "#04121A"
+        }
+      },
+      "stress": {
+        "accent": {
+          "dark": "#4FB3EA",
+          "light": "#4FB3EA"
+        },
+        "ink": {
+          "dark": "#9BD3F2",
+          "light": "#9BD3F2"
+        },
+        "on": {
+          "dark": "#04121A",
+          "light": "#04121A"
+        }
+      },
+      "training": {
+        "accent": {
+          "dark": "#17A2E6",
+          "light": "#17A2E6"
+        },
+        "ink": {
+          "dark": "#4FB3EA",
+          "light": "#4FB3EA"
+        },
+        "on": {
+          "dark": "#04121A",
+          "light": "#04121A"
+        }
+      },
+      "weight": {
+        "accent": {
+          "dark": "#8B99D6",
+          "light": "#8B99D6"
+        },
+        "ink": {
+          "dark": "#B4BEE6",
+          "light": "#B4BEE6"
+        },
+        "on": {
+          "dark": "#04121A",
+          "light": "#04121A"
+        }
+      }
+    },
+    "chargeDepleted": {
+      "dark": "#E07A88",
+      "light": "#E07A88"
+    },
+    "chargeLine": {
+      "dark": "#4FB3EA",
+      "light": "#4FB3EA"
+    },
+    "chargeLow": {
+      "dark": "#7C95C9",
+      "light": "#7C95C9"
+    },
+    "chargeModerate": {
+      "dark": "#5AA7DE",
+      "light": "#5AA7DE"
+    },
+    "chargePeak": {
+      "dark": "#7DD3F7",
+      "light": "#7DD3F7"
+    },
+    "chargePrimed": {
+      "dark": "#3FB0EC",
+      "light": "#3FB0EC"
+    },
+    "chartRange": {
+      "dark": "#4FB3EA",
+      "light": "#4FB3EA"
+    },
+    "effortLine": {
+      "dark": "#F2B45C",
+      "light": "#F2B45C"
+    },
+    "metricAmber": {
+      "dark": "#F2B45C",
+      "light": "#F2B45C"
+    },
+    "metricCyan": {
+      "dark": "#5CC6D4",
+      "light": "#5CC6D4"
+    },
+    "metricPurple": {
+      "dark": "#8B99D6",
+      "light": "#8B99D6"
+    },
+    "metricRose": {
+      "dark": "#E07A88",
+      "light": "#E07A88"
+    },
+    "restLine": {
+      "dark": "#8B99D6",
+      "light": "#8B99D6"
+    },
+    "ringEffort": {
+      "dark": "#F2B45C",
+      "light": "#F2B45C"
+    },
+    "ringRest": {
+      "dark": "#8B99D6",
+      "light": "#8B99D6"
+    },
+    "status": {
+      "alert": {
+        "dark": "#E07A88",
+        "light": "#E07A88"
+      },
+      "warning": {
+        "dark": "#F2B45C",
+        "light": "#F2B45C"
+      }
+    }
+  },
+  "radii": {
+    "button": 16,
+    "card": 22,
+    "control": 12,
+    "feature": 24,
+    "inner": 12,
+    "l": 16,
+    "m": 8,
+    "panel": 22,
+    "s": 6,
+    "sheet": 26,
+    "tile": 22,
+    "xl": 22,
+    "xs": 4,
+    "xxl": 26
+  },
+  "ring": {
+    "cap": "round",
+    "thickness": 1,
+    "trackOpacity": 0.06
+  },
+  "scene": {
+    "settle": {
+      "dark": "#0A0C0B",
+      "light": "#0A0C0B"
+    },
+    "sky": [
+      {
+        "horizon": {
+          "dark": "#0A0C0B",
+          "light": "#0A0C0B"
+        },
+        "hour": 0,
+        "middle": {
+          "dark": "#0A0C0B",
+          "light": "#0A0C0B"
+        },
+        "top": {
+          "dark": "#0A0C0B",
+          "light": "#0A0C0B"
+        }
+      },
+      {
+        "horizon": {
+          "dark": "#0A0C0B",
+          "light": "#0A0C0B"
+        },
+        "hour": 24,
+        "middle": {
+          "dark": "#0A0C0B",
+          "light": "#0A0C0B"
+        },
+        "top": {
+          "dark": "#0A0C0B",
+          "light": "#0A0C0B"
+        }
+      }
+    ]
+  },
+  "schema": 1,
+  "scheme": "dark",
+  "scriptFallbacks": {
+    "cyrillic": "Onest"
+  },
+  "sectionLabel": {
+    "role": "label",
+    "style": "caption",
+    "tone": "tertiary",
+    "tracking": 1.4,
+    "uppercase": true
+  },
+  "spacing": {
+    "cardGap": 12,
+    "cardGapDetail": 12,
+    "cardGapTab": 12,
+    "cardPadding": 16,
+    "gutter": 20,
+    "gutterDetail": 20,
+    "gutterToday": 20
+  },
+  "tabBar": {
+    "contentFade": 56,
+    "fillOpacity": 0.94,
+    "strokeOpacity": 0.08,
+    "tint": "accent"
+  },
+  "typography": {
+    "figureWeightStep": 0,
+    "headerTitleScale": 1.35,
+    "unitScale": 0.5,
+    "unitTone": "secondary",
+    "unitWeight": "light"
+  },
+  "washes": {
+    "energy": {
+      "dark": "#0F1D17",
+      "light": "#0F1D17"
+    },
+    "health": {
+      "dark": "#0F1D17",
+      "light": "#0F1D17"
+    },
+    "nutrition": {
+      "dark": "#1F1512",
+      "light": "#1F1512"
+    },
+    "sleep": {
+      "dark": "#14172A",
+      "light": "#14172A"
+    },
+    "today": {
+      "dark": "#0F1A21",
+      "light": "#0F1A21"
+    },
+    "training": {
+      "dark": "#1E1710",
+      "light": "#1E1710"
+    }
+  }
+}

@@ -5,10 +5,15 @@ import StrandDesign
 /// The selected theme as the widget extension draws it. The app mirrors the design switch and the theme id into the
 /// App Group (`ForgeDesignPrefs.mirrorToAppGroup`) and reloads every timeline when either moves; the bundle applies
 /// them before the first widget is drawn. Colours, figure and label fonts and corner radii come from the theme's
-/// tokens; layouts stay the widgets' own.
+/// tokens; layouts stay the widgets' own. The wearer's own themes come from their files in the App Group
+/// (`UserThemeFiles`).
 enum WidgetTheme {
     /// Reads the mirrored switch and theme id and sets the shared design state the tokens resolve through.
     static func applyStored() {
+        // The wearer's own themes, from the App Group's files (read again only when one changed), so an own theme
+        // that is chosen draws here too.
+        UserFontStore.registerAll()
+        UserThemeFiles.registerAll()
         let group = UserDefaults(suiteName: WatchScoreSnapshot.appGroupId)
         let on = group?.bool(forKey: WatchScoreSnapshot.forgeDesignKey) ?? false
         NoopVisualStyle.skin = on ? .forge : .standard

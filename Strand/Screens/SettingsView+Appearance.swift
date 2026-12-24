@@ -296,6 +296,8 @@ extension SettingsPageContent {
             if NoopVisualStyle.skin == .forge {
                 colorProfileTiles
                 rowDivider
+                themeLibraryLink
+                rowDivider
             }
             #endif
             // The score rings, a look choice since there are three: under the colour profile (owner, 2026-11-27).
@@ -394,6 +396,17 @@ extension SettingsPageContent {
             ThemeStore.select(raw)
             ForgeDesignPrefs.mirrorToAppGroup()
         }
+    }
+
+    /// Under the colour profiles: the page with every theme, the wearer's own ones, import, export and the editor.
+    var themeLibraryLink: some View {
+        NavigationLink {
+            SettingsThemeLibrary()
+        } label: {
+            SettingsLinkLabel(icon: SettingsIcon("swatchpalette.fill", hue: .cyan), title: Text("Your themes"),
+                              info: Text("Make your own theme from any theme, or import and export theme files."))
+        }
+        .buttonStyle(LiquidPressStyle())
     }
     #endif
 

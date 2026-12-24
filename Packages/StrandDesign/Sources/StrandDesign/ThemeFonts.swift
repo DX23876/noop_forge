@@ -11,7 +11,7 @@ import AppKit
 
 /// Fonts by theme role. A role names a family; three names stand for the system faces (`system`,
 /// `system-rounded`, `system-serif`), any other is a bundled family (`catalog`, registered by `registerBundled()`)
-/// or an installed one. A family that resolves to neither falls back to the system face of the role's default
+/// one the wearer imported (`noteImportedFamily(_:)`) or an installed one. A family that resolves to neither falls back to the system face of the role's default
 /// design, so a theme never draws in a missing font.
 ///
 /// Every function that takes `theme:` reads the theme drawn now (`ThemeStore.current`) when it is left out, which is
@@ -79,7 +79,7 @@ public enum ThemeFonts {
             guard result.name != nil else { return nil }
             found = result.name
         } else {
-            found = installedFamilies[key]
+            found = importedFamilies.withLockUnchecked({ $0[key] }) ?? installedFamilies[key]
         }
         resolvedNames.withLockUnchecked { $0[family] = .some(found) }
         return found
@@ -87,6 +87,26 @@ public enum ThemeFonts {
 
     /// `resolvedFamily(_:)` by the name a theme wrote, so the normalised key is built once per name.
     private static let resolvedNames = OSAllocatedUnfairLock<[String: String?]>(initialState: [:])
+
+    /// Families registered in this process from font files the wearer imported, by key, under the name CoreText
+    /// registered them with. Looked up after the bundled ones and before the device's installed ones.
+    private static let importedFamilies = OSAllocatedUnfairLock<[String: String]>(initialState: [:])
+
+    /// Makes a family the app registered from an imported file drawable by its name (case and spaces ignored), and
+    /// forgets the lookups that found nothing, so a theme naming it draws it from now on.
+    public static func noteImportedFamily(_ registeredName: String) {
+        importedFamilies.withLockUnchecked { $0[familyKey(registeredName)] = registeredName }
+        resolvedNames.withLockUnchecked { names in names = names.filter { $0.value != nil } }
+    }
+
+    /// Undoes `noteImportedFamily(_:)` after the family's files were removed; a theme naming it falls back again.
+    public static func forgetImportedFamily(_ registeredName: String) {
+        let key = familyKey(registeredName)
+        importedFamilies.withLockUnchecked { $0[key] = nil }
+        resolvedNames.withLockUnchecked { names in
+            names = names.filter { familyKey($0.key) != key && $0.value != .some(registeredName) }
+        }
+    }
 
     static func isSystem(_ family: String) -> Bool {
         family == systemFamily || family == systemRoundedFamily || family == systemSerifFamily

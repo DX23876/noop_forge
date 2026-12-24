@@ -1,0 +1,185 @@
+{
+  "card": {
+    "borderOpacity": 0,
+    "borderWidth": 0,
+    "glass": null,
+    "shadow": true,
+    "topHighlight": true
+  },
+  "colors": {
+    "accent": {
+      "dark": "#F0924A",
+      "light": "#B8501A"
+    },
+    "border": {
+      "dark": "#5A4A3A",
+      "light": "#A8957C"
+    },
+    "borderHighlight": {
+      "dark": "#5A4A3A",
+      "light": "#FFFFFF"
+    },
+    "canvas": {
+      "dark": "#120E0A",
+      "light": "#F1E6D3"
+    },
+    "charge": {
+      "dark": "#3DDC97",
+      "light": "#13896B"
+    },
+    "chargeInk": {
+      "dark": "#7FE3B4",
+      "light": "#0E5C4A"
+    },
+    "divider": {
+      "dark": "#5A4A3A",
+      "light": "#A8957C"
+    },
+    "effort": {
+      "dark": "#FF8A3D",
+      "light": "#D45F28"
+    },
+    "effortInk": {
+      "dark": "#FFB07A",
+      "light": "#8C3911"
+    },
+    "inset": {
+      "dark": "#2A2119",
+      "light": "#F1E4CF"
+    },
+    "onAccent": {
+      "dark": "#2A1405",
+      "light": "#FFFFFF"
+    },
+    "primaryText": {
+      "dark": "#FFFFFF",
+      "light": "#000000"
+    },
+    "rest": {
+      "dark": "#A996FF",
+      "light": "#5B4DBF"
+    },
+    "restInk": {
+      "dark": "#C2B5FB",
+      "light": "#3F3398"
+    },
+    "secondaryText": {
+      "dark": "#EBEBF5B8",
+      "light": "#3C3C43D8"
+    },
+    "surface": {
+      "dark": "#1D1712",
+      "light": "#FBF4E8"
+    },
+    "surfaceBottom": {
+      "dark": "#19140F",
+      "light": "#F6EDDD"
+    },
+    "surfaceTop": {
+      "dark": "#211A14",
+      "light": "#FBF4E8"
+    },
+    "tertiaryText": {
+      "dark": "#EBEBF594",
+      "light": "#3C3C43C4"
+    }
+  },
+  "fonts": {
+    "body": {
+      "family": "system",
+      "weight": "regular"
+    },
+    "caption": {
+      "family": "system",
+      "weight": "regular"
+    },
+    "editorial": {
+      "family": "system-serif",
+      "weight": "regular"
+    },
+    "figure": {
+      "family": "system-rounded",
+      "weight": "light"
+    },
+    "headline": {
+      "family": "system",
+      "weight": "semibold"
+    },
+    "label": {
+      "family": "system",
+      "weight": "semibold"
+    },
+    "section": {
+      "family": "system",
+      "weight": "bold"
+    },
+    "title": {
+      "family": "system-rounded",
+      "weight": "bold"
+    }
+  },
+  "id": "ember",
+  "name": "Ember",
+  "order": 5,
+  "radii": {
+    "button": 12,
+    "card": 14,
+    "control": 10,
+    "feature": 24,
+    "inner": 10,
+    "l": 16,
+    "m": 8,
+    "panel": 14,
+    "s": 6,
+    "sheet": 20,
+    "tile": 18,
+    "xl": 22,
+    "xs": 4,
+    "xxl": 28
+  },
+  "ring": {
+    "cap": "round",
+    "thickness": 1,
+    "trackOpacity": null
+  },
+  "scene": {
+    "atmosphere": true
+  },
+  "schema": 1,
+  "scheme": "light",
+  "spacing": {
+    "cardGap": 12,
+    "cardGapDetail": 16,
+    "cardGapTab": 14,
+    "cardPadding": 16,
+    "gutter": 16,
+    "gutterDetail": 16,
+    "gutterToday": 22
+  },
+  "washes": {
+    "energy": {
+      "dark": "#30270F",
+      "light": "#E6D8B8"
+    },
+    "health": {
+      "dark": "#30270F",
+      "light": "#E6D8B8"
+    },
+    "nutrition": {
+      "dark": "#3F2013",
+      "light": "#F0D2BC"
+    },
+    "sleep": {
+      "dark": "#2E1F1A",
+      "light": "#E2D2C4"
+    },
+    "today": {
+      "dark": "#3D2410",
+      "light": "#EBD2B0"
+    },
+    "training": {
+      "dark": "#33200F",
+      "light": "#E9D3B8"
+    }
+  }
+}

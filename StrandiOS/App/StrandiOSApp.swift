@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import Combine
 import StrandDesign
 import UserNotifications
 import UIKit
@@ -56,6 +57,9 @@ struct StrandiOSApp: App {
     /// Chrome accent colour (system blue / mint / WHOOP blue / custom). Chrome only — never data colours.
     @AppStorage(AccentColor.storageKey) private var accentRaw = AccentColor.systemBlue.rawValue
     @AppStorage(NoopVisualStyle.ForgeColorProfile.storageKey) private var forgeProfileRaw = NoopVisualStyle.ForgeColorProfile.colorful.rawValue
+    /// `ThemeStore.revision`: moves when the chosen theme is saved again under its id, which the stored id alone
+    /// does not show, so the app redraws the way a change of theme does (`noopForgeProfile`).
+    @State private var themeRevision = ThemeStore.revision
     @AppStorage(AccentColor.customHexKey) private var accentCustomHex = AccentColor.defaultCustomHex
     /// Effort's display scale is also embedded in the shared widget snapshot. Observe it here so a
     /// Settings change gets one accurate full rebuild instead of waiting for an unrelated repo refresh.
@@ -67,6 +71,8 @@ struct StrandiOSApp: App {
         // "Delete everything" (package E) erases here, before anything below opens a file or reads a setting.
         FullErase.runPendingIfPresent()
         ThemeFonts.registerBundled()
+        // The wearer's imported fonts, then their own themes, before the stored theme is applied below.
+        UserThemeStore.registerAll()
         // The scores' translated names, when the wearer chose them, before anything reads a string (`ScoreNaming`).
         ScoreNamesBundle.installIfChosen()
         #if os(iOS)
@@ -440,7 +446,13 @@ struct StrandiOSApp: App {
                     }
                 }
                 .noopAccent(accentRaw, customHex: accentCustomHex)
-                .noopForgeProfile(forgeProfileRaw)
+                .noopForgeProfile(forgeProfileRaw, revision: themeRevision)
+                // Posted on the thread that changed the store, also while a body runs: read the revision on a later
+                // main turn, and only a new value redraws.
+                .onReceive(NotificationCenter.default.publisher(for: ThemeStore.didChange).receive(on: DispatchQueue.main)) { _ in
+                    let revision = ThemeStore.revision
+                    if revision != themeRevision { themeRevision = revision }
+                }
                 // Dynamic Type now scales the prose/label roles (StrandFont). Cap the upper end so the
                 // fixed-geometry tiles/gauges stay legible at the largest accessibility sizes rather than
                 // clipping; the common Larger-Text range still scales fully.

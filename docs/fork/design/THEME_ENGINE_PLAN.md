@@ -140,3 +140,13 @@ titles, Instrument Sans for interface text, Instrument Serif for editorial text;
 > **Themes.** Settings › Appearance gets themes, and the first one is Lumen: always dark, with its own colours, fonts
 > and rings. The Lumen look is based on Aura by @gdorgian (PolyForm Noncommercial 1.0.0); its fonts and the 72 other
 > bundled theme fonts are under the SIL Open Font License 1.1. Thanks to @gdorgian.
+
+## As built: own themes on the iPhone (2026-12-24)
+
+- **Files.** Own themes are theme files in the App Group's `Themes` folder. `StrandiOSShared/UserThemeFiles.swift`
+  reads and registers them (app and widget extension; the widget reads the folder again only when a file changed),
+  `Strand/Forge/UserThemeStore.swift` imports, saves, renames, duplicates, exports and deletes them; every write goes
+  through `ThemeDocument.validate` and stores its canonical file. Deleting the chosen theme chooses Colorful.
+- **Editor.** Settings › Appearance › Your themes (`Strand/Screens/SettingsTheme*.swift`). The editor writes only the
+  keys of values the wearer changed into the source file (`ThemeDraft.apply`), so every other key stays. Its preview
+  draws the draft from its own data and never switches the app; Cancel discards the draft. Android follows later.

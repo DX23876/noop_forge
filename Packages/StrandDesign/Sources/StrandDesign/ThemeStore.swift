@@ -144,6 +144,11 @@ public enum ThemeStore {
     /// registered).
     public static var selectedId: String { state.withLockUnchecked { $0.selectedId } }
 
+    /// Counts the times the selected theme's own content changed under the same id (a registered theme replaced or
+    /// removed while it was chosen). A change of selection does not count: views that watch the stored id already
+    /// redraw for that. A root view keys its redraw on this beside the id, so re-saving the chosen theme redraws too.
+    public static var revision: Int { state.withLockUnchecked { $0.revision } }
+
     /// Chooses the theme of `id`; nil or an unknown id draws the fallback until a theme of that id is registered.
     public static func select(_ id: String?) {
         let id = id ?? ThemeCatalog.fallbackId
@@ -177,7 +182,9 @@ public enum ThemeStore {
         update { s in
             if s.registered[clamped.id] == nil { s.registeredOrder.append(clamped.id) }
             s.registered[clamped.id] = clamped
-            return s.selectedId == clamped.id && s.rebuild()
+            guard s.selectedId == clamped.id else { return false }
+            s.revision += 1
+            return s.rebuild()
         }
         return true
     }
@@ -191,7 +198,9 @@ public enum ThemeStore {
             guard s.registered.removeValue(forKey: id) != nil else { return false }
             s.registeredOrder.removeAll { $0 == id }
             removed = true
-            return s.selectedId == id && s.rebuild()
+            guard s.selectedId == id else { return false }
+            s.revision += 1
+            return s.rebuild()
         }
         return removed
     }
@@ -214,6 +223,7 @@ public enum ThemeStore {
         var registered: [String: Theme] = [:]
         var registeredOrder: [String] = []
         var current: ResolvedTheme = ResolvedTheme(ThemeStore.fallback)
+        var revision = 0
 
         /// The theme the selection names now.
         var selectedTheme: Theme { ThemeStore.bundledById[selectedId] ?? registered[selectedId] ?? ThemeStore.fallback }

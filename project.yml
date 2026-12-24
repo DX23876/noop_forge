@@ -532,6 +532,9 @@ targets:
           - "Info.plist"
           - "NOOPWidgets.entitlements"
       - path: StrandiOSShared
+      # The wearer's imported fonts, so a chosen own theme that names one draws it in the widgets too; the theme
+      # files themselves are read by StrandiOSShared/UserThemeFiles.swift.
+      - Strand/Forge/UserFontStore.swift
     info:
       path: StrandiOSWidgets/Info.plist
       properties:

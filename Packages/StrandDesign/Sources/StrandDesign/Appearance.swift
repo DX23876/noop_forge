@@ -179,11 +179,12 @@ public extension View {
 }
 
 /// Applies the new design's theme (by its stored id) and keys the content so a change re-renders live. The store dresses
-/// the system controls when the theme drawn changes (`ThemeControlChrome`).
+/// the system controls when the theme drawn changes (`ThemeControlChrome`). `revision` is `ThemeStore.revision`, so a
+/// chosen theme saved again under its own id re-renders the same way a change of theme does.
 public extension View {
-    func noopForgeProfile(_ raw: String) -> some View {
+    func noopForgeProfile(_ raw: String, revision: Int = 0) -> some View {
         ThemeStore.select(raw.isEmpty ? nil : raw)
-        return self.id("noop.forgeProfile.\(raw)")
+        return self.id("noop.forgeProfile.\(raw).\(revision)")
     }
 }
 
