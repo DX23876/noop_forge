@@ -36,8 +36,8 @@ Last updated: 2026-12-24 (theme engine round on `feature/aura-theme`, with `orig
 - Themes that ship (2026-12-24): Colorful, Lumen and Anvil. Stone, Slate, Sage and Ember left the app: they differed from
   Colorful in colour alone (34 to 38 of about 105 values). Whoever had chosen one lands on Colorful; onboarding's Coast and Calm
   looks write Colorful with their own motif. Circuit, Basalt, Sorbet, Gallery, Arena, Pool, Metro, Racing Green, Bordeaux and
-  Porcelain were sketched or built and rejected by the owner; Lumen is the bar, and no theme is built before its sketch is seen.
-  Titanium (sketch "Titan") is next.
+  Porcelain were sketched or built and rejected by the owner, Titan (machined dark metal) as well. Lumen is the bar. No new
+  theme is drawn until the owner names an app or a picture to go by; work goes into Lumen, Colorful and Anvil.
 - Tidy-up after a design audit: tile trend lines are eased (`TileTrendLine`, tiles only, ends exact), the living rings
   lost their coloured fog on light cards, training offers stand on a neutral field, Anvil's page light is weaker and its
   Recovery colours reach 3:1 on the light card.
