@@ -3736,9 +3736,10 @@ final class AppModel: ObservableObject {
     /// nil unless opted in; circadian is nil unless a usable activity profile exists.
     func refreshV5Signals() async {
         await computeCyclePhase()
-        await computeCircadianPhase()
-        // The one sleep window the notifiers and quiet hours read (`SleepWindowProvider`), from the scored nights.
+        // The one sleep window the notifiers, quiet hours and the body clock read (`SleepWindowProvider`), from the
+        // scored nights.
         await SleepWindowProvider.refresh(repo: repo)
+        await computeCircadianPhase()
     }
 
     /// Cycle-phase awareness from the nightly skin-temperature shift (+ luteal RHR rise / HRV drop). Each
@@ -3774,22 +3775,12 @@ final class AppModel: ObservableObject {
             return
         }
         let tz = TimeZone.current.secondsFromGMT()
-        // Pool HR by LOCAL hour-of-day → mean bpm per hour as the activity proxy (higher HR ≈ more active).
-        var sums = [Double](repeating: 0, count: 24)
-        var counts = [Int](repeating: 0, count: 24)
-        var daySet = Set<Int>()
-        for b in buckets {
-            let local = b.ts + tz
-            let hour = (local % 86_400 + 86_400) % 86_400 / 3_600
-            sums[hour] += b.bpm; counts[hour] += 1
-            daySet.insert(local / 86_400)
-        }
-        let bins: [CircadianEngine.ActivityBin] = (0..<24).compactMap { h in
-            counts[h] > 0 ? CircadianEngine.ActivityBin(hour: Double(h), activity: sums[h] / Double(counts[h])) : nil
-        }
+        // Pool HR by LOCAL hour-of-day: mean bpm per hour as the activity proxy (higher HR ≈ more active).
+        let (bins, daysObserved) = CircadianEngine.hourlyProfile(buckets.map { (ts: $0.ts, bpm: $0.bpm) },
+                                                                 tzOffsetSeconds: tz)
         emitCircadianTrace(CircadianTrace.inputLine(binCount: bins.count,
-                                                    daysObserved: daySet.count,
-                                                    hoursCovered: counts.filter { $0 > 0 }.count,
+                                                    daysObserved: daysObserved,
+                                                    hoursCovered: bins.count,
                                                     minDaysForFit: CircadianEngine.minDaysForFit))
         guard bins.count >= 6 else {
             emitCircadianTrace(CircadianTrace.rejectedLine(reason: .tooFewBins,
@@ -3798,11 +3789,12 @@ final class AppModel: ObservableObject {
             return
         }
         emitCircadianTrace(CircadianTrace.binsLine(bins))
-        // Habitual wake from the most recent night's banked wake, falling back to a 07:00 default.
-        let wakeHour = habitualWakeHour() ?? 7.0
+        // The usual wake time of the last two weeks' main nights, else a 07:00 default.
+        let window = SleepWindowProvider.current
+        let wakeHour = window.source == .measured ? Double(window.wakeMinute) / 60.0 : 7.0
         let estimate = CircadianEngine.estimatePhase(
-            bins: bins, daysObserved: daySet.count, habitualWakeHour: wakeHour)
-        emitCircadianDerivation(bins: bins, daysObserved: daySet.count, wakeHour: wakeHour,
+            bins: bins, daysObserved: daysObserved, habitualWakeHour: wakeHour)
+        emitCircadianDerivation(bins: bins, daysObserved: daysObserved, wakeHour: wakeHour,
                                 estimate: estimate)
         circadianPhase = estimate
     }
@@ -3845,15 +3837,6 @@ final class AppModel: ObservableObject {
             if relative < CircadianEngine.minRelativeAmplitude { reasons.append(.flatRhythm) }
             live.append(log: CircadianTrace.degradedLine(reasons: reasons), domain: .circadian)
         }
-    }
-
-    /// A coarse habitual wake hour (local) from the most recent banked sleep session's end time, for the
-    /// circadian schedule-offset comparison. nil when no sleep is banked.
-    private func habitualWakeHour() -> Double? {
-        guard let last = repo.sleeps.last else { return nil }
-        let tz = TimeZone.current.secondsFromGMT()
-        let local = (last.endTs + tz) % 86_400
-        return Double((local + 86_400) % 86_400) / 3_600.0
     }
 
     // MARK: - v5 local multi-device fusion adapter
