@@ -215,14 +215,16 @@ internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSett
                 Text(stringResource(R.string.fsp2_name_note), style = Forge.type.footnote, color = colors.textSecondary)
             }
         }
-        // Only with the Connection test on: without it there is nothing to do here, and iOS shows no name for a 5.0/MG.
-        val unlocked = TestCentre.from(context).active(TestDomain.CONNECTION)
-        if (live.connected && live.whoop5Detected && unlocked) {
+        // Always there on a 5.0/MG, so the wearer reads that renaming is not supported; only the controls need the
+        // Connection test.
+        if (live.connected && live.whoop5Detected) {
             RowDivider()
+            val unlocked = TestCentre.from(context).active(TestDomain.CONNECTION)
             var draft5 by remember(live.advertisingName) { mutableStateOf(live.advertisingName ?: "") }
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), modifier = Modifier.padding(vertical = ForgeMetrics.space1)) {
                 Text(stringResource(R.string.l10n_settings_screen_strap_name_350de547), style = Forge.type.body, color = colors.text)
-                Text(stringResource(R.string.l10n_settings_screen_experimental_on_a_whoop_5_0_711d5341),
+                Text(stringResource(if (unlocked) R.string.l10n_settings_screen_experimental_on_a_whoop_5_0_711d5341
+                                    else R.string.l10n_settings_screen_renaming_is_not_supported_on_a_02f7af2c),
                      style = Forge.type.footnote, color = colors.textSecondary)
                 if (unlocked) {
                     OutlinedTextField(value = draft5, onValueChange = { draft5 = it.take(24) }, singleLine = true,

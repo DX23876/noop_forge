@@ -3,9 +3,9 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-23 evening (the strap and trends round is on `origin/main` as 0377b8258; the navigation round is on `feature/forge-next`, not pushed)
+Last updated: 2026-12-24 (the navigation round is on `origin/main` as 9ccdb8513, a 13.2 tester build is out; the tester reports below follow)
 
-## Tester reports of 2026-12-24 (branch `feature/forge-polish-1223`, not pushed)
+## Tester reports of 2026-12-24 (branch `feature/forge-polish-1223`)
 
 - Heart rate zones: `hr_zones13_min`, `hr_zones45_min` and `hr_zones_all_min` came only from a WHOOP export. Days it does not
   cover now take the minutes NOOP counts itself (`HeartZoneMinutes`, core, both phones).
@@ -15,7 +15,15 @@ Last updated: 2026-12-23 evening (the strap and trends round is on `origin/main`
   5.0/MG only; a 4.0 cannot be restarted from the app). Android has the sync line, "Sync now" and "Keep screen on".
 - Favourite exercises: a star in the library and the picker, favourites first, in the backup
   (`training.favoriteExerciseIds`).
-- Not compared yet: Strap Actions and the Test Centre. Not checked on a real strap.
+- Pull requests #171 and #172 by @andynilson are merged. #171 (signed optical base) was checked on stored windows of a WHOOP MG:
+  242 of 242 pairs across zero only fit when read signed. Rows stored before keep the unsigned value; its author plans a
+  separate change for them.
+- Issue 165, second report: a 4.0's live frame counted as the extended battery probe's reply every 256 seconds. Both phones now
+  want a COMMAND_RESPONSE and a probe in flight. Open there: the strap answered 11:00 to an alarm set for 07:00, probably the
+  alarm set before; needs the strap log.
+- Android's Strap page says for a 5.0/MG that renaming is not supported; the iPhone shows nothing there yet.
+- Not compared yet: Strap Actions and the Test Centre. Not checked on a real strap. The full `Tools/local-tests.sh` has not run on
+  this round.
 
 ## Navigation round (2026-12-23, branch `feature/forge-next`, not pushed)
 

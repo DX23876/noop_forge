@@ -95,7 +95,7 @@ public enum Acknowledgements {
         Contributor(handle: "@fadkeprasad", work: "Power-saving cadence for automatic syncs"),
         Contributor(handle: "@paradix86", work: "Italian WHOOP exports"),
         Contributor(handle: "@msff", work: "Mac menu-bar redraws"),
-        Contributor(handle: "@andynilson", work: "Charge and Effort translations"),
+        Contributor(handle: "@andynilson", work: "Charge and Effort translations, day labels west of UTC, the signed optical base of the 5.0/MG"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "@matthiasthomas", work: "Sleep efficiency, Explore ranges, Rest in What works"),
         Contributor(handle: "@andremiliano", work: "Trends report on the phone"),
         Contributor(handle: "@newideas99", work: "Cheaper strap clock readout"),

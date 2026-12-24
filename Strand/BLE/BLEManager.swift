@@ -4644,6 +4644,7 @@ public final class BLEManager: NSObject, ObservableObject {
     /// #592: format a GET_EXTENDED_BATTERY_INFO COMMAND_RESPONSE and publish it, diffing against the
     /// persisted previous payload. Called from the inbound frame handler for both families.
     private func handleExtendedBatteryProbeResponse(_ frame: [UInt8], isWhoop5: Bool) {
+        guard state.extendedBatteryProbe == BLEManager.extendedBatteryProbeWaiting else { return }
         let prev = UserDefaults.standard.string(forKey: BLEManager.extendedBatteryPrevPayloadKey)
         let (text, payHex) = ExtendedBatteryProbe.format(
             frame: frame, cmdOff: isWhoop5 ? 10 : 6, isWhoop5: isWhoop5, prevPayloadHex: prev)
@@ -8740,7 +8741,8 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
                 //
                 // #592: the read-only extended-battery probe's COMMAND_RESPONSE — format + publish it for the
                 // Devices dialog (raw hex + payload triage + capture diff). Sibling of the #451 dump below.
-                if frame.count > 6, frame[6] == WhoopCommand.getExtendedBatteryInfo.rawValue {
+                // In-flight-guarded inside, like #690.
+                if ExtendedBatteryProbe.isReply(frame, cmdOff: 6) {
                     handleExtendedBatteryProbeResponse(frame, isWhoop5: false)
                 }
                 // #690: the read-only body-location probe's COMMAND_RESPONSE (in-flight-guarded inside).
@@ -8845,7 +8847,7 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
                     // branches do not, and are recorded there as a standing risk rather than hardened.
                     // #592: a 5/MG extended-battery probe COMMAND_RESPONSE (puffin envelope: type @8, cmd
                     // @10). Format + publish it for the Devices dialog, exactly like the 4.0 path above.
-                    if frame.count > 10, frame[8] == 0x24, frame[10] == WhoopCommand.getExtendedBatteryInfo.rawValue {
+                    if ExtendedBatteryProbe.isReply(frame, cmdOff: 10) {
                         handleExtendedBatteryProbeResponse(frame, isWhoop5: true)
                     }
                     // #690: a 5/MG body-location probe COMMAND_RESPONSE (puffin envelope: type @8, cmd @10).

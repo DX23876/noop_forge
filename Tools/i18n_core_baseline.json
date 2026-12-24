@@ -171,7 +171,6 @@
     ],
     "Packages/StrandCore/Sources/StrandCore/Acknowledgements.swift": [
       "Absolute skin temperature on import, beat-to-beat intervals and nightly vitals in Apple Health",
-      "Charge and Effort translations",
       "Cheaper strap clock readout",
       "Config read-back check",
       "Connect failure message",
@@ -199,7 +198,6 @@
       "Respiratory-rate grid, off-wrist sleep cut, an offload data-loss path",
       "Restore rollback through the WAL",
       "SQLite database layer. Copyright (C) 2015-2024 Gwendal Roué.",
-      "Sleep efficiency, Explore ranges, Rest in What works",
       "Sleep marks through Shortcuts, DST tests, gravity witness, workout edits shown before the rescore",
       "Strap model stamped only after a scan accepts it",
       "The WHOOP MG ECG reading flow, ported from release v0.10.0. Copyright (c) 2026 OpenStrap.",

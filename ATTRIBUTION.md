@@ -139,7 +139,7 @@ makes to it follow as separate commits.
 | [@spidervirus](https://github.com/spidervirus) | Startup zero heart rate dropped from realtime frames and HR buckets | ryanbr/noop#2840 |
 | [@goodgord](https://github.com/goodgord) | Sleep runs are no longer merged across a data gap | ryanbr/noop#2849 |
 | [@msff](https://github.com/msff) | The Mac menu-bar label redraws only when what it shows changes | ryanbr/noop#2889 |
-| [@andynilson](https://github.com/andynilson) | Charge and Effort translations | ryanbr/noop#2878 |
+| [@andynilson](https://github.com/andynilson) | Charge and Effort translations; day labels keep their own day west of UTC; the WHOOP 5.0/MG optical base is read as signed | ryanbr/noop#2878, DX23876/noop_forge#171, #172 |
 | [@matthiasthomas](https://github.com/matthiasthomas) | Explore's two-week range widens instead of jumping to all time; sleep efficiency shown as a percentage everywhere; Rest works as an outcome in What works without an export | ryanbr/noop#2920, #2939, #2940 |
 | [@andremiliano](https://github.com/andremiliano) | The trends report fits the phone's screen | ryanbr/noop#2925 |
 | [@newideas99](https://github.com/newideas99) | The strap clock readout no longer scans the whole log on every redraw | ryanbr/noop#2946 |
