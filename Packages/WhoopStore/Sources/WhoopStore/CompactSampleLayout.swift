@@ -37,7 +37,9 @@ enum CompactSampleLayout {
                          "spo2Sample", "respSample", "battery", "event",
                          "hrSample", "skinTempSample", "gravitySample", "rrInterval",
                          // v114, created compact (#85): last, since it is new and empty when its migration runs.
-                         "whoop4AuxSample"]
+                         "whoop4AuxSample",
+                         // v133, created compact; a store from another lineage may hold it in the rowid layout.
+                         "spo2PctSample"]
 
     /// The streams the self-hosted push pages (`RawPushCursor`), which keep a bucket log beside the counter.
     static let pushedTables: Set<String> = ["spo2Sample", "respSample", "battery", "event",
