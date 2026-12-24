@@ -159,6 +159,8 @@ public enum BackupSettings {
         "training.restRules": .string,
         "training.ownedWeights": .string,
         "training.strengthAdjustments": .string,
+        // The exercises the wearer starred, one id per line, so a new phone keeps the short list.
+        "training.favoriteExerciseIds": .string,
         // The wearer's own weekly goal for "Enough this week" (`OwnWeeklyGoal`, Q33) as one JSON string.
         "trainingLoad.ownWeeklyGoal": .string,
         // The weekdays the wearer has off (`FreeDaySleep.settingsKey`), for people whose weekend is not theirs.
@@ -230,6 +232,7 @@ public enum BackupSettings {
         "training.restRules": "training.restRules",
         "training.ownedWeights": "training.ownedWeights",
         "training.strengthAdjustments": "training.strengthAdjustments",
+        "training.favoriteExerciseIds": "training.favoriteExerciseIds",
         "studio.agelessAnswers": "studio.agelessAnswers",
         "trainingLoad.ownWeeklyGoal": "trainingLoad.ownWeeklyGoal",
         "sleep.freeDays": "sleep.freeDays",

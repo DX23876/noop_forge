@@ -40,4 +40,27 @@ final class AppleWatchDeviceIdMigrationTests: XCTestCase {
         try await store.registryWriter.write { try AppleWatchDeviceIdMigration.migrate($0) }
         XCTAssertEqual(try registry.all().map(\.id).filter { $0.hasPrefix("apple") }, ["apple-watch"])
     }
+
+    /// An older build ran once more on the store and wrote its row back beside the moved one: the next load folds
+    /// it in, and a second load has nothing left to do.
+    func testARowAnOlderBuildWroteBackIsFoldedOnLoad() async throws {
+        let store = try await WhoopStore.inMemory()
+        let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
+        try registry.add(device("apple-watch", .liveAppleWatch, .paired))
+        try registry.add(device("apple-health", .liveAppleWatch, .paired))
+        XCTAssertTrue(try registry.foldOldWatchRow())
+        XCTAssertEqual(try registry.all().map(\.id).filter { $0.hasPrefix("apple") }, ["apple-watch"])
+        XCTAssertFalse(try registry.foldOldWatchRow())
+    }
+
+    func testTheWatchStaysTheDeviceInUseWhenItsOldRowWas() async throws {
+        let store = try await WhoopStore.inMemory()
+        let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
+        try registry.add(device("apple-watch", .liveAppleWatch, .paired))
+        try registry.add(device("apple-health", .liveAppleWatch, .paired))
+        try registry.setActive("apple-health")
+        try registry.foldOldWatchRow()
+        XCTAssertEqual(try registry.activeDeviceId(), "apple-watch")
+        XCTAssertEqual(try registry.all().filter { $0.status == .active }.count, 1)
+    }
 }

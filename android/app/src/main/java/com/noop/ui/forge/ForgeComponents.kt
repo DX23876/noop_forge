@@ -67,6 +67,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.text.buildAnnotatedString
@@ -369,12 +370,12 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier) {
 @Stable
 class ForgeOverlay {
     /** One open page. Pages stack: a page opened from another lies over it, and closing it shows the one below. */
-    private class Entry(val page: @Composable () -> Unit, val dismiss: () -> Unit)
+    internal class Entry(val page: @Composable () -> Unit, val dismiss: () -> Unit)
 
     // A single slot let the page opened second (ECG from Heart and vitals) replace the first, and its closing
     // emptied the slot, so Back from ECG landed on the Health tab instead of the area it came from (2026-12-02).
     private val entries = androidx.compose.runtime.mutableStateListOf<Entry>()
-    internal val page: (@Composable () -> Unit)? get() = entries.lastOrNull()?.page
+    internal val pages: List<Entry> get() = entries
     internal fun dismiss() { entries.lastOrNull()?.dismiss?.invoke() }
     internal fun open(page: @Composable () -> Unit, dismiss: () -> Unit): Any = Entry(page, dismiss).also { entries.add(it) }
     internal fun close(token: Any) { entries.remove(token) }
@@ -406,12 +407,13 @@ fun ForgeOverlayHost(content: @Composable () -> Unit) {
         Box(Modifier.fillMaxSize()) {
             // The first page slides in over the tab and the last one slides out to it, as the pages inside a
             // stack already do; the closing page keeps drawing until its exit has run.
-            val current = overlay.page
-            var shown by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
+            val open = overlay.pages.toList()
+            val current = open.lastOrNull()
+            var shown by remember { mutableStateOf<ForgeOverlay.Entry?>(null) }
             val progress = remember { Animatable(0f) }
             // A page fully in covers the tabs; while it slides in or out they still show. Derived, so the content
             // sees one change at the end of the slide, not one per frame.
-            val pageIn by remember { androidx.compose.runtime.derivedStateOf { overlay.page != null && progress.value >= 1f } }
+            val pageIn by remember { androidx.compose.runtime.derivedStateOf { overlay.pages.isNotEmpty() && progress.value >= 1f } }
             val coveredBelow = LocalForgeCovered.current
             // A page fully in also takes the tabs out of TalkBack, as a pushed page on iOS hides the one under it:
             // the screen reader read Today behind Settings and the theme editor.
@@ -427,12 +429,28 @@ fun ForgeOverlayHost(content: @Composable () -> Unit) {
                     shown = null
                 }
             }
-            if (current != null) BackHandler { overlay.dismiss() }
-            (current ?: shown)?.let { page ->
+            val drawn = open.ifEmpty { listOfNotNull(shown) }
+            if (drawn.isNotEmpty()) {
                 Box(Modifier.fillMaxSize().graphicsLayer {
                     translationX = (1f - progress.value) * size.width
                     alpha = progress.value
-                }) { page() }
+                }) {
+                    // Every open page stays composed. Drawing only the top one dropped the page below, and with it the
+                    // page it had just opened: a letter tapped in the inbox closed before it was seen (2026-12-23).
+                    drawn.forEach { entry ->
+                        androidx.compose.runtime.key(entry) {
+                            // Registered before the page's own handlers and after those of the pages below it, so Back
+                            // reaches the page on top first.
+                            BackHandler(enabled = entry === current) { overlay.dismiss() }
+                            CompositionLocalProvider(LocalForgeCovered provides (coveredBelow || (current != null && entry !== current))) {
+                                // Takes the touches its page leaves, so none reaches a page underneath.
+                                Box(Modifier.fillMaxSize().pointerInput(Unit) {
+                                    awaitPointerEventScope { while (true) awaitPointerEvent() }
+                                }) { entry.page() }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -459,7 +477,7 @@ fun ForgeOverlayPage(onDismiss: () -> Unit, content: @Composable () -> Unit) {
 }
 
 /** The tone of a [ForgeBadgePill], as iOS's `ForgeBadge.Tone`. */
-internal enum class ForgeBadgeTone { Good, Attention, Neutral }
+internal enum class ForgeBadgeTone { Good, Attention, Critical, Neutral }
 
 /** iOS `ForgeBadge`: a short judgement on a tinted capsule, green for good, orange to look at, grey otherwise. */
 @Composable
@@ -469,6 +487,7 @@ internal fun ForgeBadgePill(text: String, tone: ForgeBadgeTone) {
         ForgeBadgeTone.Good -> colors.charge to colors.charge.copy(alpha = 0.14f)
         // A theme's warning colour (`palette.status.warning`, iOS `ForgeBadge`) over Effort's orange.
         ForgeBadgeTone.Attention -> forgeWarning(or = colors.effort).let { it to it.copy(alpha = 0.14f) }
+        ForgeBadgeTone.Critical -> com.noop.ui.Palette.statusCritical to com.noop.ui.Palette.statusCritical.copy(alpha = 0.14f)
         ForgeBadgeTone.Neutral -> colors.textSecondary to colors.inset
     }
     // Never cut at a large font scale (review 2026-12-17): the verdict wraps in a rounded box instead.

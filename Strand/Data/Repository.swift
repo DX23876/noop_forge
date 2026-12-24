@@ -3158,6 +3158,9 @@ final class Repository: ObservableObject {
                                               whoopSource: String = Repository.whoopSource) -> Set<String> {
         Set(catalog.lazy.filter { metric in
             if keysBySource[metric.source]?.contains(metric.key) == true { return true }
+            // Zone minutes NOOP counted itself (`HeartZoneMinutes`), under the strap's source like the series.
+            if metric.source == whoopSource, let held = keysBySource[whoopSource],
+               HeartZoneMinutes.countedKeys(for: metric.key).contains(where: held.contains) { return true }
             // The daily-column fallback is WHOOP-only, exactly as `exploreSeries` gates it.
             guard metric.source == whoopSource else { return false }
             return days.contains { dailyColumn(key: metric.key, day: $0) != nil }

@@ -21,6 +21,19 @@ public struct DeviceRegistryStore: Sendable {
         try dbQueue.read { db in try Self.devices(db) }
     }
 
+    /// Folds an Apple Watch row an older build wrote back under its old id into the one watch
+    /// (`AppleWatchDeviceIdMigration`). Returns whether there was one; a registry without it is only read.
+    @discardableResult
+    public func foldOldWatchRow() throws -> Bool {
+        let stale = try dbQueue.read { db in
+            try Bool.fetchOne(db, sql: "SELECT 1 FROM pairedDevice WHERE id = ? AND sourceKind = 'liveAppleWatch'",
+                              arguments: [AppleWatchDeviceIdMigration.oldId]) ?? false
+        }
+        guard stale else { return false }
+        try dbQueue.write { db in try AppleWatchDeviceIdMigration.migrate(db) }
+        return true
+    }
+
     /// The device list inside a read the caller already holds. One decode path, so a reader that needs
     /// the rows mid-transaction (`WhoopRowFold.offer`) cannot see them differently from `all()`.
     static func devices(_ db: Database) throws -> [PairedDevice] {

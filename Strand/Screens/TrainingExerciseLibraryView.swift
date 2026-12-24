@@ -183,7 +183,8 @@ struct TrainingExerciseLibraryView: View {
         }
         .navigationDestination(isPresented: $showingMusclePicker) {
             ExerciseMusclePickerView(exercises: exercises, mode: mode, onPick: pickAction,
-                                     onOpen: { selected = $0 })
+                                     onOpen: { selected = $0 }, favorites: favorites,
+                                     onToggleFavorite: toggleFavorite)
         }
         .sheet(isPresented: $showingMediaManager) {
             NavigationStack { ExerciseMediaManagementView() }
@@ -255,7 +256,8 @@ struct TrainingExerciseLibraryView: View {
         return ExerciseLibraryRow(exercise: exercise, subtitle: subtitle,
                                   isFavorite: favorites.contains(exercise.id), mode: mode,
                                   onOpen: { selected = exercise },
-                                  onAction: pickAction.map { pick in { pick(exercise) } })
+                                  onAction: pickAction.map { pick in { pick(exercise) } },
+                                  onToggleFavorite: { toggleFavorite(exercise.id) })
     }
 
     private func filterChip(_ title: String, id: String) -> some View {
@@ -266,7 +268,8 @@ struct TrainingExerciseLibraryView: View {
         ExerciseLibraryRow(exercise: exercise, subtitle: ExerciseLibraryRow.metadata(exercise),
                            isFavorite: favorites.contains(exercise.id), mode: mode,
                            onOpen: { selected = exercise },
-                           onAction: pickAction.map { pick in { pick(exercise) } })
+                           onAction: pickAction.map { pick in { pick(exercise) } },
+                           onToggleFavorite: { toggleFavorite(exercise.id) })
     }
 
     /// The row's quick action: the mode's pick, or adding to a running workout while browsing.
@@ -346,7 +349,7 @@ struct TrainingExerciseLibraryView: View {
     }
 
     private var favoriteExercises: [TrainingExercise] {
-        exercises.filter { favorites.contains($0.id) }
+        ExerciseTitles.sortedByShownTitle(exercises.filter { favorites.contains($0.id) })
     }
 
     private func toggleFavorite(_ id: String) {

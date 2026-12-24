@@ -10,6 +10,10 @@
       "ios": ["Strand/Screens/LearnedAboutYouView.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeLearnedPage.kt"]
     },
+    "coach-letter": {
+      "ios": ["Strand/Screens/CoachLetterView.swift", "Strand/Screens/YearLetterPageView.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/CoachLetterPage.kt", "android/app/src/main/java/com/noop/ui/YearLetterPage.kt"]
+    },
     "accuracy": {
       "ios": ["Strand/Screens/AccuracyView.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeAccuracyPage.kt"]

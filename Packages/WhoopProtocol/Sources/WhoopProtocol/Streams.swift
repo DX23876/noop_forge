@@ -425,7 +425,7 @@ public struct PpgWaveformSample: Equatable, Codable, Sendable {
     /// `ppgWaveformAbsolute(baseCode:deltas:)`.
     public let samples: [Int]
     public let burstIndex: Int?  // raw per-burst counter @21; nil for legacy archives
-    /// #2019: the absolute optical ADC code `samples` are deltas from, at frame-abs 23. nil on a row
+    /// #2019: the absolute optical ADC code `samples` are deltas from, at frame-abs 23. Signed. nil on a row
     /// written before it was read, and that nil is TRUE rather than merely missing: a delta series
     /// cannot be inverted without its starting point, so those windows have no recoverable level.
     public let baseCode: Int?

@@ -531,9 +531,17 @@ public enum Baselines {
         fmt.timeZone = TimeZone(secondsFromGMT: 0)
         fmt.dateFormat = "yyyy-MM-dd"
         let dropped = dayKeys.reduce(into: 0) { acc, key in
-            if let d = fmt.date(from: key), d.timeIntervalSince1970 < epoch { acc += 1 }
+            if nightPredates(key, epoch: epoch) { acc += 1 }
         }
         return (dropped, fmt.string(from: Date(timeIntervalSince1970: epoch)))
+    }
+
+    /// Whether the night `dayKey` starts (00:00 UTC) before the recalibration `epoch`: the one drop rule of the
+    /// epoch-aware fold, its trace and `epochDropDiagnostic`. A key that names no real day is never dropped. Day
+    /// arithmetic instead of a `DateFormatter`, because a rebuild asks this for every night of every day's window.
+    static func nightPredates(_ dayKey: String, epoch: Double) -> Bool {
+        guard let day = isoEpochDay(dayKey) else { return false }
+        return Double(day) * 86_400 < epoch
     }
 
     public static func foldHistory(_ values: [Double?], dayKeys: [String], cfg: MetricCfg,
@@ -541,19 +549,10 @@ public enum Baselines {
         let epoch = baselineEpoch ?? hrvBaselineEpoch()
         guard epoch > 0 else { return foldHistory(values, cfg: cfg) }
 
-        // Pre-build the day-start epoch (UTC) for each "yyyy-MM-dd" key once.
-        let fmt = DateFormatter()
-        fmt.calendar = Calendar(identifier: .gregorian)
-        fmt.timeZone = TimeZone(secondsFromGMT: 0)
-        fmt.dateFormat = "yyyy-MM-dd"
-
         var state: BaselineState? = nil
         for (i, v) in values.enumerated() {
             // Drop (not skip-and-hold) any night dated before the recalibration epoch.
-            if i < dayKeys.count, let d = fmt.date(from: dayKeys[i]),
-               d.timeIntervalSince1970 < epoch {
-                continue
-            }
+            if i < dayKeys.count, nightPredates(dayKeys[i], epoch: epoch) { continue }
             state = update(state, value: v, cfg: cfg)
         }
         if let s = state { return s }

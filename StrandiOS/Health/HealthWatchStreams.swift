@@ -33,7 +33,7 @@ enum HealthWatchStreams {
     /// The readings of `[start, end)` as streams and nights, or nil when a read failed (the sync then
     /// leaves what is stored untouched rather than replacing it with a partial window).
     static func collect(store: HKHealthStore, start: Date, end: Date, preferred: String?,
-                        previous: String?) async -> Result? {
+                        previous: String?, strapRead: Bool = false) async -> Result? {
         // Nights that end in the window began the evening before it.
         let readStart = start.addingTimeInterval(-86_400)
         guard let hr = await quantities(.heartRate, unit: .count().unitDivided(by: .minute()),
@@ -54,7 +54,8 @@ enum HealthWatchStreams {
         let candidates = HealthWearableSource.candidates(
             hr: hr.map { ($0.source, Int($0.startDate.timeIntervalSince1970)) },
             sleep: sleep.map { ($0.sample.source, Int($0.sample.end.timeIntervalSince1970)) }, info: info)
-        let chosen = HealthWearableSource.choose(candidates, preferred: preferred, previous: previous)
+        let chosen = HealthWearableSource.choose(candidates, preferred: preferred, previous: previous,
+                                                 strapRead: strapRead)
         let key = chosen?.key
         let hrOwn = hr.filter { $0.source == key }
         let respOwn = resp.filter { $0.source == key }

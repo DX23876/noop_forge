@@ -306,6 +306,53 @@ extension WhoopStore {
         var ecgWaveform = 0
     }
 
+    /// Rows per statement in `insertSamples`. The widest table binds six values a row, far below SQLite's limit.
+    static let sampleRowsPerInsert = 32
+
+    /// Inserts one per-second stream keyed `(deviceId, ts)`, a full batch of rows per statement: running a statement
+    /// costs more than adding a row to it. Rows go in the order given, so the first of two readings of one second
+    /// still wins. Returns how many were new and adds to `changed` a second of each UTC day that gained one.
+    ///
+    /// `changed` is only read by day (`markAnalysisInputsChanged`), and a statement reports a count, not which rows
+    /// were new. So a batch never spans two UTC days: a repeated row must not mark its day as changed because a row
+    /// of the next day was new.
+    static func insertSamples<Sample>(_ db: Database, _ samples: [Sample], into table: String, columns: String,
+                                      ts: (Sample) -> Int, changed: inout Set<Int>,
+                                      values: (Sample) -> StatementArguments) throws -> Int {
+        guard !samples.isEmpty else { return 0 }
+        let row = "(" + columns.split(separator: ",").map { _ in "?" }.joined(separator: ", ") + ")"
+        func statement(rows: Int) throws -> Statement {
+            try db.cachedStatement(sql: """
+                INSERT INTO \(table) (\(columns)) VALUES \(Array(repeating: row, count: rows).joined(separator: ", "))
+                ON CONFLICT(deviceId, ts) DO NOTHING
+                """)
+        }
+        // The short end of a stream or of a day goes row by row, so a table needs two statements, not one per length.
+        let single = try statement(rows: 1)
+        let full = samples.count < sampleRowsPerInsert ? single : try statement(rows: sampleRowsPerInsert)
+        var inserted = 0
+        var rest = samples[...]
+        while let first = rest.first {
+            let day = utcDay(ts(first))
+            let batch = rest.prefix(sampleRowsPerInsert).prefix { utcDay(ts($0)) == day }
+            rest = rest.dropFirst(batch.count)
+            let before = inserted
+            if batch.count == sampleRowsPerInsert {
+                var arguments = StatementArguments()
+                for sample in batch { arguments += values(sample) }
+                try full.execute(arguments: arguments)
+                inserted += db.changesCount
+            } else {
+                for sample in batch {
+                    try single.execute(arguments: values(sample))
+                    inserted += db.changesCount
+                }
+            }
+            if inserted > before { changed.insert(ts(first)) }
+        }
+        return inserted
+    }
+
     /// The rows of one decoded batch, written inside the caller's transaction. `insert` runs it alone; moving a
     /// day of set-aside records in (`keepHeldDay`) runs it together with their removal, so a day is in exactly one
     /// of the two places.
@@ -316,23 +363,14 @@ extension WhoopStore {
         var hr = 0, rr = 0, ev = 0, bat = 0
         var spo2 = 0, skin = 0, resp = 0, grav = 0
         var changedAnalysisTimestamps = Set<Int>()
-        // Reuse one prepared statement per table instead of recompiling the same SQL on every
+        // Reuse prepared statements per table instead of recompiling the same SQL on every
         // row. This is the hottest write path (every Collector.flush + every Backfiller chunk
         // over potentially millions of historical rows). cachedStatement persists the compiled
         // statement on the connection across insert() calls too. Each loop is guarded so empty
         // streams (the common live case) compile nothing.
-        if !streams.hr.isEmpty {
-            let stmt = try db.cachedStatement(sql: """
-                INSERT INTO hrSample (deviceId, ts, bpm) VALUES (?, ?, ?)
-                ON CONFLICT(deviceId, ts) DO NOTHING
-                """)
-            for s in streams.hr {
-                try stmt.execute(arguments: [deviceId, s.ts, s.bpm])
-                let changed = db.changesCount
-                hr += changed
-                if changed > 0 { changedAnalysisTimestamps.insert(s.ts) }
-            }
-        }
+        hr = try Self.insertSamples(
+            db, streams.hr, into: "hrSample", columns: "deviceId, ts, bpm",
+            ts: \.ts, changed: &changedAnalysisTimestamps) { [deviceId, $0.ts, $0.bpm] }
         if hr > 0, let first = streams.hr.map(\.ts).min(), let last = streams.hr.map(\.ts).max(),
            deviceId == "my-whoop" || deviceId.hasPrefix("whoop-") {
             try Self.enqueueHealthExport(db, kind: "heartRate", fromTs: first, toTs: last)
@@ -447,60 +485,24 @@ extension WhoopStore {
                 bat += db.changesCount
             }
         }
-        if !streams.spo2.isEmpty {
-            let stmt = try db.cachedStatement(sql: """
-                INSERT INTO spo2Sample (deviceId, ts, red, ir) VALUES (?, ?, ?, ?)
-                ON CONFLICT(deviceId, ts) DO NOTHING
-                """)
-            for s in streams.spo2 {
-                try stmt.execute(arguments: [deviceId, s.ts, s.red, s.ir])
-                let changed = db.changesCount
-                spo2 += changed
-                if changed > 0 { changedAnalysisTimestamps.insert(s.ts) }
-            }
-        }
+        spo2 = try Self.insertSamples(
+            db, streams.spo2, into: "spo2Sample", columns: "deviceId, ts, red, ir",
+            ts: \.ts, changed: &changedAnalysisTimestamps) { [deviceId, $0.ts, $0.red, $0.ir] }
         // `aux1Raw`/`aux2Raw` (v31) are the two auxiliary thermal channels riding the same v18 record
         // as the primary reading. nil (a WHOOP 4.0, or a byte that failed the decoder's thermal gate)
         // stores SQL NULL, so an absent channel stays absent.
-        if !streams.skinTemp.isEmpty {
-            let stmt = try db.cachedStatement(sql: """
-                INSERT INTO skinTempSample (deviceId, ts, raw, aux1Raw, aux2Raw) VALUES (?, ?, ?, ?, ?)
-                ON CONFLICT(deviceId, ts) DO NOTHING
-                """)
-            for s in streams.skinTemp {
-                try stmt.execute(arguments: [deviceId, s.ts, s.raw, s.aux1Raw, s.aux2Raw])
-                let changed = db.changesCount
-                skin += changed
-                if changed > 0 { changedAnalysisTimestamps.insert(s.ts) }
-            }
-        }
-        if !streams.resp.isEmpty {
-            let stmt = try db.cachedStatement(sql: """
-                INSERT INTO respSample (deviceId, ts, raw) VALUES (?, ?, ?)
-                ON CONFLICT(deviceId, ts) DO NOTHING
-                """)
-            for s in streams.resp {
-                try stmt.execute(arguments: [deviceId, s.ts, s.raw])
-                let changed = db.changesCount
-                resp += changed
-                if changed > 0 { changedAnalysisTimestamps.insert(s.ts) }
-            }
-        }
+        skin = try Self.insertSamples(
+            db, streams.skinTemp, into: "skinTempSample", columns: "deviceId, ts, raw, aux1Raw, aux2Raw",
+            ts: \.ts, changed: &changedAnalysisTimestamps) { [deviceId, $0.ts, $0.raw, $0.aux1Raw, $0.aux2Raw] }
+        resp = try Self.insertSamples(
+            db, streams.resp, into: "respSample", columns: "deviceId, ts, raw",
+            ts: \.ts, changed: &changedAnalysisTimestamps) { [deviceId, $0.ts, $0.raw] }
         // `dynAccel` (v31) is the strap's OWN gravity-removed motion magnitude for the same second —
         // stored BESIDE the vector, never in place of it, and read by nothing. nil (a WHOOP 4.0, or an
         // f32 outside the decoder's [0, 8] g gate) stores SQL NULL.
-        if !streams.gravity.isEmpty {
-            let stmt = try db.cachedStatement(sql: """
-                INSERT INTO gravitySample (deviceId, ts, x, y, z, dynAccel) VALUES (?, ?, ?, ?, ?, ?)
-                ON CONFLICT(deviceId, ts) DO NOTHING
-                """)
-            for s in streams.gravity {
-                try stmt.execute(arguments: [deviceId, s.ts, s.x, s.y, s.z, s.dynAccel])
-                let changed = db.changesCount
-                grav += changed
-                if changed > 0 { changedAnalysisTimestamps.insert(s.ts) }
-            }
-        }
+        grav = try Self.insertSamples(
+            db, streams.gravity, into: "gravitySample", columns: "deviceId, ts, x, y, z, dynAccel",
+            ts: \.ts, changed: &changedAnalysisTimestamps) { [deviceId, $0.ts, $0.x, $0.y, $0.z, $0.dynAccel] }
         // WHOOP5 step counter (#78). Persist-only, the count is not surfaced in the return tuple
         // (no consumer reads it; keeping the 8-field tuple avoids touching any caller/test).
         // `activityClass` (#316, v19 column) is the @63 activity-class enum (0=still/1=walk/2=run) the

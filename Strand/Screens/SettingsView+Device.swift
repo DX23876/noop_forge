@@ -71,6 +71,10 @@ extension SettingsPageContent {
             subtitle: "Strap log, connection readouts and exports",
             route: .testCentre
         )
+        if live.activeIsWhoop {
+            rowDivider
+            StrapRestartRow(linked: live.connected && live.bonded, isWhoop4: model.ble.isWhoop4) { model.rebootStrap() }
+        }
 
         // Continuous HRV lives on the Battery & Recording page and the HRV window under
         // Calculations (2026-10 Settings reorganisation); same keys, same BLE + re-score wiring.
@@ -654,5 +658,31 @@ extension SettingsPageContent {
             backupAlertMessage = message
             showBackupAlert = true
         }
+    }
+}
+
+/// Restarting the strap, always in sight (Android `RestartStrapRow`). Where it cannot work, the row says why instead of
+/// missing: a WHOOP 4.0 has no command for it, and without a link nothing reaches the strap.
+struct StrapRestartRow: View {
+    let linked: Bool
+    let isWhoop4: Bool
+    let restart: () -> Void
+    @State private var asking = false
+
+    private var hint: Text {
+        if !linked { return Text("Connect your strap first.") }
+        if isWhoop4 { return Text("A WHOOP 4.0 can't be restarted from the app.") }
+        return Text("Disconnects for about 30 seconds, then reconnects on its own. Your recorded data is kept.")
+    }
+
+    var body: some View {
+        SettingsSubAction(title: "Restart strap", hint: hint) { asking = true }
+            .disabled(!linked || isWhoop4)
+            .alert("Restart this strap?", isPresented: $asking) {
+                Button("Cancel", role: .cancel) { }
+                Button("Restart", action: restart)
+            } message: {
+                Text("Restart \("WHOOP")? It disconnects for about 30 seconds while it reboots, then reconnects on its own. Your recorded data is kept.")
+            }
     }
 }

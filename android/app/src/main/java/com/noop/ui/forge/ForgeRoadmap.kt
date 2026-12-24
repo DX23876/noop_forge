@@ -153,7 +153,8 @@ internal object RoadmapDates {
     fun dayText(raw: String?): String? {
         if (raw.isNullOrEmpty()) return null
         val parsed = runCatching { day.parse(raw) }.getOrNull() ?: return null
-        return DateFormat.getDateInstance(DateFormat.MEDIUM).format(parsed)
+        // In the zone the day was read in: midnight UTC is still the day before in every zone west of it.
+        return DateFormat.getDateInstance(DateFormat.MEDIUM).apply { timeZone = day.timeZone }.format(parsed)
     }
 
     fun stampText(raw: String?): String? {

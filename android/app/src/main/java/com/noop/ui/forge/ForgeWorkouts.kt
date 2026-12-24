@@ -192,7 +192,8 @@ internal fun ForgeWorkoutsPage(viewModel: AppViewModel, onBack: () -> Unit) {
  */
 @Composable
 internal fun rememberSessionTitles(rows: List<WorkoutRow>): Map<String, String> {
-    val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    // The names live on the strength sessions alone (native and Hevy), so a pass that only scored days reads none.
+    val revision = rememberDataKey("strength", "workouts")
     val from = rows.minOfOrNull { it.startTs } ?: 0L
     val to = rows.maxOfOrNull { it.startTs } ?: 0L
     // Opens on the names it held for this span when the page was last shown, and reads again behind them.

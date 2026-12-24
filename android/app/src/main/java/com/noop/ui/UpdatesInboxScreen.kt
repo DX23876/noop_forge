@@ -691,7 +691,12 @@ private fun MessageRow(message: com.noop.core.CoreMessages.Row, onTap: () -> Uni
                  modifier = Modifier.size(24.dp).padding(top = 1.dp))
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(message.title, style = NoopType.headline, color = Palette.textPrimary)
-                Text(message.body, style = NoopType.subhead, color = Palette.textSecondary)
+                // A letter is read on its page, so its row only starts it; with letters off it is read here in full.
+                val opensAsLetter = message.letter && com.noop.core.CoreMessages.letterMode(
+                    androidx.compose.ui.platform.LocalContext.current) != "off"
+                Text(message.body, style = NoopType.subhead, color = Palette.textSecondary,
+                     maxLines = if (opensAsLetter) 3 else Int.MAX_VALUE,
+                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth().padding(top = 1.dp)) {
                     // Where it came from: the app's own reckoning, or the coach's words.
@@ -865,10 +870,7 @@ fun CoachLetterDialog(store: UpdateStore, id: String, onTalk: (() -> Unit)?, onD
     val (shown, identity) = loaded ?: return
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
-    androidx.compose.ui.window.Dialog(
-        onDismissRequest = onDismiss,
-        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
-    ) {
+    NoopPageSurface(onDismissRequest = onDismiss) {
         // No "Talk about it" where the page that opened the letter cannot lead to the coach (null [onTalk]).
         CoachLetterPage(shown, identity, onTalk = if (!canChat || onTalk == null) null else ({
             scope.launch {

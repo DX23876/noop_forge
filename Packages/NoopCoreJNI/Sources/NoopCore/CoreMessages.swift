@@ -81,6 +81,8 @@ enum CoreMessages {
                 let question: String?, answer: Bool?, yes: String, no: String
                 /// The letter's kind, for "Doesn't fit" (`coach.letter.misfit`).
                 let kind: String
+                /// The year letter's page (`YearLetterPage`), drawn in place of the paragraphs.
+                let year: YearLetterPage?
             }
             return CoreRead.json(Wire(
                 from: String(localized: "From \(name)"), date: date,
@@ -89,7 +91,7 @@ enum CoreMessages {
                 figures: letter.figures.map { Figure(label: $0.label, valueText: $0.valueText, share: $0.share,
                                                      beforeShare: $0.beforeShare, changeText: $0.changeText) },
                 signature: letter.signature, question: letter.question?.asked, answer: letter.question?.answer,
-                yes: String(localized: "Yes"), no: String(localized: "No"), kind: message.kind.rawValue))
+                yes: String(localized: "Yes"), no: String(localized: "No"), kind: message.kind.rawValue, year: letter.year))
         case "messages.answerQuestion":
             // Yes or no on an evening letter's question: kept on the letter; Kotlin saves it with `journal.answer`.
             guard let answer = args["answer"] as? Bool, let q = inbox.answerQuestion(id(), answer: answer) else {

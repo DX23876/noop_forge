@@ -93,7 +93,7 @@ public enum HealthPlatformIngest {
 
     /// Keeps only the readings of the one source `HealthWearableSource.choose` picks, so two wearables never
     /// mix into one device. Without a source list everything is kept, as an older host sent it.
-    public static func selectingSource(_ input: Input, calendar: Calendar = .current)
+    public static func selectingSource(_ input: Input, calendar: Calendar = .current, strapRead: Bool = false)
         -> (Input, HealthWearableSource.Candidate?, [HealthWearableSource.Candidate]) {
         guard let sources = input.sources, !sources.isEmpty else { return (input, nil, []) }
         func key(_ index: Double?) -> String? {
@@ -114,7 +114,7 @@ public enum HealthPlatformIngest {
         let candidates = HealthWearableSource.candidates(hr: hrTagged, sleep: sleepTagged, info: info,
                                                          calendar: calendar)
         guard let chosen = HealthWearableSource.choose(candidates, preferred: input.preferredSource,
-                                                       previous: input.previousSource) else {
+                                                       previous: input.previousSource, strapRead: strapRead) else {
             var empty = input
             empty.hr = []; empty.resp = []; empty.hrv = []; empty.sleep = []; empty.skinTemp = []; empty.skinTempDeltas = []
             empty.movement = input.movement == nil ? nil : []
@@ -161,11 +161,13 @@ public enum HealthPlatformIngest {
     }
 
     public static func ingest(_ given: Input, deviceId: String, store: WhoopStore) async throws -> Result {
-        let (input, chosen, candidates) = selectingSource(given)
+        let strapRead = HealthWearableSource.readsStrapItself(
+            (try? DeviceRegistryStore(dbQueue: store.registryWriter).all()) ?? [])
+        let (input, chosen, candidates) = selectingSource(given, strapRead: strapRead)
         // The wearer picked another wearable: what the last one wrote in this window goes, so its nights never
         // hold two sensors. Readings outside the window stay.
         let switched = HealthWearableSource.switched(from: given.previousSource, to: chosen?.key,
-                                                     preferred: given.preferredSource)
+                                                     preferred: given.preferredSource, strapRead: strapRead)
         if switched {
             try await store.clearHealthPlatformStreams(deviceId: deviceId, from: input.windowStart - 86_400,
                                                        to: input.windowEnd)

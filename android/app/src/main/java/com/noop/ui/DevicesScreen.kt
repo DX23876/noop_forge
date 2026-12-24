@@ -21,6 +21,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import com.noop.data.Metric
+import androidx.compose.ui.semantics.heading
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.SettingsInputAntenna
+import androidx.compose.material.icons.filled.Sensors
+import androidx.compose.material.icons.filled.BatteryStd
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bolt
@@ -86,7 +93,6 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.ble.SourceCoordinator
@@ -118,14 +124,6 @@ import kotlinx.coroutines.launch
 //
 // The registry's reads are one-shot suspend (not a Flow), so the screen keeps the list in a remembered
 // state and reloads it after every mutation via [reload].
-
-// MARK: - Liquid hero tokens (the liquid Devices restyle)
-//
-// The ACTIVE device card is the screen's hero: it floats over the day-of-sky as a translucent near-black
-// frosted card so the strap name + the live battery tube stay crisp on it. Same tokens as the liquid Today
-// hero (heroFill = rgba(13,14,20,.80), radius 26, white@0.11 hairline). Those Today constants are private to
-// TodayScreen, so the identical values are declared here. Mirrors the iOS liquid heroCard.
-private val LIQUID_HERO_RADIUS: Dp = 26.dp
 
 @Composable
 fun DevicesScreen(
@@ -223,6 +221,9 @@ fun DevicesScreen(
 
     com.noop.ui.forge.OlderStrapRecordsTicker(viewModel)
     val olderRecords by com.noop.ui.forge.OlderStrapRecordsHolder.state.collectAsStateWithLifecycle()
+    val syncChip = SyncChipState.resolve(
+        backfilling = live.backfilling, chunks = live.syncChunksThisSession, lastSyncAtSec = live.lastSyncAt,
+        historySyncExperimental = live.historySyncExperimental, nowSec = System.currentTimeMillis() / 1000L)
     val all = devices.orEmpty()
     val activeDevices = all.filter { it.status != DeviceStatus.archived.name }
     // #1300 tier 2: recompute the two-strap comparison when the strap set changes.
@@ -284,16 +285,6 @@ fun DevicesScreen(
             return@LazyScreenScaffold
         }
 
-        // How the strap is doing comes first, as on iOS: most questions that lead here are about it.
-        onStrapHealth?.let { open ->
-            item {
-                com.noop.ui.forge.SettingsCard(title = null, blurb = null) {
-                    com.noop.ui.forge.LinkRow(uiString(R.string.forge_strap_health),
-                                              StudioText.t("Last night, skin contact, clock and battery"), onClick = open)
-                }
-            }
-        }
-
         // Several WHOOPs answered and this install names none of them: the wearer says which is theirs
         // before anything connects, because the first connect adopts that strap for good (`StrapClaim`).
         if (strapQuestion != null) item { StrapChoicePrompt(viewModel) }
@@ -317,6 +308,22 @@ fun DevicesScreen(
 
         // Records from before a strap was paired, whatever became of that strap since. As on Apple.
         if (olderRecords.any) item { com.noop.ui.forge.OlderStrapRecordsCard(viewModel, everything = true) }
+
+        // The strap's history in one line, the way to Strap Health, then the devices with their count, in iOS's order.
+        if (syncChip != SyncChipState.Hidden) item { DeviceSyncStatusCard(syncChip) }
+        onStrapHealth?.let { open ->
+            item {
+                com.noop.ui.forge.SettingsCard(title = null, blurb = null) {
+                    com.noop.ui.forge.LinkRow(uiString(R.string.forge_strap_health),
+                                              StudioText.t("Last night, skin contact, clock and battery"), onClick = open)
+                }
+            }
+        }
+
+        item {
+            DevicesHead(StudioText.t("Your bands"), if (activeDevices.size == 1) StudioText.t("1 paired")
+                                                    else StudioText.t("%lld paired", activeDevices.size))
+        }
 
         // #1300: a prominent switcher to flip which strap is active — the "switch, don't combine" option
         // for a user with two straps (e.g. a 4.0 + a 5/MG). Shown only with 2+ straps, so it collapses
@@ -393,10 +400,11 @@ fun DevicesScreen(
                 onRemove = { removeTarget = device },
                 // Manual connect and disconnect for the WHOOP. A short toast confirms the tap, since the link
                 // state only changes a few seconds later.
-                onConnect = if (device.brand.equals("WHOOP", ignoreCase = true)) {
+                // The active one only: the link goes to the strap in use, whatever card was tapped.
+                onConnect = if (device.status == DeviceStatus.active.name && SourceCoordinator.isWhoop(device)) {
                     { Toast.makeText(context, StudioText.t("Reconnecting…"), Toast.LENGTH_SHORT).show(); viewModel.connect() }
                 } else null,
-                onDisconnect = if (device.brand.equals("WHOOP", ignoreCase = true)) {
+                onDisconnect = if (device.status == DeviceStatus.active.name && SourceCoordinator.isWhoop(device)) {
                     { Toast.makeText(context, uiString(R.string.device_disconnecting), Toast.LENGTH_SHORT).show(); viewModel.disconnect() }
                 } else null,
                 onEcgReading = if (device.status == DeviceStatus.active.name && SourceCoordinator.isWhoop(device) &&
@@ -472,7 +480,7 @@ fun DevicesScreen(
         strapCompare?.let { c -> item { CompareCard(c) } }
 
         if (removedDevices.isNotEmpty()) {
-            item { Overline(uiString(R.string.l10n_devices_screen_removed), modifier = Modifier.padding(top = 4.dp)) }
+            item { DevicesHead(uiString(R.string.l10n_devices_screen_removed), StudioText.t("Data kept")) }
             items(removedDevices) { device ->
                 DeviceCard(
                     device = device,
@@ -573,17 +581,8 @@ fun DevicesScreen(
 
     // --- Restart strap confirm (#166) ---
     rebootTarget?.let { device ->
-        ConfirmDialog(
-            title = uiString(R.string.l10n_devices_screen_restart_this_strap_50fc481b),
-            message = StudioText.t(
-                "Restart %@? It disconnects for about 30 seconds while it reboots, then reconnects on its own. Your recorded data is kept.",
-                displayName(device),
-            ),
-            confirmLabel = StudioText.t("Restart"),
-            destructive = false,
-            onConfirm = { viewModel.rebootStrap(); rebootTarget = null },
-            onDismiss = { rebootTarget = null },
-        )
+        RestartStrapDialog(displayName(device), onConfirm = { viewModel.rebootStrap(); rebootTarget = null },
+                           onDismiss = { rebootTarget = null })
     }
 
     // --- WHOOP 4.0 reboot probe (#235): only reachable with Test Centre → Connection on + a 4.0 connected.
@@ -914,44 +913,40 @@ private fun DeviceCard(
     onEcgReading: (() -> Unit)? = null,
 ) {
     val profile = deviceProfile(device)
-    // The per-device actions menu's open state is hoisted here so the WHOLE card is a tap target that opens
-    // the same menu the trailing ⋮ button does — additive, non-destructive (the menu still gates every
-    // action + confirm), and it gives the card a real `clickable` to drive `liquidPress`.
     var menuOpen by remember { mutableStateOf(false) }
-    // liquidPress: the SAME interactionSource feeds the card's clickable and the press modifier, so the
-    // whole card settles inward on press (the iOS LiquidPressStyle feel). Applied on the OUTER card so the
-    // frosted surface + content scale/dim as one, matching the liquid Today cards.
+    // Tapping the card does its main thing, as on iOS: a paired device becomes the active one, a removed one comes
+    // back. The active card has nothing to tap; everything else is behind ⋮. An import is no device to activate.
+    val primary: (() -> Unit)? = when {
+        device.sourceKind == SourceKind.cloudImport.name || device.sourceKind == SourceKind.fileImport.name -> null
+        device.status == DeviceStatus.archived.name -> onReAdd
+        !isActive -> onMakeActive
+        else -> null
+    }
+    // liquidPress: the SAME interactionSource feeds the card's clickable and the press modifier.
     val interaction = remember { MutableInteractionSource() }
-    val cardModifier = Modifier
-        .alpha(if (dimmed) 0.6f else 1f)
-        .liquidPress(interaction)
-        .clickable(
-            interactionSource = interaction,
-            indication = null,
-            onClickLabel = StudioText.t("Device actions for %@", displayName(device)),
-        ) { menuOpen = true }
+    val cardModifier = Modifier.alpha(if (dimmed) 0.6f else 1f).then(
+        if (primary == null) Modifier
+        else Modifier.liquidPress(interaction).clickable(interactionSource = interaction, indication = null,
+                                                         onClickLabel = StudioText.t("Make active"), onClick = primary))
 
-    // The ACTIVE device is the hero: the liquid translucent-black frosted card (rgba(13,14,20,.80), radius
-    // 26, white@0.11 hairline) so it floats over the day-of-sky, matching the liquid Today hero. Every other
-    // card (paired / removed) keeps the crisp neutral NoopCard frosted surface.
-    val body: @Composable () -> Unit = {
+    NoopCard(modifier = cardModifier, padding = 18.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.Top,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = deviceIcon(device),
-                    contentDescription = null,
-                    tint = if (isActive) Palette.accent else Palette.textSecondary,
-                    modifier = Modifier.size(28.dp),
-                )
+                // The device pictured in its own colour; one that is not active keeps its colour but sits quieter.
+                com.noop.ui.forge.ForgeCoachPicture(deviceIcon(device), Icons.Filled.SettingsInputAntenna, deviceTint(device),
+                                                    Modifier.size(56.dp).alpha(if (isActive) 1f else 0.7f))
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
                     Text(displayName(device), style = NoopType.headline, color = Palette.textPrimary)
-                    Text(profile.displayModel, style = NoopType.subhead, color = Palette.textSecondary)
+                    // "WHOOP" under "WHOOP" says nothing; the model line shows only when it adds to the name.
+                    if (profile.displayModel != displayName(device)) {
+                        Text(profile.displayModel, style = NoopType.subhead, color = Palette.textSecondary)
+                    }
                 }
                 // Locally-adopted Oura is Beta: a non-dot Beta chip sits beside the usual state pill.
                 if (device.sourceKind == SourceKind.oura.name) {
@@ -961,36 +956,16 @@ private fun DeviceCard(
                 StatePill(device, isActive, isLiveConnected, bondRefused, isReconnecting)
             }
 
-            // Honest local-takeover state row for an adopted Oura ring that is paired but not the
-            // active+connected source right now. States the single-owner reality plainly (if the ring was
-            // reset again or re-claimed in the Oura app, NOOP no longer owns it) without faking a live
-            // reading. Suppressed for the active+connected ring and for removed rings. Mirrors the macOS
-            // ouraLocalStateNote.
-            if (device.sourceKind == SourceKind.oura.name && !isLiveConnected &&
-                device.status == DeviceStatus.paired.name
-            ) {
-                OuraLocalStateNote()
-            }
-
             // What this device CAPTURES — honest, per-model (not the generic stored set, which would
             // mislabel e.g. a "Blood oxygen" chip when no SpO₂ % ever comes off the strap).
-            // Folded away as on the iPhone ("More about this device"): the card answers which strap is in use.
+            // Folded away as on the iPhone: the card answers which strap is in use.
             var detailsOpen by rememberSaveable(device.id) { mutableStateOf(false) }
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                    .clickable(role = Role.Button) { detailsOpen = !detailsOpen }
-                    .semantics {
-                        // The reader names the state in the phone's own words.
-                        if (detailsOpen) collapse { detailsOpen = false; true } else expand { detailsOpen = true; true }
-                    },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(StudioText.t("More about this device"), style = NoopType.subhead, color = Palette.textSecondary,
-                     modifier = Modifier.weight(1f))
-                Icon(if (detailsOpen) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null,
-                     tint = Palette.textSecondary, modifier = Modifier.size(20.dp))
-            }
+            FoldRow(StudioText.t("More about this device"), detailsOpen) { detailsOpen = it }
             if (detailsOpen) {
+                // A ring adopted here but not connected: the single-owner reality, without faking a reading.
+                if (device.sourceKind == SourceKind.oura.name && !isLiveConnected && device.status == DeviceStatus.paired.name) {
+                    OuraLocalStateNote()
+                }
                 CapabilityInfoRow(Icons.Filled.FavoriteBorder, profile.captures)
                 // What NOOP USES it for — the scores / screens this device drives.
                 CapabilityInfoRow(Icons.Filled.Bolt, profile.powers)
@@ -1003,7 +978,14 @@ private fun DeviceCard(
             // #221: the full #78 pairing-refusal guidance, self-service right on the card instead of
             // buried in the strap log — only when the bond was genuinely refused.
             if (bondRefused && pairingHint != null) {
-                Text(pairingHint, style = NoopType.footnote, color = Palette.statusWarningForeground)
+                var helpOpen by rememberSaveable(device.id + "-pairing") { mutableStateOf(false) }
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Warning, contentDescription = null, tint = Palette.statusWarningForeground,
+                         modifier = Modifier.size(18.dp))
+                    Text(StudioText.t("Pairing needs attention"), style = NoopType.subhead, color = Palette.statusWarningForeground)
+                }
+                FoldRow(StudioText.t("How to fix pairing"), helpOpen) { helpOpen = it }
+                if (helpOpen) Text(pairingHint, style = NoopType.footnote, color = Palette.textSecondary)
             }
 
             // Live battery as a small liquid TUBE — the active+connected device's reported % (WHOOP, a
@@ -1025,6 +1007,7 @@ private fun DeviceCard(
             val packSuffix = if (livePackSocPct != null)
                 " · " + stringResource(R.string.l10n_devices_screen_pack_charge_0e9589da, livePackSocPct)
             else ""
+            liveHistoryAccess?.let { com.noop.ui.forge.StrapHistoryAccessNote(it) }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     lastSeenLine(device, isLiveConnected, bondRefused) +
@@ -1041,6 +1024,12 @@ private fun DeviceCard(
                     color = Palette.textTertiary,
                     modifier = Modifier.weight(1f),
                 )
+                // What a tap on the card does, said on the card.
+                if (primary != null) {
+                    Text(StudioText.t("Make active"), style = NoopType.caption, color = Palette.accent)
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Palette.accent,
+                         modifier = Modifier.size(16.dp))
+                }
                 DeviceActionsMenu(
                     device = device,
                     isActive = isActive,
@@ -1066,28 +1055,33 @@ private fun DeviceCard(
                     onDeviceConfigProbe = onDeviceConfigProbe,
                 )
             }
-            liveHistoryAccess?.let { com.noop.ui.forge.StrapHistoryAccessNote(it) }
         }
     }
+}
 
-    if (isActive) {
-        Box(
-            modifier = cardModifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(LIQUID_HERO_RADIUS))
-                .background(Palette.heroFill.copy(alpha = Palette.heroFill.alpha * CardAppearance.opacity))
-                .border(1.dp, Palette.heroBorder.copy(alpha = Palette.heroBorder.alpha * CardAppearance.opacity), RoundedCornerShape(LIQUID_HERO_RADIUS))
-                .padding(18.dp),
-        ) {
-            body()
-        }
-    } else {
-        NoopCard(
-            modifier = cardModifier,
-            padding = 18.dp,
-        ) {
-            body()
-        }
+/** A line that unfolds what stands under it. */
+@Composable
+private fun FoldRow(title: String, open: Boolean, onOpen: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .clickable(role = Role.Button) { onOpen(!open) }
+            // The reader names the state in the phone's own words.
+            .semantics { if (open) collapse { onOpen(false); true } else expand { onOpen(true); true } },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(title, style = NoopType.subhead, color = Palette.textSecondary, modifier = Modifier.weight(1f))
+        Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null,
+             tint = Palette.textSecondary, modifier = Modifier.size(20.dp))
+    }
+}
+
+/** A group's name with a quiet note at its end (iOS `sectionHead`). */
+@Composable
+internal fun DevicesHead(title: String, trailing: String) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, style = NoopType.title2, color = Palette.textPrimary,
+             modifier = Modifier.weight(1f).semantics { heading() })
+        Text(trailing, style = NoopType.caption, color = Palette.textTertiary)
     }
 }
 
@@ -1099,6 +1093,8 @@ private fun DeviceCard(
 @Composable
 private fun BatteryTube(pct: Int, charging: Boolean) {
     val clamped = pct.coerceIn(0, 100)
+    // The charge band's colour, as on the iPhone.
+    val tint = if (clamped < 15) Palette.statusCritical else if (clamped < 35) Palette.statusWarning else Palette.chargeColor
     val spoken = uiString(R.string.l10n_devices_screen_battery_clamped_2494c8c9, clamped) +
         if (charging) ", " + uiString(R.string.l10n_live_screen_charging_5f99fe21) else ""
     Row(
@@ -1106,10 +1102,10 @@ private fun BatteryTube(pct: Int, charging: Boolean) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier.semantics { contentDescription = spoken },
     ) {
-        Text(uiString(R.string.l10n_devices_screen_battery_4a9be042), style = NoopType.footnote, color = Palette.textTertiary)
+        Icon(Icons.Filled.BatteryStd, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
         LiquidTube(
             frac = clamped / 100.0,
-            tint = Palette.accent,
+            tint = tint,
             animated = false,
             modifier = Modifier.weight(1f),
         )
@@ -1176,7 +1172,6 @@ private fun DeviceActionsMenu(
     device: PairedDeviceRow,
     isActive: Boolean,
     isLiveConnected: Boolean,
-    // Open state is hoisted to the DeviceCard so the whole card (not just this ⋮ button) can open the menu.
     open: Boolean,
     onOpenChange: (Boolean) -> Unit,
     onMakeActive: () -> Unit,
@@ -1205,7 +1200,7 @@ private fun DeviceActionsMenu(
         IconButton(
             onClick = { onOpenChange(true) },
             modifier = Modifier
-                .size(32.dp)
+                .size(48.dp)
                 .semantics { contentDescription = uiString(R.string.l10n_devices_screen_device_actions_for_displayname_device_160eb3de, displayName(device)) },
         ) {
             Icon(Icons.Filled.MoreVert, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(20.dp))
@@ -1488,6 +1483,18 @@ private fun WhoopFirstFooter() {
 }
 
 // MARK: - Shared dialogs
+
+/** The question before a restart, the same one from the device menu and from the strap's page. */
+@Composable
+internal fun RestartStrapDialog(name: String, onConfirm: () -> Unit, onDismiss: () -> Unit) = ConfirmDialog(
+    title = uiString(R.string.l10n_devices_screen_restart_this_strap_50fc481b),
+    message = StudioText.t(
+        "Restart %@? It disconnects for about 30 seconds while it reboots, then reconnects on its own. Your recorded data is kept.",
+        name),
+    confirmLabel = StudioText.t("Restart"),
+    onConfirm = onConfirm,
+    onDismiss = onDismiss,
+)
 
 @Composable
 private fun ConfirmDialog(
@@ -2049,8 +2056,20 @@ private fun deviceIcon(device: PairedDeviceRow): ImageVector = when {
     device.sourceKind == SourceKind.ftms.name -> Icons.AutoMirrored.Filled.DirectionsRun
     device.sourceKind == SourceKind.huami.name -> Icons.Filled.GraphicEq
     device.sourceKind == SourceKind.oura.name -> Icons.Filled.Circle
-    SourceCoordinator.isWhoop(device) -> Icons.Filled.Watch
+    device.sourceKind == SourceKind.healthConnectWatch.name -> Icons.Filled.Watch
+    // The band, not a watch: a WHOOP drawn as a watch read as a second watch in the list.
+    SourceCoordinator.isWhoop(device) -> Icons.Filled.Sensors
     else -> Icons.Filled.FavoriteBorder
+}
+
+/** The device's colour (iOS `deviceTint`): the strap green, a ring purple, a gym machine orange, a band amber, a chest
+ *  strap or watch rose. */
+private fun deviceTint(device: PairedDeviceRow): Color = when {
+    device.sourceKind == SourceKind.oura.name -> Palette.metricPurple
+    device.sourceKind == SourceKind.ftms.name -> Palette.effortColor
+    device.sourceKind == SourceKind.huami.name -> Palette.metricAmber
+    SourceCoordinator.isWhoop(device) -> Palette.chargeColor
+    else -> Palette.metricRose
 }
 
 /**
@@ -2115,6 +2134,19 @@ private fun deviceProfile(device: PairedDeviceRow): DeviceCapabilityProfile {
             footnote = StudioText.t("Beta. * is an on-device estimate. Skin temp is a trend versus your own baseline, " +
                 "and HRV needs you to be still. No Oura Readiness or SpO₂ " +
                 "percentage comes off the ring (import an Oura file for those)."),
+        )
+    }
+    // A watch read through Health Connect lists what it has delivered (iOS's `.liveAppleWatch` branch).
+    if (device.sourceKind == SourceKind.healthConnectWatch.name) {
+        val has = device.capabilities.split(",").map { it.trim() }.toSet()
+        val captures = listOf(Metric.hr to StudioText.t("Heart rate"), Metric.hrv to "HRV", Metric.sleep to StudioText.t("Sleep"),
+                              Metric.steps to StudioText.t("Steps"), Metric.spo2 to StudioText.t("Blood oxygen"),
+                              Metric.skinTemp to StudioText.t("Wrist temp")).filter { it.first.name in has }.joinToString(" · ") { it.second }
+        return DeviceCapabilityProfile(
+            displayModel = displayName(device),
+            captures = captures.ifEmpty { StudioText.t("Calibrating, no data yet") },
+            powers = StudioText.t("Powers Rest, Effort, Fitness Age and steps, plus Charge once recovery calibrates"),
+            footnote = StudioText.t("Only the readings this device has delivered are listed. Recovery needs about a week of nights to calibrate."),
         )
     }
     // Generic heart-rate strap: live HR + R-R only; drives the live console + Effort, nothing nightly.

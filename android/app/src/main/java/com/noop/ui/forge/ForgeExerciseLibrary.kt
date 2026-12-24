@@ -159,7 +159,8 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
     }
     if (musclePicker) catalog?.let { cat ->
         ForgeExerciseMusclePicker(cat, onClose = { musclePicker = false }, onOpen = { selected = it },
-            onPick = if (onPicked != null) ({ id: String -> choose(id) }) else null, picked = picked.toSet())
+            onPick = if (onPicked != null) ({ id: String -> choose(id) }) else null, picked = picked.toSet(),
+            favorites = favorites, onFavorite = ::toggleFavorite)
         return
     }
     if (importResult != null || importFailed) AlertDialog(onDismissRequest = { importResult = null; importFailed = false },
@@ -188,7 +189,7 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
             .apply(c?.exercises.orEmpty(), favorites, muscleLabels, equipmentLabels, c?.availableExerciseIds.orEmpty().toSet(), found)
     }
     val filtersActive = region != null || muscle != null || mode != null || equipment != null || favoritesOnly
-    val favoriteRows = remember(c, favorites) { c?.exercises.orEmpty().filter { it.id in favorites } }
+    val favoriteRows = remember(c, favorites) { c?.exercises.orEmpty().filter { it.id in favorites }.sortedBy { it.title.lowercase() } }
     val showFavorites = !favoritesOnly && favoriteRows.isNotEmpty() && query.isBlank() && !filtersActive
     val doneRows = remember(c, done) {
         val byId = c?.exercises.orEmpty().associateBy { it.id }
@@ -272,7 +273,7 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
                 itemsIndexed(favoriteRows, key = { _, row -> "fav-" + row.id }) { index, row ->
                     LibraryRow(row, libraryMetadata(row, muscleLabels, equipmentLabels), true, index, favoriteRows.size,
                         onOpen = { selected = row.id }, onPick = if (onPicked != null) ({ choose(row.id) }) else null,
-                        picked = row.id in picked)
+                        picked = row.id in picked, onFavorite = { toggleFavorite(row.id) })
                 }
             }
             // What this wearer has done before, with their own record instead of the catalogue's description.
@@ -283,7 +284,7 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
                                    ?: com.noop.core.StudioText.t("%lld sessions", record.sessions),
                         row.id in favorites, index, doneRows.size,
                         onOpen = { selected = row.id }, onPick = if (onPicked != null) ({ choose(row.id) }) else null,
-                        picked = row.id in picked)
+                        picked = row.id in picked, onFavorite = { toggleFavorite(row.id) })
                 }
             }
             section { LibrarySectionTitle(stringResource(R.string.forge_library_all_exercises), stringResource(R.string.forge_library_count, shown.size)) }
@@ -294,7 +295,7 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
             itemsIndexed(shown, key = { _, row -> row.id }) { index, row ->
                 LibraryRow(row, libraryMetadata(row, muscleLabels, equipmentLabels), row.id in favorites, index, shown.size,
                     onOpen = { selected = row.id }, onPick = if (onPicked != null) ({ choose(row.id) }) else null,
-                    picked = row.id in picked)
+                    picked = row.id in picked, onFavorite = { toggleFavorite(row.id) })
             }
             section { Spacer(Modifier.height(ForgeMetrics.space3)) }
             section { ForgeCard(Modifier.fillMaxWidth()) {
@@ -383,7 +384,7 @@ private val libraryRowTextInset = libraryRowPadding + libraryRowPicture + librar
 /** One exercise as `ExerciseLibraryRow` draws it, a segment of the grouped card it belongs to. */
 @Composable
 internal fun LibraryRow(row: CoreTrainingLibrary.Row, subtitle: String, favorite: Boolean, index: Int, count: Int,
-                        onOpen: () -> Unit, onPick: (() -> Unit)?, picked: Boolean = false) {
+                        onOpen: () -> Unit, onPick: (() -> Unit)?, picked: Boolean = false, onFavorite: () -> Unit) {
     val colors = Forge.colors
     Column(Modifier.fillMaxWidth().clip(groupedShape(index, count)).background(colors.surface)) {
         // The separator meets the title, so its inset follows the row's own leading geometry rather
@@ -401,8 +402,13 @@ internal fun LibraryRow(row: CoreTrainingLibrary.Row, subtitle: String, favorite
                 Text(row.title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
                 Text(subtitle, style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            if (favorite) Icon(Icons.Rounded.Star, stringResource(R.string.forge_library_favorites),
-                tint = ForgeTokens.Color.systemYellow.resolve(), modifier = Modifier.size(16.dp))
+            // Stars or unstars right in the list (iOS `ExerciseLibraryRow`), so the ones used often gather on top.
+            Box(Modifier.size(width = 36.dp, height = 44.dp)
+                    .clickable(role = Role.Button, onClick = onFavorite),
+                contentAlignment = Alignment.Center) {
+                Icon(if (favorite) Icons.Rounded.Star else Icons.Rounded.StarBorder, stringResource(if (favorite) R.string.forge_library_unfavorite else R.string.forge_library_favorite) + ", " + row.title,
+                     tint = if (favorite) ForgeTokens.Color.systemYellow.resolve() else colors.textTertiary, modifier = Modifier.size(20.dp))
+            }
             if (onPick != null) {
                 Row(Modifier.clip(CircleShape).background(colors.accent.copy(alpha = 0.14f)).clickable(role = Role.Button, onClick = onPick)
                         .padding(horizontal = 10.dp, vertical = 6.dp),

@@ -124,6 +124,8 @@ object BackupSettingsCodec {
         "training.restRules" to Kind.STRING,
         "training.ownedWeights" to Kind.STRING,
         "training.strengthAdjustments" to Kind.STRING,
+        // The exercises the wearer starred, one id per line.
+        "training.favoriteExerciseIds" to Kind.STRING,
         "studio.agelessAnswers" to Kind.STRING,
         "trainingLoad.ownWeeklyGoal" to Kind.STRING,
         // The weekdays the wearer has off (`FreeDaySleep.settingsKey` in the core).
@@ -211,7 +213,7 @@ object BackupSettingsBridge {
                                             "training.bodyCare", "fitness.fieldTests", "training.jointPainReports",
                                             "fitness.selfTests", "training.equipmentProfiles",
                                             "trainingLoad.ownWeeklyGoal", "studio.agelessAnswers",
-                                            "sleep.freeDays")
+                                            "sleep.freeDays", "training.favoriteExerciseIds")
     /** The activity-detection levels the core knows (`ActivityCandidates.Level`); anything else is not restored. */
     internal val ACTIVITY_LEVELS = setOf("more", "balanced", "onlyClear")
     /** Whether a food block whose every line is sure skips its preview; read by the food block screen. */

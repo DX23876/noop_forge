@@ -379,7 +379,7 @@ range nor correlation with an export establishes calibrated SpO₂. Use the
 
 WHOOP 5/MG emits an **88-byte type-47 record with version byte 26**. Use the
 [canonical R26 optical-window layout](PROTOCOL_SENSORS.md#r26-compact-optical-window)
-for decoding: a u32 base at frame 23 followed by 24 signed adjacent deltas at
+for decoding: an i32 base at frame 23 followed by 24 signed adjacent deltas at
 frame 27 reconstructs **25 samples**, subject to delta clipping. These are not
 24 independent absolute samples, and the record alone does not establish 24 Hz.
 

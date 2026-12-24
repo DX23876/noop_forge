@@ -38,6 +38,7 @@ fun ForgeRoot(viewModel: AppViewModel) {
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     androidx.compose.runtime.LaunchedEffect(coreRevision) { viewModel.loadWorkouts() }
     // The tabs' kept figures belong to the strap they were read for: another strap starts from nothing, as a cold start.
+    com.noop.ui.KeepScreenOnWhileSyncing(viewModel)
     val strap by viewModel.activeStrapIdFlow.collectAsState()
     remember(strap) { ForgeTabCache.belongTo(strap) }
     // Settings and pairing open over the tabs in the same window (`ForgeOverlayHost`).

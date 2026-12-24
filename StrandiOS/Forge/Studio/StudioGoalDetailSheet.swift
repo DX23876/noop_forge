@@ -37,7 +37,8 @@ struct StudioGoalDetailSheet: View {
             Form { fields.listRowBackground(ForgeColor.card) }
                 .scrollContentBackground(.hidden)
                 .background(ForgeColor.canvas.ignoresSafeArea())
-                .navigationTitle(StudioGoalText.title(goal))
+                // A race's own title carries its distance, which the first row shows and the bar would cut off.
+                .navigationTitle(goal.kind == .race ? String(localized: "Race") : StudioGoalText.title(goal))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Cancel")) { dismiss() } }

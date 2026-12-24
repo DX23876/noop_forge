@@ -29,7 +29,6 @@ import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Sync
 import android.widget.Toast
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -182,13 +181,13 @@ fun HealthScreen(
         if (today == null && !hasLiveHr) {
             // Even with no history yet, a freshly-connected strap can be told to sync now (#364) — the
             // manual "Sync now" + honest status sits above the empty state so it's always reachable.
-            item { SyncStatusSection(vm = vm, onSyncNow = { vm.syncNow() }) }
+            item { SyncStatusSection(vm) }
             item { Spacer(Modifier.height(Metrics.selectorTopUp)) }
             item { HealthEmptyState() }
         } else {
             // Manual "Sync now" + honest sync status (#364) — the first section so the strap-history
             // control is reachable above the live hero. Mirrors HealthView.swift's top Sync section.
-            item { SyncStatusSection(vm = vm, onSyncNow = { vm.syncNow() }) }
+            item { SyncStatusSection(vm) }
             item { Spacer(Modifier.height(Metrics.selectorTopUp)) }
             // ScreenScaffold applies a 20dp arrangement gap between its direct children;
             // a small top-up reaches the section gap (28dp) used between macOS sections.
@@ -264,123 +263,6 @@ fun HealthScreen(
             )
         }
     }
-}
-
-// MARK: - Sync status + "Sync now" (#364)
-//
-// Manual "Sync now" control + honest sync status, mirroring HealthView.swift's SyncStatusSection (which
-// itself mirrors this screen's Android Sync-now button). Reads only LiveState (connection + backfill +
-// last-sync), so the ~1Hz HR hero doesn't drag it through re-renders. The button reaches the BLE engine's
-// gated entry point (vm.syncNow → WhoopBleClient.syncNow) — a no-op when no strap is connected or a sync
-// is already running, so it's safe regardless of state. The status line explains itself when no strap is
-// connected; while a sync runs it shows the shared in-progress note + live chunk count; otherwise it
-// shows when history last synced.
-
-@Composable
-private fun SyncStatusSection(vm: AppViewModel, onSyncNow: () -> Unit) {
-    // PERF (#scroll-jank): collect the BLE live state HERE, inside the leaf, instead of receiving it
-    // from the screen body. The live object identity changes ~1Hz with each HR tick; reading it at body
-    // scope recomposed the whole Health screen. Scoping the collection to this section confines that
-    // ~1Hz churn to the (cheap) sync card alone. The fields read below are slow-changing; only this
-    // leaf re-runs per tick. Appearance + behaviour identical.
-    val live by vm.live.collectAsStateWithLifecycle()
-    // The strap link is usable for a manual offload kick (matches WhoopBleClient.syncNow's own gate).
-    // historyReady, not `bonded`: on a 5/MG the live-HR path sets `bonded` for a strap that has never
-    // completed a handshake, so this button enabled itself and beginBackfill then declined it silently.
-    val canSync = live.connected && live.bonded && live.historyReady && !live.backfilling
-    Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-        SectionHeader(
-            stringResource(R.string.forge_hl_sync),
-            overline = stringResource(R.string.forge_hl_strap_history),
-            trailing = stringResource(
-                if (live.connected) {
-                    if (live.bonded) R.string.forge_strap_connected else R.string.cx_pairing
-                } else {
-                    R.string.forge_first_offline
-                },
-            ),
-        )
-
-        NoopCard(tint = Palette.chargeColor) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                // Status line: an in-progress note while syncing (with the live chunk count), an honest
-                // "not connected" pill, a last-synced read-out, else a "ready to sync"/"pairing" pill.
-                when {
-                    live.backfilling -> SyncingHistoryNote(chunks = live.syncChunksThisSession)
-                    !live.connected -> StatePill(
-                        title = uiString(R.string.l10n_health_screen_no_strap_connected_fb37b99e),
-                        tone = StrandTone.Neutral,
-                        showsDot = false,
-                    )
-                    live.lastSyncAt != null -> Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
-                    ) {
-                        StatePill(title = uiString(R.string.l10n_health_screen_history_synced_8339779d), tone = StrandTone.Positive)
-                        Text(
-                            relativeAgoShown(live.lastSyncAt!!),
-                            style = NoopType.footnote,
-                            color = Palette.textSecondary,
-                        )
-                    }
-                    else -> StatePill(
-                        // Same condition as the button below it. Keyed on `bonded` this said "Ready to
-                        // sync", not pulsing, directly above a DISABLED Sync now — on exactly the strap
-                        // that cannot sync. Before the button was gated the two agreed (both wrong);
-                        // gating one without the other is what made them contradict.
-                        title = if (live.historyReady) uiString(R.string.cx_ready_to_sync) else uiString(R.string.cx_pairing),
-                        tone = StrandTone.Accent,
-                        showsDot = true,
-                        pulsing = !live.historyReady,
-                    )
-                }
-
-                // "Sync now" — routed through the unified NoopButton (Secondary, full-width) so the label
-                // sits centred at the standard control height like every other primary control, matching
-                // HealthView.swift's `NoopButton(..., kind: .secondary, fullWidth: true)`. Disabled unless
-                // connected+bonded and not already syncing; the gated BLE entry point is a safe no-op
-                // otherwise. (Total pending records are unknowable from the protocol, so no progress %.)
-                // Read out here, not inside the semantics lambda: that lambda is not a composable and
-                // cannot reach the resources.
-                val syncDescription = stringResource(when {
-                    canSync -> R.string.health_sync_now_a11y
-                    live.backfilling -> R.string.health_sync_now_busy_a11y
-                    else -> R.string.health_sync_now_nostrap_a11y
-                })
-                NoopButton(
-                    text = if (live.backfilling) uiString(R.string.cx_syncing) else uiString(R.string.cx_sync_now),
-                    leadingIcon = Icons.Filled.Sync,
-                    kind = NoopButtonKind.Secondary,
-                    fullWidth = true,
-                    enabled = canSync,
-                    modifier = Modifier.semantics { contentDescription = syncDescription },
-                    onClick = onSyncNow,
-                )
-
-                Text(
-                    syncHelperText(live),
-                    style = NoopType.footnote,
-                    color = Palette.textTertiary,
-                )
-            }
-        }
-    }
-}
-
-/** The helper line below the Sync-now button: explains the current state (syncing / offline / pairing /
- *  ready), copy-matched to HealthView.swift's SyncStatusSection.helperText. */
-private fun syncHelperText(live: LiveState): String = when {
-    live.backfilling -> "Pulling your strap's stored history. This drains oldest-first; a deep backlog " +
-        "now continues automatically across passes instead of waiting between syncs."
-    !live.connected -> "Connect your strap to sync its stored history. Until then, only imported data " +
-        "shows here."
-    // historyReady, not `bonded`. This branch already said the right thing and simply never fired on the
-    // strap that needed it: `bonded` is set by the live-HR path, so a 5/MG that never completed a
-    // handshake fell through to the "syncs right away" line, directly under a Sync-now button that had
-    // just been disabled. Same condition as the button and the card title, so all three agree.
-    !live.historyReady ->
-        "Finishing the pairing handshake. Sync now becomes available once the strap is paired."
-    else -> "Syncs your strap's stored history right away, instead of waiting for the next automatic sync."
 }
 
 // MARK: - Records & sources (Swift parity) — discoverable deep-links into the on-device records

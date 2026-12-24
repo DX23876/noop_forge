@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-24 (theme engine round on `feature/aura-theme`; the strap and trends round is on `origin/main` as 0377b8258; the navigation round is on `feature/forge-next`, not pushed)
+Last updated: 2026-12-24 (theme engine round on `feature/aura-theme`, with `origin/main` merged in, not pushed; `origin/main` is at a43a820d9 with the navigation round and the tester reports)
 
 ## Theme engine round (2026-12-23/24, branch `feature/aura-theme`, based on `feature/forge-next`, not pushed)
 
@@ -26,14 +26,35 @@ Last updated: 2026-12-24 (theme engine round on `feature/aura-theme`; the strap 
   themed fonts on Food and Journal, tab bar fade on pushed pages. The editor preview draws a real app page (Today,
   Sleep, Training) from the app's own components, with card style presets and a colour reset on both phones.
   Built: iPhone, Mac, Android unit tests; iPhone pages and editor looked at in the simulator (English). Not looked
-  at: the Android editor preview. The branch is behind `origin/main` (i18n gate passes against the merge base).
+  at: the Android editor preview. `origin/main` (a43a820d9) is merged into the branch since 2026-12-24.
 - Scroll stutter (2026-12-24, reported by the owner on the iPhone, Release build of `feature/iphone-theme-trial`): reading
   the code found new per-frame drawing almost only in Lumen (masked page glow, drawn twice on Training, Sleep and Health;
   shadowed tile icons; loops running out of sight). Those are lighter now; Training, Sleep and Health look identical in the
-  simulator. NOT measured on a phone, so the cause is not proven. The living score rings (60 frames a second, older than
-  the themes, all themes) are unchanged and the next suspect.
+  simulator. NOT measured on a phone, so the cause is not proven. Second package: the living score rings
+  (60 frames a second, all themes) hold while Today scrolls (iOS 18 or later, Android), Today is no longer evaluated as a
+  whole when the rings leave the screen (iOS) or on every scrolled pixel (Android). To be tried on the owner's iPhone.
 - Open: simulator re-check of the latest iPhone fixes, widget check on a device, the Android theme pictures against the
   iPhone once more, `Tools/local-tests.sh`. Photo notes: git-ignored `backlog/research/lumen-round3-2026-12-23.md`.
+
+## Tester reports of 2026-12-24 (branch `feature/forge-polish-1223`)
+
+- Heart rate zones: `hr_zones13_min`, `hr_zones45_min` and `hr_zones_all_min` came only from a WHOOP export. Days it does not
+  cover now take the minutes NOOP counts itself (`HeartZoneMinutes`, core, both phones).
+- A second Apple Watch in Devices: an older build wrote the old `apple-watch` row back after the id migration had run. The row
+  is folded away at every start (`foldOldWatchRow`), and Health's row names the wearable it really read.
+- Devices and Strap pages follow one order on both phones. "Restart strap" is a row on the Strap page of both (connected
+  5.0/MG only; a 4.0 cannot be restarted from the app). Android has the sync line, "Sync now" and "Keep screen on".
+- Favourite exercises: a star in the library and the picker, favourites first, in the backup
+  (`training.favoriteExerciseIds`).
+- Pull requests #171 and #172 by @andynilson are merged. #171 (signed optical base) was checked on stored windows of a WHOOP MG:
+  242 of 242 pairs across zero only fit when read signed. Rows stored before keep the unsigned value; its author plans a
+  separate change for them.
+- Issue 165, second report: a 4.0's live frame counted as the extended battery probe's reply every 256 seconds. Both phones now
+  want a COMMAND_RESPONSE and a probe in flight. Open there: the strap answered 11:00 to an alarm set for 07:00, probably the
+  alarm set before; needs the strap log.
+- Android's Strap page says for a 5.0/MG that renaming is not supported; the iPhone shows nothing there yet.
+- Not compared yet: Strap Actions and the Test Centre. Not checked on a real strap. The full `Tools/local-tests.sh` has not run on
+  this round.
 
 ## Navigation round (2026-12-23, branch `feature/forge-next`, not pushed)
 
@@ -47,6 +68,15 @@ Last updated: 2026-12-24 (theme engine round on `feature/aura-theme`; the strap 
   by the search. With a followed plan they show it or its race (until a month after its day, `StudioController.shownRace`);
   without one they say what they are for and open the chooser or the builder with a race. No jump button on Today or Health
   (owner's decision).
+- The year letter is a page (`YearLetterPage`, shared core): key figures, a bar per month for sleep, Charge and training, the
+  biggest change, the goals; the inbox shows one line. `YearReview` keeps the months' figures; the sentences are the coach's.
+- Pull requests 166 to 170 (@magnetarQ) and the re-submitted head of 155 are merged here, not pushed. 153 stays open: it moves
+  two settings pages on Android only and conflicts. @Partixel was asked (2026-12-23) to wait for 13.2 and then build both
+  pages for iPhone and Android, with shared logic in the core; do not build them here.
+- All 17 open issues were answered on GitHub on 2026-12-23, none closed. Left open on purpose: 127 (an H10 off the strap cannot
+  be recognised), 141 and 142 (HRV changes that need reference nights), the rest of 119, 140 and 87.
+- Issue 119: an Android tab opened again within ten seconds waits before it reads unchanged figures again
+  (`ForgeTabCache.waitBeforeReading`).
 - Android's backup copy could hold remains of records set aside from before pairing; pages built in reused memory are now
   cleared (defc99cfc). Core Linux is red on 0377b8258 for this and stays so until the next push.
 

@@ -1338,6 +1338,13 @@ class WhoopBleClient(
             connected && bonded && !backfilling
 
         /**
+         * Whether the strap counts as connected for a pull to refresh. Unlike [canRequestSync] this stays true
+         * while an offload runs: the strap is then already doing what the pull asks for, and `syncNow` leaves
+         * the running session alone. Reading a busy strap as absent told wearers that no source was connected.
+         */
+        fun answersPull(connected: Boolean, bonded: Boolean): Boolean = connected && bonded
+
+        /**
          * The mirror gate for stopping one: an abort is only meaningful while an offload is actually
          * running. Pure for the same reason as [canRequestSync] — the menu's visibility and the
          * client's own guard must not drift apart, and neither needs a live GATT stack to test.
@@ -1671,6 +1678,15 @@ class WhoopBleClient(
 
         /** #592: persisted previous extended-battery payload hex, so a new capture can diff against it. */
         private const val KEY_592_PREV_PAYLOAD = "noop.592.prevPayload"
+
+        /**
+         * Whether [frame] answers the #592 probe: a COMMAND_RESPONSE (type 0x24, two bytes before the command)
+         * to opcode 98. The command byte alone is not enough: on a WHOOP 4.0 the same byte of a REALTIME_DATA
+         * frame is the low byte of its timestamp, which is 98 once every 256 seconds (issue 165).
+         */
+        internal fun isExtendedBatteryReply(frame: ByteArray, cmdOff: Int): Boolean =
+            cmdOff >= 2 && frame.size > cmdOff && (frame[cmdOff - 2].toInt() and 0xFF) == 0x24 &&
+                (frame[cmdOff].toInt() and 0xFF) == CommandNumber.GET_EXTENDED_BATTERY_INFO.rawValue
 
         /**
          * #592: format a GET_EXTENDED_BATTERY_INFO COMMAND_RESPONSE into a clean, readable, copyable report
@@ -8880,7 +8896,9 @@ class WhoopBleClient(
                     // prefix cap — the tail fields are the evidence) so a normal strap-log export settles
                     // the disputed number: a battery-shaped payload (mV etc.) confirms 98 on this firmware;
                     // a short generic stub keeps it ambiguous (see the probe note on the enum case).
-                    if (frame.size > cmdOff && (frame[cmdOff].toInt() and 0xFF) == CommandNumber.GET_EXTENDED_BATTERY_INFO.rawValue) {
+                    // Only a real reply, and only while a probe waits for one, like #690 below (issue 165).
+                    if (isExtendedBatteryReply(frame, cmdOff) &&
+                        _extendedBatteryProbe.value == WAITING_EXTENDED_BATTERY_PROBE) {
                         // Format the #592 result (pure + testable), then BOTH log it (so it rides the strap-log
                         // bundle) AND publish it to the StateFlow the Devices dialog shows + copies — so a
                         // capture doesn't require a full log export. Diffs against the persisted previous
@@ -8896,8 +8914,7 @@ class WhoopBleClient(
                     // #690 opcode probe: dump the raw GET_BODY_LOCATION_AND_STATUS(84) response in FULL,
                     // decode the 4-byte revision/location/confidence/status record, log it (rides the
                     // strap-log bundle) AND publish to the StateFlow the Devices dialog shows + copies.
-                    // Gated on a probe being IN-FLIGHT (the waiting sentinel) — stricter than the #592
-                    // probe on purpose: 0x54 could coincidentally be a data/event frame's cmd-offset byte,
+                    // Gated on a probe being IN-FLIGHT (the waiting sentinel), like the #592 probe: 0x54 could coincidentally be a data/event frame's cmd-offset byte,
                     // and this is a strictly user-triggered diagnostic, so a stray match must never pop the
                     // result dialog. (A reply arriving after the 8s timeout is dropped — acceptable.)
                     if (frame.size > cmdOff && (frame[cmdOff].toInt() and 0xFF) == CommandNumber.GET_BODY_LOCATION_AND_STATUS.rawValue &&

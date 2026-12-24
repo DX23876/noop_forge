@@ -5500,6 +5500,7 @@
     <string name="forge_refresh_up_to_date">Alles aktuell.</string>
     <string name="forge_refresh_no_source">Keine Quelle verbunden.</string>
     <string name="forge_refresh_strap">Strap wird abgeglichen …</string>
+    <string name="forge_refresh_strap_not_ready">Dein Strap ist noch nicht verbunden. Sobald er es ist, wird er abgeglichen.</string>
     <string name="forge_refresh_fetching">Wird geholt …</string>
     <string name="forge_refresh_refreshed">Aktualisiert.</string>
     <string name="forge_refresh_brought">Neu geholt: %1$d.</string>

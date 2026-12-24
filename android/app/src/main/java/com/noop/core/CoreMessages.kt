@@ -29,7 +29,50 @@ object CoreMessages {
         val question: String? = null, val answer: Boolean? = null, val yes: String = "", val no: String = "",
         /** The letter's kind (`AppMessageKind` raw value), for "Doesn't fit". */
         val kind: String = "",
+        /** The year letter's page, drawn in place of the paragraphs; null for every other letter. */
+        val year: YearPage? = null,
     )
+
+    /** The year letter as its page lays it out (Swift `YearLetterPage`): every word and figure is the core's. */
+    data class YearPage(
+        val year: String, val heading: String, val tiles: List<YearTile>, val sections: List<YearSection>,
+        val change: YearChange?, val goals: List<YearFact>, val basis: String,
+    )
+    data class YearTile(val label: String, val value: String)
+    data class YearFact(val label: String, val value: String, val detail: String?)
+    /** One month: its letter and its height as a share of the scale, null for a gap. */
+    data class YearBar(val label: String, val share: Float?, val highest: Boolean)
+    /** [axis] holds the scale's marks from the top to nought, [spoken] the months in words. */
+    data class YearChart(val caption: String, val bars: List<YearBar>, val axis: List<String>, val spoken: String)
+    data class YearSection(val id: String, val title: String, val chart: YearChart?, val facts: List<YearFact>)
+    data class YearChange(val title: String, val measure: String, val fromMonth: String, val from: String,
+                          val toMonth: String, val to: String, val unit: String)
+
+    private fun JSONObject.objects(key: String): List<JSONObject> =
+        optJSONArray(key)?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) } } ?: emptyList()
+
+    private fun yearPage(o: JSONObject): YearPage {
+        fun facts(from: JSONObject, key: String) = from.objects(key).map {
+            YearFact(it.optString("label"), it.optString("value"), if (it.isNull("detail")) null else it.optString("detail"))
+        }
+        return YearPage(
+            o.optString("year"), o.optString("heading"),
+            o.objects("tiles").map { YearTile(it.optString("label"), it.optString("value")) },
+            o.objects("sections").map { s ->
+                YearSection(s.optString("id"), s.optString("title"), s.optJSONObject("chart")?.let { c ->
+                    YearChart(c.optString("caption"), c.objects("bars").map { b ->
+                        YearBar(b.optString("label"), if (b.isNull("share")) null else b.optDouble("share").toFloat(),
+                                b.optBoolean("highest"))
+                    }, c.optJSONArray("axis").jsonStrings(), c.optString("spoken"))
+                }, facts(s, "facts"))
+            },
+            o.optJSONObject("change")?.let {
+                YearChange(it.optString("title"), it.optString("measure"), it.optString("fromMonth"), it.optString("from"),
+                           it.optString("toMonth"), it.optString("to"), it.optString("unit"))
+            },
+            facts(o, "goals"), o.optString("basis"),
+        )
+    }
     data class Figure(val label: String, val valueText: String, val share: Float, val beforeShare: Float?, val changeText: String?)
 
     /** What adding a message answers: the new list, its id and words, and the budget kind for `notify.decide`. */
@@ -107,6 +150,7 @@ object CoreMessages {
             o.optString("signature"),
             question = opt("question"), answer = if (o.has("answer") && !o.isNull("answer")) o.optBoolean("answer") else null,
             yes = o.optString("yes"), no = o.optString("no"), kind = o.optString("kind"),
+            year = o.optJSONObject("year")?.let { yearPage(it) },
         ).takeIf { opt("title") != null }
     }
 

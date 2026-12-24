@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
@@ -178,7 +179,7 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
 
     /** How many unread — drives the bell badge. */
     val unreadCount: Int
-        // Until the messages are read, the count they had last: the bell asks as the app opens and then once a minute.
+        // Until the messages are read, the count they had last: the bell asks as the app opens.
         get() = items.count { !it.read } +
             if (messagesRevision == 0) prefs.getInt(KEY_MESSAGES_UNREAD, 0) else messages.count { !it.read }
 
@@ -277,13 +278,19 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
         refreshMessages()
     }
 
+    /** Replaces the messages on the page in one step: this runs beside the main thread, and a screen drawn between
+     *  the clearing and the filling would take the bell away for a moment. */
+    internal fun show(rows: List<com.noop.core.CoreMessages.Row>) = Snapshot.withMutableSnapshot {
+        messages.clear()
+        messages.addAll(rows)
+        messagesRevision++
+    }
+
     /** Re-reads the visible messages (expired ones leave). */
     @Synchronized
     fun refreshMessages() {
         val listed = com.noop.core.CoreMessages.list(messageInbox()) ?: return
-        messages.clear()
-        messages.addAll(listed.rows)
-        messagesRevision++
+        show(listed.rows)
         messagesRead = true
         prefs.edit().putInt(KEY_MESSAGES_UNREAD, listed.rows.count { !it.read }).apply()
     }

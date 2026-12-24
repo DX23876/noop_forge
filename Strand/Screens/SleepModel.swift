@@ -255,9 +255,12 @@ struct SleepModel: Sendable {
         return f
     }()
 
+    /// UTC, the zone `dayKeyParser` reads the key in: midnight UTC is still the day before in every zone west
+    /// of it.
     private static let shortDayFormatter: DateFormatter = {
         let f = DateFormatter()
         f.locale = AppLanguage.activeLocale
+        f.timeZone = TimeZone(identifier: "UTC")
         f.setLocalizedDateFormatFromTemplate("dMMM")
         return f
     }()

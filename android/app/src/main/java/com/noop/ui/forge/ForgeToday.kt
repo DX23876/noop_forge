@@ -61,6 +61,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -197,12 +198,10 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     var liveSession by remember { mutableStateOf(false) }
     var arranging by remember { mutableStateOf<String?>(null) }
     var updatesOpen by remember { mutableStateOf(false) }
-    // The bell's count, read again whenever the inbox closes and once a minute (`UpdateStore` is not observable).
-    val unreadUpdates by produceState(0, updatesOpen) {
-        while (true) {
-            value = com.noop.ui.UpdateStore.from(context).unreadCount
-            kotlinx.coroutines.delay(60_000)
-        }
+    // The bell's count follows the inbox as it changes; Today is drawn again only when the number moves.
+    val unreadUpdates by remember {
+        val inbox = com.noop.ui.UpdateStore.from(context)
+        derivedStateOf { inbox.unreadCount }
     }
     var dayPicker by remember { mutableStateOf(false) }
     var editingWidgets by remember { mutableStateOf(false) }
@@ -260,7 +259,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             "updates" -> updatesOpen = true
             "status" -> settingStatus = true
             "add" -> logOpen = true
-            "devices" -> devicesOpen = true
+            // The devices themselves, as iOS's `router.openDevices()`; the strap's own page is one of them.
+            "devices" -> helpSettingsSub = ForgeSettingsSub.Devices
             "momentum" -> more.push(MoreRoute.Dest(MoreDest.Momentum))
             "goals" -> more.push(MoreRoute.Dest(MoreDest.Goals))
             "sleep" -> selectTab(ForgeTab.Sleep)
@@ -383,14 +383,17 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 androidx.compose.foundation.layout.Box(Modifier.windowInsetsPadding(WindowInsets.systemBars)) {
                     Column {
                         PageTitle(null, onBack = { updatesOpen = false })
-                        com.noop.ui.UpdatesInboxScreen(store = com.noop.ui.UpdateStore.from(context), onClose = { updatesOpen = false },
-                                                       onDeepLink = { key ->
-                                                           updatesOpen = false
-                                                           // A coach message opens the coach on the chat it set up;
-                                                           // the other message keys ("devices", "backupSync") are help targets.
-                                                           if (key == "coach") openCoachFromInbox?.invoke(null)
-                                                           else ForgeHelpRequest.target = key
-                                                       }, onRestore = {})
+                        // In the Forge colours, as the iPhone's inbox: its links and button were the classic green.
+                        ForgeHostedClassic {
+                            com.noop.ui.UpdatesInboxScreen(store = com.noop.ui.UpdateStore.from(context), onClose = { updatesOpen = false },
+                                                           onDeepLink = { key ->
+                                                               updatesOpen = false
+                                                               // A coach message opens the coach on the chat it set up;
+                                                               // the other message keys ("devices", "backupSync") are help targets.
+                                                               if (key == "coach") openCoachFromInbox?.invoke(null)
+                                                               else ForgeHelpRequest.target = key
+                                                           }, onRestore = {})
+                        }
                     }
                 }
             }

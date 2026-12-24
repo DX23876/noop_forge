@@ -2843,7 +2843,10 @@ extension WhoopStore {
     }
 }
 
-/// The one-time move of the Apple Watch registry row from "apple-health" to "apple-watch".
+/// The move of the Apple Watch registry row from "apple-health" to "apple-watch": once as a migration, and again
+/// whenever the registry is loaded (`DeviceRegistryStore.foldOldWatchRow`). A build from before the move that ran
+/// once more on the same store wrote the old row back, and the migration never runs twice, so the wearer saw two
+/// Apple Watches from then on.
 public enum AppleWatchDeviceIdMigration {
     public static let oldId = "apple-health"
     public static let newId = HealthPlatformDevice.appleWatch
@@ -2855,8 +2858,15 @@ public enum AppleWatchDeviceIdMigration {
         guard isWatch else { return }
         let taken = try Bool.fetchOne(db, sql: "SELECT 1 FROM pairedDevice WHERE id = ?", arguments: [newId]) ?? false
         if taken {
-            // A store that somehow holds both keeps the newer row and drops the old registry entry only.
+            // A store that holds both keeps the newer row and drops the old registry entry only. When the old one
+            // was the device in use, the new one takes that over, so the registry never loses its active device.
+            let wasActive = try Bool.fetchOne(db, sql: """
+                SELECT 1 FROM pairedDevice WHERE id = ? AND status = 'active'
+                """, arguments: [oldId]) ?? false
             try db.execute(sql: "DELETE FROM pairedDevice WHERE id = ?", arguments: [oldId])
+            if wasActive {
+                try db.execute(sql: "UPDATE pairedDevice SET status = 'active' WHERE id = ?", arguments: [newId])
+            }
         } else {
             try db.execute(sql: "UPDATE pairedDevice SET id = ? WHERE id = ?", arguments: [newId, oldId])
         }
