@@ -84,7 +84,11 @@ public enum CoreTrainingSession {
             let canonical = fusion.sessions.first { $0.id == detail.id }
             return Selection(canonicalId: canonical?.id, row: detail.canonicalRow, detailed: detail, kind: "strength", templates: history.templates, history: history)
         }
-        guard let session = fusion.sessions.first(where: { $0.id == id }) else { return nil }
+        // "start:<unix>" names a recording just saved here, whose session id only the fusion knows.
+        let startTs = id.hasPrefix("start:") ? Int(id.dropFirst("start:".count)) : nil
+        guard let session = fusion.sessions.first(where: { $0.id == id })
+                ?? startTs.flatMap({ start in fusion.sessions.filter { ($0.row.startTs...max($0.row.startTs, $0.row.endTs)).contains(start) }
+                    .min { abs($0.row.startTs - start) < abs($1.row.startTs - start) } }) else { return nil }
         return Selection(canonicalId: session.id, row: session.row, detailed: nil, kind: session.kind.rawValue, templates: history.templates, history: history)
     }
 

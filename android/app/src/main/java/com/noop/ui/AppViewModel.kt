@@ -1723,6 +1723,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun toggleWorkoutPause() = workoutsController.toggleWorkoutPause()
     fun discardWorkout() = workoutsController.discardWorkout()
     fun endWorkout() = workoutsController.endWorkout()
+    val finishedWorkout: StateFlow<Long?> get() = workoutsController.finishedWorkout
+    fun finishedWorkoutShown() = workoutsController.finishedWorkoutShown()
 
     // Workouts screen and detail sheet.
     val workouts: StateFlow<List<WorkoutRow>> get() = workoutsController.workouts

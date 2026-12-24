@@ -24,6 +24,9 @@ object CoreTrainingSession {
                       /** The one sentence a session that has just ended closes on, null for an older one. */
                       val takeaway: String? = null)
 
+    /** The id of a recording that has just been saved: the core finds the session that holds it by its start. */
+    fun startingAt(startTs: Long): String = "start:$startTs"
+
     fun read(id: String, maxHR: Double, zoneBpmEdges: List<Double>?, dismissed: List<String>): Output? {
         val args = arguments(id, dismissed).put("maxHR", maxHR)
         zoneBpmEdges?.takeIf { it.size == 6 }?.let { args.put("zoneBpmEdges", JSONArray(it)) }

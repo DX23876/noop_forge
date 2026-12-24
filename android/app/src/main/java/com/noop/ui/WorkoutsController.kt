@@ -80,6 +80,10 @@ internal class WorkoutsController(
     val activeWorkout: StateFlow<ActiveWorkout?> = _activeWorkout.asStateFlow()
     private val _lastWorkout = MutableStateFlow<WorkoutRow?>(null)
     val lastWorkout: StateFlow<WorkoutRow?> = _lastWorkout.asStateFlow()
+    private val _finishedWorkout = MutableStateFlow<Long?>(null)
+    /** The start of the recording just saved, whose summary opens once; null after it was shown. */
+    val finishedWorkout: StateFlow<Long?> = _finishedWorkout.asStateFlow()
+    fun finishedWorkoutShown() { _finishedWorkout.value = null }
 
     /** One-shot: the Today "workout in progress" indicator card raises this (via [openActiveWorkout]) so the
      *  Live screen presents the in-exercise overlay for an ALREADY-RUNNING workout. The overlay normally only
@@ -694,6 +698,9 @@ internal class WorkoutsController(
             // of only after the next strap offload sync. IGNORE-on-conflict makes a later sync of the
             // same seconds a no-op.
             runCatching { if (samples.isNotEmpty()) repository.insertHr(samples) }
+            // The summary, as the iPhone opens it after every recording: once the row, its route and its heart rate
+            // are stored, since the page reads all three back. Not over a workout started in the meantime.
+            if (saved && _activeWorkout.value == null) _finishedWorkout.value = row.startTs
             // intervals.icu: the core uploads it now when uploads are on and automatic; otherwise nothing happens.
             if (saved) IntervalsICUAutoScheduler.afterWorkoutSaved(appContext)
             // The Workouts screen collects this list even while the live capture sheet is open. Refresh
