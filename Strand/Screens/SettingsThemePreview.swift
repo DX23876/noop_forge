@@ -136,7 +136,9 @@ struct ThemePreviewPage: View {
         ZStack(alignment: .top) {
             ForgeColor.canvas
             if theme.theme.drawsAtmosphere { ForgeEmberAtmosphere() }
-            if let glow = theme.theme.pageGlow { ForgePageGlow(glow: glow, tab: kind.tab) }
+            if let glow = theme.theme.pageGlow {
+                ForgePageGlow(glow: glow, tab: kind.tab, onFlatCanvas: !theme.theme.drawsAtmosphere)
+            }
         }
     }
 

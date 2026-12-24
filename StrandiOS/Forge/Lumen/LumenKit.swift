@@ -299,7 +299,9 @@ extension EnvironmentValues {
 
 // MARK: - Shared pieces
 
-/// A capsule icon with a vertical gradient, a gloss and a soft coloured shadow.
+/// A capsule icon with a vertical gradient, a gloss and a soft coloured shadow. The shadow belongs to the plain capsule,
+/// not to the finished icon: a page holds many of these, and a beating glyph inside a shadowed group redraws the shadow
+/// on every frame.
 struct LumenGlossTile: View {
     let symbol: String
     let tint: LumenPalette.Tint
@@ -308,13 +310,19 @@ struct LumenGlossTile: View {
     var dimmed = false
 
     var body: some View {
+        // A dimmed icon is grey: the filter is attached only then, as it draws the whole icon a second time.
+        if dimmed { icon.saturation(0).opacity(0.5) } else { icon }
+    }
+
+    private var icon: some View {
         Capsule()
             .fill(LinearGradient(colors: [tint.top, tint.bottom], startPoint: .top, endPoint: .bottom))
+            .shadow(color: tint.bottom.opacity(dimmed ? 0 : 0.45), radius: 7, y: 3)
             .overlay {
                 Capsule().fill(LinearGradient(colors: [LumenPalette.white.opacity(0.28), LumenPalette.white.opacity(0)],
                                               startPoint: .top, endPoint: .center))
                     .padding(1.5)
-                Capsule().strokeBorder(LumenPalette.white.opacity(0.25), lineWidth: 0.75).blendMode(.plusLighter)
+                Capsule().strokeBorder(LumenPalette.white.opacity(0.3), lineWidth: 0.75)
             }
             .overlay {
                 LumenBeat(bpm: dimmed ? nil : beat) {
@@ -324,9 +332,6 @@ struct LumenGlossTile: View {
                 }
             }
             .frame(width: side * 1.18, height: side)
-            .saturation(dimmed ? 0 : 1)
-            .opacity(dimmed ? 0.5 : 1)
-            .shadow(color: tint.bottom.opacity(dimmed ? 0 : 0.45), radius: 7, y: 3)
     }
 }
 
@@ -362,26 +367,36 @@ struct LumenBeat<Content: View>: View {
     }
 }
 
-/// A dot with a halo that grows and fades, for a live reading.
+/// A dot with a halo that grows and fades, for a live reading. The halo is there only while it can be seen: a started
+/// `repeatForever` stops when its view leaves, not when a flag turns.
 struct LumenLiveDot: View {
     let color: Color
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject private var motion = NoopMotionState.shared
-    @State private var breathing = false
+    @State private var onScreen = true
 
     var body: some View {
         ZStack {
-            Circle().fill(color.opacity(0.28)).frame(width: 14, height: 14)
-                .scaleEffect(breathing ? 1 : 0.5)
-                .opacity(breathing || motion.poseStill(reduceMotion) ? 0 : 1)
+            if onScreen, !motion.poseStill(reduceMotion) { Halo(color: color) }
             Circle().fill(color).frame(width: 7, height: 7)
         }
         .frame(width: 16, height: 16)
-        .onAppear {
-            guard !motion.poseStill(reduceMotion) else { return }
-            withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) { breathing = true }
-        }
+        .forgeTracksOnScreen($onScreen)
         .accessibilityHidden(true)
+    }
+
+    private struct Halo: View {
+        let color: Color
+        @State private var breathing = false
+
+        var body: some View {
+            Circle().fill(color.opacity(0.28)).frame(width: 14, height: 14)
+                .scaleEffect(breathing ? 1 : 0.5)
+                .opacity(breathing ? 0 : 1)
+                .onAppear {
+                    withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) { breathing = true }
+                }
+        }
     }
 }
 

@@ -317,7 +317,8 @@ struct ForgeBackground: View {
             }
             // A theme's glow at the top of the page (`ThemePageGlow`); none for a theme without one.
             if !photo.isActive, let glow = NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme.pageGlow {
-                ForgePageGlow(glow: glow, tab: tab, strength: inSheet ? ForgePageGlow.sheetStrength : 1)
+                ForgePageGlow(glow: glow, tab: tab, strength: inSheet ? ForgePageGlow.sheetStrength : 1,
+                              onFlatCanvas: !NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme.drawsAtmosphere)
             }
             if photo.isActive {
                 // Today's own page keeps the photo clear; every other page veils it for its text.
@@ -339,14 +340,19 @@ struct ForgeBackground: View {
 /// A theme's tinted wash from the top of a page (`ThemePageGlow`): the tab's colour at the glow's opacity at the top
 /// edge, fading out by the glow's share of the screen's height. It carries no information.
 ///
-/// The fade to the canvas is a vertical mask that reaches nothing exactly at the glow's height. The elliptical
-/// gradient alone did not: its radius is a share of its frame's full size, so it was still lit where the frame was
-/// clipped and the glow ended in a hard line across the page (photo round 2026-12-23, about 45 % down).
+/// The fade to the canvas is vertical and reaches nothing exactly at the glow's height. The elliptical gradient alone
+/// did not: its radius is a share of its frame's full size, so it was still lit where the frame was clipped and the
+/// glow ended in a hard line across the page (photo round 2026-12-23, about 45 % down).
+///
+/// The page scrolls over this, so it must stay cheap: on a flat canvas the fade is the canvas colour laid over the
+/// glow, which gives the same pixels as a mask without its extra pass on every frame.
 struct ForgePageGlow: View {
     let glow: ThemePageGlow
     let tab: ForgeTab
     /// A share of the glow's own opacity: 1 on a page, `sheetStrength` on a sheet.
     var strength: Double = 1
+    /// Whether the glow stands on the plain canvas. Over anything else (`ForgeEmberAtmosphere`) it is masked instead.
+    var onFlatCanvas = true
 
     /// How strong the glow is on a sheet: a faint version of the page's.
     static let sheetStrength = 0.5
@@ -356,21 +362,24 @@ struct ForgePageGlow: View {
         let top = glow.opacity * strength
         GeometryReader { proxy in
             let height = proxy.size.height * glow.height
-            EllipticalGradient(colors: [color.opacity(top), color.opacity(top * 0.6), color.opacity(top * 0.25)],
-                               center: .top, startRadiusFraction: 0, endRadiusFraction: 0.5)
+            let light = EllipticalGradient(colors: [color.opacity(top), color.opacity(top * 0.6), color.opacity(top * 0.25)],
+                                           center: .top, startRadiusFraction: 0, endRadiusFraction: 0.5)
                 .frame(width: proxy.size.width * 1.6, height: height * 2)
                 .frame(width: proxy.size.width, height: height, alignment: .top)
-                .mask {
-                    // An eased fade (smoothstep), so no step can be seen where it ends.
-                    LinearGradient(stops: [.init(color: .black, location: 0),
-                                           .init(color: .black.opacity(0.84), location: 0.25),
-                                           .init(color: .black.opacity(0.5), location: 0.5),
-                                           .init(color: .black.opacity(0.16), location: 0.75),
-                                           .init(color: .black.opacity(0), location: 1)],
-                                   startPoint: .top, endPoint: .bottom)
-                }
-                .clipped()
+            if onFlatCanvas {
+                light.clipped().overlay { Self.fade(ForgeColor.canvas) { 1 - $0 } }
+            } else {
+                light.mask { Self.fade(.black) { $0 } }.clipped()
+            }
         }
+    }
+
+    /// `color` from the top to the bottom at `opacity` of the glow's share left there: an eased fall (smoothstep), so
+    /// no step can be seen where it ends.
+    private static func fade(_ color: Color, _ opacity: (Double) -> Double) -> LinearGradient {
+        LinearGradient(stops: zip([0, 0.25, 0.5, 0.75, 1], [1, 0.84, 0.5, 0.16, 0]).map { at, left in
+            .init(color: color.opacity(opacity(left)), location: at)
+        }, startPoint: .top, endPoint: .bottom)
     }
 
     private static func key(_ tab: ForgeTab) -> KeyPath<ThemePageGlowTabs, ThemeColorPair?> {
@@ -411,15 +420,21 @@ struct ForgeStatusBarScrim: View {
         // The status bar's height comes from the window: a view that ignores the safe area, as this one must
         // to reach the top edge, is told an inset of zero.
         let top = Self.statusBarHeight
-        ForgeBackground(tab: tab)
-            .mask(alignment: .top) {
-                LinearGradient(stops: [.init(color: .black, location: 0),
-                                       .init(color: .black, location: top / max(top + Self.fade, 1)),
-                                       .init(color: .clear, location: 1)],
-                               startPoint: .top, endPoint: .bottom)
-                    .frame(height: top + Self.fade)
-                    .frame(maxHeight: .infinity, alignment: .top)
-            }
+        // The backdrop is laid out at the page's full size, so it lines up with the one behind the page, then cut to
+        // the band before it is masked: the page scrolls under this, and a mask over the whole screen costs a
+        // screenful of extra drawing on every frame.
+        GeometryReader { proxy in
+            ForgeBackground(tab: tab)
+                .frame(width: proxy.size.width, height: proxy.size.height)
+                .frame(height: top + Self.fade, alignment: .top)
+                .clipped()
+                .mask {
+                    LinearGradient(stops: [.init(color: .black, location: 0),
+                                           .init(color: .black, location: top / max(top + Self.fade, 1)),
+                                           .init(color: .clear, location: 1)],
+                                   startPoint: .top, endPoint: .bottom)
+                }
+        }
             .ignoresSafeArea()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
@@ -584,9 +599,24 @@ struct ForgeCardModifier: ViewModifier {
                         shape.strokeBorder(Color.white.opacity(style.borderOpacity), lineWidth: style.borderWidth)
                     }
                 }
-                .shadow(color: ForgeColor.shadowTint.opacity(light && style.shadow ? 0.10 : 0), radius: 3, x: 0, y: 1)
-                .shadow(color: ForgeColor.shadowTint.opacity(light && style.shadow ? 0.12 : 0), radius: 18, x: 0, y: 8)
+                .modifier(ForgeCardShadow(drawn: light && style.shadow))
             }
+    }
+}
+
+/// A card's two shadows. Not attached at all where they would be clear (a dark page, a theme without shadows): each is
+/// a blur of the card's shape on every card of a scrolling page.
+private struct ForgeCardShadow: ViewModifier {
+    let drawn: Bool
+
+    func body(content: Content) -> some View {
+        if drawn {
+            content
+                .shadow(color: ForgeColor.shadowTint.opacity(0.10), radius: 3, x: 0, y: 1)
+                .shadow(color: ForgeColor.shadowTint.opacity(0.12), radius: 18, x: 0, y: 8)
+        } else {
+            content
+        }
     }
 }
 

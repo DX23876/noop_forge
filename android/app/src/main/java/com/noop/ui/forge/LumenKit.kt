@@ -45,7 +45,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -58,7 +57,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -146,11 +148,15 @@ internal fun LumenGlossTile(icon: ImageVector, tint: LumenPalette.Tint, side: Dp
 
 /**
  * Swells twice per beat at [bpm], as a heart does (iOS `LumenBeat`): 1.16, back, 1.08, back, then rest, over one
- * period of 60 / bpm seconds. Still without a pulse and while motion is posed still.
+ * period of 60 / bpm seconds. Still without a pulse, while motion is posed still, and while nobody can see it: scrolled
+ * out of sight or under a page, sheet or dialog. The scale is read as it is drawn, so a beat composes nothing.
  */
 internal fun Modifier.lumenBeat(bpm: Int?): Modifier = composed {
     val still = rememberPoseStill()
     if (bpm == null || bpm <= 0 || still) return@composed this
+    var onScreen by remember { mutableStateOf(false) }
+    val tracked = tracksOnScreen { onScreen = it }
+    if (!onScreen || rememberForgeCovered()) return@composed tracked
     val period = (60_000 / bpm.coerceIn(30, 200))
     val transition = rememberInfiniteTransition()
     val scale by transition.animateFloat(1f, 1.0001f, infiniteRepeatable(keyframes {
@@ -162,19 +168,26 @@ internal fun Modifier.lumenBeat(bpm: Int?): Modifier = composed {
         1f at (period * 0.52f).roundToInt() using LinearEasing
         1f at period
     }))
-    scale(scale)
+    tracked.graphicsLayer { scaleX = scale; scaleY = scale }
 }
 
-/** A dot with a halo that grows and fades, for a live reading (iOS `LumenLiveDot`); the halo stays away when still. */
+/** Reports whether any part of this is in the window: a column that scrolls keeps what it scrolled away composed. */
+private fun Modifier.tracksOnScreen(report: (Boolean) -> Unit): Modifier =
+    onGloballyPositioned { val r = it.boundsInWindow(); report(r.width > 0f && r.height > 0f) }
+
+/** A dot with a halo that grows and fades, for a live reading (iOS `LumenLiveDot`); no halo when still or out of sight. */
 @Composable
 internal fun LumenLiveDot(color: Color) {
     val still = rememberPoseStill()
-    Box(Modifier.size(16.dp), contentAlignment = Alignment.Center) {
-        if (!still) {
+    val covered = rememberForgeCovered()
+    var onScreen by remember { mutableStateOf(false) }
+    Box(Modifier.size(16.dp).tracksOnScreen { onScreen = it }, contentAlignment = Alignment.Center) {
+        if (!still && onScreen && !covered) {
             val transition = rememberInfiniteTransition()
             val t by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(1400, easing = FastOutSlowInEasing),
                                                                        RepeatMode.Restart))
-            Box(Modifier.size(14.dp).scale(0.5f + 0.5f * t).alpha(1f - t).background(color.copy(alpha = 0.28f), CircleShape))
+            Box(Modifier.size(14.dp).graphicsLayer { scaleX = 0.5f + 0.5f * t; scaleY = scaleX; alpha = 1f - t }
+                    .background(color.copy(alpha = 0.28f), CircleShape))
         }
         Box(Modifier.size(7.dp).background(color, CircleShape))
     }

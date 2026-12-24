@@ -27,6 +27,11 @@ Last updated: 2026-12-24 (theme engine round on `feature/aura-theme`; the strap 
   Sleep, Training) from the app's own components, with card style presets and a colour reset on both phones.
   Built: iPhone, Mac, Android unit tests; iPhone pages and editor looked at in the simulator (English). Not looked
   at: the Android editor preview. The branch is behind `origin/main` (i18n gate passes against the merge base).
+- Scroll stutter (2026-12-24, reported by the owner on the iPhone, Release build of `feature/iphone-theme-trial`): reading
+  the code found new per-frame drawing almost only in Lumen (masked page glow, drawn twice on Training, Sleep and Health;
+  shadowed tile icons; loops running out of sight). Those are lighter now; Training, Sleep and Health look identical in the
+  simulator. NOT measured on a phone, so the cause is not proven. The living score rings (60 frames a second, older than
+  the themes, all themes) are unchanged and the next suspect.
 - Open: simulator re-check of the latest iPhone fixes, widget check on a device, the Android theme pictures against the
   iPhone once more, `Tools/local-tests.sh`. Photo notes: git-ignored `backlog/research/lumen-round3-2026-12-23.md`.
 
