@@ -179,9 +179,11 @@ internal fun SettingsColumn(scroll: androidx.compose.foundation.ScrollState = re
                             content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(scroll)
-            .padding(horizontal = ForgeMetrics.screenPadding).widthIn(max = ForgeMetrics.maxContentWidth)
+            // A pushed page's margin and card gap (iOS `ForgeSpacing.gutterDetail`, `cardGapDetail`): 16 and the
+            // page's own gap under every theme that keeps the defaults.
+            .padding(horizontal = ForgeMetrics.gutterDetail).widthIn(max = ForgeMetrics.maxContentWidth)
             .navigationBarsPadding().padding(bottom = ForgeMetrics.space4),
-        verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap),
+        verticalArrangement = Arrangement.spacedBy(ForgeMetrics.cardGapDetail(ForgeMetrics.gap)),
         content = content,
     )
 }
@@ -307,10 +309,10 @@ internal fun SettingsCard(title: String?, blurb: String?, icon: ImageVector? = n
 @Composable
 internal fun SettingsGroupHeader(title: String) {
     // As iOS `SettingsListTitle`: the title as written, subheadline semibold, not capitals.
-    Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-         color = Forge.colors.textSecondary,
-         modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp).padding(top = ForgeMetrics.space2)
-             .semantics { heading() })
+    // A theme's section label (iOS `themedSectionLabel` on the Settings group titles) replaces it; the others keep it.
+    ForgeSectionLabel(title, Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), Forge.colors.textSecondary,
+                      Modifier.fillMaxWidth().padding(horizontal = 6.dp).padding(top = ForgeMetrics.space2)
+                          .semantics { heading() })
 }
 
 /**
@@ -525,13 +527,17 @@ private fun StepButton(icon: androidx.compose.ui.graphics.vector.ImageVector, de
 @Composable
 internal fun <T> Segmented(options: List<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit) {
     val colors = Forge.colors
+    // A theme with filled controls (`controls.buttons` `filledPill`) fills the chosen segment with the accent.
+    val filled = forgeFilledControls
     Row(Modifier.background(colors.inset, RoundedCornerShape(ForgeMetrics.controlRadius)).padding(2.dp)) {
         options.forEach { option ->
             val chosen = option == selected
-            Text(label(option), style = Forge.type.footnote, color = if (chosen) colors.text else colors.textSecondary,
+            Text(label(option), style = Forge.type.footnote,
+                 color = if (chosen && filled) colors.onAccent else if (chosen) colors.text else colors.textSecondary,
                  maxLines = 1,
                  modifier = Modifier
-                     .background(if (chosen) colors.surface else colors.inset, RoundedCornerShape(ForgeMetrics.mRadius))
+                     .background(if (chosen && filled) colors.accent else if (chosen) colors.surface else colors.inset,
+                                 RoundedCornerShape(ForgeMetrics.mRadius))
                      .clickable(role = Role.RadioButton) { onSelect(option) }
                      .padding(horizontal = 10.dp, vertical = 7.dp))
         }

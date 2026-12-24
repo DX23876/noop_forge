@@ -108,17 +108,17 @@ import org.json.JSONObject
 /** A `StudioTint` token (`sport:<key>`, `charge`, `rest`, `trainingAccent`, `food`) as the Forge colour iOS uses. */
 @Composable
 fun studioTint(token: String?): Color = when {
-    token == null -> ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    token == null -> Forge.colors.trainingAccent
     token.startsWith("sport:") -> forgeSportTint(token.removePrefix("sport:"))
     token == "charge" -> Forge.colors.charge
     token == "rest" -> Forge.colors.rest
     token == "food" -> Forge.colors.food
-    else -> ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    else -> Forge.colors.trainingAccent
 }
 
 /** iOS `ForgeColor.onTrainingAccent`: text on the Studio's orange buttons. */
 @Composable
-fun studioOnAccent(): Color = ForgeTokens.StrandPalette.forgeOnTrainingAccent.resolve()
+fun studioOnAccent(): Color = Forge.colors.onTrainingAccent
 
 /** iOS `ForgeColor.fill` (grey 0x767680 at 13 % light, 26 % dark): quiet tracks and the selected week's column. */
 @Composable

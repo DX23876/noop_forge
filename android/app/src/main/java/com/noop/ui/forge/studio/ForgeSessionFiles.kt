@@ -76,7 +76,7 @@ internal fun SessionFileSheet(session: JSONObject, profile: JSONObject, poolLeng
             val rows = offers
             when {
                 rows == null -> Box(Modifier.fillMaxWidth().heightIn(min = 120.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve())
+                    CircularProgressIndicator(color = Forge.colors.trainingAccent)
                 }
                 rows.isEmpty() -> Text(StudioText.t("This session cannot be written as a file."),
                                        style = Forge.type.body, color = Forge.colors.textSecondary)
@@ -109,7 +109,7 @@ private fun OfferRow(offer: JSONObject, onShare: (String) -> Unit) {
         }
         if (path != null) {
             Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(20.dp),
-                 tint = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve())
+                 tint = Forge.colors.trainingAccent)
         }
     }
 }

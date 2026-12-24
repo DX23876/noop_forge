@@ -157,7 +157,7 @@ fun StudioSessionSheet(session: JSONObject, detailed: Boolean, onSave: (JSONObje
 }
 
 @Composable
-private fun accent() = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+private fun accent() = Forge.colors.trainingAccent
 
 @Composable
 private fun GroupCard(content: @Composable () -> Unit) {

@@ -183,45 +183,76 @@ internal fun OlderStrapRecordsCard(viewModel: AppViewModel, everything: Boolean)
 
 @Composable
 private fun QuestionCard(question: CoreOlderStrapData.Question, working: Long?, onKeep: () -> Unit, onDelete: () -> Unit) {
+    val ink = cardInk()
     CardColumn {
         Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space12), verticalAlignment = Alignment.Top) {
-            Icon(Icons.Filled.History, contentDescription = null, tint = Palette.textSecondary)
+            Icon(Icons.Filled.History, contentDescription = null, tint = ink.secondary)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
-                Text(question.title, style = NoopType.headline, color = Palette.textPrimary)
-                Text(question.detail, style = NoopType.subhead, color = Palette.textSecondary)
+                Text(question.title, style = ink.headline, color = ink.primary)
+                Text(question.detail, style = ink.subhead, color = ink.secondary)
             }
-            if (working == question.id) CircularProgressIndicator(Modifier.size(Metrics.space24), color = Palette.accent)
+            if (working == question.id) CircularProgressIndicator(Modifier.size(Metrics.space24), color = ink.accent)
         }
         // The same weight for both: neither answer is suggested.
         if (question.keep != null || question.delete != null) {
             Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
-                question.keep?.let { label ->
-                    OutlinedButton(onClick = onKeep, enabled = working == null) { Text(label, color = Palette.textPrimary) }
-                }
-                question.delete?.let { label ->
-                    OutlinedButton(onClick = onDelete, enabled = working == null) { Text(label, color = Palette.textPrimary) }
-                }
+                question.keep?.let { label -> AnswerButton(label, enabled = working == null, onClick = onKeep) }
+                question.delete?.let { label -> AnswerButton(label, enabled = working == null, onClick = onDelete) }
             }
         } else if (question.phase == "keeping" && working == null) {
-            OutlinedButton(onClick = onKeep) { Text(stringResource(R.string.forge_report_retry), color = Palette.textPrimary) }
+            AnswerButton(stringResource(R.string.forge_report_retry), enabled = true, onClick = onKeep)
         }
     }
 }
 
 @Composable
 private fun NoticeCard(text: String) {
+    val ink = cardInk()
     CardColumn {
         Row(verticalAlignment = Alignment.Top) {
-            Text(text, style = NoopType.subhead, color = Palette.textPrimary, modifier = Modifier.weight(1f))
+            Text(text, style = ink.subhead, color = ink.primary, modifier = Modifier.weight(1f))
             IconButton(onClick = { OlderStrapRecordsHolder.closeNotice() }) {
-                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.letter_close), tint = Palette.textSecondary)
+                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.letter_close), tint = ink.secondary)
             }
         }
     }
 }
 
+/** The card's type and colours: the chosen theme's in the new design (iOS `StrandFont` follows it), the classic ones otherwise. */
+private class CardInk(val headline: androidx.compose.ui.text.TextStyle, val subhead: androidx.compose.ui.text.TextStyle,
+                      val primary: androidx.compose.ui.graphics.Color, val secondary: androidx.compose.ui.graphics.Color,
+                      val accent: androidx.compose.ui.graphics.Color)
+
+@Composable
+private fun cardInk(): CardInk = if (ForgeDesign.preview) {
+    val c = Forge.colors
+    CardInk(Forge.type.headline, Forge.type.subhead, c.text, c.textSecondary, c.accent)
+} else CardInk(NoopType.headline, NoopType.subhead, Palette.textPrimary, Palette.textSecondary, Palette.accent)
+
+/** iOS's `.bordered` button: a tinted capsule in the accent in the new design, the outlined one otherwise. */
+@Composable
+private fun AnswerButton(label: String, enabled: Boolean, onClick: () -> Unit) {
+    if (ForgeDesign.preview) {
+        val accent = Forge.colors.accent
+        androidx.compose.material3.Button(onClick = onClick, enabled = enabled,
+            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                containerColor = accent.copy(alpha = 0.18f), contentColor = accent,
+                disabledContainerColor = accent.copy(alpha = 0.08f), disabledContentColor = Forge.colors.textTertiary)) {
+            Text(label, style = Forge.type.subhead.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
+        }
+    } else {
+        OutlinedButton(onClick = onClick, enabled = enabled) { Text(label, color = Palette.textPrimary) }
+    }
+}
+
 @Composable
 private fun CardColumn(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    if (ForgeDesign.preview) {
+        ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = Metrics.space14) {
+            Column(verticalArrangement = Arrangement.spacedBy(Metrics.space12), content = content)
+        }
+        return
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()

@@ -208,7 +208,7 @@ internal fun TrainingWeekHero(week: List<CoreTraining.PlannedDay>, viewModel: Ap
     val rest = stringResource(R.string.forge_tw_no_workout)
     // As iOS's `weekHero`: no "This week" line (the section heading says it), the plan's open days as a dashed ring,
     // how many planned sessions are left, all in the tab's own colour.
-    val tint = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    val tint = Forge.colors.trainingAccent
     val planned = remember(week) { week.filter { it.routineIds.isNotEmpty() }.map { LocalDate.parse(it.day) }.toSet() }
     fun trainedOn(day: LocalDate) = inWeek.any { java.time.Instant.ofEpochSecond(it.startTs).atZone(zone).toLocalDate() == day }
     val plannedLabel = stringResource(R.string.forge_roadmap_status_planned)

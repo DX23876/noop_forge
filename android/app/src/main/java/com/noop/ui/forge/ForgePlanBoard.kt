@@ -152,7 +152,7 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit, adj
     val firstWeekday = remember { if (prefs.getString("training.weekStartsOn", null) == "sunday") 1 else 2 }
     val weekOrder = remember(firstWeekday) { if (firstWeekday == 1) listOf(7, 1, 2, 3, 4, 5, 6) else (1..7).toList() }
     val age = remember { com.noop.ui.ProfileStore.from(context).age.takeIf { it > 0 } }
-    val accent = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    val accent = Forge.colors.trainingAccent
 
     var t by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var intake by remember { mutableStateOf<CorePlans.Intake?>(null) }
@@ -564,7 +564,7 @@ private fun CoachEntry(t: Map<String, String>, filled: Boolean, onClick: () -> U
 private fun Critiques(brief: CorePlans.CoachBrief, a: BoardAnswers, t: Map<String, String>,
                       choose: (CorePlans.Critique, Boolean) -> Unit) {
     val purple = ForgeTokens.StrandPalette.metricPurple.resolve()
-    val accent = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    val accent = Forge.colors.trainingAccent
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
             Icon(Icons.Rounded.Forum, contentDescription = null, tint = purple, modifier = Modifier.size(14.dp))
@@ -739,7 +739,7 @@ private val MINUTE_STEPS = listOf(20, 30, 45, 60, 75, 90, 120)
 
 @Composable
 private fun planCardTint(card: String): Color = when (card) {
-    "goal" -> ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    "goal" -> Forge.colors.trainingAccent
     "week" -> ForgeTokens.StrandPalette.metricCyan.resolve()
     "place" -> ForgeTokens.StrandPalette.chargeColor.resolve()
     "body" -> ForgeTokens.StrandPalette.metricPurple.resolve()
@@ -749,7 +749,7 @@ private fun planCardTint(card: String): Color = when (card) {
 
 @Composable
 private fun goalTint(goal: String): Color = when (goal) {
-    "stronger" -> ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    "stronger" -> Forge.colors.trainingAccent
     "muscle" -> ForgeTokens.StrandPalette.metricRose.resolve()
     "healthy" -> ForgeTokens.StrandPalette.chargeColor.resolve()
     "sport" -> ForgeTokens.StrandPalette.metricCyan.resolve()
@@ -758,7 +758,7 @@ private fun goalTint(goal: String): Color = when (goal) {
 
 @Composable
 private fun placeTint(place: String): Color = when (place) {
-    "gym" -> ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    "gym" -> Forge.colors.trainingAccent
     "home" -> ForgeTokens.StrandPalette.metricAmber.resolve()
     else -> ForgeTokens.StrandPalette.chargeColor.resolve()
 }
@@ -777,7 +777,7 @@ private fun hurtTint(): Color = ForgeTokens.StrandPalette.statusCritical.resolve
 /** The board's day columns cycle through the palette, as iOS `dayTint`. */
 @Composable
 private fun dayTint(index: Int): Color = when (index % 6) {
-    0 -> ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    0 -> Forge.colors.trainingAccent
     1 -> ForgeTokens.StrandPalette.metricCyan.resolve()
     2 -> ForgeTokens.StrandPalette.metricRose.resolve()
     3 -> ForgeTokens.StrandPalette.chargeColor.resolve()
@@ -1496,7 +1496,7 @@ private fun DayColumn(routine: CorePlans.PreviewRoutine, weekday: Int, endurance
                     e.reason?.let { r ->
                         val key = "reason." + r.replace(':', '.')
                         val reasonTint = when {
-                            r.startsWith("focus") -> ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+                            r.startsWith("focus") -> Forge.colors.trainingAccent
                             r.startsWith("spares") -> hurtTint()
                             else -> ForgeTokens.StrandPalette.metricCyan.resolve()
                         }
@@ -1550,7 +1550,7 @@ private fun SwapRow(name: String, chosen: Boolean, accent: Color, onClick: () ->
 private fun ForgeSheet(onDismiss: () -> Unit, title: String, content: @Composable () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                      containerColor = Forge.colors.canvas) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+        Column(Modifier.fillMaxWidth().forgeSheetGlow().verticalScroll(rememberScrollState())
                    .padding(horizontal = ForgeMetrics.space5).padding(bottom = ForgeMetrics.space8),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
             Text(title, style = Forge.type.title2, color = Forge.colors.text)

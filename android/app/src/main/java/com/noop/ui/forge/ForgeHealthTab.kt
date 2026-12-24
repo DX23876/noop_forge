@@ -149,8 +149,8 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding)
-            .padding(horizontal = ForgeMetrics.screenPadding),
-        verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3),
+            .padding(horizontal = ForgeMetrics.gutter),
+        verticalArrangement = Arrangement.spacedBy(ForgeMetrics.cardGapTab(ForgeMetrics.space3)),
     ) {
         val openMore = LocalForgeOpenMore.current
         val openSettings = LocalForgeOpenSettings.current ?: openMore
@@ -405,7 +405,7 @@ internal fun TabHeader(title: String, onProfile: () -> Unit, onSearch: (() -> Un
         verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1),
     ) {
         Column(Modifier.align(Alignment.CenterVertically).padding(end = ForgeMetrics.space1)) {
-            Text(title, style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = Forge.sceneInk.text,
+            Text(title, style = forgeHeaderTitleStyle(), color = Forge.sceneInk.text,
                  modifier = Modifier.semantics { heading() })
             if (showsDate) {
                 val locale = Locale.getDefault()
@@ -454,8 +454,8 @@ internal fun rememberOpenSearch(): (() -> Unit)? {
 /** A section's title above its card, as iOS's `ForgeSectionHeading`: bold, sentence case. */
 @Composable
 private fun Heading(text: String) {
-    Text(text, style = Forge.type.headline.copy(fontWeight = FontWeight.Bold), color = Forge.sceneInk.text,
-         modifier = Modifier.padding(top = ForgeMetrics.space3))
+    ForgeSectionLabel(text, Forge.type.headline.copy(fontWeight = FontWeight.Bold), Forge.sceneInk.text,
+                      Modifier.padding(top = ForgeMetrics.space3))
 }
 
 /** One vital: its name, the figure large with the unit small beside it, and its recent course. */

@@ -196,8 +196,8 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
     }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding)
-            .padding(horizontal = ForgeMetrics.screenPadding),
-        verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap),
+            .padding(horizontal = ForgeMetrics.gutterDetail),
+        verticalArrangement = Arrangement.spacedBy(ForgeMetrics.cardGapTab(ForgeMetrics.sectionGap)),
     ) {
         Column(Modifier.padding(top = ForgeMetrics.space4)) {
             // Opened as a page (from Health) it heads itself with a back arrow, as every page does; as a tab, plainly.

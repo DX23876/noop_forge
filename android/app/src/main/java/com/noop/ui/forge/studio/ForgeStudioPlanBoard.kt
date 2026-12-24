@@ -363,7 +363,7 @@ fun StudioWeekBoard(days: List<JSONObject>, canMove: (JSONObject, String) -> Boo
 /** The day's short name, and today's filled mark or the date in digits. */
 @Composable
 private fun DayColumn(entry: JSONObject, isToday: Boolean, empty: Boolean) {
-    val accent = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    val accent = Forge.colors.trainingAccent
     Column(Modifier.width(52.dp).padding(top = if (empty) 0.dp else 12.dp).semantics(mergeDescendants = true) {},
         verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(entry.optString("weekday"), maxLines = 1,

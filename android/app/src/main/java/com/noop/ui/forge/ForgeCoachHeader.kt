@@ -117,7 +117,7 @@ internal fun ForgeHeaderBellButton(unread: Int, onOpen: () -> Unit) {
         }
         if (unread > 0) {
             Box(Modifier.align(Alignment.TopEnd).offset(x = (-4).dp, y = 4.dp).size(9.dp)
-                    .background(ForgeTokens.StrandPalette.metricAmber.resolve(), CircleShape)
+                    .background(forgeWarning(or = ForgeTokens.StrandPalette.metricAmber.resolve()), CircleShape)
                     .border(1.5.dp, Forge.colors.canvas, CircleShape))
         }
     }
@@ -142,7 +142,7 @@ internal fun ForgeCoachSheet(viewModel: AppViewModel, onDismiss: () -> Unit) {
         androidx.compose.runtime.DisposableEffect(Unit) {
             onDispose { kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch { CoreCoach.clearPage() } }
         }
-        Box(Modifier.fillMaxWidth().fillMaxHeight(0.94f)) {
+        Box(Modifier.fillMaxWidth().fillMaxHeight(0.94f).forgeSheetGlow()) {
             ForgeCoachChatPages(viewModel, stringResource(R.string.nav_coach), onBack = onDismiss)
         }
     }

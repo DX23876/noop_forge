@@ -302,7 +302,9 @@ fun MetricTile(icon: ImageVector, tint: Color, label: String, value: String?, un
                 // The value and unit give way first, shrinking together until they fit (a narrow phone, a large
                 // font); the change chip always shows whole.
                 val title = metricTileFigure()
-                val small = Forge.type.subhead
+                // The unit in the theme's unit face when it sets one (iOS `ForgeFont.unit(figure: 22, …)`).
+                val small = forgeUnitStyle(title.fontSize, Forge.type.subhead)
+                val unitInk = forgeUnitColor(colors.textSecondary)
                 var scale by remember(value, unit) { mutableFloatStateOf(1f) }
                 Text(
                     buildAnnotatedString {
@@ -311,7 +313,7 @@ fun MetricTile(icon: ImageVector, tint: Color, label: String, value: String?, un
                         }
                         if (unit != null) {
                             withStyle(small.toSpanStyle().copy(fontSize = small.fontSize * scale,
-                                                               color = colors.textSecondary)) { append("\u2009" + unit) }
+                                                               color = unitInk)) { append("\u2009" + unit) }
                         }
                     },
                     style = title, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f),
@@ -352,8 +354,9 @@ private const val MIN_TILE_SCALE = 0.6f
 @Composable
 fun SectionHeader(text: String, modifier: Modifier = Modifier) {
     // The new design heads its sections as iOS's ForgeSectionTitle (`ForgeFont.section`, 20 pt bold), in sentence case.
-    if (ForgeDesign.preview) Text(text, style = Forge.type.title2, color = Forge.colors.text,
-                                  modifier = modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1))
+    // A theme's section label (iOS `themedSectionLabel`, Lumen's tracked capitals) replaces it; the others keep it.
+    if (ForgeDesign.preview) ForgeSectionLabel(text, Forge.type.title2, Forge.colors.text,
+                                               modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1))
     else Text(text, style = Forge.type.overline, color = Forge.colors.textSecondary,
               modifier = modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1))
 }
@@ -430,9 +433,12 @@ fun ForgeOverlayPage(onDismiss: () -> Unit, content: @Composable () -> Unit) {
     // The host draws the page above the place that opened it, where the way to another tab is not set: a routine opened
     // from the search closed its page and then went nowhere. The page takes the way along from where it was opened.
     val select by rememberUpdatedState(LocalForgeTabSelect.current)
+    // And the tab it was opened from, so its backdrop's glow keeps that tab's colour ([LocalForgeTab]).
+    val openedFrom by rememberUpdatedState(LocalForgeTab.current)
     DisposableEffect(overlay) {
         val token = overlay.open(
-            page = { CompositionLocalProvider(LocalForgeTabSelect provides { tab -> select(tab) }) { page() } },
+            page = { CompositionLocalProvider(LocalForgeTabSelect provides { tab -> select(tab) },
+                                              LocalForgeTab provides openedFrom) { page() } },
             dismiss = { dismiss() })
         onDispose { overlay.close(token) }
     }
@@ -447,7 +453,8 @@ internal fun ForgeBadgePill(text: String, tone: ForgeBadgeTone) {
     val colors = Forge.colors
     val (ink, wash) = when (tone) {
         ForgeBadgeTone.Good -> colors.charge to colors.charge.copy(alpha = 0.14f)
-        ForgeBadgeTone.Attention -> colors.effort to colors.effort.copy(alpha = 0.14f)
+        // A theme's warning colour (`palette.status.warning`, iOS `ForgeBadge`) over Effort's orange.
+        ForgeBadgeTone.Attention -> forgeWarning(or = colors.effort).let { it to it.copy(alpha = 0.14f) }
         ForgeBadgeTone.Neutral -> colors.textSecondary to colors.inset
     }
     // Never cut at a large font scale (review 2026-12-17): the verdict wraps in a rounded box instead.

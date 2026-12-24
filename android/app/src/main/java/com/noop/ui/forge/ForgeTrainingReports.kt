@@ -611,7 +611,7 @@ private fun FitnessTestDialog(onDismiss: () -> Unit, onStart: (String) -> Unit) 
         },
         confirmButton = {
             androidx.compose.material3.TextButton(onClick = { onStart(kind) }) {
-                Text(t.start, color = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve(), fontWeight = FontWeight.SemiBold)
+                Text(t.start, color = Forge.colors.trainingAccent, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(androidx.compose.ui.res.stringResource(android.R.string.cancel)) } },

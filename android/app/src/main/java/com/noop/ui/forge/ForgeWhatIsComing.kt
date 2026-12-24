@@ -75,7 +75,7 @@ internal fun ForgeWhatIsComingLine(text: String, revision: Long, onClose: (() ->
 private fun WhatIsComingSheet(page: CoreWhatIsComing.Page, onDismiss: () -> Unit) {
     val colors = Forge.colors
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = colors.canvas) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
+        Column(Modifier.fillMaxWidth().forgeSheetGlow().verticalScroll(rememberScrollState()).navigationBarsPadding()
                    .padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space4),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

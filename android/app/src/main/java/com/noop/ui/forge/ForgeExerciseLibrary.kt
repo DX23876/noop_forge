@@ -491,7 +491,7 @@ private fun LibraryFilterSheet(c: CoreTrainingLibrary.Catalog, region: String?, 
                                muscleLabels: Map<String, String>, onRegion: (String?) -> Unit, onMuscle: (String?) -> Unit,
                                onMode: (String?) -> Unit, onAvailableEquipment: () -> Unit, onClear: () -> Unit, onDismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Forge.colors.canvas) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = 24.dp),
+        Column(Modifier.fillMaxWidth().forgeSheetGlow().padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             Text(stringResource(R.string.forge_library_filter), style = Forge.type.headline, color = Forge.colors.text)
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.groupedRadius)).background(Forge.colors.surface)

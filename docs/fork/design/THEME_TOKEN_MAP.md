@@ -203,6 +203,30 @@ these sites; a theme without them draws every site as before.
 | You's bedtime symbol under plain symbols | the accent |
 | `SegmentedPillControl`'s chosen segment under `controls.buttons: filledPill` (Insights, the metric page's range) | the accent, text in `onAccent` |
 
+### Android sites (2026-12-24)
+
+The same tokens on the Forge Compose screens (`ForgeThemeChrome.kt`, `ForgeTheme.kt`); every helper takes the call
+site's colour or number and keeps it under a theme that leaves the token at its default.
+
+| Site | Token |
+|---|---|
+| Every `Forge.colors.trainingAccent` / `onTrainingAccent` (was `forgeTrainingAccent.resolve()`), `nutritionAccent`, `onNutritionAccent`, `nutritionInk` | `areas.training`, `areas.nutrition` |
+| Energy page picture (`ForgeEnergyDetail.kt`) | `areas.energy.accent` (`ForgeArea.ENERGY`) |
+| Header bell dot (`ForgeHeaderBellButton`), `ForgeBadgePill` attention | `status.warning` (`forgeWarning`) |
+| `Segmented`, `ForgeSegmented` chosen segment | `controls.buttons: filledPill`: accent, `onAccent` |
+| `ForgeMenuIcon` | `controls.icons: plain`: line symbol in the accent |
+| `SectionHeader`, Training `Section`, `FoodSectionHeader`, `SettingsGroupHeader`, Health `Heading`, vitals head, Energy sections | `sectionLabel` (`ForgeSectionLabel`) |
+| `TabHeader`, Today's header title | `typography.headerTitleScale` and the title role (`forgeHeaderTitleStyle`) |
+| `MetricTile` unit | `typography.unitScale`, `unitWeight`, `unitTone` (`forgeUnitStyle`, `forgeUnitColor`) |
+| `ForgeSceneBackdrop`, canvas bottom sheets | `pageGlow` (`ForgePageGlow`, `forgeSheetGlow` at half strength), per tab via `LocalForgeTab` |
+| Floating tab bar fill, hairline, label face; fade above it | `tabBar.fillOpacity`, `strokeOpacity`, caption role; `contentFade` (`ForgeTabBarFade`) |
+| Today, Training, Sleep, Health, Nutrition, Trends containers; `SettingsColumn` (Energy and every pushed Settings-style page) | `gutterToday`, `gutter`, `gutterDetail`; `cardGapTab(own)`, `cardGapDetail(own)` move off the page's own gap only when the theme moves the step off its default |
+| Appearance tiles in Design | forced by `scheme` (shown, disabled) |
+
+Not yet on Android: `chartRange` (no Compose `TrendChart` band reads it), Weight, Stress, Insights, Cycle and Health
+area sites, the filled main button and prominent chip (Android has no shared primary button), Momentum's caution and
+critical marks.
+
 ## Meaning colours kept fixed
 
 Every theme draws these as before: the colour is the information.

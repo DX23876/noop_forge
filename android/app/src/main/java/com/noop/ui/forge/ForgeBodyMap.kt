@@ -240,7 +240,7 @@ object ForgeBodyStyle {
      * Training area's orange, as iOS does; the classic one keeps the four-stop ramp.
      */
     @Composable fun scale(): List<Color> {
-        val worked = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+        val worked = Forge.colors.trainingAccent
         return if (ForgeDesign.preview) listOf(Forge.colors.border, worked.copy(alpha = 0.45f), worked)
                else listOf(Forge.colors.border, ForgeTokens.StrandPalette.metricCyan.resolve(),
                            Forge.colors.accent, ForgeTokens.StrandPalette.effortColor.resolve())

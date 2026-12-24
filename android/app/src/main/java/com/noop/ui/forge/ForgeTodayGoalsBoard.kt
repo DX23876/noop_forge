@@ -107,7 +107,7 @@ internal fun ForgeBoardGoalsCard(output: CoreGoals.Output, onOpen: () -> Unit, o
                 if (i > 0) hairline()
                 if (row.kind == "period") {
                     output.period.firstOrNull { it.id == row.id }?.let { g ->
-                        val tint = if (g.metric == "workouts") ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+                        val tint = if (g.metric == "workouts") Forge.colors.trainingAccent
                                    else goalMetricColor(g.metric)
                         val fill = when (g.state) {
                             "noData" -> colors.textTertiary

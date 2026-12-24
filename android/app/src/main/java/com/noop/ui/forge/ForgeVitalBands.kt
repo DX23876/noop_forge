@@ -98,8 +98,8 @@ internal fun ForgeVitalBandsSection(vitals: List<Vital>) {
         Column(Modifier.padding(horizontal = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.forge_vb_title), style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium),
                  color = Forge.sceneInk.secondary)
-            Text(title, style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = Forge.sceneInk.text,
-                 modifier = Modifier.semantics { heading() })
+            ForgeSectionLabel(title, Forge.type.title2.copy(fontWeight = FontWeight.Bold), Forge.sceneInk.text,
+                              Modifier.semantics { heading() })
         }
         if (shown.isNotEmpty()) {
             ForgeCard(Modifier.fillMaxWidth(), contentPadding = 16.dp) {

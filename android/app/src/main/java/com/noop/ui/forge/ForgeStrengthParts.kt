@@ -46,7 +46,7 @@ import java.text.NumberFormat
 
 /** Training's own orange, the one press colour of these pages. */
 @Composable
-internal fun strengthAccent(): Color = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+internal fun strengthAccent(): Color = Forge.colors.trainingAccent
 
 /** A quiet full-width button: tinted for the thing offered, grey for leaving everything as it is. */
 @Composable

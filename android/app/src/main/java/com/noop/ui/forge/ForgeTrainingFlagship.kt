@@ -171,7 +171,7 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
     val t = texts ?: return
     val m = t.more
     val colors = Forge.colors
-    val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    val green = Forge.colors.trainingAccent
     val stopped = guidance?.safety?.stop ?: false
     fun changed() {
         reload++
@@ -397,7 +397,8 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
 /** A section title, as iOS's Training tab heads its sections (`ForgeFont.section`). */
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text, style = Forge.type.title2, color = Forge.sceneInk.text,
+    // The theme's section label (Lumen's small tracked capitals), as iOS's `themedSectionLabel`; others unchanged.
+    ForgeSectionLabel(text, style = Forge.type.title2, color = Forge.sceneInk.text,
          modifier = Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1).padding(top = ForgeMetrics.space3)
              .semantics { heading() })
 }
@@ -450,8 +451,8 @@ private fun PlanTodayCard(p: CoreTrainingFlagship.Plan, t: CoreTrainingFlagship.
                           onAnswer: (String, String) -> Unit, onSettings: () -> Unit) {
     val colors = Forge.colors
     val m = t.more
-    val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
-    val onGreen = ForgeTokens.StrandPalette.forgeOnTrainingAccent.resolve()
+    val green = Forge.colors.trainingAccent
+    val onGreen = Forge.colors.onTrainingAccent
     val today = LocalDate.now().toString()
     val entry = p.days.firstOrNull { it.day == today }
     val next = p.days.firstOrNull { it.day > today && (it.status == "planned" || it.status == "moved") }
@@ -526,7 +527,7 @@ private fun PlanTodayCard(p: CoreTrainingFlagship.Plan, t: CoreTrainingFlagship.
 private fun PlanPage(p: CoreTrainingFlagship.Plan?, t: CoreTrainingFlagship.Texts, onBack: () -> Unit, onEnd: () -> Unit) {
     val colors = Forge.colors
     val m = t.more
-    val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    val green = Forge.colors.trainingAccent
     var confirm by remember { mutableStateOf(false) }
     val today = LocalDate.now().toString()
     SettingsColumn {
@@ -665,7 +666,7 @@ private fun PlanSetupDialog(kind: String, t: CoreTrainingFlagship.Texts, allowRa
                             .clickable(role = Role.Button) { pickingDate = true }, verticalAlignment = Alignment.CenterVertically) {
                         Text(t.more.raceDay, style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
                         Text(raceDay.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)),
-                             style = Forge.type.body, color = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve())
+                             style = Forge.type.body, color = Forge.colors.trainingAccent)
                     }
                     Text(t.more.raceDistanceTitle, style = Forge.type.footnote, color = Forge.colors.textSecondary)
                     t.more.distances.forEach { (k, label) -> ChoiceCheckRow(label, raceDistance == k) { raceDistance = k } }
@@ -682,8 +683,8 @@ private fun PlanSetupDialog(kind: String, t: CoreTrainingFlagship.Texts, allowRa
                 }
                 Text(t.days, style = Forge.type.footnote, color = Forge.colors.textSecondary,
                      modifier = Modifier.padding(top = ForgeMetrics.space2))
-                val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
-                val onGreen = ForgeTokens.StrandPalette.forgeOnTrainingAccent.resolve()
+                val green = Forge.colors.trainingAccent
+                val onGreen = Forge.colors.onTrainingAccent
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     DayOfWeek.entries.forEach { d ->
                         val n = d.value   // 1 Monday … 7 Sunday, the core's `TrainingWeekday`
@@ -963,7 +964,7 @@ internal fun ForgeFitnessProfileCard(revision: Int, workoutRunning: Boolean, onS
     }
     val p = profile ?: return
     val colors = Forge.colors
-    val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    val green = Forge.colors.trainingAccent
     SectionTitle(p.title)
     ForgeCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1027,7 +1028,7 @@ internal fun ForgeWhatWorksCard(revision: Int) {
     val w = data ?: return
     if (w.rows.isEmpty()) return
     val colors = Forge.colors
-    val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    val green = Forge.colors.trainingAccent
     var explaining by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1144,7 +1145,7 @@ private fun ForgeSelfTestsSection(revision: Int, workoutRunning: Boolean, onStar
     }
     val v = data ?: return
     val colors = Forge.colors
-    val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    val green = Forge.colors.trainingAccent
     var counting by remember { mutableStateOf<com.noop.core.CoreFitness.SelfRow?>(null) }
     var count by remember { mutableStateOf(10) }
     Column {

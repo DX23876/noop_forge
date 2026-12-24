@@ -164,7 +164,7 @@ private fun FindingRow(finding: JSONObject) {
     val repaired = finding.optBoolean("repaired")
     Row(Modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Icon(studioSymbol(if (repaired) "wrench.adjustable.fill" else "info.circle"), null,
-            tint = if (repaired) ForgeTokens.StrandPalette.forgeTrainingAccent.resolve() else Forge.colors.textSecondary,
+            tint = if (repaired) Forge.colors.trainingAccent else Forge.colors.textSecondary,
             modifier = Modifier.width(20.dp).size(18.dp))
         Text(finding.optString("sentence"), style = Forge.type.body, color = Forge.colors.text)
     }

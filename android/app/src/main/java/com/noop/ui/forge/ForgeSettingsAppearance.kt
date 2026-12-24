@@ -512,13 +512,21 @@ private fun AppearanceModeChoices(onSelect: (AppearanceMode) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1),
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         Text(title, style = Forge.type.body, color = colors.text)
-        Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+        // A theme made for one appearance forces it (Ember light, Lumen dark), as [forgeDark] draws it: the tiles show
+        // the forced one and cannot be chosen while it lasts (iOS `SettingsView+Appearance`).
+        val forced = when (ForgeColorProfile.current.theme.scheme) {
+            ThemeScheme.LIGHT -> AppearanceMode.LIGHT
+            ThemeScheme.DARK -> AppearanceMode.DARK
+            ThemeScheme.SYSTEM -> null
+        }
+        Row(Modifier.fillMaxWidth().selectableGroup().then(if (forced != null) Modifier.alpha(0.55f) else Modifier),
+            horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             for (mode in modes) {
-                val selected = mode == AppearancePrefs.mode
+                val selected = mode == (forced ?: AppearancePrefs.mode)
                 Column(
                     Modifier.weight(1f).clip(shape).background(colors.inset)
                         .then(if (selected) Modifier.border(ForgeMetrics.hairline, colors.accent, shape) else Modifier)
-                        .selectable(selected, role = Role.RadioButton, onClick = { onSelect(mode) })
+                        .selectable(selected, enabled = forced == null, role = Role.RadioButton, onClick = { onSelect(mode) })
                         .padding(ForgeMetrics.space2),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
@@ -538,12 +546,14 @@ private fun AppearanceModeChoices(onSelect: (AppearanceMode) -> Unit) {
 @Composable
 private fun AppearanceModeSample(dark: Boolean, modifier: Modifier) {
     val sample = forgeColors(dark, profile = ForgeColorProfile.Colorful)
+    // The ring in the chosen accent, as iOS's appearance tiles draw it (not Colorful's green Charge).
+    val ring = Forge.colors.accent
     Column(modifier.background(sample.canvas).padding(ForgeMetrics.space1),
            horizontalAlignment = Alignment.CenterHorizontally,
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
         Canvas(Modifier.size(ForgeMetrics.space6)) {
             val stroke = ForgeMetrics.space1.toPx()
-            drawArc(sample.charge, -90f, 260f, useCenter = false,
+            drawArc(ring, -90f, 260f, useCenter = false,
                     topLeft = androidx.compose.ui.geometry.Offset(stroke / 2, stroke / 2),
                     size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke),
                     style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round))

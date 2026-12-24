@@ -5,19 +5,18 @@ history lives in git and in [`decisions.md`](decisions.md).
 
 Last updated: 2026-12-23 evening (the strap and trends round is on `origin/main` as 0377b8258; the navigation round is on `feature/forge-next`, not pushed)
 
-## Theme engine round (2026-12-23, branch `feature/aura-theme`, based on `feature/forge-next`)
+## Theme engine round (2026-12-23/24, branch `feature/aura-theme`, based on `feature/forge-next`, not pushed)
 
 - Plan decided with the owner: [`design/THEME_ENGINE_PLAN.md`](design/THEME_ENGINE_PLAN.md). One JSON per theme, generated
-  Swift and Kotlin tokens, a gate against new hardcoded colours, fonts and radii, the dark theme "Lumen" first, widgets
-  restyled, an in-app editor with import and export, a curated set of free fonts.
-- Stage 1 is committed (engine, Lumen, 75 bundled fonts, gate, iOS and Android migration rounds, credits); the iPhone
-  app, the Mac app and the Android Kotlin compiled at 079170360 under the local Xcode, not the pinned one.
-- Committed on top: a third Lumen round on iOS (selected tab pill, content fade, page glow, sheet
-  background, area and status colours, radii, spacing, section labels, figure units, header size), Cyrillic fallback to
-  Onest on both phones, and a font file reader in the core for imports.
-- Open: Android screens do not yet read the new shell, palette, control and label tokens; no Android photo round; no
-  widget check; `Tools/local-tests.sh` not run. Known failing before this work: `test_i18n_screen_scan.test_known_texts`.
-  Then stage 3 (editor, import and export). Photo notes: git-ignored `backlog/research/lumen-round2-2026-12-23.md`.
+  Swift and Kotlin tokens, a gate against new hardcoded colours, fonts and radii, the dark theme "Lumen" first.
+- Committed: the engine (themes by id, registered at runtime), Lumen on the iPhone (bar, glow, sheets, area colours,
+  radii, spacing, labels, figures, Onest for Cyrillic), 75 bundled fonts, "Your themes" (import, duplicate, edit,
+  export) and own fonts on the iPhone, the theme file check in the core (`ThemeDocument`, JNI `theme.validate`).
+- Checked at 0710d2fc4: iPhone app, Mac app and Android theme tests built under the local Xcode, not the pinned one;
+  `Tools/` tests pass except the known `test_i18n_screen_scan.test_known_texts`; translation gate passes.
+- Decided while working: no filled tab pill (iOS 26 does not draw it and the navigation bar stays Forge's).
+- Open: Android screens reading the Lumen tokens (in work), Android theme editor and import, widget check on a device,
+  `Tools/local-tests.sh`. Photo notes: git-ignored `backlog/research/lumen-round3-2026-12-23.md`.
 
 ## Navigation round (2026-12-23, branch `feature/forge-next`, not pushed)
 

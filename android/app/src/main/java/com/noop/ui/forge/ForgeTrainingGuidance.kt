@@ -168,7 +168,7 @@ internal fun ForgeEnoughCard(guidance: CoreTrainingGuidance.Snapshot, embedded: 
                          contentDescription = stringResource(R.string.forge_ex_what_this_means), tint = colors.textSecondary)
                 }
             }
-            val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+            val green = Forge.colors.trainingAccent
             // The strength lane's own colour, as iOS's `TrainingLane.strength.color`.
             val strengthTint = TrainingLane.Strength.color
             val minutesSpoken = stringResource(R.string.forge_tg_minutes, week.minutes, week.targetLow)

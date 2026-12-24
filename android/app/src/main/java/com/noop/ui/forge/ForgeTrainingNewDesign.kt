@@ -127,7 +127,7 @@ internal fun TrainingPlannedToday(routine: CoreTraining.Routine?, plan: com.noop
                                   onOpenPlan: (() -> Unit)? = null, onAsk: ((String) -> Unit)? = null,
                                   onSkip: ((String?) -> Unit)? = null) {
     val colors = Forge.colors
-    val tint = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    val tint = Forge.colors.trainingAccent
     val context = androidx.compose.ui.platform.LocalContext.current
     var texts by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Map<String, String>>(emptyMap()) }
     var menu by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }

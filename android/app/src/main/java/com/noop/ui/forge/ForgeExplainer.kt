@@ -95,7 +95,7 @@ internal fun ExplainerInfoButton(title: String, text: String, picture: @Composab
 private fun ExplainerSheet(title: String, text: String, onDismiss: () -> Unit, picture: @Composable () -> Unit) {
     val colors = Forge.colors
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = colors.canvas) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
+        Column(Modifier.fillMaxWidth().forgeSheetGlow().verticalScroll(rememberScrollState()).navigationBarsPadding()
                    .padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space4),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {

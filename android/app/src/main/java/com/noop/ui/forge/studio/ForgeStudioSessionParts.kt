@@ -47,7 +47,7 @@ import com.noop.ui.forge.ForgeTokens
 
 /** Training's orange, the Studio's button colour (iOS `ForgeColor.trainingAccent`). */
 @Composable
-internal fun sessionAccent(): Color = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+internal fun sessionAccent(): Color = Forge.colors.trainingAccent
 
 /**
  * A capsule button: [prominent] is iOS `.borderedProminent` tinted Training's orange (text in its own ink), otherwise

@@ -223,7 +223,7 @@ private fun ActionChip(icon: androidx.compose.ui.graphics.vector.ImageVector, ti
     val colors = Forge.colors
     // The Training tab's orange, as iOS: Charge's green is a score's colour, not an action's.
     val fill = if (prominent) forgeTabTint(ForgeTab.Training) else colors.inset
-    val ink = if (prominent) ForgeTokens.StrandPalette.forgeOnTrainingAccent.resolve() else colors.text
+    val ink = if (prominent) Forge.colors.onTrainingAccent else colors.text
     Row(Modifier.heightIn(min = 44.dp).clip(CircleShape).background(fill).combinedClickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = ForgeMetrics.space4), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -128,7 +128,8 @@ fun ForgeShell(screen: @Composable (tab: ForgeTab, padding: PaddingValues, width
             t == ForgeTab.Coach -> openCoach?.invoke(null)
         }
     }
-    androidx.compose.runtime.CompositionLocalProvider(LocalForgeTabSelect provides select) {
+    // The open tab travels with its pages, so a pushed page's glow takes its tab's colour (iOS `\.forgeTab`).
+    androidx.compose.runtime.CompositionLocalProvider(LocalForgeTabSelect provides select, LocalForgeTab provides tab) {
     // The new design keeps the picture for Today only, as iOS: Sleep sits on the plain canvas like Training and Health.
     ForgeSceneBackdrop(if (ForgeDesign.preview && tab == ForgeTab.Sleep) ForgeBackdrop.Canvas else tab.backdrop) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -141,6 +142,9 @@ fun ForgeShell(screen: @Composable (tab: ForgeTab, padding: PaddingValues, width
                 Box(Modifier.weight(1f).fillMaxHeight()) {
                     Content(tab, width, PaddingValues(bottom = if (compact) ForgeMetrics.tabBarClearance + 16.dp
                                                                else ForgeMetrics.space4), screen)
+                    // A theme's fade above the bar (`tabBar.contentFade`, Lumen): the page eases into the canvas
+                    // over the fade and the canvas fills the bar's strip; nothing under every other theme.
+                    if (compact) ForgeTabBarFade(TAB_BAR_STRIP, Modifier.align(Alignment.BottomCenter))
                     if (compact) ForgeTabBar(tab, onSelect = choose,
                                              modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
                                                  .padding(horizontal = ForgeMetrics.screenPadding, vertical = 8.dp))
@@ -164,20 +168,29 @@ private fun Content(tab: ForgeTab, width: ForgeWidth, extra: PaddingValues,
     }
 }
 
+/** The bar's own height with its padding (58 + 2 × 6 inside, 2 × 8 around): the strip [ForgeTabBarFade] fills. */
+private val TAB_BAR_STRIP = 86.dp
+
 @Composable
 private fun ForgeTabBar(current: ForgeTab, onSelect: (ForgeTab) -> Unit, modifier: Modifier = Modifier) {
     // Opaque with a hairline and a soft shadow: Android cannot blur the scrolling content behind the bar as iOS glass does,
     // and a see-through or outline-less bar fused with the white cards scrolling under it.
     // A real shadow, so the bar stays apart from the white cards that scroll under it (as iOS's glass bar does).
     val tabs = ForgeDesign.tabs(ForgeDesign.preview, com.noop.ui.BottomBarStyleStore.coachEnabled)
+    // The theme's bar (iOS `ForgeTabBarAppearance`, `ThemeTabBar`): a fill of the canvas at `fillOpacity` and the
+    // hairline at `strokeOpacity` when it sets them; the surface and 0.10 otherwise, the bar as it always was.
+    val bar = ForgeMetrics.tabBar
+    val colors = Forge.colors
+    val fill = bar.fillOpacity?.let { colors.canvas.copy(alpha = colors.canvas.alpha * it) } ?: colors.surface
+    val stroke = bar.strokeOpacity ?: 0.10f
     Row(modifier.widthIn(max = 480.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
     ForgeCard(Modifier.weight(1f)
                   .shadow(18.dp, RoundedCornerShape(32.dp),
                           ambientColor = Color.Black.copy(alpha = 0.16f),  // theme-ok: drop shadow
                           spotColor = Color.Black.copy(alpha = 0.26f))  // theme-ok: drop shadow
-                  .border(BorderStroke(0.5.dp, Forge.colors.tabBarBorder.let { it.copy(alpha = it.alpha * 0.10f) }),
+                  .border(BorderStroke(0.5.dp, colors.tabBarBorder.let { it.copy(alpha = it.alpha * stroke) }),
                           RoundedCornerShape(32.dp)), radius = 32.dp,
-              fill = Forge.colors.surface, contentPadding = 6.dp) {
+              fill = fill, contentPadding = 6.dp) {
         Row(Modifier.fillMaxWidth().height(58.dp), horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically) {
             tabs.forEach { t -> TabItem(t, t == current, Modifier.weight(1f)) { onSelect(t) } }
@@ -210,7 +223,7 @@ internal fun forgeTabTint(tab: ForgeTab): Color {
     if (ForgeColorProfile.current.theme.resolvedTabBar.tint != ThemeTabTint.AREAS) return colors.accent
     return when (tab) {
         ForgeTab.Today -> ForgeTokens.Color.systemBlue.resolve()
-        ForgeTab.Training -> ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+        ForgeTab.Training -> Forge.colors.trainingAccent
         ForgeTab.Sleep -> colors.tabSleep
         ForgeTab.Health -> colors.tabHealth
         ForgeTab.Nutrition -> colors.food
@@ -245,7 +258,10 @@ private fun TabItem(tab: ForgeTab, selected: Boolean, modifier: Modifier, onClic
 @Composable
 private fun TabLabel(label: String, tint: Color) {
     Box(Modifier.fillMaxWidth().padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
-        ForgeFitText(label, Forge.type.caption.copy(fontWeight = FontWeight.Medium), tint)
+        // A theme whose caption role is its own (Lumen's Instrument Sans) sets the label in that face and weight, as
+        // iOS's bar labels; every other theme keeps the medium label.
+        val themed = ForgeDesign.preview && ForgeColorProfile.current.theme.fonts.caption != ThemeCatalog.defaultFonts.caption
+        ForgeFitText(label, if (themed) Forge.type.caption else Forge.type.caption.copy(fontWeight = FontWeight.Medium), tint)
     }
 }
 
@@ -260,7 +276,9 @@ internal fun ForgeFitText(text: String, style: androidx.compose.ui.text.TextStyl
     androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
         val room = constraints.maxWidth
         val needed = remember(text, style) { measurer.measure(text, style, maxLines = 1).size.width }
-        val fitted = if (needed > room && needed > 0) style.copy(fontSize = style.fontSize * (room.toFloat() / needed).coerceAtLeast(minScale))
+        // 3 % short of the exact ratio: text does not shrink in exact proportion (hinting, rounding), and at the exact
+        // ratio "Gesundheit" came out a pixel too wide and was cut to "Gesundh…" (photo round 2026-12-24).
+        val fitted = if (needed > room && needed > 0) style.copy(fontSize = style.fontSize * (room * 0.97f / needed).coerceAtLeast(minScale))
                      else style
         Text(text, style = fitted, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }

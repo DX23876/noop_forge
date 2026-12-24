@@ -71,7 +71,7 @@ internal fun TodayTrainingLoadForge(onOpenAll: () -> Unit) {
         }
     }
     if (!ForgeDesign.preview) { output?.let { ClassicTrainingLoad(it, onOpenAll) }; return }
-    val accent = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    val accent = Forge.colors.trainingAccent
     ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpenAll)) {
         ForgeTileHeader(stringResource(R.string.forge_tl_title), Icons.Rounded.BarChart, accent)
         Spacer(Modifier.height(ForgeMetrics.space3))

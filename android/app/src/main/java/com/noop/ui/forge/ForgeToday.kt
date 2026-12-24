@@ -479,8 +479,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 )
             }
             .verticalScroll(scrollState).padding(padding)
-            .padding(horizontal = ForgeMetrics.todayMargin),
-        verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap),
+            .padding(horizontal = ForgeMetrics.gutterToday),
+        verticalArrangement = Arrangement.spacedBy(ForgeMetrics.cardGapTab(ForgeMetrics.sectionGap)),
     ) {
         val style = remember(layoutRevision) { DashboardStylePrefs.style(context) }
         var timelineRequest by remember { mutableStateOf(0) }
@@ -776,7 +776,7 @@ private fun NewDesignHeader(date: LocalDate, isToday: Boolean, backfilling: Bool
             Column(Modifier.weight(1f)) {
                 Text(if (isToday) stringResource(R.string.nav_today)
                      else date.format(DateTimeFormatter.ofPattern(WEEKDAY_PATTERN, locale)).replaceFirstChar { it.titlecase(locale) },
-                     style = Forge.type.title2.copy(fontWeight = FontWeight.Bold, shadow = sceneShadow), color = Forge.sceneInk.text,
+                     style = forgeHeaderTitleStyle().copy(shadow = sceneShadow), color = Forge.sceneInk.text,
                      maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             // As iOS's `addMenu`: the plus opens the Add entry sheet at once (owner 2026-12-06), whose first entry starts
@@ -818,7 +818,7 @@ private fun Header(date: LocalDate, isToday: Boolean, backfilling: Boolean, onPr
             Text(
                 if (isToday) stringResource(R.string.nav_today)
                 else date.format(DateTimeFormatter.ofPattern(WEEKDAY_PATTERN, locale)).replaceFirstChar { it.titlecase(locale) },
-                style = Forge.type.title2.copy(fontWeight = FontWeight.Bold, shadow = sceneShadow), color = Forge.sceneInk.text,
+                style = forgeHeaderTitleStyle().copy(shadow = sceneShadow), color = Forge.sceneInk.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

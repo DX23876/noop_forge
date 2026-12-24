@@ -629,10 +629,10 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
         // included. The top item carries the header and the plate, taller than the picture, so the picture follows
         // the scroll exactly while it can be seen.
         LazyColumn(Modifier.fillMaxSize().statusBarsPadding()
-                .padding(horizontal = ForgeMetrics.screenPadding).widthIn(max = ForgeMetrics.maxContentWidth)
+                .padding(horizontal = ForgeMetrics.gutter).widthIn(max = ForgeMetrics.maxContentWidth)
                 .navigationBarsPadding(),
             state = pageScroll, contentPadding = PaddingValues(bottom = ForgeMetrics.space4),
-            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.cardGapDetail(ForgeMetrics.gap))) {
             item(key = "top") {
                 Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
                     val foodButtons: @Composable () -> Unit = {
@@ -1042,7 +1042,7 @@ internal fun FoodSectionHeader(title: String, onOpen: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space4)
             .then(if (onOpen != null) Modifier.clickable(role = Role.Button, onClick = onOpen) else Modifier),
         verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = Forge.type.title2, color = Forge.sceneInk.text)
+        ForgeSectionLabel(title, Forge.type.title2, Forge.sceneInk.text)
         if (onOpen != null) {
             Spacer(Modifier.width(6.dp))
             Icon(Icons.Rounded.ChevronRight, null, tint = Forge.sceneInk.secondary)

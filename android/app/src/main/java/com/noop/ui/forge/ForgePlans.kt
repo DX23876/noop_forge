@@ -226,14 +226,14 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
                     scope.launch { core(context) { CorePlans.deactivate(planId) }; reload++ }
                 }
             } else {
-                Row(Modifier.fillMaxWidth().background(ForgeTokens.StrandPalette.forgeTrainingAccent.resolve(), RoundedCornerShape(ForgeMetrics.buttonRadius))
+                Row(Modifier.fillMaxWidth().background(Forge.colors.trainingAccent, RoundedCornerShape(ForgeMetrics.buttonRadius))
                         .clickable { scope.launch { core(context) { CorePlans.activate(planId) }; reload++ } }
                         .padding(vertical = ForgeMetrics.space3),
                     horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = ForgeTokens.StrandPalette.forgeOnTrainingAccent.resolve())
+                    Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Forge.colors.onTrainingAccent)
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.forge_plan_follow), style = Forge.type.headline,
-                         color = ForgeTokens.StrandPalette.forgeOnTrainingAccent.resolve())
+                         color = Forge.colors.onTrainingAccent)
                 }
                 replaced?.let {
                     Spacer(Modifier.height(ForgeMetrics.space2))
@@ -427,7 +427,7 @@ private fun RunCard(title: String, run: CorePlans.BlockRun) {
 @Composable
 private fun BlockStrengthSection(s: CorePlans.BlockStrength) {
     val colors = Forge.colors
-    val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    val green = Forge.colors.trainingAccent
     Spacer(Modifier.height(ForgeMetrics.space2))
     Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
     Spacer(Modifier.height(ForgeMetrics.space2))

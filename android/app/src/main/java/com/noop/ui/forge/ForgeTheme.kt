@@ -65,6 +65,11 @@ data class ForgeColors(
     val effortInk: Color = Color(0xFF8C3911),
     /** Text on a period-red fill, the cycle page's primary button (iOS `ForgeColor.onCyclePeriod`). */
     val onCyclePeriod: Color = Color.White,
+    /**
+     * Training's one accent and the text on it (iOS `ForgeColor.trainingAccent`, `onTrainingAccent`): the orange, or
+     * the theme's `palette.areas.training` in the new design.
+     */
+    val trainingAccent: Color = Color(0xFFF05A00), val onTrainingAccent: Color = Color.White,
     // The scene and chrome tokens (iOS `Theme.resolvedScene` and `resolvedChrome`): the active theme's in the new
     // design, the defaults in the shipped design, each default the colour the screens drew before themes. A call site
     // multiplies its own opacity by the token's alpha (`it.copy(alpha = it.alpha * 0.24f)`).
@@ -340,8 +345,8 @@ data class ThemeSectionLabel(
 /**
  * Figure weights, a figure's unit and the header title's size (iOS `ThemeTypography`): the header title against its
  * own size, the unit as a share of the figure (null keeps the call site's), its weight and tone by schema name, and
- * how many weights heavier a figure draws per size step. The standard values are the drawing before themes. Tokens
- * only; the Android screens do not read them yet.
+ * how many weights heavier a figure draws per size step. The standard values are the drawing before themes. Read by
+ * [forgeHeaderTitleStyle], [forgeUnitStyle] and [forgeTypeFor].
  */
 @Immutable
 data class ThemeTypography(
@@ -562,6 +567,9 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
     fun token(own: ForgeColor?, default: ForgeColor?): Color =
         requireNotNull(own ?: default) { "ThemeCatalog lost a default scene or chrome colour" }.pick(dark)
     val raised = chrome(Chrome.surfaceTop, c.surfaceTop)
+    // Area chrome (iOS `ThemeArea`): the theme's `palette.areas` in the new design, each area's own colour otherwise.
+    val areas = theme.palette?.areas.takeIf { newDesign }
+    fun area(own: ForgeColor?, fallback: ForgeColor): Color = (own ?: fallback).pick(dark)
     return ForgeColors(
     dark = dark,
     canvas = chrome(Chrome.canvas, c.canvas), surface = chrome(Chrome.surface, c.surface), surfaceTop = chrome(Chrome.surfaceTop, c.surfaceTop),
@@ -578,15 +586,24 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
     missing = P.organicMissing.pick(dark),
     // Follows the chart style, as iOS's `StrandPalette.recoveryStops` and `chargeBandColor` do. Fixed to Signature
     // before, so a Charge of 27 was red-orange here and the default style's orange on the iPhone.
-    recoveryStops = styleRamp(dark).recoveryStops, chargeBands = styleRamp(dark).chargeBands,
+    // A theme's own band colours win in the new design (iOS `ThemePalette.activeCharge` in `chargeBandColor`), band by band.
+    recoveryStops = styleRamp(dark).recoveryStops,
+    chargeBands = styleRamp(dark).chargeBands.let { ramp ->
+        val p = theme.palette.takeIf { newDesign }
+        listOf(p?.chargeDepleted, p?.chargeLow, p?.chargeModerate, p?.chargePrimed, p?.chargePeak)
+            .mapIndexed { i, own -> own?.pick(dark) ?: ramp[i] }
+    },
     // The sleep stages follow the chart style, as iOS's Forge pages read `StrandPalette.sleepStageColor`.
     sleepDeep = styleRamp(dark).sleepDeep, sleepLight = styleRamp(dark).sleepLight, sleepRem = styleRamp(dark).sleepREM,
     sleepAwake = styleRamp(dark).sleepAwake,
     heart = P.liquidHeart.pick(dark),
     food = FoodInk.food.pick(dark), protein = FoodInk.protein.pick(dark), carbs = FoodInk.carbs.pick(dark),
     fat = FoodInk.fat.pick(dark),
-    nutritionAccent = FoodInk.actionSand.pick(dark), onNutritionAccent = FoodInk.onActionSand.pick(dark),
-    nutritionInk = FoodInk.sandInk.pick(dark),
+    nutritionAccent = area(areas?.nutrition?.accent, FoodInk.actionSand),
+    onNutritionAccent = area(areas?.nutrition?.on, FoodInk.onActionSand),
+    nutritionInk = area(areas?.nutrition?.ink ?: areas?.nutrition?.accent, FoodInk.sandInk),
+    trainingAccent = area(areas?.training?.accent, P.forgeTrainingAccent),
+    onTrainingAccent = area(areas?.training?.on, P.forgeOnTrainingAccent),
     cyclePeriod = CycleInk.period.pick(dark), cycleFollicular = CycleInk.follicular.pick(dark),
     cycleShift = CycleInk.shift.pick(dark), cycleFertile = CycleInk.fertile.pick(dark),
     trendIndigo = TrendInk.indigo.pick(dark), trendRose = TrendInk.rose.pick(dark), trendSea = TrendInk.sea.pick(dark),
@@ -916,7 +933,7 @@ object ForgeMetrics {
     /** 28: the largest stage. */
     val xxlRadius: Dp get() = themeRadii.xxl.dp
     // The shell tokens (iOS `Theme.pageGlow`, `resolvedTabBar`): the active theme's in the new design, none in the
-    // shipped one. The Android screens do not draw them yet; a theme without them draws as before.
+    // shipped one. A theme without them draws as before ([ForgePageGlow], [ForgeTabBarFade], the shell's tab bar).
     /** The tinted wash at the top of a page, null for none. */
     val pageGlow: ThemePageGlow? get() = if (ForgeDesign.preview) ForgeColorProfile.current.theme.pageGlow else null
     /** The tab bar's fill, hairline and chosen-tab pill. */
@@ -925,7 +942,8 @@ object ForgeMetrics {
     /** How far above the tab bar a page fades into its canvas; 0 for no fade. */
     val tabBarContentFade: Dp get() = tabBar.contentFade.dp
     // The palette and type tokens (iOS `ThemePalette`, `ThemeControls`, `ThemeSectionLabel`): the active theme's in the
-    // new design, the standard ones in the shipped design. The Android screens do not read them yet.
+    // new design, the standard ones in the shipped design ([forgeArea], [ForgeSectionLabel], [ForgeMenuIcon], the
+    // segmented controls).
     /** The theme's data palette, null when it keeps the chart style's colours. */
     val palette: ThemePalette? get() = if (ForgeDesign.preview) ForgeColorProfile.current.theme.palette else null
     /** Button fill and menu symbol style. */
@@ -940,17 +958,32 @@ object ForgeMetrics {
      */
     val segmentRadius: Dp get() = (themeRadii.control - 1f).coerceAtLeast(0f).dp
     val segmentThumbRadius: Dp get() = (themeRadii.control - 3f).coerceAtLeast(0f).dp
-    /** The page's side margin, inside a card, between two cards (iOS `ForgeSpacing`). */
-    val gutter: Dp get() = ForgeColorProfile.current.theme.spacing.gutter.dp
-    val themeCardPadding: Dp get() = ForgeColorProfile.current.theme.spacing.cardPadding.dp
-    val cardGap: Dp get() = ForgeColorProfile.current.theme.spacing.cardGap.dp
-    /** The per-page steps (iOS `ForgeSpacing`): Today's margin, a pushed page's, the card gap on a tab and a pushed page. */
-    val gutterToday: Dp get() = ForgeColorProfile.current.theme.spacing.gutterToday.dp
-    val gutterDetail: Dp get() = ForgeColorProfile.current.theme.spacing.gutterDetail.dp
-    val cardGapTab: Dp get() = ForgeColorProfile.current.theme.spacing.cardGapTab.dp
-    val cardGapDetail: Dp get() = ForgeColorProfile.current.theme.spacing.cardGapDetail.dp
-    /** Figure weights, a figure's unit and the header title's size (iOS `ThemeTypography.active`). */
-    val typography: ThemeTypography get() = ForgeColorProfile.current.theme.typography ?: ThemeTypography.STANDARD
+    /**
+     * The page's side margin, inside a card, between two cards (iOS `ForgeSpacing`): the active theme's in the new
+     * design, Android's own numbers (16, 16, 12) in the shipped one.
+     */
+    val gutter: Dp get() = if (ForgeDesign.preview) ForgeColorProfile.current.theme.spacing.gutter.dp else screenPadding
+    val themeCardPadding: Dp get() = if (ForgeDesign.preview) ForgeColorProfile.current.theme.spacing.cardPadding.dp else cardPadding
+    val cardGap: Dp get() = if (ForgeDesign.preview) ForgeColorProfile.current.theme.spacing.cardGap.dp else 12.dp
+    /**
+     * The per-page steps (iOS `ForgeSpacing`): Today's margin, a pushed page's. Android's own margin (22 on Today,
+     * 16 elsewhere) in the shipped design; the theme's in the new design, which is the same number for every theme
+     * that keeps the defaults.
+     */
+    val gutterToday: Dp get() = if (ForgeDesign.preview) ForgeColorProfile.current.theme.spacing.gutterToday.dp else todayMargin
+    val gutterDetail: Dp get() = if (ForgeDesign.preview) ForgeColorProfile.current.theme.spacing.gutterDetail.dp else screenPadding
+    /**
+     * The gap between a tab's stack of cards (iOS `ForgeSpacing.cardGapTab`). The Android pages never drew iOS's 14, so
+     * a page passes its own gap as [own]: it is kept unless the theme moves the step off its default (Lumen's 12).
+     */
+    fun cardGapTab(own: Dp): Dp = themedStep(own, ForgeColorProfile.current.theme.spacing.cardGapTab, ThemeDefaults.SPACING_CARD_GAP_TAB)
+    /** The gap between a pushed page's stack of cards (iOS `ForgeSpacing.cardGapDetail`), as [cardGapTab]. */
+    fun cardGapDetail(own: Dp): Dp = themedStep(own, ForgeColorProfile.current.theme.spacing.cardGapDetail, ThemeDefaults.SPACING_CARD_GAP_DETAIL)
+    private fun themedStep(own: Dp, value: Float, default: Float): Dp =
+        if (ForgeDesign.preview && value != default) value.dp else own
+    /** Figure weights, a figure's unit and the header title's size (iOS `ThemeTypography.active`); standard in the shipped design. */
+    val typography: ThemeTypography get() =
+        (if (ForgeDesign.preview) ForgeColorProfile.current.theme.typography else null) ?: ThemeTypography.STANDARD
     private val themeRadii: ThemeRadii get() = ForgeColorProfile.current.theme.radii
     val heroRadius = ForgeTokens.NoopMetrics.heroRadius.dp
     val gap = ForgeTokens.NoopMetrics.gap.dp

@@ -146,9 +146,20 @@ object ForgeBackground {
         private set
 
     fun load(context: Context) {
-        dayCycle = NoopPrefs.showDayCycleBackground(context)
+        dayCycle = storedDayCycle(context)
         behindCards = NoopPrefs.skyBehindCards(context)
         CardAppearance.init(context)
+    }
+
+    /**
+     * The stored switch, else the chosen theme's own default (iOS `ForgeDesignPrefs.skyDefaultInNewDesign`): on under
+     * Colorful, off under the calm themes, so a profile stored without the switch (a look, a restore) draws no
+     * painting behind Lumen's Today.
+     */
+    internal fun storedDayCycle(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(NoopPrefs.NAME, Context.MODE_PRIVATE)
+        if (prefs.contains(NoopPrefs.KEY_SHOW_DAY_CYCLE_BACKGROUND)) return NoopPrefs.showDayCycleBackground(context)
+        return ForgeColorProfile.resolve(prefs.getString(ForgeColorProfile.KEY, null)).theme.daySky
     }
 
     fun setDayCycle(context: Context, on: Boolean) { NoopPrefs.setShowDayCycleBackground(context, on); dayCycle = on }
@@ -227,6 +238,9 @@ fun ForgeSceneBackdrop(kind: ForgeBackdrop, modifier: Modifier = Modifier, conte
     Box(modifier.fillMaxSize().background(colors.canvas).onGloballyPositioned {
         glass.origin = it.positionInWindow(); glass.size = it.size
     }) {
+        // A theme's glow at the top of the page (iOS `ForgePageGlow` in `ForgeBackground`), under no photo; nothing
+        // under a theme without one. The tab's own colour comes from the shell ([LocalForgeTab]).
+        if (!image) ForgePageGlow()
         when {
             image -> BackgroundImageBackdrop(Modifier.matchParentSize())
             plain -> if (ForgeDesign.preview && ForgeColorProfile.current.theme.drawsAtmosphere) EmberAtmosphere()

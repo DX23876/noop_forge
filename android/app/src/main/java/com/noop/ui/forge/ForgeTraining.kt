@@ -302,8 +302,8 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             // where a card is dragged.
             .pageSwipe(tab, TRAINING_PAGES, enabled = ForgeDesign.preview && s != null && !(tab == 0 && arrange.arranging), pageShift) { tab = it }
             .verticalScroll(pageScrolls[tab]).padding(padding)
-            .padding(horizontal = ForgeMetrics.screenPadding).widthIn(max = ForgeMetrics.maxContentWidth),
-        verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap),
+            .padding(horizontal = ForgeMetrics.gutter).widthIn(max = ForgeMetrics.maxContentWidth),
+        verticalArrangement = Arrangement.spacedBy(ForgeMetrics.cardGapTab(ForgeMetrics.sectionGap)),
     ) {
         val openMore = LocalForgeOpenMore.current
         var tuning by remember { mutableStateOf(false) }
@@ -395,7 +395,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         // The new design's sections in the wearer's order (#96): the same six as iOS's `workoutsSection`, ordered and
         // hidden by the core's `PageSectionLayout` and arranged by holding one (package 9), as iOS.
         if (showW && ForgeDesign.preview && arrange.arranging) {
-            ForgeArrangeBoard(arrange, ForgeTokens.StrandPalette.forgeTrainingAccent.resolve())
+            ForgeArrangeBoard(arrange, Forge.colors.trainingAccent)
         } else if (showW && ForgeDesign.preview) {
             ForgeArrangeHint()
             val layout = arrange.layout
@@ -777,7 +777,7 @@ internal fun Section(title: String, overline: String?, trailing: (@Composable ()
                    verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 // The new design heads a section with its title alone, as iOS's Training tab.
                 if (overline != null && !ForgeDesign.preview) Text(overline, style = Forge.type.overline, color = Forge.sceneInk.secondary)
-                Text(title, style = Forge.type.title2, color = Forge.sceneInk.text)
+                ForgeSectionLabel(title, Forge.type.title2, Forge.sceneInk.text)
             }
             trailing?.invoke()
         }
@@ -793,6 +793,8 @@ private const val TRAINING_PAGES = 3
 private fun TrainingPagePicker(selected: Int, onPick: (Int) -> Unit) {
     val colors = Forge.colors
     val names = listOf(R.string.forge_more_workouts, R.string.forge_more_analysis, R.string.forge_goals_history)
+    // A theme with filled controls (Lumen) fills the chosen page with the accent, as iOS and [ForgeSegmented] do.
+    val filled = forgeFilledControls
     Row(Modifier.fillMaxWidth().background(colors.inset, CircleShape).padding(3.dp).selectableGroup()) {
         names.forEachIndexed { i, res ->
             val sel = i == selected
@@ -800,10 +802,11 @@ private fun TrainingPagePicker(selected: Int, onPick: (Int) -> Unit) {
             Box(Modifier.weight(1f).heightIn(min = 36.dp)
                     // A white thumb on a grey track, as iOS's segmented control: white on white said nothing.
                     .then(if (sel) Modifier.shadow(2.dp, CircleShape)
-                              .background(colors.segmentThumb, CircleShape) else Modifier)
+                              .background(if (filled) colors.accent else colors.segmentThumb, CircleShape) else Modifier)
                     .selectable(sel, role = androidx.compose.ui.semantics.Role.Tab) { onPick(i) },
                 contentAlignment = Alignment.Center) {
-                Text(stringResource(res), style = Forge.type.subhead, color = if (sel) colors.text else colors.textSecondary, maxLines = 1)
+                Text(stringResource(res), style = Forge.type.subhead,
+                     color = when { sel && filled -> colors.onAccent; sel -> colors.text; else -> colors.textSecondary }, maxLines = 1)
             }
         }
     }
@@ -815,8 +818,8 @@ private fun TrainingPagePicker(selected: Int, onPick: (Int) -> Unit) {
  */
 @Composable
 private fun TrainingStartHero(onStart: () -> Unit, onAdd: () -> Unit, onImported: () -> Unit) {
-    val fill = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
-    val ink = ForgeTokens.StrandPalette.forgeOnTrainingAccent.resolve()
+    val fill = Forge.colors.trainingAccent
+    val ink = Forge.colors.onTrainingAccent
     val context = androidx.compose.ui.platform.LocalContext.current
     val vm: com.noop.ui.AppViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -949,12 +952,12 @@ private fun InProgressCard(subtitle: String?, onResume: () -> Unit) {
         Text(stringResource(R.string.forge_th_in_progress), style = Forge.type.headline, color = Forge.colors.text)
         if (subtitle != null) Text(subtitle, style = Forge.type.subhead, color = Forge.colors.textSecondary)
         Spacer(Modifier.height(ForgeMetrics.space3))
-        Row(Modifier.fillMaxWidth().background(ForgeTokens.StrandPalette.forgeTrainingAccent.resolve(), RoundedCornerShape(ForgeMetrics.buttonRadius)).clickable(onClick = onResume)
+        Row(Modifier.fillMaxWidth().background(Forge.colors.trainingAccent, RoundedCornerShape(ForgeMetrics.buttonRadius)).clickable(onClick = onResume)
                 .padding(vertical = ForgeMetrics.space3),
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = ForgeTokens.StrandPalette.forgeOnTrainingAccent.resolve())
+            Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Forge.colors.onTrainingAccent)
             Spacer(Modifier.width(ForgeMetrics.space2))
-            Text(stringResource(R.string.forge_th_resume), style = Forge.type.headline, color = ForgeTokens.StrandPalette.forgeOnTrainingAccent.resolve())
+            Text(stringResource(R.string.forge_th_resume), style = Forge.type.headline, color = Forge.colors.onTrainingAccent)
         }
     }
 }
@@ -2054,7 +2057,7 @@ private fun TrainingSettingsSheet(detailMode: String, onChanged: () -> Unit, onD
     androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss,
         sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Forge.colors.canvas) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
+        Column(Modifier.fillMaxWidth().forgeSheetGlow().verticalScroll(rememberScrollState()).navigationBarsPadding()
                    .padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space4),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
             val words = rememberCoreWords("training") { com.noop.core.CoreTrainingFlagship.texts() }

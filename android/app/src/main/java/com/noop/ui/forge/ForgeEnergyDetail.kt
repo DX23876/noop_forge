@@ -128,7 +128,7 @@ internal fun ForgeEnergyDetailPage(onBack: () -> Unit, fromPlan: Boolean = false
     SettingsColumn {
         // The explaining picture in the title row, as iOS's Energy page carries it in its toolbar.
         PageTitle(stringResource(R.string.forge_en_title), onBack,
-                  picture = PagePicture(Icons.Rounded.LocalFireDepartment, Icons.Rounded.Bolt, ForgeTokens.StrandPalette.forgeEnergyActive.resolve())) {
+                  picture = PagePicture(Icons.Rounded.LocalFireDepartment, Icons.Rounded.Bolt, ForgeArea.ENERGY.accent(or = ForgeTokens.StrandPalette.forgeEnergyActive.resolve()))) {
             ExplainerInfoButton(R.string.forge_ex_energy_title, R.string.forge_ex_energy_text) { ExplainerEnergyBars() }
         }
         val d = detail
@@ -462,8 +462,8 @@ private fun Parts(s: CoreEnergyDetail.Summary, d: CoreEnergyDetail.Detail) {
 
 @Composable
 private fun EnergySection(title: String) {
-    Text(title, style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = Forge.sceneInk.text,
-         modifier = Modifier.padding(top = ForgeMetrics.space2, start = ForgeMetrics.space1))
+    ForgeSectionLabel(title, Forge.type.title2.copy(fontWeight = FontWeight.Bold), Forge.sceneInk.text,
+                      Modifier.padding(top = ForgeMetrics.space2, start = ForgeMetrics.space1))
 }
 
 @Composable

@@ -282,7 +282,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding)) {
         // The new design's header over the night, as iOS's `ForgeLargeHeader(title: "Sleep")`.
         LocalForgeOpenMore.current?.let { openMore ->
-            Box(Modifier.padding(horizontal = ForgeMetrics.screenPadding)) {
+            Box(Modifier.padding(horizontal = ForgeMetrics.gutter)) {
                 TabHeader(stringResource(R.string.nav_sleep), onProfile = LocalForgeOpenSettings.current ?: openMore, onSearch = rememberOpenSearch(),
                           coach = CoachPage("sleep", wakeDay?.toString()), viewModel = viewModel)
             }
@@ -305,8 +305,8 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         Column(
             Modifier.fillMaxWidth()
                 .background(Forge.colors.canvas, RoundedCornerShape(topStart = SHEET_RADIUS, topEnd = SHEET_RADIUS))
-                .padding(horizontal = ForgeMetrics.screenPadding).padding(top = ForgeMetrics.space5),
-            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap),
+                .padding(horizontal = ForgeMetrics.gutter).padding(top = ForgeMetrics.space5),
+            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.cardGapTab(ForgeMetrics.sectionGap)),
         ) {
         // While last night is not in yet, the page says why, as iOS's Sleep pages (`SleepFreshnessNote`).
         // The new design carries the note inside its head when there is a night to show (iOS `ForgeSleepHead`).

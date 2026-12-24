@@ -259,7 +259,7 @@ fun StudioDraftRows(revision: Int, onAsk: ((String) -> Unit)?, onChanged: () -> 
             CoreStudio.call(context, "studio.entry.drafts")?.optJSONArray("drafts").objects()
         }
     }
-    val accent = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    val accent = Forge.colors.trainingAccent
     for (draft in drafts) {
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
             Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { open = draft.optJSONObject("plan") }

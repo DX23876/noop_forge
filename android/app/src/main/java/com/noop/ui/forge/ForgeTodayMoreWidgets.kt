@@ -273,8 +273,8 @@ internal fun TodayNextSessionForge(onOpenTraining: () -> Unit) {
         }
         stringResource(R.string.forge_nx_next_up, dayText)
     } ?: stringResource(R.string.forge_w_next)
-    val trainingAccent = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
-    val onTrainingAccent = ForgeTokens.StrandPalette.forgeOnTrainingAccent.resolve()
+    val trainingAccent = Forge.colors.trainingAccent
+    val onTrainingAccent = Forge.colors.onTrainingAccent
     ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpenTraining)) {
         WidgetHead(title, Icons.Rounded.FitnessCenter, trainingAccent)
         val routine = next?.routine

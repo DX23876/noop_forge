@@ -164,7 +164,7 @@ fun StudioPlanView(plan: JSONObject, onClose: () -> Unit, onStartRoutine: ((JSON
     }
 
     val p = page
-    val accent = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    val accent = Forge.colors.trainingAccent
     Box(Modifier.fillMaxSize().background(Forge.colors.canvas)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             if (p != null) {
@@ -397,7 +397,7 @@ private fun WeekHeader(week: JSONObject, selected: Int, total: Int) {
  */
 @Composable
 private fun BalanceStepUp(level: String, onStepUp: () -> Unit, onNotYet: () -> Unit) {
-    val accent = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    val accent = Forge.colors.trainingAccent
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = 16.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -490,7 +490,7 @@ fun StudioForecastPage(plan: JSONObject, onClose: () -> Unit = {}) {
                         style = Forge.type.caption, color = Forge.colors.textSecondary)
                 } else {
                     Box(Modifier.fillMaxWidth().heightIn(min = 240.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve())
+                        CircularProgressIndicator(color = Forge.colors.trainingAccent)
                     }
                 }
             }

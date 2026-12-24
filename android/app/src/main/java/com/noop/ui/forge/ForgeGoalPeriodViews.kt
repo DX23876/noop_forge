@@ -399,7 +399,7 @@ private fun WeekDay(column: WeekColumn, scale: WeekScale, tint: Color, height: D
 /** The goal's colour on its own page: workouts take Training's accent, as iOS, every other measure its identity. */
 @Composable
 private fun goalTint(metric: String): Color =
-    if (metric == "workouts") ForgeTokens.StrandPalette.forgeTrainingAccent.resolve() else goalMetricColor(metric)
+    if (metric == "workouts") Forge.colors.trainingAccent else goalMetricColor(metric)
 
 @Composable
 private fun GoalStatePill(text: String, tone: Color) {
