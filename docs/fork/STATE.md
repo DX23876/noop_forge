@@ -15,12 +15,24 @@ Six gaps between the training app and a newcomer, closed on both phones with the
 - Exercise instructions in ten languages as text (`exercise-instructions.<code>.json`). The pictures are the owner's work.
 - "Machine is taken" is the first row of the exercise menu. The stand-in is marked (`EquipmentSnapshot.standIn`) and not
   suggested for the routine afterwards.
-- One sentence after a workout says what it was (`SessionTakeaway`). Open on Android: no summary opens after a cardio workout, so
-  the sentence stands only on the session's own page there.
+- One sentence after a workout says what it was (`SessionTakeaway`). Android opens the session's page after a
+  cardio workout too, once the recording is stored (`finishedWorkout`, `ForgeRoot`); not seen on a screen yet.
 - A session of the last three days that was not done is offered once (`PlanAdaptation.missedSession`), today too when the
   plan's own days are full.
 - Checked: the core tests, all Android unit tests, the i18n and `Tools/` tests, and the main points in the iPhone simulator in German. Not checked: the Android
   screens by eye, StrandTests, the Mac build and `Tools/local-tests.sh`.
+
+### Next on the same branch (owner's yes of 2026-12-24, in this order; pictures and videos are the owner's own work)
+
+1. Train first, plan afterwards, and the first four weeks. The rules are in the core with tests (`StudioFirstSteps`,
+   `StudioPlan.firstSteps`); no screen calls them yet. To do: `StudioController+FirstSteps.swift` (solve, activate, standing,
+   gains from the logged sets and outings), the words, the iPhone card and sheet, `studio.first.*` in NoopCoreJNI, Android.
+   Flow: three questions (what for, minutes now, place), one workout as a one-week plan that starts at once, then the
+   question for the days, four gentle weeks with one line a week, then what the wearer can do now and "go on".
+2. Guided, Normal, Full: one setting for the logger and the summary. People who train here today stay on Full; the app
+   suggests a level and never changes it by itself. Guided shows one set and one button.
+3. Echo: first check on the owner's own data whether evenings, nights and mornings after training differ enough. Build it
+   only then.
 
 ## Tester reports of 2026-12-24 (branch `feature/forge-polish-1223`)
 

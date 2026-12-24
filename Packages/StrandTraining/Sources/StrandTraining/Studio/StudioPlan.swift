@@ -413,6 +413,9 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
     /// by the weekly line only; nil until picked.
     public var motives: [StudioMotive]?
     public var ownWhy: String?
+    /// Set on the two plans of a newcomer's first weeks (`StudioFirstSteps`): the one workout they start with and the
+    /// four weeks made from it. Nil for every other plan.
+    public var firstSteps: StudioFirstSteps?
 
     /// The engine version the plan was made under.
     public var engineVersion: Int { engine ?? 1 }
