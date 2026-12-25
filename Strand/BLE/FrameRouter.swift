@@ -21,6 +21,8 @@ public final class FrameRouter {
     var onStrapSerial: ((String) -> Void)?
 
     var onSyncTrigger: (() -> Void)?
+    /// What the strap's alarm readback says about the last arm. BLEManager sends a refused arm again.
+    var onAlarmVerdict: ((AlarmReadback.Verdict) -> Void)?
     /// #1706: which strap this connection is talking to, so an alarm readback can be attributed to a
     /// device. Set per connection by BLEManager immediately AFTER `family`, whose didSet clears this —
     /// a path that sets the family and forgets the id then attributes nothing rather than carrying the
@@ -298,7 +300,7 @@ public final class FrameRouter {
                         // a corrupted strap alarm register. A matching readback resets it, so a transient
                         // (first read stale, then correct) never trips the warning; only a persistent refusal
                         // climbs. SmartAlarmView surfaces the warning at ≥2; the debug export shows the count.
-                        // Observability only — never gates the BLE arm.
+                        // The verdict also goes to BLEManager, which clears the old alarm and arms once more.
                         // #1706: the streak raises a UI warning at two, so it must only COUNT a
                         // disagreement PROVEN to be the same strap. A cross-strap reading is evidence of
                         // nothing and leaves the streak alone — advancing would warn about a strap that
@@ -338,6 +340,7 @@ public final class FrameRouter {
                                 // readback rebuilds it honestly.
                                 d.set(0, forKey: "alarm.rejectStreak")
                             }
+                            onAlarmVerdict?(verdict)
                         }
                     } else if Self.readbackReportsNoAlarm(in: frame) {
                         // #34 (issue comment 2026-07-12): the strap's "nothing armed" sentinel — the epoch
@@ -370,6 +373,7 @@ public final class FrameRouter {
                         if counted {
                             defaults.set(defaults.integer(forKey: "alarm.rejectStreak") + 1,
                                          forKey: "alarm.rejectStreak")
+                            onAlarmVerdict?(verdict)
                         }
                         state.append(log: owed
                             ? "Alarm: strap reports NO alarm currently stored (epoch 0) — the arm did not persist on the strap (raw \(raw))"
