@@ -123,6 +123,19 @@ public enum AlarmReadback {
         verdict == .mismatch || verdict == .reportsNoAlarm
     }
 
+    /// How often one arm is sent again after the strap answered with another time, or with none.
+    public static let maxRepeats = 2
+
+    /// Whether an arm is sent once more, the old alarm cleared first (DX23876/noop_forge#165). A 4.0 kept an
+    /// earlier 11:00 when 07:00 followed it: no answer to the second arm, the readback still said 11:00, and
+    /// nothing asked again, so the strap stayed silent at seven. Only a refusal the streak also counts is
+    /// repeated, only while the wake time is still ahead, and only `maxRepeats` times, so a strap that never
+    /// takes an alarm costs a few writes and then reaches the warning on the Alarms page.
+    /// The Kotlin transport carries the same rule as `WhoopBleClient.shouldRepeatAlarmArm`.
+    public static func shouldRepeatArm(_ verdict: Verdict, sentEpoch: Int, now: Int, repeats: Int) -> Bool {
+        countsAsRejection(verdict) && repeats < maxRepeats && sentEpoch > now + 60
+    }
+
     /// Whether this verdict is evidence the strap DID accept, which clears the streak.
     public static func clearsRejectionStreak(_ verdict: Verdict) -> Bool { verdict == .matches }
 }

@@ -1156,6 +1156,13 @@ public final class BLEManager: NSObject, ObservableObject {
     /// strap disarmed — without making every connect emit a DISABLE_ALARM for the majority who never
     /// armed one. Cleared once a disarm actually reaches the strap.
     private(set) var disarmPending = false
+    /// The WHOOP 4.0 arm this link last sent and how often it was sent again. nil once disarmed or unlinked;
+    /// every new arm replaces it, so a repeat that is still waiting never writes an outdated time.
+    private struct SentArm: Equatable { let id = UUID(); let epoch: UInt32; var repeats = 0 }
+    private var sentArm: SentArm?
+    /// Between a repeat's DISABLE and its SET the strap holds no alarm, so nothing but a newer arm, a disarm or a
+    /// lost link may stop the SET.
+    private var alarmClearedForRepeat = false
     private var cmdNotifyCharacteristic: CBCharacteristic?
     private var eventNotifyCharacteristic: CBCharacteristic?
     private var dataNotifyCharacteristic: CBCharacteristic?
@@ -1552,6 +1559,7 @@ public final class BLEManager: NSObject, ObservableObject {
         // Strap-as-clock: an incoming EVENT packet kicks a rate-limited catch-up sync.
         router.onSyncTrigger = { [weak self] in self?.requestSync(.strap) }
         router.onStrapSerial = { [weak self] serial in self?.noteHarvardSerial(serial) }   // #1193
+        router.onAlarmVerdict = { [weak self] verdict in self?.repeatRefusedArm(verdict) }
         // #78 hole-4: a paused-for-bond-loop strap gets one bounded salvage attempt per app-foreground.
         installForegroundSalvageProbe()
     }
@@ -1807,6 +1815,7 @@ public final class BLEManager: NSObject, ObservableObject {
         // Strap-as-clock: an incoming EVENT packet kicks a rate-limited catch-up sync.
         router.onSyncTrigger = { [weak self] in self?.requestSync(.strap) }
         router.onStrapSerial = { [weak self] serial in self?.noteHarvardSerial(serial) }   // #1193
+        router.onAlarmVerdict = { [weak self] verdict in self?.repeatRefusedArm(verdict) }
         // #78 hole-4: a paused-for-bond-loop strap gets one bounded salvage attempt per app-foreground.
         installForegroundSalvageProbe()
     }
@@ -6347,6 +6356,8 @@ public final class BLEManager: NSObject, ObservableObject {
         sendSetClockBothForms()
         send(.setAlarmTime, payload: WhoopCommand.setAlarmPayload(epochSec: epochSec))
         recordAlarmArm(sentEpoch: Int(epochSec))
+        sentArm = commandChannelReady ? SentArm(epoch: epochSec) : nil
+        alarmClearedForRepeat = false
         // #34: only claim "armed" when the strap is connected (the send actually went out); otherwise it's
         // queued and re-sent on the next connect.
         if commandChannelReady {   // #613: reflect whether send() actually reached the strap, not just a non-nil uuid
@@ -6363,6 +6374,45 @@ public final class BLEManager: NSObject, ObservableObject {
         // Log-only: FrameRouter parses the cmd-67 COMMAND_RESPONSE defensively and NEVER gates behaviour
         // on it (the 4.0 response layout is undocumented; unparseable replies log raw hex).
         send(.getAlarmTime, payload: [0x01])
+    }
+
+    /// The strap answered the readback with another time, or with none: clear what it holds, then send the
+    /// wake time again, one command at a time with room for each answer. The first arm goes out in one burst
+    /// with the clock, and in DX23876/noop_forge#165 its SET got no answer at all while the older alarm stayed.
+    private func repeatRefusedArm(_ verdict: AlarmReadback.Verdict) {
+        if AlarmReadback.clearsRejectionStreak(verdict), !alarmClearedForRepeat, let kept = sentArm {
+            // Two arms in quick succession: the first one's readback looked like a refusal of the second. The
+            // strap has the right time after all, so a repeat that has not begun is called off.
+            sentArm = SentArm(epoch: kept.epoch, repeats: kept.repeats)
+            return
+        }
+        guard selectedModel.deviceFamily == .whoop4, commandChannelReady, let refused = sentArm,
+              AlarmReadback.shouldRepeatArm(verdict, sentEpoch: Int(refused.epoch),
+                                            now: Int(Date().timeIntervalSince1970), repeats: refused.repeats)
+        else { return }
+        let arm = SentArm(epoch: refused.epoch, repeats: refused.repeats + 1)
+        sentArm = arm
+        log("Alarm: the strap did not keep the wake time, clearing its alarm and sending it again (\(arm.repeats)/\(AlarmReadback.maxRepeats))")
+        let steps: [(BLEManager) -> Void] = [
+            { ble in
+                ble.alarmClearedForRepeat = true
+                ble.send(.disableAlarm, payload: [0x01], writeType: .withResponse)
+            },
+            { ble in
+                ble.send(.setAlarmTime, payload: WhoopCommand.setAlarmPayload(epochSec: arm.epoch), writeType: .withResponse)
+                ble.alarmClearedForRepeat = false
+            },
+            { ble in
+                UserDefaults.standard.set(true, forKey: FrameRouter.alarmReadbackOwedKey)
+                ble.send(.getAlarmTime, payload: [0x01])
+            },
+        ]
+        for (i, step) in steps.enumerated() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(1500 * (i + 1))) { [weak self] in
+                guard let self, self.sentArm == arm else { return }
+                step(self)
+            }
+        }
     }
 
     /// #34: persist the last alarm arm for the debug export's Alarm block (sent epoch + when + whether the
@@ -6398,6 +6448,8 @@ public final class BLEManager: NSObject, ObservableObject {
 
     /// Disarm the currently-armed firmware alarm.
     func disableStrapAlarm() {
+        sentArm = nil
+        alarmClearedForRepeat = false
         // #34: clear the "strap keeps rejecting the alarm" streak/warning — it's about an ACTIVE arm being
         // refused, and there's nothing armed to refuse once disarmed.
         UserDefaults.standard.set(0, forKey: "alarm.rejectStreak")
@@ -7379,6 +7431,8 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
     private func resetLinkState() {
         Task { @MainActor in await collector?.flush() }
         bondedAt = nil   // cleared after the bond-loop detector above read it (#617)
+        sentArm = nil
+        alarmClearedForRepeat = false
         state.connected = false
         ecgReadingLinkLost()
         state.encryptedBond = false   // cleared with didBond; next session must re-prove the bond (#69)

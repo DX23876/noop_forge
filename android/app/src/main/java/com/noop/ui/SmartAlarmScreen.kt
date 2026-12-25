@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Alarm
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Icon
@@ -78,6 +79,9 @@ fun SmartAlarmScreen(vm: AppViewModel) {
     // A Health Connect watch is the active device: there is no strap to arm, so what needs one stays out.
     val watch = vm.watchActive()
 
+    val strapAlarmOn by vm.smartAlarmEnabled.collectAsStateWithLifecycle()
+    val strapRefusesAlarm = rememberAlarmRejectStreak() >= 2 && (strapAlarmOn || buzzWhoop4)
+
     // True when exact alarms are permitted. Re-read on each (re)composition because the user can grant
     // it in Settings and come back — there's no result callback for this special-access permission.
     var canSchedule by remember { mutableStateOf(vm.canScheduleExactAlarms()) }
@@ -94,6 +98,9 @@ fun SmartAlarmScreen(vm: AppViewModel) {
         // iOS `windowHero`: the next strap wake as large as it can be, how long until it goes off and the
         // evening nudge under it.
         item { NextWakeHero(vm) }
+
+        // iOS `strapRejectedCard`: only when the strap has refused the alarm twice in a row.
+        if (!watch && strapRefusesAlarm) item { StrapRefusesAlarmCard() }
 
         // The guaranteed-wake card always shows so the safety promise is the first thing read.
         item {
@@ -491,6 +498,40 @@ private fun StrapAlarmCard(vm: AppViewModel) {
 }
 
 // MARK: - Cards
+
+/** Refused strap alarms in a row, following the preference while the page is open. */
+@Composable
+private fun rememberAlarmRejectStreak(): Int {
+    val context = LocalContext.current
+    val key = com.noop.ble.WhoopBleClient.ALARM_REJECT_STREAK
+    val prefs = remember { NoopPrefs.of(context) }
+    var streak by remember { mutableStateOf(prefs.getInt(key, 0)) }
+    androidx.compose.runtime.DisposableEffect(prefs) {
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { p, changed ->
+            if (changed == key) streak = p.getInt(key, 0)
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    return streak
+}
+
+/** iOS `strapRejectedCard`: the strap keeps another time than the one sent, so it will not wake anyone. */
+@Composable
+private fun StrapRefusesAlarmCard() {
+    NoopCard(padding = 20.dp) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(Icons.Filled.Warning, contentDescription = null, tint = Palette.statusWarningForeground)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(StudioText.t("Your strap isn't accepting the alarm"), style = NoopType.headline, color = Palette.textPrimary)
+                Text(
+                    StudioText.t("The strap keeps reporting a different time than NOOP sends, so its firmware alarm won't fire at your wake time — usually a strap whose clock or alarm has reset. Restart the strap from Devices, or fully charge it and reconnect; keep your phone's Clock alarm as your wake until it takes."),
+                    style = NoopType.footnote, color = Palette.textSecondary,
+                )
+            }
+        }
+    }
+}
 
 /** The strap wake-alarm card for a watch wearer: it needs a strap, so it only says so and offers nothing. */
 @Composable
