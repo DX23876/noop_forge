@@ -9,6 +9,20 @@ import SwiftUI
 /// charts can never disagree about what a day looked like.
 final class OverviewHRChartAnnotationTests: XCTestCase {
 
+    /// A pinch keeps the moment under the fingers in view, measured on the plot and not on the value axis beside it.
+    func testAPinchKeepsWhatIsUnderTheFingers() {
+        let plot = CGRect(x: 40, y: 0, width: 300, height: 200)
+        XCTAssertEqual(OverviewHRChart.pinchFraction(x: 40, plot: plot), 0)
+        XCTAssertEqual(OverviewHRChart.pinchFraction(x: 10, plot: plot), 0)
+        XCTAssertEqual(OverviewHRChart.pinchFraction(x: 340, plot: plot), 1)
+        XCTAssertEqual(OverviewHRChart.pinchFraction(x: 100, plot: .zero), 0.5)
+
+        let day = Date(timeIntervalSince1970: 0)...Date(timeIntervalSince1970: 86_400)
+        let fraction = OverviewHRChart.pinchFraction(x: 100, plot: plot)
+        let shown = OverviewHRChart.zoomed(day, scale: 100, anchorFraction: fraction, bounds: day)
+        XCTAssertTrue(shown.contains(Date(timeIntervalSince1970: 0.2 * 86_400)))
+    }
+
     private func date(_ t: TimeInterval) -> Date { Date(timeIntervalSince1970: t) }
     private func sleep(_ lo: TimeInterval, _ hi: TimeInterval, label: String? = nil) -> OverviewHRChart.SleepSpan {
         .init(start: date(lo), end: date(hi), label: label)

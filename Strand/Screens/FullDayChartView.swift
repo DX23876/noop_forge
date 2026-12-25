@@ -70,6 +70,9 @@ struct FullDayChartView: View {
     @State private var workoutSpans: [OverviewHRChart.WorkoutSpan] = []
     /// The visible window the chart's gestures mutate. nil → full day (the chart falls back to `dayBounds`).
     @State private var zoomDomain: ClosedRange<Date>? = nil
+    /// The value axis of the last window that held readings, and the metric it was for: a zoom or drag onto a gap
+    /// keeps the axis it came from.
+    @State private var lastRange: (metric: Repository.TimelineMetric, range: ClosedRange<Double>)?
     @State private var loading = true
     /// The whole day's heart rate for the lane view, independent of the chart's zoom and chosen signal.
     @State private var dayHeart: [TrendPoint] = []
@@ -267,12 +270,16 @@ struct FullDayChartView: View {
             height: 280,
             tint: StrandPalette.metricRose
         ) {
-            if loading && series.points.isEmpty {
+            // Zoomed in, the chart stays even over a gap: taking it away would end the pinch or drag that
+            // led there and leave nothing to drag back with.
+            if !series.points.isEmpty || zoomDomain != nil {
+                chart.overlay {
+                    if series.points.isEmpty && !loading { emptyState.allowsHitTesting(false) }
+                }
+            } else if loading {
                 loadingState
-            } else if series.points.isEmpty {
-                emptyState
             } else {
-                chart
+                emptyState
             }
         } footer: {
             if !series.points.isEmpty { statsFooter }
@@ -347,10 +354,13 @@ struct FullDayChartView: View {
             Text("No \(metric.title.lowercased()) here")
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textSecondary)
-            Text(emptyReason)
-                .font(StrandFont.footnote)
-                .foregroundStyle(StrandPalette.textTertiary)
-                .multilineTextAlignment(.center)
+            // A gap inside a zoomed-in day is off the wrist or not measured, not something still to be synced.
+            if zoomDomain == nil || metricUnsupported {
+                Text(emptyReason)
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .multilineTextAlignment(.center)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.horizontal, NoopMetrics.space6)
@@ -420,6 +430,9 @@ struct FullDayChartView: View {
     }
 
     private func reload() async {
+        // A pinch or drag moves the window on every frame. Only the one it settles on is read (as on Android).
+        if zoomDomain != nil { try? await Task.sleep(nanoseconds: 130_000_000) }
+        guard !Task.isCancelled else { return }
         loading = true
         let window = visibleWindow
         let result = await repo.timelineSeries(
@@ -431,6 +444,7 @@ struct FullDayChartView: View {
         // Guard against a stale task landing after the user moved on.
         guard !Task.isCancelled else { return }
         series = result
+        if !result.points.isEmpty { lastRange = (metric, valueRange(displayPoints)) }
         loading = false
     }
 
@@ -528,6 +542,7 @@ struct FullDayChartView: View {
     private func valueRange(_ pts: [TrendPoint]) -> ClosedRange<Double> {
         let vals = pts.map(\.value)
         guard let lo = vals.min(), let hi = vals.max() else {
+            if let lastRange, lastRange.metric == metric { return lastRange.range }
             return metric == .hr ? 40...120 : 0...1
         }
         if hi <= lo { return (lo - 1)...(hi + 1) }

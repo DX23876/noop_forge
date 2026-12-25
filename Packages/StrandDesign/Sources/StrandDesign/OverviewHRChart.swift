@@ -146,6 +146,8 @@ public struct OverviewHRChart: View {
     /// The zoom window captured at the start of a magnify/drag gesture, so the gesture is applied
     /// against a stable anchor instead of compounding each frame.
     @State private var gestureAnchorDomain: ClosedRange<Date>? = nil
+    /// The plot's place in the chart, right of the value axis.
+    @State private var plotFrame: CGRect = .zero
     #if os(iOS)
     /// True while a touch scrub is engaged (the hold completed). Only used to fire the engage haptic
     /// exactly once per scrub — the sequenced gesture can report `.second(true, nil)` more than once.
@@ -187,6 +189,13 @@ public struct OverviewHRChart: View {
         }
         newLo = max(newLo, bounds.lowerBound.timeIntervalSince1970)
         return Date(timeIntervalSince1970: newLo)...Date(timeIntervalSince1970: max(newLo + 1, newHi))
+    }
+
+    /// Where across the plot (0…1) a pinch at `x` started, both in the chart's own coordinates. The value axis left
+    /// of the plot is not part of the window. The middle while the plot has not been measured. Pure.
+    static func pinchFraction(x: CGFloat, plot: CGRect) -> Double {
+        guard plot.width > 0 else { return 0.5 }
+        return Double(min(max((x - plot.minX) / plot.width, 0), 1))
     }
 
     // MARK: Annotation scoping (pure, testable in isolation)
@@ -505,6 +514,8 @@ public struct OverviewHRChart: View {
                     markerLabels(proxy: proxy, plot: plot)
                     hoverLayer(proxy: proxy, plot: plot, container: geo.size)
                 }
+                .onAppear { plotFrame = plot }
+                .onChangeCompat(of: plot) { plotFrame = $0 }
                 .animation(StrandMotion.fade, value: hoverX)
                 .contentShape(Rectangle())
                 .onContinuousHover(coordinateSpace: .local) { phase in
@@ -554,6 +565,7 @@ public struct OverviewHRChart: View {
             isZoomed: { zoomDomain != nil },
             current: { xDomain },
             bounds: zoomClampBounds,
+            pinchFraction: { Self.pinchFraction(x: $0, plot: plotFrame) },
             anchor: $gestureAnchorDomain,
             apply: { newDomain in
                 zoomDomain = (newDomain.lowerBound <= zoomClampBounds.lowerBound
@@ -749,6 +761,8 @@ private struct ZoomPanModifier: ViewModifier {
     let isZoomed: () -> Bool
     let current: () -> ClosedRange<Date>
     let bounds: ClosedRange<Date>
+    /// Where across the plot a pinch at this x started.
+    let pinchFraction: (CGFloat) -> Double
     @Binding var anchor: ClosedRange<Date>?
     let apply: (ClosedRange<Date>) -> Void
     /// Drop the zoom window back to the full extent (sets the bound `zoomDomain` to nil).
@@ -757,6 +771,11 @@ private struct ZoomPanModifier: ViewModifier {
     let pan: (ClosedRange<Date>, CGFloat, CGFloat, ClosedRange<Date>) -> ClosedRange<Date>
 
     @State private var plotWidth: CGFloat = 1
+    /// Two fingers are zooming. The drag also sees them, and would put the window back to where the pinch began.
+    @GestureState private var pinching = false
+    /// This drag was part of a pinch, so the finger that stays down after it must not pan. Both reset by themselves,
+    /// also when the system cancels the gesture.
+    @GestureState private var dragWasPinch = false
     // Reduce Motion: the reset snaps instantly when on, otherwise it eases out (the gesture frames
     // themselves are never animated, per the per-frame apply below, so only the reset honours this).
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -772,19 +791,12 @@ private struct ZoomPanModifier: ViewModifier {
         // #1342: 10 pt (not 6) so the pan can't start inside the scrub long-press's 8 pt hold window —
         // the 6–8 pt overlap band is what let a held-then-dragged finger begin panning during a scrub.
         let drag = DragGesture(minimumDistance: 10)
+            .updating($dragWasPinch) { _, wasPinch, _ in if pinching { wasPinch = true } }
             .onChanged { value in
+                guard !pinching, !dragWasPinch else { return }
                 let base = anchor ?? current()
                 if anchor == nil { anchor = base }
                 apply(pan(base, value.translation.width, plotWidth, bounds))
-            }
-            .onEnded { _ in anchor = nil }
-
-        let magnify = MagnificationGesture()
-            .onChanged { scale in
-                let base = anchor ?? current()
-                if anchor == nil { anchor = base }
-                // Pinch zooms about the window centre (we don't get a focal point from MagnificationGesture).
-                apply(zoom(base, Double(scale), 0.5, bounds))
             }
             .onEnded { _ in anchor = nil }
 
@@ -808,11 +820,34 @@ private struct ZoomPanModifier: ViewModifier {
         #else
         // #1342: mask the pan off while a scrub is engaged so a horizontal scrub no longer ALSO slides
         // the window (the pan is `.simultaneous`, so it otherwise co-recognises alongside the scrub).
-        return AnyView(measured.gesture(magnify)
+        return AnyView(pinchable(measured)
             .simultaneousGesture(drag, including: scrubActive() ? .subviews : .all)
             .simultaneousGesture(doubleTapReset))
         #endif
     }
+
+    #if !os(macOS)
+    /// Pinch zooms about the fingers, so what the wearer pinches on stays in view (as on Android). iOS 16 does not say
+    /// where the fingers are, and zooms about the middle.
+    private func pinchable(_ content: some View) -> AnyView {
+        guard #available(iOS 17.0, *) else {
+            return AnyView(content.gesture(MagnificationGesture()
+                .updating($pinching) { _, on, _ in on = true }
+                .onChanged { pinch(scale: Double($0), at: 0.5) }
+                .onEnded { _ in anchor = nil }))
+        }
+        return AnyView(content.gesture(MagnifyGesture()
+            .updating($pinching) { _, on, _ in on = true }
+            .onChanged { pinch(scale: Double($0.magnification), at: pinchFraction($0.startLocation.x)) }
+            .onEnded { _ in anchor = nil }))
+    }
+
+    private func pinch(scale: Double, at fraction: Double) {
+        let base = anchor ?? current()
+        if anchor == nil { anchor = base }
+        apply(zoom(base, scale, fraction, bounds))
+    }
+    #endif
 }
 
 #if DEBUG

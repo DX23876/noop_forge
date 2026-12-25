@@ -2762,14 +2762,16 @@ final class Repository: ObservableObject {
             // rather than a noisy spike. The `to - from` span chooses the window width: a 2-min rMSSD for a
             // zoomed-in look, widening with the visible span so a day-scale view stays readable. The thinning
             // stride keeps a 1 Hz R-R stream from emitting a point per beat.
+            // The first points need the beats before `from`: without them a close zoom had too few and drew nothing.
             let activeWhoop5 = (try? await store.isWhoop5RRSource(deviceId: deviceId)) ?? false
-            let rr = (try? await store.rrIntervals(deviceId: source, from: from, to: to, limit: Int.max,
-                unlabelledAliasOfWhoop5: activeWhoop5 && source == Self.whoopSource)) ?? []
             let window = Self.hrvRollingWindowSec(spanSeconds: to - from)
+            let rr = (try? await store.rrIntervals(deviceId: source, from: from - window, to: to, limit: Int.max,
+                unlabelledAliasOfWhoop5: activeWhoop5 && source == Self.whoopSource)) ?? []
             // rollingRmssd + the map over its output run OFF the main actor (mirrors the HR branch's
             // Task.detached in `timelineSeries`): only the already-read Sendable `rr` rows cross in.
             return await Task.detached(priority: .utility) {
                 HRVAnalyzer.rollingRmssd(rr: rr, windowSec: window, stepSec: max(1, window / 8))
+                    .filter { $0.ts >= from }
                     .map { Self.timelinePoint($0.ts, $0.rmssd) }
             }.value
         case .spo2:

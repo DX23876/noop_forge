@@ -336,9 +336,11 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Box(modifier = Modifier.fillMaxWidth().height(280.dp), contentAlignment = Alignment.Center) {
                         when {
-                            loading && points.isEmpty() ->
+                            // Zoomed in, the chart stays even over a gap: taking it away would end the pinch or
+                            // drag that led there and leave nothing to drag back with.
+                            loading && points.isEmpty() && window == null ->
                                 Text(stringResource(R.string.timeline_loading_day), style = NoopType.footnote, color = Palette.textTertiary)
-                            points.isEmpty() -> {
+                            points.isEmpty() && window == null -> {
                                 // #623: the metric is genuinely UNSUPPORTED on this strap — SpO2 on a 5.0-family
                                 // strap that has never produced it, respiration on any WHOOP — not merely an
                                 // empty window.
@@ -377,6 +379,12 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                                     resting = com.noop.ui.forge.pulseScaleResting(recentDays),
                                     modifier = Modifier.fillMaxSize(),
                                 )
+                            }
+                            // The empty state's title alone: a gap inside a day is not something still to be synced.
+                            if (points.isEmpty() && !loading) {
+                                Text(stringResource(R.string.timeline_empty_metric, metric.title.lowercase(Locale.US)),
+                                    style = NoopType.body, color = Palette.textSecondary,
+                                    modifier = Modifier.align(Alignment.Center))
                             }
                             }
                         }
@@ -500,10 +508,12 @@ private suspend fun readTimeline(
             // the chart at day scale (the #575 point-count risk downsampleTimeline handles for the others).
             // #1036 (ryanbr): stepSec closes this Android-only day-scale flood gap.
             val hrvWindow = HrvAnalyzer.DEFAULT_ROLLING_WINDOW_SEC
+            // The first points need the beats before `from`: without them a close zoom had too few and drew nothing.
             return@withContext runCatching {
-                repo.rrIntervalsUnion(deviceId, from, to, 200_000)
+                repo.rrIntervalsUnion(deviceId, from - hrvWindow, to, 200_000)
             }.getOrDefault(emptyList())
                 .let { HrvAnalyzer.rollingRmssd(it, windowSec = hrvWindow, stepSec = maxOf(1, hrvWindow / 8)) }
+                .filter { (ts, _) -> ts >= from }
                 .map { (ts, v) -> TimelinePoint(ts, v) }
         }
         TimelineMetric.Spo2 ->
