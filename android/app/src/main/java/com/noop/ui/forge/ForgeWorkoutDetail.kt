@@ -93,7 +93,10 @@ import kotlin.math.roundToInt
 @Composable
 internal fun ForgeWorkoutDetail(vm: AppViewModel, row: WorkoutRow, onDismiss: () -> Unit,
                                 actions: (@Composable () -> Unit)? = null) {
-    ForgeOverlayPage(onDismiss) { WorkoutDetailPage(vm, row, onDismiss, actions) }
+    ForgeOverlayPage(onDismiss) {
+        // A page brings its own ground: drawn bare, the list underneath showed through it.
+        ForgeSceneBackdrop(ForgeBackdrop.Canvas) { WorkoutDetailPage(vm, row, onDismiss, actions) }
+    }
 }
 
 @Composable
@@ -108,6 +111,7 @@ private fun WorkoutDetailPage(vm: AppViewModel, row: WorkoutRow, onClose: () -> 
     var zonesImported by remember(row) { mutableStateOf(false) }
     var recovery by remember(row) { mutableStateOf<HeartRateRecovery.Result?>(null) }
     var steps by remember(row) { mutableStateOf<Int?>(null) }
+    var peak by remember(row) { mutableStateOf(row.maxHr) }
     var heartRead by remember(row) { mutableStateOf(false) }
     LaunchedEffect(row) {
         curve = vm.workoutHrBuckets(row.startTs, row.endTs, row.source, row.deviceId)
@@ -117,6 +121,8 @@ private fun WorkoutDetailPage(vm: AppViewModel, row: WorkoutRow, onClose: () -> 
         zones = if (zonesImported) imported?.map { seconds / 60 * it / 100 }
                 else vm.workoutZoneMinutes(row.startTs, row.endTs, row.source, row.deviceId)
         heartRead = true
+        // From the readings themselves: the curve holds averages, whose highest stays below the real peak.
+        if (row.maxHr == null) peak = vm.workoutPeakHr(row.startTs, row.endTs, row.source, row.deviceId)
         steps = if (WorkoutSport.isOnFoot(row.sport)) vm.workoutSteps(row.startTs, row.endTs) else null
         recovery = vm.workoutHeartRateRecovery(row.startTs, row.endTs, row.source, row.deviceId)
     }
@@ -168,7 +174,7 @@ private fun WorkoutDetailPage(vm: AppViewModel, row: WorkoutRow, onClose: () -> 
         Text(whenLine(row), style = Forge.type.subhead, color = Forge.sceneInk.secondary,
              modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
         ForgeGoalLines(goals)
-        WorkoutFigures(row, seconds, curve, energy, energyRead, steps, units)
+        WorkoutFigures(row, seconds, curve, peak, energy, energyRead, steps, units)
         if (route.size >= 2) RouteCard(row, route.size, seconds, units)
         splits?.let { s ->
             s.elevation?.let { RouteElevationCard(it) }
@@ -229,13 +235,12 @@ private fun motion(row: WorkoutRow, seconds: Double, units: UnitSystem): String 
 }
 
 @Composable
-private fun WorkoutFigures(row: WorkoutRow, seconds: Double, curve: List<HrBucket>, energy: CoreWorkouts.ShownEnergy?,
-                           energyRead: Boolean, steps: Int?, units: UnitSystem) {
+private fun WorkoutFigures(row: WorkoutRow, seconds: Double, curve: List<HrBucket>, peak: Int?,
+                           energy: CoreWorkouts.ShownEnergy?, energyRead: Boolean, steps: Int?, units: UnitSystem) {
     val effort = rememberEffortFormat()
     val distance = row.distanceM?.takeIf { it > 0 }
     // A source that stored no pulse of its own still has the readings of the curve below.
     val average = row.avgHr ?: curve.takeIf { it.isNotEmpty() }?.map { it.avgBpm }?.average()?.roundToInt()
-    val peak = row.maxHr ?: curve.maxOfOrNull { it.avgBpm }?.roundToInt()
     fun pulse(label: String, bpm: Int?) = WorkoutFigure(StudioText.t(label), bpm?.toString() ?: "–", unit = bpm?.let { "bpm" })
     ForgeCard(Modifier.fillMaxWidth()) {
         FigureGrid(listOfNotNull(

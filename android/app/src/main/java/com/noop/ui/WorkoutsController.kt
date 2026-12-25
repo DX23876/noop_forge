@@ -949,6 +949,14 @@ internal class WorkoutsController(
         return runCatching { repository.hrBucketsFor(ids, from, to, bucket) }.getOrDefault(emptyList())
     }
 
+    /** The highest single reading over a workout's window, for a workout whose source stored none (iOS reads the same
+     *  samples); null without readings. */
+    suspend fun workoutPeakHr(from: Long, to: Long, source: String = "", rowDeviceId: String = deviceId): Int? {
+        if (to <= from) return null
+        val ids = WhoopRepository.workoutHrDeviceIds(source, rowDeviceId, deviceId)
+        return runCatching { repository.hrSamplesFor(ids, from, to) }.getOrDefault(emptyList()).maxOfOrNull { it.bpm }
+    }
+
     /** Per-zone MINUTES for a workout window, binning the strap's raw HR samples into the age-derived
      *  (Tanaka) %HRmax zones — the same display zone model the Workouts screen uses for imported zone
      *  percentages, but from the strap's own samples so a session WITHOUT imported zones still gets a
@@ -1019,7 +1027,11 @@ internal class WorkoutsController(
     /** Save a retroactive / edited manual workout, then reload. [replacing] is the original on edit. */
     fun saveManualWorkout(row: WorkoutRow, replacing: WorkoutRow? = null) {
         scope.launch {
-            runCatching { repository.saveManualWorkout(row, replacing) }
+            val stored = runCatching { repository.saveManualWorkout(row, replacing) }.isSuccess
+            // The measured route is a file named by start and sport: a corrected sport or start takes it along.
+            if (stored && replacing != null) withContext(Dispatchers.IO) {
+                RoutePointStore.move(appContext, replacing.startTs, replacing.sport, row.startTs, row.sport)
+            }
             // #598: rescore the just-added workout from the strap's HR for its window NOW, so its average /
             // peak HR, strain and calories appear immediately instead of waiting for the next analyze tick.
             // No-ops when there's no strap HR for the window; never overrides a value the user typed.
@@ -1129,7 +1141,13 @@ internal class WorkoutsController(
         if (!WorkoutMerge.canMerge(rows)) return
         val merged = WorkoutMerge.merge(rows, sport = sport, strapDeviceId = deviceId) ?: return
         scope.launch {
-            runCatching { repository.mergeWorkouts(rows, merged) }
+            val stored = runCatching { repository.mergeWorkouts(rows, merged) }.isSuccess
+            // The merged session keeps the longest route (`WhoopRepository.mergeWorkouts`), with its measured points.
+            rows.filter { it.routePolyline != null }.maxByOrNull { it.routePolyline!!.length }?.takeIf { stored }?.let { kept ->
+                withContext(Dispatchers.IO) {
+                    RoutePointStore.move(appContext, kept.startTs, kept.sport, merged.startTs, merged.sport)
+                }
+            }
             // #598: rescore the merged row's strain from the strap's HR over its window now, so its Effort
             // appears without waiting for the next analyze tick. The merged row itself shows at once.
             loadWorkouts()

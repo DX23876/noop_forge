@@ -1737,6 +1737,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun workoutHrBuckets(from: Long, to: Long, source: String = "",
                                  rowDeviceId: String = deviceId): List<com.noop.data.HrBucket> =
         workoutsController.workoutHrBuckets(from, to, source, rowDeviceId)
+    suspend fun workoutPeakHr(from: Long, to: Long, source: String = "", rowDeviceId: String = deviceId): Int? =
+        workoutsController.workoutPeakHr(from, to, source, rowDeviceId)
     suspend fun workoutZoneMinutes(from: Long, to: Long, source: String = "",
                                    rowDeviceId: String = deviceId): List<Double>? =
         workoutsController.workoutZoneMinutes(from, to, source, rowDeviceId)

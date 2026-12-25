@@ -448,7 +448,10 @@ internal fun ForgeWorkoutMenu(viewModel: AppViewModel, row: WorkoutRow, expanded
     }
     DropdownMenu(expanded = relabel, onDismissRequest = { relabel = false }) {
         WorkoutEditing.relabelSports.forEach { sport ->
-            DropdownMenuItem(text = { Text(sport) }, onClick = { relabel = false; viewModel.relabelDetected(row, sport) })
+            DropdownMenuItem(text = { Text(sport) }, onClick = {
+                // The detected session is replaced by a new one, so a page on the old one closes.
+                relabel = false; viewModel.relabelDetected(row, sport); onRemoved()
+            })
         }
     }
 }

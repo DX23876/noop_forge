@@ -85,7 +85,10 @@ extension WorkoutRecordingTimeline {
             guard let height = p.heightM, height.isFinite else { return p }
             if let last {
                 let change = height - last.height
-                if abs(change) > 10, abs(change) > max(p.seconds - last.seconds, 1) * stepMetersPerSecond { shift += change }
+                let dt = p.seconds - last.seconds
+                let climbable = max(dt, 1) * stepMetersPerSecond
+                let possible = dt > routeGapSeconds ? climbable : min(climbable, stepMeters)
+                if abs(change) > 10, abs(change) > possible { shift += change }
             }
             last = (p.seconds, height)
             return RouteFix(seconds: p.seconds, lat: p.lat, lon: p.lon, heightM: height - shift)
@@ -93,6 +96,8 @@ extension WorkoutRecordingTimeline {
     }
 
     static let stepMetersPerSecond = 8.0
+    /// Between two fixes closer than a pause, more than this is a step however long they lie apart.
+    static let stepMeters = 60.0
 
     static func haversine(_ lat1: Double, _ lon1: Double, _ lat2: Double, _ lon2: Double) -> Double {
         let r = 6_371_000.0, rad = Double.pi / 180

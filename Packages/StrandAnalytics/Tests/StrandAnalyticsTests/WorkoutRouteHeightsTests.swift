@@ -32,6 +32,14 @@ final class WorkoutRouteHeightsTests: XCTestCase {
         XCTAssertEqual(Set(jump.heights.compactMap(\.baroM)), [120])
     }
 
+    func testAStepAcrossAShortGapIsNoClimbEither() {
+        let before = route(30) { _ in 120 }
+        let after = route(30) { _ in 270 }.map { Fix(seconds: $0.seconds + 78, lat: $0.lat, lon: $0.lon, heightM: $0.heightM) }
+        let built = WorkoutRecordingTimeline.fromRoute(fixes: before + after, splitLengthM: 1000)
+        XCTAssertEqual(built.timeline.ascentM, 0)
+        XCTAssertEqual(Set(built.heights.compactMap(\.baroM)), [120])
+    }
+
     func testALiftDuringAPauseIsNoClimb() {
         let before = route(50) { _ in 100 }
         let after = route(50) { _ in 160 }.map { Fix(seconds: $0.seconds + 400, lat: $0.lat, lon: $0.lon, heightM: $0.heightM) }
