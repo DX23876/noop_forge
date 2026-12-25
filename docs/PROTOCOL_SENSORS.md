@@ -123,19 +123,26 @@ in the complete WHOOP 4 frame; version is byte 5.
 | Offset | Width/type | Field | Validation boundary |
 |---:|---|---|---|
 | 11 | 4/u32 | Unix seconds | capture-backed |
+| 17 | 2/u16 | capacitive wear sensor status | bits 11/14/15 one-hot; can disagree with the strap's own wear decision |
 | 21 | 1/u8 | Heart rate | capture-backed bpm |
 | 22 | 1/u8 | R-R count | frame bounds apply |
 | 23 | 2 × count | R-R intervals | milliseconds; zero omitted |
-| 33, 35 | 2/u16 each | green and red/IR-labelled raw optical scalars | labels come from the legacy layout; not calibrated wavelength proof |
+| 32 | bit 0 | R-R quality flag | set on nearly every stand-in interval (333/500/2,400 ms; 12,756 of 12,759); on other intervals it marks poorer beats, see below |
+| 33 | 1/u8 | packed optical spectral candidates | not green light |
+| 35 | 1/u8 | beat confidence, 255 best | the strap's own score |
 | 40/44/48 | 4/f32 | gravity vector | capture cross-check near 1 g |
-| 55 | 1/u8 | skin-contact state | zero is the retained off-wrist interpretation |
-| 56/60/64 | 4/f32 | second gravity vector | physical distinction from first vector unresolved |
-| 68/70 | 2/u16 | named `spo2_red`/`spo2_ir`, but not red/IR samples on a WHOOP 4.0 | slow reference words (see BLE_REVERSE_ENGINEERING.md); not an SpO2 signal or percentage |
-| 72 | 2/u16 | skin-temperature raw ADC | not centidegrees; family-specific provisional conversion only |
-| 74 | 2/u16 | ambient-light raw | uncalibrated |
-| 76/78 | 2/u16 | LED-drive words | units and channel assignment unresolved |
-| 80 | 2/u16 | respiration-adjacent raw | not breaths/minute |
-| 82 | 2/u16 | signal-quality word | scale/polarity unresolved |
+| 52 | 4/f32 | scratch value, content changes | mostly a delayed copy of the motion at 36, or a constant; its top byte at 55 is **not** a skin-contact state |
+| 56/60/64 | 4/f32 | copy of the gravity vector at 40/44/48 | byte-identical |
+| 68/70 | 2/u16 | capacitive sensor references; named `spo2_red`/`spo2_ir` | no light, no SpO2 signal or percentage |
+| 72/74 | 2/u16 | capacitive sensor live counts | not a temperature, not ambient light |
+| 76 | 2/u16 | skin temperature, 0.1 °C | absolute accuracy unchecked |
+| 78/80/82 | 2/u16 each | optical slot-control words 1–3 | not respiration, not a signal quality |
+
+Bit 0 of @32 was checked against the optical waveform the strap stores in v25 records (one strap, one wearer,
+13 bursts of 38 s, daytime). Intervals without the bit matched an independently detected pulse interval within
+40 ms in 89 % of 298 cases; intervals with it, stand-ins left out, in 32 % of 82. Most of that gap is between
+bursts, but it holds inside them too (odds ratio 2.5, permutation p 0.014, 8 bursts). This describes the flag; it
+is not a reason to change a score yet.
 
 One version-identified 41.17.6.0 offload contained 1,704
 CRC-valid v24 records; HR and R-R arithmetic agreed to roughly one bpm and gravity

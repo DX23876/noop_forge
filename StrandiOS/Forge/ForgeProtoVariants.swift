@@ -89,7 +89,6 @@ enum ProtoMood {
 
     static func readings(_ vitals: ForgeVitalsReadout) -> [BodyVitalReading] {
         (vitals.snapshot?.readings ?? [])
-            .filter { $0.key != "spo2raw" }
             .sorted { order($0.key) < order($1.key) }
     }
 
