@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-25 (first steps in training, watch and alarm fixes are committed locally, see below; the navigation round is on `origin/main` as 9ccdb8513, a 13.2 tester build is out; the tester reports below follow)
+Last updated: 2026-12-25 (release round for 13.2 on `fix/round-four`: the whole change since `origin/main` a43a820d9 is reviewed, notes and version are ready, build 338)
 
 ## Fourth round (2026-12-25, branch `fix/round-four`, not pushed)
 
@@ -15,7 +15,19 @@ offered for the push. Analysis migration required: no.
   machines a beginner started on and the exercises they swapped away (`StudioBuilderState.open(after:)`). Both phones.
 - Looked at and left: more Android screens on `rememberDataKey` (issue 119). Those left read daily values, which change with
   nearly every sync, so little would be saved and a stale figure risked.
-- Not checked: the hand-over on a screen; the full local test on this branch.
+- The first four weeks' short path counts its real steps and early weeks stay lighter (559eaa90c).
+- Tester reports of 2026-12-24 (Discord, 5.0/MG on iPhone), both phones: the missing consent for the 5.0 alarm stands at the
+  top of the alarm page and turning the alarm on gives it; Today's date has an arrow to yesterday and a calendar (iPhone:
+  `ForgeTodayDayPage`, Android turns Today itself, whose rings now open the shown day); a sleep correction finds a night
+  that was detected again or already corrected (`SleepNightEdit.successor`), and the page says that the times are saved; the
+  strap in use without a link reads "Not connected" with a Reconnect button.
+- Review of the whole change for 13.2, two passes. Fixed: dragging from Today's date scrolls the page again (iPhone); a
+  coach's draft on Android starts only with the plan of the chosen day; a 5.0/MG out of reach counts as one on Android's alarm
+  page too, so switching the alarm on there gives the consent it needs (`AppViewModel.strapIsFiveMg`).
+- The theme branch `feature/aura-theme` is not part of 13.2.
+- Open from the same reports: why the link drops after about an hour and why the app feels slower. Neither can be told
+  without a strap log; the reply asks for it.
+- Not checked: the hand-over on a screen; the alarm and the link on a real strap; the full local test on this branch.
 
 ## Third review round (2026-12-25, branch `fix/round-three`, not pushed)
 
