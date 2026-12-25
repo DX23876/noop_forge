@@ -233,3 +233,11 @@ NOOP contains no WHOOP proprietary code, binaries, firmware, logos, or assets, a
 performs no DRM circumvention. It operates only with the user's own device and data.
 NOOP is **not a medical device**; all metrics (HR, HRV, recovery, strain, sleep,
 SpO₂, temperature) are approximations and not clinically validated.
+
+## Turnable exercise figure (`Exercise3D/`)
+
+The figure is a modified and rigged version of the Écorché anatomy model by Charleeh
+(https://github.com/Charleeh/ecorche), CC BY-SA 4.0. It builds on BodyParts3D, © The Database Center for Life
+Science, CC BY 4.0, and Z-Anatomy by Gauthier Kervyn, CC BY-SA 4.0. Hands, head and feet come from MakeHuman (CC0).
+The modified figure (`figure.bin.gz`) is therefore shared under CC BY-SA 4.0 as well. The movements are NOOP Forge's own work.
+Drawn with three.js (MIT, © three.js authors), including its `OrbitControls` and `RoomEnvironment`.

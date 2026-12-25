@@ -447,7 +447,9 @@ private struct TrainingExerciseDetailView: View {
                     }
                 }
 
-                if let item = ExerciseMediaRegistry.shared.media(for: exercise) {
+                if let animation = figureAnimation {
+                    NoopCard { figure(animation) }
+                } else if let item = ExerciseMediaRegistry.shared.media(for: exercise) {
                     NoopCard {
                         VStack(alignment: .leading, spacing: 8) {
                             ExerciseMediaView(media: item, minHeight: 150, maxHeight: 280)
@@ -550,7 +552,9 @@ private struct TrainingExerciseDetailView: View {
             ForgeSectionHeading("How to perform it").padding(.top, NoopMetrics.space2)
             NoopCard {
                 VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                    if let item = ExerciseMediaRegistry.shared.media(for: exercise) {
+                    if let animation = figureAnimation {
+                        figure(animation)
+                    } else if let item = ExerciseMediaRegistry.shared.media(for: exercise) {
                         ExerciseMediaView(media: item, minHeight: 150, maxHeight: 280)
                         Text(ExerciseMediaStore.Provider.displayCredit)
                             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
@@ -724,6 +728,21 @@ private struct TrainingExerciseDetailView: View {
 
     private func muscle(_ value: String?) -> String {
         TrainingDisplayNames.muscle(value)
+    }
+
+    /// The turnable figure stands in for the downloaded picture where the app has one.
+    private var figureAnimation: String? {
+        #if os(iOS)
+        Exercise3DCatalog.animation(for: exercise)
+        #else
+        nil
+        #endif
+    }
+
+    @ViewBuilder private func figure(_ animation: String) -> some View {
+        #if os(iOS)
+        Exercise3DCard(animation: animation, title: ExerciseNameText.title(exercise))
+        #endif
     }
 
     private func modeTitle(_ mode: TrainingMeasurementMode) -> String {

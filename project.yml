@@ -301,6 +301,10 @@ targets:
           - "Resources/Info.plist"
           - "Resources/NOOP.entitlements"
       - path: StrandiOSShared
+      # The turnable exercise figure, read by Exercise3DView through its own URL scheme.
+      - path: Exercise3D
+        type: folder
+        buildPhase: resources
       # The pinned Nomic model is no longer bundled (owner, 2026-12-12): the app downloads it once, in the setup or
       # from the coach's settings (`CoachMemoryModelDownload`), and keeps it across updates. Tools/bootstrap-nomic.sh
       # still provides the llama runtime the target links.
