@@ -179,6 +179,9 @@ final class WatchWorkoutSession: NSObject {
     /// The last thing the phone's session did that this recording followed. Only a change is followed, so a pause
     /// on the wrist that has not reached the phone yet is not undone by the phone's next message.
     @ObservationIgnored private var followedPhase: StrengthWorkoutCompanionState.Phase?
+    /// The pause came from the phone. It went on again before HealthKit had paused: the recording then still has to
+    /// be resumed, although the phone says nothing new.
+    @ObservationIgnored private var pausedByPhone = false
     /// A recording thrown away while HealthKit was still saving it.
     @ObservationIgnored private var discardedId: UUID?
     /// Workout-clock time of the last heart-rate sample, so zone time grows by the stretch it covered.
@@ -377,6 +380,7 @@ final class WatchWorkoutSession: NSObject {
     }
 
     func resume() {
+        pausedByPhone = false
         #if canImport(HealthKit)
         session?.resume()
         #endif
@@ -511,7 +515,7 @@ final class WatchWorkoutSession: NSObject {
         switch state.phase {
         case .active:
             if phase == .paused, isMine {
-                if changed { resume() }
+                if changed || pausedByPhone { resume() }
             } else if descriptor?.purpose == .phoneRequested, isBusy, mayRecord {
                 // The phone woke the watch before it said what for.
                 endPhoneRequested()
@@ -520,7 +524,10 @@ final class WatchWorkoutSession: NSObject {
                 start(strengthSessionId: state.sessionId)
             }
         case .paused:
-            if phase == .active, isMine, changed { pause() }
+            if phase == .active, isMine, changed {
+                pause()
+                pausedByPhone = true
+            }
         case .finishing, .completed:
             guard isMine else { break }
             switch phase {
@@ -595,6 +602,7 @@ final class WatchWorkoutSession: NSObject {
         lapStartElapsed = 0
         progressSavedAt = nil
         followedPhase = nil
+        pausedByPhone = false
         result = nil
     }
 
@@ -966,6 +974,7 @@ extension WatchWorkoutSession: HKWorkoutSessionDelegate {
                 // Height changed during the pause (a lift, a car) is no climb.
                 self.climbBase = nil
                 WKInterfaceDevice.current().play(.stop)
+                if self.pausedByPhone { self.follow(WatchLink.shared.strengthWorkout, mayStart: false) }
             case .stopped, .ended:
                 self.endedBySystem(workoutSession)
             default:
