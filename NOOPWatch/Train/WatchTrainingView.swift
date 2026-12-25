@@ -68,41 +68,53 @@ struct WatchTrainingView: View {
     /// large over a glow in its colour, Start at the bottom. The crown turns from one to the next; past
     /// the last it goes on to the app's other pages. Planned today comes first, then the wearer's sports
     /// (used last first), then strength.
+    ///
+    /// Two layers. Below, the rows (symbol and name): what the crown and a finger move, always the same
+    /// height. Above, the page of the row in the middle, which steps aside while the list moves. The rows used
+    /// to grow into the pages themselves, so the whole list changed its height at every start and stop: turned
+    /// click by click, it lost its place and went back to today's plan before anything could be chosen.
     private var list: some View {
         let items = pickerItems
-        // Each page is the whole screen, under the time and the buttons too, so the crown turns exactly
-        // one workout and the glow reaches the bottom edge.
-        //
-        // While the crown or a finger moves the list, the pages shrink into rows (symbol and name, as in
-        // Apple's Workout app) so several pass by at once; when it comes to rest, the row in the middle
-        // grows back into its page.
+        let shown = items.first { $0.id == selection } ?? items.first
         return GeometryReader { proxy in
             let insets = proxy.safeAreaInsets
             let full = CGSize(width: proxy.size.width + insets.leading + insets.trailing,
                               height: proxy.size.height + insets.top + insets.bottom)
-            let rowHeight = compact ? WatchPickerPage<EmptyView, EmptyView>.compactHeight : full.height
-            let margin = compact ? (full.height - rowHeight) / 2 : 0
-            ScrollView(.vertical) {
-                LazyVStack(spacing: 0) {
-                    ForEach(items) { item in
-                        WatchPickerPage(item: item, topInset: insets.top, compact: compact,
-                                        focused: item.id == selection, start: { start(item) }) {
-                            leadingButton(item)
-                        } trailing: {
-                            trailingButton(item)
+            ZStack {
+                ScrollView(.vertical) {
+                    LazyVStack(spacing: 0) {
+                        ForEach(items) { item in
+                            WatchPickerRow(item: item)
+                                .frame(width: full.width, height: WatchPickerRow.height)
+                                .contentShape(Rectangle())
+                                .onTapGesture { choose(item, shown: shown) }
+                                .id(item.id)
                         }
-                        .frame(width: full.width, height: rowHeight)
-                        .id(item.id)
                     }
+                    .scrollTargetLayout()
                 }
-                .scrollTargetLayout()
+                // The first and the last row reach the middle of the screen too.
+                .contentMargins(.vertical, max(0, (full.height - WatchPickerRow.height) / 2), for: .scrollContent)
+                .scrollTargetBehavior(.viewAligned(limitBehavior: .never))
+                .scrollPosition(id: $selection, anchor: .center)
+                .scrollIndicators(.hidden)
+                .modifier(WatchPickerCompactOnScroll(compact: $compact))
+                .accessibilityHidden(true)
+                if let shown {
+                    WatchPickerPage(item: shown, topInset: insets.top, start: { start(shown) },
+                                    move: { step in move(step, from: shown, in: items) }) {
+                        leadingButton(shown)
+                    } trailing: {
+                        trailingButton(shown)
+                    }
+                    .frame(width: full.width, height: full.height)
+                    .scaleEffect(compact ? 0.7 : 1)
+                    .opacity(compact ? 0 : 1)
+                    .allowsHitTesting(!compact)
+                }
             }
-            .contentMargins(.vertical, margin, for: .scrollContent)
-            .scrollTargetBehavior(WatchPickerSnap(rowHeight: rowHeight))
-            .scrollPosition(id: $selection, anchor: .center)
-            .scrollIndicators(.hidden)
+            .frame(width: full.width, height: full.height)
             .ignoresSafeArea()
-            .modifier(WatchPickerCompactOnScroll(compact: $compact))
         }
         .onAppear {
             if selection == nil, let demoAnchor {
@@ -113,7 +125,7 @@ struct WatchTrainingView: View {
         .navigationDestination(isPresented: $addingWorkout) { WatchAddWorkoutView() }
         .toolbar {
             // The views and the goal of the workout on screen; gone while the list moves.
-            if !compact, let sport = sport(of: items.first { $0.id == selection } ?? items.first) {
+            if !compact, let sport = sport(of: shown) {
                 ToolbarItem(placement: .topBarLeading) {
                     NavigationLink { WatchSportViewsSheet(sport: sport) } label: {
                         Image(systemName: "rectangle.stack")
@@ -128,6 +140,21 @@ struct WatchTrainingView: View {
                 }
             }
         }
+    }
+
+    /// A tapped row opens: the one in the middle at once, another one after the list has brought it there. While
+    /// a page covers the rows, a tap beside its buttons does nothing.
+    private func choose(_ item: WatchPickerItem, shown: WatchPickerItem?) {
+        guard compact else { return }
+        withAnimation(.snappy(duration: 0.3)) {
+            if item.id == shown?.id { compact = false } else { selection = item.id }
+        }
+    }
+
+    /// VoiceOver's way through the list, one workout per swipe up or down.
+    private func move(_ step: Int, from item: WatchPickerItem, in items: [WatchPickerItem]) {
+        guard let index = items.firstIndex(where: { $0.id == item.id }), items.indices.contains(index + step) else { return }
+        selection = items[index + step].id
     }
 
     private func sport(of item: WatchPickerItem?) -> WatchCardioSport? {
