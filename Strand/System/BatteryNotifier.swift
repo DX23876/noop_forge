@@ -149,9 +149,8 @@ enum BatteryNotifier {
         // banner + any still-pending request) so it can't linger after the cell discharges.
         if result.clearFull {
             Task { @MainActor in UpdateStore.shared.removeMessages(.batteryFull) }
-            let center = UNUserNotificationCenter.current()
-            center.removeDeliveredNotifications(withIdentifiers: ["battery-full"])
-            center.removePendingNotificationRequests(withIdentifiers: ["battery-full"])
+            NotificationQueue.removeDelivered(["battery-full"])
+            NotificationQueue.removePending(["battery-full"])
         }
     }
 

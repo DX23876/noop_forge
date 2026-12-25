@@ -5,6 +5,19 @@ history lives in git and in [`decisions.md`](decisions.md).
 
 Last updated: 2026-12-25 (first steps in training, watch and alarm fixes are committed locally, see below; the navigation round is on `origin/main` as 9ccdb8513, a 13.2 tester build is out; the tester reports below follow)
 
+## Reminders off the main thread, second review (2026-12-25, branch `fix/notification-waits`, not pushed)
+
+On top of `feature/training-first-steps` at 388f8e543, which passed `Tools/local-tests.sh` as a whole.
+
+- Every reminder talks to the notification centre through `NotificationQueue` (one serial queue); the iPhone app stood still
+  at launch when the centre was slow. Seen in the simulator right after boot: the queue waited, the main thread did not.
+  `Tools/test_notification_queue.py` keeps it that way.
+- Review findings fixed: Android's Rest series reads the corrected rows (`CoreRead.restSeries`); a refused strap alarm is not
+  cleared in the three minutes after it rang; Android stays awake while an alarm is cleared and sent again; the background
+  refresh waits for the queue before it ends.
+- Left as it is: Compare and the coach show a corrected night's new Rest only after the pass that follows (seconds).
+- Not checked: the alarm repeat on a real WHOOP 4.0.
+
 ## First steps in training (2026-12-24, branch `feature/training-first-steps`, not pushed)
 
 Six gaps between the training app and a newcomer, closed on both phones with the logic in the core:

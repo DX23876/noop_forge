@@ -44,7 +44,6 @@ enum StudioReminderScheduler {
         let c = Calendar.current.dateComponents([.hour, .minute], from: now)
         let notes = StudioReminders.plan(rows: rows, plan: plan, profile: profile, today: today, days: window,
                                          nowMinute: (c.hour ?? 0) * 60 + (c.minute ?? 0))
-        let center = UNUserNotificationCenter.current()
         for note in notes {
             let parts = DayKeyNumbers.of(note.day)
             guard parts.count == 3 else { continue }
@@ -56,7 +55,7 @@ enum StudioReminderScheduler {
             content.title = title(note)
             content.body = body(note)
             VoiceGate.dress(content, .trainingPlan, id: "plan.\(note.id)", planned: true)
-            try? await center.add(UNNotificationRequest(
+            await add(UNNotificationRequest(
                 identifier: note.id, content: content,
                 trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
         }
@@ -80,7 +79,12 @@ enum StudioReminderScheduler {
         return date.formatted(date: .omitted, time: .shortened)
     }
 
-    private static func removeAll() async {
+    /// Off the main actor, like `removeAll`: the centre answers from another process and may be slow.
+    private nonisolated static func add(_ request: UNNotificationRequest) async {
+        try? await UNUserNotificationCenter.current().add(request)
+    }
+
+    private nonisolated static func removeAll() async {
         let center = UNUserNotificationCenter.current()
         let ids = await center.pendingNotificationRequests().map(\.identifier)
             .filter { $0.hasPrefix(StudioReminders.idPrefix) }

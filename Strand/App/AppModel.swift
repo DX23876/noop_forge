@@ -2747,7 +2747,7 @@ final class AppModel: ObservableObject {
     /// Takes the stress check-in's notification away once the wearer answered the card (Android cancels it there too).
     static func clearStressCheckIn() {
         #if os(iOS)
-        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [stressCheckInNotificationId])
+        NotificationQueue.removeDelivered([stressCheckInNotificationId])
         #endif
     }
 
