@@ -13,6 +13,13 @@ final class DeepTimelineFacadeTests: XCTestCase {
 
     // MARK: - Pure adaptive-resolution decision
 
+    /// A WHOOP is not offered the two tracks only a ring fills, and nobody the strap's own sleep state.
+    func testOnlyTracksTheDeviceCanFillAreOffered() {
+        XCTAssertEqual(Repository.TimelineMetric.offered(whoop: true), [.hr, .hrv, .spo2, .skinTemp, .motion])
+        XCTAssertEqual(Repository.TimelineMetric.offered(whoop: false),
+                       [.hr, .hrv, .spo2, .skinTemp, .respiration, .motion, .ouraMovement])
+    }
+
     /// A whole DAY at the default budget picks a COARSE bucket — never raw (raw 86k seconds would be the
     /// drawn-points blow-up #575 guards against).
     func testDayScalePicksCoarseBuckets() {
@@ -187,31 +194,6 @@ final class DeepTimelineFacadeTests: XCTestCase {
         let hasEverProduced = await repo.strapHasEverProduced(.respiration)
         XCTAssertTrue(hasEverProduced)
         XCTAssertFalse(repo.activeStrapIsWhoop())
-    }
-
-    /// The band's sleep_state codes are categories: a day-scale bucket of wake (0) and up (3) must show one
-    /// of those, never their mean (1.5 and up read as "asleep" with no sleep reported). Zoomed in, raw rows.
-    @MainActor
-    func testDayScaleBandSleepStateShowsReportedStatesOnly() async throws {
-        let store = try await WhoopStore.inMemory()
-        let dev = "my-whoop"
-        try await store.upsertDevice(id: dev, mac: nil, name: "WHOOP")
-        let base = 1_780_000_200   // a multiple of 300
-        // 65 s wake then 235 s up in one five-minute bucket (mean 2.35, which used to read "asleep").
-        let rows = (0..<300).map { SleepStateSample(ts: base + $0, state: $0 < 65 ? 0 : 3, rawByte: nil) }
-        try await store.insert(Streams(sleepState: rows), deviceId: dev)
-
-        let repo = Repository(deviceId: dev)
-        repo.setStoreForTesting(store)
-
-        let day = await repo.timelineSeries(metric: .bandSleepState, from: base - 40_000, to: base + 46_400,
-                                            targetPoints: 600)
-        XCTAssertFalse(day.isRaw)
-        XCTAssertEqual(day.bucketSeconds, 300)
-        XCTAssertEqual(day.points.map(\.value), [3])
-        let zoomed = await repo.timelineSeries(metric: .bandSleepState, from: base, to: base + 300, targetPoints: 600)
-        XCTAssertTrue(zoomed.isRaw)
-        XCTAssertEqual(Set(zoomed.points.map(\.value)), [0, 3])
     }
 
     /// A PPG-ONLY day (no measured hrSample, only ppgHrSample) must NOT render empty — the #156 COALESCE

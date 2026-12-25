@@ -60,6 +60,8 @@ struct FullDayChartView: View {
     /// SpO₂ on a 5.0-family strap that has NEVER produced it, respiration on any WHOOP (none sends a
     /// breathing stream) — vs merely an empty window.
     @State private var metricUnsupported = false
+    /// The active device is a WHOOP, which leaves out the tracks only a ring fills.
+    @State private var isWhoop = true
 
     @State private var series: Repository.TimelineSeries = .empty
     // #979 spin-off — day annotations, mirroring the classic Today's Overview HR markers: the main
@@ -118,7 +120,13 @@ struct FullDayChartView: View {
         .task(id: annotationKey) { await reloadAnnotations() }
         .task { await landOnLatestDayIfNeeded() }
         .task(id: "\(metric.rawValue)|\(repo.deviceId)") { await resolveMetricUnsupported() }   // #623
-        .task(id: repo.deviceId) { sourceName = repo.activeDeviceDisplayName() }
+        // Again once the store has loaded: opened by a cold launch, the page is here before the device registry is.
+        .task(id: "\(repo.deviceId)|\(repo.loaded)") {
+            sourceName = repo.activeDeviceDisplayName()
+            guard repo.loaded else { return }
+            isWhoop = repo.activeStrapIsWhoop()
+            if !Repository.TimelineMetric.offered(whoop: isWhoop).contains(metric) { metric = .hr }
+        }
     }
 
     /// #623: a SpO2/respiration track is "unsupported on this strap" only when it's a 5.0-family strap that
@@ -158,7 +166,7 @@ struct FullDayChartView: View {
 
     private var metricPills: some View {
         ScrollView(.horizontal) {
-            SegmentedPillControl(Repository.TimelineMetric.allCases, selection: $metric) { $0.title }
+            SegmentedPillControl(Repository.TimelineMetric.offered(whoop: isWhoop), selection: $metric) { $0.title }
                 .padding(.vertical, NoopMetrics.space1 / 2)
         }
         .scrollIndicators(.hidden)
@@ -275,9 +283,7 @@ struct FullDayChartView: View {
                 chart
             }
         } footer: {
-            // No Min/Avg/Max for the band's sleep_state: its codes are categories, so an average (wake and up
-            // average to "asleep") or an ordering means nothing. The chart and its readout name the states.
-            if !series.points.isEmpty && metric != .bandSleepState { statsFooter }
+            if !series.points.isEmpty { statsFooter }
         }
     }
 
@@ -477,10 +483,6 @@ struct FullDayChartView: View {
     private var resolutionSubtitle: String {
         guard !series.points.isEmpty else { return "—" }
         if series.isRaw { return String(localized: "Raw · per second") }
-        if metric == .bandSleepState {
-            // The state is a category. Only the bucket duration is a measurement.
-            return Duration.seconds(series.bucketSeconds).formatted(.units(allowed: [.minutes, .seconds], width: .abbreviated))
-        }
         let m = series.bucketSeconds / 60
         return m >= 1 ? String(localized: "\(m)-minute average")
                       : String(localized: "\(series.bucketSeconds)-second average")
@@ -517,9 +519,9 @@ struct FullDayChartView: View {
         }
     }
 
-    /// #175: map the band's 0-3 sleep_state code to its word. Every plotted value is a whole code: raw rows
-    /// when zoomed in, each bucket's most-reported state when zoomed out (`BandSleepStateBuckets`), never a
-    /// mean. This names the BAND's own reported state, never a stage NOOP derives.
+    /// #175: map the band's 0-3 sleep_state code to its word. A bucket-averaged fractional value (when
+    /// zoomed out) is rounded to the nearest code — honest for a readout label; the track itself plots the
+    /// numeric code. This names the BAND's own reported state, never a stage NOOP derives.
     static func bandStateLabel(_ v: Double) -> String {
         switch Int(v.rounded()) {
         case 0: return String(localized: "wake")

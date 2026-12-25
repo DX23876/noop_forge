@@ -2497,6 +2497,14 @@ final class Repository: ObservableObject {
         case hr, hrv, spo2, skinTemp, respiration, motion, bandSleepState, ouraMovement
         var id: String { rawValue }
 
+        /// What the Deep Timeline offers. The strap's own sleep state is a value for checking the decoder: it is not
+        /// the sleep NOOP shows, and beside it it only raises the question which one is right. It stays stored.
+        /// A WHOOP never fills the breathing rate and the movement seconds, which a ring sends: its own
+        /// movement is `motion`, and its breathing rate is an estimate per night, shown on the Health screen.
+        static func offered(whoop: Bool) -> [TimelineMetric] {
+            allCases.filter { $0 != .bandSleepState && !(whoop && ($0 == .respiration || $0 == .ouraMovement)) }
+        }
+
         /// User-facing pill label.
         var title: String {
             switch self {
@@ -2663,9 +2671,8 @@ final class Repository: ObservableObject {
             perId.append(await timelineRawMetric(metric: metric, store: store, source: id,
                                                  family: familyById[id] ?? .whoop5, from: from, to: to))
         }
-        let categorical = metric == .bandSleepState
         let points = await Task.detached(priority: .utility) {
-            Self.dedupSortDownsampleRaw(perId, isRaw: isRaw, bucketSeconds: bucket, categorical: categorical)
+            Self.dedupSortDownsampleRaw(perId, isRaw: isRaw, bucketSeconds: bucket)
         }.value
         guard !points.isEmpty else { return TimelineSeries(points: [], isRaw: isRaw, bucketSeconds: bucket) }
         return TimelineSeries(points: points, isRaw: isRaw, bucketSeconds: isRaw ? 1 : bucket)
@@ -2882,11 +2889,9 @@ final class Repository: ObservableObject {
     /// wins, preserving each source's read order), sorts ascending, and either returns the raw points
     /// (`isRaw`) or mean-bins them onto the `bucketSeconds` grid. Identical semantics to the in-line
     /// version it replaced , moved off `@MainActor` so a dense multi-hour window can't freeze the UI.
-    /// `categorical` (the band's sleep_state codes) takes each bucket's most-reported state instead of a
-    /// mean, which could name a state the strap never reported (`BandSleepStateBuckets`).
     /// `nonisolated static` so it's callable from a `Task.detached` and unit-testable off the actor.
     nonisolated static func dedupSortDownsampleRaw(_ perId: [[TrendPoint]], isRaw: Bool,
-                                                   bucketSeconds: Int, categorical: Bool = false) -> [TrendPoint] {
+                                                   bucketSeconds: Int) -> [TrendPoint] {
         var raw: [TrendPoint] = []
         var seenTs = Set<Int>()
         for points in perId {
@@ -2897,11 +2902,6 @@ final class Repository: ObservableObject {
         }
         raw.sort { $0.date < $1.date }
         if isRaw { return raw }
-        if categorical {
-            let samples = raw.map { (ts: Int($0.date.timeIntervalSince1970), state: Int($0.value.rounded())) }
-            return BandSleepStateBuckets.dominant(samples, bucketSeconds: bucketSeconds)
-                .map { timelinePoint($0.ts, Double($0.state)) }
-        }
         return downsampleToBuckets(raw, bucketSeconds: bucketSeconds)
     }
 
