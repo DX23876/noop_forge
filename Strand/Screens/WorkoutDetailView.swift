@@ -633,7 +633,7 @@ struct WorkoutDetailView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-        } else if loaded {
+        } else if loaded, row.avgHr == nil {
             NoopCard {
                 emptyNote("No heart-rate samples were recorded over this session's window.")
             }
@@ -939,7 +939,7 @@ extension WorkoutDetailView {
         }
         out.append(ForgeStat(label: String(localized: "kcal"), value: WorkoutEnergyDisplay.text(energy, marksEstimate: NoopVisualStyle.skin != .forge) ?? (energyPending ? "…" : "–"),
                              pending: energyPending && energy == nil))
-        if WorkoutCatalog.isOnFoot(row.sport) {
+        if WorkoutCatalog.isOnFoot(row.sport), stepsPending || steps != nil {
             out.append(ForgeStat(label: String(localized: "steps"), value: steps.map { grouped(Double($0.count)) } ?? "–",
                                  pending: stepsPending))
         }
@@ -1030,7 +1030,8 @@ extension WorkoutDetailView {
                     forgeZoneBand(z)
                 }
             }
-        } else if loaded {
+        } else if loaded, row.avgHr == nil {
+            // With an average from its source, "nothing was recorded" would contradict the figure above.
             NoopCard { emptyNote("No heart-rate samples were recorded over this session's window.") }
         }
     }

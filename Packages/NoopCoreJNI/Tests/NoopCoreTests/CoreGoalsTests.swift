@@ -109,6 +109,32 @@ final class CoreGoalsTests: XCTestCase {
         XCTAssertEqual(none.workout, [])
     }
 
+    /// In its first week a goal counts from the day it was made. A run from the day before said "Counts toward
+    /// Workouts: 0/2" on its page and stood in the goal's list of counted workouts.
+    func testAWorkoutFromBeforeTheGoalWasMadeDoesNotCountTowardIt() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        // A Thursday, so the day before is in the same week wherever the week starts.
+        let now = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 29, hour: 12)))
+        let start = Int(now.timeIntervalSince1970) - 86_400
+        _ = try await store.upsertWorkouts([WorkoutRow(startTs: start, endTs: start + 3_600, sport: "Running",
+            source: "my-whoop", durationS: 3_600, energyKcal: nil, avgHr: 140, maxHr: 170, strain: 10,
+            distanceM: 8_000, zonesJSON: nil, notes: nil, steps: nil)], deviceId: "my-whoop")
+        _ = await CoreGoals.addPeriodGoal(store: store, metric: "workouts", period: "week", target: 3,
+                                          threshold: nil, now: now)
+        let fusion = await TrainingSessionResolver.read(reader: reader, from: start - 86_400, to: start + 86_400,
+                                                        dismissedDetectedSpans: [])
+        let id = try XCTUnwrap(fusion.sessions.first?.id)
+
+        let lines = try await CoreGoals.lines(reader: reader, settings: settings, workoutId: id, day: nil, now: now)
+        XCTAssertEqual(lines.workout, [])
+        let output = try await CoreGoals.snapshot(reader: reader, settings: settings, now: now)
+        let goal = try XCTUnwrap(output.period.first)
+        XCTAssertEqual(goal.current, 0)
+        XCTAssertEqual(goal.counted.count, 0)
+        XCTAssertEqual(goal.notCounted.count, 0)
+    }
+
     func testTheOpenSessionPreviewsWhatItAddsToTheWorkingSetGoal() async throws {
         let store = try await WhoopStore.inMemory()
         let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])

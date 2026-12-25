@@ -62,9 +62,27 @@ Analysis migration required: no for all three.
   quick plan with strength begun today, the setting, the night after a run. Found there and fixed: the empty plan every store is
   born with hid the way in from every new Android user (`isUntouchedHolder`), and a first workout saved after less than five
   minutes could not be started again on either phone (`StudioController.firstRoutine`).
-- Open: Android's page of an endurance workout (`WorkoutDetailSheet` in `WorkoutsScreen.kt`) still has the classic look with
-  English capitals ("AVG HR", "Effort (0-100)"), unlike the iPhone's.
-- Not checked: StrandTests, the Mac build, `Tools/local-tests.sh`, a real strap, the morning row of the night after by eye.
+- Android's page of an endurance workout now follows the iPhone's (`ForgeWorkoutDetail.kt`); the classic sheet is gone. Seen on
+  the emulator with a run and a ride; no demo workout has a route, so height and splits are only covered by tests.
+
+### The watch while training, after a tester's report (2026-12-25)
+
+- The workout list on the watch jumped back to today's plan with every update from the phone, so nothing could be picked. It
+  keeps its place now.
+- Phone and watch follow one strength session: an end, a discard or a pause on one side reaches the other, "End" on the wrist
+  gets an answer (saved, no set done yet, not saved, no such session) and works with the phone's logger closed or the phone
+  out of reach. A phone woken by the message reopens its session first.
+- A workout from the watch is stored once per id and stays on the watch until the phone really stored it (a full disk leaves it
+  waiting). A strength recording carries the session's id, so one restarted after a flat battery is paired with its sets.
+- On the watch: undo of the last set, sets added to the right exercise, laps, splits and climb that survive a restart, a session
+  forgotten for four hours is closed.
+- Two reviews by fresh agents: twelve findings, then ten more on those fixes, all fixed. The worst one could have left an outdoor
+  recording without route and laps; it depends on the order of two HealthKit callbacks and needs a real watch to confirm.
+- Today's timeline shows "11:29 a" in full where a 12 hour clock was cut off.
+- A weekly goal made in the middle of the week no longer lists earlier workouts as counted, and their pages no longer say
+  "Counts toward Workouts: 0/2". A workout with an average pulse no longer says no pulse was recorded.
+- Not checked: the watch by eye or on a wrist (simulator access was not granted), StrandTests, the Mac build,
+  `Tools/local-tests.sh`, a real strap, the morning row of the night after by eye.
 
 Analysis migration required: no.
 

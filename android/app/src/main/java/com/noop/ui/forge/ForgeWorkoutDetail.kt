@@ -251,7 +251,7 @@ private fun WorkoutFigures(row: WorkoutRow, seconds: Double, curve: List<HrBucke
             if (distance == null) pulse("peak heart", peak) else null,
             row.strain?.let { WorkoutFigure(StudioText.t("Effort"), effort(it), tint = ForgeTokens.StrandPalette.effortColor.resolve()) },
             WorkoutFigure(StudioText.t("kcal"), energy?.text ?: if (energyRead) "–" else "…"),
-            if (WorkoutSport.isOnFoot(row.sport)) WorkoutFigure(StudioText.t("steps"), steps?.let(::whole) ?: "–") else null,
+            steps?.let { WorkoutFigure(StudioText.t("steps"), whole(it)) },
         ))
         Spacer(Modifier.height(14.dp))
         Text(listOfNotNull(sourceWord(row), energy?.source).joinToString(" · "), style = Forge.type.footnote,
@@ -311,7 +311,8 @@ private fun LapsCard(laps: org.json.JSONObject) {
 @Composable
 private fun HeartCard(row: WorkoutRow, curve: List<HrBucket>, zones: List<Double>?, zonesImported: Boolean, read: Boolean) {
     val split = zones?.takeIf { it.sum() > 0 }
-    if (curve.size < 2 && split == null && !read) return
+    // With an average from its source, "nothing was recorded" would contradict the figure above.
+    if (curve.size < 2 && split == null && (!read || row.avgHr != null)) return
     ForgeCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             when {
