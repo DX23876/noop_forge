@@ -58,6 +58,33 @@ final class PlanStartTests: XCTestCase {
         XCTAssertNil(PlanStart.today(begun, today: "2026-12-28", library: library), "it begins today already")
     }
 
+    /// Begun on a Friday, a strength plan opens with strength and not with the week's walk; a running plan opens easy.
+    func testTheFirstSessionFitsTheGoal() throws {
+        for offset in 0..<7 {
+            let today = StudioDay.add("2026-12-22", offset)
+            let days: [TrainingWeekday] = [.tuesday, .thursday, .saturday]
+            let strength = try solve([StudioGoal(id: "s", kind: .strength)], days: days, today: today, start: "2026-12-28")
+            if let begun = PlanStart.today(strength, today: today, library: library) {
+                XCTAssertEqual(begun.sessions(on: today).first?.family, .strength, today)
+            } else { XCTFail("not offered \(today)") }
+            let run = try solve([StudioGoal(id: "e", kind: .endurance, family: .running)], days: days, today: today, start: "2026-12-28")
+            if let first = PlanStart.today(run, today: today, library: library)?.sessions(on: today).first {
+                XCTAssertFalse(first.isKey || first.effort.isHard, today)
+            }
+        }
+    }
+
+    /// A plan whose own first week holds a race keeps it when its first session comes forward.
+    func testARaceInTheFirstWeekStays() throws {
+        var plan = try solve([StudioGoal(id: "s", kind: .strength)], days: [.wednesday, .friday], today: "2026-12-28", start: "2026-12-28")
+        let race = StudioSession(id: "race", family: .running, effort: .easy, title: "Race", weekday: .sunday, minutes: 30,
+                                 content: .fixed, reasons: [.raceDay])
+        plan.overrides[0] = plan.week(0) + [race]
+        let begun = try XCTUnwrap(PlanStart.today(plan, today: "2026-12-28", library: library))
+        XCTAssertEqual(begun.datedWeek(0).filter(\.session.isRace).map(\.day), ["2027-01-03"])
+        XCTAssertEqual(begun.sessions(on: "2026-12-28").count, 1)
+    }
+
     func testAPlanForLaterIsNotPulledForward() throws {
         let plan = try solve([StudioGoal(id: "s", kind: .strength)], days: [.monday, .thursday], today: "2026-12-24", start: "2027-01-04")
         XCTAssertNil(PlanStart.today(plan, today: "2026-12-24", library: library))

@@ -5,6 +5,18 @@ history lives in git and in [`decisions.md`](decisions.md).
 
 Last updated: 2026-12-25 (first steps in training, watch and alarm fixes are committed locally, see below; the navigation round is on `origin/main` as 9ccdb8513, a 13.2 tester build is out; the tester reports below follow)
 
+## Third review round (2026-12-25, branch `fix/round-three`, not pushed)
+
+On top of `fix/next-round` at edbde2a11, which passed `Tools/local-tests.sh` as a whole. Read: "Begin today", the reminders'
+queue, the last watch fix and Android's workout page. Analysis migration required: no.
+
+- A strength or health plan begun today opened with the week's walk, on a Friday or Saturday with nothing else before the
+  first full week. It opens with strength now; a running plan still opens easy (`PlanStart.opening`).
+- A change made on the first full week of the review was missing after a switch to "Today" (`StudioBuilderState.change`).
+- A race in a plan's own first week stays when its first session comes forward (no plan the solver makes had one; a coach's
+  could).
+- Rating a session on Android no longer empties its page for a moment and scrolls to the top.
+
 ## Android scores what an edit touched (2026-12-25, branch `fix/next-round`, not pushed)
 
 On top of `fix/notification-waits` at 5ecfe137b, which passed `Tools/local-tests.sh` as a whole. Analysis migration

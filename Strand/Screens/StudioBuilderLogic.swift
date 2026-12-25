@@ -401,12 +401,13 @@ struct StudioBuilderState {
                                       swaps: [(String, StudioSwapChoice)], likes: [String],
                                       catalogue: [TrainingExercise], now: Int,
                                       validate: (StudioPlan) -> (plan: StudioPlan, findings: [StudioFinding])) {
-        change(sessionId: sessionId, validate: validate) { plan, own in
+        change(sessionId: sessionId, validate: validate) { plan, own, week, first in
             // Beginning today can put the same session on another day: each plan keeps its own.
             var edit = session
             edit.weekday = own.weekday
             edit.startMinute = own.startMinute
-            return StudioPlanLogic.edited(plan, session: edit, sessionId: sessionId, week: 0, swaps: swaps,
+            // A whole-plan swap once: a second one would find the new exercise and could rule that one out for good.
+            return StudioPlanLogic.edited(plan, session: edit, sessionId: sessionId, week: week, swaps: first ? swaps : [],
                                           likes: likes, catalogue: catalogue, now: now)
         }
     }
@@ -414,15 +415,26 @@ struct StudioBuilderState {
     /// A session of the first week taken out, leaving a rest day, judged like any other change.
     mutating func removeReviewedSession(sessionId: String, now: Int,
                                         validate: (StudioPlan) -> (plan: StudioPlan, findings: [StudioFinding])) {
-        change(sessionId: sessionId, validate: validate) { plan, _ in plan.removing(sessionId: sessionId, inWeek: 0, now: now) }
+        change(sessionId: sessionId, validate: validate) { plan, _, week, _ in
+            plan.removing(sessionId: sessionId, inWeek: week, now: now)
+        }
     }
 
     /// One change on the review reaches the plan on screen and the one for the other start, so switching loses nothing.
+    /// The plan begun today holds the first full week as its second one, so a change made there reaches both; one made
+    /// on the short week stays off the full week behind it.
     private mutating func change(sessionId: String, validate: (StudioPlan) -> (plan: StudioPlan, findings: [StudioFinding]),
-                                 _ edit: (StudioPlan, StudioSession) -> StudioPlan) {
+                                 _ edit: (_ plan: StudioPlan, _ own: StudioSession, _ week: Int, _ first: Bool) -> StudioPlan) {
         for (begin, review) in reviews {
-            guard let own = review.plan.week(0).first(where: { $0.id == sessionId }) else { continue }
-            let result = validate(edit(review.plan, own))
+            let both = begin == .today && begins == .week && PlanStart.hasStartWeek(review.plan)
+            var plan = review.plan, first = true
+            for week in both ? [0, 1] : [0] {
+                guard let own = plan.week(week).first(where: { $0.id == sessionId }) else { continue }
+                plan = edit(plan, own, week, first)
+                first = false
+            }
+            if first { continue }
+            let result = validate(plan)
             reviews[begin] = StudioBuilderReview(plan: result.plan, findings: result.findings)
         }
     }

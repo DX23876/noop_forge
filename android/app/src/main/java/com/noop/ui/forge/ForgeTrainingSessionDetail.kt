@@ -53,7 +53,8 @@ fun ForgeTrainingSessionDetailPage(id: String, onClose: () -> Unit) {
     // The guided level shows a strength session's figures and what was lifted, and the rest on a tap (`WorkoutDetail`).
     var everything by rememberSaveable { mutableStateOf(NoopPrefs.of(context).getString(CoreWorkoutDetail.KEY, null) != CoreWorkoutDetail.GUIDED) }
     LaunchedEffect(id, revision) {
-        loaded = false
+        // A new rating reads the page again under the wearer's finger: what stands there stays until the answer is in.
+        loaded = output != null
         output = withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val profile = ProfileStore.from(context)
