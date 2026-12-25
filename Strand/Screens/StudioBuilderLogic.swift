@@ -71,7 +71,7 @@ enum StudioBeginLogic {
     /// Under a plan that begins with the rest of this week.
     static func line(_ plan: StudioPlan) -> String? {
         guard PlanStart.hasStartWeek(plan), plan.totalWeeks > 1 else { return nil }
-        return String(localized: "You begin with the rest of this week. The full weeks start on \(StudioDateText.dayOfMonth(plan.weekStart(1))).")
+        return String(localized: "You begin with the rest of this week. From \(StudioDateText.dayOfMonth(plan.weekStart(1))) the full weeks follow.")
     }
 
     /// The first week's days on the board; days gone by are left out.

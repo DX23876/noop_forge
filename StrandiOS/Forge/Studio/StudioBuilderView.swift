@@ -469,10 +469,10 @@ struct StudioBuilderView: View {
                 HStack(alignment: .top, spacing: 12) {
                     ForgeSymbolTile(symbol: "dumbbell.fill", tint: StudioKind.tint(.strength).color, size: 28)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(String(localized: "Two short strength sessions as well?"))
+                        Text(String(localized: "Add short strength sessions?"))
                             .font(.system(.callout, weight: .semibold))
                             .foregroundStyle(ForgeColor.text)
-                        Text(String(localized: "Twice a week keeps muscles and bones strong and helps your endurance too. Without it, the plan stays endurance only."))
+                        Text(String(localized: "Strength work keeps muscles and bones strong and helps your endurance too. Without it, the plan stays endurance only."))
                             .font(ForgeFont.caption)
                             .foregroundStyle(ForgeColor.secondary)
                             .fixedSize(horizontal: false, vertical: true)

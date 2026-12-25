@@ -157,7 +157,9 @@ struct SolverSeason {
         let primaryStrength = goals.primary?.isStrength ?? false
         let strengthGoal = goals.goals.contains(where: \.isStrength)
         switch strategy {
-        case .minimal: return goals.primary?.kind == .muscle ? 2 : maintenance
+        case .minimal:
+            if SolverDemands.promisesStrength(request) { return max(maintenance, 2) }
+            return goals.primary?.kind == .muscle ? 2 : maintenance
         case .primaryFirst: return primaryStrength ? nil : (strengthGoal ? maintenance : max(maintenance, 2))
         case .balanced: return nil
         }

@@ -24,7 +24,7 @@ public enum PlanStart {
     /// session fits today beside the others.
     ///
     /// The short week holds the first week's sessions on the days still to come. When none of them stands on today, the
-    /// first one that can moves there: one whose day has gone by, else the next one. Asking to begin today is the
+    /// first one that can moves there, an easy one before a demanding one. Asking to begin today is the
     /// wearer's word that the day is free, so today counts as a training day for that one session.
     public static func today(_ plan: StudioPlan, today: String, library: [String: TrainingExercise] = [:]) -> StudioPlan? {
         guard let wait = StudioDay.days(from: today, to: plan.startDay), (0..<7).contains(wait),
@@ -63,7 +63,10 @@ public enum PlanStart {
                               start: String, plan: StudioPlan, library: [String: TrainingExercise]) -> StudioSession? {
         let next = plan.datedWeek(start == plan.startDay ? 1 : 0).filter { $0.day < StudioDay.add(start, 10) }
         let rides = Set(week.compactMap(\.session.brickAfter))
-        for candidate in week where PlanAdaptation.makesUp(candidate.session) && candidate.session.brickAfter == nil
+        // An easy session opens a plan better than the week's most demanding one.
+        let inOrder = week.filter { !$0.session.isKey && !$0.session.effort.isHard }
+            + week.filter { $0.session.isKey || $0.session.effort.isHard }
+        for candidate in inOrder where PlanAdaptation.makesUp(candidate.session) && candidate.session.brickAfter == nil
             && !rides.contains(candidate.session.id) {
             var availability = plan.availability
             if (availability.day(weekday)?.minutes ?? 0) < candidate.session.minutes {

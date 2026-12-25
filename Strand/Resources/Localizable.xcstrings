@@ -810818,122 +810818,6 @@
         }
       }
     },
-    "Two short strength sessions as well?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zwei kurze Krafteinheiten dazu?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Añadimos dos sesiones cortas de fuerza?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deux courtes séances de renforcement en plus ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aggiungiamo due brevi sedute di forza?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dodać dwie krótkie sesje siłowe?"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Juntamos duas sessões curtas de força?"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Добавить две короткие силовые тренировки?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "再加两次简短的力量训练吗？"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "再加兩次簡短的力量訓練嗎？"
-          }
-        }
-      }
-    },
-    "Twice a week keeps muscles and bones strong and helps your endurance too. Without it, the plan stays endurance only." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zweimal pro Woche hält Muskeln und Knochen stark und hilft auch deiner Ausdauer. Ohne bleibt der Plan reines Ausdauertraining."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dos veces por semana mantiene fuertes músculos y huesos y también ayuda a tu resistencia. Sin ellas, el plan es solo de resistencia."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deux fois par semaine garde muscles et os solides et aide aussi ton endurance. Sans, le plan reste uniquement de l'endurance."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Due volte a settimana mantengono forti muscoli e ossa e aiutano anche la resistenza. Senza, il piano resta solo resistenza."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dwa razy w tygodniu utrzymują mocne mięśnie i kości, a do tego pomagają wytrzymałości. Bez nich plan zostaje czysto wytrzymałościowy."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Duas vezes por semana mantêm músculos e ossos fortes e ajudam também a tua resistência. Sem elas, o plano fica só de resistência."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Два раза в неделю поддерживают мышцы и кости крепкими и помогают выносливости. Без них план остаётся только на выносливость."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每周两次能让肌肉和骨骼保持强健，也有助于耐力。不加的话，计划只包含耐力训练。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每週兩次能讓肌肉和骨骼保持強健，也有助於耐力。不加的話，計畫只包含耐力訓練。"
-          }
-        }
-      }
-    },
     "Yes, add them" : {
       "localizations" : {
         "de" : {
@@ -976269,60 +976153,176 @@
         }
       }
     },
-    "You begin with the rest of this week. The full weeks start on %@." : {
+    "Add short strength sessions?" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du beginnst mit dem Rest dieser Woche. Die vollen Wochen starten am %@."
+            "value" : "Kurze Krafteinheiten dazu?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Empiezas con lo que queda de esta semana. Las semanas completas empiezan el %@."
+            "value" : "¿Añadimos sesiones cortas de fuerza?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu commences avec le reste de cette semaine. Les semaines complètes débutent le %@."
+            "value" : "De courtes séances de renforcement en plus ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inizi con il resto di questa settimana. Le settimane complete partono il %@."
+            "value" : "Aggiungiamo brevi sedute di forza?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zaczynasz od reszty tego tygodnia. Pełne tygodnie ruszają %@."
+            "value" : "Dodać krótkie sesje siłowe?"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Começas com o resto desta semana. As semanas completas começam a %@."
+            "value" : "Juntamos sessões curtas de força?"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ты начинаешь с остатка этой недели. Полные недели начнутся %@."
+            "value" : "Добавить короткие силовые тренировки?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你从本周剩下的几天开始。完整的训练周从%@开始。"
+            "value" : "再加些简短的力量训练吗？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你從本週剩下的幾天開始。完整的訓練週從%@開始。"
+            "value" : "再加些簡短的力量訓練嗎？"
+          }
+        }
+      }
+    },
+    "You begin with the rest of this week. From %@ the full weeks follow." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du beginnst mit dem Rest dieser Woche. Ab dem %@ folgen die vollen Wochen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empiezas con lo que queda de esta semana. A partir del %@ siguen las semanas completas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu commences avec le reste de cette semaine. À partir du %@ suivent les semaines complètes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizi con il resto di questa settimana. Dal %@ seguono le settimane complete."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaczynasz od reszty tego tygodnia. Od %@ zaczną się pełne tygodnie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começas com o resto desta semana. A partir de %@ seguem-se as semanas completas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ты начинаешь с остатка этой недели. С %@ пойдут полные недели."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你从本周剩下的几天开始。从%@起是完整的训练周。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你從本週剩下的幾天開始。從%@起是完整的訓練週。"
+          }
+        }
+      }
+    },
+    "Strength work keeps muscles and bones strong and helps your endurance too. Without it, the plan stays endurance only." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krafttraining hält Muskeln und Knochen stark und hilft auch deiner Ausdauer. Ohne bleibt der Plan reines Ausdauertraining."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fuerza mantiene fuertes músculos y huesos y también ayuda a tu resistencia. Sin ella, el plan es solo de resistencia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le renforcement garde muscles et os solides et aide aussi ton endurance. Sans lui, le plan reste uniquement de l'endurance."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La forza mantiene forti muscoli e ossa e aiuta anche la resistenza. Senza, il piano resta solo resistenza."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trening siłowy utrzymuje mocne mięśnie i kości, a do tego pomaga wytrzymałości. Bez niego plan zostaje czysto wytrzymałościowy."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O treino de força mantém músculos e ossos fortes e ajuda também a tua resistência. Sem ele, o plano fica só de resistência."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Силовые тренировки поддерживают мышцы и кости крепкими и помогают выносливости. Без них план остаётся только на выносливость."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "力量训练能让肌肉和骨骼保持强健，也有助于耐力。不加的话，计划只包含耐力训练。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "力量訓練能讓肌肉和骨骼保持強健，也有助於耐力。不加的話，計畫只包含耐力訓練。"
           }
         }
       }

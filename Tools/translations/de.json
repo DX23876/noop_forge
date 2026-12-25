@@ -7764,5 +7764,7 @@
   "Resting heart rate at night. 0 is your usual.": "Ruhepuls in der Nacht. 0 ist dein üblicher Wert.",
   "NOOP shows your own pattern once it knows enough nights after demanding and after easy days.": "Dein eigenes Muster zeigt NOOP, sobald es genug Nächte nach anstrengenden und nach leichten Tagen kennt.",
   "When do you start?": "Wann fängst du an?",
-  "You begin with the rest of this week. The full weeks start on %@.": "Du beginnst mit dem Rest dieser Woche. Die vollen Wochen starten am %@."
+  "Add short strength sessions?": "Kurze Krafteinheiten dazu?",
+  "You begin with the rest of this week. From %@ the full weeks follow.": "Du beginnst mit dem Rest dieser Woche. Ab dem %@ folgen die vollen Wochen.",
+  "Strength work keeps muscles and bones strong and helps your endurance too. Without it, the plan stays endurance only.": "Krafttraining hält Muskeln und Knochen stark und hilft auch deiner Ausdauer. Ohne bleibt der Plan reines Ausdauertraining."
 }

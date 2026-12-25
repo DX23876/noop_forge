@@ -7940,5 +7940,7 @@
   "Resting heart rate at night. 0 is your usual.": "夜間靜息心率。0 是你的平常值。",
   "NOOP shows your own pattern once it knows enough nights after demanding and after easy days.": "等 NOOP 了解了足夠多的高強度日和輕鬆日之後的夜晚，就會顯示你的個人規律。",
   "When do you start?": "你什麼時候開始？",
-  "You begin with the rest of this week. The full weeks start on %@.": "你從本週剩下的幾天開始。完整的訓練週從%@開始。"
+  "Add short strength sessions?": "再加些簡短的力量訓練嗎？",
+  "You begin with the rest of this week. From %@ the full weeks follow.": "你從本週剩下的幾天開始。從%@起是完整的訓練週。",
+  "Strength work keeps muscles and bones strong and helps your endurance too. Without it, the plan stays endurance only.": "力量訓練能讓肌肉和骨骼保持強健，也有助於耐力。不加的話，計畫只包含耐力訓練。"
 }

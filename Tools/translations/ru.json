@@ -7762,5 +7762,7 @@
   "Resting heart rate at night. 0 is your usual.": "Пульс в покое ночью. 0 — твоё обычное значение.",
   "NOOP shows your own pattern once it knows enough nights after demanding and after easy days.": "NOOP покажет твою закономерность, когда накопит достаточно ночей после напряжённых и после лёгких дней.",
   "When do you start?": "Когда начинаешь?",
-  "You begin with the rest of this week. The full weeks start on %@.": "Ты начинаешь с остатка этой недели. Полные недели начнутся %@."
+  "Add short strength sessions?": "Добавить короткие силовые тренировки?",
+  "You begin with the rest of this week. From %@ the full weeks follow.": "Ты начинаешь с остатка этой недели. С %@ пойдут полные недели.",
+  "Strength work keeps muscles and bones strong and helps your endurance too. Without it, the plan stays endurance only.": "Силовые тренировки поддерживают мышцы и кости крепкими и помогают выносливости. Без них план остаётся только на выносливость."
 }

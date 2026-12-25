@@ -366,8 +366,8 @@ private fun GoalsCard(goals: JSONObject, onTap: (Int) -> Unit, onMove: (Int, Int
     StudioGoalStackView(goals.optJSONObject("stack") ?: JSONObject(), onTap, onMove, onRemove, onDetails)
     goals.optJSONObject("strengthOffer")?.takeIf { it.optBoolean("shown") }?.let { offer ->
         // The one offer of strength work when no goal asks for it (S23): two answers, no default.
-        OfferCard("dumbbell.fill", studioTint(offer.str("tint")), StudioText.t("Two short strength sessions as well?"),
-                  listOf(StudioText.t("Twice a week keeps muscles and bones strong and helps your endurance too. Without it, the plan stays endurance only.")),
+        OfferCard("dumbbell.fill", studioTint(offer.str("tint")), StudioText.t("Add short strength sessions?"),
+                  listOf(StudioText.t("Strength work keeps muscles and bones strong and helps your endurance too. Without it, the plan stays endurance only.")),
                   null, offer.answer(), StudioText.t("Yes, add them"), StudioText.t("No, endurance only")) { set("addsStrength", it) }
     }
     goals.optJSONObject("balanceOffer")?.takeIf { it.optBoolean("shown") }?.let { offer ->

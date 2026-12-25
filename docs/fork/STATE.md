@@ -51,6 +51,13 @@ Analysis migration required: no for all three.
 - What changed with it: engine 5 (plans of an older engine keep their exercises), the way in shows only up to two workouts in 28 days,
   Guided is counted from the first guided workout, a first workout keeps one day of grace, a workout before 04:00 belongs to
   the evening before, a race or a fixed date is never offered as made up.
+- **A yes to strength is kept.** Beside a running or cycling goal alone, the yes brought no strength at all: only the balanced
+  plan's WHO floor asked for it and the next run always outweighed it. Now it is a floor in every strategy
+  (`SolverDemands.promisedStrengthSessions`): two sessions once two days stay for the sport (three before a race), else one,
+  with two sets per exercise. The question therefore no longer promises "two". Found by trying the short way in the simulator.
+- The minimal plan's long session starts at 40 minutes instead of 20, so it is longer than its 30-minute quality session. Four
+  persona goldens (cyclist, hybrid, riderPower, swimmer) were rewritten; their minimal plans cover the goals better or the same.
+- `CoreGoalsTests` failed on a Friday on `origin/main` too: the pinned snapshot lacked `todayLine`, which only some weekdays carry.
 
 Analysis migration required: no.
 
