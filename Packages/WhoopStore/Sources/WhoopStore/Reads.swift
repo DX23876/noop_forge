@@ -1073,6 +1073,7 @@ extension WhoopStore {
         ("ecgWaveform", "ecgWaveformSample"),
         ("v18Aux", "v18AuxSample"),
         ("whoop4Aux", "whoop4AuxSample"),
+        ("spo2Pct", "spo2PctSample"),
     ]
 
     /// The raw outbox alone: batch count and total byteSize, with NO decoded-table counting.
