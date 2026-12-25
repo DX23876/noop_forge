@@ -9380,4 +9380,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="diet_end_back">Terminar e usar os meus objetivos anteriores</string>
     <string name="diet_keep_failed">Não foi possível manter o objetivo do plano</string>
     <string name="diet_keep_failed_note">O teu plano continua. Tenta de novo daqui a pouco.</string>
+    <string name="forge_usual_training">Segue hoje o teu plano de treino habitual.</string>
+    <string name="forge_rest_context">A pontuação também reflete a eficiência e a regularidade do sono e o tempo em sono profundo e REM.</string>
+    <string name="forge_log_generic_kind">Treino</string>
 </resources>

@@ -1016,7 +1016,6 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                 }
             }
         }
-        ForgeArrangeHint()
         if (arrange.loaded && "tonight" !in shown) {
             if (temporaryCard) notificationsCard()
             NapDetectionCard(viewModel)
@@ -1103,6 +1102,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                 }
             }
         }
+        ForgeArrangeHint()
         ForgeArrangeFoot(arrange)
     }
     // Upkeep at the foot behind one quiet link, only while there is something to look after (iOS `ForgeSleepPeriodsLink`).

@@ -73,6 +73,10 @@ internal fun ForgeSleepHead(viewModel: com.noop.ui.AppViewModel, night: CoreRead
                                  style = Forge.type.title2.copy(fontWeight = FontWeight.Medium),
                                  modifier = Modifier.padding(bottom = 6.dp))
                         }
+                        if (needMin.isFinite() && needMin > 0) {
+                            Text(stringResource(R.string.l10n_coupled_screen_hoursminutes_needmin_needed_7fc1eb15,
+                                durationWords(needMin.roundToInt())), style = Forge.type.subhead, color = colors.text)
+                        }
                         gap?.let { g ->
                             // A chip under the duration: the night's verdict against its need, read before anything else.
                             val words = when {
@@ -94,6 +98,9 @@ internal fun ForgeSleepHead(viewModel: com.noop.ui.AppViewModel, night: CoreRead
                 }
                 Spacer(Modifier.width(8.dp))
                 HeadRestRing(rest, Modifier.clickable(role = Role.Button, onClick = onRest))
+            }
+            if (rest != null && (gap ?: 0) < 0 && !com.noop.data.DeviceBrandCatalog.isOura(viewModel.activeStrapId)) {
+                Text(stringResource(R.string.forge_rest_context), style = Forge.type.caption, color = colors.textSecondary)
             }
         }
     }

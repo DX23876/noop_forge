@@ -150,11 +150,11 @@ struct ForgeSleepView: View {
                                     }
                                 }
                             }
-                            ForgeArrangeHint()
                             ForEach(layoutStore.layout.visible, id: \.self) { section in
                                 sleepSection(section).forgeArrangeHold(layoutStore)
                                     .id(section)
                             }
+                            ForgeArrangeHint()
                             ForgeArrangeFoot(store: layoutStore)
                         }
                         // Upkeep sits at the foot behind one quiet link, only while there is something to look after.
@@ -283,15 +283,23 @@ struct ForgeSleepView: View {
         HStack {
             Button { nightOffset += 1 } label: {
                 Image(systemName: "chevron.left").font(.system(.body, weight: .semibold))
-                    .frame(width: 44, height: 36)
+                    .frame(width: 44, height: 44)
             }
             .accessibilityLabel(Text("Previous night"))
             Spacer()
             VStack(spacing: NoopMetrics.space1) {
                 if isLastNight {
-                    Text("\(nightDays(night)) · \(night.onsetText) to \(night.wakeText)")
-                        .font(.system(.callout, weight: .semibold))
-                        .lineLimit(1).minimumScaleFactor(0.8)
+                    ViewThatFits(in: .horizontal) {
+                        Text("\(nightDays(night)) · \(night.onsetText) to \(night.wakeText)")
+                            .fixedSize(horizontal: true, vertical: false)
+                        VStack(spacing: NoopMetrics.space1) {
+                            Text(nightDays(night))
+                            Text("\(night.onsetText) to \(night.wakeText)")
+                                .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .font(StrandFont.subhead.weight(.semibold))
                 } else {
                     Text(verbatim: nightDate(night, now: now))
                         .font(.system(.callout, weight: .semibold))
@@ -310,7 +318,7 @@ struct ForgeSleepView: View {
             Spacer()
             Button { if nightOffset > 0 { nightOffset -= 1 } } label: {
                 Image(systemName: "chevron.right").font(.system(.body, weight: .semibold))
-                    .frame(width: 44, height: 36)
+                    .frame(width: 44, height: 44)
             }
             .disabled(nightOffset == 0)
             .accessibilityLabel(Text("Next night"))
