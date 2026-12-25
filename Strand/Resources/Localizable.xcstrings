@@ -976667,6 +976667,128 @@
           }
         }
       }
+    },
+    "New times saved: %@ to %@. The page updates in a moment." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Zeiten gespeichert: %@ bis %@. Die Seite zieht gleich nach."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New times saved: %@ to %@. The page updates in a moment."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevas horas guardadas: de %@ a %@. La página se actualiza en un momento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelles heures enregistrées : de %@ à %@. La page se met à jour dans un instant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuovi orari salvati: dalle %@ alle %@. La pagina si aggiorna tra un attimo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisano nowe godziny: od %@ do %@. Strona zaraz się odświeży."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novas horas guardadas: das %@ às %@. A página atualiza-se dentro de momentos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новое время сохранено: с %@ до %@. Страница скоро обновится."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新时间已保存：%@ 至 %@。页面稍后更新。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新時間已儲存：%@ 至 %@。頁面稍後更新。"
+          }
+        }
+      }
+    },
+    "**Train first, plan later.** Three questions give you a workout for today, four gentle weeks can follow, and a guided view shows one set at a time." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Erst trainieren, dann planen.** Drei Fragen ergeben ein Training für heute, danach können vier sanfte Wochen folgen, und eine geführte Ansicht zeigt immer nur einen Satz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Primero entrenar, luego planificar.** Tres preguntas te dan un entrenamiento para hoy, después pueden seguir cuatro semanas suaves, y una vista guiada muestra una serie cada vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**D'abord s'entraîner, ensuite planifier.** Trois questions vous donnent un entraînement pour aujourd'hui, quatre semaines en douceur peuvent suivre, et une vue guidée montre une série à la fois."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Prima allenarsi, poi pianificare.** Tre domande ti danno un allenamento per oggi, poi possono seguire quattro settimane leggere, e una vista guidata mostra una serie alla volta."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Najpierw trening, potem plan.** Trzy pytania dają trening na dziś, potem mogą nastąpić cztery łagodne tygodnie, a widok z prowadzeniem pokazuje po jednej serii."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Primeiro treinar, depois planear.** Três perguntas dão-lhe um treino para hoje, depois podem seguir-se quatro semanas suaves, e uma vista guiada mostra uma série de cada vez."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Сначала тренировка, потом план.** Три вопроса дают тренировку на сегодня, затем могут последовать четыре мягкие недели, а режим с подсказками показывает по одному подходу."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**先训练，再计划。** 回答三个问题就能得到今天的训练，之后可以接着四周轻松的训练，引导视图每次只显示一组。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**先訓練，再計畫。** 回答三個問題就能得到今天的訓練，之後可以接著四週輕鬆的訓練，引導檢視每次只顯示一組。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

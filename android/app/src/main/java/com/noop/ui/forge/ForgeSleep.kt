@@ -932,6 +932,18 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
     // The week strip and the night in lanes are sections of their own below, arranged like the others (iOS
     // `ForgeSleepView`, owner 2026-12-18).
     if (night != null && wakeDay != null) {
+        // Scoring the night again takes a moment; until the page has the new times it says that they are saved.
+        val clockFormat = rememberClockFormatter()
+        changes.saved?.takeIf { (from, to) ->
+            kotlin.math.abs(night.endTs - to) < 12 * 3_600 && (night.startTs != from || night.endTs != to)
+        }?.let { (from, to) ->
+            fun clock(ts: Long) = java.time.Instant.ofEpochSecond(ts).atZone(zone).format(clockFormat)
+            Text(com.noop.core.StudioText.t("New times saved: %@ to %@. The page updates in a moment.", clock(from), clock(to)),
+                 style = Forge.type.caption, color = Forge.colors.textSecondary)
+        }
+        LaunchedEffect(changes.saved) {
+            if (changes.saved != null) { kotlinx.coroutines.delay(90_000); changes.saved = null }
+        }
         correction?.takeIf { it.first == wakeDay.toString() }?.let { (_, line) ->
             Text(line, style = Forge.type.caption, color = Forge.colors.textSecondary)
         }
@@ -964,7 +976,9 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
         SleepEditDialog(n, onSave = { start, end, relocating ->
             editing = null
             scope.launch {
-                changes.accept(applySleepEdit(viewModel, context, n, start, end, experiment, relocating))
+                val change = applySleepEdit(viewModel, context, n, start, end, experiment, relocating)
+                changes.accept(change)
+                if (change.message == null) changes.saved = start to end
             }
         }, onDelete = {
             editing = null

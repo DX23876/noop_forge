@@ -1321,6 +1321,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     val full = level == CoreWorkoutDetail.FULL
     val effortScale = if (full) storedEffortScale else "off"
     var guidedStep by remember { mutableStateOf<CoreWorkoutDetail.Step?>(null) }
+    var guidedRead by remember { mutableStateOf(false) }
     /** The exercise and set the guided page just completed, for taking a mistaken tap back. */
     var guidedUndo by remember { mutableStateOf<Pair<String, String>?>(null) }
     fun setLevel(key: String) {
@@ -1571,9 +1572,16 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     // The header's running figures and the PREVIOUS column, both from the core (`WorkoutLoggerHeader`, `previousCell`).
     var figures by remember { mutableStateOf<CoreTraining.Figures?>(null) }
     LaunchedEffect(d) { if (d != null) figures = core(context) { CoreTraining.figures() } }
-    LaunchedEffect(d, level) { if (d != null && level == CoreWorkoutDetail.GUIDED) guidedStep = core(context) { CoreWorkoutDetail.step() } }
+    LaunchedEffect(d, level) {
+        if (d != null && level == CoreWorkoutDetail.GUIDED) {
+            guidedStep = core(context) { CoreWorkoutDetail.step() }
+            guidedRead = true
+        }
+    }
     // A circuit runs on its own card and clock, so such a workout keeps the list.
     val guides = level == CoreWorkoutDetail.GUIDED && guidedStep?.leads == true
+    // Until the first step is read, neither view is drawn: the list would show for a moment and jump.
+    val listed = !guides && (level != CoreWorkoutDetail.GUIDED || guidedRead)
     // Nothing is left to rest for after the last set.
     LaunchedEffect(guides, guidedStep?.set, rest != null) { if (guides && guidedStep?.set == null) rest = null }
     val setIds = d?.exercises?.flatMap { e -> e.sets.map { it.id } }
@@ -1923,7 +1931,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                         leadingIcon = { if (level == option.key) Icon(Icons.Rounded.Check, contentDescription = null) else Spacer(Modifier.size(24.dp)) })
                 }
                 HorizontalDivider()
-                if (!guides) listOf("focus" to R.string.forge_wl_focus, "list" to R.string.forge_wl_list,
+                if (listed) listOf("focus" to R.string.forge_wl_focus, "list" to R.string.forge_wl_list,
                        "compact" to R.string.forge_wl_compact).forEach { (id, label) ->
                     DropdownMenuItem(text = { Text(stringResource(label)) }, onClick = {
                         layout = id; dismiss()
@@ -1966,7 +1974,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                 }
                 // A running circuit stays on top: its rounds go on after the planned sets are used up.
                 clock?.circuits?.filter { it.isRunning }?.forEach { SessionCircuit(it, d) }
-                if (!guides) when (layout) {
+                if (listed) when (layout) {
                     "focus" -> d.exercises.getOrNull(d.activeIndex)?.let { exercise ->
                         val index = d.activeIndex
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1987,7 +1995,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                     "compact" -> d.exercises.forEach { WaitingCircuit(it, d); ExerciseCard(it, compact = true) }
                     else -> d.exercises.forEach { WaitingCircuit(it, d); ExerciseCard(it, compact = false) }
                 }
-                if (!guides) {
+                if (listed) {
                     LoggerAddExerciseButton { picking = true }
                     LoggerNotesCard(d.note) { text -> change { CoreTraining.workoutNote(text) } }
                 }

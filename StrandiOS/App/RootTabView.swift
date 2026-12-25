@@ -1371,6 +1371,7 @@ struct RootTabView: View {
             .tabRouteDestinations()
         }
         .environment(\.scrollToTopSignal, scrollSignal)
+        .environment(\.forgeOpen) { path.wrappedValue.append($0) }
     }
 
     private func tab<V: View>(_ view: V, _ title: LocalizedStringKey, _ icon: String,

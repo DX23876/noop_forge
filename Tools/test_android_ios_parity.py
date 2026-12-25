@@ -116,6 +116,7 @@ ROUTE_WITNESS = {
     "strengthSession": "ForgeTrainingSessionDetailPage", "inbox": "UpdatesInboxScreen",
     "workout": "ForgeWorkoutDetail", "cycle": "ForgeCyclePage", "food": "ForgeFoodPage", "foodAdd": "ForgeFoodPage",
     "fitnessProgress": "ForgeFitnessProfileCard", "jetLag": "ForgeJetLagOverlay", "scoreDay": "ForgeScoreDayOverlay",
+    "day": "DayArrow",
     "strengthChanges": "ForgeStrengthChangesPage", "enduranceStrength": "ForgeStrengthEndurancePage",
     "trainingStudio": "StudioHomePage", "race": "StudioHomePage",
 }

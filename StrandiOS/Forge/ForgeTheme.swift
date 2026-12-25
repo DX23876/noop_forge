@@ -541,8 +541,6 @@ struct ForgeLargeHeader<Trailing: View>: View {
     /// Today's header (owner 2026-11-28): the date and the wearer's status on a line of their own under the title,
     /// the status tappable (`ForgeStatusChip`).
     var showsStatus = false
-    /// The date opens something (Today's timeline with the days before); nil leaves it plain text.
-    var onDate: (() -> Void)? = nil
     let onProfile: () -> Void
     @ViewBuilder var trailing: () -> Trailing
 
@@ -588,21 +586,7 @@ struct ForgeLargeHeader<Trailing: View>: View {
 
     private var statusRow: some View {
         HStack(spacing: 8) {
-            if let onDate {
-                Button(action: onDate) {
-                    HStack(spacing: 3) {
-                        dateText
-                        Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold))
-                            .foregroundStyle(ForgeColor.text.opacity(0.6))
-                    }
-                    .frame(minHeight: 32)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .legibleOnPhoto()
-            } else {
-                dateText.legibleOnPhoto()
-            }
+            ForgeTodayDate(text: dateLine).legibleOnPhoto()
             ForgeStatusChip()
             Spacer(minLength: 0)
         }
@@ -611,8 +595,12 @@ struct ForgeLargeHeader<Trailing: View>: View {
         .padding(.top, -6)
     }
 
+    private var dateLine: String {
+        subtitle ?? Repository.logicalDay(Date()).formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale))
+    }
+
     private var dateText: some View {
-        Text(subtitle ?? Repository.logicalDay(Date()).formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale)))
+        Text(dateLine)
             .font(.system(.footnote, design: .rounded, weight: .medium))
             .foregroundStyle(ForgeColor.text.opacity(0.75))
             .lineLimit(1)
@@ -629,7 +617,7 @@ struct ForgeLargeHeader<Trailing: View>: View {
 
 extension ForgeLargeHeader where Trailing == EmptyView {
     init(title: LocalizedStringKey, subtitle: String? = nil, onProfile: @escaping () -> Void) {
-        self.init(title: title, subtitle: subtitle, showsStatus: false, onDate: nil, onProfile: onProfile, trailing: { EmptyView() })
+        self.init(title: title, subtitle: subtitle, showsStatus: false, onProfile: onProfile, trailing: { EmptyView() })
     }
 }
 

@@ -103,6 +103,10 @@ struct ForgeSleepView: View {
                                            latestWakeTs: model.night.session.endTs, showsStatus: loaded)
                             // The week strip and the night in lanes are sections of their own below, arranged
                             // like the others (owner, 2026-12-18).
+                            if let saved = editor.saved, saved.isMissing(from: night) {
+                                Text(saved.line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondaryOnPicture)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                             if let note = correctionNote, note.day == wakeKey {
                                 Text(note.line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondaryOnPicture)
                                     .fixedSize(horizontal: false, vertical: true)

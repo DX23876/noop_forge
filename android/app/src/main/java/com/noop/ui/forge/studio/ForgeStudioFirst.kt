@@ -79,8 +79,8 @@ private suspend fun first(context: Context, op: String, args: JSONObject = JSONO
 /** Training's one strong button (iOS `StudioFirstButton`). */
 @Composable
 private fun StudioFirstButton(title: String, enabled: Boolean = true, busy: Boolean = false, symbol: String? = null, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(CircleShape).background(builderAccent())
-            .clickable(enabled = enabled && !busy, role = Role.Button, onClick = onClick).alpha(if (enabled) 1f else 0.5f),
+    Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).alpha(if (enabled) 1f else 0.5f).clip(CircleShape).background(builderAccent())
+            .clickable(enabled = enabled && !busy, role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
         if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = studioOnAccent(), strokeWidth = 2.dp)
         else symbol?.let { Icon(studioSymbol(it), null, tint = studioOnAccent(), modifier = Modifier.size(20.dp)) }

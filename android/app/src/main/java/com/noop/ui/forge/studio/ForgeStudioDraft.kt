@@ -86,11 +86,17 @@ fun StudioDraftReview(plan: JSONObject, onClose: () -> Unit, onChanged: () -> Un
     var begins by remember { mutableStateOf("week") }
     var working by remember { mutableStateOf(false) }
     var model by remember { mutableStateOf<JSONObject?>(null) }
+    // What `model` answers: "Start plan" waits until it is the draft and the start day on screen.
+    var answered by remember { mutableStateOf<Pair<JSONObject, String>?>(null) }
     var auditOpen by remember { mutableStateOf(false) }
     LaunchedEffect(draft, selected, begins) {
-        model = withContext(Dispatchers.IO) {
+        val asked = draft to begins
+        withContext(Dispatchers.IO) {
             CoreStudio.call(context, "studio.entry.draft", JSONObject().put("plan", draft).put("week", selected).put("begins", begins))
-        } ?: model
+        }?.let {
+            model = it
+            answered = asked
+        }
     }
 
     Column(Modifier.fillMaxSize().background(colors.canvas).statusBarsPadding()) {
@@ -151,7 +157,8 @@ fun StudioDraftReview(plan: JSONObject, onClose: () -> Unit, onChanged: () -> Un
                     onClose()
                 }
             }
-            DraftButton(StudioText.t("Start plan"), prominent = true, enabled = !working, modifier = Modifier.weight(1f)) {
+            DraftButton(StudioText.t("Start plan"), prominent = true,
+                        enabled = !working && answered?.first === draft && answered?.second == begins, modifier = Modifier.weight(1f)) {
                 val checked = model?.optJSONObject("checked") ?: return@DraftButton
                 working = true
                 scope.launch {

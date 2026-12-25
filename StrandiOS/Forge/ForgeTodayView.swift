@@ -223,10 +223,6 @@ struct ForgeTodayView: View {
                                          subtitle: Repository.logicalDay(Date()).formatted(
                                              .dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale)),
                                          showsStatus: true,
-                                         onDate: {
-                                             withAnimation(.snappy) { dayOpen = true }
-                                             withAnimation(.smooth) { proxy.scrollTo("forge-today-timeline", anchor: .top) }
-                                         },
                                          onProfile: onProfile) {
                             // Bell, add, coach, then the profile (owner 2026-11-28).
                             if ForgeProto.today {
@@ -675,7 +671,6 @@ struct ForgeTodayView: View {
     /// The day directly on the picture: only what carries text has a surface, each entry its own.
     private var dayList: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Color.clear.frame(height: 0).id("forge-today-timeline")
             if showsTimeline {
                 ForgeSectionTitle(title: "Timeline", action: (label: dayOpen ? "Show less" : "Show all", run: {
                     withAnimation(.snappy) { dayOpen.toggle() }
@@ -1496,7 +1491,6 @@ struct ForgeTodayView: View {
                     }
                 }
                 MomentumSwipeHint()
-                // Long press and swipe remain available without a persistent tutorial.
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             // The advice's colour is passed as the wash; cards draw none since the calm-chrome round (2026-12-14).

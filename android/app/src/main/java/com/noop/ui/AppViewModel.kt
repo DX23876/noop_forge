@@ -738,6 +738,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // fast devices (S24+). Port of macOS BehaviorStore (Swift two-phase init makes this safe for free).
     private val _smartAlarmEnabled = MutableStateFlow(NoopPrefs.smartAlarmEnabled(appContext))
     val smartAlarmEnabled: StateFlow<Boolean> = _smartAlarmEnabled.asStateFlow()
+    /**
+     * Whether the wearer's strap is a 5.0/MG, linked or not. `LiveState.whoop5Detected` alone is false from the start
+     * of the app and during every search, so an alarm set without a link took the strap for a 4.0: it never asked for
+     * the consent and counted down to an alarm the strap refuses. iOS reads the stored model too (`isWhoop5`).
+     */
+    val strapIsFiveMg: StateFlow<Boolean> = combine(
+        live.map { it.whoop5Detected to it.connected }.distinctUntilChanged(), selectedModel,
+    ) { (detected, _), _ -> isFiveMgStrap(detected, noopApp.persistedWhoopModelOrNull()) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly,
+                 isFiveMgStrap(live.value.whoop5Detected, noopApp.persistedWhoopModelOrNull()))
+    /** The one-time consent a 5.0/MG strap alarm needs (`PuffinExperiment.isEnabled`), as the alarm page watches it. */
+    private val _whoop5StrapAlarmAllowed = MutableStateFlow(PuffinExperiment.from(appContext).isEnabled)
     private val _smartAlarmMinutes = MutableStateFlow(NoopPrefs.smartAlarmMinutes(appContext))
     val smartAlarmMinutes: StateFlow<Int> = _smartAlarmMinutes.asStateFlow()
     // Enabled weekdays for the strap alarm (Calendar.DAY_OF_WEEK 1=Sun…7=Sat). Empty = every day.
@@ -2651,7 +2663,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // NOTE: the _smartAlarm* state fields are declared ABOVE the init block (next to _illnessWatchEnabled)
     // so the init bond-collector can't read them before they're initialized (#84). ---
 
+    /** Whether the wearer has said yes to the 5.0/MG strap alarm; without it that strap is never armed. */
+    val whoop5StrapAlarmAllowed: StateFlow<Boolean> get() = _whoop5StrapAlarmAllowed
+
+    /** Read again when the Alarms page opens: the Test Centre switches the same setting. */
+    fun refreshWhoop5StrapAlarmAllowed() {
+        _whoop5StrapAlarmAllowed.value = PuffinExperiment.from(appContext).isEnabled
+    }
+
+    /** Switching the alarm on is the wearer's yes to it, on a 5.0/MG too (iOS `strapAlarmSwitch`): a switch that read
+     *  "on" and armed nothing let them sleep through. */
     fun setSmartAlarmEnabled(enabled: Boolean) {
+        if (enabled && isFiveMgStrap(live.value.whoop5Detected, noopApp.persistedWhoopModelOrNull())) {
+            PuffinExperiment.from(appContext).isEnabled = true
+            _whoop5StrapAlarmAllowed.value = true
+        }
         _smartAlarmEnabled.value = enabled
         NoopPrefs.setSmartAlarmEnabled(appContext, enabled)
         reconcileStrapAlarm()
@@ -2659,7 +2685,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** The wearer's yes to the 5.0/MG strap alarm, given beside the alarm itself; it is sent to the strap at once. */
     fun allowWhoop5StrapAlarm() {
-        com.noop.ble.PuffinExperiment.from(appContext).isEnabled = true
+        PuffinExperiment.from(appContext).isEnabled = true
+        _whoop5StrapAlarmAllowed.value = true
         reconcileStrapAlarm()
     }
 
@@ -3491,3 +3518,7 @@ internal fun elapsedClock(elapsedS: Long): String {
  */
 internal fun resolveSelectedModel(recorded: WhoopModel?, remembered: WhoopModel?): WhoopModel =
     recorded ?: remembered ?: WhoopModel.WHOOP4
+
+/** A 5.0/MG on the link, or the one stored from the last link (every link stores the family it found). */
+internal fun isFiveMgStrap(detected: Boolean, stored: WhoopModel?): Boolean =
+    detected || stored == WhoopModel.WHOOP5_MG
