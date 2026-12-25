@@ -59,7 +59,10 @@ final class CoreGoalsTests: XCTestCase {
         for _ in 0..<5 { root.deleteLastPathComponent() }
         let file = root.appendingPathComponent("android/app/src/test/resources/goals/snapshot.json")
         let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        let data = try encoder.encode(output)
+        // A quiet day omits todayLine. Exercise its wire key even when regenerating the pin on such a day.
+        var sample = output
+        if sample.todayLine == nil { sample.todayLine = "Workouts · 1 / 3 this week" }
+        let data = try encoder.encode(sample)
         if ProcessInfo.processInfo.environment["NOOP_UPDATE_TRAINING_FIXTURES"] == "1" {
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try data.write(to: file)
