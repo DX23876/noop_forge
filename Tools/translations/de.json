@@ -416,7 +416,7 @@
   "Heart rate during the session": "Herzfrequenz während der Einheit",
   "Heaviest set": "Schwerster Satz",
   "Height, weight, age and sex. These four are all a basal formula uses — it is a population regression, not a measurement of your metabolism, and it cannot see anything else about you.\n\nIf you also have a body-fat figure, a better formula becomes available: Katch-McArdle works from lean mass, so it can tell two people of the same height and weight apart. It is only better when that figure is good, which is why NOOP offers it rather than switching for you.": "Größe, Gewicht, Alter und Geschlecht. Mehr nutzt eine Grundumsatz-Formel nicht — sie ist eine Populationsregression, keine Messung deines Stoffwechsels, und sie sieht nichts weiter von dir.\n\nWenn du außerdem einen Körperfettwert hast, wird eine bessere Formel verfügbar: Katch-McArdle arbeitet mit der Magermasse und kann damit zwei Menschen gleicher Größe und gleichen Gewichts unterscheiden. Sie ist nur dann besser, wenn dieser Wert gut ist — deshalb bietet NOOP sie an, statt für dich umzustellen.",
-  "Hevy": "Schwer",
+  "Hevy": "Hevy",
   "Hevy is connected. Sessions appear here after the next sync.": "Hevy ist verbunden. Einheiten erscheinen hier nach der nächsten Synchronisation.",
   "Hevy sync active": "Hevy-Sync aktiv",
   "Hevy sync needs attention": "Hevy-Sync braucht Aufmerksamkeit",
@@ -7766,5 +7766,10 @@
   "When do you start?": "Wann fängst du an?",
   "Add short strength sessions?": "Kurze Krafteinheiten dazu?",
   "You begin with the rest of this week. From %@ the full weeks follow.": "Du beginnst mit dem Rest dieser Woche. Ab dem %@ folgen die vollen Wochen.",
-  "Strength work keeps muscles and bones strong and helps your endurance too. Without it, the plan stays endurance only.": "Krafttraining hält Muskeln und Knochen stark und hilft auch deiner Ausdauer. Ohne bleibt der Plan reines Ausdauertraining."
+  "Strength work keeps muscles and bones strong and helps your endurance too. Without it, the plan stays endurance only.": "Krafttraining hält Muskeln und Knochen stark und hilft auch deiner Ausdauer. Ohne bleibt der Plan reines Ausdauertraining.",
+  "Counted from your phone's barometer.": "Gezählt mit dem Barometer deines Telefons.",
+  "No heart-rate samples were recorded over this session's window.": "In dieser Einheit wurden keine Pulswerte aufgezeichnet.",
+  "Couldn't read Hevy's response.": "Die Antwort von Hevy konnte nicht gelesen werden.",
+  "Connect Hevy first: paste your API key in Data Sources.": "Verbinde zuerst Hevy: Füge deinen API-Schlüssel unter Datenquellen ein.",
+  "This deletes the sessions, sets and exercises NOOP synced from Hevy. Your Hevy account is untouched.": "Diese löscht die von NOOP synchronisierten Sessions, Sets und Übungen von Hevy. Dein Hevy-Konto bleibt unverändert."
 }

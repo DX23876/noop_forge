@@ -252,7 +252,7 @@ private fun ForgeScoreDayPage(kind: CoreScoreDay.Kind, day: String, read: CoreSc
         if (kind == CoreScoreDay.Kind.Effort) value = withContext(Dispatchers.IO) { workoutsOn(context, day) }
     }
     var openWorkout by remember { mutableStateOf<WorkoutRow?>(null) }
-    openWorkout?.let { row -> com.noop.ui.WorkoutDetailSheet(vm = viewModel, row = row, onDismiss = { openWorkout = null }) }
+    openWorkout?.let { row -> ForgeWorkoutDetail(vm = viewModel, row = row, onDismiss = { openWorkout = null }) }
     var history by remember { mutableStateOf<CoreRead.Metric?>(null) }
     val score = page?.score
     val name = stringResource(when (kind) {

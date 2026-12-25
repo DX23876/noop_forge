@@ -51,7 +51,7 @@ class TrackFilter(
 /**
  * The phone's barometer while a GPS workout runs: the latest height from the air pressure, or null on a
  * phone without one. Pressure gives a smooth height change but its absolute level moves with the weather,
- * so the first fix with a sea-level GPS height (Android 14+) anchors it; without one the standard
+ * so the first fix anchors it when it carries a sea-level GPS height (Android 14+); without one the standard
  * atmosphere stands, which keeps the climb right and the absolute level approximate. The twin of iOS
  * `WorkoutAltimeter`, which uses Apple's own fusion of the two. No barometer means no height at all, never
  * a GPS-only guess.
@@ -68,10 +68,11 @@ private class PressureAltimeter(context: Context) : SensorEventListener {
     /** The height to store with [loc], anchoring the pressure scale on its first sea-level GPS height. */
     fun altitudeFor(loc: Location): Double? {
         val raw = pressureAltitudeM ?: return null
-        if (offsetM == null && Build.VERSION.SDK_INT >= 34 && loc.hasMslAltitude()) {
-            offsetM = loc.mslAltitudeMeters - raw
-        }
-        return raw + (offsetM ?: 0.0)
+        // Settled on the first fix, whatever it is: a sea level learned later moved every height after it at once, and
+        // the route showed a climb of up to a few hundred metres that nobody walked.
+        val offset = offsetM ?: (if (Build.VERSION.SDK_INT >= 34 && loc.hasMslAltitude()) loc.mslAltitudeMeters - raw else 0.0)
+            .also { offsetM = it }
+        return raw + offset
     }
 
     override fun onSensorChanged(event: SensorEvent) {

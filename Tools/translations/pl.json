@@ -909,10 +909,10 @@
   "Heaviest set": "Najcięższy zestaw",
   "Height, weight, age and sex. These four are all a basal formula uses — it is a population regression, not a measurement of your metabolism, and it cannot see anything else about you.\n\nIf you also have a body-fat figure, a better formula becomes available: Katch-McArdle works from lean mass, so it can tell two people of the same height and weight apart. It is only better when that figure is good, which is why NOOP offers it rather than switching for you.": "Wzrost, waga, wiek i płeć. Te cztery to wszystko, czego używa formuła podstawowa: to regresja populacyjna, nie pomiar twojego metabolizmu, i nic więcej o tobie nie widzi.\n\nJeśli masz też wartość tkanki tłuszczowej, dostępna staje się lepsza formuła: Katch-McArdle opiera się na masie beztłuszczowej, więc odróżni dwie osoby o tym samym wzroście i wadze. Jest lepsza tylko wtedy, gdy ta wartość jest dobra — dlatego NOOP ją proponuje, zamiast przełączać za ciebie.",
   "Heute redesign (prototype)": "Przeprojektowanie Heute (prototyp)",
-  "Hevy": "Ciężki",
+  "Hevy": "Hevy",
   "Hevy is connected. Sessions appear here after the next sync.": "Hevy jest podłączony. Sesje pojawiają się tutaj po następnej synchronizacji.",
   "Hevy sync active": "Aktywna synchronizacja Hevy",
-  "Hevy sync needs attention": "Ciężka synchronizacja wymaga uwagi",
+  "Hevy sync needs attention": "Synchronizacja Hevy wymaga uwagi",
   "Hi, I'm %@": "Cześć, jestem %@",
   "Hide details": "Ukryj szczegóły",
   "Hide how this is worked out": "Ukryj sposób wyliczenia",
@@ -8993,5 +8993,10 @@
   "When do you start?": "Kiedy zaczynasz?",
   "Add short strength sessions?": "Dodać krótkie sesje siłowe?",
   "You begin with the rest of this week. From %@ the full weeks follow.": "Zaczynasz od reszty tego tygodnia. Od %@ zaczną się pełne tygodnie.",
-  "Strength work keeps muscles and bones strong and helps your endurance too. Without it, the plan stays endurance only.": "Trening siłowy utrzymuje mocne mięśnie i kości, a do tego pomaga wytrzymałości. Bez niego plan zostaje czysto wytrzymałościowy."
+  "Strength work keeps muscles and bones strong and helps your endurance too. Without it, the plan stays endurance only.": "Trening siłowy utrzymuje mocne mięśnie i kości, a do tego pomaga wytrzymałości. Bez niego plan zostaje czysto wytrzymałościowy.",
+  "Counted from your phone's barometer.": "Zliczone barometrem telefonu.",
+  "No heart-rate samples were recorded over this session's window.": "W trakcie tej sesji nie zapisano żadnych wartości tętna.",
+  "Couldn't read Hevy's response.": "Nie udało się odczytać odpowiedzi Hevy.",
+  "Connect Hevy first: paste your API key in Data Sources.": "Połącz Hevy najpierw: wklej klucz API w źródłach danych.",
+  "This deletes the sessions, sets and exercises NOOP synced from Hevy. Your Hevy account is untouched.": "To usuwa sesje, serie i ćwiczenia zsynchronizowane z Hevy. Twoje konto Hevy pozostaje bez zmian."
 }

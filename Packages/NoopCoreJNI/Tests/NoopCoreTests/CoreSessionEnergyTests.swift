@@ -93,4 +93,26 @@ final class CoreSessionEnergyTests: XCTestCase {
         let wire = await CoreSessionEnergy.run(single, reader: reader)
         XCTAssertEqual(wire, #"{"kcal":null}"#)
     }
+
+    /// A session saved without calories (a lift, a hand-entered bout) shows an estimate and says what it is made from;
+    /// a recorded figure stands as it is, and nothing is made up without body data.
+    func testThePageShowsTheRecordedFigureOrAnEstimateThatSaysSo() async throws {
+        let reader = try await reader(peakMET: 10)
+        var a = args(sport: "Running", bpm: 150, minutes: 45)
+        a["endTs"] = start + 2_700; a["durationS"] = 2_700; a["avgHr"] = 150; a["source"] = "manual"
+        func shown(_ a: [String: Any]) async throws -> [String: Any] {
+            let json = await CoreSessionEnergy.shown(a, reader: reader)
+            return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(json.utf8), options: .fragmentsAllowed) as? [String: Any])
+        }
+        let estimate = try await shown(a)
+        XCTAssertEqual(estimate["source"] as? String, "est. from avg HR")
+        XCTAssertGreaterThan(Int(estimate["text"] as? String ?? "") ?? 0, 300)
+        a["energyKcal"] = 512
+        let recorded = try await shown(a)
+        XCTAssertEqual(recorded["text"] as? String, "512")
+        XCTAssertNil(recorded["source"] as? String)
+        a["energyKcal"] = nil; a["energyProfile"] = nil
+        let none = await CoreSessionEnergy.shown(a, reader: reader)
+        XCTAssertEqual(none, "null")
+    }
 }

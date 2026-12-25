@@ -467,10 +467,10 @@
   "Heart rate, 24 hours": "24小时心率",
   "Heaviest set": "最重的一组",
   "Height, weight, age and sex. These four are all a basal formula uses — it is a population regression, not a measurement of your metabolism, and it cannot see anything else about you.\n\nIf you also have a body-fat figure, a better formula becomes available: Katch-McArdle works from lean mass, so it can tell two people of the same height and weight apart. It is only better when that figure is good, which is why NOOP offers it rather than switching for you.": "身高、体重、年龄和性别。基础代谢公式用到的就这四项——它是群体回归，不是对你代谢的测量，也看不到关于你的其他任何信息。\n\n如果你还有体脂数值，就能使用更好的公式：Katch-McArdle 基于去脂体重，因而能区分身高体重相同的两个人。只有当该数值可靠时它才更好，这正是 NOOP 选择提供而不是替你切换的原因。",
-  "Hevy": "赫维",
-  "Hevy is connected. Sessions appear here after the next sync.": "赫维已连接。下次同步后，会话将显示在此处。",
-  "Hevy sync active": "重同步已激活",
-  "Hevy sync needs attention": "重同步需要注意",
+  "Hevy": "Hevy",
+  "Hevy is connected. Sessions appear here after the next sync.": "Hevy 已连接。训练会在下次同步后显示在这里。",
+  "Hevy sync active": "Hevy 同步已开启",
+  "Hevy sync needs attention": "Hevy 同步需要注意",
   "Hiking": "远足",
   "Hips": "臀部",
   "Hips & hamstrings": "臀部和腿筋",
@@ -7888,5 +7888,10 @@
   "When do you start?": "你什么时候开始？",
   "Add short strength sessions?": "再加些简短的力量训练吗？",
   "You begin with the rest of this week. From %@ the full weeks follow.": "你从本周剩下的几天开始。从%@起是完整的训练周。",
-  "Strength work keeps muscles and bones strong and helps your endurance too. Without it, the plan stays endurance only.": "力量训练能让肌肉和骨骼保持强健，也有助于耐力。不加的话，计划只包含耐力训练。"
+  "Strength work keeps muscles and bones strong and helps your endurance too. Without it, the plan stays endurance only.": "力量训练能让肌肉和骨骼保持强健，也有助于耐力。不加的话，计划只包含耐力训练。",
+  "Counted from your phone's barometer.": "由手机的气压计测得。",
+  "No heart-rate samples were recorded over this session's window.": "本次训练期间没有记录到心率数据。",
+  "Couldn't read Hevy's response.": "无法读取 Hevy 的响应。",
+  "Connect Hevy first: paste your API key in Data Sources.": "首先连接Hevy：将API密钥复制到数据源中。",
+  "This deletes the sessions, sets and exercises NOOP synced from Hevy. Your Hevy account is untouched.": "此操作将删除训练、设置和来自Hevy的同步训练。您的Hevy账户不受影响。"
 }

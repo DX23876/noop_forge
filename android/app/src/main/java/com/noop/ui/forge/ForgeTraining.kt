@@ -215,7 +215,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
     // A recent session edited or copied from its "•••", as on the Workouts page.
     var recentEditing by remember { mutableStateOf<Pair<com.noop.data.WorkoutRow, Boolean>?>(null) }
     recentOpen?.let { row ->
-        com.noop.ui.WorkoutDetailSheet(vm = viewModel, row = row, onDismiss = { recentOpen = null }, actions = {
+        ForgeWorkoutDetail(vm = viewModel, row = row, onDismiss = { recentOpen = null }, actions = {
             ForgeWorkoutActions(viewModel, row, onEdit = { r, copy -> recentOpen = null; recentEditing = r to copy },
                                 onRemoved = { recentOpen = null })
         })

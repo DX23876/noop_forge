@@ -222733,7 +222733,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lade zuerst Hevy: Gib deinen API-Schlüssel in Datenquellen ein."
+            "value" : "Verbinde zuerst Hevy: Füge deinen API-Schlüssel unter Datenquellen ein."
           }
         },
         "es" : {
@@ -222769,7 +222769,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Соедините HEAVY сначала: введите ключ API в Источники данных."
+            "value" : "Сначала подключите Hevy: вставьте ключ API в источниках данных."
           }
         },
         "zh-Hans" : {
@@ -227661,7 +227661,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось прочитать ответ от HEAVY."
+            "value" : "Не удалось прочитать ответ Hevy."
           }
         },
         "zh-Hans" : {
@@ -291521,55 +291521,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schwer"
+            "value" : "Hevy"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "hevy"
+            "value" : "Hevy"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hévy"
+            "value" : "Hevy"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pesante"
+            "value" : "Hevy"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ciężki"
+            "value" : "Hevy"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pesado"
+            "value" : "Hevy"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Хэви"
+            "value" : "Hevy"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "赫维"
+            "value" : "Hevy"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "赫維"
+            "value" : "Hevy"
           }
         }
       }
@@ -291731,19 +291731,19 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Хэви на связи. Сессии появятся здесь после следующей синхронизации."
+            "value" : "Hevy подключён. Тренировки появятся здесь после следующей синхронизации."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "赫维已连接。下次同步后，会话将显示在此处。"
+            "value" : "Hevy 已连接。训练会在下次同步后显示在这里。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "赫維已連接。下次同步後，會話將顯示在此。"
+            "value" : "Hevy 已連接。訓練會在下次同步後顯示在這裡。"
           }
         }
       }
@@ -291951,7 +291951,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sincronizzazione intensa attiva"
+            "value" : "Sincronizzazione Hevy attiva"
           }
         },
         "pl" : {
@@ -291975,13 +291975,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重同步已激活"
+            "value" : "Hevy 同步已开启"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重同步已啟動"
+            "value" : "Hevy 同步已開啟"
           }
         }
       }
@@ -292009,13 +292009,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La sincronizzazione pesante richiede attenzione"
+            "value" : "La sincronizzazione Hevy richiede attenzione"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ciężka synchronizacja wymaga uwagi"
+            "value" : "Synchronizacja Hevy wymaga uwagi"
           }
         },
         "pt-PT" : {
@@ -292027,19 +292027,19 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hevy sync требует внимания"
+            "value" : "Синхронизация Hevy требует внимания"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重同步需要注意"
+            "value" : "Hevy 同步需要注意"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重同步需要注意"
+            "value" : "Hevy 同步需要注意"
           }
         }
       }
@@ -403030,7 +403030,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Никакие данные о ремнях не охватывают эту тренировку — Хеви записывает подходы, а не частоту вашего пульса."
+            "value" : "Для этой тренировки нет данных ремешка: Hevy записывает подходы, а не пульс."
           }
         },
         "zh-Hans" : {
@@ -532312,7 +532312,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zsynchronicz trening siłowy z Hevy: każdy zestaw, powtórzenie, ciężar i RPE, a także lista ćwiczeń. NOOP odczytuje dane i nigdy nie zapisuje ich do dziennika w HeVy. Objętość pracy jest raportowana osobno i nigdy nie staje się Strain. Wymaga Hevy Pro — klucz znajduje się pod adresem hevy.com/settings?developer."
+            "value" : "Zsynchronicz trening siłowy z Hevy: każdy zestaw, powtórzenie, ciężar i RPE, a także lista ćwiczeń. NOOP odczytuje dane i nigdy nie zapisuje ich do dziennika w Hevy. Objętość pracy jest raportowana osobno i nigdy nie staje się Strain. Wymaga Hevy Pro — klucz znajduje się pod adresem hevy.com/settings?developer."
           }
         },
         "pt-PT" : {
@@ -541510,7 +541510,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ćwiczenia w katalogu HeVy."
+            "value" : "Ćwiczenia w katalogu Hevy."
           }
         },
         "pt-PT" : {
@@ -544352,7 +544352,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rutyny zapisane w Twoim koncie HeVy."
+            "value" : "Rutyny zapisane w Twoim koncie Hevy."
           }
         },
         "pt-PT" : {
@@ -549440,7 +549440,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To usuwa sesje, zestawy i ćwiczenia przesłane z HeVy. Twoje konto w HeVy pozostaje niezmienione."
+            "value" : "To usuwa sesje, serie i ćwiczenia zsynchronizowane z Hevy. Twoje konto Hevy pozostaje bez zmian."
           }
         },
         "pt-PT" : {
@@ -549464,7 +549464,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此操作會刪除訓練記錄，並將來自\n的設定與訓練資料同步。您的\n帳戶不受影響。"
+            "value" : "這會刪除 NOOP 從 Hevy 同步的訓練、組數與動作。你的 Hevy 帳戶不受影響。"
           }
         }
       }
@@ -976323,6 +976323,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "力量訓練能讓肌肉和骨骼保持強健，也有助於耐力。不加的話，計畫只包含耐力訓練。"
+          }
+        }
+      }
+    },
+    "Counted from your phone's barometer." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gezählt mit dem Barometer deines Telefons."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contado con el barómetro de tu teléfono."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compté avec le baromètre de ton téléphone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contato con il barometro del tuo telefono."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zliczone barometrem telefonu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contado com o barómetro do teu telemóvel."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подсчитано барометром телефона."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由手机的气压计测得。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由手機的氣壓計測得。"
+          }
+        }
+      }
+    },
+    "No heart-rate samples were recorded over this session's window." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In dieser Einheit wurden keine Pulswerte aufgezeichnet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se registró ningún valor de pulso durante esta sesión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune valeur de pouls n'a été enregistrée pendant cette séance."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durante questa sessione non è stato registrato alcun valore del battito."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W trakcie tej sesji nie zapisano żadnych wartości tętna."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi registado nenhum valor de pulsação durante esta sessão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Во время этой тренировки пульс не был записан."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本次训练期间没有记录到心率数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本次訓練期間沒有記錄到心率資料。"
           }
         }
       }

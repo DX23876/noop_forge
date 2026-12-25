@@ -19,8 +19,8 @@ Six gaps between the training app and a newcomer, closed on both phones with the
   cardio workout too, once the recording is stored (`finishedWorkout`, `ForgeRoot`); not seen on a screen yet.
 - A session of the last three days that was not done is offered once (`PlanAdaptation.missedSession`), today too when the
   plan's own days are full.
-- Checked: the core tests, all Android unit tests, the i18n and `Tools/` tests, and the main points in the iPhone simulator in German. Not checked: the Android
-  screens by eye, StrandTests, the Mac build and `Tools/local-tests.sh`.
+- Checked: the core tests, all Android unit tests, the i18n and `Tools/` tests, and the main points in the iPhone simulator in German. Not checked: StrandTests, the Mac
+  build and `Tools/local-tests.sh`.
 
 ### The three ideas on the same branch (owner's yes of 2026-12-24; pictures and videos are the owner's own work)
 
@@ -58,6 +58,13 @@ Analysis migration required: no for all three.
 - The minimal plan's long session starts at 40 minutes instead of 20, so it is longer than its 30-minute quality session. Four
   persona goldens (cyclist, hybrid, riderPower, swimmer) were rewritten; their minimal plans cover the goals better or the same.
 - `CoreGoalsTests` failed on a Friday on `origin/main` too: the pinned snapshot lacked `todayLine`, which only some weekdays carry.
+- Seen on the Android emulator in German: the way in, the first workout guided with a swap, the summary, the four weeks, the
+  quick plan with strength begun today, the setting, the night after a run. Found there and fixed: the empty plan every store is
+  born with hid the way in from every new Android user (`isUntouchedHolder`), and a first workout saved after less than five
+  minutes could not be started again on either phone (`StudioController.firstRoutine`).
+- Open: Android's page of an endurance workout (`WorkoutDetailSheet` in `WorkoutsScreen.kt`) still has the classic look with
+  English capitals ("AVG HR", "Effort (0-100)"), unlike the iPhone's.
+- Not checked: StrandTests, the Mac build, `Tools/local-tests.sh`, a real strap, the morning row of the night after by eye.
 
 Analysis migration required: no.
 

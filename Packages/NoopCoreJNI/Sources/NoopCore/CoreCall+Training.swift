@@ -303,14 +303,18 @@ extension CoreCall {
                                                             equipment: args["equipment"] as? [String] ?? [],
                                                             today: string("day")))
         case "workout.energy": return await CoreSessionEnergy.run(args, reader: reader)
+        case "workout.shownEnergy": return await CoreSessionEnergy.shown(args, reader: reader)
         case "workout.splits":
-            let points = (args["points"] as? [[NSNumber]] ?? []).compactMap { p -> (ms: Double, lat: Double, lon: Double)? in
-                p.count >= 3 ? (ms: p[0].doubleValue, lat: p[1].doubleValue, lon: p[2].doubleValue) : nil
+            // Each point is [ms, latitude, longitude, height or null].
+            let fixes = (args["points"] as? [[Any]] ?? []).compactMap { p -> WorkoutRecordingTimeline.RouteFix? in
+                let n = p.map { ($0 as? NSNumber)?.doubleValue }
+                guard n.count >= 3, let ms = n[0], let lat = n[1], let lon = n[2] else { return nil }
+                return .init(seconds: ms / 1000, lat: lat, lon: lon, heightM: n.count > 3 ? n[3] : nil)
             }
             let hr = (args["heartRate"] as? [[NSNumber]] ?? []).compactMap { p -> (seconds: Double, bpm: Int)? in
                 p.count >= 2 ? (seconds: p[0].doubleValue, bpm: p[1].intValue) : nil
             }
-            return CoreRead.json(CoreWorkoutSplits.splits(points: points, heartRate: hr,
+            return CoreRead.json(CoreWorkoutSplits.splits(fixes: fixes, heartRate: hr, sport: string("sport"),
                                                           imperial: args["imperial"] as? Bool ?? false))
         case "workout.personalBest":
             func route(_ raw: Any?) -> [(ms: Double, lat: Double, lon: Double)] {
