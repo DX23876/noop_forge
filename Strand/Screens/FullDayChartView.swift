@@ -60,6 +60,8 @@ struct FullDayChartView: View {
     /// SpO₂ on a 4.0 or on a 5.0-family strap that has NEVER produced it, respiration on any WHOOP (none sends a
     /// breathing stream) — vs merely an empty window.
     @State private var metricUnsupported = false
+    /// The SpO₂ track of a WHOOP 4.0: the unconfirmed candidate byte, drawn only while its Lab switch is on.
+    @State private var spo2Experimental = false
 
     @State private var series: Repository.TimelineSeries = .empty
     // #979 spin-off — day annotations, mirroring the classic Today's Overview HR markers: the main
@@ -129,6 +131,7 @@ struct FullDayChartView: View {
     /// every WHOOP: a 4.0's stored `@80` is an optical control word, not breathing (#2945), and its copy
     /// points at the Health screen, where any WHOOP's R-R estimate runs. A non-WHOOP device is never told so.
     private func resolveMetricUnsupported() async {
+        spo2Experimental = metric == .spo2 && repo.activeStrapIsWhoop() && !repo.activeStrapIsWhoop5()
         switch metric {
         case .spo2:
             metricUnsupported = repo.activeStrapIsWhoop5() ? !(await repo.strapHasEverProduced(metric)) : repo.activeStrapIsWhoop()
@@ -361,6 +364,11 @@ struct FullDayChartView: View {
     /// the Health screen where the R-R/RSA estimate surfaces. Strap view only (ownedOnly). Twin of Android
     /// FullDayChartScreen.EmptyTimelineState.
     private var emptyReason: String {
+        if ownedOnly, spo2Experimental {
+            let what = String(localized: "Experimental and not confirmed: a WHOOP 4.0 seems to measure blood oxygen in short windows while you sleep.")
+            return PuffinExperiment.whoop4Spo2CandidateEnabled
+                ? what : what + " " + String(localized: "Switch it on in the Lab to see the values.")
+        }
         if ownedOnly, metricUnsupported, metric == .spo2 {
             return String(localized: "This strap doesn’t send SpO₂ over Bluetooth. Import a WHOOP export or Health Connect to see it.")
         }
@@ -474,6 +482,7 @@ struct FullDayChartView: View {
 
     private var resolutionSubtitle: String {
         guard !series.points.isEmpty else { return "—" }
+        if spo2Experimental { return String(localized: "Experimental, not confirmed") }
         if series.isRaw { return String(localized: "Raw · per second") }
         let m = series.bucketSeconds / 60
         return m >= 1 ? String(localized: "\(m)-minute average")
@@ -491,21 +500,22 @@ struct FullDayChartView: View {
         case .respiration: return " br/min"   // only breathing rates reach this track (`OuraRespScale`)
         case .hrv: return " ms"
         // Gravity-vector magnitude (#102): tag it "g" so the readout doesn't read as a bare, unexplained
-        // number — spo2/bandSleepState stay unitless (unitless ratio / a named state, not a magnitude).
+        // number — bandSleepState stays unitless (a named state, not a magnitude).
         case .motion: return " g"
         // Seconds of movement per ~30 s window (the ring's OWN 0x47 activity), so tag it "s".
         case .ouraMovement: return " s"
-        case .spo2, .bandSleepState: return ""
+        case .spo2: return " %"
+        case .bandSleepState: return ""
         }
     }
 
     private func format(_ v: Double) -> String {
         switch metric {
-        case .hr, .respiration, .hrv, .ouraMovement: return String(Int(v.rounded()))
+        case .hr, .respiration, .hrv, .ouraMovement, .spo2: return String(Int(v.rounded()))
         // `v` already arrives in the displayed unit — callers read from `displayPoints`, which converts
         // skin temp to °F upfront so the chart's own axis (plotted from the same points) agrees. (#101)
         case .skinTemp: return UnitFormatter.localizedMark(String(format: "%.1f", v))
-        case .spo2, .motion: return UnitFormatter.localizedMark(String(format: "%.2f", v))
+        case .motion: return UnitFormatter.localizedMark(String(format: "%.2f", v))
         // #175: name the band's own state at the nearest code so the readout reads "asleep", not "2.0".
         case .bandSleepState: return Self.bandStateLabel(v)
         }

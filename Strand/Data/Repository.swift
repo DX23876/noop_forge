@@ -2608,6 +2608,12 @@ final class Repository: ObservableObject {
         return spo2SingleChannelPlausible.contains(v) ? v : nil
     }
 
+    /// One WHOOP 4.0 candidate byte as the timeline draws it: 70 to 100, the range the nightly mean keeps
+    /// (`AnalyticsEngine.nightlySpo2CandidateMean`). The other values are the strap's status codes.
+    nonisolated static func spo2CandidateTimelineValue(_ byte: Int?) -> Double? {
+        byte.flatMap { (70...100).contains($0) ? Double($0) : nil }
+    }
+
     /// Deep-Timeline read facade. Returns ~`targetPoints` points for `metric` over `[from, to]` from
     /// `source` (defaults to the user's own strap), choosing raw seconds vs coarse buckets adaptively so
     /// the chart never draws ~86k points (the #575 day-scale risk). HR rides the existing COALESCE reads
@@ -2773,6 +2779,16 @@ final class Repository: ObservableObject {
                     .map { Self.timelinePoint($0.ts, $0.rmssd) }
             }.value
         case .spo2:
+            // A WHOOP 4.0: its unconfirmed candidate byte (#2945), behind the same Lab switch as the tile.
+            if family == .whoop4 {
+                guard PuffinExperiment.whoop4Spo2CandidateEnabled else { return [] }
+                let aux = (try? await store.v18AuxSamples(deviceId: source, from: from, to: to, limit: Int.max)) ?? []
+                return await Task.detached(priority: .utility) {
+                    aux.compactMap { row in
+                        Self.spo2CandidateTimelineValue(row.auxByte82).map { Self.timelinePoint(row.ts, $0) }
+                    }
+                }.value
+            }
             // Single-channel (Oura) → the reading itself; a WHOOP 4.0's rows are left out. See
             // `spo2TimelineValue(red:ir:)` for why, and for the range gate.
             let s = (try? await store.spo2Samples(deviceId: source, from: from, to: to, limit: Int.max)) ?? []

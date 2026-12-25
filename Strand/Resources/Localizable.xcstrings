@@ -100080,60 +100080,66 @@
         }
       }
     },
-    "* on-device estimate: skin temp is a nightly ±°C deviation (firmware-dependent); no steps over BLE on a 4.0. No SpO₂ % off the strap; import a WHOOP CSV for a real %." : {
+    "* on-device estimate: skin temp is a nightly ±°C deviation (firmware-dependent); no steps over BLE on a 4.0. Blood oxygen is experimental and not confirmed: switch it on in the Lab." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "* auf dem Gerät geschätzter Wert: Hauttemperatur variiert nachts um ±°C (firmwareabhängig); keine Schritte über BLE bei 4.0. Keine SpO₂ % off-Daten vom Strap. Importiere eine WHOOP-CSV-Datei für einen tatsächlichen %."
+            "value" : "* Schätzung auf dem Gerät: Hauttemperatur ist eine nächtliche Abweichung in ±°C (je nach Firmware); keine Schritte über BLE bei einem 4.0. Blutsauerstoff ist experimentell und nicht bestätigt: Schalte ihn im Labor ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* on-device estimate: skin temp is a nightly ±°C deviation (firmware-dependent); no steps over BLE on a 4.0. Blood oxygen is experimental and not confirmed: switch it on in the Lab."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "* estimación del dispositivo: la temperatura de la piel muestra una desviación nocturna de ±°C (dependiente del firmware); no hay pasos detectados por BLE en una versión 4.0. No hay medición de oxígeno arterial % o a través del cinturón; importa un archivo CSV de WHOOP para obtener un porcentaje real."
+            "value" : "* estimación en el dispositivo: la temperatura de la piel es una desviación nocturna en ±°C (según el firmware); un 4.0 no envía pasos por BLE. El oxígeno en sangre es experimental y sin confirmar: actívalo en el Laboratorio."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "* estimation sur l'appareil : la température cutanée est un écart nocturne en ±°C (selon le micrologiciel) ; pas de pas via BLE sur un 4.0. Pas de % de SpO₂ depuis le bracelet ; importez un CSV WHOOP pour un % réel."
+            "value" : "* estimation sur l’appareil : la température cutanée est un écart nocturne en ±°C (selon le micrologiciel) ; pas de pas via BLE sur un 4.0. L’oxygène sanguin est expérimental et non confirmé : active-le dans le Labo."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "* stima sul dispositivo: la temperatura della pelle è una deviazione notturna in ±°C (dipende dal firmware); nessun passo via BLE su un 4.0. Nessuna % di SpO₂ dalla fascia; importa un CSV WHOOP per una % reale."
+            "value" : "* stima sul dispositivo: la temperatura della pelle è una deviazione notturna in ±°C (dipende dal firmware); nessun passo via BLE su un 4.0. L’ossigeno nel sangue è sperimentale e non confermato: attivalo nel Laboratorio."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "* szacunki na urządzeniu: temperatura skóry to nocne odchylenie ±°C (zależne od oprogramowania sprzętowego); żadnych kroków w stosunku do BLE w wersji 4.0. Nie SpO₂ % off pasek; zaimportuj WHOOP CSV za prawdziwy %."
+            "value" : "* szacunek na urządzeniu: temperatura skóry to nocne odchylenie w ±°C (zależne od oprogramowania); 4.0 nie przesyła kroków przez BLE. Tlen we krwi jest eksperymentalny i niepotwierdzony: włącz go w Laboratorium."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "* estimativa da unidade: temperatura da pele é uma variação noturna de ±°C (dependente do firmware); nenhum passo via BLE em 4.0. Sem SpO₂ % of na pulseira; importe um arquivo CSV de WHOOP para um valor real."
+            "value" : "* estimativa no dispositivo: a temperatura da pele é um desvio noturno em ±°C (depende do firmware); um 4.0 não envia passos por BLE. O oxigénio no sangue é experimental e não confirmado: ativa-o no Laboratório."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "* оценка на устройстве: температура кожи — это ночное отклонение ±°C (зависит от прошивки); шаги по BLE недоступны на 4.0. Кислород в крови (SpO₂) с браслета не передаётся; импортируйте CSV WHOOP, чтобы получить реальный %."
+            "value" : "* оценка на устройстве: температура кожи — это ночное отклонение в ±°C (зависит от прошивки); 4.0 не передаёт шаги по BLE. Кислород в крови — экспериментально и не подтверждено: включите его в Лаборатории."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "* 设备端估算：皮肤温度为每晚 ±°C 偏差（取决于固件）；4.0 无法通过 BLE 读取步数。手环无法提供 SpO₂ %；导入 WHOOP CSV 可获得真实百分比。"
+            "value" : "* 设备端估算：皮肤温度为每晚 ±°C 偏差（取决于固件）；4.0 无法通过 BLE 提供步数。血氧为实验性功能，尚未证实：可在实验室中开启。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "* 裝置端估算：皮膚溫度為每晚 ±°C 的偏差值（視韌體而定）；4.0 無法透過 BLE 讀取步數。手環無法提供 SpO₂ %；匯入 WHOOP CSV 才能取得真實百分比。"
+            "value" : "* 裝置端估算：皮膚溫度為每晚 ±°C 偏差（視韌體而定）；4.0 無法透過 BLE 提供步數。血氧為實驗性功能，尚未證實：可在實驗室中開啟。"
           }
         }
       }
@@ -755719,60 +755725,258 @@
         }
       }
     },
-    "Shown as an estimate on this strap" : {
+    "Shown as an estimate on this strap. Blood oxygen on a 4.0 is experimental: switch it on in the Lab." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bei diesem Strap als Schätzung gezeigt"
+            "value" : "Bei diesem Strap als Schätzung gezeigt. Blutsauerstoff ist beim 4.0 experimentell: Schalte ihn im Labor ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shown as an estimate on this strap. Blood oxygen on a 4.0 is experimental: switch it on in the Lab."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se muestra como estimación con esta correa"
+            "value" : "Se muestra como estimación con esta correa. El oxígeno en sangre en un 4.0 es experimental: actívalo en el Laboratorio."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affiché comme estimation avec ce bracelet"
+            "value" : "Affiché comme estimation avec ce bracelet. L’oxygène sanguin sur un 4.0 est expérimental : active-le dans le Labo."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrato come stima con questo cinturino"
+            "value" : "Mostrato come stima con questo cinturino. L’ossigeno nel sangue su un 4.0 è sperimentale: attivalo nel Laboratorio."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokazywane jako szacunek dla tej opaski"
+            "value" : "Pokazywane jako szacunek dla tej opaski. Tlen we krwi na 4.0 jest eksperymentalny: włącz go w Laboratorium."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrado como estimativa com esta pulseira"
+            "value" : "Mostrado como estimativa com esta pulseira. O oxigénio no sangue num 4.0 é experimental: ativa-o no Laboratório."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для этого браслета показывается как оценка"
+            "value" : "Для этого браслета показывается как оценка. Кислород в крови на 4.0 экспериментальный: включите его в Лаборатории."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此手环上显示为估算值"
+            "value" : "此手环上显示为估算值。4.0 的血氧为实验性功能：可在实验室中开启。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此手環上顯示為估算值"
+            "value" : "此手環上顯示為估算值。4.0 的血氧為實驗性功能：可在實驗室中開啟。"
+          }
+        }
+      }
+    },
+    "Experimental and not confirmed: a WHOOP 4.0 seems to measure blood oxygen in short windows while you sleep." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentell und nicht bestätigt: Ein WHOOP 4.0 scheint den Blutsauerstoff im Schlaf in kurzen Abschnitten zu messen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental and not confirmed: a WHOOP 4.0 seems to measure blood oxygen in short windows while you sleep."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental y sin confirmar: un WHOOP 4.0 parece medir el oxígeno en sangre en intervalos cortos mientras duermes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expérimental et non confirmé : un WHOOP 4.0 semble mesurer l’oxygène sanguin par courtes périodes pendant ton sommeil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sperimentale e non confermato: un WHOOP 4.0 sembra misurare l’ossigeno nel sangue in brevi intervalli mentre dormi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksperymentalne i niepotwierdzone: WHOOP 4.0 prawdopodobnie mierzy tlen we krwi w krótkich odcinkach snu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental e não confirmado: um WHOOP 4.0 parece medir o oxigénio no sangue em períodos curtos enquanto dormes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспериментально и не подтверждено: WHOOP 4.0, похоже, измеряет кислород в крови короткими отрезками во время сна."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实验性，尚未证实：WHOOP 4.0 似乎会在你睡眠时分短时段测量血氧。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "實驗性，尚未證實：WHOOP 4.0 似乎會在你睡眠時分短時段測量血氧。"
+          }
+        }
+      }
+    },
+    "Switch it on in the Lab to see the values." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte es im Labor ein, um die Werte zu sehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch it on in the Lab to see the values."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actívalo en el Laboratorio para ver los valores."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active-le dans le Labo pour voir les valeurs."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attivalo nel Laboratorio per vedere i valori."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz to w Laboratorium, aby zobaczyć wartości."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativa-o no Laboratório para ver os valores."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включите это в Лаборатории, чтобы увидеть значения."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在实验室中开启即可查看数值。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在實驗室中開啟即可查看數值。"
+          }
+        }
+      }
+    },
+    "Experimental, not confirmed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentell, nicht bestätigt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental, not confirmed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental, sin confirmar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expérimental, non confirmé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sperimentale, non confermato"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksperymentalne, niepotwierdzone"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental, não confirmado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспериментально, не подтверждено"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实验性，尚未证实"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "實驗性，尚未證實"
           }
         }
       }

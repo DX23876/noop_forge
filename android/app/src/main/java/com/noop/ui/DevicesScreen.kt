@@ -2178,7 +2178,7 @@ private fun deviceProfile(device: PairedDeviceRow): DeviceCapabilityProfile {
             captures = StudioText.t("Heart rate · HRV · Skin temp* · Resp rate* · Sleep · Strain · Battery"),
             powers = whoopPowers,
             footnote = StudioText.t("* on-device estimate: skin temp is a nightly ±°C deviation (firmware-dependent); " +
-                "no steps over BLE on a 4.0. No SpO₂ % off the strap; import a WHOOP CSV for a real %."),
+                "no steps over BLE on a 4.0. Blood oxygen is experimental and not confirmed: switch it on in the Lab."),
         )
     }
     // Legacy / unknown WHOOP (the seeded device, model just "WHOOP") — show only the common-to-all set.

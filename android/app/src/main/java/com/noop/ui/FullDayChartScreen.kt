@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.analytics.HrvAnalyzer
+import com.noop.core.StudioText
 import com.noop.data.OuraRespScale
 import com.noop.protocol.DeviceFamily
 import com.noop.protocol.timelineSkinTemperature
@@ -133,6 +134,9 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
     // stream; a 4.0's stored @80 is an optical control word (#2945). Mirrors iOS `activeStrapIsWhoop`.
     var isWhoop by remember { mutableStateOf(false) }
     var everSpo2 by remember { mutableStateOf(true) }
+    // The SpO2 track of a WHOOP 4.0 is the unconfirmed candidate byte, drawn only while its Lab switch is on. Null: not
+    // a 4.0.
+    val spo2Lab = if (isWhoop && !isWhoop5) NoopPrefs.whoop4Spo2Candidate(LocalContext.current) else null
     // What the source pill calls the owned source: the active device's registry display name (nickname,
     // else "Brand Model"), so an active Oura ring reads "Oura …" over the ring's own series instead of the
     // strap label this row shipped with. null (no registry row) keeps the legacy "My WHOOP". Mirrors iOS
@@ -237,7 +241,7 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
     // Re-read on device / metric / source / settled-window / fresh-data change. The DB read picks raw vs buckets,
     // and takes the device from the key, so a read can never be for another device than the one it is keyed on.
     val query = TimelineQuery(deviceId, metric, visible.first, visible.last)
-    LaunchedEffect(query, ownedOnly, recentDays) {
+    LaunchedEffect(query, ownedOnly, recentDays, spo2Lab) {
         // PERF (#scroll-jank): a pinch/pan reports a NEW window on every gesture frame, each of which
         // re-keys this effect and previously fired a fresh Room query mid-gesture (heavy, on every
         // frame). Debounce by sleeping first: while the window is still moving, the next frame re-keys
@@ -252,7 +256,7 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
         val bucket = timelineBucketSeconds(query.to - query.from, targetPoints = 600)
         bucketSeconds = bucket
         isRaw = bucket <= 1L
-        points = readTimeline(vm, query.deviceId, query.metric, query.from, query.to, bucket)
+        points = readTimeline(vm, query.deviceId, query.metric, query.from, query.to, bucket, spo2Lab)
         loading = false
     }
 
@@ -321,7 +325,8 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                 Row(verticalAlignment = Alignment.Top) {
                     Column(modifier = Modifier.weight(1f)) {
                         Overline(metric.title)
-                        Text(resolutionSubtitle(points, isRaw, bucketSeconds),
+                        Text(if (metric == TimelineMetric.Spo2 && spo2Lab != null && points.isNotEmpty())
+                                StudioText.t("Experimental, not confirmed") else resolutionSubtitle(points, isRaw, bucketSeconds),
                             style = NoopType.footnote, color = Palette.textTertiary)
                     }
                     displayPoints.lastOrNull()?.let {
@@ -347,7 +352,7 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                                     TimelineMetric.Respiration -> isWhoop
                                     else -> false
                                 }
-                                EmptyTimelineState(metric, ownedOnly, metricUnsupported)
+                                EmptyTimelineState(metric, ownedOnly, metricUnsupported, spo2Lab)
                             }
                             else -> Box(Modifier.fillMaxWidth().height(280.dp)) {
                             TimelineChart(
@@ -434,8 +439,15 @@ private data class TimelineQuery(val deviceId: String, val metric: TimelineMetri
 internal fun spo2TimelineValue(red: Int, ir: Int): Double? =
     if (ir > 0 || red !in 50..110) null else red.toDouble()
 
+/**
+ * One WHOOP 4.0 candidate byte as the timeline draws it: 70 to 100, the range the nightly mean keeps. The other values
+ * are the strap's status codes. Twin of Swift `Repository.spo2CandidateTimelineValue`.
+ */
+internal fun spo2CandidateTimelineValue(byte: Long?): Double? = byte?.takeIf { it in 70..100 }?.toDouble()
+
 @Composable
-private fun EmptyTimelineState(metric: TimelineMetric, ownedOnly: Boolean, metricUnsupported: Boolean) {
+private fun EmptyTimelineState(metric: TimelineMetric, ownedOnly: Boolean, metricUnsupported: Boolean,
+                               spo2Lab: Boolean?) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -448,6 +460,9 @@ private fun EmptyTimelineState(metric: TimelineMetric, ownedOnly: Boolean, metri
         // broken, and point respiration at the Health screen where the R-R/RSA estimate surfaces.
         // [metricUnsupported] already folds in the family + never-produced + ownedOnly gate.
         val reason = when {
+            ownedOnly && spo2Lab != null && metric == TimelineMetric.Spo2 ->
+                StudioText.t("Experimental and not confirmed: a WHOOP 4.0 seems to measure blood oxygen in short windows while you sleep.") +
+                    if (spo2Lab) "" else " " + StudioText.t("Switch it on in the Lab to see the values.")
             metricUnsupported && metric == TimelineMetric.Spo2 ->
                 stringResource(R.string.timeline_spo2_not_on_whoop5)
             metricUnsupported && metric == TimelineMetric.Respiration ->
@@ -478,6 +493,7 @@ private suspend fun readTimeline(
     from: Long,
     to: Long,
     bucket: Long,
+    spo2Lab: Boolean? = null,
 ): List<TimelinePoint> = withContext(Dispatchers.Default) {
     // PERF parity with macOS Repository.timelineSeries: the Room reads already hop to Room's executor,
     // but this function is called from a LaunchedEffect (Main), so the post-read mapping + downsample
@@ -516,7 +532,12 @@ private suspend fun readTimeline(
                 .map { (ts, v) -> TimelinePoint(ts, v) }
         }
         TimelineMetric.Spo2 ->
-            runCatching { repo.spo2Samples(deviceId, from, to, 200_000) }.getOrDefault(emptyList())
+            // A WHOOP 4.0: its unconfirmed candidate byte (#2945), behind the same Lab switch as the tile. As iOS.
+            if (spo2Lab != null) {
+                if (!spo2Lab) emptyList()
+                else runCatching { repo.v18AuxSamples(deviceId, from, to, 200_000) }.getOrDefault(emptyList())
+                    .mapNotNull { row -> spo2CandidateTimelineValue(row.auxByte82)?.let { TimelinePoint(row.ts, it) } }
+            } else runCatching { repo.spo2Samples(deviceId, from, to, 200_000) }.getOrDefault(emptyList())
                 .mapNotNull { row -> spo2TimelineValue(row.red, row.ir)?.let { TimelinePoint(row.ts, it) } }
         TimelineMetric.SkinTemp -> {
             // #938: family-aware raw→°C — 5/MG centidegrees (raw/100, #156), WHOOP 4.0 decidegrees from @76.
@@ -605,17 +626,19 @@ private fun unitSuffix(metric: TimelineMetric, tempUnit: TemperatureUnit): Strin
     TimelineMetric.Hr -> " bpm"
     TimelineMetric.SkinTemp -> UnitFormatter.temperatureUnit(tempUnit)   // #101: °C / °F per preference
     TimelineMetric.Hrv -> " ms"
+    TimelineMetric.Spo2 -> " %"
     TimelineMetric.Movement -> " s"   // seconds of movement per ~30 s window (ring's 0x47 activity)
     TimelineMetric.Respiration -> " br/min"   // only breathing rates reach this track (OuraRespScale)
     else -> ""
 }
 
 private fun formatValue(metric: TimelineMetric, v: Double): String = when (metric) {
-    TimelineMetric.Hr, TimelineMetric.Respiration, TimelineMetric.Hrv, TimelineMetric.Movement -> v.toInt().toString()
+    TimelineMetric.Hr, TimelineMetric.Respiration, TimelineMetric.Hrv, TimelineMetric.Movement,
+    TimelineMetric.Spo2 -> v.toInt().toString()
     // `v` already arrives in the displayed unit — callers read from `displayPoints`, which converts skin
     // temp to °F upfront so the chart's axis (plotted from the same points) agrees with this readout (#101).
     TimelineMetric.SkinTemp -> String.format(Locale.US, "%.1f", v)
-    TimelineMetric.Spo2, TimelineMetric.Motion -> String.format(Locale.US, "%.2f", v)
+    TimelineMetric.Motion -> String.format(Locale.US, "%.2f", v)
     // #175: name the band's own state at the nearest code so the readout reads "asleep", not "2.0". A
     // bucket-averaged fractional value (when zoomed out) rounds to the nearest code — honest for a readout
     // label; the track itself plots the numeric code. Names the BAND's reported state, never a derived stage.

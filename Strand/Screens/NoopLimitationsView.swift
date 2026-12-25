@@ -82,8 +82,9 @@ struct NoopLimitationsView: View {
         LimitRow(feature: "Steps", spokenFeature: "Steps", whoop4: .partial, whoop5: .full),
         // 5.0 and MG: the strap's own nightly oxygen saturation, shown on the Blood oxygen tile and never fed into
         // a score (`PuffinExperiment.spo2CandidateDisplayEnabled`, always on here). The 4.0 sends raw light
-        // readings only, kept as an instrument, never as a percentage.
-        LimitRow(feature: "Blood oxygen (SpO₂ %)", spokenFeature: "Blood oxygen", whoop4: .none, whoop5: .full),
+        // readings and a byte that looks like a percentage in short windows of the night. That byte is unconfirmed and
+        // reaches the screens only through its Lab switch.
+        LimitRow(feature: "Blood oxygen (SpO₂ %)", spokenFeature: "Blood oxygen", whoop4: .partial, whoop5: .full),
         // MG only: the electrodes sit in the MG's clasp, a plain 5.0 has none. The reading is on by default
         // (`PuffinExperiment.ecgEnabled`) and started by the wearer.
         LimitRow(feature: "ECG", spokenFeature: "ECG", whoop4: .none, whoop5: .none, mg: .full),
@@ -172,7 +173,7 @@ struct NoopLimitationsView: View {
 
     @ViewBuilder private var legendRows: some View {
         legendRow(.full, "NOOP shows it, read from the strap and worked out on this device")
-        legendRow(.partial, "Shown as an estimate on this strap")
+        legendRow(.partial, "Shown as an estimate on this strap. Blood oxygen on a 4.0 is experimental: switch it on in the Lab.")
         legendRow(.none, "Not from this strap. Blood oxygen can also come from a WHOOP or Health export.")
     }
 
