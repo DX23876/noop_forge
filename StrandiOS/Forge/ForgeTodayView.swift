@@ -2370,6 +2370,7 @@ struct ForgeTodayView: View {
         // Rest series the nights below are labelled from, and the same days every later step reads.
         let restSeries = await repo.exploreSeries(key: "sleep_performance", source: Repository.whoopSource,
                                                   days: TodaySnapshot.restSeriesDays)
+        guard !Task.isCancelled else { return }
         let rings = TodaySnapshot.make(repo: repo, now: now, restSeries: restSeries)
         let allDays = repo.days
         let todayKey = rings.logicalKey

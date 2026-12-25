@@ -129,6 +129,7 @@ enum CoreAnalysisMaintenance {
         let unchanged: Int
         /// Withheld until enough days have completed for an estimate to mean something.
         let eta: Coarse?
+        let showsEstimate: Bool
         /// How long since the last step, and whether that is long enough to name instead of calling it working.
         let gap: Coarse
         let stalled: Bool
@@ -143,6 +144,7 @@ enum CoreAnalysisMaintenance {
             day = p.completedDays + 1
             totalDays = p.totalDays
             unchanged = p.reusedDays
+            showsEstimate = p.showsEstimate(now: now)
             eta = p.estimatedSecondsRemaining(now: now).map(Coarse.init)
             gap = Coarse(p.secondsSinceLastStep(now: now))
             stalled = p.looksStalled(now: now)

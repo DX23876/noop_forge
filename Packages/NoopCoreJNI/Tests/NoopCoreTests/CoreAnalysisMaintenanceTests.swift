@@ -49,6 +49,17 @@ final class CoreAnalysisMaintenanceTests: XCTestCase {
 
         let quiet = CoreAnalysisMaintenance.ProgressWire(later, now: t0.addingTimeInterval(55 + 130))
         XCTAssertTrue(quiet.stalled)
+        XCTAssertFalse(quiet.showsEstimate)
+        XCTAssertNil(quiet.eta)
+        XCTAssertTrue(early60.showsEstimate)
+        var history = later
+        history.totalDays = 30
+        XCTAssertTrue(history.showsEstimate(now: t0.addingTimeInterval(60)))
+        history.totalDays = 31
+        let long = CoreAnalysisMaintenance.ProgressWire(history, now: t0.addingTimeInterval(60))
+        XCTAssertFalse(long.showsEstimate)
+        XCTAssertNil(long.eta)
+        XCTAssertEqual(long.day, 7)
         XCTAssertEqual(quiet.fraction, 6.0 / 21.0, accuracy: 1e-9)
 
         let finishing = AnalysisProgress(stage: .finishing, completedDays: 21, totalDays: 21, startedAt: t0,
