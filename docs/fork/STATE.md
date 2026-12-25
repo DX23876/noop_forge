@@ -15,6 +15,9 @@ queue, the last watch fix and Android's workout page. Analysis migration require
 - A change made on the first full week of the review was missing after a switch to "Today" (`StudioBuilderState.change`).
 - A race in a plan's own first week stays when its first session comes forward (no plan the solver makes had one; a coach's
   could).
+- Deleting, restoring or detecting again an old night on Android names its wake day too (missed in edbde2a11).
+- `Tools/test_android_edit_rescore.py` read the old wording and failed on edbde2a11: never push that commit by itself.
+  `Tools/local-tests.sh` does not run the `Tools/` tests, so run them beside it.
 - Rating a session on Android no longer empties its page for a moment and scrolls to the top.
 
 ## Android scores what an edit touched (2026-12-25, branch `fix/next-round`, not pushed)

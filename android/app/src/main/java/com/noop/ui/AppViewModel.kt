@@ -1876,7 +1876,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  optimistically, so the day recomputes without the misread night either way. (#281) */
     suspend fun deleteSleepSession(session: com.noop.data.SleepSession) {
         runCatching { repository.deleteSleepSession(session) }
-        launchRescoreAfterEdit()
+        launchRescoreAfterEdit(listOf(wakeDay(session.endTs)))
     }
 
     /** Undo the most recent sleep delete (#65): restore the row into its ORIGINAL namespace, lift the
@@ -1884,7 +1884,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  analyzeRecent() after undoDeleteSleepSession. Swallows persist failures. */
     suspend fun undoDeleteSleepSession(session: com.noop.data.SleepSession) {
         runCatching { repository.undoDeleteSleepSession(session) }
-        launchRescoreAfterEdit()
+        launchRescoreAfterEdit(listOf(wakeDay(session.endTs)))
     }
 
     /** Re-open one deliberately deleted sleep window (#515): remove its durable tombstone first, then
@@ -1896,7 +1896,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             repository.allowSleepReDetection(marker.deviceId, marker.startTs)
         }.isSuccess
         if (!cleared) return false
-        rescoreAfterEdit()
+        rescoreAfterEdit(editedSleepDays = listOf(wakeDay(marker.endTs)))
         return true
     }
 
