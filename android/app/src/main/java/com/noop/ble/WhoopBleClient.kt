@@ -7038,8 +7038,12 @@ class WhoopBleClient(
      *  strap was connected when we sent it), so a "didn't buzz" report shows sent-vs-strap-reports. */
     private fun recordAlarmArm(sentEpoch: Long) {
         runCatching {
-            val editor = NoopPrefs.of(context).edit()
-                .putLong("alarm.lastArmSentEpoch", sentEpoch)
+            val prefs = NoopPrefs.of(context)
+            val editor = prefs.edit()
+            // Only a 4.0's readback is decoded, and only an alarm that went out can be answered.
+            AlarmRefusals.onArm(prefs, editor, deviceId,
+                answerExpected = connectedFamily == DeviceFamily.WHOOP4 && commandChannelReady)
+            editor.putLong("alarm.lastArmSentEpoch", sentEpoch)
                 // #1706: WHICH strap this arm went to. Without it the export compares this epoch against
                 // a readback that, on a multi-strap install, may have come from a different device.
                 .putString("alarm.lastArmDeviceId", deviceId)
@@ -7067,6 +7071,7 @@ class WhoopBleClient(
 
     /** Clear the strap's firmware alarm. Port of macOS `BLEManager.disableStrapAlarm`. */
     fun disableStrapAlarm() {
+        AlarmRefusals.onDisarm(NoopPrefs.of(context))
         // #730: report the OUTCOME, not the intent. [send] drops the write when the link isn't up and logs
         // "ignored — not connected", but this then logged "Alarm: disarmed" anyway — telling the user the
         // firmware alarm was cleared when the command never reached the strap, so a strap that IS armed
@@ -9682,6 +9687,7 @@ class WhoopBleClient(
                                 .putString("alarm.lastReportedRaw", raw)
                                 .putLong("alarm.lastReportedAt", System.currentTimeMillis())
                                 .apply()
+                            AlarmRefusals.onReadback(NoopPrefs.of(context), epoch, deviceId, System.currentTimeMillis())
                         }
                     } else if (whoop4ReadbackReportsNoAlarm(frame)) {
                         // #34 (issue comment 2026-07-12): the strap's "nothing armed" sentinel — the epoch
@@ -9690,7 +9696,10 @@ class WhoopBleClient(
                         // "unrecognised payload" hid the single most diagnostic signal in a "didn't buzz"
                         // report: SET went out, strap kept nothing. Name it plainly. Log-only. Twin of Swift.
                         val raw = whoop4AlarmReadbackPayloadHex(frame) ?: "empty"
-                        log("Alarm: strap reports NO alarm currently stored (epoch 0) — the arm did not persist on the strap (raw $raw)")
+                        val refused = AlarmRefusals.onReadback(NoopPrefs.of(context), null, deviceId, System.currentTimeMillis())
+                        log("Alarm: strap reports NO alarm currently stored (epoch 0)" +
+                            (if (refused) " — the arm did not persist on the strap (raw $raw)"
+                             else " (raw $raw) — not the answer to an arm just sent, so it is not counted as a refusal"))
                     } else {
                         val raw = whoop4AlarmReadbackPayloadHex(frame) ?: "empty"
                         log("Alarm: strap answered the alarm readback with an unrecognised payload (raw $raw) - layout undocumented, log-only")
@@ -11341,6 +11350,7 @@ class WhoopBleClient(
                 // reconcile detects the edge and re-sends the CURRENT want (recovers a dropped ARM *or* a
                 // dropped disarm) within ~30s. Bounded by construction: the re-send rides the keep-alive
                 // cadence, not this drop path, so a persistently-busy stack retries once per tick, never in a loop.
+                if (item.cmd == CommandNumber.SET_ALARM_TIME) AlarmRefusals.onArmDropped(NoopPrefs.of(context))
                 if (shouldReconcileAlarmAfterDrop(item.cmd, alarmRedoneThisLink)) {
                     alarmRedoneThisLink++
                     lastDisarmQueuedMs = null

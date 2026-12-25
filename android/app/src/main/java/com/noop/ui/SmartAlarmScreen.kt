@@ -8,6 +8,7 @@ import com.noop.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import android.content.Intent
+import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -28,11 +29,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.noop.ble.AlarmRefusals
 import com.noop.ble.PuffinExperiment
 
 /**
@@ -77,6 +81,8 @@ fun SmartAlarmScreen(vm: AppViewModel) {
     val strapName = if (liveState.whoop5Detected) "WHOOP 5/MG" else "WHOOP 4.0"
     // A Health Connect watch is the active device: there is no strap to arm, so what needs one stays out.
     val watch = vm.watchActive()
+    val strapAlarm by vm.smartAlarmEnabled.collectAsStateWithLifecycle()
+    val alarmRefused = rememberAlarmRefused()
 
     // True when exact alarms are permitted. Re-read on each (re)composition because the user can grant
     // it in Settings and come back — there's no result callback for this special-access permission.
@@ -94,6 +100,9 @@ fun SmartAlarmScreen(vm: AppViewModel) {
         // iOS `windowHero`: the next strap wake as large as it can be, how long until it goes off and the
         // evening nudge under it.
         item { NextWakeHero(vm) }
+
+        // Either switch arms the strap's one alarm, so either one can be let down by a strap that refuses it.
+        if (alarmRefused && (strapAlarm || buzzWhoop4) && !watch) item { StrapAlarmRefusedCard() }
 
         // The guaranteed-wake card always shows so the safety promise is the first thing read.
         item {
@@ -491,6 +500,39 @@ private fun StrapAlarmCard(vm: AppViewModel) {
 }
 
 // MARK: - Cards
+
+/** Whether the strap keeps refusing the alarm, live: the answer can arrive while the page is open. */
+@Composable
+private fun rememberAlarmRefused(): Boolean {
+    val prefs = NoopPrefs.of(LocalContext.current)
+    var refused by remember { mutableStateOf(AlarmRefusals.shouldWarn(prefs)) }
+    DisposableEffect(prefs) {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == null || key == AlarmRefusals.KEY) refused = AlarmRefusals.shouldWarn(prefs)
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    return refused
+}
+
+/** The strap keeps another alarm than the one sent (iOS `strapRejectedCard`, same words). */
+@Composable
+private fun StrapAlarmRefusedCard() {
+    NoopCard(padding = 20.dp) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(Icons.Filled.Warning, contentDescription = null, tint = Palette.statusWarningForeground,
+                 modifier = Modifier.size(20.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(StudioText.t("Your strap isn't accepting the alarm"), style = NoopType.headline, color = Palette.textPrimary)
+                Text(
+                    StudioText.t("The strap keeps reporting a different time than NOOP sends, so its firmware alarm won't fire at your wake time — usually a strap whose clock or alarm has reset. Restart the strap from Devices, or fully charge it and reconnect; keep your phone's Clock alarm as your wake until it takes."),
+                    style = NoopType.footnote, color = Palette.textSecondary,
+                )
+            }
+        }
+    }
+}
 
 /** The strap wake-alarm card for a watch wearer: it needs a strap, so it only says so and offers nothing. */
 @Composable

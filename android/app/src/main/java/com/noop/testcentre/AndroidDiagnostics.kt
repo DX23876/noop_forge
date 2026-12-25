@@ -778,6 +778,8 @@ object AndroidDiagnostics {
                     // When the readback landed, so a reader can see the provenance of both halves rather
                     // than having to trust that they belong together.
                     if (reportedAt > 0L) rl += " · read ${relTime(System.currentTimeMillis() - reportedAt)}"
+                    val streak = p.getInt("alarm.rejectStreak", 0)
+                    if (streak >= 2) rl += " · $streak in a row (register likely needs a reset, #34)"
                     add(rl)
                     // The bytes the epoch was decoded from: what tells a stored stale alarm from a misdecode.
                     // #1707 started banking the frame on 2026-08-28, so a readback taken before that has an
