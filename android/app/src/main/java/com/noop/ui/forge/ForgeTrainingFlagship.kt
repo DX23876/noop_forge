@@ -145,10 +145,10 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
     var strengthRead by remember { mutableStateOf(false) }
     val strength by produceCachedState<com.noop.core.CorePlans.Plan?>("training.flagship.strength.${onNewStrength != null}", null,
                                                                       reload, guidance?.today) {
-        // Unless it holds a Studio plan's routines: the Studio card shows those (iOS `strengthProgram`).
+        // Unless it holds a Studio plan's routines, which the Studio card shows, or nothing yet (iOS `strengthProgram`).
         if (onNewStrength == null) null
                 else withContext(Dispatchers.IO) {
-                    com.noop.core.CorePlans.snapshot()?.activeStrength?.takeUnless { it.isStudioCarrier }
+                    com.noop.core.CorePlans.snapshot()?.activeStrength?.takeUnless { it.isStudioCarrier || it.isUntouchedHolder }
                 }.also { strengthRead = true }
     }
     // The Training Studio: the followed plan first, then its drafts (iOS `studio.load` and `studio.loadAgeLess`).

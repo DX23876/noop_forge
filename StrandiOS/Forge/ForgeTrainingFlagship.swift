@@ -57,9 +57,11 @@ struct ForgeTrainingFlagship: View {
     private var stopped: Bool { guidance?.safety.stop ?? false }
     private var todayRoutines: [TrainingRoutine] { hub.loaded ? hub.openRoutines(on: Date()) : [] }
     /// The followed strength programme, unless it is the holder of a Studio plan's routines: the Studio card shows
-    /// those sessions, so they never appear twice.
+    /// those sessions, so they never appear twice. The empty holder every store starts with is no plan either.
     private var strengthProgram: TrainingProgram? {
-        hub.activeStrengthProgram.flatMap { StudioPlanSync.isCarrier($0) ? nil : $0 }
+        hub.activeStrengthProgram.flatMap {
+            StudioPlanSync.isCarrier($0) || $0.isUntouchedHolder(among: hub.plan.routines) ? nil : $0
+        }
     }
     private var hasStrength: Bool { strengthProgram != nil || (!todayRoutines.isEmpty && studio.active == nil) }
 
@@ -252,10 +254,7 @@ struct ForgeTrainingFlagship: View {
         let plan = await studio.firstWorkoutToday(plan, repo: repo)
         guard let session = plan.sessions(on: studio.today).first else { return }
         guard session.family.isStrength else { firstGuided = session; return }
-        if let week = plan.weekIndex(of: studio.today),
-           let routine = StudioMaterialize.routine(of: session, planId: plan.id, week: week, among: studio.todayRoutines) {
-            onStartRoutine(routine)
-        }
+        if let routine = await studio.firstRoutine(of: session, in: plan, repo: repo) { onStartRoutine(routine) }
     }
 
     /// The first-run moment of the tab: one workout now, with a planned week and every other way behind it.

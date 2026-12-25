@@ -39,7 +39,9 @@ object CorePlans {
                     /** "lighter week" and its sentence while this week's sessions are eased, in the core's words. */
                     val lighterWeek: String? = null, val lighterWeekDetail: String? = null,
                     /** The programme holding a Studio plan's strength routines: the Studio card shows those. */
-                    val isStudioCarrier: Boolean = false) {
+                    val isStudioCarrier: Boolean = false,
+                    /** The empty, unnamed plan every store starts with: no plan the wearer made. */
+                    val isUntouchedHolder: Boolean = false) {
         val dayCount get() = days.count { it.value.isNotEmpty() }
     }
 
@@ -554,7 +556,7 @@ object CorePlans {
             days, o.optStringOrNull("goalLine"), o.optStringOrNull("ifThenLine"),
             o.optJSONArray("weekReview")?.strings().orEmpty(),
             o.optStringOrNull("lighterWeek"), o.optStringOrNull("lighterWeekDetail"),
-            o.optBoolean("isStudioCarrier"))
+            o.optBoolean("isStudioCarrier"), o.optBoolean("isUntouchedHolder"))
     }
 
     /** The builder's experience preset from the strength log (Q16): the level and the sentence that says why. */

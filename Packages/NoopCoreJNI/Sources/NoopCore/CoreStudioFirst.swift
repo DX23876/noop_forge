@@ -48,9 +48,7 @@ enum CoreStudioFirst {
             var out: [String: Any] = ["planId": plan.id, "session": CoreStudio.encode(session) as Any,
                                       "profile": CoreStudio.encode(plan.setup.effectiveProfile(studio.profile)) as Any]
             if session.family.isStrength {
-                if let week = plan.weekIndex(of: studio.today),
-                   let routine = StudioMaterialize.routine(of: session, planId: plan.id, week: week,
-                                                           among: studio.todayRoutines) {
+                if let routine = await studio.firstRoutine(of: session, in: plan, repo: host) {
                     out["start"] = "routine"
                     out["routineId"] = routine.id.uuidString
                 }

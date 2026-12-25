@@ -71,6 +71,23 @@ final class CoreStudioFirstTests: XCTestCase {
         XCTAssertEqual(builder["canAdvance"] as? Bool, true, "nothing is left to answer")
     }
 
+    /// A try saved after two minutes is no first workout, so the card still offers it: its button must start it again.
+    func testABrokenOffTryCanBeStartedAgain() async throws {
+        let r = try await reader()
+        let found = try await call("studio.first.workout", ["wish": "strength", "minutes": 30, "place": "gym"], r)
+        let started = try await call("studio.first.start", ["plan": try XCTUnwrap(found["plan"], "\(found)")], r)
+        let routineId = try XCTUnwrap((started["routineId"] as? String).flatMap(UUID.init(uuidString:)))
+        let now = Int(Date().timeIntervalSince1970)
+        let short = NativeWorkout(id: UUID(), title: "Try", startedAt: now, endedAt: now + 120,
+                                  plannedDay: StoreReader.localDayKey(Date()), routineIds: [routineId], exercises: [], tracker: nil)
+        try await r.store.completeNativeWorkout(short)
+        _ = try await call("studio.load", [:], r)
+        let state = try await call("studio.first.state", [:], r)
+        XCTAssertEqual(state["standing"] as? String, "workout")
+        let again = try await call("studio.first.start", [:], r)
+        XCTAssertEqual(again["routineId"] as? String, routineId.uuidString, "\(again)")
+    }
+
     /// Given out yesterday and not done: today it still starts, though yesterday's row stays where it is.
     func testAWorkoutNotDoneStartsTheNextDay() async throws {
         let r = try await reader()

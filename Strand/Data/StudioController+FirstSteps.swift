@@ -66,6 +66,14 @@ extension StudioController {
         return active ?? moved
     }
 
+    /// The routine the first workout is logged with, also after a try that was broken off and saved: as long as the card
+    /// offers the workout, its button starts it, while today's open routines leave one out that a workout already ran.
+    func firstRoutine(of session: StudioSession, in plan: StudioPlan, repo: any StudioRepository) async -> TrainingRoutine? {
+        guard let week = plan.weekIndex(of: today), let store = await repo.studioStore() else { return nil }
+        let stored = (try? await store.trainingRoutines(programId: StudioMaterialize.programId(planId: plan.id))) ?? []
+        return StudioMaterialize.routine(of: session, planId: plan.id, week: week, among: stored)
+    }
+
     /// Four gentle weeks from the workout just done, on the days the wearer picked, taken up at once. False when the
     /// engine found no plan for them.
     @discardableResult
