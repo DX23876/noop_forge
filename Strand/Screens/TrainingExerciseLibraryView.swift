@@ -104,6 +104,13 @@ struct TrainingExerciseLibraryView: View {
         }
         .forgeListBackground()
         .navigationTitle(Text("Exercise library"))
+        #if os(iOS)
+        .task {
+            // The figure is prepared while the list is read, so the first exercise opened shows it at once.
+            try? await Task.sleep(for: .milliseconds(400))
+            if !Task.isCancelled { Exercise3DStage.shared.warm() }
+        }
+        #endif
         .searchable(text: $query, prompt: Text("Exercise, muscle or equipment"))
         .safeAreaInset(edge: .top) { filterChips }
         .toolbar {

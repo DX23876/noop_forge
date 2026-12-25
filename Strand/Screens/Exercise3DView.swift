@@ -36,7 +36,7 @@ struct Exercise3DCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             Exercise3DFigure(animation: animation, isFree: false,
-                             isPlaying: !motion.poseStill(reduceMotion) && !isLarge)
+                             isPlaying: !motion.poseStill(reduceMotion))
                 .frame(maxWidth: .infinity)
                 .frame(height: 300)
                 .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous))
@@ -95,133 +95,273 @@ private struct Exercise3DScreen: View {
     }
 }
 
-/// Draws the figure in a web view that can reach nothing but the app's own `Exercise3D` folder.
+/// A place on the screen for the figure. There is only one drawing of it in the whole app
+/// (`Exercise3DStage`); it moves to whichever place came on the screen last.
 private struct Exercise3DFigure: UIViewRepresentable {
     let animation: String
     let isFree: Bool
     let isPlaying: Bool
     var resets = 0
 
-    func makeCoordinator() -> Coordinator { Coordinator() }
+    func makeUIView(context: Context) -> Exercise3DHolder {
+        Exercise3DHolder(wish: .init(animation: animation, isFree: isFree, isPlaying: isPlaying, resets: resets))
+    }
 
-    func makeUIView(context: Context) -> WKWebView {
+    func updateUIView(_ view: Exercise3DHolder, context: Context) {
+        view.wish = .init(animation: animation, isFree: isFree, isPlaying: isPlaying, resets: resets)
+        Exercise3DStage.shared.changed(view)
+    }
+
+    static func dismantleUIView(_ view: Exercise3DHolder, coordinator: ()) {
+        Exercise3DStage.shared.leave(view)
+    }
+}
+
+private final class Exercise3DHolder: UIView {
+    struct Wish: Equatable {
+        var animation: String
+        var isFree: Bool
+        var isPlaying: Bool
+        var resets: Int
+    }
+
+    var wish: Wish
+    let spinner = UIActivityIndicatorView(style: .medium)
+    private var still: UIView?
+
+    init(wish: Wish) {
+        self.wish = wish
+        super.init(frame: .zero)
+        backgroundColor = UIColor(StrandPalette.surfaceRaised)
+        spinner.hidesWhenStopped = true
+        addSubview(spinner)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("not used") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        spinner.center = CGPoint(x: bounds.midX, y: bounds.midY)
+    }
+
+    // A page that is covered by another one leaves the window and comes back to it later.
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window == nil { Exercise3DStage.shared.leave(self) } else { Exercise3DStage.shared.enter(self) }
+    }
+
+    /// Takes the drawing in; it stays hidden until it shows this place's exercise.
+    func take(_ figure: UIView) {
+        still?.removeFromSuperview()
+        still = nil
+        figure.frame = bounds
+        figure.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        insertSubview(figure, belowSubview: spinner)
+    }
+
+    /// Keeps a picture of the figure while the drawing itself moves on, so a closing page does not go blank.
+    func give(_ figure: UIView) {
+        guard figure.superview === self, window != nil, figure.alpha > 0,
+              let picture = figure.snapshotView(afterScreenUpdates: false) else { return }
+        picture.frame = bounds
+        insertSubview(picture, belowSubview: spinner)
+        still = picture
+    }
+}
+
+/// The one drawing of the figure: a web view that can reach nothing but the app's own `Exercise3D` folder.
+/// It is kept while exercises are looked at, so only the first one has to be prepared, and two pages never
+/// draw at the same time.
+@MainActor
+final class Exercise3DStage: NSObject {
+    static let shared = Exercise3DStage()
+    private static let scheme = "forge3d"
+
+    private var view: WKWebView?
+    private var isReady = false
+    private weak var holder: Exercise3DHolder?
+    private var sent: Exercise3DHolder.Wish?
+    private var open: Set<ObjectIdentifier> = []
+    private var release: Task<Void, Never>?
+
+    private override init() {
+        super.init()
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(memoryIsShort), name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
+    }
+
+    /// Prepares the figure before an exercise is opened.
+    func warm() {
+        guard Exercise3DCatalog.folder != nil, view == nil else { return }
+        makeView()
+        releaseLater()
+    }
+
+    fileprivate func enter(_ new: Exercise3DHolder) {
+        release?.cancel()
+        if view == nil { makeView() }
+        guard let view else { return }
+        if holder !== new {
+            holder?.give(view)
+            holder = new
+            new.take(view)
+            sent = nil
+        }
+        send()
+    }
+
+    fileprivate func changed(_ place: Exercise3DHolder) {
+        if place === holder { send() }
+    }
+
+    fileprivate func leave(_ place: Exercise3DHolder) {
+        guard place === holder else { return }
+        holder = nil
+        sent = nil
+        view?.removeFromSuperview()
+        if isReady { run("forge.sleep(true)") }
+        releaseLater()
+    }
+
+    private func releaseLater() {
+        release?.cancel()
+        release = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(120))
+            guard !Task.isCancelled else { return }
+            self?.memoryIsShort()
+        }
+    }
+
+    @objc private func memoryIsShort() {
+        guard holder == nil else { return }
+        discard()
+    }
+
+    private func discard() {
+        view?.stopLoading()
+        view?.removeFromSuperview()
+        view = nil
+        isReady = false
+        sent = nil
+        open = []
+    }
+
+    private func makeView() {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
-        configuration.setURLSchemeHandler(context.coordinator, forURLScheme: Coordinator.scheme)
-        configuration.userContentController.add(MessageRelay(target: context.coordinator), name: Coordinator.scheme)
-        let view = WKWebView(frame: .zero, configuration: configuration)
-        view.navigationDelegate = context.coordinator
+        configuration.setURLSchemeHandler(self, forURLScheme: Self.scheme)
+        configuration.userContentController.add(self, name: Self.scheme)
+        let view = WKWebView(frame: CGRect(x: 0, y: 0, width: 360, height: 300), configuration: configuration)
+        view.navigationDelegate = self
         view.scrollView.isScrollEnabled = false
         view.scrollView.contentInsetAdjustmentBehavior = .never
         view.isOpaque = false
-        view.backgroundColor = UIColor(StrandPalette.surfaceRaised)
+        view.backgroundColor = .clear
         #if DEBUG
         view.isInspectable = true
         #endif
-        var page = URLComponents()
-        page.scheme = Coordinator.scheme
-        page.host = "app"
-        page.path = "/index.html"
-        page.fragment = "move=\(animation)&free=\(isFree ? 1 : 0)&play=\(isPlaying ? 1 : 0)"
-        if let url = page.url { view.load(URLRequest(url: url)) }
-        return view
+        self.view = view
+        if let url = URL(string: "\(Self.scheme)://app/index.html") { view.load(URLRequest(url: url)) }
     }
 
-    func updateUIView(_ view: WKWebView, context: Context) {
-        context.coordinator.apply(isPlaying: isPlaying, resets: resets, to: view)
-    }
-
-    static func dismantleUIView(_ view: WKWebView, coordinator: Coordinator) {
-        view.stopLoading()
-        view.configuration.userContentController.removeScriptMessageHandler(forName: Coordinator.scheme)
-    }
-
-    @MainActor
-    final class Coordinator: NSObject, WKNavigationDelegate, WKURLSchemeHandler {
-        static let scheme = "forge3d"
-        private var isReady = false
-        private var wanted = (isPlaying: true, resets: 0)
-        private var applied: (isPlaying: Bool, resets: Int)?
-        private var open: Set<ObjectIdentifier> = []
-
-        func apply(isPlaying: Bool, resets: Int, to view: WKWebView) {
-            wanted = (isPlaying, resets)
-            send(to: view)
+    /// Tells the page what the current place wants, only what is new to it.
+    private func send() {
+        guard let holder, let view else { return }
+        let wish = holder.wish, old = sent
+        if old?.animation != wish.animation {
+            view.alpha = 0
+            holder.spinner.startAnimating()
         }
-
-        private func send(to view: WKWebView) {
-            guard isReady else { return }
-            if applied?.isPlaying != wanted.isPlaying { view.evaluateJavaScript("forge.play(\(wanted.isPlaying))") }
-            if let applied, applied.resets != wanted.resets { view.evaluateJavaScript("forge.reset()") }
-            applied = wanted
-        }
-
-        func received(_ message: WKScriptMessage) {
-            guard let body = message.body as? [String: String], let kind = body["kind"] else { return }
-            if kind == "ready", let view = message.webView {
-                isReady = true
-                applied = (wanted.isPlaying, wanted.resets)
-                view.evaluateJavaScript("forge.play(\(wanted.isPlaying))")
-            }
-            #if DEBUG
-            print("Exercise3D \(kind) \(body["detail"] ?? "")")
-            #endif
-        }
-
-        func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
-            action.request.url?.scheme == Self.scheme ? .allow : .cancel
-        }
-
-        // The system may end the web process of a page in the background; draw the figure again then.
-        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-            isReady = false
-            webView.reload()
-        }
-
-        func webView(_ webView: WKWebView, start task: any WKURLSchemeTask) {
-            let id = ObjectIdentifier(task)
-            open.insert(id)
-            guard let url = task.request.url, let folder = Exercise3DCatalog.folder?.standardizedFileURL else {
-                return task.didFailWithError(URLError(.fileDoesNotExist))
-            }
-            let file = folder.appendingPathComponent(url.path).standardizedFileURL
-            guard file.path.hasPrefix(folder.path + "/") else {
-                return task.didFailWithError(URLError(.noPermissionsToReadFile))
-            }
-            Task {
-                let data = await Task.detached(priority: .userInitiated) { try? Data(contentsOf: file, options: .mappedIfSafe) }.value
-                guard open.remove(id) != nil else { return }
-                guard let data, let answer = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: [
-                    "Content-Type": Self.contentType(file.pathExtension), "Content-Length": String(data.count),
-                    "Access-Control-Allow-Origin": "*",
-                ]) else { return task.didFailWithError(URLError(.fileDoesNotExist)) }
-                task.didReceive(answer)
-                task.didReceive(data)
-                task.didFinish()
-            }
-        }
-
-        func webView(_ webView: WKWebView, stop task: any WKURLSchemeTask) {
-            open.remove(ObjectIdentifier(task))
-        }
-
-        private static func contentType(_ fileExtension: String) -> String {
-            switch fileExtension {
-            case "html": "text/html; charset=utf-8"
-            case "js": "text/javascript; charset=utf-8"
-            case "json": "application/json"
-            default: "application/octet-stream"
-            }
+        guard isReady, wish != old else { return }
+        sent = wish
+        if old == nil { run("forge.sleep(false)") }
+        if old?.isPlaying != wish.isPlaying { run("forge.play(\(wish.isPlaying))") }
+        if old?.animation != wish.animation || old?.isFree != wish.isFree {
+            run("forge.show('\(wish.animation)', \(wish.isFree))")
+        } else if old?.resets != wish.resets {
+            run("forge.reset()")
         }
     }
 
-    /// The content controller keeps its handler alive; this one does not keep the coordinator alive.
-    private final class MessageRelay: NSObject, WKScriptMessageHandler {
-        weak var target: Coordinator?
-        init(target: Coordinator) { self.target = target }
-        func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-            target?.received(message)
+    private func run(_ script: String) { view?.evaluateJavaScript(script) }
+
+    private func received(_ kind: String, _ detail: String) {
+        switch kind {
+        case "ready":
+            isReady = true
+            if holder == nil { run("forge.sleep(true)") } else { send() }
+        case "shown" where detail == holder?.wish.animation:
+            holder?.spinner.stopAnimating()
+            view?.alpha = 1
+        case "failed":
+            holder?.spinner.stopAnimating()
+            if !isReady { discard() }
+        default: break
         }
+        #if DEBUG
+        print("Exercise3D \(kind) \(detail)")
+        #endif
+    }
+
+    private static func contentType(_ fileExtension: String) -> String {
+        switch fileExtension {
+        case "html": "text/html; charset=utf-8"
+        case "js": "text/javascript; charset=utf-8"
+        case "json": "application/json"
+        default: "application/octet-stream"
+        }
+    }
+}
+
+extension Exercise3DStage: WKScriptMessageHandler {
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.webView === view, let body = message.body as? [String: String], let kind = body["kind"] else { return }
+        received(kind, body["detail"] ?? "")
+    }
+}
+
+extension Exercise3DStage: WKNavigationDelegate {
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
+        action.request.url?.scheme == Self.scheme ? .allow : .cancel
+    }
+
+    // The system may end the web process of a page in the background; draw the figure again when it is needed.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        guard webView === view else { return }
+        let place = holder
+        holder = nil
+        discard()
+        if let place { enter(place) }
+    }
+}
+
+extension Exercise3DStage: WKURLSchemeHandler {
+    func webView(_ webView: WKWebView, start task: any WKURLSchemeTask) {
+        let id = ObjectIdentifier(task)
+        guard let url = task.request.url, let folder = Exercise3DCatalog.folder?.standardizedFileURL else {
+            return task.didFailWithError(URLError(.fileDoesNotExist))
+        }
+        let file = folder.appendingPathComponent(url.path).standardizedFileURL
+        guard file.path.hasPrefix(folder.path + "/") else {
+            return task.didFailWithError(URLError(.noPermissionsToReadFile))
+        }
+        open.insert(id)
+        Task {
+            let data = await Task.detached(priority: .userInitiated) { try? Data(contentsOf: file, options: .mappedIfSafe) }.value
+            guard open.remove(id) != nil else { return }
+            guard let data, let answer = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: [
+                "Content-Type": Self.contentType(file.pathExtension), "Content-Length": String(data.count),
+                "Access-Control-Allow-Origin": "*",
+            ]) else { return task.didFailWithError(URLError(.fileDoesNotExist)) }
+            task.didReceive(answer)
+            task.didReceive(data)
+            task.didFinish()
+        }
+    }
+
+    func webView(_ webView: WKWebView, stop task: any WKURLSchemeTask) {
+        open.remove(ObjectIdentifier(task))
     }
 }
 #endif
