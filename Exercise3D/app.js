@@ -30,7 +30,7 @@ try {
   const camera = new THREE.PerspectiveCamera(30, 1, .05, 40), orbit = new OrbitControls(camera, renderer.domElement);
   Object.assign(orbit, { enableDamping: true, enablePan: false, enableZoom: free, minDistance: .35, maxDistance: 9, maxPolarAngle: 1.62 });
   // Beside text a sideways drag turns the figure and an upward drag still scrolls the page.
-  if (!free) { renderer.domElement.style.touchAction = 'pan-y'; orbit.minPolarAngle = 0; }
+  if (!free) renderer.domElement.style.touchAction = 'pan-y';
 
   const { bones, rest } = await fetch('bones.json').then(a => a.json());
   const view = new DataView(moveBytes), length = view.getUint32(0, true);
@@ -52,6 +52,7 @@ try {
   let time = 0, last = 0, still = 0;
   const wake = () => { still = 0; };
   function look() {
+    if (!free) Object.assign(orbit, { minPolarAngle: 0, maxPolarAngle: 1.62 });
     const [x, y, z] = exercise.cam, aim = exercise.aim ?? .7, shift = exercise.ay || 0;
     if (Math.hypot(x, y - aim, z) < 2.2) { orbit.target.set(0, aim, -shift); camera.position.set(x, y, z - shift); }
     else {
@@ -61,6 +62,8 @@ try {
       camera.position.copy(centre).addScaledVector(away, radius / half / Math.min(1, camera.aspect) * .98 + .1);
     }
     orbit.update();
+    // The first moments of a scroll arrive here as a drag too, they must not tilt the figure.
+    if (!free) orbit.minPolarAngle = orbit.maxPolarAngle = orbit.getPolarAngle();
     wake();
   }
   function size() {
