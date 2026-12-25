@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import WatchConnectivity
+import WatchKit
 import WidgetKit
 import StrandDesign
 import StrandWatchLink
@@ -56,8 +57,12 @@ final class WatchLink: NSObject, WCSessionDelegate {
     /// The phone speaks a newer contract: the views say "update the app" instead of guessing.
     private(set) var needsAppUpdate = false
     private(set) var isReachable = false
-    /// The phone's live strength session, mirrored (the companion mode).
+    /// The phone's live strength session, mirrored (the companion mode). After it ended it stays here with how
+    /// it ended (`isRunning` false) until the next one.
     private(set) var strengthWorkout: StrengthWorkoutCompanionState?
+    /// A companion button did not reach the phone, shown for a few seconds.
+    private(set) var companionCommandFailed = false
+    @ObservationIgnored private var companionFailureItem: DispatchWorkItem?
 
     /// The watch shows only the Forge design.
     var forgeDesign: Bool { true }
@@ -183,13 +188,27 @@ final class WatchLink: NSObject, WCSessionDelegate {
 
     // MARK: Companion mode (the phone's live strength session)
 
-    func send(_ kind: StrengthWorkoutCompanionCommand.Kind) {
+    /// `failed` runs on the main queue when the phone did not get the command; the wrist says so either way.
+    func send(_ kind: StrengthWorkoutCompanionCommand.Kind, failed: (() -> Void)? = nil) {
         guard let state = strengthWorkout, WCSession.isSupported() else { return }
         let command = StrengthWorkoutCompanionCommand(
             sessionId: state.sessionId, expectedRevision: state.revision, kind: kind)
         guard let data = try? JSONEncoder().encode(command) else { return }
-        WCSession.default.sendMessage([StrengthWorkoutCompanionState.commandKey: data],
-                                      replyHandler: nil, errorHandler: nil)
+        WCSession.default.sendMessage([StrengthWorkoutCompanionState.commandKey: data], replyHandler: nil) { _ in
+            DispatchQueue.main.async { [weak self] in
+                self?.showCompanionFailure()
+                failed?()
+            }
+        }
+    }
+
+    private func showCompanionFailure() {
+        WKInterfaceDevice.current().play(.failure)
+        companionCommandFailed = true
+        companionFailureItem?.cancel()
+        let item = DispatchWorkItem { [weak self] in self?.companionCommandFailed = false }
+        companionFailureItem = item
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6, execute: item)
     }
 
     func sendTelemetry(bpm: Int?, sampleCount: Int) {
@@ -310,7 +329,10 @@ final class WatchLink: NSObject, WCSessionDelegate {
         goals = bundle.goals.flatMap { try? decoder.decode(GoalWidgetSnapshot.self, from: $0) }
     }
 
-    private func apply(context: [String: Any]) {
+    /// `authoritative` marks the phone's application context (or its answer to "send me the latest"), the only
+    /// places the strength session is always part of. An ack or a complication push carries none, and reading that
+    /// as "the session ended" took the companion page away in the middle of a workout.
+    private func apply(context: [String: Any], authoritative: Bool) {
         if context[WatchSmartAlarm.messageKey] != nil { WatchSmartAlarm.shared.apply(message: context) }
         if let data = context[WatchLinkKey.bundle] as? Data {
             do {
@@ -337,9 +359,13 @@ final class WatchLink: NSObject, WCSessionDelegate {
                 WidgetCenter.shared.reloadAllTimelines()
             }
         }
+        guard authoritative else { return }
         let state = (context[StrengthWorkoutCompanionState.contextKey] as? Data)
             .flatMap { try? JSONDecoder().decode(StrengthWorkoutCompanionState.self, from: $0) }
-        DispatchQueue.main.async { self.strengthWorkout = state }
+        DispatchQueue.main.async {
+            self.strengthWorkout = state
+            WatchWorkoutSession.shared.follow(state, mayStart: false)
+        }
     }
 
     private func apply(ack data: Data) {
@@ -351,6 +377,15 @@ final class WatchLink: NSObject, WCSessionDelegate {
         for id in ack.applied {
             let url = Self.pendingWorkoutsDirectory.appendingPathComponent("\(id.uuidString).json")
             try? FileManager.default.removeItem(at: url)
+        }
+        // A refused workout is set aside, not deleted: it is sent no more, and the wearer's sets are not lost.
+        for id in ack.rejected.map(\.id) {
+            let name = "\(id.uuidString).json"
+            let url = Self.pendingWorkoutsDirectory.appendingPathComponent(name)
+            guard FileManager.default.fileExists(atPath: url.path) else { continue }
+            let aside = Self.documents.appendingPathComponent("RefusedWorkouts", isDirectory: true)
+            try? FileManager.default.createDirectory(at: aside, withIntermediateDirectories: true)
+            try? FileManager.default.moveItem(at: url, to: aside.appendingPathComponent(name))
         }
         refreshPendingWorkouts()
         DispatchQueue.main.async {
@@ -365,7 +400,7 @@ final class WatchLink: NSObject, WCSessionDelegate {
               !requestedLatestForCurrentReachability else { return }
         requestedLatestForCurrentReachability = true
         session.sendMessage([WatchLinkKey.requestLatest: true, WatchScoreSnapshot.requestLatestKey: true]) { [weak self] reply in
-            self?.apply(context: reply)
+            self?.apply(context: reply, authoritative: true)
         } errorHandler: { [weak self] _ in
             self?.requestedLatestForCurrentReachability = false
         }
@@ -375,7 +410,7 @@ final class WatchLink: NSObject, WCSessionDelegate {
 
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState,
                  error: Error?) {
-        apply(context: session.receivedApplicationContext)
+        apply(context: session.receivedApplicationContext, authoritative: true)
         DispatchQueue.main.async {
             self.isReachable = session.isReachable
             self.flush()
@@ -384,18 +419,17 @@ final class WatchLink: NSObject, WCSessionDelegate {
     }
 
     func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
-        apply(context: applicationContext)
+        apply(context: applicationContext, authoritative: true)
     }
 
     func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
         if let data = userInfo[WatchLinkKey.ack] as? Data { apply(ack: data) }
         // A complication transfer carries the bundle too.
-        if userInfo[WatchLinkKey.bundle] != nil { apply(context: userInfo) }
+        if userInfo[WatchLinkKey.bundle] != nil { apply(context: userInfo, authoritative: false) }
     }
 
     func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
-        // The phone's live heart-rate request carries nothing else: handled here, before `apply(context:)`,
-        // which would read the missing strength state as "the phone's strength session ended".
+        // The phone's live heart-rate request carries nothing else.
         let keepAlive = message[WatchLiveHeartRateLink.keepAliveKey] as? Bool
         let stop = message[WatchLiveHeartRateLink.stopKey] as? Bool
         if keepAlive != nil || stop != nil {
@@ -406,7 +440,7 @@ final class WatchLink: NSObject, WCSessionDelegate {
             return
         }
         if let data = message[WatchLinkKey.ack] as? Data { apply(ack: data) }
-        apply(context: message)
+        apply(context: message, authoritative: false)
     }
 
     /// Files are deleted when this returns, so each is moved or decoded here.

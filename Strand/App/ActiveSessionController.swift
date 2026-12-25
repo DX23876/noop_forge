@@ -95,7 +95,11 @@ final class ActiveSessionController: ObservableObject {
         self.app = app
         app.strengthWorkoutWatchCommandHandler = { [weak self] command in
             guard let self, self.handledWatchOperations.insert(command.operationId).inserted else { return }
-            self.strength?.handleWatchCommand(command)
+            if command.kind == .finish {
+                Task { await self.finishFromWatch(sessionId: command.sessionId) }
+            } else {
+                self.strength?.handleWatchCommand(command)
+            }
         }
         app.strengthWorkoutWatchTelemetryHandler = { [weak self] telemetry in
             guard let self, telemetry.sessionId == self.strength?.draft.trainingSessionId else { return }
@@ -388,12 +392,13 @@ final class ActiveSessionController: ObservableObject {
 
     /// Called by the logger once a strength workout is saved.
     func strengthFinished(_ workout: NativeWorkout) {
-        if let draft = strength?.draft { retireLegacyRecording(for: draft) }
+        let ended = strength?.draft
+        if let ended { retireLegacyRecording(for: ended) }
         strength = nil
         publishActivity()
         isPresented = false
         watchHeartRate.reset()
-        app.strengthWorkoutWatchStateSink?(nil)
+        publishCompanionEnd(ended, phase: .completed)
         contextLoaded = false
         completedWorkout = workout
         // The goal cards read their own snapshots. Without this the training hub showed "10 workouts" in its
@@ -407,14 +412,24 @@ final class ActiveSessionController: ObservableObject {
         routinesRevision += 1
     }
 
-    /// Called by the logger once a strength workout is thrown away.
-    func strengthDiscarded() {
-        if let draft = strength?.draft { retireLegacyRecording(for: draft) }
+    /// Called by the logger once a strength workout is thrown away. `draft` names it when it was never reopened
+    /// (a forgotten session found at launch).
+    func strengthDiscarded(_ draft: WorkoutDraft? = nil) {
+        let ended = strength?.draft ?? draft
+        if let ended { retireLegacyRecording(for: ended) }
         strength = nil
         publishActivity()
         isPresented = false
         watchHeartRate.reset()
-        app.strengthWorkoutWatchStateSink?(nil)
+        publishCompanionEnd(ended, phase: .discarded)
+    }
+
+    /// "End" on the watch: saves the session it names, whether or not the logger is on screen. The wearer
+    /// confirmed it on the wrist, so nothing is asked here, and a set changed on the phone in the meantime does
+    /// not turn it down.
+    private func finishFromWatch(sessionId: UUID) async {
+        guard let strength, !strength.isRetrospective, strength.draft.trainingSessionId == sessionId else { return }
+        if let workout = await strength.finish() { strengthFinished(workout) }
     }
 
     private func finishRunning() async -> Bool {
@@ -459,7 +474,7 @@ final class ActiveSessionController: ObservableObject {
             // lose by ending it and nothing worth interrupting a launch for.
             guard Self.holdsWorkWorthKeeping(draft) else {
                 let session = makeSession(draft)
-                if await session.discard() { strengthDiscarded() }
+                if await session.discard() { strengthDiscarded(draft) }
                 return
             }
             staleDraft = draft
@@ -507,7 +522,7 @@ final class ActiveSessionController: ObservableObject {
                 isPresented = true
             }
         case .discard:
-            if await session.discard() { strengthDiscarded() }
+            if await session.discard() { strengthDiscarded(draft) }
             else { errorMessage = session.errorMessage }
         }
     }
@@ -551,6 +566,19 @@ final class ActiveSessionController: ObservableObject {
             exerciseTitle: exerciseTitle, setNumber: setNumber,
             setCount: draft.exercises.reduce(0) { $0 + $1.sets.count }, startedAtTs: draft.startedAt,
             bpm: bpm, heartRateZone: zone, restEndsAtTs: draft.timer?.endsAtTs, phase: phase))
+    }
+
+    /// The last word on a session the watch recorded beside: without it the watch kept recording after the phone
+    /// had saved or discarded the workout.
+    private func publishCompanionEnd(_ draft: WorkoutDraft?, phase: StrengthWorkoutCompanionState.Phase) {
+        guard let draft, draft.physiologyProvider == .appleWatch, let sessionId = draft.trainingSessionId else {
+            app.strengthWorkoutWatchStateSink?(nil)
+            return
+        }
+        app.strengthWorkoutWatchStateSink?(.init(
+            sessionId: sessionId, revision: draft.updatedAt, title: draft.title, exerciseTitle: nil, setNumber: nil,
+            setCount: draft.exercises.reduce(0) { $0 + $1.sets.count }, startedAtTs: draft.startedAt,
+            bpm: nil, restEndsAtTs: nil, phase: phase))
     }
 
     // MARK: - System surfaces

@@ -45,7 +45,9 @@ struct WatchTrainingView: View {
         .onAppear { launcher.wantsTrainingPage = false }
     }
 
-    private var isCompanion: Bool { link.strengthWorkout != nil || workout.descriptor?.purpose == .companion }
+    private var isCompanion: Bool {
+        link.strengthWorkout?.isRunning == true || workout.descriptor?.purpose == .companion
+    }
 
     /// The phone started a session for its own heart-rate readout (`WatchPhoneHeartRateView`).
     private var isPhoneRequested: Bool { workout.descriptor?.purpose == .phoneRequested && workout.isBusy }
@@ -121,7 +123,18 @@ struct WatchTrainingView: View {
                 selection = anchorId(demoAnchor == "moving" ? "hike" : demoAnchor, in: items)
                 compact = demoAnchor == "moving"
             }
+            // Held from the start: without a choice of its own the page followed whatever came first, so a plan
+            // arriving from the phone changed the workout under the finger just before Start.
+            if selection == nil { selection = items.first?.id }
         }
+        .onChange(of: items.map(\.id)) { old, new in
+            // The chosen workout is gone (done, or taken off on the phone): the one now in its place.
+            guard let chosen = selection, !new.contains(chosen) else { return }
+            let index = min(old.firstIndex(of: chosen) ?? 0, max(0, new.count - 1))
+            selection = new.indices.contains(index) ? new[index] : nil
+        }
+        // A list replaced while it moves never reports that it stopped, and came back without its page.
+        .onDisappear { compact = false }
         .navigationDestination(isPresented: $addingWorkout) { WatchAddWorkoutView() }
         .toolbar {
             // The views and the goal of the workout on screen; gone while the list moves.
@@ -151,10 +164,12 @@ struct WatchTrainingView: View {
         }
     }
 
-    /// VoiceOver's way through the list, one workout per swipe up or down.
+    /// The way through the list for VoiceOver, one workout per swipe, and for a finger that starts on the buttons.
     private func move(_ step: Int, from item: WatchPickerItem, in items: [WatchPickerItem]) {
-        guard let index = items.firstIndex(where: { $0.id == item.id }), items.indices.contains(index + step) else { return }
-        selection = items[index + step].id
+        guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
+        let target = min(max(index + step, 0), items.count - 1)
+        guard target != index else { return }
+        withAnimation(.snappy(duration: 0.3)) { selection = items[target].id }
     }
 
     private func sport(of item: WatchPickerItem?) -> WatchCardioSport? {

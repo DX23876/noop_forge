@@ -40,32 +40,22 @@ struct WatchWorkoutView: View {
             .padding(.horizontal, 4)
         }
         .watchCanvas()
-        .onAppear { synchronizeCompanion(companion.strengthWorkout) }
-        .onChange(of: companion.strengthWorkout) { _, state in synchronizeCompanion(state) }
+        .onAppear { workout.follow(companion.strengthWorkout, mayStart: true) }
+        .onChange(of: companion.strengthWorkout) { _, state in workout.follow(state, mayStart: true) }
+        // The recap of one session gives way to the phone's next one.
+        .onChange(of: workout.phase) { _, phase in
+            if phase == .saved { workout.follow(companion.strengthWorkout, mayStart: true) }
+        }
         .alert("End workout", isPresented: $confirmingFinish) {
             Button("End", role: .destructive) {
-                if companion.strengthWorkout == nil { workout.end() } else { companion.send(.finish) }
+                if companion.strengthWorkout?.isRunning == true {
+                    // Out of the phone's reach the recording still ends here; the sets stay open on the phone.
+                    companion.send(.finish) { workout.endByWearer() }
+                } else {
+                    workout.end()
+                }
             }
             Button("Cancel", role: .cancel) {}
-        }
-    }
-
-    /// Follows the phone's session: start with it, pause and resume with it, end with it. A recording
-    /// that is not the companion's (a watch-only workout) is never adopted or ended here.
-    private func synchronizeCompanion(_ state: StrengthWorkoutCompanionState?) {
-        guard let state else { return }
-        if workout.phase == .saved, workout.descriptor?.purpose == .companion,
-           workout.strengthSessionId != state.sessionId {
-            workout.reset()
-        }
-        switch state.phase {
-        case .active:
-            if workout.phase == .idle { workout.start(strengthSessionId: state.sessionId) }
-            else if workout.phase == .paused, workout.strengthSessionId == state.sessionId { workout.resume() }
-        case .paused:
-            if workout.phase == .active, workout.strengthSessionId == state.sessionId { workout.pause() }
-        case .finishing, .completed:
-            workout.endStrengthSession(state.sessionId)
         }
     }
 
@@ -147,7 +137,7 @@ struct WatchWorkoutView: View {
                 .foregroundStyle(workout.phase == .paused ? ForgeWatchPalette.caution : ForgeWatchPalette.heart)
             Spacer()
             // A warm-up or a drop segment has no set number; the exercise alone still says what is next.
-            if let state = companion.strengthWorkout, let exercise = state.exerciseTitle {
+            if let state = companion.strengthWorkout, state.isRunning, let exercise = state.exerciseTitle {
                 Text(verbatim: state.setNumber.map { "\(exercise) · \($0)" } ?? exercise)
                     .font(ForgeWatchPalette.Font.caption)
                     .foregroundStyle(ForgeWatchPalette.secondaryText)
@@ -178,9 +168,12 @@ struct WatchWorkoutView: View {
     /// The live wrist heart rate; a dash until the first in-session sample lands.
     private var heroHeartRate: some View {
         VStack(spacing: 1) {
-            Text("HEART RATE")
+            (companion.companionCommandFailed ? Text("iPhone out of reach") : Text("HEART RATE"))
                 .font(ForgeWatchPalette.Font.caption)
-                .foregroundStyle(ForgeWatchPalette.secondaryText)
+                .foregroundStyle(companion.companionCommandFailed ? ForgeWatchPalette.caution
+                                 : ForgeWatchPalette.secondaryText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 WatchBeatingHeart(bpm: workout.bpm)
                     .font(ForgeWatchPalette.Font.unit)
@@ -245,7 +238,7 @@ struct WatchWorkoutView: View {
     /// Set done (to the phone), pause/resume and End, side by side so all are always on screen.
     private var controls: some View {
         HStack(spacing: 8) {
-            if companion.strengthWorkout != nil {
+            if companion.strengthWorkout?.isRunning == true {
                 Button {
                     companion.send(.completeSet)
                 } label: {

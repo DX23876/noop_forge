@@ -66,7 +66,7 @@ struct WatchPickerPage<Leading: View, Trailing: View>: View {
     /// The height of the time and the buttons above the page, kept clear.
     var topInset: CGFloat = 0
     let start: () -> Void
-    /// To the next (1) or the previous (-1) workout, for VoiceOver.
+    /// By so many workouts, forwards or back: VoiceOver, and a swipe that starts on the buttons.
     let move: (Int) -> Void
     @ViewBuilder var leading: () -> Leading
     @ViewBuilder var trailing: () -> Trailing
@@ -102,6 +102,9 @@ struct WatchPickerPage<Leading: View, Trailing: View>: View {
             }
             .padding(.horizontal, 14)
             .padding(.bottom, 18)
+            // The buttons lie over the list and keep a finger that starts on them, so their row turns the page.
+            .contentShape(Rectangle())
+            .highPriorityGesture(DragGesture(minimumDistance: 12).onEnded(swiped))
         }
         .padding(.horizontal, 8)
         .background {
@@ -110,6 +113,14 @@ struct WatchPickerPage<Leading: View, Trailing: View>: View {
                 .background(.black)
                 .allowsHitTesting(false)
         }
+    }
+
+    /// As far as the finger's own swing would have carried the rows, at least one and at most three.
+    private func swiped(_ drag: DragGesture.Value) {
+        guard abs(drag.translation.height) > abs(drag.translation.width) else { return }
+        let rows = (abs(drag.predictedEndTranslation.height) / WatchPickerRow.height).rounded()
+        let step = min(3, max(1, Int(rows)))
+        move(drag.translation.height < 0 ? step : -step)
     }
 
     private var title: some View {

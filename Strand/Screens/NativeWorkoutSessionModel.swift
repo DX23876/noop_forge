@@ -18,7 +18,6 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
     }
     @Published var sessionRPE: Double?
     @Published var errorMessage: String?
-    @Published var watchFinishRequested = false
     /// Why the last strap double-tap or Watch "complete set" was not acted on, shown on the phone and the
     /// Lock Screen: the missing buzz alone does not say why. Cleared by the next completed set, or dismissed.
     @Published private(set) var strapNotice: String?
@@ -817,7 +816,6 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
                 return
             }
             toggleSet(exerciseIndex: next.exercise, setIndex: next.set)
-        case .finish: watchFinishRequested = true
         default: break
         }
     }

@@ -3,7 +3,9 @@ import Foundation
 /// Latest-state contract between the native iPhone set logger and its optional Watch companion.
 /// It contains no workout history: the phone remains the single writer for exercises and sets.
 public struct StrengthWorkoutCompanionState: Codable, Equatable, Sendable {
-    public enum Phase: String, Codable, Sendable { case active, paused, finishing, completed }
+    /// `completed` and `discarded` are the last word on a session: the phone sends one when its logger ends and
+    /// keeps it until the next session, so a watch that was away still learns how the session ended.
+    public enum Phase: String, Codable, Sendable { case active, paused, finishing, completed, discarded }
 
     public static let contextKey = "strengthWorkoutState"
     public static let commandKey = "strengthWorkoutCommand"
@@ -22,6 +24,9 @@ public struct StrengthWorkoutCompanionState: Codable, Equatable, Sendable {
     public var heartRateZone: Int?
     public var restEndsAtTs: Int?
     public var phase: Phase
+
+    /// The phone's logger still runs this session.
+    public var isRunning: Bool { phase == .active || phase == .paused }
 
     public init(sessionId: UUID, revision: Int, title: String, exerciseTitle: String?,
                 setNumber: Int?, setCount: Int, startedAtTs: Int, bpm: Int?,

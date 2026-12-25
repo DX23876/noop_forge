@@ -317,13 +317,6 @@ struct NativeWorkoutLoggerView: View {
             } message: {
                 Text("Every set logged in this session is deleted and nothing is added to your history. This cannot be undone.")
             }
-            .onChange(of: model.watchFinishRequested) { requested in
-                guard requested else { return }
-                // From the watch the session ends where the wearer pressed it. Opening the rating sheet on
-                // the phone would leave the workout hanging on a screen they are not looking at, so this
-                // path saves without a rating, as it did before the sheet existed.
-                finishNow()
-            }
             .onChange(of: scenePhase) { phase in
                 if phase == .active { model.appReturnedToForeground() }
                 else if phase == .background { model.appMovedToBackground() }
