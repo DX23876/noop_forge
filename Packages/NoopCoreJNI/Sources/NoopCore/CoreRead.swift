@@ -122,7 +122,7 @@ public enum CoreRead {
     }
 
     public static func day(_ day: String, reader: StoreReader) async -> Day? {
-        guard let row = await merged(from: day, to: day, reader: reader).first(where: { $0.day == day }) else {
+        guard let row = await dailyRows(from: day, to: day, reader: reader).first(where: { $0.day == day }) else {
             return nil
         }
         let rest = await restSeries(from: day, to: day, reader: reader).last?.value
@@ -238,7 +238,10 @@ public enum CoreRead {
     }
 
     private static func strapSeries(_ metric: Metric, from: String, to: String, reader: StoreReader) async -> [Point] {
-        await merged(from: from, to: to, reader: reader).compactMap { row in
+        // Only the sleep columns follow a corrected night; the others are read without its sessions.
+        let rows = metric == .sleepMinutes ? await dailyRows(from: from, to: to, reader: reader)
+            : await merged(from: from, to: to, reader: reader)
+        return rows.compactMap { row in
             let value: Double? = switch metric {
             case .charge: row.recovery
             case .effort: row.strain

@@ -75,6 +75,11 @@ final class CoreReadTests: XCTestCase {
         let rest = await CoreRead.series(.rest, from: day, to: day, reader: r)
         XCTAssertNotNil(ring)
         XCTAssertEqual(rest.map(\.value), [ring])
+        let slept = await CoreRead.series(.sleepMinutes, from: day, to: day, reader: r)
+        XCTAssertEqual(slept.map(\.value), [300])
+        let document = await CoreRead.day(day, reader: r)
+        XCTAssertEqual(document?.sleepMinutes, 300)
+        XCTAssertEqual(document?.rest, ring)
     }
 
     /// The exact text the Android parser reads (android CoreReadTest pins the same literal): a missing value is

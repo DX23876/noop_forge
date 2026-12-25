@@ -12,7 +12,7 @@ On top of `feature/training-first-steps` at 388f8e543, which passed `Tools/local
 - Every reminder talks to the notification centre through `NotificationQueue` (one serial queue); the iPhone app stood still
   at launch when the centre was slow. Seen in the simulator right after boot: the queue waited, the main thread did not.
   `Tools/test_notification_queue.py` keeps it that way.
-- Review findings fixed: Android's Rest series reads the corrected rows (`CoreRead.restSeries`); a refused strap alarm is not
+- Review findings fixed: Android's Rest, day and sleep-time reads carry the corrected rows (`CoreRead`); a refused strap alarm is not
   cleared in the three minutes after it rang; Android stays awake while an alarm is cleared and sent again; the background
   refresh waits for the queue before it ends.
 - Left as it is: Compare and the coach show a corrected night's new Rest only after the pass that follows (seconds).
