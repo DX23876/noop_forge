@@ -856,9 +856,14 @@ struct ForgeTodayView: View {
     }
 
     /// The rail's own short time: "9:00 PM" becomes "9:00 p" where the clock has twelve hours, so the
-    /// column stays narrow and the cards beside it keep their width. A 24-hour clock is unchanged.
-    private static func railTimeText(_ date: Date) -> String {
-        date.formatted(.dateTime.hour(.defaultDigits(amPM: .narrow)).minute().locale(AppLanguage.activeLocale))
+    /// column stays narrow and the cards beside it keep their width. A 24-hour clock is unchanged. The narrow
+    /// marker is still two letters in some regions (Australia's "11:29 am"), which the column cut to "11:29…".
+    static func railTimeText(_ date: Date, locale: Locale = AppLanguage.activeLocale) -> String {
+        let full = date.formatted(.dateTime.hour(.defaultDigits(amPM: .narrow)).minute().locale(locale))
+        let digits = date.formatted(.dateTime.hour(.defaultDigits(amPM: .omitted)).minute().locale(locale))
+        let marker = full.replacingOccurrences(of: digits, with: "").trimmingCharacters(in: .whitespaces)
+        guard full.contains(digits), marker.count > 1, let first = marker.first else { return full }
+        return full.hasPrefix(digits) ? "\(digits) \(first)" : "\(first) \(digits)"
     }
 
     /// One of the day's large entries on its own card: the morning, the evening, a coach note, a notice.
