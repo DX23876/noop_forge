@@ -623,6 +623,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             Hero(heroDay, width, onHold = { editingWidgets = true }, viewModel = viewModel, scores = scores,
                  loading = scores == null && !scoresRead, stateLine = stateLine,
                  pastDay = if (shown < today) shown.toString() else null)
+            if (shown < today) ForgePastDayFacts(shown.toString(), heroDay.takeIf { model != null }, viewModel)
             if (shown == today) ForgeActivityPrompt()
             // One card for today under the rings, as iOS's `todayCard` (owner 2026-11-28): the advice and why, the week
             // against the goal, the suggestion waiting for an answer and every hint, open.
@@ -648,7 +649,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 ForgeTodayTimeline(viewModel, onSleep = { selectTab(ForgeTab.Sleep) },
                                    onOpen = { more.push(MoreRoute.Dest(it)) })
             }
-            ForgeTodayWidgetArea(model, viewModel, width, editing = editingWidgets, onEditing = { editingWidgets = it },
+            // A past day has its own figures above; the tiles are today's page (iOS's past day has none either).
+            if (shown == today) ForgeTodayWidgetArea(model, viewModel, width, editing = editingWidgets, onEditing = { editingWidgets = it },
                                  onOpenTrainingLoad = { more.push(MoreRoute.Dest(MoreDest.TrainingLoad)) },
                                  onOpenWeight = { more.push(MoreRoute.Dest(MoreDest.Weight)) },
                                  onOpenSleep = { selectTab(ForgeTab.Sleep) },

@@ -27,7 +27,14 @@ offered for the push. Analysis migration required: no.
 - The theme branch `feature/aura-theme` is not part of 13.2.
 - Open from the same reports: why the link drops after about an hour and why the app feels slower. Neither can be told
   without a strap log; the reply asks for it.
-- Not checked: the hand-over on a screen; the alarm and the link on a real strap; the full local test on this branch.
+- A past day on Android's Today lists its night, heart figures, breathing, steps and workouts like the iPhone's page
+  (`ForgePastDayFacts`); before, only the pinned tiles stood under its rings.
+- Seen on the emulator in German: a past day with and without a workout, the alarm page of a 5.0 without its consent and
+  after switching on, the devices page with "Not connected" and Reconnect. Seen on the iPhone simulator: Today's date, a
+  past day, the alarm card.
+- Not checked: the hand-over on a screen; the alarm and the link on a real strap; the watch on a screen. The full local test
+  runs on the commit that carries this line; its stamp lives in the git directory.
+- After 13.2: magnetarQ's pull requests 185 to 188 are not read yet; 185 touches the same 4.0 alarm repair as ours.
 
 ## Third review round (2026-12-25, branch `fix/round-three`, not pushed)
 

@@ -371,6 +371,66 @@ private fun driver(d: CoreScoreDay.Driver): ChargeDriver? = DRIVERS[d.label]?.le
     ChargeDriver(label, d.deltaPoints, d.value, null, unit, ChargeDriverVerdict.entries.first())
 }
 
+/**
+ * What was measured on a past day, under its rings on Today: the night, the heart figures, breathing, steps and the
+ * workouts, as iOS's `ForgeTodayDayPage`. Nothing is worked out here; [row] is the day the rings stand on.
+ */
+@Composable
+internal fun ForgePastDayFacts(day: String, row: CoreRead.Day?, viewModel: AppViewModel) {
+    val context = LocalContext.current
+    val colors = Forge.colors
+    val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val read by produceState<Triple<String, CoreScoreDay.Night?, List<WorkoutRow>>?>(null, day, revision) {
+        value = withContext(Dispatchers.IO) {
+            CoreRead.open(context)
+            Triple(day, CoreScoreDay.read(context, CoreScoreDay.Kind.Rest, day)?.page?.night, workoutsOn(context, day))
+        }
+    }
+    // The last day's figures never stand under the new date.
+    val facts = read?.takeIf { it.first == day && row?.day == day }
+    if (facts == null || row == null) {
+        ForgeLinesLoading(modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        return
+    }
+    val (_, night, workouts) = facts
+    val clock = rememberClockFormatter()
+    fun at(ts: Long) = Instant.ofEpochSecond(ts).atZone(ZoneId.systemDefault()).format(clock)
+    fun number(v: Double, digits: Int) = String.format(java.util.Locale.getDefault(), "%,.${digits}f", v)
+    val rows = listOfNotNull(
+        night?.let {
+            Triple(StudioText.t("Sleep"), "${TodayTimeline.hoursMinutes(it.asleepMin)} h",
+                   StudioText.t("%@ to %@", at(it.onsetTs), at(it.wakeTs)))
+        },
+        row.hrv?.let { Triple(StudioText.t("Heart rate variability"), "${number(it, 0)} ms", null) },
+        row.restingHr?.let { Triple(StudioText.t("Resting heart rate"), "$it bpm", null) },
+        row.respRate?.let { Triple(StudioText.t("Breathing rate"), "${number(it, 1)} ${StudioText.t("breaths/min")}", null) },
+        row.steps?.let { Triple(StudioText.t("Steps"), number(it.toDouble(), 0), null) },
+    )
+    if (rows.isNotEmpty()) ForgeCard(Modifier.fillMaxWidth()) {
+        rows.forEachIndexed { i, (label, value, detail) ->
+            if (i > 0) Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+            Row(Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) {},
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(label, style = Forge.type.body, color = colors.textSecondary, modifier = Modifier.weight(1f).alignByBaseline())
+                Column(Modifier.alignByBaseline(), horizontalAlignment = Alignment.End) {
+                    Text(value, style = Forge.type.headline, color = colors.text)
+                    detail?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) }
+                }
+            }
+        }
+    }
+    var open by remember { mutableStateOf<WorkoutRow?>(null) }
+    open?.let { ForgeWorkoutDetail(vm = viewModel, row = it, onDismiss = { open = null }) }
+    if (workouts.isNotEmpty()) {
+        Text(StudioText.t("Workouts"), style = Forge.type.title2, color = Forge.sceneInk.text,
+             modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        ForgeDayWorkouts(workouts, rememberEffortFormat()) { open = it }
+    }
+    if (rows.isEmpty() && workouts.isEmpty() && row.charge == null && row.effort == null && row.rest == null) {
+        DayNote(stringResource(R.string.forge_ed_nothing_day))
+    }
+}
+
 /** The workouts that started on [day], newest first. */
 private suspend fun workoutsOn(context: android.content.Context, day: String): List<WorkoutRow> {
     val date = LocalDate.parse(day)
