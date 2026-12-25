@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.lifecycle.Lifecycle
@@ -59,6 +60,7 @@ import com.noop.protocol.DeviceFamily
 import com.noop.protocol.timelineSkinTemperature
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.ZoneId
 import java.util.Calendar
@@ -136,7 +138,12 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
     var everSpo2 by remember { mutableStateOf(true) }
     // The SpO2 track of a WHOOP 4.0 is the unconfirmed candidate byte, drawn only while its Lab switch is on. Null: not
     // a 4.0.
-    val spo2Lab = if (isWhoop && !isWhoop5) NoopPrefs.whoop4Spo2Candidate(LocalContext.current) else null
+    val labContext = LocalContext.current
+    var spo2LabOn by remember { mutableStateOf(NoopPrefs.whoop4Spo2Candidate(labContext)) }
+    val spo2Scope = rememberCoroutineScope()
+    val spo2Lab = if (isWhoop && !isWhoop5) spo2LabOn else null
+    // The last day with candidate values, offered where the shown one has none.
+    var spo2LastDay by remember(deviceId) { mutableStateOf<Long?>(null) }
     // What the source pill calls the owned source: the active device's registry display name (nickname,
     // else "Brand Model"), so an active Oura ring reads "Oura …" over the ring's own series instead of the
     // strap label this row shipped with. null (no registry row) keeps the legacy "My WHOOP". Mirrors iOS
@@ -154,6 +161,13 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
         isWhoop = !OuraRespScale.isRingRateStream(deviceId) && DeviceFamily.forRegistryDevice(d?.model, d?.brand) != null
         val now = System.currentTimeMillis() / 1000
         everSpo2 = !whoop5 || runCatching { vm.repo.spo2Samples(deviceId, 0, now, 1) }.getOrDefault(emptyList()).isNotEmpty()
+    }
+    LaunchedEffect(deviceId, metric, spo2Lab != null) {
+        if (metric != TimelineMetric.Spo2 || spo2Lab == null) return@LaunchedEffect
+        spo2LastDay = runCatching { vm.repo.v18AuxSamples(deviceId, 0, System.currentTimeMillis() / 1000, 1_000_000) }
+            .getOrDefault(emptyList())
+            .lastOrNull { spo2CandidateTimelineValue(it.auxByte82) != null }
+            ?.let { epochSecToLocalDayStart(it.ts) }
     }
     // The visible window the gestures drive; null → the whole day.
     var window by remember { mutableStateOf<LongRange?>(null) }
@@ -352,7 +366,28 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                                     TimelineMetric.Respiration -> isWhoop
                                     else -> false
                                 }
+                                Column(horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 EmptyTimelineState(metric, ownedOnly, metricUnsupported, spo2Lab)
+                                val last = spo2LastDay
+                                if (ownedOnly && metric == TimelineMetric.Spo2 && spo2Lab == false) {
+                                    // Switches the Lab's "Blood oxygen on a WHOOP 4.0" on, and goes to the last day
+                                    // with values if this one has none.
+                                    NoopButton(StudioText.t("Show experimental values"), kind = NoopButtonKind.Secondary) {
+                                        spo2LabOn = true
+                                        vm.setWhoop4Spo2Candidate(true)
+                                        spo2Scope.launch {
+                                            val shown = readTimeline(vm, deviceId, metric, dayBounds.first, dayBounds.last,
+                                                bucket = 1L, spo2Lab = true)
+                                            if (shown.isEmpty() && last != null) { dayStartSec = last; window = null }
+                                        }
+                                    }
+                                } else if (ownedOnly && metric == TimelineMetric.Spo2 && spo2Lab == true &&
+                                    last != null && last != dayStartSec) {
+                                    NoopButton(StudioText.t("Last readings: %@", dayLabel(last, todayStart)),
+                                        kind = NoopButtonKind.Secondary) { dayStartSec = last; window = null }
+                                }
+                                }
                             }
                             else -> Box(Modifier.fillMaxWidth().height(280.dp)) {
                             TimelineChart(
@@ -461,8 +496,7 @@ private fun EmptyTimelineState(metric: TimelineMetric, ownedOnly: Boolean, metri
         // [metricUnsupported] already folds in the family + never-produced + ownedOnly gate.
         val reason = when {
             ownedOnly && spo2Lab != null && metric == TimelineMetric.Spo2 ->
-                StudioText.t("Experimental and not confirmed: a WHOOP 4.0 seems to measure blood oxygen in short windows while you sleep.") +
-                    if (spo2Lab) "" else " " + StudioText.t("Switch it on in the Lab to see the values.")
+                StudioText.t("Experimental and not confirmed: a WHOOP 4.0 seems to measure blood oxygen in short windows while you sleep.")
             metricUnsupported && metric == TimelineMetric.Spo2 ->
                 stringResource(R.string.timeline_spo2_not_on_whoop5)
             metricUnsupported && metric == TimelineMetric.Respiration ->

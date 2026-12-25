@@ -246,7 +246,8 @@ final class DeepTimelineFacadeTests: XCTestCase {
         try DeviceRegistryStore(dbQueue: store.registryWriter).setModel(dev, model: "4.0")
         let base = 1_780_000_000
         try await store.insert(Streams(v18Aux: [V18AuxSample(ts: base, auxByte82: 0x10),
-                                                V18AuxSample(ts: base + 6, auxByte82: 97)]), deviceId: dev)
+                                                V18AuxSample(ts: base + 6, auxByte82: 97),
+                                                V18AuxSample(ts: base + 3 * 86_400, auxByte82: 0x20)]), deviceId: dev)
         let repo = Repository(deviceId: dev)
         repo.setStoreForTesting(store)
 
@@ -256,6 +257,8 @@ final class DeepTimelineFacadeTests: XCTestCase {
         UserDefaults.standard.set(true, forKey: key)
         let on = await repo.timelineSeries(metric: .spo2, from: base, to: base + 60)
         XCTAssertEqual(on.points.map(\.value), [97])
+        let last = await repo.latestSpo2CandidateDay()
+        XCTAssertEqual(last, Calendar.current.startOfDay(for: Date(timeIntervalSince1970: TimeInterval(base + 6))))
     }
 
     /// An Oura ring reports ONE SpO2 channel: the value lands in `red` and `ir` stays 0 (an unread

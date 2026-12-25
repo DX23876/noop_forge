@@ -2614,6 +2614,16 @@ final class Repository: ObservableObject {
         byte.flatMap { (70...100).contains($0) ? Double($0) : nil }
     }
 
+    /// Midnight of the last day the active WHOOP 4.0 has a candidate value on. Nil without any. The 4.0 stores few
+    /// of these rows (short windows of the night), so all of them are read.
+    func latestSpo2CandidateDay() async -> Date? {
+        guard let store = await ensureStore() else { return nil }
+        let rows = (try? await store.v18AuxSamples(deviceId: deviceId, from: 0, to: Int(Date().timeIntervalSince1970),
+                                                   limit: Int.max)) ?? []
+        return rows.last { Self.spo2CandidateTimelineValue($0.auxByte82) != nil }
+            .map { Calendar.current.startOfDay(for: Date(timeIntervalSince1970: TimeInterval($0.ts))) }
+    }
+
     /// Deep-Timeline read facade. Returns ~`targetPoints` points for `metric` over `[from, to]` from
     /// `source` (defaults to the user's own strap), choosing raw seconds vs coarse buckets adaptively so
     /// the chart never draws ~86k points (the #575 day-scale risk). HR rides the existing COALESCE reads

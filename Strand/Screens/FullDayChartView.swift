@@ -23,6 +23,7 @@ import WhoopStore
 
 struct FullDayChartView: View {
     @EnvironmentObject var repo: Repository
+    @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var profile: ProfileStore
 
     /// The day this timeline is showing (its real calendar midnight). Defaults to the logical day so an
@@ -62,6 +63,9 @@ struct FullDayChartView: View {
     @State private var metricUnsupported = false
     /// The SpO₂ track of a WHOOP 4.0: the unconfirmed candidate byte, drawn only while its Lab switch is on.
     @State private var spo2Experimental = false
+    @AppStorage(PuffinExperiment.whoop4Spo2CandidateKey) private var spo2LabOn = false
+    /// The last day with candidate values, offered where the shown one has none.
+    @State private var spo2LastDay: Date?
 
     @State private var series: Repository.TimelineSeries = .empty
     // #979 spin-off — day annotations, mirroring the classic Today's Overview HR markers: the main
@@ -119,7 +123,7 @@ struct FullDayChartView: View {
         .task(id: taskKey) { await reload() }
         .task(id: annotationKey) { await reloadAnnotations() }
         .task { await landOnLatestDayIfNeeded() }
-        .task(id: "\(metric.rawValue)|\(repo.deviceId)") { await resolveMetricUnsupported() }   // #623
+        .task(id: "\(metric.rawValue)|\(repo.deviceId)|\(repo.refreshSeq)") { await resolveMetricUnsupported() }   // #623
         .task(id: repo.deviceId) { sourceName = repo.activeDeviceDisplayName() }
     }
 
@@ -132,6 +136,7 @@ struct FullDayChartView: View {
     /// points at the Health screen, where any WHOOP's R-R estimate runs. A non-WHOOP device is never told so.
     private func resolveMetricUnsupported() async {
         spo2Experimental = metric == .spo2 && repo.activeStrapIsWhoop() && !repo.activeStrapIsWhoop5()
+        spo2LastDay = spo2Experimental ? await repo.latestSpo2CandidateDay() : nil
         switch metric {
         case .spo2:
             metricUnsupported = repo.activeStrapIsWhoop5() ? !(await repo.strapHasEverProduced(metric)) : repo.activeStrapIsWhoop()
@@ -154,7 +159,7 @@ struct FullDayChartView: View {
     private var taskKey: String {
         let lo = Int(visibleWindow.lowerBound.timeIntervalSince1970)
         let hi = Int(visibleWindow.upperBound.timeIntervalSince1970)
-        return "\(metric.rawValue)|\(Int(dayStart.timeIntervalSince1970))|\(ownedOnly)|\(lo)|\(hi)|\(repo.refreshSeq)"
+        return "\(metric.rawValue)|\(Int(dayStart.timeIntervalSince1970))|\(ownedOnly)|\(lo)|\(hi)|\(repo.refreshSeq)|\(spo2LabOn)"
     }
 
     // MARK: Controls
@@ -228,12 +233,14 @@ struct FullDayChartView: View {
         }
     }
 
-    private var dayLabel: String {
+    private var dayLabel: String { dayLabel(dayStart) }
+
+    private func dayLabel(_ day: Date) -> String {
         let today = Repository.logicalDayStart(Date())
-        if Calendar.current.isDate(dayStart, inSameDayAs: today) { return String(localized: "Today") }
-        if Calendar.current.isDate(dayStart, inSameDayAs: TimelineDay.start(today, offset: -1)) { return String(localized: "Yesterday") }
+        if Calendar.current.isDate(day, inSameDayAs: today) { return String(localized: "Today") }
+        if Calendar.current.isDate(day, inSameDayAs: TimelineDay.start(today, offset: -1)) { return String(localized: "Yesterday") }
         Self.dayFmt.timeZone = .current   // a static formatter keeps the zone it was made in, also after a flight
-        return Self.dayFmt.string(from: dayStart)
+        return Self.dayFmt.string(from: day)
     }
 
     private static let dayFmt: DateFormatter = {
@@ -354,9 +361,34 @@ struct FullDayChartView: View {
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .multilineTextAlignment(.center)
+            if ownedOnly, spo2Experimental, zoomDomain == nil {
+                if !spo2LabOn {
+                    Button("Show experimental values") { Task { await showSpo2Candidate() } }
+                        .buttonStyle(NoopButtonStyle(.secondary))
+                } else if let spo2LastDay, spo2LastDay != dayStart {
+                    Button("Last readings: \(dayLabel(spo2LastDay))") { showDay(spo2LastDay) }
+                        .buttonStyle(NoopButtonStyle(.secondary))
+                }
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.horizontal, NoopMetrics.space6)
+    }
+
+    /// Switches the Lab's "Blood oxygen on a WHOOP 4.0" on, and goes to the last day with values if this one has none.
+    private func showSpo2Candidate() async {
+        spo2LabOn = true
+        let shown = await repo.timelineSeries(metric: .spo2, from: Int(dayBounds.lowerBound.timeIntervalSince1970),
+                                              to: Int(dayBounds.upperBound.timeIntervalSince1970))
+        if shown.points.isEmpty, let spo2LastDay { showDay(spo2LastDay) }
+        await model.whoop4Spo2CandidateChanged()
+    }
+
+    private func showDay(_ day: Date) {
+        withAnimation(StrandMotion.interactive) {
+            dayStart = day
+            zoomDomain = nil
+        }
     }
 
     /// #623: on a 5.0/MG the SpO2 track, and on any WHOOP the respiration track, is PERMANENTLY empty, so
@@ -365,9 +397,7 @@ struct FullDayChartView: View {
     /// FullDayChartScreen.EmptyTimelineState.
     private var emptyReason: String {
         if ownedOnly, spo2Experimental {
-            let what = String(localized: "Experimental and not confirmed: a WHOOP 4.0 seems to measure blood oxygen in short windows while you sleep.")
-            return PuffinExperiment.whoop4Spo2CandidateEnabled
-                ? what : what + " " + String(localized: "Switch it on in the Lab to see the values.")
+            return String(localized: "Experimental and not confirmed: a WHOOP 4.0 seems to measure blood oxygen in short windows while you sleep.")
         }
         if ownedOnly, metricUnsupported, metric == .spo2 {
             return String(localized: "This strap doesn’t send SpO₂ over Bluetooth. Import a WHOOP export or Health Connect to see it.")
@@ -723,5 +753,13 @@ struct WholeDayLanes: View {
                 }
             }
         }
+    }
+}
+
+extension AppModel {
+    /// The Lab's "Blood oxygen on a WHOOP 4.0" was switched: the nights are read again with or without the candidate.
+    func whoop4Spo2CandidateChanged() async {
+        await intelligence.reanalyzeHistoryReusingUnchangedDays(triggerLabel: "whoop4-spo2")
+        await repo.refresh()
     }
 }

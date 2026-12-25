@@ -755853,66 +755853,130 @@
         }
       }
     },
-    "Switch it on in the Lab to see the values." : {
+    "Show experimental values" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schalte es im Labor ein, um die Werte zu sehen."
+            "value" : "Experimentelle Werte zeigen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Switch it on in the Lab to see the values."
+            "value" : "Show experimental values"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actívalo en el Laboratorio para ver los valores."
+            "value" : "Mostrar valores experimentales"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Active-le dans le Labo pour voir les valeurs."
+            "value" : "Afficher les valeurs expérimentales"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attivalo nel Laboratorio per vedere i valori."
+            "value" : "Mostra i valori sperimentali"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Włącz to w Laboratorium, aby zobaczyć wartości."
+            "value" : "Pokaż wartości eksperymentalne"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ativa-o no Laboratório para ver os valores."
+            "value" : "Mostrar valores experimentais"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Включите это в Лаборатории, чтобы увидеть значения."
+            "value" : "Показать экспериментальные значения"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在实验室中开启即可查看数值。"
+            "value" : "显示实验性数值"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在實驗室中開啟即可查看數值。"
+            "value" : "顯示實驗性數值"
+          }
+        }
+      }
+    },
+    "Last readings: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Messwerte: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last readings: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Últimas lecturas: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernières mesures : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultime letture: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnie odczyty: %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Últimas leituras: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последние измерения: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近读数：%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近讀數：%@"
           }
         }
       }
