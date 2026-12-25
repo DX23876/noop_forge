@@ -97,7 +97,9 @@ data class HcWritebackStatus(val code: String, val atMs: Long, val written: Int)
  * activity profile and the number of distinct local days it spans.
  *
  * Separated from the store read so it is unit-testable with no Context, no ViewModel and no database.
- * Byte-for-byte mirror of the maths in Swift `AppModel.computeCircadianPhase`: the >= 24-bucket floor,
+ * Each bin sits at the middle of its hour; at the start, every fitted phase read 30 minutes early.
+ * The store's hours are UTC hours, so in a zone such as +05:30 their middle is the full local hour.
+ * Byte-for-byte mirror of the maths in Swift `CircadianEngine.hourlyProfile`: the >= 24-bucket floor,
  * pooling by LOCAL hour-of-day, mean bpm per populated hour, and distinct local days as `daysObserved`.
  */
 internal fun circadianBinsFrom(
@@ -115,8 +117,9 @@ internal fun circadianBinsFrom(
         counts[hour] += 1
         days.add(local / 86_400L)
     }
+    val middle = 0.5 + Math.floorMod(tzOffsetSeconds, 3_600L) / 3_600.0
     val bins = (0 until 24).mapNotNull { h ->
-        if (counts[h] > 0) CircadianEngine.ActivityBin(h.toDouble(), sums[h] / counts[h]) else null
+        if (counts[h] > 0) CircadianEngine.ActivityBin((h + middle) % 24.0, sums[h] / counts[h]) else null
     }
     return bins to days.size
 }
@@ -2999,7 +3002,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             runCatching { com.noop.core.CoreCycle.phase(appContext) }.getOrNull() ?: com.noop.core.CycleTypes.unavailable
         } else null
         val illness = runCatching { com.noop.core.CoreIllness.read(appContext, com.noop.core.CoreIllness.journalContext(days)) }.getOrNull()
-        V5HealthSignals.evaluate(cycle = cycle, illness = illness, activityBins = bins, daysObserved = daysObserved)
+        // The usual wake time from the core's sleep window, as on the iPhone; 07:00 until nights say otherwise.
+        val wake = runCatching { com.noop.core.CoreRhythm.sleepWindow(appContext) }.getOrNull()
+            ?.takeIf { it.source == "measured" }?.let { it.wake / 60.0 } ?: 7.0
+        V5HealthSignals.evaluate(cycle = cycle, illness = illness, habitualWakeHour = wake, activityBins = bins,
+                                 daysObserved = daysObserved)
     }
 
     /** Reads the logged starts and the phase again after a log written through the core. */
