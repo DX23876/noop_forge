@@ -71,6 +71,35 @@ final class CoreStudioFirstTests: XCTestCase {
         XCTAssertEqual(builder["canAdvance"] as? Bool, true, "nothing is left to answer")
     }
 
+    /// The plan after the four weeks stands on the weekdays the wearer picked and keeps how they lift.
+    func testGoingOnKeepsTheDaysAndTheMachines() async throws {
+        let r = try await reader()
+        let found = try await call("studio.first.workout", ["wish": "strength", "minutes": 45, "place": "gym"], r)
+        _ = try await call("studio.first.start", ["plan": try XCTUnwrap(found["plan"], "\(found)")], r)
+        let picked: [TrainingWeekday] = [.tuesday, .thursday, .sunday]
+        let made = try await call("studio.first.weeks", ["days": picked.map(\.rawValue)], r)
+        XCTAssertEqual(made["made"] as? Bool, true)
+        let followed = try await active(r)
+        var weeks = try XCTUnwrap(followed)
+        XCTAssertEqual(weeks.setup.strength?.style, .machines)
+        weeks.setup.avoided = ["left-out"]
+
+        var b = StudioBuilderState(quick: true)
+        b.open(experience: .beginner, motivationTags: [], today: "2026-01-05", after: weeks)
+        XCTAssertEqual(b.quickDays, 3)
+        XCTAssertEqual(b.go(1, profile: AthleteProfile(computedFor: "2026-01-05")), .solveAndReview)
+        XCTAssertEqual(b.availability.days.map(\.weekday), picked)
+        XCTAssertEqual(b.setup.strength?.style, .machines)
+        XCTAssertEqual(b.setup.avoided, ["left-out"])
+
+        // Another place: machines stay behind, the days do not.
+        _ = b.go(-1, profile: AthleteProfile(computedFor: "2026-01-05"))
+        b.quickPlace = .home
+        _ = b.go(1, profile: AthleteProfile(computedFor: "2026-01-05"))
+        XCTAssertNil(b.setup.strength)
+        XCTAssertEqual(b.availability.days.map(\.weekday), picked)
+    }
+
     /// A try saved after two minutes is no first workout, so the card still offers it: its button must start it again.
     func testABrokenOffTryCanBeStartedAgain() async throws {
         let r = try await reader()

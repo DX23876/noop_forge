@@ -124,6 +124,8 @@ struct StudioBuilderState {
     var quickDays = 3
     var quickMinutes = 45
     var quickPlace = PlanIntent.Place.gym
+    /// The weekdays of the plan this one goes on from, so the wearer keeps the days they got used to.
+    var quickWeekdays: [TrainingWeekday] = []
     /// The quick path has been left for the full cards.
     var adjusting = false
 
@@ -145,9 +147,13 @@ struct StudioBuilderState {
     mutating func open(experience: TrainingExperience, motivationTags: Set<CoachGoal.MotivationTag>, today: String,
                        priorities: [OnboardingPackage] = [], after: StudioPlan? = nil) {
         setup.experience = experience
-        // Going on after the first four weeks: the same goal, days, time and place, all of it changeable.
+        // Going on after the first four weeks: the same goal, days, time and place, all of it changeable. The setup comes
+        // along too, so the plan stays on the machines they know and leaves out what they swapped away.
         if quick, let after, let steps = after.firstSteps {
+            setup = after.setup
+            setup.experience = experience
             goals = steps.wish.goals
+            quickWeekdays = after.availability.days.filter { $0.minutes > 0 }.map(\.weekday)
             setup.addsStrength = steps.wish == .both
             quickDays = min(max(after.availability.days.count, Self.quickDayOptions[0]), Self.quickDayOptions.last!)
             quickMinutes = Self.quickMinuteOptions.last { $0 <= steps.minutes } ?? Self.quickMinuteOptions[0]
@@ -234,7 +240,9 @@ struct StudioBuilderState {
     mutating func go(_ step: Int, profile: AthleteProfile) -> StudioBuilderWork {
         // The quick path goes from the goals straight to the plan, solved with the recommended way.
         if isQuick, card == .goals, step > 0 {
-            availability = .quick(days: quickDays, minutes: quickMinutes, profile: profile)
+            availability = .quick(days: quickDays, minutes: quickMinutes, profile: profile, keeping: quickWeekdays)
+            // A way of lifting carried over from another plan belongs to its place.
+            if setup.place != quickPlace { setup.strength = nil }
             setup.place = quickPlace
             card = .review
             return .solveAndReview

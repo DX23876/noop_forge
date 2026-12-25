@@ -5,6 +5,18 @@ history lives in git and in [`decisions.md`](decisions.md).
 
 Last updated: 2026-12-25 (first steps in training, watch and alarm fixes are committed locally, see below; the navigation round is on `origin/main` as 9ccdb8513, a 13.2 tester build is out; the tester reports below follow)
 
+## Fourth round (2026-12-25, branch `fix/round-four`, not pushed)
+
+On top of `fix/round-three` at c0b604def, which passed `Tools/local-tests.sh` and the `Tools/` tests; that commit is the one
+offered for the push. Analysis migration required: no.
+
+- "Plan the next weeks" after the first four kept only how many days the wearer trained, not which: Tuesday, Thursday and
+  Sunday could become Monday, Wednesday and Saturday. The days stay now (`StudioAvailability.quick(keeping:)`), and so do the
+  machines a beginner started on and the exercises they swapped away (`StudioBuilderState.open(after:)`). Both phones.
+- Looked at and left: more Android screens on `rememberDataKey` (issue 119). Those left read daily values, which change with
+  nearly every sync, so little would be saved and a stale figure risked.
+- Not checked: the hand-over on a screen; the full local test on this branch.
+
 ## Third review round (2026-12-25, branch `fix/round-three`, not pushed)
 
 On top of `fix/next-round` at edbde2a11, which passed `Tools/local-tests.sh` as a whole. Read: "Begin today", the reminders'
