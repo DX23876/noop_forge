@@ -265,7 +265,7 @@ enum CoreStudioBuilder {
         guard let b = builders[id] else { return CoreStudio.error("builder") }
         let candidates = studio.candidates
         var out: [String: Any] = [
-            "id": id, "card": b.card.key, "cardIndex": b.card.rawValue, "cardCount": StudioBuilderCard.allCases.count,
+            "id": id, "card": b.card.key, "step": b.progress.step, "steps": b.progress.of,
             "title": b.title, "showsTitle": b.showsTitle, "canAdvance": b.canAdvance(candidates: candidates),
             "nextHint": b.nextHint ?? NSNull(),
             "isQuick": b.isQuick, "solving": studio.solving,

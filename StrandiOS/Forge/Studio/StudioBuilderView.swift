@@ -61,10 +61,10 @@ struct StudioBuilderView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                ProgressView(value: Double(card.rawValue + 1), total: Double(StudioBuilderCard.allCases.count))
+                ProgressView(value: Double(b.progress.step), total: Double(b.progress.of))
                     .tint(ForgeColor.trainingAccent)
                     .padding(.horizontal, 16).padding(.top, 4)
-                    .accessibilityLabel(Text(String(localized: "Step \(card.rawValue + 1) of \(StudioBuilderCard.allCases.count)")))
+                    .accessibilityLabel(Text(String(localized: "Step \(b.progress.step) of \(b.progress.of)")))
                 // What the answers so far add up to, in view on every card before the plan itself (G38).
                 if let p = StudioBuilderPreview.make(b, today: studio.today, raceTimes: studio.raceTimes) {
                     RacePreviewStrip(title: p.title, value: p.value, detail: p.detail).padding(.top, 8)
@@ -186,7 +186,7 @@ struct StudioBuilderView: View {
             }
             Text(String(localized: "Pick what matters, then drag to put the most important first. The first goal leads; the others are kept going."))
                 .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-            StudioGoalStackView(stack: $b.goals, onDetails: { editing = $0 })
+            StudioGoalStackView(stack: $b.goals, onDetails: { editing = $0 }, quick: isQuick)
             strengthOffer
             balanceOffer
         case .why:

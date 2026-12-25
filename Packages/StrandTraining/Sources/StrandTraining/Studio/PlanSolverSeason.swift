@@ -43,6 +43,8 @@ enum SolverStrength {
         var rirAccessory: Double
         /// Working sets added per exercise (realisation drops one).
         var setsDelta: Int
+        /// Repetitions added to a main lift's range: the "More reps" weeks of a model that keeps its lifts and rests.
+        var repsDelta = 0
     }
 
     static func dose(goals: StudioGoalStack, model: StudioPeriodization, phase: StudioPhase.Kind,
@@ -57,8 +59,13 @@ enum SolverStrength {
         case .strength?:
             switch model {
             case .undulating:
-                // Heavy, volume and light days in turn (daily undulating).
+                // Heavy, volume and light days in turn (daily undulating). The heavy day follows the block, so a week
+                // called "More reps" and one called "Heaviest" are not the same week.
                 switch dayIndex % 3 {
+                case 0 where phase == .accumulation:
+                    return Dose(emphasis: .strength, rirMain: mid, rirAccessory: mid, setsDelta: 0, repsDelta: 2)
+                case 0 where phase == .realization:
+                    return Dose(emphasis: .strength, rirMain: rs.lowerBound, rirAccessory: mid, setsDelta: 0)
                 case 0: return Dose(emphasis: .strength, rirMain: mid, rirAccessory: mid, setsDelta: 0)
                 case 1: return Dose(emphasis: .hypertrophy, rirMain: mid, rirAccessory: mid, setsDelta: 0)
                 default: return Dose(emphasis: .balanced, rirMain: rs.upperBound, rirAccessory: rs.upperBound,
@@ -75,6 +82,12 @@ enum SolverStrength {
                                 setsDelta: 0)
                 }
             default:
+                // Linear, a beginner's model: the groundwork and the "More reps" weeks learn the same lifts with more
+                // repetitions and more in reserve; the blocks after them are the heavier strength dose.
+                if phase == .accumulation || phase == .base {
+                    return Dose(emphasis: .strength, rirMain: rs.upperBound, rirAccessory: rs.upperBound,
+                                setsDelta: 0, repsDelta: 2)
+                }
                 return Dose(emphasis: .strength, rirMain: mid, rirAccessory: mid, setsDelta: 0)
             }
         default:
@@ -786,7 +799,8 @@ struct SolverSeason {
             let rir = gentle ? StudioConstants.targetRIRStrength.upperBound : (main ? dose.rirMain : dose.rirAccessory)
             let sets = warmups.map { StudioSet(kind: .warmup, repsMin: $0.repsMin, repsMax: $0.repsMax) }
                 + working.prefix(keep).map { set -> StudioSet in
-                    var low = set.repsMin, high = set.repsMax
+                    let more = main ? dose.repsDelta : 0
+                    var low = set.repsMin.map { $0 + more }, high = set.repsMax.map { $0 + more }
                     if gentle, let l = low {
                         low = max(l, StudioConstants.hypertrophyReps.lowerBound)
                         high = max(high ?? low!, low! + 2)

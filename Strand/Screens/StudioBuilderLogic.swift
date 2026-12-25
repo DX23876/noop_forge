@@ -205,6 +205,11 @@ struct StudioBuilderState {
 
     var isQuick: Bool { quick && !adjusting }
 
+    /// Where the wearer is, for the progress line. The quick path has two cards, the questions and the plan.
+    var progress: (step: Int, of: Int) {
+        isQuick ? (card == .review ? 2 : 1, 2) : (card.rawValue + 1, StudioBuilderCard.allCases.count)
+    }
+
     var title: String {
         switch card {
         // The quick path asks for time and place first, then what for: its goals carry their own heading.
@@ -590,9 +595,10 @@ enum StudioGoalStackLogic {
     static func full(_ stack: StudioGoalStack) -> Bool { stack.goals.count >= StudioGoalStack.maxGoals }
 
     /// A tile tapped: a goal that cannot repeat toggles; one that can (a second race) is added. Returns the goal whose
-    /// details open (a sport tile already says the sport; its details stay a tap away in the stack).
+    /// details open (a sport tile already says the sport; its details stay a tap away in the stack). On the `quick`
+    /// path the lifts of a strength goal wait there too: the plan takes the main ones without a choice.
     @discardableResult
-    static func tap(_ tile: StudioGoal.Tile, stack: inout StudioGoalStack) -> StudioGoal? {
+    static func tap(_ tile: StudioGoal.Tile, stack: inout StudioGoalStack, quick: Bool = false) -> StudioGoal? {
         if count(tile, in: stack) > 0, tile.toggles, let existing = stack.goals.first(where: tile.matches) {
             stack.remove(id: existing.id)
             return nil
@@ -600,6 +606,7 @@ enum StudioGoalStackLogic {
         let goal = StudioGoal(kind: tile.kind, family: tile.family,
                               multisport: tile.isMultisport ? StudioMultisport(format: .triSprint) : nil)
         stack.add(goal)
+        if quick, tile.kind == .strength { return nil }
         return StudioGoalNeeds.details(tile.kind) && tile.family == nil ? goal : nil
     }
 

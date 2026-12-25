@@ -226,11 +226,11 @@ fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: Strin
             Spacer(Modifier.weight(1f))
             if (card == "review") BarButton(StudioText.t("Save draft"), bold = true, enabled = !saving) { finish(activate = false) }
         }
-        val index = p?.optInt("cardIndex") ?: 0
-        val count = p?.optInt("cardCount", 6) ?: 6
-        LinearProgressIndicator(progress = { (index + 1f) / count }, color = builderAccent(), trackColor = studioFill(),
+        val step = p?.optInt("step", 1) ?: 1
+        val steps = p?.optInt("steps", 6) ?: 6
+        LinearProgressIndicator(progress = { step.toFloat() / steps }, color = builderAccent(), trackColor = studioFill(),
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
-                                    .semantics { contentDescription = StudioText.t("Step %lld of %lld", index + 1, count) })
+                                    .semantics { contentDescription = StudioText.t("Step %lld of %lld", step, steps) })
         // What the answers so far add up to, in view on every card before the plan itself (G38).
         p?.optJSONObject("preview")?.let { RacePreviewStrip(it) }
         Box(Modifier.weight(1f)) {
