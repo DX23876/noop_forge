@@ -9460,7 +9460,6 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="diet_end_back">Завершить и вернуть прежние цели</string>
     <string name="diet_keep_failed">Не удалось сохранить цель плана</string>
     <string name="diet_keep_failed_note">План продолжается. Попробуй ещё раз чуть позже.</string>
-    <string name="forge_usual_training">Сегодня тренируйтесь по обычному плану.</string>
     <string name="forge_rest_context">Оценка также учитывает эффективность и регулярность сна, время глубокого и быстрого сна.</string>
     <string name="forge_log_generic_kind">Тренировка</string>
 </resources>

@@ -298,7 +298,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
                           coach = CoachPage("sleep", wakeDay?.toString()), viewModel = viewModel)
             }
         }
-        HistoryProgress(viewModel)
+        HistoryProgress()
         // The new design pages the nights in one line under the tab header, as iOS's `nightNavigator`; the shipped
         // design keeps its own titled header over the scene.
         if (LocalForgeOpenMore.current != null) NightNavigator(night, zone, isLastNight, now.year,

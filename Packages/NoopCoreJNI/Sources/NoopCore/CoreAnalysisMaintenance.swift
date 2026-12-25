@@ -161,6 +161,17 @@ enum CoreAnalysisMaintenance {
         /// "noCurrentDayActivity" or "unfinished" after a repair that did not finish.
         let failure: String?
         let progress: ProgressWire?
+        /// Whether Today and Sleep say that scores are being worked out again (`announces`).
+        let announce: Bool
+    }
+
+    /// A pass worth a card on Today and Sleep: an ordinary one that has already scored several days anew and is still
+    /// going, such as the rebuild after an update or a changed profile. A sync's pass scores a day or two and must not
+    /// flash a card, and a repair shows itself on its own page.
+    static func announces(_ s: AnalysisMaintenanceState.Snapshot, now: Date) -> Bool {
+        guard s.task == .background, let p = s.progress else { return false }
+        return p.completedDays - p.reusedDays >= AnalysisProgress.minDaysForEstimate
+            && now.timeIntervalSince(p.startedAt) >= AnalysisProgress.minElapsedForEstimate
     }
 
     static func status(now: Date = Date()) -> StatusWire {
@@ -168,7 +179,7 @@ enum CoreAnalysisMaintenance {
         return StatusWire(phase: s.task == nil ? "idle" : "working", task: s.task?.rawValue,
                           lastRun: s.lastRun?.timeIntervalSince1970,
                           completedAt: s.completedAt?.timeIntervalSince1970, failure: s.failure,
-                          progress: s.progress.map { ProgressWire($0, now: now) })
+                          progress: s.progress.map { ProgressWire($0, now: now) }, announce: announces(s, now: now))
     }
 
     /// The profile and the wearer's choices as `shadow analyze` takes them, as one JSON object.

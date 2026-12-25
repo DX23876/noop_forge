@@ -195,6 +195,14 @@ struct ActivitySuggestionCard: View {
         return String(localized: "Log \(name)")
     }
 
+    private var otherKinds: [ActivityDetectionScore.Kind] {
+        (suggestion.track == .walk ? [.run, .strength] : Array(suggestion.kinds.dropFirst().prefix(2)))
+            .filter { $0 != suggestion.likelyKind }
+    }
+
+    /// The button styles pad the label, so the whole button comes to the 44 points a finger needs.
+    private static let labelHeight: CGFloat = 30
+
     private var answers: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: NoopMetrics.space2) { actions }.fixedSize(horizontal: true, vertical: false)
@@ -207,22 +215,33 @@ struct ActivitySuggestionCard: View {
 
     @ViewBuilder private var actions: some View {
         Button { confirm(suggestion.likelyKind) } label: {
-            Text(logTitle).frame(minHeight: 44)
+            Text(logTitle).frame(minHeight: Self.labelHeight)
         }
         .buttonStyle(.noopProminent)
-        Button {
-            center.openRequest = .init(suggestion: suggestion, origin: .today)
+        Menu {
+            // The next likely kinds save in one tap; the sheet is for the time and everything else.
+            ForEach(otherKinds, id: \.self) { kind in
+                Button { confirm(kind) } label: {
+                    Label(ActivitySuggestionCenter.kindName(kind), systemImage: Self.symbol(kind))
+                }
+            }
+            Divider()
+            Button {
+                center.openRequest = .init(suggestion: suggestion, origin: .today)
+            } label: {
+                Label("Adjust", systemImage: "slider.horizontal.3")
+            }
+            .accessibilityHint("Change workout type, start time or duration before saving.")
         } label: {
-            Text("Adjust").frame(minHeight: 44)
+            Text("Other kind…").frame(minHeight: Self.labelHeight)
         }
         .buttonStyle(.bordered)
         .tint(StrandPalette.textPrimary)
-        .accessibilityHint("Change workout type, start time or duration before saving.")
         Menu {
             Button("Not training") { answer(.everyday) }
             Button("Housework") { answer(.housework) }
         } label: {
-            Text("Dismiss").frame(minHeight: 44)
+            Text("Dismiss").frame(minHeight: Self.labelHeight)
         }
         .buttonStyle(.bordered)
         .tint(StrandPalette.textPrimary)

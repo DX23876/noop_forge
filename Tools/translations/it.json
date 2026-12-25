@@ -7887,5 +7887,6 @@
   "Couldn't read Hevy's response.": "Non è stato possibile leggere la risposta di Hevy.",
   "Connect Hevy first: paste your API key in Data Sources.": "Connettiti a Hevy prima: inserisci la tua chiave API nelle Fonti dati.",
   "This deletes the sessions, sets and exercises NOOP synced from Hevy. Your Hevy account is untouched.": "Questo elimina le sessioni, gli obiettivi e gli esercizi NOOP sincronizzati da Hevy. Il tuo account Hevy rimane invariato.",
-  "Your first training day. A great start!": "Il tuo primo giorno di allenamento. Un ottimo inizio!"
+  "Your first training day. A great start!": "Il tuo primo giorno di allenamento. Un ottimo inizio!",
+  "Train as usual today": "Oggi allenati come al solito"
 }

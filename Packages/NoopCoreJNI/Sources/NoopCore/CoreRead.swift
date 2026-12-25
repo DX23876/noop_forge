@@ -350,14 +350,24 @@ public enum CoreRead {
                                computed: await reader.unionComputedDailyMetrics(from: from, to: to))
     }
 
-    /// Rest has no daily column: the imported series wins a day, the computed one fills it, the active strap
-    /// wins within each layer (`Repository.exploreSeries`' order).
+    /// Rest has no daily column: the imported series wins a day, then the day's row as Today's ring builds it
+    /// (`TodaySnapshot.restValue`), then the computed series, which follows a corrected night only with the next pass.
+    /// The active strap wins within each layer (`StoreReader.exploreSeries`' order).
     private static func restSeries(from: String, to: String, reader: StoreReader) async -> [Point] {
         var byDay: [String: Double] = [:]
-        for id in reader.computedReadIds.reversed() + reader.importedReadIds.reversed() {
-            for p in (try? await reader.store.metricSeries(deviceId: id, key: "sleep_performance", from: from,
-                                                           to: to)) ?? [] { byDay[p.day] = p.value }
+        func add(_ ids: [String]) async {
+            for id in ids.reversed() {
+                for p in (try? await reader.store.metricSeries(deviceId: id, key: "sleep_performance", from: from,
+                                                               to: to)) ?? [] { byDay[p.day] = p.value }
+            }
         }
+        await add(reader.computedReadIds)
+        let traits = await reader.restTraits(from: from, to: to)
+        for d in await merged(from: from, to: to, reader: reader) where traits.hasOwnTraits(d.day) {
+            if let v = MetricResolver.dailyColumn(key: "sleep_performance", day: d,
+                                                  restInputs: traits.inputs(forDay: d.day)) { byDay[d.day] = v }
+        }
+        await add(reader.importedReadIds)
         return byDay.sorted { $0.key < $1.key }.map { Point(day: $0.key, value: $0.value) }
     }
 

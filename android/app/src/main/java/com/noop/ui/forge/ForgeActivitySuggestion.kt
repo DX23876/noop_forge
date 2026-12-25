@@ -224,7 +224,24 @@ private fun SuggestionCard(r: CoreActivity.Result, item: CoreActivity.Item, more
                 Pill(stringResource(R.string.forge_cy_log_x, name), Icons.Rounded.Check, colors.effortInk, prominent = true) {
                     onAnswer(if (likely == "walk") "walk" else "sport", likely)
                 }
-                Pill(r.label("adjust"), null, tint, onClick = onOther)
+                // The next likely kinds save in one tap; the sheet is for the time and everything else.
+                val others = (if (item.track == "walk") listOf("run", "strength") else item.kinds.drop(1).take(2)).filter { it != likely }
+                var kindMenu by remember(item.id) { mutableStateOf(false) }
+                androidx.compose.foundation.layout.Box {
+                    Pill(r.label("otherKind"), null, tint) { kindMenu = true }
+                    androidx.compose.material3.DropdownMenu(expanded = kindMenu, onDismissRequest = { kindMenu = false }) {
+                        others.forEach { kind ->
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { Text(kindName(r, kind)) },
+                                leadingIcon = { Icon(icon(kind), contentDescription = null) },
+                                onClick = { kindMenu = false; onAnswer(if (kind == "walk") "walk" else "sport", kind) })
+                        }
+                        androidx.compose.material3.HorizontalDivider()
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text(r.label("adjust")) },
+                            onClick = { kindMenu = false; onOther() })
+                    }
+                }
                 androidx.compose.foundation.layout.Box {
                     Pill(stringResource(R.string.forge_hint_dismiss), null, tint) { menu = true }
                     androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {

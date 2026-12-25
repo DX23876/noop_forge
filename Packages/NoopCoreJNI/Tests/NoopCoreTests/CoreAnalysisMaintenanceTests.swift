@@ -164,6 +164,22 @@ final class CoreAnalysisMaintenanceTests: XCTestCase {
         XCTAssertEqual(after, before, "manual repairs are diagnostics and leave the recipe cursor alone")
     }
 
+    /// The card on Today and Sleep: for a pass that scores several days anew, never for a sync's or a repair's.
+    func testOnlyALongOrdinaryPassIsAnnounced() {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        func announced(_ task: AnalysisMaintenanceState.Kind?, completed: Int, reused: Int, after: TimeInterval) -> Bool {
+            let p = AnalysisProgress(stage: .scanning, completedDays: completed, reusedDays: reused, totalDays: 21,
+                                     startedAt: t0, lastStepAt: t0)
+            return CoreAnalysisMaintenance.announces(.init(task: task, progress: p), now: t0.addingTimeInterval(after))
+        }
+        XCTAssertTrue(announced(.background, completed: 6, reused: 1, after: 40))
+        XCTAssertFalse(announced(.background, completed: 21, reused: 20, after: 40), "a sync scores a day or two")
+        XCTAssertFalse(announced(.background, completed: 6, reused: 0, after: 2), "over before anyone reads it")
+        XCTAssertFalse(announced(.recent, completed: 6, reused: 0, after: 40), "a repair shows itself on its page")
+        XCTAssertFalse(announced(nil, completed: 6, reused: 0, after: 40))
+        XCTAssertFalse(CoreAnalysisMaintenance.announces(.init(task: .background), now: t0))
+    }
+
     func testStorageReportsTheDatabaseFileAndCleanUpTruncatesTheLog() async throws {
         let path = NSTemporaryDirectory() + "storage-\(UUID().uuidString).sqlite"
         defer { for s in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: path + s) } }

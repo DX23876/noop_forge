@@ -45,8 +45,14 @@ Analysis migration required: no for all three.
   Alarms page warns like the iPhone's. Open: a real 4.0, and why the strap ignored the second time.
 - The morning greeting names the night's length the Sleep page shows (it read the wake day's row, `LivelyMoments.read`).
 - The iPhone food test that failed on 25 December only is fixed.
-- The twelve open outside pull requests were merged for a trial in `fix/pr-review-round` (never push that branch), built and
-  tested on both phones. Findings and reply drafts are with the owner; nothing is posted or merged.
+- Ten outside pull requests are merged into this branch with their authors' commits (173, 174, 175, 177 to 180, 182 to 184; the
+  owner's yes of 2026-12-25). Changed on top: a 4.0 that sends v25 only is named in the strap log (173), the unconfirmed 4.0
+  byte stays out of the blood oxygen table (175), the plain Today advice is "Train as usual today" from the core and every other
+  case keeps its reason, the quick choice of sport and the swipe hint are back (179), Android's progress card follows the core
+  (`CoreAnalysisMaintenance.announces`) and Rest follows a corrected night in the shared read (`exploreSeries`, 180).
+- 176 goes back to its author (records of a strap with a restarted clock were dropped in a test), 181 stays open. The messages are
+  drafts with the owner. Nothing is posted; GitHub shows the ten as merged once this branch is pushed.
+- `fix/pr-review-round` was the trial merge of all twelve: never push it.
 
 ### Begin today, and the review of the branch (2026-12-25)
 

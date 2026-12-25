@@ -827,7 +827,7 @@ public final class Backfiller {
                     log?("Historical records use firmware layout v\(v), which NOOP doesn't decode yet: those records carry no heart rate or motion, so any night made only of them can't be staged from the strap. A strap emitting a mix of layouts still stages the nights it can. Please report this (issue #1992).")
                 case .decodesWithoutNamedSignal:
                     // On a 4.0 this is v25, known to hold optical windows only, so there is nothing to report.
-                    log?("Historical records use firmware layout v\(v). NOOP decodes it, but these records carry no per-second heart rate and no motion (they hold raw sensor channels nothing scores yet), so any night made only of them can't be staged from the strap. A strap emitting a mix of layouts still stages the nights it can.\(family == .whoop4 ? "" : " Please report this (issue #1992).")")
+                    log?("Historical records use firmware layout v\(v). NOOP decodes it, but these records carry no per-second heart rate and no motion (they hold raw sensor channels nothing scores yet), so any night made only of them can't be staged from the strap. A strap emitting a mix of layouts still stages the nights it can.\(family == .whoop4 ? "" : " Please report this (issue #1992).")")  // i18n: ignore strap log
                 case .decodesIntoItsOwnStream:
                     // No "please report this". The layout decodes, its payload is stored whole, and
                     // nothing is scored from it on purpose, so there is no defect to report and the

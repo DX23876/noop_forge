@@ -25,6 +25,8 @@ object CoreAnalysisMaintenance {
         /** Why the last repair did not finish: "noCurrentDayActivity" or "unfinished", else null. */
         val failure: String?,
         val progress: Progress?,
+        /** The pass scores several days anew, so Today and Sleep say so (the core's `announces`). */
+        val announce: Boolean = false,
     ) {
         /** Set only while a pass is in flight (`AnalysisProgress`). */
         data class Progress(
@@ -145,6 +147,6 @@ object CoreAnalysisMaintenance {
             task = o.optString("task").takeIf { it.isNotEmpty() },
             lastRunSeconds = if (o.has("lastRun")) o.optDouble("lastRun").toLong() else null,
             failure = o.optString("failure").takeIf { it.isNotEmpty() },
-            progress = progress)
+            progress = progress, announce = o.optBoolean("announce"))
     }
 }

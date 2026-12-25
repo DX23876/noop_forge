@@ -416,6 +416,7 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
                     }
                 }
             }
+            MomentumSwipeHint()
         }
     }
     }
@@ -540,8 +541,7 @@ private fun AdviceSection(g: com.noop.core.CoreTrainingGuidance.Snapshot, coachW
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column {
             Text(stringResource(R.string.forge_tg_overline), style = Forge.type.caption, color = colors.textSecondary)
-            Text(if (a.stance == "steady" && a.state != "done") stringResource(R.string.forge_usual_training)
-                 else a.headline.ifEmpty { stanceTitle(a.stance) }, style = Forge.type.headline, color = colors.text)
+            Text(a.headline.ifEmpty { stanceTitle(a.stance) }, style = Forge.type.headline, color = colors.text)
         }
     }
     if (coachWords != null) {
@@ -549,7 +549,7 @@ private fun AdviceSection(g: com.noop.core.CoreTrainingGuidance.Snapshot, coachW
         Text(coachWords.replace("**", ""), style = Forge.type.subhead, color = colors.text, maxLines = 2,
              overflow = TextOverflow.Ellipsis,
              modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onCoach))
-    } else if (a.stance != "steady") {
+    } else if (!(a.reason == "steady" && a.state == "ready")) {  // iOS `TrainingGuidanceText.saysItAll`
         Text(a.reasonText.ifEmpty { adviceReason(a) }, style = Forge.type.subhead, color = colors.textSecondary)
     }
     if (a.state == "done") Text(stringResource(R.string.forge_tg_done), style = Forge.type.caption, color = colors.textSecondary)

@@ -31,6 +31,7 @@ import com.noop.core.CoreShadow
 import com.noop.ui.AppViewModel
 import com.noop.ui.NoopPrefs
 import kotlinx.coroutines.Dispatchers
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -147,16 +148,19 @@ internal fun ScoreRepairSection(viewModel: AppViewModel) {
     }
 }
 
-/** Read only while history analysis is active. Leaving the tab cancels the effect. */
+/** The card while a pass scores several days again (iOS `AnalysisUpdateBanner`). The core says which passes those are,
+ *  so an ordinary sync never flashes it. Reads only while the page is in front. */
 @Composable
-internal fun HistoryProgress(viewModel: AppViewModel) {
-    if (!rememberLive(viewModel) { it.analyzingHistory }) return
+internal fun HistoryProgress() {
     val context = LocalContext.current
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     var progress by remember { mutableStateOf<CoreAnalysisMaintenance.Status.Progress?>(null) }
-    LaunchedEffect(context) {
-        while (true) {
-            progress = withContext(Dispatchers.IO) { CoreAnalysisMaintenance.status(context)?.progress }
-            delay(1_000L)
+    LaunchedEffect(owner) {
+        owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            while (true) {
+                progress = withContext(Dispatchers.IO) { CoreAnalysisMaintenance.status(context) }?.takeIf { it.announce }?.progress
+                delay(if (progress != null) 1_000L else 5_000L)
+            }
         }
     }
     progress?.let { current -> ForgeCard(Modifier.fillMaxWidth()) { ProgressLines(current) } }

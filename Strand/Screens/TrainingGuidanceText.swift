@@ -38,7 +38,9 @@ enum TrainingGuidanceText {
         case .planned: return String(localized: "Your plan fits today")
         case .plannedShorter: return String(localized: "Your plan fits, a little shorter")
         case .behindGoal: return String(localized: "A longer session fits today")
-        case .steady: return String(localized: "A normal training day")
+        // Said to someone with a plan and to someone without one; a finished day is only described.
+        case .steady: return advice.state == .done ? String(localized: "A normal training day")
+                                                   : String(localized: "Train as usual today")
         case .noNight:
             switch advice.stance {
             case .push: return String(localized: "A longer session fits today")
@@ -82,6 +84,10 @@ enum TrainingGuidanceText {
         case .noNight: return String(localized: "No night was measured last night, so this advice reads your week only.")
         }
     }
+
+    /// Whether the headline alone says it all: on an ordinary day the reason only repeats it. A planned session, a
+    /// shorter one or a missing night keep their reason.
+    static func saysItAll(_ advice: MorningAdviceReading) -> Bool { advice.reason == .steady && advice.state == .ready }
 
     /// The line under the day's advice that says what it stands on (Forge round 2026-12-17, item 9): the nights
     /// measured in the baseline window (`TodaySnapshot.basisNights`). The state line above the advice already

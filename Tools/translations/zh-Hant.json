@@ -7948,5 +7948,6 @@
   "Couldn't read Hevy's response.": "無法讀取 Hevy 的回應。",
   "Connect Hevy first: paste your API key in Data Sources.": "首先連接 Hevy：將 API 鑰匙複製至資料來源。",
   "This deletes the sessions, sets and exercises NOOP synced from Hevy. Your Hevy account is untouched.": "這會刪除 NOOP 從 Hevy 同步的訓練、組數與動作。你的 Hevy 帳戶不受影響。",
-  "Your first training day. A great start!": "你的第一個訓練日。很棒的開始！"
+  "Your first training day. A great start!": "你的第一個訓練日。很棒的開始！",
+  "Train as usual today": "今天照常訓練"
 }

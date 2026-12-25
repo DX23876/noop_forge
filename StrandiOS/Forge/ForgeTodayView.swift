@@ -1495,6 +1495,7 @@ struct ForgeTodayView: View {
                         ForEach(hints) { hint in todayHintRow(hint) }
                     }
                 }
+                MomentumSwipeHint()
                 // Long press and swipe remain available without a persistent tutorial.
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1563,9 +1564,7 @@ struct ForgeTodayView: View {
             TrendsChangeSummary.categoryMark(TrainingGuidanceText.symbol(advice.stance), tint: adviceTint(advice.stance), size: 40)
             VStack(alignment: .leading, spacing: 2) {
                 Text(TrainingGuidanceText.overline).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                Text(advice.stance == .steady && advice.state != .done
-                     ? String(localized: "Follow your usual training plan today.")
-                     : TrainingGuidanceText.headline(advice)).font(ForgeFont.cardTitle.weight(.medium)).foregroundStyle(ForgeColor.text)
+                Text(TrainingGuidanceText.headline(advice)).font(ForgeFont.cardTitle.weight(.medium)).foregroundStyle(ForgeColor.text)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -1588,7 +1587,7 @@ struct ForgeTodayView: View {
                     Self.advicePreview(words.text)
                 }
                 .buttonStyle(.plain)
-            } else if advice.stance != .steady {
+            } else if !TrainingGuidanceText.saysItAll(advice) {
                 Text(TrainingGuidanceText.reason(advice)).fixedSize(horizontal: false, vertical: true)
             }
         }

@@ -37,6 +37,20 @@ final class CoreReadTests: XCTestCase {
         XCTAssertEqual(rest, [CoreRead.Point(day: "2026-10-02", value: 88)])
     }
 
+    /// A corrected night reads as Today's ring does, although its stored point still holds the old score.
+    func testARestWithItsOwnTraitsFollowsTheRow() async throws {
+        let r = try await reader()
+        _ = try await r.store.upsertMetricSeries([MetricPoint(day: "2026-10-02", key: "sleep_need_min", value: 450)],
+                                                 deviceId: "my-whoop-noop")
+        let rows = try await r.store.dailyMetrics(deviceId: "my-whoop-noop", from: "2026-10-01", to: "2026-10-03")
+        let ring = TodaySnapshot.restValue(day: "2026-10-02", days: rows, importedPct: nil,
+                                           restTraits: await r.restTraits(from: "2026-10-02", to: "2026-10-02"))
+        let rest = await CoreRead.series(.rest, from: "2026-10-01", to: "2026-10-03", reader: r)
+        XCTAssertNotNil(ring)
+        XCTAssertNotEqual(ring, 88)
+        XCTAssertEqual(rest.map(\.value), [ring])
+    }
+
     /// The exact text the Android parser reads (android CoreReadTest pins the same literal): a missing value is
     /// left out, not written as null.
     func testADayDocumentIsTheTextAndroidParses() async throws {
