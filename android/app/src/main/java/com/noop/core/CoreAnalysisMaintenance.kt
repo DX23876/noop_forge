@@ -36,6 +36,7 @@ object CoreAnalysisMaintenance {
             val eta: Coarse?,
             val gap: Coarse,
             val stalled: Boolean,
+            val showsEstimate: Boolean = true,
         )
 
         /** A duration as the core rounds it: [unit] is "s" or "min". */
@@ -137,7 +138,7 @@ object CoreAnalysisMaintenance {
                 stage = p.optString("stage"), fraction = p.optDouble("fraction"), day = p.optInt("day"),
                 totalDays = p.optInt("totalDays"), unchanged = p.optInt("unchanged"),
                 eta = coarse(p.optJSONObject("eta")), gap = coarse(p.optJSONObject("gap")) ?: Status.Coarse(5, "s"),
-                stalled = p.optBoolean("stalled"))
+                stalled = p.optBoolean("stalled"), showsEstimate = p.optBoolean("showsEstimate", true))
         }
         return Status(
             working = o.optString("phase") == "working",

@@ -567,6 +567,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             // can be connected and streaming while no day has been scored yet, which is exactly the state a
             // first run is in, and a card that says Offline there contradicts every other screen.
             if (hasDay == false) FirstRunCard(connected = rememberLive(viewModel) { it.connected }) { devicesOpen = true }
+            HistoryProgress(viewModel)
             // Holding a ring arranges the tiles, as on iOS. The rings' own tap claims the touch, so the hold rides
             // on the same click (a long-press detector around them never saw the press).
             // As iOS's rings: Charge carried from the latest scored day and Rest from the latest night while today has

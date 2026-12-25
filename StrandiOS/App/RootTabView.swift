@@ -1171,6 +1171,7 @@ struct RootTabView: View {
 
     private var forgeSleepRoot: some View {
         ForgeSleepView(onProfile: { showAllFeatures = true })
+            .safeAreaInset(edge: .bottom, spacing: 0) { AnalysisUpdateBanner() }
     }
 
     private var forgeNutritionRoot: some View {

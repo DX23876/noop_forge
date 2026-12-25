@@ -137,7 +137,8 @@ internal fun rememberClockFormatter(): DateTimeFormatter {
 }
 
 private data class SleepModel(val nights: List<CoreRead.Night>, val restByDay: Map<String, Double>,
-                              val days: List<com.noop.data.DailyMetric> = emptyList())
+                              val days: List<com.noop.data.DailyMetric> = emptyList(),
+                              val today: com.noop.core.CoreTodaySnapshot.Snapshot? = null)
 
 /**
  * Fork (DX23876), Android plan E-3: the Sleep screen on the shared core. The night's Rest as a large ring, when
@@ -169,7 +170,8 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
                     com.noop.core.CoreDailyRows.rows(LocalDate.now().minusDays(400).toString(),
                                                      LocalDate.now().toString(), "core").orEmpty()
                 }
-                SleepModel(nights.await(), rest.await().associate { it.day to it.value }, days.await())
+                val today = async { com.noop.core.CoreTodaySnapshot.read(context) }
+                SleepModel(nights.await(), rest.await().associate { it.day to it.value }, days.await(), today.await())
             }
         })
     }
@@ -269,6 +271,15 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
     val i = if (index < 0 || index >= nights.size) nights.lastIndex else index
     val night = nights.getOrNull(i)
     val wakeDay = night?.let { Instant.ofEpochSecond(it.endTs).atZone(zone).toLocalDate() }
+    // Key the result by its wake date so a late read cannot paint a previous night on this page.
+    val datedRest by androidx.compose.runtime.produceState<Pair<String, Double>?>(null, wakeDay, model) {
+        value = null
+        val day = wakeDay?.toString() ?: return@produceState
+        val loaded = model ?: return@produceState
+        if (loaded.today?.restDay == day) return@produceState
+        val snapshot = withContext(Dispatchers.IO) { com.noop.core.CoreTodaySnapshot.read(context, day) }
+        if (snapshot?.restDay == day) value = snapshot.rest?.let { day to it }
+    }
     val now = java.time.ZonedDateTime.now(zone)
     val isLastNight = night?.let { com.noop.ui.isLastNight(it.endTs, now) } == true
     androidx.compose.runtime.DisposableEffect(Unit) {
@@ -287,6 +298,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
                           coach = CoachPage("sleep", wakeDay?.toString()), viewModel = viewModel)
             }
         }
+        HistoryProgress(viewModel)
         // The new design pages the nights in one line under the tab header, as iOS's `nightNavigator`; the shipped
         // design keeps its own titled header over the scene.
         if (LocalForgeOpenMore.current != null) NightNavigator(night, zone, isLastNight, now.year,
@@ -318,7 +330,10 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
             }
         }
         if (night != null) {
-            val rest = wakeDay?.let { model?.restByDay?.get(it.toString()) }
+            val rest = wakeDay?.toString()?.let { day ->
+                model?.today?.takeIf { it.restDay == day }?.rest
+                    ?: datedRest?.takeIf { it.first == day }?.second ?: model?.restByDay?.get(day)
+            }
             // The new design's summary, as iOS's `summaryTiles`: Rest and the night's sleep, each with its week; the
             // navigator above already carries the clock span, so the asleep and woke card stays in the shipped design.
             if (LocalForgeOpenMore.current != null) {
