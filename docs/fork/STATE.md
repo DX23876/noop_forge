@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-24 (the navigation round is on `origin/main` as 9ccdb8513, a 13.2 tester build is out; the tester reports below follow)
+Last updated: 2026-12-25 (first steps in training, watch and alarm fixes are committed locally, see below; the navigation round is on `origin/main` as 9ccdb8513, a 13.2 tester build is out; the tester reports below follow)
 
 ## First steps in training (2026-12-24, branch `feature/training-first-steps`, not pushed)
 
@@ -38,6 +38,15 @@ Six gaps between the training app and a newcomer, closed on both phones with the
   row the morning after a workout that was not a walk.
 
 Analysis migration required: no for all three.
+
+### Added on 2026-12-25 (same branch, not pushed)
+
+- The 4.0 alarm (issue 165): a wake time the strap did not keep is cleared and sent again, at most twice, and Android's
+  Alarms page warns like the iPhone's. Open: a real 4.0, and why the strap ignored the second time.
+- The morning greeting names the night's length the Sleep page shows (it read the wake day's row, `LivelyMoments.read`).
+- The iPhone food test that failed on 25 December only is fixed.
+- The twelve open outside pull requests were merged for a trial in `fix/pr-review-round` (never push that branch), built and
+  tested on both phones. Findings and reply drafts are with the owner; nothing is posted or merged.
 
 ### Begin today, and the review of the branch (2026-12-25)
 
