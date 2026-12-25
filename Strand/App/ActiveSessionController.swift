@@ -94,12 +94,12 @@ final class ActiveSessionController: ObservableObject {
     init(app: AppModel) {
         self.app = app
         app.strengthWorkoutWatchCommandHandler = { [weak self] command in
-            guard let self, self.handledWatchOperations.insert(command.operationId).inserted else { return }
-            if command.kind == .finish {
-                Task { await self.finishFromWatch(sessionId: command.sessionId) }
-            } else {
-                self.strength?.handleWatchCommand(command)
-            }
+            guard let self, self.handledWatchOperations.insert(command.operationId).inserted else { return .done }
+            // A message can wake the app before it has reopened the session the message is about.
+            await self.waitForRestore()
+            if command.kind == .finish { return await self.finishFromWatch(sessionId: command.sessionId) }
+            self.strength?.handleWatchCommand(command)
+            return .done
         }
         app.strengthWorkoutWatchTelemetryHandler = { [weak self] telemetry in
             guard let self, telemetry.sessionId == self.strength?.draft.trainingSessionId else { return }
@@ -427,9 +427,19 @@ final class ActiveSessionController: ObservableObject {
     /// "End" on the watch: saves the session it names, whether or not the logger is on screen. The wearer
     /// confirmed it on the wrist, so nothing is asked here, and a set changed on the phone in the meantime does
     /// not turn it down.
-    private func finishFromWatch(sessionId: UUID) async {
-        guard let strength, !strength.isRetrospective, strength.draft.trainingSessionId == sessionId else { return }
-        if let workout = await strength.finish() { strengthFinished(workout) }
+    private func finishFromWatch(sessionId: UUID) async -> StrengthWorkoutCompanionCommand.Answer {
+        guard let strength, !strength.isRetrospective, strength.draft.trainingSessionId == sessionId else {
+            return .unknownSession
+        }
+        guard Self.holdsWorkWorthKeeping(strength.draft) else { return .noCompletedSet }
+        guard let workout = await strength.finish() else { return .notSaved }
+        strengthFinished(workout)
+        return .done
+    }
+
+    private func waitForRestore() async {
+        await restoreIfNeeded()
+        while restoring { try? await Task.sleep(nanoseconds: 50_000_000) }
     }
 
     private func finishRunning() async -> Bool {

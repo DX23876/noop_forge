@@ -48,7 +48,7 @@ final class AppModel: ObservableObject {
     /// Optional WatchConnectivity seam for the native strength logger. The iOS app wires the existing
     /// bridge; macOS leaves it nil. Commands always return to the one active draft owner.
     var strengthWorkoutWatchStateSink: ((StrengthWorkoutCompanionState?) -> Void)?
-    var strengthWorkoutWatchCommandHandler: ((StrengthWorkoutCompanionCommand) -> Void)?
+    var strengthWorkoutWatchCommandHandler: ((StrengthWorkoutCompanionCommand) async -> StrengthWorkoutCompanionCommand.Answer)?
     var strengthWorkoutWatchTelemetryHandler: ((StrengthWorkoutCompanionTelemetry) -> Void)?
     /// Whether a Watch with the NOOP app can receive the strength companion right now. Wired by the iOS
     /// app; nil on macOS.

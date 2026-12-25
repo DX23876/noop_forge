@@ -277,6 +277,10 @@ final class WatchSessionBridge: NSObject, ObservableObject {
             context[WatchLinkKey.bundle] = bundleData
             context[WatchScoreSnapshot.contextKey] = try JSONEncoder().encode(snap)
             context[WatchScoreSnapshot.forgeDesignKey] = forgeDesign
+            // Said before the session was activated, it never reached the context (`sendStrengthWorkoutState`).
+            if let state = strengthWorkoutState, let data = try? JSONEncoder().encode(state) {
+                context[StrengthWorkoutCompanionState.contextKey] = data
+            }
             // The watch alarm (`WatchSmartAlarm` on the watch) for a wearer whose active device is the watch.
             if let window = watchWakeWindow() {
                 context[Self.watchAlarmKey] = window
@@ -899,7 +903,9 @@ final class WatchSessionBridge: NSObject, ObservableObject {
             do {
                 try await model.repo.finishNativeWorkout(saved)
             } catch {
-                return .refused
+                // Without its rating nothing in a workout is refused, so this is the store (a full disk): the watch
+                // keeps the workout and sends it again.
+                return .unavailable
             }
         }
         let linked = saved
@@ -1021,8 +1027,9 @@ extension WatchSessionBridge: WCSessionDelegate {
         if let data = message[StrengthWorkoutCompanionState.commandKey] as? Data,
            let command = try? JSONDecoder().decode(StrengthWorkoutCompanionCommand.self, from: data) {
             Task { @MainActor in
-                AppModel.shared?.strengthWorkoutWatchCommandHandler?(command)
-                replyHandler(["accepted": true])
+                let answer = await AppModel.shared?.strengthWorkoutWatchCommandHandler?(command)
+                    ?? StrengthWorkoutCompanionCommand.Answer.unknownSession
+                replyHandler(["accepted": true, StrengthWorkoutCompanionCommand.answerKey: answer.rawValue])
             }
             return
         }
@@ -1070,7 +1077,7 @@ extension WatchSessionBridge: WCSessionDelegate {
     nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
         if let data = message[StrengthWorkoutCompanionState.commandKey] as? Data,
            let command = try? JSONDecoder().decode(StrengthWorkoutCompanionCommand.self, from: data) {
-            Task { @MainActor in AppModel.shared?.strengthWorkoutWatchCommandHandler?(command) }
+            Task { @MainActor in _ = await AppModel.shared?.strengthWorkoutWatchCommandHandler?(command) }
             return
         }
         if let data = message[StrengthWorkoutCompanionTelemetry.messageKey] as? Data,

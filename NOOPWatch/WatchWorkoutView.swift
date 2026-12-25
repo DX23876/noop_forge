@@ -49,8 +49,7 @@ struct WatchWorkoutView: View {
         .alert("End workout", isPresented: $confirmingFinish) {
             Button("End", role: .destructive) {
                 if companion.strengthWorkout?.isRunning == true {
-                    // Out of the phone's reach the recording still ends here; the sets stay open on the phone.
-                    companion.send(.finish) { workout.endByWearer() }
+                    companion.send(.finish)
                 } else {
                     workout.end()
                 }
@@ -168,11 +167,12 @@ struct WatchWorkoutView: View {
     /// The live wrist heart rate; a dash until the first in-session sample lands.
     private var heroHeartRate: some View {
         VStack(spacing: 1) {
-            (companion.companionCommandFailed ? Text("iPhone out of reach") : Text("HEART RATE"))
+            (companion.companionNotice.map { Text(verbatim: $0) } ?? Text("HEART RATE"))
                 .font(ForgeWatchPalette.Font.caption)
-                .foregroundStyle(companion.companionCommandFailed ? ForgeWatchPalette.caution
-                                 : ForgeWatchPalette.secondaryText)
-                .lineLimit(1)
+                .foregroundStyle(companion.companionNotice == nil ? ForgeWatchPalette.secondaryText
+                                 : ForgeWatchPalette.caution)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
                 .minimumScaleFactor(0.7)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 WatchBeatingHeart(bpm: workout.bpm)

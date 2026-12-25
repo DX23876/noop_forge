@@ -121,6 +121,7 @@ final class WatchStrengthSessionModel {
         NativeWorkoutEngine.normalizeUnilateralSets(in: &d, definitions: defs)
         NativeWorkoutEngine.prefillLastPerformance(&d, history: pack?.history ?? [])
         d.physiologyProvider = .appleWatch
+        d.trainingSessionId = UUID()
         if let first = d.exercises.first {
             d.cursor = ActiveExerciseCursor(exerciseId: first.id, setId: first.sets.first?.id)
         }
@@ -148,7 +149,8 @@ final class WatchStrengthSessionModel {
         return WatchSessionDescriptor(
             id: draft.id, purpose: .strength, activityTypeRaw: raw, isOutdoor: false, sportId: "strength",
             title: draft.title, symbol: "dumbbell.fill", tracksDistance: false, isWaterSport: false,
-            startedAt: Date(timeIntervalSince1970: TimeInterval(draft.startedAt)))
+            startedAt: Date(timeIntervalSince1970: TimeInterval(draft.startedAt)),
+            trainingSessionId: draft.trainingSessionId)
     }
 
     // MARK: Reading
@@ -648,6 +650,12 @@ final class WatchStrengthSessionModel {
         let session = WatchWorkoutSession.shared
         if session.descriptor?.id == d.id, session.phase == .active || session.phase == .paused {
             session.end { result in deliver(result) }
+        } else if session.descriptor?.id == d.id, session.whenSaved({ result in deliver(result) }) {
+            // The system ended it a moment ago; its numbers follow.
+        } else if session.descriptor?.id == d.id, session.phase == .requesting {
+            // Still starting: it holds nothing, and left alone it would run on without an owner.
+            session.discard()
+            deliver(nil)
         } else {
             // Ended by the system in the meantime: its heart rate and energy still belong to this workout.
             let result = session.result?.descriptor.id == d.id ? session.result : nil

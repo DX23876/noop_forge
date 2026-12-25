@@ -41,6 +41,9 @@ public struct StrengthWorkoutCompanionState: Codable, Equatable, Sendable {
 
 public struct StrengthWorkoutCompanionCommand: Codable, Equatable, Sendable {
     public enum Kind: String, Codable, Sendable { case pause, resume, completeSet, finish }
+    /// What became of a command, in the reply to it under `answerKey`.
+    public enum Answer: String, Sendable { case done, noCompletedSet, notSaved, unknownSession }
+    public static let answerKey = "strengthWorkoutAnswer"
 
     public var operationId: UUID
     public var sessionId: UUID

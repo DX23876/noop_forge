@@ -49,6 +49,9 @@ struct WatchSessionDescriptor: Codable, Equatable {
     var tracksDistance: Bool
     var isWaterSport: Bool
     var startedAt: Date
+    /// The phone's canonical session this recording belongs to, stamped on the saved workout so the phone pairs it
+    /// with the sets even when the two did not start together.
+    var trainingSessionId: UUID?
 }
 
 /// One lap the wearer marked.
@@ -168,7 +171,16 @@ final class WatchWorkoutSession: NSObject {
     @ObservationIgnored private var progressSavedAt: Date?
     /// The phone session the wearer ended here by hand while the phone was out of reach: its next change must not
     /// start a second recording.
-    @ObservationIgnored private var endedByWearer: UUID?
+    @ObservationIgnored private var endedByWearer: UUID? {
+        get { UserDefaults.standard.string(forKey: Self.endedByWearerKey).flatMap(UUID.init) }
+        set { UserDefaults.standard.set(newValue?.uuidString, forKey: Self.endedByWearerKey) }
+    }
+    private static let endedByWearerKey = "noop.watch.endedCompanionSession"
+    /// The last thing the phone's session did that this recording followed. Only a change is followed, so a pause
+    /// on the wrist that has not reached the phone yet is not undone by the phone's next message.
+    @ObservationIgnored private var followedPhase: StrengthWorkoutCompanionState.Phase?
+    /// A recording thrown away while HealthKit was still saving it.
+    @ObservationIgnored private var discardedId: UUID?
     /// Workout-clock time of the last heart-rate sample, so zone time grows by the stretch it covered.
     @ObservationIgnored private var lastZoneElapsed: TimeInterval?
     @ObservationIgnored private var lastSplitElapsed: TimeInterval = 0
@@ -325,7 +337,7 @@ final class WatchWorkoutSession: NSObject {
                 HKMetadataKeyIndoorWorkout: !descriptor.isOutdoor,
                 Self.sportMetadataKey: descriptor.sportId ?? descriptor.purpose.rawValue,
             ]
-            if descriptor.purpose == .companion, let id = companionSessionId {
+            if let id = descriptor.purpose == .companion ? companionSessionId : descriptor.trainingSessionId {
                 metadata[StrengthWorkoutCompanionState.healthKitSessionMetadataKey] = id.uuidString
             }
             builder.addMetadata(metadata) { _, _ in
@@ -334,8 +346,10 @@ final class WatchWorkoutSession: NSObject {
                 builder.beginCollection(withStart: begin) { [weak self] _, _ in
                     DispatchQueue.main.async {
                         // Discarded, or failed, while it was starting.
-                        guard let self, self.session === session, self.phase == .requesting else { return }
-                        self.phase = .active
+                        // The session may report "running" before this, so the phase says nothing here.
+                        guard let self, self.session === session, self.lapStart == nil,
+                              self.phase != .ending, self.phase != .saved else { return }
+                        if self.phase != .paused { self.phase = .active }
                         self.lapStart = begin
                         self.startSensors(for: descriptor)
                         // The phone's session may have ended or paused in the meantime.
@@ -463,8 +477,12 @@ final class WatchWorkoutSession: NSObject {
     #endif
 
     /// Throws the recording away: nothing is saved to HealthKit and nothing goes to the phone.
+    /// One HealthKit has already, or is just saving, is taken out again.
     func discard() {
         #if canImport(HealthKit)
+        if phase == .ending { discardedId = descriptor?.id }
+        if let id = result?.healthKitWorkoutId, result?.descriptor.id == descriptor?.id { deleteWorkout(id) }
+        pendingEnd = nil
         stopSensors()
         route?.discard()
         builder?.discardWorkout()
@@ -487,24 +505,40 @@ final class WatchWorkoutSession: NSObject {
             // The phone runs another session: this one is over, its recap is in the way.
             if phase == .saved { reset() } else { end() }
         }
+        let mayRecord = endedByWearer != state.sessionId
+        let changed = followedPhase != state.phase
+        if isMine, phase == .active || phase == .paused { followedPhase = state.phase }
         switch state.phase {
         case .active:
             if phase == .paused, isMine {
-                resume()
-            } else if descriptor?.purpose == .phoneRequested, isBusy {
+                if changed { resume() }
+            } else if descriptor?.purpose == .phoneRequested, isBusy, mayRecord {
                 // The phone woke the watch before it said what for.
                 endPhoneRequested()
                 start(strengthSessionId: state.sessionId)
-            } else if mayStart, phase == .idle, endedByWearer != state.sessionId {
+            } else if mayStart, phase == .idle, mayRecord {
                 start(strengthSessionId: state.sessionId)
             }
         case .paused:
-            if phase == .active, isMine { pause() }
+            if phase == .active, isMine, changed { pause() }
         case .finishing, .completed:
-            if isMine { end() }
+            guard isMine else { break }
+            switch phase {
+            case .active, .paused: end()
+            // Never recorded (no Health access): nothing to show, and the page belongs to the workout list again.
+            case .denied, .unavailable, .idle: reset()
+            case .requesting, .ending, .saved: break
+            }
         case .discarded:
-            if isMine, phase == .requesting || phase == .active || phase == .paused { discard() }
+            if isMine { discard() }
         }
+    }
+
+    /// `completion` runs once a recording that is just being saved is saved. False when none is.
+    func whenSaved(_ completion: @escaping (WatchSessionResult) -> Void) -> Bool {
+        guard phase == .ending else { return false }
+        pendingEnd = completion
+        return true
     }
 
     /// "End" while the phone is out of reach: the recording ends here and stays ended.
@@ -560,6 +594,7 @@ final class WatchWorkoutSession: NSObject {
         lapStartDistance = 0
         lapStartElapsed = 0
         progressSavedAt = nil
+        followedPhase = nil
         result = nil
     }
 
@@ -579,8 +614,17 @@ final class WatchWorkoutSession: NSObject {
     }
 
     #if canImport(HealthKit)
+    private func deleteWorkout(_ id: UUID) {
+        store.deleteObjects(of: HKObjectType.workoutType(), predicate: HKQuery.predicateForObject(with: id)) { _, _, _ in }
+    }
+
     /// Main queue. The saved workout's own numbers win over the live ones where HealthKit has them.
     private func finished(workout: HKWorkout?, descriptor: WatchSessionDescriptor, end: Date, early: Bool) {
+        if discardedId == descriptor.id {
+            discardedId = nil
+            if let workout { deleteWorkout(workout.uuid) }
+            return
+        }
         if let duration = workout?.duration { elapsed = duration }
         let start = workout?.startDate ?? descriptor.startedAt
         let result = WatchSessionResult(

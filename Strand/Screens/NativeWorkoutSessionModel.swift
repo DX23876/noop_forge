@@ -798,8 +798,10 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
     }
 
     func handleWatchCommand(_ command: StrengthWorkoutCompanionCommand) {
-        guard command.sessionId == draft.trainingSessionId,
-              command.expectedRevision == draft.updatedAt else { return }
+        guard command.sessionId == draft.trainingSessionId else { return }
+        // Pausing twice changes nothing, so a set done a moment before does not turn a pause down. A set is only
+        // completed on the draft the Watch saw.
+        guard command.kind != .completeSet || command.expectedRevision == draft.updatedAt else { return }
         draft.lastConfirmedWatchRevision = max(draft.lastConfirmedWatchRevision ?? 0,
                                                command.expectedRevision)
         switch command.kind {

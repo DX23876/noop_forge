@@ -60,9 +60,9 @@ final class WatchLink: NSObject, WCSessionDelegate {
     /// The phone's live strength session, mirrored (the companion mode). After it ended it stays here with how
     /// it ended (`isRunning` false) until the next one.
     private(set) var strengthWorkout: StrengthWorkoutCompanionState?
-    /// A companion button did not reach the phone, shown for a few seconds.
-    private(set) var companionCommandFailed = false
-    @ObservationIgnored private var companionFailureItem: DispatchWorkItem?
+    /// Why a companion button did nothing, shown for a few seconds.
+    private(set) var companionNotice: String?
+    @ObservationIgnored private var companionNoticeItem: DispatchWorkItem?
 
     /// The watch shows only the Forge design.
     var forgeDesign: Bool { true }
@@ -188,26 +188,40 @@ final class WatchLink: NSObject, WCSessionDelegate {
 
     // MARK: Companion mode (the phone's live strength session)
 
-    /// `failed` runs on the main queue when the phone did not get the command; the wrist says so either way.
-    func send(_ kind: StrengthWorkoutCompanionCommand.Kind, failed: (() -> Void)? = nil) {
+    func send(_ kind: StrengthWorkoutCompanionCommand.Kind) {
         guard let state = strengthWorkout, WCSession.isSupported() else { return }
         let command = StrengthWorkoutCompanionCommand(
             sessionId: state.sessionId, expectedRevision: state.revision, kind: kind)
         guard let data = try? JSONEncoder().encode(command) else { return }
-        WCSession.default.sendMessage([StrengthWorkoutCompanionState.commandKey: data], replyHandler: nil) { _ in
+        let answered: (([String: Any]) -> Void)? = kind != .finish ? nil : { reply in
+            let answer = (reply[StrengthWorkoutCompanionCommand.answerKey] as? String)
+                .flatMap(StrengthWorkoutCompanionCommand.Answer.init)
             DispatchQueue.main.async { [weak self] in
-                self?.showCompanionFailure()
-                failed?()
+                switch answer {
+                case .done, nil: break   // the phone's state ends the recording
+                case .noCompletedSet:
+                    self?.showCompanionNotice(String(localized: "Complete at least one set before finishing."))
+                case .notSaved: self?.showCompanionNotice(String(localized: "The workout could not be saved."))
+                // The phone no longer has this session, so nothing there will end the recording.
+                case .unknownSession: WatchWorkoutSession.shared.endByWearer()
+                }
+            }
+        }
+        WCSession.default.sendMessage([StrengthWorkoutCompanionState.commandKey: data], replyHandler: answered) { _ in
+            DispatchQueue.main.async { [weak self] in
+                self?.showCompanionNotice(String(localized: "iPhone out of reach"))
+                // The recording still ends here; the sets stay open on the phone.
+                if kind == .finish { WatchWorkoutSession.shared.endByWearer() }
             }
         }
     }
 
-    private func showCompanionFailure() {
+    private func showCompanionNotice(_ text: String) {
         WKInterfaceDevice.current().play(.failure)
-        companionCommandFailed = true
-        companionFailureItem?.cancel()
-        let item = DispatchWorkItem { [weak self] in self?.companionCommandFailed = false }
-        companionFailureItem = item
+        companionNotice = text
+        companionNoticeItem?.cancel()
+        let item = DispatchWorkItem { [weak self] in self?.companionNotice = nil }
+        companionNoticeItem = item
         DispatchQueue.main.asyncAfter(deadline: .now() + 6, execute: item)
     }
 
