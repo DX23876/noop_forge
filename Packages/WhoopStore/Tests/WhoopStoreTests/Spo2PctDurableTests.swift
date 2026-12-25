@@ -320,8 +320,12 @@ final class Spo2PctDurableTests: XCTestCase {
 
     /// A conversion deferred for want of room happens on a later open while the trigger exists. The rebuild
     /// keeps the rows and the trigger keeps working on the rebuilt table.
+    ///
+    /// Apple's SQLite ships with `legacy_alter_table` on, the one built for Android and Linux with it off, where a
+    /// rename checks every trigger in the schema. Off here, so this Mac tests what Android runs.
     func testADeferredConversionKeepsTheTrigger() throws {
         let queue = try migrated()
+        try queue.inDatabase { try $0.execute(sql: "PRAGMA legacy_alter_table = OFF") }
         try queue.write { db in
             try db.execute(sql: "DROP TABLE spo2PctSample")
             try db.execute(sql: """
@@ -337,6 +341,7 @@ final class Spo2PctDurableTests: XCTestCase {
             try db.execute(sql: "INSERT INTO v18AuxSample (deviceId, ts, fields) VALUES ('dev1', 20, ?)",
                            arguments: [V18AuxCodec.pack(V18AuxSample(ts: 20, recordIndex: 20, auxByte82: 97))])
             XCTAssertEqual(try self.pcts(db), [95, 97])
+            XCTAssertEqual(try Int.fetchOne(db, sql: "PRAGMA legacy_alter_table"), 0, "the connection is left as it was")
         }
     }
 

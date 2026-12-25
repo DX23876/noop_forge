@@ -24,6 +24,9 @@ offered for the push. Analysis migration required: no.
 - Review of the whole change for 13.2, two passes. Fixed: dragging from Today's date scrolls the page again (iPhone); a
   coach's draft on Android starts only with the plan of the chosen day; a 5.0/MG out of reach counts as one on Android's alarm
   page too, so switching the alarm on there gives the consent it needs (`AppViewModel.strapIsFiveMg`).
+- Pushed to `origin/main` as f7bac4f05 (2026-12-25). Core Linux went red there: the later rebuild of `spo2PctSample` failed
+  where SQLite checks triggers on a rename (Android and Linux; Apple's build does not). Fixed on top, the test now runs in
+  the strict setting on the Mac too. The 13.2 release waits for this fix on `main` with every check green.
 - The theme branch `feature/aura-theme` is not part of 13.2.
 - Open from the same reports: why the link drops after about an hour and why the app feels slower. Neither can be told
   without a strap log; the reply asks for it.
