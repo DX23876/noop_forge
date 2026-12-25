@@ -60,12 +60,15 @@ object CoreWorkouts {
     /** An imported GPX, TCX or FIT file (`ActivityFileImporter`), which is not kept in a health store. */
     fun isActivityFile(source: String): Boolean = namespace(source) == ACTIVITY_FILE
 
-    /** True when the import is gone from the store and marked so it stays away. */
-    fun removeImported(source: String, startTs: Long): Boolean {
+    /**
+     * True when the import is gone from the store and marked so it stays away. A workout file takes its heart rate
+     * and its steps in the day with it, unless [keepReadings]: an edited copy that replaces it has none of its own.
+     */
+    fun removeImported(source: String, startTs: Long, keepReadings: Boolean = false): Boolean {
         val device = namespace(source) ?: return false
         if (!SwiftCore.available) return false
         val answer = SwiftCore.call("workout.removeImported",
-            JSONObject().put("deviceId", device).put("startTs", startTs).toString()) ?: return false
+            JSONObject().put("deviceId", device).put("startTs", startTs).put("keepReadings", keepReadings).toString()) ?: return false
         val done = runCatching { JSONObject(answer).optBoolean("ok") }.getOrDefault(false)
         if (done) CoreShadow.noteDataChanged()
         return done
