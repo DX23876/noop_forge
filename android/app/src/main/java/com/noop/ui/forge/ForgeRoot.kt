@@ -225,6 +225,16 @@ fun ForgeRoot(viewModel: AppViewModel) {
                 ForgeSettings(viewModel, onClose = { tappedPage = null }, initialPage = ForgeSettingsPage.Roadmap)
             }
         }
+        // The summary of a recording that was just saved, wherever it was ended (iOS `WorkoutCompletionView`).
+        val finished by viewModel.finishedWorkout.collectAsState()
+        finished?.let { start ->
+            ForgeOverlayPage(onDismiss = viewModel::finishedWorkoutShown) {
+                ForgeSceneBackdrop(ForgeBackdrop.Canvas) {
+                    ForgeTrainingSessionDetailPage(com.noop.core.CoreTrainingSession.startingAt(start),
+                                                   onClose = viewModel::finishedWorkoutShown)
+                }
+            }
+        }
         // "How was yesterday?" opens as a sheet from the inbox row, as on iOS.
         ForgeYesterdayCheckHost()
         // Food text shared from a chat app (ACTION_SEND): its preview over the app, as iOS's "Log Food from Text".

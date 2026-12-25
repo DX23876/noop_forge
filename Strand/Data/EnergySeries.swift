@@ -339,14 +339,6 @@ extension Repository {
         return result
     }
 
-    /// What the strap energy model charged for each session that recorded no energy of its own,
-    /// keyed by `WorkoutEnergyDisplay.key(_:)`. Sessions it cannot answer for are absent; the tile then
-    /// falls back to the heart-rate and activity-table estimates as before.
-    ///
-    /// Only days whose stored model row is the CURRENT generation are read: a superseded day still
-    /// holds buckets priced under the previous inclusion rules, which is the exact disagreement this
-    /// exists to remove. `maxDays` bounds the bucket reads for a long list — rows arrive newest first,
-    /// so it is the oldest sessions that keep their fallback.
     /// Records where a saved manual row's energy came from (`workoutEnergySource`).
     ///
     /// A figure the save left unchanged keeps the source it had, so editing a computed walk's notes does
@@ -444,47 +436,14 @@ extension Repository {
         return await EnergyCorrections.peakMETByDay(store: store, deviceId: deviceId, fromDay: fromDay, toDay: toDay)
     }
 
+    /// What the strap energy model charged for each session without energy of its own (`StrapSessionEnergy`).
     func strapSessionEnergy(for rows: [WorkoutRow], maxDays: Int = 120) async -> [String: Double] {
-        let candidates = rows.filter { row in
-            row.endTs > row.startTs && !(row.energyKcal.map { $0.isFinite && $0 > 0 } ?? false)
-        }
-        guard !candidates.isEmpty, let store = await storeHandle(),
-              let earliest = candidates.map(\.startTs).min(),
-              let latest = candidates.map({ $0.endTs - 1 }).max() else { return [:] }
-        func dayKey(_ ts: Int) -> String { Self.localDayKey(Date(timeIntervalSince1970: TimeInterval(ts))) }
-        let current = Set(((try? await store.whoopDailyEnergy(
-            deviceId: deviceId, from: dayKey(earliest), to: dayKey(latest))) ?? [])
-            .filter { $0.modelVersion == WhoopDailyEnergyEstimate.modelVersion }
-            .map(\.day))
-        guard !current.isEmpty else { return [:] }
+        guard rows.contains(where: { !($0.energyKcal.map { $0.isFinite && $0 > 0 } ?? false) }),
+              let store = await storeHandle() else { return [:] }
         let calibration = await energyCalibrationState(store: store)
-        let activeFactor = calibration.status == .active ? (calibration.factor ?? 1) : 1
-
-        var bucketsByDay: [String: [WorkoutEnergyEstimate.StrapBucket]] = [:]
-        var result: [String: Double] = [:]
-        for row in candidates {
-            let days = Array(Set([dayKey(row.startTs), dayKey(row.endTs - 1)])).sorted()
-            guard days.allSatisfy(current.contains) else { continue }
-            var buckets: [WorkoutEnergyEstimate.StrapBucket] = []
-            for day in days {
-                if bucketsByDay[day] == nil {
-                    guard bucketsByDay.count < maxDays else { break }
-                    let stored = (try? await store.whoopEnergyBuckets(deviceId: deviceId, day: day)) ?? []
-                    bucketsByDay[day] = stored.map {
-                        WorkoutEnergyEstimate.StrapBucket(
-                            start: $0.bucketStart, durationSeconds: $0.durationSeconds,
-                            basalKcal: $0.basalKcal, activeKcal: $0.activeKcal,
-                            context: EnergyContext(rawValue: $0.context))
-                    }
-                }
-                buckets += bucketsByDay[day] ?? []
-            }
-            if let kcal = WorkoutEnergyEstimate.strapWindowKcal(
-                buckets: buckets, startTs: row.startTs, endTs: row.endTs, activeFactor: activeFactor) {
-                result[WorkoutEnergyDisplay.key(row)] = kcal
-            }
-        }
-        return result
+        return await StrapSessionEnergy.kcal(for: rows, store: store, deviceId: deviceId,
+                                             activeFactor: calibration.status == .active ? (calibration.factor ?? 1) : 1,
+                                             maxDays: maxDays)
     }
 
     /// The median rate curve over the `windowDays` days BEFORE `day`, or nil when too few of them

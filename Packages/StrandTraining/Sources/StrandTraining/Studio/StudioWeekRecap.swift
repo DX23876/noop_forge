@@ -170,7 +170,7 @@ public enum PlanFeedback {
 
     private static func more(_ days: [(String, [StudioSession])], plan: StudioPlan, week: Int, today: String,
                              profile: AthleteProfile?) -> [(String, [StudioSession])] {
-        let previous = (max(0, week - 4)..<week).map { plan.week($0) }
+        let previous = PlanStart.weeksBefore(week, in: plan).map { plan.week($0) }
         let ahead = max(0, StudioDay.days(from: today, to: plan.weekStart(week)) ?? 0)
         let minutes = { (s: StudioSession) in StudioDuration.minutes(s, profile: profile) }
         // Room left in the week per family under the weekly cap.

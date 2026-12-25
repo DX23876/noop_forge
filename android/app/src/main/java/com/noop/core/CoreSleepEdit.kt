@@ -120,6 +120,7 @@ object CoreSleepEdit {
         val array = JSONArray()
         for (block in blocks) {
             array.put(JSONObject().put("startTs", block.startTs)
+                          .put("effectiveStartTs", block.effectiveStartTs).put("endTs", block.endTs)
                           .apply { block.deviceId?.let { put("deviceId", it) } })
         }
         return JSONObject().put("blocks", array)

@@ -217,14 +217,14 @@ final class DeepTimelineFacadeTests: XCTestCase {
         XCTAssertEqual(day.points.first?.value ?? 0, 55, accuracy: 0.001)
     }
 
-    // MARK: - SpO2: two-channel ratio vs single-channel reading
+    // MARK: - SpO2: a ring's reading, never a WHOOP 4.0's wear-sensor words
 
-    /// A WHOOP 4.0 v24 sample carries BOTH optical channels, so the plotted value stays the unitless
-    /// red/IR ratio proxy (#166 — there is no calibrated %). Unchanged behaviour; pinned so the
-    /// single-channel branch below can never silently alter it.
-    func testSpO2TwoChannelKeepsRatioProxy() {
-        XCTAssertEqual(Repository.spo2TimelineValue(red: 1000, ir: 500), 2.0)
-        XCTAssertEqual(Repository.spo2TimelineValue(red: 300, ir: 1200), 0.25)
+    /// A WHOOP 4.0 v24 row carries two words, and they are the averages of its capacitive wear sensor
+    /// (@68 / @70), not red and infrared light: neither is drawn as blood oxygen, and nor is their ratio.
+    func testSpO2LeavesOutTheWhoop4WearSensorWords() {
+        XCTAssertNil(Repository.spo2TimelineValue(red: 536, ir: 598))
+        XCTAssertNil(Repository.spo2TimelineValue(red: 1000, ir: 500))
+        XCTAssertNil(Repository.spo2TimelineValue(red: 97, ir: 1), "a plausible first word is still not a percentage")
     }
 
     /// An Oura ring reports ONE SpO2 channel: the value lands in `red` and `ir` stays 0 (an unread
@@ -246,12 +246,5 @@ final class DeepTimelineFacadeTests: XCTestCase {
         XCTAssertNil(Repository.spo2TimelineValue(red: 11_709_098, ir: 0))
         XCTAssertNil(Repository.spo2TimelineValue(red: -1016, ir: 0))
         XCTAssertNil(Repository.spo2TimelineValue(red: 0, ir: 0))
-    }
-
-    /// The gate is single-channel ONLY: a two-channel ratio has no comparable physiological range, so it
-    /// is never range-filtered. Pins that WHOOP output stays byte-identical even for extreme ratios.
-    func testSpO2RangeGateDoesNotApplyToTheTwoChannelRatio() {
-        XCTAssertEqual(Repository.spo2TimelineValue(red: 11_709_098, ir: 1), 11_709_098)
-        XCTAssertEqual(Repository.spo2TimelineValue(red: 1, ir: 1_000_000), 1e-6)
     }
 }

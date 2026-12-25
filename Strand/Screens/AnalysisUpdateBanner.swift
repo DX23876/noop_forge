@@ -132,6 +132,11 @@ struct AnalysisUpdateBanner: View {
                                 .font(StrandFont.caption)
                                 .foregroundStyle(StrandPalette.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
+                            if progress.stage == .scanning && progress.completedDays > 0 {
+                                Text(AnalysisProgressFormat.freshnessLine(progress, now: context.date))
+                                    .font(StrandFont.caption)
+                                    .foregroundStyle(StrandPalette.textSecondary)
+                            }
                             ProgressView(value: progress.fraction)
                                 .tint(StrandPalette.accent)
                         }

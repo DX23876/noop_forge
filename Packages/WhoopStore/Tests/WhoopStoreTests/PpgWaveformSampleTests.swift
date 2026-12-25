@@ -37,6 +37,19 @@ final class PpgWaveformSampleTests: XCTestCase {
         XCTAssertEqual(Set(cols), ["deviceId", "ts", "samples", "burstIndex", "baseCode"])
     }
 
+    /// Two WHOOP 4.0 v25 windows can start in one second (0.96 s apart). The key holds one: the first, whole, with its
+    /// own base, also when the strap sends both again. Keeping both needs a subsecond in the key.
+    func testTwoWindowsOfOneSecondKeepTheFirst() async throws {
+        let store = try await WhoopStore.inMemory()
+        let both = Streams(ppgWaveform: [
+            PpgWaveformSample(ts: 1_780_917_232, samples: realSamples, burstIndex: 7, baseCode: 209_219),
+            PpgWaveformSample(ts: 1_780_917_232, samples: realSamples.reversed(), burstIndex: 7, baseCode: 241_056),
+        ])
+        for _ in 0..<2 { _ = try await store.insert(both, deviceId: "my-whoop") }
+        let read = try await store.ppgWaveformSamples(deviceId: "my-whoop", from: 1_780_917_232, to: 1_780_917_232)
+        XCTAssertEqual(read, [both.ppgWaveform[0]])
+    }
+
     func testPpgWaveformInsertRoundTripAndDedup() async throws {
         let store = try await WhoopStore.inMemory()
         // #2019: with a baseCode, so the round trip proves the column is WRITTEN and READ. The read is a

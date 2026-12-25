@@ -233,7 +233,6 @@
       "Backfill: this sync banked nothing and the strap's newest stored record is about \\(…) day(s) old. If you have worn it since then, it has stopped saving history to its flash. NOOP already re-sends the clock on every connect, so charging alone may not be enough: charge to 100% and reconnect, then use Restart strap in Devices, and if that does not help forget and re-pair. If the official WHOOP app is also missing these days, the strap is the cause and not NOOP.",
       "Backfill: unmapped type \\(…) first frame \\(…)B: \\(…)",
       "Historical records use firmware layout v\\(…), which NOOP doesn't decode yet: those records carry no heart rate or motion, so any night made only of them can't be staged from the strap. A strap emitting a mix of layouts still stages the nights it can. Please report this (issue #1992).",
-      "Historical records use firmware layout v\\(…). NOOP decodes it, but these records carry no per-second heart rate and no motion (they hold raw sensor channels nothing scores yet), so any night made only of them can't be staged from the strap. A strap emitting a mix of layouts still stages the nights it can. Please report this (issue #1992).",
       "Historical records use firmware layout v\\(…): a flash-banked ECG reading. NOOP stores these records whole and reads nothing from them (issue #752) - no rhythm interpretation, no alerts. Nothing is missing and nothing needs reporting."
     ],
     "Packages/StrandCore/Sources/StrandCore/BackupArchive.swift": [

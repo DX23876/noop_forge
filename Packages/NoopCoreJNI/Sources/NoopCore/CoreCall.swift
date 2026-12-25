@@ -608,7 +608,8 @@ public enum CoreCall {
             }
         }
         if op == "workout.removeImported" {
-            return ok((try? await store.removeImportedWorkout(deviceId: string("deviceId"), startTs: int("startTs", 0))) ?? false)
+            return ok((try? await store.removeImportedWorkout(deviceId: string("deviceId"), startTs: int("startTs", 0),
+                                                                keepingReadings: args["keepReadings"] as? Bool ?? false)) ?? false)
         }
         if op.hasPrefix("ecg.") { return await CoreEcg.run(op, args: args, store: store) }
         // The year letter and heart-rate recovery over time (wave 2, the long view).

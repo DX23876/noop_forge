@@ -1,5 +1,5 @@
 # Persona duathlonLittleTime
-engine 4
+engine 5
 A sprint duathlon in ten weeks on three days.
 
 ## primaryFirst: 144 min a week, 10 weeks

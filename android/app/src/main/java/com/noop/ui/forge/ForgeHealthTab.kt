@@ -112,9 +112,7 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
     val spo2Toggle = remember(settingsOpen) { NoopPrefs.spo2CandidateDisplay(context) }
     val vitals = remember(days, spo2CandidateByDay, hrvOverCountByDay, tempUnit, spo2Toggle) {
         latestVitals(days, tempUnit, spo2CandidateByDay, spo2Toggle, hrvOverCountByDay = hrvOverCountByDay)
-            // The raw optical reading is an experimental instrument; an empty one is noise on this tab.
-            .filter { !(it.key == "spo2raw" && it.value == null) }
-            .sortedBy { listOf("hrv", "rhr", "spo2", "resp", "skin", "spo2raw").indexOf(it.key).let { i -> if (i < 0) 99 else i } }
+            .sortedBy { listOf("hrv", "rhr", "spo2", "resp", "skin").indexOf(it.key).let { i -> if (i < 0) 99 else i } }
     }
     val more = rememberMoreNavigator()
     var trendsOpen by remember { mutableStateOf(false) }
@@ -135,7 +133,7 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
         in VITAL_PAGES -> vitalKey = VITAL_PAGES.getValue(key)
         else -> {
             com.noop.ui.ExploreLaunch.pendingKey = when (key) {
-                "spo2raw" -> "spo2"; "skin" -> "skin_temp"; else -> key
+                "skin" -> "skin_temp"; else -> key
             }
             open(MoreDest.Explore)
         }
@@ -496,7 +494,7 @@ private fun VitalTile(v: Vital, modifier: Modifier) {
  */
 @Composable
 private fun VitalBadge(v: Vital) {
-    if (v.banding.band == VitalBands.Band.NO_DATA || v.key == "spo2raw") return
+    if (v.banding.band == VitalBands.Band.NO_DATA) return
     val colors = Forge.colors
     val personal = v.banding.basis == VitalBands.Basis.PERSONAL
     val inRange = v.banding.band == VitalBands.Band.IN_RANGE
@@ -516,7 +514,7 @@ internal object VitalTilePrefs {
     private const val COLUMNS = "forge.health.vitalColumns"
     const val MAX = 9
     /** Every tile the grid can show, as iOS's `ForgeVitalTile`: the nightly vitals, then the measures beside them. */
-    val vitalKeys = listOf("hrv", "rhr", "spo2", "resp", "skin", "spo2raw")
+    val vitalKeys = listOf("hrv", "rhr", "spo2", "resp", "skin")
     val measureKeys = listOf("ageless", "vo2max", "weight", "stress", "steps")
     /** Null until the wearer edits the tiles. */
     fun chosen(context: android.content.Context): List<String>? =
@@ -683,4 +681,4 @@ internal fun HealthLinkRow(icon: androidx.compose.ui.graphics.vector.ImageVector
 
 /** Vital tiles whose measure has a page of its own, by tile key, to the page's key. */
 private val VITAL_PAGES = mapOf("rhr" to "rhr", "hrv" to "hrv", "resp" to "resp", "skin" to "skin",
-                                "spo2" to "spo2", "spo2raw" to "spo2", "steps" to "steps_est")
+                                "spo2" to "spo2", "steps" to "steps_est")

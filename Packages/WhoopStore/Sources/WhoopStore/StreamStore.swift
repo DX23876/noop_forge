@@ -901,14 +901,35 @@ extension WhoopStore {
         try syncRead { db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM v18AuxSample") ?? 0 }
     }
 
+    /// The in-band `@82` SpO2 percentages (v133) in `[from, to]` for one device, ascending by ts. Unlike
+    /// `v18AuxSamples` this reaches back over the whole recorded history, since `spo2PctSample` is never pruned.
+    /// Rows exist from the first offload after v133 on, plus whatever aux rows v133 found to backfill from.
+    /// Values are raw in-band bytes: run grouping and ramp trimming are the caller's choice. Nothing reads this
+    /// for a score yet.
+    public func spo2PctSamples(deviceId: String, from: Int, to: Int, limit: Int = 200_000) async throws
+        -> [Spo2PctSample] {
+        try syncRead { db in
+            try Row.fetchAll(db, sql: """
+                SELECT ts, pct FROM spo2PctSample
+                WHERE deviceId = ? AND ts >= ? AND ts <= ?
+                ORDER BY ts LIMIT ?
+                """, arguments: [deviceId, from, to, limit])
+                .map { Spo2PctSample(ts: $0["ts"], pct: $0["pct"]) }
+        }
+    }
+
+    public func spo2PctCountForTest() async throws -> Int {
+        try syncRead { db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM spo2PctSample") ?? 0 }
+    }
+
     public func ppgHrCountForTest() async throws -> Int {
         try syncRead { db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM ppgHrSample") ?? 0 }
     }
 
     /// The RAW v26 optical PPG waveform (#156 follow-up), one record per second, in `[from, to]` for one
     /// device, ascending by ts. `samples` are the raw i16 ADC counts the strap sent, unpacked from the
-    /// compact on-disk BLOB (`packPpgSamples`/`unpackPpgSamples`). Empty when the strap never emitted
-    /// v26 (the WHOOP 4.0 / v18-only common case) or the window has no v26-heavy stretch.
+    /// compact on-disk BLOB (`packPpgSamples`/`unpackPpgSamples`). A WHOOP 4.0's v25 windows are stored here
+    /// too. Empty when the strap never emitted either or the window has no such stretch.
     public func ppgWaveformSamples(deviceId: String, from: Int, to: Int, limit: Int = 200_000) async throws
         -> [PpgWaveformSample] {
         try syncRead { db in

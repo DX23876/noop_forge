@@ -57,7 +57,7 @@ enum JournalReminder {
         let center = UNUserNotificationCenter.current()
         guard on else {
             UserDefaults.standard.set(false, forKey: K.enabled)
-            center.removePendingNotificationRequests(withIdentifiers: identifiers)
+            NotificationQueue.removePending(identifiers)
             return .off
         }
         var status = await center.notificationSettings().authorizationStatus
@@ -74,8 +74,7 @@ enum JournalReminder {
     /// Re-arms the window. Safe on launch and after any change.
     static func refresh() {
         guard isEnabled else { return }
-        let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: identifiers)
+        NotificationQueue.removePending(identifiers)
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Journal")
         content.categoryIdentifier = category
@@ -94,7 +93,7 @@ enum JournalReminder {
             content.body = day == Repository.localDayKey(time)
                 ? String(localized: "How was today? Tap a face or open the journal.")
                 : String(localized: "How was yesterday? Tap a face or open the journal.")
-            center.add(UNNotificationRequest(
+            NotificationQueue.add(UNNotificationRequest(
                 identifier: "\(requestPrefix)-\(i)", content: content,
                 trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)))
         }

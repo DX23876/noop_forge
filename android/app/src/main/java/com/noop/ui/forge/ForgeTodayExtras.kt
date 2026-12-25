@@ -77,7 +77,7 @@ internal fun rememberWorkoutOpener(viewModel: AppViewModel): (com.noop.data.Work
     var detail by remember { mutableStateOf<com.noop.data.WorkoutRow?>(null) }
     var editing by remember { mutableStateOf<Pair<com.noop.data.WorkoutRow, Boolean>?>(null) }
     detail?.let { row ->
-        com.noop.ui.WorkoutDetailSheet(vm = viewModel, row = row, onDismiss = { detail = null }, actions = {
+        ForgeWorkoutDetail(vm = viewModel, row = row, onDismiss = { detail = null }, actions = {
             ForgeWorkoutActions(viewModel, row, onEdit = { r, copy -> detail = null; editing = r to copy },
                                 onRemoved = { detail = null })
         })

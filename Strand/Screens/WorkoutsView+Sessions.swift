@@ -160,9 +160,9 @@ extension WorkoutsView {
         selectionMode = false; selected.removeAll(); mergeSportPrompt = nil
         Task {
             await repo.mergeWorkouts(chosen, into: merged)
-            // `allowDayReuse: false` — see the note on the manual-save path above: a workout mutation is
-            // invisible to the per-day fingerprint, so the affected day must be re-derived explicitly.
-            await intelligence.analyzeRecent(allowDayReuse: false)
+            // `editedWorkouts` — see the note on the manual-save path above: a workout mutation is
+            // invisible to the per-day fingerprint, so the affected days must be re-derived explicitly.
+            await intelligence.analyzeRecent(editedWorkouts: chosen + [merged])
             await reload()
         }
     }

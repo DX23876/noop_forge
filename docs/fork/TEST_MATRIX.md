@@ -82,7 +82,6 @@ Read from `android/app/build.gradle.kts` (every list passed to `excludeTestsMatc
 | `forkRetiredParityTests` | `com.noop.ui.CoachStaleTranscriptSurfaceTest.ios retires the stale transcript between the restore and the brief` | ok |
 | `forkRetiredParityTests` | `com.noop.ui.CoachStaleTranscriptSurfaceTest.the ios scheduled brief dates the transcript it creates` | ok |
 | `forkRetiredParityTests` | `com.noop.ui.StressPersonalBaselineSurfaceTest.Apple detail and both Today implementations share the selected lens` | ok |
-| `forkRetiredParityTests` | `com.noop.ui.Spo2MissingCaptionTest.captionsMatchTheSwiftCatalogueWordForWord` | ok |
 | `forkRetiredParityTests` | `com.noop.ble.OuraInterruptedDrainCursorTest.swift commits an interrupted drain cursor at both teardowns` | ok |
 | `forkRetiredParityTests` | `com.noop.ble.OuraInterruptedDrainCursorTest.swift commits after the hypnogram flush, never before it` | ok |
 | `forkRetiredParityTests` | `com.noop.ble.OuraInterruptedDrainCursorTest.swift commits before the driver is torn down` | ok |

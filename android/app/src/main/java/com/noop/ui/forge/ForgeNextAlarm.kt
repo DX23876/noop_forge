@@ -17,8 +17,6 @@ import com.noop.ui.AppViewModel
 import com.noop.ui.watchActive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.ZoneId
@@ -51,9 +49,7 @@ internal fun rememberAlarmStatement(viewModel: AppViewModel): AlarmStatement? {
     val strapOverrides by viewModel.smartAlarmDayOverrides.collectAsState()
     val follows by viewModel.smartAlarmFollowsPhone.collectAsState()
     val followed by viewModel.followedPhoneAlarmEpochSec.collectAsState()
-    // Only the strap's family is read, so the once-a-second live state does not redraw the page.
-    val whoop5 by remember(viewModel) { viewModel.live.map { it.whoop5Detected }.distinctUntilChanged() }
-        .collectAsState(initial = viewModel.live.value.whoop5Detected)
+    val whoop5 by viewModel.strapIsFiveMg.collectAsState()
 
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(60_000); now = System.currentTimeMillis() } }

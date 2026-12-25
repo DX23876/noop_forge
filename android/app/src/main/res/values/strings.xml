@@ -9370,4 +9370,6 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="diet_end_back">End and use my earlier goals</string>
     <string name="diet_keep_failed">The plan\'s goal could not be kept</string>
     <string name="diet_keep_failed_note">Your plan is still running. Try again in a moment.</string>
+    <string name="forge_rest_context">Your score also reflects sleep efficiency, regularity, and time in deep and REM sleep.</string>
+    <string name="forge_log_generic_kind">Workout</string>
 </resources>

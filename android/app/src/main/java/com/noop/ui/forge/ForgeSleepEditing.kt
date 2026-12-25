@@ -102,6 +102,9 @@ internal class SleepChangeHost {
     var undo by mutableStateOf<SleepUndoOffer?>(null)
     var problem by mutableStateOf<String?>(null)
 
+    /** The window just saved, until the page is drawn with it (iOS `SleepNightEditor.saved`). */
+    var saved by mutableStateOf<Pair<Long, Long>?>(null)
+
     /** Take what one change left behind: the sentence, if any, and the offer, if any. */
     fun accept(change: SleepChange) {
         problem = change.message

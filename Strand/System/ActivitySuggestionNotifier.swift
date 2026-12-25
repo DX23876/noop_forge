@@ -125,9 +125,8 @@ enum ActivitySuggestionNotifier {
         var state = load()
         state.notified.removeValue(forKey: id)
         save(state)
-        let center = UNUserNotificationCenter.current()
-        center.removeDeliveredNotifications(withIdentifiers: [identifier(id)])
-        center.removePendingNotificationRequests(withIdentifiers: [identifier(id)])
+        NotificationQueue.removeDelivered([identifier(id)])
+        NotificationQueue.removePending([identifier(id)])
     }
 
     static func identifier(_ id: String) -> String { categoryPrefix + "suggestion." + id }
@@ -171,7 +170,7 @@ enum ActivitySuggestionNotifier {
         content.userInfo = [idKey: s.id, TrainingNotificationGate.userInfoKey: s.id]
         content.threadIdentifier = "noop.activity"
         VoiceGate.dress(content, .activitySuggestion, id: entryId(s.id))
-        UNUserNotificationCenter.current().add(
+        NotificationQueue.add(
             UNNotificationRequest(identifier: identifier(s.id), content: content, trigger: trigger))
     }
 

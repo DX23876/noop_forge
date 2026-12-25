@@ -116,10 +116,12 @@ private fun DayOffer(day: CoreStrengthRound.Day, state: StrengthRoundState) {
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).background(accent.copy(alpha = 0.12f), RoundedCornerShape(14.dp))
                     .clickable(role = Role.Button) { state.act { CoreStrengthRound.takeDay(day, way) } }
                     .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(way.title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = accent)
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                // Both words share the row, as iOS's stack does: neither is squeezed into a narrow column by the other.
+                Text(way.title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = accent,
+                     modifier = Modifier.weight(1.2f, fill = false))
                 Text(way.detail, style = Forge.type.caption, color = Forge.colors.textSecondary, textAlign = TextAlign.End,
-                     modifier = Modifier.weight(1f))
+                     modifier = Modifier.weight(1f, fill = false).padding(start = 12.dp))
             }
         }
         StrengthButton(StudioText.t("Keep my plan"), Modifier.fillMaxWidth(), tinted = false) {

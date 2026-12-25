@@ -62,7 +62,9 @@ struct ForgeSleepHead: View {
     /// "Asleep last night" or "Asleep, Thu to Fri": the night the figures belong to.
     let overline: String
     let rest: Double?
+    @EnvironmentObject private var repo: Repository
     let gap: SleepNeedGap?
+    @Environment(\.dynamicTypeSize) private var typeSize
     let typicalAsleepMin: Double?
     /// How many nights that usual stands on (`NightSummaryFacts.typicalAsleepNights`).
     var typicalNights: Int = 0
@@ -76,12 +78,20 @@ struct ForgeSleepHead: View {
             if showsStatus {
                 SleepFreshnessNote(latestWakeTs: latestWakeTs) { words in statusLine(words) }
             }
-            HStack(alignment: .center, spacing: 16) {
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: NoopMetrics.gap))
+                : AnyLayout(HStackLayout(alignment: .center, spacing: NoopMetrics.cardPadding))
+            layout {
                 NavigationLink(value: TabRoute.metric("sleep_total_min")) { durationBlock }
                     .buttonStyle(LiquidPressStyle())
-                Spacer(minLength: 8)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: NoopMetrics.space2) }
                 NavigationLink(value: restRoute) { ForgeHeadRestRing(rest: rest) }
                     .buttonStyle(LiquidPressStyle())
+            }
+            if rest != nil, case .short = gap, !repo.activeDeviceIsOura, !repo.activeDeviceIsAppleWatch {
+                Text("Your score also reflects sleep efficiency, regularity, and time in deep and REM sleep.")
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -130,6 +140,12 @@ struct ForgeSleepHead: View {
                         .lineLimit(1).minimumScaleFactor(0.6)
                         .contentTransition(.numericText())
                     Text("h").font(.system(.title3, weight: .medium)).foregroundStyle(ForgeColor.secondary)
+                }
+                let needMinutes = ForgeNightNeed.needMin(night, repo: repo)
+                if needMinutes.isFinite, needMinutes > 0 {
+                    Text("\(ForgeNightNeed.durationWords(Int(needMinutes.rounded()))) needed")
+                        .font(ForgeFont.body.weight(.medium)).foregroundStyle(ForgeColor.text)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if let gap {
                     // A chip under the duration: the night's verdict against its need, read before anything else.

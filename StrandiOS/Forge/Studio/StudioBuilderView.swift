@@ -25,6 +25,8 @@ struct StudioBuilderView: View {
     var fromAgeLess = false
     /// "Plan a race": the goal card opens with a race and its details.
     var fromRace = false
+    /// The first four weeks are through: the quick path opens on what they were.
+    var after: StudioPlan? = nil
     @EnvironmentObject private var repo: Repository
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -59,10 +61,10 @@ struct StudioBuilderView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                ProgressView(value: Double(card.rawValue + 1), total: Double(StudioBuilderCard.allCases.count))
+                ProgressView(value: Double(b.progress.step), total: Double(b.progress.of))
                     .tint(ForgeColor.trainingAccent)
                     .padding(.horizontal, 16).padding(.top, 4)
-                    .accessibilityLabel(Text(String(localized: "Step \(card.rawValue + 1) of \(StudioBuilderCard.allCases.count)")))
+                    .accessibilityLabel(Text(String(localized: "Step \(b.progress.step) of \(b.progress.of)")))
                 // What the answers so far add up to, in view on every card before the plan itself (G38).
                 if let p = StudioBuilderPreview.make(b, today: studio.today, raceTimes: studio.raceTimes) {
                     RacePreviewStrip(title: p.title, value: p.value, detail: p.detail).padding(.top, 8)
@@ -83,6 +85,10 @@ struct StudioBuilderView: View {
                 .id(card)
                 .transition(reduceMotion ? .opacity : .asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
                                                                   removal: .opacity))
+                if let hint = b.nextHint {
+                    Text(hint).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        .frame(maxWidth: .infinity).padding(.horizontal, 16).padding(.top, 10)
+                }
                 footer
             }
             .background(ForgeColor.canvas.ignoresSafeArea())
@@ -154,7 +160,8 @@ struct StudioBuilderView: View {
                 b.fromRace = fromRace
                 b.weekStart = .stored()
                 b.open(experience: studio.profile.experience,
-                       motivationTags: Set(CoachGoalStore.shared.goals.flatMap(\.motivationTags)), today: studio.today)
+                       motivationTags: Set(CoachGoalStore.shared.goals.flatMap(\.motivationTags)), today: studio.today,
+                       priorities: OnboardingPriorities.load(), after: after)
             }
             .task {
                 b.hasEatingPlan = DietPlan.decode(UserDefaults.standard.string(forKey: DietPlan.storageKey)) != nil
@@ -171,12 +178,17 @@ struct StudioBuilderView: View {
     @ViewBuilder private var content: some View {
         switch card {
         case .goals:
+            // Time and place stand before the picture tiles: below them they were out of sight, with Next in view.
+            if isQuick {
+                quickTime
+                Text(String(localized: "What do you train for?")).font(ForgeFont.section).foregroundStyle(ForgeColor.text)
+                    .accessibilityAddTraits(.isHeader)
+            }
             Text(String(localized: "Pick what matters, then drag to put the most important first. The first goal leads; the others are kept going."))
                 .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-            StudioGoalStackView(stack: $b.goals, onDetails: { editing = $0 })
+            StudioGoalStackView(stack: $b.goals, onDetails: { editing = $0 }, quick: isQuick)
             strengthOffer
             balanceOffer
-            if isQuick { quickTime }
         case .why:
             StudioMotiveCard(motives: $b.motives, ownWhy: $b.ownWhy)
         case .week:
@@ -457,10 +469,10 @@ struct StudioBuilderView: View {
                 HStack(alignment: .top, spacing: 12) {
                     ForgeSymbolTile(symbol: "dumbbell.fill", tint: StudioKind.tint(.strength).color, size: 28)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(String(localized: "Two short strength sessions as well?"))
+                        Text(String(localized: "Add short strength sessions?"))
                             .font(.system(.callout, weight: .semibold))
                             .foregroundStyle(ForgeColor.text)
-                        Text(String(localized: "Twice a week keeps muscles and bones strong and helps your endurance too. Without it, the plan stays endurance only."))
+                        Text(String(localized: "Strength work keeps muscles and bones strong and helps your endurance too. Without it, the plan stays endurance only."))
                             .font(ForgeFont.caption)
                             .foregroundStyle(ForgeColor.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -658,7 +670,6 @@ struct StudioBuilderView: View {
     @ViewBuilder private var reviewCard: some View {
         if let checked {
             let plan = checked.plan
-            let start = plan.weekStart(0)
             // The reveal: the plan as it will stand on its own page, its photo, name and figures first.
             StudioPlanHero(plan: plan, currentWeek: nil, height: 300, topInset: 72, showsWeekTime: true)
                 .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
@@ -678,12 +689,12 @@ struct StudioBuilderView: View {
                 }
                 .buttonStyle(.plain)
             }
+            if b.offersToday, let later = b.reviews[.week]?.plan {
+                StudioBeginPicker(begins: $b.begins, later: later, plan: plan)
+            }
             Text(String(localized: "Your first week")).font(ForgeFont.section).foregroundStyle(ForgeColor.text)
                 .accessibilityAddTraits(.isHeader)
-            StudioWeekBoard(days: (0..<7).map { offset in
-                                let day = StudioDay.add(start, offset)
-                                return (day, plan.datedWeek(0).filter { $0.day == day }.map(\.session))
-                            },
+            StudioWeekBoard(days: StudioBeginLogic.days(plan, today: studio.today),
                             canMove: { _, _ in false },
                             onOpen: { reviewing = ReviewedSession(session: $0) },
                             exerciseName: studio.exerciseName,
@@ -797,7 +808,7 @@ struct StudioBuilderView: View {
     }
 
     private func review() {
-        b.review(studio.candidates) { studio.validated($0, limits: limits) }
+        b.review(studio.candidates, today: studio.today, catalogue: studio.exercises) { studio.validated($0, limits: limits) }
     }
 
     private func finish(activate: Bool) async {

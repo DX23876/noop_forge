@@ -33,6 +33,7 @@
     {"term": "Garmin", "kind": "brand", "all": "keep"},
     {"term": "Garmin Connect", "kind": "brand", "all": "keep"},
     {"term": "Strava", "kind": "brand", "all": "keep"},
+    {"term": "Hevy", "kind": "brand", "all": "keep"},
     {"term": "Polar", "kind": "brand", "all": "keep"},
     {"term": "Mi Band", "kind": "brand", "all": "keep"},
     {"term": "Xiaomi", "kind": "brand", "all": "keep"},

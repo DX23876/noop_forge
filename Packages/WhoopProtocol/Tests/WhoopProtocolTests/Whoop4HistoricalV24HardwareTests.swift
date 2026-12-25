@@ -71,7 +71,7 @@ final class Whoop4HistoricalV24HardwareTests: XCTestCase {
         let p = parseFrame(b).parsed
         XCTAssertEqual(p["skin_temp_raw"]?.intValue, 297)
         XCTAssertEqual(skinTempCelsius(raw: 297, family: .whoop4), 29.7, accuracy: 1e-9)
-        XCTAssertEqual(parseFrame(b, collectFields: true).fields.first { $0.name == "unknown_72" }?.value?.intValue, 861)
+        XCTAssertEqual(parseFrame(b, collectFields: true).fields.first { $0.name == "cap_counts_1" }?.value?.intValue, 861)
         let wholeDegreeTenths = Int(b[19]) | Int(b[20]) << 8
         XCTAssertEqual(wholeDegreeTenths, 280)
         XCTAssertEqual(wholeDegreeTenths % 10, 0)

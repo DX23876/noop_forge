@@ -52,7 +52,7 @@ enum FertileReminder {
     static func setEnabled(_ on: Bool, windowStart: Date? = storedWindowStart, completion: (@MainActor (Outcome) -> Void)? = nil) {
         guard on else {
             UserDefaults.standard.set(false, forKey: K.enabled)
-            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [eveId, startId])
+            NotificationQueue.removePending([eveId, startId])
             completion?(.off)
             return
         }
@@ -96,8 +96,7 @@ enum FertileReminder {
         } else {
             UserDefaults.standard.removeObject(forKey: K.windowStart)
         }
-        let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: [eveId, startId])
+        NotificationQueue.removePending([eveId, startId])
         guard enabled, let windowStart else { return }
         let cal = Calendar.current
         let day = cal.startOfDay(for: windowStart)
@@ -124,8 +123,8 @@ enum FertileReminder {
             VoiceGate.dress(content, .cycle, id: "\(NotificationVoice.cycle.rawValue).\(id).\(Repository.localDayKey(date))",
                             planned: true)
             let components = cal.dateComponents([.year, .month, .day, .hour, .minute], from: date)
-            center.add(UNNotificationRequest(identifier: id, content: content,
-                                             trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false)))
+            NotificationQueue.add(UNNotificationRequest(identifier: id, content: content,
+                                                        trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false)))
         }
     }
 }

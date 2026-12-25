@@ -276,6 +276,9 @@ public struct DeviceRegistryStore: Sendable {
         "v18AuxSample",
         // v114 (#85): the WHOOP 4.0 v24 per-second fields, deviceId-keyed like every stream above.
         "whoop4AuxSample",
+        // v133: the in-band `@82` SpO2 percentages. Never pruned, so they outlive the aux rows they come from;
+        // a delete that left them would leave years of blood-oxygen readings behind.
+        "spo2PctSample",
         // v38-day-scan-fingerprint: the analyze scan's per-day skip records. These MUST go with the data
         // they describe — a fingerprint that outlives its raw rows says "this day is unchanged" about a
         // day whose inputs were just deleted, and the next pass would skip re-deriving it. Deleting them

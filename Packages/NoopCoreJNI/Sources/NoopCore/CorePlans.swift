@@ -63,6 +63,8 @@ public enum CorePlans {
         /// True for the programme that holds a Studio plan's strength routines (`StudioPlanSync.isCarrier`): the
         /// Studio card shows those, so the strength card leaves this one out.
         public var isStudioCarrier: Bool = false
+        /// True for the unnamed plan every store starts with while it holds nothing (`isUntouchedHolder`): no plan.
+        public var isUntouchedHolder: Bool = false
         public var lighterWeekDetail: String? = nil
     }
 
@@ -569,6 +571,7 @@ public enum CorePlans {
             plan.lighterWeekDetail = String(localized: "A lighter week: this week's sessions are prescribed at \(Int((lighter * 100).rounded())) % of their load.")
         }
         plan.isStudioCarrier = StudioPlanSync.isCarrier(program)
+        plan.isUntouchedHolder = program.isUntouchedHolder(among: routines)
         return plan
     }
 

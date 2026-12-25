@@ -75,6 +75,8 @@ struct ForgeTrainingView: View {
         var key: Int?
         var weeks: [(start: Date, rows: [WorkoutRow])] = []
     }
+    /// Yesterday's workout and how the night after it went, from this morning on (`SessionEcho`).
+    @State private var morning: SessionEchoMorning?
     /// False until the first read: "nothing recorded" and "0 workouts" only once that is known, not while loading.
     @State private var recentLoaded = (ForgeLastValues.value(ForgeLastValues.dayKey("training.recent")) as [WorkoutRow]?) != nil
 
@@ -118,6 +120,7 @@ struct ForgeTrainingView: View {
                         case .workouts:
                             // Start (with the plans and their library), the body's state, the week.
                             startHero
+                            if let morning { morningRow(morning) }
                             // The wearer's order and choice of sections (#96), arranged by holding one (package 9); the
                             // start button stays on top.
                             if layoutStore.arranging {
@@ -341,6 +344,30 @@ struct ForgeTrainingView: View {
             }
             .buttonStyle(.plain)
         }
+    }
+
+    /// One row the morning after a workout; the workout's own page has the whole card.
+    private func morningRow(_ morning: SessionEchoMorning) -> some View {
+        NavigationLink(value: ForgeRoute.workout(startTs: morning.startTs, sport: morning.sport)) {
+            HStack(spacing: 12) {
+                Image(systemName: "moon.stars").font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(ForgeColor.trainingData).frame(width: 28, height: 28).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(verbatim: morning.title).font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text(verbatim: morning.line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                }
+                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
+                    .foregroundStyle(ForgeColor.secondary).accessibilityHidden(true)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .forgeCard(radius: ForgeRadius.card, padding: 0)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
     }
 
     /// The prototype's quick-start chip: a light glass capsule with a dark icon and title.
@@ -633,6 +660,8 @@ struct ForgeTrainingView: View {
             recent = rows
             recentLoaded = true
             ForgeLastValues.keep(rows, ForgeLastValues.dayKey("training.recent"))
+            let days = repo.days
+            morning = await Task.detached(priority: .utility) { SessionEchoMorning(workouts: rows, days: days) }.value
         }
         let strength = await strengthRead
         if !Task.isCancelled {

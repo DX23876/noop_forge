@@ -298,4 +298,26 @@ final class LivelyMomentsTests: XCTestCase {
         // A night without a measured sleep does not count.
         XCTAssertEqual(LivelyMoments.feltSleep(answers: ["2026-12-01": 1], asleepByWakeDay: [:]).poorNights, 0)
     }
+
+    // The greeting and the Sleep page name one duration for one night, even when the wake day's row holds another.
+    func testTheMorningCountsTheNightsOwnBlocksNotTheDaysRow() async throws {
+        let bed = Int(at(11, 23).timeIntervalSince1970), wake = Int(at(12, 7).timeIntervalSince1970)
+        func minutes(stages: String?) async throws -> Int? {
+            let store = try await WhoopStore.inMemory()
+            try await store.upsertDevice(id: "strap", mac: nil, name: nil)
+            _ = try await store.upsertDailyMetrics([
+                DailyMetric(day: "2026-12-12", totalSleepMin: 435, efficiency: nil, deepMin: nil, remMin: nil, lightMin: nil,
+                            disturbances: nil, restingHr: nil, avgHrv: nil, recovery: nil, strain: nil,
+                            exerciseCount: nil)], deviceId: "strap")
+            try await store.upsertSleepSessions([
+                CachedSleepSession(startTs: bed, endTs: wake, efficiency: nil, restingHr: nil, avgHrv: nil,
+                                   stagesJSON: stages)], deviceId: "strap")
+            let reader = StoreReader(store: store, activeDeviceId: "strap", registeredWhoopIds: ["strap"])
+            return await LivelyMoments.read(reader: reader, now: at(12, 9), calendar: calendar).morning?.asleepMinutes
+        }
+        let shown = try await minutes(stages: #"[{"stage":"light","start":\#(bed),"end":\#(bed + 465 * 60)}]"#)
+        XCTAssertEqual(shown, 465)
+        let rowOnly = try await minutes(stages: nil)
+        XCTAssertEqual(rowOnly, 435, "without stages the row is all there is")
+    }
 }

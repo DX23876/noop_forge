@@ -60,11 +60,46 @@ final class PlanSolverSeasonTests: XCTestCase {
         }
     }
 
-    func testOtherModelsHoldOneStrengthDose() {
+    func testTheUndulatingHeavyDayFollowsTheBlock() {
+        XCTAssertEqual(dose([.strength], .undulating, .accumulation, day: 0),
+                       Dose(emphasis: .strength, rirMain: 2, rirAccessory: 2, setsDelta: 0, repsDelta: 2))
+        XCTAssertEqual(dose([.strength], .undulating, .realization, day: 0),
+                       Dose(emphasis: .strength, rirMain: 1, rirAccessory: 2, setsDelta: 0))
+    }
+
+    /// The weeks a beginner sees as "More reps" have more repetitions than the ones called "Heavier" and "Heaviest",
+    /// with the same lifts and rests.
+    func testTheMoreRepsWeeksOfABeginnerHoldMoreReps() {
+        let r = PlanSolverTests.request([StudioGoal(id: "s", kind: .strength)],
+                                        availability: PlanSolverTests.days([.monday, .wednesday, .friday], minutes: 45),
+                                        experience: .beginner)
+        guard let plan = PlanSolver.solve(r, catalog: PlanSolverTests.library).first?.plan else { return XCTFail("no plan") }
+        func lead(_ kind: StudioPhase.Kind) -> (id: String, low: Int?, high: Int?, rest: Int?)? {
+            var start = 0
+            for phase in plan.phases {
+                defer { start += phase.weeks }
+                guard phase.kind == kind else { continue }
+                for case .strength(let s) in plan.week(start).map(\.content) {
+                    guard let e = s.exercises.first, let set = e.sets.first(where: { $0.kind == .working }) else { continue }
+                    return (e.exerciseId, set.repsMin, set.repsMax, e.restSeconds)
+                }
+            }
+            return nil
+        }
+        let more = lead(.accumulation), heavier = lead(.intensification)
+        XCTAssertEqual([more?.low, more?.high], [6, 8])
+        XCTAssertEqual([heavier?.low, heavier?.high], [4, 6])
+        XCTAssertEqual(more?.id, heavier?.id)
+        XCTAssertEqual(more?.rest, heavier?.rest)
+    }
+
+    func testOtherModelsHoldTheStrengthDoseAfterTheGroundwork() {
         let strength = Dose(emphasis: .strength, rirMain: 2, rirAccessory: 2, setsDelta: 0)
+        let ground = Dose(emphasis: .strength, rirMain: 3, rirAccessory: 3, setsDelta: 0, repsDelta: 2)
         for model in [StudioPeriodization.linear, .polarized, .pyramidal, .automatic] {
             for phase in StudioPhase.Kind.allCases {
-                XCTAssertEqual(dose([.strength], model, phase, day: 2), strength, "\(model) \(phase)")
+                XCTAssertEqual(dose([.strength], model, phase, day: 2),
+                               phase == .base || phase == .accumulation ? ground : strength, "\(model) \(phase)")
             }
         }
     }

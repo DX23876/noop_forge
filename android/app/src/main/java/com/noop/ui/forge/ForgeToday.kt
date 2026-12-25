@@ -19,8 +19,6 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.systemBars
@@ -33,6 +31,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -45,7 +44,9 @@ import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.Bedtime
@@ -486,9 +487,6 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
         verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap),
     ) {
         val style = remember(layoutRevision) { DashboardStylePrefs.style(context) }
-        var timelineRequest by remember { mutableStateOf(0) }
-        val timelineAnchor = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
-        val scope = androidx.compose.runtime.rememberCoroutineScope()
         if (ForgeDesign.preview) {
             // The new design's Today, as iOS's `ForgeTodayView`: the header, the rings, a detected activity and the
             // morning's suggestion, the widgets, then the day as a time rail. One Today, whatever the dashboard style.
@@ -497,7 +495,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                             viewModel = viewModel,
                             onBattery = { openMore?.invoke() ?: selectTab(ForgeTab.More) },
                             unreadUpdates = unreadUpdates, onUpdates = { updatesOpen = true },
-                            onDate = if (shown == today) ({ timelineRequest += 1; scope.launch { timelineAnchor.bringIntoView() } }) else null)
+                            onDate = { dayPicker = true }, onPrevious = { date -= 1 },
+                            onNext = if (shown < today) ({ date += 1 }) else null)
             // The running-import banner moved to `ForgePullToRefresh`, which wraps all four tabs a source
             // feeds: it used to hang on Today alone, and the page an import was started from is not the
             // page the wearer waits on.
@@ -567,6 +566,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             // can be connected and streaming while no day has been scored yet, which is exactly the state a
             // first run is in, and a card that says Offline there contradicts every other screen.
             if (hasDay == false) FirstRunCard(connected = rememberLive(viewModel) { it.connected }) { devicesOpen = true }
+            HistoryProgress()
             // Holding a ring arranges the tiles, as on iOS. The rings' own tap claims the touch, so the hold rides
             // on the same click (a long-press detector around them never saw the press).
             // As iOS's rings: Charge carried from the latest scored day and Rest from the latest night while today has
@@ -621,7 +621,9 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 }
             }
             Hero(heroDay, width, onHold = { editingWidgets = true }, viewModel = viewModel, scores = scores,
-                 loading = scores == null && !scoresRead, stateLine = stateLine)
+                 loading = scores == null && !scoresRead, stateLine = stateLine,
+                 pastDay = if (shown < today) shown.toString() else null)
+            if (shown < today) ForgePastDayFacts(shown.toString(), heroDay.takeIf { model != null }, viewModel)
             if (shown == today) ForgeActivityPrompt()
             // One card for today under the rings, as iOS's `todayCard` (owner 2026-11-28): the advice and why, the week
             // against the goal, the suggestion waiting for an answer and every hint, open.
@@ -643,10 +645,12 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             val showsTimeline by TodayWidgets.showsTimeline.collectAsState()
             val belowTimeline by TodayWidgets.belowTimeline.collectAsState()
             val timelineFirst = showsTimeline != false && belowTimeline == true && !editingWidgets
-            if (shown == today && timelineFirst) Box(Modifier.bringIntoViewRequester(timelineAnchor)) {
+            if (shown == today && timelineFirst) {
                 ForgeTodayTimeline(viewModel, onSleep = { selectTab(ForgeTab.Sleep) },
-                                   onOpen = { more.push(MoreRoute.Dest(it)) }, openRequest = timelineRequest) }
-            ForgeTodayWidgetArea(model, viewModel, width, editing = editingWidgets, onEditing = { editingWidgets = it },
+                                   onOpen = { more.push(MoreRoute.Dest(it)) })
+            }
+            // A past day has its own figures above; the tiles are today's page (iOS's past day has none either).
+            if (shown == today) ForgeTodayWidgetArea(model, viewModel, width, editing = editingWidgets, onEditing = { editingWidgets = it },
                                  onOpenTrainingLoad = { more.push(MoreRoute.Dest(MoreDest.TrainingLoad)) },
                                  onOpenWeight = { more.push(MoreRoute.Dest(MoreDest.Weight)) },
                                  onOpenSleep = { selectTab(ForgeTab.Sleep) },
@@ -660,9 +664,10 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                                  onOpenAgeLess = { more.push(MoreRoute.Dest(MoreDest.AgeLess)) },
                                  onOpenFood = { more.push(MoreRoute.Dest(MoreDest.Food)) },
                                  onOpenDest = { more.push(MoreRoute.Dest(it)) })
-            if (shown == today && showsTimeline != false && !timelineFirst) Box(Modifier.bringIntoViewRequester(timelineAnchor)) {
+            if (shown == today && showsTimeline != false && !timelineFirst) {
                 ForgeTodayTimeline(viewModel, onSleep = { selectTab(ForgeTab.Sleep) },
-                                   onOpen = { more.push(MoreRoute.Dest(it)) }, openRequest = timelineRequest) }
+                                   onOpen = { more.push(MoreRoute.Dest(it)) })
+            }
         } else if (style != "liquid") {
             // The Trends and Overview styles (Settings › Dashboard) draw their own header and blocks.
             val batteryPct = rememberLive(viewModel) { it.batteryPct }
@@ -770,7 +775,8 @@ private val PINNED_BAR_FADE = 20.dp
 private fun NewDesignHeader(date: LocalDate, isToday: Boolean, backfilling: Boolean, onProfile: () -> Unit,
                             onQuickActions: () -> Unit,
                             viewModel: AppViewModel, onBattery: () -> Unit, unreadUpdates: Int = 0,
-                            onUpdates: () -> Unit = {}, onDate: (() -> Unit)? = null) {
+                            onUpdates: () -> Unit = {}, onDate: () -> Unit, onPrevious: () -> Unit,
+                            onNext: (() -> Unit)?) {
     val locale = Locale.getDefault()
     val sceneShadow = if (Forge.sceneInk.dark) Shadow(Color.Black.copy(alpha = 0.55f), Offset(0f, 1f), 8f) else null
     Column(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space4)) {
@@ -794,17 +800,30 @@ private fun NewDesignHeader(date: LocalDate, isToday: Boolean, backfilling: Bool
         // The date with the wearer's status on its own line under the title row: beside the header's buttons the
         // chip was cut to "Ak" on a phone (design review 2026-11-28).
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            // The date leads to the day's timeline (iOS `onDate`), a chevron says so.
-            Row(Modifier.then(if (onDate != null) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onDate) else Modifier),
-                verticalAlignment = Alignment.CenterVertically) {
+            // The arrows turn the day and the date opens the calendar, as iOS's `ForgeTodayDate`. It used to jump to the
+            // timeline, and nothing visible led to yesterday (tester report 2026-12-24).
+            DayArrow(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+                     stringResource(R.string.forge_previous_day), onPrevious)
+            Row(Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onDate).heightIn(min = 40.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, WEEKDAY_DAY_MONTH_SKELETON), locale)),
                      style = Forge.type.subhead.copy(shadow = sceneShadow), color = Forge.sceneInk.secondary, maxLines = 1)
-                if (onDate != null) Icon(androidx.compose.material.icons.Icons.Rounded.KeyboardArrowDown, contentDescription = null,
-                                         tint = Forge.sceneInk.secondary, modifier = Modifier.size(18.dp))
+                Icon(androidx.compose.material.icons.Icons.Rounded.CalendarMonth, contentDescription = null,
+                     tint = Forge.sceneInk.secondary, modifier = Modifier.size(16.dp))
             }
+            if (onNext != null) DayArrow(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                         stringResource(R.string.forge_next_day), onNext)
             if (isToday) ForgeStatusChip()
         }
         ForgeSyncLine(backfilling)
+    }
+}
+
+@Composable
+private fun DayArrow(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    Box(Modifier.size(40.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center) {
+        Icon(icon, contentDescription = label, tint = Forge.sceneInk.secondary, modifier = Modifier.size(24.dp))
     }
 }
 
@@ -843,7 +862,9 @@ private fun Header(date: LocalDate, isToday: Boolean, backfilling: Boolean, onPr
 @Composable
 private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = null, viewModel: AppViewModel? = null,
                  modifier: Modifier = Modifier, scores: com.noop.ui.TodayScores.Scores? = null, loading: Boolean = false,
-                 stateLine: String? = null) {
+                 stateLine: String? = null,
+                 /** The past day on screen, so its rings open that day's pages and not today's; null on today. */
+                 pastDay: String? = null) {
     val colors = Forge.colors
     // VoiceOver's words beside each figure (item 6): the band word, and whose night a carried figure is.
     val chargeBand = day?.charge?.let { stringResource(chargeBandWord(it)) }
@@ -895,7 +916,7 @@ private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = 
         CoreRead.Metric.Charge -> if (ForgeDesign.preview) ForgeOverlayPage(onDismiss = { open = null }) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
                 androidx.activity.compose.BackHandler { open = null }
-                ForgeScoreDayHost(CoreScoreDay.Kind.Charge, viewModel, onBack = { open = null }) {
+                ForgeScoreDayHost(CoreScoreDay.Kind.Charge, viewModel, onBack = { open = null }, day = pastDay) {
                     ForgeChargePage(viewModel, onBack = { open = null }, onHistory = { history = CoreRead.Metric.Charge })
                 }
             }
@@ -903,7 +924,7 @@ private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = 
         CoreRead.Metric.Effort -> ForgeOverlayPage(onDismiss = { open = null }) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
                 androidx.activity.compose.BackHandler { open = null }
-                ForgeScoreDayHost(CoreScoreDay.Kind.Effort, viewModel, onBack = { open = null }) {
+                ForgeScoreDayHost(CoreScoreDay.Kind.Effort, viewModel, onBack = { open = null }, day = pastDay) {
                     ForgeEffortPage(viewModel, day?.effort, ownCharge, onBack = { open = null },
                                     onHistory = { history = CoreRead.Metric.Effort })
                 }
@@ -912,7 +933,7 @@ private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = 
         CoreRead.Metric.Rest -> ForgeOverlayPage(onDismiss = { open = null }) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
                 androidx.activity.compose.BackHandler { open = null }
-                ForgeScoreDayHost(CoreScoreDay.Kind.Rest, viewModel, onBack = { open = null }) {
+                ForgeScoreDayHost(CoreScoreDay.Kind.Rest, viewModel, onBack = { open = null }, day = pastDay) {
                     ForgeRestPage(viewModel, day?.rest, onBack = { open = null }, onHistory = { history = CoreRead.Metric.Rest },
                                   carriedCaption = scores?.restCaption)
                 }

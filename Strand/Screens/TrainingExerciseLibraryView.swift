@@ -385,6 +385,8 @@ private struct TrainingExerciseDetailView: View {
     let onAddToWorkout: (() -> Void)?
     var actionTitle: String = String(localized: "Add to workout")
     let onToggleFavorite: () -> Void
+    /// Whoever asked how the exercise goes reads that before their records.
+    var instructionsFirst = false
     @ObservedObject private var media = ExerciseMediaStore.shared
     @State private var showingMediaManager = false
     @State private var chartRange: ChartRange = .quarter
@@ -464,12 +466,12 @@ private struct TrainingExerciseDetailView: View {
                 VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                     SectionHeader("How to perform it", overline: "Instructions")
                     NoopCard {
-                        if exercise.instructions.isEmpty {
+                        if ExerciseInstructions.steps(exercise).isEmpty {
                             Text("Instructions are not available for this exercise yet. You can still use it for logging.")
                                 .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                         } else {
                             VStack(alignment: .leading, spacing: 12) {
-                                ForEach(Array(exercise.instructions.enumerated()), id: \.offset) { index, instruction in
+                                ForEach(Array(ExerciseInstructions.steps(exercise).enumerated()), id: \.offset) { index, instruction in
                                     HStack(alignment: .top, spacing: 10) {
                                         Text("\(index + 1)")
                                             .font(StrandFont.caption.weight(.bold))
@@ -530,6 +532,7 @@ private struct TrainingExerciseDetailView: View {
                 .foregroundStyle(isFavorite ? StrandPalette.metricAmber : StrandPalette.textSecondary)
                 .accessibilityLabel(Text("Favorite"))
             }
+            if instructionsFirst { forgeInstructions }
             if let best = records.bestEstimatedOneRepMaxKg {
                 HStack(alignment: .firstTextBaseline) {
                     Text(TrainingPreferences.formattedWeight(best, unit: weightUnit))
@@ -549,35 +552,7 @@ private struct TrainingExerciseDetailView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            ForgeSectionHeading("How to perform it").padding(.top, NoopMetrics.space2)
-            NoopCard {
-                VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                    if let animation = figureAnimation {
-                        figure(animation)
-                    } else if let item = ExerciseMediaRegistry.shared.media(for: exercise) {
-                        ExerciseMediaView(media: item, minHeight: 150, maxHeight: 280)
-                        Text(ExerciseMediaStore.Provider.displayCredit)
-                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                    } else if exercise.mediaId != nil {
-                        ExerciseMediaDownloadCard(dismissible: false)
-                    }
-                    if exercise.instructions.isEmpty {
-                        Text("Instructions are not available for this exercise yet. You can still use it for logging.")
-                            .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
-                    } else {
-                        ForEach(Array(exercise.instructions.enumerated()), id: \.offset) { index, instruction in
-                            HStack(alignment: .top, spacing: NoopMetrics.space2) {
-                                Text("\(index + 1)")
-                                    .font(StrandFont.caption.weight(.bold))
-                                    .foregroundStyle(StrandPalette.textSecondary)
-                                    .frame(width: 20, alignment: .leading)
-                                Text(instruction).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                            }
-                        }
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
+            if !instructionsFirst { forgeInstructions }
             NoopCard {
                 VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                     ForgeFactRow(label: "Primary muscle", value: info.primary.isEmpty ? muscle(nil) : info.primary.map { muscle($0) }.joined(separator: ", "))
@@ -595,6 +570,39 @@ private struct TrainingExerciseDetailView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(NoopMetrics.screenPadding)
+    }
+
+    /// How the exercise is done: its pictures when they are loaded and the steps in words.
+    @ViewBuilder private var forgeInstructions: some View {
+        ForgeSectionHeading("How to perform it").padding(.top, NoopMetrics.space2)
+        NoopCard {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                if let animation = figureAnimation {
+                    figure(animation)
+                } else if let item = ExerciseMediaRegistry.shared.media(for: exercise) {
+                    ExerciseMediaView(media: item, minHeight: 150, maxHeight: 280)
+                    Text(ExerciseMediaStore.Provider.displayCredit)
+                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                } else if exercise.mediaId != nil {
+                    ExerciseMediaDownloadCard(dismissible: false)
+                }
+                if ExerciseInstructions.steps(exercise).isEmpty {
+                    Text("Instructions are not available for this exercise yet. You can still use it for logging.")
+                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                } else {
+                    ForEach(Array(ExerciseInstructions.steps(exercise).enumerated()), id: \.offset) { index, instruction in
+                        HStack(alignment: .top, spacing: NoopMetrics.space2) {
+                            Text("\(index + 1)")
+                                .font(StrandFont.caption.weight(.bold))
+                                .foregroundStyle(StrandPalette.textSecondary)
+                                .frame(width: 20, alignment: .leading)
+                            Text(instruction).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                        }
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     /// The heaviest set of each recent session on a line, the sessions themselves under it.
@@ -1184,9 +1192,12 @@ struct TrainingExerciseDetailSheet: View {
     let performance: TrainingPerformanceHistory
     @AppStorage("training.favoriteExerciseIds") private var favoritePayload = ""
 
-    init(exercise: TrainingExercise, performance: TrainingPerformanceHistory) {
+    private let instructionsFirst: Bool
+
+    init(exercise: TrainingExercise, performance: TrainingPerformanceHistory, instructionsFirst: Bool = false) {
         self.exercise = exercise
         self.performance = performance
+        self.instructionsFirst = instructionsFirst
     }
 
     private var favorites: Set<String> { Set(favoritePayload.split(separator: "\n").map(String.init)) }
@@ -1203,7 +1214,8 @@ struct TrainingExerciseDetailSheet: View {
                     var values = favorites
                     if !values.insert(exercise.id).inserted { values.remove(exercise.id) }
                     favoritePayload = values.sorted().joined(separator: "\n")
-                })
+                },
+                instructionsFirst: instructionsFirst)
         }
     }
 }

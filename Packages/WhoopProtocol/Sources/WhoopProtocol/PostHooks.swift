@@ -421,35 +421,54 @@ func registerPostHooks() {
         let version = u8(frame, 5, limit) ?? -1
         fb.parsed["hist_version"] = .int(version)
 
-        // WHOOP 4.0 **v25** historical layout (issue #30). Reverse-engineered from 45 real records on
-        // v1.92+ full dumps (faklei / FrankdeJong / tchoucker15): an 84-byte record with `unix` @11
-        // (u32 LE) and the DSP gravity vector at @73/75/77 as 3×i16 LE / 16384 — |gravity| ≈ 1 g on
-        // 45/45 records (resting 0.94–0.99 g). Bytes 23–72 are the optical PPG waveform; per-second HR
-        // is NOT stored in v25 (it's PPG-derived), so this yields **motion + timestamp** — exactly what
-        // the sleep stager gates on (it returns no stages without gravity). Additive + version-gated,
-        // so v18/v24/v26 straps are untouched.
+        // WHOOP 4.0 **v25** historical layout (issue #30, DX23876/noop_forge#87): 84 bytes, one of a burst of 40 the
+        // strap writes about every 20 minutes BESIDE its per-second v24 records. It is an optical window in the
+        // encoding 5/MG v26 uses: one absolute i32 code @19 and 24 saturating i16 deltas @23...70, so 25 samples
+        // (about 26 per second). Evidence: on one 4.0 (41.17.6.0) 739 records had a live R11 frame of the same
+        // clock tick; 734 equal samples 0, 2, ..., 48 of that frame's slot 1 lane A exactly, and the other five
+        // differ only through deltas at the i16 rail.
+        //
+        // There is NO gravity in this record. @73/75/77 used to be read as 3 x i16 / 16384, and its "|g| of
+        // 0.94-0.99 on 45/45 records" is the exponent of a small float: @71 is the f32 the v24 record of the same
+        // tick carries as `motion_intensity@36`, and the upper half of any f32 from 0.008 to 0.5 is
+        // 0x3C00...0x3F00, which over 16384 reads 0.94 to 0.98. @75 is an optical control word (v24 @78), the
+        // supposed y axis; it can change inside a burst. @77 and @78, the supposed z, are two flag bytes that are
+        // not decoded (docs/PROTOCOL_SENSORS.md has what they go with). No heart rate either, and
+        // `extractHistoricalStreams` keeps the window out of the PPG heart-rate estimator (#194).
         if version == 25, frame.count >= 79 {
             if let unix = u32(frame, 11, limit) {
                 fb.add(11, 4, "unix", "time", value: .int(Int(unix)), note: "real unix seconds")
                 fb.parsed["unix"] = .int(Int(unix))
             }
-            func grav(_ off: Int) -> Double? {
-                guard let u = u16(frame, off, limit) else { return nil }
-                return Double(u >= 32768 ? u - 65536 : u) / 16384.0   // i16 LE, ±2 g full-scale
+            if let sub = u16(frame, 15, limit) {
+                fb.add(15, 2, "subseconds", "time", value: .int(sub), note: "1/32768 s")
+                fb.parsed["subseconds"] = .int(sub)
             }
-            if let gx = grav(73), let gy = grav(75), let gz = grav(77) {
-                let mag = (gx * gx + gy * gy + gz * gz).squareRoot()
-                if (0.5...1.5).contains(mag) {   // a real DSP orientation vector is ~1 g; reject garbage
-                    fb.add(73, 2, "gravity_x", "accel", value: .double(gx), note: "g")
-                    fb.add(75, 2, "gravity_y", "accel", value: .double(gy), note: "g")
-                    fb.add(77, 2, "gravity_z", "accel", value: .double(gz), note: "g")
-                    fb.parsed["gravity_x"] = .double(gx)
-                    fb.parsed["gravity_y"] = .double(gy)
-                    fb.parsed["gravity_z"] = .double(gz)
+            if let burst = u8(frame, 17, limit), burst > 0 {
+                fb.add(17, 1, "burst_index", "ppg", value: .int(burst), note: "counts the bursts, not a channel id")
+                fb.parsed["burst_index"] = .int(burst)
+            }
+            let deltas = stride(from: 23, to: 71, by: 2).compactMap { u16(frame, $0, limit) }
+                .map { $0 >= 32768 ? $0 - 65536 : $0 }
+            // The whole window or nothing: a shortened one would bank as a real window with fewer samples.
+            if let base = u32(frame, 19, limit), deltas.count == 24 {
+                let code = Int(Int32(truncatingIfNeeded: base))
+                fb.add(19, 4, "ppg_base_code", "ppg", value: .int(code),
+                       note: "absolute optical ADC code (signed), the window's first sample")
+                fb.parsed["ppg_base_code"] = .int(code)
+                fb.add(23, 48, "ppg_waveform", "ppg", value: .intArray(deltas),
+                       note: "optical deltas, LE-i16; sample i+1 = base + running sum")
+                fb.parsed["ppg_waveform"] = .intArray(deltas)
+            }
+            if let bits = u32(frame, 71, limit) {
+                let motion = Double(Float(bitPattern: UInt32(truncatingIfNeeded: bits)))
+                if motion.isFinite, motion >= 0 {
+                    fb.add(71, 4, "motion_intensity", "motion", value: .double(motion),
+                           note: "the same second's v24 motion_intensity@36")
+                    fb.parsed["motion_intensity"] = .double(motion)
                 }
             }
             fb.parsed["rr_intervals"] = .intArray([])
-            fb.region(23, 73, "PPG waveform (optical)", "ppg")
             return
         }
 

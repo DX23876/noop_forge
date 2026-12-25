@@ -551,8 +551,9 @@ class Backfiller(
                             "Historical records use firmware layout v$v. NOOP decodes it, but these records " +
                                 "carry no per-second heart rate and no motion (they hold raw sensor channels " +
                                 "nothing scores yet), so any night made only of them can't be staged from the " +
-                                "strap. A strap emitting a mix of layouts still stages the nights it can. " +
-                                "Please report this (issue #1992).",
+                                "strap. A strap emitting a mix of layouts still stages the nights it can." +
+                                // On a 4.0 this is v25, known to hold optical windows only: nothing to report.
+                                (if (family == com.noop.protocol.DeviceFamily.WHOOP4) "" else " Please report this (issue #1992)."),
                         )
                     com.noop.protocol.HistoricalLayoutSupport.DECODES_INTO_ITS_OWN_STREAM ->
                         // No "please report this". The layout decodes, its payload is stored whole, and
@@ -757,8 +758,8 @@ class Backfiller(
                 decoded.hr.maxOfOrNull { it.ts }?.let { newest -> historyFrontierUnix = maxOf(historyFrontierUnix ?: newest, newest) }
                 // #2019: the v26 optical census, folded per chunk. Counted on what the DECODER produced
                 // rather than on what the store kept, because an un-reconstructable window is a decode
-                // fact: the base is either on the wire or it is not.
-                for (w in decoded.ppgWaveform) {
+                // fact: the base is either on the wire or it is not. 5/MG only: a 4.0's windows are v25.
+                if (family == DeviceFamily.WHOOP5) for (w in decoded.ppgWaveform) {
                     sessionPpgWindows += 1
                     w.baseCode?.let { b ->
                         sessionPpgWithBase += 1

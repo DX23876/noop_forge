@@ -73,13 +73,17 @@ internal class WorkoutsController(
     private val writebackHealthConnectNow: (everything: Boolean) -> Unit,
     /** The Lab switch for the core's lists, as [AppViewModel.mergedDays] reads it. */
     private val coreReadsReady: suspend () -> Boolean,
-    /** The ViewModel's rescore of recent days after an edit. */
-    private val rescoreAfterEdit: suspend () -> Unit,
+    /** The ViewModel's rescore after an edit: only the days the named workouts touch, or every recent day for none. */
+    private val rescoreAfterEdit: suspend (List<WorkoutRow>) -> Unit,
 ) {
     private val _activeWorkout = MutableStateFlow<ActiveWorkout?>(null)
     val activeWorkout: StateFlow<ActiveWorkout?> = _activeWorkout.asStateFlow()
     private val _lastWorkout = MutableStateFlow<WorkoutRow?>(null)
     val lastWorkout: StateFlow<WorkoutRow?> = _lastWorkout.asStateFlow()
+    private val _finishedWorkout = MutableStateFlow<Long?>(null)
+    /** The start of the recording just saved, whose summary opens once; null after it was shown. */
+    val finishedWorkout: StateFlow<Long?> = _finishedWorkout.asStateFlow()
+    fun finishedWorkoutShown() { _finishedWorkout.value = null }
 
     /** One-shot: the Today "workout in progress" indicator card raises this (via [openActiveWorkout]) so the
      *  Live screen presents the in-exercise overlay for an ALREADY-RUNNING workout. The overlay normally only
@@ -694,6 +698,9 @@ internal class WorkoutsController(
             // of only after the next strap offload sync. IGNORE-on-conflict makes a later sync of the
             // same seconds a no-op.
             runCatching { if (samples.isNotEmpty()) repository.insertHr(samples) }
+            // The summary, as the iPhone opens it after every recording: once the row, its route and its heart rate
+            // are stored, since the page reads all three back. Not over a workout started in the meantime.
+            if (saved && _activeWorkout.value == null) _finishedWorkout.value = row.startTs
             // intervals.icu: the core uploads it now when uploads are on and automatic; otherwise nothing happens.
             if (saved) IntervalsICUAutoScheduler.afterWorkoutSaved(appContext)
             // The Workouts screen collects this list even while the live capture sheet is open. Refresh
@@ -776,12 +783,14 @@ internal class WorkoutsController(
 
     /**
      * The rescore after a workout change, without waiting for it: the pass takes seconds, and the closing dialog must
-     * not stand behind it. [thenReloadWorkouts] reloads the list once the pass is done.
+     * not stand behind it. The list reloads once the pass is done. [changed] are the workouts the change touched,
+     * before and after (iOS `analyzeRecent(editedWorkouts:)`); empty derives every recent day, for a removed import,
+     * which can take readings with it.
      */
-    private fun launchRescoreAfterEdit(thenReloadWorkouts: Boolean = false) {
+    private fun launchRescoreAfterEdit(changed: List<WorkoutRow>) {
         scope.launch {
-            rescoreAfterEdit()
-            if (thenReloadWorkouts) loadWorkouts()
+            rescoreAfterEdit(changed)
+            loadWorkouts()
         }
     }
 
@@ -942,6 +951,14 @@ internal class WorkoutsController(
         return runCatching { repository.hrBucketsFor(ids, from, to, bucket) }.getOrDefault(emptyList())
     }
 
+    /** The highest single reading over a workout's window, for a workout whose source stored none (iOS reads the same
+     *  samples); null without readings. */
+    suspend fun workoutPeakHr(from: Long, to: Long, source: String = "", rowDeviceId: String = deviceId): Int? {
+        if (to <= from) return null
+        val ids = WhoopRepository.workoutHrDeviceIds(source, rowDeviceId, deviceId)
+        return runCatching { repository.hrSamplesFor(ids, from, to) }.getOrDefault(emptyList()).maxOfOrNull { it.bpm }
+    }
+
     /** Per-zone MINUTES for a workout window, binning the strap's raw HR samples into the age-derived
      *  (Tanaka) %HRmax zones — the same display zone model the Workouts screen uses for imported zone
      *  percentages, but from the strap's own samples so a session WITHOUT imported zones still gets a
@@ -1012,13 +1029,17 @@ internal class WorkoutsController(
     /** Save a retroactive / edited manual workout, then reload. [replacing] is the original on edit. */
     fun saveManualWorkout(row: WorkoutRow, replacing: WorkoutRow? = null) {
         scope.launch {
-            runCatching { repository.saveManualWorkout(row, replacing) }
+            val stored = runCatching { repository.saveManualWorkout(row, replacing) }.isSuccess
+            // The measured route is a file named by start and sport: a corrected sport or start takes it along.
+            if (stored && replacing != null) withContext(Dispatchers.IO) {
+                RoutePointStore.move(appContext, replacing.startTs, replacing.sport, row.startTs, row.sport)
+            }
             // #598: rescore the just-added workout from the strap's HR for its window NOW, so its average /
             // peak HR, strain and calories appear immediately instead of waiting for the next analyze tick.
             // No-ops when there's no strap HR for the window; never overrides a value the user typed.
             // Not waited for: the pass takes seconds. The saved row shows at once, its scores when it is done.
             loadWorkouts()
-            launchRescoreAfterEdit(thenReloadWorkouts = true)
+            launchRescoreAfterEdit(listOfNotNull(row, replacing))
             // #1195 follow-up: a manually added/edited workout writes back to Health Connect too, mirroring
             // the live endWorkout path (iOS already syncs manual workouts to HealthKit via its query-based
             // export). Opt-in; writes the same session + distance the live path does, under the same
@@ -1058,8 +1079,10 @@ internal class WorkoutsController(
     /** Delete one workout (manual delete, or durable dismiss for a detected bout), then reload. */
     fun deleteWorkout(row: WorkoutRow) {
         scope.launch {
-            runCatching { repository.deleteWorkout(row) }
+            val deleted = runCatching { repository.deleteWorkout(row) }.isSuccess
             loadWorkouts()
+            // Its day counts the workout until a pass runs, and without a strap in reach none would.
+            if (deleted) launchRescoreAfterEdit(listOf(row))
             // #1195 follow-up: a workout removed in NOOP is removed from Health Connect too, so a session
             // we wrote (manual or live) doesn't linger there after the user deletes it here. Opt-in, keyed
             // on the same "noop-workout-*" client id; a no-op for a workout we never wrote.
@@ -1080,7 +1103,7 @@ internal class WorkoutsController(
             if (!done) return@launch
             onRemoved()
             loadWorkouts()
-            launchRescoreAfterEdit(thenReloadWorkouts = true)
+            launchRescoreAfterEdit(emptyList())
         }
     }
 
@@ -1100,10 +1123,10 @@ internal class WorkoutsController(
                 .onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }
                 .isSuccess
             if (saved) {
-                withContext(Dispatchers.IO) { com.noop.core.CoreWorkouts.removeImported(original.source, original.startTs) }
+                withContext(Dispatchers.IO) { com.noop.core.CoreWorkouts.removeImported(original.source, original.startTs, keepReadings = true) }
             }
             loadWorkouts()
-            launchRescoreAfterEdit(thenReloadWorkouts = true)
+            launchRescoreAfterEdit(listOf(edited, original))
             if (saved && !com.noop.core.CoreWorkouts.isHealthConnect(original.source) &&
                 hcWriteback() && CoreHealthWrite.WORKOUTS in CoreHealthWrite.enabled(appContext)) {
                 runCatching {
@@ -1122,11 +1145,17 @@ internal class WorkoutsController(
         if (!WorkoutMerge.canMerge(rows)) return
         val merged = WorkoutMerge.merge(rows, sport = sport, strapDeviceId = deviceId) ?: return
         scope.launch {
-            runCatching { repository.mergeWorkouts(rows, merged) }
+            val stored = runCatching { repository.mergeWorkouts(rows, merged) }.isSuccess
+            // The merged session keeps the longest route (`WhoopRepository.mergeWorkouts`), with its measured points.
+            rows.filter { it.routePolyline != null }.maxByOrNull { it.routePolyline!!.length }?.takeIf { stored }?.let { kept ->
+                withContext(Dispatchers.IO) {
+                    RoutePointStore.move(appContext, kept.startTs, kept.sport, merged.startTs, merged.sport)
+                }
+            }
             // #598: rescore the merged row's strain from the strap's HR over its window now, so its Effort
             // appears without waiting for the next analyze tick. The merged row itself shows at once.
             loadWorkouts()
-            launchRescoreAfterEdit(thenReloadWorkouts = true)
+            launchRescoreAfterEdit(rows + merged)
         }
     }
 
@@ -1134,8 +1163,9 @@ internal class WorkoutsController(
      *  selectable, so a stray one is skipped by the repository. */
     fun bulkDeleteWorkouts(rows: List<WorkoutRow>) {
         scope.launch {
-            runCatching { repository.bulkDeleteWorkouts(rows) }
+            val deleted = runCatching { repository.bulkDeleteWorkouts(rows) }.isSuccess
             loadWorkouts()
+            if (deleted && rows.isNotEmpty()) launchRescoreAfterEdit(rows)
         }
     }
 
@@ -1153,6 +1183,7 @@ internal class WorkoutsController(
             }.isSuccess
         }
         loadWorkouts()
+        if (deleted) launchRescoreAfterEdit(rows)
         if (deleted && single != null && hcWriteback()) {
             runCatching { HealthConnectWriter.deleteExercise(appContext, single.startTs) }
         }

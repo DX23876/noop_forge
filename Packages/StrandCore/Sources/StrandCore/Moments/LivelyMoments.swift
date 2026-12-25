@@ -207,7 +207,7 @@ public enum LivelyMoments {
         let today = dayKey(now, calendar: calendar)
         let yesterday = calendar.date(byAdding: .day, value: -1, to: now).map { dayKey($0, calendar: calendar) } ?? today
 
-        // The morning: the latest night's end, its asleep minutes from the wake day's row, and the usual night, read
+        // The morning: the latest night's end, its asleep minutes as the Sleep page counts them, and the usual night, read
         // over the rows the Sleep page reads it over.
         let from = StoreReader.localDayKey(now.addingTimeInterval(-Double(NightSummaryFacts.typicalNights + 30) * 86_400))
         let to = StoreReader.localDayKey(now.addingTimeInterval(86_400))
@@ -216,9 +216,16 @@ public enum LivelyMoments {
         let asleep = Dictionary(days.compactMap { d in d.totalSleepMin.map { (d.day, $0) } }, uniquingKeysWith: { a, _ in a })
         let sessions = await reader.allSleepSessions(from: nowTs - 2 * 86_400, to: nowTs + 3_600)
         let last = sessions.filter { $0.endTs - $0.effectiveStartTs >= 3 * 3_600 && $0.endTs <= nowTs }.max { $0.endTs < $1.endTs }
+        let offsetSec = calendar.timeZone.secondsFromGMT(for: now)
+        let habitual = await reader.habitualMidsleepSec(from: nowTs - 4_000 * 86_400, to: nowTs + 86_400, offsetSec: offsetSec)
         let night = last.flatMap { s -> Night? in
             let end = Date(timeIntervalSince1970: TimeInterval(s.endTs))
-            return asleep[dayKey(end, calendar: calendar)].map { Night(end: end, asleepMinutes: $0) }
+            // The minutes the Sleep page shows: the main night's own blocks. The wake day's row can differ from them
+            // (a corrected night, an imported total), so it only answers for a night without stages.
+            let shown = SleepNight.days(sessions, calendar: calendar).first { $0.contains { $0.startTs == s.startTs } }
+                .map { SleepNight.mainGroup($0, offsetSec: offsetSec, habitualMidsleepSec: habitual) }?
+                .reduce(0) { $0 + SleepNight.asleepMinutes($1.stagesJSON, effectiveStartTs: $1.effectiveStartTs) } ?? 0
+            return (shown > 0 ? shown : asleep[dayKey(end, calendar: calendar)]).map { Night(end: end, asleepMinutes: $0) }
         }
         // The felt sleep of this night lives on the evening before the wake day, the one before on the day before.
         let evening = yesterday

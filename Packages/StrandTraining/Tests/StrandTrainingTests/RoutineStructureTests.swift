@@ -36,6 +36,22 @@ final class RoutineStructureTests: XCTestCase {
         XCTAssertEqual(u.apply([], workout: w, routines: [routine], now: 9), [])
     }
 
+    /// A swap made because the machine was taken is offered, but not ticked: tomorrow it may be free again.
+    func testAStandInIsNotSuggestedForTheRoutine() throws {
+        let other = try XCTUnwrap(TrainingStarterCatalog.exercises.last)
+        for standIn in [false, true] {
+            var draft = WorkoutDraft(title: "A", startedAt: 0, plannedDay: "2026-12-24", routineIds: [routine.id],
+                                     exercises: [NativeWorkoutExercise(exerciseId: "bench", routineId: routine.id, sets: [NativeWorkoutSet(index: 0, reps: 8)])],
+                                     tracker: nil)
+            NativeWorkoutEngine.replaceExercise(draft.exercises[0].id, with: other, standIn: standIn, in: &draft)
+            draft.exercises[0].sets[0].isCompleted = true
+            let done = NativeWorkout(id: UUID(), title: "A", startedAt: 0, endedAt: 1, plannedDay: "2026-12-24",
+                                     routineIds: [routine.id], exercises: draft.exercises, tracker: nil)
+            let stored = try JSONDecoder().decode(NativeWorkout.self, from: JSONEncoder().encode(done))
+            XCTAssertEqual(update(stored).changes.first { $0.kind == .swapped }?.isSuggested, !standIn)
+        }
+    }
+
     func testTwoSwapsAreToldApartByTheirPlace() {
         let u = update(workout([("press", 3, true), ("row", 3, true), ("hammer", 3, true)]))
         XCTAssertEqual(u.changes.map(\.exerciseId), ["bench", "curl"])

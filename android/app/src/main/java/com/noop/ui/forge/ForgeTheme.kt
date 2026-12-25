@@ -393,12 +393,13 @@ else when (AppearancePrefs.mode) {
 @Composable
 fun ForgeTheme(dark: Boolean = forgeDark(), content: @Composable () -> Unit) {
     val colors = forgeColors(dark)
+    // No tint on raised surfaces: Material mixes the accent into every dialog and sheet otherwise, a blue no iOS sheet has.
     val material = if (dark) {
         darkColorScheme(primary = colors.accent, onPrimary = colors.onAccent, background = colors.canvas, surface = colors.surface,
-                        onBackground = colors.text, onSurface = colors.text, outline = colors.border)
+                        onBackground = colors.text, onSurface = colors.text, outline = colors.border, surfaceTint = colors.surface)
     } else {
         lightColorScheme(primary = colors.accent, onPrimary = colors.onAccent, background = colors.canvas, surface = colors.surface,
-                         onBackground = colors.text, onSurface = colors.text, outline = colors.border)
+                         onBackground = colors.text, onSurface = colors.text, outline = colors.border, surfaceTint = colors.surface)
     }
     CompositionLocalProvider(LocalForgeColors provides colors) {
         MaterialTheme(colorScheme = material, typography = forgeTypography, content = content)

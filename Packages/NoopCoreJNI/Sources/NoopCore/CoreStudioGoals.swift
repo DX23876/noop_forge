@@ -29,7 +29,7 @@ enum CoreStudioGoals {
             guard let index = (args["tile"] as? NSNumber)?.intValue, StudioGoal.tiles.indices.contains(index) else {
                 return CoreStudio.error("tile")
             }
-            let opened = StudioGoalStackLogic.tap(StudioGoal.tiles[index], stack: &b.goals)
+            let opened = StudioGoalStackLogic.tap(StudioGoal.tiles[index], stack: &b.goals, quick: b.isQuick)
             b.dropPlayedDaysOfRemovedGoals()
             CoreStudioBuilder.builders[id] = b
             return withOpen(CoreStudioBuilder.page(id, studio: studio, host: host), opened?.id)

@@ -47,7 +47,8 @@ extension WhoopStore {
         replaceMetricKeys: [String] = [],
         additionalMetricPoints: [SourcedMetricPoint] = [],
         replaceMetricSourceIds: [String] = [],
-        preservingDays: Set<String> = []
+        preservingDays: Set<String> = [],
+        reusedDays: Set<String> = []
     ) async throws {
         // #1196: an empty scoring pass must not destructively rewrite the window — with no daily rows to
         // write, the provenance wide-delete below would blank the window's attribution while a degenerate
@@ -71,11 +72,22 @@ extension WhoopStore {
             // Weekly VO₂max provenance is owned by `persistMetricSeriesWithProvenance` below, not this
             // daily scoring window. Preserve it or every normal 21-day re-score erases the prior two
             // Saturdays' method tags while leaving their metricSeries values in place.
+            // `reusedDays` were not derived again: this pass names their daily scores anew and rewrites a few of their
+            // series points, and leaves the rest. A label it does not bring stays only as long as the point it names
+            // is there and is still the one it was written for.
+            let renamed = ["recovery", "strain"] + replaceMetricKeys
             try db.execute(literal: """
                 DELETE FROM scoreInputProvenance
                 WHERE deviceId = \(deviceId) AND day >= \(from) AND day <= \(to) AND key != 'vo2max_est'
                 AND day NOT IN \(preservingDays)
+                AND (day NOT IN \(reusedDays) OR key IN \(renamed) OR NOT EXISTS (
+                    SELECT 1 FROM metricSeries m WHERE m.deviceId = scoreInputProvenance.deviceId
+                    AND m.day = scoreInputProvenance.day AND m.key = scoreInputProvenance.key))
                 """)
+            for point in metricPoints where reusedDays.contains(point.day) && point.key != "vo2max_est" {
+                try db.execute(sql: "DELETE FROM scoreInputProvenance WHERE deviceId = ? AND day = ? AND key = ?",
+                               arguments: [deviceId, point.day, point.key])
+            }
             for row in provenance {
                 try db.execute(sql: """
                     INSERT INTO scoreInputProvenance (deviceId, day, key, sourceId)

@@ -105,6 +105,7 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
               fill: Color? = null, glass: Boolean = false,
               contentPadding: Dp = ForgeMetrics.cardPadding,
               wash: Color? = null,
+              minimumOpacity: Float = 0f,
               content: @Composable ColumnScope.() -> Unit) {
     val colors = Forge.colors
     val shape = RoundedCornerShape(radius)
@@ -116,7 +117,7 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
     // The new design (preview) draws its cards as iOS's `ForgeCardModifier`: its own glass until a transparency is
     // chosen, no rim at any transparency, and the shadow fading with the fill.
     val newDesign = ForgeDesign.preview
-    val opacity = if (glass) 1f else forgeCardOpacity()
+    val opacity = if (glass) 1f else forgeCardOpacity().coerceAtLeast(minimumOpacity)
     val transparent = opacity < 1f && !newDesign
     val surface = when {
         !glass -> (fill ?: colors.surface).let { it.copy(alpha = it.alpha * opacity) }

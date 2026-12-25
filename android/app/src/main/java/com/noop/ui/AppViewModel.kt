@@ -97,7 +97,9 @@ data class HcWritebackStatus(val code: String, val atMs: Long, val written: Int)
  * activity profile and the number of distinct local days it spans.
  *
  * Separated from the store read so it is unit-testable with no Context, no ViewModel and no database.
- * Byte-for-byte mirror of the maths in Swift `AppModel.computeCircadianPhase`: the >= 24-bucket floor,
+ * Each bin sits at the middle of its hour; at the start, every fitted phase read 30 minutes early.
+ * The store's hours are UTC hours, so in a zone such as +05:30 their middle is the full local hour.
+ * Byte-for-byte mirror of the maths in Swift `CircadianEngine.hourlyProfile`: the >= 24-bucket floor,
  * pooling by LOCAL hour-of-day, mean bpm per populated hour, and distinct local days as `daysObserved`.
  */
 internal fun circadianBinsFrom(
@@ -115,8 +117,9 @@ internal fun circadianBinsFrom(
         counts[hour] += 1
         days.add(local / 86_400L)
     }
+    val middle = 0.5 + Math.floorMod(tzOffsetSeconds, 3_600L) / 3_600.0
     val bins = (0 until 24).mapNotNull { h ->
-        if (counts[h] > 0) CircadianEngine.ActivityBin(h.toDouble(), sums[h] / counts[h]) else null
+        if (counts[h] > 0) CircadianEngine.ActivityBin((h + middle) % 24.0, sums[h] / counts[h]) else null
     }
     return bins to days.size
 }
@@ -735,6 +738,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // fast devices (S24+). Port of macOS BehaviorStore (Swift two-phase init makes this safe for free).
     private val _smartAlarmEnabled = MutableStateFlow(NoopPrefs.smartAlarmEnabled(appContext))
     val smartAlarmEnabled: StateFlow<Boolean> = _smartAlarmEnabled.asStateFlow()
+    /**
+     * Whether the wearer's strap is a 5.0/MG, linked or not. `LiveState.whoop5Detected` alone is false from the start
+     * of the app and during every search, so an alarm set without a link took the strap for a 4.0: it never asked for
+     * the consent and counted down to an alarm the strap refuses. iOS reads the stored model too (`isWhoop5`).
+     */
+    val strapIsFiveMg: StateFlow<Boolean> = combine(
+        live.map { it.whoop5Detected to it.connected }.distinctUntilChanged(), selectedModel,
+    ) { (detected, _), _ -> isFiveMgStrap(detected, noopApp.persistedWhoopModelOrNull()) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly,
+                 isFiveMgStrap(live.value.whoop5Detected, noopApp.persistedWhoopModelOrNull()))
+    /** The one-time consent a 5.0/MG strap alarm needs (`PuffinExperiment.isEnabled`), as the alarm page watches it. */
+    private val _whoop5StrapAlarmAllowed = MutableStateFlow(PuffinExperiment.from(appContext).isEnabled)
     private val _smartAlarmMinutes = MutableStateFlow(NoopPrefs.smartAlarmMinutes(appContext))
     val smartAlarmMinutes: StateFlow<Int> = _smartAlarmMinutes.asStateFlow()
     // Enabled weekdays for the strap alarm (Calendar.DAY_OF_WEEK 1=Sun…7=Sat). Empty = every day.
@@ -1704,7 +1719,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         buzz = { loops, gate -> buzz(loops, gate) },
         writebackHealthConnectNow = { everything -> writebackHealthConnectNow(everything) },
         coreReadsReady = { coreReadsReady() },
-        rescoreAfterEdit = { rescoreAfterEdit() },
+        rescoreAfterEdit = { changed -> rescoreAfterEdit(changed) },
     )
 
     val activeWorkout: StateFlow<ActiveWorkout?> get() = workoutsController.activeWorkout
@@ -1723,6 +1738,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun toggleWorkoutPause() = workoutsController.toggleWorkoutPause()
     fun discardWorkout() = workoutsController.discardWorkout()
     fun endWorkout() = workoutsController.endWorkout()
+    val finishedWorkout: StateFlow<Long?> get() = workoutsController.finishedWorkout
+    fun finishedWorkoutShown() = workoutsController.finishedWorkoutShown()
 
     // Workouts screen and detail sheet.
     val workouts: StateFlow<List<WorkoutRow>> get() = workoutsController.workouts
@@ -1735,6 +1752,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun workoutHrBuckets(from: Long, to: Long, source: String = "",
                                  rowDeviceId: String = deviceId): List<com.noop.data.HrBucket> =
         workoutsController.workoutHrBuckets(from, to, source, rowDeviceId)
+    suspend fun workoutPeakHr(from: Long, to: Long, source: String = "", rowDeviceId: String = deviceId): Int? =
+        workoutsController.workoutPeakHr(from, to, source, rowDeviceId)
     suspend fun workoutZoneMinutes(from: Long, to: Long, source: String = "",
                                    rowDeviceId: String = deviceId): List<Double>? =
         workoutsController.workoutZoneMinutes(from, to, source, rowDeviceId)
@@ -1816,7 +1835,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         ble.externalLog("Sleep undo: ${retired.size} block(s) — ${answer.outcome.raw}")
         if (answer.ok) {
             com.noop.core.CoreShadow.noteDataChanged()
-            launchRescoreAfterEdit()
+            launchRescoreAfterEdit(answer.wakeDays)
         }
         return answer.ok
     }
@@ -1851,9 +1870,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             // apparently not, which is the shape this whole change is about. Found in the emulator; no
             // unit test reaches it.
             com.noop.core.CoreShadow.noteDataChanged()
-            launchRescoreAfterEdit()
+            launchRescoreAfterEdit(answer.wakeDays)
         }
     }
+
+    /** The day a night that ended at [endTs] belongs to, as the core keys it. */
+    private fun wakeDay(endTs: Long): String =
+        java.time.Instant.ofEpochSecond(endTs).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString()
 
     private fun clockForLog(ts: Long): String =
         java.time.Instant.ofEpochSecond(ts).atZone(java.time.ZoneId.systemDefault())
@@ -1865,7 +1888,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  optimistically, so the day recomputes without the misread night either way. (#281) */
     suspend fun deleteSleepSession(session: com.noop.data.SleepSession) {
         runCatching { repository.deleteSleepSession(session) }
-        launchRescoreAfterEdit()
+        launchRescoreAfterEdit(listOf(wakeDay(session.endTs)))
     }
 
     /** Undo the most recent sleep delete (#65): restore the row into its ORIGINAL namespace, lift the
@@ -1873,7 +1896,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  analyzeRecent() after undoDeleteSleepSession. Swallows persist failures. */
     suspend fun undoDeleteSleepSession(session: com.noop.data.SleepSession) {
         runCatching { repository.undoDeleteSleepSession(session) }
-        launchRescoreAfterEdit()
+        launchRescoreAfterEdit(listOf(wakeDay(session.endTs)))
     }
 
     /** Re-open one deliberately deleted sleep window (#515): remove its durable tombstone first, then
@@ -1885,7 +1908,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             repository.allowSleepReDetection(marker.deviceId, marker.startTs)
         }.isSuccess
         if (!cleared) return false
-        rescoreAfterEdit()
+        rescoreAfterEdit(editedSleepDays = listOf(wakeDay(marker.endTs)))
         return true
     }
 
@@ -1904,7 +1927,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  recomputes from the persisted rows on its next reload. */
     suspend fun addManualNap(startTs: Long, endTs: Long) {
         runCatching { repository.addManualNap(deviceId, startTs, endTs) }
-        launchRescoreAfterEdit()
+        launchRescoreAfterEdit(listOf(wakeDay(endTs)))
     }
 
     // --- On-device short-nap detection (PR #569 reimpl under NoopApp). Candidates are detected on the
@@ -1943,13 +1966,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * mirrors Swift SleepView, which calls intelligence.analyzeRecent() after each edit. Best-effort —
      * a failure here just leaves the loop to catch up; never throws into the edit caller. CancellationException
      * is rethrown so a ViewModel teardown mid-edit isn't swallowed (matches the loop's #125 handling).
+     *
+     * [editedWorkouts]: the workouts the edit changed, before and after. The pass then derives only the days they
+     * touch, as on Apple. [editedSleepDays]: the wake days of the nights it changed, however long ago. With neither,
+     * for any other edit, it derives them all.
      */
-    private suspend fun rescoreAfterEdit() {
+    private suspend fun rescoreAfterEdit(editedWorkouts: List<WorkoutRow> = emptyList(),
+                                         editedSleepDays: List<String> = emptyList()) {
         // The shared core scores the days. Until 2026-12-02 this called the Kotlin engine, which returns at once
         // while the core owns the scores, so an edited night kept its old figures (DX23876/noop#67). Passes asked
         // for in quick succession become one in the core (`AnalysisRuns`).
         withContext(Dispatchers.IO) {
-            com.noop.core.CoreAnalysisMaintenance.rescore(appContext, repository, deviceId)
+            com.noop.core.CoreAnalysisMaintenance.rescore(appContext, repository, deviceId,
+                                                          editedWorkouts = editedWorkouts,
+                                                          editedSleepDays = editedSleepDays)
         }
     }
 
@@ -1957,9 +1987,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * The same for a sleep change, without waiting for it: the pass takes seconds, and the undo offer and the closing
      * dialog must not stand behind it. The screens follow the data revision the pass raises when it is done.
      */
-    private fun launchRescoreAfterEdit() {
+    private fun launchRescoreAfterEdit(editedSleepDays: List<String> = emptyList()) {
         viewModelScope.launch {
-            rescoreAfterEdit()
+            rescoreAfterEdit(editedSleepDays = editedSleepDays)
         }
     }
 
@@ -2633,7 +2663,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // NOTE: the _smartAlarm* state fields are declared ABOVE the init block (next to _illnessWatchEnabled)
     // so the init bond-collector can't read them before they're initialized (#84). ---
 
+    /** Whether the wearer has said yes to the 5.0/MG strap alarm; without it that strap is never armed. */
+    val whoop5StrapAlarmAllowed: StateFlow<Boolean> get() = _whoop5StrapAlarmAllowed
+
+    /** Read again when the Alarms page opens: the Test Centre switches the same setting. */
+    fun refreshWhoop5StrapAlarmAllowed() {
+        _whoop5StrapAlarmAllowed.value = PuffinExperiment.from(appContext).isEnabled
+    }
+
+    /** Switching the alarm on is the wearer's yes to it, on a 5.0/MG too (iOS `strapAlarmSwitch`): a switch that read
+     *  "on" and armed nothing let them sleep through. */
     fun setSmartAlarmEnabled(enabled: Boolean) {
+        if (enabled && isFiveMgStrap(live.value.whoop5Detected, noopApp.persistedWhoopModelOrNull())) {
+            PuffinExperiment.from(appContext).isEnabled = true
+            _whoop5StrapAlarmAllowed.value = true
+        }
         _smartAlarmEnabled.value = enabled
         NoopPrefs.setSmartAlarmEnabled(appContext, enabled)
         reconcileStrapAlarm()
@@ -2641,7 +2685,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** The wearer's yes to the 5.0/MG strap alarm, given beside the alarm itself; it is sent to the strap at once. */
     fun allowWhoop5StrapAlarm() {
-        com.noop.ble.PuffinExperiment.from(appContext).isEnabled = true
+        PuffinExperiment.from(appContext).isEnabled = true
+        _whoop5StrapAlarmAllowed.value = true
         reconcileStrapAlarm()
     }
 
@@ -2995,7 +3040,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             runCatching { com.noop.core.CoreCycle.phase(appContext) }.getOrNull() ?: com.noop.core.CycleTypes.unavailable
         } else null
         val illness = runCatching { com.noop.core.CoreIllness.read(appContext, com.noop.core.CoreIllness.journalContext(days)) }.getOrNull()
-        V5HealthSignals.evaluate(cycle = cycle, illness = illness, activityBins = bins, daysObserved = daysObserved)
+        // The usual wake time from the core's sleep window, as on the iPhone; 07:00 until nights say otherwise.
+        val wake = runCatching { com.noop.core.CoreRhythm.sleepWindow(appContext) }.getOrNull()
+            ?.takeIf { it.source == "measured" }?.let { it.wake / 60.0 } ?: 7.0
+        V5HealthSignals.evaluate(cycle = cycle, illness = illness, habitualWakeHour = wake, activityBins = bins,
+                                 daysObserved = daysObserved)
     }
 
     /** Reads the logged starts and the phase again after a log written through the core. */
@@ -3469,3 +3518,7 @@ internal fun elapsedClock(elapsedS: Long): String {
  */
 internal fun resolveSelectedModel(recorded: WhoopModel?, remembered: WhoopModel?): WhoopModel =
     recorded ?: remembered ?: WhoopModel.WHOOP4
+
+/** A 5.0/MG on the link, or the one stored from the last link (every link stores the family it found). */
+internal fun isFiveMgStrap(detected: Boolean, stored: WhoopModel?): Boolean =
+    detected || stored == WhoopModel.WHOOP5_MG

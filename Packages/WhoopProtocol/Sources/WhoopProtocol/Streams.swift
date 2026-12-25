@@ -702,6 +702,38 @@ public struct V18AuxSample: Equatable, Codable, Sendable {
     public var isEmpty: Bool { slotValues.allSatisfy { $0 == nil } }
 }
 
+/// The in-band window of the `@82` SpO2 candidate byte: a value in `70...100` is a percentage, and every
+/// other value on that byte is something else.
+///
+/// `@82` carries several things on one byte, separable by value:
+///   - `70...100`  the strap's own SpO2 percentage, sleep-gated, emitted as a run of about 30 one-second
+///                 samples roughly every 20 minutes.
+///   - bit 7 set   status sentinels (`0x80`, `0x88`, `0x90`, `0xA0`, `0xA8` have been seen).
+///   - `1...69`    diagnostic codes, not a saturation.
+///   - `0`         nothing emitted this second.
+///   - `101...127` not observed; the gap keeps the percentages and the bit-7 sentinels apart.
+///
+/// The same window the decoder applies when it emits `spo2_candidate_82` and the one
+/// `AnalyticsEngine.nightlySpo2CandidateMean` applies.
+public let spo2CandidateInBand: ClosedRange<Int> = 70...100
+
+/// One in-band `@82` SpO2 percentage, kept in `spo2PctSample` (v133).
+///
+/// The byte is banked raw in `V18AuxSample.auxByte82`, but `v18AuxSample` keeps only the newest
+/// `WhoopStore.v18AuxRetentionRows` rows per device (604,800, about seven days at one row a second), so
+/// every reading older than that is deleted, and the strap has trimmed its own copy at the ACK. The in-band
+/// readings are about 5,000 rows a week, so a narrow table of their own keeps them for good at little cost.
+///
+/// `pct` is the raw in-band byte. No run grouping, ramp trimming or smoothing is applied on the way in:
+/// those are read-time choices, and a store that baked one in could not be re-read under another. On a
+/// WHOOP 4.0 the same slot carries the v24 `@86` candidate (`extractHistoricalStreams`), which is unconfirmed and
+/// does not land here (`Spo2PctArchive`).
+public struct Spo2PctSample: Equatable, Codable, Sendable {
+    public let ts: Int    // unix seconds, one per strap-second that carried an in-band reading
+    public let pct: Int   // the raw in-band `@82` byte, 70...100
+    public init(ts: Int, pct: Int) { self.ts = ts; self.pct = pct }
+}
+
 public struct Streams: Equatable, Codable {
     public var hr: [HRSample]
     public var rr: [RRInterval]

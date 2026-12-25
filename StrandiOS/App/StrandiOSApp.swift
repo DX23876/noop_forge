@@ -235,6 +235,7 @@ struct StrandiOSApp: App {
         model.strengthWorkoutWatchStateSink = { [weak services] state in
             services?.watch.sendStrengthWorkoutState(state)
         }
+        services.watch.importsHealthWorkouts = { [weak bridge] in bridge?.auth == .authorized }
         model.isStrengthCompanionReachable = { [weak services] in
             services?.watch.isWatchReachable == true
         }

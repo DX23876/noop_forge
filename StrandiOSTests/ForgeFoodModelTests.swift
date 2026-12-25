@@ -51,6 +51,7 @@ final class ForgeFoodModelTests: XCTestCase {
         XCTAssertEqual(model.day, "2026-03-01", "2026 is no leap year")
         model.shiftDay(by: -1)
         XCTAssertEqual(model.day, "2026-02-28")
+        XCTAssertFalse(model.isToday, "a day already past, so no calendar date makes this fail")
         model.day = "2028-02-28"
         model.shiftDay(by: 1)
         XCTAssertEqual(model.day, "2028-02-29")
@@ -59,7 +60,6 @@ final class ForgeFoodModelTests: XCTestCase {
         XCTAssertEqual(model.day, "2027-01-01")
         model.shiftDay(by: -7)
         XCTAssertEqual(model.day, "2026-12-25")
-        XCTAssertFalse(model.isToday)
     }
 
     func testShiftDayLeavesAnUnreadableDayAlone() {
