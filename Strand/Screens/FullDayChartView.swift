@@ -60,6 +60,8 @@ struct FullDayChartView: View {
     /// SpO₂ on a 4.0 or on a 5.0-family strap that has NEVER produced it, respiration on any WHOOP (none sends a
     /// breathing stream) — vs merely an empty window.
     @State private var metricUnsupported = false
+    /// The active device is a WHOOP, which leaves out the tracks only a ring fills.
+    @State private var isWhoop = true
 
     @State private var series: Repository.TimelineSeries = .empty
     // #979 spin-off — day annotations, mirroring the classic Today's Overview HR markers: the main
@@ -118,7 +120,13 @@ struct FullDayChartView: View {
         .task(id: annotationKey) { await reloadAnnotations() }
         .task { await landOnLatestDayIfNeeded() }
         .task(id: "\(metric.rawValue)|\(repo.deviceId)") { await resolveMetricUnsupported() }   // #623
-        .task(id: repo.deviceId) { sourceName = repo.activeDeviceDisplayName() }
+        // Again once the store has loaded: opened by a cold launch, the page is here before the device registry is.
+        .task(id: "\(repo.deviceId)|\(repo.loaded)") {
+            sourceName = repo.activeDeviceDisplayName()
+            guard repo.loaded else { return }
+            isWhoop = repo.activeStrapIsWhoop()
+            if !Repository.TimelineMetric.offered(whoop: isWhoop).contains(metric) { metric = .hr }
+        }
     }
 
     /// #623: a SpO2/respiration track is "unsupported on this strap" only when it's a 5.0-family strap that
@@ -158,7 +166,7 @@ struct FullDayChartView: View {
 
     private var metricPills: some View {
         ScrollView(.horizontal) {
-            SegmentedPillControl(Repository.TimelineMetric.allCases, selection: $metric) { $0.title }
+            SegmentedPillControl(Repository.TimelineMetric.offered(whoop: isWhoop), selection: $metric) { $0.title }
                 .padding(.vertical, NoopMetrics.space1 / 2)
         }
         .scrollIndicators(.hidden)

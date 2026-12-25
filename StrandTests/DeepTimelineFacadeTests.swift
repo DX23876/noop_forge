@@ -13,6 +13,13 @@ final class DeepTimelineFacadeTests: XCTestCase {
 
     // MARK: - Pure adaptive-resolution decision
 
+    /// A WHOOP is not offered the two tracks only a ring fills, and nobody the strap's own sleep state.
+    func testOnlyTracksTheDeviceCanFillAreOffered() {
+        XCTAssertEqual(Repository.TimelineMetric.offered(whoop: true), [.hr, .hrv, .spo2, .skinTemp, .motion])
+        XCTAssertEqual(Repository.TimelineMetric.offered(whoop: false),
+                       [.hr, .hrv, .spo2, .skinTemp, .respiration, .motion, .ouraMovement])
+    }
+
     /// A whole DAY at the default budget picks a COARSE bucket — never raw (raw 86k seconds would be the
     /// drawn-points blow-up #575 guards against).
     func testDayScalePicksCoarseBuckets() {

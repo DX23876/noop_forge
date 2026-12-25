@@ -148,6 +148,7 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
         val whoop5 = DeviceFamily.isWhoop5Registry(d?.model, d?.brand)
         isWhoop5 = whoop5
         isWhoop = !OuraRespScale.isRingRateStream(deviceId) && DeviceFamily.forRegistryDevice(d?.model, d?.brand) != null
+        if (metric !in offeredTimelineMetrics(isWhoop)) metric = TimelineMetric.Hr
         val now = System.currentTimeMillis() / 1000
         everSpo2 = !whoop5 || runCatching { vm.repo.spo2Samples(deviceId, 0, now, 1) }.getOrDefault(emptyList()).isNotEmpty()
     }
@@ -313,7 +314,7 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                 )
             }
         }
-        TimelineMetricPills(metric) { metric = it; window = null }
+        TimelineMetricPills(metric, isWhoop) { metric = it; window = null }
         TimelineSourceRow(sourceName, ownedOnly) { ownedOnly = it }
 
         NoopCard(tint = Palette.metricRose) {
@@ -721,12 +722,20 @@ internal fun TimelineTimeAxisLabels(
 
 // MARK: - Controls (one row each, so Forge and classic can order them the way iOS does)
 
-/** The metric pills, horizontally scrollable so all eight fit on a phone. */
+/**
+ * What the Deep Timeline offers: not the strap's own sleep state, a value for checking the decoder, and on a WHOOP not the
+ * two tracks only a ring fills. Twin of Swift `Repository.TimelineMetric.offered(whoop:)`.
+ */
+private fun offeredTimelineMetrics(whoop: Boolean): List<TimelineMetric> = TimelineMetric.entries.filter {
+    it != TimelineMetric.BandSleepState && !(whoop && (it == TimelineMetric.Respiration || it == TimelineMetric.Movement))
+}
+
+/** The metric pills, horizontally scrollable so all of them fit on a phone. */
 @Composable
-private fun TimelineMetricPills(metric: TimelineMetric, onSelect: (TimelineMetric) -> Unit) {
+private fun TimelineMetricPills(metric: TimelineMetric, isWhoop: Boolean, onSelect: (TimelineMetric) -> Unit) {
     Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
         SegmentedPillControl(
-            items = TimelineMetric.entries.toList(),
+            items = offeredTimelineMetrics(isWhoop),
             selection = metric,
             label = { it.title },
             onSelect = onSelect,

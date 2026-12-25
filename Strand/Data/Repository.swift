@@ -2497,6 +2497,14 @@ final class Repository: ObservableObject {
         case hr, hrv, spo2, skinTemp, respiration, motion, bandSleepState, ouraMovement
         var id: String { rawValue }
 
+        /// What the Deep Timeline offers. The strap's own sleep state is a value for checking the decoder: it is not
+        /// the sleep NOOP shows, and beside it it only raises the question which one is right. It stays stored.
+        /// A WHOOP never fills the breathing rate and the movement seconds, which a ring sends: its own
+        /// movement is `motion`, and its breathing rate is an estimate per night, shown on the Health screen.
+        static func offered(whoop: Bool) -> [TimelineMetric] {
+            allCases.filter { $0 != .bandSleepState && !(whoop && ($0 == .respiration || $0 == .ouraMovement)) }
+        }
+
         /// User-facing pill label.
         var title: String {
             switch self {
