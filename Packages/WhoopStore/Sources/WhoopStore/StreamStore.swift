@@ -907,8 +907,8 @@ extension WhoopStore {
 
     /// The RAW v26 optical PPG waveform (#156 follow-up), one record per second, in `[from, to]` for one
     /// device, ascending by ts. `samples` are the raw i16 ADC counts the strap sent, unpacked from the
-    /// compact on-disk BLOB (`packPpgSamples`/`unpackPpgSamples`). Empty when the strap never emitted
-    /// v26 (the WHOOP 4.0 / v18-only common case) or the window has no v26-heavy stretch.
+    /// compact on-disk BLOB (`packPpgSamples`/`unpackPpgSamples`). A WHOOP 4.0's v25 windows are stored here
+    /// too. Empty when the strap never emitted either or the window has no such stretch.
     public func ppgWaveformSamples(deviceId: String, from: Int, to: Int, limit: Int = 200_000) async throws
         -> [PpgWaveformSample] {
         try syncRead { db in
