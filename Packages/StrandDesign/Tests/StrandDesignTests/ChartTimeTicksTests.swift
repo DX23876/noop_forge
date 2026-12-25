@@ -59,19 +59,28 @@ final class ChartTimeTicksTests: XCTestCase {
 
     // MARK: The deep-zoom tiers, opened only by the surface that zooms
 
-    func testFiveMinuteTicksAboveHalfAnHour() {
+    /// Labels with minutes in them are wide: six or more run into each other on a phone. Every zoom from one minute
+    /// to two hours, starting on a round time (the case with the most ticks).
+    func testDeepZoomNeverHasMoreThanFiveTicks() {
+        for minutes in 1..<120 {
+            let count = ticks(at(2026, 7, 10, 14, 0), at(2026, 7, 10, 14 + minutes / 60, minutes % 60), deepZoom: true).count
+            XCTAssertTrue((2...5).contains(count), "\(minutes) min: \(count) ticks")
+        }
+    }
+
+    func testTenMinuteTicksOnHalfAnHour() {
         XCTAssertEqual(ticks(at(2026, 7, 10, 14, 2), at(2026, 7, 10, 14, 32), deepZoom: true),
-                       ["14:05", "14:10", "14:15", "14:20", "14:25", "14:30"])
+                       ["14:10", "14:20", "14:30"])
     }
 
-    func testTwoMinuteTicksAboveTenMinutes() {
+    func testFiveMinuteTicksOnTenMinutes() {
         XCTAssertEqual(ticks(at(2026, 7, 10, 14, 1), at(2026, 7, 10, 14, 11), deepZoom: true),
-                       ["14:02", "14:04", "14:06", "14:08", "14:10"])
+                       ["14:05", "14:10"])
     }
 
-    func testOneMinuteTicksBelowTenMinutes() {
+    func testTwoMinuteTicksOnFiveMinutes() {
         XCTAssertEqual(ticks(at(2026, 7, 10, 14, 0, 30), at(2026, 7, 10, 14, 5, 30), deepZoom: true),
-                       ["14:01", "14:02", "14:03", "14:04", "14:05"])
+                       ["14:02", "14:04"])
     }
 
     /// The Today guarantee. Today's HR card shares this chart and hands it the RENDERED extent of its

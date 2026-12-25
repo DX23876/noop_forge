@@ -440705,66 +440705,66 @@
         }
       }
     },
-    "Pinch to zoom · drag to pan · hold to read" : {
+    "Pinch to zoom · drag to pan · tap to read" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zum Zoomen kneifen, zum Schwenken ziehen und zum Lesen gedrückt halten"
+            "value" : "Zum Zoomen kneifen, zum Schwenken ziehen und zum Ablesen tippen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pinch to zoom · drag to pan · hold to read"
+            "value" : "Pinch to zoom · drag to pan · tap to read"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pellizca para hacer zoom · arrastra para desplazarte · mantén presionado para leer"
+            "value" : "Pellizca para hacer zoom · arrastra para desplazarte · toca para leer"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pincez pour zoomer · faites glisser pour effectuer un panoramique · maintenez enfoncé pour lire"
+            "value" : "Pincez pour zoomer · faites glisser pour effectuer un panoramique · touchez pour lire"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pizzica per ingrandire · trascina per eseguire la panoramica · tieni premuto per leggere"
+            "value" : "Pizzica per ingrandire · trascina per eseguire la panoramica · tocca per leggere"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uszczypnij, by przybliżyć · przeciągnij, by przesunąć · przytrzymaj, by odczytać"
+            "value" : "Uszczypnij, by przybliżyć · przeciągnij, by przesunąć · dotknij, by odczytać"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aperte para ampliar · arraste para deslocar · segure para ler"
+            "value" : "Aperte para ampliar · arraste para deslocar · toque para ler"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сведите пальцы, чтобы увеличить масштаб · перетащите, чтобы панорамировать · удерживайте, чтобы прочитать"
+            "value" : "Сведите пальцы, чтобы увеличить масштаб · перетащите, чтобы панорамировать · коснитесь, чтобы прочитать"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "捏合缩放·拖动平移·按住阅读"
+            "value" : "捏合缩放·拖动平移·轻点读数"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "捏合縮放·拖曳平移·按住閱讀"
+            "value" : "捏合縮放·拖曳平移·輕點讀數"
           }
         }
       }
@@ -617038,66 +617038,66 @@
         }
       }
     },
-    "Zoomed in. Drag to pan · hold to read" : {
+    "Zoomed in. Drag to pan · tap to read" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vergrößert. Zum Schwenken ziehen und zum Lesen gedrückt halten"
+            "value" : "Vergrößert. Zum Schwenken ziehen und zum Ablesen tippen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zoomed in. Drag to pan · hold to read"
+            "value" : "Zoomed in. Drag to pan · tap to read"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ampliado. Arrastre para desplazarse · mantenga presionado para leer"
+            "value" : "Ampliado. Arrastre para desplazarse · toque para leer"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zoom avant. Faites glisser pour faire un panoramique · maintenez enfoncé pour lire"
+            "value" : "Zoom avant. Faites glisser pour faire un panoramique · touchez pour lire"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingrandito. Trascina per eseguire la panoramica · tieni premuto per leggere"
+            "value" : "Ingrandito. Trascina per eseguire la panoramica · tocca per leggere"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powiększono. Przeciągnij, by przesunąć · przytrzymaj, by odczytać"
+            "value" : "Powiększono. Przeciągnij, by przesunąć · dotknij, by odczytać"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ampliado. Arraste para deslocar · segure para ler"
+            "value" : "Ampliado. Arraste para deslocar · toque para ler"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Увеличено. Перетащите, чтобы панорамировать · удерживайте, чтобы прочитать"
+            "value" : "Увеличено. Перетащите, чтобы панорамировать · коснитесь, чтобы прочитать"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "放大。拖动平移·按住阅读"
+            "value" : "放大。拖动平移·轻点读数"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "放大。拖曳平移·按住閱讀"
+            "value" : "放大。拖曳平移·輕點讀數"
           }
         }
       }

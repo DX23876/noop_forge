@@ -117,6 +117,12 @@ struct FullDayChartView: View {
             zoomDomain = nil
             zone = .current
         }
+        // Another signal opens on the whole day again (as on Android), and never draws the last one's readings as its own.
+        .onChangeCompat(of: metric) { _ in
+            zoomDomain = nil
+            series = .empty
+            loading = true
+        }
         .task(id: taskKey) { await reload() }
         .task(id: annotationKey) { await reloadAnnotations() }
         .task { await landOnLatestDayIfNeeded() }
@@ -319,7 +325,7 @@ struct FullDayChartView: View {
             zoomDomain: $zoomDomain,
             zoomBounds: panBounds,   // #986: pan/scroll clamp is the rolling 3-day window, not one day
             valueFormat: { format($0) },
-            dateFormat: { Self.timeFmt.string(from: $0) }
+            dateFormat: { (series.isRaw ? Self.secondFmt : Self.timeFmt).string(from: $0) }
         )
         #if os(macOS)
         // macOS has no pinch here, so wheel/trackpad scroll zooms about the cursor-agnostic centre.
@@ -389,9 +395,9 @@ struct FullDayChartView: View {
             #if os(macOS)
             Text(zoomDomain == nil ? "Scroll to zoom · drag to pan" : "Zoomed in. Drag to pan")
             #else
-            // #979 spin-off: name the hold-to-scrub affordance — a hidden gesture nobody tries is a
+            // #979 spin-off: name the read-out — a hidden gesture nobody tries is a
             // feature that doesn't exist. (On the Mac the pointer hover is self-discovering.)
-            Text(zoomDomain == nil ? "Pinch to zoom · drag to pan · hold to read" : "Zoomed in. Drag to pan · hold to read")
+            Text(zoomDomain == nil ? "Pinch to zoom · drag to pan · tap to read" : "Zoomed in. Drag to pan · tap to read")
             #endif
             Spacer()
             if zoomDomain != nil {
@@ -439,7 +445,8 @@ struct FullDayChartView: View {
             metric: metric,
             from: Int(window.lowerBound.timeIntervalSince1970),
             to: Int(window.upperBound.timeIntervalSince1970),
-            targetPoints: 600
+            // One per minute of a day (also one of 25 hours), so the read-out names what was measured in that minute.
+            targetPoints: 1_500
         )
         // Guard against a stale task landing after the user moved on.
         guard !Task.isCancelled else { return }
@@ -566,8 +573,12 @@ struct FullDayChartView: View {
         }
     }
 
+    private static let secondFmt: DateFormatter = {
+        let f = DateFormatter(); f.setLocalizedDateFormatFromTemplate("jmmss"); return f
+    }()
+
     private static let timeFmt: DateFormatter = {
-        let f = DateFormatter(); f.dateFormat = "HH:mm"; f.locale = Locale(identifier: "en_US_POSIX"); return f
+        let f = DateFormatter(); f.setLocalizedDateFormatFromTemplate("jmm"); return f
     }()
 }
 

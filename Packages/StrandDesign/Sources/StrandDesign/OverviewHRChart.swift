@@ -132,12 +132,13 @@ public struct OverviewHRChart: View {
         self.averageValue = sorted.isEmpty
             ? valueRange.lowerBound
             : sorted.map(\.value).reduce(0, +) / Double(sorted.count)
-        // Deep Timeline (the only caller that supplies `zoomBounds`) keeps full resolution so pinch-zoom
-        // into sub-windows stays crisp. The default-binding case here is `zoomBounds == nil`, so the
-        // static Today chart downsamples. `zoomBounds` is the stable discriminator (set once, never
-        // toggles) — unlike the live `zoomDomain`, which is nil until the user first zooms.
+        // Deep Timeline (the only caller that supplies `zoomBounds`) draws twice as many points, so its line stays
+        // crisp; the read-out still finds every one of its per-minute readings in `points`. The default-binding case
+        // here is `zoomBounds == nil`, so the static Today chart draws fewer. `zoomBounds` is the stable
+        // discriminator (set once, never toggles) — unlike the live `zoomDomain`, nil until the user first zooms.
         self.displayPoints = (zoomBounds != nil)
-            ? sorted
+            ? ChartDownsample.minMaxBucketed(sorted, threshold: 2 * ChartDownsample.targetVertices,
+                                             targetCount: 2 * ChartDownsample.targetVertices)
             : ChartDownsample.minMaxBucketed(sorted, threshold: ChartDownsample.markThreshold,
                                              targetCount: ChartDownsample.targetVertices)
     }
@@ -156,14 +157,13 @@ public struct OverviewHRChart: View {
 
     /// PERF: the 24h HR line can carry hundreds of samples — more than the ~360pt plot has pixels, so most
     /// are sub-pixel pure draw cost. This is the point set actually handed to the line/area marks:
-    /// full resolution in the Deep Timeline (where the user pinches into sub-windows), else
-    /// min/max-per-bucket down to ~the plot pixel width. Min/max bucketing keeps every visible spike, so
+    /// min/max-per-bucket down to ~the plot pixel width (twice that in the Deep Timeline). Min/max bucketing keeps every visible spike, so
     /// the static Today chart is pixel-identical. Computed ONCE in `init` (not per body/hover eval) so
     /// it's memoized on `points`; hover / markers / accessibility stay on the full `points`.
     private let displayPoints: [TrendPoint]
 
-    /// Smallest zoom window we allow (1 minute) — past this the line is just two points and pinch jitters.
-    public static let minZoomSpan: TimeInterval = 60
+    /// Smallest zoom window we allow (3 minutes): it always holds two whole minutes to read the time by.
+    public static let minZoomSpan: TimeInterval = 180
 
     // MARK: Zoom / pan math (pure, testable in isolation)
 
@@ -439,6 +439,14 @@ public struct OverviewHRChart: View {
     }
 
     #if os(iOS)
+    /// A tap keeps the read-out at that moment after the finger is gone, so it does not cover what it points at.
+    /// Tapping there again takes it away.
+    private func pin(at x: CGFloat) {
+        var tx = Transaction()
+        tx.disablesAnimations = true
+        withTransaction(tx) { hoverX = hoverX.map { abs($0 - x) < 12 } == true ? nil : x }
+    }
+
     /// Touch-and-hold-then-drag scrub (#979 spin-off). The stationary hold (0.25 s within 8 pt) is the
     /// gate that separates scrubbing from the pan drag (min 6 pt) and pinch that own immediate movement.
     /// LongPressGesture reports no location, so the crosshair appears from the drag phase's coordinates —
@@ -483,6 +491,13 @@ public struct OverviewHRChart: View {
                        deepZoom: zoomBounds != nil)
     }
 
+    /// A time with minutes is drawn to the right of its line: at the end of a zoomed window it would leave the card.
+    private func labelFits(_ tick: Date?) -> Bool {
+        let span = xDomain.upperBound.timeIntervalSince(xDomain.lowerBound)
+        guard zoomBounds != nil, span < 7_200, let tick else { return true }
+        return xDomain.upperBound.timeIntervalSince(tick) > span * 0.15
+    }
+
     public var body: some View {
         Chart { marks }
         .chartXScale(domain: xDomain)
@@ -494,10 +509,12 @@ public struct OverviewHRChart: View {
         .chartXAxis {
             // Manual ticks chosen by visible span (6h down to 1min), matching Android chartTimeTicks.
             // Swift Charts' .automatic(desiredCount:) doesn't guarantee per-minute ticks at deep zoom.
-            AxisMarks(values: xTicks) { _ in
+            AxisMarks(values: xTicks) { mark in
                 AxisGridLine().foregroundStyle(StrandPalette.hairline.opacity(0.4))
-                AxisValueLabel().foregroundStyle(StrandPalette.textTertiary)
-                    .font(StrandFont.footnote)
+                if labelFits(mark.as(Date.self)) {
+                    AxisValueLabel().foregroundStyle(StrandPalette.textTertiary)
+                        .font(StrandFont.footnote)
+                }
             }
         }
         .chartYAxis {
@@ -514,6 +531,9 @@ public struct OverviewHRChart: View {
                     markerLabels(proxy: proxy, plot: plot)
                     hoverLayer(proxy: proxy, plot: plot, container: geo.size)
                 }
+                // The whole chart takes the pointer and the finger. With no marker to draw the stack is empty, and without
+                // this frame it has no size to be touched.
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
                 .onAppear { plotFrame = plot }
                 .onChangeCompat(of: plot) { plotFrame = $0 }
                 .animation(StrandMotion.fade, value: hoverX)
@@ -540,6 +560,10 @@ public struct OverviewHRChart: View {
                 // still pans (ZoomPanModifier), pinch still zooms, double-tap still resets. `.subviews`
                 // masks the gesture entirely on the call sites that don't opt in.
                 .gesture(touchScrubGesture, including: (touchScrub && showsHover) ? .all : .subviews)
+                .simultaneousGesture(SpatialTapGesture(coordinateSpace: .local).onEnded { pin(at: $0.location.x) },
+                                     including: (touchScrub && showsHover) ? .all : .subviews)
+                // The read-out is kept by its place on the screen: under a moved window it would name another moment.
+                .onChangeCompat(of: xDomain) { _ in if !scrubEngaged { hoverX = nil } }
                 #endif
             }
         }
@@ -637,7 +661,7 @@ public struct OverviewHRChart: View {
 /// wall-clock time from the window's local midnight, so a window crossing midnight lands on 00:00 and
 /// DST labels stay round. Pure and clock-free.
 ///
-/// `deepZoom` opens the sub-hour tiers (5min/2min/1min) that the Deep Timeline's pinch-to-zoom wants.
+/// `deepZoom` opens the finer tiers (30min down to 1min) that the Deep Timeline's pinch-to-zoom wants.
 /// It is OFF by default because the Today cards share this chart and hand it the RENDERED extent of
 /// their banked buckets, not a nominal window: a morning holding ten minutes of HR would otherwise
 /// draw ten 1-minute gridlines on a small card.
@@ -651,8 +675,8 @@ public func chartTimeTicks(start: Date, end: Date, calendar: Calendar = .current
     let spanMinutes = end.timeIntervalSince(start) / 60.0
     // Thresholds sit below the nominal Today-card windows (24h/12h/6h/3h/1h) so a window whose
     // banked data covers slightly less than nominal still lands on its intended interval. The
-    // deep-zoom tiers (≤30min down to 1-min steps) serve the Deep Timeline's pinch-to-zoom, so
-    // a user zoomed onto a 5-minute window sees per-minute ticks instead of 15-min gaps.
+    // deep-zoom tiers (below 2h, down to 1-min steps) serve the Deep Timeline's pinch-to-zoom. Each
+    // gives at most five ticks: more labels with minutes do not fit beside each other on a phone.
     let stepMinutes: Int = {
         switch spanMinutes {
         case (20 * 60)...: return 360   // 6h ticks above 20h
@@ -664,10 +688,12 @@ public func chartTimeTicks(start: Date, end: Date, calendar: Calendar = .current
         // Below 2h the static cards stop at 15min; only the zooming surface goes finer.
         guard deepZoom else { return 15 }
         switch spanMinutes {
-        case 60...: return 15   // 15min ticks above 1h
-        case 30...: return 5    // 5min ticks above 30min
-        case 10...: return 2    // 2min ticks above 10min
-        default:    return 1    // 1min ticks below 10min
+        case 60.1...: return 30   // 30min ticks above 1h
+        case 40.1...: return 15   // 15min ticks above 40min
+        case 20.1...: return 10   // 10min ticks above 20min
+        case 9.9...:  return 5    // 5min ticks from 10min
+        case 4.1...:  return 2    // 2min ticks above 4min
+        default:      return 1    // 1min ticks below
         }
     }()
 

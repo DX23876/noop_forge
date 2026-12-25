@@ -249,7 +249,8 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
         // the settled window still issues exactly the same query and renders identically.
         delay(130)
         loading = true
-        val bucket = timelineBucketSeconds(query.to - query.from, targetPoints = 600)
+        // One per minute of a day (also one of 25 hours), so the read-out names what was measured in that minute.
+        val bucket = timelineBucketSeconds(query.to - query.from, targetPoints = 1_500)
         bucketSeconds = bucket
         isRaw = bucket <= 1L
         points = readTimeline(vm, query.deviceId, query.metric, query.from, query.to, bucket)
