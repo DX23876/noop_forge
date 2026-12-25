@@ -9310,4 +9310,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="diet_end_back">Beenden und meine früheren Ziele nutzen</string>
     <string name="diet_keep_failed">Das Ziel des Plans konnte nicht übernommen werden</string>
     <string name="diet_keep_failed_note">Dein Plan läuft weiter. Versuch es gleich noch einmal.</string>
+    <string name="forge_usual_training">Halte dich heute an deinen üblichen Trainingsplan.</string>
+    <string name="forge_rest_context">Dein Wert berücksichtigt auch die Schlafeffizienz, die Regelmäßigkeit und die Dauer des Tief- und REM-Schlafs.</string>
+    <string name="forge_log_generic_kind">Training</string>
 </resources>

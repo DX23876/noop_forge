@@ -329,6 +329,8 @@ struct ForgeTodayView: View {
                             goalsLine
                             }
                             ActivitySuggestionPrompt(compact: true)
+                                .background(ForgeColor.card.opacity(max(0.90, surfaceOpacity)),
+                                            in: RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
                         }
                         .padding(.horizontal, NoopMetrics.todayMargin)
                     }
@@ -548,6 +550,7 @@ struct ForgeTodayView: View {
         }
         .padding(.horizontal, 16)
         .frame(height: 44)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         // Backed, so the timeline scrolling under the bar never reads through its figures.
         .background(Capsule().fill(ForgeColor.card.opacity(0.88)))
         .liquidGlass(in: Capsule())
@@ -586,6 +589,7 @@ struct ForgeTodayView: View {
             Circle().fill(tint).frame(width: 8, height: 8)
             Text(value ?? "–").font(ForgeFont.figure(16)).foregroundStyle(ForgeColor.text)
             Text(label).font(.system(.caption)).foregroundStyle(ForgeColor.secondary)
+                .lineLimit(1).minimumScaleFactor(0.75)
         }
     }
 
@@ -1491,12 +1495,13 @@ struct ForgeTodayView: View {
                         ForEach(hints) { hint in todayHintRow(hint) }
                     }
                 }
-                MomentumSwipeHint()
+                // Long press and swipe remain available without a persistent tutorial.
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             // The advice's colour is passed as the wash; cards draw none since the calm-chrome round (2026-12-14).
             .forgeCard(radius: ForgeRadius.card, padding: 16, wash: tint)
             .padding(.top, 4)
+            .environment(\.forgeSurfaceOpacity, max(0.90, surfaceOpacity))
             .environment(\.forgeAdviceTint, tint)
             // The swipe has a visible twin: a long press offers the same, so it can be found without knowing it.
             .contextMenu {
@@ -1558,7 +1563,9 @@ struct ForgeTodayView: View {
             TrendsChangeSummary.categoryMark(TrainingGuidanceText.symbol(advice.stance), tint: adviceTint(advice.stance), size: 40)
             VStack(alignment: .leading, spacing: 2) {
                 Text(TrainingGuidanceText.overline).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                Text(TrainingGuidanceText.headline(advice)).font(.system(.headline, design: .rounded, weight: .medium)).foregroundStyle(ForgeColor.text)
+                Text(advice.stance == .steady && advice.state != .done
+                     ? String(localized: "Follow your usual training plan today.")
+                     : TrainingGuidanceText.headline(advice)).font(ForgeFont.cardTitle.weight(.medium)).foregroundStyle(ForgeColor.text)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -1581,8 +1588,8 @@ struct ForgeTodayView: View {
                     Self.advicePreview(words.text)
                 }
                 .buttonStyle(.plain)
-            } else {
-                Text(TrainingGuidanceText.reason(advice)).lineLimit(2)
+            } else if advice.stance != .steady {
+                Text(TrainingGuidanceText.reason(advice)).fixedSize(horizontal: false, vertical: true)
             }
         }
         .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
@@ -1596,7 +1603,7 @@ struct ForgeTodayView: View {
         }
         // What the advice stands on: the nights behind it and whether last night was measured (item 9).
         if let basis = snapshot.basisLine {
-            Text(basis).font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
+            Text(basis).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

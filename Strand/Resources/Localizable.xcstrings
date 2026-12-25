@@ -1,6 +1,238 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Choose why this activity was not a workout." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle aus, warum diese Aktivität kein Training war."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige por qué esta actividad no fue un entrenamiento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indique pourquoi cette activité n’était pas un entraînement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli perché questa attività non era un allenamento."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz, dlaczego ta aktywność nie była treningiem."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolhe por que motivo esta atividade não foi um treino."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите, почему эта активность не была тренировкой."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择此活动不属于训练的原因。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請選擇此活動不屬於訓練的原因。"
+          }
+        }
+      }
+    },
+    "Change workout type, start time or duration before saving." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändere vor dem Speichern die Trainingsart, Startzeit oder Dauer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia el tipo de entrenamiento, la hora de inicio o la duración antes de guardar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifie le type d’entraînement, l’heure de début ou la durée avant d’enregistrer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica tipo di allenamento, ora di inizio o durata prima di salvare."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przed zapisaniem zmień rodzaj treningu, godzinę rozpoczęcia lub czas trwania."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altera o tipo de treino, a hora de início ou a duração antes de guardar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Измените тип тренировки, время начала или длительность перед сохранением."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存前可更改训练类型、开始时间或时长。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存前可更改訓練類型、開始時間或時長。"
+          }
+        }
+      }
+    },
+    "Your score also reflects sleep efficiency, regularity, and time in deep and REM sleep." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Wert berücksichtigt auch die Schlafeffizienz, die Regelmäßigkeit und die Dauer des Tief- und REM-Schlafs."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu puntuación también refleja la eficiencia y la regularidad del sueño y el tiempo en sueño profundo y REM."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton score tient aussi compte de l’efficacité et de la régularité du sommeil, ainsi que du temps en sommeil profond et paradoxal."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il punteggio tiene conto anche dell’efficienza e della regolarità del sonno e del tempo in sonno profondo e REM."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wynik uwzględnia też efektywność i regularność snu oraz czas snu głębokiego i fazy REM."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pontuação também reflete a eficiência e a regularidade do sono e o tempo em sono profundo e REM."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценка также учитывает эффективность и регулярность сна, время глубокого и быстрого сна."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "评分还考虑睡眠效率、规律性以及深睡和快速眼动睡眠的时长。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "評分也考慮睡眠效率、規律性以及深睡和快速動眼睡眠的時長。"
+          }
+        }
+      }
+    },
+    "Follow your usual training plan today." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte dich heute an deinen üblichen Trainingsplan."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue hoy tu plan de entrenamiento habitual."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suis ton programme d’entraînement habituel aujourd’hui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oggi segui il tuo solito piano di allenamento."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trenuj dziś zgodnie ze swoim zwykłym planem."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segue hoje o teu plano de treino habitual."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня тренируйтесь по обычному плану."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天按平常的训练计划进行。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天按平常的訓練計畫進行。"
+          }
+        }
+      }
+    },
     "One question on this page is still open." : {
       "localizations" : {
         "de" : {
@@ -331979,7 +332211,6 @@
       }
     },
     "Log %@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {

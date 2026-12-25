@@ -365,7 +365,7 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
                           MomentumSwipeHintState.markSeen(context)
                           true
                       })
-                  }) {
+                  }, minimumOpacity = 0.9f) {
         // The size animation lives inside the card: on the card itself it clipped the shadow to a rectangle.
         Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
             top?.let { m ->
@@ -416,7 +416,6 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
                     }
                 }
             }
-            MomentumSwipeHint()
         }
     }
     }
@@ -541,7 +540,8 @@ private fun AdviceSection(g: com.noop.core.CoreTrainingGuidance.Snapshot, coachW
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column {
             Text(stringResource(R.string.forge_tg_overline), style = Forge.type.caption, color = colors.textSecondary)
-            Text(a.headline.ifEmpty { stanceTitle(a.stance) }, style = Forge.type.headline, color = colors.text)
+            Text(if (a.stance == "steady" && a.state != "done") stringResource(R.string.forge_usual_training)
+                 else a.headline.ifEmpty { stanceTitle(a.stance) }, style = Forge.type.headline, color = colors.text)
         }
     }
     if (coachWords != null) {
@@ -549,9 +549,8 @@ private fun AdviceSection(g: com.noop.core.CoreTrainingGuidance.Snapshot, coachW
         Text(coachWords.replace("**", ""), style = Forge.type.subhead, color = colors.text, maxLines = 2,
              overflow = TextOverflow.Ellipsis,
              modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onCoach))
-    } else {
-        Text(a.reasonText.ifEmpty { adviceReason(a) }, style = Forge.type.subhead, color = colors.textSecondary,
-             maxLines = 2, overflow = TextOverflow.Ellipsis)
+    } else if (a.stance != "steady") {
+        Text(a.reasonText.ifEmpty { adviceReason(a) }, style = Forge.type.subhead, color = colors.textSecondary)
     }
     if (a.state == "done") Text(stringResource(R.string.forge_tg_done), style = Forge.type.caption, color = colors.textSecondary)
     if (a.ateTooLittle) Text(stringResource(R.string.forge_tg_ate_too_little), style = Forge.type.caption, color = colors.textSecondary)
