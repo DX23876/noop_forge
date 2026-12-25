@@ -200,6 +200,8 @@ enum CoreAnalysisMaintenance {
         settings.historyRescore = false
         // Nor is it the post-offload pass: a repair derives every day of the window again.
         settings.afterOffload = false
+        settings.editedWorkoutSpans = []
+        settings.editedSleepDays = []
         return (profile, settings)
     }
 

@@ -5,6 +5,19 @@ history lives in git and in [`decisions.md`](decisions.md).
 
 Last updated: 2026-12-25 (first steps in training, watch and alarm fixes are committed locally, see below; the navigation round is on `origin/main` as 9ccdb8513, a 13.2 tester build is out; the tester reports below follow)
 
+## Android scores what an edit touched (2026-12-25, branch `fix/next-round`, not pushed)
+
+On top of `fix/notification-waits` at 5ecfe137b, which passed `Tools/local-tests.sh` as a whole. Analysis migration
+required: no.
+
+- Android names the workouts it added, changed, merged or deleted (`editedWorkouts`), so the core derives only their days,
+  as on the iPhone. Deleting one asked for no pass at all; it does now. Removing an import still derives every day.
+- Android names the wake days of nights it corrected, deleted, restored or added (`editedSleepDays`), so the pass reaches a
+  night older than 21 days. A changed night often moves the learned habits, and then every day is derived all the same.
+- `HostWriteReuseTests` compares both with a full recalculation of the same store.
+- The alarm lines @lukelangleyai sent on 2026-12-25 (issue 165) fit the repair on `feature/training-first-steps`: the strap
+  kept its first alarm and rolled it forward a day. Still not seen on a real strap.
+
 ## Reminders off the main thread, second review (2026-12-25, branch `fix/notification-waits`, not pushed)
 
 On top of `feature/training-first-steps` at 388f8e543, which passed `Tools/local-tests.sh` as a whole.

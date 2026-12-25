@@ -73,8 +73,8 @@ internal class WorkoutsController(
     private val writebackHealthConnectNow: (everything: Boolean) -> Unit,
     /** The Lab switch for the core's lists, as [AppViewModel.mergedDays] reads it. */
     private val coreReadsReady: suspend () -> Boolean,
-    /** The ViewModel's rescore of recent days after an edit. */
-    private val rescoreAfterEdit: suspend () -> Unit,
+    /** The ViewModel's rescore after an edit: only the days the named workouts touch, or every recent day for none. */
+    private val rescoreAfterEdit: suspend (List<WorkoutRow>) -> Unit,
 ) {
     private val _activeWorkout = MutableStateFlow<ActiveWorkout?>(null)
     val activeWorkout: StateFlow<ActiveWorkout?> = _activeWorkout.asStateFlow()
@@ -783,12 +783,14 @@ internal class WorkoutsController(
 
     /**
      * The rescore after a workout change, without waiting for it: the pass takes seconds, and the closing dialog must
-     * not stand behind it. [thenReloadWorkouts] reloads the list once the pass is done.
+     * not stand behind it. The list reloads once the pass is done. [changed] are the workouts the change touched,
+     * before and after (iOS `analyzeRecent(editedWorkouts:)`); empty derives every recent day, for a removed import,
+     * which can take readings with it.
      */
-    private fun launchRescoreAfterEdit(thenReloadWorkouts: Boolean = false) {
+    private fun launchRescoreAfterEdit(changed: List<WorkoutRow>) {
         scope.launch {
-            rescoreAfterEdit()
-            if (thenReloadWorkouts) loadWorkouts()
+            rescoreAfterEdit(changed)
+            loadWorkouts()
         }
     }
 
@@ -1037,7 +1039,7 @@ internal class WorkoutsController(
             // No-ops when there's no strap HR for the window; never overrides a value the user typed.
             // Not waited for: the pass takes seconds. The saved row shows at once, its scores when it is done.
             loadWorkouts()
-            launchRescoreAfterEdit(thenReloadWorkouts = true)
+            launchRescoreAfterEdit(listOfNotNull(row, replacing))
             // #1195 follow-up: a manually added/edited workout writes back to Health Connect too, mirroring
             // the live endWorkout path (iOS already syncs manual workouts to HealthKit via its query-based
             // export). Opt-in; writes the same session + distance the live path does, under the same
@@ -1077,8 +1079,10 @@ internal class WorkoutsController(
     /** Delete one workout (manual delete, or durable dismiss for a detected bout), then reload. */
     fun deleteWorkout(row: WorkoutRow) {
         scope.launch {
-            runCatching { repository.deleteWorkout(row) }
+            val deleted = runCatching { repository.deleteWorkout(row) }.isSuccess
             loadWorkouts()
+            // Its day counts the workout until a pass runs, and without a strap in reach none would.
+            if (deleted) launchRescoreAfterEdit(listOf(row))
             // #1195 follow-up: a workout removed in NOOP is removed from Health Connect too, so a session
             // we wrote (manual or live) doesn't linger there after the user deletes it here. Opt-in, keyed
             // on the same "noop-workout-*" client id; a no-op for a workout we never wrote.
@@ -1099,7 +1103,7 @@ internal class WorkoutsController(
             if (!done) return@launch
             onRemoved()
             loadWorkouts()
-            launchRescoreAfterEdit(thenReloadWorkouts = true)
+            launchRescoreAfterEdit(emptyList())
         }
     }
 
@@ -1122,7 +1126,7 @@ internal class WorkoutsController(
                 withContext(Dispatchers.IO) { com.noop.core.CoreWorkouts.removeImported(original.source, original.startTs, keepReadings = true) }
             }
             loadWorkouts()
-            launchRescoreAfterEdit(thenReloadWorkouts = true)
+            launchRescoreAfterEdit(listOf(edited, original))
             if (saved && !com.noop.core.CoreWorkouts.isHealthConnect(original.source) &&
                 hcWriteback() && CoreHealthWrite.WORKOUTS in CoreHealthWrite.enabled(appContext)) {
                 runCatching {
@@ -1151,7 +1155,7 @@ internal class WorkoutsController(
             // #598: rescore the merged row's strain from the strap's HR over its window now, so its Effort
             // appears without waiting for the next analyze tick. The merged row itself shows at once.
             loadWorkouts()
-            launchRescoreAfterEdit(thenReloadWorkouts = true)
+            launchRescoreAfterEdit(rows + merged)
         }
     }
 
@@ -1159,8 +1163,9 @@ internal class WorkoutsController(
      *  selectable, so a stray one is skipped by the repository. */
     fun bulkDeleteWorkouts(rows: List<WorkoutRow>) {
         scope.launch {
-            runCatching { repository.bulkDeleteWorkouts(rows) }
+            val deleted = runCatching { repository.bulkDeleteWorkouts(rows) }.isSuccess
             loadWorkouts()
+            if (deleted && rows.isNotEmpty()) launchRescoreAfterEdit(rows)
         }
     }
 
@@ -1178,6 +1183,7 @@ internal class WorkoutsController(
             }.isSuccess
         }
         loadWorkouts()
+        if (deleted) launchRescoreAfterEdit(rows)
         if (deleted && single != null && hcWriteback()) {
             runCatching { HealthConnectWriter.deleteExercise(appContext, single.startTs) }
         }

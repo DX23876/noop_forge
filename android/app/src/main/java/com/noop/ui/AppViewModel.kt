@@ -1707,7 +1707,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         buzz = { loops, gate -> buzz(loops, gate) },
         writebackHealthConnectNow = { everything -> writebackHealthConnectNow(everything) },
         coreReadsReady = { coreReadsReady() },
-        rescoreAfterEdit = { rescoreAfterEdit() },
+        rescoreAfterEdit = { changed -> rescoreAfterEdit(changed) },
     )
 
     val activeWorkout: StateFlow<ActiveWorkout?> get() = workoutsController.activeWorkout
@@ -1823,7 +1823,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         ble.externalLog("Sleep undo: ${retired.size} block(s) — ${answer.outcome.raw}")
         if (answer.ok) {
             com.noop.core.CoreShadow.noteDataChanged()
-            launchRescoreAfterEdit()
+            launchRescoreAfterEdit(answer.wakeDays)
         }
         return answer.ok
     }
@@ -1858,9 +1858,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             // apparently not, which is the shape this whole change is about. Found in the emulator; no
             // unit test reaches it.
             com.noop.core.CoreShadow.noteDataChanged()
-            launchRescoreAfterEdit()
+            launchRescoreAfterEdit(answer.wakeDays)
         }
     }
+
+    /** The day a night that ended at [endTs] belongs to, as the core keys it. */
+    private fun wakeDay(endTs: Long): String =
+        java.time.Instant.ofEpochSecond(endTs).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString()
 
     private fun clockForLog(ts: Long): String =
         java.time.Instant.ofEpochSecond(ts).atZone(java.time.ZoneId.systemDefault())
@@ -1911,7 +1915,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  recomputes from the persisted rows on its next reload. */
     suspend fun addManualNap(startTs: Long, endTs: Long) {
         runCatching { repository.addManualNap(deviceId, startTs, endTs) }
-        launchRescoreAfterEdit()
+        launchRescoreAfterEdit(listOf(wakeDay(endTs)))
     }
 
     // --- On-device short-nap detection (PR #569 reimpl under NoopApp). Candidates are detected on the
@@ -1950,13 +1954,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * mirrors Swift SleepView, which calls intelligence.analyzeRecent() after each edit. Best-effort —
      * a failure here just leaves the loop to catch up; never throws into the edit caller. CancellationException
      * is rethrown so a ViewModel teardown mid-edit isn't swallowed (matches the loop's #125 handling).
+     *
+     * [editedWorkouts]: the workouts the edit changed, before and after. The pass then derives only the days they
+     * touch, as on Apple. [editedSleepDays]: the wake days of the nights it changed, however long ago. With neither,
+     * for any other edit, it derives them all.
      */
-    private suspend fun rescoreAfterEdit() {
+    private suspend fun rescoreAfterEdit(editedWorkouts: List<WorkoutRow> = emptyList(),
+                                         editedSleepDays: List<String> = emptyList()) {
         // The shared core scores the days. Until 2026-12-02 this called the Kotlin engine, which returns at once
         // while the core owns the scores, so an edited night kept its old figures (DX23876/noop#67). Passes asked
         // for in quick succession become one in the core (`AnalysisRuns`).
         withContext(Dispatchers.IO) {
-            com.noop.core.CoreAnalysisMaintenance.rescore(appContext, repository, deviceId)
+            com.noop.core.CoreAnalysisMaintenance.rescore(appContext, repository, deviceId,
+                                                          editedWorkouts = editedWorkouts,
+                                                          editedSleepDays = editedSleepDays)
         }
     }
 
@@ -1964,9 +1975,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * The same for a sleep change, without waiting for it: the pass takes seconds, and the undo offer and the closing
      * dialog must not stand behind it. The screens follow the data revision the pass raises when it is done.
      */
-    private fun launchRescoreAfterEdit() {
+    private fun launchRescoreAfterEdit(editedSleepDays: List<String> = emptyList()) {
         viewModelScope.launch {
-            rescoreAfterEdit()
+            rescoreAfterEdit(editedSleepDays = editedSleepDays)
         }
     }
 

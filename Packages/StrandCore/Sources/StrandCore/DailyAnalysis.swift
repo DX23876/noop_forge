@@ -914,13 +914,15 @@ public final class DailyAnalysis {
     /// Every day with raw heart rate scored again where its signature moved, the rest reused: for a choice that
     /// changes only some days, such as the strength share of Effort (#2438), or every day, such as the Lab's
     /// sleep staging recipe. Paced like any pass. `triggerLabel` names the choice in the pass's log line.
-    public func reanalyzeHistoryReusingUnchangedDays(triggerLabel: String = "history-rescore") async {
+    /// `editedSpans`: see `analyzeRecent(editedWorkouts:)`.
+    public func reanalyzeHistoryReusingUnchangedDays(triggerLabel: String = "history-rescore",
+                                                     editedSpans: [Range<Int>] = []) async {
         guard let store = await repo.storeHandle() else { return }
         let earliestRawDay = ((try? await store.earliestHeartRateSampleTs()) ?? nil)
             .map { StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval($0))) }
         let days = AnalysisRecipe.rebuildDays(earliestRawDay: earliestRawDay, today: StoreReader.localDayKey(Date()))
         await analyzeRecent(maxDays: days, force: true, allowDayReuse: true, reason: .semanticChange,
-                            triggerLabel: triggerLabel)
+                            editedSpans: editedSpans, triggerLabel: triggerLabel)
     }
 
     private func runRebuildStep(_ step: AnalysisRecipe.RebuildStep, store: WhoopStore, from: Int) async throws {
@@ -1681,8 +1683,8 @@ public final class DailyAnalysis {
                        allowDayReuse: Bool = DailyAnalysis.dayReuseDefault,
                        reason: AnalysisReason = .semanticChange,
                        affectedUTCInterval: Range<Int>? = nil, editedWorkouts: [WorkoutRow] = [],
-                       triggerLabel: String? = nil) async {
-        let editedSpans = editedWorkouts.map { $0.startTs..<max($0.endTs, $0.startTs + 1) }
+                       editedSpans spans: [Range<Int>] = [], triggerLabel: String? = nil) async {
+        let editedSpans = editedWorkouts.map { $0.startTs..<max($0.endTs, $0.startTs + 1) } + spans
         await withCheckedContinuation { waiter in
             if pendingAnalysis != nil {
                 pendingAnalysis!.merge(maxDays: maxDays, force: force,
