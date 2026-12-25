@@ -1,7 +1,7 @@
 {
   "counts": {
     "fixed": 5,
-    "reported": 7,
+    "reported": 8,
     "working": 0
   },
   "decided": [],
@@ -37,8 +37,14 @@
       "title": "Android: App permanently hangs after enabling weigh-in reminder"
     }
   ],
-  "generated": "2026-12-16T17:48:00Z",
+  "generated": "2026-12-25T22:53:52Z",
   "issues": [
+    {
+      "n": 189,
+      "opened": "2026-12-25",
+      "status": "reported",
+      "title": "iOS: Strap charging state is not shown anywhere (Today, Strap battery, You) while a WHOOP 4.0 is charging"
+    },
     {
       "n": 133,
       "opened": "2026-12-16",
