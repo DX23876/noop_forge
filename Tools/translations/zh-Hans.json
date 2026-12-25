@@ -7893,5 +7893,6 @@
   "No heart-rate samples were recorded over this session's window.": "本次训练期间没有记录到心率数据。",
   "Couldn't read Hevy's response.": "无法读取 Hevy 的响应。",
   "Connect Hevy first: paste your API key in Data Sources.": "首先连接Hevy：将API密钥复制到数据源中。",
-  "This deletes the sessions, sets and exercises NOOP synced from Hevy. Your Hevy account is untouched.": "此操作将删除训练、设置和来自Hevy的同步训练。您的Hevy账户不受影响。"
+  "This deletes the sessions, sets and exercises NOOP synced from Hevy. Your Hevy account is untouched.": "此操作将删除训练、设置和来自Hevy的同步训练。您的Hevy账户不受影响。",
+  "Your first training day. A great start!": "你的第一个训练日。很棒的开始！"
 }

@@ -55580,70 +55580,6 @@
         }
       }
     },
-    "Your first session. A great start!" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine erste Einheit. Ein toller Anfang!"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your first session. A great start!"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu primera sesión. ¡Un gran comienzo!"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ta première séance. Un super départ !"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua prima sessione. Un ottimo inizio!"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twój pierwszy trening. Świetny początek!"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A tua primeira sessão. Um ótimo começo!"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Твоя первая тренировка. Отличное начало!"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的第一次训练。好的开始！"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的第一次訓練。好的開始！"
-          }
-        }
-      }
-    },
     "Your first time, the start to compare with" : {
       "localizations" : {
         "de" : {
@@ -976439,6 +976375,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "本次訓練期間沒有記錄到心率資料。"
+          }
+        }
+      }
+    },
+    "Your first training day. A great start!" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein erster Trainingstag. Ein super Anfang!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu primer día de entrenamiento. ¡Un gran comienzo!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta première journée d'entraînement. Un super début !"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo primo giorno di allenamento. Un ottimo inizio!"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój pierwszy dzień treningowy. Świetny początek!"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu primeiro dia de treino. Um ótimo começo!"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой первый тренировочный день. Отличное начало!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的第一个训练日。很棒的开始！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的第一個訓練日。很棒的開始！"
           }
         }
       }

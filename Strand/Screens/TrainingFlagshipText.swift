@@ -78,7 +78,7 @@ enum TrainingFlagshipText {
 
     static func moment(_ m: TrainingMoments.Moment) -> String {
         switch m.kind {
-        case .firstSession: return String(localized: "Your first session. A great start!")
+        case .firstSession: return String(localized: "Your first training day. A great start!")
         case .firstEnoughWeek: return String(localized: "Your first week with enough movement. Well done!")
         case .comeback: return String(localized: "You are back. That is the hardest step.")
         case .walkStepUp:

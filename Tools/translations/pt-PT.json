@@ -7791,5 +7791,6 @@
   "No heart-rate samples were recorded over this session's window.": "Não foi registado nenhum valor de pulsação durante esta sessão.",
   "Couldn't read Hevy's response.": "Não foi possível ler a resposta do Hevy.",
   "Connect Hevy first: paste your API key in Data Sources.": "Conecte o Hevy primeiro: insira sua chave de API nas Fontes de Dados.",
-  "This deletes the sessions, sets and exercises NOOP synced from Hevy. Your Hevy account is untouched.": "Esta ação exclui as sessões, conjuntos e exercícios sincronizados pelo NOOP com o Hevy. A sua conta do Hevy permanece intacta."
+  "This deletes the sessions, sets and exercises NOOP synced from Hevy. Your Hevy account is untouched.": "Esta ação exclui as sessões, conjuntos e exercícios sincronizados pelo NOOP com o Hevy. A sua conta do Hevy permanece intacta.",
+  "Your first training day. A great start!": "O teu primeiro dia de treino. Um ótimo começo!"
 }

@@ -7769,5 +7769,6 @@
   "No heart-rate samples were recorded over this session's window.": "Во время этой тренировки пульс не был записан.",
   "Couldn't read Hevy's response.": "Не удалось прочитать ответ Hevy.",
   "Connect Hevy first: paste your API key in Data Sources.": "Сначала подключите Hevy: вставьте ключ API в источниках данных.",
-  "This deletes the sessions, sets and exercises NOOP synced from Hevy. Your Hevy account is untouched.": "У удаление удаляются сессии, наборы и упражнения __NOOP__ сгенерированные __Hevy__. Конфигурация __Hevy__ остаётся без изменений."
+  "This deletes the sessions, sets and exercises NOOP synced from Hevy. Your Hevy account is untouched.": "У удаление удаляются сессии, наборы и упражнения __NOOP__ сгенерированные __Hevy__. Конфигурация __Hevy__ остаётся без изменений.",
+  "Your first training day. A great start!": "Твой первый тренировочный день. Отличное начало!"
 }
