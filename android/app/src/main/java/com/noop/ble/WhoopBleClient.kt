@@ -24,6 +24,7 @@ import androidx.core.content.ContextCompat
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelUuid
+import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import com.noop.NoopApplication
@@ -1528,6 +1529,16 @@ class WhoopBleClient(
                                  repeats: Int): Boolean =
             com.noop.analytics.AlarmReadback.countsAsRejection(verdict) && repeats < MAX_ALARM_REPEATS &&
                 sentEpoch > nowEpoch + 60
+
+        /** How long after the strap rang a repeat stays back, in seconds. */
+        const val ALARM_QUIET_AFTER_RINGING_S = 180L
+
+        /** Seconds a repeat waits before it clears the old alarm, so nothing is cleared while a strap may still be
+         *  buzzing. The transport half of the core's `AlarmReadback.repeatHold`; [lastFired] is 0 when it never rang. */
+        fun alarmRepeatHoldSeconds(lastFired: Long, now: Long): Long {
+            val since = now - lastFired
+            return if (lastFired > 0 && since in 0 until ALARM_QUIET_AFTER_RINGING_S) ALARM_QUIET_AFTER_RINGING_S - since else 0
+        }
 
         /** Whether a disarm repeats one queued [sinceLastMs] ago on the same link and can be skipped. */
         fun isDuplicateDisarm(sinceLastMs: Long?): Boolean = sinceLastMs != null && sinceLastMs in 0 until ALARM_DISARM_DEDUP_MS
@@ -7073,21 +7084,30 @@ class WhoopBleClient(
             sentArm = SentArm(arm.epochSec, arm.repeats)
             return
         }
-        if (!commandChannelReady ||
-            !shouldRepeatAlarmArm(verdict, arm.epochSec, System.currentTimeMillis() / 1000L, arm.repeats)) return
+        val now = System.currentTimeMillis() / 1000L
+        val hold = alarmRepeatHoldSeconds(prefs.getLong("alarm.lastFiredAt", 0L) / 1000L, now)
+        if (!commandChannelReady || !shouldRepeatAlarmArm(verdict, arm.epochSec, now + hold, arm.repeats)) return
         val again = SentArm(arm.epochSec, arm.repeats + 1)
         sentArm = again
         log("Alarm: the strap did not keep the wake time, clearing its alarm and sending it again " +
             "(${again.repeats}/$MAX_ALARM_REPEATS)")
         listOf<() -> Unit>(
-            { alarmClearedForRepeat = true; send(CommandNumber.DISABLE_ALARM, byteArrayOf(0x01), withResponse = true) },
+            {
+                // The strap holds no alarm between this step and the next: the phone may not fall asleep in between.
+                runCatching {
+                    (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
+                        .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "noop:alarmRepeat").acquire(ALARM_REPEAT_STEP_MS * 4)
+                }
+                alarmClearedForRepeat = true
+                send(CommandNumber.DISABLE_ALARM, byteArrayOf(0x01), withResponse = true)
+            },
             {
                 send(CommandNumber.SET_ALARM_TIME, whoop4AlarmPayload(again.epochSec), withResponse = true)
                 alarmClearedForRepeat = false
             },
             { alarmReadbackOwed = true; send(CommandNumber.GET_ALARM_TIME, byteArrayOf(0x01)) },
         ).forEachIndexed { i, step ->
-            handler.postDelayed({ if (sentArm === again) step() }, ALARM_REPEAT_STEP_MS * (i + 1))
+            handler.postDelayed({ if (sentArm === again) step() }, hold * 1_000L + ALARM_REPEAT_STEP_MS * (i + 1))
         }
     }
 

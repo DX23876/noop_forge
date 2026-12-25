@@ -61,6 +61,17 @@ class RealtimeReArmOnDropTest {
         assertFalse("a clock that went backwards is not a duplicate", WhoopBleClient.isDuplicateDisarm(-1))
     }
 
+    /** The strap rings, the next day's time is refused: nothing is cleared while it may still buzz. */
+    @Test
+    fun aRepeatStaysBackWhileTheStrapMayStillBeRinging() {
+        val rang = 1_798_059_600L
+        assertTrue(WhoopBleClient.alarmRepeatHoldSeconds(rang, rang) == 180L)
+        assertTrue(WhoopBleClient.alarmRepeatHoldSeconds(rang, rang + 179) == 1L)
+        assertTrue(WhoopBleClient.alarmRepeatHoldSeconds(rang, rang + 180) == 0L)
+        assertTrue(WhoopBleClient.alarmRepeatHoldSeconds(rang, rang - 60) == 0L)
+        assertTrue(WhoopBleClient.alarmRepeatHoldSeconds(0, 20) == 0L)
+    }
+
     /** DX23876/noop_forge#165: 07:00 sent, the strap still names 11:00, so it is cleared and sent again. */
     @Test
     fun anArmTheStrapDidNotKeepIsSentAgainAFewTimes() {

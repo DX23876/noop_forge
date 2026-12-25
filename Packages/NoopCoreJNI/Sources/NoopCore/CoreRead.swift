@@ -352,6 +352,8 @@ public enum CoreRead {
 
     /// Rest has no daily column: the imported series wins a day, then the day's row as Today's ring builds it
     /// (`TodaySnapshot.restValue`), then the computed series, which follows a corrected night only with the next pass.
+    /// The rows carry the wearer's corrections (`dailyRows`): without them an imported night kept its old Rest here for
+    /// good while the ring showed the corrected one.
     /// The active strap wins within each layer (`StoreReader.exploreSeries`' order).
     private static func restSeries(from: String, to: String, reader: StoreReader) async -> [Point] {
         var byDay: [String: Double] = [:]
@@ -363,7 +365,7 @@ public enum CoreRead {
         }
         await add(reader.computedReadIds)
         let traits = await reader.restTraits(from: from, to: to)
-        for d in await merged(from: from, to: to, reader: reader) where traits.hasOwnTraits(d.day) {
+        for d in await dailyRows(from: from, to: to, reader: reader) where traits.hasOwnTraits(d.day) {
             if let v = MetricResolver.dailyColumn(key: "sleep_performance", day: d,
                                                   restInputs: traits.inputs(forDay: d.day)) { byDay[d.day] = v }
         }

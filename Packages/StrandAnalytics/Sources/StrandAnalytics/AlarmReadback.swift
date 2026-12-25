@@ -136,6 +136,18 @@ public enum AlarmReadback {
         countsAsRejection(verdict) && repeats < maxRepeats && sentEpoch > now + 60
     }
 
+    /// How long after the strap rang a repeat stays back, in seconds.
+    public static let quietAfterRinging = 180
+
+    /// Seconds a repeat waits before it clears the old alarm. The next day's time goes out the moment the strap
+    /// reports it rang; whether clearing an alarm stops a 4.0 that is still buzzing is not known, so the repeat stays
+    /// back until the wearer has been woken. `lastFired` is 0 when it never rang.
+    /// The Kotlin transport carries the same rule as `WhoopBleClient.alarmRepeatHoldSeconds`.
+    public static func repeatHold(lastFired: Int, now: Int) -> Int {
+        let since = now - lastFired
+        return lastFired > 0 && since >= 0 && since < quietAfterRinging ? quietAfterRinging - since : 0
+    }
+
     /// Whether this verdict is evidence the strap DID accept, which clears the streak.
     public static func clearsRejectionStreak(_ verdict: Verdict) -> Bool { verdict == .matches }
 }

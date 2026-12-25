@@ -6386,9 +6386,11 @@ public final class BLEManager: NSObject, ObservableObject {
             sentArm = SentArm(epoch: kept.epoch, repeats: kept.repeats)
             return
         }
+        let now = Int(Date().timeIntervalSince1970)
+        let hold = AlarmReadback.repeatHold(lastFired: Int(UserDefaults.standard.double(forKey: "alarm.lastFiredAt")), now: now)
         guard selectedModel.deviceFamily == .whoop4, commandChannelReady, let refused = sentArm,
-              AlarmReadback.shouldRepeatArm(verdict, sentEpoch: Int(refused.epoch),
-                                            now: Int(Date().timeIntervalSince1970), repeats: refused.repeats)
+              AlarmReadback.shouldRepeatArm(verdict, sentEpoch: Int(refused.epoch), now: now + hold,
+                                            repeats: refused.repeats)
         else { return }
         let arm = SentArm(epoch: refused.epoch, repeats: refused.repeats + 1)
         sentArm = arm
@@ -6408,7 +6410,7 @@ public final class BLEManager: NSObject, ObservableObject {
             },
         ]
         for (i, step) in steps.enumerated() {
-            DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(1500 * (i + 1))) { [weak self] in
+            DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(hold * 1000 + 1500 * (i + 1))) { [weak self] in
                 guard let self, self.sentArm == arm else { return }
                 step(self)
             }
