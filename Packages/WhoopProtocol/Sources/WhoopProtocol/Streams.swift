@@ -722,12 +722,12 @@ public let spo2CandidateInBand: ClosedRange<Int> = 70...100
 /// The byte is banked raw in `V18AuxSample.auxByte82`, but `v18AuxSample` keeps only the newest
 /// `WhoopStore.v18AuxRetentionRows` rows per device (604,800, about seven days at one row a second), so
 /// every reading older than that is deleted, and the strap has trimmed its own copy at the ACK. The in-band
-/// readings are about 2,000 rows a week, so a narrow table of their own keeps them for good at little cost.
+/// readings are about 5,000 rows a week, so a narrow table of their own keeps them for good at little cost.
 ///
 /// `pct` is the raw in-band byte. No run grouping, ramp trimming or smoothing is applied on the way in:
 /// those are read-time choices, and a store that baked one in could not be re-read under another. On a
-/// WHOOP 4.0 the same slot carries the v24 `@86` candidate (`extractHistoricalStreams`), so its in-band
-/// values land here too.
+/// WHOOP 4.0 the same slot carries the v24 `@86` candidate (`extractHistoricalStreams`), which is unconfirmed and
+/// does not land here (`Spo2PctArchive`).
 public struct Spo2PctSample: Equatable, Codable, Sendable {
     public let ts: Int    // unix seconds, one per strap-second that carried an in-band reading
     public let pct: Int   // the raw in-band `@82` byte, 70...100

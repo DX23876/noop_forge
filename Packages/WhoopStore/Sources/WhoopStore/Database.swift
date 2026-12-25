@@ -2844,7 +2844,7 @@ extension WhoopStore {
         // per device (about seven days), so every reading older than that was deleted with no copy left anywhere.
         // `spo2PctSample` (deviceId, ts, pct) is filled by a trigger on `v18AuxSample`, so every writer of that
         // table fills it, and is backfilled here from the aux rows still stored. Raw in-band bytes (70...100), never
-        // pruned, about 2,000 rows a week. `IF NOT EXISTS` and `OR IGNORE`, because builds of the vishk23 lineage
+        // pruned, about 5,000 rows a week, and only from a 5.0/MG. `IF NOT EXISTS` and `OR IGNORE`, because builds of the vishk23 lineage
         // made the same table under `v34-spo2-pct-durable`. See `Spo2PctArchive`. New raw table; nothing reads it
         // for a score. Analysis migration required: no.
         migrator.registerMigration("v133-spo2-pct-durable") { db in

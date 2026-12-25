@@ -17,8 +17,8 @@ final class Spo2PctDurableTests: XCTestCase {
         return s
     }
 
-    /// One v18 aux sample carrying `@82` = `v` at `ts`, and nothing else.
-    private func aux(_ ts: Int, _ v: Int?) -> V18AuxSample { V18AuxSample(ts: ts, auxByte82: v) }
+    /// One v18 aux sample carrying `@82` = `v` at `ts` beside its record index, as a 5.0/MG writes it.
+    private func aux(_ ts: Int, _ v: Int?) -> V18AuxSample { V18AuxSample(ts: ts, recordIndex: ts, auxByte82: v) }
 
     // MARK: - Migration shape
 
@@ -99,6 +99,19 @@ final class Spo2PctDurableTests: XCTestCase {
         _ = try await s.insert(Streams(v18Aux: [V18AuxSample(ts: 500, statusWord: 7)]), deviceId: "dev1")
         let banked = try await s.spo2PctCountForTest()
         XCTAssertEqual(banked, 0)
+    }
+
+    /// A 4.0 banks its unconfirmed `@86` byte in this slot and nothing else; it must never pass for a measured
+    /// percentage in a table that is kept for good.
+    func testAWhoop4CandidateIsNotKeptAsAPercentage() async throws {
+        let s = try await store()
+        let candidates = (0..<20).map { V18AuxSample(ts: 550 + $0, slotValues: V18AuxSlot.allCases.map { slot in
+            slot == .auxByte82 ? 95 : nil }) }
+        _ = try await s.insert(Streams(v18Aux: candidates), deviceId: "dev1")
+        let banked = try await s.spo2PctCountForTest()
+        let auxRows = try await s.v18AuxCountForTest()
+        XCTAssertEqual(banked, 0)
+        XCTAssertEqual(auxRows, 20)
     }
 
     // MARK: - Idempotence and scoping
@@ -186,11 +199,11 @@ final class Spo2PctDurableTests: XCTestCase {
         try queue.write { db in
             for (ts, v) in [(10, 97), (11, 0x88), (12, 70)] {
                 try db.execute(sql: "INSERT OR IGNORE INTO `v18AuxSample` (`deviceId`, `ts`, `fields`) VALUES (?, ?, ?)",
-                               arguments: ["dev1", ts, V18AuxCodec.pack(V18AuxSample(ts: ts, auxByte82: v))])
+                               arguments: ["dev1", ts, V18AuxCodec.pack(V18AuxSample(ts: ts, recordIndex: ts, auxByte82: v))])
             }
             // A duplicate the host ignores inserts no row and fires nothing.
             try db.execute(sql: "INSERT OR IGNORE INTO `v18AuxSample` (`deviceId`, `ts`, `fields`) VALUES (?, ?, ?)",
-                           arguments: ["dev1", 10, V18AuxCodec.pack(V18AuxSample(ts: 10, auxByte82: 80))])
+                           arguments: ["dev1", 10, V18AuxCodec.pack(V18AuxSample(ts: 10, recordIndex: 10, auxByte82: 80))])
             XCTAssertEqual(try self.pcts(db), [97, 70])
             // The insert counter the compact layout keeps moves with the rows.
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT inserted FROM rawStreamCounter WHERE tableName = 'spo2PctSample'"), 2)
@@ -222,14 +235,16 @@ final class Spo2PctDurableTests: XCTestCase {
                     let blob = V18AuxCodec.pack(sample)
                     try db.execute(sql: "INSERT INTO v18AuxSample (deviceId, ts, fields) VALUES ('dev1', ?, ?)",
                                    arguments: [ts, blob])
-                    if let decoded = V18AuxCodec.unpack(blob, ts: ts).auxByte82, spo2CandidateInBand.contains(decoded) {
+                    // `@82` alone is a 4.0's unconfirmed candidate and is left out.
+                    let alone = pattern == 0 && i % 2 != 0
+                    if !alone, let decoded = V18AuxCodec.unpack(blob, ts: ts).auxByte82, spo2CandidateInBand.contains(decoded) {
                         expected.append(decoded)
                     }
                 }
             }
             XCTAssertEqual(try self.pcts(db), expected)
         }
-        XCTAssertEqual(expected.count, (1 << 11) * 4)   // 70, 71, 97, 100
+        XCTAssertEqual(expected.count, (1 << 11) * 4 - 2)   // 70, 71, 97, 100; 70 and 97 alone are a 4.0 blob
     }
 
     /// A truncated blob, an unknown format version and a text value bank nothing, as `unpack` reads them.
@@ -287,7 +302,7 @@ final class Spo2PctDurableTests: XCTestCase {
             try db.execute(sql: "INSERT INTO spo2PctSample (deviceId, ts, pct) VALUES ('dev1', 10, 95), ('dev1', 100, 93)")
             for (ts, v) in [(100, 96), (101, 94)] {
                 try db.execute(sql: "INSERT INTO v18AuxSample (deviceId, ts, fields) VALUES ('dev1', ?, ?)",
-                               arguments: [ts, V18AuxCodec.pack(V18AuxSample(ts: ts, auxByte82: v))])
+                               arguments: [ts, V18AuxCodec.pack(V18AuxSample(ts: ts, recordIndex: ts, auxByte82: v))])
             }
         }
         try migrator.migrate(queue)
@@ -298,7 +313,7 @@ final class Spo2PctDurableTests: XCTestCase {
         }
         try queue.write { db in
             try db.execute(sql: "INSERT INTO v18AuxSample (deviceId, ts, fields) VALUES ('dev1', 200, ?)",
-                           arguments: [V18AuxCodec.pack(V18AuxSample(ts: 200, auxByte82: 98))])
+                           arguments: [V18AuxCodec.pack(V18AuxSample(ts: 200, recordIndex: 200, auxByte82: 98))])
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT pct FROM spo2PctSample WHERE ts = 200"), 98)
         }
     }
@@ -320,7 +335,7 @@ final class Spo2PctDurableTests: XCTestCase {
         try queue.write { db in
             XCTAssertTrue(try CompactSampleLayout.isWithoutRowid(db, table: "spo2PctSample"))
             try db.execute(sql: "INSERT INTO v18AuxSample (deviceId, ts, fields) VALUES ('dev1', 20, ?)",
-                           arguments: [V18AuxCodec.pack(V18AuxSample(ts: 20, auxByte82: 97))])
+                           arguments: [V18AuxCodec.pack(V18AuxSample(ts: 20, recordIndex: 20, auxByte82: 97))])
             XCTAssertEqual(try self.pcts(db), [95, 97])
         }
     }
@@ -332,7 +347,7 @@ final class Spo2PctDurableTests: XCTestCase {
         try queue.write { db in
             try CompactSampleLayout.rebuildWithoutRowid(db, table: "v18AuxSample")
             try db.execute(sql: "INSERT INTO v18AuxSample (deviceId, ts, fields) VALUES ('dev1', 30, ?)",
-                           arguments: [V18AuxCodec.pack(V18AuxSample(ts: 30, auxByte82: 99))])
+                           arguments: [V18AuxCodec.pack(V18AuxSample(ts: 30, recordIndex: 30, auxByte82: 99))])
             XCTAssertEqual(try self.pcts(db), [99])
         }
     }

@@ -551,8 +551,9 @@ class Backfiller(
                             "Historical records use firmware layout v$v. NOOP decodes it, but these records " +
                                 "carry no per-second heart rate and no motion (they hold raw sensor channels " +
                                 "nothing scores yet), so any night made only of them can't be staged from the " +
-                                "strap. A strap emitting a mix of layouts still stages the nights it can. " +
-                                "Please report this (issue #1992).",
+                                "strap. A strap emitting a mix of layouts still stages the nights it can." +
+                                // On a 4.0 this is v25, known to hold optical windows only: nothing to report.
+                                (if (family == com.noop.protocol.DeviceFamily.WHOOP4) "" else " Please report this (issue #1992)."),
                         )
                     com.noop.protocol.HistoricalLayoutSupport.DECODES_INTO_ITS_OWN_STREAM ->
                         // No "please report this". The layout decodes, its payload is stored whole, and

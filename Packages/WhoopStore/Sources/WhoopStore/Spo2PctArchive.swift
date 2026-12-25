@@ -20,6 +20,10 @@ import GRDB
 /// found. `Spo2PctDurableTests` checks the SQL against `V18AuxCodec.unpack` over every presence pattern of the
 /// slots ahead of `@82`.
 ///
+/// A WHOOP 4.0 PUTS NOTHING IN. Its v24 `@86` byte sits in the same slot as an unconfirmed candidate and is written with
+/// no other slot, while every 5.0/MG record carries more of them. Once stored here nobody could tell the two apart, so
+/// a blob whose only slot is `@82` is left out; the 4.0 byte stays in `whoop4AuxSample`.
+///
 /// Frozen for this migration. A new `V18AuxCodec.formatVersion` or a change to the slots ahead of `auxByte82`
 /// needs a new migration that replaces the trigger; the tests fail until it exists.
 enum Spo2PctArchive {
@@ -32,6 +36,10 @@ enum Spo2PctArchive {
     static let auxByte82Slot = 11
     /// The widths of `V18AuxSlot` 0 to 10, the slots ahead of `auxByte82`, in slot order.
     static let widthsAhead = [4, 1, 1, 1, 1, 2, 1, 1, 2, 2, 2]
+    /// The bitmap of a blob that carries `@82` alone: a 4.0 record's unconfirmed candidate.
+    static let candidateOnlyBitmap = "X'" + (0..<4).map { byte in
+        String(format: "%02X", byte == auxByte82Slot / 8 ? 1 << (auxByte82Slot % 8) : 0)
+    }.joined() + "'"
     /// The in-band window, as stored. The same values as `spo2CandidateInBand`.
     static let band = 70...100
 
@@ -63,6 +71,7 @@ enum Spo2PctArchive {
                 FROM \(source)
                 WHERE typeof(fields) = 'blob' AND length(fields) >= 5
                   AND substr(fields, 1, 1) = X'\(String(format: "%02X", codecFormatVersion))'
+                  AND substr(fields, 2, 4) <> \(candidateOnlyBitmap)
               )
             )
             WHERE (b2 & \(slotBit)) != 0 AND length(fields) >= pos
