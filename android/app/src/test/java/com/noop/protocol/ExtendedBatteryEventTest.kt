@@ -15,7 +15,7 @@ class ExtendedBatteryEventTest {
     private val noVoltage = "aa2c005230013f0080e14e6800001c00010000000000000c0128000f05c60321120200000101001a00000000f7405756"
     private val failed98 = "aa2400fa24c6620d000165006bff820f0c0128000f05e90321120200010100001a0000005b884b59"
     private val real98 = "aa2400fa24c6620d010165006bff820f0c0128000f05e90321120200010100001a0000004675fe58"
-    private val keys = listOf("gauge_current_raw", "gauge_avg_current_raw", "gauge_mV", "gauge_temp_c_x10", 
+    private val keys = listOf("gauge_current_raw", "gauge_avg_current_raw", "gauge_mV", "gauge_temp_c_x10",
         "gauge_throughput_count", "gauge_charge_mah_x10", "gauge_capacity_permille")
 
     private fun parsed(hex: String): Map<String, Any?> {
