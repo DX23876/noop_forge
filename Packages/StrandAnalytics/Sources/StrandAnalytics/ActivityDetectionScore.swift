@@ -28,11 +28,12 @@ public enum ActivityDetectionScore {
 
     /// What an entry was. The bench maps sport names onto these; the yardstick reports each one apart.
     public enum Kind: String, CaseIterable, Sendable {
-        case walk, run, cycle, strength, other
+        case walk, run, cycle, strength, other, hiit
 
         /// Folds a stored sport name (any source's spelling) onto a kind.
         public static func of(sport: String) -> Kind {
             let s = sport.lowercased()
+            if IntervalReplay.enabled, s == "hiit" || s.contains("high intensity interval") { return .hiit }
             if s.contains("walk") || s.contains("hik") || s.contains("spazier") { return .walk }
             if s.contains("run") || s.contains("lauf") || s.contains("jog") { return .run }
             if s.contains("cycl") || s.contains("bik") || s.contains("rad") || s.contains("spin") { return .cycle }

@@ -1777,8 +1777,17 @@ public enum SleepStager {
         var minSleepDrops = 0
         var firstSleepStart = Int.max
         var lastSleepEnd = 0
-        for p in runs {
-            if p.stage != "sleep" { continue }
+        let asleep = IntervalReplay.enabled && method == .v3 ? observedSpans(bandSleepState, state: bandStateAsleep, minimum: 600) : []
+        for original in runs {
+            if original.stage != "sleep" { continue }
+            var p = original
+            if !asleep.isEmpty, p.end - p.start >= 2 * 3600,
+               isOvernightOnset(p.start, tzOffsetSeconds: tzOffsetSeconds) {
+                let onset = supportedOnset(start: p.start, previousEnd: chainPrevEnd, asleep: asleep,
+                    hr: hrS, gravity: grav, excluded: wristOff + phoneUse)
+                if isOvernightOnset(onset, tzOffsetSeconds: tzOffsetSeconds),
+                   p.end - onset <= maxMainSleepSpanS { p.start = onset }
+            }
             runIndex += 1
             sleepRunsSeen += 1
             firstSleepStart = min(firstSleepStart, p.start)

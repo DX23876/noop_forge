@@ -273,6 +273,7 @@ struct ActivitySuggestionCard: View {
         case .run: return "figure.run"
         case .cycle: return "figure.outdoor.cycle"
         case .strength: return "figure.strengthtraining.traditional"
+        case .hiit: return "figure.highintensity.intervaltraining"
         case .other: return "waveform.path.ecg"
         }
     }

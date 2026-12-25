@@ -163,6 +163,7 @@ final class ActivitySuggestionCenter: ObservableObject {
         case .run: return "Running"
         case .cycle: return "Cycling"
         case .strength: return "Strength Training"
+        case .hiit: return "HIIT"
         case .other: return "Workout"
         }
     }
@@ -174,6 +175,7 @@ final class ActivitySuggestionCenter: ObservableObject {
         case .run: return String(localized: "sport.running", defaultValue: "Running")
         case .cycle: return String(localized: "Cycling")
         case .strength: return String(localized: "Strength")
+        case .hiit: return String(localized: "HIIT")
         case .other: return String(localized: "Other")
         }
     }
