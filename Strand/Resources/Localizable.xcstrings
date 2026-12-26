@@ -1001607,6 +1001607,64 @@
         }
       }
     },
+    "Your iPhone did not remove the alarm, so it may still ring. Open Forge again later and it tries once more." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein iPhone hat den Wecker nicht entfernt, er kann also noch klingeln. Öffne Forge später noch einmal, dann versucht es Forge erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu iPhone no ha quitado la alarma, así que aún puede sonar. Abre Forge más tarde y lo intentará de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton iPhone n’a pas supprimé l’alarme, elle peut donc encore sonner. Rouvre Forge plus tard, il réessaiera."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo iPhone non ha rimosso la sveglia, quindi può ancora suonare. Riapri Forge più tardi e riproverà."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój iPhone nie usunął alarmu, więc może jeszcze zadzwonić. Otwórz Forge później, a spróbuje jeszcze raz."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu iPhone não removeu o alarme, por isso ele ainda pode tocar. Abre o Forge mais tarde e ele tenta outra vez."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой iPhone не удалил будильник, поэтому он ещё может зазвонить. Открой Forge позже, и он попробует ещё раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 iPhone 没有移除闹钟，所以它可能仍会响。稍后再打开 Forge，它会再试一次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 iPhone 沒有移除鬧鐘，所以它可能仍會響。稍後再打開 Forge，它會再試一次。"
+          }
+        }
+      }
+    },
     "Your iPhone did not take the alarm, so it will not ring. Set one in the Clock app for now." : {
       "localizations" : {
         "de" : {
