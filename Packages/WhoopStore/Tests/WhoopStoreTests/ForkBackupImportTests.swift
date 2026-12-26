@@ -317,6 +317,41 @@ final class ForkBackupImportTests: XCTestCase {
         XCTAssertEqual(cursor, day0, "the earlier start wins")
     }
 
+    /// A second import whose days begin no earlier leaves the earliest day as it was; the pass that ran meanwhile must
+    /// not take it as done.
+    func testAnImportDuringAPassAsksForAnother() async throws {
+        let store = try await ownStore()
+        func add(_ ts: Int) async throws {
+            try await store.importForkBackup(stagedPath: try backup("INSERT INTO hrSample (deviceId, ts, bpm) VALUES ('my-whoop', \(ts), 60)"),
+                                             options: options)
+        }
+        func waits() async throws -> Bool { try await store.cursor(WhoopStore.importedDaysCursor) != nil }
+        try await add(base)
+        let asked = try await store.cursor(WhoopStore.importedDaysCursor), run = try await store.cursor(WhoopStore.importedDaysRunCursor)
+        let from = try XCTUnwrap(asked)
+        try await add(base + 86_400)
+        try await store.noteImportedDaysScored(from: from, run: run ?? 0)
+        var open = try await waits()
+        XCTAssertTrue(open, "the second import's days still wait")
+        let now = try await store.cursor(WhoopStore.importedDaysRunCursor)
+        try await store.noteImportedDaysScored(from: from, run: now ?? 0)
+        open = try await waits()
+        XCTAssertFalse(open)
+    }
+
+    /// Finite, and still no whole number a program can hold.
+    func testAnAbsurdAmountIsLeftOutInsteadOfEndingTheApp() async throws {
+        let store = try await ownStore()
+        _ = try await store.importForkBackup(stagedPath: try backup("""
+            INSERT INTO logEntry (id, deviceId, item, day, amount, answer, source, createdAt) VALUES
+              ('p1', 'noop-log', 'period', '2026-06-10', 1e300, NULL, 'tap', 1), ('p2', 'noop-log', 'period', '2026-06-11', -1e300, NULL, 'tap', 1);
+            """), options: options)
+        let flow = try await int(store, "SELECT COUNT(*) FROM metricSeries WHERE deviceId = 'noop-cycle' AND key = 'flow'")
+        XCTAssertEqual(flow, 0)
+        let starts = try await int(store, "SELECT COUNT(*) FROM metricSeries WHERE deviceId = 'noop-cycle' AND key = 'period_start'")
+        XCTAssertEqual(starts, 1, "the day itself still counts")
+    }
+
     func testAnotherDeviceGetsItsEntryButNotThePhonesAddress() async throws {
         let store = try await ownStore()
         _ = try await store.importForkBackup(stagedPath: try backup("""
