@@ -16,9 +16,7 @@ struct StrengthChangesView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                ForgeDetailHeader(overline: nil, title: String(localized: "Changes to your plan"), scrolledPast: $scrolledPast,
-                                  picture: PagePicture(symbol: "arrow.uturn.backward", accent: "dumbbell.fill",
-                                                       tint: ForgeColor.trainingData))
+                ForgeDetailHeader(overline: nil, title: String(localized: "Changes to your plan"), scrolledPast: $scrolledPast)
                 if let rows {
                     if rows.isEmpty { empty } else { list(rows) }
                 } else {

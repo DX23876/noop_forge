@@ -1,7 +1,5 @@
 package com.noop.ui.forge
 
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.noop.core.ChartFigure
 import com.noop.ui.WristChannelShortcut
@@ -775,8 +773,7 @@ private fun CycleFertilePage(snap: CycleSnapshot, onBack: () -> Unit, onLog: () 
     val colors = Forge.colors
     val f = snap.fertile
     SettingsColumn {
-        PageTitle(stringResource(R.string.forge_cy_fertile_days), onBack,
-                  picture = PagePicture(Icons.Rounded.AutoAwesome, Icons.Rounded.Favorite, ForgeTokens.Color.systemPink.resolve()))
+        PageTitle(stringResource(R.string.forge_cy_fertile_days), onBack)
         ForgeCard(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.Top) {
                 Icon(Icons.Rounded.Warning, contentDescription = null, tint = colors.effort, modifier = Modifier.size(20.dp))

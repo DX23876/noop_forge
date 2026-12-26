@@ -448,13 +448,12 @@ struct ForgeExplainer<Picture: View>: View {
 }
 
 /// A pushed score page's header as the prototype draws it: an optional overline above the large title.
-/// The bar shows the title once the header has scrolled away (`forgeDetailBar`).
+/// The bar shows the title once the header has scrolled away (`forgeDetailBar`). Nothing stands beside the title
+/// (owner, 2026-12-26): a coloured symbol there carried no information and was louder than the page's own figure.
 struct ForgeDetailHeader: View {
     let overline: String?
     let title: String
     @Binding var scrolledPast: Bool
-    /// The page's picture beside the title; nil on the score pages, whose ring is their picture.
-    var picture: PagePicture? = nil
     /// Set on a score page that can be turned to another day (`ForgeScoreDayHost`).
     @Environment(\.forgeScoreDay) private var scoreDay
 
@@ -472,16 +471,6 @@ struct ForgeDetailHeader: View {
             }
             .legibleOnPhoto()
             Spacer(minLength: 0)
-            if let picture {
-                // A picture without an accent is the plain mark the Health focus areas use (owner, 2026-11-25).
-                if picture.accent.isEmpty {
-                    // Ink on a bright colour (Mind's cyan), where a white glyph fell under 3:1 (design review 2026-11-28).
-                    ForgeSymbolTile(symbol: picture.symbol, tint: picture.tint, size: 52)
-                } else {
-                    CoachPicture(main: picture.symbol, accentA: picture.accent, accentB: "sparkle", tint: picture.tint)
-                        .frame(width: CoachPictureSize.medium, height: CoachPictureSize.medium)
-                }
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 4)

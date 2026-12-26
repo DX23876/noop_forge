@@ -1,6 +1,5 @@
 package com.noop.ui.forge
 
-import androidx.compose.material.icons.rounded.HourglassEmpty
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -98,8 +97,7 @@ internal fun ForgeAgeLessPage(onBack: () -> Unit, onOpenRhythm: () -> Unit = {})
         loaded = true
     }
     SettingsColumn {
-        PageTitle(stringResource(R.string.forge_ageless_title), onBack,
-                  picture = PagePicture(Icons.Rounded.HourglassEmpty, Icons.Rounded.Favorite, Forge.colors.charge))
+        PageTitle(stringResource(R.string.forge_ageless_title), onBack)
         val weeks = output?.weeks.orEmpty()
         if (weeks.isEmpty()) {
             ForgePagePhoto(R.drawable.age_less_intro_photo, height = 96.dp)

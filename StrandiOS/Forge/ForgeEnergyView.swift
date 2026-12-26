@@ -96,7 +96,7 @@ struct ForgeEnergyView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: ForgeSpacing.cardGapDetail) {
-                ForgeDetailHeader(overline: nil, title: String(localized: "Energy"), scrolledPast: $scrolledPast, picture: PagePicture(symbol: "flame.fill", accent: "bolt.fill", tint: ThemeArea.energy.accent(or: StrandPalette.forgeEnergyActive)))
+                ForgeDetailHeader(overline: nil, title: String(localized: "Energy"), scrolledPast: $scrolledPast)
                 dayStepper
                 if !loaded {
                     HStack(spacing: 10) {

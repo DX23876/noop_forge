@@ -401,9 +401,7 @@ struct ForgeVitalBandsPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                ForgeDetailHeader(overline: nil, title: String(localized: "Your vitals"), scrolledPast: $scrolledPast,
-                                  picture: PagePicture(symbol: "heart.fill", accent: "waveform.path.ecg",
-                                                       tint: ThemeArea.health.accent(or: StrandPalette.liquidHeart)))
+                ForgeDetailHeader(overline: nil, title: String(localized: "Your vitals"), scrolledPast: $scrolledPast)
                 ForgeVitalBandsSection(snapshot: vitals.snapshot, recalculating: ForgeVitalsReadout.isRecalculating(engine))
             }
             .padding(.horizontal, 16)

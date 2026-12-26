@@ -44,8 +44,6 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
     @ObservedObject private var backgroundStore = BackgroundImageStore.shared
     @AppStorage(SceneBackgroundPrefs.enabledKey) private var showDayCycleBackground = SceneBackgroundPrefs.defaultEnabled
     @AppStorage(SkyBehindCardsPrefs.enabledKey) private var skyBehindCards = false
-    /// The page's picture beside its title in the new design, set with `.pagePicture(_:tint:)`.
-    @Environment(\.pagePicture) private var pagePicture
     @Environment(\.settingsInlineTitle) private var settingsInlineTitle
 
     var body: some View {
@@ -190,13 +188,6 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
             .legibleOnPhoto()
             Spacer(minLength: 0)
             trailing()
-            #if os(iOS)
-            if NoopVisualStyle.skin == .forge, let pagePicture, !pagePicture.forgeUsesBanner {
-                CoachPicture(main: pagePicture.symbol, accentA: pagePicture.accent, accentB: "sparkle",
-                             tint: pagePicture.tint)
-                    .frame(width: CoachPictureSize.medium, height: CoachPictureSize.medium)
-            }
-            #endif
         }
     }
 }
@@ -225,7 +216,8 @@ extension EnvironmentValues {
     }
 }
 
-/// A page's picture: its subject drawn as a coach picture beside the title in the new design.
+/// What a page is about, as a symbol and a colour. No title draws it any more (owner, 2026-12-26: a coloured disc
+/// beside a title carried no information and was louder than the page's own figure); the pages still name it.
 struct PagePicture {
     let symbol: String
     let accent: String
@@ -246,8 +238,7 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// Gives the `ScreenScaffold` page inside this view its picture beside the title (new design only):
-    /// every page carries a picture of what it is about, not only a title over text.
+    /// Names what the page inside this view is about. Not drawn beside the title since 2026-12-26, see `PagePicture`.
     func pagePicture(_ symbol: String, accent: String = "sparkle", tint: Color, forgeUsesBanner: Bool = false) -> some View {
         environment(\.pagePicture, PagePicture(symbol: symbol, accent: accent, tint: tint, forgeUsesBanner: forgeUsesBanner))
     }
