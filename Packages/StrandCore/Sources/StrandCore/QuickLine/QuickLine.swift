@@ -71,6 +71,9 @@ public enum QuickLine {
         public var name: String?
         public var amount: Double?
         public var unit: String?
+        /// What the wearer said where `amount` is converted: a weight in pounds. Show this, store `amount`.
+        public var saidAmount: Double?
+        public var saidUnit: String?
         /// The lower number of a blood pressure.
         public var second: Double?
         public var count: Double?

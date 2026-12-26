@@ -30,6 +30,19 @@ struct QuickLineClock {
         }
     }
 
+    /// Days since a date somebody named; without a year the last one that has been. Nil for no such day, one still to come and
+    /// one more than a year ago, which is hardly an entry (a birthday).
+    func daysAgo(day: Int, month: Int, year: Int?) -> Int? {
+        let today = LogicalDay.date(now, calendar: calendar), current = calendar.component(.year, from: today)
+        for candidate in year.map({ [$0] }) ?? [current, current - 1] {
+            var parts = DateComponents(); parts.year = candidate; parts.month = month; parts.day = day; parts.hour = 12
+            guard let date = calendar.date(from: parts), calendar.component(.month, from: date) == month else { continue }
+            let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: today), to: calendar.startOfDay(for: date)).day ?? 0
+            if (-366...0).contains(days) { return -days }
+        }
+        return nil
+    }
+
     /// Nil when the time said has not come yet: a plan is not an entry.
     func when(_ said: Said) -> (when: QuickLine.When, likely: Bool)? {
         let today = LogicalDay.date(now, calendar: calendar)

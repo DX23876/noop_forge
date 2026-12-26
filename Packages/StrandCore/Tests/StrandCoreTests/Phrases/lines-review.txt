@@ -1,0 +1,121 @@
+# The inputs of docs/fork/handoff/review-input.md, and the same mistakes in the other languages. Notation as in lines-blind.txt.
+# "ask": a careful reader would ask. Everywhere else asking is allowed too, only a wrong entry without doubt is not.
+# 4 the denial stands behind the thing
+de|Magnesium nicht genommen|journal magnesium no
+de|Kaffee nicht getrunken|journal caffeine no
+en|magnesium not taken|journal magnesium no
+en|coffee, none today|journal caffeine no
+en|alcohol: 0|journal alcohol no
+de|Alkohol: 0|journal alcohol no
+es|magnesio no tomado|journal magnesium no
+fr|magnésium pas pris|journal magnesium no
+it|magnesio non preso|journal magnesium no
+pt-PT|magnésio não tomado|journal magnesium no
+pl|alkoholu nie piłem|journal alcohol no
+pl|magnezu nie brałem|journal magnesium no
+ru|кофе не пил|journal caffeine no
+ru|магний не принимал|journal magnesium no
+zh|酒没喝|journal alcohol no
+zh|咖啡没喝|journal caffeine no
+zh-Hant|鎂沒吃|journal magnesium no
+en|coffee without sugar|caffeine 1 coffee_cup
+de|Kaffee ohne Zucker|caffeine 1 coffee_cup
+# 5 a date is not a value
+en|on 24 december weighed 81.4|weight 81.4kg @-175d
+en|weighed 81.4 on 24 december|weight 81.4kg @-175d
+de|am 24.12. 81,4 gewogen|weight 81.4kg @-175d
+de|am 14.6. 81,4 gewogen|weight 81.4kg @-3d
+de|14. Juni gewogen 81,4|weight 81.4kg @-3d
+de|am 14.06.2026 81,4 gewogen|weight 81.4kg @-3d
+es|el 14 de junio peso 81,4|weight 81.4kg @-3d
+fr|le 14 juin pesé 81,4|weight 81.4kg @-3d
+fr|le 14/06 pesé 81,4|weight 81.4kg @-3d
+it|il 14 giugno peso 81,4|weight 81.4kg @-3d
+pt-PT|no dia 14 de junho pesei 81,4|weight 81.4kg @-3d
+pl|14 czerwca waga 81,4|weight 81.4kg @-3d
+ru|14 июня вес 81,4|weight 81.4kg @-3d
+zh|6月14号体重81.4公斤|weight 81.4kg @-3d
+zh-Hant|6月14日體重81.4公斤|weight 81.4kg @-3d
+en|2 or 3 coffees|ask
+en|2-3 beers|ask
+de|2 bis 3 Bier|ask
+de|zwei oder drei Kaffee|ask
+es|2 o 3 cafés|ask
+fr|2 à 3 cafés|ask
+it|2 o 3 caffè|ask
+pl|2-3 piwa|ask
+ru|2-3 кофе|ask
+zh|两三杯咖啡|ask
+en|weight went from 82 to 81.4|ask
+# 6 a space between the thousands
+fr|1 500 ml d'eau|water 1500ml
+ru|выпил 1 500 мл воды|water 1500ml
+pl|2 500 ml wody|water 2500ml
+en|2 500 ml water|water 2500ml
+fr|vitamine D 1 000 UI|journal vitamin_d 1000iu
+de|Vitamin D 1 000 IE|journal vitamin_d 1000iu
+ru|магний 1 000 мг|journal magnesium 1000mg
+fr|1.500 ml d'eau|water 1500ml
+pl|1.500 ml wody|water 1500ml
+ru|1.500 мл воды|water 1500ml
+de|1.500 ml Wasser|water 1500ml
+en|1,500 ml water|water 1500ml
+de|1,5 l Wasser|water 1500ml
+en|water 5 ml|ask
+# 7 hours and minutes
+en|run 1:15 h|workout Running 75min
+de|1:15 h laufen|workout Running 75min
+de|2:20 h Rad gefahren|workout Cycling 140min
+en|bike 2:20 hours|workout Cycling 140min
+fr|course 1:15 h|workout Running 75min
+ru|бег 1:15 ч|workout Running 75min
+# 12 a denial ends at the next amount
+en|no coffee just two beers|journal caffeine no ; alcohol 2 beer?
+de|kein Kaffee nur zwei Bier|journal caffeine no ; alcohol 2 beer?
+es|nada de café solo dos cervezas|journal caffeine no ; alcohol 2 beer?
+fr|pas de café juste deux bières|journal caffeine no ; alcohol 2 beer?
+it|niente caffè solo due birre|journal caffeine no ; alcohol 2 beer?
+pt-PT|nada de café só duas cervejas|journal caffeine no ; alcohol 2 beer?
+pl|bez kawy tylko dwa piwa|journal caffeine no ; alcohol 2 beer?
+ru|без кофе только два пива|journal caffeine no ; alcohol 2 beer?
+zh|没喝咖啡只喝了两瓶啤酒|journal caffeine no ; alcohol 2 beer?
+en|no more than 2 beers|ask
+de|nicht mehr als 2 Bier|ask
+de|nicht viel Kaffee|ask
+# 13 a number behind "with"
+en|beer with 2 friends|ask
+de|Bier mit 3 Freunden|ask
+es|cerveza con 2 amigos|ask
+fr|bière avec 2 amis|ask
+it|birra con 2 amici|ask
+pt-PT|cerveja com 2 amigos|ask
+pl|piwo z 2 kolegami|ask
+ru|пиво с 2 друзьями|ask
+en|coffee with 2 sugars|ask
+de|Kaffee mit 2 Stück Zucker|caffeine 1 coffee_cup ; food 2 "Zucker"
+# 14 kilometres with three decimals, and what nobody eats
+de|42.195 km gelaufen|workout Running ?min 42.2km
+en|ran 42,195 km|workout Running ?min 42.2km
+de|42,195 km gelaufen|workout Running ?min 42.2km
+en|ran 5000 km|ask
+en|80 kg bench press|ask
+en|Bench, 80 kg|ask
+# 15 around two hours, and a running time
+en|walked around 2 hours|workout Walking 120min
+pl|spacer około 2 godzin|workout Walking 120min
+ru|прогулка около 2 часов|workout Walking 120min
+en|yesterday ran 5 km in 22:30|workout Running 22.5min 5km @yesterday
+de|gestern 5 km in 22:30 gelaufen|workout Running 22.5min 5km @yesterday
+en|ran 10 km in 1:02:30|workout Running 62.5min 10km
+en|biked 40 km in 1:20|workout Cycling 80min 40km
+# 16 somebody else, a goal, a pulse that is not at rest
+en|dog weighed 35 kg|ask
+de|Hund wiegt 35 kg|ask
+en|my goal weight is 75 kg|ask
+de|mein Zielgewicht ist 75 kg|ask
+en|mom's blood pressure 150/95|ask
+de|Blutdruck von Mama 150/95|ask
+en|max heart rate 185|ask
+de|Puls beim Laufen 165|ask
+# 17 pounds
+en|weighed 180 lb|weight 180lb

@@ -63,9 +63,10 @@ final class LabReferenceRangesTests: XCTestCase {
         let kept = try XCTUnwrap(range([Stored(unit: "mmol/L", referenceText: nil), Stored(unit: "mmol/L", referenceText: "< 4.0")]))
         XCTAssertEqual(kept.origin, .ownReport)
         XCTAssertEqual(kept.upper, 4)
-        // The newest typed range wins; one that cannot be read is passed over.
-        XCTAssertEqual(range([Stored(unit: "mmol/L", referenceText: "see report"), Stored(unit: "mmol/L", referenceText: "< 3.5"),
-                              Stored(unit: "mmol/L", referenceText: "< 4.0")])?.upper, 3.5)
+        // The newest typed range wins. Until a review found it wrong, one that cannot be read was passed over: it may say
+        // something else than the older one, so now nothing is judged.
+        XCTAssertEqual(range([Stored(unit: "mmol/L", referenceText: "< 3.5"), Stored(unit: "mmol/L", referenceText: "< 4.0")])?.upper, 3.5)
+        XCTAssertNil(range([Stored(unit: "mmol/L", referenceText: "see report"), Stored(unit: "mmol/L", referenceText: "< 3.5")]))
         // A range beside a reading in another unit says nothing about this one.
         XCTAssertEqual(range([Stored(unit: "mmol/L", referenceText: nil), Stored(unit: "g/L", referenceText: "< 1.3")])?.origin, .general)
         XCTAssertNil(range([]))

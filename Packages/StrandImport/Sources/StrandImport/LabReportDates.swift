@@ -6,6 +6,9 @@ struct LabReportDates {
 
     /// What the sheet proves about "03/04/2026": true when the day stands first.
     var dayFirst: Bool?
+    /// Tomorrow, so that no time zone makes today a day to come.
+    private let latest: String
+    private let year: Int
 
     private static func regex(_ pattern: String) -> NSRegularExpression { try! NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) }
     private static let iso = regex(#"(?<!\d)(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})(?!\d)日?"#)
@@ -30,7 +33,12 @@ struct LabReportDates {
     }
 
     /// - Parameter english: whether a sheet in this language may put the month first.
-    init(_ text: String, english: Bool) {
+    init(_ text: String, english: Bool, now: Date) {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let end = calendar.dateComponents([.year, .month, .day], from: now.addingTimeInterval(86_400))
+        year = end.year ?? 2100
+        latest = String(format: "%04d-%02d-%02d", year, end.month ?? 12, end.day ?? 31)
         guard english else { dayFirst = true; return }
         var first = false, second = false
         for match in Self.matches(Self.numeric, text) where match.groups[1] != "." {
@@ -45,7 +53,9 @@ struct LabReportDates {
         func add(_ range: Range<String.Index>, _ day: String?, _ alternatives: [String] = []) {
             let start = line.distance(from: line.startIndex, to: range.lowerBound), end = line.distance(from: line.startIndex, to: range.upperBound)
             guard !out.contains(where: { $0.start < end && start < $0.end }) else { return }
-            out.append(Found(start: start, end: end, text: String(line[range]).trimmingCharacters(in: .whitespaces), day: day, alternatives: alternatives))
+            // A day still to come was misread: its digits are taken off the line, but it is the date of nothing.
+            let known = ([day].compactMap { $0 } + alternatives).filter { $0 <= latest }
+            out.append(Found(start: start, end: end, text: String(line[range]).trimmingCharacters(in: .whitespaces), day: known.count == 1 ? known[0] : nil, alternatives: known.count > 1 ? known : []))
         }
         for match in Self.matches(Self.iso, line) {
             let n = match.groups.compactMap(Int.init)
@@ -59,7 +69,8 @@ struct LabReportDates {
             guard let a = Int(match.groups[0]), let b = Int(match.groups[2]), var year = Int(match.groups[3]) else { continue }
             if match.groups[3].count == 2 {
                 guard match.groups[0].count == 2, match.groups[2].count == 2 else { continue }
-                year += 2000
+                // "17.06.71" is 1971.
+                year += year + 2000 > self.year ? 1900 : 2000
             }
             let european = Self.day(year, b, a), american = Self.day(year, a, b)
             if match.groups[1] == "." { if let european { add(match.range, european) }; continue }
@@ -76,7 +87,7 @@ struct LabReportDates {
         }
         for match in Self.matches(Self.short, line) {
             guard let d = Int(match.groups[0]), let month = LabReportWords.months[LabReport.fold(match.groups[2])], let year = Int(match.groups[3]),
-                  let day = Self.day(year < 100 ? year + 2000 : year, month, d) else { continue }
+                  let day = Self.day(year < 100 ? (year + 2000 > self.year ? year + 1900 : year + 2000) : year, month, d) else { continue }
             add(match.range, day)
         }
         for match in Self.matches(Self.american, line) {
@@ -87,6 +98,20 @@ struct LabReportDates {
     }
 
     enum Label { case collected, reported, born }
+
+    /// Every label of a line in its order, for the dates that stand under them.
+    static func labels(_ text: String) -> [Label] {
+        let words = LabReport.words(text).map(\.word)
+        var out: [Label] = [], at = 0
+        while at < words.count {
+            var best: (Label, Int)?
+            for (label, list) in [(Label.collected, LabReportWords.collected), (.reported, LabReportWords.reported), (.born, LabReportWords.born)] {
+                for phrase in list where at + phrase.count <= words.count && phrase.count > (best?.1 ?? 0) && Array(words[at..<(at + phrase.count)]) == phrase { best = (label, phrase.count) }
+            }
+            if let (label, count) = best { out.append(label); at += count } else { at += 1 }
+        }
+        return out
+    }
 
     /// The label nearest before a date.
     static func label(_ text: String) -> Label? {

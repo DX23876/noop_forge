@@ -19,7 +19,13 @@ extension SpokenSet {
         private var reps: Int?, left: Int?, right: Int?, seconds: Int?, metres: Double?
         private var rpe: Double?, rir: Double?
         private var bare: [Double] = []
+        /// "One less": repetitions counted from the last set.
+        private var repsChange: Int?
+        /// The weight was named as where it went ("up to 85").
+        private var isTarget = false
         private var likely = false
+        /// The exercise counts each side by itself; elsewhere "2 left" are two that were left over.
+        private var oneSided = false
 
         init(text: String, context: Context) {
             self.text = text; self.context = context
@@ -27,7 +33,11 @@ extension SpokenSet {
 
         private func refuse(_ why: Refusal) -> Refused { Refused(why: why) }
 
+        /// Longer than anybody describes one set; looking for a name in it would take long.
+        private static let maxCharacters = 300
+
         mutating func proposal() throws -> Proposal {
+            guard text.count <= Self.maxCharacters else { throw refuse(.notASet) }
             let pieces = SpokenText.pieces(text, language: context.language, phrases: SpokenSetWord.phrases(context.language), gymHundreds: true)
             guard !pieces.isEmpty else { throw refuse(.empty) }
             for (index, piece) in pieces.enumerated() {
@@ -39,7 +49,7 @@ extension SpokenSet {
                         if afterReserve, index + 1 == pieces.count { items.append((.number(value), piece.start, piece.end)); continue }
                         // "eine Wiederholung", "un minuto": an article is a one only before a unit.
                         guard index + 1 < pieces.count, case .tag(let next) = pieces[index + 1].kind,
-                              [.reps, .seconds, .minutes, .kg, .lb, .metres, .reserve].contains(next) || afterReserve else { continue }
+                              [.reps, .seconds, .minutes, .kg, .lb, .metres, .reserve, .less].contains(next) || afterReserve else { continue }
                     }
                     items.append((.number(value), piece.start, piece.end))
                 case .tag(let tag): items.append((.word(tag), piece.start, piece.end))
@@ -75,6 +85,8 @@ extension SpokenSet {
                 }
                 if !corrects { throw refuse(.notASet) }
             }
+            let subject = named == nil ? context.currentExerciseId : named?.one?.id
+            oneSided = subject.flatMap { id in context.exercises.first { $0.id == id } }?.isUnilateral ?? false
             try readNumbers()
             // "It was 7" corrects; "that was 85 kilos for 5" reports the set just done.
             if has(.was), !has(.same), !((load != nil || change != nil) && (reps != nil || bare.count == 1)) { corrects = true }
@@ -107,6 +119,8 @@ extension SpokenSet {
         private mutating func readNumbers() throws {
             // Words that say nothing about a number are taken out, so neighbours are neighbours.
             items = items.filter { if case .word(.filler) = $0.item { return false } else { return true } }
+            func has(_ word: SpokenSetWord) -> Bool { items.contains { if case .word(word) = $0.item { return true } else { return false } } }
+            let repeated = has(.same) || has(.sameWeight), bothSides = has(.left) && has(.right)
             var used = Set<Int>()
             var i = 0
             while i < items.count {
@@ -115,6 +129,8 @@ extension SpokenSet {
                 guard let value = number(i), !used.contains(i) else { i += 1; continue }
                 used.insert(i)
                 let next = word(i + 1), before = word(i - 1)
+                // "8 to 10": a range is not a set.
+                if before == .target, let first = number(i - 2), bare.last == first { throw refuse(.unclearNumber) }
                 // "1:30".
                 if mark(i + 1, ":"), let rest = number(i + 2) {
                     used.insert(i + 2)
@@ -129,14 +145,21 @@ extension SpokenSet {
                 case .kg?, .lb?:
                     let unit: WeightUnit = next == .kg ? .kg : .lb
                     let after = word(i + 2)
-                    if before == .plus || before == .more || mark(i - 1, "+") { try putChange(value, unit, relative: before == .more) }
+                    if before == .target { isTarget = true; try putLoad(value, unit) }
+                    else if before == .plus || before == .more || mark(i - 1, "+") { try putChange(value, unit, relative: before == .more) }
                     else if before == .less { try putChange(-value, unit, relative: true) }
                     else if after == .more { try putChange(value, unit, relative: true) }
                     else if after == .less { try putChange(-value, unit, relative: true) }
                     else { try putLoad(value, unit) }
                 case .reps?:
                     if before == .left { try putSide(left: true, value) } else if before == .right { try putSide(left: false, value) }
-                    else { try putReps(value) }
+                    else if before == .less { try putRepsChange(-value) }
+                    else if before == .plus, repeated { try putRepsChange(value) }
+                    else {
+                        // "8 à 10 répétitions" is a range, "80 à 10 répétitions" a set.
+                        if before == .onto, let first = number(i - 2), bare.last == first, first < 2 * value || first < 20 { throw refuse(.unclearNumber) }
+                        try putReps(value)
+                    }
                 case .seconds?: try putSeconds(try whole(value))
                 case .minutes?, .aMinute?:
                     var total = value * 60
@@ -145,18 +168,38 @@ extension SpokenSet {
                 case .metres?:
                     guard metres == nil else { throw refuse(.unclearNumber) }
                     metres = value
-                case .left?: try putSide(left: true, value)
+                case .left? where !oneSided && !bothSides:
+                    // "80 for 8 with 2 left": two were left over.
+                    guard reps != nil || !bare.isEmpty else { throw refuse(.unclearNumber) }
+                    likely = true
+                    try putEffort(value, rpe: false)
+                case .left?:
+                    if !bothSides, reps != nil { likely = true }
+                    try putSide(left: true, value)
                 case .right?: try putSide(left: false, value)
                 case .times? where number(i + 2) != nil && word(i + 3) != .kg && word(i + 3) != .lb,
                      nil where mark(i + 1, "x") && number(i + 2) != nil && word(i + 3) != .kg && word(i + 3) != .lb:
                     // "80 x 8", "8 mal 80".
-                    let second = number(i + 2)!
+                    let second = number(i + 2)!, tail = word(i + 3)
+                    // "8 mal, 2 im Tank": the second number is about something else.
+                    if tail == .reserve || tail == .rir || ([.more, .reps].contains(tail) && word(i + 4) == .reserve) || (tail == .rpe && number(i + 4) == nil) {
+                        guard next == .times else { throw refuse(.unclearNumber) }
+                        try putReps(value)
+                        i += 1
+                        continue
+                    }
+                    // "3 x 30 sec", "3 x 40 reps", "5 x 5" are several sets.
+                    if [.seconds, .minutes, .aMinute, .metres].contains(tail) || (tail == .reps && value <= 12) || (value <= 12 && second <= 12) { throw refuse(.severalSets) }
                     used.insert(i + 2)
                     if before == .kg || before == .lb { throw refuse(.unclearNumber) }
                     if value >= second { try putLoad(value, context.unit); try putReps(second) }
                     else if second >= 30, value <= 20 { try putReps(value); try putLoad(second, context.unit) }
                     else { throw refuse(.unclearNumber) }
                 case .times?: try putReps(value)
+                case .more? where word(i + 2) == .kg || word(i + 2) == .lb: try putChange(value, word(i + 2) == .kg ? .kg : .lb, relative: true)
+                case .less? where word(i + 2) == .kg || word(i + 2) == .lb: try putChange(-value, word(i + 2) == .kg ? .kg : .lb, relative: true)
+                case .less?: try putRepsChange(-value)
+                case .more? where repeated && value <= 5: try putRepsChange(value)
                 case .more?:
                     try putReps(value)
                 default:
@@ -164,14 +207,44 @@ extension SpokenSet {
                     else if before == .right { try putSide(left: false, value) }
                     else if value != value.rounded() { try putLoad(value, context.unit) }
                     else if before == .times || before == .before || mark(i - 1, "x") { try putReps(value) }
-                    else if before == .with { try putLoad(value, context.unit) }
+                    else if before == .target {
+                        // "Went up to 85" is a weight, "got to 8" are repetitions.
+                        let last = (context.lastSet?.weightKg ?? 0) / context.unit.kilograms
+                        if reps != nil || value > 30 || value >= last * 0.4 { isTarget = true; try putLoad(value, context.unit) }
+                        else { bare.append(value); likely = true }
+                    }
+                    else if before == .with || before == .onto {
+                        if let first = number(i - 2), bare.last == first, load == nil { bare.removeLast(); try putPair(first, value, onto: before == .onto) }
+                        else if before == .onto, load != nil, reps == nil { try putReps(value) }
+                        else { try putLoad(value, context.unit) }
+                    }
                     else if before == .plus || mark(i - 1, "+") { try putChange(value, context.unit, relative: false) }
+                    else if before == .less, repeated, value <= 2 { try putRepsChange(-value); likely = true }
                     else if before == .less { try putChange(-value, context.unit, relative: true) }
                     else if before == .more { try putReps(value) }
                     else { bare.append(value) }
                 }
                 i += 1
             }
+        }
+
+        /// "8 at 80", "100 auf 5": which of two numbers is the weight.
+        private mutating func putPair(_ first: Double, _ second: Double, onto: Bool) throws {
+            if second >= first {
+                guard first <= 30 else { throw refuse(.unclearNumber) }
+                try putReps(first); try putLoad(second, context.unit)
+            } else if onto || first >= 30 {
+                likely = likely || !(onto && first >= 2 * second)
+                try putLoad(first, context.unit); try putReps(second)
+            } else {
+                likely = true
+                try putReps(first); try putLoad(second, context.unit)
+            }
+        }
+
+        private mutating func putRepsChange(_ value: Double) throws {
+            guard repsChange == nil, reps == nil, value == value.rounded(), abs(value) <= 50 else { throw refuse(.unclearNumber) }
+            repsChange = Int(value)
         }
 
         private mutating func putReps(_ value: Double) throws {
@@ -217,7 +290,7 @@ extension SpokenSet {
                 switch items[index].item {
                 case .other: return true
                 case .word(let word):
-                    return [.with, .filler, .name, .before, .left, .right, .bodyweight, .added, .more, .less, .was, .plus].contains(word)
+                    return [.with, .onto, .filler, .name, .before, .left, .right, .bodyweight, .added, .more, .less, .was, .plus].contains(word)
                 default: return false
                 }
             }
@@ -326,6 +399,10 @@ extension SpokenSet {
 
             // Bare numbers: what is still open takes them, and only when that leaves no choice.
             let loadKnown = load != nil || change != nil || bodyweight || sameWeight
+            if repsChange != nil {
+                // "One less" counts from the last set, at a weight that was named or is the same.
+                guard bare.isEmpty, reps == nil, left == nil, right == nil, last?.reps != nil, same || loadKnown else { throw refuse(last == nil ? .noLastSet : .unclearNumber) }
+            }
             switch bare.count {
             case 0: break
             case 1:
@@ -339,7 +416,12 @@ extension SpokenSet {
                     load = (value, context.unit)
                 } else if loadKnown || !takesWeight || same {
                     guard inputs?.contains(.reps) ?? true else { throw refuse(.unclearNumber) }
-                    reps = try whole(value)
+                    // "Again 85" after 80 kg x 8 are not 85 repetitions.
+                    if takesWeight, same || sameWeight, let done = last?.reps, let kg = last?.weightKg, value > Double(max(2 * done, done + 8)) {
+                        let before = kg / context.unit.kilograms
+                        guard same, !loadKnown, value >= before * 0.5, value <= before * 1.6 else { throw refuse(.unclearNumber) }
+                        load = (value, context.unit); likely = true
+                    } else { reps = try whole(value) }
                 } else { throw refuse(.unclearNumber) }
             case 2:
                 guard !loadKnown, reps == nil, left == nil, seconds == nil, takesWeight else { throw refuse(.unclearNumber) }
@@ -351,7 +433,7 @@ extension SpokenSet {
 
             // Effort alone rates the set just done.
             // Words for a hanging weight without one said nothing ("負重" alone).
-            let nothingElse = load == nil && change == nil && reps == nil && left == nil && right == nil && seconds == nil
+            let nothingElse = load == nil && change == nil && reps == nil && repsChange == nil && left == nil && right == nil && seconds == nil
                 && metres == nil && !same && !sameWeight && !bodyweight && !warmup
             var kind: Kind = corrects ? .correctsLast : .newSet
             if nothingElse {
@@ -368,11 +450,23 @@ extension SpokenSet {
                     weight = Weight(kg: change.amount * change.unit.kilograms, amount: change.amount, unit: change.unit, origin: .said)
                 } else {
                     guard let before = last?.weightKg else { throw refuse(.noLastSet) }
-                    let kg = before + change.amount * change.unit.kilograms
-                    weight = Weight(kg: kg, amount: Self.rounded(kg / change.unit.kilograms), unit: change.unit, origin: .lastSetChanged)
+                    let said = abs(change.amount) * change.unit.kilograms, share = before > 0 ? said / before : 1
+                    // "Lighter, 70 kilos" after 80 names the weight itself. Nobody changes a weight by half of it without meaning to
+                    // be asked.
+                    if share >= 0.5 { likely = true }
+                    if change.amount < 0 ? (0.5..<1).contains(share) : (0.9...1.6).contains(share) && (change.relative || before >= 40) {
+                        weight = Weight(kg: said, amount: abs(change.amount), unit: change.unit, origin: .said)
+                    } else {
+                        let kg = before + change.amount * change.unit.kilograms
+                        weight = Weight(kg: kg, amount: Self.rounded(kg / change.unit.kilograms), unit: change.unit, origin: .lastSetChanged)
+                    }
                 }
             }
+            if isTarget, let weight, let before = last?.weightKg, before > 0, !(0.5...1.6).contains(weight.kg / before) { likely = true }
+            // "80,8" was perhaps "80, 8": nobody loads 80.8 kg.
+            if let load, load.amount != load.amount.rounded(), (load.amount * 4) != (load.amount * 4).rounded(), load.unit == .kg || load.amount * 2 != (load.amount * 2).rounded() { likely = true }
             var count = reps.map { Count(value: $0, origin: .said) }
+            if let repsChange, let done = last?.reps { count = Count(value: done + repsChange, origin: .lastSetChanged) }
             var leftCount = left.map { Count(value: $0, origin: .said) }, rightCount = right.map { Count(value: $0, origin: .said) }
             var time = seconds.map { Count(value: $0, origin: .said) }
             var distance = metres
@@ -414,6 +508,9 @@ extension SpokenSet {
                 if count != nil, !inputs.contains(.reps), !inputs.contains(.left) { extra.append(.reps) }
                 if time?.origin == .said, !inputs.contains(.seconds) { extra.append(.seconds) }
                 if distance != nil, !inputs.contains(.distance) { extra.append(.distance) }
+                if left != nil, !inputs.contains(.left) { extra.append(.left) }
+                if right != nil, !inputs.contains(.right) { extra.append(.right) }
+                if weight != nil, !takesWeight { extra.append(.weight) }
             } else if exercise == nil, count == nil, leftCount == nil, time == nil, distance == nil { missing.append(.reps) }
 
             return Proposal(kind: kind, exercise: exercise.map { Self.title($0, context) }, exerciseWasNamed: named != nil,

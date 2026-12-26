@@ -40,6 +40,41 @@ as a vitamin D value, "4#" as 4, an HDL value as total cholesterol) and some bir
 unseen 2 no value, but readings of two sheets on a wrong day. Each has a test now. Expect more of this kind from real
 sheets: the page must show the printed line beside every value.
 
+### After the review
+
+`review-input.md` (branch `review/input`) lists 31 findings. Each was first put into a test. **None of the tested cases was a
+false alarm**: 44 of 81 spoken phrases and 42 of 109 lines gave a wrong entry without any doubt, and every lab case failed.
+The inputs, with the same mistakes in the other languages, are in `spoken-sets-review.txt`, `lines-review.txt` and
+`LabReviewTests.swift`.
+
+| | Before | Now |
+|---|---|---|
+| Review, spoken sets (81) | 24 right, 13 asked, **44 wrong and clear** | 81 right |
+| Review, one line (109) | 24 right, 43 asked, **42 wrong and clear** | 107 right, 2 asked |
+| Difficult, spoken sets (30), unseen | first run, after the fixes: 10 right, 20 asked, **0 wrong and clear** | the same |
+| Difficult, one line (30), unseen | first run, **before** the fixes: 7 right, 17 asked, **6 wrong and clear** | 9 right, 21 asked, 0 |
+
+"Asked" is refused, handed back, or offered with a doubt or a missing value. The 60 difficult phrases (six per language) come
+from an author who saw neither the readers nor the other phrases, and were committed before the first run. For the lines
+there is no unseen figure after the fixes. The price of asking is visible: of difficult phrases only a third is read.
+
+`testNoWrongSetIsClear` and `testNoWrongEntryIsClear` run over every phrase file in all ten languages: wrong and without
+doubt must be zero. An entry counts as asked when the page has to ask about it anyway (`missing`), and `cannotLog` never
+counts as wrong.
+
+Fixed: 1 to 9, 11 to 31, except as follows.
+
+- **10** (`LabBookView`): left alone as agreed. `LabReportReviewView` changed a little, see "What the existing iPhone page
+  does today". That Swift was **not compiled** here.
+- **14**: "Bench, 80 kg" still becomes a body weight, but it was and is marked `likely`. "80 kg bench press" is handed back.
+- **16**: "my dog weighed 35 kg" is still offered as a weight, now `likely`; the same for another person's blood pressure. No
+  list of relatives: any word nobody knows makes its stretch `likely`.
+- **24**: such a value has the doubt `columns`, so the existing page, which leaves those out, does not offer it at all.
+- **27**: found by two dates of birth. Two names alone are not noticed.
+
+Two older expectations were changed on purpose: a newer range that cannot be read is no longer passed over for an older one
+(`LabReferenceRangesTests`), and one folate value under an earlier column is now a question (`LabSheetsBlind/fr.txt`).
+
 **No real report, no real voice and no native speaker** has been near any of this. Confidence in everyday phrasing:
 German and English very sure; French, Spanish, Italian sure, their gym slang a little less; Chinese (simplified) sure;
 Polish and Russian fairly sure, gym slang least; Chinese (traditional) fairly sure ("自體重量" is formal); Portuguese
@@ -58,13 +93,18 @@ and whose it was, recently used exercises.
   `missing`, `notRecorded` (said, but this exercise has no such value), `certainty`, `heard`. Each number has an `origin`:
   said, taken from the last set, or worked out ("plus 10 kilos").
 - More than one answer from `alternatives` means that the versions disagree: let the wearer pick.
+- `notRecorded` can also hold a side or a weight the exercise does not take.
 - `Refusal`: `empty`, `notASet`, `unknownWords`, `unclearNumber`, `severalSets`, `unclearUnit`, `noLastSet`, `outOfRange`.
 
 Decisions:
 - Any other subject in the sentence refuses the whole sentence. A question is never a set.
 - A bare "8" is refused while an exercise with weight is open: it could be either number.
-- Two bare numbers are weight, then repetitions, marked `likely`.
-- "3 sets of 10" is refused: one sentence, one set.
+- Two bare numbers are weight, then repetitions, marked `likely`. "80 auf 8", "80 à 8", "80 a 8" are the same said clearly.
+- "3 sets of 10" is refused: one sentence, one set. So are "3 x 30 sec", "3 x 40 reps" and "5x5".
+- "Up to 85" and "lighter, 70 kilos" name the weight itself; a change by half of the last weight or more is `likely`.
+- "8 to 10 reps" is a range and refused. "Again 85" is `likely`. "80,8" is `likely`: it may have been "80, 8".
+- "Same weight, one less" counts repetitions from the last set. "2 left" are two in reserve, unless the exercise counts sides.
+- A text over 300 characters is refused.
 - "Pfund", "livre" and "斤" are refused unless the wearer's unit is lb; they mean different weights.
 - "Plus 10 kilos" is added to the last set; on a bodyweight exercise it is the added weight.
 - "RPE 8" alone rates the last set. "It was 7" corrects it; "it was 80 for 8" is a new set.
@@ -85,7 +125,7 @@ What the app can store, and the function the page calls after the wearer confirm
 | `caffeine` | `id` of the preset and `count`, or mg | `QuickLog.log(id: "caffeine")` |
 | `alcohol` | `id` of the preset, nil when the size was not said | `JournalBook.logIntake` |
 | `food` | `name`, g, ml, count or stated kcal | `FoodCartLog.log`, or `FoodLog.quickEntry` with stated kcal |
-| `weight` | kg | `WhoopStore.upsertBodyWeights` |
+| `weight` | `amount` always in kg; `saidAmount` and `saidUnit` when pounds were said: show those | `WhoopStore.upsertBodyWeights` |
 | `bodyMeasure` | `id` is the `MarkerCatalog` key, cm or % | `BodyPreparation.measurementRows` |
 | `bloodPressure` | `amount` over `second` | `WhoopStore.upsertLabMarkers` |
 | `pulse` | bpm | `WhoopStore.upsertLabMarkers`, key `resting_pulse` |
@@ -105,6 +145,12 @@ What the app can store, and the function the page calls after the wearer confirm
   first, then the catalogues on the phone; never online). Calories and the food's classification come only from the food
   chosen. A leftover that consists wholly of words of a food's name becomes a food entry, `likely`, without an amount.
 
+- `likely` also means: a word or number of that stretch was not understood, two numbers were said, a duration above five hours,
+  a speed nobody has.
+
+Dates ("24.12.", "14 June", "6月14日") are days, up to a year back. Readable two ways (6/5 in English), still to come or older:
+handed back. Beside a sport, a maximum or above 120 a pulse is not taken for the one at rest.
+
 Decisions: tomorrow and later is not logged and stays in the leftover; "a few" gives no count; a question is never logged;
 斤 is half a kilogram for simplified Chinese and handed back for traditional Chinese (600 g there).
 
@@ -121,14 +167,16 @@ Decisions: tomorrow and later is not logged and stays in the leftover; "a few" g
 - `unassigned`: `reason`, `line`, `markerKey` where one was seen. Reasons: `unknown`, `unit`, `several`, `specimen`,
   `kind`, `value`, `columns`, `twice`. Prose, addresses and headings are not listed.
 - `dates` with a role (`collected`, `reported`, `column`, `unknown`) and `alternatives` when day and month are unclear;
-  birthdays are dropped. `suggestedDay` is the day the blood was taken, or nil: then ask.
+  birthdays, dates still to come and an unlabelled date 18 years or more before the sheet are dropped. `severalPeople` is true
+  when two dates of birth stand in the text: say so before anything is saved. `suggestedDay` is the day the blood was taken, or nil: then ask.
 - `Finding.marker(takenAt:)` builds the row. "<0.5" is stored as text without a number, a converted value keeps the printed
   one in `valueText`.
 
 Units are converted only with a factor from the molar mass or a plain power of ten (`LabUnits`); lipoprotein(a) in nmol/L,
 for example, is not. A value no living person can have is handed back.
 
-The printed range wins over every general one. With a converted value it is kept with its unit ("0,70 - 1,20 mg/dl") and
+The printed range wins over every general one. **One that is printed but not understood is judged by nothing**
+(`LabReferenceRanges.range` returns nil): show the text of the range and no verdict. With a converted value it is kept with its unit ("0,70 - 1,20 mg/dl") and
 `LabReferenceRanges` converts it; without a certain factor there is no rating at all, not a general one. The new markers
 have **no** general ranges: they are rated against the sheet or not at all.
 
@@ -162,17 +210,18 @@ column. To do there, not done here because screens were off limits:
 |---|---|---|
 | `input.set` | `alternatives` (or `text`), `unit`, `exerciseId`, `lastSet` (`NativeWorkoutSet`), `lastSetExerciseId`, `recent` | `proposals` (best first), `refusal` |
 | `input.line` | `text`, `now`, `timeZone`, `pounds` | `entries`, `leftover`, `foods` (`entry` is the place in `entries`, `items`) |
-| `input.lab` | `text` | `findings`, `unassigned`, `dates`, `suggestedDay`, `language`, `textTooLarge`, `names` |
+| `input.lab` | `text` | `findings`, `unassigned`, `dates`, `suggestedDay`, `language`, `textTooLarge`, `severalPeople`, `names` |
 
+Without a text, with a `lastSet` that cannot be read, or when the store fails, the answer is `{"error": "..."}`.
 `language` is optional everywhere; without it the app's language counts. Without an open store `input.set` uses the
 exercises that ship with the app, and `input.line` leaves `foods` empty.
 
 ## Checked
 
-- `swift test`: StrandTraining 1029, StrandImport 516, StrandCore 2140, NoopCoreJNI 1098. No failure except
+- `swift test`, after the review fixes: StrandTraining 1032, StrandImport 525, StrandCore 2146, NoopCoreJNI 1099. No failure except
   `BackupArchiveTests.testARestoreThatCannotLandLeavesTheStoreAndCanBeRetried`, which fails in this container because it
   runs as root, with or without this branch.
 - `Tools/` Python tests: 4 of 887 do not pass. Three (`test_help_wording`) ask for the translations of help texts that came
   with `base/small-fixes`; the fourth is the translation gate, which lists those and the words of the import package.
-- Not run: any Xcode build, any Android build. No Kotlin and no screen was changed in this package.
+- Not run: any Xcode build, any Android build. No Kotlin was changed, and of the screens only `LabReportReviewView`.
 - All sheets and phrases are invented; no real person's data is in the tests.

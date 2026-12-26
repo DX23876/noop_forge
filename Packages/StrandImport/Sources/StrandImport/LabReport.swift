@@ -112,6 +112,8 @@ public enum LabReport {
         /// The language most names were found in, as the app writes it; nil without names.
         public var language: String?
         public var textTooLarge: Bool
+        /// Two dates of birth stand in the text, so it may hold pages of two people. The page says so before anything is saved.
+        public var severalPeople = false
 
         /// The day to offer first: when the blood was taken, else the only date of the sheet that is not said to be another
         /// one. Nil asks the wearer.
@@ -125,9 +127,10 @@ public enum LabReport {
     }
 
     /// - Parameter language: the app's language, used only where the sheet itself does not tell (03/04/2026, 4.610).
-    public static func read(_ text: String, language: String = "en") -> Answer {
+    /// - Parameter now: no sheet is from the future.
+    public static func read(_ text: String, language: String = "en", now: Date = Date()) -> Answer {
         guard text.count <= maxCharacters else { return Answer(findings: [], unassigned: [], dates: [], language: nil, textTooLarge: true) }
-        return LabReportReading(text, language: language).answer()
+        return LabReportReading(text, language: language, now: now).answer()
     }
 
     // MARK: - Words

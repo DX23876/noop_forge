@@ -102,6 +102,10 @@ enum LabReportWords {
 
     /// Codes for the specimen in front of a name ("S-Kreatinin", "Serum albumin").
     static let specimenCodes: Set<String> = ["s", "p", "b", "sg", "fs", "fp", "pt", "vb"]
+    /// Whole blood is another specimen than serum for everything that also sits in the cells.
+    static let wholeBlood = split("vollblut|whole blood|sang total|sangre total|sangue intero|sangue total|krew pełna|цельная кровь|全血")
+    /// Words that call a date the date of the sheet without saying which one.
+    static let sheetDate: Set<String> = Set("datum date fecha data дата 日 期 vom befund report".split(separator: " ").map { LabReport.fold(String($0)) })
     static let bloodWords: Set<String> = ["serum", "plasma", "blood", "serumalbumin"]
 
     /// Words of a ratio: it is no marker of its own here.
@@ -127,8 +131,8 @@ enum LabReportWords {
     static let flagPhrases: [(words: [String], flag: LabReport.Flag)] = split("выше нормы|above normal|over norm|über norm").map { ($0, .high) } + split("ниже нормы|below normal|unter norm").map { ($0, .low) }
     static let lowFlags: Set<String> = Set("l ll low niedrig erniedrigt bajo bas basso baixo niski низкий 低 偏低".split(separator: " ").map { LabReport.fold(String($0)) })
     /// "up to", in front of a limit.
-    static let upTo: [[String]] = split("bis|up to|inf à|inf a|inf|hasta|jusqu à|fino a|até|do|до|unter|below|less than|under|kleiner|menor de|menor que|inférieur à|inferiore a|inferior a|poniżej|менее|меньше|小于|小於|max")
-    static let from: [[String]] = split("ab|sup à|sup a|sup|above|more than|over|über|größer|mayor de|mayor que|supérieur à|superiore a|superior a|powyżej|более|больше|大于|大於|min")
+    static let upTo: [[String]] = split("bis|up to|inf à|inf a|inf|hasta|jusqu à|fino a|até|do|до|unter|below|less than|under|kleiner|menor de|menor que|inférieur à|inferiore a|inferior a|poniżej|менее|меньше|小于|小於|低于|低於|不超过|不超過|max|maximum")
+    static let from: [[String]] = split("ab|sup à|sup a|sup|above|more than|over|über|größer|mayor de|mayor que|supérieur à|superiore a|superior a|powyżej|более|больше|大于|大於|高于|高於|不低于|不低於|min|minimum|at least|mindestens|mehr als")
     /// Between the two ends of a range.
     static let between: Set<String> = ["bis", "to", "a", "à", "do", "до", "至", "ate", "и"]
 

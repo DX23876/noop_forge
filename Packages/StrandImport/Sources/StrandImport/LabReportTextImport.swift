@@ -11,16 +11,23 @@ public struct LabReportTextCandidate: Sendable, Equatable, Identifiable {
     public let referenceText: String?
     /// The value as printed where it was converted ("0,92 mg/dl"), to be stored as `valueText`.
     public let printed: String?
+    /// Why this reading should be looked at twice; a page shows the printed `line` with it and does not choose it by itself.
+    public let doubts: [LabReport.Doubt]
+    /// The line it was read from.
+    public let line: String
 
     public var id: String { markerKey + "\u{1}" + unit + "\u{1}" + String(value) }
 
-    public init(markerKey: String, category: LabMarkerCategory, value: Double, unit: String, referenceText: String? = nil, printed: String? = nil) {
+    public init(markerKey: String, category: LabMarkerCategory, value: Double, unit: String, referenceText: String? = nil, printed: String? = nil,
+                doubts: [LabReport.Doubt] = [], line: String = "") {
         self.markerKey = markerKey
         self.category = category
         self.value = value
         self.unit = unit
         self.referenceText = referenceText
         self.printed = printed
+        self.doubts = doubts
+        self.line = line
     }
 }
 
@@ -30,11 +37,14 @@ public struct LabReportTextImportResult: Sendable, Equatable {
     public let candidates: [LabReportTextCandidate]
     public let skippedLines: Int
     public let textTooLarge: Bool
+    /// See `LabReport.Answer.severalPeople`.
+    public let severalPeople: Bool
 
-    public init(candidates: [LabReportTextCandidate], skippedLines: Int, textTooLarge: Bool) {
+    public init(candidates: [LabReportTextCandidate], skippedLines: Int, textTooLarge: Bool, severalPeople: Bool = false) {
         self.candidates = candidates
         self.skippedLines = skippedLines
         self.textTooLarge = textTooLarge
+        self.severalPeople = severalPeople
     }
 }
 
@@ -51,14 +61,17 @@ public enum LabReportTextImport {
     public static func parse(text: String) -> LabReportTextImportResult {
         let answer = LabReport.read(text)
         guard !answer.textTooLarge else { return LabReportTextImportResult(candidates: [], skippedLines: 0, textTooLarge: true) }
-        let newest = answer.findings.compactMap(\.day).max()
-        let usable = answer.findings.filter { $0.bound == nil && !$0.doubts.contains(.columns) && $0.day == newest }
+        // A value without a day of its own is of the day of the sheet, which no column of earlier results can be newer than.
+        let sheet = answer.suggestedDay
+        func day(_ finding: LabReport.Finding) -> String { finding.day ?? sheet ?? "9999" }
+        let newest = answer.findings.map(day).max()
+        let usable = answer.findings.filter { $0.bound == nil && !$0.doubts.contains(.columns) && day($0) == newest }
         let candidates = usable.map { finding in
             LabReportTextCandidate(markerKey: finding.markerKey, category: finding.category, value: finding.value, unit: finding.unit, referenceText: finding.referenceText,
-                                   printed: finding.converted ? finding.printedValue + " " + finding.printedUnit : nil)
+                                   printed: finding.converted ? finding.printedValue + " " + finding.printedUnit : nil, doubts: finding.doubts, line: finding.line)
         }
         let lines = text.components(separatedBy: .newlines).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.count
         return LabReportTextImportResult(candidates: candidates.sorted { $0.markerKey < $1.markerKey }, skippedLines: max(0, lines - Set(usable.map(\.line)).count),
-                                         textTooLarge: false)
+                                         textTooLarge: false, severalPeople: answer.severalPeople)
     }
 }

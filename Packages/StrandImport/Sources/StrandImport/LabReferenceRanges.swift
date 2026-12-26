@@ -95,22 +95,45 @@ public enum LabReferenceRanges {
 
     /// The one range a marker's newest reading is rated against. The wearer's own report comes first: the newest
     /// range typed with a reading in the same unit, so a later reading typed without it keeps being judged by the
-    /// report and not by the general figure. Without any, the general range.
+    /// report and not by the general figure. Where that newest range cannot be read, nothing is judged. Without any, the general
+    /// range.
     public static func range(markerKey: String, readingsNewestFirst readings: [Stored]) -> LabReferenceRange? {
         guard let latest = readings.first else { return nil }
         let unit = latest.unit.trimmingCharacters(in: .whitespaces)
-        let own = readings.first { $0.unit.trimmingCharacters(in: .whitespaces) == unit && parse($0.referenceText, markerKey: markerKey) != nil }
+        let own = readings.first { $0.unit.trimmingCharacters(in: .whitespaces) == unit && isPrinted($0.referenceText, markerKey: markerKey) }
         return range(markerKey: markerKey, unit: unit, referenceText: own?.referenceText)
     }
 
-    /// The range this reading is read against, or nil when there is none it can honestly use.
+    /// The range this reading is read against, or nil when there is none it can honestly use. A range that was printed and is not
+    /// understood is one of those: the general figure would call a value high that the laboratory calls normal.
     public static func range(markerKey: String, unit: String, referenceText: String?) -> LabReferenceRange? {
-        if let own = parse(referenceText, markerKey: markerKey) {
-            if let (printed, ids) = printedUnit(referenceText) { return withUnit(printed, ids, own, markerKey: markerKey, unit: unit) }
-            return inReadingsUnit(own, markerKey: markerKey, unit: unit)
+        let entry = general[markerKey].flatMap { $0.unit == unit.trimmingCharacters(in: .whitespaces) ? $0 : nil }
+        guard isPrinted(referenceText, markerKey: markerKey) else {
+            return entry.map { LabReferenceRange(lower: $0.lower, upper: $0.upper, origin: .general) }
         }
-        guard let entry = general[markerKey], entry.unit == unit.trimmingCharacters(in: .whitespaces) else { return nil }
-        return LabReferenceRange(lower: entry.lower, upper: entry.upper, origin: .general)
+        let printed = printedUnit(referenceText)
+        var own: [LabReferenceRange] = []
+        for reading in readings(referenceText, markerKey: markerKey) {
+            let range = printed.map { withUnit($0.text, $0.ids, reading, markerKey: markerKey, unit: unit) } ?? inReadingsUnit(reading, markerKey: markerKey, unit: unit)
+            if let range, !own.contains(range) { own.append(range) }
+        }
+        guard own.count > 1 else { return own.first }
+        // "< 1.000" is one or a thousand; what this marker can be decides, or nothing does.
+        func bound(_ range: LabReferenceRange) -> Double { range.upper ?? range.lower ?? 0 }
+        if let usual = entry?.upper ?? entry?.lower {
+            let near = own.filter { bound($0) > 0 && abs(log10(bound($0) / usual)) < 1 }
+            return near.count == 1 ? near[0] : nil
+        }
+        guard let spec = LabUnits.specs[markerKey], LabUnits.ids(unit).contains(spec.canonical) else { return nil }
+        let possible = own.filter { spec.plausible.contains(bound($0)) }
+        return possible.count == 1 ? possible[0] : nil
+    }
+
+    /// Whether the report printed a range with this reading: anything but nothing, a dash or a point.
+    private static func isPrinted(_ text: String?, markerKey: String) -> Bool {
+        guard let text, text.contains(where: { $0.isLetter || $0.isNumber }) else { return false }
+        // One range beside a blood pressure is about the upper number and says nothing about the lower one.
+        return markerKey != "bp_diastolic" || text.contains("/")
     }
 
     /// The unit written behind a range ("0,70 - 1,20 mg/dl"), as `LabReport` keeps it where a value was converted.
@@ -128,7 +151,7 @@ public enum LabReferenceRanges {
         guard let spec = LabUnits.specs[markerKey], stored.contains(spec.canonical) else { return nil }
         for id in ids {
             // Cells per microlitre are whole numbers: "150.000 - 400.000 /µl" are thousands.
-            let scale = id == "/ul" && text.range(of: #"\d[.,]\d{3}(?!\d)"#, options: .regularExpression) != nil ? 1000.0 : 1
+            let scale = id == "/ul" && (own.upper ?? own.lower ?? 0) < 1000 && text.range(of: #"\d[.,]\d{3}(?!\d)"#, options: .regularExpression) != nil ? 1000.0 : 1
             let lower = own.lower.map { LabUnits.canonical(markerKey, $0 * scale, from: id) }, upper = own.upper.map { LabUnits.canonical(markerKey, $0 * scale, from: id) }
             if lower != .some(nil), upper != .some(nil) { return LabReferenceRange(lower: lower ?? nil, upper: upper ?? nil, origin: own.origin) }
         }
@@ -137,13 +160,13 @@ public enum LabReferenceRanges {
 
     /// The range as this marker reads it. Blood pressure is typed once for both numbers, so "90-129/60-79" and
     /// "< 130/80" are split between them; a single range there can only mean the upper number.
-    static func parse(_ text: String?, markerKey: String) -> LabReferenceRange? {
-        guard markerKey == "bp_systolic" || markerKey == "bp_diastolic", let text else { return parse(text) }
+    private static func readings(_ text: String?, markerKey: String) -> [LabReferenceRange] {
+        guard markerKey == "bp_systolic" || markerKey == "bp_diastolic", let text else { return readings(text) }
         let parts = text.split(separator: "/", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
-        guard parts.count == 2 else { return markerKey == "bp_systolic" ? parse(text) : nil }
-        guard markerKey == "bp_diastolic" else { return parse(parts[0]) }
-        let sign = parts[0].prefix { "<>≤≥=".contains($0) }
-        return parse(parts[1]) ?? parse(sign + parts[1])
+        guard parts.count == 2 else { return markerKey == "bp_systolic" ? readings(text) : [] }
+        guard markerKey == "bp_diastolic" else { return readings(parts[0]) }
+        let sign = parts[0].prefix { "<>≤≥=".contains($0) }, own = readings(parts[1])
+        return own.isEmpty ? readings(sign + parts[1]) : own
     }
 
     /// The report's range in the unit the reading is stored in. A value typed in mg/dL is stored in mmol/L while its
@@ -161,25 +184,35 @@ public enum LabReferenceRanges {
         return own
     }
 
-    /// Reads "3.5-5.1", "3,5 – 5,1", "< 3.0" or "> 1.0" from a report's reference column; nil for anything else.
+    /// Reads "3.5-5.1", "3,5 – 5,1", "< 3.0", "less than 3.0" or "> 1.0" from a report's reference column; nil for anything else and
+    /// where a point may stand for thousands or decimals ("< 1.000").
     public static func parse(_ text: String?) -> LabReferenceRange? {
-        guard let text else { return nil }
-        let cleaned = text.replacingOccurrences(of: #"(\d) (\d{3})(?!\d)"#, with: "$1$2", options: .regularExpression).replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces)
-        guard !cleaned.isEmpty else { return nil }
-        let number = #"(\d+(?:\.\d+)?)"#
-        if let match = cleaned.firstMatch(of: try! Regex("^\(number)\\s*(?:-|–|—|to|bis|a|à|do|до|至)\\s*\(number)")),
-           let low = match.output[1].substring.flatMap({ Double($0) }),
-           let high = match.output[2].substring.flatMap({ Double($0) }), low <= high {
-            return LabReferenceRange(lower: low, upper: high, origin: .ownReport)
+        let all = readings(text)
+        return all.count == 1 ? all[0] : nil
+    }
+
+    /// Every way the text can be read: one, or two where "1.000" is a thousand or a one.
+    private static func readings(_ text: String?) -> [LabReferenceRange] {
+        guard let text else { return [] }
+        let cleaned = text.replacingOccurrences(of: #"(\d) (\d{3})(?!\d)"#, with: "$1$2", options: .regularExpression)
+            .replacingOccurrences(of: #"(?i)\b(max|min|sup|inf)\."#, with: "$1", options: .regularExpression)
+        let signs: [Character?] = LabLexer.decimalSign(of: cleaned).map { [$0] } ?? [nil, ".", ","]
+        var out: [LabReferenceRange] = []
+        for sign in signs {
+            let items = LabLexer(decimal: sign).items(Array(cleaned)).map(\.token)
+            // Exactly one range, at the start: "men 1.0 - 3.0, women 1.1 - 3.3" is not for this code to choose from.
+            guard let first = items.first, items.dropFirst().allSatisfy({ token in
+                switch token { case .number, .limit, .range, .broken: return false; default: return true }
+            }) else { continue }
+            let range: LabReferenceRange
+            switch first {
+            case .range(let low, let high, _): range = LabReferenceRange(lower: low, upper: high, origin: .ownReport)
+            case .limit(.below, let limit, _, _): range = LabReferenceRange(lower: nil, upper: limit, origin: .ownReport)
+            case .limit(.above, let limit, _, _): range = LabReferenceRange(lower: limit, upper: nil, origin: .ownReport)
+            default: continue
+            }
+            if !out.contains(range) { out.append(range) }
         }
-        if let match = cleaned.firstMatch(of: try! Regex("^(?:<=|<|≤|bis|up to|hasta|[Ii]nf\\.? à|jusqu'à|fino a|até|do|до)\\s*\(number)")),
-           let high = match.output[1].substring.flatMap({ Double($0) }) {
-            return LabReferenceRange(lower: nil, upper: high, origin: .ownReport)
-        }
-        if let match = cleaned.firstMatch(of: try! Regex("^(?:>=|>|≥)\\s*\(number)")),
-           let low = match.output[1].substring.flatMap({ Double($0) }) {
-            return LabReferenceRange(lower: low, upper: nil, origin: .ownReport)
-        }
-        return nil
+        return out
     }
 }
