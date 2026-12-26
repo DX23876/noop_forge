@@ -1,0 +1,73 @@
+Labor am Stadtpark MVZ
+Musterweg 3, 12345 Beispielstadt
+Patient: Beispiel, Person   geb. 04.11.1984   Auftrag 260312-0815
+Entnahme: 12.03.2026  07:50    Befund: 13.03.2026
+
+Untersuchung             Ergebnis    Einheit     Referenzbereich
+Kleines Blutbild
+Leukozyten               6,8         /nl         4,0 - 10,0
+Erythrozyten             4,71        /pl         4,3 - 5,7
+Hämoglobin               14,2        g/dl        13,5 - 17,2
+Hämatokrit               42,1        %           39 - 51
+MCV                      89          fl          80 - 99
+MCH                      30,1        pg          27 - 34
+MCHC                     33,7        g/dl        32 - 36
+Thrombozyten             251         Tsd/µl      150 - 370
+Klinische Chemie
+Glukose nüchtern         98          mg/dl       70 - 99
+HbA1c                    5,4         %           < 5,7
+Kreatinin i.S.           0,92        mg/dl       0,70 - 1,20
+Harnsäure                7,6     +   mg/dl       3,4 - 7,0
+Harnstoff                31          mg/dl       17 - 43
+GPT (ALAT)               52      +   U/l         bis 50
+GOT (ASAT)               28          U/l         bis 50
+Gamma-GT                 24          U/l         < 60
+Bilirubin gesamt         0,6         mg/dl       < 1,2
+Cholesterin gesamt       212     +   mg/dl       < 200
+LDL-Cholesterin          131         mg/dl
+HDL-Cholesterin          52          mg/dl       > 40
+Triglyceride             145         mg/dl       < 150
+Ferritin                 22      -   ng/ml       30 - 400
+Transferrinsättigung     18          %           16 - 45
+Kalium                   4,3         mmol/l      3,5 - 5,1
+Natrium                  140         mmol/l      136 - 145
+CRP                      < 0,6       mg/l        < 5,0
+TSH basal                1,84        mU/l        0,27 - 4,20
+25-OH-Vitamin D3         19,5    -   ng/ml       30 - 100
+Vitamin B12              312         pg/ml       197 - 771
+Folsäure                 7,2         ng/ml       3,9 - 26,8
+LDL/HDL-Quotient         2,5                     < 3,5
+Mit freundlichen Grüßen, Ihr Laborteam
+=== expected
+dates: collected 2026-03-12, reported 2026-03-13
+leukocytes 6.8 10⁹/L ; ref 4,0 - 10,0
+erythrocytes 4.71 10¹²/L ; ref 4,3 - 5,7
+haemoglobin 142 g/L ; printed 14,2 g/dl ; ref 13,5 - 17,2 g/dl
+haematocrit 42.1 % ; ref 39 - 51
+mcv 89 fL ; ref 80 - 99
+mch 30.1 pg ; ref 27 - 34
+mchc 337 g/L ; printed 33,7 g/dl ; ref 32 - 36 g/dl
+platelets 251 10⁹/L ; ref 150 - 370
+fasting_glucose 5.444 mmol/L ; printed 98 mg/dl ; ref 70 - 99 mg/dl
+hba1c 35.52 mmol/mol ; printed 5,4 % ; ref < 5,7 %
+creatinine 81.35 µmol/L ; printed 0,92 mg/dl ; ref 0,70 - 1,20 mg/dl
+uric_acid 452 µmol/L ; printed 7,6 mg/dl ; ref 3,4 - 7,0 mg/dl ; flag H
+urea 5.162 mmol/L ; printed 31 mg/dl ; ref 17 - 43 mg/dl
+alt 52 U/L ; ref bis 50 ; flag H
+ast 28 U/L ; ref bis 50
+ggt 24 U/L ; ref < 60
+bilirubin_total 10.26 µmol/L ; printed 0,6 mg/dl ; ref < 1,2 mg/dl
+total_cholesterol 5.482 mmol/L ; printed 212 mg/dl ; ref < 200 mg/dl ; flag H
+ldl 3.388 mmol/L ; printed 131 mg/dl
+hdl 1.345 mmol/L ; printed 52 mg/dl ; ref > 40 mg/dl
+triglycerides 1.637 mmol/L ; printed 145 mg/dl ; ref < 150 mg/dl
+ferritin 22 µg/L ; ref 30 - 400 ; flag L
+transferrin_saturation 18 % ; ref 16 - 45
+potassium 4.3 mmol/L ; ref 3,5 - 5,1
+sodium 140 mmol/L ; ref 136 - 145
+crp <0.6 mg/L ; ref < 5,0
+tsh 1.84 mIU/L ; ref 0,27 - 4,20
+vitamin_d 48.67 nmol/L ; printed 19,5 ng/ml ; ref 30 - 100 ng/ml ; flag L
+vitamin_b12 312 ng/L ; ref 197 - 771
+folate 7.2 µg/L ; ref 3,9 - 26,8
+- kind: LDL/HDL-Quotient 2,5 < 3,5

@@ -1,0 +1,22 @@
+Verlaufsübersicht
+Parameter   Einheit   Referenz      12.03.2026   10.09.2025   02.02.2025
+Ferritin    µg/l      30 - 400      64           31           18 -
+Hämoglobin  g/dl      12,0 - 16,0   13,9         13,1         11,8 -
+TSH         mU/l      0,27 - 4,20   1,90         2,20         2,05
+Kalium      mmol/l    3,5 - 5,1     4,1                       4,4
+LDL-Cholesterin mg/dl < 116         109          131 +        128 +
+=== expected
+dates: column 2026-03-12, column 2025-09-10, column 2025-02-02
+ferritin 64 µg/L ; ref 30 - 400 ; day 2026-03-12
+ferritin 31 µg/L ; ref 30 - 400 ; day 2025-09-10
+ferritin 18 µg/L ; ref 30 - 400 ; flag L ; day 2025-02-02
+haemoglobin 139 g/L ; printed 13,9 g/dl ; ref 12,0 - 16,0 g/dl ; day 2026-03-12
+haemoglobin 131 g/L ; printed 13,1 g/dl ; ref 12,0 - 16,0 g/dl ; day 2025-09-10
+haemoglobin 118 g/L ; printed 11,8 g/dl ; ref 12,0 - 16,0 g/dl ; flag L ; day 2025-02-02
+tsh 1.9 mIU/L ; ref 0,27 - 4,20 ; day 2026-03-12
+tsh 2.2 mIU/L ; ref 0,27 - 4,20 ; day 2025-09-10
+tsh 2.05 mIU/L ; ref 0,27 - 4,20 ; day 2025-02-02
+ldl 2.819 mmol/L ; printed 109 mg/dl ; ref < 116 mg/dl ; day 2026-03-12
+ldl 3.388 mmol/L ; printed 131 mg/dl ; ref < 116 mg/dl ; flag H ; day 2025-09-10
+ldl 3.31 mmol/L ; printed 128 mg/dl ; ref < 116 mg/dl ; flag H ; day 2025-02-02
+- several: Kalium mmol/l 3,5 - 5,1 4,1 4,4

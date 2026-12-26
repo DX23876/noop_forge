@@ -1,0 +1,52 @@
+河岸示例診所 檢驗報告
+出生日期 1984/11/04
+採檢日期 2026/03/12   報告日期 2026/03/13
+檢驗項目 檢驗值 單位 參考值
+白血球計數 WBC 5.9 10^3/uL 4.0-10.0
+紅血球計數 RBC 4.52 10^6/uL 4.2-5.4
+血色素 Hb 13.3 g/dL 12.0-16.0
+血球容積比 Hct 40.1 % 36-46
+血小板計數 PLT 255 10^3/uL 150-400
+飯前血糖 Glucose AC 96 mg/dL 70-100
+醣化血紅素 HbA1c 5.7 % 4.0-5.6 H
+肌酸酐 Creatinine 0.74 mg/dL 0.5-0.9
+腎絲球過濾率 eGFR 95 mL/min/1.73m2 >60
+尿酸 Uric acid 5.0 mg/dL 2.4-5.7
+總膽固醇 T-CHO 208 mg/dL <200 H
+三酸甘油酯 TG 88 mg/dL <150
+高密度膽固醇 HDL-C 66 mg/dL >50
+低密度膽固醇 LDL-C 124 mg/dL <130
+麩丙酮轉胺酶 GPT 16 U/L 0-41
+麩草酸轉胺酶 GOT 19 U/L 0-40
+鉀 K 3.9 mmol/L 3.5-5.1
+鈉 Na 138 mmol/L 136-145
+鈣 Ca 9.2 mg/dL 8.6-10.2
+鐵蛋白 Ferritin 35 ng/mL 13-150
+甲狀腺刺激素 TSH 2.6 uIU/mL 0.27-4.20
+C反應蛋白 CRP 0.08 mg/dL <0.5
+維生素D 25-OH 26.0 ng/mL >30 L
+=== expected
+dates: collected 2026-03-12, reported 2026-03-13
+leukocytes 5.9 10⁹/L ; ref 4.0-10.0
+erythrocytes 4.52 10¹²/L ; ref 4.2-5.4
+haemoglobin 133 g/L ; printed 13.3 g/dL ; ref 12.0-16.0 g/dL
+haematocrit 40.1 % ; ref 36-46
+platelets 255 10⁹/L ; ref 150-400
+fasting_glucose 5.333 mmol/L ; printed 96 mg/dL ; ref 70-100 mg/dL
+hba1c 38.8 mmol/mol ; printed 5.7 % ; ref 4.0-5.6 % ; flag H
+creatinine 65.43 µmol/L ; printed 0.74 mg/dL ; ref 0.5-0.9 mg/dL
+egfr 95 mL/min/1.73m² ; ref >60
+uric_acid 297.4 µmol/L ; printed 5.0 mg/dL ; ref 2.4-5.7 mg/dL
+total_cholesterol 5.379 mmol/L ; printed 208 mg/dL ; ref <200 mg/dL ; flag H
+triglycerides 0.9936 mmol/L ; printed 88 mg/dL ; ref <150 mg/dL
+hdl 1.707 mmol/L ; printed 66 mg/dL ; ref >50 mg/dL
+ldl 3.207 mmol/L ; printed 124 mg/dL ; ref <130 mg/dL
+alt 16 U/L ; ref 0-41
+ast 19 U/L ; ref 0-40
+potassium 3.9 mmol/L ; ref 3.5-5.1
+sodium 138 mmol/L ; ref 136-145
+calcium 2.295 mmol/L ; printed 9.2 mg/dL ; ref 8.6-10.2 mg/dL
+ferritin 35 µg/L ; ref 13-150
+tsh 2.6 mIU/L ; ref 0.27-4.20
+crp 0.8 mg/L ; printed 0.08 mg/dL ; ref <0.5 mg/dL
+vitamin_d 64.9 nmol/L ; printed 26.0 ng/mL ; ref >30 ng/mL ; flag L

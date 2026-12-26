@@ -1,0 +1,62 @@
+RIVERBANK MEDICAL LABORATORY
+12 Mill Lane, Westhampton   Tel 01632 960 144
+Patient: Example Person      DOB: 04/11/1984
+Collected: 12 Mar 2026 08:15     Reported: 13 Mar 2026
+Page 1 of 1
+
+Test                      Result   Flag  Units        Reference Range
+FULL BLOOD COUNT
+Haemoglobin               13.8           g/dL         13.0 - 17.0
+Hematocrit                0.412          L/L          0.400 - 0.500
+White Cell Count          11.6     H     10^9/L       4.0 - 11.0
+Red Blood Cells           4.61           10^12/L      4.50 - 5.50
+Platelets                 243            10^9/L       150 - 400
+MCV                       89.4           fL           80 - 100
+MCH                       29.9           pg           27.0 - 32.0
+MCHC                      335            g/L          315 - 345
+RDW                       13.1           %            11.5 - 14.5
+Neutrophils               7.9      H     10^9/L       2.0 - 7.5
+Neutrophils %             68             %            40 - 75
+Lymphocytes               2.6            10^9/L       1.0 - 4.0
+BIOCHEMISTRY
+Sodium                    139            mmol/L       133 - 146
+Potassium                 4.4            mmol/L       3.5 - 5.3
+Urea                      5.1            mmol/L       2.5 - 7.8
+Creatinine                78             umol/L       59 - 104
+eGFR (CKD-EPI)            >90            mL/min/1.73m2  >60
+C-Reactive Protein        <0.5           mg/L         <5.0
+Vitamin D (25-OH)         41       L     nmol/L       50 - 175
+Ferritin                  18       L     ug/L         30 - 400
+TSH                       2.31           mU/L         0.27 - 4.20
+Free T4                   15.2           pmol/L       12.0 - 22.0
+Total Cholesterol         5.9      *     mmol/L       <5.0
+HDL/LDL Ratio             0.38                        
+Complement C3             1.12           g/L          0.90 - 1.80
+Comment: results checked by the duty scientist.
+=== expected
+dates: collected 2026-03-12, reported 2026-03-13
+haemoglobin 138 g/L ; printed 13.8 g/dL ; ref 13.0 - 17.0 g/dL
+haematocrit 41.2 % ; printed 0.412 L/L ; ref 0.400 - 0.500 L/L
+leukocytes 11.6 10⁹/L ; ref 4.0 - 11.0 ; flag H
+erythrocytes 4.61 10¹²/L ; ref 4.50 - 5.50
+platelets 243 10⁹/L ; ref 150 - 400
+mcv 89.4 fL ; ref 80 - 100
+mch 29.9 pg ; ref 27.0 - 32.0
+mchc 335 g/L ; ref 315 - 345
+rdw 13.1 % ; ref 11.5 - 14.5
+neutrophils 7.9 10⁹/L ; ref 2.0 - 7.5 ; flag H
+neutrophils_pct 68 % ; ref 40 - 75
+lymphocytes 2.6 10⁹/L ; ref 1.0 - 4.0
+sodium 139 mmol/L ; ref 133 - 146
+potassium 4.4 mmol/L ; ref 3.5 - 5.3
+urea 5.1 mmol/L ; ref 2.5 - 7.8
+creatinine 78 µmol/L ; ref 59 - 104
+egfr >90 mL/min/1.73m² ; ref >60
+crp <0.5 mg/L ; ref <5.0
+vitamin_d 41 nmol/L ; ref 50 - 175 ; flag L
+ferritin 18 µg/L ; ref 30 - 400 ; flag L
+tsh 2.31 mIU/L ; ref 0.27 - 4.20
+free_t4 15.2 pmol/L ; ref 12.0 - 22.0
+total_cholesterol 5.9 mmol/L ; ref <5.0 ; flag *
+- kind: HDL/LDL Ratio 0.38
+- unknown: Complement C3 1.12 g/L 0.90 - 1.80

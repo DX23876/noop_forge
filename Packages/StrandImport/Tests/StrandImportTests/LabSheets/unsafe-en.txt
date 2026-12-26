@@ -1,0 +1,42 @@
+Collected 03/04/2026
+Haemoglobin 13.8
+Ferritin 42 38 ng/mL 15 - 150
+Ferritin 42 mmol/L
+Potassium 41 mmol/L 3.5 - 5.1
+Glucose 2 h after load 7.1 mmol/L <7.8
+Free testosterone 0.31 nmol/L 0.20 - 0.62
+1,25-dihydroxyvitamin D 98 pmol/L 48 - 192
+Ionised calcium 1.21 mmol/L 1.15 - 1.33
+Albumin/creatinine ratio 1.1 mg/mmol <3.0
+Total cholesterol 5.1 mmol/L <5.0
+Total cholesterol 4.7 mmol/L <5.0
+Anti-TPO antibodies 12 IU/mL <34
+Sodium 14O mmol/L 133 - 146
+Lipoprotein (a) 34 mg/dL <30 H
+Creatine kinase 180 U/L 40 - 320 H
+URINE
+Glucose 0.3 mmol/L
+Protein 0.08 g/L <0.15
+SERUM
+Chloride 102 mmol/L 95 - 108
+Your ferritin was 42 last year and should be checked again.
+=== expected
+dates: collected 03/04/2026 unclear
+lipoprotein_a 34 mg/dL ; ref <30 ; flag H
+ck 180 U/L ; ref 40 - 320 ; flag H ; ?flag
+chloride 102 mmol/L ; ref 95 - 108
+- unit: Haemoglobin 13.8
+- several: Ferritin 42 38 ng/mL 15 - 150
+- unit: Ferritin 42 mmol/L
+- value: Potassium 41 mmol/L 3.5 - 5.1
+- kind: Glucose 2 h after load 7.1 mmol/L <7.8
+- kind: Free testosterone 0.31 nmol/L 0.20 - 0.62
+- kind: 1,25-dihydroxyvitamin D 98 pmol/L 48 - 192
+- kind: Ionised calcium 1.21 mmol/L 1.15 - 1.33
+- kind: Albumin/creatinine ratio 1.1 mg/mmol <3.0
+- twice: Total cholesterol 5.1 mmol/L <5.0
+- twice: Total cholesterol 4.7 mmol/L <5.0
+- unknown: Anti-TPO antibodies 12 IU/mL <34
+- value: Sodium 14O mmol/L 133 - 146
+- specimen: Glucose 0.3 mmol/L
+- specimen: Protein 0.08 g/L <0.15
