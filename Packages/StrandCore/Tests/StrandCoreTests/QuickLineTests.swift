@@ -98,6 +98,9 @@ final class QuickLineTests: XCTestCase {
     /// Phrases by somebody who had not seen the reader.
     func testTheBlindPhrases() throws { try check("lines-blind", atLeast: 270) }
 
+    /// A second set, written after the reader had learned from the first.
+    func testTheSecondBlindPhrases() throws { try check("lines-blind-2", atLeast: 195) }
+
     // MARK: - Rules
 
     private func shown(_ text: String, _ language: String = "en", pounds: Bool = false) -> String { Self.shown(read(text, language, pounds: pounds)) }

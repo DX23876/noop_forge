@@ -55,6 +55,9 @@ final class SpokenSetTests: XCTestCase {
     /// Phrases by somebody who had not seen the reader.
     func testTheBlindPhrases() throws { try check("spoken-sets-blind", atLeast: 250) }
 
+    /// A second set, written after the reader had learned from the first.
+    func testTheSecondBlindPhrases() throws { try check("spoken-sets-blind-2", atLeast: 115) }
+
     private func check(_ file: String, atLeast: Int) throws {
         let phrases = try Self.phrases(file)
         var right: [String: Int] = [:], all: [String: Int] = [:], wrong: [String] = []
