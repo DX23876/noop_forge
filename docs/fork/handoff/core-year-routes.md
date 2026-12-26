@@ -1,13 +1,14 @@
 # A year in sport, and the trial for routes without network
 
 Written 2026-12-26 for whoever builds the pages on the iPhone and on Android. The year is in the shared core, with tests. The
-routes are a trial under `Tools/RouteTrial` and in no app. No screen and no setting was added. The texts are in
+routes began as a trial. **The smaller version it recommends was built afterwards:** see "Own routes for today" and "Loops from a
+region" in [`core-training-care.md`](core-training-care.md). Section 2 keeps the result of the trial as it was. No screen and no setting was added. The texts are in
 [`core-year-routes-strings.md`](core-year-routes-strings.md), in English and German.
 
 | Part | Analysis migration required | Storage |
 |---|---|---|
 | 1. Year in sport | no | none, read on demand |
-| 2. Trial for routes | no | none, not in the app |
+| 2. Trial for routes | no | none |
 
 The branch is `claude/stoic-wozniak-e9kimg`, cut from `claude/charming-mayer-28wsf1`: the machine it was built on works on its
 own branch name, so there is no `cloud/core-year-routes`.
@@ -84,7 +85,7 @@ The limits stand in `YearInSport.Rules`. They are assumptions.
 ### Sharing
 
 `forSharing` leaves out: every name the wearer wrote (a typed sport becomes its kind, "Morning run Seaside" is "Running"; an own
-exercise or a goal has no name, see `YearText.hidden`), the hours, ids of sessions, waiting pairs, the list of years, and the
+exercise or a goal has no name, see `YearText.hidden`), the hours and the whole chapter with the time of day, ids of sessions, waiting pairs, the list of years, and the
 heart values unless `includeHealth`. Dates of days, best times and records stay.
 
 **No route is in a year at all.** For a map picture take `ways.map` with `year` and `forSharing: true`. It applies the
@@ -103,6 +104,9 @@ Ten years with 3,130 workout rows (each session twice, from strap and watch), 1,
 `testTenYearsAreFast` prints the numbers and fails above 5 s and 1 s.
 
 ## 2. Routes without network: the trial
+
+Kept as a record. The code has moved since: the search to `StrandTraining/Loops`, the tool to `Tools/RouteRegions`. Wishes for metres of climb and for
+one stretch (`SessionRoute`) are gone, and the file has a new version.
 
 **Question.** Can the core propose loops of a wished length and climb from a start point, out of open map data, in a few seconds
 and with a file people accept?
@@ -251,7 +255,7 @@ The usual servers for map extracts were blocked from this machine, which is why 
   that fails here for a reason of this machine: `BackupArchiveTests.testARestoreThatCannotLandLeavesTheStoreAndCanBeRetried` takes the
   write permission from a folder, and the machine runs as root, who may write anyway. The file is untouched by this work. One more
   (`CollectorStandardHRContactTests.testContactOnlyBatchAutoFlushesAtThreshold`) failed once under load and passed when run again.
-- RouteTrial: 11 tests without failure. No workflow runs them.
+- The trial: 11 tests without failure at that time. No workflow runs them.
 - SQLite was version 3.54.1 with snapshots, not the pinned 3.53.4, whose server was blocked. The signature of the Swift toolchain
   could not be checked for the same reason.
 - **Not done:** a build with Xcode or for Android, and anything on a phone.

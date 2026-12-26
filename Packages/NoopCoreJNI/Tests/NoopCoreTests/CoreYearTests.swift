@@ -38,7 +38,7 @@ final class CoreYearTests: XCTestCase {
 
         let shared = try await read(["forSharing": true])
         XCTAssertEqual((shared["page"] as? [String: Any])?["isForSharing"] as? Bool, true)
-        XCTAssertNil((chapter(shared, "partOfDay")?["chapter"] as? [String: Any])?["hours"])
+        XCTAssertNil(chapter(shared, "partOfDay"), "the note says the hours are left out")
 
         let empty = try await read(["year": 2021])
         XCTAssertEqual((empty["chapters"] as? [Any])?.count, 0)

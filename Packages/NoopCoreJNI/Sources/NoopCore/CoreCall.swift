@@ -579,6 +579,8 @@ public enum CoreCall {
         // Best times and stretches (endurance package), read from the cleaned routes.
         if op == "routes.suggest" { return await CoreRouteSuggestions.run(args, store: store) }
         if op.hasPrefix("routes.") { return await CoreRoutes.run(op, args, store: store) }
+        // New loops out of a region of map data on the phone, and those regions.
+        if op.hasPrefix("loops.") || op.hasPrefix("regions.") { return await CoreLoops.run(op, args, store: store) }
         // The map of all ways and the places kept private (endurance package).
         if op.hasPrefix("ways.") { return await CoreWays.run(op, args, store: store) }
         // A workout made shorter, and brought back.

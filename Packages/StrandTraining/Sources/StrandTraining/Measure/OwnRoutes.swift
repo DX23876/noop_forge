@@ -77,8 +77,8 @@ public enum OwnRoutes {
     static let loopGapM = 150.0
     static let nearM: [PlannedDay.Family: Double] = [.running: 3_000, .cycling: 6_000]
     /// Metres of climb a kilometre: flat to the legs below the first, too much for even work above the second.
-    static let flatPerKm = 6.0, unevenPerKm = 15.0
-    static let hillsPerKm = 10.0
+    public static let flatPerKm = 6.0, unevenPerKm = 15.0
+    public static let hillsPerKm = 10.0
     /// Two suggestions share at most this part of their way.
     static let mostShared = 0.7
 

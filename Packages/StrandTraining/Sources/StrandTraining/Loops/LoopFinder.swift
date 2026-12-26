@@ -1,48 +1,66 @@
 import Foundation
 
-// LoopFinder.swift: loops of a wished length and climb from a start point.
+// LoopFinder.swift: loops of a wished length from a start point, out of a region of ways.
 //
-// The way it works, written for this trial:
 //   1. One search from the start gives the good way to every junction around (Dijkstra).
 //   2. For each of eight headings two turning points are picked, so that start, first and second point make an even triangle.
 //      Among the junctions near the ideal place the one with the best way to it wins.
 //   3. The second and third side are searched with every way near the ones already taken made dear (A*).
 //   4. Spurs, out and back on the same way, are cut off. The triangle then grows or shrinks until the length fits.
 //   5. Everything is judged by the same measures the result is reported with; the best that differ from each other are kept.
-// No chance is involved: the same wish gives the same loops.
+// No chance is involved: the same wish gives the same loops. What was measured stands in docs/fork/handoff/core-training-care.md.
+//
+// Analysis migration required: no.
 
-public enum LoopSport: String, CaseIterable, Sendable { case running, cycling }
-
-public struct LoopWish: Equatable, Sendable {
-    public enum Ground: String, CaseIterable, Sendable {
+public struct LoopWish: Codable, Equatable, Sendable {
+    public enum Sport: String, Codable, CaseIterable, Sendable { case running, cycling }
+    public enum Ground: String, Codable, CaseIterable, Sendable {
         case any
         /// Paved or stones: even ground for fast work, and for road tyres.
         case firm
         /// Paths and tracks for easy running.
         case soft
     }
-    /// Something the session needs somewhere along the way.
-    public enum Feature: Equatable, Sendable {
-        case none
-        /// A stretch without a hill, metres.
-        case flat(Double)
-        /// A steady rise to run or ride up again and again, metres long.
-        case hill(Double)
-    }
-    public var sport: LoopSport
+    /// Never a number of metres: the land gives the climb, not the wish.
+    public enum Hills: String, Codable, CaseIterable, Sendable { case any, flat, hilly }
+
+    public var sport: Sport
     public var meters: Double
-    /// Metres of climb. Nil: whatever comes.
-    public var climb: Double?
     public var ground: Ground
-    public var feature: Feature
-    public init(_ sport: LoopSport, meters: Double, climb: Double? = nil, ground: Ground = .any, feature: Feature = .none) {
-        self.sport = sport; self.meters = meters; self.climb = climb; self.ground = ground; self.feature = feature
+    public var hills: Hills
+    public init(_ sport: Sport, meters: Double, ground: Ground = .any, hills: Hills = .any) { self.sport = sport; self.meters = meters; self.ground = ground; self.hills = hills }
+
+    /// What the search can be asked for, metres.
+    public static func range(_ sport: Sport) -> ClosedRange<Double> { sport == .running ? 3_000...25_000 : 10_000...100_000 }
+
+    /// What the session of the day asks for; nil without a length or for another sport. The shares are assumptions.
+    public init?(_ way: SessionWay) {
+        guard let sport = Sport(way.family), let meters = way.meters else { return nil }
+        let run = sport == .running
+        switch way.kind {
+        case .recovery: self.init(sport, meters: meters, ground: run ? .soft : .firm, hills: .flat)
+        case .easy: self.init(sport, meters: meters, ground: run ? .soft : .any)
+        case .long: self.init(sport, meters: meters)
+        case .steady, .intervals: self.init(sport, meters: meters, ground: .firm, hills: .flat)
+        case .hills: self.init(sport, meters: meters, hills: .hilly)
+        }
+    }
+
+    /// How far from the start a loop of this length can lead, with room for the ways around it. Half the length would be a way out and back; a loop turns
+    /// at about a quarter of it.
+    public var reach: Double { 0.36 * meters + 1_500 }
+}
+
+extension LoopWish.Sport {
+    public init?(_ family: PlannedDay.Family) {
+        switch family { case .running: self = .running; case .cycling: self = .cycling; default: return nil }
     }
 }
 
-public struct Loop: Sendable {
+public struct LoopRoute: Equatable, Sendable {
     public var steps: [Int32]
     public var meters: Double
+    /// Metres up, counted as everywhere (`CourseRoute`).
     public var climb: Double
     /// Shares of the length, 0 to 1. `twice`: the same way again. `beside`: within 25 metres of another part of the loop.
     public var twice: Double
@@ -51,24 +69,26 @@ public struct Loop: Sendable {
     /// Paved or stones; gravel, dirt, or a path or track nobody described; the rest is unknown.
     public var firm: Double
     public var soft: Double
-    /// The longest stretch without a hill, and the best steady rise, in metres.
-    public var flat: Double
-    public var hill: Double
     /// Sharp turns at junctions.
     public var turns: Int
     /// Lower is better.
     public var score = 0.0
 
+    public var climbPerKm: Double { climb / max(meters, 1) * 1_000 }
+
     /// Whether it is worth showing. Where no good loop exists the answer is none, not a way out and back sold as a loop.
-    public func isWorthShowing(_ wish: LoopWish) -> Bool {
-        abs(meters / wish.meters - 1) <= 0.1 && twice <= 0.15 && beside <= 0.2 && bigRoad <= 0.25
+    /// `looser` when the wearer asked for loops that fit less well.
+    public func isWorthShowing(_ wish: LoopWish, looser: Bool = false) -> Bool {
+        abs(meters / wish.meters - 1) <= (looser ? 0.25 : 0.1) && twice <= (looser ? 0.35 : 0.15) && beside <= (looser ? 0.4 : 0.2) && bigRoad <= (looser ? 0.4 : 0.25)
     }
 }
 
 public final class LoopFinder {
     public struct Work: Sendable { public var searches = 0, settled = 0, tries = 0 }
     public private(set) var work = Work()
-    let r: Region, sport: LoopSport
+    /// Whether the last search ran out of time. What it returned is then what it had, and nothing found does not mean there is nothing.
+    public private(set) var wasStopped = false
+    let r: WayRegion, sport: LoopWish.Sport
 
     /// Junctions by cells of about 500 metres.
     private var cellStart: [Int32] = [], cellNodes: [Int32] = []
@@ -88,7 +108,7 @@ public final class LoopFinder {
     private var taken = Set<Int64>()
     private var takenEdge: [Bool]
 
-    public init(_ region: Region, sport: LoopSport) {
+    public init(_ region: WayRegion, sport: LoopWish.Sport) {
         r = region; self.sport = sport; turnMeters = sport == .running ? 60 : 120
         let n = region.nodeCount
         cost = .init(repeating: 0, count: n); came = .init(repeating: -1, count: n); stamp = .init(repeating: 0, count: n); done = .init(repeating: 0, count: n)
@@ -173,7 +193,7 @@ public final class LoopFinder {
     private struct Weight: Hashable { var style: Style, ground: LoopWish.Ground }
     private var weights: [Weight: [Float]] = [:]
 
-    static func perMeter(_ kind: WayKind, _ surface: WaySurface, _ sport: LoopSport, _ ground: LoopWish.Ground) -> Double {
+    static func perMeter(_ kind: WayKind, _ surface: WaySurface, _ sport: LoopWish.Sport, _ ground: LoopWish.Ground) -> Double {
         var f: Double
         switch (sport, kind) {
         case (.running, .path), (.running, .footway), (.running, .track), (.running, .cycleway), (.running, .pedestrian), (.running, .livingStreet): f = 1
@@ -315,7 +335,7 @@ public final class LoopFinder {
         for step in steps {
             takenEdge[Int(step >> 1)] = true
             let line = r.shape(step)
-            for p in line + RegionBuilder.sampled(line, every: 35) {
+            for p in line + WayPoint.along(line, every: 35) {
                 for dy: Int32 in -1...1 { for dx: Int32 in -1...1 { taken.insert(Self.near(p, dy, dx)) } }
             }
         }
@@ -369,18 +389,22 @@ public final class LoopFinder {
         return best?.node
     }
 
-    /// At most `count` loops worth showing, the best first. `until` is the moment to stop looking; what was found by then is returned.
-    public func loops(from start: WayPoint, _ wish: LoopWish, count: Int = 3, headings: Int = 8, until: Date = .distantFuture) -> [Loop] {
-        guard let s = nearest(start)?.node, wish.meters > 500 else { return [] }
+    /// At most `count` loops worth showing, the best first. `until` is the moment to stop looking; what was found by then is returned, and
+    /// `wasStopped` says so.
+    public func loops(from start: WayPoint, _ wish: LoopWish, count: Int = 3, headings: Int = 8, looser: Bool = false, until: Date = .distantFuture) -> [LoopRoute] {
+        wasStopped = false
+        guard r.nodeCount > 0, let s = nearest(start)?.node, wish.meters.isFinite, wish.meters > 500 else { return [] }
         work = Work()
-        var found: [Loop] = []
+        var found: [LoopRoute] = []
+        func isTime() -> Bool { if Date() >= until { wasStopped = true }; return !wasStopped }
         func look(_ style: Style, offset: Double = 0) {
+            guard isTime() else { return }
             let w = weight(Weight(style: style, ground: wish.ground))
             tree(from: s, w, limit: Float(wish.meters * 0.75))
             for h in 0..<headings {
-                var radius = wish.meters / 3.9, best: Loop?
+                var radius = wish.meters / 3.9, best: LoopRoute?
                 for _ in 0..<6 {
-                    guard Date() < until else { break }
+                    guard isTime() else { break }
                     work.tries += 1
                     let a = (Double(h) + offset) / Double(headings) * 2 * .pi
                     guard let one = turningPoint(s, heading: a - .pi / 6, radius: radius), let two = turningPoint(s, heading: a + .pi / 6, radius: radius), one != two,
@@ -394,24 +418,26 @@ public final class LoopFinder {
                 if let best { found.append(best) }
             }
         }
-        /// Enough loops of about the right length and climb.
+        /// Enough loops of about the right length, and as flat or hilly as today's session likes it (`OwnRoutes`).
         func enough() -> Bool {
             found.filter { l in
-                abs(l.meters / wish.meters - 1) < 0.05 && l.twice + l.beside < 0.1 && wish.climb.map { abs(l.climb - $0) <= max(15, $0 * 0.15) } ?? true
+                abs(l.meters / wish.meters - 1) < 0.05 && l.twice + l.beside < 0.1
+                    && (wish.hills == .any || (wish.hills == .flat ? l.climbPerKm <= OwnRoutes.flatPerKm : l.climbPerKm >= 2 * OwnRoutes.hillsPerKm))
             }.count >= count
         }
         look(.plain)
-        if let climb = wish.climb, !enough(), !found.isEmpty {
-            // Too much climb in most, or too little: look again with hills made dear or cheap, a little first and then more.
-            let over = found.filter { $0.climb > climb }.count * 2 >= found.count
-            for style in over ? [Style.avoid(4), .avoid(12), .avoid(35)] : [.seek(0.75), .seek(0.5)] where !enough() { look(style) }
-        } else if case .hill = wish.feature {
-            look(.seek(0.5))
+        // Look again with hills made dear or cheap, a little first and then more.
+        if !found.isEmpty {
+            switch wish.hills {
+            case .any: break
+            case .flat: for up in [4.0, 12, 35] where !enough() { look(.avoid(up)) }
+            case .hilly: for share in [0.75, 0.5] where !enough() { look(.seek(share)) }
+            }
         }
-        // In thin country eight headings may not do: eight more in between.
-        if !enough() { look(.plain, offset: 0.5) }
-        var out: [Loop] = []
-        for l in found.sorted(by: { $0.score < $1.score }) where out.count < count && l.isWorthShowing(wish) {
+        // In thin country eight headings may not do: eight more in between. A flat loop that is not there does not come from another heading.
+        if found.filter({ $0.isWorthShowing(wish, looser: looser) }).count < count { look(.plain, offset: 0.5) }
+        var out: [LoopRoute] = []
+        for l in found.sorted(by: { $0.score < $1.score }) where out.count < count && l.isWorthShowing(wish, looser: looser) {
             let mine = Set(l.steps.map { $0 >> 1 })
             if out.allSatisfy({ shared(mine, Set($0.steps.map { $0 >> 1 })) < 0.6 }) { out.append(l) }
         }
@@ -442,33 +468,30 @@ public final class LoopFinder {
 
     // MARK: Judging
 
-    func judge(_ steps: [Int32], _ wish: LoopWish) -> Loop {
+    func judge(_ steps: [Int32], _ wish: LoopWish) -> LoopRoute {
         var meters = 0.0, twice = 0.0, big = 0.0, firm = 0.0, soft = 0.0, seen = Set<Int32>()
-        var profile = [(at: 0.0, height: Double(r.heights[Int(r.start(steps[0]))]))]
+        var profile = [Double(r.heights[Int(r.start(steps[0]))])]
         for step in steps {
             let e = Int(step >> 1), m = Double(r.meters[e]), kind = WayKind(rawValue: r.kinds[e]) ?? .unknown, surface = WaySurface(rawValue: r.surfaces[e]) ?? .unknown
             if !seen.insert(step >> 1).inserted { twice += m }
             if kind.isBigRoad { big += m }
             if surface == .paved || surface == .stones { firm += m }
             if surface == .gravel || surface == .dirt || (surface == .unknown && [.path, .track, .bridleway].contains(kind)) { soft += m }
-            let ahead = r.heightsAhead(step)
-            for (i, h) in ahead.enumerated() { profile.append((meters + m * Double(i + 1) / Double(ahead.count), h)) }
+            profile += r.heightsAhead(step)
             meters += m
         }
-        let hills = Self.features(profile)
-        var loop = Loop(steps: steps, meters: meters, climb: Climb.total(profile.map(\.height)), twice: twice / meters, beside: beside(steps, meters), bigRoad: big / meters,
-                        firm: firm / meters, soft: soft / meters, flat: hills.flat, hill: hills.hill, turns: zip(steps, steps.dropFirst()).filter { turns($0, $1) }.count)
+        var loop = LoopRoute(steps: steps, meters: meters, climb: CourseRoute.climb(profile), twice: twice / meters, beside: beside(steps, meters), bigRoad: big / meters,
+                        firm: firm / meters, soft: soft / meters, turns: zip(steps, steps.dropFirst()).filter { turns($0, $1) }.count)
         var score = 10 * max(0, abs(meters / wish.meters - 1) - 0.02) + 3 * loop.twice + 2 * loop.beside + 3 * loop.bigRoad + 0.03 * Double(loop.turns) / meters * 1_000
-        if let climb = wish.climb { score += 1.5 * min(1.5, abs(loop.climb - climb) / max(climb, wish.meters * 0.006)) }
+        switch wish.hills {
+        case .any: break
+        case .flat: score += min(3, loop.climbPerKm / 10)
+        case .hilly: score += 1.5 * max(0, 1 - loop.climbPerKm / 30)
+        }
         switch wish.ground {
         case .any: break
         case .firm: score += loop.soft * (wish.sport == .cycling ? 2.5 : 1.5)
         case .soft: score += 1 - loop.soft
-        }
-        switch wish.feature {
-        case .none: break
-        case .flat(let need): score += 1.5 * max(0, 1 - loop.flat / need)
-        case .hill(let need): score += 1.5 * max(0, 1 - loop.hill / need)
         }
         loop.score = score
         return loop
@@ -478,7 +501,7 @@ public final class LoopFinder {
     private func beside(_ steps: [Int32], _ meters: Double) -> Double {
         var line: [WayPoint] = []
         for step in steps { line += r.shape(step).dropFirst(line.isEmpty ? 0 : 1) }
-        let dots = [line[0]] + RegionBuilder.sampled(line, every: 20)
+        let dots = [line[0]] + WayPoint.along(line, every: 20)
         var cells: [Int64: [Int]] = [:]
         // Cells of at least 25 metres: 25 units north, 40 east, which is 25 metres as far north as 55 degrees.
         func key(_ p: WayPoint, _ dy: Int32 = 0, _ dx: Int32 = 0) -> Int64 { Int64(p.lat / 25 + dy) << 32 | Int64(UInt32(bitPattern: p.lon / 40 + dx)) }
@@ -497,32 +520,11 @@ public final class LoopFinder {
         return Double(hits) / Double(dots.count)
     }
 
-    /// The longest stretch whose heights stay within 4 metres and half a percent, and the longest steady rise of 4 to 12 percent
-    /// between 100 and 1,000 metres.
-    static func features(_ profile: [(at: Double, height: Double)]) -> (flat: Double, hill: Double) {
-        var flat = 0.0, hill = 0.0
-        for i in profile.indices {
-            var low = profile[i].height, high = low, top = low
-            var flatOpen = true, hillOpen = true, j = i + 1
-            while j < profile.count, flatOpen || hillOpen {
-                let h = profile[j].height, d = profile[j].at - profile[i].at
-                low = min(low, h); high = max(high, h)
-                if flatOpen { if high - low <= 4 + 0.005 * d { flat = max(flat, d) } else if d > 200 { flatOpen = false } }
-                if hillOpen {
-                    if h < top - 2 || d > 1_000 { hillOpen = false } else if d >= 100 {
-                        let grade = (h - profile[i].height) / d
-                        if grade >= 0.04, grade <= 0.12 { hill = max(hill, d) }
-                    }
-                    top = max(top, h)
-                }
-                j += 1
-            }
-        }
-        return (flat, hill)
-    }
+    public func isClosedAtTimes(_ loop: LoopRoute) -> Bool { loop.steps.contains { WayAccess(rawValue: r.access[Int($0 >> 1)]).contains(.closedAtTimes) } }
+    public func hasSteps(_ loop: LoopRoute) -> Bool { loop.steps.contains { r.kinds[Int($0 >> 1)] == WayKind.steps.rawValue } }
 
     /// The line of a loop, for a map.
-    public func line(_ loop: Loop) -> [WayPoint] {
+    public func line(_ loop: LoopRoute) -> [WayPoint] {
         loop.steps.reduce(into: []) { $0 += r.shape($1).dropFirst($0.isEmpty ? 0 : 1) }
     }
 }

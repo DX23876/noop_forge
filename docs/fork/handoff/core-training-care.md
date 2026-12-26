@@ -16,6 +16,7 @@ tests; no screen and no setting was added. The texts are in
 | 7. Goal orders Today | no | settings `onboarding.priorities` (as before) and `onboarding.todayLaid` |
 | 8. Connection help | no | setting `strap.help.done` |
 | Own routes for today | no | none, read on demand |
+| Loops from a region | no | region files in a private folder, outside database and backup |
 
 ## 1. Bring back a shortened workout
 
@@ -381,8 +382,9 @@ Run `routes.refresh` first, as the page of best times does. Then hand over the s
 
 Errors: `args`, `read`.
 
-**Sharing:** the polyline is for the wearer's own screen. A picture or file of it goes through `ways.shareLine` (`WayBook.shared`), which keeps the
-private places out, as for every other line.
+**Sharing:** the polyline is for the wearer's own screen. A picture or file of it goes through `ways.shareLine` (`WayBook.shared`), which hides the
+start, the end and the private places by the one rule for every line ([sharing, 1](core-sharing-and-voice.md)); ask `share.workout.place` with the
+`polyline` before. The same holds for a loop from a region.
 
 ### How it chooses
 
@@ -403,6 +405,207 @@ All shares and limits are assumptions, written beside the constants in `OwnRoute
 
 **Speed:** 1,500 sessions on 40 different ways took 0.9 s in a debug build on the Linux machine, without reading the store. Not measured on a phone.
 
+## Loops from a region
+
+Step 2 of what came out of the route trial: up to three new loops from where the wearer stands, worked out on the phone from a file with the ways
+of a region. No network, no library, no server. Texts: "Loops from a region" in
+[`core-training-care-strings.md`](core-training-care-strings.md).
+
+| | Swift | Android |
+|---|---|---|
+| Loops | `LoopRoutes.read`, `LoopText`, `RouteCredits` (StrandCore, `Routes`) | `loops.find`, `loops.choices` |
+| Regions on the phone | `RouteRegions`, `RouteRegionText` (StrandCore, `Routes`) | `regions.list`, `regions.installed`, `regions.install`, `regions.remove`, `regions.credits` |
+| Search and file format | `LoopFinder`, `LoopWish`, `WayRegion`, `WayRegionFile` (StrandTraining, `Loops`) | through the above |
+| Making the files | `Tools/RouteRegions`, on a computer | |
+
+Android goes through `CoreLoops`. **Not decided and not done: where the files lie.** Nothing was published or uploaded, no address is in the code.
+
+### Finding loops
+
+`loops.find` takes `folder` (where the regions are kept), `here` (`lat`, `lon`) and one of these:
+
+| Asked by | Arguments |
+|---|---|
+| Today's session | `session` (a `StudioSession`) |
+| A plan without steps | `kind` and `family`, with `meters` or `minutes` |
+| The wearer | `sport` (`running`, `cycling`), `meters` or `minutes`, `ground` (`any`, `firm`, `soft`), `hills` (`any`, `flat`, `hilly`) |
+
+Minutes become metres through the wearer's own pace, as for their recorded routes. `loops.choices` gives the choices with their words and the possible
+lengths (running 3 to 25 km, cycling 10 to 100 km). `longer` and `looser` (both off) are for the second try, see "When the time is up".
+
+| Answer | Meaning |
+|---|---|
+| `loops` | the best first; for an easy or long day of the plan the gentlest first. Each with `polyline`, `climbText`, `terrainText`, `groundText`, `noteTexts` and `loop`: `meters`, `climbAboutM`, `terrain`, `seconds`, `ground`, `firmShare`, `softShare`, `mainRoadShare`, `twiceShare`, `notes` |
+| `missing`, `missingText` | why there is none: `noSession`, `noPace`, `length`, `noRegion`, `broken`, `noWays`, `noLoop`, `regionEnds`, `notFinished`. With `noRegion`, `broken` and `regionEnds` offer the page of regions |
+| `isUnfinished`, `unfinishedText` | the time was up. `unfinishedText` is there when loops were found all the same: show it under them |
+| `offers` | buttons for a second try, each with `id` and `text`: `longer` and `looser`. Call again with that argument set to true, and keep the one already set |
+| `brokenTexts` | one sentence for each region on the phone that cannot be read. Whether it holds this place is not known, so it stands beside the answer. Pass `list` and `language` to have the region named; without them it is the id |
+| `climbMethodText` | that the climb is approximate. Once under the loops |
+| `creditText`, `creditUrl` | see "Who has to be named" |
+| `methodText`, `careText` | how it was found, and to look out for oneself. Show `careText` with every loop |
+| `region`, `date` | which file, and the day of its map data |
+
+**Always show `climbText` and `terrainText`** as they come ("About 60 m of climb", "Flat"). It is what the loop has, not what was wished. The exact sum is not handed out on purpose:
+on flat land it was measured up to 39% too high (see "Numbers"). `climbAboutM` is rounded to 10 metres, from 200 on to 50. `terrain` is `flat` up to 6 m per km, `hilly` from 15 on, and
+`rolling` in between, the same limits as for recorded routes. There is no way to ask for a number of metres: the trial showed that the land decides. When the flattest loop is still hilly, or no hilly one exists, `noteTexts` says so.
+
+**When the time is up.** A search has 6 seconds, shared among the regions that hold the start, with a share for each. Nothing found by then is `notFinished`, never `noLoop`: it says nothing about the area. The
+page offers what is in `offers`:
+
+| Offer | What it does |
+|---|---|
+| `longer` | looks for up to 30 seconds. Show that it is working. Only offered when the time was up |
+| `looser` | also shows loops up to 25% off in length (else 10), with up to 35% twice (else 15), 40% beside itself (else 20) and 40% main roads (else 25). Each that would not have been shown before has the note `fitsLess`, and `repeats` when that is a reason |
+
+An offer already used does not come again. The limits are assumptions.
+
+What today's session asks for (assumptions, `LoopWish.init(_:)`):
+
+| Session | Ground, run | Ground, ride | Hills |
+|---|---|---|---|
+| Recovery | soft | firm | flat |
+| Easy | soft | any | any |
+| Long | any | any | any |
+| Even and brisk, intervals | firm | firm | flat |
+| Hills | any | any | hilly |
+
+**The start** is used for the answer and written nowhere. Loops are not stored either. A recorded run on one is an ordinary route.
+**Sharing:** a loop begins where the wearer is, often at home. A picture or file of it goes through `ways.shareLine` (`WayBook.shared`) like every
+other line, and carries `creditText`.
+
+Left out, as decided: hill repeats, spoken directions, street names, walking.
+
+### Regions
+
+The host loads two things, and only after a tap: the list of regions and one file. The core never goes online.
+
+1. `regions.list` with `folder`, `list` (the text of the list as loaded), and if known `here` and `language`. Regions that hold `here` come first. Which one that is
+   is worked out on the phone. Each has `name`, `megabytes`, `row.state`, `stateText`.
+2. **Before a download show `askText`** with a yes and a no. It names the region and the size and says what the server sees: the internet address and which
+   region is loaded, not where the wearer is.
+3. Load `entry.file` from beside the list into a temporary place, then `regions.install` with `folder`, `list`, `id`, `file`. It compares size and SHA-256 with the
+   list, reads every checksum in the file, and only then puts it in place of the old one in one step. Then delete the temporary file.
+4. `regions.remove` deletes one. `regions.installed` works without a list, for a phone without network.
+
+| `state` | Show |
+|---|---|
+| `notLoaded` | load |
+| `loaded` | delete |
+| `update` | newer map data: load again, delete |
+| `needsNewerApp` | no button |
+| `broken` | load again, delete |
+
+A refusal answers `error` (`notAList`, `listTooNew`, `wrongFile`, `notARegion`, `damaged`, `tooNew`, `tooOld`, `notEnoughSpace`) with `text`. Other errors: `args`, `read`, `write`.
+
+`folder` is a private folder outside the backup (Android `noBackupFilesDir`, Apple Application Support; the core marks the files there as not to be backed up).
+A copy left behind because the app ended during `install` is deleted at the next `install` or `remove`.
+SHA-256 comes from the same place as the file. It guards against damage, not against somebody who controls the host. A file made wrong on purpose is refused or
+gives poor loops, but it does not crash: a test changes 300 files at random and makes the checksums fit.
+
+### The file
+
+`<id>.ways`, version 2, described at the top of `WayRegionFile.swift`. Cut into blocks of 0.1 by 0.15 degrees, about 11 by 11 km, each with its own checksum; only the blocks around
+the start are read. That is why a region may be as large as a state: a phone needs the same memory for it as for a small one.
+
+**Why large:** whoever hosts the files sees which one is loaded from which address. A region of a state says no more than the address does already.
+
+The list is JSON, written by `scripts/region_list.py` from the finished files: `format` 1 and `regions` with `id`, `names`, `country`, `box`, `date`, `file`, `bytes`, `sha256`, `version`.
+
+### Numbers
+
+Measured after the move into the package, on real map data (Overture Maps release 2026-12-16 with ways from OpenStreetMap, heights of about 30 m), one thread of a server at
+2.1 GHz. **Not measured on a phone.** 24 starts within 9 km of the middle; the middle value, and the worst start in brackets.
+
+| Region | File | Ways | Run 10 km: read and search | Ride 40 km | Ride 80 km | Memory for region and search, 80 km |
+|---|---|---|---|---|---|---|
+| Heidelberg, hills and plain, 58 by 61 km | 4.5 MB | 40,192 km | 0.04 + 0.04 s (0.06) | 0.13 + 0.28 s (0.80) | 0.24 + 0.68 s (1.82) | 33 MB |
+| Bremen, flat, 67 by 61 km | 2.5 MB | 25,179 km | 0.03 + 0.04 s (0.07) | 0.08 + 0.27 s (0.45) | 0.14 + 0.39 s (0.74) | 19 MB |
+| Flensburg, coast and border, 74 by 61 km | 1.5 MB | 16,737 km | 0.01 + 0.02 s (0.04) | 0.03 + 0.11 s (0.96) | 0.07 + 0.27 s (2.44) | 11 MB |
+| A box around Baden-Württemberg, 220 by 255 km | 54.7 MB | 525,753 km | 0.04 + 0.04 s (0.07) | 0.14 + 0.30 s (0.79) | 0.28 + 0.64 s (1.73) | 53 MB |
+
+The brackets are the search alone. A search ends after six seconds with what it has (`LoopRoutes.patience`).
+
+| Starts with a loop worth showing, of 24 | Heidelberg | Bremen | Flensburg |
+|---|---|---|---|
+| Run 3 km | 23 | 18 | 16 |
+| Run 5 km | 24 | 19 | 21 |
+| Run 10 km | 24 | 23 | 22 |
+| Run 20 km | 24 | 24 | 23 |
+| Ride 20 km | 23 | 24 | 23 |
+| Ride 40, 60 and 80 km | 24 | 24 | 23 |
+
+The best loop is 1 to 2% off its length in the middle and up to 9% for one in ten of the short ones, uses nothing twice in the middle, and has 0 to 2% main roads.
+
+| Climb of the best 10 km run, m per km, middle and ninth tenth | Heidelberg | Bremen | Flensburg |
+|---|---|---|---|
+| Any | 28, 51 | 4, 6 | 8, 14 |
+| As flat as possible | 17, 44 | 3, 4 | 6, 11 |
+| Hilly | 35, 51 | 5, 8 | 9, 17 |
+
+**Checked from outside:** 27 loops against the source data with none of our code (`check_loops.py`): all close, length within 1%, not one of 7,833 points off a way, also on the
+coast and across the border. **The climb is on the high side:** worked out anew it was 6 to 9% lower on the
+steep loops around Heidelberg (1,237 m against 1,350 m), 9 to 28% lower around Flensburg, and 26 to 39% lower in flat Bremen (39 m against 60 m). On flat land small steps in the
+height data add up. Hence "about".
+
+**Weak points.** Short runs in open country often have no loop, which is said. Private ways the map does not mark, closures nobody entered, ice and darkness are unknown. Nobody has run one of
+these loops yet: ten of them outside come before any release.
+
+**Ways closed at times** (at night, in the breeding season, during school) carry a mark in the file. A loop with one gets the note `closedAtTimes`; the hours themselves are not in the file.
+
+### Size and updates, for the owner's decision
+
+| | Area | Estimate |
+|---|---|---|
+| Germany | 357,000 km² | 220 to 450 MB in about 8 files |
+| Austria | 84,000 km² | 50 to 110 MB in 2 files |
+| Switzerland | 41,000 km² | 25 to 55 MB in 1 file |
+
+Estimated from the 0.6 to 1.3 MB per 1,000 km² of Bremen, Heidelberg and the large box; only that box was really packed at this size. Boxes overlap at their edges, which adds
+some. So about 11 files of 25 to 70 MB. Zipped they are a quarter smaller (54.7 MB become 41.1).
+
+- **An update** is the whole file again; there are no partial ones. 1,000 people who load one region of 55 MB cause 55 GB. Once every three months is enough for paths: a loop goes wrong only
+  where a way was closed. The page offers it and never loads by itself.
+- **Making them** took 26 s for the large box from the raw file, plus loading 650 MB of open data and about 2.5 GB of memory on the computer.
+- **A new version** of the format needs both files beside each other for a while, since older apps say "needs a newer version of the app" and keep what they have.
+
+### Why not files that somebody already hosts
+
+Asked again on 2026-12-26. No open host was found that offers finished routing files and lets an app with many users load them. The closest, BRouter (MIT, weekly files with heights), says so itself: loading
+from its server is fine for testing, but "for that, you need your own infrastructure" ([issue 1002](https://github.com/abrensch/brouter/issues/1002), its owner, 2026-11-03), so
+hosting would stay with us either way. The others offer raw data that a phone would first have to turn into ways, or map pictures without connected ways, or need a large library.
+
+| | Licence of code; data | May an app with many users load there? | Size | Swift and Android | What the host learns |
+|---|---|---|---|---|---|
+| BRouter | MIT; ODbL | testing only | about 128 MB for 5 by 5 degrees (from a search result) | Java. The reader alone would have to be written anew in Swift | address and a very large tile |
+| Overture Maps | open data, ODbL | open bucket; each release stays 60 days at most | 649 MB raw for the large box | needs a reader for its table format and our build step on the phone | reading a part of it shows the place |
+| OpenStreetMap extracts (Geofabrik) | ODbL | nothing found about apps; asks to load responsibly | raw, not looked at | build step on the phone | address and state |
+| Valhalla | MIT; ODbL | no free host found; one sells daily files, listed at 624 dollars a month | not looked at | C++ library for both phones exists, no loops | not looked at |
+| Organic Maps | Apache 2.0; own licence for the files that asks for its name and a link | nothing found | not looked at | large C++ code base | not looked at |
+| Protomaps, OpenFreeMap | ODbL data | Protomaps asks to copy instead of linking | | pictures of maps, no connected ways | the tiles show the place |
+| Overpass | ODbL data | about 10,000 queries a day for a user | | | every query names the place |
+
+Pages of BRouter, Geofabrik, Valhalla's seller, Protomaps, OpenFreeMap and Overpass were blocked from here: what is said about them comes from search results, except the BRouter issue and the repositories, which were read. One
+way stays open: copying BRouter's files to our own host each week. It spares our build tool, not the hosting, and ties the app to a format that its owner says can change at any time. Not recommended.
+
+### Who has to be named
+
+| Text | Where |
+|---|---|
+| "© OpenStreetMap contributors" (`loops.credit`), leading to openstreetmap.org/copyright | beside every loop, on every map that shows one, and on every shared picture of one |
+| `RouteCredits.sources` and `loops.license` (`regions.credits`) | on the page with licences: OpenStreetMap, Overture Maps Foundation, and the sources of the heights in their own words, not translated |
+| The licence (ODbL) and the same names | beside the region files, wherever they are offered |
+
+A region file is a database made from ODbL data, so it is under the same licence and has to be open to everyone. The sentences for the heights were read at their source. **The attribution pages of the
+OpenStreetMap Foundation, Overture and the ODbL text were blocked from here: have the wording checked against them before release.**
+
+### Decisions
+
+- No own second count of climb: `CourseRoute.climb`, as for every course.
+- Two loops share at most 60% of their ways. Not more than 10% off in length, 15% used twice, 20% beside itself, 25% main roads; otherwise nothing is shown.
+- When two regions hold the start, the one with more room around it is asked first, then the other.
+- Same wish, same start, same file: same loops. There is no chance in it.
+- `Tools/RouteRegions` replaces `Tools/RouteTrial`. No workflow runs its three tests; those of the search and the format run with the packages.
+
 ## What the review changed
 
 From `review-running.md`.
@@ -417,3 +620,12 @@ From `review-running.md`.
 - **9 A forgotten stop** compares the end with the middle of the hardest sixteen minutes, so one peak does not decide.
 - **12 The first workout** waits during a pause and is there on the first days back.
 - Moving a day answers with what was done (`CorePlanMove.done`).
+
+## What was tested, and what was not
+
+On the state of this package before it was joined with the others (the numbers of the joined state are in
+[the index](README.md)), on Linux: StrandTraining 1,107 tests, StrandAnalytics 4,063, WhoopStore 1,232, NoopCoreJNI 1,103, `Tools/RouteRegions` 3 and the Python tests under `Tools` 890, all without failure.
+StrandCore 2,224 tests with one that fails: `BackupArchiveTests.testARestoreThatCannotLandLeavesTheStoreAndCanBeRetried`.
+It takes the write permission from a folder, and this machine runs tests as root, who may write anyway. Run without that right (`setpriv`), all 23 tests of the file pass.
+
+**Not done:** a build with Xcode or for Android, the StrandTests (one line was added to `ForgeTodayTileSeedTests`), anything on a phone or with a real strap.

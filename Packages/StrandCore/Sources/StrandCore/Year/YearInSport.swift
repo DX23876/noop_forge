@@ -374,7 +374,7 @@ extension YearInSport {
     // MARK: Sharing
 
     /// The version for a picture that leaves the app. No word the wearer wrote (a sport, an exercise or a goal can name a place or a
-    /// person), no hours, no ids, and no heart values unless `includeHealth`. Routes are not in a year at all: a picture with a
+    /// person), nothing about when in the day, no ids, and no heart values unless `includeHealth`. Routes are not in a year at all: a picture with a
     /// map takes its lines from `WayBook.page(year:forSharing:)`, which hides the private places.
     public func forSharing(includeHealth: Bool = false) -> YearInSport {
         var out = self
@@ -392,7 +392,7 @@ extension YearInSport {
             }
             return n
         }
-        out.chapters = chapters.filter { includeHealth || !$0.kind.isHealth }.map { c in
+        out.chapters = chapters.filter { $0.kind != .partOfDay && (includeHealth || !$0.kind.isHealth) }.map { c in
             var c = c
             c.name = safe(c.name)
             c.hours = nil

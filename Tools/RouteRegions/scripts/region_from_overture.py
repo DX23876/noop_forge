@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turns one box of the open Overture road data into the raw file the trial's `pack` command reads.
+"""Turns one box of the open Overture road data into the raw file the `pack` command of `routeregions-cli` reads.
 
 Map data: (c) OpenStreetMap contributors, Overture Maps Foundation, Open Database License (ODbL 1.0). The data itself is
 never committed to this repository.
@@ -29,7 +29,7 @@ COLUMNS = ["subtype", "class", "subclass", "road_surface", "road_flags", "access
 KINDS = {k: i for i, k in enumerate(["path", "footway", "track", "cycleway", "pedestrian", "living_street", "residential", "service",
                                      "unclassified", "tertiary", "secondary", "primary", "steps", "bridleway", "unknown"])}
 SURFACES = {"paved": 1, "metal": 1, "paving_stones": 2, "gravel": 3, "unpaved": 3, "dirt": 4}
-FOOT, RIDE_THERE, RIDE_BACK = 1, 2, 4
+FOOT, RIDE_THERE, RIDE_BACK, CLOSED_AT_TIMES = 1, 2, 4, 8
 
 
 def fetch(west, south, east, north, out):
@@ -102,6 +102,15 @@ def fetch(west, south, east, north, out):
         table = pa.concat_tables(pool.map(rows, groups))
     pq.write_table(table, out)
     print(table.num_rows, "segments")
+    empty = gaps(table["bbox"].combine_chunks().field("xmin").to_numpy(), table["bbox"].combine_chunks().field("ymin").to_numpy(), west, south, east, north)
+    if empty:
+        print("NO WAY AT ALL in %d of 100 tenths of the box, counted from the south-west (row, column): %s. Sea, or data that is missing?" % (len(empty), empty))
+
+
+def gaps(x, y, west, south, east, north):
+    """The tenths of the box in which no way begins."""
+    seen, _, _ = np.histogram2d(y, x, bins=10, range=[[south, north], [west, east]])
+    return [(int(row), int(column)) for row, column in np.argwhere(seen == 0)]
 
 
 def holds(rule, at):
@@ -114,12 +123,15 @@ def access(kind, rules, at):
     foot = kind not in ("motorway", "trunk")
     ride = kind not in ("motorway", "trunk", "steps", "footway", "pedestrian", "bridleway")
     there = back = ride
+    at_times = 0
     for special in (False, True):
         for r in sorted(rules or [], key=lambda r: bool((r.get("when") or {}).get("heading"))):
             when = r.get("when") or {}
             modes = set(when.get("mode") or ())
             if bool(modes) != special or not holds(r, at):
                 continue
+            if when.get("during") and r["access_type"] == "denied" and not when.get("vehicle") and not when.get("recognized") and (not modes or modes & {"foot", "bicycle", "vehicle"}):
+                at_times = CLOSED_AT_TIMES
             if when.get("during") or when.get("vehicle") or when.get("recognized"):
                 continue
             using = set(when.get("using") or ())
@@ -141,7 +153,8 @@ def access(kind, rules, at):
                     there = ok
                 if heading in (None, "backward"):
                     back = ok
-    return (FOOT if foot else 0) | (RIDE_THERE if there else 0) | (RIDE_BACK if back else 0)
+    who = (FOOT if foot else 0) | (RIDE_THERE if there else 0) | (RIDE_BACK if back else 0)
+    return who and who | at_times
 
 
 def value_at(rules, at):

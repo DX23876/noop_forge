@@ -227,6 +227,9 @@ public struct CourseRoute: Codable, Equatable, Sendable {
         }
     }
 
+    /// Metres up along these heights, counted as for every course.
+    public static func climb(_ h: [Double]) -> Double { climbTotals(h).up }
+
     /// Ascent and descent, counting a turn only once the height has moved `ascentHysteresisM` away from it.
     static func climbTotals(_ h: [Double]) -> (up: Double, down: Double) {
         guard var low = h.first else { return (0, 0) }
