@@ -328,18 +328,24 @@ internal object ThemeIssueWords {
                 if (family.isEmpty()) context.getString(R.string.tl_iw_unknown_font_any)
                 else context.getString(R.string.tl_iw_unknown_font, family)
             }
-            "lowContrast" -> when (args.getOrNull(1).orEmpty()) {
+            // Followed by the core's own sentence with the measured and the wanted contrast and what to change.
+            "lowContrast" -> withAdvice(issue, when (args.getOrNull(1).orEmpty()) {
                 "canvas" -> context.getString(R.string.tl_iw_hard_background, part)
                 "surface", "surfaceTop", "surfaceBottom", "inset", "surfaceUnderGlass" -> context.getString(R.string.tl_iw_hard_cards, part)
                 "accent" -> context.getString(R.string.tl_iw_hard_accent, part)
                 else -> context.getString(R.string.tl_iw_hard, part)
-            }
+            })
+            "stagesTooClose", "unknownBackground" -> withAdvice(issue, context.getString(R.string.tl_iw_check_part, part))
             "scriptFallbackUncovered", "scriptUncovered" -> context.getString(R.string.tl_iw_script, first)
             else -> if (code == "wrongType" && path.isEmpty()) context.getString(R.string.tl_iw_not_a_theme)
                     else if (error) context.getString(R.string.tl_iw_unreadable_part, part)
                     else context.getString(R.string.tl_iw_check_part, part)
         }
     }
+
+    /** [text] and the sentence `ThemeIssue.advice` sends along. */
+    private fun withAdvice(issue: JSONObject, text: String): String =
+        (issue.opt("advice") as? String)?.let { "$text $it" } ?: text
 
     /** The part of the theme a path points into, by the names the editor uses. */
     fun partName(context: Context, path: String): String {
@@ -359,6 +365,12 @@ internal object ThemeIssueWords {
             "typography" -> R.string.tl_pn_text_sizes
             "tabBar" -> R.string.tl_pn_tab_bar
             "washes" -> R.string.tl_pn_page_colours
+            "charts" -> R.string.tl_pn_chart
+            "sleepStages" -> R.string.forge_sl_stages
+            "rating" -> R.string.tl_pn_part
+            "header" -> R.string.tl_pn_text_sizes
+            "night" -> R.string.tl_pn_sky
+            "background" -> R.string.tl_pn_background
             "controls" -> R.string.tl_pn_controls
             "chrome" -> R.string.tl_pn_chrome
             "palette" -> when {

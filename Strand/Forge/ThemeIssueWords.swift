@@ -3,7 +3,7 @@ import Foundation
 import StrandCore
 
 /// A theme check's issue in plain words: which part of the theme it is about, by the name the editor gives that part,
-/// and what it means for the wearer. No key names, no numbers of the format.
+/// and what it means for the wearer. No key names; the only numbers are a contrast that is too low and the one it needs.
 enum ThemeIssueWords {
     static func text(for issue: ThemeIssue, in object: [String: Any]?) -> String {
         let path = normalisedPath(issue.path)
@@ -47,15 +47,24 @@ enum ThemeIssueWords {
             }
             return String(localized: "The font \(family) is not on this phone. A built-in font is used instead.")
         case "lowContrast":
-            // Args: the appearance, the fill the text sits on, the ratio and the floor.
+            // Args: the appearance, the fill the text sits on, the ratio, the floor and a colour that passes.
             let fill = issue.args.count > 1 ? issue.args[1] : ""
+            let what: String
             switch fill {
-            case "canvas": return String(localized: "\(part) is hard to read on the background.")
+            case "canvas": what = String(localized: "\(part) is hard to read on the background.")
             case "surface", "surfaceTop", "surfaceBottom", "inset", "surfaceUnderGlass":
-                return String(localized: "\(part) is hard to read on the cards.")
-            case "accent": return String(localized: "\(part) is hard to read on the accent colour.")
-            default: return String(localized: "\(part) is hard to read.")
+                what = String(localized: "\(part) is hard to read on the cards.")
+            case "accent": what = String(localized: "\(part) is hard to read on the accent colour.")
+            default: what = String(localized: "\(part) is hard to read.")
             }
+            let fix = issue.args.count > 4 && !issue.args[4].isEmpty ? String(localized: "Try the colour \(issue.args[4]).") : nil
+            return [what, measured(issue.args), fix].compactMap { $0 }.joined(separator: " ")
+        case "stagesTooClose":
+            return [String(localized: "Two neighbouring sleep stages look too much alike."), measured(issue.args),
+                    String(localized: "Make one lighter or darker, or give the stages heights or patterns of their own.")]
+                .compactMap { $0 }.joined(separator: " ")
+        case "unknownBackground":
+            return String(localized: "This app does not have the background this theme names. The page stays plain.")
         case "scriptFallbackUncovered", "scriptUncovered":
             return String(localized: "The font \(first) lacks letters some languages of the app need. Those words show in another font.")
         default:
@@ -63,6 +72,13 @@ enum ThemeIssueWords {
             return issue.severity == .error ? String(localized: "\(part) could not be read.")
                                             : String(localized: "Check \(part).")
         }
+    }
+
+    /// The contrast a check measured and the one it wants, in the appearance it looked at.
+    private static func measured(_ args: [String]) -> String? {
+        guard args.count > 3 else { return nil }
+        return args[0] == "dark" ? String(localized: "The contrast in dark mode is \(args[2]) and should be at least \(args[3]).")
+                                 : String(localized: "The contrast in light mode is \(args[2]) and should be at least \(args[3]).")
     }
 
     /// A file that is not JSON at all (or nested past what the check reads).
@@ -96,6 +112,12 @@ enum ThemeIssueWords {
         case "typography": return String(localized: "Text sizes")
         case "tabBar": return String(localized: "The tab bar")
         case "washes": return String(localized: "Page colours")
+        case "charts": return String(localized: "Chart colours")
+        case "sleepStages": return String(localized: "Sleep stages")
+        case "rating": return String(localized: "Rating colours")
+        case "header": return String(localized: "Text sizes")
+        case "night": return String(localized: "The sky")
+        case "background": return String(localized: "Background")
         case "controls": return String(localized: "Buttons and icons")
         case "chrome": return String(localized: "Highlights and shadows")
         case "palette":
