@@ -99,7 +99,10 @@ public struct FoodChart: Equatable, Hashable, Sendable, Codable, Identifiable {
             }
             return perDay(nutrient, entries: entries)
         }
-        let first = await nutrientDays(chart.nutrient)
+        // A reader may hand back more days than asked for; the chart, its means and its weeks hold only its own.
+        func inside(_ points: [Point]) -> [Point] { points.filter { $0.day >= from && $0.day <= to } }
+        var first = await nutrientDays(chart.nutrient)
+        first.days = inside(first.days)
         var second: [Point] = []
         switch chart.beside.flatMap(Beside.init(key:)) {
         case .nutrient(let nutrient)?: second = await nutrientDays(nutrient).days
@@ -110,6 +113,7 @@ public struct FoodChart: Equatable, Hashable, Sendable, Codable, Identifiable {
                                                 dailyRows: dailyRows, suppressedSleepWakeDays: []).map { Point(day: $0.day, value: $0.value) }
         case nil: break
         }
+        second = inside(second)
         func mean(_ points: [Point]) -> Double? { points.isEmpty ? nil : points.reduce(0) { $0 + $1.value } / Double(points.count) }
         let weekly = chart.days >= weeklyFrom
         return Content(from: from, to: to, weekly: weekly, first: weekly ? weeks(first.days, from: from) : first.days,
@@ -129,7 +133,8 @@ public struct FoodChart: Equatable, Hashable, Sendable, Codable, Identifiable {
                 guard let value = NutrientAmounts(stored: entry.totals).amount(nutrient) else { continue }
                 stated = true; total += value; known += kcal
             }
-            guard stated, energy <= 0 || known / energy >= FoodNutrientReport.minimumCoverage else { incomplete += 1; continue }
+            // Caffeine comes with drinks that hold hardly any energy, so the share of the energy says nothing about it.
+            guard stated, nutrient == .caffeineMg || energy <= 0 || known / energy >= FoodNutrientReport.minimumCoverage else { incomplete += 1; continue }
             out.append(Point(day: day, value: total))
         }
         return (out, incomplete)

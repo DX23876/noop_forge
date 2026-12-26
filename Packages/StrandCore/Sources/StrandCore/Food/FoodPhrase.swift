@@ -42,7 +42,8 @@ public enum FoodPhrase {
     /// The most foods one line is read for; anything longer is not a meal.
     public static let maxParts = 12
 
-    /// Whether the text is more than a food's name: an amount, or several foods. A plain search stays a search.
+    /// Whether the text may be more than a food's name: an amount, or several foods. "Reis mit Huhn" is both, so the
+    /// screens show the search's results below the meal.
     public static func isPhrase(_ text: String) -> Bool {
         let parts = parse(text)
         return parts.count > 1 || parts.contains { $0.measure != .none }
@@ -52,13 +53,35 @@ public enum FoodPhrase {
 
     public static func parse(_ text: String) -> [Part] {
         // A comma between digits is a decimal comma, every other one separates.
-        var separated = text.lowercased()
-        for (pattern, with) in [(#"(?<=\d),(?=\d)"#, "."), (#"[,;\n+&]"#, "|"),
-                                (#"\s(und|mit|and|with|plus)\s"#, "|"), (#"(?<=\d)\s*½"#, ".5"), ("½", "0.5"), ("¼", "0.25"), ("¾", "0.75"),
-                                (#"\b1/2\b"#, "0.5"), (#"\b1/4\b"#, "0.25"), (#"\b3/4\b"#, "0.75")] {
+        var separated = decimals(text.lowercased())
+        for (pattern, with) in [(#"[,;\n+&]"#, "|"), (#"\s(und|mit|and|with|plus)\s"#, "|")] {
             separated = separated.replacingOccurrences(of: pattern, with: with, options: .regularExpression)
         }
         return separated.split(separator: "|").compactMap { part(String($0)) }.prefix(maxParts).map { $0 }
+    }
+
+    static let vulgar: [Character: String] = ["½": "1/2", "¼": "1/4", "¾": "3/4", "⅓": "1/3", "⅔": "2/3", "⅛": "1/8"]
+
+    /// Every amount written as one decimal number with a point: "0,5", "½", "1¼" and "1 1/2" alike. A whole number
+    /// belongs to the fraction after it, so both are read together.
+    static func decimals(_ text: String) -> String {
+        var out = text.replacingOccurrences(of: #"(?<=\d),(?=\d)"#, with: ".", options: .regularExpression)
+            .replacingOccurrences(of: "\u{2044}", with: "/")
+        for (sign, fraction) in vulgar {
+            out = out.replacingOccurrences(of: #"(?<=\d)\s*"# + String(sign), with: " " + fraction, options: .regularExpression)
+                .replacingOccurrences(of: String(sign), with: fraction)
+        }
+        var from = out.startIndex
+        while let range = out.range(of: #"(?<![\d./])(?:\d+\s+)?[1-7]/[2-8](?![\d/])"#, options: .regularExpression, range: from..<out.endIndex) {
+            let numbers = out[range].split(whereSeparator: { !$0.isNumber }).compactMap { Double($0) }
+            let whole = numbers.count == 3 ? numbers[0] : 0, over = numbers[numbers.count - 2], under = numbers[numbers.count - 1]
+            guard over < under else { from = range.upperBound; continue }
+            let value = String(((whole + over / under) * 1_000).rounded() / 1_000)
+            let start = out.distance(from: out.startIndex, to: range.lowerBound)
+            out.replaceSubrange(range, with: value)
+            from = out.index(out.startIndex, offsetBy: start + value.count)
+        }
+        return out
     }
 
     static func part(_ text: String) -> Part? {
@@ -156,11 +179,16 @@ public enum FoodPhrase {
             for wanted in [unit] + (related[unit] ?? []) {
                 if let portion = portions.first(where: { $0.unit == wanted }) { return times(count, portion) }
             }
-            if unit == .portion || unit == .piece, let serving = item.servingG { return (count * serving, nil, false) }
+            // The serving of a BLS food is only its first household amount, which may be a teaspoon.
+            if unit == .portion || unit == .piece, let serving = item.servingG { return (count * serving, nil, item.source == .bls) }
             if let grams = usual[unit] { return (count * grams, nil, true) }
             return (count * (item.servingG ?? 100), nil, true)
         case .count(let count):
-            if let first = portions.first { return times(count, first) }
+            // "2" of a food means pieces where it has them, else cups or slices; spoons and handfuls are a guess.
+            if let one = portions.first(where: { $0.unit == .piece }) ?? portions.first {
+                let counted = times(count, one)
+                return (counted.0, counted.1, [.tsp, .tbsp, .portion, .handful, .bowl].contains(one.unit))
+            }
             if let serving = item.servingG { return (count * serving, nil, false) }
             // "2 Lasagne" has no weight; two of the last amount would be a guess on a guess.
             return (lastGrams ?? 100, nil, true)
@@ -180,7 +208,7 @@ public enum FoodPhrase {
             .compactMap { recent in recent.lastGrams.map { (recent.item.id, $0) } }, uniquingKeysWith: { first, _ in first })
         var out = Reading(lines: [], unmatched: [])
         for part in parse(text) {
-            guard let item = await FoodLibrary.search(store: store, catalog: catalog, query: part.food, limit: 8).first else {
+            guard let item = await FoodLibrary.meant(store: store, catalog: catalog, query: part.food, limit: 12).first else {
                 out.unmatched.append(part.food)
                 continue
             }

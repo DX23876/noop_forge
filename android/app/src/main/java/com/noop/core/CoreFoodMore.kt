@@ -99,8 +99,8 @@ object CoreFoodMore {
                          json.optInt("incompleteDays"))
         }
 
-    fun report(days: Int, to: String, sex: String, age: Int, weightKg: Double?, heightCm: Double?, energyKcal: Double?, targets: String?): Report? {
-        val args = JSONObject().put("days", days).put("to", to).put("sex", sex).put("age", age)
+    fun report(days: Int, today: String, sex: String, age: Int, weightKg: Double?, heightCm: Double?, energyKcal: Double?, targets: String?): Report? {
+        val args = JSONObject().put("days", days).put("today", today).put("sex", sex).put("age", age)
         weightKg?.let { args.put("weightKg", it) }; heightCm?.let { args.put("heightCm", it) }
         energyKcal?.let { args.put("energyKcal", it) }; targets?.let { args.put("targets", it) }
         val json = call("food.report", args) ?: return null

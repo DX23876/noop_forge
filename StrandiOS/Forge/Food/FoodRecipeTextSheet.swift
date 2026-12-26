@@ -10,6 +10,9 @@ struct FoodRecipeTextSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var text = ""
     @State private var reading: FoodRecipeText.Reading?
+    /// Going back shows the text again and keeps what was read and corrected; an unchanged text leads back to it.
+    @State private var editing = true
+    @State private var readText = ""
     @State private var lines: [Row] = []
     @State private var name = ""
     @State private var servings = 1.0
@@ -35,16 +38,16 @@ struct FoodRecipeTextSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                if let reading { checked(reading) } else { entry }
+                if let reading, !editing { checked(reading) } else { entry }
             }
             .navigationTitle("Recipe from text")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    if reading == nil { Button("Cancel", action: close) } else { Button("Back", action: again) }
+                    if editing { Button("Cancel", action: close) } else { Button("Back", action: again) }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    if reading == nil {
+                    if editing {
                         Button("Read list", action: read).disabled(working || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     } else {
                         Button("Save", action: save).disabled(!ready)
@@ -52,7 +55,7 @@ struct FoodRecipeTextSheet: View {
                 }
             }
         }
-        .interactiveDismissDisabled(reading != nil)
+        .interactiveDismissDisabled(reading != nil || working)
     }
 
     private var entry: some View {
@@ -124,11 +127,13 @@ struct FoodRecipeTextSheet: View {
         line.wrappedValue.item = other
     }
     private func close() { dismiss() }
-    private func again() { reading = nil; lines = [] }
+    private func again() { editing = true }
     private func read() {
+        if reading != nil, text == readText { editing = false; return }
         working = true
+        let asked = text
         Task {
-            let found = await model.readRecipe(text, repo: repo)
+            let found = await model.readRecipe(asked, repo: repo)
             working = false
             guard let found else { return }
             name = found.name ?? name
@@ -136,7 +141,7 @@ struct FoodRecipeTextSheet: View {
             lines = found.lines.map {
                 Row(text: $0.text, item: $0.item, grams: FoodPortionText.input($0.grams), assumed: $0.assumed, alternatives: $0.alternatives)
             }
-            reading = found
+            reading = found; readText = asked; editing = false
         }
     }
     private func save() {

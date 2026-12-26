@@ -309,21 +309,27 @@ internal fun ForgeFoodRecipeTextPage(onBack: () -> Unit) {
     var servings by remember { mutableStateOf(1.0) }
     var cooked by remember { mutableStateOf("") }
     var working by remember { mutableStateOf(false) }
-    val read = reading
+    // Going back shows the text again and keeps what was read and corrected; an unchanged text leads back to it.
+    var editing by remember { mutableStateOf(true) }
+    var readText by remember { mutableStateOf("") }
+    val read = if (editing) null else reading
+    androidx.activity.compose.BackHandler(enabled = read != null) { editing = true }
     val ready = !working && if (read == null) text.isNotBlank() else name.isNotBlank() && lines.isNotEmpty() &&
         lines.all { foodAmount(it.grams) != null } && (cooked.isBlank() || foodAmount(cooked) != null)
     SettingsColumn {
-        PageTitle(stringResource(R.string.food_more_recipe), if (read == null) onBack else ({ reading = null; lines.clear() })) {
+        PageTitle(stringResource(R.string.food_more_recipe), if (read == null) onBack else ({ editing = true })) {
             TextButton(enabled = ready, onClick = {
+                if (read == null && reading != null && text == readText) { editing = false; return@TextButton }
                 working = true
                 scope.launch {
                     if (read == null) {
-                        withContext(Dispatchers.IO) { CoreFood.prepare(); CoreFoodMore.recipe(text) }?.let { found ->
+                        val asked = text
+                        withContext(Dispatchers.IO) { CoreFood.prepare(); CoreFoodMore.recipe(asked) }?.let { found ->
                             name = found.name ?: name
                             servings = found.servings?.let { (it * 2).roundToInt() / 2.0 }?.coerceIn(0.5, 40.0) ?: servings
                             lines.clear()
                             lines.addAll(found.lines.map { Line(it.text, it.item, fieldText(it.grams), it.assumed, it.alternatives) })
-                            reading = found
+                            reading = found; readText = asked; editing = false
                         }
                     } else {
                         val kept = lines.mapNotNull { line -> foodAmount(line.grams)?.let { line.item to it } }
@@ -508,19 +514,22 @@ private fun FoodChartPlot(name: String, points: List<CoreRead.Point>, days: Int,
     LineChart(points, days + 1, low - pad, high + pad, null, tint, Modifier.fillMaxWidth().height(110.dp), title = name, figure = ChartFigure.Number(1))
 }
 
-/** The food log as a printable report: how far back, what it holds, and the button that makes the PDF. */
+/**
+ * The food log as a printable report: how far back, what it holds, and the button that makes the PDF. [goalKcal] is the
+ * day's goal the nutrients page judges with, so both name the same targets.
+ */
 @Composable
-internal fun ForgeFoodReportPage(onBack: () -> Unit) {
+internal fun ForgeFoodReportPage(goalKcal: Double?, onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var days by remember { mutableIntStateOf(30) }
     var report by remember { mutableStateOf<CoreFoodMore.Report?>(null) }
     var failed by remember { mutableStateOf(false) }
-    LaunchedEffect(days) {
+    LaunchedEffect(days, goalKcal) {
         report = withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val profile = com.noop.ui.ProfileStore.from(context)
-            CoreFoodMore.report(days, logicalDayNow().toString(), profile.sex, profile.age, profile.weightKg, profile.heightCm, null,
+            CoreFoodMore.report(days, logicalDayNow().toString(), profile.sex, profile.age, profile.weightKg, profile.heightCm, goalKcal,
                                 foodNutrientTargets(context))
         }
     }

@@ -311,4 +311,126 @@ final class FoodNineTests: XCTestCase {
         let empty = FoodReport.content(entries: [], completeDays: [], weights: [], from: "2026-12-01", to: "2026-12-07", days: 7, references: [:])
         XCTAssertNil(empty.energy); XCTAssertEqual(empty.loggedDays, 0); XCTAssertNil(empty.weight)
     }
+
+    // MARK: Found in review, 2026-12-26
+
+    private func own(_ store: WhoopStore, _ name: String, kcal: Double = 480) async {
+        let food = FoodItem(id: "own:\(name)", source: .own, name: name, per100g: NutrientAmounts([.energyKcal: kcal]))
+        let saved = await FoodLibrary.saveOwn(store: store, food, origin: .own)
+        XCTAssertNotNil(saved)
+    }
+
+    func testMixedFractionsAreOneNumber() {
+        for (text, number) in [("1¼ Tassen Milch", 1.25), ("1 ¾ Tassen Milch", 1.75), ("1 1/2 Tassen Milch", 1.5), ("2 3/4 Tassen Milch", 2.75),
+                               ("1 1/3 Tassen Milch", 1.333), ("½ Tasse Milch", 0.5), ("3/4 Tasse Milch", 0.75), ("1,5 Tassen Milch", 1.5)] {
+            let wanted = FoodPhrase.Part(food: "milch", measure: .household(number, .cup))
+            XCTAssertEqual(FoodPhrase.parse(text), [wanted], text)
+            XCTAssertEqual(FoodRecipeText.ingredient(text), [wanted], text)
+        }
+        XCTAssertEqual(FoodRecipeText.ingredient("1-1 1/2 cups flour"), [.init(food: "flour", measure: .household(1.25, .cup))])
+        XCTAssertEqual(FoodPhrase.decimals("24/7 und 4/2"), "24/7 und 4/2")
+    }
+
+    func testGrIsGramsAfterANumber() {
+        XCTAssertEqual(FoodRecipeText.ingredient("200 gr Butter"), [.init(food: "butter", measure: .mass(200))])
+        XCTAssertEqual(FoodRecipeText.ingredient("200gr. Butter"), [.init(food: "butter", measure: .mass(200))])
+        XCTAssertEqual(FoodRecipeText.ingredient("5 gr Salz"), [.init(food: "salz", measure: .mass(5))])
+        XCTAssertEqual(FoodRecipeText.ingredient("2 gr. Zwiebeln"), [.init(food: "zwiebeln", measure: .count(2))])
+    }
+
+    func testIngredientsAfterACommaAreKept() {
+        func parts(_ text: String) -> [FoodPhrase.Part] { FoodRecipeText.parse(text).ingredients.map(\.part) }
+        let three: [FoodPhrase.Part] = [.init(food: "mehl", measure: .mass(500)), .init(food: "eier", measure: .count(2)), .init(food: "zucker", measure: .mass(100))]
+        XCTAssertEqual(parts("500 g Mehl, 2 Eier, 100 g Zucker"), three)
+        XCTAssertEqual(parts("Zutaten: 500 g Mehl, 2 Eier, 100 g Zucker"), three)
+        XCTAssertEqual(parts("500 g Mehl, Salz, 2 Eier").map(\.food), ["mehl", "salz", "eier"])
+        XCTAssertEqual(parts("Zutaten\nSalz, Pfeffer").map(\.food), ["salz", "pfeffer"])
+        XCTAssertEqual(parts("2 Zwiebeln, 1 cm dick geschnitten"), [.init(food: "zwiebeln", measure: .count(2))])
+        XCTAssertEqual(parts("1 Dose Tomaten, 400 g"), [.init(food: "tomaten", measure: .mass(400))])
+        XCTAssertEqual(parts("1 Dose Tomaten (gehackt, 400 g), 2 Eier"), [.init(food: "tomaten", measure: .mass(400)), .init(food: "eier", measure: .count(2))])
+        XCTAssertEqual(parts("1,5 kg Kartoffeln, geschält"), [.init(food: "kartoffeln", measure: .mass(1_500))])
+    }
+
+    func testARecipeTakesTheRawFood() async throws {
+        let catalog = try await prepared()
+        let store = try await WhoopStore.inMemory()
+        func ids(_ text: String) async -> [String] { await FoodRecipeText.read(store: store, catalog: catalog, text).lines.map(\.item.id) }
+        let raw = await ids("500 g Reis\n500 g Nudeln\n1 kg Kartoffeln\n250 g Linsen\n400 g Hähnchenbrust\n200 g Kichererbsen\n100 g Couscous\n100 g Bulgur\n100 g Quinoa")
+        XCTAssertEqual(raw.prefix(8), ["bls:C352000", "bls:E401000", "bls:K110100", "bls:H725100", "bls:V416100", "bls:G770400", "bls:C119200", "bls:C119100"])
+        XCTAssertTrue(["bls:C118000", "bls:C118100"].contains(raw.last), "\(raw)")
+        let cooked = await ids("500 g gekochter Reis\n1 Dose Kichererbsen (240 g)\n1 Glas Linsen")
+        XCTAssertFalse(cooked.contains { ["bls:C352000", "bls:G770400", "bls:H725100"].contains($0) }, "\(cooked)")
+        let read = await FoodRecipeText.read(store: store, catalog: catalog, "500 g Reis")
+        XCTAssertEqual(read.lines.first?.alternatives.first?.id, "bls:X820162", "the cooked one stays a tap away")
+        // A plate is not a pot.
+        let plate = await FoodPhrase.read(store: store, catalog: catalog, "150 g Reis")
+        XCTAssertEqual(plate.lines.first?.item.id, "bls:X820162")
+    }
+
+    func testAnOwnFoodLeadsOnlyUnderItsOwnName() async throws {
+        let catalog = try await prepared()
+        let store = try await WhoopStore.inMemory()
+        for name in ["Butterkeks", "Milchreis", "Reis mit Huhn"] { await own(store, name) }
+        let typed = await FoodPhrase.read(store: store, catalog: catalog, "10 g Butter, 200 ml Milch, 150 g Reis")
+        XCTAssertEqual(typed.lines.map(\.item.id), ["bls:Q611000", "bls:M111300", "bls:X820162"])
+        let pasted = await FoodRecipeText.read(store: store, catalog: catalog, "10 g Butter\n200 ml Milch")
+        XCTAssertEqual(pasted.lines.map(\.item.id), ["bls:Q611000", "bls:M111300"])
+        await own(store, "Kerrygold Butter")
+        await own(store, "Bananen Bio")
+        let named = await FoodPhrase.read(store: store, catalog: catalog, "10 g Butter, 2 Bananen, 5 g Butterkeks")
+        XCTAssertEqual(named.lines.map(\.item.name), ["Kerrygold Butter", "Bananen Bio", "Butterkeks"])
+    }
+
+    func testAGuessedMeasureIsMarked() async throws {
+        let catalog = try await prepared()
+        let store = try await WhoopStore.inMemory()
+        let read = await FoodPhrase.read(store: store, catalog: catalog, "1 Stück Butter, 2 Butter, 3 Erdbeeren, 2 Eier, 2 Scheiben Toast")
+        XCTAssertEqual(read.lines.map(\.assumed), [true, true, false, false, false])
+        XCTAssertEqual(read.lines[2].grams, 36, "three strawberries, not three bowls")
+    }
+
+    func testThePartsOfAPotAreNoCompanions() {
+        var history: [FoodLogEntry] = []
+        for i in 1...4 {
+            history.append(entry("b\(i)", day: "2026-12-0\(i)", food: "bls:bread", [.energyKcal: 100]))
+            var onion = entry("o\(i)", day: "2026-12-0\(i)", food: "bls:onion", [.energyKcal: 20])
+            onion.portionId = "p\(i)"
+            history.append(onion)
+        }
+        XCTAssertTrue(FoodCompanions.candidates(history: history, added: ["bls:bread"], present: []).isEmpty)
+    }
+
+    func testAChartStaysInsideItsDays() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        let rows = [("2026-10-01", 90), ("2026-12-01", 50), ("2026-12-04", 60), ("2026-12-05", 99)].map { day, rhr in
+            DailyMetric(day: day, totalSleepMin: 400, efficiency: 0.9, deepMin: 80, remMin: 90, lightMin: 230, disturbances: 3,
+                        restingHr: rhr, avgHrv: 60, recovery: 70, strain: 40, exerciseCount: 0)
+        }
+        let content = await FoodChart.content(FoodChart(nutrient: .energyKcal, beside: .measure(.rhr), days: 30), reader: reader,
+                                              dailyRows: rows, today: "2026-12-05")
+        XCTAssertEqual(content.second.map(\.value), [50, 60])
+        XCTAssertEqual(content.secondMean, 55)
+    }
+
+    func testACaffeineChartIsNotHeldToTheEnergyShare() {
+        let list = [entry("a", [.energyKcal: 2, .caffeineMg: 80]), entry("b", [.energyKcal: 600]), entry("c", day: "2026-12-02", [.energyKcal: 600])]
+        let caffeine = FoodChart.perDay(.caffeineMg, entries: list)
+        XCTAssertEqual(caffeine.days, [.init(day: "2026-12-01", value: 80)])
+        XCTAssertEqual(caffeine.incomplete, 1)
+    }
+
+    func testTheReportEndsBeforeAnUnfinishedToday() async throws {
+        let store = try await WhoopStore.inMemory()
+        let saved = try await store.saveFoodLogEntries([entry("a", day: "2026-12-04", [.energyKcal: 2_200]), entry("b", day: "2026-12-05", [.energyKcal: 300])])
+        XCTAssertTrue(saved)
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        let open = await FoodReport.read(reader: reader, days: 7, today: "2026-12-05", references: [:])
+        XCTAssertEqual([open.from, open.to], ["2026-11-28", "2026-12-04"])
+        XCTAssertEqual(open.energy?.lowKcal, 2_200)
+        try await store.setFoodDayComplete("2026-12-05", true)
+        let done = await FoodReport.read(reader: reader, days: 7, today: "2026-12-05", references: [:])
+        XCTAssertEqual([done.from, done.to], ["2026-11-29", "2026-12-05"])
+        XCTAssertEqual(done.loggedDays, 2)
+    }
 }

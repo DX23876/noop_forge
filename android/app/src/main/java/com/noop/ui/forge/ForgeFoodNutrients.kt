@@ -179,8 +179,8 @@ private fun NutrientLine(key: String, value: Double, reference: Double?, atMost:
 
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-internal fun ForgeFoodNutrientsPage(week: CoreFood.NutrientReport, day: CoreFood.NutrientReport, pinned: List<String>,
-                                    onPin: (String) -> Unit, onTargets: () -> Unit, onBack: () -> Unit) {
+internal fun ForgeFoodNutrientsPage(week: CoreFood.NutrientReport, day: CoreFood.NutrientReport, goalKcal: Double?,
+                                    pinned: List<String>, onPin: (String) -> Unit, onTargets: () -> Unit, onBack: () -> Unit) {
     var menuFor by remember { mutableStateOf<String?>(null) }
     var targetFor by remember { mutableStateOf<CoreFood.NutrientRow?>(null) }
     var more by remember { mutableStateOf<FoodMorePage?>(null) }
@@ -189,7 +189,7 @@ internal fun ForgeFoodNutrientsPage(week: CoreFood.NutrientReport, day: CoreFood
         when (page) {
             is FoodMorePage.Richest -> ForgeFoodRichestPage(page.nutrient) { more = null }
             FoodMorePage.Charts -> ForgeFoodChartsPage { more = null }
-            FoodMorePage.Report -> ForgeFoodReportPage { more = null }
+            FoodMorePage.Report -> ForgeFoodReportPage(goalKcal) { more = null }
         }
         return
     }

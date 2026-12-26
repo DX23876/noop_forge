@@ -31,7 +31,8 @@ public enum FoodCompanions {
         for entries in Dictionary(grouping: history, by: \.day).values {
             for meal in FoodLog.meals(entries, calendar: calendar) {
                 var foods: [String: Double] = [:]
-                for entry in meal.entries { if let id = entry.foodId, let grams = entry.grams, grams > 0 { foods[id] = grams } }
+                // A pot's portion is stored as its ingredients, and nobody adds a pot's onion beside the bread.
+                for entry in meal.entries where entry.portionId == nil { if let id = entry.foodId, let grams = entry.grams, grams > 0 { foods[id] = grams } }
                 // A food eaten alone counts too: it is a meal the others did not join.
                 if !foods.isEmpty { past.append((meal.entries.map(\.loggedAt).max() ?? 0, foods)) }
             }

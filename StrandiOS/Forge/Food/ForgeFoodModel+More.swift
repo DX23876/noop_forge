@@ -39,7 +39,7 @@ extension ForgeFoodModel {
 
     func report(days: Int, repo: Repository) async -> FoodReport.Content? {
         guard let store = await repo.storeHandle() else { return nil }
-        return await FoodReport.read(reader: repo.storeReader(store), days: days, to: Repository.logicalDayKey(.now), references: references)
+        return await FoodReport.read(reader: repo.storeReader(store), days: days, today: Repository.logicalDayKey(.now), references: references)
     }
 }
 

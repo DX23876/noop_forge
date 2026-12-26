@@ -77,7 +77,7 @@ enum CoreFoodMore {
             let rows = await CoreRead.dailyRows(from: from, to: string("today"), reader: reader)
             return CoreRead.json(await FoodChart.content(chart, reader: reader, dailyRows: rows, today: string("today")))
         case "food.report":
-            return CoreRead.json(await FoodReport.read(reader: reader, days: (args["days"] as? NSNumber)?.intValue ?? 30, to: string("to"),
+            return CoreRead.json(await FoodReport.read(reader: reader, days: (args["days"] as? NSNumber)?.intValue ?? 30, today: string("today"),
                                                        references: references(args)))
         default:
             return nil

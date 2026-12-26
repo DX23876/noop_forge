@@ -51,11 +51,15 @@ public enum FoodReport {
         public var estimatedShare: Double
     }
 
-    /// The report over the `days` days up to `to`, both ends included.
-    public static func read(reader: StoreReader, days: Int, to: String,
+    /// The report over `days` days. It ends the day before `today`, because a day still being eaten would pull every
+    /// average down, unless the wearer already marked today as complete.
+    public static func read(reader: StoreReader, days: Int, today: String,
                             references: [FoodNutrient: FoodReference.Value]) async -> Content {
         let span = spans.contains(days) ? days : 30
-        let end = WeightSeries.date(forDay: to) ?? Date()
+        let finished = ((try? await reader.store.foodCompleteDays(from: today, to: today)) ?? []).contains(today)
+        let now = WeightSeries.date(forDay: today) ?? Date()
+        let end = finished ? now : Calendar.current.date(byAdding: .day, value: -1, to: now) ?? now
+        let to = StoreReader.localDayKey(end)
         let from = StoreReader.localDayKey(Calendar.current.date(byAdding: .day, value: -(span - 1), to: end) ?? end)
         let entries = (try? await reader.store.foodLogEntries(from: from, to: to)) ?? []
         let complete = (try? await reader.store.foodCompleteDays(from: from, to: to)) ?? []

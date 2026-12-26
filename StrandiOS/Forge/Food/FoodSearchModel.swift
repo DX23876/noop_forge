@@ -14,7 +14,7 @@ final class FoodSearchModel {
     private(set) var online: [FoodItem] = []
     private(set) var onlineFailed = false
     private(set) var searched = false
-    /// The query read as a meal ("2 Eier und 150 g Reis"), nil while it is a plain food name.
+    /// The query read as a meal ("2 Eier und 150 g Reis"), nil while it is only a food name.
     private(set) var phrase: FoodPhrase.Reading?
     private(set) var recents: [FoodItem] = []
     private(set) var lastGrams: [String: Double] = [:]
@@ -32,19 +32,17 @@ final class FoodSearchModel {
         }
         try? await Task.sleep(for: .milliseconds(250))
         guard !Task.isCancelled, let store = await repo.storeHandle() else { return }
-        // A typed meal is read on the phone; its words together are no food's name, so nothing else is searched
-        // and nothing goes online.
+        // A typed meal is read on the phone. The same words can also be one food's name ("Reis mit Huhn", "M&M's"),
+        // so the search goes on beside it.
+        var meal: FoodPhrase.Reading?
         if FoodPhrase.isPhrase(text) {
             let reading = await FoodPhrase.read(store: store, text)
             guard !Task.isCancelled else { return }
-            if !reading.lines.isEmpty {
-                phrase = reading; local = []; online = []; onlineFailed = false; searched = true
-                return
-            }
+            if !reading.lines.isEmpty { meal = reading }
         }
         let found = await FoodLibrary.search(store: store, query: text)
         guard !Task.isCancelled else { return }
-        phrase = nil
+        phrase = meal
         local = found
         online = []
         onlineFailed = false

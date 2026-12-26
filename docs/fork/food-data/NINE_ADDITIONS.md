@@ -40,6 +40,20 @@ Rules are in `Packages/StrandCore/Sources/StrandCore/Food/`, the Android calls i
 - **A cooked weight changes only what a gram of the dish holds**, never the nutrients of the whole pot.
 - **Charts hold two plots over the same days**, not two scales in one. Today is left out because it is unfinished.
 
+## Changed after the code review
+
+- **A typed meal never hides the search.** The normal results, online ones included, stay below the meal card.
+- **A pasted recipe means raw or dry food** (`FoodRecipeText.asBought`), unless the line says cooked or names a tin; the
+  cooked row stays the first alternative. A typed meal still means the plate.
+- **Picked without the wearer choosing, an own food leads only under its own name** (`FoodLibrary.meant`).
+- **After a comma a new ingredient starts** when an amount stands there or the line has none; mixed fractions ("1 1/4") are one
+  number (`FoodPhrase.decimals`); "gr" after a number is grams.
+- **The report ends yesterday** unless today is marked as complete. Android judges it against the day's goal, as the iPhone does.
+- **Charts hold only their own days**, and caffeine is exempt from the energy share rule. An unstated coffee still counts as
+  nothing on a day where another drink states its caffeine.
+- **A pot's ingredients are never offered as companions.**
+- **Back from the recipe check page keeps the text and the corrections**, on both phones.
+
 ## To do before it ships
 
 1. `xcodegen generate` (new iOS files), build iOS and macOS, `./gradlew compileFullDebugKotlin`, `Tools/local-tests.sh`.
@@ -59,7 +73,8 @@ Rules are in `Packages/StrandCore/Sources/StrandCore/Food/`, the Android calls i
 On Linux, 2026-12-26:
 
 - WhoopStore: all 1,227 tests, 0 failures, 3 skipped, with the new migration in the schema oracle.
-- StrandCore: the food, diet, nutrition and export tests, 0 failures.
+- StrandCore: the food, diet, nutrition and export tests (368), 0 failures, run again after the review changes, as were all
+  others below except the Android backup tests. The WhoopStore tests were not repeated: that package did not change.
 - NoopCoreJNI: the food tests, 0 failures. Swift 6.1.3 was used instead of the project's 6.4.1. It cannot type-check a
   few files that have nothing to do with food, so those were replaced by simpler or empty ones in the test machine only.
   **The rest of the NoopCoreJNI suite was not run.**

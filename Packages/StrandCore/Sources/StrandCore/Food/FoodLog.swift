@@ -439,6 +439,36 @@ public enum FoodLibrary {
         return (ownFirst + catalogue + leading.map(\.item) + inside).filter { seen.insert($0.id).inserted }.prefix(limit).map { $0 }
     }
 
+    /// The search for a food picked without the wearer choosing it (a typed meal, a pasted recipe). There an own food
+    /// leads only when its name is the word itself ("Kerrygold Butter" for "butter"); one that merely begins with it
+    /// ("Butterkeks") or is a dish of it ("Reis mit Huhn" for "reis") comes after the catalogue.
+    static func meant(store: WhoopStore, catalog: FoodCatalog = .shared, query: String, limit: Int) async -> [FoodItem] {
+        let found = await search(store: store, catalog: catalog, query: query, limit: limit)
+        let isOther: (FoodItem) -> Bool = { ($0.source == .own || $0.source == .recipe) && !isNamed($0.name, query) }
+        return found.filter { !isOther($0) } + found.filter(isOther)
+    }
+
+    /// Words of a product name that say how a food is, not what it is.
+    private static let describing: Set<String> = ["bio", "natur", "zart", "kernig", "mild", "fett", "fettarm", "roh", "frisch", "light",
+                                                  "classic", "original", "organic", "plain", "raw", "fresh"]
+    private static let joining: Set<String> = ["mit", "und", "in", "auf", "with", "and", "on"]
+
+    /// Whether `name` names the food `query` asks for: it holds every word whole and ends with one of them.
+    static func isNamed(_ name: String, _ query: String) -> Bool {
+        let words = FoodSearchText.tokens(query), tokens = FoodSearchText.tokens(name)
+        if words == tokens { return true }
+        let forms = words.map { [$0] + FoodSearchText.variants($0) }
+        /// The word in the same or another ending ("banane" for "bananen").
+        func same(_ token: String, _ forms: [String]) -> Bool {
+            forms.contains(token) || FoodSearchText.variants(token).contains { forms.contains($0) }
+        }
+        guard !words.isEmpty, forms.allSatisfy({ form in tokens.contains { same($0, form) } }),
+              !tokens.contains(where: { joining.contains($0) && !words.contains($0) }),
+              let last = tokens.last(where: { token in !token.allSatisfy(\.isNumber) && !describing.contains(token) }) ?? tokens.last
+        else { return false }
+        return forms.contains { same(last, $0) }
+    }
+
     /// Foods eaten recently, as they were logged last time (their last amount is in `RecentFood.grams`).
     public static func recents(store: WhoopStore, catalog: FoodCatalog = .shared,
                                limit: Int = 30) async -> [(item: FoodItem, lastGrams: Double?)] {

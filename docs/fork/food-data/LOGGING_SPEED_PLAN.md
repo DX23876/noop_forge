@@ -29,8 +29,9 @@ Measured on the bundled BLS table (7,140 foods) with everyday words:
 
 Screens: iOS `FoodPhraseSection` (new) in `FoodAddSheet`, `FoodSearchModel.phrase`, labels in `FoodPortionSheet` and
 `FoodItemRow`; Android `FoodPhraseCard` in `ForgeFood.kt`, `CoreFood.phrase`, `CartLine.quick`, `FoodPortionDialog`.
-A typed meal fills the cart, never the diary. An amount the text did not give is marked "amount assumed". While the text
-is read as a meal, nothing is sent to Open Food Facts.
+A typed meal fills the cart, never the diary. An amount the text did not give is marked "amount assumed". The normal
+search results stay below the meal, because the same words can be one food's name ("Reis mit Huhn"); with online search
+switched on the text therefore goes to Open Food Facts as any other search does.
 
 Typing errors are only tried when the catalogue finds nothing, and only for words of five letters or more.
 

@@ -536,7 +536,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     }
     if (showNutrients && nutrients != null && dayNutrients != null) {
         BackHandler { showNutrients = false }
-        ForgeFoodNutrientsPage(nutrients!!, dayNutrients!!, pinned, onPin = { key -> pinned = toggleFoodPin(context, key) },
+        ForgeFoodNutrientsPage(nutrients!!, dayNutrients!!, goal, pinned, onPin = { key -> pinned = toggleFoodPin(context, key) },
                                onTargets = { revision++ }, onBack = { showNutrients = false })
         return
     }
@@ -1241,7 +1241,7 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
     // The meal of the hour, from the core's one rule (`FoodLog.MealKind.around`), for a new meal's name.
     var hourKind by remember { mutableStateOf("snack") }
     var results by remember { mutableStateOf<List<CoreFood.Item>>(emptyList()) }
-    // The query read as a meal ("2 Eier und 150 g Reis"), null while it is a plain food name (iOS `FoodPhraseSection`).
+    // The query read as a meal ("2 Eier und 150 g Reis"), null while it is only a food name (iOS `FoodPhraseSection`).
     var phrase by remember { mutableStateOf<CoreFood.Phrase?>(null) }
     var online by remember { mutableStateOf<List<CoreFood.Item>>(emptyList()) }
     var onlineFailed by remember { mutableStateOf(false) }
@@ -1290,11 +1290,7 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
     LaunchedEffect(query) {
         delay(250)
         phrase = withContext(Dispatchers.IO) { if (query.isBlank()) null else CoreFood.phrase(query) }
-        if (phrase != null) {
-            // The words of a meal together are no food's name: nothing else is searched and nothing goes online.
-            results = emptyList(); online = emptyList(); onlineFailed = false
-            return@LaunchedEffect
-        }
+        // The same words can also be one food's name ("Reis mit Huhn", "M&M's"), so the search goes on beside the meal.
         results = withContext(Dispatchers.IO) { if (query.isBlank()) emptyList() else CoreFood.search(query) }
         motifs = motifs + withContext(Dispatchers.IO) { com.noop.core.CoreFoodNotes.motifs(results) }
         online = emptyList(); onlineFailed = false

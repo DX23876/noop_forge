@@ -77,7 +77,7 @@ final class CoreFoodMoreTests: XCTestCase {
         let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
         let chart = try object(await CoreFoodMore.read("food.chart", args: ["chart": "energy_kcal|weight|30", "today": "2026-12-05"], reader: reader))
         XCTAssertEqual((chart["first"] as? [[String: Any]])?.first?["value"] as? Double, 700)
-        let report = try object(await CoreFoodMore.read("food.report", args: ["days": 7, "to": "2026-12-05", "sex": "female", "age": 30], reader: reader))
+        let report = try object(await CoreFoodMore.read("food.report", args: ["days": 7, "today": "2026-12-05", "sex": "female", "age": 30], reader: reader))
         XCTAssertEqual(report["loggedDays"] as? Int, 1)
         XCTAssertEqual((report["energy"] as? [String: Any])?["kcal"] as? Double, 700)
         XCTAssertEqual(((report["nutrients"] as? [String: Any])?["netCarbs"] as? [String: Any])?["net"] as? Double, 80)

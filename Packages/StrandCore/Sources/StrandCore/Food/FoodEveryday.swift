@@ -91,6 +91,17 @@ public enum FoodEveryday {
         "bls:N127000": "bls:N110000", "bls:N128000": "bls:N110000",
     ]
 
+    /// The raw or dry row of an everyday food whose first meaning on a plate is the cooked one. A recipe states what
+    /// goes into the pot.
+    static let rawOf: [String: String] = [
+        "bls:X820162": "bls:C352000", "bls:C352032": "bls:C352000", "bls:E401032": "bls:E401000", "bls:K110132": "bls:K110100",
+        "bls:V416182": "bls:V416100", "bls:G312132": "bls:G312100", "bls:C119232": "bls:C119200", "bls:C119132": "bls:C119100",
+        "bls:H730132": "bls:H725100", "bls:H730032": "bls:H730000", "bls:G770432": "bls:G770400", "bls:H742132": "bls:H742100",
+        "bls:E111132": "bls:E111100", "bls:E111182": "bls:E111100",
+    ]
+    /// Cooked pulses, the ones also bought ready in a tin or a jar.
+    static let pulses: Set<String> = ["bls:H730132", "bls:H730032", "bls:G770432", "bls:H742132"]
+
     /// `id | words, best first | unit:grams:Deutsch:English; ...`. Every id must be in the bundled table
     /// (`FoodEverydayTests`). Words are compared after `FoodSearchText.normalised`.
     private static let table = """

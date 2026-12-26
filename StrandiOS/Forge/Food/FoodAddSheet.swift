@@ -85,9 +85,8 @@ struct FoodAddSheet: View {
                             }
                         }
                     }
-                } else if let phrase = search.phrase {
-                    FoodPhraseSection(reading: phrase, add: addPhrase)
                 } else {
+                    if let phrase = search.phrase { FoodPhraseSection(reading: phrase, add: addPhrase) }
                     FoodListSection(items: search.local, empty: nil, lastGrams: search.lastGrams,
                                     favouriteIds: model.favouriteIds, onPick: pick, onFavourite: favourite, onQuickAdd: quickAdd)
                     if mode == .online {

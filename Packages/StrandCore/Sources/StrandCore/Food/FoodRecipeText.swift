@@ -47,11 +47,10 @@ public enum FoodRecipeText {
     private static let methodHeads = ["zubereitung", "anleitung", "arbeitsschritte", "so geht", "nährwerte", "preparation",
                                       "method", "instructions", "directions", "steps", "nutrition", "préparation",
                                       "preparación", "preparazione", "przygotowanie", "preparação"]
-    private static let vulgar: [Character: String] = ["½": ".5", "¼": ".25", "¾": ".75", "⅓": ".333", "⅔": ".667", "⅛": ".125"]
     /// Said about an amount or a food, meaning nothing for the search.
     private static let fillers: Set<String> = [
         "ca", "circa", "etwa", "ungefähr", "gestr", "gestrichener", "gestrichene", "gehäufter", "gehäufte", "geh", "große", "großer",
-        "großes", "gr", "kleine", "kleiner", "kleines", "kl", "mittelgroße", "mittelgroßer", "mittlere", "frische", "frischer", "frisches",
+        "großes", "kleine", "kleiner", "kleines", "kl", "mittelgroße", "mittelgroßer", "mittlere", "frische", "frischer", "frisches",
         "frisch", "about", "approx", "large", "small", "medium", "fresh", "level", "heaped",
     ]
     /// Abbreviations and measures recipes use and a typed meal does not, as grams or as a household measure's word.
@@ -76,16 +75,70 @@ public enum FoodRecipeText {
                     continue
                 }
             }
-            if head(raw, ingredientHeads) { inside = true; continue }
+            if head(raw, ingredientHeads) {
+                inside = true
+                // "Zutaten: 500 g Mehl, 2 Eier" holds the list itself.
+                if let colon = raw.firstIndex(of: ":"), startsWithAmount(String(raw[raw.index(after: colon)...])),
+                   !isOnlyServings(String(raw[raw.index(after: colon)...]).trimmingCharacters(in: .whitespaces)) {
+                    out.ingredients += ingredients(String(raw[raw.index(after: colon)...]).trimmingCharacters(in: .whitespaces))
+                }
+                continue
+            }
             if inside, !out.ingredients.isEmpty, head(raw, methodHeads) { break }
             if index == 0, !startsWithAmount(raw), lines.count > 1, !raw.hasPrefix("-"), !raw.hasPrefix("•") {
                 out.name = String(raw.prefix(80)); continue
             }
             // "Für den Teig:" heads a part of the list.
-            guard inside, !raw.hasSuffix(":"), out.ingredients.count < maxLines else { continue }
-            for part in ingredient(raw) { out.ingredients.append(Ingredient(text: raw, part: part)) }
+            guard inside, !raw.hasSuffix(":") else { continue }
+            out.ingredients += ingredients(raw)
         }
+        out.ingredients = Array(out.ingredients.prefix(maxLines))
         return out
+    }
+
+    /// Words that say how an ingredient is prepared or how much is a matter of taste, not another ingredient.
+    private static let remarks: Set<String> = [
+        "gehackt", "gehackte", "gewürfelt", "geschnitten", "gerieben", "gepresst", "geschält", "gehobelt", "gemahlen", "geschmolzen",
+        "zerlassen", "abgetropft", "gewaschen", "entkernt", "halbiert", "geviertelt", "weich", "kalt", "warm", "zimmerwarm", "nach", "zum",
+        "zur", "für", "optional", "evtl", "braun", "chopped", "diced", "sliced", "grated", "minced", "crushed", "peeled", "melted",
+        "softened", "drained", "beaten", "divided", "to", "for", "cut",
+    ]
+
+    /// One pasted line as its ingredients. After a comma usually stands how a food is cut ("2 Zwiebeln, fein
+    /// gewürfelt"); an amount there starts the next food ("500 g Mehl, 2 Eier"), and in a line without any amount
+    /// every part is a food ("Salz, Pfeffer").
+    static func ingredients(_ raw: String) -> [Ingredient] {
+        var pieces = [""], depth = 0
+        for sign in FoodPhrase.decimals(raw) {
+            if sign == "(" { depth += 1 } else if sign == ")" { depth = max(0, depth - 1) }
+            if depth == 0, sign == "," || sign == ";" { pieces.append("") } else { pieces[pieces.count - 1].append(sign) }
+        }
+        pieces = pieces.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        guard let first = pieces.first else { return [] }
+        /// The word after the amount a part begins with; "1 cm dick" and "2 mal" are remarks.
+        func startsFood(_ piece: String) -> Bool {
+            guard let range = piece.lowercased().range(of: #"^\d+(?:\.\d+)?(?:\s*(?:-|–|bis|to)\s*\d+(?:\.\d+)?)?\s*\p{L}+"#, options: .regularExpression)
+            else { return false }
+            let word = String(piece.lowercased()[range].reversed().prefix { $0.isLetter }.reversed())
+            return !["cm", "mm", "min", "minuten", "minutes", "std", "stunden", "stunde", "hours", "mal", "x", "inch", "teile", "grad"].contains(word)
+                && !isWeight(piece)
+        }
+        func isWeight(_ piece: String) -> Bool {
+            piece.lowercased().range(of: #"^(?:à|je|ca\.?|etwa|about)?\s*\d+(?:\.\d+)?\s*(?:kg|g|ml|cl|l)$"#, options: .regularExpression) != nil
+        }
+        func isRemark(_ piece: String) -> Bool {
+            piece.lowercased().split(whereSeparator: { !$0.isLetter }).contains { remarks.contains(String($0)) }
+        }
+        let isList = pieces.dropFirst().contains(where: startsFood)
+            || !first.lowercased().split(whereSeparator: \.isWhitespace).contains { FoodPhrase.number(String($0)) != nil || $0.first?.isNumber == true }
+        var foods = [first]
+        for piece in pieces.dropFirst() {
+            if startsFood(piece) { foods.append(piece) }
+            // "1 Dose Tomaten, 400 g" gives the weight as brackets do.
+            else if isWeight(piece) { foods[foods.count - 1] += " (\(piece))" }
+            else if isList, !isRemark(piece) { foods.append(piece) }
+        }
+        return foods.flatMap { food in ingredient(food).map { Ingredient(text: foods.count == 1 ? raw : food, part: $0) } }
     }
 
     private static func head(_ line: String, _ words: [String]) -> Bool {
@@ -124,20 +177,15 @@ public enum FoodRecipeText {
 
     private static func startsWithAmount(_ line: String) -> Bool {
         guard let first = line.trimmingCharacters(in: CharacterSet(charactersIn: "-•*·– ")).first else { return false }
-        return first.isNumber || vulgar[first] != nil
+        return first.isNumber || FoodPhrase.vulgar[first] != nil
     }
 
-    /// One line of the list as its foods: usually one, two for "Salz und Pfeffer".
+    /// One ingredient as its foods: usually one, two for "Salz und Pfeffer".
     static func ingredient(_ raw: String) -> [FoodPhrase.Part] {
-        var line = raw.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "-•*·–▢☐□ \t"))
-        for (sign, decimal) in vulgar {
-            line = line.replacingOccurrences(of: #"(\d)\s*"# + String(sign), with: "$1" + decimal, options: .regularExpression)
-            line = line.replacingOccurrences(of: String(sign), with: "0" + decimal)
-        }
+        var line = FoodPhrase.decimals(raw.lowercased()).trimmingCharacters(in: CharacterSet(charactersIn: "-•*·–▢☐□ \t"))
         func replace(_ pattern: String, _ with: String) { line = line.replacingOccurrences(of: pattern, with: with, options: .regularExpression) }
-        replace(#"\b(\d+)\s+1/2\b"#, "$1.5"); replace(#"\b1/2\b"#, "0.5"); replace(#"\b1/4\b"#, "0.25"); replace(#"\b3/4\b"#, "0.75")
-        replace(#"\b1/3\b"#, "0.333"); replace(#"\b2/3\b"#, "0.667")
-        replace(#"(?<=\d),(?=\d)"#, ".")
+        // "200 gr Butter" is grams; "2 gr. Zwiebeln" are large ones, and without a number "gr." always is.
+        replace(#"^([1-9])\s*gr\.(?=\s)"#, "$1"); replace(#"(?<!\d)(?<!\d\s)\bgr\b\.?"#, " ")
         // "2-3 Zehen": the middle of a range.
         if let range = line.range(of: #"^\d+(?:\.\d+)?\s*(?:-|–|bis|to)\s*\d+(?:\.\d+)?"#, options: .regularExpression) {
             let ends = line[range].split(whereSeparator: { !$0.isNumber && $0 != "." }).compactMap { Double($0) }
@@ -145,15 +193,12 @@ public enum FoodRecipeText {
         }
         // A weight in brackets is the exact one: "1 Dose Tomaten (400 g)". Every other bracket is a remark.
         var weight: String?
-        if let range = line.range(of: #"\(?(?:à|je|ca\.?|etwa|about)?\s*(\d+(?:\.\d+)?)\s*(kg|g|ml|cl|l)\b[^)]*\)"#, options: .regularExpression),
-           line[range].hasPrefix("(") {
+        if let range = line.range(of: #"\([^()]*?(?<![\d.])\d+(?:\.\d+)?\s*(kg|g|ml|cl|l)\b[^()]*\)"#, options: .regularExpression) {
             weight = line[range].range(of: #"\d+(?:\.\d+)?\s*(kg|g|ml|cl|l)\b"#, options: .regularExpression).map { String(line[$0]) }
         }
         let each = line.range(of: #"\((?:à|je)\s"#, options: .regularExpression) != nil
         replace(#"\((?:n|e|s|en|er)\)"#, "")
         replace(#"\([^)]*\)"#, " ")
-        // What follows a comma is how it is cut: "2 Zwiebeln, fein gewürfelt".
-        if let comma = line.firstIndex(of: ",") { line = String(line[..<comma]) }
         var words = line.split(whereSeparator: \.isWhitespace).map { String($0) }
         words = words.compactMap { word in
             let bare = word.trimmingCharacters(in: CharacterSet(charactersIn: ".:;!"))
@@ -189,14 +234,31 @@ public enum FoodRecipeText {
 
     // MARK: Finding the foods
 
+    /// The state an ingredient list means: raw or dry, unless the line says cooked or names a tin.
+    static func asBought(_ foods: [FoodItem], text: String, catalog: FoodCatalog) async -> [FoodItem] {
+        guard let first = foods.first, first.source == .bls else { return foods }
+        let cookedWords = FoodBlockMatch.cookedWords + ["gegart", "vorgekocht", "gedampft", "cooked", "precooked", "steamed"]
+        func words(_ text: String) -> [String] { FoodSearchText.normalised(text).split(separator: " ").map(String.init) }
+        func isCooked(_ words: [String]) -> Bool { words.contains { word in cookedWords.contains { word.hasPrefix($0) } } }
+        let line = words(text), name = words(first.name)
+        guard isCooked(name) || FoodEveryday.rawOf[first.id] != nil, !isCooked(line) else { return foods }
+        if line.contains(where: { ["dose", "dosen", "can", "cans", "tin", "tins", "canned", "konserve", "abgetropft", "drained"].contains($0) }) { return foods }
+        if FoodEveryday.pulses.contains(first.id), line.contains(where: { ["glas", "glaser", "jar", "jars"].contains($0) }) { return foods }
+        var raw: FoodItem?
+        if let id = FoodEveryday.rawOf[first.id] { raw = await catalog.item(id: id) }
+        raw = raw ?? foods.first { $0.source == .bls && !isCooked(words($0.name)) && words($0.name).first == name.first }
+        guard let raw else { return foods }
+        return [raw] + foods.filter { $0.id != raw.id }
+    }
+
     public static func read(store: WhoopStore, catalog: FoodCatalog = .shared, _ text: String) async -> Reading {
         let sheet = parse(text)
         var out = Reading(name: sheet.name, servings: sheet.servings, lines: [], unmatched: [], withoutAmount: [])
         for ingredient in sheet.ingredients {
             guard ingredient.part.measure != .none else { out.withoutAmount.append(ingredient.part.food); continue }
-            let found = await FoodLibrary.search(store: store, catalog: catalog, query: ingredient.part.food, limit: 6)
+            let found = await FoodLibrary.meant(store: store, catalog: catalog, query: ingredient.part.food, limit: 12)
             // A recipe is made of foods, never of another recipe.
-            let foods = found.filter { $0.source != .recipe }
+            let foods = Array(await asBought(found.filter { $0.source != .recipe }, text: ingredient.text, catalog: catalog).prefix(6))
             guard let item = foods.first else { out.unmatched.append(ingredient.text); continue }
             let weighed = FoodPhrase.weigh(ingredient.part.measure, of: item, lastGrams: nil)
             guard weighed.grams > 0, weighed.grams <= 50_000 else { out.unmatched.append(ingredient.text); continue }
