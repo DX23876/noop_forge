@@ -31,7 +31,7 @@ public struct ThemeIssue: Codable, Equatable, Sendable {
                 + "and need at least \(args[3]). Make one of the two lighter or darker, or set sleepStages.mark to "
                 + "height or pattern."
         case ThemeDocument.Code.unknownBackground where !args.isEmpty:
-            return "This app does not know the background \(args[0]) and draws none. Set background to one of "
+            return "This app does not know the background \(args[0]) and draws none. Set background to one of "  // i18n: ignore for whoever writes the file; the apps word the code themselves
                 + args.dropFirst().joined(separator: ", ") + "."
         default:
             return nil
@@ -46,7 +46,7 @@ public struct ThemeIssue: Codable, Equatable, Sendable {
                   path: try c.decode(String.self, forKey: .path), args: try c.decode([String].self, forKey: .args))
     }
 
-    /// `advice` travels with the finding, so Android shows the same sentence.
+    /// `advice` travels with the finding across the bridge.
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(severity, forKey: .severity)

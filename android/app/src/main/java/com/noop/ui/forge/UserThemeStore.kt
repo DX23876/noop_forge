@@ -328,14 +328,14 @@ internal object ThemeIssueWords {
                 if (family.isEmpty()) context.getString(R.string.tl_iw_unknown_font_any)
                 else context.getString(R.string.tl_iw_unknown_font, family)
             }
-            // Followed by the core's own sentence with the measured and the wanted contrast and what to change.
-            "lowContrast" -> withAdvice(issue, when (args.getOrNull(1).orEmpty()) {
+            // Args: the appearance, the fill, the measured contrast, the least one wanted and a colour that passes.
+            "lowContrast" -> measured(args, when (args.getOrNull(1).orEmpty()) {
                 "canvas" -> context.getString(R.string.tl_iw_hard_background, part)
                 "surface", "surfaceTop", "surfaceBottom", "inset", "surfaceUnderGlass" -> context.getString(R.string.tl_iw_hard_cards, part)
                 "accent" -> context.getString(R.string.tl_iw_hard_accent, part)
                 else -> context.getString(R.string.tl_iw_hard, part)
             })
-            "stagesTooClose", "unknownBackground" -> withAdvice(issue, context.getString(R.string.tl_iw_check_part, part))
+            "stagesTooClose" -> measured(args, context.getString(R.string.tl_iw_check_part, part))
             "scriptFallbackUncovered", "scriptUncovered" -> context.getString(R.string.tl_iw_script, first)
             else -> if (code == "wrongType" && path.isEmpty()) context.getString(R.string.tl_iw_not_a_theme)
                     else if (error) context.getString(R.string.tl_iw_unreadable_part, part)
@@ -343,9 +343,12 @@ internal object ThemeIssueWords {
         }
     }
 
-    /** [text] and the sentence `ThemeIssue.advice` sends along. */
-    private fun withAdvice(issue: JSONObject, text: String): String =
-        (issue.opt("advice") as? String)?.let { "$text $it" } ?: text
+    /** [text] with what was measured, the least that is wanted and, when the core knows one, a colour that passes. */
+    fun measured(args: List<String>, text: String): String {
+        if (args.size < 4) return text
+        val fix = args.getOrNull(4).orEmpty().let { if (it.isEmpty()) "" else ", $it" }
+        return "$text (${args[2]} < ${args[3]}$fix)"
+    }
 
     /** The part of the theme a path points into, by the names the editor uses. */
     fun partName(context: Context, path: String): String {

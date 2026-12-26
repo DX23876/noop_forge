@@ -100,6 +100,13 @@ class ThemeRolesTest {
         assertEquals(33, ThemeSceneDrawing.MIN_API)
     }
 
+    @Test fun aContrastHintNamesWhatWasMeasuredWhatIsWantedAndAColourThatPasses() {
+        val text = "Main text is hard to read on the cards."
+        assertEquals("$text (3.21 < 4.5, #5A5A5A)", ThemeIssueWords.measured(listOf("light", "surface", "3.21", "4.5", "#5A5A5A"), text))
+        assertEquals("$text (1.31 < 1.5)", ThemeIssueWords.measured(listOf("dark", "rem", "1.31", "1.5"), text))
+        assertEquals(text, ThemeIssueWords.measured(emptyList(), text))
+    }
+
     @Test fun theFourNamedCorners() {
         val r = ThemeCatalog.colorful.radii
         assertEquals(listOf(r.s, r.control, r.card, r.sheet), ThemeCorner.entries.map { r[it] })
