@@ -13,6 +13,10 @@ enum SpokenSetWord: Sendable, Equatable {
     case times
     /// Stands before repetitions ("80 for 8") and before a weight ("8 at 80").
     case before, with
+    /// "auf", "à", "a": before a weight ("8 à 80"), and before repetitions when a weight stands in front ("100 auf 5").
+    case onto
+    /// "to", "up to", "monté à", "加到": the number behind it is the weight itself, not a change of it. Between two numbers a range.
+    case target
     case same, sameWeight
     /// "the last one", and "was" or "correct".
     case last, was
@@ -50,6 +54,7 @@ enum SpokenSetWord: Sendable, Equatable {
 
     private static let tables: [String: SpokenText.Phrases<SpokenSetWord>] = [
         "en": [
+            (.target, "to|up to|went up to|down to|went down to|dropped to|dropped down to|went back to|back to|moved up to|moved down to|increased to|increase to|raised to|lowered to|reduced to|switched to|changed to|jumped to"),
             (.single, "a single|for a single|single|just one|only one|just the one"),
             (.filler, "that was|okay so"),
             (.kg, "kilo|kilos|kilogram|kilograms|kilogramme|kilogrammes|kay gee"), (.lb, "pound|pounds"),
@@ -68,7 +73,7 @@ enum SpokenSetWord: Sendable, Equatable {
             (.seconds, "second|seconds|sec|secs"), (.minutes, "minute|minutes|min|mins"), (.metres, "metre|metres|meter|meters"),
             (.left, "left|on the left|left side"), (.right, "right|on the right|right side"),
             (.sets, "sets"), (.or, "or"), (.about, "maybe|about|around|roughly"), (.name, "one arm|one leg|one armed|one legged|single arm|single leg"),
-            (.filler, "i|did|have|just|now|then|and|with a|the|a|an|it|that|of|set|a set of|set of|this|this one|got|managed|done|lifted|pressed|pulled|squatted|log|please|okay|ok|so|um|uh|weight|each|held|hold|held it|held it for|for a|today|easy|hard|heavy|was hard|was easy|felt good|good|on|to|my|in total|new set|next set|next|next one|all"),
+            (.filler, "i|did|have|just|now|then|and|with a|the|a|an|it|that|of|set|a set of|set of|this|this one|got|managed|done|lifted|pressed|pulled|squatted|log|please|okay|ok|so|um|uh|weight|each|held|hold|held it|held it for|for a|today|easy|hard|heavy|was hard|was easy|felt good|good|on|my|in total|new set|next set|next|next one|all"),
             (.stop, "how|what|when|why|who|where|should|could|would|can|will|did i|do not|don t|didn t|not|never|cancel|delete|remove|skip|stop|minutes ago|hours|hour|percent|dollars|people|tomorrow|yesterday|week|month|if|until|miles|calories"),
             (.filler, "only|just only|but|but only|this time|actually|oh|ah|well|right then|alright|like|like an|felt like|that felt|that felt like|it felt|got it for|came out|went|went for|did it|knocked out|banged out|squeezed out|hit|put up|moved|called it|i think|there|here|done with|with it|me|was it|full|clean|good ones|solid|total|straight|reps of it|sorry|hey|yeah|yep|yes|also|even|still|finished|in the end|on the bar|bar"),
             (.plus, "went up|up by|went up by|increase by|increased by|added|adding|put on|up to another"),
@@ -83,10 +88,12 @@ enum SpokenSetWord: Sendable, Equatable {
             (.aMinute, "a minute|for a minute|a full minute"),
         ],
         "de": [
+            (.target, "hoch auf|runter auf|rauf auf|erhöht auf|erhöhe auf|gesteigert auf|reduziert auf|hochgegangen auf|raufgegangen auf|runtergegangen auf|gewechselt auf|zurück auf"),
+            (.onto, "auf|a"),
             (.single, "nur eine|nur einer|nur einen|eine einzige|ein einziger|einen einzigen|einzelne|einzelner"),
             (.kg, "kilo|kilos|kilogramm|kilogram"), (.unclearPound, "pfund"),
             (.reps, "wiederholung|wiederholungen|wdh|wdhs|wh|reps|rep|stück|stücke"), (.times, "mal|male"),
-            (.before, "für|zu"), (.with, "mit|bei|auf|a|je"),
+            (.before, "für|zu"), (.with, "mit|bei|je"),
             (.same, "das gleiche|das gleiche nochmal|nochmal das gleiche|das selbe|dasselbe|nochmal dasselbe|dasselbe nochmal|noch mal das gleiche|gleich|gleiche|genauso|nochmal|noch mal|noch einmal|nochmal so|wie eben|wie vorhin|wie davor|wie der letzte|noch so einer|wieder das gleiche|identisch|noch ein satz wie eben"),
             (.sameWeight, "gleiches gewicht|das gleiche gewicht|selbes gewicht|dasselbe gewicht|gewicht gleich|gewicht bleibt|mit dem gleichen gewicht|gleichem gewicht"),
             (.last, "der letzte|die letzte|das letzte|letzter satz|der letzte satz|beim letzten|im letzten satz|letzte|letzter|korrektur|ich meinte|ich meine|korrigiere|korrigiere auf|ändere auf"),
@@ -116,9 +123,13 @@ enum SpokenSetWord: Sendable, Equatable {
             (.aMinute, "minutenlang"),
         ],
         "es": [
+            (.less, "más ligero|más ligera|menos peso"),
+            (.more, "más pesado|más peso|más pesada"),
+            (.target, "subí a|he subido a|subido a|le he subido a|subiendo a|sube a|bajé a|he bajado a|bajado a|le he bajado a|bajando a|baja a|pasé a|he pasado a|vuelvo a"),
+            (.onto, "a"),
             (.single, "solo una|sólo una|una sola|solamente una"),
             (.kg, "kilo|kilos|kilogramo|kilogramos"), (.lb, "libra|libras"),
-            (.reps, "repetición|repeticiones|rep|reps|repes"), (.times, "veces|vez"), (.before, "por|para"), (.with, "con|a"),
+            (.reps, "repetición|repeticiones|rep|reps|repes"), (.times, "veces|vez"), (.before, "por|para"), (.with, "con"),
             (.same, "lo mismo|lo mismo otra vez|otra vez lo mismo|otra vez|igual|igual que antes|igual que la última|repite|repetir|otra igual|una más igual|de nuevo|lo mismo de antes"),
             (.sameWeight, "mismo peso|el mismo peso|con el mismo peso|igual peso"),
             (.last, "la última|la última serie|el último|la última vez|la anterior|corrección|corrige|corrige a|quise decir"),
@@ -146,9 +157,13 @@ enum SpokenSetWord: Sendable, Equatable {
             (.aMinute, "un minuto entero"),
         ],
         "fr": [
+            (.less, "plus léger"),
+            (.more, "plus lourd"),
+            (.target, "monté à|montée à|je suis monté à|je suis montée à|je monte à|descendu à|descendue à|je suis descendu à|je suis descendue à|redescendu à|je descends à|passé à|je suis passé à|je suis passée à|je passe à|augmenté à|baissé à|réduit à|jusqu à"),
+            (.onto, "à"),
             (.single, "une seule|juste une|seulement une"),
             (.kg, "kilo|kilos|kilogramme|kilogrammes"), (.unclearPound, "livre|livres"),
-            (.reps, "répétition|répétitions|rep|reps|répets"), (.times, "fois"), (.before, "pour|sur"), (.with, "à|avec"),
+            (.reps, "répétition|répétitions|rep|reps|répets"), (.times, "fois"), (.before, "pour|sur"), (.with, "avec"),
             (.same, "pareil|la même chose|la même|même chose|idem|encore pareil|encore la même chose|encore une fois|comme avant|comme la dernière|on refait|je refais|le même|identique|même série"),
             (.sameWeight, "même poids|le même poids|au même poids|avec le même poids|même charge"),
             (.last, "la dernière|la dernière série|le dernier|correction|corrige|je voulais dire|la précédente"),
@@ -163,7 +178,7 @@ enum SpokenSetWord: Sendable, Equatable {
             (.sets, "séries"), (.or, "ou"), (.about, "peut être|environ|à peu près"), (.name, "à un bras|à une main|à une jambe"),
             (.filler, "j ai fait|j ai|j|ai|fait|je|tenu|j ai tenu|soulevé|puis|et|maintenant|la|le|les|une série de|série de|série|s il te plaît|ok|d accord|poids|chaque|de|du|d|aujourd hui|note|noter|facile|dur|difficile|bien|au total|nouvelle série|prochaine|poussé"),
             (.stop, "combien|comment|quoi|quand|pourquoi|qui|où|est ce que|dois|devrais|puis je|ne|pas|jamais|annule|supprime|efface|heure|heures|pour cent|euros|personnes|demain|hier|semaine|mois|si|jusqu|kilomètres|calories|train|dans"),
-            (.filler, "alors|alors là|là|bon|ben|euh|voilà|sur celle là|celle là|celle ci|cette fois|cette fois ci|en fait|juste|seulement|mais|mais seulement|mais juste|c est|ça|ça fait|ça a fait|j en ai|j en ai fait|en|que|sorti|sorties|j ai sorti|passé|passées|c est passé|réussi|j ai réussi|fini|terminé|propres|complètes|un|une|un petit|petites|bonnes|un gros|au final|finalement|allez|oui|ouais|pardon|désolé|désolée|je dirais|comme|genre|ressenti|on dirait|tiré|tirées|sur|sur la barre|barre|poussées|enchaîné|enchaînées|aussi|environ là|celui là|encore là|il|m|j|n|s|l|ai|a|suis|monté à|tenus|tenue|tenues"),
+            (.filler, "alors|alors là|là|bon|ben|euh|voilà|sur celle là|celle là|celle ci|cette fois|cette fois ci|en fait|juste|seulement|mais|mais seulement|mais juste|c est|ça|ça fait|ça a fait|j en ai|j en ai fait|en|que|sorti|sorties|j ai sorti|passé|passées|c est passé|réussi|j ai réussi|fini|terminé|propres|complètes|un|une|un petit|petites|bonnes|un gros|au final|finalement|allez|oui|ouais|pardon|désolé|désolée|je dirais|comme|genre|ressenti|on dirait|tiré|tirées|sur|sur la barre|barre|poussées|enchaîné|enchaînées|aussi|environ là|celui là|encore là|il|m|j|n|s|l|ai|a|suis|tenus|tenue|tenues"),
             (.plus, "monté de|je monte de|je suis monté de|je suis montée de|augmenté de|ajouté|j ai ajouté|j ai rajouté|rajouté|mis en plus|j ai mis en plus|montée de"),
             (.less, "descendu de|je suis descendu de|je suis descendue de|baissé de|enlevé|j ai enlevé|retiré|j ai retiré|réduit de"),
             (.more, "de plus que tout à l heure|en rab"),
@@ -176,9 +191,13 @@ enum SpokenSetWord: Sendable, Equatable {
             (.aMinute, "une bonne minute"),
         ],
         "it": [
+            (.less, "più leggero|più leggera"),
+            (.more, "più pesante"),
+            (.target, "salito a|salita a|sono salito a|sono salita a|sceso a|scesa a|sono sceso a|sono scesa a|passato a|passata a|sono passato a|sono passata a|aumentato a|ho aumentato a|abbassato a|ho abbassato a|fino a|arrivato a|sono arrivato a|sono arrivata a"),
+            (.onto, "a"),
             (.single, "solo una|una sola|soltanto una|una soltanto"),
             (.kg, "chilo|chili|kilo|kili|chilogrammo|chilogrammi"), (.lb, "libbra|libbre"),
-            (.reps, "ripetizione|ripetizioni|rep|reps"), (.times, "volte|volta"), (.before, "per|da"), (.with, "con|a"),
+            (.reps, "ripetizione|ripetizioni|rep|reps"), (.times, "volte|volta"), (.before, "per|da"), (.with, "con"),
             (.same, "uguale|lo stesso|lo stesso di prima|come prima|di nuovo|ancora uguale|stessa cosa|la stessa cosa|ancora lo stesso|un altra uguale|ripeti|idem|come l ultima|uguale a prima"),
             (.sameWeight, "stesso peso|lo stesso peso|con lo stesso peso|peso uguale"),
             (.last, "l ultima|l ultima serie|ultima|ultima serie|l ultimo|quella di prima|correzione|correggi|volevo dire"),
@@ -205,9 +224,13 @@ enum SpokenSetWord: Sendable, Equatable {
             (.stop, "oggi peso|peso oggi|mi peso"),
         ],
         "pt": [
+            (.less, "mais leve"),
+            (.more, "mais pesado"),
+            (.target, "subi para|subi até|aumentei para|baixei para|desci para|reduzi para|passei para|voltei a|voltei aos"),
+            (.onto, "a"),
             (.single, "só uma|uma só|apenas uma|somente uma"),
             (.kg, "quilo|quilos|kilo|kilos|quilograma|quilogramas"), (.lb, "libra|libras"),
-            (.reps, "repetição|repetições|rep|reps"), (.times, "vezes|vez"), (.before, "por|para"), (.with, "com|a"),
+            (.reps, "repetição|repetições|rep|reps"), (.times, "vezes|vez"), (.before, "por|para"), (.with, "com"),
             (.same, "igual|o mesmo|o mesmo outra vez|outra vez o mesmo|outra vez|a mesma coisa|igual à última|como antes|de novo|outra igual|repete|mais uma igual|igual à anterior"),
             (.sameWeight, "mesmo peso|o mesmo peso|com o mesmo peso|peso igual"),
             (.last, "a última|a última série|última|última série|o último|a anterior|correção|corrige|queria dizer"),
@@ -234,6 +257,8 @@ enum SpokenSetWord: Sendable, Equatable {
             (.aMinute, "um minuto inteiro"),
         ],
         "pl": [
+            (.less, "lżej|lżejsze"),
+            (.target, "do|zszedłem do|zeszłam do|zszedłem na|zeszłam na|wszedłem na|weszłam na|zwiększyłem do|zwiększyłam do|zmniejszyłem do|zmniejszyłam do|doszedłem do|doszłam do|przeszedłem na|przeszłam na|podniosłem do|podniosłam do|dołożyłem do|dołożyłam do"),
             (.single, "tylko jedno|tylko raz|jeden raz|jedno powtórzenie|tylko jeden raz"),
             (.reps, "powtórka|powtórki|powtórek|powtórkami"),
             (.added, "dociążenia|dociążenie|z dociążeniem|dociążeniem|doczepione"),
@@ -252,7 +277,7 @@ enum SpokenSetWord: Sendable, Equatable {
             (.left, "lewa|lewą|na lewą|lewa strona|lewej"), (.right, "prawa|prawą|na prawą|prawa strona|prawej"),
             (.sets, "serie|serii|serie po"), (.or, "albo|lub|czy"), (.about, "może|około|jakieś"), (.name, "jednorącz|jednonóż|jedną ręką|na jednej nodze"),
             (.filler, "zrobiłem|zrobiłam|zrobione|trzymałem|trzymałam|podniosłem|podniosłam|wycisnąłem|wycisnęłam|i|a|teraz|potem|seria|seria po|proszę|ok|dobra|ciężar|każda|dziś|dzisiaj|zapisz|lekko|ciężko|dobrze|razem|nowa seria|następna|ze mnie|udało się"),
-            (.stop, "ile|jak|co|kiedy|dlaczego|kto|gdzie|powinienem|powinnam|mogę|nigdy|anuluj|usuń|skasuj|godzina|godziny|godzin|procent|złotych|osób|jutro|wczoraj|tydzień|tygodniu|miesiąc|jeśli|do|kilometrów|kalorii|pociąg|za|o"),
+            (.stop, "ile|jak|co|kiedy|dlaczego|kto|gdzie|powinienem|powinnam|mogę|nigdy|anuluj|usuń|skasuj|godzina|godziny|godzin|procent|złotych|osób|jutro|wczoraj|tydzień|tygodniu|miesiąc|jeśli|kilometrów|kalorii|pociąg|za|o"),
             (.filler, "dobra|weszło|weszły|poszło|poszły|no|to|no to|tym razem|tylko|ale|ale tylko|miałem|miałam|zrobiłem tylko|udało mi się|wyszło|wyszły|właśnie|właściwie|jednak|ok to|tak|sorry|przepraszam|chyba|jakby|czułem|czułam|czuć|wytrzymałem|wytrzymałam|wytrzymane|utrzymałem|utrzymałam|czyste|czystych|pełne|pełnych|dobre|dobrych|skończone|zrobione już|na koniec|się|był|to był|to była|jak|w|we|ta|ten|tej|tę|tą|sztanga|na sztandze|założyłem|założyłam|dźwignąłem|dźwignęłam|i zrobiłem|i zrobiłam|pociągnąłem|pociągnęłam|też"),
             (.plus, "dołożyłem|dołożyłam|dodałem|dodałam|dorzuciłem|dorzuciłam|zwiększyłem o|zwiększyłam o|podniosłem o|podniosłam o|w górę o|o"),
             (.less, "zdjąłem|zdjęłam|odjąłem|odjęłam|zmniejszyłem o|zmniejszyłam o|zszedłem o|zeszłam o|lżej o|w dół o"),
@@ -266,6 +291,7 @@ enum SpokenSetWord: Sendable, Equatable {
             (.aMinute, "przez minutę|całą minutę"),
         ],
         "ru": [
+            (.target, "до|поднял до|подняла до|поднялся до|поднялась до|увеличил до|увеличила до|снизил до|снизила до|уменьшил до|уменьшила до|опустил до|опустила до|спустился до|спустилась до|сбросил до|сбросила до|перешёл на|перешла на|дошёл до|дошла до"),
             (.single, "только один|один раз|всего один|только один раз"),
             (.kg, "кг|кило|килограмм|килограмма|килограммов|килограммах|кила"), (.lb, "фунт|фунта|фунтов"),
             (.reps, "повторение|повторения|повторений|повтор|повтора|повторов|повт"), (.times, "раз|раза"), (.before, "на"), (.with, "с|со|по|при"),
@@ -282,7 +308,7 @@ enum SpokenSetWord: Sendable, Equatable {
             (.left, "левая|левой|на левую|слева|левую"), (.right, "правая|правой|на правую|справа|правую"),
             (.sets, "подхода|подходов|сета|сетов|подходы"), (.or, "или"), (.about, "может быть|примерно|около"), (.name, "одной рукой|на одной ноге|одной ногой"),
             (.filler, "сделал|сделала|я сделал|я сделала|держал|держала|я|поднял|подняла|пожал|пожала|и|а|потом|теперь|сейчас|подход|сет|пожалуйста|ок|хорошо|вес|каждый|сегодня|запиши|легко|тяжело|всего|новый подход|следующий|получилось|это"),
-            (.stop, "сколько|как|что|когда|почему|кто|где|нужно|могу|не|никогда|отмени|удали|сотри|час|часа|часов|процентов|рублей|человек|завтра|вчера|неделе|неделю|неделя|месяц|если|до|километров|калорий|поезд|через|в"),
+            (.stop, "сколько|как|что|когда|почему|кто|где|нужно|могу|не|никогда|отмени|удали|сотри|час|часа|часов|процентов|рублей|человек|завтра|вчера|неделе|неделю|неделя|месяц|если|километров|калорий|поезд|через|в"),
             (.filler, "так|ну|вот|ой|ох|только|но|но только|в этот раз|на этот раз|всего лишь|вышло|вышла|вышли|получилась|получились|смог|смогла|осилил|осилила|выжал|выжала|потянул|потянула|закончил|закончила|готово|чисто|чистых|полных|да|извини|извините|вообще то|на самом деле|наверное|кажется|как|будто|ощущалось|ощущение|простоял|простояла|продержался|продержалась|выстоял|выстояла|стоял|стояла|итого|в итоге|взял|взяла|поставил|поставила|сделано|раз пошло|тоже|у|меня|мне|мой|на штанге|штанга|эта|этот|эту|весом|с весом"),
             (.plus, "накинул|накинула|добавил|добавила|прибавил|прибавила|докинул|докинула|увеличил на|увеличила на|поднял на|подняла на"),
             (.less, "скинул|скинула|снял|сняла|убрал|убрала|сбросил|сбросила|уменьшил на|уменьшила на|опустил на"),
@@ -298,6 +324,7 @@ enum SpokenSetWord: Sendable, Equatable {
             (.aMinute, "целую минуту"),
         ],
         "zh": [
+            (.target, "到|加到|加重到|增加到|升到|提高到|减到|減到|降到|减少到|減少到|减轻到|減輕到|换到|換到|换成|換成|改成|改到"),
             (.filler, "只|推起来|推起來|而已|只有|就|只做了|舉起來|举起来"),
             (.bodyweight, "自體重量|自体重量|徒手重量"),
             (.kg, "公斤|千克|公斤重"), (.lb, "磅|英镑|英磅"), (.unclearPound, "斤"),
@@ -316,7 +343,7 @@ enum SpokenSetWord: Sendable, Equatable {
             (.sets, "组|組"), (.or, "或|或者|还是|還是"), (.about, "大概|大约|大約|左右|差不多|可能"), (.name, "单臂|單臂|单腿|單腿|单手|單手"),
             (.filler, "我|了|我做了|的|一组|一組|这组|這組|这一组|這一組|坚持了|堅持了|坚持|堅持|撑了|撐了|撑|撐|举了|舉了|推了|拉了|蹲了|请记录|請記錄|记录|記錄|记一下|記一下|好|好的|然后|然後|现在|現在|今天|重量|总共|總共|每边|每邊|完成|完成了|很重|很轻|很輕|下一组|下一組"),
             (.stop, "多少|怎么|怎麼|什么|什麼|什么时候|什麼時候|为什么|為什麼|谁|誰|哪里|哪裡|吗|嗎|不要|别|別|不|没|沒|取消|删除|刪除|点|點|小时|小時|分钟后|分鐘後|后|後|百分之|人|明天|昨天|上周|上週|星期|月|如果|公里|卡路里|火车|火車"),
-            (.filler, "刚才|剛才|刚刚|剛剛|刚|剛|欸|诶|嗯|呃|啊|喔|哦|啦|吧|呢|耶|这次|這次|只|只有|只做了|就|但|但是|不过|不過|其实|其實|推|拉|蹲|举|舉|抬|撐住|撑住|一下|力气|力氣|的力气|的力氣|感觉|感覺|觉得|覺得|算是|标准|標準|完整|搞定|结束|結束|最后|最後|在|有|了一组|了一組|那组|那組|杆|桿|能|挂|掛|腰上|也|都|再推|成功|到|又"),
+            (.filler, "刚才|剛才|刚刚|剛剛|刚|剛|欸|诶|嗯|呃|啊|喔|哦|啦|吧|呢|耶|这次|這次|只|只有|只做了|就|但|但是|不过|不過|其实|其實|推|拉|蹲|举|舉|抬|撐住|撑住|一下|力气|力氣|的力气|的力氣|感觉|感覺|觉得|覺得|算是|标准|標準|完整|搞定|结束|結束|最后|最後|在|有|了一组|了一組|那组|那組|杆|桿|能|挂|掛|腰上|也|都|再推|成功|又"),
             (.more, "又做了|再做了|又来|又來|又|再来了|再來了|再推|再拉|多做"),
             (.plus, "比刚刚多|比剛剛多|比刚才多|比剛才多|比上一组多|比上一組多|多加|加了|加到多|再加|又加|又加了|加重了|多"),
             (.less, "减了|減了|少了|降了|降"),

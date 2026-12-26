@@ -58,6 +58,41 @@ final class SpokenSetTests: XCTestCase {
     /// A second set, written after the reader had learned from the first.
     func testTheSecondBlindPhrases() throws { try check("spoken-sets-blind-2", atLeast: 115) }
 
+    /// The findings of a review, each with the answer a careful listener would give.
+    func testTheReviewedPhrases() throws { try ask("spoken-sets-review", atLeast: 80, best: 81) }
+
+    /// What matters most: a set that is wrong and carries no doubt is saved with one tap. None, over every phrase there is.
+    func testNoWrongSetIsClear() throws {
+        for file in ["spoken-sets", "spoken-sets-blind", "spoken-sets-blind-2", "spoken-sets-review", "spoken-sets-hard"] {
+            let count = try Self.count(file)
+            XCTAssertEqual(count.wrongAndClear, [], file)
+        }
+    }
+
+    /// Difficult phrases by an author who had not seen the reader.
+    func testTheDifficultPhrases() throws { try ask("spoken-sets-hard", atLeast: 30, best: 10) }
+
+    /// Right, asked (refused, or offered with a doubt or a gap), and wrong without any doubt.
+    static func count(_ file: String) throws -> (right: Int, asked: [String], wrongAndClear: [String]) {
+        var right = 0, asked: [String] = [], wrong: [String] = []
+        for phrase in try phrases(file) {
+            let answer = SpokenSet.read(phrase.text, context: context(phrase.context, language: phrase.language)), got = shown(answer)
+            let line = "\(phrase.language) \(phrase.context) \"\(phrase.text)\": \(phrase.expected), got \(got)"
+            let doubted = answer.proposal.map { $0.certainty != .clear || !$0.missing.isEmpty || !$0.notRecorded.isEmpty } ?? true
+            if got == phrase.expected || (phrase.expected == "ask" && doubted) { right += 1 } else if doubted { asked.append(line) } else { wrong.append(line) }
+        }
+        return (right, asked, wrong)
+    }
+
+    private func ask(_ file: String, atLeast: Int, best: Int) throws {
+        let count = try Self.count(file)
+        print("ASKED \(file): right \(count.right), asked \(count.asked.count), wrong and clear \(count.wrongAndClear.count)")
+        for line in count.asked { print("ASKED \(line)") }
+        XCTAssertEqual(count.wrongAndClear, [])
+        XCTAssertGreaterThanOrEqual(count.right, best)
+        XCTAssertGreaterThanOrEqual(count.right + count.asked.count + count.wrongAndClear.count, atLeast)
+    }
+
     private func check(_ file: String, atLeast: Int) throws {
         let phrases = try Self.phrases(file)
         var right: [String: Int] = [:], all: [String: Int] = [:], wrong: [String] = []
