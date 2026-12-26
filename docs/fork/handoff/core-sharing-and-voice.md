@@ -36,3 +36,33 @@ asked for and is missing. `allHidden` means that the whole way lies near a hidde
 hidden like any other start until the wearer shows the ends. The pictures of the year in sport and of all ways keep their own operations and use the same places.
 
 **Decisions the owner may want to change.** 200 m, 150 m, five days, a third, 180 days; the pulse off; the drawn length as the default.
+
+## 2. A picture beside a notification
+
+Swift: `NotificationPicture`, `NotificationPictureText` (StrandCore). Android: `CoreNotificationPicture`.
+
+| Operation | Arguments | Answer |
+|---|---|---|
+| `picture.night` | `voice` (the raw value of the voice that is about to post), `privacyLock`, `weekNotifies` | `night` with `day`, `pieces`, `asleepMinutes`, `usualMinutes`; `rows`; `text` for a screen reader. Or `nothing` with the reason |
+| `picture.week` | `privacyLock`, `dismissedWorkouts` | `week` with `weekStart`, `days`, `sessions`, `trainingMinutes`, `asleepMinutes`; `text`. Or `nothing` |
+| `picture.shown` | | remembers that this morning had its picture |
+
+**The picture never makes a notification.** Whether and when something is sent stays with the voices. The phone asks for a picture right before it
+posts, posts with it or without it, and calls `picture.shown` only after it posted one.
+
+**The night:** `pieces` are stretches with `phase` and `from` and `to` as shares of the time in bed, 0 to 1; `rows` says in which row each phase lies. A place
+without a stretch was not recorded: leave it empty. Only the voices that speak about the night in the morning get it (`morning-report` and `morning-letter`).
+
+**The week:** seven days with a bar for sleep and one for training (`asleepShare`, `trainingShare`, 0 to 1) and the kinds of sport. A day without sleep
+data has no bar, which is not a bar of zero. A day without training is a rest day: draw it as one.
+
+**One a morning at most.** On the first day of the week the week goes first when its review is due and goes out as a notification.
+
+**Nothing to send** (`nothing`): `privacyLock`, `otherVoice`, `alreadyShown`, `weekToday`, `noNight`, `tooShort` (under two hours asleep), `noPhases`, `noReview`. The words
+of the notification go out without a picture then.
+
+**On the lock screen** others see it too. It holds sleep phases, minutes and kinds of sport: no pulse, no clock time, no Charge, no place, no weight, nothing
+about the cycle, the sober counter, medication or an illness. With the app's privacy lock on there is no picture, and `text` is a neutral sentence. A phone that
+does not pass `privacyLock` gets that answer too.
+
+**Decisions.** The sleep phases count as not sensitive once the privacy lock is off. The week shows minutes and no effort values.

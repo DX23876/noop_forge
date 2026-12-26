@@ -22,3 +22,12 @@ German text shown, so nothing is to add. No text uses a dash as punctuation. The
 | `share.field.pace` | Pace | Tempo | in catalogue |
 | `share.field.climb` | Climb | Anstieg | in catalogue |
 | `share.field.pulse` | Average pulse | Durchschnittspuls |  |
+
+## Notification with a picture
+
+| Id | English (key) | German | Note |
+|---|---|---|---|
+| `picture.locked.night` | Your night is ready in the app | Deine Nacht ist in der App bereit |  |
+| `picture.locked.week` | Your week is ready in the app | Deine Woche ist in der App bereit |  |
+| `picture.night` | Your night in phases: %lld h %lld min of sleep | Deine Nacht in Phasen: %lld h %lld min Schlaf |  |
+| `picture.week` | Your week, day by day: sleep, and %lld min of training | Deine Woche, Tag für Tag: Schlaf und %lld min Training |  |

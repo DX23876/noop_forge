@@ -57,4 +57,16 @@ final class CoreSharingTests: XCTestCase {
         XCTAssertEqual(quiet["ask"] as? Bool, true, "the other end is a place of its own")
         XCTAssertNotEqual(quiet["lat"] as? Double, ask["lat"] as? Double)
     }
+
+    func testAPictureWithNothingInIt() async throws {
+        func call(_ op: String, _ args: [String: Any] = [:]) async throws -> [String: Any] { try object(await CoreNotificationPicture.run(op, base.merging(args) { $1 }, store: store, reader: reader)) }
+        let locked = try await call("picture.night", ["voice": "morning-report"])
+        XCTAssertEqual(locked["nothing"] as? String, "privacyLock"); XCTAssertNotNil(locked["text"], "a phone that does not say so gets the careful answer")
+        let none = try await call("picture.night", ["voice": "morning-report", "privacyLock": false])
+        XCTAssertNotNil(none["nothing"]); XCTAssertNil(none["night"])
+        let week = try await call("picture.week", ["privacyLock": false])
+        XCTAssertNotNil(week["nothing"])
+        let bad = try await call("picture.night", ["voice": "nobody"])
+        XCTAssertEqual(bad["error"] as? String, "args")
+    }
 }

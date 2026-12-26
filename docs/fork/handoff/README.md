@@ -33,6 +33,7 @@ operation. The linked handoff has the arguments, the states to draw and the deci
 | Own routes for the session of today | `routes.refresh` first, `routes.suggest` | `RouteSuggestions` | [care, own routes](core-training-care.md) |
 | Year in sport | `routes.refresh` first, `year.read`, a map only from `ways.map` | `YearInSport` | [year](core-year-routes.md) |
 | Share a workout as a picture | `share.workout.place` first, then `share.workout.picture` | `ShareBook` | [sharing, 1](core-sharing-and-voice.md) |
+| Picture beside the morning or the weekly notification | `picture.night`, `picture.week`, then `picture.shown` | `NotificationPicture` | [sharing, 2](core-sharing-and-voice.md) |
 | Say a set | `input.set` | `SpokenSet` | [input, 1](core-input.md) |
 | One line for anything | `input.line` | `QuickLine`, `QuickLineFood` | [input, 2](core-input.md) |
 | Lab reports | `input.lab` | `LabReport` | [input, 3](core-input.md) |
