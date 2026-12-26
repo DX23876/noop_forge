@@ -7,7 +7,7 @@ import WhoopStore
 /// difference in words and a bar from the left on one scale both groups share (review 2026-12-23). Two habits stay two
 /// rows even where their names are close; only the journal itself merges entries. Opens What works.
 struct ForgeWhatWorksWidget: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh, .data(.daily), .data(.series), .data(.journal)) private var repo: Repository
     @StateObject private var model = InsightsHubViewModel()
 
     /// Rows per group: the card names the strongest, the page it opens lists them all.

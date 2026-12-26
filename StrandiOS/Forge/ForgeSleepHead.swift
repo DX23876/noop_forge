@@ -66,7 +66,7 @@ struct ForgeSleepHead: View {
     /// "Asleep last night" or "Asleep, Thu to Fri": the night the figures belong to.
     let overline: String
     let rest: Double?
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh) private var repo: Repository
     let gap: SleepNeedGap?
     @Environment(\.dynamicTypeSize) private var typeSize
     let typicalAsleepMin: Double?

@@ -10,7 +10,7 @@ import WhoopStore
 /// `sleep.tomorrowCharge`): only from 18:00 until the day rolls at 04:00, only on recent scored nights, and always as
 /// an estimate with its range, never a single figure that reads like a measured score.
 struct ForgeTomorrowChargeCard: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh) private var repo: Repository
 
     var body: some View {
         // Re-read each minute, so the card appears at the evening's start and leaves when the day rolls while the

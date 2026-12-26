@@ -24,7 +24,7 @@ struct ForgeTrainingView: View {
     var onAsk: (String) -> Void = { _ in }
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachFeatureEnabled = false
 
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh, .guidance, .titles, .data(.strength), .data(.workouts), .data(.soreness), .data(.profile), .data(.daily)) private var repo: Repository
     @EnvironmentObject private var session: ActiveSessionController
     @StateObject private var hub = TrainingHubModel()
     @Environment(\.scrollToTopSignal) private var scrollToTopSignal

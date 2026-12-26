@@ -94,6 +94,8 @@ struct LiquidTodayView: View {
     @Environment(\.sleepPresentationStore) private var sceneSleepStore
     private var sleepStore: SleepPresentationStore { sceneSleepStore ?? repo.sleepPresentation }
     @EnvironmentObject var repo: Repository
+    /// The fast counters this view reads through `repo`, which no longer redraw it by themselves.
+    @WatchedRepository(.energy, .sleepPages) private var counters: Repository
     @EnvironmentObject var router: NavRouter
     @EnvironmentObject var profile: ProfileStore
     // For the pull-to-sync gesture (#334): a pull kicks a manual strap history offload via ble.syncNow().

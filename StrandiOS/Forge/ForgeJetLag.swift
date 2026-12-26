@@ -100,7 +100,7 @@ enum JetLagText {
 /// Today's card while a plan day falls on today and the conversation ledger lets it speak: the shift, today's step,
 /// the way to the plan and "Not for this trip".
 struct ForgeJetLagCard: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh) private var repo: Repository
     @State private var card: JetLag.Card?
     @State private var declined = false
 

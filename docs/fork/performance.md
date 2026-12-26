@@ -169,6 +169,25 @@ Not changed, to be measured with the intervals above first:
   queued on the single store connection behind the repository's refresh. One batched read for all placed tiles
   would shorten the time the placeholders stand.
 
+## What redraws a page (2026-12-26, from the code, not yet measured)
+
+A SwiftUI view that holds `Repository` or `LiveState` as `@EnvironmentObject` runs its body on every published change
+of it, read or not. The values that moved most often were the store's change counters (every 300 ms while a sync
+writes), the end of each analysis pass and the live strap state (several times a second while the pulse streams).
+
+- The counters live in `RepositoryRevisions`, written by the repository alone. `repo.reloadKey(...)`, `derivedReload`,
+  `analysisRevision` and `energyPresentationRevision` still answer on the repository, but observing the repository no
+  longer brings a redraw with every count.
+- `@WatchedRepository(.data(.workouts), .titles)` and `@WatchedStrap(.battery)` give a view the same objects and redraw
+  it only when what it names changed, once per turn of the main queue. A new view on Today, Sleep, Training or Health
+  uses these. `@EnvironmentObject` stays right for a leaf that shows the pulse itself.
+- `Tools/test_repository_watch.py` reads every view and fails when one reads a value without naming its signal, so a
+  forgotten signal is a red check, not a stale page.
+- Endless animations of the Forge pages run through `ForgeLoopClock` (iPhone): still while off screen, on a hidden tab,
+  in the background, under reduced motion and while the page scrolls, and on from the same pose afterwards. On Android
+  the orb and the coach button read their clock only while drawing.
+- `CachedDateText` (StrandCore) keeps date formatters; build none inside a view's body or a list row.
+
 ## The language model
 
 The finding "the language model sits in every install" is out of date. Since 2026-12-12 the coach memory's

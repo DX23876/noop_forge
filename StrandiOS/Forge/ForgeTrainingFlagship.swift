@@ -21,7 +21,7 @@ struct ForgeTrainingFlagship: View {
     /// The same start from a sheet that closes itself first (the Studio plan page's session sheet).
     var onStartRoutineFromSheet: ((TrainingRoutine) -> Void)? = nil
     var onAsk: ((String) -> Void)? = nil
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh, .data(.strength), .data(.workouts)) private var repo: Repository
     @EnvironmentObject private var profileStore: ProfileStore
     /// The walking and running plans as the last read in this run found them (`ForgeLastValues`), so the section
     /// built again draws its cards at once; read again behind them.
@@ -48,7 +48,7 @@ struct ForgeTrainingFlagship: View {
     @State private var findingFirst = false
     @State private var firstPicked: StudioPlan?
     @State private var firstGuided: StudioSession?
-    @EnvironmentObject private var appModel: AppModel
+    @UnobservedAppModel private var appModel: AppModel
     #if DEBUG
     @State private var demoPage: StudioDemoPage?
     #endif
@@ -413,7 +413,7 @@ struct ForgePlanTodayCard: View {
     let state: TrainingLadderState
     var onSettings: () -> Void = {}
     var onChanged: () -> Void
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository() private var repo: Repository
 
     private var today: String { Repository.localDayKey(Date()) }
     private var entry: PlannedDay? { state.week.first { $0.day == today } }
@@ -653,7 +653,7 @@ struct ForgeLadderPlanPage: View {
 
 /// The one offer of Detailed (§9.3) as a quiet line at the end, never a card that pushes in front of the plan.
 struct ForgeModeOfferLine: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository() private var repo: Repository
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -906,7 +906,7 @@ struct ForgeFitnessProfileCard: View {
     let history: ResolvedStrengthHistory
     /// False while the strength history is still being read: the card keeps what it shows until it is there.
     var historyReady = true
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh) private var repo: Repository
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// The profile as the last read in this run found it (`ForgeLastValues`), kept while the next read runs.
     @State private var profile: FitnessProfile.Profile? = ForgeLastValues.value(ForgeLastValues.dayKey("training.fitnessProfile"))
@@ -1030,7 +1030,7 @@ struct ForgeWhatWorksCard: View {
     let history: ResolvedStrengthHistory
     /// False while the strength history is still being read: the card keeps what it shows until it is there.
     var historyReady = true
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh) private var repo: Repository
     /// The findings as the last read in this run found them (`ForgeLastValues`), kept while the next read runs.
     @State private var findings: [WhatWorks.Finding] = ForgeLastValues.value(ForgeLastValues.dayKey("training.whatWorks")) ?? []
     @State private var explaining = false

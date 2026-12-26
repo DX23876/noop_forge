@@ -13,6 +13,8 @@ import StrandCore
 
 struct TrendsView: View {
     @EnvironmentObject var repo: Repository
+    /// The fast counters this view reads through `repo`, which no longer redraw it by themselves.
+    @WatchedRepository(.data(.daily), .data(.series), .data(.sleep), .data(.journal), .data(.body)) private var counters: Repository
     /// The empty state's "Open Data Sources" button routes through the shell (`NavRouter`), because
     /// neither shell exposes a selection this screen could set directly.
     @EnvironmentObject var router: NavRouter

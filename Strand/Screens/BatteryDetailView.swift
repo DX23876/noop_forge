@@ -130,7 +130,7 @@ extension StrapBatteryDisplayState {
 }
 
 struct DashboardBatteryButton: View {
-    @EnvironmentObject private var live: LiveState
+    @WatchedStrap(.battery, .link) private var live: LiveState
     var size: CGFloat = 36
     /// No ground of its own: the caller puts the ring on the ground its neighbours use (the new design's glass).
     var plainGround = false

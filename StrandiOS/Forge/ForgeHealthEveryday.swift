@@ -7,7 +7,7 @@ import StrandCore
 /// Navigation prototype (feature/nav-prototype): the daily body and mind measures straight on the Health tab, two
 /// to a row, instead of two taps deep behind the "Areas" tiles. Each tile opens the page its measure already has.
 struct ForgeHealthEverydayTiles: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh) private var repo: Repository
     @State private var weight: [(day: String, value: Double)] = []
     @State private var stress: [(day: String, value: Double)] = []
     @State private var mood: [(day: String, value: Double)] = []

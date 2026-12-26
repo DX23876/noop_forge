@@ -17,7 +17,7 @@ struct ForgeHealthView: View {
     var onAsk: (String) -> Void = { _ in }
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachFeatureEnabled = false
 
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh, .data(.series), .data(.daily), .data(.body), .data(.profile)) private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @Environment(\.scrollToTopSignal) private var scrollToTopSignal
     /// Not read here: they redraw the tab when the wearer changes units, which re-keys the vitals snapshot.

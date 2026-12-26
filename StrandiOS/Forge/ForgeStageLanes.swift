@@ -22,7 +22,7 @@ import WhoopStore
 /// device (`ForgeNightChart`).
 struct ForgeStageLanes: View {
     let night: Night
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository() private var repo: Repository
     @State private var nightHR: [HRBucket] = []
     /// The night's pulse has been read once, so the card may say that there is none.
     @State private var pulseRead = false
@@ -336,7 +336,7 @@ enum ForgeNightChart: String, CaseIterable {
 /// calls (`ForgeSleepStageGraph.kt`). Calm chrome: sentence-case stage names, no tracked capitals.
 struct ForgeStageGraph: View {
     let night: Night
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh) private var repo: Repository
     /// The tapped stage, local to this card; cleared when the night changes.
     @State private var selected: SleepStage?
     /// One-minute sleeping-pulse buckets for this night, as the Mac's graph reads them.

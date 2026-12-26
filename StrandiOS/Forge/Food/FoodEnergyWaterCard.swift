@@ -11,7 +11,7 @@ import WhoopStore
 /// not fit, so its title and figure were cut and both tiles grew to nearly a screen's height. Two rows say the same
 /// two facts and lead to the same pages (Energy, Drinking).
 struct FoodEnergyWaterCard: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.derived, .hydration, .data(.series)) private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @State private var energy: DailyEnergySummary? = FoodEnergyWaterCard.keptEnergy
     @State private var totalML: Double? = ForgeLastValues.value(ForgeLastValues.dayKey("hydration.total"))

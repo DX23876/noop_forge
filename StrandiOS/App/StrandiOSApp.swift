@@ -492,7 +492,7 @@ struct StrandiOSApp: App {
                 // change, a workout edit) bumps only `energyPresentationRevision` and never `refreshSeq`:
                 // the widget kept the old calories until the next sync. Same foreground gate as above;
                 // debounced because one re-price can bump the revision more than once.
-                .onReceive(model.repo.$energyPresentationRevision.dropFirst()
+                .onReceive(model.repo.revisions.$energy.dropFirst()
                     .debounce(for: .seconds(1), scheduler: RunLoop.main)) { _ in
                     guard scenePhase == .active else { return }
                     Task { await WidgetSnapshot.publish(from: model) }

@@ -156,7 +156,7 @@ struct ForgeRestDetailView: View {
     var carriedCaption: String? = nil
     var onAsk: (String) -> Void = { _ in }
 
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.sleepPages) private var repo: Repository
     @Environment(\.sleepPresentationStore) private var sceneSleepStore
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachFeatureEnabled = false
     private var sleepStore: SleepPresentationStore { sceneSleepStore ?? repo.sleepPresentation }

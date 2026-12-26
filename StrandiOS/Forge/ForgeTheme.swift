@@ -699,7 +699,7 @@ extension View {
 /// The strap's ring in a page header, on the same glass as its neighbours, and only while it needs attention or charges (owner
 /// 2026-11-28 and 2026-12-03: `StrapBatteryDisplayState.needsAttention`). Otherwise it takes no room at all.
 struct ForgeHeaderBattery: View {
-    @EnvironmentObject private var live: LiveState
+    @WatchedStrap(.battery, .link) private var live: LiveState
 
     var body: some View {
         if DashboardBatteryButton.state(live).needsAttention(hoursRemaining: live.batteryEstimate?.hoursRemaining) {

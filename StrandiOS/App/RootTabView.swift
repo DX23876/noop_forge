@@ -1752,7 +1752,7 @@ private struct QuickActionSheet: View {
     @AppStorage(LiveSessionPrefs.betaKey) private var liveSessionsBeta = true
     @AppStorage(AppleInspiredColorsPrefs.enabledKey)
     private var appleInspiredColors = AppleInspiredColorsPrefs.defaultEnabled
-    @EnvironmentObject private var live: LiveState
+    @WatchedStrap(.battery, .link, .sync) private var live: LiveState
 
     /// One line for the device row, or nil when the active device has no charge of its own to report
     /// (the same rule that hid the old header control, #2208).

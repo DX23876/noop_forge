@@ -1755,8 +1755,8 @@ private fun GalleryHeading(text: String) {
 @Composable
 private fun LiveHeartTile(viewModel: AppViewModel, showsCurve: Boolean, dense: Boolean, modifier: Modifier, onOpen: () -> Unit) {
     val context = LocalContext.current
-    val live by viewModel.live.collectAsState()
-    val bpm = live.heartRate?.takeIf { live.connected && it > 0 }
+    val connected = rememberLive(viewModel) { it.connected }
+    val bpm = rememberLive(viewModel) { live -> live.heartRate?.takeIf { live.connected && it > 0 } }
     val samples = remember { androidx.compose.runtime.mutableStateListOf<Double>() }
     LaunchedEffect(bpm, showsCurve) {
         if (!showsCurve || bpm == null) { samples.clear(); return@LaunchedEffect }
@@ -1773,7 +1773,7 @@ private fun LiveHeartTile(viewModel: AppViewModel, showsCurve: Boolean, dense: B
     val curve = if (!showsCurve) null else (if (samples.size >= 2) samples.toList() else banked).takeIf { it.size >= 2 }
     val rose = ForgeTokens.StrandPalette.metricRose.resolve()
     ForgeTodayTile(Icons.Rounded.MonitorHeart, rose, stringResource(R.string.forge_live), bpm?.toString(), "bpm",
-                   if (bpm == null) stringResource(if (live.connected) R.string.forge_w_waiting_pulse else R.string.forge_w_strap_not_connected) else null,
+                   if (bpm == null) stringResource(if (connected) R.string.forge_w_waiting_pulse else R.string.forge_w_strap_not_connected) else null,
                    "", dense, modifier.clickable(onClick = onOpen), trend = curve)
 }
 

@@ -10,7 +10,7 @@ import StrandAnalytics
 /// a line coloured by zone. The figure is the one the Live page shows (`LiveHeartRateHub`); the half hour is the
 /// stored half-minute averages with the live beats laid on top.
 struct LumenBigHeartCard: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository() private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @UnobservedAppModel private var model: AppModel
 
@@ -25,7 +25,7 @@ private struct LumenBigHeartFace: View {
     let reading: LiveHeartRateReading?
     let resolvedAt: Date
     let zones: HRZoneSet
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh) private var repo: Repository
     @State private var stored: [(ts: Int, bpm: Double)] = []
     @State private var liveTail: [(ts: Int, bpm: Double)] = []
 
@@ -175,7 +175,7 @@ private struct LumenBigHeartFace: View {
 /// "Stress": the stress now with its step, how long it ran high today, and the day as hourly bars. All of it from
 /// today's stress curve, the one the Stress page draws (`StressDayCurve`), and the "now" the day card prints.
 struct LumenStressCard: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.derived) private var repo: Repository
     @State private var read: (now: Double?, high: Int, timeline: [DaytimeStress.HourPoint])?
 
     private var tone: Color { read?.now.map(LumenStress.color) ?? ForgeColor.accent }

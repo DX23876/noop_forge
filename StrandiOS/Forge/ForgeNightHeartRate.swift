@@ -9,7 +9,7 @@ import WhoopStore
 /// through `sleep.nightHeartRate`); a side whose data fall short is left out, and with neither the card is absent.
 /// The wording describes the night only: no label, no cause, no advice.
 struct ForgeNightHeartRateCard: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository() private var repo: Repository
     let onset: Int
     let wake: Int
     @State private var reading: NightHeartRate.Reading?

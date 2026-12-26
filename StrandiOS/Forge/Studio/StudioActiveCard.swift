@@ -21,8 +21,8 @@ struct StudioActiveCard: View {
     var onStartRoutineFromSheet: ((TrainingRoutine) -> Void)? = nil
     /// Today's morning advice, for the living plan's offer.
     var advice: MorningAdviceReading? = nil
-    @EnvironmentObject private var appModel: AppModel
-    @EnvironmentObject private var repo: Repository
+    @UnobservedAppModel private var appModel: AppModel
+    @WatchedRepository() private var repo: Repository
     @State private var selected = 0
     @State private var guided: StudioSession?
 
