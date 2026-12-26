@@ -95,6 +95,7 @@ struct CoachFigureText {
                 }
                 i = end; continue
             }
+            if language == "zh", let end = idiom(at: i) { tokens.append(Token(kind: .word, start: i, end: end)); i = end; continue }
             if let (end, tags, value) = phrase(trie, at: i) {
                 if let value {
                     let article = value == 1
@@ -144,6 +145,16 @@ struct CoachFigureText {
         return best
     }
 
+    /// 一下, 一些, 一起 count nothing, and 一点 is "a little" unless a time of day stands around it.
+    private func idiom(at i: Int) -> Int? {
+        guard scalars[i] == 0x4E00, i + 1 < scalars.count, let next = Unicode.Scalar(scalars[i + 1]) else { return nil }
+        if "下些直起定样般旦致切边并向律".unicodeScalars.contains(next) { return i + 2 }
+        guard next == "点" || next == "點" else { return nil }
+        if i + 2 < scalars.count, let after = Unicode.Scalar(scalars[i + 2]), "半钟整多十二三四五".unicodeScalars.contains(after) || Self.isDigit(scalars[i + 2]) { return nil }
+        if let last = tokens.last, last.end == i, last.hasAny([.am, .pm, .today, .lastNight, .tomorrow, .yesterday, .bed, .wake]) { return nil }
+        return i + 2
+    }
+
     /// 十点半, 三十五, 两, 一百二十, 百分之九; nil when it is one digit in front of nothing that counts.
     private func hanNumber(at start: Int) -> (Int, Double, Bool)? {
         let digits: [Unicode.Scalar: Double] = ["〇": 0, "零": 0, "一": 1, "二": 2, "两": 2, "兩": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9]
@@ -184,12 +195,13 @@ struct CoachFigureText {
             tokens.append(Token(kind: .date(year: whole, month: value(first + 1, first + 3), day: value(first + 4, first + 6)), start: start, end: first + 6))
             return first + 6
         }
-        // 12月24日
-        if at(first) == 0x6708, first - start <= 2 { // 月
-            let second = run(first + 1)
-            if second > first + 1, at(second) == 0x65E5 || at(second) == 0x865F || at(second) == 0x53F7 {
-                tokens.append(Token(kind: .date(year: nil, month: whole, day: value(first + 1, second)), start: start, end: second + 1))
-                return second + 1
+        // 12月24日, 12 月 24 日
+        func skip(_ i: Int) -> Int { at(i) == 32 ? i + 1 : i }
+        if language == "zh", at(skip(first)) == 0x6708, first - start <= 2 { // 月
+            let from = skip(skip(first) + 1), second = run(from), day = skip(second)
+            if second > from, second - from <= 2, at(day) == 0x65E5 || at(day) == 0x865F || at(day) == 0x53F7 {
+                tokens.append(Token(kind: .date(year: nil, month: whole, day: value(from, second)), start: start, end: day + 1))
+                return day + 1
             }
         }
         // 23:53
@@ -209,7 +221,7 @@ struct CoachFigureText {
                     let last = run(second + 1); year = value(second + 1, last); if year! < 100 { year! += 2000 }; end = last; dated = true
                 } else if sep == 46, commaDecimal, at(second) == 46, second - first == 3 || b <= 12 { end = second + 1; dated = true
                 } else if sep == 46, commaDecimal, second - first == 3, endsCell(second) { dated = true
-                } else if sep == 47 { dated = b != 10 && b != 21 && b != 100 && !(whole == 1 && b < 10) }
+                } else if sep == 47 { dated = b != 10 && (b != 21 || language == "zh") && b != 100 && !(whole == 1 && b < 10) }
                 let monthFirst = sep == 47 && (language == "en" || language == "zh")
                 let month = monthFirst ? whole : b, day = monthFirst ? b : whole
                 if dated, (1...12).contains(month), (1...31).contains(day) {

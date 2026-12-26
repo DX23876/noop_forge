@@ -172,7 +172,7 @@ enum CoachFigureWords {
     under = almost|nearly|just under|just shy of|under|not quite|barely|less than|below|up to|just short of
     over = over|more than|just over|a good|well over|above|a little over|slightly over|at least|a bit over
     propose = should|try|aim|let's|suggest*|recommend*|would|could|plan|planned|go for|keep|how about|stick|cap|limit|i'd|want to|consider|start with|shoot for|maybe|perhaps|if you|for tomorrow|option|options|next|schedule|do|take|add|make|get|be in|proposal|will|you'll|can|might|ideal|enough|hold|build|warm-up|warm up|cool-down|max|until|before|by|swap|leave|then|have|starting|start|repeat|would do you|try to
-    general = adults|most people|people|generally|recommended|recommendation*|guideline*|who|rule of thumb|in general|as a rule|research|studies|typical adult|healthy range|commonly
+    general = adults|most people|people|generally|recommended|recommendation*|guideline*|who|rule of thumb|in general|as a rule|research|studies|typical adult|healthy range|commonly|advised|advise|experts
     past = was|were|had|did|slept|ran|rode|swam|walked|came|hit|reached|woke|went|burned|ate|logged|averaged|dropped|rose|fell|got|took|covered|spent|managed|recorded|drank|lifted|moved|weighed|been|lasted|landed|stood|sat|finished|trained|made|gave|showed|stayed|climbed|completed|clocked|turned|held|brought|you've|ended|racked
     poss = your|you're|you are|you have|you've|you
     goal = goal|goals|target|aim
@@ -309,8 +309,8 @@ enum CoachFigureWords {
     approx = rund|etwa|ungefähr|circa|ca.|ca|um die|zirka|~|≈|gegen|ungefähre|grob
     under = knapp|fast|beinahe|nicht ganz|kaum|weniger als|unter|bis zu
     over = gut|über|mehr als|etwas über|etwas mehr als|mindestens|reichlich|gute|guten
-    propose = sollte*|solltest|versuch*|vorschlag*|vorschlagen|schlage|empfehl*|würde*|könnte*|plan|plane|geplant|nimm|halte|ziele|peil*|lass|am besten|vielleicht|wenn du|mach|geh|leg|starte|bleib*|reicht|reichen|genug|genügen|lieber|kannst|kann|wäre*|wären|darf*|soll|will|wirst|wird|optional|maximal|bis|vor|einlaufen|auslaufen|aufwärmen|danach|dann|einplanen|plan|tipp|probier*|gönn*|trink|iss|spätestens|höchstens|spricht|fang|wiederhol*|täte|tut dir gut|guttun
-    general = erwachsene*|die meisten|allgemein*|in der regel|faustregel|empfohlen*|richtwert*|leitlinie*|who|meist|studien|gesunde*|normalerweise brauchen|menschen
+    propose = sollte*|solltest|versuch*|vorschlag*|vorschlagen|schlage|empfehl*|würde*|könnte*|plan|plane|geplant|nimm|halte|ziele|peil*|lass|am besten|vielleicht|wenn du|mach|geh|leg|starte|bleib*|reicht|reichen|genug|genügen|lieber|kannst|kann|wäre*|wären|darf*|soll|will|wirst|wird|optional|maximal|bis|vor|einlaufen|auslaufen|aufwärmen|danach|dann|einplanen|plan|tipp|probier*|gönn*|trink|iss|spätestens|höchstens|spricht|fang|wiederhol*|täte|tut dir gut|guttun|abende mit
+    general = erwachsene*|die meisten|allgemein*|in der regel|faustregel|empfohlen*|richtwert*|leitlinie*|who|meist|studien|gesunde*|normalerweise brauchen|menschen|empfiehlt|empfehlen
     past = war*|hattest|hatte|hast|gab|lag*|kam*|bist|gelaufen|geschlafen|erreicht*|verbrannt|gegessen|gewesen|wurde*|ging*|schaffte*|geschafft|gemacht|getrunken|protokolliert|gelandet|hattet|dauerte|brachte|gebracht|warst|standen|stand|zeigte|gemessen|absolviert|erreichtest|sind es
     poss = dein|deine|deiner|deinem|deinen|deines|du|dir|dich
     goal = ziel|ziels|zielgewicht|zielwert|tagesziel|trinkziel|wunschgewicht
@@ -448,7 +448,7 @@ enum CoachFigureWords {
     under = casi|algo menos de|poco menos de|apenas|menos de|hasta
     over = más de|algo más de|poco más de|al menos|largos|largas|por encima de
     propose = deberías|intenta*|propongo|propuesta|sugiero|recomiendo|haría|podrías|plan|planea|prueba|apunta|vamos|quizá*|tal vez|si quieres|mejor|haz|procura|mantén*|objetivo de hoy|te vendría|puedes|podemos|suficiente|basta*|acuéstate|toma|añade|empieza|sería|serían|será|conviene|ideal|máximo|opción|luego|después|antes de|bebe|come|deja|sal|calentamiento|hasta|reserva|sin pasar|limita|repite|ve|date|empezar|repite*|repítela|repítelo|vendría|vendrían|trata de|intentar
-    general = adultos|la mayoría|en general|recomienda*|recomendado*|recomendación|regla general|oms|estudios|suelen|personas|la gente
+    general = adultos|la mayoría|en general|recomienda*|recomendado*|recomendación|regla general|oms|estudios|suelen|personas|la gente|aconseja*|se aconseja
     past = fue|fueron|estuvo|estuviste|tuviste|hiciste|dormiste|corriste|llegaste|llegó|registraste|quedaste|quedó|era|eran|estaba|estabas|marcó|completaste|marcaste|quemaste|has|ha|bebiste|comiste|nadaste|duró|cubriste|promediaste|subiste|sumaste|alcanzaste|alcanzó|hubo|tenías|recorriste|cayó|subió|bajó|llevas|empezó|acabaste|terminaste|diste|hizo|pesaste|remaste|caminaste|levantaste|moviste
     poss = tu|tus|te|tienes|estás|llevas|has|vas|contigo
     goal = objetivo|objetivos|meta
@@ -585,8 +585,8 @@ enum CoachFigureWords {
     approx = environ|à peu près|autour de|vers|près de|~|≈|une petite|quelque|grosso modo|approximativement
     under = presque|un peu moins de|à peine|moins de|près de|jusqu'à|pas tout à fait
     over = plus de|un peu plus de|au moins|un bon|une bonne|bien|un peu au-dessus de|passé
-    propose = devrais|essaie*|propose*|suggère|recommande|pourrais|prévois|plan|vise*|garde*|allons|peut-être|si tu|mieux vaut|fais|tiens|objectif du jour|ferais|peux|suffit|suffisent|suffisant*|couche-toi|prends|ajoute|commence|serait|sera|idéal*|maximum|option|puis|ensuite|avant|bois|mange|pars|échauffement|jusqu'à|limite|reste|évite|conseille|conseil|va|vas-y|opte|mets|refais|répète|te ferait du bien|essayer
-    general = adultes|la plupart|en général|recommandé*|recommandation*|règle générale|oms|études|gens|personnes
+    propose = devrais|essaie*|propose*|suggère|recommande|pourrais|prévois|plan|vise*|garde*|allons|peut-être|si tu|mieux vaut|fais|tiens|objectif du jour|ferais|peux|suffit|suffisent|suffisant*|couche-toi|prends|ajoute|commence|serait|sera|idéal*|maximum|option|puis|ensuite|avant|bois|mange|pars|échauffement|jusqu'à|limite|reste|évite|conseille|conseil|va|vas-y|opte|mets|refais|répète|te ferait du bien|essayer|programme|partirais
+    general = adultes|la plupart|en général|recommandé*|recommandation*|règle générale|oms|études|gens|personnes|conseille*|conseillé*
     past = était|étaient|étais|avais|avait|as|a|es|est|dormi|couru|atteint|fait|enregistré|été|allé|brûlé|noté|duré|monté|descendu|tombé|parcouru|nagé|passé|terminé|affiché|roulé|bu|mangé|pesais|accompli|marché|ramé|soulevé|fallu|bouclé|tenu
     poss = ta|ton|tes|tu|t'|toi
     goal = objectif|objectifs|but|cible
@@ -723,8 +723,8 @@ enum CoachFigureWords {
     approx = circa|intorno|quasi|più o meno|attorno|~|≈|all'incirca|pressappoco|verso|grosso modo|sui|sulle|sugli
     under = quasi|poco meno di|appena|meno di|fino a|scarse|scarsi|a malapena
     over = oltre|più di|poco più di|almeno|abbondanti|abbondante|un po' più di|buone|buoni
-    propose = dovresti|prova*|propongo|proposta|suggerisco|consiglio|potresti|piano|punta*|mantieni|tieni|terrei|farei|magari|se vuoi|meglio|fai|andiamo|puoi|possiamo|basta*|sufficient*|obiettivo di oggi|vai|prendi|aggiungi|inizia|sarebbe|sarà|ideal*|massimo|opzione|poi|entro|prima delle|prima di|bevi|mangia|riscaldamento|fino a|limita|resta|evita|lascia|cerca|concediti|saresti|andrei|metti|riposa|comincia*|parti|ripeti*|ti farebbe|farebbe|cerca di|provare
-    general = adulti|la maggior parte|in generale|raccomandat*|raccomandazion*|regola generale|oms|studi|persone
+    propose = dovresti|prova*|propongo|proposta|suggerisco|consiglio|potresti|piano|punta*|mantieni|tieni|terrei|farei|magari|se vuoi|meglio|fai|andiamo|puoi|possiamo|basta*|sufficient*|obiettivo di oggi|vai|prendi|aggiungi|inizia|sarebbe|sarà|ideal*|massimo|opzione|poi|entro|prima delle|prima di|bevi|mangia|riscaldamento|fino a|limita|resta|evita|lascia|cerca|concediti|saresti|andrei|metti|riposa|comincia*|parti|ripeti*|ti farebbe|farebbe|cerca di|provare|portare|arrivare a|può|andare bene
+    general = adulti|la maggior parte|in generale|raccomandat*|raccomandazion*|regola generale|oms|studi|persone|consigliano|si consiglia
     past = era|erano|eri|avevi|aveva|hai|ha|è stat*|è stato|sei|dormito|corso|raggiunto|fatto|registrato|è andata|bruciato|durat*|arrivato|arrivata|toccato|stato|stata|stati|state|segnava|segnato|bevuto|mangiato|nuotato|percorso|chiuso|camminato|messo|totalizzato|remato|sollevato|pedalato
     poss = tuo|tua|tuoi|tue|ti|hai|sei|tu
     goal = obiettivo|obiettivi|traguardo|target
@@ -861,8 +861,8 @@ enum CoachFigureWords {
     approx = cerca de|aproximadamente|à volta de|mais ou menos|por volta|uns|umas|perto de|~|≈|aprox.|em torno|sensivelmente|pelas
     under = quase|pouco menos de|menos de|até|mal|um pouco menos de
     over = mais de|pouco mais de|pelo menos|bem mais de|um pouco mais de|acima de
-    propose = deves|devias|deverias|tenta*|sugiro|sugestão|proponho|proposta|recomendo|poderias|podias|podes|plano|aponta|mantém|faria|talvez|se quiseres|melhor|faz|vamos|objetivo de hoje|chega*|basta*|suficiente*|vai|toma|acrescenta|começa|seria|será|ideal*|máximo|opção|depois|antes das|antes de|bebe|come|deita-te|aquecimento|até|limita|fica|evita|experimenta|procura|aconselho|convém|reserva|repete*|far-te-ia|fazia-te bem|tenta
-    general = adultos|a maioria|em geral|recomendado*|recomendação|recomendações|regra geral|oms|estudos|pessoas
+    propose = deves|devias|deverias|tenta*|sugiro|sugestão|proponho|proposta|recomendo|poderias|podias|podes|plano|aponta|mantém|faria|talvez|se quiseres|melhor|faz|vamos|objetivo de hoje|chega*|basta*|suficiente*|vai|toma|acrescenta|começa|seria|será|ideal*|máximo|opção|depois|antes das|antes de|bebe|come|deita-te|aquecimento|até|limita|fica|evita|experimenta|procura|aconselho|convém|reserva|repete*|far-te-ia|fazia-te bem|tenta|propuseres|apontava
+    general = adultos|a maioria|em geral|recomendado*|recomendação|recomendações|regra geral|oms|estudos|pessoas|aconselha-se|recomenda-se
     past = foi|foram|foste|estava|estavas|estavam|tinhas|tinha|fizeste|dormiste|correste|chegaste|chegou|registaste|ficaste|ficou|era|eram|marcou|queimaste|tiveste|teve|bebeste|comeste|nadaste|durou|estiveste|esteve|subiu|desceu|caiu|percorreste|completaste|andaste|somaste|atingiste|atingiu|começou|acabaste|terminaste|pesavas|caminhaste|remaste|levantaste|houve|passaste|gastaste|consumiste|deu
     poss = teu|tua|teus|tuas|te|tens|estás|vais|tu
     goal = objetivo|objetivos|meta
@@ -905,7 +905,7 @@ enum CoachFigureWords {
     fat = tłuszcz*
     fibre = błonnik*
     food = kalori*|zjadłe*|zjadła*|jesz|jadłe*|jadła*|posił*|śniadani*|obiad*|kolacj*|jedzeni*|zapisałe*|spożyci*|odżywiani*
-    burn = spaliłe*|spaliła*|spalon*|spalan*|wydatek*|wydatk*|spalasz
+    burn = spaliłe*|spaliła*|spalon*|spalan*|wydatek*|wydatk*|spalasz|zużyci*
     basal = podstawow* przemian*|ppm
     foodNote = ocen* żywieni*|ocen* jedzeni*|nota
     debt = dług snu|długu snu|dług senny|deficyt*|niedob*|dług
@@ -1000,7 +1000,7 @@ enum CoachFigureWords {
     under = prawie|niemal|niecał*|nieco poniżej|do|blisko|niespełna|ledwie|ledwo|mniej niż|trochę poniżej
     over = ponad|przeszło|nieco ponad|co najmniej|więcej niż|trochę ponad|dobre|z okładem|z hakiem
     propose = powin*|spróbuj*|proponuj*|propozycj*|sugeruj*|polecam|zalecam|możesz|mógłby*|mogłaby*|plan|planuj|celuj*|trzymaj*|zrób|może|jeśli|wystarcz*|idź|połóż|postaraj|warto|dodaj|zacznij|będzie|byłoby|ideal*|maksymaln*|opcj*|potem|następnie|przed|pij|zjedz|rozgrzewk*|najlepiej|do|ogranicz|unikaj|zostań|weź|dorzuć|najpóźniej|niech|lepiej|zostaw|wypij|bym|zaplanuj|powtórz*|dobrze ci zrobi|zrobiłoby
-    general = dorośli|dorosł*|większość|ogólnie|zaleca*|zalecen*|zasad*|who|badani*|zwykle od|ludzi*|osób
+    general = dorośli|dorosł*|większość|ogólnie|zaleca*|zalecen*|zasad*|who|badani*|zwykle od|ludzi*|osób|zalecan*|poleca się
     past = był*|było|były|miałe*|miała*|spałe*|spała*|przebiegł*|osiągnął*|osiągnęła*|wyniósł|wynios*|wyszł*|wyszło|zrobił*|spalił*|zjadł*|wypił*|zapisał*|trwał*|spadł*|wzrosł*|przejechał*|przepłyn*|miał|położył*|obudził*|zanotował*|pokazał*|wskaza*|przespał*|wstał*|wiosłował*|przeszedł*|przeszła*|podniosł*|dał*|zajął|zajęł*|ukończył*|jadł*|skończył*|dobił*|zaliczył*
     poss = twój|twoja|twoje|twojego|twojej|twoim|twoją|swoj*|masz|jesteś|ci|cię|ty|śpisz|ważysz|swój|twoich
     goal = cel|celu|celem
@@ -1140,8 +1140,8 @@ enum CoachFigureWords {
     approx = около|примерно|где-то|приблизительно|порядка|в районе|~|≈|округлённо|грубо
     under = почти|чуть меньше|до|не более|едва|менее|неполн*|без малого|чуть менее|меньше
     over = больше|более|свыше|чуть больше|не менее|чуть более|с лишним|с небольшим|добр*
-    propose = попробуй*|предлага*|советую|рекоменд*|стоит|можешь|можно|мог бы|план*|план|держи*|сделай*|лучше|если|достаточно|хватит|ложись|постарайся|давай*|добавь|начни|будет|было бы|идеальн*|максимум|вариант*|потом|затем|перед|до|пей|съешь|разминк*|ограничь*|не больше|нужно|надо|цель на сегодня|отдохни|оставь|возьми|выпей|постарай*|пусть|желательно|хорошо бы|прогуляйся|повтори*|выйдешь|пойдёт на пользу|старайся
-    general = взрослы*|большинств*|обычно нужно|рекомендуется|рекомендаци*|в целом|воз|исследовани*|людей|людям|как правило
+    propose = попробуй*|предлага*|советую|рекоменд*|стоит|можешь|можно|мог бы|план*|план|держи*|сделай*|лучше|если|достаточно|хватит|ложись|постарайся|давай*|добавь|начни|будет|было бы|идеальн*|максимум|вариант*|потом|затем|перед|до|пей|съешь|разминк*|ограничь*|не больше|нужно|надо|цель на сегодня|отдохни|оставь|возьми|выпей|постарай*|пусть|желательно|хорошо бы|прогуляйся|повтори*|выйдешь|пойдёт на пользу|старайся|хотя бы|набрать|шаг*
+    general = взрослы*|большинств*|обычно нужно|рекомендуется|рекомендаци*|в целом|воз|исследовани*|людей|людям|как правило|советуют|рекомендуют
     past = был*|спал*|пробежал*|вышло|составил*|достиг*|проехал*|проплыл*|сжёг|сжег|сожгл*|съел*|выпил*|записал*|длил*|упал*|вырос*|поднял*|лёг|легла|встал*|проснул*|показал*|набрал*|сделал*|прошёл|прошел|прошла|снизил*|опустил*|занял*|получил*|весил*|пришл*|потратил*|уснул*|заснул*|провёл|провел*|держал*|оказал*|дал*|удалось|случил*|тренировал*|начал*
     poss = твой|твоя|твоё|твое|твои|твоего|твоей|твоих|твоему|твою|у тебя|ты|тебе|тебя|тобой|свой|своей|своего
     goal = цель|цели|целью|целевой|целевого|целевом
@@ -1279,9 +1279,9 @@ enum CoachFigureWords {
     approx = 大约|约|左右|大概|差不多|~|≈|上下|约莫|将近
     under = 将近|接近|不到|近|几乎|快|不足|差一点
     over = 多|超过|出头|以上|略高于|至少|略多于
-    propose = 建议|应该|可以|试试|尝试|计划|不妨|最好|争取|保持|安排|控制在|如果|就好|够了|足够|之前|前|会|热身|先|再|然后|别超过|不要超过|考虑|推荐|请|多喝|早点|要不|只要|即可|吧|方案|改成|补|放在|重复|尽量|试着|抓在|定在
-    general = 成年人|大多数人|一般来说|通常来说|通常需要|建议量|推荐量|指南|研究|世卫|人们|多数人|健康人
-    past = 了|是|为|有|达到|只有|到|过|睡了|跑了|记录|喝了|吃了|骑了|游了|划了|走了|记录了
+    propose = 建议|应该|可以|试试|尝试|计划|不妨|最好|争取|保持|安排|控制在|如果|就好|够了|足够|之前|前|会|热身|先|再|然后|别超过|不要超过|考虑|推荐|请|多喝|早点|要不|只要|即可|吧|方案|改成|补|放在|重复|尽量|试着|抓在|定在|放到|每周增加|以下|往上加|更有价值
+    general = 成年人|大多数人|一般来说|通常来说|通常需要|建议量|推荐量|指南|研究|世卫|人们|多数人|健康人|一般建议|建议成年人|专家
+    past = 了|是|为|有|达到|只有|睡了|跑了|记录|喝了|吃了|骑了|游了|划了|走了|记录了|到了|过了
     poss = 你|你的|您|您的
     goal = 目标
     to = 到|至|和|→|–|-|—|~

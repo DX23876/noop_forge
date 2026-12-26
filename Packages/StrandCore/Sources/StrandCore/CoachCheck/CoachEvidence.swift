@@ -404,6 +404,10 @@ struct CoachEvidenceIndex {
             }
             return
         }
+        if line.contains(" Charge lower") || line.contains(" Charge higher") { // "Alcohol: Each extra unit tends to line up with about 5.0 Charge lower"
+            for n in Self.numbers(line) where n.after.hasPrefix(" Charge ") { add(.effect, .score, n, 1, .none, name: line.prefix { $0 != ":" }.lowercased()) }
+            return
+        }
         if line.contains(" pts"), line.contains(":") { // charge drivers
             let name = line.prefix { $0 != ":" }.lowercased()
             let measure: (CoachMeasure, CoachDimension)? = name.contains("variab") ? (.hrv, .ms) : name.contains("resting") ? (.restingHR, .bpm)

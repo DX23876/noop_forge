@@ -253,15 +253,20 @@ extension CoachFigureCheck {
                     if y == nil, day > today + 120 { day = CoachEvidenceIndex.day(year - 1, m, d) } else if y == nil, day < today - 245 { day = CoachEvidenceIndex.day(year + 1, m, d) }
                     out.append(DayRef(lo: day, hi: day, at: i)); i += 1; continue
                 }
+                // "14 and 15 December", "el 16 y el 19 de diciembre": the month stands behind the last one.
+                if case .number(let v, 0, false, 0) = token.kind, let d = v.first, d >= 1, d <= 31, let (y, m) = monthOfList(after: i, range.upperBound) {
+                    let year = CoachEvidenceIndex.civil(today).y, day = CoachEvidenceIndex.day(y ?? (m > CoachEvidenceIndex.civil(today).m + 4 ? year - 1 : year), m, Int(d))
+                    out.append(DayRef(lo: day, hi: day, at: i)); i += 1; continue
+                }
                 // "the 24th", "am 24.", "le 24", "24日": a day of this month
                 if case .number(let v, 0, false, 0) = token.kind, let d = v.first, d >= 1, d <= 31, i + 1 < t.count {
                     let raw = i + 1 < t.count ? text.scalars[t[i + 1].start..<t[i + 1].end] : []
                     let suffix = String(String.UnicodeScalarView(raw.compactMap(Unicode.Scalar.init)))
-                    let adjacent = t[i + 1].start == token.end
+                    let adjacent = t[i + 1].start == token.end || (text.language == "zh" && t[i + 1].start == token.end + 1)
                     let ordinal = adjacent && ["st", "nd", "rd", "th", "日", "号", "號", "."].contains(suffix) && (suffix != "." || (i + 2 < range.upperBound) || text.language == "de" && i > 0 && t[i - 1].end < token.start)
                     let unit = t[i + 1].hasAny(CoachFigureReader.unitTags) || CoachFigureReader.isTimes(t[i + 1])
                     let word = i > 0 ? CoachFigureReader.raw(t[i - 1], text) : ""
-                    let article = ["le", "il", "el", "du", "vom", "den", "am", "dnia", "día", "dia", "giorno", "числа"].contains(word) || (i > 1 && word == "," && ["dia", "día"].contains(CoachFigureReader.raw(t[i - 2], text)))
+                    let article = ["le", "il", "el", "du", "vom", "den", "am", "dnia", "día", "dia", "giorno", "числа", "días", "dias", "giorni", "dni", "jours", "days"].contains(word) || (i > 1 && t[i - 1].has(.and) && out.last?.at == i - 2 && out.last?.isDay == true && { if case .number = t[i - 2].kind { return true }; return false }()) || (i > 1 && word == "," && ["dia", "día"].contains(CoachFigureReader.raw(t[i - 2], text)))
                     let named = i > 0 && !unit && (t[i - 1].hasAny(Self.weekdayTags) || article)
                     if (ordinal && (suffix != "." || text.language == "de" || text.language == "pl")) || named {
                         let c = CoachEvidenceIndex.civil(today)
@@ -318,6 +323,40 @@ extension CoachFigureCheck {
                     out.append(DayRef(lo: from, hi: to, at: i, altLo: from, altHi: min(to, today), month: true))
                 }
                 i += 1
+            }
+            return joined(out)
+        }
+
+        /// Finds the date a list of day numbers ends with, at most three days on.
+        private func monthOfList(after i: Int, _ end: Int) -> (Int?, Int)? {
+            let t = text.tokens
+            var j = i + 1, linked = false
+            while j < min(end, i + 12) {
+                switch t[j].kind {
+                case .date(let y, let m, _): return linked ? (y, m) : nil
+                case .number(let v, 0, _, _): guard linked, let d = v.first, d >= 1, d <= 31 else { return nil }; linked = false
+                case .mark(let c): if [44, 0x3001, 0xFF0C, 45, 0x2013].contains(c) { linked = true } else if c != 46 { return nil }
+                case .line: return nil
+                default:
+                    if t[j].hasAny([.and, .to]) { linked = true }
+                    else if !["the", "el", "le", "il", "o", "a", "den", "dem", "am", "日", "号", "de", "del", "di"].contains(CoachFigureReader.raw(t[j], text)) { return nil }
+                }
+                j += 1
+            }
+            return nil
+        }
+
+        /// "from the 20th to the 25th" is a stretch of days, not two.
+        private func joined(_ list: [DayRef]) -> [DayRef] {
+            var out: [DayRef] = []
+            for ref in list {
+                if let last = out.last, last.isDay, ref.isDay, ref.lo > last.lo, ref.lo - last.lo < 120, ref.at - last.at <= 6 {
+                    let between = text.tokens[(last.at + 1)..<max(last.at + 1, ref.at)]
+                    let to = between.contains { $0.has(.to) && !$0.has(.and) || CoachFigureReader.isMark($0, 0x2013) || CoachFigureReader.isMark($0, 45) }
+                    let plain = between.allSatisfy { if case .number = $0.kind { return false }; if case .line = $0.kind { return false }; return true }
+                    if to, plain { out[out.count - 1] = DayRef(lo: last.lo, hi: ref.lo, at: last.at); continue }
+                }
+                out.append(ref)
             }
             return out
         }

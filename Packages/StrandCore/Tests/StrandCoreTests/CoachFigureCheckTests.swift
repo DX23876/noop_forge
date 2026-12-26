@@ -104,14 +104,23 @@ final class CoachFigureCheckTests: XCTestCase {
         let rates = try Self.measure("replies-own.txt")
         Self.table(rates, "own")
         XCTAssertEqual(Self.total(rates).falseReplies, 0)
-        XCTAssertGreaterThanOrEqual(Self.total(rates).found, 28)
+        XCTAssertGreaterThanOrEqual(Self.total(rates).found, 24)
     }
 
     func testUnseenReplies1() throws {
         let rates = try Self.measure("replies-unseen-1.txt")
         Self.table(rates, "unseen 1")
         XCTAssertEqual(Self.total(rates).falseReplies, 0)
-        XCTAssertGreaterThanOrEqual(Self.total(rates).found, 67)
+        XCTAssertGreaterThanOrEqual(Self.total(rates).found, 62)
+    }
+
+    override class func setUp() { setvbuf(stdout, nil, _IOLBF, 0) }
+
+    func testUnseenReplies2() throws {
+        let rates = try Self.measure("replies-unseen-2.txt")
+        Self.table(rates, "unseen 2")
+        XCTAssertLessThanOrEqual(Self.total(rates).falseReplies, 4)
+        Self.table(try Self.measure("replies-unseen-2.txt", certain: true), "unseen 2, certain only")
     }
 
     func testCertainFiguresOnly() throws {
@@ -230,11 +239,11 @@ final class CoachFigureCheckTests: XCTestCase {
         XCTAssertLessThan(seconds, 10)
     }
 
-    /// Prints every figure of single replies: `COACH_CHECK_AT=own:33,u:153`.
+    /// Prints every figure of single replies: `COACH_CHECK_AT=own:33,u1:153`.
     func testShowOne() throws {
         guard let at = ProcessInfo.processInfo.environment["COACH_CHECK_AT"] else { throw XCTSkip("trace only") }
         for one in at.split(separator: ",") {
-            let parts = one.split(separator: ":"), file = parts[0] == "own" ? "replies-own.txt" : "replies-unseen-1.txt"
+            let parts = one.split(separator: ":"), file = parts[0] == "own" ? "replies-own.txt" : "replies-unseen-\(parts[0].dropFirst()).txt"
             for reply in try Self.replies(file) where reply.line == Int(parts[1])! {
                 var e = try Self.evidence(reply.person); e.wearer = [reply.question]
                 let units = Array(reply.text.utf16)

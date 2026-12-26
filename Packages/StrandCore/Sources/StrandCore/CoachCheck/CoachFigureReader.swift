@@ -165,8 +165,7 @@ enum CoachFigureReader {
                 }
                 if let u = unitAt(i + 1) {
                     figure.last = i + 1; figure.hasUnit = true
-                    var article = t[i].article && spelled
-                    if u.hasAny([.uH]), decimals == 0 {
+                                        if u.hasAny([.uH]), decimals == 0 {
                         // 6 h 06, 7 Stunden (und) 12 Minuten, 1h28, 22h30
                         var j = i + 2
                         if j < t.count, t[j].has(.and) { j += 1 }
@@ -187,8 +186,13 @@ enum CoachFigureReader {
                         if value <= 24, ["fr", "pt"].contains(text.language) { figure.readings += clockReadings(Int(value), 0, meridiem(i, i + 1).pm); if meridiem(i, i + 1).end > i + 1 { figure.last = meridiem(i, i + 1).end } }
                     }
                     if text.language == "zh", u.has(.uH), text.scalars[u.start..<u.end].contains(0x591A) { // 一个多小时
-                        figure.readings = [.init(dimension: .time, value: value * 60 + 15, half: 25)]; article = false
+                        figure.readings = [.init(dimension: .time, value: value * 60 + 15, half: 25)]
                         out.append(figure); i = figure.last + 1; continue
+                    }
+                    if u.has(.uMin), case let (seconds, 0, _)? = plain(i + 2), seconds < 60, let s = unitAt(i + 3), s.has(.uSec) {
+                        figure.last = i + 3; figure.composite = true
+                        figure.readings = [.init(dimension: .time, value: value + seconds / 60, half: 0.1)]
+                        out.append(figure); i += 4; continue
                     }
                     for tag in u.tags {
                         for v in values {
@@ -204,7 +208,6 @@ enum CoachFigureReader {
                         let ahead = text.language == "zh" && i > 0 && t[i - 1].hasAny([.uKg, .uKm]) && !(i > 1 && { if case .number = t[i - 2].kind { return true }; return false }())
                         if after || ahead { figure.composite = true }
                     }
-                    _ = article
                     out.append(figure); i = figure.last + 1; continue
                 }
                 // "30-day average", "30-Tage-Schnitt"
@@ -278,7 +281,33 @@ enum CoachFigureReader {
                 out[k].hasUnit = true; out[k].rangeWithNext = true
             }
         }
+        againstOne(&out, text)
         return out
+    }
+
+    /// "5:38 gegen 5:45 auf den Kilometer", "1,5 g de proteína por quilo": counted against one kilometre or kilo, wherever it stands
+    /// in the line. Such a figure is not in the evidence as it is and is never called wrong.
+    private static func againstOne(_ out: inout [CoachFigureMention], _ text: CoachFigureText) {
+        let t = text.tokens
+        func single(_ j: Int) -> Bool {
+            guard j > 0, t[j].hasAny([.uKm, .uMi, .uKg]) else { return false }
+            if case .number(_, _, let spelled, _) = t[j - 1].kind { return spelled && t[j - 1].article }
+            return true
+        }
+        for k in out.indices where !out[k].composite && !out[k].isCount {
+            let small = out[k].readings.contains { $0.dimension == .time && $0.value < 20 }, light = out[k].readings.contains { $0.dimension == .mass && $0.value < 8 }
+            guard small || light else { continue }
+            var found = false
+            for step in [1, -1] {
+                var j = step > 0 ? out[k].last + 1 : out[k].first - 1, n = 0
+                while !found, j >= 0, j < t.count, n < 9 {
+                    if case .line = t[j].kind { break }
+                    if single(j), t[j].has(.uKg) == light || t[j].has(.uKg) != small { found = true }
+                    j += step; n += 1
+                }
+            }
+            if found { out[k].composite = true }
+        }
     }
 
     // MARK: Measures
@@ -288,8 +317,9 @@ enum CoachFigureReader {
         switch (tag, dim) {
         case (.charge, .score), (.charge, .percent): return [.charge]
         case (.effort, .score), (.effort, .percent): return [.effort]
+        case (.load, .score): return [.effort]
         case (.sleep, .time): return [.sleep]
-        case (.sleep, .percent), (.sleepScore, .percent), (.sleepScore, .score): return [.sleepScore]
+        case (.sleepScore, .percent), (.sleepScore, .score): return [.sleepScore]
         case (.deep, .time), (.deep, .percent): return [.deep]
         case (.rem, .time), (.rem, .percent): return [.rem]
         case (.light, .time), (.light, .percent): return [.light]

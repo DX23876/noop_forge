@@ -79,8 +79,13 @@ extension CoachFigureCheck.Checker {
         }
         // The zone named in front of the figure, or all of the clause.
         var zones = Set<Int>()
-        for j in (rowHeads[f.first] ?? clause) { for tag in text.tokens[j].tags where tag == .zone { if let last = text.scalars[text.tokens[j].end - 1] as UInt32?, last >= 49, last <= 53 { if j < f.first || zones.isEmpty { zones.insert(Int(last - 48)) } } } }
-        for other in figures where other.zone != nil && clause.contains(other.first) && (other.first < f.first || zones.isEmpty) { zones.insert(other.zone!) }
+        var behind = Set<Int>()
+        for j in (rowHeads[f.first] ?? clause) where text.tokens[j].has(.zone) {
+            let last = text.scalars[text.tokens[j].end - 1]
+            if last >= 49, last <= 53 { if j < f.first { zones.insert(Int(last - 48)) } else { behind.insert(Int(last - 48)) } }
+        }
+        for other in figures where other.zone != nil && clause.contains(other.first) { if other.first < f.first { zones.insert(other.zone!) } else { behind.insert(other.zone!) } }
+        if zones.isEmpty { zones = behind }
         var neighbours: [Reading] = [], before: [Reading] = []
         for (j, other) in figures.enumerated() where j != k {
             if sentence.contains(other.first) { neighbours += other.readings }
@@ -107,8 +112,10 @@ extension CoachFigureCheck.Checker {
         let approx = roundness(f)
         var best: Fit?
         let isClock = f.readings.contains { $0.dimension == .clock } && (p.wide.contains(.bed) || p.wide.contains(.wake) || p.near.contains(.clock))
-        for reading in f.readings where !(titled && reading.dimension != .score) && reading.dimension != .count && reading.dimension != .days && !(isClock && reading.dimension == .time) {
+        for reading in f.readings where !(titled && reading.dimension != .score) && reading.dimension != .count && reading.dimension != .days {
             guard let fit = fit(reading, f, p, approx) else { continue }
+            // Beside "in bed" or "up" it is a time of day; the reading as a length only helps.
+            if isClock, reading.dimension == .time, case .miss = fit { continue }
             switch (fit, best) {
             case (.covered, _): best = fit
             case (.loose, .covered?): break
@@ -127,6 +134,7 @@ extension CoachFigureCheck.Checker {
             if isProposal(f, p) { return Verdict(status: .leftAlone, reason: .proposal, line: nil) }
             if f.countsUnknown, !(p.measureNamedHere && f.first > p.clause.lowerBound && (f.readings.first?.value ?? 0) >= 20 && text.tokens[p.clause.lowerBound..<f.first].contains { $0.hasAny(Set(p.nearest)) }) { return Verdict(status: .unclear, reason: nil, line: nil, note: 1) }
             if !f.hasUnit && !f.borrowed && !p.measureNamedHere, !(p.day.contains(where: \.isDay) && Set(p.context).intersection([.charge, .effort, .hrv, .rhr, .hr, .steps]).count == 1) { return Verdict(status: .unclear, reason: nil, line: nil, note: 2) }
+            if !f.hasUnit, !f.borrowed, p.nearest.allSatisfy({ tag in Self.sports.contains { $0.0 == tag } || tag == .training }) { return Verdict(status: .unclear, reason: nil, line: nil, note: 5) }
             if isSoft(f, p) { return Verdict(status: .unclear, reason: nil, line: nil, note: 3) }
             if !speaksOfData(f, p) { return Verdict(status: .unclear, reason: nil, line: nil, note: 4) }
             let bound = f.hasUnit || titled || f.borrowed
@@ -158,8 +166,10 @@ extension CoachFigureCheck.Checker {
     private func isProposal(_ f: CoachFigureMention, _ p: Place) -> Bool {
         if hasFutureDay(p.day) { return true }
         if p.plan, !p.wide.contains(.past) { return true }
+        // "Esta noche, en la cama a las 22:45": tonight, when nothing in the sentence is past.
+        if f.readings.contains(where: { $0.dimension == .clock && $0.value >= 1200 }), !p.wide.contains(.past), !p.near.contains(.past), !p.sentenceDays.contains(where: { $0.lo < today }) { return true }
         if p.near.contains(.propose) { return !(hasPastDay(p.sentenceDays.filter { p.clause.contains($0.at) && $0.isDay && !($0.lo == today && (!$0.night || !p.near.contains(.past))) })) }
-        if !p.near.contains(.past), !hasPastDay(p.sentenceDays.filter { !($0.lo == today && $0.isDay) }) {
+        if !p.near.contains(.past), !hasPastDay(p.sentenceDays.filter { p.clause.contains($0.at) && !($0.lo == today && $0.isDay) }) {
             // The advice opened earlier in the sentence and runs on: "try two eggs at lunch, and you get to 130".
             if text.tokens[p.sentence.lowerBound..<f.first].contains(where: { $0.has(.propose) }) { return true }
             // A target of training: "aim for 67 to 86".
@@ -184,12 +194,19 @@ extension CoachFigureCheck.Checker {
         if p.wide.contains(.sum), !p.wide.isDisjoint(with: [.last, .latest]) { return false }
         return !(p.carried.contains { $0.lo < today && !$0.month } && (p.wide.contains(.sum) || p.isList || p.lastSpoken.count == 1))
     }
+    /// The sentence itself has to say that it reports: a day that is over, "last night", "your average is", a past verb, or a measure
+    /// that is said to be so high or to have moved. A measure and a number alone ("8 hours of sleep, a dark room") may be advice.
     private func speaksOfData(_ f: CoachFigureMention, _ p: Place) -> Bool {
-        if hasPastDay(p.sentenceDays) || !p.near.isDisjoint(with: [.past, .poss, .avg]) { return true }
-        if p.wide.contains(.propose) { return false }
-        if !p.wide.isDisjoint(with: [.past, .poss, .avg, .up, .down]) { return true }
+        let past = !p.near.isDisjoint(with: [.past])
+        let days = p.sentenceDays.filter(\.isDay)
+        if hasPastDay(days.filter { $0.lo < today || $0.night }) || (p.measureNamedHere && hasPastDay(days)) { return true }
+        if hasPastDay(p.sentenceDays), !p.wide.isDisjoint(with: [.past, .poss, .avg, .sum, .best]) { return true }
+        if p.wide.contains(.propose), !past { return false }
+        if past || !p.near.isDisjoint(with: [.avg]) || (p.near.contains(.poss) && p.measureNamedHere) { return true }
+        if p.measureNamedHere, !p.wide.isDisjoint(with: [.past, .poss, .avg, .debt]) { return true }
         if p.wide.contains(.sum), hasPastDay(p.carried) || p.wide.contains(.last) { return true }
-        return p.nearest.contains { Self.bodyMeasures.contains($0) } && (p.measureNamedHere || !p.carried.isEmpty)
+        // A list or table under a line that names a day or a stretch of days.
+        return p.isList && !p.plan && hasPastDay(p.lastSpoken) && (p.measureNamedHere || rowHeads[f.first] != nil)
     }
 
     // MARK: How exact a figure means to be
@@ -270,6 +287,7 @@ extension CoachFigureCheck.Checker {
         for tag in p.all { for m in CoachFigureReader.measures(tag, dim) where !measures.contains(m) && !wide.contains(m) { wide.append(m) } }
         // "Bei deinen letzten sieben Läufen lag er zwischen 139 und 153", after a line about the pulse.
         if dim == .score, p.context.contains(.hr), !p.near.contains(.effort), p.nearest.allSatisfy({ tag in Self.sports.contains { $0.0 == tag } || tag == .training }), !measures.contains(.workoutHR) { measures.append(.workoutHR) }
+        if measures == [.maxHR], !matches(r, (index.byMeasure[.maxHR] ?? []).first.map { index.facts[$0].value } ?? 0, 0.5, a) { measures.append(.workoutHR) }
         let known = !measures.isEmpty
         if !known { measures = defaults(dim) }
         if !known, dim == .mass, r.value >= 100, !p.near.isDisjoint(with: [.up, .down]), Set(p.context).union(p.wide).isDisjoint(with: [.lift, .strength, .food, .protein]) { measures = [.weightChange, .weight] }
@@ -311,6 +329,7 @@ extension CoachFigureCheck.Checker {
         if !dayRefs.isEmpty {
             if let hit = pool.first(where: { inDays($0, strict) && matches(r, $0.value, $0.half, a) }) { return .covered(hit.line) }
             if let hit = pool.first(where: { inWindow($0, dayRefs) && matches(r, $0.value, $0.half, a) }) { return .covered(hit.line) }
+            if dayRefs.allSatisfy({ !$0.isDay }), let hit = pool.first(where: { ($0.scope == .none || $0.scope == .goal) && $0.name != "loose" && matches(r, $0.value, $0.half, a) }) { return .covered(hit.line) }
         }
         if p.wide.contains(.avg) || !dayRefs.contains(where: \.isDay), let hit = pool.first(where: { isAverage($0, dayRefs) && matches(r, $0.value, $0.half, a) }) { return .covered(hit.line) }
         // 2. A difference, a sum or a mean the sentence announces.
@@ -336,6 +355,29 @@ extension CoachFigureCheck.Checker {
         if let hit = spoken.first(where: { (inDays($0, spokenDays) || (dayRefs.isEmpty && !isDay($0)) || (p.wide.contains(.avg) && isAverage($0, dayRefs))) && matches(r, $0.value, $0.half, a) }) { return .covered(hit.line) }
 
         // Looser readings: not marked, not called covered.
+        if r.value == 0 { return .loose(nil) }
+        if dim == .time {
+            if let hit = ((index.byMeasure[.debt] ?? []) + (index.byMeasure[.need] ?? [])).first(where: { matches(r, index.facts[$0].value, index.facts[$0].half, a) }) {
+                return p.wide.isDisjoint(with: [.debt, .need, .down, .sum, .goal]) ? .loose(nil) : .covered(index.facts[hit].line)
+            }
+            // "In bed almost two hours earlier": the time between two bedtimes, or two mornings.
+            if !p.wide.isDisjoint(with: [.bed, .wake, .night, .uNight, .lastNight, .nightBefore]) { for m in [CoachMeasure.bed, .wake, .midpoint] {
+                let clocks = (index.byMeasure[m] ?? []).map { index.facts[$0] }.filter { inDays($0, Set((today - 14)...today)) }.map(\.value)
+                for i in clocks.indices { for j in clocks.indices where j > i { let d = abs(clocks[i] - clocks[j]), wrapped = min(d, 1440 - d); if wrapped > 0, matches(r, wrapped, 1, a) { return .loose(nil) } } }
+            } }
+        }
+        if dim == .clock, p.day.isEmpty, p.neighbours.contains(where: { $0.dimension == .clock }) || !p.wide.isDisjoint(with: [.latest, .last, .best]),
+           own.contains(where: { inDays($0, Set((today - 14)...today)) && matches(r, $0.value, $0.half, a) }) { return .loose(nil) }
+        if dim == .energy {
+            // Eaten against burned, and the day's usual burn beside what was eaten.
+            let flat = (index.byDimension[.energy] ?? []).map { index.facts[$0] }.filter { !isDay($0) && $0.value >= 500 }
+            if flat.contains(where: { matches(r, $0.value, $0.half, a) }) { return .loose(nil) }
+            var eaten = (index.byMeasure[.foodEnergy] ?? []).map { index.facts[$0] }.filter { inDays($0, strict.union(sentenceStrict).union(expand(p.carried)).union([today, today - 1])) }.map(\.value)
+            for back in [6, 13, 29] { let v = perDay(.foodEnergy, (today - back)...today, []); if !v.isEmpty { eaten.append(v.reduce(0, +) / Double(v.count)) } }
+            for x in eaten { if flat.contains(where: { matches(r, abs($0.value - x), 0, a) }) || eaten.contains(where: { $0 != x && matches(r, abs($0 - x), 0, a) }) { return .loose(nil) } }
+        }
+        // So many drinks at so many points each.
+        if dim == .score { for k in index.byMeasure[.effect] ?? [] { for n in 2...6 where matches(r, abs(index.facts[k].value) * Double(n), 0, a) { return .loose(nil) } } }
         let wideFacts = wide.flatMap(facts)
         let zoneKnown = !p.zones.isEmpty
         let every = (own + wideFacts).filter { !(zoneKnown && $0.measure == .zoneTime) }
@@ -353,6 +395,8 @@ extension CoachFigureCheck.Checker {
                 // One day was just spoken of, or none at all in the whole reply: then the value of another day is a slip.
                 if !p.wide.isDisjoint(with: [.best, .avg, .latest, .last, .sum]) { return true }
                 let spoken = p.lastSpoken
+                if !p.wide.isDisjoint(with: [.than, .up, .down]), inDays(fact, Set((today - 14)...today)) { return true }
+                if Self.nightly.contains(fact.measure), inDays(fact, Set(spoken.map { $0.lo + 1 })) { return true }
                 if spoken.count == 1, spoken[0].isDay { return false }
                 return !(spoken.isEmpty && Self.daily.contains(fact.measure))
             }
@@ -362,15 +406,19 @@ extension CoachFigureCheck.Checker {
         }
         if !f.hasUnit, dim != .score || !p.measureNamedHere {
             // A bare number that stands there for the day, whatever it measures, is not called wrong.
-            let on = strict.union(sentenceStrict).union(dayRefs.isEmpty ? expand(p.carried).union([today]) : [])
-            for reading in f.readings { if index.facts.contains(where: { (inDays($0, on) || !isDay($0)) && $0.measure != .charge && matches(reading, $0.value, $0.half, a) }) { return .loose(nil) } }
+            var on = strict.union(sentenceStrict).union(dayRefs.isEmpty ? expand(p.carried).union([today]) : [])
+            if dayRefs.isEmpty, !p.wide.isDisjoint(with: [.last, .latest]) { on.formUnion((today - 14)...today) }
+            if p.wide.contains(.than) { on.formUnion(expand(p.carried)); on.formUnion([today - 1, today]) }
+            for reading in f.readings { if index.facts.contains(where: { (inDays($0, on) || !isDay($0)) && matches(reading, $0.value, $0.half, a) }) { return .loose(nil) } }
         }
         if dim == .bpm || dim == .score, let hit = ((index.byMeasure[.zoneHR] ?? []) + (index.byMeasure[.maxHR] ?? [])).first(where: { matches(r, index.facts[$0].value, index.facts[$0].half, a) }) { return p.wide.contains(.zone) ? .covered(index.facts[hit].line) : .loose(nil) }
         if (index.byMeasure[.other] ?? []).contains(where: { index.facts[$0].dimension == dim && dim != .score && (!isDay(index.facts[$0]) || (p.wide.contains(.bed) && inDays(index.facts[$0], strict.union([today])))) && matches(r, index.facts[$0].value, index.facts[$0].half, a) }) { return .loose(nil) }
         if dim == .mass, r.value < 1000, (index.byMeasure[.itemMass] ?? []).contains(where: { matches(r, index.facts[$0].value, index.facts[$0].half, a) && inDays(index.facts[$0], strict.union(expand(p.carried))) }) { return .loose(nil) }
         let comparesSomewhere = f.sign != 0 || !p.wide.isDisjoint(with: [.up, .down, .than])
         if comparesSomewhere || !p.measureNamedHere, derived(r, measures + wide, p, a) != nil { return .loose(nil) }
-        if summed || p.wide.contains(.avg) || !p.measureNamedHere || p.sentenceDays.contains(where: { !$0.isDay }), aggregate(r, measures + wide, p, a, sportNames) { return .loose(nil) }
+        if summed || p.wide.contains(.avg) || !p.measureNamedHere || !Self.sessionMeasures.isDisjoint(with: measures) || p.sentenceDays.contains(where: { !$0.isDay }), aggregate(r, measures + wide, p, a, sportNames.isEmpty ? spokenSports : sportNames) { return .loose(nil) }
+        // "109.7 by bike and 38.9 running": each sport on its own.
+        if sportNames.count > 1 || spokenSports.count > 1 { for (tag, names) in Self.sports where p.wide.contains(tag) || p.context.contains(tag) { if aggregate(r, measures, p, a, names) { return .loose(nil) } } }
         if !known, dim == .energy || dim == .bpm { if (index.byDimension[dim] ?? []).contains(where: { matches(r, index.facts[$0].value, index.facts[$0].half, a) && dayRefs.isEmpty }) { return .loose(nil) } }
         // Nothing about this measure in the evidence: only a day beside it makes that a finding.
         if own.isEmpty { return dayRefs.contains(where: \.isDay) && known ? .miss(.otherValue) : .loose(nil) }
@@ -383,7 +431,11 @@ extension CoachFigureCheck.Checker {
         }
         if own.contains(where: { matches(r, $0.value, $0.half, a) }) { return .miss(.otherDay) }
         let same = (index.byDimension[dim] ?? []).lazy.map { index.facts[$0] }
-        if same.contains(where: { matches(r, $0.value, $0.half, a) && (dayRefs.isEmpty || inDays($0, strict)) }) { return dim == .mass && !p.measureNamedHere ? .loose(.otherMeasure) : .miss(.otherMeasure) }
+        if same.contains(where: { matches(r, $0.value, $0.half, a) && (dayRefs.isEmpty || inDays($0, strict)) }) {
+            // Two amounts of one kind in a sentence, eaten and burned: which word goes with which figure is not certain.
+            let kinds = Set(p.all.flatMap { CoachFigureReader.measures($0, dim) })
+            return (dim == .mass && !p.measureNamedHere) || kinds.count > 1 && [.energy, .time, .mass].contains(dim) ? .loose(.otherMeasure) : .miss(.otherMeasure)
+        }
         return .miss(.otherValue)
     }
 
@@ -421,7 +473,7 @@ extension CoachFigureCheck.Checker {
     /// and the figures written beside it. Never across measures.
     private func pairs(_ m: CoachMeasure, _ p: Place) -> [(Operand, Operand)] {
         var days = expand(p.sentenceDays.filter(\.isDay))
-        if days.isEmpty { days = expand(p.lastSpoken.filter(\.isDay)) }
+        if days.count < 2 { days.formUnion(expand(p.lastSpoken.filter(\.isDay))) }
         if p.wide.contains(.nightBefore) { days.formUnion(days.map { $0 - 1 }) }
         days.insert(today)
         var named: [Operand] = [], usual: [Operand] = [], halves: [Operand] = [], dimension: CoachDimension?
@@ -440,6 +492,7 @@ extension CoachFigureCheck.Checker {
         if refs.contains(where: { !$0.isDay }) {
             for ref in refs where !ref.isDay { let v = perDay(m, ref.lo...max(ref.lo, ref.hi), []); if v.count > 1 { usual.append(Operand(value: v.reduce(0, +) / Double(v.count), half: 0.05)) } }
         }
+        if p.wide.contains(.avg) { for back in [6, 13, 29] { for end in [today, today - 1] { let v = perDay(m, (today - back)...end, []); if v.count > 1 { usual.append(Operand(value: v.reduce(0, +) / Double(v.count), half: 0.05)) } } } }
         let monday = today - (CoachEvidenceIndex.weekday(today) - 1)
         if !p.wide.isDisjoint(with: [.thisWeek, .lastWeek]) {
             for range in [monday...today, (monday - 7)...(monday - 1), (today - 6)...today, (today - 13)...(today - 7)] {
@@ -448,7 +501,7 @@ extension CoachFigureCheck.Checker {
         let written = p.neighbours.filter { $0.dimension == dimension || ($0.dimension == .score && Self.unitless.contains(dimension ?? .count)) }.map { Operand(value: abs($0.value), half: 0) }
         let earlier = p.before.filter { $0.dimension == dimension }.suffix(6).map { Operand(value: abs($0.value), half: 0) }
         if m == .sleep { for k in index.byMeasure[.need] ?? [] { usual.append(Operand(value: index.facts[k].value, half: index.facts[k].half)) } }
-        named = Array(named.prefix(24)); usual = Array(usual.prefix(16)); halves = Array(halves.prefix(16))
+        named = Array(named.prefix(24)); usual = Array(usual.suffix(20)); halves = Array(halves.prefix(16))
         var out: [(Operand, Operand)] = []
         func cross(_ a: [Operand], _ b: [Operand]) { for x in a { for y in b { out.append((x, y)) } } }
         func within(_ a: [Operand]) { for i in a.indices { for j in a.indices where j > i { out.append((a[i], a[j])) } } }
@@ -481,7 +534,7 @@ extension CoachFigureCheck.Checker {
 
     private func percent(_ r: Reading, _ p: Place, _ a: Roundness, _ measures: [CoachMeasure], _ f: CoachFigureMention? = nil) -> Fit? {
         // Efficiency, oxygen, a score: a percentage that stands there as it is.
-        let direct = measures.filter { [.efficiency, .spo2, .sleepScore, .charge, .effort].contains($0) }
+        let direct = Set(p.nearest).isDisjoint(with: [.rem, .deep, .light]) && (p.near.contains(.eff) || Set(p.all).isDisjoint(with: [.rem, .deep, .light])) ? measures.filter { [.efficiency, .spo2, .sleepScore, .charge, .effort].contains($0) } : []
         let compare = !p.near.isDisjoint(with: [.up, .down]) || (p.near.contains(.than) && !p.near.contains(.goal)) || (f.map { isMoreOrLess($0, p) } ?? false)
         if !direct.isEmpty, !compare { return nil }
         let days = expand(p.day.isEmpty ? p.carried : p.day)
@@ -508,7 +561,8 @@ extension CoachFigureCheck.Checker {
         let chosen = expand(p.day.isEmpty ? p.lastSpoken : p.day).union(p.day.isEmpty ? [today] : [])
         func on(_ m: CoachMeasure) -> [Double] { (index.byMeasure[m] ?? []).map { index.facts[$0] }.filter { inDays($0, chosen) }.map(\.value) }
         var share = false
-        let parts = [CoachMeasure.deep, .rem, .light].filter { named.contains($0) || measures.contains($0) }
+        var parts = [CoachMeasure.deep, .rem, .light].filter { named.contains($0) || measures.contains($0) }
+        if parts.isEmpty, named.allSatisfy({ $0 == .sleep }) { for (tag, m) in [(CoachFigureWords.Tag.deep, CoachMeasure.deep), (.rem, .rem), (.light, .light)] where p.context.contains(tag) { parts.append(m) } }
         if !parts.isEmpty, !compare {
             share = true
             let whole = on(.sleep)
