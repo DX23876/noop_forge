@@ -255,22 +255,21 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
     // MARK: - Editable system prompt
 
     private val _systemPrompt = MutableStateFlow(
-        AiCoach.resolveSystemPrompt(app.applicationContext)
+        NoopPrefs.coachSystemPrompt(app.applicationContext)
     )
     /**
-     * The Coach's system prompt as currently shown in the editor: the user's stored override, or the
-     * built-in default when nothing custom is set. Read fresh by the engine per send (see
-     * [AiCoach.resolveSystemPrompt]); this flow just backs the editor UI.
+     * The wearer's own coach instructions as shown in the editor, empty when there are none. The shared coach
+     * always sends its built-in instructions and adds these; this flow just backs the editor UI.
      */
     val systemPrompt: StateFlow<String> = _systemPrompt.asStateFlow()
 
     private val _hasCustomPrompt = MutableStateFlow(
         NoopPrefs.coachSystemPrompt(app.applicationContext).isNotBlank()
     )
-    /** True when an edited prompt differs from the default, gates the "Reset to default" control. */
+    /** True when the wearer has instructions of their own, gates the control that removes them. */
     val hasCustomPrompt: StateFlow<Boolean> = _hasCustomPrompt.asStateFlow()
 
-    /** Shows the shared coach's instructions in the editor: the ones that actually frame every reply. */
+    /** Shows the instructions stored in the shared coach in the editor. */
     fun loadSystemPrompt() {
         viewModelScope.launch {
             withContext(Dispatchers.IO) { CoreCoach.prompt() }?.let { (prompt, custom) ->
@@ -279,7 +278,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Persist the edited [prompt] in the shared coach (blank restores its default) and reflect it in the editor. */
+    /** Persist the wearer's own instructions in the shared coach (blank removes them) and reflect them in the editor. */
     fun setSystemPrompt(@Suppress("UNUSED_PARAMETER") ctx: Context, prompt: String) {
         _systemPrompt.value = prompt
         viewModelScope.launch {
@@ -287,7 +286,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Restore the shared coach's default instructions. */
+    /** Remove the wearer's own instructions; the built-in ones stay. */
     fun resetSystemPrompt(@Suppress("UNUSED_PARAMETER") ctx: Context) {
         viewModelScope.launch {
             withContext(Dispatchers.IO) { CoreCoach.prompt(set = "") }?.let { (prompt, custom) ->

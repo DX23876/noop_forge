@@ -62,7 +62,7 @@ final class CoachModelRoleTests: CoachModelTestCase {
     func testDefaultCoachingModelsAreStrongNotMini() {
         XCTAssertTrue(AIProvider.openAI.defaultModel.isEmpty)
         XCTAssertEqual(AIProvider.gemini.defaultModel, "gemini-pro-latest", "the coaching default must not be flash")
-        XCTAssertEqual(AIProvider.anthropic.defaultModel, "claude-sonnet-4-6")
+        XCTAssertEqual(AIProvider.anthropic.defaultModel, "claude-sonnet-5-6")
         // The cheap models stay cheap — that's the whole point of splitting the roles.
         XCTAssertEqual(AIProvider.openAI.cheapModel, "gpt-6-luna")
         XCTAssertNotEqual(AIProvider.openAI.defaultModel, AIProvider.openAI.cheapModel)

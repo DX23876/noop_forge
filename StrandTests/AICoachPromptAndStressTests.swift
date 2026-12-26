@@ -2,6 +2,7 @@ import XCTest
 @testable import Strand
 import WhoopProtocol
 import StrandAnalytics
+import StrandCore
 
 /// Covers the two small AI-Coach additions:
 ///   1. The editable system prompt — persisted in UserDefaults under `AICoachEngine.systemPromptKey`,
@@ -55,6 +56,11 @@ final class AICoachPromptAndStressTests: XCTestCase {
         expectedPrompt(base: AICoachEngine.defaultSystemPrompt, engine: engine)
     }
 
+    /// The built-in prompt, then the wearer's own text with the precedence rule after it.
+    private func withOwn(_ own: String) -> String {
+        AICoachEngine.defaultSystemPrompt + "\n\n" + (CoachOwnInstructions.block(own) ?? "")
+    }
+
     override func tearDown() {
         UserDefaults.standard.removeObject(forKey: AICoachEngine.systemPromptKey)
         UserDefaults.standard.removeObject(forKey: CoachPersona.defaultsKey)
@@ -74,17 +80,17 @@ final class AICoachPromptAndStressTests: XCTestCase {
         let custom = "You are a terse cycling coach. Answer in two sentences."
         engine.customSystemPrompt = custom
 
-        // Persisted under the documented key, and surfaced by the fresh-read property. The persona
-        // preamble still rides on top of a CUSTOM prompt too — only the methodology underneath changes.
+        // Persisted under the documented key, and surfaced by the fresh-read property, ADDED to
+        // the built-in prompt: every rule the app ships is still there.
         XCTAssertEqual(UserDefaults.standard.string(forKey: AICoachEngine.systemPromptKey), custom)
-        XCTAssertEqual(engine.systemPrompt, expectedPrompt(base: custom, engine: engine))
+        XCTAssertEqual(engine.systemPrompt, expectedPrompt(base: withOwn(custom), engine: engine))
         XCTAssertTrue(engine.hasCustomSystemPrompt)
 
         // "Read fresh per send" — a write straight to UserDefaults (as another session might) is
         // picked up by the next `systemPrompt` read without rebuilding the engine.
         let edited = custom + " Always cite a number."
         UserDefaults.standard.set(edited, forKey: AICoachEngine.systemPromptKey)
-        XCTAssertEqual(engine.systemPrompt, expectedPrompt(base: edited, engine: engine))
+        XCTAssertEqual(engine.systemPrompt, expectedPrompt(base: withOwn(edited), engine: engine))
     }
 
     func testResetRestoresDefaultAndClearsTheKey() {
@@ -98,17 +104,29 @@ final class AICoachPromptAndStressTests: XCTestCase {
         XCTAssertFalse(engine.hasCustomSystemPrompt)
     }
 
-    /// The editor reads `customSystemPrompt`; saving the composed prompt back would store the identity,
-    /// persona and clauses inside the override and send them twice.
+    /// The editor shows only what the wearer wrote. Saving a copy of the app's own text, the built-in prompt or the
+    /// whole composed one, stores nothing.
     func testEditorSeesOnlyTheEditableInstructions() {
         let engine = makeEngine()
-        XCTAssertEqual(engine.customSystemPrompt, AICoachEngine.defaultSystemPrompt)
-        engine.customSystemPrompt = engine.customSystemPrompt
+        XCTAssertEqual(engine.customSystemPrompt, "")
+        engine.customSystemPrompt = AICoachEngine.defaultSystemPrompt
+        XCTAssertNil(UserDefaults.standard.string(forKey: AICoachEngine.systemPromptKey))
+        engine.customSystemPrompt = engine.systemPrompt
         XCTAssertNil(UserDefaults.standard.string(forKey: AICoachEngine.systemPromptKey))
         XCTAssertFalse(engine.hasCustomSystemPrompt)
 
         engine.customSystemPrompt = "Be brief."
         XCTAssertEqual(engine.customSystemPrompt, "Be brief.")
+    }
+
+    /// Someone who edited the prompt before it became additive has a copy of it stored. The copy is not sent twice
+    /// and their own line stays.
+    func testAStoredCopyOfTheOldPromptKeepsOnlyTheWearersOwnLines() {
+        let engine = makeEngine()
+        UserDefaults.standard.set(AICoachEngine.defaultSystemPrompt + "\nI row on Tuesdays.",
+                                  forKey: AICoachEngine.systemPromptKey)
+        XCTAssertEqual(engine.customSystemPrompt, "I row on Tuesdays.")
+        XCTAssertEqual(engine.systemPrompt, expectedPrompt(base: withOwn("I row on Tuesdays."), engine: engine))
     }
 
     func testBlankOverrideNeverSendsAnEmptyPrompt() {

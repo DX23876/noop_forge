@@ -14,7 +14,7 @@ import StrandTraining
 
 struct StrengthOffersCard: View {
     @ObservedObject var model: StrengthRoundModel
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository() private var repo: Repository
 
     var body: some View {
         if let cards = model.cards, !cards.hasNoOffer {

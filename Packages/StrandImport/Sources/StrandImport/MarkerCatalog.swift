@@ -8,9 +8,9 @@ import Foundation
 //
 // Per the Health Records design spec (2026-06-19-v5-health-records-design.md,
 // §"New" and §"Non-clinical / legal framing"):
-//   - This ships NO reference-range tables. `referenceTextHint` is a neutral
-//     placeholder prompting the user to copy the range FROM THEIR OWN REPORT — NOOP
-//     never defines, computes, or asserts a normal range.
+//   - This file carries no ranges. `referenceTextHint` is a neutral placeholder prompting
+//     the user to copy the range FROM THEIR OWN REPORT. The general ranges a value is
+//     compared with when no report range is stored live in `LabReferenceRanges`.
 //   - `higherIsBetter` is intentionally `nil` for every entry: NOOP makes no value
 //     judgement about a marker's direction. The field exists only so a future
 //     descriptive sparkline could phrase a trend, never a clinical verdict.

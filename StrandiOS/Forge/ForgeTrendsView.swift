@@ -13,7 +13,7 @@ import WhoopStore
 /// The parts down to the week's pattern are shared with the Mac (`TrendsPageSections`) and worded once with Android
 /// (`TrendsPageModel`). Nothing here is recalculated: every figure is a stored value or a mean of stored values.
 struct ForgeTrendsView: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh, .data(.daily), .data(.series), .data(.sleep), .data(.journal), .data(.body)) private var repo: Repository
     @EnvironmentObject private var router: NavRouter
     @Environment(\.colorScheme) private var colorScheme
 

@@ -285,7 +285,7 @@ enum ForgeAllIn {
 
 /// Health's list with the switches it reads. Its own view so a Lab switch flipped elsewhere redraws only this list.
 struct ForgeHealthAllIn: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh) private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @AppStorage(RhythmAgeFeature.defaultsKey) private var rhythmAgeEnabled = false
     @AppStorage(AppModel.cycleAwarenessKey) private var cycleEnabled = false

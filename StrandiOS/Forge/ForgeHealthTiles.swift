@@ -122,7 +122,7 @@ struct ForgeHealthMeasureTile: View {
     /// The short name the grid uses: a catalog title such as "VO₂ Max (estimated)" is cut off in a tile.
     let label: String
     let compact: Bool
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh) private var repo: Repository
     @State private var values: [Double] = []
     @State private var lastDay: String?
     @State private var metric: MetricDescriptor?

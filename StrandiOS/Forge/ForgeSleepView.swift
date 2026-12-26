@@ -15,7 +15,7 @@ import WhoopStore
 struct ForgeSleepView: View {
     let onProfile: () -> Void
 
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.sleepPages) private var repo: Repository
     @EnvironmentObject private var router: NavRouter
     /// Only handed on: watching it redrew this whole page with every heart rate.
     @UnobservedAppModel private var appModel: AppModel

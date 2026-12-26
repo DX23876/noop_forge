@@ -11,7 +11,7 @@ import WhoopStore
 struct ForgeNightBreakdown: View {
     let model: SleepModel
     let night: Night
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh) private var repo: Repository
 
     /// The wake day's stored row: the figures below belong to the night on screen, not to the newest one.
     private var wakeKey: String { Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval(night.session.endTs))) }
@@ -115,7 +115,7 @@ struct ForgeNightBreakdown: View {
              model.hoursVsNeeded.typical, "%", true),
             (String(localized: "Efficiency"), Self.efficiency(night), model.efficiency.typical, "%", true),
             (String(localized: "Steadiness"),
-             SleepModel.consistencySeries(days: upToNight, sleeps: bedtimes, importedSleep: repo.importedSleep).series.last,
+             SleepModel.latestConsistency(days: upToNight, sleeps: bedtimes, importedSleep: repo.importedSleep),
              model.consistency.typical, "%", true),
             (String(localized: "Restorative sleep"), stages.asleep > 0 ? (stages.deep + stages.rem) / stages.asleep * 100 : nil,
              model.restorative.typical, "%", true),

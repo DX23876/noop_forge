@@ -265,6 +265,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             "momentum" -> more.push(MoreRoute.Dest(MoreDest.Momentum))
             "goals" -> more.push(MoreRoute.Dest(MoreDest.Goals))
             "sleep" -> selectTab(ForgeTab.Sleep)
+            "alarms" -> more.push(MoreRoute.Dest(MoreDest.Alarms))
             // The weekly review leads to the trends, which the new design keeps on the Health tab, as iOS does.
             "trends" -> selectTab(ForgeTab.Health)
             "metricHRV" -> selectTab(ForgeTab.Health)
@@ -1339,13 +1340,14 @@ private fun FirstRunCard(connected: Boolean, onConnect: () -> Unit) {
         // The first night's picture above the title, in place of a strap symbol. Decorative only. It shows a strap on
         // the nightstand, so a watch wearer does not get it (as iOS's `StrapOnly`).
         if (!com.noop.ui.rememberWatchActive()) ForgePagePhoto(R.drawable.empty_first_night)
-        Text(stringResource(R.string.forge_first_title), style = Forge.type.title2, color = colors.text)
+        Text(StudioText.t("No readings yet"), style = Forge.type.title2, color = colors.text)
         Text(stringResource(if (connected) R.string.forge_first_connected else R.string.forge_first_offline),
              style = Forge.type.caption, color = colors.textSecondary,
              modifier = Modifier.clip(CircleShape).background(colors.inset).padding(horizontal = 10.dp, vertical = 4.dp))
         // A connected strap with nothing scored yet is waiting, not missing: say that instead of asking the
         // wearer to connect something they are already wearing.
-        Text(stringResource(if (connected) R.string.forge_first_detail_connected else R.string.forge_first_detail),
+        Text(if (connected) stringResource(R.string.forge_first_detail_connected)
+             else StudioText.t("Connect your strap or bring in old data from Data Sources. Your first values then appear here."),
              style = Forge.type.body, color = colors.textSecondary,
              textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Row(Modifier.fillMaxWidth().clip(CircleShape).background(colors.accent).clickable(role = Role.Button, onClick = onConnect)

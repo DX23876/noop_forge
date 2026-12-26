@@ -7,7 +7,7 @@ import WhoopStore
 /// symbol with the session's name, when it was, and where the pulse was in the zone bar.
 struct ForgeLastWorkoutCard: View {
     let row: WorkoutRow
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.titles) private var repo: Repository
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
 
     var body: some View {

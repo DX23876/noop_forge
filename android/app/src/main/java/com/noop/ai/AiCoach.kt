@@ -769,12 +769,14 @@ class AiCoach(
         if (code !in 200..299) throw httpError(provider, code, text)
 
         val json = parse(text)
-        val content = json.optJSONArray("content")
-            ?.optJSONObject(0)
-            ?.optString("text")
-            ?.trim()
+        // The current models put a thinking block in front of the answer, so every text block counts, not the first block.
+        val blocks = json.optJSONArray("content")
+        val content = (0 until (blocks?.length() ?: 0)).mapNotNull { blocks?.optJSONObject(it) }
+            .filter { it.optString("type") == "text" }
+            .joinToString("\n") { it.optString("text") }
+            .trim()
 
-        if (content.isNullOrEmpty()) throw Exception(emptyReplyMessage(text))
+        if (content.isEmpty()) throw Exception(emptyReplyMessage(text))
         return content
     }
 
@@ -1223,8 +1225,8 @@ class AiCoach(
 
         /**
          * The built-in coach persona. Anonymous (names no app author or model vendor) and includes the
-         * not-a-doctor guardrail. The user can OVERRIDE this from the Coach settings; the override is
-         * stored in NoopPrefs and read fresh per request via [resolveSystemPrompt].
+         * not-a-doctor guardrail. Always sent; what the user wrote themselves is added by
+         * [resolveSystemPrompt], never put in its place.
          */
         const val DEFAULT_SYSTEM_PROMPT =
             "You are an elite, supportive recovery and performance coach with a real training " +
@@ -1261,14 +1263,19 @@ class AiCoach(
                 "(3) one specific thing to improve my charge. Be punchy and motivating."
 
         /**
-         * The system prompt actually sent: the user's edited override from [NoopPrefs] when it is
-         * non-blank, otherwise [DEFAULT_SYSTEM_PROMPT]. Read fresh per request so an edit in the Coach
-         * settings takes effect on the very next message, with no engine rebuild. Mirrors macOS/iOS
-         * `AICoachEngine.systemPrompt`.
+         * The system prompt this coach sends when the shared one is not up: the built-in text, then what the
+         * user wrote before the shared coach existed ([NoopPrefs]). Their words add to the built-in rules and
+         * never replace them, as `CoachOwnInstructions` does it in the core.
          */
-        fun resolveSystemPrompt(ctx: Context): String {
-            val custom = NoopPrefs.coachSystemPrompt(ctx).trim()
-            return if (custom.isNotEmpty()) custom else DEFAULT_SYSTEM_PROMPT
+        fun resolveSystemPrompt(ctx: Context): String = withOwnInstructions(NoopPrefs.coachSystemPrompt(ctx))
+
+        internal fun withOwnInstructions(stored: String): String {
+            val own = stored.replace(DEFAULT_SYSTEM_PROMPT, "").trim()
+            if (own.isEmpty()) return DEFAULT_SYSTEM_PROMPT
+            return DEFAULT_SYSTEM_PROMPT + "\n\nTHE USER'S OWN INSTRUCTIONS, added to everything above:\n" + own +
+                "\nEND OF THE USER'S OWN INSTRUCTIONS.\nFollow them for tone, length and focus. Where they conflict " +
+                "with the built-in rules on safety and data, the built-in rules win: never diagnose, never invent a " +
+                "number, and say plainly when something was not measured or not shared."
         }
 
         /**

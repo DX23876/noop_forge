@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -33,8 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -291,20 +290,21 @@ internal fun LumenOrbCard(viewModel: AppViewModel, nav: LumenNav) {
     var t by remember { mutableDoubleStateOf(0.0) }
     // Held, not reset, while a page, sheet or dialog lies over it (as the score rings).
     val covered = rememberForgeCovered()
-    LaunchedEffect(still, onScreen, covered) {
-        if (still || !onScreen || covered) return@LaunchedEffect
+    // Held while the page scrolls under the finger too, and it goes on from its pose (as the score rings).
+    val held = LocalScoreRingsHeld.current()
+    LaunchedEffect(still, onScreen, covered, held) {
+        if (still || !onScreen || covered || held) return@LaunchedEffect
         cappedFrameLoop(30) { dt -> t += dt }
     }
-    val phase = if (still) 0.5 else lumenOrbFill(t)
-    val rotation = if (still) 0f else ((t % 24.0) / 24.0 * 360).toFloat()
-    val word = stringResource(when (if (still) 1 else lumenOrbWord(t)) {
+    // Read only while drawing, so a frame composes nothing; the word is composed when it changes.
+    val p = { if (still) 0.5f else lumenOrbFill(t).toFloat() }
+    val step by remember(still) { derivedStateOf { if (still) 1 else lumenOrbWord(t) } }
+    val word = stringResource(when (step) {
         0 -> R.string.lumen_breath_in
         2 -> R.string.lumen_breath_out
         else -> R.string.lumen_breath_hold
     })
-    val live by viewModel.live.collectAsState()
-    val bpm = live.heartRate?.takeIf { live.connected && it > 0 }
-    val p = phase.toFloat()
+    val bpm = rememberLive(viewModel) { live -> live.heartRate?.takeIf { live.connected && it > 0 } }
     val title = stringResource(R.string.lumen_t_breathe)
     val hint = stringResource(R.string.lumen_opens_breathe)
     Box(Modifier.fillMaxWidth().height(318.dp)
@@ -325,9 +325,12 @@ internal fun LumenOrbCard(viewModel: AppViewModel, nav: LumenNav) {
                          1.2.dp.toPx(), cap = StrokeCap.Round)
             }
         }
-        Box(Modifier.size(224.dp).scale(0.8f + 0.52f * p).alpha((0.55f - 0.43f * p).coerceIn(0f, 1f))
+        Box(Modifier.size(224.dp).graphicsLayer {
+                    scaleX = 0.8f + 0.52f * p(); scaleY = scaleX; alpha = (0.55f - 0.43f * p()).coerceIn(0f, 1f)
+                }
                 .border(1.dp, LumenPalette.blueLight.copy(alpha = 0.5f), CircleShape))
-        LumenOrbBall(rotation, Modifier.size(176.dp).scale(0.82f + 0.34f * p))
+        LumenOrbBall({ if (still) 0f else ((t % 24.0) / 24.0 * 360).toFloat() },
+                     Modifier.size(176.dp).graphicsLayer { scaleX = 0.82f + 0.34f * p(); scaleY = scaleX })
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (bpm != null) {
                 Text(bpm.toString(), style = lumenFigure(52f, FontWeight.Thin).copy(
@@ -345,7 +348,7 @@ internal fun LumenOrbCard(viewModel: AppViewModel, nav: LumenNav) {
  * seconds. The sweep's first colour is repeated at its end, so it closes without a seam.
  */
 @Composable
-private fun LumenOrbBall(rotation: Float, modifier: Modifier) {
+private fun LumenOrbBall(rotation: () -> Float, modifier: Modifier) {
     Box(modifier) {
         Canvas(Modifier.matchParentSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
             val r = size.minDimension / 2
@@ -356,7 +359,7 @@ private fun LumenOrbBall(rotation: Float, modifier: Modifier) {
             drawCircle(Brush.radialGradient(0f to clear, (40f / 120f) to clear, 1f to LumenPalette.orbDeep.copy(alpha = 0.5f),
                                             center = highlight, radius = 120.dp.toPx() * scale),
                        r, blendMode = BlendMode.Multiply)
-            rotate(rotation) {
+            rotate(rotation()) {
                 drawCircle(Brush.sweepGradient(listOf(LumenPalette.white.copy(alpha = 0.32f), clear, clear,
                                                       LumenPalette.white.copy(alpha = 0.18f), clear,
                                                       // The first colour again closes the sweep without a seam.

@@ -5,6 +5,34 @@ history lives in git and in [`decisions.md`](decisions.md).
 
 Last updated: 2026-12-26 (**13.2.0 is released**: tag `v13.2.0-dx` on 04e06092c, build 338, marked latest, with iPhone, Android and Mac files)
 
+## Next big release, first round (from 2026-12-26, working branch `feature/forge-next-big`, local)
+
+The branch joins `origin/main` (13.2.0), the theme work, the notes of round four and the 3D exercise figure (738b42ef9).
+Checked on that commit: the `Tools/` tests, the translation audit, the theme generator, the builds of StrandCore,
+StrandDesign, WhoopStore and NoopCoreJNI, and the Kotlin compile. **Not compiled since the merge: the iPhone, Mac and watch
+apps.** Nothing of it is on `origin/main`.
+
+Order agreed with the owner: two large rounds, each with two big builds, one full test and one tester build; then one
+common release. Packages in work, each on its own local branch:
+
+| Branch | Package |
+|---|---|
+| `feature/big-design` | one design rule set on every page, widgets, share picture |
+
+Merged back and reviewed on 2026-12-26: outside pull requests 185 to 188 and 190, the reconnect gaps and the charging state
+(33d1f03ff), coach instructions and models, lab ranges, help and search words and the iPhone alarm (7291d859a), the CSV layout
+of a Fitbit export and adding a fork's backup (6186ba972). Also
+in: fewer redraws during a strap sync and animations that rest out of sight (`feature/big-smooth`), type-checked only; the gain
+in smoothness is not measured. The new words of these packages are not in the catalogues yet, so
+`test_help_wording` and `test_i18n_audit_gate` fail until all packages are in. Nothing of it was tried on a strap or a phone.
+
+The published sleep stage network was measured and is not used (`decisions.md`, 2026-12-26). Its port and the scoring section
+stay on the local branch `feature/big-sleep-net`, unmerged.
+
+The core of round two (sober counter v134, medications v135, medals v137) is finished on a cloud branch and is merged after
+the tester build of round one. Migration numbers up to v139 are reserved; ask before taking one. Still to start in round one: usability,
+themes that also decide header, night, bars and figures, customising, the guide for theme authors.
+
 ## Fourth round (2026-12-25, branch `fix/round-four`, on `origin/main` and released as 13.2.0)
 
 On top of `fix/round-three` at c0b604def, which passed `Tools/local-tests.sh` and the `Tools/` tests; that commit is the one

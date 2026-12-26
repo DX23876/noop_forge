@@ -155,25 +155,32 @@ public enum OlderStrapRecords {
         try await store.strapPairingsWithWork().filter { $0.keepSince != nil }.map(\.id)
     }
 
-    /// Filled days that no pass has scored yet: how many days back it has to reach, and what to note once it has.
+    /// Days a Keep or an import filled with readings and no pass has scored yet: how many days back it has to reach, and what to note once it has.
     public struct ToScore: Codable, Equatable, Sendable {
         public let maxDays: Int
         public let pairings: [Int64: Int]
+        /// Where the days an import added raw readings to begin (`WhoopStore.importedDaysCursor`).
+        public var importedFrom: Int?
+        /// The first moment a pass has to reach.
+        var oldest: Int? { (Array(pairings.values) + [importedFrom].compactMap { $0 }).min() }
     }
 
     public static func toScore(store: WhoopStore, now: Date = Date(), calendar: Calendar = .current) async throws -> ToScore? {
         let open = try await store.strapPairingsWithWork().filter { $0.keepSince == nil }
         var pairings: [Int64: Int] = [:]
         for pairing in open { if let from = pairing.scoreFrom { pairings[pairing.id] = from } }
-        guard let oldest = pairings.values.min() else { return nil }
+        let imported = try await store.cursor(WhoopStore.importedDaysCursor)
+        guard let oldest = (Array(pairings.values) + [imported].compactMap { $0 }).min() else { return nil }
         let start = calendar.startOfDay(for: Date(timeIntervalSince1970: TimeInterval(oldest)))
         let days = calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: now)).day ?? 0
         // One more: the first filled day belongs to a window that starts the evening before.
-        return ToScore(maxDays: max(21, days + 2), pairings: pairings)
+        return ToScore(maxDays: max(21, days + 2), pairings: pairings, importedFrom: imported)
     }
 
     public static func noteScored(_ scored: ToScore, store: WhoopStore) async throws {
         for (id, from) in scored.pairings { try await store.noteKeptDaysScored(pairingId: id, from: from) }
+        // An import while the pass ran may have lowered it; then it stays.
+        if let from = scored.importedFrom { try await store.removeCursor(WhoopStore.importedDaysCursor, ifEqualTo: from) }
     }
 
     /// `toScore` for a host that asks every minute: nothing for an hour after a pass that did not get through, since
@@ -255,13 +262,13 @@ public enum OlderStrapRecords {
 }
 
 extension DailyAnalysis {
-    /// Runs `pass`, and takes the days a Keep filled in off the list only when it ran to its end and stored them.
+    /// Runs `pass`, and takes the days a Keep or an import filled in off the list only when it ran to its end and stored them.
     /// Otherwise they stay on it for a later pass. A pass dropped for a data delete needs no care here: the queue
     /// runs it again, with its window, before `pass` returns.
     @discardableResult
     public func scoringKeptOlderDays(store: WhoopStore, now: Date = Date(), _ pass: () async -> Void) async -> Bool {
         guard let due = try? await OlderStrapRecords.toScore(store: store, now: now),
-              let oldest = due.pairings.values.min() else { await pass(); return false }
+              let oldest = due.oldest else { await pass(); return false }
         let unfinishedBefore = unfinishedPasses
         // A day whose raw data cannot be read is scored from the rest once it failed this often, so it is only
         // waited for until then.

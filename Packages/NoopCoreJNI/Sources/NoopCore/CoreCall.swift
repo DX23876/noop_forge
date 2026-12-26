@@ -76,6 +76,11 @@ public enum CoreCall {
                                       tone: MeasureTileReading.tone(key: key, values: values)?.rawValue,
                                       summary: MeasureTileReading.summary(key: key, values: values)))
         }
+        if op == "lab.ratings" {
+            // How the Lab Book judges each marker's newest reading, and the note that says so (`LabBookFormat`).
+            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
+            return CoreLabRatings.run(args)
+        }
         if op == "tile.facts" {
             // What a measure tile knows about itself beyond today's figure (`MeasureFacts`), so the week is
             // averaged once for both phones rather than once per platform.

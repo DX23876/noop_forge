@@ -12,7 +12,7 @@ import WhoopStore
 /// asleep (earlier up, later down, the steady half hour either side shaded), and the longest run of steady
 /// nights in the last 30. The onsets come from the stored nights (`Repository.sleeps`), never raw samples.
 struct ForgeBedtimeRegularityCard: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh) private var repo: Repository
     @State private var loaded: Loaded?
 
     /// The span the steady stretch is counted over.

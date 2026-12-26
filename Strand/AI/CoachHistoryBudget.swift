@@ -59,7 +59,7 @@ enum CoachHistoryBudget {
     /// be stale within weeks. Unknown ⇒ conservative.
     static func isKnownLargeWindow(_ model: String) -> Bool {
         let id = model.lowercased()
-        return ["claude", "gpt-4o", "gpt-4.1", "gpt-5", "gemini", "mistral-large", "deepseek",
+        return ["claude", "gpt-4o", "gpt-4.1", "gpt-5", "gpt-6", "gemini", "mistral-large", "deepseek",
                 "qwen2.5", "qwen3", "command-r"].contains { id.contains($0) }
     }
 }

@@ -181,23 +181,13 @@ enum TrainingFlagshipText {
 
     /// A stored day key ("yyyy-MM-dd") as a date, for pickers that start from a saved day.
     static func dayDate(_ day: String) -> Date? {
-        let f = DateFormatter()
-        f.calendar = Calendar(identifier: .gregorian)
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "yyyy-MM-dd"
-        return f.date(from: day)
+        CachedDateText.day(day)
     }
 
     /// A day key as a short date in the app's language ("6 Dec").
     static func shortDate(_ day: String) -> String {
-        let f = DateFormatter()
-        f.calendar = Calendar(identifier: .gregorian)
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "yyyy-MM-dd"
-        guard let date = f.date(from: day) else { return day }
-        f.locale = AppLanguage.activeLocale
-        f.setLocalizedDateFormatFromTemplate("dMMM")
-        return f.string(from: date)
+        guard let date = CachedDateText.day(day) else { return day }
+        return CachedDateText.string(date, template: "dMMM", locale: AppLanguage.activeLocale)
     }
 
     static var goEasyOn: String { String(localized: "Go easy on a body part") }

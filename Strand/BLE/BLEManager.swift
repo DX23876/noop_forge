@@ -1305,16 +1305,21 @@ public final class BLEManager: NSObject, ObservableObject {
     //
     // A standing connect is passive — no timeout, no scan, nothing written to the strap — so issuing it
     // immediately costs nothing that a timed retry was protecting against. The one shape that can hot-loop,
-    // a connect that fails near-instantly, is still broken by `standingConnectAfter`, and that can only
-    // happen with the app awake.
+    // a connect that fails near-instantly, is still broken by `standingConnectAfter`. The app is awake at that
+    // moment, but maybe only for the seconds a Bluetooth wake grants, so `ReconnectWait` guards that wait.
 
-    /// Floor between two standing connects, used ONLY for a near-instant failure (proves the app is awake).
+    /// Floor between two standing connects, used ONLY for a near-instant failure.
     nonisolated static let standingConnectRetryFloor: TimeInterval = 30
     /// A standing connect that stayed outstanding at least this long before failing was not a hot loop —
     /// re-issue it immediately so something is ALWAYS outstanding, even heading into suspension.
     nonisolated static let standingConnectFastFailureS: TimeInterval = 2
     /// When the current standing connect was issued, nil when none is outstanding.
     private var standingConnectAt: Date?
+    /// The wait after a request that failed at once, when nothing is left with CoreBluetooth.
+    private var reconnectWait = ReconnectWait()
+    #if os(iOS)
+    private var reconnectWaitTask: UIBackgroundTaskIdentifier = .invalid
+    #endif
 
     /// What to do after an involuntary drop or a failed connect. Pure so the policy is unit-testable with no
     /// CoreBluetooth (`BLEManagerReconnectPolicyTests`). Twin of `OuraLiveSource.ReconnectStep`.
@@ -1344,17 +1349,70 @@ public final class BLEManager: NSObject, ObservableObject {
         switch Self.reconnectStep(
             secondsSinceStandingConnect: standingConnectAt.map { Date().timeIntervalSince($0) }) {
         case .standingConnect:
+            if standingConnectAt != nil { reconnectWait.requestHeld() }
             issueStandingConnect()
         case .standingConnectAfter(let wait):
-            // A standing connect failed NEAR-INSTANTLY — the one shape that can hot-loop, and it only
-            // happens with the app awake. Break it with a timer, safe precisely because the app is awake.
-            log("Standing connect failed instantly — re-issuing in \(Int(wait))s (attempt \(failedConnectAttempts))")
+            // A standing connect failed NEAR-INSTANTLY, the one shape that can hot-loop. Break it with a wait.
             standingConnectAt = nil
-            DispatchQueue.main.asyncAfter(deadline: .now() + wait) { [weak self] in
-                guard let self, !self.intentionalDisconnect, !self.autoReconnectPausedForBondLoop else { return }
-                self.issueStandingConnect()
-            }
+            waitBeforeReconnect(wait)
         }
+    }
+
+    /// Wait, then hand the reconnect to CoreBluetooth again. Until then nothing is outstanding, so a phone app that
+    /// iOS suspended here would stay disconnected until it was opened. It holds background time over the wait, and
+    /// when iOS takes that time back the request goes out right then.
+    private func waitBeforeReconnect(_ full: TimeInterval) {
+        #if os(iOS)
+        let onScreen = UIApplication.shared.applicationState == .active
+        #else
+        let onScreen = true
+        #endif
+        var plan = reconnectWait.begin(full: full, onScreen: onScreen)
+        endReconnectBackgroundTime()
+        // No background time to be had: a short wait has a chance to end before the app is suspended.
+        if plan.holdsBackgroundTime, !holdReconnectBackgroundTime(plan.id), !onScreen,
+           reconnectWait.finish(plan.id, timeTakenBack: true) {
+            plan = reconnectWait.begin(full: full, onScreen: false)
+        }
+        log("Standing connect failed instantly — re-issuing in \(Int(plan.seconds))s (attempt \(failedConnectAttempts))")
+        let id = plan.id
+        DispatchQueue.main.asyncAfter(deadline: .now() + plan.seconds) { [weak self] in self?.endReconnectWait(id) }
+    }
+
+    /// The wait is over or iOS wants its time back: ask for the strap first, then give the time back.
+    private func endReconnectWait(_ id: Int, timeTakenBack: Bool = false) {
+        guard reconnectWait.finish(id, timeTakenBack: timeTakenBack) else { return }
+        if !intentionalDisconnect, !autoReconnectPausedForBondLoop, !state.connected {
+            if timeTakenBack { log("Background time ended before the wait did — asking for the strap now") }
+            issueStandingConnect()
+        }
+        endReconnectBackgroundTime()
+    }
+
+    /// Another connect took over, a link is up, or the wearer let the strap go.
+    private func cancelReconnectWait() {
+        reconnectWait.cancel()
+        endReconnectBackgroundTime()
+    }
+
+    /// False when iOS grants none. A Mac app is not suspended and needs none.
+    private func holdReconnectBackgroundTime(_ id: Int) -> Bool {
+        #if os(iOS)
+        reconnectWaitTask = UIApplication.shared.beginBackgroundTask(withName: "strap reconnect") { [weak self] in
+            MainActor.assumeIsolated { self?.endReconnectWait(id, timeTakenBack: true) }
+        }
+        return reconnectWaitTask != .invalid
+        #else
+        return true
+        #endif
+    }
+
+    private func endReconnectBackgroundTime() {
+        #if os(iOS)
+        guard reconnectWaitTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(reconnectWaitTask)
+        reconnectWaitTask = .invalid
+        #endif
     }
 
     /// Hand the reconnect to CoreBluetooth: `central.connect` has NO timeout, so it stays outstanding and iOS
@@ -1393,6 +1451,7 @@ public final class BLEManager: NSObject, ObservableObject {
         }
         preparePeripheral(p)
         standingConnectAt = Date()
+        pausedRequestOutstanding = whilePausedForBondLoop
         log("Leaving a STANDING connect outstanding for \(p.identifier) — CoreBluetooth will reconnect "
             + "whenever the strap is reachable, including while the app is suspended (#1413)")
         central.connect(p, options: nil)
@@ -1431,6 +1490,15 @@ public final class BLEManager: NSObject, ObservableObject {
     private var bondLoopPausedAt: Date?
     /// NotificationCenter token for the app-foreground salvage probe (installForegroundSalvageProbe).
     private var foregroundSalvageObserver: NSObjectProtocol?
+    /// A connect parked during the pause is still with CoreBluetooth: it neither connected nor failed yet.
+    private var pausedRequestOutstanding = false
+    /// The next try during the pause, for when the parked connect was used up inside the floor.
+    private var pausedRetry: DispatchWorkItem?
+    #if os(iOS)
+    private var leavingScreenObserver: NSObjectProtocol?
+    #endif
+    /// The wearer started the running scan, so it may be looking for another strap than the last one.
+    private var scanStartedByWearer = false
     /// Multi-WHOOP stale-pin recovery (#52). Consecutive "Encryption/Authentication is insufficient" bond
     /// refusals on the CURRENTLY PINNED peripheral. A stale registry pin (pointing at a strap that bonds to
     /// the official app / isn't really here) makes `connect()` drop the strap that DOES bond and loop
@@ -1854,6 +1922,8 @@ public final class BLEManager: NSObject, ObservableObject {
         // Deliberately NOT in connectCore: a system-initiated reconnect must not.
         helloRetryRequested = true
         bondGiveUp.reset()
+        cancelPausedRetry()
+        scanStartedByWearer = true
         connectCore(model: model)
     }
 
@@ -1870,6 +1940,7 @@ public final class BLEManager: NSObject, ObservableObject {
         // on its own. Gating the shared core instead would have made the Connect button silently dead
         // while the Devices screen showed a "Reconnecting…" toast.
         guard whoopConnectAllowed("connect-from-system") else { return }
+        scanStartedByWearer = false
         connectCore(model: model)
     }
 
@@ -1893,6 +1964,7 @@ public final class BLEManager: NSObject, ObservableObject {
             log("Bluetooth not powered on (state=\(central.state.rawValue)); cannot scan yet")
             return
         }
+        cancelReconnectWait()
         // Reuse the already-held peripheral ONLY if it's the strap we're pinned to. Without this guard a
         // multi-WHOOP switch attached straight back to the previously-held strap, ignoring the new active
         // device (registry said B, radio stayed on A). No pin (single-WHOOP) → always true, unchanged.
@@ -2052,6 +2124,8 @@ public final class BLEManager: NSObject, ObservableObject {
         standardHRFallback = false
         state.standardHRMode = nil
         standingConnectAt = nil   // #1413: drop the standing-connect marker; the cancel below also cancels a pending one
+        cancelReconnectWait()
+        cancelPausedRetry()
         if let p = peripheral {
             central.cancelPeripheralConnection(p)   // cancels a live OR a pending (standing) connect
         }
@@ -2073,6 +2147,8 @@ public final class BLEManager: NSObject, ObservableObject {
         let releasedUUID = peripheralId ?? peripheral?.identifier.uuidString
         intentionalDisconnect = true            // defuses the disconnect→3s-reconnect loop's guard
         cancelScanFallback()
+        cancelReconnectWait()
+        cancelPausedRetry()
         readoptingTo = nil                       // abandon any in-flight #52 pin handoff
         // Clear the targeted-connect pin + the iOS state-restoration peripheral if they point at this strap,
         // so connect()/restoration can't re-target it.
@@ -2240,11 +2316,53 @@ public final class BLEManager: NSObject, ObservableObject {
                 pausedForBondLoop: self.autoReconnectPausedForBondLoop,
                 connected: self.state.connected,
                 intentionalDisconnect: self.intentionalDisconnect,
-                secondsSincePauseTripped: since) else { return }
+                secondsSincePauseTripped: since) else {
+                self.planPausedRetry(sinceLastTry: since)
+                return
+            }
+            self.cancelPausedRetry()
             self.bondLoopPausedAt = now
             self.log("Bond-loop pause: parking a standing connect so the strap is claimed the moment it is reachable (#1539) - the give-up stays latched")
             self.issueStandingConnect(whilePausedForBondLoop: true)
         }
+    }
+
+    /// The strap answered the parked connect and let go again inside the floor, so nothing is left with
+    /// CoreBluetooth: plan the next try for the end of the floor. A suspended phone app runs it on its next wake,
+    /// whatever wakes it, since the deadline counts real time; before, only opening the app helped.
+    private func planPausedRetry(sinceLastTry: TimeInterval?) {
+        guard let wait = LinkRecovery.pausedRetryDelay(
+            paused: autoReconnectPausedForBondLoop, connected: state.connected, endedByWearer: intentionalDisconnect,
+            requestOutstanding: pausedRequestOutstanding, sinceLastTry: sinceLastTry,
+            floor: BLEManager.bondLoopSalvageFloorSeconds) else { return }
+        cancelPausedRetry()
+        log("Bond-loop pause: no connect is parked, the next one follows in \(Int(wait.rounded(.up)))s")
+        let work = DispatchWorkItem { [weak self] in
+            self?.pausedRetry = nil
+            self?.standingConnectWhilePausedIfDue()
+        }
+        pausedRetry = work
+        DispatchQueue.main.asyncAfter(wallDeadline: .now() + wait, execute: work)
+    }
+
+    private func cancelPausedRetry() {
+        pausedRetry?.cancel()
+        pausedRetry = nil
+    }
+
+    /// The app left the screen while it was still scanning, for example because the scan began before the selected
+    /// strap was known. Ask for the known strap by name instead; `connectCore` picks the target.
+    private func replaceScanOffScreen() {
+        guard LinkRecovery.replacesScanOffScreen(
+            scanning: central.isScanning, listing: isPresentingScan,
+            deciding: strapListenWork != nil || !strapChoice.isEmpty, connected: state.connected,
+            endedByWearer: intentionalDisconnect, startedByWearer: scanStartedByWearer,
+            hasSelectedStrap: preferredPeripheralUUID != nil, hasLastStrap: Self.lastConnectedPeripheralUUID != nil),
+            whoopConnectAllowed("scan-off-screen") else { return }
+        log("The app left the screen during a scan — asking for the known strap instead")
+        cancelScanFallback()
+        central.stopScan()
+        connectCore(model: .persisted)
     }
 
     #if DEBUG
@@ -2277,6 +2395,14 @@ public final class BLEManager: NSObject, ObservableObject {
         ) { [weak self] _ in
             Task { @MainActor in self?.salvageProbeIfBondLoopPaused() }
         }
+        #if os(iOS)
+        leavingScreenObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            // At once, not in a task: the app may be suspended before a task gets its turn.
+            MainActor.assumeIsolated { self?.replaceScanOffScreen() }
+        }
+        #endif
         #endif
     }
 
@@ -7063,6 +7189,10 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         // radio-ended link), and an END still writing from the previous one must then be judged stale too.
         offloadLinkBoundary()
         standingConnectAt = nil     // #1413: a live link means no standing connect is outstanding
+        cancelReconnectWait()
+        reconnectWait.requestHeld()
+        cancelPausedRetry()
+        pausedRequestOutstanding = false
         restoredPeripheral = nil
         preparePeripheral(peripheral)
         // #1881: BEFORE anything persists. The Collector and Backfiller read `deviceId` at flush and at
@@ -7576,6 +7706,7 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
                                didFailToConnect peripheral: CBPeripheral,
                                error: Error?) {
         cancelPendingConnectProbe()   // #730: it FAILED rather than pending — this log is the answer
+        pausedRequestOutstanding = false
         log("Failed to connect\(error.map { " — \($0.localizedDescription)" } ?? "")\(BLEManager.bleErrorSuffix(error))")
         // The strap wiped its bond (a firmware update, or the official WHOOP app re-bonding it). macOS keeps
         // re-presenting the now-stale pairing key, so every reconnect loops on this same error with no

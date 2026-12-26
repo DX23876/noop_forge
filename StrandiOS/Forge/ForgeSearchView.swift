@@ -110,7 +110,7 @@ struct ForgeSearchView: View {
         let screens = pages.filter { $0.title.localizedCaseInsensitiveContains(q) } + pages.filter { !$0.title.localizedCaseInsensitiveContains(q) }
         let settings = SettingsSearchCatalog.matching(q, watchActive: repo.activeDeviceIsAppleWatch).prefix(6)
         if metrics.isEmpty && screens.isEmpty && settings.isEmpty {
-            Text("Nothing found for “\(q)”.").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
+            Text("Nothing found for “\(q)”. Try a shorter word or another one.").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
         }
         if !metrics.isEmpty {
             ForgeSectionTitle(title: "Metrics")

@@ -185,8 +185,7 @@ internal fun lumenStressColor(level: Double): androidx.compose.ui.graphics.Color
 private fun heartFace(viewModel: AppViewModel): LumenFace {
     val context = LocalContext.current
     val label = stringResource(R.string.lumen_t_big_heart)
-    val live by viewModel.live.collectAsState()
-    val bpm = live.heartRate?.takeIf { live.connected && it > 0 }
+    val bpm = rememberLive(viewModel) { live -> live.heartRate?.takeIf { live.connected && it > 0 } }
     // Today's last stored beat, the five-minute means the day's heart trace reads (`CoreRead.heartRate`).
     val key = "lumen.heart.${LocalDate.now()}"
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()

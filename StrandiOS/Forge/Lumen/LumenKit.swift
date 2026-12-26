@@ -306,13 +306,14 @@ struct LumenBeat<Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject private var motion = NoopMotionState.shared
     @State private var onScreen = true
+    @Environment(\.dashboardIsActive) private var tabIsOpen
 
     var body: some View {
         beating.forgeTracksOnScreen($onScreen)
     }
 
     @ViewBuilder private var beating: some View {
-        if let bpm, bpm > 0, onScreen, !motion.poseStill(reduceMotion) {
+        if let bpm, bpm > 0, onScreen, tabIsOpen, !motion.poseStill(reduceMotion) {
             let period = 60 / Double(min(200, max(30, bpm)))
             content().keyframeAnimator(initialValue: CGFloat(1), repeating: true) { view, scale in
                 view.scaleEffect(scale)

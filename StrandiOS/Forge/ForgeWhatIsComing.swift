@@ -9,7 +9,7 @@ struct ForgeWhatIsComingLine: View {
     let text: String
     var onClose: (() -> Void)? = nil
 
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh) private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @State private var rows: [WhatIsComing.Row] = []
     @State private var open = false

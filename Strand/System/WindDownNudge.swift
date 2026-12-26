@@ -4,8 +4,8 @@ import UserNotifications
 /// The wind-down nudge (#207) — a gentle, NON-critical evening local notification suggesting it's
 /// time to start winding down so the user can reach their usual wake time well-rested.
 ///
-/// Cross-platform (macOS + iOS): a sideloaded backgrounded app can't fire a dependable LOUD wake
-/// alarm (no critical-alert entitlement), but it CAN post a calm daily reminder. The nudge fires on a
+/// Cross-platform (macOS + iOS): a calm daily reminder, not an alarm; the alarms are the strap's and, from
+/// iOS 26, the iPhone's own (`PhoneWakeAlarm`). The nudge fires on a
 /// repeating calendar trigger at a time DERIVED from the user's earliest wake time minus their usual
 /// sleep need minus a short lead. State is its own UserDefaults-backed store so it doesn't couple to
 /// the shared BehaviorStore. On-device only; nothing is sent anywhere.

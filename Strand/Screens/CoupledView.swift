@@ -27,6 +27,8 @@ import Foundation
 
 struct CoupledView: View {
     @EnvironmentObject var repo: Repository
+    /// The fast counters this view reads through `repo`, which no longer redraw it by themselves.
+    @WatchedRepository(.energy) private var counters: Repository
 
     /// "Card transparency" (0–100, default 100): fades the coupled glance cards in lockstep with the
     /// frosted cards; content stays readable. Mirrors Kotlin `NoopPrefs.cardOpacityPercent`.

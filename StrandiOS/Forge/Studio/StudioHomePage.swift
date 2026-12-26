@@ -16,7 +16,7 @@ struct StudioHomePage: View {
     let kind: Kind
     let onAsk: (String) -> Void
 
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh, .guidance) private var repo: Repository
     @EnvironmentObject private var wearer: ProfileStore
     @EnvironmentObject private var session: ActiveSessionController
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachFeatureEnabled = false

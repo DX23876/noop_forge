@@ -12,7 +12,7 @@ import WhoopStore
 /// The night comes from `ForgeRecentSleep`, the usual from `SleepGlance` (the Sleep page's own), so neither can differ
 /// from the page the card opens.
 struct ForgeLastNightWidget: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh, .data(.sleep), .data(.daily)) private var repo: Repository
     /// The last night this card or Today's timeline read in this run (the same resolver, `ForgeRecentSleep`), so a
     /// card built again draws at once; read again behind it.
     @State private var night: ForgeRecentSleep.Night? = ForgeLastNightWidget.knownNight()
@@ -177,7 +177,7 @@ struct ForgeStageStairs: View {
 /// Seven nights as bars over an hour axis, with a line where the usual night lies and the week's average as the figure.
 /// Opens the Rest page.
 struct ForgeSleepWeekWidget: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh, .data(.sleep), .data(.daily)) private var repo: Repository
     @State private var night: ForgeRecentSleep.Night? = ForgeLastNightWidget.knownNight()
     @State private var loaded = ForgeLastNightWidget.knownNight() != nil
 

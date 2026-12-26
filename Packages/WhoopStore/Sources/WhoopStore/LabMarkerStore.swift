@@ -39,7 +39,7 @@ public struct LabMarkerRow: Equatable, Codable, Sendable {
     public var unit: String
     public var source: String
     public var note: String?
-    /// User-entered reference range, shown back verbatim. NOOP ships none.
+    /// User-entered reference range, shown back verbatim. A rating prefers it over the general range.
     public var referenceText: String?
 
     public init(
@@ -146,6 +146,26 @@ extension WhoopStore {
             try reprojectCells(db, cells: touched)
             return written
         }
+    }
+
+    /// Adds readings that are not here yet and projects their days, inside the caller's transaction. A row whose id or
+    /// reading (device, marker, instant, source) is already stored is left as it is. Returns how many were added.
+    nonisolated func addNewLabMarkers(_ rows: [LabMarkerRow], in db: Database) throws -> Int {
+        var added = 0
+        var touched: Set<DayCell> = []
+        for r in rows {
+            try db.execute(sql: """
+                INSERT OR IGNORE INTO labMarker
+                    (id, deviceId, markerKey, category, day, takenAt, value, valueText, unit, source, note, referenceText)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, arguments: [r.id, r.deviceId, r.markerKey, r.category, r.day, r.takenAt, r.value, r.valueText,
+                                 r.unit, r.source, r.note, r.referenceText])
+            guard db.changesCount > 0 else { continue }
+            added += 1
+            touched.insert(DayCell(deviceId: r.deviceId, markerKey: r.markerKey, day: r.day))
+        }
+        try reprojectCells(db, cells: touched)
+        return added
     }
 
     /// Successfully queried Health owns only its imported waist window, including deletions.
@@ -305,7 +325,7 @@ extension WhoopStore {
     /// Blood pressure comes from two places, the wearer and the phone's health store, and both land in the one
     /// `lab-book` series. The day's value is the last reading entered by hand, and only without one the last imported
     /// one, so an import never replaces what the wearer typed.
-    func reprojectBloodPressure(_ db: Database, days: Set<String>) throws {
+    nonisolated func reprojectBloodPressure(_ db: Database, days: Set<String>) throws {
         for day in days {
             for key in [Self.systolicKey, Self.diastolicKey] {
                 let value = try Double.fetchOne(db, sql: """
@@ -332,7 +352,7 @@ extension WhoopStore {
     /// from the CURRENT `labMarker` rows. Latest-numeric-per-day wins; if no numeric
     /// reading remains for a cell, its projected day is deleted (so a removed/last
     /// reading never leaves a stale projected value behind).
-    private func reprojectCells(_ db: Database, cells: Set<DayCell>) throws {
+    private nonisolated func reprojectCells(_ db: Database, cells: Set<DayCell>) throws {
         for cell in cells {
             if cell.markerKey == Self.systolicKey || cell.markerKey == Self.diastolicKey {
                 try reprojectBloodPressure(db, days: [cell.day])

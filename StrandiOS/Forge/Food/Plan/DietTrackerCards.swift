@@ -212,7 +212,7 @@ private struct WayCurve: Shape {
 /// stands on. Before enough completely logged days it says what is still missing, and why only those days count.
 struct DietBurnCard: View {
     let model: ForgeFoodModel
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh) private var repo: Repository
     @State private var showInfo = false
 
     var body: some View {

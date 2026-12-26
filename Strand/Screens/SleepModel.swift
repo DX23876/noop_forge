@@ -548,6 +548,13 @@ extension SleepModel {
         return (scores.last, nil, mean(scores), scores)
     }
 
+    /// The newest score of `consistencySeries`, without scoring every night before it: a score reads the night and
+    /// the 13 bedtimes before it. For a card that shows one night.
+    static func latestConsistency(days: [DailyMetric], sleeps: [CachedSleepSession],
+                                  importedSleep: [String: ImportedSleepFigures]) -> Double? {
+        consistencySeries(days: days.suffix(1), sleeps: sleeps.suffix(14), importedSleep: importedSleep).series.last
+    }
+
     /// Hours vs needed % = asleep / need. The imported sleep_need_min wins per day; else the night's own
     /// stored need (AI-34), the one its Rest score was computed with.
     static func hoursVsNeededSeries(days: [DailyMetric], importedSleep: [String: ImportedSleepFigures],

@@ -11,7 +11,7 @@ struct DietPlanView: View {
     var onAsk: (String) -> Void = { _ in }
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachFeatureEnabled = false
     @AppStorage(DietPlanChange.storageKey) private var proposalRaw = ""
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository() private var repo: Repository
     @State private var editing = false
     @State private var confirmEnd = false
     /// Set when keeping the plan's goal failed; the plan then still runs.

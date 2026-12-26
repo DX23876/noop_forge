@@ -16,8 +16,9 @@ struct OrganicScoreFrame {
     static let still = OrganicScoreFrame(time: 0, phase: 0, isAnimating: false, motion: .still, quality: .full)
 }
 
-/// Whether the living rings hold their pose. Three rings redraw several blurred layers sixty times a second, the same
-/// time a scrolling page needs for its own frames, so a page that scrolls holds them until it rests.
+/// Whether the living rings, and every other loop on a `ForgeLoopClock`, hold their pose. Three rings redraw several
+/// blurred layers sixty times a second, the same time a scrolling page needs for its own frames, so a page that
+/// scrolls holds them until it rests.
 @MainActor
 final class ScoreRingHold: ObservableObject {
     static let shared = ScoreRingHold()
@@ -25,6 +26,24 @@ final class ScoreRingHold: ObservableObject {
 
     func set(_ value: Bool) {
         if held != value { held = value }
+    }
+}
+
+/// The clock of a loop that can be held: the wall clock less every stretch it was held, so a picture goes on from the
+/// pose it was held in. A reference type for the reason below.
+@MainActor
+final class HeldClock {
+    private var heldSince: Double?
+    private var heldTotal = 0.0
+
+    func phase(_ time: Double, held: Bool) -> Double {
+        if held {
+            if heldSince == nil { heldSince = time }
+        } else if let since = heldSince {
+            heldTotal += max(0, time - since)
+            heldSince = nil
+        }
+        return (heldSince ?? time) - heldTotal
     }
 }
 
@@ -63,20 +82,6 @@ private final class OrganicScoreFrameGovernor {
     }
 
     func pause() { lastTime = nil }
-
-    private var heldSince: Double?
-    private var heldTotal = 0.0
-
-    /// The rings' own clock at `time`: the wall clock less every stretch they were held.
-    func phase(_ time: Double, held: Bool) -> Double {
-        if held {
-            if heldSince == nil { heldSince = time }
-        } else if let since = heldSince {
-            heldTotal += max(0, time - since)
-            heldSince = nil
-        }
-        return (heldSince ?? time) - heldTotal
-    }
 }
 
 /// The rings' frames: the display's own while they move, one single frame while they are held. A paused `.animation`
@@ -84,10 +89,11 @@ private final class OrganicScoreFrameGovernor {
 /// build the rings anew at every scroll, so the schedule simply has nothing more to give.
 struct OrganicScoreSchedule: TimelineSchedule {
     let held: Bool
+    var interval = 1.0 / 60.0
 
     func entries(from startDate: Date, mode: TimelineScheduleMode) -> AnyIterator<Date> {
         if held { return AnyIterator(CollectionOfOne(startDate).makeIterator()) }
-        return AnyIterator(AnimationTimelineSchedule(minimumInterval: 1.0 / 60.0).entries(from: startDate, mode: mode).makeIterator())
+        return AnyIterator(AnimationTimelineSchedule(minimumInterval: interval).entries(from: startDate, mode: mode).makeIterator())
     }
 }
 
@@ -109,6 +115,7 @@ struct OrganicScoreHeroClock<Content: View>: View {
     @State private var isVisible = true
     @State private var holdsSensor = false
     @State private var governor = OrganicScoreFrameGovernor()
+    @State private var clock = HeldClock()
 
     private var gate: OrganicScoreAnimationGate {
         #if os(iOS) && !targetEnvironment(macCatalyst)
@@ -149,7 +156,7 @@ struct OrganicScoreHeroClock<Content: View>: View {
                 let time = liquidSeconds(timeline.date)
                 content(OrganicScoreFrame(
                     time: time,
-                    phase: governor.phase(time, held: held),
+                    phase: clock.phase(time, held: held),
                     isAnimating: true,
                     motion: readsMotion ? LiquidMotion.shared.organicMotion : .still,
                     quality: governor.record(time)

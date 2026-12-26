@@ -10,8 +10,9 @@ import ZIPFoundation
 //
 //   • Oura   — the Account → Export Data JSON: sleep periods (stages/durations/HRV/RHR/breath),
 //              daily readiness (RHR, temperature deviation, score), daily activity (steps/calories).
-//   • Fitbit — Google Takeout → Fitbit → JSON: per-day sleep-*.json, resting_heart_rate-*.json,
-//              steps-*.json, heart_rate-*.json.
+//   • Fitbit — Google Takeout: the CSV files it writes today (`FitbitCSVExport`: days, nights, workouts, heart
+//              rate) and the older JSON (sleep-*.json, resting_heart_rate-*.json, steps-*.json), alone or together.
+//              Read as a stream, so a heart-rate log of any size never sits in memory.
 //   • Garmin — Garmin Connect "Export Your Data" (GDPR) ZIP: DI_Connect_Wellness *_sleepData.json,
 //              daily RHR / steps / stress JSON. (The FIT activity files in the same ZIP are wave-1's.)
 //
@@ -38,7 +39,13 @@ public struct WearableExportImporter {
     /// Injectable so tests can exercise the budget with tiny inputs.
     let maxTotalBytes: Int
 
-    public init(maxTotalBytes: Int = 1 << 30) { self.maxTotalBytes = maxTotalBytes }
+    /// The wearer's time zone, for an export whose local times or UTC instants name none.
+    let timeZone: TimeZone
+
+    public init(maxTotalBytes: Int = 1 << 30, timeZone: TimeZone = .current) {
+        self.maxTotalBytes = maxTotalBytes
+        self.timeZone = timeZone
+    }
 
     /// Hard ceilings (DoS guards, parity with ActivityFileImporter / WhoopExportImporter).
     /// A whole multi-year wellness export is tens of MB of JSON; 256 MB per entry is generous.
@@ -55,6 +62,10 @@ public struct WearableExportImporter {
     /// Parse a wearable export at `url` (a single `.json`, a folder, or a `.zip`). Auto-detects the
     /// brand by content. Throws `ImportError` on an unreadable / unrecognised input.
     public func `import`(from url: URL) throws -> WearableImportResult {
+        if let export = try ExportEntries(url: url, extensions: ["json", "csv"]),
+           !Self.isGarmin(export.entries.map(\.path)), FitbitCSVExport.recognises(export.entries.map(\.path)) {
+            return try FitbitCSVExport(timeZone: timeZone).read(export)
+        }
         let files = try collectFiles(from: url)
         guard !files.isEmpty else { throw ImportError.missingEntry("a readable JSON or CSV") }
 
@@ -65,7 +76,7 @@ public struct WearableExportImporter {
         let parsed: (days: [WearableDailyRow], sleeps: [WearableSleepSession])
         switch brand {
         case .oura:   parsed = OuraExportParser.parse(files)
-        case .fitbit: parsed = FitbitExportParser.parse(files)
+        case .fitbit: parsed = FitbitExportParser.parse(files, timeZone: timeZone)
         case .garmin: parsed = GarminExportParser.parse(files)
         }
 
@@ -120,9 +131,7 @@ public struct WearableExportImporter {
         let names = Set(files.keys)
 
         // Garmin GDPR: the wellness folder + its *_sleepData.json / *_UserBioMetricProfileData files.
-        if names.contains(where: { $0.contains("sleepdata") || $0.contains("di_connect") || $0.contains("userbiometric") || $0.contains("_summarizedactivities") }) {
-            return .garmin
-        }
+        if isGarmin(files.keys) { return .garmin }
         // Fitbit Takeout: per-day sleep-*/resting_heart_rate-*/steps-* files under a Fitbit folder.
         if names.contains(where: { $0.hasPrefix("sleep-") || $0.hasPrefix("resting_heart_rate-") || $0.hasPrefix("steps-") || $0.contains("fitbit") }) {
             return .fitbit
@@ -143,6 +152,13 @@ public struct WearableExportImporter {
             }
         }
         return nil
+    }
+
+    private static func isGarmin(_ names: some Sequence<String>) -> Bool {
+        names.contains {
+            $0.contains("sleepdata") || $0.contains("di_connect") || $0.contains("userbiometric")
+                || $0.contains("_summarizedactivities")
+        }
     }
 
     /// Filename fragments that identify an Oura per-category CSV export (lowercased, substring match).

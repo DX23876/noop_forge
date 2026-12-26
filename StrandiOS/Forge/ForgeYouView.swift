@@ -117,7 +117,7 @@ struct ForgeYouView: View {
 /// (`StrapBatteryCopy.runtimeBadge`). Its own view, so the live state's once-a-second updates redraw this line and
 /// not the whole page; empty while charging or before an estimate can be trusted (#713).
 private struct ForgeYouStrapRuntime: View {
-    @EnvironmentObject private var live: LiveState
+    @WatchedStrap(.battery) private var live: LiveState
 
     var body: some View {
         if let text = StrapBatteryCopy.runtimeBadge(hoursRemaining: live.batteryEstimate?.hoursRemaining,

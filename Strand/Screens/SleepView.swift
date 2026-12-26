@@ -32,6 +32,8 @@ struct SleepView: View {
     /// until 2026-11-20 opened this tab and did nothing else.
     var opensAdd = false
     @EnvironmentObject var repo: Repository
+    /// The fast counters this view reads through `repo`, which no longer redraw it by themselves.
+    @WatchedRepository(.sleepPages) private var counters: Repository
     /// The empty state's "Open Data Sources" button routes through the shell (`NavRouter`), because
     /// neither shell exposes a selection this screen could set directly.
     @EnvironmentObject var router: NavRouter

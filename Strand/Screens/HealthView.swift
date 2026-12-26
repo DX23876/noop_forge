@@ -213,10 +213,10 @@ struct FirstRunConnectionCard: View {
 
     var body: some View {
         WearableConnectionStateCard(
-            title: "No biometrics yet",
+            title: "No readings yet",
             detail: live.connected
                 ? "Your strap is connected. The first values appear once it has synced a night."
-                : "Connect a wearable to begin collecting live vitals and history. Existing records can still be imported from Data Sources.",
+                : "Connect your strap or bring in old data from Data Sources. Your first values then appear here.",
             actionTitle: live.connected ? "Check your strap" : "Connect a device",
             connected: live.connected,
             action: { router.openDevices() }

@@ -3189,7 +3189,7 @@ enum ForgeTodayRingsCache {
 /// the signals are shared with Android (`IllnessHintText`, `TodayIllnessHint`); the old banner's look is not kept.
 private struct ForgeIllnessHintCard: View {
     @EnvironmentObject private var model: AppModel
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh) private var repo: Repository
     @AppStorage(TodayIllnessHint.dismissedDayKey) private var dismissedDay = ""
 
     var body: some View {

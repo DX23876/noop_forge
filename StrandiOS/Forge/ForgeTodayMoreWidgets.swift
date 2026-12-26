@@ -156,7 +156,7 @@ struct ForgeBreatheWidget: View {
 
 /// The next planned routine and the coming week's planned days, with Start when it is today.
 struct ForgeNextSessionWidget: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.data(.strength), .data(.workouts), .data(.profile)) private var repo: Repository
     @EnvironmentObject private var session: ActiveSessionController
     /// The coming week as the last read found it, kept for the next build of the card (`ForgeLastValues`).
     @State private var week: [(day: Date, routine: TrainingRoutine?)] = ForgeNextSessionWidget.kept?.week ?? []
@@ -271,7 +271,7 @@ struct ForgeNextSessionWidget: View {
 struct ForgeStrapWidget: View {
     /// Over two columns: the wrist or charging state and the last sync together.
     var detailed = false
-    @EnvironmentObject private var live: LiveState
+    @WatchedStrap(.battery, .link, .sync, .wrist) private var live: LiveState
 
     var body: some View {
         NavigationLink(value: TabRoute.battery) {

@@ -484,9 +484,10 @@ from your nightly temperature.
 | Wind-down reminder *(optional, off by default)* | A calm evening reminder timed back from your wake time and sleep need. |
 | Next alarm countdown | Shown only when something will actually fire. |
 | Phone smart alarm *(optional, Android only)* | An earliest wake time and a window; if a lighter sleep phase is seen inside it the phone wakes you then, with an exact alarm at the end of the window. |
+| Ring on this iPhone too *(optional, iOS 26 and later)* | A real alarm on the phone at the strap alarm's times and days. It rings in silent mode and with a Focus on. Asks for permission when switched on. |
 
-The iPhone app is sideloaded and cannot sound a dependable loud alarm. It says so on the Alarms page and
-schedules a backup notification at wake time. Alarms: Sleep tab rows, More, or the Mac sidebar.
+Before iOS 26 the iPhone app cannot sound a dependable loud alarm. It says so on the Alarms page and
+sends a notification at wake time, as it does while the phone's own alarm is off. Alarms: Sleep tab rows, More, or the Mac sidebar.
 
 **Coach and goals on Sleep.** A button sends a prepared question about last night to the coach *(needs the
 coach)*; a goals card shows sleep goals.

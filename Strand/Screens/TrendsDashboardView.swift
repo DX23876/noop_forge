@@ -15,6 +15,8 @@ import StrandCore
 /// reproducing the reference rather than a judgement call.
 struct TrendsDashboardView: View {
     @EnvironmentObject private var repo: Repository
+    /// The fast counters this view reads through `repo`, which no longer redraw it by themselves.
+    @WatchedRepository(.energy, .sleepPages) private var counters: Repository
     @EnvironmentObject private var profile: ProfileStore
     @EnvironmentObject private var updateStore: UpdateStore
     @EnvironmentObject private var router: NavRouter

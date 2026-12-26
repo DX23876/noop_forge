@@ -27,6 +27,17 @@ enum NextStrapAlarm {
         !(whoop5Detected && !PuffinExperiment.isEnabled)
     }
 
+    /// Whether this iPhone holds an alarm of its own for the same times, as the system last confirmed it
+    /// (`PhoneWakeAlarm`). Always false on a Mac.
+    static var phoneRings: Bool {
+        #if os(iOS)
+        UserDefaults.standard.bool(forKey: phoneRingsKey)
+        #else
+        false
+        #endif
+    }
+    static let phoneRingsKey = "alarm.phoneRings"
+
     /// The next buzz and where its time came from: the wearer's schedule, or the phone alarm a Shortcuts automation
     /// handed over ("Use the phone's alarm"). The choice between them is the core's (`PhoneAlarmFollow.plan`), shared
     /// with Android; the schedule's own next fire is the same `nextSmartAlarmDate` the strap is armed from, so a day
@@ -61,7 +72,8 @@ enum NextStrapAlarm {
     /// The next fire from the stored settings, for the screens that only state it (Today's header and Tonight card, the
     /// Sleep page). The caller's clock goes in, so lines drawn from one tick name one moment.
     @MainActor static func next(_ behavior: BehaviorStore, whoop5Detected: Bool, from now: Date) -> Date? {
-        date(enabled: behavior.smartAlarmEnabled, willArm: willArm(whoop5Detected: whoop5Detected),
+        // The phone's alarm keeps the promise when the strap cannot.
+        date(enabled: behavior.smartAlarmEnabled, willArm: willArm(whoop5Detected: whoop5Detected) || phoneRings,
              minutes: behavior.smartAlarmMinutes, weekdays: behavior.smartAlarmWeekdays,
              overrides: WindDownNudge.perDayWakeOverrides, followsPhone: behavior.smartAlarmFollowsPhone,
              phoneAlarmEpoch: behavior.phoneAlarmEpoch, from: now)

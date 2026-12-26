@@ -878,6 +878,37 @@ public enum BackupArchive {
         }
     }
 
+    /// A copy of the database in a backup file, for reading it without restoring it (`ForkBackupFile`): the file's own
+    /// SQLite entry, checked against its fingerprint, or the file itself when it is a plain database. Both the picked
+    /// file and the live store stay untouched. `directory` is the caller's to remove.
+    static func unpackForReading(_ picked: URL, into directory: URL) throws -> (database: URL, settings: Data?) {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: picked.path) else { throw ImportError.fileNotFound(picked.path) }
+        let database = directory.appendingPathComponent(entryName)
+        if isZipFile(at: picked) {
+            do { try extractBackupZip(at: picked, into: directory) } catch BackupArchiveError.entryTooLarge {
+                throw ImportFailure(problem: .tooLarge, technical: "database over the limit")
+            } catch BackupArchiveError.contentDamaged {
+                throw ImportFailure(problem: .damaged, technical: "fingerprint differs")
+            } catch {
+                // Half a zip, a locked zip and a damaged one reach this point alike; a second look tells them apart.
+                if ImportProblem.isOutOfSpace(error) { throw ImportFailure(error) }
+                throw ImportFailure(ImportError.notAZipOrFolder(picked.path), file: picked)
+            }
+            guard fm.fileExists(atPath: database.path) else {
+                throw ImportFailure(problem: .wrongFile, technical: "zip without a database")
+            }
+        } else {
+            guard isSQLiteFile(at: picked) else {
+                // A zip that did not finish arriving, or something else altogether.
+                throw ImportFailure(ImportError.notAZipOrFolder(picked.path), file: picked)
+            }
+            try fm.copyItem(at: picked, to: database)
+        }
+        guard isSQLiteFile(at: database) else { throw ImportFailure(problem: .damaged, technical: "entry is not a database") }
+        return (database, try? Data(contentsOf: directory.appendingPathComponent(BackupSettings.entryName)))
+    }
+
     /// Read the first 16 bytes and check for the SQLite magic header.
     private static func isSQLiteFile(at url: URL) -> Bool {
         guard let handle = try? FileHandle(forReadingFrom: url) else { return false }

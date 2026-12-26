@@ -62,6 +62,8 @@ struct ForgeAgeLessView: View {
             .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
+        // The living ring in its head rests while the page moves.
+        .holdsScoreRingsWhileScrolling()
         .background(ForgeBackground(tab: .health))
         .forgeDetailBar(title: "AgeLess", showsTitle: scrolledPast)
         .toolbar { ToolbarItem(placement: .primaryAction) { HealthspanInfoButton().labelStyle(.iconOnly) } }

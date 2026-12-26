@@ -14,7 +14,7 @@ import StrandAnalytics
 /// The button beside "Set as goal" for the three training levers, shown only while a Studio plan is followed.
 struct ForgeAgeLessPlanButton: View {
     let lever: HealthspanEngine.Lever
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository() private var repo: Repository
     @State private var active: StudioPlan?
     @State private var loaded = false
     @State private var open = false
@@ -189,7 +189,7 @@ struct StudioWeightCard: View {
     /// When the target is reached, the slowing, the hold and training's share (C.P3.2, S49); nil without a pace.
     var picture: StudioWeightPicture? = nil
     @State private var settingTarget = false
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository() private var repo: Repository
 
     private func mass(_ kg: Double) -> String { LongTermFormat.value(kg, .weight) }
 

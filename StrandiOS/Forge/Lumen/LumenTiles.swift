@@ -14,7 +14,7 @@ import WhoopStore
 /// kept so the next build of the tile draws it at once (`ForgeLastValues`).
 struct LumenTileView: View {
     let piece: LumenPiece
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.derived, .guidance) private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @UnobservedAppModel private var model: AppModel
     @Environment(\.lumenTodayRings) private var rings
@@ -292,7 +292,7 @@ struct LumenTileView: View {
 /// The cycle tile: the phase and cycle day the cycle card and page read (`ForgeCycleLoader`), apart from the other
 /// tiles so only this one follows the app model's cycle reading.
 struct LumenCycleTile: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh, .cycle) private var repo: Repository
     @EnvironmentObject private var appModel: AppModel
     @AppStorage(AppModel.cycleAwarenessKey) private var cycleEnabled = false
     @AppStorage(ForgeCycleSnapshot.fertileKey) private var showFertile = true

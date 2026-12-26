@@ -48,6 +48,10 @@ struct DataSourcesView: View {
     @State private var wearableImporting = false
     @State private var wearableSummary: String?
     @State private var wearableFailed = false
+    // A fork's backup, added to what is here (`ForkBackupFile`).
+    @State private var forkBackupImporting = false
+    @State private var forkBackupSummary: String?
+    @State private var forkBackupFailed = false
     #if OURA_CLOUD_IMPORT
     // Oura history import (compiled in ONLY with OURA_CLOUD_IMPORT): a one-time, user-initiated,
     // foreground OAuth + backfill of the user's own history over the Oura API, as an alternative to
@@ -97,6 +101,7 @@ struct DataSourcesView: View {
                 liftingCard.staggeredAppear(index: 5)
                 activityFileCard.staggeredAppear(index: 6)
                 wearableCard.staggeredAppear(index: 7)
+                forkBackupCard.staggeredAppear(index: 7)
                 #if OURA_CLOUD_IMPORT
                 ouraCloudCard.staggeredAppear(index: 8)
                 #endif
@@ -458,12 +463,32 @@ struct DataSourcesView: View {
                     Label(wearableImporting ? "Importing…" : "Choose export…", systemImage: "tray.and.arrow.down")
                 }
                 .buttonStyle(NoopButtonStyle(importButtonKind))
-                .disabled(model.hasActiveImport || nutritionImporting || liftingImporting || activityFileImporting || wearableImporting)
+                .disabled(model.hasActiveImport || nutritionImporting || liftingImporting || activityFileImporting || wearableImporting || forkBackupImporting)
                 if wearableImporting { ProgressView().controlSize(.small) }
             }
             if let s = wearableSummary {
                 Text(s).font(StrandFont.subhead)
                     .foregroundStyle(wearableFailed ? StrandPalette.statusWarningForeground : StrandPalette.statusPositive)
+            }
+        }
+    }
+
+    /// A fork's backup: adds what is missing here, never a restore. The words after it are `ImportReportText`'s.
+    private var forkBackupCard: some View {
+        card(title: String(localized: "Aura backup"), icon: "arrow.right.doc.on.clipboard", tint: StrandPalette.accent,
+             subtitle: String(localized: "Coming from Aura? Make a backup there and choose the file here. Forge adds what it doesn't have yet: strap readings, nights, workouts, food, weight, journal and more. Nothing that is already here is changed.")) {
+            HStack(spacing: NoopMetrics.space3) {
+                Button { presentImporter(.forkBackup) } label: {
+                    Label(forkBackupImporting ? "Importing…" : "Choose Aura backup…", systemImage: "tray.and.arrow.down")
+                }
+                .buttonStyle(NoopButtonStyle(importButtonKind))
+                .disabled(model.hasActiveImport || nutritionImporting || liftingImporting || activityFileImporting || wearableImporting || forkBackupImporting)
+                if forkBackupImporting { ProgressView().controlSize(.small) }
+            }
+            if let s = forkBackupSummary {
+                Text(s).font(StrandFont.subhead)
+                    .foregroundStyle(forkBackupFailed ? StrandPalette.statusWarningForeground : StrandPalette.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -549,6 +574,9 @@ struct DataSourcesView: View {
         case .wearable:
             wearableSummary = said(failure, .wearable)
             wearableFailed = true
+        case .forkBackup:
+            forkBackupSummary = said(failure, .forkBackup)
+            forkBackupFailed = true
         }
     }
 
@@ -574,6 +602,8 @@ struct DataSourcesView: View {
             importActivityFile(url: url)
         case .wearable:
             importWearable(url: url)
+        case .forkBackup:
+            importForkBackup(url: url)
         }
     }
 
@@ -842,7 +872,7 @@ struct DataSourcesView: View {
                                 domain: .dataImport)
                 }
                 await repo.refresh()
-                wearableSummary = result.brand.displayName + " · " + ImportProblemText.done(result.summary)
+                wearableSummary = ImportReportText.wearable(result)
                 wearableFailed = false
                 logImport("\(result.brand.displayName) export: \(result.days.count) days, \(result.sleeps.count) sleeps, \(result.summary.skippedSpans) rejected")
             } catch {
@@ -850,6 +880,35 @@ struct DataSourcesView: View {
                 wearableFailed = true
             }
             wearableImporting = false
+        }
+    }
+
+    /// Adds a fork's backup to the store. Its days with new readings are scored by the pass that also scores filled-in
+    /// older strap days (`OlderStrapRecordsModel`, asked every minute on Today).
+    private func importForkBackup(url: URL) {
+        forkBackupImporting = true
+        forkBackupSummary = nil
+        forkBackupFailed = false
+        Task {
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            do {
+                guard let store = await repo.storeHandle() else {
+                    throw ImportFailure(problem: .storeUnavailable, technical: "store not open")
+                }
+                let defaults = UserDefaults.standard
+                let report = try await ForkBackupFile.add(
+                    url, to: store,
+                    deletedNights: defaults.stringArray(forKey: Repository.dismissedSleepDefaultsKey) ?? [],
+                    deletedWorkouts: defaults.stringArray(forKey: WorkoutSource.dismissedDefaultsKey) ?? [])
+                await repo.refresh()
+                forkBackupSummary = ImportReportText.forkBackup(report)
+                logImport(ImportReportText.log(report))
+            } catch {
+                forkBackupSummary = said(ImportFailure(error, file: url), .forkBackup)
+                forkBackupFailed = true
+            }
+            forkBackupImporting = false
         }
     }
 
@@ -912,6 +971,7 @@ struct DataSourcesView: View {
         case lifting
         case activityFile
         case wearable
+        case forkBackup
 
         var allowedContentTypes: [UTType] {
             // `.folder` lets macOS users point at an *unzipped* export directory. On iOS the Files
@@ -962,6 +1022,9 @@ struct DataSourcesView: View {
                 #else
                 return [.json, .zip, .data]
                 #endif
+            case .forkBackup:
+                // `.noopbak` has no system type; the importer looks inside, so any file can be chosen.
+                return [.zip, .data]
             }
         }
     }

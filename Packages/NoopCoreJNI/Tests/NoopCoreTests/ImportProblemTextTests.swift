@@ -13,8 +13,8 @@ final class ImportProblemTextTests: XCTestCase {
             let texts = Set(ImportProblem.allCases.map { ImportProblemText.message($0, source) })
             XCTAssertEqual(texts.count, ImportProblem.allCases.count - same, source.rawValue)
         }
-        let wrong = Set([.whoop, .appleHealth, .xiaomi, .wearable].map { ImportProblemText.message(.wrongFile, $0) })
-        XCTAssertEqual(wrong.count, 4, "the right file is another one for each import")
+        let wrong = Set([.whoop, .appleHealth, .xiaomi, .wearable, .forkBackup].map { ImportProblemText.message(.wrongFile, $0) })
+        XCTAssertEqual(wrong.count, 5, "the right file is another one for each import")
     }
 
     func testAndroidGetsTheWordsForACauseItSawItself() async {
@@ -29,7 +29,7 @@ final class ImportProblemTextTests: XCTestCase {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("Anna-\(UUID().uuidString).zip")
         try Data("not a zip".utf8).write(to: file)
         defer { try? FileManager.default.removeItem(at: file) }
-        for source in ["whoop", "appleHealth", "xiaomi", "wearable"] {
+        for source in ["whoop", "appleHealth", "xiaomi", "wearable", "forkBackup"] {
             let answer = await CoreImport.run(kind: source, path: file.path, deviceId: "d", store: store)
             let wire = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(answer.utf8)) as? [String: String])
             XCTAssertEqual(wire["error"], "wrongFile", source)

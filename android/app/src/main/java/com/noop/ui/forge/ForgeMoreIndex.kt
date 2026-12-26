@@ -322,7 +322,7 @@ fun MoreIndexSections(nav: MoreNavigator, onOpenSettings: () -> Unit,
         val pages = found.settings
         if (found.isEmpty) {
             if (!found.settled) return
-            Text(stringResource(R.string.forge_more_no_results), style = Forge.type.subhead,
+            Text(com.noop.core.StudioText.t("Nothing found for “%@”. Try a shorter word or another one.", q), style = Forge.type.subhead,
                  color = Forge.sceneInk.secondary, modifier = Modifier.padding(ForgeMetrics.space2))
             return
         }

@@ -17,16 +17,16 @@ English source is fixed first, then every language follows.
 - **No blame, no alarm.** "Not enough nights yet", not "You failed to wear the strap". Health words stay
   descriptive; NOOP does not diagnose.
 - **No other products.** Screens never send anyone to another app to fix, pair or update a strap.
-- **Second person, present tense, sentence case.** "Your Charge", "Log a meal". Titles in sentence case,
+- **Second person, present tense, sentence case.** "Your Recovery", "Log a meal". Titles in sentence case,
   except the score names below, which are proper names.
 
 ## Words
 
 | English | German | Meaning and rule |
 |---|---|---|
-| Charge | Charge | Morning readiness score, 0 to 100. A proper name, never translated in German or French. |
-| Effort | Effort | The day's load from movement and heart rate. Proper name. Use "load" for training load in general. |
-| Rest | Rest | The night's sleep score. Proper name. Do not use for "rest day" (that is "rest day", "Ruhetag"). |
+| Recovery | Recovery | Morning readiness score, 0 to 100. Catalogue key and code say `Charge`. |
+| Strain | Strain | The day's load from movement and heart rate. Catalogue key and code say `Effort`. Use "load" for training load in general. |
+| Sleep | Sleep | The night's sleep score. Catalogue key and code say `Rest`. Say "sleep score" beside hours of sleep, so the two are not confused. |
 | Strap | Strap (der Strap) | The device on the wrist. German always says Strap, never Band or Armband. |
 | Momentum | Momentum | The rolling list of what to do next. Proper name. |
 | AgeLess | AgeLess | The body age estimate. Proper name, one word, capital L. |
@@ -37,8 +37,10 @@ English source is fixed first, then every language follows.
 | Sleep debt | Schlafdefizit | Hours short of sleep need, carried over days. |
 | Weight | Gewicht | Always in the wearer's unit (kg or lb), never kilograms only. |
 
-Score names stay in English in German and French because they are the app's names for its own scores.
-Every other language follows the existing catalog entry; change a translated term only together with all
+The three score names are Recovery, Strain and Sleep in every language (decided 2026-12-07, `decisions.md`). Settings ›
+Language offers them in the reader's language where a translated table exists, so far German (Erholung, Belastung,
+Schlaf). The names Charge, Effort and Rest never reach a screen. For everything else
+a language follows the existing catalog entry; change a translated term only together with all
 its other uses in that language.
 
 ## Numbers and plurals

@@ -2,6 +2,7 @@ import Foundation
 import StrandAnalytics
 import WhoopStore
 import StrandImport
+import WhoopProtocol
 
 /// Maps a parsed Oura / Fitbit / Garmin own-data export into the on-device WhoopStore tables the UI
 /// reads — `dailyMetric`, `sleepSession`, and the generic `metricSeries` — under a per-brand Data
@@ -15,34 +16,50 @@ import StrandImport
 enum WearableImporter {
 
     /// The Oura/Fitbit/Garmin export mapping revision, stamped into the Import test-mode parser line.
-    static let importerVersion = 1
+    static let importerVersion = 2
 
     @discardableResult
     static func importExport(url: URL, into store: WhoopStore,
                              trace: (@Sendable ([String]) -> Void)? = nil) async throws -> WearableImportResult {
         let result = try ImportCoordinator().importWearableExport(from: url)
+        return try await write(result, into: store, trace: trace)
+    }
+
+    /// Writes a parsed export. A large export comes in several parts (Google splits its archives) and may be
+    /// imported again later, so a day keeps what this file does not carry, a day's running totals never shrink, and
+    /// a night already stored is not written a second time.
+    @discardableResult
+    static func write(_ result: WearableImportResult, into store: WhoopStore,
+                      trace: (@Sendable ([String]) -> Void)? = nil) async throws -> WearableImportResult {
         let deviceId = result.brand.sourceId
+        var storedDays: [String: DailyMetric] = [:]
+        if let first = result.days.map(\.day).min(), let last = result.days.map(\.day).max() {
+            for row in try await store.dailyMetrics(deviceId: deviceId, from: first, to: last) { storedDays[row.day] = row }
+        }
 
         // Day rollups → DailyMetric. HRV/recovery/respiration that the export lacks stay nil; NOOP
         // derives what it can locally. A brand's reference scores never populate `recovery`/`strain`.
         var metrics: [DailyMetric] = []
         for d in result.days {
+            let had = storedDays[d.day]
+            // The night's figures belong together: they come from this file as a whole or stay as they are.
+            let night = d.totalSleepMin != nil || had == nil
             metrics.append(DailyMetric(
                 day: d.day,
-                totalSleepMin: d.totalSleepMin,
-                efficiency: d.efficiencyPct ?? sleepEfficiency(total: d.totalSleepMin, awake: d.awakeMin),
-                deepMin: d.deepMin,
-                remMin: d.remMin,
-                lightMin: d.lightMin,
+                totalSleepMin: night ? d.totalSleepMin : had?.totalSleepMin,
+                efficiency: night ? d.efficiencyPct ?? sleepEfficiency(total: d.totalSleepMin, awake: d.awakeMin) : had?.efficiency,
+                deepMin: night ? d.deepMin : had?.deepMin,
+                remMin: night ? d.remMin : had?.remMin,
+                lightMin: night ? d.lightMin : had?.lightMin,
                 disturbances: nil,
-                restingHr: d.restingHr,
-                avgHrv: d.avgHrvMs,
+                restingHr: d.restingHr ?? had?.restingHr,
+                avgHrv: d.avgHrvMs ?? had?.avgHrv,
                 recovery: nil,                 // NEVER the brand's readiness score
                 strain: nil,
                 exerciseCount: nil,
-                spo2Pct: d.spo2Pct,
-                skinTempDevC: d.skinTempDevC,
-                respRateBpm: d.respRateBpm))   // imported night resp now reaches the day rollup (#17)
+                spo2Pct: d.spo2Pct ?? had?.spo2Pct,
+                skinTempDevC: d.skinTempDevC ?? had?.skinTempDevC,
+                respRateBpm: d.respRateBpm ?? had?.respRateBpm))   // imported night resp now reaches the day rollup (#17)
         }
         // Capture the rows the store actually wrote (summed SQLite changes) for the Import test mode.
         let metricsWritten = try await store.upsertDailyMetrics(metrics, deviceId: deviceId)
@@ -69,7 +86,14 @@ enum WearableImporter {
                 avgHrv: s.avgHrvMs,
                 stagesJSON: json))
         }
+        sessions = try await nightsToWrite(sessions, store: store, deviceId: deviceId)
         let sessionsWritten = try await store.upsertSleepSessions(sessions, deviceId: deviceId)
+        let workoutsWritten = try await write(workouts: result.workouts, heartRate: result.heartRate,
+                                              source: deviceId, into: store)
+        for start in stride(from: 0, to: result.heartRate.count, by: heartRateBatch) {
+            let batch = result.heartRate[start..<min(result.heartRate.count, start + heartRateBatch)]
+            try await store.insert(Streams(hr: batch.map { HRSample(ts: $0.ts, bpm: $0.bpm) }), deviceId: deviceId)
+        }
 
         // Generic metric series — every scalar keyed for the Metric Explorer + correlations. The brand's
         // own scores go under clearly-labelled reference keys (e.g. "ref_readiness_score"), so they're
@@ -78,11 +102,19 @@ enum WearableImporter {
         func add(_ day: String, _ key: String, _ v: Double?) {
             if let v { points.append(MetricPoint(day: day, key: key, value: v)) }
         }
+        // The day an export was made on is cut short in it, so an older export must not take steps back.
+        let totals = try await storedTotals(result.days.map(\.day), store: store, deviceId: deviceId)
+        func addTotal(_ day: String, _ key: String, _ v: Double?) {
+            add(day, key, v.map { max($0, totals[key]?[day] ?? 0) })
+        }
         for d in result.days {
-            add(d.day, "steps", d.steps.map(Double.init))
-            add(d.day, "distance_m", d.distanceM)
-            add(d.day, "energy_kcal", d.activeKcal)
-            add(d.day, "total_kcal", d.totalKcal)
+            addTotal(d.day, "steps", d.steps.map(Double.init))
+            addTotal(d.day, "distance_m", d.distanceM)
+            addTotal(d.day, "energy_kcal", d.activeKcal)
+            addTotal(d.day, "total_kcal", d.totalKcal)
+            add(d.day, "avg_hr", d.avgHr.map(Double.init))
+            add(d.day, "max_hr", d.maxHr.map(Double.init))
+            add(d.day, "min_hr", d.minHr.map(Double.init))
             add(d.day, "rhr", d.restingHr.map(Double.init))
             add(d.day, "hrv", d.avgHrvMs)
             add(d.day, "skin_temp_dev_c", d.skinTempDevC)
@@ -107,6 +139,7 @@ enum WearableImporter {
                 ImportTrace.parserVersionLine(sourceKind: result.brand.dataSourceKind, importerVersion: importerVersion),
                 ImportTrace.stageLine(category: "days", rowsIn: result.days.count, rowsOut: metricsWritten),
                 ImportTrace.stageLine(category: "sleeps", rowsIn: sessions.count, rowsOut: sessionsWritten),
+                ImportTrace.stageLine(category: "workouts", rowsIn: result.workouts.count, rowsOut: workoutsWritten),
                 // The Oura/Fitbit/Garmin parser drops unusable rows upstream in StrandImport; the app map
                 // keeps every day/sleep, so the reject signal at this seam is the day-delta below.
                 ImportTrace.rejectLine(droppedRows: 0, skippedSpans: result.summary.skippedSpans),
@@ -116,6 +149,81 @@ enum WearableImporter {
         }
 
         return result
+    }
+
+    private static let heartRateBatch = 20_000
+
+    private static func storedTotals(_ days: [String], store: WhoopStore,
+                                     deviceId: String) async throws -> [String: [String: Double]] {
+        guard let first = days.min(), let last = days.max() else { return [:] }
+        var out: [String: [String: Double]] = [:]
+        for key in ["steps", "distance_m", "energy_kcal", "total_kcal"] {
+            let points = try await store.metricSeries(deviceId: deviceId, key: key, from: first, to: last)
+            out[key] = Dictionary(points.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
+        }
+        return out
+    }
+
+    /// Leaves out a night that is stored already with another start: the same sleep out of another layout or an earlier
+    /// export. Imports from before the old JSON was read in the wearer's time zone stored its wall clock as UTC; such a
+    /// night has the same length and starts off by exactly the zone's offset. What is stored stays as it is.
+    private static func nightsToWrite(_ sessions: [CachedSleepSession], store: WhoopStore,
+                                      deviceId: String) async throws -> [CachedSleepSession] {
+        guard let first = sessions.map(\.startTs).min(), let last = sessions.map(\.endTs).max() else { return sessions }
+        let day = 86_400
+        let stored = try await store.sleepSessions(deviceId: deviceId, from: first - 2 * day, to: last + 2 * day, limit: .max)
+        guard !stored.isEmpty else { return sessions }
+        let starts = Set(stored.map(\.startTs))
+        let byDay = Dictionary(grouping: stored) { $0.startTs / day }
+        return sessions.filter { night in
+            if starts.contains(night.startTs) { return true }
+            let offset = TimeZone.current.secondsFromGMT(for: Date(timeIntervalSince1970: TimeInterval(night.startTs)))
+            return !((night.startTs / day - 2)...(night.startTs / day + 2)).contains { near in
+                (byDay[near] ?? []).contains { known in
+                    (known.effectiveStartTs < night.endTs && known.endTs > night.startTs)
+                        || (known.startTs == night.startTs + offset && known.endTs - known.startTs == night.endTs - night.startTs)
+                }
+            }
+        }
+    }
+
+    /// The export's workouts go where every imported workout file goes (`activity-file`), with this export as their
+    /// source, so the workout list, its duplicate check and the delete action treat them like any other. An activity
+    /// that is there already from a file of its own is richer and stays. Steps stay on the workout: the export
+    /// states the day's total itself.
+    private static func write(workouts: [WearableWorkout], heartRate: [WearableHeartMinute], source: String,
+                              into store: WhoopStore) async throws -> Int {
+        guard let first = workouts.map(\.start).min(), let last = workouts.map(\.start).max() else { return 0 }
+        let lane = ActivityFileImporter.sourceId
+        let stored = try await store.workouts(deviceId: lane, from: Int(first.timeIntervalSince1970),
+                                              to: Int(last.timeIntervalSince1970), limit: .max)
+        let taken = Set(stored.filter { $0.source != source }.map { "\($0.startTs)|\($0.sport)" })
+        var rows: [WorkoutRow] = []
+        for w in workouts {
+            let row = WorkoutRow(startTs: Int(w.start.timeIntervalSince1970), endTs: Int(w.end.timeIntervalSince1970),
+                                 sport: sport(w.activity), source: source, durationS: w.end.timeIntervalSince(w.start),
+                                 energyKcal: w.energyKcal, avgHr: w.avgHr, maxHr: w.maxHr,
+                                 strain: nil,                  // never a fabricated cardiovascular strain
+                                 distanceM: w.distanceM, zonesJSON: nil, notes: nil, steps: w.steps)
+            if !taken.contains("\(row.startTs)|\(row.sport)") { rows.append(row) }
+        }
+        guard !rows.isEmpty else { return 0 }
+        try await store.upsertDevice(id: lane, mac: nil, name: "Workout files")
+        return try await store.upsertWorkouts(rows, deviceId: lane)
+    }
+
+    /// Fitbit's own names for activities that have another one here; the rest go through the names of activity files.
+    static func sport(_ activity: String) -> String {
+        switch activity.lowercased() {
+        case "outdoor bike", "bike", "mountain bike", "spinning", "stationary bike": return "Cycling"
+        case "treadmill", "outdoor run", "treadmill run": return "Running"
+        case "outdoor walk", "treadmill walk": return "Walking"
+        case "outdoor hike": return "Hiking"
+        case "weights", "weightlifting": return "Strength Training"
+        case "swim", "pool swim": return "Swimming"
+        case "workout", "sport": return "Activity"
+        default: return ActivityFileImporter.workoutSport(from: activity)
+        }
     }
 
     /// Asleep fraction of in-bed time, from the daily stage minutes (when the export gave no efficiency).
