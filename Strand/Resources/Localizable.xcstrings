@@ -615002,7 +615002,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "dein Strap akzeptiert den Alarm nicht"
+            "value" : "Dein Strap übernimmt die Weckzeit nicht"
           }
         },
         "es" : {
@@ -615038,19 +615038,19 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш реле не принимает сигнал о том, что нужно встать."
+            "value" : "Устройство не принимает настройки будильника"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的带件未接通警报。"
+            "value" : "手环未能设置闹钟"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的錶帶未接收到鬧鐘。"
+            "value" : "錶帶未能設定鬧鐘"
           }
         }
       }
