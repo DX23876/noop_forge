@@ -33,7 +33,7 @@ enum OnboardingPackage: String, CaseIterable, Codable, Sendable {
         case .strength: return String(localized: "Training load, your sessions and the recovery between them.")
         case .endurance: return String(localized: "Hard minutes, VO₂max and a load that grows step by step.")
         case .weightLoss: return String(localized: "Your weight trend, energy and food in one view.")
-        case .weightGain: return String(localized: "Enough food, steady training and a weight that climbs slowly.")
+        case .weightGain: return String(localized: "A small surplus and plenty of protein, so the gain is mostly muscle.")
         case .healthyAging: return String(localized: "Fitness age, VO₂max and a calm resting pulse.")
         case .justMeasure: return String(localized: "The rings and your main values, nothing more.")
         }

@@ -135,12 +135,7 @@ as punctuation. The other languages of the app are open.
 
 ## 7. What matters to you (`OnboardingPackage`)
 
-These are plain catalogue texts, not phrases with an id.
-
-| English (key) | German | Note |
-|---|---|---|
-| Gain weight | Zunehmen | the key exists already, check its German |
-| Enough food, steady training and a weight that climbs slowly. | Genug Essen, regelmäßiges Training und ein Gewicht, das langsam steigt. | new |
+Nothing to translate: "Gain weight" and "A small surplus and plenty of protein, so the gain is mostly muscle." exist in every language.
 
 ## Own routes for today (`RouteSuggestionText`)
 
