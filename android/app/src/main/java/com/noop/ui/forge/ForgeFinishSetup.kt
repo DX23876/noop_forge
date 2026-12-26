@@ -58,16 +58,15 @@ import kotlinx.coroutines.withContext
  * about what moved. The rules and the words are the core's (`setup.finish`, `moved.take`).
  */
 
-/** What this phone knows about the points: which it can offer and which are set up now. */
+/** What this phone knows about the points: which are set up now. Which there are is the core's. */
 internal object ForgeFinishSetup {
-    private val offered = listOf("backup", "importData", "alarm", "appearance", "coachMemory")
     /** Moves on when a point changed, so the lines on Today and You read again. */
     val revision = MutableStateFlow(0)
 
     fun changed() { revision.value += 1 }
 
     /** Blocking; off the main thread. */
-    fun read(context: Context): CoreFinishSetup.Page? = CoreFinishSetup.page(offered, buildList {
+    fun read(context: Context): CoreFinishSetup.Page? = CoreFinishSetup.page(com.noop.ui.BottomBarStyleStore.coachEnabled, buildList {
         if (BackupSyncPrefs.treeUri(context) != null) add("backup")
         if (NoopPrefs.smartAlarmEnabled(context)) add("alarm")
         if (com.noop.ai.CoachMemoryModel.isDownloaded(context)) add("coachMemory")

@@ -13,8 +13,8 @@ object CoreFinishSetup {
     /** [progress] is "2 of 5 done", or empty once nothing is open. */
     class Page(val title: String, val progress: String, val withoutBackup: String, val rows: List<Row>)
 
-    fun page(offered: List<String>, done: List<String>): Page? {
-        val o = call("setup.finish", JSONObject().put("offered", JSONArray(offered)).put("done", JSONArray(done))) ?: return null
+    fun page(coachOn: Boolean, done: List<String>): Page? {
+        val o = call("setup.finish", JSONObject().put("coachOn", coachOn).put("done", JSONArray(done))) ?: return null
         val rows = o.optJSONArray("rows") ?: return null
         return Page(o.optString("title"), o.optString("progress"), o.optString("withoutBackup"), (0 until rows.length()).map(rows::getJSONObject).map {
             Row(it.getString("id"), it.getString("title"), it.getString("reason"), it.getString("target"), it.getString("status"), it.optBoolean("asks"))
