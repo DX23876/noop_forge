@@ -51,7 +51,7 @@ struct FoodNutrientRow: View {
                         LabeledContent(source.name, value: FoodText.amount(source.amount, row.nutrient)).font(ForgeFont.text(.footnote))
                     }
                 }
-                .padding(.leading, 44)
+                .padding(.leading, 36)
                 .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
             }
         }
@@ -60,12 +60,12 @@ struct FoodNutrientRow: View {
         .accessibilityValue(Text(statusWord))
     }
 
-    /// The nutrient's own colour; amber when it is outside what is recommended, grey when it cannot be judged.
+    /// The page's one tone; amber when it is outside what is recommended, grey when it cannot be judged.
     private var tint: Color {
         switch row.status {
         case .attention: ForgeColor.effort
         case .incomplete, .mostlyModel: ForgeColor.tertiary
-        default: FoodNutrientBadge.tint(row.nutrient)
+        default: ForgeColor.food
         }
     }
 

@@ -1,15 +1,15 @@
 #if os(iOS)
 import SwiftUI
 import StrandCore
+import StrandDesign
 
-/// Seven small plates for the week: calories against the goal outside, protein, carbohydrate and fat inside, the
-/// weekday under each. A tap shows that day. A day without a log is a faint ring with no fill.
+/// Seven small rings for the week, each day's calories against its goal, the weekday under each. The shown day stands in
+/// full colour, the others in a quieter step of it. A tap shows that day. A day without a log is a faint, empty ring.
 struct FoodWeekStrip: View {
     let week: [ForgeFoodModel.WeekDay]
     let shownDay: String
-    /// Each day's own goals: a fasting day or an active day has its own, so no plate is measured against another day's.
+    /// Each day's own goals: a fasting day or an active day has its own, so no ring is measured against another day's.
     let calorieGoal: (String) -> Double?
-    let macroGoals: (String) -> FoodTargets.Macros?
     let select: (String) -> Void
 
     var body: some View {
@@ -26,16 +26,11 @@ struct FoodWeekStrip: View {
 
     private func column(_ day: ForgeFoodModel.WeekDay) -> some View {
         let shown = day.day == shownDay
-        let kcalGoal = calorieGoal(day.day), macros = macroGoals(day.day)
         return VStack(spacing: 6) {
-            FoodMiniPlate(kcal: share(day.totals[.energyKcal], kcalGoal),
-                          macros: [share(day.totals[.proteinG], macros?.proteinG),
-                                   share(day.totals[.carbsG], macros?.carbsG),
-                                   share(day.totals[.fatG], macros?.fatG)])
+            FoodDayRing(share: share(day.totals[.energyKcal], calorieGoal(day.day)), lit: shown)
                 .opacity(day.logged ? 1 : 0.45)
             Text(weekday(day.day)).font(.caption.weight(shown ? .bold : .regular))
                 .foregroundStyle(shown ? ForgeColor.text : ForgeColor.secondary)
-            Circle().fill(shown ? ForgeColor.food : .clear).frame(width: 4, height: 4)
         }
         .frame(minHeight: 44)
         .contentShape(.rect)
@@ -58,34 +53,23 @@ struct FoodWeekStrip: View {
     }
 }
 
-/// A plate of four thin rings, small enough for a week in one row. Plain strokes without glow: seven of them
-/// side by side stay calm.
-struct FoodMiniPlate: View {
-    let kcal: Double
-    let macros: [Double]
-    var size: CGFloat = 40
-
-    private let tints = [ForgeColor.protein, ForgeColor.carbs, ForgeColor.fat]
+/// One day's calories against its goal: a plain stroke without glow, so seven side by side stay calm.
+struct FoodDayRing: View {
+    let share: Double
+    let lit: Bool
 
     var body: some View {
         ZStack {
-            ring(kcal, ForgeColor.food, diameter: size, line: 4.5)
-            ForEach(Array(macros.prefix(3).enumerated()), id: \.offset) { index, share in
-                ring(share, tints[index], diameter: size - 10 - CGFloat(index) * 8, line: 3)
+            Circle().strokeBorder(ForgeColor.food.opacity(ForgeOpacity.wash), lineWidth: 4)
+            if share > 0 {
+                Circle().inset(by: 2)
+                    .trim(from: 0, to: min(1, share))
+                    .stroke(ForgeColor.food.opacity(lit ? 1 : ChartLook.past), style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
             }
         }
-        .frame(width: size, height: size)
+        .frame(width: 36, height: 36)
         .accessibilityHidden(true)
-    }
-
-    private func ring(_ share: Double, _ tint: Color, diameter: CGFloat, line: CGFloat) -> some View {
-        ZStack {
-            Circle().stroke(tint.opacity(ForgeOpacity.wash), lineWidth: line)
-            Circle().trim(from: 0, to: min(1, max(0, share)))
-                .stroke(tint, style: StrokeStyle(lineWidth: line, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-        }
-        .frame(width: diameter - line, height: diameter - line)
     }
 }
 #endif

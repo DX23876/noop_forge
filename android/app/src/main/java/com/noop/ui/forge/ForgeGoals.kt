@@ -1,5 +1,8 @@
 package com.noop.ui.forge
 
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import com.noop.ui.WristChannelShortcut
 import com.noop.notif.GoalNoticeNotifier
 import android.content.Context
@@ -20,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -1391,58 +1393,44 @@ internal fun HabitPicker(items: List<com.noop.core.CoreJournal.Entry>?, key: Str
               onSelect = onWantsYes)
 }
 
-/** The week's goals as nested rings on a warm glow with the reached count large in the middle (iOS `GoalsWeekHero`). */
+/** The week's goals: how many are reached as the page's figure, then one line per goal in one tone (iOS `GoalsWeekHero`). */
 @Composable
 private fun GoalsWeekHero(goals: List<CoreGoals.Period>) {
     val shown = goals.take(4)
     val reached = goals.count { it.state == "achieved" }
     val colors = Forge.colors
-    val tints = shown.map { metricColor(it.metric) }
-    val track = tints.map { it.copy(alpha = 0.13f) }
     val left = goals.firstOrNull()?.daysLeft ?: 0
-    Column(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space2), horizontalAlignment = Alignment.CenterHorizontally,
-           verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-        Box(Modifier.size(236.dp), contentAlignment = Alignment.Center) {
-            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-                drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(
-                    listOf(colors.accent.copy(alpha = 0.18f), Color.Transparent)), radius = size.minDimension / 2f)
-                val gap = 4.dp.toPx()
-                val core = 46.dp.toPx()
-                val width = minOf(15.dp.toPx(), (size.minDimension / 2f - core) / shown.size - gap)
-                shown.forEachIndexed { i, g ->
-                    val inset = i * (width + gap) + width / 2f
-                    val diameter = size.minDimension - 2f * inset
-                    val topLeft = androidx.compose.ui.geometry.Offset(inset + (size.width - size.minDimension) / 2f,
-                                                                       inset + (size.height - size.minDimension) / 2f)
-                    val arc = androidx.compose.ui.geometry.Size(diameter, diameter)
-                    drawArc(track[i], 0f, 360f, false, topLeft, arc,
-                            style = androidx.compose.ui.graphics.drawscope.Stroke(width))
-                    val f = g.fraction.coerceIn(0.0, 1.0).toFloat()
-                    if (f >= 0.01f) drawArc(tints[i], -90f, 360f * f, false, topLeft, arc,
-                            style = androidx.compose.ui.graphics.drawscope.Stroke(width, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
+            Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.Bottom) {
+                Text(reached.toString(), style = forgeFigureStyle(48f),
+                     color = colors.text, modifier = Modifier.alignByBaseline())
+                Text(" " + stringResource(R.string.forge_goals_hero_of, goals.size), style = forgeFigureStyle(24f), color = colors.textSecondary,
+                     modifier = Modifier.alignByBaseline())
+                Spacer(Modifier.width(ForgeMetrics.space3))
+                Column(Modifier.weight(1f).padding(bottom = 8.dp), horizontalAlignment = Alignment.End) {
+                    Text(stringResource(R.string.forge_goals_hero_title), style = Forge.type.footnote, color = colors.text,
+                         textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                    Text(if (left <= 1) stringResource(R.string.forge_goals_ends_today) else stringResource(R.string.forge_goals_days_left, left),
+                         style = Forge.type.footnote, color = colors.textSecondary)
                 }
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(reached.toString(), style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.hero, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraLight), color = colors.text)
-                Text(stringResource(R.string.forge_goals_hero_of, goals.size), style = Forge.type.caption, color = colors.textSecondary)
-            }
-        }
-        Text(stringResource(R.string.forge_goals_hero_title), style = Forge.type.subhead, color = colors.text)
-        Text(if (left <= 1) stringResource(R.string.forge_goals_ends_today) else stringResource(R.string.forge_goals_days_left, left),
-             style = Forge.type.caption, color = colors.textTertiary)
-        Column(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space2), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-            shown.chunked(2).forEach { pair ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
-                    pair.forEach { g ->
-                        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(7.dp).background(metricColor(g.metric), CircleShape))
-                            Spacer(Modifier.width(ForgeMetrics.space2))
-                            Text(shortName(g), style = Forge.type.caption, color = colors.textSecondary, maxLines = 1,
-                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                            Text(progressText(g), style = Forge.type.caption, color = colors.text, maxLines = 1)
+            shown.forEach { g ->
+                Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(shortName(g), style = Forge.type.subhead, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                             modifier = Modifier.weight(1f))
+                        Spacer(Modifier.width(ForgeMetrics.space2))
+                        Text(progressText(g), style = Forge.type.subhead, color = colors.textSecondary, maxLines = 1)
+                        if (g.state == "achieved") {
+                            Spacer(Modifier.width(4.dp))
+                            Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.accent, modifier = Modifier.size(16.dp))
                         }
                     }
-                    if (pair.size == 1 && shown.size > 1) Spacer(Modifier.weight(1f))
+                    Box(Modifier.fillMaxWidth().height(4.dp).background(colors.accent.copy(alpha = 0.2f), CircleShape)) {
+                        val share = g.fraction.coerceIn(0.0, 1.0).toFloat()
+                        if (share >= 0.01f) Box(Modifier.fillMaxWidth(share).fillMaxHeight().background(colors.accent, CircleShape))
+                    }
                 }
             }
         }

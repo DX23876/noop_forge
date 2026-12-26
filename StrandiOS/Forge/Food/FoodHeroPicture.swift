@@ -18,6 +18,12 @@ struct FoodHeroPicture: View {
             // Calmer than the photo itself, as Today's scene (calm-chrome round, 2026-12-14): the plate below
             // carries the page's colour.
             .saturation(0.7)
+            // The page's own ground laid over it, so the title and the buttons stand on that and not on the food.
+            .overlay {
+                LinearGradient(stops: [.init(color: ForgeColor.canvas.opacity(0.62), location: 0),
+                                       .init(color: ForgeColor.canvas.opacity(0.3), location: 0.55)],
+                               startPoint: .top, endPoint: .bottom)
+            }
             .mask {
                 LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.3),
                                        .init(color: .black.opacity(0.3), location: 0.58), .init(color: .clear, location: 0.8)],
