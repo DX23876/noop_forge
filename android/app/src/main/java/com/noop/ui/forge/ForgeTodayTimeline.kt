@@ -50,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.noop.core.StudioText
 import com.noop.R
 import com.noop.core.CoreRead
 import com.noop.data.WorkoutRow

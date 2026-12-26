@@ -117,7 +117,6 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
                             ForgeFigureText(value ?: " ", number, colors.text, Modifier.weight(1f),
                                             if (value == null) "" else shownUnit, 0.58f)
                         }
-                        }
                         if (delta != null && value != null && !dense) DeltaText(delta, Modifier.padding(bottom = 3.dp))
                     }
                     val line = if (value == null) caption ?: noData
