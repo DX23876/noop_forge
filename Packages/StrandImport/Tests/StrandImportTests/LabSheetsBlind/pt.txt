@@ -1,0 +1,64 @@
+CENTRO DE ANÁLISES CLÍNICAS DA RIBEIRA ALTA, Lda.
+Rua do Moinho Velho, 12 r/c   9999-417 Vila Sobreira   Telef. 200 000 417   Reg. ERS E000000
+Utente: BELMIRA QUARESMA FONTES     Data Nasc.: 25-11-1962     Nº Utente SNS: 000 000 000
+Médico: Dr. Aníbal Roseira          Processo: 2601/00417
+Data de emissão: 29-01-2026                                    Entidade: ADSE
+                               Resultado      Anterior
+Exame                          27-01-2026     17-07-2025     Unidades     Valores de referência
+HEMATOLOGIA
+Hemoglobina                    12,7           12,4           g/dL         12,0 - 15,0
+Leucócitos                     8,92           7,65           x10^9/L      4,50 - 11,00
+Plaquetas                      341            329            x10^9/L      150 - 450
+V.S. (1ª hora)                 24 ↑           18             mm/h         < 20
+QUÍMICA CLÍNICA
+Glicose (jejum)                108 ↑          101 ↑          mg/dL        70 - 100
+Hemoglobina A1c (NGSP)         6,1 ↑          5,9 ↑          %            4,0 - 5,6
+Creatinina                     0,78           0,81           mg/dL        0,50 - 1,10
+Ácido úrico                    4,9            5,3            mg/dL        2,6 - 6,0
+Bilirrubina total              0,52           0,61           mg/dL        < 1,20
+TGP / ALT                      23             27             U/L          < 33
+Potássio                       4,4            4,1            mmol/L       3,5 - 5,1
+Ferritina                      48             52                          13 - 150
+PERFIL LIPÍDICO
+Colesterol total               186            214 ↑          mg/dL        < 190
+Colesterol das HDL             58             54             mg/dL        > 45
+Triglicéridos                  97             132            mg/dL        < 150
+Razão colesterol total/HDL     3,2            4,0                         < 5,0
+URINA (amostra ocasional)
+Albumina na urina              11             14             mg/L         < 20
+Nota: valores de HbA1c entre 5,7 e 6,4 % correspondem a risco aumentado de diabetes (ADA).
+O utente deve repetir a análise dentro de 6 meses. ↑ acima do intervalo de referência.
+A Diretora Técnica, Dra. Leonor Picanço (OF 00417)                         Pág. 1 de 1
+=== expected
+dates: reported 2026-01-29, column 2026-01-27, column 2025-07-17
+haemoglobin 127 g/L ; printed 12,7 g/dL ; ref 12,0 - 15,0 g/dL ; day 2026-01-27
+haemoglobin 124 g/L ; printed 12,4 g/dL ; ref 12,0 - 15,0 g/dL ; day 2025-07-17
+leukocytes 8.92 10⁹/L ; ref 4,50 - 11,00 ; day 2026-01-27
+leukocytes 7.65 10⁹/L ; ref 4,50 - 11,00 ; day 2025-07-17
+platelets 341 10⁹/L ; ref 150 - 450 ; day 2026-01-27
+platelets 329 10⁹/L ; ref 150 - 450 ; day 2025-07-17
+esr 24 mm/h ; ref < 20 ; flag H ; day 2026-01-27
+esr 18 mm/h ; ref < 20 ; day 2025-07-17
+fasting_glucose 6 mmol/L ; printed 108 mg/dL ; ref 70 - 100 mg/dL ; flag H ; day 2026-01-27
+fasting_glucose 5.611 mmol/L ; printed 101 mg/dL ; ref 70 - 100 mg/dL ; flag H ; day 2025-07-17
+hba1c 43.17 mmol/mol ; printed 6,1 % ; ref 4,0 - 5,6 % ; flag H ; day 2026-01-27
+hba1c 40.98 mmol/mol ; printed 5,9 % ; ref 4,0 - 5,6 % ; flag H ; day 2025-07-17
+creatinine 68.97 µmol/L ; printed 0,78 mg/dL ; ref 0,50 - 1,10 mg/dL ; day 2026-01-27
+creatinine 71.62 µmol/L ; printed 0,81 mg/dL ; ref 0,50 - 1,10 mg/dL ; day 2025-07-17
+uric_acid 291.5 µmol/L ; printed 4,9 mg/dL ; ref 2,6 - 6,0 mg/dL ; day 2026-01-27
+uric_acid 315.2 µmol/L ; printed 5,3 mg/dL ; ref 2,6 - 6,0 mg/dL ; day 2025-07-17
+bilirubin_total 8.892 µmol/L ; printed 0,52 mg/dL ; ref < 1,20 mg/dL ; day 2026-01-27
+bilirubin_total 10.43 µmol/L ; printed 0,61 mg/dL ; ref < 1,20 mg/dL ; day 2025-07-17
+alt 23 U/L ; ref < 33 ; day 2026-01-27
+alt 27 U/L ; ref < 33 ; day 2025-07-17
+potassium 4.4 mmol/L ; ref 3,5 - 5,1 ; day 2026-01-27
+potassium 4.1 mmol/L ; ref 3,5 - 5,1 ; day 2025-07-17
+total_cholesterol 4.81 mmol/L ; printed 186 mg/dL ; ref < 190 mg/dL ; day 2026-01-27
+total_cholesterol 5.534 mmol/L ; printed 214 mg/dL ; ref < 190 mg/dL ; flag H ; day 2025-07-17
+hdl 1.5 mmol/L ; printed 58 mg/dL ; ref > 45 mg/dL ; day 2026-01-27
+hdl 1.396 mmol/L ; printed 54 mg/dL ; ref > 45 mg/dL ; day 2025-07-17
+triglycerides 1.095 mmol/L ; printed 97 mg/dL ; ref < 150 mg/dL ; day 2026-01-27
+triglycerides 1.49 mmol/L ; printed 132 mg/dL ; ref < 150 mg/dL ; day 2025-07-17
+- unit: Ferritina 48 52 13 - 150
+- kind: Razão colesterol total/HDL 3,2 4,0 < 5,0
+- specimen: Albumina na urina 11 14 mg/L < 20

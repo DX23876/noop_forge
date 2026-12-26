@@ -1,0 +1,64 @@
+SELARL KERVADEC-BIOLOGIE — Laboratoire de biologie médicale
+7 bis, quai des Goélands   29999 PORT-LANNEVEN   Tél. 02 00 00 04 17   Accréditation n° 8-0000
+Mme QUÉMÉNEUR Solenn            Née le : 02/08/1990 (35 ans)
+Dossier 260119-K-0052           Prescripteur : Dr P. Trévidic
+Prélèvement du 19 janvier 2026 à 07h52       Compte rendu édité le 20 janvier 2026
+                                   Résultat              Valeurs usuelles          Antériorité
+                                                                                   14/09/2025
+HÉMATOLOGIE - Sang total EDTA (Sysmex)
+Leucocytes                         6 240 /mm³            (4 000 à 10 000)          5 870
+Hémoglobine                        11,3 g/dL             (11,5 à 15,0)             11,9
+Hématocrite                        35,1 %                (34,0 à 45,0)             36,4
+V.G.M.                             82,0 fL               (80,0 à 100,0)            84,3
+Plaquettes                         254 000 /mm³          (150 000 à 400 000)       261 000
+BIOCHIMIE SANGUINE - Sérum (Cobas)
+Urée                               4,1 mmol/L            (2,5 à 7,5)               3,8
+Créatinine (méth. enzymatique)     62 µmol/L             (45 à 84)                 65
+Potassium                          4,0 mmol/L            (3,5 à 5,0)               4,2
+Calcium ionisé                     1,22 mmol/L           (1,15 à 1,32)             1,20
+Protéine C-réactive                < 1,0 mg/L            (Inf. à 5,0)              1,6
+Haptoglobine                       1,21 g/L              (0,30 à 2,00)             1,18
+BILAN MARTIAL ET VITAMINES
+Ferritine                          14 µg/L               (15 à 150)                21
+Transferrine                       3,02 g/L              (2,00 à 3,60)             2,88
+Coefficient de saturation          13 %                  (15 à 45)                 17
+Folates sériques (vit. B9)         6,8 µg/L              (3,9 à 26,8)
+HORMONOLOGIE
+T.S.H. 3ème génération             1,47 mUI/L            (0,40 à 4,00)             1,62
+BIOCHIMIE URINAIRE
+Créatinine urinaire                9,4 mmol/L            (3,0 à 20,0)              8,8
+Commentaire : ferritine inférieure à 15 µg/L en faveur d'une carence martiale ; contrôle conseillé
+après 3 mois de traitement. Un apport de 100 mg de fer par jour est habituel.
+Validé par : Y. Kervadec, biologiste médical                                      Page 1 sur 1
+=== expected
+dates: collected 2026-01-19, reported 2026-01-20, column 2025-09-14
+leukocytes 6.24 10⁹/L ; printed 6 240 /mm³ ; ref 4 000 à 10 000 /mm³ ; day 2026-01-19
+leukocytes 5.87 10⁹/L ; printed 5 870 /mm³ ; ref 4 000 à 10 000 /mm³ ; day 2025-09-14
+haemoglobin 113 g/L ; printed 11,3 g/dL ; ref 11,5 à 15,0 g/dL ; day 2026-01-19
+haemoglobin 119 g/L ; printed 11,9 g/dL ; ref 11,5 à 15,0 g/dL ; day 2025-09-14
+haematocrit 35.1 % ; ref 34,0 à 45,0 ; day 2026-01-19
+haematocrit 36.4 % ; ref 34,0 à 45,0 ; day 2025-09-14
+mcv 82 fL ; ref 80,0 à 100,0 ; day 2026-01-19
+mcv 84.3 fL ; ref 80,0 à 100,0 ; day 2025-09-14
+platelets 254 10⁹/L ; printed 254 000 /mm³ ; ref 150 000 à 400 000 /mm³ ; day 2026-01-19
+platelets 261 10⁹/L ; printed 261 000 /mm³ ; ref 150 000 à 400 000 /mm³ ; day 2025-09-14
+urea 4.1 mmol/L ; ref 2,5 à 7,5 ; day 2026-01-19
+urea 3.8 mmol/L ; ref 2,5 à 7,5 ; day 2025-09-14
+creatinine 62 µmol/L ; ref 45 à 84 ; day 2026-01-19
+creatinine 65 µmol/L ; ref 45 à 84 ; day 2025-09-14
+potassium 4 mmol/L ; ref 3,5 à 5,0 ; day 2026-01-19
+potassium 4.2 mmol/L ; ref 3,5 à 5,0 ; day 2025-09-14
+crp <1 mg/L ; ref Inf. à 5,0 ; day 2026-01-19
+crp 1.6 mg/L ; ref Inf. à 5,0 ; day 2025-09-14
+ferritin 14 µg/L ; ref 15 à 150 ; day 2026-01-19
+ferritin 21 µg/L ; ref 15 à 150 ; day 2025-09-14
+transferrin 3.02 g/L ; ref 2,00 à 3,60 ; day 2026-01-19
+transferrin 2.88 g/L ; ref 2,00 à 3,60 ; day 2025-09-14
+transferrin_saturation 13 % ; ref 15 à 45 ; day 2026-01-19
+transferrin_saturation 17 % ; ref 15 à 45 ; day 2025-09-14
+folate 6.8 µg/L ; ref 3,9 à 26,8 ; day 2026-01-19
+tsh 1.47 mIU/L ; ref 0,40 à 4,00 ; day 2026-01-19
+tsh 1.62 mIU/L ; ref 0,40 à 4,00 ; day 2025-09-14
+- kind: Calcium ionisé 1,22 mmol/L (1,15 à 1,32) 1,20
+- unknown: Haptoglobine 1,21 g/L (0,30 à 2,00) 1,18
+- specimen: Créatinine urinaire 9,4 mmol/L (3,0 à 20,0) 8,8

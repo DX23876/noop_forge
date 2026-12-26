@@ -1,0 +1,59 @@
+~ . LABOR AM ALTEN SPEICHER   |l|ll|l|ll
+Kontorgasse 5   00417 Hafenmunde      Befund-Nr 7741/26     Selte 1 von 2
+Name : Nepomuk Vandersteen    geb. 30.04.1969    m
+Entnahme:23.01.2026 08;05   Berichtsdatum :24.01.2026
+Untersuchung          Wert     Einh.    Referenz
+Hämoglobin ............ 14,6g/dl (13,5 - 17,2)
+Leukozyten|8,1|/nl|4,0-10,0|
+Thrombozyten  2I9  /nl  150 - 370
+Kreatinln   0,97   mg/dl   0,70 - 1,20
+Kalium
+4,0 mmol/l   3,5-5,1
+Natrium   141   mmo1/l   136-145
+Calcium   2, 38   mmol/l   2,20-2,55
+CRP   <0,5mg/l   <5,0
+GPT(ALAT)   47   U/I   <50
+GGT  31  U/l  <60      GOT(ASAT)  22  U/l  <50
+HDL-
+Cholesterin   49   mg/dl   >40
+LDL-Cholesterin   128*   mg/dl   <116
+.  '  Bitte 1 Woche vor der nächsten Abnahme kein Biotin (mehr als 5 mg/Tag)
+*0077412601*
+Page 2 / Seite 2 v0n 2      Vandersteen  7741/26
+TSH   1.76   mlU/L   0.27 - 4.20
+T4 libre   1,14   ng/dL   0,93-1,70
+Vitamin D
+(25-OH)   31,6   ng/ml   30-100
+Albumin   4.4      3.5 - 5.2
+CA 19-9   17   U/ml   <37
+MCV
+MCH
+91
+30,4
+fl
+pg
+80 - 99
+27 - 34
+Ende des Befundes    Tel 0999-41700   8-17 Uhr
+=== expected
+dates: collected 2026-01-23, reported 2026-01-24
+haemoglobin 146 g/L ; printed 14,6 g/dl ; ref 13,5 - 17,2 g/dl
+leukocytes 8.1 10⁹/L ; ref 4,0-10,0
+creatinine 85.77 µmol/L ; printed 0,97 mg/dl ; ref 0,70 - 1,20 mg/dl ; ?name
+potassium 4 mmol/L ; ref 3,5-5,1
+sodium 141 mmol/L ; ref 136-145
+calcium 2.38 mmol/L ; ref 2,20-2,55
+crp <0.5 mg/L ; ref <5,0
+alt 47 U/L ; ref <50
+ggt 31 U/L ; ref <60
+ast 22 U/L ; ref <50
+hdl 1.267 mmol/L ; printed 49 mg/dl ; ref >40 mg/dl
+ldl 3.31 mmol/L ; printed 128 mg/dl ; ref <116 mg/dl ; flag *
+tsh 1.76 mIU/L ; ref 0.27 - 4.20
+free_t4 14.67 pmol/L ; printed 1,14 ng/dL ; ref 0,93-1,70 ng/dL
+vitamin_d 78.87 nmol/L ; printed 31,6 ng/ml ; ref 30-100 ng/ml
+mcv 91 fL ; ref 80 - 99 ; ?columns
+mch 30.4 pg ; ref 27 - 34 ; ?columns
+- value: Thrombozyten 2I9 /nl 150 - 370
+- unit: Albumin 4.4 3.5 - 5.2
+- unknown: CA 19-9 17 U/ml <37

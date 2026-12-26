@@ -1,0 +1,56 @@
+LABORATORIO CLÍNICO PEÑARRUBIA                         Centro autorizado nº 00-0417
+Avda. de los Almendros, 38 bajo · 10999 Villarreal del Encinar · Tfno. 900 000 417
+Paciente: IBARROLA QUESADA, FERMÍN            Fecha nac.: 08/05/1966   (59 años)   Varón
+Nº petición: 26012100387     Solicitado por: Dra. C. Valcárcel     Cía.: Privado
+Fecha toma de muestra: 21/01/2026  08:22          Fecha de validación: 22/01/2026  13:10
+Determinación                          Resultado     Unidades     Intervalo de referencia
+HEMOGRAMA (Sangre total EDTA)
+Leucocitos                               7,84        10^3/µL      [3,90 - 10,20]
+Neutrófilos                              4,61        10^3/µL      [1,50 - 7,70]
+Eosinófilos                            * 0,72        10^3/µL      [0,02 - 0,50]
+Basófilos %                              0,6         %            [0,0 - 2,0]
+Hemoglobina                              15,8        g/dL         [13,5 - 17,2]
+Plaquetas                                187         10^3/µL      [150 - 370]
+V.P.M.                                   10,4        fL           [7,4 - 11,4]
+COAGULACIÓN
+I.N.R.                                   1,08                     [0,80 - 1,20]
+Fibrinógeno derivado                   * 452         mg/dL        [200 - 400]
+BIOQUÍMICA (Suero)
+Glucosa                                  93          mg/dL        [74 - 106]
+  Método: hexoquinasa
+Colesterol total                       * 231         mg/dL        [< 200]
+Colesterol no-HDL                      * 179         mg/dL        [< 130]
+Índice aterogénico (CT/HDL)              4,4                      [< 5,0]
+Urato                                  * 7,9         mg/dL        [3,5 - 7,2]
+Gamma-glutamiltransferasa (GGT)          44          U/L          [< 55]
+Creatina quinasa (CK)                    142         U/L          [< 190]
+Fósforo inorgánico                       3,2         mg/dL        [2,3 - 4,7]
+INMUNOQUÍMICA
+Antígeno prostático específico (PSA)     1,92        ng/mL        [< 4,00]
+Cociente PSA libre/PSA total             24          %            [> 25]
+Inmunoglobulina E total                  61          UI/mL        [< 100]
+Observaciones: objetivo de colesterol LDL en prevención primaria: inferior a 116 mg/dL si riesgo bajo.
+(*) Valores fuera del intervalo de referencia. Las muestras se conservan 7 días.
+Validado por: Fac. E. Montalbán, col. 04417                                  Pág. 1/1
+=== expected
+dates: collected 2026-01-21, reported 2026-01-22
+leukocytes 7.84 10⁹/L ; ref 3,90 - 10,20
+neutrophils 4.61 10⁹/L ; ref 1,50 - 7,70
+eosinophils 0.72 10⁹/L ; ref 0,02 - 0,50 ; flag *
+basophils_pct 0.6 % ; ref 0,0 - 2,0
+haemoglobin 158 g/L ; printed 15,8 g/dL ; ref 13,5 - 17,2 g/dL
+platelets 187 10⁹/L ; ref 150 - 370
+mpv 10.4 fL ; ref 7,4 - 11,4
+inr 1.08 ; ref 0,80 - 1,20
+fibrinogen 4.52 g/L ; printed 452 mg/dL ; ref 200 - 400 mg/dL ; flag *
+fasting_glucose 5.167 mmol/L ; printed 93 mg/dL ; ref 74 - 106 mg/dL ; ?fasting
+total_cholesterol 5.974 mmol/L ; printed 231 mg/dL ; ref < 200 mg/dL ; flag *
+non_hdl_cholesterol 4.629 mmol/L ; printed 179 mg/dL ; ref < 130 mg/dL ; flag *
+uric_acid 469.9 µmol/L ; printed 7,9 mg/dL ; ref 3,5 - 7,2 mg/dL ; flag *
+ggt 44 U/L ; ref < 55
+ck 142 U/L ; ref < 190
+phosphate 1.033 mmol/L ; printed 3,2 mg/dL ; ref 2,3 - 4,7 mg/dL
+psa 1.92 µg/L ; ref < 4,00
+- kind: Índice aterogénico (CT/HDL) 4,4 [< 5,0]
+- kind: Cociente PSA libre/PSA total 24 % [> 25]
+- unknown: Inmunoglobulina E total 61 UI/mL [< 100]

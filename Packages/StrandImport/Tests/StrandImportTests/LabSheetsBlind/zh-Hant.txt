@@ -1,0 +1,53 @@
+青杉聯合醫事檢驗所        認證編號 0000    機構代碼 0000000417
+地址：雲杉市松濤路二段 88 號 3 樓    電話 (00) 0000-0417
+姓名：歐陽曉棠    性別：女    生日：民國 71 年 09 月 14 日    病歷號 A0041726
+採檢日期：民國 115 年 01 月 20 日    報告日期：民國 115 年 01 月 21 日
+檢驗項目 (單位)                              結果      註記    參考區間
+【血液常規】
+白血球 WBC (10^3/uL)                         7.2               3.9~10.6
+紅血球 RBC (10^6/uL)                         4.90              3.80~5.50
+血紅素 Hb (g/dL)                             11.4      L       12.0~16.0
+平均紅血球容積 MCV (fL)                      72.5      L       80.0~100.0
+平均紅血球血紅素量 MCH (pg)                  23.3      L       26.0~34.0
+血小板 Platelet (10^3/uL)                    288               150~400
+嗜中性球 Neutrophil (%)                      62.7              40.0~74.0
+【生化檢查】
+飯後血糖 Glucose PC (mg/dL)                  131               <140
+糖化血色素 HbA1c (%)                         5.4               4.0~6.0
+血中尿素氮 BUN (mg/dL)                       11                7~20
+肌酐酸 Creatinine (mg/dL)                    0.66              0.50~0.90
+尿酸 UA (mg/dL)                              6.3       H       2.6~6.0
+三酸甘油脂 TG (mg/dL)                        74                <150
+低密度脂蛋白膽固醇 LDL-C (mg/dL)             96                <130
+鹼性磷酸酶 ALP (U/L)                         55                35~104
+血清鐵 Fe (ug/dL)                            29        L       37~145
+鐵蛋白 Ferritin (ng/mL)                      6.8       L       13.0~150.0
+【免疫檢查】
+游離甲狀腺素 Free T4 (ng/dL)                 1.09              0.93~1.70
+類風濕性因子 RF (IU/mL)                      <10               <14
+【尿液檢查】
+尿液肌酐酸 Urine creatinine (mg/dL)          84                29~226
+說明：鐵蛋白低於 15 ng/mL 多為缺鐵，建議 3 個月後追蹤。H 表示偏高，L 表示偏低。
+醫檢師：令狐 (檢字第 000417 號)        第 1 頁 / 共 1 頁
+=== expected
+dates: collected 2026-01-20, reported 2026-01-21
+leukocytes 7.2 10⁹/L ; ref 3.9~10.6
+erythrocytes 4.9 10¹²/L ; ref 3.80~5.50
+haemoglobin 114 g/L ; printed 11.4 g/dL ; ref 12.0~16.0 g/dL ; flag L
+mcv 72.5 fL ; ref 80.0~100.0 ; flag L
+mch 23.3 pg ; ref 26.0~34.0 ; flag L
+platelets 288 10⁹/L ; ref 150~400
+neutrophils_pct 62.7 % ; ref 40.0~74.0
+hba1c 35.52 mmol/mol ; printed 5.4 % ; ref 4.0~6.0 %
+urea 3.927 mmol/L ; printed 11 mg/dL ; ref 7~20 mg/dL
+creatinine 58.36 µmol/L ; printed 0.66 mg/dL ; ref 0.50~0.90 mg/dL
+uric_acid 374.7 µmol/L ; printed 6.3 mg/dL ; ref 2.6~6.0 mg/dL ; flag H
+triglycerides 0.8355 mmol/L ; printed 74 mg/dL ; ref <150 mg/dL
+ldl 2.483 mmol/L ; printed 96 mg/dL ; ref <130 mg/dL
+alp 55 U/L ; ref 35~104
+iron 5.193 µmol/L ; printed 29 ug/dL ; ref 37~145 ug/dL ; flag L
+ferritin 6.8 µg/L ; ref 13.0~150.0 ; flag L
+free_t4 14.03 pmol/L ; printed 1.09 ng/dL ; ref 0.93~1.70 ng/dL
+- kind: 飯後血糖 Glucose PC (mg/dL) 131 <140
+- unknown: 類風濕性因子 RF (IU/mL) <10 <14
+- specimen: 尿液肌酐酸 Urine creatinine (mg/dL) 84 29~226

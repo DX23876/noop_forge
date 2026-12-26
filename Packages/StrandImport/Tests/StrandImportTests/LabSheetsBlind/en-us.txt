@@ -1,0 +1,58 @@
+LAKEMONT REFERENCE LABORATORIES                                   FINAL REPORT
+4410 Orchard Pkwy, Ste 120, Fairhollow, OH     CLIA# 36D0000000     Phone (555) 010-4477
+Patient: WINSLOW, MARGO T          Specimen ID: 022-417-9083-0
+DOB: 07/30/1979    Age: 46    Sex: F          Account: 00118 Birch Family Practice
+Date Collected: 01/22/2026 0814 Local    Date Received: 01/23/2026    Date Reported: 01/24/2026 0612 ET
+TESTS                          RESULT    FLAG    UNITS          REFERENCE INTERVAL    LAB
+CBC With Differential/Platelet
+WBC                            6.4               x10E3/uL       3.4-10.8              01
+RBC                            4.31              x10E6/uL       3.77-5.28             01
+Hemoglobin                     10.9      Low     g/dL           11.1-15.9             01
+Hematocrit                     33.8      Low     %              34.0-46.6             01
+MCV                            78        Low     fL             79-97                 01
+RDW                            15.9      High    %              11.7-15.4             01
+Platelets                      312               x10E3/uL       150-450               01
+Neutrophils                    58                %              Not Estab.            01
+Neutrophils (Absolute)         3.7               x10E3/uL       1.4-7.0               01
+Comp. Metabolic Panel (14)
+Glucose                        102       High    mg/dL          70-99                 01
+BUN                            17                mg/dL          6-24                  01
+Creatinine                     0.81              mg/dL          0.57-1.00             01
+BUN/Creatinine Ratio           21                               9-23                  01
+Calcium                        9.4               mg/dL          8.7-10.2              01
+ALT (SGPT)                     19                IU/L           0-32                  01
+Lipid Panel
+LDL Chol Calc (NIH)            118       High    mg/dL          0-99                  01
+Hemoglobin A1c                 5.8       High    %              4.8-5.6               01
+     Prediabetes: 5.7 - 6.4
+     Diabetes: >6.4
+     Glycemic control for adults with diabetes: <7.0
+Vitamin D, 25-Hydroxy          2?.4              ng/mL          30.0-100.0            01
+     Vitamin D deficiency has been defined as a level of serum 25-OH
+     vitamin D less than 20 ng/mL (1,2).
+Ceruloplasmin                  24.1              mg/dL          19.0-39.0             02
+01  BN  Lakemont Burnside, 1447 Yarrow Court, Burnside, NC      Dir: Q Thistlewood, MD
+02  PX  Lakemont Pinewood, 900 Mesa Loop, Pinewood, AZ          Dir: R Amberley, PhD
+For inquiries, the physician may contact Branch: 555-010-4470
+Page 1 of 1
+=== expected
+dates: collected 2026-01-22, unknown 2026-01-23, reported 2026-01-24
+leukocytes 6.4 10⁹/L ; ref 3.4-10.8
+erythrocytes 4.31 10¹²/L ; ref 3.77-5.28
+haemoglobin 109 g/L ; printed 10.9 g/dL ; ref 11.1-15.9 g/dL ; flag L
+haematocrit 33.8 % ; ref 34.0-46.6 ; flag L
+mcv 78 fL ; ref 79-97 ; flag L
+rdw 15.9 % ; ref 11.7-15.4 ; flag H
+platelets 312 10⁹/L ; ref 150-450
+neutrophils_pct 58 %
+neutrophils 3.7 10⁹/L ; ref 1.4-7.0
+fasting_glucose 5.667 mmol/L ; printed 102 mg/dL ; ref 70-99 mg/dL ; flag H ; ?fasting
+urea 6.069 mmol/L ; printed 17 mg/dL ; ref 6-24 mg/dL
+creatinine 71.62 µmol/L ; printed 0.81 mg/dL ; ref 0.57-1.00 mg/dL
+calcium 2.345 mmol/L ; printed 9.4 mg/dL ; ref 8.7-10.2 mg/dL
+alt 19 U/L ; ref 0-32
+ldl 3.051 mmol/L ; printed 118 mg/dL ; ref 0-99 mg/dL ; flag H
+hba1c 39.89 mmol/mol ; printed 5.8 % ; ref 4.8-5.6 % ; flag H
+- kind: BUN/Creatinine Ratio 21 9-23 01
+- value: Vitamin D, 25-Hydroxy 2?.4 ng/mL 30.0-100.0 01
+- unknown: Ceruloplasmin 24.1 mg/dL 19.0-39.0 02
