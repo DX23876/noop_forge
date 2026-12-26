@@ -193,6 +193,11 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
 enum HelpTarget: String, CaseIterable, Codable, Sendable {
     case today, todayEdit, momentum, updates, status, add
     case devices, sleep, alarms, metricHRV, dataSources, goals, coachSettings, backupSync, settingsHelp
+    /// Reached from the search and from the help since the usability round: a workout started now, the sheet that adds a
+    /// sleep, and the page that holds everything about the stored data.
+    case startWorkout, addSleep, data
+    /// The look of the app, from "Finish setting up".
+    case appearance
 }
 
 enum HelpCatalog {

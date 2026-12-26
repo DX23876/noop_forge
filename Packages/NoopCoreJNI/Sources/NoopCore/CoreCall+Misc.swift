@@ -57,6 +57,8 @@ extension CoreCall {
             return CoreRead.json(CoreStrapBattery.run(args))
         case "export.route":
             return await CoreRouteExport.run(args, reader: reader)
+        case let op where op.hasPrefix("setup.finish") || op.hasPrefix("moved."):
+            return CoreFinishSetup.run(op, args)
         case "help.topics":
             // The How it works page: the shared help source, filtered by the search field (`HelpCatalog`).
             return CoreRead.json(CoreHelp.topics(query: string("query")))

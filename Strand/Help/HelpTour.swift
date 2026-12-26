@@ -6,8 +6,9 @@ import Foundation
 ///
 /// Analysis migration required: no. Presentation only.
 enum HelpTour {
-    /// The steps in order: hold a tile, the bell, the plus, the coach.
-    static let steps: [HelpTopic] = [.editTiles, .bell, .logEntry, .coach]
+    /// The steps in the order a first day needs them (usability round, 2026-12-26): open a ring, start a workout, log
+    /// something, change the tiles. The bell shows itself once something is new, and the coach wears its name.
+    static let steps: [HelpTopic] = [.rings, .startWorkout, .logEntry, .editTiles]
 
     static let activeKey = "help.tour.active"
     static let doneKey = "help.tour.done"

@@ -69,9 +69,15 @@ object CoreWeight {
 
     /** A weigh-in at [at] with an optional note and water mark, on NOOP's own weight lane (`body.logWeight`). */
     fun logWeight(context: Context, kg: Double, at: Instant, note: String?, waterMark: String? = null): Boolean =
-        written(context, SwiftCore.call("body.logWeight", JSONObject().put("kg", kg).put("takenAt", at.epochSecond)
+        logWeighIn(context, kg, at, note, waterMark) != null
+
+    /** The same, answering the new weigh-in's id for an undo; null when it was not stored. */
+    fun logWeighIn(context: Context, kg: Double, at: Instant, note: String?, waterMark: String? = null): String? {
+        val json = SwiftCore.call("body.logWeight", JSONObject().put("kg", kg).put("takenAt", at.epochSecond)
             .apply { note?.takeIf { it.isNotBlank() }?.let { put("note", it) }; waterMark?.let { put("waterMark", it) } }
-            .toString()))
+            .toString())
+        return if (written(context, json)) runCatching { JSONObject(json!!).optString("id") }.getOrDefault("") else null
+    }
 
     /** An edit that keeps the weigh-in's id, as iOS's `updateWeight`. */
     fun updateWeight(context: Context, id: String, kg: Double, at: Instant, note: String?, waterMark: String? = null): Boolean =

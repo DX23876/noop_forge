@@ -56,4 +56,29 @@ final class CoreQuickLogTests: XCTestCase {
         XCTAssertEqual(mood?["scale"] as? Int, 4)
         XCTAssertEqual((mood?["steps"] as? [[String: Any]])?.count, 5)
     }
+
+    /// The plus sheet over the wire: the core's order, its names and the last weight.
+    func testThePlusSheetPutsWhatIsDueFirst() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        let now = Int(Date().timeIntervalSince1970)
+        let plain = try await call("journal.plusSheet", ["lang": "en", "at": now], reader)
+        XCTAssertEqual((plain["due"] as? [Any])?.count, 0)
+        XCTAssertEqual(plain["blocks"] as? [String], ["frequent", "weight", "quickLog"])
+        XCTAssertEqual((plain["frequent"] as? [[String: Any]])?.compactMap { $0["id"] as? String }, ["startWorkout", "food", "drink", "journal"])
+        XCTAssertNil(plain["lastKg"])
+
+        let rows = [7, 14, 21].map { back -> BodyWeightRow in
+            let at = Date(timeIntervalSince1970: TimeInterval(now)).addingTimeInterval(-Double(back) * 86_400)
+            return BodyWeightRow(id: "\(back)", deviceId: WhoopStore.noopWeightSourceId, day: StoreReader.localDayKey(at),
+                                 takenAt: Int(at.timeIntervalSince1970), weightKg: 80 + Double(back), source: "manual", note: nil, waterMark: nil)
+        }
+        _ = try await store.upsertBodyWeights(rows)
+        let menu = try await call("journal.plusSheet", ["lang": "en", "at": now, "workoutRunning": true], reader)
+        let due = menu["due"] as? [[String: Any]] ?? []
+        XCTAssertEqual(due.compactMap { $0["block"] as? String }, ["workout", "weight"])
+        XCTAssertEqual(due.last?["line"] as? String, "Last weigh-in 7 days ago")
+        XCTAssertEqual(menu["blocks"] as? [String], ["frequent", "quickLog"])
+        XCTAssertEqual(menu["lastKg"] as? Double, 87)
+    }
 }
