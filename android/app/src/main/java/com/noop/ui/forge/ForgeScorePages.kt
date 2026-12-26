@@ -111,51 +111,14 @@ internal fun ScoreDailyChart(points: List<Pair<String, Double>>, maxValue: Doubl
                 return@ForgeCard
             }
             if (points.size < 2) {
-                Text(stringResource(R.string.forge_sp_not_enough), style = Forge.type.body, color = colors.textSecondary)
+                com.noop.core.CoreCharts.missing(com.noop.core.CoreCharts.Need.DAYS, points.size, 2)?.let { MetricMissing(it) }
+                    ?: Text(stringResource(R.string.forge_sp_not_enough), style = Forge.type.body, color = colors.textSecondary)
                 return@ForgeCard
             }
-            val ticks = if (maxValue <= 21) listOf(0.0, 7.0, 14.0, 21.0) else listOf(0.0, 50.0, 100.0)
-            val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-            val endStyle = Forge.type.caption.copy(color = colors.text, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-            Row {
-                Canvas(Modifier.weight(1f).height(150.dp)
-                           .spokenChart(stringResource(R.string.forge_sp_last14), points.map { it.second },
-                                        ChartFigure.Number(if (maxValue <= 21) 1 else 0))) {
-                    val n = points.size
-                    val slot = size.width / n
-                    fun y(v: Double) = (size.height - v / maxValue * size.height).toFloat()
-                    ticks.forEach { t -> forgeGridLine(colors.divider, y(t)) }
-                    bands.forEachIndexed { i, b ->
-                        if (b != null) drawRect(tint.copy(alpha = ForgeChart.RANGE), Offset(i * slot, y(b.endInclusive)),
-                                                Size(slot, y(b.start) - y(b.endInclusive)))
-                    }
-                    if (bars) {
-                        val w = slot * 0.62f
-                        points.forEachIndexed { i, (_, v) ->
-                            val top = y(v.coerceIn(0.0, maxValue))
-                            drawRoundRect(tint.copy(alpha = if (i == n - 1) 1f else ForgeChart.PAST), Offset(i * slot + (slot - w) / 2, top),
-                                          Size(w, size.height - top), CornerRadius(4.dp.toPx(), 4.dp.toPx()))
-                        }
-                    } else {
-                        val at = points.mapIndexed { i, (_, v) -> Offset(i * slot + slot / 2, y(v.coerceIn(0.0, maxValue))) }
-                        forgeTrendLine(at, tint, colors.surface)
-                        forgeEndValue(measurer, String.format(Locale.getDefault(), if (maxValue <= 21) "%.1f" else "%.0f", points.last().second),
-                                      endStyle, at)
-                    }
-                }
-                Column(Modifier.width(26.dp).height(150.dp), verticalArrangement = Arrangement.SpaceBetween,
-                       horizontalAlignment = Alignment.End) {
-                    ticks.reversed().forEach { Text(it.roundToInt().toString(), style = Forge.type.caption, color = colors.textTertiary) }
-                }
-            }
-            Row(Modifier.fillMaxWidth().padding(end = 26.dp, top = 4.dp).clearAndSetSemantics { }) {
-                val locale = Locale.getDefault()
-                points.forEachIndexed { i, (day, _) ->
-                    val letter = runCatching { LocalDate.parse(day).dayOfWeek.getDisplayName(TextStyle.NARROW, locale) }.getOrDefault("")
-                    Text(letter, style = Forge.type.caption, color = if (i == points.lastIndex) colors.text else colors.textTertiary,
-                         textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-                }
-            }
+            val curve = rememberDaysCurve(points, com.noop.core.CoreCharts.Window(points.first().first, points.last().first, false),
+                                          if (bars) com.noop.core.CoreCharts.Kind.DAILY_TOTAL else com.noop.core.CoreCharts.Kind.DAILY)
+            val byDay = points.mapIndexedNotNull { i, p -> bands.getOrNull(i)?.let { p.first to it } }.toMap()
+            ForgeDaysChart(curve, scoreLook(maxValue, bars), tint, stringResource(R.string.forge_sp_last14), 150.dp, bands = byDay)
             caption?.let {
                 Spacer(Modifier.height(ForgeMetrics.space2))
                 Text(it, style = Forge.type.footnote, color = colors.textSecondary)
@@ -164,15 +127,56 @@ internal fun ScoreDailyChart(points: List<Pair<String, Double>>, maxValue: Doubl
     }
 }
 
+/** A score's fixed scale and how it is written. */
+private fun scoreLook(maxValue: Double, bars: Boolean): DaysLook {
+    val whoop = maxValue <= 21
+    fun write(v: Double) = String.format(Locale.getDefault(), if (whoop) "%.1f" else "%.0f", v)
+    return DaysLook(0.0, maxValue, if (whoop) listOf(0.0, 7.0, 14.0, 21.0) else listOf(0.0, 50.0, 100.0), bars,
+                    axis = { it.roundToInt().toString() }, said = ::write, figure = ChartFigure.Number(if (whoop) 1 else 0))
+}
+
+/**
+ * A score's days in the shared frame (iOS `ForgeScoreTrend`): the span, the arrows, the chart and its large view, with
+ * History beside the title.
+ */
+@Composable
+internal fun ForgeScoreTrend(title: String, points: List<Pair<String, Double>>, maxValue: Double, tint: Color, bars: Boolean,
+                             bands: Map<String, ClosedFloatingPointRange<Double>> = emptyMap(), caption: String? = null,
+                             loading: Boolean = false, onHistory: () -> Unit) {
+    val state = rememberMetricSpan()
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+            ForgeSectionLabel(title, style = Forge.type.title2, color = Forge.sceneInk.text, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.forge_sp_history), style = Forge.type.subhead, color = Forge.colors.accent,
+                 modifier = Modifier.clickable(role = Role.Button, onClick = onHistory).padding(4.dp))
+        }
+        if (points.size < 2) ForgeCard(Modifier.fillMaxWidth()) {
+            if (loading) ForgeLinesLoading()
+            else com.noop.core.CoreCharts.missing(com.noop.core.CoreCharts.Need.DAYS, points.size, 2)?.let { MetricMissing(it) }
+        } else ForgeDaysTrend(points, state, if (bars) com.noop.core.CoreCharts.Kind.DAILY_TOTAL else com.noop.core.CoreCharts.Kind.DAILY,
+                              remember(maxValue, bars) { scoreLook(maxValue, bars) }, tint, title, bands = bands) {
+            caption?.let { Text(it, style = Forge.type.footnote, color = Forge.colors.textSecondary) }
+        }
+    }
+}
+
+/** The score against its usual, in one sentence under the ring. */
+@Composable
+internal fun ScoreUsual(points: List<Pair<String, Double>>, key: String, format: (Double) -> String) {
+    rememberUsual(points, key, format = format)?.let {
+        Text(it, style = Forge.type.body, color = Forge.sceneInk.secondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    }
+}
+
 /** "How X is made": a heading and one short paragraph, as iOS's `ForgeExplainer`. */
 @Composable
-internal fun ScoreExplainer(title: String, text: String, picture: ExplainedScore? = null) {
+internal fun ScoreExplainer(title: String, text: String, picture: ExplainedScore? = null, onCard: Boolean = false) {
     // iOS `ForgeExplainer`: the score's inputs drawn above its title and text.
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         picture?.let { ExplainerScoreInputs(it) }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            ForgeSectionLabel(title, style = Forge.type.title2, color = Forge.sceneInk.text)
-            Text(text, style = Forge.type.body, color = Forge.sceneInk.secondary)
+            ForgeSectionLabel(title, style = Forge.type.title2, color = if (onCard) Forge.colors.text else Forge.sceneInk.text)
+            Text(text, style = Forge.type.body, color = if (onCard) Forge.colors.textSecondary else Forge.sceneInk.secondary)
         }
     }
 }
@@ -279,9 +283,9 @@ internal fun ForgeEffortPage(viewModel: AppViewModel, effortStored: Double?, cha
     val days by produceCachedState(daysKey, emptyList<Triple<String, Double, Double?>>(), coreRevision) {
         withContext(Dispatchers.IO) {
             CoreRead.open(context)
-            val from = today.minusDays(30).toString(); val to = today.toString()
+            val from = SCORES_FROM; val to = today.toString()
             val charges = CoreRead.series(CoreRead.Metric.Charge, from, to).associate { it.day to it.value }
-            CoreRead.series(CoreRead.Metric.Effort, from, to).takeLast(14).map { Triple(it.day, it.value, charges[it.day]) }
+            CoreRead.series(CoreRead.Metric.Effort, from, to).map { Triple(it.day, it.value, charges[it.day]) }
         }
     }
     val sentence = if (effortStored != null && target != null) {
@@ -308,10 +312,13 @@ internal fun ForgeEffortPage(viewModel: AppViewModel, effortStored: Double?, cha
                 Text(stringResource(R.string.forge_sp_no_workout), style = Forge.type.body, color = Forge.sceneInk.secondary)
             } else ForgeDayWorkouts(todays, format) { openWorkout = it }
         }
-        ScoreDailyChart(days.map { it.first to shown(it.second) }, max, colors.effort, bars = true,
-                        bands = days.map { d -> effortTargetStored(d.third)?.let { shown(it.start)..shown(it.endInclusive) } },
+        val trend = remember(days, scale) { days.map { it.first to shown(it.second) } }
+        // The ring is today's; without an Effort yet nothing is said about yesterday's.
+        if (days.lastOrNull()?.first == today.toString()) ScoreUsual(trend, "strain") { String.format(Locale.getDefault(), if (max <= 21) "%.1f" else "%.0f", it) }
+        ForgeScoreTrend(com.noop.core.StudioText.t("Your days"), trend, max, colors.effort, bars = true,
+                        bands = remember(days, scale) { days.mapNotNull { d -> effortTargetStored(d.third)?.let { d.first to shown(it.start)..shown(it.endInclusive) } }.toMap() },
                         caption = stringResource(R.string.forge_sp_band), loading = !ForgeTabCache.isRead(daysKey), onHistory = onHistory)
-        ScoreExplainer(stringResource(R.string.forge_sp_effort_how), stringResource(R.string.forge_sp_effort_how_text), ExplainedScore.Effort)
+        MetricMeaning("strain") { ScoreExplainer(stringResource(R.string.forge_sp_effort_how), stringResource(R.string.forge_sp_effort_how_text), ExplainedScore.Effort, onCard = true) }
         Spacer(Modifier.height(ForgeMetrics.space6))
     }
 }
@@ -341,7 +348,7 @@ internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () ->
     val days by produceCachedState(daysKey, emptyList<Pair<String, Double>>(), coreRevision) {
         withContext(Dispatchers.IO) {
             val today = LocalDate.now()
-            CoreRead.series(CoreRead.Metric.Rest, today.minusDays(30).toString(), today.toString()).takeLast(14).map { it.day to it.value }
+            CoreRead.series(CoreRead.Metric.Rest, SCORES_FROM, today.toString()).map { it.day to it.value }
         }
     }
     val clock = rememberClockFormatter()
@@ -386,8 +393,9 @@ internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () ->
                 }
             }
         }
-        ScoreDailyChart(days, 100.0, colors.rest, bars = false, loading = !ForgeTabCache.isRead(daysKey), onHistory = onHistory)
-        ScoreExplainer(stringResource(R.string.forge_sp_rest_how), stringResource(R.string.forge_sp_rest_how_text), ExplainedScore.Rest)
+        ScoreUsual(days, "sleep_performance") { it.roundToInt().toString() }
+        ForgeScoreTrend(com.noop.core.StudioText.t("Your nights"), days, 100.0, colors.rest, bars = false, loading = !ForgeTabCache.isRead(daysKey), onHistory = onHistory)
+        MetricMeaning("sleep_performance") { ScoreExplainer(stringResource(R.string.forge_sp_rest_how), stringResource(R.string.forge_sp_rest_how_text), ExplainedScore.Rest, onCard = true) }
         Spacer(Modifier.height(ForgeMetrics.space6))
     }
 }
@@ -483,7 +491,7 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
         withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val now = LocalDate.now()
-            CoreRead.series(CoreRead.Metric.Charge, now.minusDays(30).toString(), now.toString()).takeLast(14).map { it.day to it.value }
+            CoreRead.series(CoreRead.Metric.Charge, SCORES_FROM, now.toString()).map { it.day to it.value }
         }
     }
     val format = rememberEffortFormat()
@@ -533,10 +541,14 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
                          com.noop.ui.CoachHandoff.pendingPrompt = prompt; onBack(); select(ForgeTab.Coach)
                      }.padding(horizontal = 14.dp, vertical = 10.dp))
         }
-        ScoreDailyChart(days, 100.0, colors.charge, bars = false, loading = !ForgeTabCache.isRead(daysKey), onHistory = onHistory)
-        ScoreExplainer(stringResource(R.string.forge_ch_how), stringResource(R.string.forge_ch_how_text), ExplainedScore.Charge)
+        ScoreUsual(days, "recovery") { it.roundToInt().toString() }
+        ForgeScoreTrend(com.noop.core.StudioText.t("Your days"), days, 100.0, colors.charge, bars = false, loading = !ForgeTabCache.isRead(daysKey), onHistory = onHistory)
+        MetricMeaning("recovery") { ScoreExplainer(stringResource(R.string.forge_ch_how), stringResource(R.string.forge_ch_how_text), ExplainedScore.Charge, onCard = true) }
         Spacer(Modifier.height(ForgeMetrics.space6))
     }
 }
 
 private const val WEEKDAY_DAY_MONTH = "EEEdMMM"
+
+/** Before any reading there can be: a score page shows every day there is. */
+private const val SCORES_FROM = "2000-01-01"

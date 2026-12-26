@@ -357,6 +357,7 @@ private fun HeartCurve(row: WorkoutRow, curve: List<HrBucket>) {
             fill = true,
             selectionEnabled = true,
             timestamps = remember(curve) { curve.map { it.bucket } },
+            gaps = remember(curve) { com.noop.core.CoreCharts.gaps(com.noop.core.CoreCharts.Kind.PULSE, curve.map { it.bucket }).map { it.mark() } },
             pointColors = if (inZones) values.map { v ->
                 zoneSet.zoneNumber(v).let { if (it > 0) Palette.hrZoneColor(it) else quiet }
             } else null,

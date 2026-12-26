@@ -306,8 +306,23 @@ private fun BatteryHistory(samples: List<Pair<Long, Double>>, tint: Color) {
     ForgeCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.forge_bat_history), style = Forge.type.headline, color = Forge.colors.text)
+            val reader = rememberChartReader(samples)
+            val spots = remember(samples) { ForgeChartReadingMath.spots(samples.map { it.first.toDouble() to it.second }) }
+            val from = samples.first().first
+            val length = (samples.last().first - from).coerceAtLeast(1).toDouble()
+            val clock = rememberClockFormatter()
+            val read = { i: Int -> samples.getOrNull(i)?.let { (ts, v) ->
+                val at = java.time.Instant.ofEpochSecond(ts).atZone(java.time.ZoneId.systemDefault())
+                ChartReading("${Math.round(v)} %", com.noop.ui.vitalReadingDateLabel(at.toLocalDate().toString()) + ", " + at.format(clock))
+            } }
+            ForgeChartReadout(reader, samples.lastIndex, reading = read)
             Row(Modifier.fillMaxWidth().height(140.dp)) {
                 Canvas(Modifier.weight(1f).fillMaxHeight()
+                           .forgeChartReading(reader, spots.size) { at, size -> ForgeChartReadingMath.spot(from + (at.x / size.width.coerceAtLeast(1)).toDouble() * length, spots) }
+                           .forgeChartMark(reader) { i -> samples.getOrNull(i)?.let { (ts, v) ->
+                               ChartMark(((ts - from) / length * size.width).toFloat(), (size.height * (1 - v / 100.0)).toFloat(), tint)
+                           } }
+                           .forgeChartSteps(reader, spots.size, read)
                            .spokenChart(stringResource(R.string.forge_bat_history), samples.map { it.second }, ChartFigure.Percent)) {
                     val first = samples.first().first.toDouble()
                     val span = (samples.last().first - samples.first().first).coerceAtLeast(1).toDouble()

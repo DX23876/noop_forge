@@ -1,4 +1,5 @@
 import SwiftUI
+import StrandCore
 import StrandDesign
 import StrandAnalytics
 
@@ -397,9 +398,7 @@ struct HydrationView: View {
 
     @ViewBuilder private var historyBars: some View {
         if history.isEmpty {
-            Text("No history yet.")
-                .font(StrandFont.footnote)
-                .foregroundStyle(StrandPalette.textTertiary)
+            MetricMissing(missing: .entry)
         } else {
             // Scale the bars to the LARGER of the goal and the biggest day, so an over-goal day doesn't clip.
             let ceiling = max(Double(max(goalML, 1)), history.map(\.value).max() ?? 0, 1)
@@ -409,12 +408,12 @@ struct HydrationView: View {
                 ForEach(Array(history.enumerated()), id: \.element.day) { idx, bar in
                     VStack(spacing: 6) {
                         ZStack(alignment: .bottom) {
-                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            RoundedRectangle(cornerRadius: ChartLook.barRadius(or: 6), style: .continuous)
                                 .fill(NoopVisualStyle.skin == .forge ? Color.clear : StrandPalette.textPrimary.opacity(0.10))
                                 .frame(height: 96)
                             let frac = min(1.0, max(0.0, bar.value / ceiling))
                             if frac > 0 {
-                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                RoundedRectangle(cornerRadius: ChartLook.barRadius(or: 6), style: .continuous)
                                     .fill(barColor.opacity(idx == lastIndex ? 1 : 0.55))
                                     .frame(height: max(3, 96 * CGFloat(frac)))
                             }
@@ -427,6 +426,11 @@ struct HydrationView: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(weekdayInitial(bar.day)): \(UnitFormatter.localizedMark(String(format: "%.1f", HydrationGoal.litres(fromML: bar.value)))) litres")
                 }
+            }
+            .readableSlots(ReadableSlots(count: history.count, rest: lastIndex, gap: 10, height: 96)) { i in
+                guard history.indices.contains(i) else { return nil }
+                return ChartReading(value: UnitFormatter.localizedMark(String(format: "%.1f", HydrationGoal.litres(fromML: history[i].value))) + " L",
+                                    when: Self.dayKeyParser.date(from: history[i].day).map { ChartMoment.day($0) } ?? "")
             }
         }
     }

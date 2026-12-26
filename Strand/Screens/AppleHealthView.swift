@@ -1078,7 +1078,8 @@ struct AppleHealthView: View {
                         showsArea: true,
                         height: NoopMetrics.chartHeight,
                         valueFormat: fmt,
-                        accessibilityLabel: String(localized: "\(String(localized: title)) trend")
+                        accessibilityLabel: String(localized: "\(String(localized: title)) trend"),
+                        gaps: ChartGaps.marks(pts, kind: .daily(key: key))
                     )
                 } else if let only = vals.last {
                     // A single point is not a line — present the lone reading,

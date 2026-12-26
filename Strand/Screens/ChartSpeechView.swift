@@ -39,18 +39,17 @@ struct SpokenSeries {
 /// about it (`ChartSpeech`, the same on Android) and an audio graph that plays the readings and steps through them.
 extension View {
     func spokenChart(_ title: String, _ series: SpokenSeries, as figure: ChartSpeech.Figure,
-                     reference: ChartSpeech.Reference? = nil) -> some View {
-        accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: title))
-            .accessibilityValue(Text(verbatim: ChartSpeech.summary(series.readings.map(\.value), as: figure, reference: reference)))
+                     reference: ChartSpeech.Reference? = nil, steps: ChartStepSource? = nil) -> some View {
+        modifier(SpokenChart(title: title, summary: ChartSpeech.summary(series.readings.map(\.value), as: figure, reference: reference),
+                             steps: steps))
             .chartAudio(title, [series], as: figure)
     }
 
     /// Several series in one chart: each says its own sentence under its name.
-    func spokenChart(_ title: String, _ series: [SpokenSeries], as figure: ChartSpeech.Figure) -> some View {
-        accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: title))
-            .accessibilityValue(Text(verbatim: ChartSpeech.summary(series.map { ($0.name, $0.readings.map(\.value)) }, as: figure)))
+    func spokenChart(_ title: String, _ series: [SpokenSeries], as figure: ChartSpeech.Figure,
+                     steps: ChartStepSource? = nil) -> some View {
+        modifier(SpokenChart(title: title, summary: ChartSpeech.summary(series.map { ($0.name, $0.readings.map(\.value)) }, as: figure),
+                             steps: steps))
             .chartAudio(title, series, as: figure)
     }
 
@@ -64,5 +63,30 @@ extension View {
                     AudioGraphPoint(x: $0.x, y: $0.value, label: "\($0.when()), \(figure.text($0.value))")
                 })
             }))
+    }
+}
+
+/// The places of a chart that can be read by touch, for VoiceOver: swiping up and down steps through the same ones in
+/// the same words.
+struct ChartStepSource {
+    let reader: ChartReader
+    let count: Int
+    let reading: (Int) -> ChartReading?
+}
+
+private struct SpokenChart: ViewModifier {
+    let title: String
+    let summary: String
+    let steps: ChartStepSource?
+
+    func body(content: Content) -> some View {
+        if let steps {
+            content.chartSteps(steps.reader, count: steps.count, summary: summary, reading: steps.reading)
+                .accessibilityLabel(Text(verbatim: title))
+        } else {
+            content.accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: title))
+                .accessibilityValue(Text(verbatim: summary))
+        }
     }
 }

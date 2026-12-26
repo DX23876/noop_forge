@@ -108,32 +108,42 @@ private func metricGaugeFraction(_ m: MetricDescriptor, value: Double) -> Double
 
 // MARK: - Range
 
-/// The W/2W/3W/M/3M/6M/1Y/ALL window, driving the single SegmentedPillControl.
+/// The page's window, chosen by `MetricSpanSwitch`. `month` is four whole weeks, as every page counts it.
 enum ExploreRange: Int, CaseIterable, Identifiable, Hashable {
-    case week = 7, twoWeeks = 14, threeWeeks = 21, month = 30, quarter = 90, half = 180, year = 365, all = 0
+    case week = 7, twoWeeks = 14, threeWeeks = 21, month = 28, quarter = 90, half = 180, year = 365, all = 0
     var id: Int { rawValue }
     var label: String {
         switch self {
         case .twoWeeks: return String(localized: "2W"); case .threeWeeks: return String(localized: "3W")
-        case .week: return String(localized: "W"); case .month: return String(localized: "M"); case .quarter: return String(localized: "3M")
+        case .week: return String(localized: "W"); case .month: return ChartWords.span(.fourWeeks); case .quarter: return String(localized: "3M")
         case .half: return String(localized: "6M"); case .year: return String(localized: "1Y"); case .all: return String(localized: "ALL")
         }
     }
     var name: String {
         switch self {
         case .twoWeeks: return String(localized: "2 weeks"); case .threeWeeks: return String(localized: "3 weeks")
-        case .week: return String(localized: "week"); case .month: return String(localized: "month"); case .quarter: return String(localized: "quarter")
+        case .week: return String(localized: "week"); case .month: return ChartWords.span(.fourWeeks); case .quarter: return String(localized: "quarter")
         case .half: return String(localized: "6 months"); case .year: return String(localized: "year"); case .all: return String(localized: "all time")
         }
     }
     /// Trailing days the window spans (nil = everything).
     var days: Int? { self == .all ? nil : rawValue }
 
-    /// The windows OFFERED in the segmented control. Eight pills (W/2W/3W/M/3M/6M/1Y/ALL) are too tight
-    /// on a 390 pt phone (redesign bug §1), so the control shows four — W / M / 6M / ALL. The full set of
-    /// cases stays intact for the gating/widening math (`widening`, `ExploreRangeGating`); this only
-    /// curates what's drawn. A stored selection outside this set still resolves — it just highlights no pill.
-    static let displayCases: [ExploreRange] = [.week, .month, .half, .all]
+    /// The shared switch's span for this window, and back.
+    var span: MetricSpan {
+        switch self {
+        case .week: return .week
+        case .twoWeeks: return .twoWeeks
+        case .threeWeeks: return .threeWeeks
+        case .month: return .fourWeeks
+        case .quarter: return .quarter
+        case .half: return .half
+        case .year: return .year
+        case .all: return .all
+        }
+    }
+
+    init(_ span: MetricSpan) { self = Self.allCases.first { $0.span == span } ?? .week }
 
     /// This range plus every LARGER range, ascending — the auto-expand search order
     /// when the selected window holds zero points. ALW always terminates the chain.
@@ -1207,6 +1217,10 @@ struct MetricDetailView: View {
     }
 
     @State private var range: ExploreRange = .month
+    /// How many whole windows before the newest one the chart shows.
+    @State private var back = 0
+    /// The place of the chart a finger reads; the headline and the mark follow it, nothing else.
+    @StateObject private var reader = ChartReader()
     /// Draw-in fraction for the hero ring gauge (0–100 scores). Set to the real fraction
     /// in `.onAppear` with a soft ease, exactly as TodayView animates its rings.
     @State private var heroAnimatedFraction: Double = 0
@@ -1254,11 +1268,23 @@ struct MetricDetailView: View {
     private func slice(for r: ExploreRange) -> [(day: String, value: Double)] {
         guard let days = r.days else { return series }
         guard let lastDay = series.last?.day, let last = parseDay(lastDay) else { return [] }
-        let cutoff = last.addingTimeInterval(-Double(days - 1) * 86_400)
+        let end = last.addingTimeInterval(-Double(days * back) * 86_400)
+        let cutoff = end.addingTimeInterval(-Double(days - 1) * 86_400)
         return series.filter { row in
             guard let d = parseDay(row.day) else { return false }
-            return d >= cutoff
+            return d >= cutoff && d <= end
         }
+    }
+
+    /// The shown days, whether or not each has a reading; nil for all there is.
+    private func window(for r: ExploreRange) -> ClosedRange<Date>? {
+        guard let last = series.last.flatMap({ parseDay($0.day) }) else { return nil }
+        return r.span.window(endingOn: last, back: back, calendar: ChartMoment.dayKeys)
+    }
+
+    private func hasEarlier(_ r: ExploreRange) -> Bool {
+        guard let first = series.first.flatMap({ parseDay($0.day) }), let last = series.last.flatMap({ parseDay($0.day) }) else { return false }
+        return r.span.hasEarlier(oldest: first, endingOn: last, back: back, calendar: ChartMoment.dayKeys)
     }
 
     private var isStepsDetail: Bool { MetricDetailSteps.isMetric(metric.key) }
@@ -1267,7 +1293,13 @@ struct MetricDetailView: View {
     /// daily window unchanged.
     private func presentedSeries(for r: ExploreRange) -> [(day: String, value: Double)] {
         guard isStepsDetail else { return slice(for: r) }
-        return MetricDetailSteps.presentation(readings: series, range: r).series
+        return stepsPresentation(r).series
+    }
+
+    /// The steps of the shown window as its bars. The window is cut here, so its first day is the switch's.
+    private func stepsPresentation(_ r: ExploreRange) -> MetricDetailSteps.Presentation {
+        let shown = slice(for: r)
+        return MetricDetailSteps.presentation(readings: shown, range: r, anchorDay: shown.last?.day)
     }
 
     /// The range actually shown: the SELECTED range whenever its window holds ≥1
@@ -1288,11 +1320,21 @@ struct MetricDetailView: View {
     /// unlocked chip that is actually rendering) but a user tap writes straight to the stored @State
     /// `range`. Reads never mutate state, so this stays non-destructive.
     private var selectionBinding: Binding<ExploreRange> {
-        Binding(get: { coercedSelection }, set: { range = $0 })
+        Binding(get: { coercedSelection }, set: { range = $0; back = 0 })
+    }
+
+    private var spanBinding: Binding<MetricSpan> {
+        Binding(get: { selectionBinding.wrappedValue.span }, set: { selectionBinding.wrappedValue = ExploreRange($0) })
+    }
+
+    /// The one switch of every metric page. A longer span stays dimmed until there is history for it (#943).
+    private var spanSwitch: some View {
+        MetricSpanSwitch(span: spanBinding, isEnabled: { isUnlocked(ExploreRange($0)) })
     }
 
     private var effectiveRange: ExploreRange {
-        guard !series.isEmpty else { return coercedSelection }
+        // Turned back, an empty stretch is shown as one instead of being widened away.
+        guard !series.isEmpty, back == 0 else { return coercedSelection }
         let candidates = isStepsDetail
             ? MetricDetailSteps.widening(from: coercedSelection)
             : coercedSelection.widening
@@ -1337,9 +1379,12 @@ struct MetricDetailView: View {
     private func previousWindow(effectiveRange: ExploreRange,
                                 windowed: [(day: String, value: Double)]) -> [(day: String, value: Double)] {
         guard effectiveRange != .all else { return [] }
-        if isStepsDetail, let anchorDay = MetricDetailSteps.latestValidDay(readings: series) {
+        if isStepsDetail, let anchorDay = MetricDetailSteps.latestValidDay(readings: slice(for: effectiveRange)),
+           let days = effectiveRange.days, let anchor = parseDay(anchorDay) {
+            // The equally long window right before: the shared projector counts its own month, so the days are cut here.
+            let from = strandDayParser.string(from: anchor.addingTimeInterval(-Double(days * 2 - 1) * 86_400))
             return MetricDetailSteps.previousPresentation(
-                readings: series, range: effectiveRange, currentAnchorDay: anchorDay).series
+                readings: series.filter { $0.day >= from }, range: effectiveRange, currentAnchorDay: anchorDay).series
         }
         return MetricDetailInsights.previousWindow(series: series, windowed: windowed, isAll: false)
     }
@@ -1433,7 +1478,8 @@ struct MetricDetailView: View {
 
     private func latest(in presented: [(day: String, value: Double)]) -> (day: String, value: Double)? {
         if metric.key == HeroRingMetric.effort, let effortReadout { return effortReadout.point }
-        return isStepsDetail ? presented.last : series.last
+        // The headline states the newest reading, whichever stretch the chart shows.
+        return isStepsDetail && back == 0 ? presented.last : series.last
     }
 
     // MARK: Body
@@ -1448,9 +1494,13 @@ struct MetricDetailView: View {
         let fellBack = effRange != range
         return ScrollView {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
-                if loaded && win.isEmpty {
+                if loaded && win.isEmpty && back == 0 {
                     if effortReadout != nil {
-                        heroHeader(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
+                        if NoopVisualStyle.skin == .forge {
+                            headline(effectiveRange: effRange, windowed: win)
+                        } else {
+                            heroHeader(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
+                        }
                     }
                     // No data in the entire history — keep the range bar for context, then the
                     // honest empty state (no scenic hero floating over nothing). Deliberately
@@ -1504,6 +1554,12 @@ struct MetricDetailView: View {
                             }
                             .buttonStyle(NoopButtonStyle(.secondary))
                         }
+                    } else if NoopVisualStyle.skin == .forge {
+                        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                            MetricStateMissing(metric: metric.source == "my-whoop" ? MetricStates.Metric(catalogKey: metric.key) : nil,
+                                               fallback: metric.source == "my-whoop" ? .wearing : .source)
+                            Button("Open Data Sources") { router.openDataSources() }.buttonStyle(NoopButtonStyle(.secondary))
+                        }
                     } else {
                         ComingSoon(what: "Import your history first. A WHOOP export in Data Sources fills every metric you can explore here in about a minute.",
                                    action: ("Open Data Sources", { router.openDataSources() }))
@@ -1515,7 +1571,16 @@ struct MetricDetailView: View {
                     // Scenic hero: the metric's current value as a layered ring gauge (0–100
                     // scores) or a big SF-Rounded headline, floated over the domain's starfield,
                     // with the range pill. Then the frosted chart / stat tiles / correlations.
-                    heroHeader(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
+                    if NoopVisualStyle.skin == .forge {
+                        MetricTitle(metric.title) { titleInfo }
+                        headline(effectiveRange: effRange, windowed: win)
+                        VStack(alignment: .leading, spacing: 4) {
+                            spanSwitch
+                            if hasLockedRanges { unlockHint }
+                        }
+                    } else {
+                        heroHeader(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
+                    }
                     heroChart(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
                     if metric.key == "hrv", metric.source == Repository.whoopSource {
                         HRVWeekCard(nights: hrvWeekNights, today: Repository.logicalDayKey(Date()), tint: metricDomain(metric).color)
@@ -1551,6 +1616,9 @@ struct MetricDetailView: View {
                         // The new design asks "what goes with it" before the raw readings.
                         correlationCard
                         readingsTable(windowed: isStepsDetail ? rawWin : win)
+                        if let words = MetricMeaningText.text(metric.key) {
+                            MetricMeaning { MetricMeaningWords(words: words) }
+                        }
                     } else {
                         readingsTable(windowed: isStepsDetail ? rawWin : win)
                         correlationCard
@@ -1592,6 +1660,7 @@ struct MetricDetailView: View {
         // Range changes the window, hence the correlation inputs — recompute the
         // cached scan rather than letting `correlationCard` run it inside body.
         .onChangeCompat(of: range) { _ in recomputeCorrelations() }
+        .onChangeCompat(of: back) { _ in recomputeCorrelations() }
     }
 
     private var metricBackdrop: some View {
@@ -1835,16 +1904,72 @@ struct MetricDetailView: View {
         recomputeCorrelations()
     }
 
-    /// Where the latest reading sits against the person's own spread over the shown window: inside one
-    /// standard deviation of the mean is "in your range". Needs a week of readings and some spread.
-    static func rangeVerdict(latest: Double, window: [Double]) -> (text: String, inRange: Bool)? {
-        // The rule itself is the core's (`MetricDetailTrend.rangeVerdict`), shared with Android.
-        switch MetricDetailTrend.rangeVerdict(latest: latest, window: window) {
-        case .above: return (String(localized: "Above your range"), false)
-        case .below: return (String(localized: "Below your range"), false)
-        case .inRange: return (String(localized: "In your range"), true)
-        case nil: return nil
+    // MARK: Headline (the frame of every metric page)
+
+    /// The latest value, or the touched one, with the sentence that places it against the wearer's own usual.
+    private func headline(effectiveRange: ExploreRange, windowed: [(day: String, value: Double)]) -> some View {
+        let point = latest(in: windowed)
+        let when: String = {
+            guard let day = point?.day ?? effortReadout?.day else { return "" }
+            if isStepsDetail, back == 0 {
+                return MetricDetailSteps.periodLabel(day: day, resolution: MetricDetailSteps.resolution(for: effectiveRange))
+            }
+            return parseDay(day).map { String(localized: "as of \(longDate($0))") } ?? ""
+        }()
+        let chart = chartSpots(windowed, effectiveRange: effectiveRange)
+        return MetricHeadline(
+            value: point.map { fmt($0.value) } ?? "–", when: when,
+            sentence: MetricUsual.sentence(latest: point?.value, on: point?.day, readings: series, key: metric.key, band: normalBand, format: fmt),
+            reader: reader) { index in
+                guard chart.indices.contains(index) else { return nil }
+                return chartReading(chart[index], effectiveRange: effectiveRange)
+            }
+    }
+
+    private func dayWords(_ date: Date, effectiveRange: ExploreRange) -> String {
+        guard isStepsDetail else { return ChartMoment.day(date, calendar: ChartMoment.dayKeys) }
+        let resolution = MetricDetailSteps.resolution(for: effectiveRange)
+        return resolution == .daily ? ChartMoment.day(date, calendar: ChartMoment.dayKeys)
+            : MetricDetailSteps.periodLabel(day: strandDayParser.string(from: date), resolution: resolution)
+    }
+
+    private func chartValue(_ value: Double, effectiveRange: ExploreRange) -> String {
+        isStepsDetail ? MetricDetailSteps.valueLabel(value, resolution: MetricDetailSteps.resolution(for: effectiveRange)) : fmt(value)
+    }
+
+    private func chartReading(_ spot: ChartSpot, effectiveRange: ExploreRange) -> ChartReading {
+        ChartReading(value: spot.value.map { chartValue($0, effectiveRange: effectiveRange) } ?? "",
+                     when: dayWords(Date(timeIntervalSince1970: spot.at), effectiveRange: effectiveRange), note: spot.note)
+    }
+
+    private var gapKind: ChartGapKind { isStepsDetail ? .dailyTotal : .daily(key: metric.key, unit: metric.unit) }
+
+    private func chartGaps(_ windowed: [(day: String, value: Double)], effectiveRange: ExploreRange) -> [ChartGapMark] {
+        // Weekly and monthly bars stand for a stretch of days themselves.
+        if isStepsDetail, MetricDetailSteps.resolution(for: effectiveRange) != .daily { return [] }
+        return ChartGaps.marks(trendPoints(windowed), kind: gapKind, window: windowed.isEmpty ? nil : window(for: effectiveRange))
+    }
+
+    /// The same places the chart itself reads, for the headline above it.
+    private func chartSpots(_ windowed: [(day: String, value: Double)], effectiveRange: ExploreRange) -> [ChartSpot] {
+        ChartReadingMath.spots(trendPoints(windowed).map { ($0.date.timeIntervalSince1970, $0.value) },
+                               gaps: chartGaps(windowed, effectiveRange: effectiveRange))
+    }
+
+    @ViewBuilder private var titleInfo: some View {
+        if metric.key == "hrv" {
+            ExplainerInfoButton(
+                title: String(localized: "The gaps between heartbeats"),
+                text: String(localized: "Your heart does not beat like a clock. The gap between two beats keeps changing, and a wider swing usually means a more rested body. Forge compares yours with your own normal, never with anyone else's.")) {
+                    ExplainerHeartbeats()
+                }
+                .padding(.vertical, -12)
         }
+    }
+
+    private var unlockHint: some View {
+        Text("Longer ranges unlock as more history builds.")
+            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
     }
 
     // MARK: Scenic hero
@@ -1886,27 +2011,14 @@ struct MetricDetailView: View {
                     if !categoryEchoesTitle, NoopVisualStyle.skin != .forge {
                         Text(MetricCatalog.categoryDisplayName(metric.category).labelCase).strandOverline()
                     }
-                    HStack(alignment: .firstTextBaseline, spacing: 0) {
-                        Text(metric.title)
-                            .font(NoopVisualStyle.skin == .forge ? StrandFont.title1 : StrandFont.title2)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityAddTraits(.isHeader)
-                        if metric.key == "hrv", NoopVisualStyle.skin == .forge {
-                            Spacer(minLength: 4)
-                            ExplainerInfoButton(
-                                title: String(localized: "The gaps between heartbeats"),
-                                text: String(localized: "Your heart does not beat like a clock. The gap between two beats keeps changing, and a wider swing usually means a more rested body. Forge compares yours with your own normal, never with anyone else's.")) {
-                                    ExplainerHeartbeats()
-                                }
-                                .padding(.vertical, -12)
-                        }
-                    }
+                    Text(metric.title)
+                        .font(StrandFont.title2)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
                 } }
                 // Range control on its own row beneath the title.
-                SegmentedPillControl(ExploreRange.displayCases, selection: selectionBinding,
-                                     adaptsToAvailableWidth: true,
-                                     isEnabled: isUnlocked) { $0.label }
+                spanSwitch
 
                 // The headline read-out in the liquid language: for a 0–100 score, the signature
                 // LiquidVessel gauge filled to the score (the same hero idiom as Today's rings / Health's
@@ -1915,34 +2027,7 @@ struct MetricDetailView: View {
                 // to its fraction on appear (`heroAnimatedFraction`), so it settles once like TodayView's
                 // rings; the number ticks itself. A liquid accent on the ONE headline value, where it reads
                 // well — never over the chart below.
-                if NoopVisualStyle.skin == .forge {
-                    // The new design reads the latest value as one big number on the left, the unit and
-                    // the date beside it, with no gauge: a score is a number here, not a ring.
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Text(heroValue)
-                                .font(NoopVisualStyle.skin == .forge ? StrandFont.rounded(48, weight: .semibold) : StrandFont.rounded(56, weight: .bold))
-                                .foregroundStyle(StrandPalette.textPrimary)
-                                .lineLimit(1).minimumScaleFactor(0.5)
-                        }
-                        Text(asOf).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                        // The verdict in a word, as the Health tab's tiles say it: where the latest value sits
-                        // against the person's own spread over the shown window (needs a week of readings).
-                        if let value, let verdict = Self.rangeVerdict(latest: value, window: windowed.map(\.value)) {
-                            Text(verdict.text)
-                                .font(.system(.footnote, weight: .semibold))
-                                .foregroundStyle(StrandPalette.textPrimary)
-                                .padding(.horizontal, 12).padding(.vertical, 5)
-                                // Off range takes the theme's warning chrome (`palette.status.warning`) where it has one.
-                                .background(Capsule().fill((verdict.inRange ? StrandPalette.statusPositive
-                                    : ThemePalette.warning(or: StrandPalette.statusWarning)).opacity(0.28)))
-                                .padding(.top, 8)
-                        }
-                    }
-                    .padding(.top, 6)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(heroValue), \(asOf)")
-                } else {
+                Group {
                     HStack {
                         Spacer(minLength: 0)
                         if fraction != nil, let v = value {
@@ -2056,10 +2141,7 @@ struct MetricDetailView: View {
                     .font(StrandFont.title2)
                     .foregroundStyle(StrandPalette.textPrimary)
             } }
-            SegmentedPillControl(ExploreRange.displayCases, selection: selectionBinding,
-                                 adaptsToAvailableWidth: true,
-                                 isEnabled: isUnlocked) { $0.label }
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            spanSwitch
             Text(caption)
                 .font(StrandFont.footnote)
                 .foregroundStyle(windowFellBack ? StrandPalette.statusWarningForeground : StrandPalette.textTertiary)
@@ -2121,10 +2203,7 @@ struct MetricDetailView: View {
                 ? String(localized: "Few readings, so showing \(effectiveRange.name) · \(windowed.count) readings")
                 : String(localized: "\(windowed.count) readings · \(range.name)")
         }()
-        let stepsAccessibility = isStepsDetail
-            ? MetricDetailSteps.presentation(readings: series, range: effectiveRange).accessibilitySummary
-            : nil
-        let stepsResolution = MetricDetailSteps.resolution(for: effectiveRange)
+        let stepsAccessibility = isStepsDetail ? stepsPresentation(effectiveRange).accessibilitySummary : nil
         // The scale speaks the page's own unit. Everything else here now says "7h 23m", which left the
         // axis the only place still counting in minutes, and bare at that — "475" beside a headline in
         // hours says nothing. Only when the WHOLE plotted range is past the hour, because a tick below it
@@ -2133,16 +2212,14 @@ struct MetricDetailView: View {
         let band = normalBand
         let plotted = valueRange(windowed.map(\.value) + (band.map { [$0.lowerBound, $0.upperBound] } ?? []))
         let axisInHours = metric.unit == "min" && plotted.lowerBound >= 60
-        return ChartCard(
-            // The new design already states the title and the latest value once, above the chart.
-            title: isStepsDetail || NoopVisualStyle.skin == .forge ? LocalizedStringKey("Historical trend") : LocalizedStringKey("\(metric.title)"),
-            subtitle: subtitle,
-            trailing: NoopVisualStyle.skin == .forge ? nil : "\(heroValue) · \(asOf)",
-            height: NoopMetrics.chartHeight + (isStepsDetail ? 70 : 0),
-            tint: metricDomain(metric).color
-        ) {
+        let gaps = chartGaps(windowed, effectiveRange: effectiveRange)
+        let points = trendPoints(windowed)
+        let mean = meanOverlay(windowed)
+        let shownWindow = window(for: effectiveRange)
+        // One chart at any height: on the page, and large.
+        let chart = { (height: CGFloat, looked: ClosedRange<Date>?, reader: ChartReader?) in
             TrendChart(
-                points: trendPoints(windowed),
+                points: points,
                 gradient: metricGradient(metric),
                 valueRange: plotted,
                 showsArea: true,
@@ -2154,28 +2231,45 @@ struct MetricDetailView: View {
                                                        preferredStyleRaw: trendChartStyleRaw),
                 baselineValue: personalBaseline,
                 normalBand: band,
-                height: NoopMetrics.chartHeight,
-                valueFormat: { value in
-                    isStepsDetail
-                        ? MetricDetailSteps.valueLabel(value, resolution: stepsResolution)
-                        : fmt(value)
-                },
-                dateFormat: { date in
-                    isStepsDetail
-                        ? MetricDetailSteps.periodLabel(
-                            day: strandDayParser.string(from: date), resolution: stepsResolution)
-                        : TrendChart.defaultDateString(date)
-                },
+                height: height,
+                valueFormat: { chartValue($0, effectiveRange: effectiveRange) },
+                dateFormat: { dayWords($0, effectiveRange: effectiveRange) },
                 // The screen has the name right there in `metric.title`; without passing it the chart
                 // announces itself as the generic "Trend", which on a screen that is ENTIRELY about one
                 // metric is the one word that carries no information.
                 accessibilityLabel: stepsAccessibility ?? String(localized: "\(metric.title) trend"),
-                overlayPoints: meanOverlay(windowed),
+                overlayPoints: mean,
                 yAxisLabel: axisInHours ? { vitalReadingDurationText($0) } : nil,
                 yAxisStep: isStepsDetail ? 5000 : nil,
                 showsBarValues: isStepsDetail && (effectiveRange == .week || effectiveRange == .twoWeeks),
-                largeSelection: isStepsDetail
+                gaps: gaps,
+                reader: reader,
+                window: looked
             )
+        }
+        return ChartCard(
+            // The new design already states the title and the latest value once, above the chart.
+            title: isStepsDetail || NoopVisualStyle.skin == .forge ? LocalizedStringKey("Historical trend") : LocalizedStringKey("\(metric.title)"),
+            subtitle: subtitle,
+            trailing: NoopVisualStyle.skin == .forge ? nil : "\(heroValue) · \(asOf)",
+            height: NoopMetrics.chartHeight + 52,
+            tint: metricDomain(metric).color
+        ) {
+            VStack(spacing: 8) {
+                MetricTimeBar(window: shownWindow, back: $back, hasEarlier: hasEarlier(effectiveRange), calendar: ChartMoment.dayKeys) {
+                    if let first = points.first?.date, let last = points.last?.date, last > first {
+                        LargeChartButton(title: metric.title, full: first...last) { height, looked in chart(height, looked, nil) }
+                    }
+                }
+                if points.isEmpty {
+                    Text(verbatim: ChartWords.reason(nil)).font(StrandFont.body).foregroundStyle(StrandPalette.textSecondary)
+                        .frame(maxWidth: .infinity, minHeight: NoopMetrics.chartHeight)
+                } else {
+                    // Under the new design the headline above is this chart's readout; elsewhere the chart carries its own.
+                    chart(NoopMetrics.chartHeight, nil, NoopVisualStyle.skin == .forge ? reader : nil)
+                }
+            }
+            .metricTurns($back, hasEarlier: hasEarlier(effectiveRange))
         } footer: {
             // #1662: the VO₂max line is SPLIT on purpose wherever the estimator changes, so two
             // non-adjacent Nes runs are never joined across an incompatible Uth stretch. Nothing said so,
@@ -2346,7 +2440,13 @@ struct MetricDetailView: View {
             lines.append("\(metric.title): \(fmt(latestPoint.value)).")
         }
         if s.n > 0 {
-            let window = effectiveRange == .all ? "all history" : "the last \(effectiveRange.name)"
+            let window: String
+            if back > 0, let days = self.window(for: effectiveRange) {
+                // A chart turned back in time: without its dates the coach took them for the newest days.
+                window = "the days from \(strandDayParser.string(from: days.lowerBound)) to \(strandDayParser.string(from: days.upperBound))"
+            } else {
+                window = effectiveRange == .all ? "all history" : "the last \(effectiveRange.name)"
+            }
             lines.append("Over \(window) (\(s.n) \(s.n == 1 ? "reading" : "readings")): "
                          + "average \(fmt(s.mean)), lowest \(fmt(s.min)), highest \(fmt(s.max)).")
         }
@@ -2553,14 +2653,14 @@ struct MetricDetailView: View {
     }
 
     /// Rebuild the cached correlation scan for the CURRENT effective window, but only
-    /// when its key (metric id + selected range) actually changed — so re-evals that
+    /// when its key (metric id + selected range + how far back) actually changed — so re-evals that
     /// don't alter the inputs (hover / HR ticks) are no-ops.
     private func recomputeCorrelations() {
         // `others.count` belongs in the key, not just the metric and range. The catalog scan now lands
         // AFTER the screen (see `load()`), so a range change during the scan would otherwise compute
         // against a still-empty `others`, cache that empty result under this key, and then skip the
         // recompute the scan itself triggers — leaving the card permanently blank.
-        let key = "\(metric.id)|\(range.rawValue)|\(others.count)"
+        let key = "\(metric.id)|\(range.rawValue)|\(back)|\(others.count)"
         guard correlationKey != key else { return }
         correlationKey = key
         correlationCache = computeCorrelationRows(windowed: slice(for: effectiveRange))

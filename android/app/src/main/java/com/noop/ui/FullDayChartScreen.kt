@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -63,6 +64,7 @@ import java.time.ZoneId
 import java.util.Calendar
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.noop.ui.forge.mark
 
 // MARK: - Deep Timeline (Android twin of FullDayChartView) — #575
 //
@@ -72,7 +74,27 @@ import kotlin.math.roundToInt
 // per-second rows (WhoopDao.hrSamples, same COALESCE). The chart's pinch/pan reports the new window and
 // we re-read at the new resolution. Mirrors macOS FullDayChartView + OverviewHRChart's zoom binding.
 
-private enum class TimelineMetric(val title: String) {
+/** Which rule its gaps follow (iOS `TimelineMetric.gapKind`). */
+private val TimelineMetric.gapKind: com.noop.core.CoreCharts.Kind
+    get() = when (this) {
+        TimelineMetric.Hr -> com.noop.core.CoreCharts.Kind.PULSE
+        TimelineMetric.Hrv -> com.noop.core.CoreCharts.Kind.HRV
+        TimelineMetric.Spo2 -> com.noop.core.CoreCharts.Kind.BLOOD_OXYGEN
+        TimelineMetric.SkinTemp -> com.noop.core.CoreCharts.Kind.SKIN_TEMPERATURE
+        TimelineMetric.Respiration -> com.noop.core.CoreCharts.Kind.BREATHING
+        else -> com.noop.core.CoreCharts.Kind.MOVEMENT
+    }
+
+private val TimelineMetric.companions: List<com.noop.ui.forge.ChartCompanionKind>
+    get() = com.noop.ui.forge.ChartCompanionKind.entries - when (this) {
+        TimelineMetric.Hr -> setOf(com.noop.ui.forge.ChartCompanionKind.PULSE)
+        TimelineMetric.Hrv -> setOf(com.noop.ui.forge.ChartCompanionKind.HRV)
+        TimelineMetric.Respiration -> setOf(com.noop.ui.forge.ChartCompanionKind.BREATHING)
+        TimelineMetric.Motion, TimelineMetric.Movement -> setOf(com.noop.ui.forge.ChartCompanionKind.MOVEMENT)
+        else -> emptySet()
+    }
+
+internal enum class TimelineMetric(val title: String) {
     Hr(uiString(R.string.timeline_metric_heart_rate)),
     // #803: this trace is a rolling rMSSD over the RR series, NOT the raw RR interval it used to plot.
     // The honest title says exactly what the curve is (windowed rMSSD), not a bare "HRV".
@@ -230,6 +252,16 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
 
     // Round wall-clock ticks for the RENDERED extent, shared by the gridlines (drawn inside TimelineChart)
     // and the axis-label strip below so they align. Mirrors the Today HR chart's timeTicks convention.
+    // One more curve under the chosen one, its own measure left out; the choice is the Today card's as well.
+    val companions = com.noop.ui.forge.rememberChartCompanions(
+        vm, "day", remember(metric) { metric.companions }, visible.first, visible.last, recentDays)
+    // Where nothing was measured, and why as far as the store knows.
+    val gaps by androidx.compose.runtime.produceState<List<com.noop.ui.forge.ChartGapMark>>(emptyList(), points, visible) {
+        value = if (points.size < 2) emptyList() else withContext(Dispatchers.IO) {
+            com.noop.core.CoreCharts.gapsWithReasons(metric.gapKind, points.map { it.ts }, points.first().ts,
+                                                     points.last().ts, bucketSeconds.coerceAtLeast(1L)).map { it.mark() }
+        }
+    }
     val timeTicks = remember(visible.first, visible.last) {
         // deepZoom: this is the surface that pinches, so sub-hour tiers are wanted here and only here.
         chartTimeTicks(visible.first, visible.last, ZoneId.systemDefault(), deepZoom = true)
@@ -330,13 +362,25 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                         Text(formatValue(metric, it.value) + unitSuffix(metric, tempUnit),
                             style = NoopType.bodyNumber, color = Palette.textPrimary)
                     }
+                    // Across the whole screen, with the same reading, the same gaps and the same second curve.
+                    if (displayPoints.size > 1) com.noop.ui.forge.LargeChartButton(metric.title, visible.first..visible.last, 1_800L) { height, looked ->
+                        TimelineChart(points = displayPoints, windowStart = looked.first, windowEnd = looked.last, bounds = looked, color = metricColor(metric),
+                                      modifier = Modifier.fillMaxWidth().height(height), onWindowChange = {}, sleepBand = sleepBand, workouts = dayWorkouts,
+                                      // The large page itself looks closer and moves along; two detectors took the fingers from each other.
+                                      scrubEnabled = true, gesturesEnabled = false,
+                                      formatValue = { formatValue(metric, it) + unitSuffix(metric, tempUnit) }, gaps = gaps,
+                                      companion = companions.shown,
+                                      ink = if (metric != TimelineMetric.Hr) null else { lo, hi ->
+                                          com.noop.ui.forge.rememberPulseBrush(lo, hi, com.noop.ui.forge.pulseScaleResting(recentDays))
+                                      })
+                    }
                 }
 
                 // Chart + X-axis label strip: the chart and its axis-label strip share this Column
                 // so both span exactly the plot width. The chart receives the same timeTicks so its
                 // gridlines align with the labels below.
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Box(modifier = Modifier.fillMaxWidth().height(280.dp), contentAlignment = Alignment.Center) {
+                    Box(modifier = Modifier.fillMaxWidth().heightIn(min = 280.dp), contentAlignment = Alignment.Center) {
                         when {
                             loading && points.isEmpty() ->
                                 Text(stringResource(R.string.timeline_loading_day), style = NoopType.footnote, color = Palette.textTertiary)
@@ -351,8 +395,7 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                                 }
                                 EmptyTimelineState(metric, ownedOnly, metricUnsupported)
                             }
-                            else -> Box(Modifier.fillMaxWidth().height(280.dp)) {
-                            TimelineChart(
+                            else -> TimelineChart(
                                 points = displayPoints,
                                 windowStart = visible.first,
                                 windowEnd = visible.last,
@@ -366,21 +409,17 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                                 // training" reads against skin temp just as it does against HR.
                                 sleepBand = sleepBand,
                                 workouts = dayWorkouts,
-                                // Hold to read, the touch twin of the pointer read-out. The formatter is
-                                // the card's own, so the crosshair can't print °C where the card says °F.
+                                // Hold to read. The formatter is the card's own, so the reading can't print °C where the
+                                // card says °F.
                                 scrubEnabled = true,
                                 formatValue = { formatValue(metric, it) + unitSuffix(metric, tempUnit) },
+                                gaps = gaps,
+                                companion = companions.shown,
+                                // Heart rate on the one pulse scale, like every pulse curve.
+                                ink = if (metric != TimelineMetric.Hr) null else { lo, hi ->
+                                    com.noop.ui.forge.rememberPulseBrush(lo, hi, com.noop.ui.forge.pulseScaleResting(recentDays))
+                                },
                             )
-                            // Heart rate on the one pulse scale (blue at rest to red in zone 5), like every pulse curve:
-                            // the same curve redrawn in the core's colour levels over the plain line.
-                            if (metric == TimelineMetric.Hr) {
-                                com.noop.ui.forge.PulseLineOverlay(
-                                    points = displayPoints, windowStart = visible.first, windowEnd = visible.last,
-                                    resting = com.noop.ui.forge.pulseScaleResting(recentDays),
-                                    modifier = Modifier.fillMaxSize(),
-                                )
-                            }
-                            }
                         }
                     }
                     // X-axis: HH:mm labels aligned to their gridlines via the same wall-clock mapping.
@@ -393,6 +432,8 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                         )
                     }
                 }
+
+                com.noop.ui.forge.ChartCompanionButtons(companions)
 
                 if (displayPoints.isNotEmpty()) {
                     val vals = displayPoints.map { it.value }
@@ -473,7 +514,7 @@ private fun TimelineStat(label: String, value: String, modifier: Modifier = Modi
 
 /** Adaptive read: HR rides the COALESCE-preserving Room reads (buckets at day scale, raw when zoomed);
  *  other metrics read their raw sample tables and bin in-process when zoomed out. */
-private suspend fun readTimeline(
+internal suspend fun readTimeline(
     vm: AppViewModel,
     deviceId: String,
     metric: TimelineMetric,

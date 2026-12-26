@@ -121,12 +121,26 @@ private struct MeasuredLine: View {
                 context.stroke(path, with: .color(StrandPalette.effortColor), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
             }
             .frame(height: 90)
+            .readableSlots(ReadableSlots(count: chart.points.count, edges: true, color: StrandPalette.effortColor, share: share)) { i in
+                guard chart.points.indices.contains(i) else { return nil }
+                let value = chart.points[i].map { "\(Int($0.rounded()).formatted()) \(chart.unit)" }
+                return ChartReading(value: value ?? "", when: "", note: value == nil ? ChartWords.reason(nil) : nil)
+            }
             .padding(.vertical, 2)
             Text(verbatim: chart.lowest).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
         }
         .spokenChart(chart.title, .placed(chart.points.enumerated().compactMap { i, v in
             v.map { (at: Double(i), when: "", value: $0) }
         }), as: .number(unit: chart.unit))
+    }
+}
+
+/// Where a value of the line lies, from the top.
+private extension MeasuredLine {
+    func share(_ index: Int) -> Double? {
+        let values = chart.points.compactMap { $0 }
+        guard chart.points.indices.contains(index), let value = chart.points[index], let high = values.max(), let low = values.min() else { return nil }
+        return 1 - (value - low) / max(high - low, 1)
     }
 }
 

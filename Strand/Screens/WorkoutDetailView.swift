@@ -613,7 +613,8 @@ struct WorkoutDetailView: View {
                         valueFormat: { String(localized: "\(Int($0.rounded())) bpm") },
                         dateFormat: { Self.tooltipTime.string(from: $0) },
                         accessibilityLabel: String(localized: "Heart rate during \(WorkoutSource.displaySport(row.sport))"),
-                        workoutTimeAxis: Date(timeIntervalSince1970: TimeInterval(row.startTs))...Date(timeIntervalSince1970: TimeInterval(row.endTs))
+                        workoutTimeAxis: Date(timeIntervalSince1970: TimeInterval(row.startTs))...Date(timeIntervalSince1970: TimeInterval(row.endTs)),
+                        gaps: ChartGaps.marks(hrPoints, kind: .pulse)
                     )
                 } footer: {
                     ChartFooter([
@@ -1002,14 +1003,13 @@ extension WorkoutDetailView {
                         gradient: StrandPalette.effortGradient,
                         valueRange: lo...hi,
                         showsArea: true,
+                        height: 150,
                         valueFormat: { String(localized: "\(Int($0.rounded())) bpm") },
                         dateFormat: { Self.tooltipTime.string(from: $0) },
                         accessibilityLabel: String(localized: "Heart rate during \(WorkoutSource.displaySport(row.sport))"),
-                        workoutTimeAxis: Date(timeIntervalSince1970: TimeInterval(row.startTs))...Date(timeIntervalSince1970: TimeInterval(row.endTs))
+                        workoutTimeAxis: Date(timeIntervalSince1970: TimeInterval(row.startTs))...Date(timeIntervalSince1970: TimeInterval(row.endTs)),
+                        gaps: ChartGaps.marks(hrPoints, kind: .pulse)
                     )
-                    .frame(height: 150)
-                    // The top axis label is drawn above the plot; room so it does not sit on the title.
-                    .padding(.top, 18)
                     if let z = zoneMinutes, z.reduce(0, +) > 0 {
                         forgeZoneBand(z)
                     }

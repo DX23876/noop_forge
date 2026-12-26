@@ -24,6 +24,9 @@ struct ForgeStageLanes: View {
     let night: Night
     @WatchedRepository() private var repo: Repository
     @State private var nightHR: [HRBucket] = []
+    @State private var facts = ChartGapFacts.none
+    @StateObject private var reader = ChartReader()
+    @StateObject private var companions = ChartCompanions(page: "sleep")
     /// The night's pulse has been read once, so the card may say that there is none.
     @State private var pulseRead = false
     /// Which chart this card draws, chosen in its header and kept on this device (Android keeps the same
@@ -132,6 +135,10 @@ struct ForgeStageLanes: View {
             guard !Task.isCancelled else { return }
             nightHR = read
             pulseRead = true
+            let from = Date(timeIntervalSince1970: TimeInterval(night.session.effectiveStartTs))
+            let to = Date(timeIntervalSince1970: TimeInterval(night.session.endTs))
+            facts = await repo.chartGapFacts(from: from, to: to)
+            await companions.load([.hrv, .breathing, .movement], repo: repo, from: from, to: to)
         }
     }
 
@@ -146,27 +153,46 @@ struct ForgeStageLanes: View {
 
     @ViewBuilder
     private func pulse(smoothed: [SleepInterval], origin: TimeInterval, span: TimeInterval) -> some View {
-        let low = nightHR.filter { $0.bpm > 0 }.min { $0.bpm < $1.bpm || ($0.bpm == $1.bpm && $0.ts > $1.ts) }
+        let beats = nightHR.filter { $0.bpm > 0 }
+        let low = beats.min { $0.bpm < $1.bpm || ($0.bpm == $1.bpm && $0.ts > $1.ts) }
+        let gaps = ChartGaps.marks(times: beats.map(\.ts), kind: .pulse, spacing: 180, facts: facts)
+        let spots = ChartReadingMath.spots(beats.map { (Double($0.ts), $0.bpm) }, gaps: gaps)
+        let end = night.onsetDate.addingTimeInterval(span)
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Heart rate").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
-                Spacer(minLength: 8)
-                if let low {
-                    Text("Lowest \(Int(low.bpm.rounded())) bpm at \(Self.clock.string(from: Date(timeIntervalSince1970: TimeInterval(low.ts))))")
-                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+            ChartReadingSwitch(reader, reading: { reading(spots, at: $0) }) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Heart rate").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
+                    Spacer(minLength: 8)
+                    if let low {
+                        Text("Lowest \(Int(low.bpm.rounded())) bpm at \(Self.clock.string(from: Date(timeIntervalSince1970: TimeInterval(low.ts))))")
+                            .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    }
                 }
+                .frame(minHeight: 28)
             }
-            NightPulseChart(buckets: nightHR.filter { $0.bpm > 0 }, low: low,
-                            start: night.onsetDate, end: night.onsetDate.addingTimeInterval(span))
+            NightPulseChart(buckets: beats, low: low, start: night.onsetDate, end: end, gaps: gaps, spots: spots, reader: reader,
+                            companion: companions.shown)
                 .frame(height: 120)
+                // The card says in words what the curve draws, and steps through its readings.
+                .chartSteps(reader, count: spots.count, summary: pulseSummary(low: low)) { reading(spots, at: $0) }
+                .accessibilityLabel(Text("Heart rate through the night"))
+                .chartAudio(String(localized: "Heart rate through the night"), [.dated(beats.map {
+                    (date: Date(timeIntervalSince1970: TimeInterval($0.ts)), value: $0.bpm)
+                }, as: .time)], as: .number(unit: "bpm"))
+            HStack(spacing: 8) {
+                ChartCompanionButtons(companions: companions)
+                Spacer(minLength: 0)
+                NightPulseLargeButton(beats: beats, night: night.onsetDate...end, gaps: gaps, companion: companions.shown)
+            }
         }
-        // The curve itself is hidden from VoiceOver; the card says in words what it draws.
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Heart rate through the night"))
-        .accessibilityValue(Text(pulseSummary(low: low)))
-        .chartAudio(String(localized: "Heart rate through the night"), [.dated(nightHR.filter { $0.bpm > 0 }.map {
-            (date: Date(timeIntervalSince1970: TimeInterval($0.ts)), value: $0.bpm)
-        }, as: .time)], as: .number(unit: "bpm"))
+    }
+
+    private func reading(_ spots: [ChartSpot], at index: Int) -> ChartReading? {
+        guard spots.indices.contains(index) else { return nil }
+        let spot = spots[index]
+        let note = [spot.note, companions.shown?.said(at: Date(timeIntervalSince1970: spot.at))].compactMap { $0 }.joined(separator: " · ")
+        return ChartReading(value: spot.value.map { String(localized: "\(Int($0.rounded())) bpm") } ?? "",
+                            when: ChartMoment.time(spot.at), note: note.isEmpty ? nil : note)
     }
 
     /// The pulse curve in words: its range over the night and when it was lowest.
@@ -203,8 +229,7 @@ struct ForgeStageLanes: View {
                             .offset(x: geo.size.width * CGFloat(i) / 3)
                     }
                     ForEach(intervals.filter { $0.stage == stage }) { iv in
-                        RoundedRectangle(cornerRadius: 3, style: .continuous)
-                            .fill(color)
+                        ThemeStageBlock(stage)
                             .frame(width: max(2, CGFloat((iv.end - iv.start) / span) * geo.size.width),
                                    height: geo.size.height)
                             .offset(x: CGFloat((iv.start - origin) / span) * geo.size.width)
@@ -227,6 +252,10 @@ struct ForgeStageLanes: View {
         let low: HRBucket?
         let start: Date
         let end: Date
+        let gaps: [ChartGapMark]
+        let spots: [ChartSpot]
+        let reader: ChartReader
+        let companion: ChartCompanion?
 
         var body: some View {
             let values = buckets.map(\.bpm)
@@ -237,14 +266,25 @@ struct ForgeStageLanes: View {
             // (the 99th percentile), so one brief spike does not leave the rest of the night a single shade.
             let redFrom = sorted.isEmpty ? hi : sorted[min(sorted.count - 1, Int(Double(sorted.count) * 0.99))]
             let level: (Double) -> Double = { redFrom > lo ? min(1, ($0 - lo) / (redFrom - lo)) * HeartRateColorScale.topLevel : 0 }
+            // The line breaks at every gap: a reading's stretch is the number of gaps before it.
+            let stretch: (Int) -> String = { ts in "\(gaps.reduce(0) { $0 + ($1.to <= Double(ts) ? 1 : 0) })" }
             Chart {
+                ForEach(gaps.filter(\.isEstimated), id: \.from) { gap in
+                    ForEach(buckets.filter { Double($0.ts) == gap.from || Double($0.ts) == gap.to }, id: \.ts) { b in
+                        LineMark(x: .value("Time", Date(timeIntervalSince1970: TimeInterval(b.ts))), y: .value("bpm", b.bpm),
+                                 series: .value("Stretch", "gap \(gap.from)"))
+                            .lineStyle(ChartLook.estimated())
+                            .foregroundStyle(StrandPalette.pulseColor(level: level(b.bpm)))
+                    }
+                }
                 ForEach(buckets, id: \.ts) { b in
                     AreaMark(x: .value("Time", Date(timeIntervalSince1970: TimeInterval(b.ts))),
-                             yStart: .value("Floor", lo - 4), yEnd: .value("bpm", b.bpm))
+                             yStart: .value("Floor", lo - 4), yEnd: .value("bpm", b.bpm), series: .value("Stretch", stretch(b.ts)))
                         .interpolationMethod(.monotone)
                         .foregroundStyle(LinearGradient(gradient: StrandPalette.pulseGradient(lo: lo, hi: hi, level: level),
                                                         startPoint: .bottom, endPoint: .top).opacity(0.18))
-                    LineMark(x: .value("Time", Date(timeIntervalSince1970: TimeInterval(b.ts))), y: .value("bpm", b.bpm))
+                    LineMark(x: .value("Time", Date(timeIntervalSince1970: TimeInterval(b.ts))), y: .value("bpm", b.bpm),
+                             series: .value("Stretch", stretch(b.ts)))
                         .interpolationMethod(.monotone)
                         .lineStyle(ChartLook.line)
                         .foregroundStyle(LinearGradient(gradient: StrandPalette.pulseGradient(lo: lo, hi: hi, level: level),
@@ -275,7 +315,21 @@ struct ForgeStageLanes: View {
             // No bpm scale beside the curve: it would narrow the plot and pull its time marks off the lanes'.
             // The lowest beat is labelled on the curve and in the header instead.
             .chartYAxis(.hidden)
-            .accessibilityHidden(true)
+            .chartOverlay { proxy in
+                if let companion {
+                    GeometryReader { geo in
+                        let plot = proxy.plotRectCompat(in: geo)
+                        Canvas { context, size in
+                            companion.draw(in: &context, plot: CGRect(origin: .zero, size: size), from: start, to: end)
+                        }
+                        .overlay(ChartCompanionScale(companion))
+                        .frame(width: plot.width, height: plot.height)
+                        .position(x: plot.midX, y: plot.midY)
+                    }
+                    .allowsHitTesting(false)
+                }
+                ChartReadingLayer(proxy, reader: reader, spots: spots) { StrandPalette.pulseColor(level: level($0.value ?? lo)) }
+            }
         }
 
         /// The first label hangs right of its mark and the last left of it, so neither runs off the card.
@@ -352,7 +406,6 @@ struct ForgeStageGraph: View {
         VStack(alignment: .leading, spacing: 10) {
             SleepHRChart(nightHR: nightHR, intervals: smoothed, origin: origin, span: span, night: night,
                          selectedStage: selected, timeFormatter: ForgeStageLanes.clock)
-                .frame(height: 124)
                 .padding(.horizontal, 10)
                 .padding(.bottom, 2)
             ForEach(Self.order, id: \.self) { stage in
@@ -418,8 +471,9 @@ struct ForgeStageGraph: View {
                 ZStack(alignment: .topLeading) {
                     ForgeStageLanes.LaneTrack()
                     ForEach(intervals.filter { $0.stage == stage }) { iv in
-                        RoundedRectangle(cornerRadius: 2, style: .continuous)
-                            .fill(dimmed ? ForgeColor.tertiary.opacity(0.55) : color)
+                        Group {
+                            if dimmed { RoundedRectangle(cornerRadius: 2).fill(ForgeColor.tertiary.opacity(0.55)) } else { ThemeStageBlock(stage, radius: 2) }
+                        }
                             .frame(width: max(2, CGFloat((iv.end - iv.start) / span) * geo.size.width),
                                    height: geo.size.height)
                             .offset(x: CGFloat((iv.start - origin) / span) * geo.size.width)

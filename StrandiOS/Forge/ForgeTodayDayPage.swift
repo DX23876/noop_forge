@@ -66,7 +66,7 @@ struct ForgeTodayDate: View {
         .foregroundStyle(ForgeColor.text.opacity(0.75))
         // Beside the page's scroll, never instead of it: a drag up that starts on the date still scrolls Today.
         .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { drag in
-            guard drag.translation.width > 40, abs(drag.translation.height) < drag.translation.width else { return }
+            guard !ChartReader.isHeld, drag.translation.width > 40, abs(drag.translation.height) < drag.translation.width else { return }
             open?(.day(yesterday))
         })
         .task(id: picking) {

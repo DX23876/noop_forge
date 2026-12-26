@@ -18,17 +18,22 @@ public enum MetricDetailTrend {
     /// Where the latest reading sits against the wearer's own spread over the shown window.
     public enum RangeVerdict: Equatable, Sendable { case above, below, inRange }
 
-    /// Inside one standard deviation of the window's mean is "in your range". Needs a week of readings and some
-    /// spread; nil otherwise. The detail page's verdict word on both platforms reads this.
-    public static func rangeVerdict(latest: Double, window: [Double]) -> RangeVerdict? {
-        guard window.count >= 7 else { return nil }
+    public static func verdict(_ latest: Double, against usual: ClosedRange<Double>) -> RangeVerdict {
+        latest > usual.upperBound ? .above : latest < usual.lowerBound ? .below : .inRange
+    }
+
+    /// The readings a window needs before it says what is usual.
+    public static let verdictDays = 7
+
+    /// What is usual: one standard deviation to each side of the window's mean. Needs a week of readings and some
+    /// spread; nil otherwise. Which readings make the window is `UsualRange`'s (StrandCore).
+    public static func usualSpread(_ window: [Double]) -> ClosedRange<Double>? {
+        guard window.count >= verdictDays else { return nil }
         let mean = window.reduce(0, +) / Double(window.count)
         let variance = window.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / Double(window.count - 1)
         let sd = variance.squareRoot()
         guard sd > 0 else { return nil }
-        if latest > mean + sd { return .above }
-        if latest < mean - sd { return .below }
-        return .inRange
+        return (mean - sd)...(mean + sd)
     }
 
     /// The wearer's normal range: the trusted personal baseline plus or minus `VitalBands.sigmaK` sigma,

@@ -2,20 +2,26 @@ package com.noop.ui
 
 import com.noop.core.StudioText
 import com.noop.analytics.StagePercentages
+import com.noop.ui.forge.ChartGapMark
+import com.noop.ui.forge.ChartMark
+import com.noop.ui.forge.ChartReading
+import com.noop.ui.forge.ChartSpot
 import com.noop.ui.forge.ForgeChart
+import com.noop.ui.forge.ForgeChartReader
+import com.noop.ui.forge.ForgeChartReadingMath
+import com.noop.ui.forge.ForgeChartReadout
 import com.noop.ui.forge.ForgeDesign
+import com.noop.ui.forge.forgeChartMark
+import com.noop.ui.forge.forgeChartReading
+import com.noop.ui.forge.forgeChartSteps
 import com.noop.ui.forge.forgeEndPoint
 import com.noop.ui.forge.monotonePath
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,7 +31,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -34,7 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -50,12 +54,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -372,23 +373,20 @@ internal fun lineChartSegmentRanges(count: Int, segmentIds: List<String>?): List
  * context, keeping the chart instrument-grade.
  */
 @Composable
-fun LineChart(
+internal fun LineChart(
     values: List<Double>,
     modifier: Modifier,
     color: Color = Palette.accent,
     fill: Boolean = true,
-    // Default OFF so the long-standing static LineCharts across the app (Today HR, Stress, Apple
-    // Health, Trends Explore, the Health HR section) stay static; the screens that want the new
-    // tap/swipe-to-inspect interaction opt in explicitly (Sleep, Trends, the Vital Signs detail).
+    // Whether the chart can be read: hold, then move, with the value above the chart (`forgeChartReading`). Off for a
+    // chart that is only a picture beside its figure.
     selectionEnabled: Boolean = false,
-    dragSelectionEnabled: Boolean = true,
-    // Selection-label formatter (#463): the tap/drag pinpoint read-out draws the RAW plotted value by
-    // default; screens whose surrounding chrome converts values for display (Trends' Effort chart on
-    // the 0-21 scale) pass their axis formatter so the label can't leak the stored scale as a bare
-    // unconverted number. Default null keeps every other caller byte-identical.
+    // How a value is written (#463): the reading prints the RAW plotted value by default; screens whose surrounding
+    // chrome converts values for display (Trends' Effort chart on the 0-21 scale) pass their axis formatter so the
+    // reading can't leak the stored scale as a bare unconverted number.
     formatValue: ((Double) -> String)? = null,
-    // Optional per-point unix-second timestamps, index-aligned with [values]: when supplied, the
-    // tap/drag pinpoint read-out prefixes the selected sample's local clock time ("14:32 · 87 bpm").
+    // Optional per-point unix-second timestamps, index-aligned with [values]: they place the points and name the
+    // moment that is read.
     timestamps: List<Long>? = null,
     // Optional per-point display labels, index-aligned with [values]. Daily charts use this for a
     // human-readable date prefix ("16 Jul · 87"); live charts keep using [timestamps].
@@ -396,8 +394,6 @@ fun LineChart(
     // Optional color for each point and the line leading from it to the next point.
     // The workout HR chart uses this to show when its bucket means reached each HR zone.
     pointColors: List<Color>? = null,
-    // Override only the selection readout size; the established 30 px default stays unchanged.
-    selectionLabelTextSize: TextUnit? = null,
     // Optional sequential line-segment ids, index-aligned with [values]. Adjacent unequal ids break the
     // stroke/fill without dropping either reading; used by VO₂max when its estimator changes.
     segmentIds: List<String>? = null,
@@ -437,6 +433,10 @@ fun LineChart(
      */
     valueStops: List<Pair<Float, Color>>? = null,
     valueRange: ClosedFloatingPointRange<Double>? = null,
+    /** The silences between the readings, in unix seconds (core `ChartGapRule`): short ones dashed, longer ones empty. */
+    gaps: List<ChartGapMark> = emptyList(),
+    /** The page's own reader where its headline is this chart's readout; null puts the readout above the chart. */
+    reader: ForgeChartReader? = null,
 ) {
     val cleanValues = remember(values) { values.filter { it.isFinite() } }
     // Timestamps filtered by the SAME finiteness cut as cleanValues so indices stay aligned;
@@ -457,64 +457,23 @@ fun LineChart(
         if (segmentIds == null || segmentIds.size != values.size) null
         else values.indices.filter { values[it].isFinite() }.map { segmentIds[it] }
     }
-    var selectedIndex by remember(cleanValues) { mutableIntStateOf(-1) }
-    // Hoisted, not recomputed per gesture event: the drag handler fires every frame and this allocates a
-    // list the length of the series. Keyed on both inputs so the gesture handlers can be keyed on IT:
-    // keying them on `cleanValues` alone would let a timestamp change leave them hit-testing against
-    // stale positions, highlighting one day while labelling another.
-    val xFracs = remember(cleanValues, cleanTimestamps) { xFractions(cleanValues.size, cleanTimestamps) }
+    val ownReader = remember(cleanValues) { ForgeChartReader() }
+    val reading = reader ?: ownReader
+    val places = remember(cleanValues, cleanTimestamps, gaps) { chartPlaces(cleanValues, cleanTimestamps, gaps) }
     val forge = ForgeDesign.preview
     val ground = Palette.surfaceRaised
-    val interactiveModifier = if (selectionEnabled) {
-        Modifier
-            .pointerInput(cleanValues, xFracs) {
-                detectTapGestures(
-                    onTap = { offset ->
-                        if (cleanValues.size >= 2 && size.width > 0) {
-                            selectedIndex = nearestIndexForX(
-                                fractions = xFracs,
-                                width = size.width.toFloat(),
-                                x = offset.x,
-                            )
-                        }
-                    },
-                )
-            }
-            .then(
-                if (dragSelectionEnabled) {
-                    Modifier.pointerInput(cleanValues, xFracs) {
-                        detectHorizontalDragGestures(
-                            onDragStart = { start ->
-                                if (cleanValues.size < 2 || size.width <= 0f) return@detectHorizontalDragGestures
-                                selectedIndex = nearestIndexForX(
-                                    fractions = xFracs,
-                                    width = size.width.toFloat(),
-                                    x = start.x,
-                                )
-                            },
-                            onHorizontalDrag = { change, _ ->
-                                if (cleanValues.size < 2 || size.width <= 0f) return@detectHorizontalDragGestures
-                                selectedIndex = nearestIndexForX(
-                                    fractions = xFracs,
-                                    width = size.width.toFloat(),
-                                    x = change.position.x,
-                                )
-                                change.consume()
-                            },
-                        )
-                    }
-                } else {
-                    Modifier
-                },
-            )
-    } else {
-        Modifier
+    val read = { i: Int ->
+        places.spots.getOrNull(i)?.let { spot ->
+            chartReading(spot, formatValue, cleanSelectionLabels, if (places.dated) spot.at else null)
+        }
     }
 
     // ONE collapsed semantics node for the whole chart (line + fill + selection marker subtree) so the
     // accessibility delegate reads a single trend summary rather than descending into the canvas. The
     // summary uses the same finite-filtered values the line draws. Changes no drawing or interaction.
     val axSummary = seriesSummary(cleanValues, StudioText.t("Trend"))
+    ChartWithReadout(reading.takeIf { selectionEnabled && reader == null && cleanValues.size >= 2 },
+                     rest = places.spots.indexOfLast { it.point != null }, reading = read) {
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -523,8 +482,12 @@ fun LineChart(
             // past the edges. Compose Canvas does NOT clip by default — macOS parity for
             // TrendChart.swift's `.chartPlotStyle { $0.clipped() }` + `.clipped()`.
             .clipToBounds()
-            .clearAndSetSemantics { contentDescription = axSummary }
-            .then(interactiveModifier),
+            .then(if (!selectionEnabled) Modifier else Modifier
+                .forgeChartReading(reading, if (cleanValues.size >= 2) places.spots.size else 0) { at, size ->
+                    ForgeChartReadingMath.spot(places.at(at.x, size.width.toFloat()), places.spots)
+                }
+                .forgeChartSteps(reading, places.spots.size, read))
+            .clearAndSetSemantics { contentDescription = axSummary },
     ) {
         // PERF (#scroll-jank): the fill Path, the line Path AND the verticalGradient Brush were all
         // rebuilt inside the draw lambda every frame. Hoist the whole STATIC chart (baseline / fill /
@@ -533,24 +496,11 @@ fun LineChart(
         // separate drawWithContent overlay so a cursor drag re-issues only the marker, never the chart.
         // The pre-laid Paint for the value label is remembered, not allocated per draw. Pixel-identical:
         // same pointsFor geometry, same strokePx/pads, same gradient stops, same marker + label drawing.
-        val density = LocalDensity.current
-        val selectionTextPx = selectionLabelTextSize?.let { with(density) { it.toPx() } } ?: 30f
         // Workout zone fills keep their color near the baseline. Light cards need a little more
         // opacity than dark cards for the blue and gray zones to remain distinct on white.
         val zoneFillTopAlpha = if (Palette.isLight) 0.62f else 0.52f
         val zoneFillMiddleAlpha = if (Palette.isLight) 0.40f else 0.32f
         val zoneFillBottomAlpha = if (Palette.isLight) 0.20f else 0.15f
-        val markerPaint = remember(color, selectionTextPx) {
-            android.graphics.Paint().apply {
-                isAntiAlias = true
-                textSize = selectionTextPx
-                this.color = color.copy(alpha = StrandAlpha.chartLabel).toArgb()
-                typeface = android.graphics.Typeface.create(
-                    android.graphics.Typeface.DEFAULT,
-                    android.graphics.Typeface.BOLD,
-                )
-            }
-        }
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -567,7 +517,7 @@ fun LineChart(
                     if (pts.isEmpty()) {
                         onDrawBehind { drawBaseline() }
                     } else {
-                        val segments = lineChartSegmentRanges(pts.size, cleanSegmentIds)
+                        val segments = lineChartSegmentRanges(pts.size, places.broken(cleanSegmentIds))
                         val fillPaths = if (fill && cleanPointColors == null) segments.map { range ->
                             Path().apply {
                                 val first = pts[range.first]
@@ -670,6 +620,11 @@ fun LineChart(
                                     }
                                 }
                             }
+                            // A short gap: dashes from reading to reading, beside the measured line.
+                            for ((from, to) in places.bridges) {
+                                drawPath(Path().apply { moveTo(pts[from].x, pts[from].y); lineTo(pts[to].x, pts[to].y) },
+                                         color.copy(alpha = 0.7f), style = with(ForgeChart) { estimated(strokePx.toDp()) })
+                            }
                             // Markers only while they can still be told apart. On the ALL range a daily
                             // series is hundreds of points, and a dot every few pixels merges into a
                             // thick smear that hides the line it was meant to annotate.
@@ -691,42 +646,65 @@ fun LineChart(
                         }
                     }
                 }
-                // Tap-to-pinpoint marker — a thin per-frame overlay so a drag rebuilds only this, not
-                // the chart. Recomputes the single selected point from the same pointsFor geometry.
-                .drawWithContent {
-                    drawContent()
-                    if (selectionEnabled && selectedIndex >= 0) {
-                        val strokePx = if (forge) ForgeChart.line.toPx() else 2.5f
-                        val topPad = strokePx + 4f
-                        val bottomPad = strokePx + 4f
-                        val pts = pointsFor(cleanValues, size.width, size.height, topPad, bottomPad, yDomain, cleanTimestamps)
-                        if (selectedIndex in pts.indices) {
-                            val p = pts[selectedIndex]
-                            val selectedColor = cleanPointColors?.getOrNull(selectedIndex) ?: color
-                            drawLine(
-                                color = selectedColor.copy(alpha = StrandAlpha.chartMarker),
-                                start = Offset(p.x, 0f),
-                                end = Offset(p.x, size.height),
-                                strokeWidth = 1.5f,
-                                cap = StrokeCap.Round,
-                            )
-                            drawCircle(color = selectedColor, radius = 5f, center = p)
-                            drawCircle(color = Palette.surfaceBase.copy(alpha = StrandAlpha.chartShadow), radius = 9f, center = p)
-                            drawCircle(color = selectedColor, radius = 4.5f, center = p)
-                            drawContext.canvas.nativeCanvas.apply {
-                                val label = lineChartSelectionLabel(
-                                    value = cleanValues[selectedIndex],
-                                    formatValue = formatValue,
-                                    epochSec = cleanTimestamps?.getOrNull(selectedIndex),
-                                    pointLabel = cleanSelectionLabels?.getOrNull(selectedIndex),
-                                )
-                                drawText(label, 8f, markerPaint.textSize + 2f, markerPaint)
-                            }
-                        }
-                    }
+                // The line and the dot at the place being read: drawn over the chart, so a moving finger redraws only them.
+                .forgeChartMark(reading) { i ->
+                    val spot = places.spots.getOrNull(i) ?: return@forgeChartMark null
+                    val pad = (if (forge) ForgeChart.line.toPx() else 2.5f) + 4f
+                    ChartMark(places.fraction(spot.at) * size.width,
+                              spot.value?.let { yForValue(it, cleanValues, size.height, pad, pad, yDomain) },
+                              spot.point?.let { cleanPointColors?.getOrNull(it) } ?: color)
                 },
         )
     }
+    }
+}
+
+/** The readout at its one place above a chart that carries its own; [reader] null leaves the chart alone. */
+@Composable
+private fun ChartWithReadout(reader: ForgeChartReader?, rest: Int, reading: (Int) -> ChartReading?, chart: @Composable () -> Unit) {
+    if (reader == null) chart()
+    else Column(Modifier.fillMaxWidth()) {
+        ForgeChartReadout(reader, rest.takeIf { it >= 0 }, reading = reading)
+        chart()
+    }
+}
+
+/** Where a line's readings and its gaps lie: over time where the timestamps can order them, else by their number. */
+internal class ChartPlaces(val at: List<Double>, val spots: List<ChartSpot>, private val gaps: List<ChartGapMark>, val dated: Boolean) {
+    private val first = at.firstOrNull() ?: 0.0
+    private val span = ((at.lastOrNull() ?: 0.0) - first).takeIf { it > 0 } ?: 1.0
+    fun fraction(x: Double): Float = ((x - first) / span).toFloat()
+    fun at(x: Float, width: Float): Double = first + span * (x / width.coerceAtLeast(1f)).coerceIn(0f, 1f)
+    private val stretches = ForgeChartReadingMath.stretches(at, gaps)
+
+    /** The two readings each short gap is drawn between. */
+    val bridges: List<Pair<Int, Int>> = gaps.filter { it.isEstimated }.mapNotNull { gap ->
+        val from = at.indexOfLast { it <= gap.from }
+        val to = at.indexOfFirst { it >= gap.to }
+        if (from >= 0 && to > from) from to to else null
+    }
+
+    /** The caller's own breaks ([ids]) and one at every gap. */
+    fun broken(ids: List<String>?): List<String>? =
+        if (gaps.isEmpty()) ids else stretches.mapIndexed { i, stretch -> "${ids?.getOrNull(i).orEmpty()}#$stretch" }
+}
+
+internal fun chartPlaces(values: List<Double>, timestamps: List<Long>?, gaps: List<ChartGapMark>): ChartPlaces {
+    val times = usableTimes(values.size, timestamps)
+    val at = times?.map { it.toDouble() } ?: values.indices.map { it.toDouble() }
+    val shown = if (times == null) emptyList() else gaps
+    return ChartPlaces(at, ForgeChartReadingMath.spots(at.zip(values), shown), shown, times != null)
+}
+
+/** What [spot] reads as: the caller's [labels] for a reading, else the day or the clock time at [seconds]. */
+internal fun chartReading(spot: ChartSpot, format: ((Double) -> String)?, labels: List<String>?, seconds: Double?): ChartReading {
+    val value = spot.value?.let { format?.invoke(it) ?: formatLineValue(it) }.orEmpty()
+    val named = spot.point?.let { labels?.getOrNull(it) }
+    val whenText = named ?: seconds?.toLong()?.let { at ->
+        if (labels != null || at % 86_400L == 0L) vitalReadingDateLabel(java.time.LocalDate.ofEpochDay(Math.floorDiv(at, 86_400L)).toString())
+        else Instant.ofEpochSecond(at).atZone(ZoneId.systemDefault()).format(chartTickTimeFormat)
+    }.orEmpty()
+    return ChartReading(value, whenText, spot.note)
 }
 
 data class LineSeries(
@@ -748,31 +726,17 @@ data class LineSeries(
  */
 internal fun xFractions(count: Int, timestamps: List<Long>?): List<Float> {
     if (count <= 1) return List(count) { 0f }
-    val indexFractions = { List(count) { it.toFloat() / (count - 1) } }
-    if (timestamps == null || timestamps.size != count) return indexFractions()
-    if (timestamps.zipWithNext().any { (a, b) -> b < a }) return indexFractions()
-    val span = (timestamps.last() - timestamps.first()).toDouble()
-    if (span <= 0.0) return indexFractions()
-    return timestamps.map { ((it - timestamps.first()) / span).toFloat() }
+    val times = usableTimes(count, timestamps) ?: return List(count) { it.toFloat() / (count - 1) }
+    val span = (times.last() - times.first()).toDouble()
+    return times.map { ((it - times.first()) / span).toFloat() }
 }
 
-/**
- * The nearest point to a tapped x. Takes the SAME fractions the geometry used: deriving it from a uniform
- * step independently would select the wrong reading the moment spacing stopped being uniform.
- */
-private fun nearestIndexForX(fractions: List<Float>, width: Float, x: Float): Int {
-    if (fractions.size <= 1 || width <= 0f) return 0
-    val clampedX = x.coerceIn(0f, width)
-    var best = 0
-    var bestDist = Float.MAX_VALUE
-    fractions.forEachIndexed { i, f ->
-        val d = kotlin.math.abs(f * width - clampedX)
-        if (d < bestDist) { bestDist = d; best = i }
-    }
-    return best
+/** [timestamps] where they can place [count] points, else null. */
+internal fun usableTimes(count: Int, timestamps: List<Long>?): List<Long>? = timestamps?.takeIf { t ->
+    count > 1 && t.size == count && t.zipWithNext().none { (a, b) -> b < a } && t.last() > t.first()
 }
 
-/** The tap/drag pinpoint label: the caller's display formatter when supplied (#463), else the raw
+/** One reading said in a line: the caller's display formatter when supplied (#463), else the raw
  *  near-integer-collapsing default. A non-blank [pointLabel] prefixes the formatted value; otherwise
  *  [epochSec] prefixes its local clock time ("14:32 · 87 bpm"). Split out so each choice is
  *  JVM-testable. */
@@ -800,13 +764,6 @@ private fun formatLineValue(value: Double): String {
     }
 }
 
-private fun nearestBarIndexForX(count: Int, width: Float, x: Float): Int {
-    if (count <= 1 || width <= 0f) return 0
-    val slot = width / count
-    val clampedX = x.coerceIn(0f, width)
-    return (clampedX / slot).toInt().coerceIn(0, count - 1)
-}
-
 // MARK: - BarChart
 
 /**
@@ -815,7 +772,7 @@ private fun nearestBarIndexForX(count: Int, width: Float, x: Float): Int {
  * Empty data renders a faint baseline.
  */
 @Composable
-fun BarChart(
+internal fun BarChart(
     values: List<Double>,
     modifier: Modifier,
     color: Color = Palette.accent,
@@ -836,7 +793,10 @@ fun BarChart(
     // Optional metric-owned zero-based axis, e.g. 5,000 steps. Other charts retain their natural max.
     axisStep: Double? = null,
     showValueLabels: Boolean = false,
-    largeSelectionReadout: Boolean = false,
+    // The page's own reader where its headline is this chart's readout; null puts the readout above the chart.
+    reader: ForgeChartReader? = null,
+    // What an empty slot says when it is read; the core's words for a day without data.
+    emptyNote: String = "",
 ) {
     val cleanValues = remember(values) { values.map { if (it.isFinite() && it > 0.0) it else 0.0 } }
     // The cleaned list flattens a non-finite value to 0.0 so it draws nothing, which is right for the
@@ -852,24 +812,10 @@ fun BarChart(
     val cleanSelectionLabels = remember(values, selectionLabels) {
         if (selectionLabels == null || selectionLabels.size != values.size) null else selectionLabels
     }
-    // Selection survives release, but belongs to this dataset (including its dates), not a slot.
-    var selectedIndex by remember(values, cleanSelectionLabels) { mutableIntStateOf(-1) }
-    var holding by remember(values, cleanSelectionLabels) { mutableStateOf(false) }
+    val ownReader = remember(values, cleanSelectionLabels) { ForgeChartReader() }
+    val reading = reader ?: ownReader
     val density = LocalDensity.current
     val axisWidth = if (axisStep != null && axisStep > 0) with(density) { 54.dp.toPx() } else 0f
-    // Pre-laid value-label Paint, remembered rather than allocated inside the draw block (the old code
-    // built a fresh android.graphics.Paint every draw). Keyed on color so it tracks a tint change.
-    val barLabelPaint = remember(color, density, largeSelectionReadout) {
-        android.graphics.Paint().apply {
-            isAntiAlias = true
-            textSize = if (largeSelectionReadout) with(density) { 22.sp.toPx() } else 30f
-            this.color = color.copy(alpha = StrandAlpha.chartLabel).toArgb()
-            typeface = android.graphics.Typeface.create(
-                android.graphics.Typeface.DEFAULT,
-                android.graphics.Typeface.BOLD,
-            )
-        }
-    }
     val forge = ForgeDesign.preview
     val unselectedColor = remember(color) { color.copy(alpha = StrandAlpha.unselectedBar) }
     val axisPaint = remember(density) { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
@@ -881,36 +827,23 @@ fun BarChart(
     // ONE collapsed semantics node so the a11y delegate reads a single bar-series summary instead of
     // walking every bar. Summarises the (zeroed-non-finite) source values the bars are scaled from.
     val axSummary = seriesSummary(cleanValues, StudioText.t("Bars"))
+    val read = { i: Int ->
+        // The raw list decides whether a slot has a value at all; an empty one says so instead of answering zero.
+        val has = values.getOrNull(i)?.isFinite() == true
+        ChartReading(if (has) formatValue?.invoke(cleanValues[i]) ?: formatLineValue(cleanValues[i]) else "",
+                     cleanSelectionLabels?.getOrNull(i).orEmpty(), if (has) null else emptyNote)
+    }
+    ChartWithReadout(reading.takeIf { selectionEnabled && reader == null && cleanValues.isNotEmpty() },
+                     rest = values.indexOfLast { it.isFinite() }, reading = read) {
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .then(if (!selectionEnabled) Modifier else Modifier
+                .forgeChartReading(reading, cleanValues.size) { at, size ->
+                    ForgeChartReadingMath.slot(at.x, size.width.toFloat(), axisWidth, cleanValues.size)
+                }
+                .forgeChartSteps(reading, cleanValues.size, read))
             .clearAndSetSemantics { contentDescription = axSummary }
-            .then(
-                if (selectionEnabled) {
-                    Modifier.pointerInput(values, cleanSelectionLabels, axisWidth) {
-                        awaitEachGesture {
-                            val down = awaitFirstDown(requireUnconsumed = false)
-                            fun select(x: Float) {
-                                if (cleanValues.isNotEmpty() && size.width > axisWidth) selectedIndex = nearestBarIndexForX(
-                                    cleanValues.size, size.width.toFloat() - axisWidth, x - axisWidth,
-                                )
-                            }
-                            select(down.position.x)
-                            holding = true
-                            try {
-                                do {
-                                    val event = awaitPointerEvent()
-                                    val pointer = event.changes.firstOrNull { it.id == down.id } ?: break
-                                    select(pointer.position.x)
-                                    pointer.consume()
-                                } while (pointer.pressed)
-                            } finally { holding = false }
-                        }
-                    }
-                } else {
-                    Modifier
-                },
-            )
             // PERF (#scroll-jank): the per-bar geometry (max, slot, bar width/height, x positions) was
             // recomputed inside the Canvas draw lambda every frame. Hoist the geometry into
             // drawWithCache (keyed on cleanValues + the implicit size) into a list of bar segments; the
@@ -942,7 +875,6 @@ fun BarChart(
                     onDrawBehind { drawBaseline() }
                 } else {
                     val topPad = when {
-                        largeSelectionReadout -> 82.dp.toPx()
                         showValueLabels -> 22.dp.toPx()
                         else -> 4f
                     }
@@ -965,6 +897,7 @@ fun BarChart(
                         bars.add(BarSeg(i, cx, top))
                     }
                     onDrawBehind {
+                        val held = reading.index
                         // Under the bars, for the same reason as the line chart's: a reference, not data.
                         if (baselineY != null) drawReferenceRule(baselineY, Palette.hairlineStrong)
                         if (axisWidth > 0 && axisStep != null) {
@@ -982,11 +915,11 @@ fun BarChart(
                             val i = seg.index
                             if (clean[i] > 0) drawRoundRect(
                                 color = when {
-                                    holding && i != selectedIndex -> color.copy(alpha = 0.22f)
+                                    held != null && i != held -> color.copy(alpha = 0.22f)
                                     // The new design lights the newest bar, or the one being read; the rest stand quieter.
-                                    forge -> if (i == (if (selectedIndex >= 0) selectedIndex else clean.indexOfLast { it > 0 })) color
+                                    forge -> if (i == (held ?: clean.indexOfLast { it > 0 })) color
                                         else color.copy(alpha = color.alpha * ForgeChart.PAST)
-                                    selectionEnabled && (i == selectedIndex || largeSelectionReadout) -> color
+                                    held != null -> color
                                     else -> unselectedColor
                                 },
                                 topLeft = Offset(seg.cx - barWidth / 2f, seg.top),
@@ -994,10 +927,6 @@ fun BarChart(
                                 cornerRadius = minOf(barCornerRadius, (h - seg.top) / 4f).let {
                                     androidx.compose.ui.geometry.CornerRadius(it, it)
                                 },
-                            )
-                            if (selectionEnabled && i == selectedIndex && values.getOrNull(i)?.isFinite() == true) drawLine(
-                                color, Offset(seg.cx, seg.top), Offset(seg.cx, if (largeSelectionReadout) 62.dp.toPx() else 0f),
-                                strokeWidth = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())),
                             )
                             if (showValueLabels && values.getOrNull(i)?.isFinite() == true) {
                                 val label = numberFormat.format(clean[i])
@@ -1008,31 +937,15 @@ fun BarChart(
                                 axisPaint.textSize = oldSize
                             }
                         }
-                        val readoutIndex = if (selectedIndex < 0 && largeSelectionReadout) clean.lastIndex else selectedIndex
-                        val selectedRaw = values.getOrNull(readoutIndex)
-                        if (selectionEnabled && readoutIndex in clean.indices &&
-                            selectedRaw != null && selectedRaw.isFinite()
-                        ) {
-                            drawContext.canvas.nativeCanvas.apply {
-                                if (largeSelectionReadout) {
-                                    drawText(cleanSelectionLabels?.getOrNull(readoutIndex).orEmpty(), 0f, 22.dp.toPx(), barLabelPaint)
-                                    drawText(formatValue?.invoke(clean[readoutIndex]) ?: numberFormat.format(clean[readoutIndex]), 0f, 50.dp.toPx(), barLabelPaint)
-                                } else drawText(
-                                    lineChartSelectionLabel(
-                                        // The CLEANED value, exactly as before, so no existing caller's
-                                        // label changes. The raw value only decides WHETHER to label.
-                                        value = clean[readoutIndex],
-                                        formatValue = formatValue,
-                                        pointLabel = cleanSelectionLabels?.getOrNull(readoutIndex),
-                                    ),
-                                    8f, 32f, barLabelPaint,
-                                )
-                            }
-                        }
                     }
                 }
+            }
+            .forgeChartMark(reading) { i ->
+                val slot = (size.width - axisWidth) / cleanValues.size.coerceAtLeast(1)
+                ChartMark(axisWidth + slot * (i + 0.5f), null, color)
             },
     )
+    }
 }
 
 /** Mean-bucket-downsample [values] to about [target] buckets, averaging each contiguous run. Used so a
@@ -1223,6 +1136,11 @@ fun timelineBucketSeconds(spanSeconds: Long, targetPoints: Int): Long {
     return steps.last()
 }
 
+/** [zoomedWindow] and [pannedWindow] for the large chart, whose unit may be days as well as seconds. */
+internal fun zoomForChart(base: LongRange, scale: Float, anchor: Float, bounds: LongRange, closest: Long): LongRange =
+    zoomedWindow(base, scale, anchor, bounds, minOf(closest, (bounds.last - bounds.first).coerceAtLeast(1L)))
+internal fun panForChart(base: LongRange, delta: Long, bounds: LongRange): LongRange = pannedWindow(base, delta, bounds)
+
 /**
  * Scale [base] window about [anchorFraction] (0…1) by [scale] (>1 zooms in), clamped into [bounds] and
  * floored at [minSpan] seconds. Pure — the Compose twin of OverviewHRChart.zoomed.
@@ -1373,7 +1291,7 @@ fun workoutSpansOverlapping(
  * Today HR chart's axis convention. The matching labels render OUTSIDE this composable by the host.
  */
 @Composable
-fun TimelineChart(
+internal fun TimelineChart(
     points: List<TimelinePoint>,
     windowStart: Long,
     windowEnd: Long,
@@ -1391,16 +1309,21 @@ fun TimelineChart(
     // #979 parity: sport glyphs anchored above each workout's peak in the SHOWN metric. The host scopes
     // them with [workoutSpansOverlapping]; a span outside the visible window draws nothing.
     workouts: List<TimelineWorkoutSpan> = emptyList(),
-    // Hold-to-read (#979 spin-off): press and hold, then drag, to pin a crosshair and read the value
-    // under the finger. Off by default so the other TimelineChart callers keep their plain pan/pinch.
+    // Read by holding and moving, with the value above the chart (`forgeChartReading`).
     scrubEnabled: Boolean = false,
-    // The read-out's value formatter, so the crosshair prints exactly what the surrounding card prints
+    // How a reading is written, so it prints exactly what the surrounding card prints
     // (°F where the wearer chose Fahrenheit, one decimal where the metric carries one). Null = the
     // chart's own near-integer-collapsing default.
     formatValue: ((Double) -> String)? = null,
     // False on a card inside a scrolling page (the Today day heart card): no pinch or pan, so a vertical drag
     // over the chart scrolls the page instead of being taken as a pan of a window that cannot move.
     gesturesEnabled: Boolean = true,
+    /** The silences between the readings (core `ChartGapRule`): short ones dashed, longer ones empty. */
+    gaps: List<ChartGapMark> = emptyList(),
+    /** One more curve on a scale of its own at the right edge (`ForgeChartCompanions`). */
+    companion: com.noop.ui.forge.ChartCompanion? = null,
+    /** The line in the one pulse scale (blue at rest to red in zone 5) at these bpm, `PulseBrush`; null in [color]. */
+    ink: (@Composable (Double, Double) -> com.noop.ui.forge.PulseBrush?)? = null,
 ) {
     val span = (windowEnd - windowStart).coerceAtLeast(1L)
     val vis = remember(points, windowStart, windowEnd) {
@@ -1426,30 +1349,28 @@ fun TimelineChart(
         }
     }
 
-    // Plot-relative x of the held finger, or null when nothing is held. Cleared whenever the series or
-    // the window moves under it, so the read-out can never point at a sample that is no longer there.
-    var scrubX by remember(points, windowStart, windowEnd) { mutableStateOf<Float?>(null) }
-    val haptics = LocalHapticFeedback.current
+    val pulseInk = if (valueScale == null) null else ink?.invoke(valueScale.minV, valueScale.maxV)
+    val reader = remember(points, windowStart, windowEnd) { ForgeChartReader() }
+    val places = remember(vis, gaps) { chartPlaces(vis.map { it.value }, vis.map { it.ts }, gaps) }
     val density = LocalDensity.current
-    val scrubPaint = remember(color) {
-        android.graphics.Paint().apply {
-            isAntiAlias = true
-            textSize = 30f
-            this.color = color.copy(alpha = StrandAlpha.chartLabel).toArgb()
-            typeface = android.graphics.Typeface.create(
-                android.graphics.Typeface.DEFAULT,
-                android.graphics.Typeface.BOLD,
-            )
+    val read = { i: Int ->
+        places.spots.getOrNull(i)?.let { spot ->
+            val said = chartReading(spot, formatValue, null, null).copy(
+                whenText = Instant.ofEpochSecond(spot.at.toLong()).atZone(ZoneId.systemDefault()).format(chartTickTimeFormat))
+            val beside = companion?.valueAt(spot.at)
+            if (beside == null) said else said.copy(note = listOfNotNull(said.note, "${companion.name} $beside").joinToString(" · "))
         }
     }
 
     // ONE collapsed semantics node (summary of the VISIBLE window) so the a11y delegate reads a single
     // line instead of walking the canvas; recomputes as the zoom/pan window changes. Changes no drawing.
     val axSummary = seriesSummary(vis.map { it.value }, StudioText.t("Timeline"))
+    ChartWithReadout(reader.takeIf { scrubEnabled && vis.size >= 2 }, rest = places.spots.indexOfLast { it.point != null }, reading = read) {
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
             .clipToBounds()
+            .then(if (scrubEnabled) Modifier.forgeChartSteps(reader, places.spots.size, read) else Modifier)
             .clearAndSetSemantics { contentDescription = axSummary }
             .then(if (!gesturesEnabled) Modifier else Modifier.pointerInput(bounds) {
                 detectTransformGestures { centroid, pan, zoom, _ ->
@@ -1468,24 +1389,18 @@ fun TimelineChart(
                     onWindowChange(window)
                 }
             })
-            // The scrub detector sits INSIDE the transform one, so it sees each event first and, once a
-            // hold has landed, consumes the drag that would otherwise pan. Before that it consumes
-            // nothing: a finger that moves straight away crosses the pan slop and pans, exactly as it
-            // did. The hold gate is Android's own long-press timeout (~500 ms) rather than iOS's 250 ms,
-            // because that is the dwell this platform's users already expect from a press-and-hold.
-            .then(
-                if (!scrubEnabled) Modifier else Modifier.pointerInput(points, windowStart, windowEnd) {
-                    detectDragGesturesAfterLongPress(
-                        onDragStart = { at ->
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                            scrubX = at.x
-                        },
-                        onDrag = { change, _ -> scrubX = change.position.x },
-                        onDragEnd = { scrubX = null },
-                        onDragCancel = { scrubX = null },
-                    )
+            // Inside the transform detector, so it sees each event first and, once a hold has landed, takes the drag that
+            // would otherwise pan. Before that it takes nothing: a finger that moves straight away pans, as it did.
+            .then(if (!scrubEnabled) Modifier else Modifier
+                .forgeChartReading(reader, if (vis.size >= 2) places.spots.size else 0) { at, size ->
+                    ForgeChartReadingMath.spot(windowStart + span * (at.x / size.width.coerceAtLeast(1)).toDouble(), places.spots)
                 }
-            ),
+                .forgeChartMark(reader) { i ->
+                    val spot = places.spots.getOrNull(i)
+                    if (spot == null || valueScale == null) null
+                    else ChartMark(timelineX(spot.at.toLong(), windowStart, span, size.width),
+                                   spot.value?.let { timelineY(it, valueScale, size.height) }, color)
+                }),
     ) {
         val widthPx = with(density) { maxWidth.toPx() }
         val heightPx = with(density) { maxHeight.toPx() }
@@ -1540,35 +1455,31 @@ fun TimelineChart(
             fun px(ts: Long): Float = timelineX(ts, windowStart, span, size.width)
             fun py(v: Double): Float = timelineY(v, valueScale, size.height)
 
-            val linePath = Path().apply {
-                moveTo(px(vis.first().ts), py(vis.first().value))
-                for (i in 1 until vis.size) lineTo(px(vis[i].ts), py(vis[i].value))
+            // One stretch per unbroken run of readings, each with its own soft fill.
+            val stroke = Stroke(width = TIMELINE_STROKE_PX, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            val brush = pulseInk?.brush { v -> py(v) } ?: androidx.compose.ui.graphics.SolidColor(color)
+            for (range in lineChartSegmentRanges(vis.size, places.broken(null))) {
+                val linePath = Path().apply {
+                    moveTo(px(vis[range.first].ts), py(vis[range.first].value))
+                    for (i in (range.first + 1)..range.last) lineTo(px(vis[i].ts), py(vis[i].value))
+                }
+                val fillPath = Path().apply {
+                    addPath(linePath)
+                    lineTo(px(vis[range.last].ts), size.height)
+                    lineTo(px(vis[range.first].ts), size.height)
+                    close()
+                }
+                drawPath(fillPath, Brush.verticalGradient(listOf(color.copy(alpha = StrandAlpha.chartFillStrong),
+                                                                 color.copy(alpha = StrandAlpha.chartFillSoft), Color.Transparent),
+                                                          startY = 0f, endY = size.height))
+                drawPath(linePath, brush, style = stroke)
+                if (range.first == range.last) drawCircle(color, TIMELINE_STROKE_PX, Offset(px(vis[range.first].ts), py(vis[range.first].value)))
             }
-            // Soft gradient fill under the curve.
-            val fillPath = Path().apply {
-                moveTo(px(vis.first().ts), size.height)
-                lineTo(px(vis.first().ts), py(vis.first().value))
-                for (i in 1 until vis.size) lineTo(px(vis[i].ts), py(vis[i].value))
-                lineTo(px(vis.last().ts), size.height)
-                close()
+            for ((from, to) in places.bridges) {
+                drawPath(Path().apply { moveTo(px(vis[from].ts), py(vis[from].value)); lineTo(px(vis[to].ts), py(vis[to].value)) },
+                         color.copy(alpha = 0.7f), style = with(ForgeChart) { estimated(TIMELINE_STROKE_PX.toDp()) })
             }
-            drawPath(
-                path = fillPath,
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        color.copy(alpha = StrandAlpha.chartFillStrong),
-                        color.copy(alpha = StrandAlpha.chartFillSoft),
-                        Color.Transparent,
-                    ),
-                    startY = 0f,
-                    endY = size.height,
-                ),
-            )
-            drawPath(
-                path = linePath,
-                color = color,
-                style = Stroke(width = TIMELINE_STROKE_PX, cap = StrokeCap.Round, join = StrokeJoin.Round),
-            )
+            companion?.run { draw(windowStart.toDouble(), windowEnd.toDouble()) }
         }
 
         // Workout glyphs, anchored over each session's peak IN THE SHOWN METRIC (the same anchor iOS
@@ -1598,40 +1509,7 @@ fun TimelineChart(
             }
         }
 
-        // Hold-to-read: crosshair, dot and read-out for the sample nearest the finger. A thin overlay of
-        // its own, so a scrub re-issues only this and never the curve underneath.
-        val heldX = scrubX
-        if (valueScale != null && heldX != null) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                if (size.width <= 0f || size.height <= 0f) return@Canvas
-                val nearest = vis.minByOrNull {
-                    abs(timelineX(it.ts, windowStart, span, size.width) - heldX)
-                } ?: return@Canvas
-                val cx = timelineX(nearest.ts, windowStart, span, size.width)
-                val cy = timelineY(nearest.value, valueScale, size.height)
-                drawLine(
-                    color = color.copy(alpha = StrandAlpha.chartMarker),
-                    start = Offset(cx, 0f),
-                    end = Offset(cx, size.height),
-                    strokeWidth = 1.5f,
-                    cap = StrokeCap.Round,
-                )
-                drawCircle(color = Palette.surfaceBase.copy(alpha = StrandAlpha.chartShadow), radius = 9f, center = Offset(cx, cy))
-                drawCircle(color = color, radius = 4.5f, center = Offset(cx, cy))
-                drawContext.canvas.nativeCanvas.apply {
-                    drawText(
-                        lineChartSelectionLabel(
-                            value = nearest.value,
-                            formatValue = formatValue,
-                            epochSec = nearest.ts,
-                        ),
-                        8f,
-                        scrubPaint.textSize + 2f,
-                        scrubPaint,
-                    )
-                }
-            }
-        }
+    }
     }
 }
 

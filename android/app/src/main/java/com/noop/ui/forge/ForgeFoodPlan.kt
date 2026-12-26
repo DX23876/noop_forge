@@ -291,7 +291,14 @@ private fun ForecastChart(weeks: List<CoreDietPlan.Week>, goalKg: Double?) {
     if (shown.size < 2) return
     val values = shown.flatMap { listOf(it.lowKg, it.highKg) } + listOfNotNull(goalKg)
     val low = values.min() - 1; val high = values.max() + 1
-    Canvas(Modifier.fillMaxWidth().height(180.dp)
+    val imperial = com.noop.ui.UnitPrefs.system(LocalContext.current) == com.noop.ui.UnitSystem.IMPERIAL
+    fun mass(kg: Double) = String.format(java.util.Locale.getDefault(), "%.1f", if (imperial) com.noop.ui.UnitFormatter.kgToPounds(kg) else kg)
+    // The likely weight of a week and the range it may lie in; a forecast has no newest reading, so it rests on its end.
+    ReadableChart(shown.size, { i -> shown.getOrNull(i)?.let { w ->
+        ChartReading(mass(w.midKg) + if (imperial) " lb" else " kg", com.noop.core.StudioText.t("Week %lld", i + 1),
+                     com.noop.core.StudioText.t("%@ to %@", mass(w.lowKg), mass(w.highKg)))
+    } }, colors.food, shown, edges = true, y = { i -> (size.height * (1 - (shown[i].midKg - low) / (high - low))).toFloat() }) { reading ->
+    Canvas(Modifier.fillMaxWidth().height(180.dp).then(reading)
                .spokenChart(stringResource(R.string.wt_title), shown.map { it.midKg }, massFigure())) {
         fun x(i: Int) = size.width * i / (shown.size - 1)
         fun y(v: Double) = (size.height * (1 - (v - low) / (high - low))).toFloat()
@@ -304,6 +311,7 @@ private fun ForecastChart(weeks: List<CoreDietPlan.Week>, goalKg: Double?) {
         drawPath(monotonePath(shown.mapIndexed { i, w -> Offset(x(i), y(w.midKg)) }), colors.food, style = Stroke(ForgeChart.line.toPx()))
         goalKg?.let { g -> drawLine(colors.textSecondary, Offset(0f, y(g)), Offset(size.width, y(g)), strokeWidth = 1.dp.toPx(),
                                     pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f, 10f))) }
+    }
     }
 }
 

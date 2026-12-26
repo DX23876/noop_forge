@@ -393,16 +393,14 @@ struct StageDetailView: View {
     @ViewBuilder
     private func segment(_ stage: SleepStage, _ minutes: Double, _ total: Double, _ width: CGFloat) -> some View {
         let w = CGFloat(minutes / total) * width
-        Rectangle()
-            .fill(StrandPalette.sleepStageColor(stage))
+        ThemeStageBlock(stage, radius: 0)
             .frame(width: max(0, w))
     }
 
     @ViewBuilder
     private func legend(_ stage: SleepStage, _ label: String) -> some View {
         HStack(spacing: 5) {
-            RoundedRectangle(cornerRadius: 2, style: .continuous)
-                .fill(StrandPalette.sleepStageColor(stage))
+            ThemeStageBlock(stage, radius: 2)
                 .frame(width: 9, height: 9)
             Text(label).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
         }
@@ -504,7 +502,6 @@ struct StageDetailView: View {
             // Selecting a stage tints the trace + washes the chart columns during that stage.
             SleepHRChart(nightHR: nightHR, intervals: smoothed, origin: origin, span: span, night: night,
                          selectedStage: selectedStage, timeFormatter: Self.stageAxisFormatter)
-                .frame(height: 124)
                 .padding(.horizontal, 10)
                 .padding(.bottom, 2)
             stageTimelineRow(.awake, minutes: s.awake, percent: stageSharePercent(.awake, s), intervals: smoothed, origin: origin, span: span)

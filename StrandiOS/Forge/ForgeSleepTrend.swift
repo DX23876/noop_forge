@@ -1,6 +1,7 @@
 #if os(iOS)
 import SwiftUI
 import Charts
+import StrandCore
 import WhoopStore
 import StrandDesign
 
@@ -61,6 +62,9 @@ enum SleepTrendMetric: String, CaseIterable, Identifiable {
         }
     }
 
+    /// A total of a night has no estimate between two nights; a measure of it has.
+    var gaps: ChartGapKind { self == .hours || self == .restorative ? .dailyTotal : .daily }
+
     /// How the measure is said aloud; hours are said from minutes (`spokenValue`).
     var figure: ChartSpeech.Figure {
         switch self {
@@ -84,6 +88,29 @@ enum SleepTrendMetric: String, CaseIterable, Identifiable {
         case .breathing: UnitFormatter.localizedMark(String(format: "%.1f", v))
         default: "\(Int(v.rounded()))"
         }
+    }
+}
+
+/// The line and dot at the night being read.
+private struct SleepTrendMark: View {
+    let proxy: ChartProxy
+    let reader: ChartReader
+    let spots: [ChartSpot]
+    let tint: Color
+
+    var body: some View {
+        GeometryReader { geo in
+            if let frame = proxy.plotFrame {
+                let plot = geo[frame]
+                ChartReadMark(reader, height: plot.maxY) { index in
+                    guard spots.indices.contains(index),
+                          let x = proxy.position(forX: Date(timeIntervalSince1970: spots[index].at)),
+                          x >= 0, x <= plot.width else { return nil }
+                    return (x + plot.minX, spots[index].value.flatMap { proxy.position(forY: $0) }.map { $0 + plot.minY }, tint)
+                }
+            }
+        }
+        .allowsHitTesting(false)
     }
 }
 
@@ -122,7 +149,7 @@ struct SleepTrendMetricPicker: View {
 }
 
 /// One measure night by night on a time line that zooms (pinch, or the range above) and scrolls sideways.
-/// Touching the chart reads out one night with its date; a span wider than four months draws weekly means,
+/// Holding the chart reads out one night with its date, above it; a span wider than four months draws weekly means,
 /// since single nights over a year only make noise.
 struct SleepTrendChart: View {
     let metric: SleepTrendMetric
@@ -136,7 +163,7 @@ struct SleepTrendChart: View {
     @State private var visibleDays: Double = 30
     @State private var pinchBase: Double?
     @State private var scrollStart = Date()
-    @State private var selected: Date?
+    @StateObject private var reader = ChartReader()
 
     private static let day: TimeInterval = 86_400
     private static let parser: DateFormatter = {
@@ -226,9 +253,19 @@ struct SleepTrendChart: View {
     /// Nights, or weekly means once the span is wide.
     private func points(_ s: Series) -> [Point] { weekly ? s.weeklyMeans : s.nightly }
 
-    private func selectedPoint(in points: [Point]) -> Point? {
-        guard let selected else { return nil }
-        return points.min { abs($0.date.timeIntervalSince(selected)) < abs($1.date.timeIntervalSince(selected)) }
+    private func spots(_ points: [Point]) -> [ChartSpot] {
+        let gaps = weekly ? [] : ChartGaps.marks(times: points.map { Int($0.date.timeIntervalSince1970) }, kind: metric.gaps)
+        return ChartReadingMath.spots(points.map { ($0.date.timeIntervalSince1970, $0.value) }, gaps: gaps)
+    }
+
+    private func reading(_ spots: [ChartSpot], at index: Int) -> ChartReading? {
+        guard spots.indices.contains(index) else { return nil }
+        let spot = spots[index], date = Date(timeIntervalSince1970: spot.at)
+        return ChartReading(value: spot.value.map { [metric.words($0), metric.wordsUnit].filter { !$0.isEmpty }.joined(separator: " ") } ?? "",
+                            when: weekly
+                                ? String(localized: "Week of \(date.addingTimeInterval(-3.5 * Self.day).formatted(.dateTime.day().month(.abbreviated)))")
+                                : ChartMoment.day(date),
+                            note: spot.note)
     }
 
     private func show(days: Double, keepingEnd: Bool = true) {
@@ -242,28 +279,49 @@ struct SleepTrendChart: View {
     var body: some View {
         let s = series
         let pts = points(s)
-        let picked = selectedPoint(in: pts)
+        let places = spots(pts)
         return VStack(alignment: .leading, spacing: 10) {
-            header(s, picked: picked)
-            chart(s, points: pts, picked: picked)
+            timeBar(s)
+            ChartReadingSwitch(reader, reading: { reading(places, at: $0) }) { header(s) }
+            chart(s, points: pts, spots: places)
             footer
         }
         .onAppear { show(days: Double(rangeDays), keepingEnd: false) }
         .onChange(of: rangeDays) { _, new in withAnimation(.snappy) { show(days: Double(new), keepingEnd: false) } }
     }
 
-    private func header(_ s: Series, picked: Point?) -> some View {
+    /// The nights on screen between two arrows, each a whole span back or on, and all of them large.
+    private func timeBar(_ s: Series) -> some View {
+        let length = visibleDays * Self.day
+        let end = min(scrollStart.addingTimeInterval(length - Self.day), s.lastDate)
+        let isNewest = scrollStart.addingTimeInterval(length) >= s.lastDate
+        return MetricTimeBar(window: scrollStart < end ? scrollStart...end : nil,
+                             back: Binding(get: { isNewest ? 0 : 1 }, set: { new in
+                                 let to = scrollStart.addingTimeInterval(new > (isNewest ? 0 : 1) ? -length : length)
+                                 let newest = s.lastDate.addingTimeInterval(Self.day - length)
+                                 withAnimation(.snappy) { scrollStart = max(min(to, newest), s.firstDate) }
+                             }),
+                             hasEarlier: scrollStart > s.firstDate) {
+            if s.nightly.count > 1 {
+                LargeChartButton(title: metric.label, full: s.firstDate...s.lastDate) { height, looked in
+                    large(s, height: height, looked: looked)
+                }
+            }
+        }
+    }
+
+    private func large(_ s: Series, height: CGFloat, looked: ClosedRange<Date>?) -> some View {
+        let nights = s.nightly.map { TrendPoint(date: $0.date, value: $0.value) }
+        return TrendChart(points: nights, gradient: Gradient(colors: [metric.tint, metric.tint]), valueRange: s.domain,
+                          showsArea: true, showsBars: metric == .hours && nights.count <= 60, height: height,
+                          valueFormat: { [metric.words($0), metric.wordsUnit].filter { !$0.isEmpty }.joined(separator: " ") },
+                          dateFormat: { ChartMoment.day($0) }, accessibilityLabel: metric.label, yDomain: s.domain,
+                          yAxisLabel: { metric.format($0) }, gaps: ChartGaps.marks(nights, kind: metric.gaps), window: looked)
+    }
+
+    private func header(_ s: Series) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            if let p = picked {
-                Text(metric.format(p.value))
-                    .font(ForgeFont.roundedText(.title2, .bold)).foregroundStyle(metric.tint)
-                Text(metric.unit).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                Spacer()
-                Text(weekly
-                     ? String(localized: "Week of \(p.date.addingTimeInterval(-3.5 * Self.day).formatted(.dateTime.day().month(.abbreviated)))")
-                     : p.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
-                    .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
-            } else if let last = s.nightly.last {
+            if let last = s.nightly.last {
                 Text.forgeFigure([metric.words(last.value), metric.wordsUnit].filter { !$0.isEmpty }.joined(separator: " "), 24)
                     .lineLimit(1).minimumScaleFactor(0.7)
                 Spacer()
@@ -279,42 +337,45 @@ struct SleepTrendChart: View {
         .frame(minHeight: 30)
     }
 
-    private func chart(_ s: Series, points: [Point], picked: Point?) -> some View {
+    private func chart(_ s: Series, points: [Point], spots: [ChartSpot]) -> some View {
         let ref = metric == .hours ? needHours : s.usual
         let base = s.domain.lowerBound
+        let gaps = spots.isEmpty || weekly ? [] : ChartGaps.marks(times: points.map { Int($0.date.timeIntervalSince1970) }, kind: metric.gaps)
+        // How many gaps lie before a night: its stretch of the line.
+        func stretch(_ date: Date) -> Int { gaps.reduce(0) { $0 + ($1.to <= date.timeIntervalSince1970 ? 1 : 0) } }
         return Chart {
             if let ref {
                 RuleMark(y: .value("Usual", ref))
                     .foregroundStyle(metric.tint.opacity(0.7))
                     .lineStyle(StrokeStyle(lineWidth: 1.2, dash: [2, 4]))
             }
-            ForEach(points) { p in
-                if metric == .hours {
-                    BarMark(x: .value("Night", p.date, unit: weekly ? .weekOfYear : .day), y: .value(metric.label, p.value))
-                        .foregroundStyle(metric.tint.opacity((picked ?? points.last)?.date == p.date ? 1 : ChartLook.past))
-                        .cornerRadius(visibleDays > 60 && !weekly ? 1.5 : 4)
-                } else {
-                    AreaMark(x: .value("Night", p.date), yStart: .value("Base", base), yEnd: .value(metric.label, p.value))
-                        .interpolationMethod(.monotone)
-                        .foregroundStyle(LinearGradient(colors: [metric.tint.opacity(ChartLook.floor), metric.tint.opacity(0)],
-                                                        startPoint: .top, endPoint: .bottom))
-                    LineMark(x: .value("Night", p.date), y: .value(metric.label, p.value))
-                        .interpolationMethod(.monotone)
-                        .foregroundStyle(metric.tint)
-                        .lineStyle(ChartLook.line)
-                    if picked == nil, p.date == points.last?.date {
-                        PointMark(x: .value("Night", p.date), y: .value(metric.label, p.value))
-                            .foregroundStyle(metric.tint).symbolSize(ChartLook.endSymbol)
+            if metric != .hours {
+                ForEach(TrendChart.bridges(points.map { TrendPoint(date: $0.date, value: $0.value) }, over: gaps), id: \.id) { bridge in
+                    ForEach(bridge.ends) { p in
+                        LineMark(x: .value("Night", p.date), y: .value(metric.label, p.value), series: .value("Stretch", bridge.id))
+                            .foregroundStyle(metric.tint.opacity(0.7)).lineStyle(ChartLook.estimated())
                     }
                 }
             }
-            if let p = picked {
-                RuleMark(x: .value("Selected", p.date))
-                    .foregroundStyle(ForgeColor.text.opacity(0.35))
-                    .lineStyle(StrokeStyle(lineWidth: 1))
-                if metric != .hours {
-                    PointMark(x: .value("Night", p.date), y: .value(metric.label, p.value))
-                        .foregroundStyle(ForgeColor.text).symbolSize(70)
+            ForEach(points) { p in
+                if metric == .hours {
+                    BarMark(x: .value("Night", p.date, unit: weekly ? .weekOfYear : .day), y: .value(metric.label, p.value))
+                        .foregroundStyle(metric.tint.opacity(points.last?.date == p.date ? 1 : ChartLook.past))
+                        .cornerRadius(visibleDays > 60 && !weekly ? 1.5 : ChartLook.barRadius(or: 4))
+                } else {
+                    AreaMark(x: .value("Night", p.date), yStart: .value("Base", base), yEnd: .value(metric.label, p.value),
+                             series: .value("Stretch", "\(stretch(p.date))"))
+                        .interpolationMethod(.monotone)
+                        .foregroundStyle(LinearGradient(colors: [metric.tint.opacity(ChartLook.floor), metric.tint.opacity(0)],
+                                                        startPoint: .top, endPoint: .bottom))
+                    LineMark(x: .value("Night", p.date), y: .value(metric.label, p.value), series: .value("Stretch", "\(stretch(p.date))"))
+                        .interpolationMethod(.monotone)
+                        .foregroundStyle(metric.tint)
+                        .lineStyle(ChartLook.line)
+                    if p.date == points.last?.date {
+                        PointMark(x: .value("Night", p.date), y: .value(metric.label, p.value))
+                            .foregroundStyle(metric.tint).symbolSize(ChartLook.endSymbol)
+                    }
                 }
             }
         }
@@ -345,7 +406,17 @@ struct SleepTrendChart: View {
         .chartScrollableAxes(.horizontal)
         .chartXVisibleDomain(length: visibleDays * Self.day)
         .chartScrollPosition(x: $scrollStart)
-        .chartXSelection(value: $selected)
+        .chartOverlay { SleepTrendMark(proxy: $0, reader: reader, spots: spots, tint: metric.tint) }
+        // The chart scrolls sideways itself, so the hold is a gesture of the chart and not of a layer above it.
+        .chartGesture { proxy in
+            LongPressGesture(minimumDuration: 0.2, maximumDistance: 8)
+                .sequenced(before: DragGesture(minimumDistance: 0))
+                .onChanged { value in
+                    guard case .second(true, let drag?) = value, let date: Date = proxy.value(atX: drag.location.x) else { return }
+                    reader.read(ChartReadingMath.spot(at: date.timeIntervalSince1970, in: spots), count: spots.count, felt: true)
+                }
+                .onEnded { _ in reader.end() }
+        }
         .simultaneousGesture(
             MagnifyGesture()
                 .onChanged { g in
@@ -359,7 +430,8 @@ struct SleepTrendChart: View {
         .spokenChart(String(localized: "\(metric.label) night by night"),
                      .dated(s.nightly.suffix(Int(visibleDays.rounded())).map { (date: $0.date, value: metric.spokenValue($0.value)) }),
                      as: metric.figure,
-                     reference: metric == .hours ? .need(needHours * 60) : s.usual.map { .usual(metric.spokenValue($0)) })
+                     reference: metric == .hours ? .need(needHours * 60) : s.usual.map { .usual(metric.spokenValue($0)) },
+                     steps: ChartStepSource(reader: reader, count: spots.count) { reading(spots, at: $0) })
     }
 
     private var footer: some View {

@@ -7,7 +7,6 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import com.noop.core.ChartFigure
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Bedtime
@@ -31,7 +30,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -387,7 +385,7 @@ private fun Measures(domain: CoreAgeLess.Domain) {
     }
 }
 
-/** The AgeLess age week by week against the dashed actual age; a tap or drag picks the week the page shows. */
+/** The AgeLess age week by week against the dashed actual age; held, a week is read; a tap picks the week the page shows. */
 @Composable
 private fun OverTimeCard(weeks: List<CoreAgeLess.Week>, shown: Int, onPick: (Int) -> Unit) {
     val colors = Forge.colors
@@ -405,7 +403,17 @@ private fun OverTimeCard(weeks: List<CoreAgeLess.Week>, shown: Int, onPick: (Int
         val pick: (Float, Float) -> Unit = { x, w ->
             onPick(if (weeks.size == 1) 0 else ((x / w) * (weeks.size - 1)).roundToInt().coerceIn(0, weeks.lastIndex))
         }
+        val reader = rememberChartReader(weeks)
+        ForgeChartReadout(reader, shown) { i -> weeks.getOrNull(i)?.let { ChartReading(years(it.age), weekLabel(it.day)) } }
         androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(140.dp)
+                .forgeChartReading(reader, weeks.size) { at, size ->
+                    if (weeks.size == 1) 0 else ((at.x / size.width) * (weeks.size - 1)).roundToInt().coerceIn(0, weeks.lastIndex)
+                }
+                .forgeChartMark(reader) { i -> weeks.getOrNull(i)?.let { wk ->
+                    val pad = 8.dp.toPx()
+                    val w = size.width - 2 * pad
+                    ChartMark(pad + if (weeks.size == 1) w / 2 else w * i / (weeks.size - 1), ((hi - wk.age) / (hi - lo)).toFloat() * size.height, tint)
+                } }
                 // The drag for a reader who cannot see where to touch: TalkBack's up and down step through the weeks.
                 .semantics {
                     stateDescription = picked
@@ -415,8 +423,7 @@ private fun OverTimeCard(weeks: List<CoreAgeLess.Week>, shown: Int, onPick: (Int
                     }
                 }
                 .spokenChart(label, weeks.map { it.age }, ChartFigure.Number(1))
-                .pointerInput(weeks.size) { detectTapGestures { pick(it.x, size.width.toFloat()) } }
-                .pointerInput(weeks.size) { detectDragGestures { change, _ -> pick(change.position.x, size.width.toFloat()) } }) {
+                .pointerInput(weeks.size) { detectTapGestures { pick(it.x, size.width.toFloat()) } }) {
             val pad = 8.dp.toPx()
             val w = size.width - 2 * pad
             fun px(i: Int) = pad + if (weeks.size == 1) w / 2 else w * i / (weeks.size - 1)
@@ -428,7 +435,7 @@ private fun OverTimeCard(weeks: List<CoreAgeLess.Week>, shown: Int, onPick: (Int
             // One dot: the week whose figures stand above, the newest until another is picked.
             forgeDot(at[shown], if (shown == weeks.lastIndex) tint else selected, surface)
         }
-        Text(stringResource(R.string.forge_al_chart_note), style = Forge.type.caption, color = Forge.colors.textSecondary)
+        Text(com.noop.core.StudioText.t("Dashed: your actual age. Hold to read, tap to show another week."), style = Forge.type.caption, color = Forge.colors.textSecondary)
     }
 }
 

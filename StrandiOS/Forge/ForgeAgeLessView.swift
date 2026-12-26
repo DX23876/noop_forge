@@ -20,6 +20,7 @@ struct ForgeAgeLessView: View {
     /// The weeks have been read once (or the profile holds no sex to read them for).
     @State private var read = false
     @State private var index: Int?
+    @StateObject private var reader = ChartReader()
     @State private var scrolledPast = false
 
     var body: some View {
@@ -185,7 +186,14 @@ struct ForgeAgeLessView: View {
         let lo = (values.min() ?? 0).rounded(.down) - 1, hi = (values.max() ?? 0).rounded(.up) + 1
         // The line in the page's verdict colour: green reads as "good" and must not draw an age running ahead.
         let tint = snapshot.weeks[shown].result.healthspanAge <= actual ? ForgeColor.charge : ForgeColor.effort
+        let spots = ChartReadingMath.spots(weeks.map { (Double($0.offset), $0.element.result.healthspanAge) })
+        let reading: (Int) -> ChartReading? = { i in
+            guard snapshot.weeks.indices.contains(i) else { return nil }
+            return ChartReading(value: snapshot.weeks[i].result.healthspanAge.formatted(.number.precision(.fractionLength(1))),
+                                when: Self.weekLabel(snapshot.weeks[i].day))
+        }
         return VStack(alignment: .leading, spacing: 8) {
+            ChartReadout(reader, rest: shown, reading: reading)
             Chart {
                 RuleMark(y: .value("Actual age", actual))
                     .foregroundStyle(ForgeColor.secondary)
@@ -195,7 +203,7 @@ struct ForgeAgeLessView: View {
                         .foregroundStyle(ChartLook.overTime(tint))
                         .lineStyle(ChartLook.line)
                         .interpolationMethod(.monotone)
-                    // The dot stands on the week the page shows, which a finger on the chart moves.
+                    // The dot stands on the week the page shows, which a tap on the chart moves.
                     if i == shown {
                         PointMark(x: .value("Week", i), y: .value("AgeLess age", w.result.healthspanAge))
                             .foregroundStyle(tint).symbolSize(ChartLook.dotSymbol)
@@ -204,15 +212,9 @@ struct ForgeAgeLessView: View {
             }
             .chartYScale(domain: lo...hi)
             .chartXAxis(.hidden)
+            // Holding reads a week, a tap shows the whole page for it.
             .chartOverlay { proxy in
-                GeometryReader { geo in
-                    Rectangle().fill(.clear).contentShape(Rectangle())
-                        .gesture(DragGesture(minimumDistance: 0).onChanged { g in
-                            guard let plot = proxy.plotFrame else { return }
-                            let x = g.location.x - geo[plot].origin.x
-                            if let i: Int = proxy.value(atX: x) { index = min(max(i, 0), snapshot.weeks.count - 1) }
-                        })
-                }
+                ChartReadingLayer(proxy, reader: reader, spots: spots, axis: .place, tapped: { index = $0 }) { _ in tint }
             }
             .frame(height: 140)
             .spokenChart(String(localized: "AgeLess age over time"), .placed(weeks.map { i, w in
@@ -234,7 +236,7 @@ struct ForgeAgeLessView: View {
                     .padding(.horizontal, 10).frame(minHeight: 28)
                     .background(Capsule().fill((change <= 0 ? ForgeColor.charge : ForgeColor.effort).opacity(ForgeOpacity.wash)))
             }
-            Text("Dashed: your actual age. Tap or drag to show another week.")
+            Text("Dashed: your actual age. Hold to read, tap to show another week.")
                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16)

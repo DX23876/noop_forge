@@ -37,16 +37,16 @@ struct ForgeNightBreakdown: View {
         let name: String
         let minutes: Double
         let typical: Double?
-        let color: Color
+        let stage: SleepStage
     }
 
     private var stages: some View {
         let s = night.stages
         let rows = [
-            StageRow(name: String(localized: "Deep"), minutes: s.deep, typical: model.typicalDeepMin, color: StrandPalette.sleepStageColor(.deep)),
-            StageRow(name: String(localized: "REM"), minutes: s.rem, typical: model.typicalRemMin, color: StrandPalette.sleepStageColor(.rem)),
-            StageRow(name: String(localized: "Light"), minutes: s.light, typical: model.typicalLightMin, color: StrandPalette.sleepStageColor(.light)),
-            StageRow(name: String(localized: "Awake"), minutes: s.awake, typical: nil, color: StrandPalette.sleepStageColor(.awake)),
+            StageRow(name: String(localized: "Deep"), minutes: s.deep, typical: model.typicalDeepMin, stage: .deep),
+            StageRow(name: String(localized: "REM"), minutes: s.rem, typical: model.typicalRemMin, stage: .rem),
+            StageRow(name: String(localized: "Light"), minutes: s.light, typical: model.typicalLightMin, stage: .light),
+            StageRow(name: String(localized: "Awake"), minutes: s.awake, typical: nil, stage: .awake),
         ]
         let top = max(rows.map { max($0.minutes, $0.typical ?? 0) }.max() ?? 1, 1)
         return VStack(alignment: .leading, spacing: 8) {
@@ -78,7 +78,7 @@ struct ForgeNightBreakdown: View {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule().fill(ForgeColor.fill)
-                    Capsule().fill(r.color).frame(width: max(4, geo.size.width * r.minutes / top))
+                    ThemeStageBlock(r.stage, radius: 6).frame(width: max(4, geo.size.width * r.minutes / top))
                     if let typical = r.typical {
                         // The wearer's typical amount, as a mark across the bar.
                         RoundedRectangle(cornerRadius: 1).fill(ForgeColor.text.opacity(0.6))

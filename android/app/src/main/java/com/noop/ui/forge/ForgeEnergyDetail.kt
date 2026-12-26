@@ -148,6 +148,7 @@ internal fun ForgeEnergyDetailPage(onBack: () -> Unit, fromPlan: Boolean = false
         }
         if (d.summaries.isNotEmpty()) History(d, series, onSeries = { series = it }, onDay = { day = it })
         if (s != null) QualityRow(s) { quality = true }
+        MetricMeaning("energy")
         if (!fromPlan) ForgeTitledCard(title = null, blurb = null) {
             ForgeLinkRow(stringResource(R.string.f_energy_plan), null) { planOpen = true }
         }
@@ -578,7 +579,19 @@ private fun History(d: CoreEnergyDetail.Detail, series: String, onSeries: (Strin
             "balance" -> R.string.forge_en_balance
             else -> R.string.forge_en_burned
         })
-        Canvas(Modifier.fillMaxWidth().height(190.dp)
+        // Thirty places, one per day: held, a day is read; a tap still opens it.
+        val byDay = bars.associateBy { it.day }
+        val axisDp = with(androidx.compose.ui.platform.LocalDensity.current) { axisRoom.toDp() }
+        ReadableChart(30, { i ->
+            val day = first.plusDays(i.toLong()).toString()
+            val b = byDay[day]
+            ChartReading(b?.let { "${kcalText(it.parts.sumOf { p -> p.first })} kcal" }.orEmpty(), shortDay(day),
+                         if (b == null) com.noop.core.StudioText.t("No data") else null)
+        }, bars.first().parts.first().second, bars, rest = java.time.temporal.ChronoUnit.DAYS.between(first, LocalDate.parse(lit)).toInt().takeIf { it in 0..29 },
+            end = axisDp, y = { i -> byDay[first.plusDays(i.toLong()).toString()]?.let { b ->
+                ((hi - b.parts.sumOf { it.first }) / (hi - lo)).toFloat() * size.height
+            } }) { reading ->
+        Canvas(Modifier.fillMaxWidth().height(190.dp).then(reading)
                 .spokenChart(label, values, ChartFigure.Number(unit = "kcal"), usual?.let { ChartReference.USUAL to it })
                 .pointerInput(bars) {
                     detectTapGestures { pos ->
@@ -589,6 +602,7 @@ private fun History(d: CoreEnergyDetail.Detail, series: String, onSeries: (Strin
                 }) {
             val plot = size.width - axisRoom
             val slot = plot / 30
+            val corner = CornerRadius(minOf(ForgeChart.barRadius(3.dp).toPx(), slot * 0.35f))
             fun y(v: Double) = ((hi - v) / (hi - lo)).toFloat() * size.height
             marks.forEach { (v, text) ->
                 forgeGridLine(colors.divider, y(v), right = plot)
@@ -602,12 +616,12 @@ private fun History(d: CoreEnergyDetail.Detail, series: String, onSeries: (Strin
                 if (balance) {
                     val (v, c) = b.parts.first()
                     val top = y(maxOf(v, 0.0)); val bottom = y(minOf(v, 0.0))
-                    drawRoundRect(c.copy(alpha = alpha), Offset(x, top), Size(slot * 0.7f, bottom - top), CornerRadius(3.dp.toPx()))
+                    drawRoundRect(c.copy(alpha = alpha), Offset(x, top), Size(slot * 0.7f, bottom - top), corner)
                 } else {
                     var base = 0.0
                     b.parts.forEach { (v, c) ->
                         val top = y(base + v); val bottom = y(base)
-                        drawRoundRect(c.copy(alpha = alpha), Offset(x, top), Size(slot * 0.7f, bottom - top), CornerRadius(3.dp.toPx()))
+                        drawRoundRect(c.copy(alpha = alpha), Offset(x, top), Size(slot * 0.7f, bottom - top), corner)
                         base += v
                     }
                 }
@@ -615,6 +629,7 @@ private fun History(d: CoreEnergyDetail.Detail, series: String, onSeries: (Strin
             usual?.let { drawLine(ruler, Offset(0f, y(it)), Offset(plot, y(it)), 1.dp.toPx(),
                                   pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx()))) }
             if (balance) drawLine(zero, Offset(0f, y(0.0)), Offset(plot, y(0.0)), 1.dp.toPx())
+        }
         }
         Row {
             Text(shortDay(first.toString()), style = Forge.type.caption, color = colors.textTertiary)
@@ -708,7 +723,24 @@ private fun RateChart(points: List<CoreEnergyDetail.Point>, bands: List<CoreEner
     val figures = java.text.NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 1 }
     val marks = ForgeChart.ticks(0.0, top).map { it to measurer.measure(figures.format(it), axisStyle, maxLines = 1) }
     val hours = listOf(0, 6, 12, 18).map { it to measurer.measure(time(it * 3_600.0), axisStyle, maxLines = 1) }
+    val reader = rememberChartReader(points)
+    val spots = remember(points) { ForgeChartReadingMath.spots(points.map { it.start + it.duration / 2 to it.kcalPerMinute }) }
+    val read = { i: Int -> points.getOrNull(i)?.let { p ->
+        val middle = p.start + p.duration / 2
+        ChartReading("${figures.format(p.kcalPerMinute)} kcal/min", time(middle),
+                     bands.firstOrNull { middle in it.start..it.end }?.let { com.noop.ui.WorkoutEditing.shownSport(it.sport) })
+    } }
+    val room = marks.maxOf { it.second.size.width }
+    val under = hours.maxOf { it.second.size.height }
+    ForgeChartReadout(reader, points.lastIndex.takeIf { it >= 0 }, reading = read)
     Canvas(Modifier.fillMaxWidth().height(180.dp)
+               .forgeChartReading(reader, spots.size) { at, size -> ForgeChartReadingMath.spot(((at.x - room) / (size.width - room)).toDouble() * 86_400, spots) }
+               .forgeChartMark(reader) { i -> points.getOrNull(i)?.let { p ->
+                   val left = room + 6.dp.toPx()
+                   val bottom = size.height - under - 4.dp.toPx()
+                   ChartMark((left + (p.start + p.duration / 2) / 86_400 * (size.width - left)).toFloat(), (bottom - p.kcalPerMinute / top * bottom).toFloat(), energy)
+               } }
+               .forgeChartSteps(reader, spots.size, read)
                .spokenChart(title, points.map { it.kcalPerMinute }, ChartFigure.Number(1))) {
         val day = 86_400.0
         // Numbers on both axes: the rate on the left beside its unit, the hours below.

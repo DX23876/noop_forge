@@ -69,9 +69,9 @@ struct ForgeLastNightWidget: View {
                     .font(ForgeFont.caption.monospacedDigit()).foregroundStyle(ForgeColor.secondary)
                 }
                 HStack(spacing: 16) {
-                    stage(String(localized: "Deep"), night.deep, StrandPalette.sleepStageColor(.deep))
-                    stage(String(localized: "Light"), night.light, StrandPalette.sleepStageColor(.light))
-                    stage(String(localized: "REM"), night.rem, StrandPalette.sleepStageColor(.rem))
+                    stage(String(localized: "Deep"), night.deep, .deep)
+                    stage(String(localized: "Light"), night.light, .light)
+                    stage(String(localized: "REM"), night.rem, .rem)
                     Spacer(minLength: 0)
                 }
             } else if !loaded {
@@ -107,9 +107,9 @@ struct ForgeLastNightWidget: View {
         date.formatted(date: .omitted, time: .shortened)
     }
 
-    private func stage(_ name: String, _ minutes: Double, _ color: Color) -> some View {
+    private func stage(_ name: String, _ minutes: Double, _ stage: SleepStage) -> some View {
         HStack(spacing: 4) {
-            Circle().fill(color).frame(width: 8, height: 8)
+            ThemeStageBlock(stage, radius: 4).frame(width: 8, height: 8)
             Text(verbatim: "\(name) \(DurationText.words(minutes))")
                 .font(ForgeFont.caption.monospacedDigit()).foregroundStyle(ForgeColor.secondary)
         }
@@ -156,19 +156,27 @@ struct ForgeStageStairs: View {
                 let x = CGFloat((run.start - start) / (end - start)) * size.width
                 let width = max(2, CGFloat((run.end - run.start) / (end - start)) * size.width)
                 let rect = CGRect(x: x, y: lane * CGFloat(place.index) + 2, width: width, height: lane - 4)
-                context.fill(Path(roundedRect: rect, cornerRadius: min(3, width / 2)), with: .color(place.color))
+                let block = Path(roundedRect: rect, cornerRadius: min(3, width / 2))
+                context.fill(block, with: .color(StrandPalette.sleepStageColor(place.stage)))
+                // The lane already tells the stage by its height; a theme with patterns marks it as well.
+                let lines = ThemeSleepStages.active.mark.pattern(place.stage, in: rect.size)
+                if !lines.isEmpty {
+                    var clipped = context
+                    clipped.clip(to: block)
+                    clipped.stroke(lines.offsetBy(dx: rect.minX, dy: rect.minY), with: .color(StrandPalette.surfaceRaised), lineWidth: 1)
+                }
             }
         }
         .frame(height: Self.height)
         .accessibilityHidden(true)
     }
 
-    private static func lane(_ stage: String) -> (index: Int, color: Color)? {
+    private static func lane(_ stage: String) -> (index: Int, stage: SleepStage)? {
         switch stage {
-        case "awake", "wake": return (0, StrandPalette.sleepStageColor(.awake))
-        case "rem": return (1, StrandPalette.sleepStageColor(.rem))
-        case "light": return (2, StrandPalette.sleepStageColor(.light))
-        case "deep": return (3, StrandPalette.sleepStageColor(.deep))
+        case "awake", "wake": return (0, .awake)
+        case "rem": return (1, .rem)
+        case "light": return (2, .light)
+        case "deep": return (3, .deep)
         default: return nil
         }
     }
@@ -220,7 +228,7 @@ struct ForgeSleepWeekWidget: View {
                 if let minutes = n.minutes {
                     BarMark(x: .value("Day", n.day), y: .value("Hours", Double(minutes) / 60), width: .ratio(0.58))
                         .foregroundStyle(ForgeColor.rest.opacity(n.day == last ? 1 : 0.45))
-                        .cornerRadius(ForgeRadius.xs)
+                        .cornerRadius(ChartLook.barRadius(or: ForgeRadius.xs))
                 }
             }
             if let usual = glance.usualMinutes {

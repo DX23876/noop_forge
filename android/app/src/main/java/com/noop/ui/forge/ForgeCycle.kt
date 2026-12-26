@@ -591,15 +591,30 @@ private fun CycleTemperatureCard(snap: CycleSnapshot) {
         Spacer(Modifier.height(10.dp))
         val lo = snap.tempFloor; val hi = snap.tempCeiling
         val maxDay = maxOf(snap.wheelDays, snap.temps.lastOrNull()?.first ?: 1)
+        val reader = rememberChartReader(snap)
+        val spots = remember(snap) { ForgeChartReadingMath.spots(snap.temps.map { it.first.toDouble() to it.second }) }
+        val dayWord = stringResource(R.string.forge_cy_day_n, 0)
+        val unit = com.noop.ui.UnitPrefs.temperature(LocalContext.current)
+        // A difference has no zero point to move: a degree Celsius is 1.8 Fahrenheit.
+        val perDegree = if (unit == com.noop.ui.TemperatureUnit.FAHRENHEIT) 1.8 else 1.0
+        val read = { i: Int -> snap.temps.getOrNull(i)?.let { (d, v) ->
+            ChartReading(com.noop.ui.UnitFormatter.skinTempDeviation(v, unit), dayWord.replace("0", d.toString()))
+        } }
+        ForgeChartReadout(reader, snap.temps.lastIndex.takeIf { it >= 0 }, reading = read)
         Row {
             Column(Modifier.height(120.dp).clearAndSetSemantics { }, verticalArrangement = Arrangement.SpaceBetween) {
                 listOf(hi, (hi + lo) / 2, lo).forEach {
-                    Text(String.format(Locale.getDefault(), "%+.1f", it), style = Forge.type.caption, color = colors.textSecondary)
+                    Text(String.format(Locale.getDefault(), "%+.1f", it * perDegree), style = Forge.type.caption, color = colors.textSecondary)
                 }
             }
             Spacer(Modifier.width(6.dp))
             Canvas(Modifier.weight(1f).height(120.dp)
-                       .spokenChart(a11y, snap.temps.map { it.second }, ChartFigure.Number(1, "°C"))) {
+                       .forgeChartReading(reader, spots.size) { at, size -> ForgeChartReadingMath.spot(1 + (at.x / size.width.coerceAtLeast(1)).toDouble() * (maxDay - 1), spots) }
+                       .forgeChartMark(reader) { i -> snap.temps.getOrNull(i)?.let { (d, v) ->
+                           ChartMark(if (maxDay <= 1) 0f else (d - 1f) / (maxDay - 1f) * size.width, ((hi - v) / (hi - lo) * size.height).toFloat(), colors.rest)
+                       } }
+                       .forgeChartSteps(reader, spots.size, read)
+                       .spokenChart(a11y, snap.temps.map { it.second * perDegree }, ChartFigure.Number(1, com.noop.ui.UnitFormatter.temperatureUnit(unit)))) {
                 fun x(d: Int) = if (maxDay <= 1) 0f else (d - 1f) / (maxDay - 1f) * size.width
                 fun y(v: Double) = ((hi - v) / (hi - lo) * size.height).toFloat()
                 listOf(hi, (hi + lo) / 2, lo).forEach { forgeGridLine(colors.divider, y(it)) }

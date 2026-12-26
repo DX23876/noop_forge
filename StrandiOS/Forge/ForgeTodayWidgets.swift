@@ -1558,7 +1558,8 @@ struct ForgeMeasureWidget: View {
                                // No second reference drawn in here. The usual and the range are already in
                                // the caption above, from one resolver; a dashed rule re-derived from the
                                // plotted values could disagree with the words right over it.
-                               height: Self.wideChartHeight, showsHover: false)
+                               height: Self.wideChartHeight, showsHover: false,
+                               gaps: ChartGaps.marks(Self.points(Array(dayPoints.suffix(series.count))), kind: .daily(key: key)))
                 } else if loading {
                     // Still reading: the chart's place held by a quiet bar, never "not enough days" (W2-7).
                     LoadingBar(width: 120, height: 12)
@@ -1566,7 +1567,7 @@ struct ForgeMeasureWidget: View {
                 } else {
                     // Short on purpose: a measure with nothing stored must not stand on Today as a tall
                     // empty card, which reads as broken rather than as empty.
-                    Text("Not enough days yet").font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
+                    Text(verbatim: ChartWords.missing(MissingValue.resolve(.days(have: series.count, need: 2)) ?? .wearing).text).font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 // The kit's floor for this size (owner, 2026-11-19): a chart and two more blocks, never

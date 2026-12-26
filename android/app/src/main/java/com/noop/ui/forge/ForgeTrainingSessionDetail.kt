@@ -251,7 +251,7 @@ private fun SessionSetLine(s: CoreTrainingSession.Set, kind: String, mass: UnitS
     }
 }
 
-/** Gaps wider than the source bucket spacing break the line; a sparse trace stays sparse. */
+/** The core's gaps break the line, for the eye as for the finger; a sparse trace stays sparse. */
 @Composable
 private fun SessionHeartChart(s: CoreTrainingSession.Output) {
     val points = s.heartRate
@@ -259,19 +259,31 @@ private fun SessionHeartChart(s: CoreTrainingSession.Output) {
     val padding = maxOf(5.0, (high - low) * 0.15)
     val lower = low - padding; val upper = high + padding
     val tint = ForgeTokens.StrandPalette.metricRose.resolve()
+    val length = (s.endTs - s.startTs).coerceAtLeast(1)
+    val gaps = remember(s) { com.noop.core.CoreCharts.gaps(com.noop.core.CoreCharts.Kind.PULSE, points.map { it.ts }, spacing = s.bucketSeconds.toLong()).map { it.mark() } }
+    val stretches = remember(s, gaps) { ForgeChartReadingMath.stretches(points.map { it.ts.toDouble() }, gaps) }
+    val reader = rememberChartReader(s)
+    val spots = remember(s, gaps) { ForgeChartReadingMath.spots(points.map { it.ts.toDouble() to it.bpm }, gaps) }
+    val read = { i: Int -> spots.getOrNull(i)?.let { ChartReading(it.value?.let { v -> sessionNumber(v, 0) + " bpm" }.orEmpty(), sessionTime(it.at.toLong()), it.note) } }
+    ForgeChartReadout(reader, spots.indexOfLast { it.point != null }, reading = read)
     Canvas(Modifier.fillMaxWidth().height(ForgeMetrics.chartHeight * 0.65f)
+               .forgeChartReading(reader, spots.size) { at, size -> ForgeChartReadingMath.spot(s.startTs + (at.x / size.width.coerceAtLeast(1)).toDouble() * length, spots) }
+               .forgeChartMark(reader) { i -> spots.getOrNull(i)?.let { spot ->
+                   ChartMark(((spot.at - s.startTs) / length * size.width).toFloat(),
+                             spot.value?.let { (size.height * (1 - (it - lower) / (upper - lower))).toFloat() }, tint)
+               } }
+               .forgeChartSteps(reader, spots.size, read)
                .spokenChart(stringResource(R.string.forge_session_heart_rate), points.map { it.bpm }, ChartFigure.Number(unit = "bpm"))) {
-        var previous: Offset? = null
-        var previousTs: Long? = null
-        points.forEach { point ->
-            val current = Offset((size.width * (point.ts - s.startTs).toDouble() / (s.endTs - s.startTs).coerceAtLeast(1)).toFloat(),
-                (size.height * (1 - (point.bpm - lower) / (upper - lower))).toFloat())
-            if (previousTs?.let { point.ts - it <= s.bucketSeconds * 2 } == true) previous?.let {
-                drawLine(tint, it, current, ForgeMetrics.hairline.toPx() * 2)
-            }
-            drawCircle(tint, ForgeMetrics.hairline.toPx() * 2, current)
-            previous = current; previousTs = point.ts
+        val at = points.map { point ->
+            Offset((size.width * (point.ts - s.startTs).toDouble() / length).toFloat(),
+                   (size.height * (1 - (point.bpm - lower) / (upper - lower))).toFloat())
         }
+        at.forEachIndexed { i, current ->
+            if (i > 0 && stretches[i] == stretches[i - 1]) drawLine(tint, at[i - 1], current, ForgeMetrics.hairline.toPx() * 2)
+            drawCircle(tint, ForgeMetrics.hairline.toPx() * 2, current)
+        }
+        // A short silence is dashed, as it is read; a longer one stays empty.
+        forgeEstimated(gaps, points.map { it.ts.toDouble() }, at, tint, ForgeMetrics.hairline * 2)
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         ReportNote(sessionTime(s.startTs)); ReportNote("${sessionNumber(low, 0)}–${sessionNumber(high, 0)} bpm"); ReportNote(sessionTime(s.endTs))

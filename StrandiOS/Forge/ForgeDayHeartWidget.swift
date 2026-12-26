@@ -87,21 +87,34 @@ struct ForgeDayHeartWidget: View {
     @State private var summary: DayHeartSummary?
     /// Where the window starts: last night's onset, else midnight. Set by `reload` with the one clock it read.
     @State private var window: ClosedRange<Date>?
+    @State private var gaps: [ChartGapMark] = []
+    @StateObject private var reader = ChartReader()
+    @StateObject private var companions = ChartCompanions(page: "day")
+
+    private func reading(_ spots: [ChartSpot], at index: Int) -> ChartReading? {
+        guard spots.indices.contains(index) else { return nil }
+        let spot = spots[index]
+        let note = [spot.note, companions.shown?.said(at: Date(timeIntervalSince1970: spot.at))].compactMap { $0 }.joined(separator: " · ")
+        return ChartReading(value: spot.value.map { String(localized: "\(Int($0.rounded())) bpm") } ?? "",
+                            when: ChartMoment.time(spot.at), note: note.isEmpty ? nil : note)
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        // The same places the curve makes of the same readings and gaps.
+        let spots = ChartReadingMath.spots(points.map { ($0.date.timeIntervalSince1970, $0.value) }, gaps: gaps)
+        return VStack(alignment: .leading, spacing: 12) {
             NavigationLink(value: TabRoute.fullDayChart) {
                 VStack(alignment: .leading, spacing: 10) {
-                    header
+                    ChartReadingSwitch(reader, reading: { reading(spots, at: $0) }) { header }
                     if points.count >= 2, let window {
                         let values = points.map(\.value)
                         OverviewHRChart(points: points, sleep: sleepSpan, workouts: workoutSpans,
                                         pulseLevel: PulseColorScale.level(profile: profile, days: repo.days),
                                         restingLine: summary?.restingBpm, marksPeak: true,
                                         valueRange: Self.valueRange(values + [summary?.restingBpm].compactMap { $0 }),
-                                        xRange: window, height: 170, showsHover: false,
-                                        dateFormat: { $0.formatted(.dateTime.hour().minute().locale(AppLanguage.activeLocale)) })
-                            .accessibilityElement(children: .ignore)
+                                        xRange: window, height: 170,
+                                        dateFormat: { $0.formatted(.dateTime.hour().minute().locale(AppLanguage.activeLocale)) },
+                                        gaps: gaps, companion: companions.shown, reader: reader)
                             .accessibilityLabel(Text("Heart rate since last night"))
                         figures
                     } else if window == nil {
@@ -119,6 +132,7 @@ struct ForgeDayHeartWidget: View {
             }
             .buttonStyle(LiquidPressStyle())
             .accessibilityHint(Text("Opens the full-day heart rate timeline"))
+            if points.count >= 2 { ChartCompanionButtons(companions: companions) }
             if let line = stressLine {
                 Divider().overlay(ForgeColor.hairline)
                 NavigationLink(value: TabRoute.stress) { line }
@@ -229,6 +243,9 @@ struct ForgeDayHeartWidget: View {
         workoutSpans = day.workouts
         window = day.window
         summary = day.summary
+        let facts = await repo.chartGapFacts(from: day.window.lowerBound, to: day.window.upperBound)
+        gaps = ChartGaps.marks(points, kind: .pulse, window: day.window, spacing: 300, facts: facts)
+        await companions.load([.hrv, .breathing, .movement, .stress], repo: repo, from: day.window.lowerBound, to: day.window.upperBound)
     }
 
     /// Whole tens around the day's range, so a resting day and a race day both fill the card.

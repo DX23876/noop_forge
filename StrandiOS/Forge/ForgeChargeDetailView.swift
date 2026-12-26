@@ -209,6 +209,9 @@ struct ForgeChargeDetailView: View {
                     ForgeScoreCaption(name: DomainTheme.charge.productName,
                                       tint: ForgeScoreTint.shown(.charge, score: pct, style: ScoreRingStyle.resolve(ringStyleRaw)),
                                       detail: pct.map { ChargeBand.of(score: $0).word.lowercased(with: AppLanguage.activeLocale) })
+                    MetricUsualLine(text: MetricUsual.sentence(latest: pct, readings: repo.days.compactMap { d in d.recovery.map { (d.day, $0) } }, key: "recovery") {
+                        "\(Int($0.rounded())) %"
+                    })
                     // Only today's own Charge sets today's target; a carried one names its night in the overline.
                     if let target = TodaySnapshot.effortTarget(advice: repo.trainingGuidance?.advice.effortTarget,
                                                                ownCharge: display.carriedCaption == nil ? pct : nil) {
@@ -256,12 +259,12 @@ struct ForgeChargeDetailView: View {
                     }
                 }
 
-                ForgeDailyChart(title: String(localized: "Last 14 days"),
-                                points: repo.days.suffix(14).compactMap { d in d.recovery.map { (d.day, $0) } },
+                ForgeScoreTrend(title: String(localized: "Your days"),
+                                points: repo.days.compactMap { d in d.recovery.map { (d.day, $0) } },
                                 maxValue: 100, tint: ForgeColor.charge, bars: false,
                                 history: TabRoute.metric(HeroRingMetric.charge), loading: !repo.loaded)
 
-                ForgeExplainer(title: "How Charge is made",
+                ForgeExplainer(title: "How Charge is made", means: MetricMeaningText.text("recovery")?.means,
                                text: "Charge compares last night's heart rate variability, resting heart rate, breathing, skin temperature and sleep with your own usual values. Everything is calculated on this iPhone.") { ExplainerScoreInputs.charge }
             }
             .padding(.horizontal, ForgeSpacing.gutterDetail)

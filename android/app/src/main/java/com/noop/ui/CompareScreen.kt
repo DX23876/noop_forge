@@ -1,5 +1,8 @@
 package com.noop.ui
 
+import com.noop.ui.forge.forgeChartSteps
+import com.noop.ui.forge.forgeChartReading
+import androidx.compose.ui.draw.drawWithContent
 import com.noop.core.StudioText
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -12,8 +15,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,7 +55,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -892,38 +892,30 @@ private fun OverlayChart(series: List<CompareSeries>, modifier: Modifier, runsBy
             perSeries = perSeries,
         )
     }
-    var selectedDay by remember(prepared) { mutableStateOf<String?>(null) }
+    val reader = com.noop.ui.forge.rememberChartReader(prepared)
+    val context = LocalContext.current
+    val unitSystem = UnitPrefs.system(context)
+    val tempUnit = UnitPrefs.temperature(context)
+    fun said(s: OverlayPreparedSeries, day: String?): String =
+        (if (day == null) s.points.lastOrNull() else s.pointsByDay[day])?.value?.let { s.source.metric.format(it, unitSystem, tempUnit) }
+            ?: StudioText.t("No data")
 
-    fun selectDay(x: Float, width: Float) {
-        selectedDay = nearestCompareDayForX(
-            dayIndex = prepared.dayIndex,
-            minOrd = prepared.minOrd,
-            maxOrd = prepared.maxOrd,
-            width = width,
-            x = x,
-        )
-    }
-
-    val selectionModifier = Modifier
-        .pointerInput(prepared.dayIndex) {
-            detectTapGestures(onTap = { offset -> selectDay(offset.x, size.width.toFloat()) })
-        }
-        .pointerInput(prepared.dayIndex) {
-            detectHorizontalDragGestures(
-                onDragStart = { start -> selectDay(start.x, size.width.toFloat()) },
-                onHorizontalDrag = { change, _ ->
-                    selectDay(change.position.x, size.width.toFloat())
-                    change.consume()
-                },
-                onDragEnd = { selectedDay = null },
-                onDragCancel = { selectedDay = null },
-            )
-        }
-
+    CompareReadout(reader, prepared, ::said)
     // Build the per-series Paths in drawWithCache — rebuilt only when the prepared pairs or the canvas
     // size change (NOT on unrelated recompositions), instead of allocating a fresh Path every frame.
     Box(
-        modifier = modifier.then(selectionModifier),
+        modifier = Modifier
+            .forgeChartReading(reader, prepared.dayIndex.size) { at, size ->
+                nearestCompareDayForX(prepared.dayIndex, prepared.minOrd, prepared.maxOrd, size.width.toFloat(), at.x)
+                    ?.let { day -> prepared.dayIndex.indexOfFirst { it.first == day } }
+            }
+            .compareMark(reader, prepared, Palette.surfaceBase)
+            .forgeChartSteps(reader, prepared.dayIndex.size) { i ->
+                prepared.dayIndex.getOrNull(i)?.first?.let { day ->
+                    com.noop.ui.forge.ChartReading(prepared.perSeries.joinToString(", ") { "${it.source.metric.shownTitle} ${said(it, day)}" }, prettyCompareDay(day))
+                }
+            }
+            .then(modifier),
     ) {
         Box(
             modifier = Modifier
@@ -1019,61 +1011,49 @@ private fun OverlayChart(series: List<CompareSeries>, modifier: Modifier, runsBy
                 },
         )
 
-        val selectedOrdinal = selectedDay?.let { day ->
-            prepared.dayIndex.firstOrNull { it.first == day }?.second
-        }
-        if (selectedDay != null && selectedOrdinal != null && prepared.minOrd != null && prepared.maxOrd != null) {
-            val selected = selectedDay!!
-            Canvas(modifier = Modifier.matchParentSize()) {
-                val w = size.width
-                val h = size.height
-                if (w <= 0f || h <= 0f) return@Canvas
-                val minOrd = prepared.minOrd
-                val maxOrd = prepared.maxOrd
-                val span = (maxOrd - minOrd).coerceAtLeast(1L).toFloat()
-                val x = if (maxOrd > minOrd) {
-                    (selectedOrdinal - minOrd).toFloat() / span * w
-                } else {
-                    w / 2f
-                }
-                val topPad = 6f
-                val usableH = (h - topPad * 2f).coerceAtLeast(1f)
+    }
+}
 
-                drawLine(
-                    color = Palette.hairlineStrong,
-                    start = Offset(x, 0f),
-                    end = Offset(x, h),
-                    strokeWidth = 1.dp.toPx(),
-                )
-                prepared.perSeries.forEach { preparedSeries ->
-                    preparedSeries.pointsByDay[selected]?.let { point ->
-                        val y = topPad + (1f - point.normalized) * usableH
-                        drawCircle(
-                            color = Palette.surfaceBase,
-                            radius = 5.dp.toPx(),
-                            center = Offset(x, y),
-                        )
-                        drawCircle(
-                            color = preparedSeries.color,
-                            radius = 3.5.dp.toPx(),
-                            center = Offset(x, y),
-                        )
+/** The line at the day that is read and a dot on every series, drawn without recomposing the chart. */
+private fun Modifier.compareMark(reader: com.noop.ui.forge.ForgeChartReader, prepared: OverlayPrepared, ground: Color): Modifier =
+    drawWithContent {
+        drawContent()
+        val (day, ordinal) = reader.index?.let(prepared.dayIndex::getOrNull) ?: return@drawWithContent
+        val minOrd = prepared.minOrd ?: return@drawWithContent
+        val maxOrd = prepared.maxOrd ?: return@drawWithContent
+        val x = if (maxOrd > minOrd) (ordinal - minOrd).toFloat() / (maxOrd - minOrd) * size.width else size.width / 2f
+        val topPad = 6f
+        val usableH = (size.height - topPad * 2f).coerceAtLeast(1f)
+        drawLine(Palette.hairlineStrong, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
+        prepared.perSeries.forEach { series ->
+            series.pointsByDay[day]?.let { point ->
+                val at = Offset(x, topPad + (1f - point.normalized) * usableH)
+                drawCircle(ground, 5.dp.toPx(), at)
+                drawCircle(series.color, 3.5.dp.toPx(), at)
+            }
+        }
+    }
+
+/** Every series' real value on the day that is read, at one place above the chart; at rest the newest value of each. */
+@Composable
+private fun CompareReadout(reader: com.noop.ui.forge.ForgeChartReader, prepared: OverlayPrepared, said: (OverlayPreparedSeries, String?) -> String) {
+    val day = reader.index?.let(prepared.dayIndex::getOrNull)?.first
+    Column(Modifier.fillMaxWidth().clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(day?.let(::prettyCompareDay) ?: StudioText.t("Newest values"), style = NoopType.subhead, color = Palette.textSecondary)
+        prepared.perSeries.chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                row.forEach { s ->
+                    Column(Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Box(Modifier.size(7.dp).clip(CircleShape).background(s.color))
+                            Text(s.source.metric.shownTitle, style = NoopType.caption, color = Palette.textSecondary, maxLines = 1,
+                                 overflow = TextOverflow.Ellipsis)
+                        }
+                        Text(said(s, day), style = NoopType.number(20f), color = Palette.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
             }
-
-            val selectedFraction = if (prepared.maxOrd > prepared.minOrd) {
-                (selectedOrdinal - prepared.minOrd).toFloat() / (prepared.maxOrd - prepared.minOrd).toFloat()
-            } else {
-                0.5f
-            }
-            CompareChartTooltip(
-                day = selected,
-                series = prepared.perSeries,
-                modifier = Modifier
-                    .align(if (selectedFraction < 0.5f) Alignment.TopEnd else Alignment.TopStart)
-                    .padding(4.dp),
-            )
         }
     }
 }
@@ -1133,64 +1113,6 @@ internal fun nearestCompareDayForX(
     val before = dayIndex[low - 1]
     val after = dayIndex[low]
     return if (target - before.second <= after.second - target) before.first else after.first
-}
-
-@Composable
-private fun CompareChartTooltip(
-    day: String,
-    series: List<OverlayPreparedSeries>,
-    modifier: Modifier = Modifier,
-) {
-    val context = LocalContext.current
-    val unitSystem = UnitPrefs.system(context)
-    val tempUnit = UnitPrefs.temperature(context)
-    val shape = RoundedCornerShape(10.dp)
-    Column(
-        modifier = modifier
-            .width(220.dp)
-            .clip(shape)
-            .background(Palette.surfaceOverlay)
-            .border(1.dp, Palette.hairline, shape)
-            .padding(10.dp),
-        verticalArrangement = Arrangement.spacedBy(5.dp),
-    ) {
-        Text(
-            prettyCompareDay(day),
-            style = NoopType.footnote,
-            color = Palette.textTertiary,
-        )
-        series.forEach { preparedSeries ->
-            val source = preparedSeries.source
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(7.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(7.dp)
-                        .clip(CircleShape)
-                        .background(preparedSeries.color),
-                )
-                Text(
-                    source.metric.shownTitle,
-                    style = NoopType.caption,
-                    color = Palette.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    preparedSeries.pointsByDay[day]?.value?.let {
-                        source.metric.format(it, unitSystem, tempUnit)
-                    } ?: "\u2014",
-                    style = NoopType.captionNumber,
-                    color = Palette.textPrimary,
-                    maxLines = 1,
-                )
-            }
-        }
-    }
 }
 
 // Device locale so the weekday/month names translate (a non-English user shouldn't see an English

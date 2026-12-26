@@ -182,7 +182,8 @@ struct EnergyDetailView: View {
                        height: 180,
                        valueFormat: { "\(Int($0.rounded())) kcal" },
                        dateFormat: { $0.formatted(date: .abbreviated, time: .omitted) },
-                       accessibilityLabel: String(localized: "Daily energy burn"))
+                       accessibilityLabel: String(localized: "Daily energy burn"),
+                       gaps: ChartGaps.marks(points, kind: .dailyTotal))
         }
     }
 
@@ -300,7 +301,8 @@ struct EnergyDetailView: View {
     /// a second dashboard that scrolled days a different way would be a second thing to learn.
     private var daySwipeGesture: some Gesture {
         DragGesture(minimumDistance: 24).onEnded { value in
-            guard abs(value.translation.width) > abs(value.translation.height) * 1.5,
+            // A finger that reads a chart does not turn the day.
+            guard !ChartReader.isHeld, abs(value.translation.width) > abs(value.translation.height) * 1.5,
                   abs(value.translation.width) > 50,
                   let current = WeightSeries.date(forDay: selectedDay) else { return }
             let step: TimeInterval = value.translation.width < 0 ? -86_400 : 86_400
@@ -496,7 +498,8 @@ struct EnergyDetailView: View {
                            height: 180,
                            valueFormat: { "\(Int($0.rounded())) kcal" },
                            dateFormat: { $0.formatted(date: .abbreviated, time: .omitted) },
-                           accessibilityLabel: String(localized: "Daily energy burn"))
+                           accessibilityLabel: String(localized: "Daily energy burn"),
+                           gaps: ChartGaps.marks(history, kind: .dailyTotal))
             }
         }
     }

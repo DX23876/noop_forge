@@ -257,7 +257,7 @@ private fun SleepWeekBars(glance: CoreSleepGlance) {
                     val h = (minutes / 60f / top * size.height).coerceIn(2f, size.height)
                     drawRoundRect(colors.rest.copy(alpha = if (n.day == last) 1f else 0.45f),
                                   Offset(i * slot + (slot - width) / 2, size.height - h), Size(width, h),
-                                  CornerRadius(4.dp.toPx(), 4.dp.toPx()))
+                                  CornerRadius(ForgeChart.barRadius(4.dp).toPx()))
                 }
                 glance.usualMinutes?.let { usual ->
                     val y = size.height - usual / 60f / top * size.height

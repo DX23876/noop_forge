@@ -582,7 +582,8 @@ struct TrendsDashboardView: View {
 
     private var daySwipeGesture: some Gesture {
         DragGesture(minimumDistance: 24).onEnded { value in
-            guard abs(value.translation.width) > abs(value.translation.height) * 1.5,
+            // A finger that reads a chart does not turn the day.
+            guard !ChartReader.isHeld, abs(value.translation.width) > abs(value.translation.height) * 1.5,
                   abs(value.translation.width) > 50 else { return }
             let maxOffset = earliestDayOffset
             let next = min(max(0, selectedDayOffset + (value.translation.width < 0 ? 1 : -1)), maxOffset)

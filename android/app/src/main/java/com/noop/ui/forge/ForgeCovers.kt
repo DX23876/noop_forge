@@ -51,6 +51,8 @@ internal class ForgeCovers {
         restore(ForgeCovers().state())
         ForgeLogRequest.pending = false
         ForgeLogRequest.status = false
+        // It lies over its own page, which may stay.
+        LargeChartHolder.closeShown()
     }
 
     internal fun state(): List<Any> = listOf(more, settings, coach, battery, strap, tappedPage.orEmpty(), tappedStack, loggedStack,

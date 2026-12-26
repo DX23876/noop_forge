@@ -36,6 +36,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -67,7 +68,8 @@ private const val FIGURE_KEY = "training.bodyFigure"
  * white thumb.
  */
 @Composable
-fun ForgeSegmented(options: List<String>, selected: Int, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
+fun ForgeSegmented(options: List<String>, selected: Int, modifier: Modifier = Modifier, isEnabled: (Int) -> Boolean = { true },
+                   onSelect: (Int) -> Unit) {
     val colors = Forge.colors
     val tinted = forgeSelection
     Row(modifier.selectableGroup().height(32.dp).background(colors.inset, RoundedCornerShape(ForgeMetrics.segmentRadius)).padding(2.dp)) {
@@ -81,9 +83,9 @@ fun ForgeSegmented(options: List<String>, selected: Int, modifier: Modifier = Mo
                             .background(colors.segmentThumb, RoundedCornerShape(ForgeMetrics.segmentThumbRadius))
                     })
                     // Which one is chosen is said, not only shown.
-                    .selectable(chosen, role = Role.Tab) { onSelect(i) },
+                    .selectable(chosen, enabled = isEnabled(i), role = Role.Tab) { onSelect(i) },
                 contentAlignment = Alignment.Center) {
-                Text(label, style = Forge.type.subhead.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal),
+                Text(label, modifier = Modifier.alpha(if (isEnabled(i)) 1f else com.noop.ui.Palette.disabledOpacity), style = Forge.type.subhead.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal),
                      color = if (chosen && tinted != null) tinted.ink else colors.text, maxLines = 1)
             }
         }

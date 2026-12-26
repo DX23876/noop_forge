@@ -509,7 +509,8 @@ struct XiaomiBandView: View {
                     TrendChart(points: pts, gradient: gradient,
                                valueRange: valueRange(pts, fallback: fallback),
                                showsArea: true, height: NoopMetrics.chartHeight, valueFormat: fmt,
-                               accessibilityLabel: String(localized: "\(String(localized: title)) trend"))
+                               accessibilityLabel: String(localized: "\(String(localized: title)) trend"),
+                               gaps: ChartGaps.marks(pts, kind: .daily(key: key)))
                 } else if let only = vals.last {
                     singlePoint(only, fmt: fmt, accent: StrandPalette.sample(stops: gradient.stops, at: 0.85))
                 } else {

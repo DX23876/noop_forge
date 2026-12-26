@@ -37,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -197,11 +198,19 @@ private fun DayArrow(back: Boolean, label: String, day: String?, open: (String) 
     }
 }
 
-/** The seven columns of a week chart as the way to each day's page. A day still ahead opens nothing. */
+/**
+ * The seven columns of a week chart as the way to each day's page. A day still ahead opens nothing. Held, the week is
+ * read above the chart instead: [reading] says a column, [rest] is the one that stands there otherwise.
+ */
 @Composable
-internal fun ForgeScoreDayColumns(days: List<String>, onOpen: (String) -> Unit, chart: @Composable () -> Unit) {
+internal fun ForgeScoreDayColumns(days: List<String>, onOpen: (String) -> Unit, rest: Int, tint: Color, reading: (Int) -> ChartReading?,
+                                  chart: @Composable () -> Unit) {
     val today = logicalDayNow().toString()
-    Box {
+    val reader = rememberChartReader(days)
+    ForgeChartReadout(reader, rest.takeIf { it >= 0 }, reading = reading)
+    Box(Modifier
+        .forgeChartReading(reader, days.size) { at, size -> ForgeChartReadingMath.slot(at.x, size.width.toFloat(), 0f, days.size) }
+        .forgeChartMark(reader) { i -> ChartMark(size.width * (i + 0.5f) / days.size, null, tint) }) {
         chart()
         Row(Modifier.matchParentSize()) {
             days.forEach { day ->

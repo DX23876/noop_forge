@@ -18,7 +18,7 @@ import WhoopStore
 // #979 spin-offs: (1) annotation parity with the classic Today whole-day chart — the main night's sleep
 // band + a sport glyph at each workout, fed through the SAME OverviewHRChart layers Today uses (this
 // screen previously drew a bare line, despite being sold as "the whole-day trend with bands"); (2) an
-// iPhone touch-and-hold scrub (`touchScrub: true`) so the crosshair readout the Mac pointer hover gets
+// iPhone's hold-and-move reading (`ChartReader`) so the readout the Mac pointer hover gets
 // is reachable on touch too.
 
 struct FullDayChartView: View {
@@ -79,6 +79,25 @@ struct FullDayChartView: View {
     /// The visible window the chart's gestures mutate. nil → full day (the chart falls back to `dayBounds`).
     @State private var zoomDomain: ClosedRange<Date>? = nil
     @State private var loading = true
+    /// The silences of the drawn series, with their reasons.
+    @State private var gaps: [ChartGapMark] = []
+    @StateObject private var companions = ChartCompanions(page: "day")
+
+    /// The companion that would repeat the curve itself.
+    private static func kind(of metric: Repository.TimelineMetric) -> ChartCompanionKind? {
+        switch metric {
+        case .hr: return .pulse
+        case .hrv: return .hrv
+        case .respiration: return .breathing
+        case .motion, .ouraMovement: return .movement
+        case .spo2, .skinTemp, .bandSleepState: return nil
+        }
+    }
+
+    private func loadCompanions() async {
+        let shown = Self.kind(of: metric)
+        await companions.load(ChartCompanionKind.allCases.filter { $0 != shown }, repo: repo, from: dayBounds.lowerBound, to: min(dayBounds.upperBound, max(Date(), dayBounds.lowerBound)))
+    }
     /// The whole day's heart rate for the lane view, independent of the chart's zoom and chosen signal.
     @State private var dayHeart: [TrendPoint] = []
     /// Every sleep touching the shown day, the night and any nap, for the lane view.
@@ -127,6 +146,7 @@ struct FullDayChartView: View {
         }
         .task(id: taskKey) { await reload() }
         .task(id: annotationKey) { await reloadAnnotations() }
+        .task(id: "\(annotationKey)|\(metric.rawValue)") { await loadCompanions() }
         .task { await landOnLatestDayIfNeeded() }
         .task(id: "\(metric.rawValue)|\(repo.deviceId)") { await resolveMetricUnsupported() }   // #623
         // Again once the store has loaded: opened by a cold launch, the page is here before the device registry is.
@@ -301,10 +321,28 @@ struct FullDayChartView: View {
             } else if series.points.isEmpty {
                 emptyState
             } else {
-                chart
+                chart(height: 280, looked: dayBounds, zoom: $zoomDomain)
+                    #if os(macOS)
+                    // macOS has no pinch here, so wheel/trackpad scroll zooms about the cursor-agnostic centre.
+                    // (DeepTimeline owns the scroll handler; the chart's own gesture covers drag-pan.)
+                    .modifier(ScrollToZoomModifier(
+                        current: { visibleWindow },
+                        bounds: panBounds,   // #986: match the widened pan clamp
+                        apply: { zoomDomain = $0 }
+                    ))
+                    #endif
             }
         } footer: {
-            if !series.points.isEmpty { statsFooter }
+            if !series.points.isEmpty {
+                HStack(spacing: 8) {
+                    ChartCompanionButtons(companions: companions)
+                    Spacer(minLength: 0)
+                    LargeChartButton(title: metric.title, full: visibleWindow, closest: 1_800) { height, looked in
+                        chart(height: height, looked: looked ?? visibleWindow, zoom: .constant(nil))
+                    }
+                }
+                statsFooter
+            }
         }
     }
 
@@ -337,7 +375,8 @@ struct FullDayChartView: View {
         var value = Value()
     }
 
-    private var chart: some View {
+    /// `looked` is the stretch on the axis; the large view moves it itself and hands in no zoom of its own.
+    private func chart(height: CGFloat, looked: ClosedRange<Date>, zoom: Binding<ClosedRange<Date>?>) -> some View {
         OverviewHRChart(
             points: displayPoints,
             // #979 spin-off — the same sleep-band + workout-glyph layers the classic Today feeds. Passed
@@ -350,25 +389,15 @@ struct FullDayChartView: View {
             // Heart rate on the one pulse scale (blue at rest to red in zone 5), like every pulse curve.
             pulseLevel: metric == .hr ? PulseColorScale.level(profile: profile, days: repo.days) : nil,
             valueRange: valueRange(display),
-            xRange: dayBounds,
-            height: 280,
-            // #979 spin-off — iPhone touch scrub: hold to pin the crosshair, drag to read values under
-            // the finger (the Mac pointer hover's readout, made reachable on touch). Opt-in here only.
-            touchScrub: true,
-            zoomDomain: $zoomDomain,
+            xRange: looked,
+            height: height,
+            zoomDomain: zoom,
             zoomBounds: panBounds,   // #986: pan/scroll clamp is the rolling 3-day window, not one day
-            valueFormat: { format($0) },
-            dateFormat: { Self.timeFmt.string(from: $0) }
+            valueFormat: { "\(format($0))\(unitSuffix)" },
+            dateFormat: { Self.timeFmt.string(from: $0) },
+            gaps: gaps,
+            companion: companions.chosen == Self.kind(of: metric) ? nil : companions.shown
         )
-        #if os(macOS)
-        // macOS has no pinch here, so wheel/trackpad scroll zooms about the cursor-agnostic centre.
-        // (DeepTimeline owns the scroll handler; the chart's own gesture covers drag-pan.)
-        .modifier(ScrollToZoomModifier(
-            current: { visibleWindow },
-            bounds: panBounds,   // #986: match the widened pan clamp
-            apply: { zoomDomain = $0 }
-        ))
-        #endif
     }
 
     // MARK: States
@@ -481,6 +510,11 @@ struct FullDayChartView: View {
         )
         // Guard against a stale task landing after the user moved on.
         guard !Task.isCancelled else { return }
+        let end = min(window.upperBound, max(Date(), window.lowerBound))
+        let facts = await repo.chartGapFacts(from: window.lowerBound, to: end)
+        guard !Task.isCancelled else { return }
+        gaps = ChartGaps.marks(result.points, kind: metric.gapKind, window: window.lowerBound...max(end, window.lowerBound),
+                               spacing: max(result.bucketSeconds, 60), facts: facts)
         series = result
         readFor = wanted
         loading = false
