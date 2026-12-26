@@ -376,24 +376,21 @@ private fun CrashRecoveryScreen(crash: String, onContinue: () -> Unit) {
     }
 }
 
+/**
+ * Opens the app from a notification, an alarm or a tile. It names the activity itself, never the launcher entry: the
+ * entry changes with the app icon (`LauncherIcon`), and a notification that is already showing, such as the one of the
+ * strap connection, would lead to an entry that is switched off and open nothing.
+ */
 internal fun appLaunchIntent(context: Context): Intent =
-    context.packageManager.getLaunchIntentForPackage(context.packageName)
-        ?.apply {
-            addFlags(
-                Intent.FLAG_ACTIVITY_NEW_TASK or
-                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                    Intent.FLAG_ACTIVITY_CLEAR_TOP,
-            )
-        }
-        ?: Intent(context, MainActivity::class.java).apply {
-            action = Intent.ACTION_MAIN
-            addCategory(Intent.CATEGORY_LAUNCHER)
-            addFlags(
-                Intent.FLAG_ACTIVITY_NEW_TASK or
-                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                    Intent.FLAG_ACTIVITY_CLEAR_TOP,
-            )
-        }
+    Intent(context, MainActivity::class.java).apply {
+        action = Intent.ACTION_MAIN
+        addCategory(Intent.CATEGORY_LAUNCHER)
+        addFlags(
+            Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                Intent.FLAG_ACTIVITY_CLEAR_TOP,
+        )
+    }
 
 // MARK: - First-run / changelog gating (mirrors macOS ContentView.swift)
 //
