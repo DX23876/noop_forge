@@ -87,11 +87,34 @@ top) or `scene:<id>` for a scene the app ships (`BACKGROUND_SCENES`; so far `sce
 proves the slot). A file can never bring code, a picture or an address. A bundled theme with an unknown name is
 refused; an import draws `none` and is told so (`unknownBackground`), and keeps the name for an app that knows it.
 
-A scene (`ThemeSceneDefinition`) brings three things: a view that may move, a softened still for cards to stand on,
-and its light as a colour and a side. `ThemeBackdrop` draws it on both phones: moving while the app is in front, holding
-its picture in the background and while the page scrolls, and the still under Reduce Motion, in Low Power Mode or
-battery saver and on a phone that cannot draw the view (Android below 13). A new scene is a definition in
-`ThemeSceneRegistry` on both phones and its id in `BACKGROUND_SCENES`; a test holds the lists together.
+A scene is a renderer plus the data of a place. The renderer is code both phones have under one name
+(`ThemeSceneRenderer`: a view that may move and a softened still for cards to stand on); the place is one file,
+`Sources/StrandDesign/Resources/Scenes/<id>.json`, which the iPhone reads from its bundle and Android as the byte copy the
+generator writes to `assets/scenes/`. Several scenes can share a renderer with different data:
+
+```json
+{"schema": 1, "id": "test", "renderer": "glow",
+ "light": {"color": {"light": "#FFD9A0", "dark": "#F2B872"}, "side": "left"},
+ "place": {"colors": {"sky": {"light": "...", "dark": "..."}, "ground": {"light": "...", "dark": "..."}}, "numbers": {"lightX": 0, "reach": 0.8}}}
+```
+
+`light` is the scene's light for the cards that stand in it. `SCENE_RENDERERS` in the generator lists every colour and
+number a renderer reads, numbers with their range; a file must carry exactly those. A test on each phone holds its
+renderers to that list. A new place is one file. A new renderer is an entry in `SCENE_RENDERERS` and a
+`ThemeSceneRenderer` on both phones.
+
+`ThemeBackdrop` draws the slot on both phones: moving while the app is in front, holding its picture in the background
+and while the page scrolls, and the still under Reduce Motion or the app's quiet motion, in Low Power Mode or battery saver and on a phone that
+cannot draw the view (Android below 13).
+
+## Both phones draw the same values
+
+`gen_themes.py` writes the list of every resolved value of every bundled theme (`ThemeFixtures/resolved/<id>.json`), and
+of `complete`, a theme that writes every key there is and never ships. `ThemeParityTests` on the iPhone and
+`ThemeParityTest` on Android build the same list from their own types by reflection. A property known to one phone only,
+or a default that differs, fails with its path. A new key therefore needs: the generator (table, default, a value in
+`complete_theme`), the Swift type and the Kotlin type with its line in `ThemeFileCodec`. One difference is meant: Android
+draws its own Charge, Effort and Rest colours under a theme that keeps the iPhone's defaults.
 
 ## Scene and chrome
 
