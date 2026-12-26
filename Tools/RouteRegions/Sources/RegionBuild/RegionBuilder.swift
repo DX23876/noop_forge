@@ -1,4 +1,5 @@
 import Foundation
+import StrandTraining
 
 /// A piece of way between two junctions, as map data gives it.
 public struct RawWay: Sendable {
@@ -34,10 +35,10 @@ public enum RegionBuilder {
             return v
         }
         while at < bytes.count {
-            guard at + 22 <= bytes.count else { throw Region.Problem.damaged }
+            guard at + 22 <= bytes.count else { throw WayRegionFile.Problem.damaged }
             let a = read(UInt64.self), b = read(UInt64.self), kind = read(UInt8.self), surface = read(UInt8.self), access = read(UInt8.self), off = read(UInt8.self)
             let n = Int(read(UInt16.self))
-            guard at + n * 8 <= bytes.count, n >= 2, let k = WayKind(rawValue: kind), let s = WaySurface(rawValue: surface) else { throw Region.Problem.damaged }
+            guard at + n * 8 <= bytes.count, n >= 2, let k = WayKind(rawValue: kind), let s = WaySurface(rawValue: surface) else { throw WayRegionFile.Problem.damaged }
             out.append(RawWay(a: a, b: b, kind: k, surface: s, access: .init(rawValue: access), offGround: off != 0,
                               line: (0..<n).map { _ in WayPoint(lat: read(Int32.self), lon: read(Int32.self)) }))
         }
@@ -45,7 +46,7 @@ public enum RegionBuilder {
     }
 
     /// `height` is the ground at a point. `withoutDeadEnds` leaves out every way that ends nowhere.
-    public static func build(_ raw: [RawWay], withoutDeadEnds: Bool = false, height: (WayPoint) -> Double) -> (region: Region, report: Report) {
+    public static func build(_ raw: [RawWay], withoutDeadEnds: Bool = false, height: (WayPoint) -> Double) -> (region: WayRegion, report: Report) {
         var report = Report()
         report.rawPieces = raw.count
         var ways = raw.filter { $0.a != $0.b || $0.line.count > 3 }.map(Optional.some)
@@ -69,7 +70,7 @@ public enum RegionBuilder {
         root = Array(0..<ids.count)
         for (a, b) in ends { root[find(a)] = find(b) }
         var size: [Int: Double] = [:]
-        for (w, e) in zip(ways, ends) { size[find(e.0), default: 0] += length(w!.line) }
+        for (w, e) in zip(ways, ends) { size[find(e.0), default: 0] += WayPoint.length(w!.line) }
         for i in ways.indices where size[find(ends[i].0)]! < smallestNetwork { ways[i] = nil; report.islands += 1 }
     }
 
@@ -108,51 +109,29 @@ public enum RegionBuilder {
         }
     }
 
-    private static func pack(_ ways: [RawWay], _ height: (WayPoint) -> Double) -> Region {
-        var place: [UInt64: WayPoint] = [:]
-        for w in ways { place[w.a] = w.line[0]; place[w.b] = w.line[w.line.count - 1] }
-        let order = place.map { (key: $0.key, at: $0.value, z: zCurve($0.value)) }.sorted { ($0.z, $0.key) < ($1.z, $1.key) }
-        var number: [UInt64: Int32] = [:]
-        let r = Region()
-        for (i, n) in order.enumerated() {
-            number[n.key] = Int32(i)
-            r.points.append(n.at); r.heights.append(Int16(clamping: Int(height(n.at).rounded())))
+    private static func pack(_ ways: [RawWay], _ height: (WayPoint) -> Double) -> WayRegion {
+        var number: [UInt64: Int] = [:], points: [WayPoint] = []
+        for w in ways {
+            for (id, p) in [(w.a, w.line[0]), (w.b, w.line[w.line.count - 1])] where number[id] == nil { number[id] = points.count; points.append(p) }
         }
-        struct Edge { var a: Int32, b: Int32, way: RawWay }
-        let edges = ways.map { w -> Edge in
+        let heights = points.map { Int(height($0).rounded()) }
+        return WayRegion(points: points, heights: heights, edges: ways.map { w in
             let a = number[w.a]!, b = number[w.b]!
-            return a <= b ? Edge(a: a, b: b, way: w) : Edge(a: b, b: a, way: w.reversed)
-        }.sorted { ($0.a, $0.b, $0.way.line.count) < ($1.a, $1.b, $1.way.line.count) }
-        for e in edges {
-            r.from.append(e.a); r.to.append(e.b)
-            r.meters.append(Float((length(e.way.line) * 10).rounded() / 10))
-            r.kinds.append(e.way.kind.rawValue); r.surfaces.append(e.way.surface.rawValue); r.access.append(e.way.access.rawValue)
-            if !e.way.offGround {
-                r.turns += turning([Double(r.heights[Int(e.a)])] + sampled(e.way.line, every: 20).map(height) + [Double(r.heights[Int(e.b)])]).map { Int16(clamping: Int($0.rounded())) }
-            }
-            r.turnStart.append(Int32(r.turns.count))
-            let inner = simplified(e.way.line).dropFirst().dropLast()
-            if !inner.isEmpty {
-                var w = Writer(), last = e.way.line[0]
-                w.count(inner.count)
-                for p in inner { w.signed(Int(p.lat - last.lat)); w.signed(Int(p.lon - last.lon)); last = p }
-                r.shapes += w.bytes
-            }
-            r.shapeStart.append(Int32(r.shapes.count))
-        }
-        r.link()
-        return r
+            let turns = w.offGround ? [] : turning([Double(heights[a])] + WayPoint.along(w.line, every: 20).map(height) + [Double(heights[b])]).map { Int($0.rounded()) }
+            return .init(a: a, b: b, kind: w.kind, surface: w.surface, access: w.access, meters: WayPoint.length(w.line), turns: turns, line: Array(simplified(w.line).dropFirst().dropLast()))
+        })
     }
 
-    /// Where the ground turns by at least `Climb.step`, without the two ends.
+    /// Where the ground turns by at least `CourseRoute.ascentHysteresisM`, the step in which climb is counted, without the two ends.
     static func turning(_ heights: [Double]) -> [Double] {
+        let step = CourseRoute.ascentHysteresisM
         var out: [Double] = [], low = heights[0], high = heights[0], way = 0
         for h in heights.dropFirst() {
             low = min(low, h); high = max(high, h)
-            if way >= 0, h <= high - Climb.step {
+            if way >= 0, h <= high - step {
                 if high > heights[0] { out.append(high) }
                 way = -1; low = h; high = h
-            } else if way <= 0, h >= low + Climb.step {
+            } else if way <= 0, h >= low + step {
                 if low < heights[0] || way < 0 { out.append(low) }
                 way = 1; low = h; high = h
             }
@@ -161,24 +140,6 @@ public enum RegionBuilder {
         // The last stretch may end past a turn that was too small to count.
         if way > 0, high >= end + 1 { out.append(high) }
         if way < 0, low <= end - 1 { out.append(low) }
-        return out
-    }
-
-    static func length(_ line: [WayPoint]) -> Double { zip(line, line.dropFirst()).reduce(0) { $0 + $1.0.meters(to: $1.1) } }
-
-    /// Points along a line at even steps, both ends left out.
-    static func sampled(_ line: [WayPoint], every step: Double) -> [WayPoint] {
-        var out: [WayPoint] = [], left = step
-        for (a, b) in zip(line, line.dropFirst()) {
-            let d = a.meters(to: b)
-            var at = left
-            while at < d {
-                let f = at / d
-                out.append(WayPoint(lat: a.lat + Int32(Double(b.lat - a.lat) * f), lon: a.lon + Int32(Double(b.lon - a.lon) * f)))
-                at += step
-            }
-            left = at - d
-        }
         return out
     }
 
@@ -202,29 +163,6 @@ public enum RegionBuilder {
             if worst > shapeTolerance { keep[at] = true; open.append((i, at)); open.append((at, j)) }
         }
         return zip(line, keep).compactMap { $1 ? $0 : nil }
-    }
-
-    private static func zCurve(_ p: WayPoint) -> UInt64 {
-        func spread(_ v: UInt32) -> UInt64 {
-            var x = UInt64(v)
-            x = (x | x << 16) & 0x0000_FFFF_0000_FFFF
-            x = (x | x << 8) & 0x00FF_00FF_00FF_00FF
-            x = (x | x << 4) & 0x0F0F_0F0F_0F0F_0F0F
-            x = (x | x << 2) & 0x3333_3333_3333_3333
-            return (x | x << 1) & 0x5555_5555_5555_5555
-        }
-        return spread(UInt32(bitPattern: p.lat &+ 9_000_000)) << 1 | spread(UInt32(bitPattern: p.lon &+ 18_000_000))
-    }
-}
-
-/// How metres of climb are counted, everywhere in the trial: only once the height has changed by `step`, as a barometer counts.
-public enum Climb {
-    public static let step = 3.0
-    public static func total(_ heights: [Double]) -> Double {
-        guard var anchor = heights.first else { return 0 }
-        var up = 0.0
-        for h in heights where abs(h - anchor) >= step { up += max(0, h - anchor); anchor = h }
-        return up
     }
 }
 
