@@ -8,7 +8,7 @@ import WhoopStore
 
 /// The redesign's Training tab (2026-11): this week at a glance, starting a session, routines, recent
 /// activities and the analysis screens. The full planner (schedule, library, imports, past sessions) is
-/// still the shipped Training hub, one tap away under "Plan and library", so no feature is lost.
+/// still the shipped Training hub, one tap away under "Plans and routines", so no feature is lost.
 struct ForgeTrainingView: View {
     let onProfile: () -> Void
     let onStartWorkout: () -> Void
@@ -120,6 +120,7 @@ struct ForgeTrainingView: View {
                         case .workouts:
                             // Start (with the plans and their library), the body's state, the week.
                             startHero
+                            exercisesRow
                             if let morning { morningRow(morning) }
                             // The wearer's order and choice of sections (#96), arranged by holding one (package 9); the
                             // start button stays on top.
@@ -346,28 +347,43 @@ struct ForgeTrainingView: View {
         }
     }
 
-    /// One row the morning after a workout; the workout's own page has the whole card.
-    private func morningRow(_ morning: SessionEchoMorning) -> some View {
-        NavigationLink(value: ForgeRoute.workout(startTs: morning.startTs, sport: morning.sport)) {
-            HStack(spacing: 12) {
-                Image(systemName: "moon.stars").font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(ForgeColor.trainingData).frame(width: 28, height: 28).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(verbatim: morning.title).font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
-                    Text(verbatim: morning.line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                }
-                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
-                    .foregroundStyle(ForgeColor.secondary).accessibilityHidden(true)
-            }
-            .padding(.horizontal, 14).padding(.vertical, 12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .forgeCard(radius: ForgeRadius.card, padding: 0)
-            .contentShape(Rectangle())
+    /// The way to every exercise, right under the start button: it used to sit behind the plans' plus menu, where
+    /// nobody found it (owner 2026-12-26). It is no section to arrange, so it cannot be hidden by accident.
+    private var exercisesRow: some View {
+        NavigationLink(value: ForgeRoute.exercises) {
+            rowCard(symbol: AppPages.ID.exercises.symbol, title: AppPages.title(.exercises),
+                    line: String(localized: "Find exercises, instructions and your records"))
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+    }
+
+    /// One row the morning after a workout; the workout's own page has the whole card.
+    private func morningRow(_ morning: SessionEchoMorning) -> some View {
+        NavigationLink(value: ForgeRoute.workout(startTs: morning.startTs, sport: morning.sport)) {
+            rowCard(symbol: "moon.stars", title: morning.title, line: morning.line)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func rowCard(symbol: String, title: String, line: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol).font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(ForgeColor.trainingData).frame(width: 28, height: 28).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: title).font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Text(verbatim: line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+            }
+            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
+                .foregroundStyle(ForgeColor.secondary).accessibilityHidden(true)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .forgeCard(radius: ForgeRadius.card, padding: 0)
+        .contentShape(Rectangle())
     }
 
     /// The prototype's quick-start chip: a light glass capsule with a dark icon and title.
@@ -460,7 +476,7 @@ struct ForgeTrainingView: View {
         if hub.loaded, !hub.plan.routines.isEmpty {
             ForgeGroup {
                 NavigationLink(value: MoreDestination.training) {
-                    ForgeRow(systemImage: "list.bullet", tint: ForgeColor.trainingData, title: String(localized: "Plan and library"),
+                    ForgeRow(systemImage: "list.bullet", tint: ForgeColor.trainingData, title: String(localized: "Plans and routines"),
                              plainMark: true)
                 }
             }

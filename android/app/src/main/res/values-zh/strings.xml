@@ -5375,7 +5375,7 @@
     <string name="forge_tr_goals_sub">本周、本月、长期</string>
     <string name="forge_tr_week_plan">本周计划</string>
     <string name="forge_tr_week_plan_sub">已完成与已计划，逐日查看</string>
-    <string name="forge_tr_plan_library">计划与动作库</string>
+    <string name="forge_tr_plan_library">计划与例程</string>
     <string name="forge_tr_plan_library_sub">日程、训练计划、导入、过往训练</string>
     <string name="forge_tr_all_link">全部</string>
     <string name="forge_hf_focus">重点领域</string>
@@ -6059,8 +6059,8 @@
     <string name="forge_so_strength">力量</string>
     <string name="forge_so_recent">最近</string>
     <string name="forge_so_sets">套</string>
-    <string name="forge_so_plan_library">计划与动作库</string>
-    <string name="forge_so_routines">训练计划与动作</string>
+    <string name="forge_so_plan_library">训练计划</string>
+    <string name="forge_so_routines">计划与例程</string>
     <string name="forge_so_routine_count">%1$d 个例程</string>
     <string name="forge_so_muscles">肌群</string>
     <string name="forge_so_muscles_detail">身体图上的均衡、疲劳和力量</string>

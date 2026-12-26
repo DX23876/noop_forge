@@ -57,6 +57,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Air
+import androidx.compose.material.icons.rounded.SportsGymnastics
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
@@ -241,6 +242,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         page = when (asked) {
             "weekPlan" -> TrainingPage.WeekPlan
             "routines" -> TrainingPage.PlanLibrary
+            "exercises" -> TrainingPage.Library
             "muscles" -> TrainingPage.Muscles
             else -> TrainingPage.Fitness
         }
@@ -341,6 +343,11 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         if (showW && ForgeDesign.preview && !s.hasDraft && runningSport == null) {
             TrainingStartHero(onStart = { showAll = true }, onAdd = { addingWorkout = true },
                               onImported = { viewModel.loadWorkouts() })
+        }
+        // The way to every exercise, right under the start button, as iOS's `exercisesRow` (owner 2026-12-26).
+        if (showW && ForgeDesign.preview) ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+            TrainingGroupRow(Icons.Rounded.SportsGymnastics, Forge.colors.effort, stringResource(R.string.forge_library_title),
+                             stringResource(R.string.forge_library_subtitle), false) { page = TrainingPage.Library }
         }
         // The morning after a workout: how the night went, one row that opens it (iOS `morningRow`).
         val morning by androidx.compose.runtime.produceState<com.noop.core.CoreSessionEcho.Morning?>(null, coreRevision, workouts) {
@@ -592,6 +599,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             when (dest) {
                 MoreDest.WeekPlan -> page = TrainingPage.WeekPlan
                 MoreDest.Routines -> page = TrainingPage.PlanLibrary
+                MoreDest.Exercises -> page = TrainingPage.Library
                 MoreDest.Workouts -> page = TrainingPage.Workouts
                 MoreDest.Strength -> page = TrainingPage.Strength
                 MoreDest.Muscles -> page = TrainingPage.Muscles

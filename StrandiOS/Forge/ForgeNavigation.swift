@@ -147,6 +147,7 @@ extension AppPages.ID {
         case .arrangeToday, .allMetrics: return "square.grid.2x2"
         case .trainingStudio: return "wand.and.stars"
         case .race: return "flag.checkered"
+        case .exercises: return "figure.strengthtraining.functional"
         case .weekPlan, .weeklyReport: return "calendar"
         case .routines, .whatNoopReads: return "list.bullet.rectangle"
         case .goals: return "flag"
@@ -203,6 +204,7 @@ extension AppPages.ID {
         case .messages: return .forge(.inbox)
         case .trainingStudio: return .forge(.trainingStudio)
         case .race: return .forge(.race)
+        case .exercises: return .forge(.exercises)
         case .weekPlan: return .forge(.weekPlan)
         case .routines: return .more(.training)
         case .goals: return .tab(.goals)

@@ -61,6 +61,14 @@ public enum Acknowledgements {
               link: "https://github.com/hasaneyldrm/exercises-dataset"),
     ]
 
+    /// The turnable 3D figure of the exercises, credited here once instead of under every figure. The licences ask for the
+    /// names, the links and that it was changed. Only the iPhone app contains it so far.
+    public static let figureEntry = Entry(
+        title: "3D exercise figure",
+        // i18n: ignore licence credit, names and licence titles as the licences ask for them
+        detail: "Écorché by Charleeh, CC BY-SA 4.0, modified: posed, animated and coloured for NOOP; the modified figure is under the same licence. It builds on BodyParts3D, © The Database Center for Life Science, CC BY 4.0, on Z-Anatomy, CC BY-SA 4.0, and on MakeHuman.",
+        link: "https://github.com/Charleeh/ecorche")
+
     /// The note on exercise media, which comes after the licences.
     public static let mediaEntry = Entry(
         title: "Exercise media (images and animations)",

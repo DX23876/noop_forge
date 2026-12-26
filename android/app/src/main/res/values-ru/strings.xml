@@ -5459,7 +5459,7 @@
     <string name="forge_tr_goals_sub">Эта неделя, этот месяц, надолго</string>
     <string name="forge_tr_week_plan">План на эту неделю</string>
     <string name="forge_tr_week_plan_sub">Сделано и запланировано, по дням</string>
-    <string name="forge_tr_plan_library">План и библиотека</string>
+    <string name="forge_tr_plan_library">Планы и программы</string>
     <string name="forge_tr_plan_library_sub">Расписание, программы, импорт, прошлые занятия</string>
     <string name="forge_tr_all_link">Все</string>
     <string name="forge_hf_focus">Ключевые области</string>
@@ -6146,8 +6146,8 @@
     <string name="forge_so_strength">Сила</string>
     <string name="forge_so_recent">Недавние</string>
     <string name="forge_so_sets">наборы</string>
-    <string name="forge_so_plan_library">План и библиотека</string>
-    <string name="forge_so_routines">Программы и упражнения</string>
+    <string name="forge_so_plan_library">Программы</string>
+    <string name="forge_so_routines">Планы и программы</string>
     <string name="forge_so_routine_count">Рутин: %1$d</string>
     <string name="forge_so_muscles">Мышцы</string>
     <string name="forge_so_muscles_detail">Баланс, усталость и сила на карте тела</string>

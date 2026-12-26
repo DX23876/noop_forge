@@ -19,6 +19,10 @@ struct AcknowledgementsView: View {
                 ForEach(Acknowledgements.contentEntries, id: \.title) { item in
                     entry(title: item.title, detail: item.detail, link: item.link)
                 }
+                #if os(iOS)
+                entry(title: Acknowledgements.figureEntry.title, detail: Acknowledgements.figureEntry.detail,
+                      link: Acknowledgements.figureEntry.link)
+                #endif
                 entry(title: ExerciseDBProviderClient.defaultAttribution,
                       detail: String(localized: "Optional exercise metadata. Provider terms apply; media downloads are separate."),
                       link: ExerciseDBProviderClient.defaultDocumentation)

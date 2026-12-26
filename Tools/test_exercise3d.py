@@ -69,11 +69,13 @@ class Exercise3DTests(unittest.TestCase):
                 self.assertTrue((FOLDER / source).is_file(), f"{name}: {source}")
 
     def test_licence_is_named(self):
-        for path in ("ATTRIBUTION.md", "Strand/Screens/Exercise3DView.swift"):
-            text = (ROOT / path).read_text()
-            self.assertIn("github.com/Charleeh/ecorche", text)
-            self.assertIn("CC BY-SA 4.0", text)
-
+        """Once in the acknowledgements, not under every figure, but there it has to stay."""
+        entry = (ROOT / "Packages/StrandCore/Sources/StrandCore/Acknowledgements.swift").read_text(encoding="utf-8")
+        entry = entry[entry.index("figureEntry = Entry("):entry.index("mediaEntry = Entry(")]
+        for part in ("github.com/Charleeh/ecorche", "CC BY-SA 4.0, modified", "BodyParts3D", "CC BY 4.0", "Z-Anatomy", "MakeHuman"):
+            self.assertIn(part, entry)
+        self.assertIn("Acknowledgements.figureEntry.link", (ROOT / "Strand/Screens/AcknowledgementsView.swift").read_text(encoding="utf-8"))
+        self.assertIn("github.com/Charleeh/ecorche", (ROOT / "ATTRIBUTION.md").read_text(encoding="utf-8"))
 
 if __name__ == "__main__":
     unittest.main()

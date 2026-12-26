@@ -66,7 +66,7 @@ struct ForgePageSection {
         case (.sleep, "history"): return .init(title: String(localized: "History"), symbol: "calendar")
         case (.training, "advice"): return .init(title: String(localized: "Today's advice"), symbol: "lightbulb")
         case (.training, "plans"): return .init(title: String(localized: "Your plans"), symbol: "calendar")
-        case (.training, "library"): return .init(title: String(localized: "Plan and library"), symbol: "list.bullet")
+        case (.training, "library"): return .init(title: String(localized: "Plans and routines"), symbol: "list.bullet")
         case (.training, "muscles"): return .init(title: String(localized: "Muscles"),
                                                   symbol: "figure.strengthtraining.traditional")
         case (.training, "body"): return .init(title: String(localized: "Your body"), symbol: "cross.case")

@@ -10,6 +10,9 @@ struct ExerciseFilterChip: View {
     let selected: Bool
     let action: () -> Void
 
+    /// The Training tab's own colour in the new design, as every other choice on it.
+    static var chosen: Color { NoopVisualStyle.skin == .forge ? StrandPalette.forgeTrainingAccent : StrandPalette.accent }
+
     var body: some View {
         Button(action: action) {
             HStack(spacing: 4) {
@@ -21,7 +24,7 @@ struct ExerciseFilterChip: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
         .foregroundStyle(selected ? StrandPalette.surfaceBase : StrandPalette.textSecondary)
-        .background(selected ? StrandPalette.accent : StrandPalette.surfaceRaised, in: Capsule())
+        .background(selected ? Self.chosen : StrandPalette.surfaceRaised, in: Capsule())
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }

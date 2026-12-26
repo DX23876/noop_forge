@@ -7896,5 +7896,7 @@
   "Connect Hevy first: paste your API key in Data Sources.": "首先连接Hevy：将API密钥复制到数据源中。",
   "This deletes the sessions, sets and exercises NOOP synced from Hevy. Your Hevy account is untouched.": "此操作将删除训练、设置和来自Hevy的同步训练。您的Hevy账户不受影响。",
   "Your first training day. A great start!": "你的第一个训练日。很棒的开始！",
-  "Train as usual today": "今天照常训练"
+  "Train as usual today": "今天照常训练",
+  "Find exercises, instructions and your records": "查找动作、说明和个人纪录",
+  "Plans and routines": "计划与例程"
 }

@@ -7795,5 +7795,7 @@
   "Connect Hevy first: paste your API key in Data Sources.": "Conectar Hevy primero: introducir tu clave de API en Fuentes de datos.",
   "This deletes the sessions, sets and exercises NOOP synced from Hevy. Your Hevy account is untouched.": "Esto elimina las sesiones, series y ejercicios que NOOP sincronizó desde Hevy. Tu cuenta de Hevy queda intacta.",
   "Your first training day. A great start!": "Tu primer día de entrenamiento. ¡Un gran comienzo!",
-  "Train as usual today": "Entrena hoy como de costumbre"
+  "Train as usual today": "Entrena hoy como de costumbre",
+  "Find exercises, instructions and your records": "Busca ejercicios, instrucciones y tus récords",
+  "Plans and routines": "Planes y rutinas"
 }

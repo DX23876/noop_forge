@@ -1,6 +1,7 @@
 package com.noop.ui.forge
 
 import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.SportsGymnastics
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.rounded.Bedtime
@@ -193,6 +194,7 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     TrainingStudio(MoreCategory.HealthBody, R.string.forge_page_studio, Icons.Rounded.AutoFixHigh, page = "trainingStudio", searchOnly = true),
     Race(MoreCategory.HealthBody, R.string.forge_page_race, Icons.Rounded.SportsScore, page = "race", searchOnly = true),
     WeekPlan(MoreCategory.HealthBody, R.string.forge_w_week_plan, Icons.Rounded.CalendarMonth, page = "weekPlan", searchOnly = true),
+    Exercises(MoreCategory.HealthBody, R.string.forge_library_title, Icons.Rounded.SportsGymnastics, page = "exercises", searchOnly = true),
     Routines(MoreCategory.HealthBody, R.string.forge_so_routines, Icons.Rounded.FitnessCenter, page = "routines", searchOnly = true),
     Muscles(MoreCategory.HealthBody, R.string.forge_so_muscles, Icons.Rounded.Accessibility, page = "muscles", searchOnly = true),
     Fitness(MoreCategory.HealthBody, R.string.f_fitness_progress, Icons.Rounded.ShowChart, page = "fitness", searchOnly = true),
@@ -209,7 +211,7 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
 /** The page of the Training tab a destination stands for: the tab holds these pages, so the search moves there. */
 internal val MoreDest.trainingPage: String?
     get() = when (this) {
-        MoreDest.WeekPlan -> "weekPlan"; MoreDest.Routines -> "routines"
+        MoreDest.WeekPlan -> "weekPlan"; MoreDest.Routines -> "routines"; MoreDest.Exercises -> "exercises"
         MoreDest.Muscles -> "muscles"; MoreDest.Fitness -> "fitness"
         else -> null
     }
@@ -514,7 +516,7 @@ internal val MoreDest.menuHue: MenuHue
         MoreDest.Fused -> MenuTopic.water.hue
         // Health and body
         MoreDest.Training, MoreDest.Workouts, MoreDest.Strength, MoreDest.TrainingLoad, MoreDest.WeekPlan,
-        MoreDest.Routines, MoreDest.Fitness, MoreDest.TrainingStudio, MoreDest.Race -> MenuTopic.training.hue
+        MoreDest.Routines, MoreDest.Exercises, MoreDest.Fitness, MoreDest.TrainingStudio, MoreDest.Race -> MenuTopic.training.hue
         MoreDest.Body, MoreDest.Weight, MoreDest.Muscles, MoreDest.Cycle -> MenuTopic.body.hue
         MoreDest.Food, MoreDest.EnergyDay -> MenuTopic.food.hue
         MoreDest.Energy -> MenuHue.yellow            // food green is Food's
@@ -732,7 +734,7 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
             MoreDest.Alarms -> SmartAlarmScreen(viewModel)
             MoreDest.Health, MoreDest.Vitals, MoreDest.Settings, MoreDest.Goals, MoreDest.Momentum, MoreDest.AgeLess, MoreDest.RhythmAge, MoreDest.Energy, MoreDest.Food, MoreDest.Body, MoreDest.Weight, MoreDest.Coach, MoreDest.Ecg, MoreDest.Training,
             MoreDest.Strength, MoreDest.Cardio, MoreDest.TrainingLoad, MoreDest.Inbox,
-            MoreDest.Charge, MoreDest.WeekPlan, MoreDest.Routines, MoreDest.Muscles, MoreDest.Fitness, MoreDest.EnergyDay,
+            MoreDest.Charge, MoreDest.WeekPlan, MoreDest.Routines, MoreDest.Exercises, MoreDest.Muscles, MoreDest.Fitness, MoreDest.EnergyDay,
             MoreDest.HeartDay, MoreDest.Cycle, MoreDest.Trends, MoreDest.WeeklyReport, MoreDest.JetLag, MoreDest.TrainingStudio, MoreDest.Race, MoreDest.Devices -> Unit
         }
     }

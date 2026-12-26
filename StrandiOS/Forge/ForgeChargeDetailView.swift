@@ -54,6 +54,8 @@ enum ForgeRoute: Hashable, Codable {
     case trainingStudio
     /// The race of the followed plan, or the way to one.
     case race
+    /// Every exercise with its figure, instructions and records.
+    case exercises
 }
 
 extension View {
@@ -88,6 +90,7 @@ extension View {
             case .jetLag: ForgeJetLagView()
             case .trainingStudio: StudioHomePage(kind: .studio, onAsk: onAsk)
             case .race: StudioHomePage(kind: .race, onAsk: onAsk)
+            case .exercises: ForgeExercisesPage()
             }
         }
     }

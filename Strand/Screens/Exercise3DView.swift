@@ -17,8 +17,8 @@ enum Exercise3DCatalog {
         exercise.mediaId.flatMap { animations[$0] }
     }
 
-    /// Asked for by the licences of the figure (CC BY-SA 4.0, CC BY 4.0). Names, so not translated.
-    static let credit = "3D: Écorché (github.com/Charleeh/ecorche), CC BY-SA 4.0, modified. BodyParts3D © DBCLS, CC BY 4.0. Z-Anatomy, CC BY-SA 4.0. MakeHuman."
+    /// True while only some exercises have a figure, so the library offers to list just those.
+    static var isPartial: Bool { !animations.isEmpty && animations.count < 1000 }
 }
 
 #if os(iOS)
@@ -34,31 +34,27 @@ struct Exercise3DCard: View {
     @State private var isLarge = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-            Exercise3DFigure(animation: animation, isFree: false,
-                             isPlaying: !motion.poseStill(reduceMotion))
-                .frame(maxWidth: .infinity)
-                .frame(height: 300)
-                .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous))
-                .overlay(alignment: .bottomTrailing) {
-                    Button { isLarge = true } label: {
-                        Image(systemName: "arrow.up.left.and.arrow.down.right")
-                            .font(StrandFont.subhead.weight(.semibold))
-                            .frame(width: 44, height: 44)
-                            .background(.regularMaterial, in: Circle())
-                    }
-                    .buttonStyle(.plain)
-                    .padding(NoopMetrics.space2)
-                    .accessibilityLabel(Text("Zoom in"))
+        Exercise3DFigure(animation: animation, isFree: false,
+                         isPlaying: !motion.poseStill(reduceMotion))
+            .frame(maxWidth: .infinity)
+            .frame(height: 340)
+            .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous))
+            .overlay(alignment: .bottomTrailing) {
+                Button { isLarge = true } label: {
+                    Image(systemName: "arrow.up.left.and.arrow.down.right")
+                        .font(StrandFont.subhead.weight(.semibold))
+                        .frame(width: 44, height: 44)
+                        .background(.regularMaterial, in: Circle())
                 }
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel(String(localized: "Exercise demonstration for \(title)"))
-            Text(verbatim: Exercise3DCatalog.credit)
-                .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-        }
-        .fullScreenCover(isPresented: $isLarge) {
-            Exercise3DScreen(animation: animation, title: title, startsPlaying: !motion.poseStill(reduceMotion))
-        }
+                .buttonStyle(.plain)
+                .padding(NoopMetrics.space2)
+                .accessibilityLabel(Text("Zoom in"))
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(String(localized: "Exercise demonstration for \(title)"))
+            .fullScreenCover(isPresented: $isLarge) {
+                Exercise3DScreen(animation: animation, title: title, startsPlaying: !motion.poseStill(reduceMotion))
+            }
     }
 }
 
@@ -92,6 +88,9 @@ private struct Exercise3DScreen: View {
                     }
                 }
         }
+        // The figure stands before a light wall in either appearance; the buttons on it have to be readable there.
+        // Through the environment: a preferred scheme would stay on the page below after closing.
+        .environment(\.colorScheme, .light)
     }
 }
 
