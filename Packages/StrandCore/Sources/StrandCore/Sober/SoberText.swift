@@ -88,7 +88,8 @@ public enum SoberText {
 
     /// "12 days", or whole years where a year is meant.
     public static func length(days: Int) -> CatalogPhrase {
-        days >= 365 && days % 365 == 0
+        if days == 365 { return CatalogPhrase("sober.length.year", "One year") }
+        return days >= 365 && days % 365 == 0
             ? CatalogPhrase("sober.length.years", "%lld years", [.int(days / 365)])
             : CatalogPhrase("sober.length.days", "%lld days", [.int(days)])
     }
