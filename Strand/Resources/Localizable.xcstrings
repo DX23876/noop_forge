@@ -103980,7 +103980,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "% egeschätzter"
+            "value" : "% geschätzt"
           }
         },
         "es" : {
@@ -109079,7 +109079,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ en cama · %lld%% eeficiencia"
+            "value" : "%@ en cama · %lld%% de eficiencia"
           }
         },
         "fr" : {
@@ -153314,7 +153314,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una sesión aquí es algo que usted hizo PARA el objetivo (un ejercicio de respiración, una caminata, una sesión de movilidad), ya sea marcado en Su plan o registrado en este objetivo. Sus datos de estrés y HRV se muestran por separado; son contexto, no un recuento."
+            "value" : "Una sesión aquí es algo que hiciste PARA el objetivo (un ejercicio de respiración, una caminata, una sesión de movilidad), ya sea marcado en Su plan o registrado en este objetivo. Sus datos de estrés y HRV se muestran por separado; son contexto, no un recuento."
           }
         },
         "fr" : {
@@ -173879,7 +173879,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Apple Health reside no iPhone, não no Mac, pelo que a ligação do Apple Watch acontece aí. Abra o Forge no teu iPhone, vá a Definições e execute a mesma configuração do Apple Watch. As tuas pontuações aparecem nos teus dispositivos."
+            "value" : "O Apple Health reside no iPhone, não no Mac, pelo que a ligação do Apple Watch acontece aí. Abre o Forge no teu iPhone, vá a Definições e execute a mesma configuração do Apple Watch. As tuas pontuações aparecem nos teus dispositivos."
           }
         },
         "ru" : {
@@ -175421,19 +175421,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewaffnet auf dem gurt selbst, so dass es zu ihrer wachzeit summen kann, auch wenn ihr telefon schläft oder xnoopx geschlossen ist. Sendet den genauen Alarmbefehl, den die offizielle App sendet, bestätigtes Summen auf einem echten WHOOP 4.0 (Community-Wire-Capture + On-Device-Test, #535). Halte einen Backup-Alarm für alles, was du wirklich nicht verpassen kannst."
+            "value" : "Wird auf dem Strap selbst scharf gestellt, damit er zu deiner Weckzeit vibrieren kann, auch wenn dein Handy schläft oder Forge geschlossen ist. Schickt genau den Alarmbefehl, den auch die offizielle App schickt. Das Vibrieren wurde auf einem echten WHOOP 4.0 bestätigt (Mitschnitt aus der Community und Test auf dem Gerät, #535). Stell für alles, was du wirklich nicht verpassen darfst, zusätzlich einen Reservealarm."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Armado en la correa en sí mismo, por lo que puede zumbir en su tiempo de vela incluso si su teléfono está dormido o Forge está cerrado. Envía el comando de alarma exacto que la aplicación oficial envía, confirma el zumbido en un WHOOP 4.0 real (community wire capture + on-device test, #535). Mantenga una alarma de respaldo para cualquier cosa que realmente no pueda faltar."
+            "value" : "Se activa en la propia pulsera, así que puede vibrar a tu hora de despertar aunque el teléfono esté dormido o Forge esté cerrado. Envía el mismo comando de alarma que envía la app oficial; la vibración se confirmó en un WHOOP 4.0 real (captura de la comunidad y prueba en el dispositivo, #535). Pon una alarma de respaldo para todo lo que de verdad no puedas perderte."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Armé sur la sangle elle-même, il peut bourdonner à votre réveil même si votre téléphone est endormi ou Forge est fermé. Envoie la commande d'alarme exacte que l'application officielle envoie, confirmé bourdonnement sur un vrai WHOOP 4.0 (prise de fil communautaire + test sur l'appareil, #535). Gardez une alarme de secours pour tout ce que vous ne pouvez vraiment pas manquer."
+            "value" : "Armée sur le bracelet lui-même, elle peut vibrer à ton heure de réveil même si ton téléphone est en veille ou si Forge est fermé. Elle envoie exactement la commande d’alarme de l’app officielle ; la vibration a été confirmée sur un vrai WHOOP 4.0 (capture de la communauté et test sur l’appareil, #535). Garde une alarme de secours pour tout ce que tu ne peux vraiment pas manquer."
           }
         },
         "it" : {
@@ -175445,31 +175445,31 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uzbrojony w sam pasek, dzięki czemu może wibrować, gdy się obudzisz, nawet jeśli Twój telefon jest uśpiony lub Forge jest zamknięty. Wysyła dokładną komendę alarmową wysyłaną przez oficjalną aplikację, potwierdzone brzęczenie na prawdziwym WHOOP 4.0 (przechwytywanie połączeń społecznościowych + test na urządzeniu, #535). Zachowaj alarm zapasowy na wypadek wszystkiego, czego naprawdę nie możesz przegapić."
+            "value" : "Włączony na samym pasku, więc może zawibrować o Twojej porze pobudki, nawet gdy telefon śpi albo Forge jest zamknięty. Wysyła dokładnie tę komendę alarmu, którą wysyła oficjalna aplikacja; wibrację potwierdzono na prawdziwym WHOOP 4.0 (zapis od społeczności i test na urządzeniu, #535). Ustaw zapasowy alarm na wszystko, czego naprawdę nie możesz przegapić."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Armado na própria pega, para que possa vibrar na hora de acordar, mesmo que o telefone esteja em modo de espera ou o Forge esteja fechado. Envia o comando de alarme exato que a aplicação oficial envia, zumbido confirmado num WHOOP 4.0 real (captura de fio da comunidade + teste no dispositivo, #535). Mantenha um alarme de reserva para qualquer coisa que não possa realmente perder."
+            "value" : "Fica armado na própria pulseira, para que possa vibrar à tua hora de acordar, mesmo que o telemóvel esteja em espera ou o Forge esteja fechado. Envia o mesmo comando de alarme que a app oficial envia; a vibração foi confirmada num WHOOP 4.0 real (captura da comunidade e teste no dispositivo, #535). Mantém um alarme de reserva para tudo o que de verdade não possas perder."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На браслет настроен сигнал пробуждения по команде, который отправляет то же самое команду пробуждения, что и официальный приложение, подтверждённое сигналом на реальном устройстве WHOOP 4.0 (сообщение сообщества + тестирование на устройстве, #535). Сохраните резервный сигнал для критически важных ситуаций."
+            "value" : "Включается на самом браслете, поэтому может завибрировать в твоё время подъёма, даже если телефон спит или Forge закрыт. Отправляет ту же команду будильника, что и официальное приложение; вибрация подтверждена на настоящем WHOOP 4.0 (запись от сообщества и проверка на устройстве, #535). Поставь запасной будильник на всё, что нельзя пропустить."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在手环本身启用，即使你的手机处于睡眠状态或Forge已关闭，也能在你醒来时间发出声音。发送的精确闹钟命令与官方应用程序发送的相同，已在真实WHOOP 4.0上确认（社区电缆捕获+设备测试，#535）。请保留一个备用闹钟，用于你真正无法错过的事情。"
+            "value" : "直接在手环上设定，即使手机休眠或 Forge 已关闭，也会在你的起床时间震动。发送的闹钟命令与官方应用完全相同，已在真实的 WHOOP 4.0 上确认会震动（社区抓包加设备测试，#535）。对绝对不能错过的事，请再设一个备用闹钟。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "手環內建啟動，即使手機處於睡眠狀態或Forge已關閉，也能在醒來時間發出提示音。它傳送的確切鬧鐘指令已在真實的WHOOP 4.0 上確認（社區電纜擷取與設備測試，#535）。請保留備用鬧鐘，以備緊急使用。"
+            "value" : "直接在手環上設定，即使手機休眠或 Forge 已關閉，也會在你的起床時間震動。傳送的鬧鐘指令與官方 App 完全相同，已在真實的 WHOOP 4.0 上確認會震動（社群擷取加裝置測試，#535）。對絕對不能錯過的事，請再設一個備用鬧鐘。"
           }
         }
       }
@@ -180501,7 +180501,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga autonômica da variabilidade atual da frequência cardíaca"
+            "value" : "Carga autonómica da variabilidade atual da frequência cardíaca"
           }
         },
         "ru" : {
@@ -184489,7 +184489,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las copias de seguridad se guardarán dentro de Forge. Abra la aplicación Archivos → En mi iPhone → NOOP Forge → Copias de seguridad para verlas, o arrastre esa carpeta a iCloud Drive para leerla en su Mac. Para usar una carpeta diferente más tarde, toque Cambiar carpeta."
+            "value" : "Las copias de seguridad se guardarán dentro de Forge. Abre la aplicación Archivos → En mi iPhone → NOOP Forge → Copias de seguridad para verlas, o arrastre esa carpeta a iCloud Drive para leerla en su Mac. Para usar una carpeta diferente más tarde, toque Cambiar carpeta."
           }
         },
         "fr" : {
@@ -193877,7 +193877,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Körpergewicht ändert sich mit dem, was Sie essen, und Forge verfügt über keine Nährwertdaten. Gezählt werden hier die Abwägungen – Trainingseinheiten werden stattdessen unter „Geplant vs. tatsächlich“ angezeigt."
+            "value" : "Das Körpergewicht ändert sich mit dem, was du isst, und Forge verfügt über keine Nährwertdaten. Gezählt werden hier die Abwägungen – Trainingseinheiten werden stattdessen unter „Geplant vs. tatsächlich“ angezeigt."
           }
         },
         "en" : {
@@ -211745,7 +211745,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elija un informe de laboratorio en formato PDF o una fotografía para revisarlo localmente"
+            "value" : "Elige un informe de laboratorio en formato PDF o una fotografía para revisarlo localmente"
           }
         },
         "fr" : {
@@ -211809,7 +211809,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elija un archivo CSV de marcadores para importar"
+            "value" : "Elige un archivo CSV de marcadores para importar"
           }
         },
         "fr" : {
@@ -212473,7 +212473,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elija CSV..."
+            "value" : "Elige CSV..."
           }
         },
         "fr" : {
@@ -223228,7 +223228,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligue a tua bracelete primeiro."
+            "value" : "Liga a tua pulseira primeiro."
           }
         },
         "ru" : {
@@ -223286,7 +223286,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligue a tua bracelete primeiro. A leitura precisa da transmissão RR em direto."
+            "value" : "Liga a tua pulseira primeiro. A leitura precisa da transmissão RR em direto."
           }
         },
         "ru" : {
@@ -223344,7 +223344,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligue a tua bracelete para orientação tátil. Sentirá um pulso ao inspirar e dois ao expirar, para poder respirar com os olhos fechados."
+            "value" : "Liga a tua pulseira para orientação tátil. Sentirá um pulso ao inspirar e dois ao expirar, para poder respirar com os olhos fechados."
           }
         },
         "ru" : {
@@ -223460,7 +223460,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligue a tua bracelete na ecrã em direto para fazer uma leitura."
+            "value" : "Liga a tua pulseira na ecrã em direto para fazer uma leitura."
           }
         },
         "ru" : {
@@ -223524,7 +223524,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligue a tua bracelete para ativar"
+            "value" : "Liga a tua pulseira para ativar"
           }
         },
         "ru" : {
@@ -223582,7 +223582,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligue a tua bracelete para ver a frequência cardíaca em direto"
+            "value" : "Liga a tua pulseira para ver a frequência cardíaca em direto"
           }
         },
         "ru" : {
@@ -223640,7 +223640,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligue a tua bracelete para tincronizar o histórico armazenado. Até lá, apenas os dados importados são aqui apresentados."
+            "value" : "Liga a tua pulseira para sincronizar o histórico armazenado. Até lá, apenas os dados importados são aqui apresentados."
           }
         },
         "ru" : {
@@ -223704,7 +223704,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligue a tua bracelete para testar"
+            "value" : "Liga a tua pulseira para testar"
           }
         },
         "ru" : {
@@ -223762,7 +223762,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligue a tua bracelete. Acalmar é um ritmo sentido no pulso, por isso precisa de uma ligação forte."
+            "value" : "Liga a tua pulseira. Acalmar é um ritmo sentido no pulso, por isso precisa de uma ligação forte."
           }
         },
         "ru" : {
@@ -223879,7 +223879,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligue a tua bracelete WHOOP no Forge e tente novamente."
+            "value" : "Liga a tua pulseira WHOOP no Forge e tente novamente."
           }
         },
         "ru" : {
@@ -235756,7 +235756,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tagszyklen"
+            "value" : "Tageszyklus"
           }
         },
         "es" : {
@@ -238087,7 +238087,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bei tiefgreifenden historischen Fragen werden geräteinterne Aggregate verwendet, keine jahrelangen täglichen Zeilen. Vertrauliche Journalinformationen sind ausgeschlossen, es sei denn, Sie erlauben dies gesondert im Datenzugriff für eine ausdrücklich vertrauliche Frage."
+            "value" : "Bei tiefgreifenden historischen Fragen werden geräteinterne Aggregate verwendet, keine jahrelangen täglichen Zeilen. Vertrauliche Journalinformationen sind ausgeschlossen, es sei denn, du erlaubst dies gesondert im Datenzugriff für eine ausdrücklich vertrauliche Frage."
           }
         },
         "en" : {
@@ -260594,7 +260594,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geschätzter 1RM (Epley) aus jedem Trainingsgangs besten Arbeitsätzen — eine Projektion, keine durchgeführte Wiederholung. Wenn du RPE oder RIR eingegeben hast, zählen verbleibende Wiederholungen; ohne Bewertung gelten durchgeführte Wiederholungen. Sets, bei denen durchgeführte plus verbleibende Wiederholungen 12 überschreiten, werden ausgeschlossen. Der Trend daneben ist das Median-Gleichgewicht aller Paarrechnungen, sodass ein schlechter Gang diesen nicht umkehrt."
+            "value" : "Geschätzter 1RM (Epley) aus jedem Trainingsgangs besten Arbeitssätzen — eine Projektion, keine durchgeführte Wiederholung. Wenn du RPE oder RIR eingegeben hast, zählen verbleibende Wiederholungen; ohne Bewertung gelten durchgeführte Wiederholungen. Sets, bei denen durchgeführte plus verbleibende Wiederholungen 12 überschreiten, werden ausgeschlossen. Der Trend daneben ist das Median-Gleichgewicht aller Paarrechnungen, sodass ein schlechter Gang diesen nicht umkehrt."
           }
         },
         "en" : {
@@ -262680,7 +262680,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada métrica es una aproximación no validada. No use Forge para diagnosticar, tratar o tomar cualquier decisión de salud. Siempre consulte a un profesional calificado."
+            "value" : "Cada métrica es una aproximación no validada. No uses Forge para diagnosticar, tratar ni tomar ninguna decisión de salud. Consulta siempre a un profesional cualificado."
           }
         },
         "fr" : {
@@ -272052,7 +272052,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filtern Sie nach Sportart"
+            "value" : "Filtere nach Sportart"
           }
         },
         "en" : {
@@ -280315,7 +280315,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vollständige Nebenzübung"
+            "value" : "Volle Breite, nachrangig"
           }
         },
         "en" : {
@@ -287464,7 +287464,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cabeza arriba: este modo de prueba está apagado, por lo que el informe no tiene captura para él. Para un informe útil, encienda el modo, reproduzca el problema al usar la correa, luego vuelva a informar."
+            "value" : "Aviso: este modo de prueba está apagado, así que el informe no tiene captura. Para un informe útil, enciende el modo, reproduce el problema con la pulsera puesta y vuelve a informar."
           }
         },
         "fr" : {
@@ -291799,7 +291799,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hevy rechazó la clave de API. Compruebe en hevy.com/settings?developer y vuelva a introducirla."
+            "value" : "Hevy rechazó la clave de API. Comprueba en hevy.com/settings?developer y vuelve a introducirla."
           }
         },
         "fr" : {
@@ -295975,7 +295975,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeig auf einen Abschnitt: Name, Start und Ende sowie Dauer."
+            "value" : "Fahre über ein Band: Phasenname, Start bis Ende und Dauer."
           }
         },
         "en" : {
@@ -296040,7 +296040,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeig auf eine Zelle: Ring mit Datum, Wert und Recovery-Hinweis."
+            "value" : "Fahre über eine Zelle: Ring und Datum, Wert und Name der Erholungsstufe."
           }
         },
         "en" : {
@@ -296105,7 +296105,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeig auf eine Anzeige: Strain und Belastungswort."
+            "value" : "Fahre über eine Anzeige, um die Belastung und ihr Stufenwort zu sehen."
           }
         },
         "en" : {
@@ -296170,7 +296170,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeig auf einen Ring: Recovery und Zustandswort."
+            "value" : "Fahre über einen Ring, um die Erholung und ihr Stufenwort zu sehen."
           }
         },
         "en" : {
@@ -296182,7 +296182,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abra un anillo para una recuperación + estado-palabra herramientatip."
+            "value" : "Pasa el cursor por un anillo para una recuperación + estado-palabra herramientatip."
           }
         },
         "fr" : {
@@ -296235,7 +296235,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeig auf eine Linie, um den genauen Messpunkt unter dem Zeiger zu lesen."
+            "value" : "Fahre über eine Minikurve, um den genauen Wert unter dem Zeiger zu lesen."
           }
         },
         "en" : {
@@ -296247,7 +296247,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Revise cualquier chispa para leer la muestra exacta bajo el cursor."
+            "value" : "Pasa el cursor por cualquier minigráfico para leer la muestra exacta bajo el cursor."
           }
         },
         "fr" : {
@@ -296358,7 +296358,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeig auf die Karten, um sie anzuheben."
+            "value" : "Fahre über die Karten, um zu sehen, wie sie sich heben."
           }
         },
         "en" : {
@@ -296423,7 +296423,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeig auf die Linie: Fadenkreuz, Punkt, Datum und Wert."
+            "value" : "Fahre über die Linie: Fadenkreuz, Punkt sowie Datum und Wert."
           }
         },
         "en" : {
@@ -303258,7 +303258,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RPE, frequência cardíaca de repouso, respiração e oxigênio no sangue."
+            "value" : "RPE, frequência cardíaca de repouso, respiração e oxigénio no sangue."
           }
         },
         "ru" : {
@@ -306181,7 +306181,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importe todo el historial de Apple Health una vez para que los valores más antiguos estén disponibles para Coach. Las sincronizaciones posteriores solo actualizan los cambios recientes. ¿Falta una métrica como el peso? Toque Actualizar permisos para otorgar tipos de datos agregados en una actualización posterior. Para desconectarse completamente, use Configuración > Salud > Acceso a datos y dispositivos > NOOP Forge."
+            "value" : "Importa todo el historial de Apple Health una vez para que los valores más antiguos estén disponibles para Coach. Las sincronizaciones posteriores solo actualizan los cambios recientes. ¿Falta una métrica como el peso? Toca Actualizar permisos para conceder tipos de datos agregados en una actualización posterior. Para desconectarte por completo, usa Configuración > Salud > Acceso a datos y dispositivos > NOOP Forge."
           }
         },
         "fr" : {
@@ -318137,7 +318137,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lab Book es un cuaderno privado, no un servicio médico. Forge almacena y alinea los números que usted confirma. Puede reconocer texto localmente para revisarlo, pero no prueba, diagnostica ni aconseja. Sus registros nunca salen de %@; no hay cuenta ni nube, por lo que no está \"cubierto por HIPAA\". Confíe siempre en su médico o farmacéutico para interpretar los resultados."
+            "value" : "Lab Book es un cuaderno privado, no un servicio médico. Forge almacena y alinea los números que confirmas. Puede reconocer texto localmente para revisarlo, pero no prueba, diagnostica ni aconseja. Sus registros nunca salen de %@; no hay cuenta ni nube, por lo que no está \"cubierto por HIPAA\". Confíe siempre en su médico o farmacéutico para interpretar los resultados."
           }
         },
         "fr" : {
@@ -382636,7 +382636,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Más → AI Coach te permite desactivar toda la función. Sus botones, las entradas de Hoy y los registros desaparecen, mientras que los chats y los datos de salud del dispositivo permanecen guardados a menos que los elimine usted mismo."
+            "value" : "Más → AI Coach te permite desactivar toda la función. Sus botones, las entradas de Hoy y los registros desaparecen, mientras que los chats y los datos de salud del dispositivo permanecen guardados a menos que los elimines tú mismo."
           }
         },
         "fr" : {
@@ -388739,7 +388739,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "necesita atencion"
+            "value" : "necesita atención"
           }
         },
         "fr" : {
@@ -400650,7 +400650,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nenhuma decodificação SpO₂ bruta para a noite"
+            "value" : "Nenhuma descodificação SpO₂ bruta para a noite"
           }
         },
         "ru" : {
@@ -404010,7 +404010,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se encontraron filas utilizables. Compruebe que el archivo tenga columnas de fecha, marcador y valor."
+            "value" : "No se encontraron filas utilizables. Comprueba que el archivo tenga columnas de fecha, marcador y valor."
           }
         },
         "fr" : {
@@ -407830,7 +407830,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forge es libre y proporcionado \"como es\", sin garantía. La responsabilidad se limita al máximo de la ley que se aplica a usted permite, y nada aquí elimina las protecciones que su ley local no nos permite eliminar."
+            "value" : "Forge es libre y proporcionado \"como es\", sin garantía. La responsabilidad se limita al máximo de la ley que se aplica a ti permite, y nada aquí elimina las protecciones que su ley local no nos permite eliminar."
           }
         },
         "fr" : {
@@ -409309,7 +409309,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forge speichert und ordnet die Zahlen, die Sie selbst bestätigen. Es kann Text lokal zur Überprüfung erkennen, gibt jedoch keinen medizinischen Rat oder diagnostiziert etwas."
+            "value" : "Forge speichert und ordnet die Zahlen, die du selbst bestätigst. Es kann Text lokal zur Überprüfung erkennen, gibt jedoch keinen medizinischen Rat oder diagnostiziert etwas."
           }
         },
         "en" : {
@@ -409321,7 +409321,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forge almacena y alinea los números que usted mismo confirma. Puede reconocer texto localmente para revisarlo, pero no brinda consejos médicos ni diagnostica nada."
+            "value" : "Forge almacena y alinea los números que confirmas tú mismo. Puede reconocer texto localmente para revisarlo, pero no brinda consejos médicos ni diagnostica nada."
           }
         },
         "fr" : {
@@ -410149,7 +410149,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forge. Aún no hay datos, abra Forge en su iPhone para sincronizar."
+            "value" : "Forge. Aún no hay datos, abre Forge en tu iPhone para sincronizar."
           }
         },
         "fr" : {
@@ -410173,7 +410173,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NÃO. Ainda não há dados, abra o Forge no teu iPhone para tincronizar."
+            "value" : "Ainda sem dados. Abre o Forge no teu iPhone para sincronizar."
           }
         },
         "ru" : {
@@ -410214,7 +410214,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forge. Resultados fuera de la fecha, último sincronizado %1$@. Abra Forge en iPhone para refrescarse."
+            "value" : "Forge. Resultados fuera de la fecha, último sincronizado %1$@. Abre Forge en iPhone para refrescarse."
           }
         },
         "fr" : {
@@ -413133,7 +413133,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "não logado hoje"
+            "value" : "não registado hoje"
           }
         },
         "ru" : {
@@ -417452,7 +417452,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es wird nichts gespeichert, bis Sie es bestätigen."
+            "value" : "Es wird nichts gespeichert, bis du es bestätigst."
           }
         },
         "en" : {
@@ -429005,7 +429005,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abra Forge para conocer su preparación y el plan de hoy."
+            "value" : "Abre Forge para conocer tu preparación y el plan de hoy."
           }
         },
         "fr" : {
@@ -429204,7 +429204,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abra o Forge no teu iPhone para tincronizar"
+            "value" : "Abre o Forge no teu iPhone para sincronizar"
           }
         },
         "ru" : {
@@ -434868,7 +434868,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Überlagern Sie 2-4 Signale"
+            "value" : "Lege 2 bis 4 Signale übereinander"
           }
         },
         "en" : {
@@ -441150,7 +441150,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "telefono"
+            "value" : "teléfono"
           }
         },
         "fr" : {
@@ -444458,7 +444458,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Por favor, confirme cada uno de estos:"
+            "value" : "Por favor, confirma cada uno de estos:"
           }
         },
         "fr" : {
@@ -444516,7 +444516,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Por favor lea los puntos de abajo, luego confirme cada declaración."
+            "value" : "Por favor lee los puntos de abajo, luego confirma cada declaración."
           }
         },
         "fr" : {
@@ -455809,7 +455809,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lea su frecuencia cardíaca, HRV, oxígeno sanguíneo, frecuencia respiratoria, sueño, pasos y energía directamente desde Apple Health, y escriba los datos de correa de Forge: sueño con etapas completas, frecuencia cardíaca continua, ejercicios, vitales nocturnos y su peso de perfil. Todo permanece en %1$@."
+            "value" : "Lee tu frecuencia cardíaca, HRV, oxígeno sanguíneo, frecuencia respiratoria, sueño, pasos y energía directamente desde Apple Health, y escribe los datos de la pulsera de Forge: sueño con etapas completas, frecuencia cardíaca continua, ejercicios, vitales nocturnos y tu peso de perfil. Todo permanece en %1$@."
           }
         },
         "fr" : {
@@ -458594,7 +458594,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pronto para tincronizar"
+            "value" : "Pronto para sincronizar"
           }
         },
         "ru" : {
@@ -464436,7 +464436,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La recuperación no es algo de lo que se hace una sesión: se lee desde Recovery y HRV. Las sesiones aquí son solo aquellas que usted registró deliberadamente como de ayuda (un día de descanso, una sesión de movilidad)."
+            "value" : "La recuperación no es algo de lo que se hace una sesión: se lee desde Recovery y HRV. Las sesiones aquí son solo aquellas que registraste deliberadamente como de ayuda (un día de descanso, una sesión de movilidad)."
           }
         },
         "fr" : {
@@ -469902,7 +469902,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cambie el nombre, reagrupe o elimine un elemento para ordenar su lista. El cambio de nombre mantiene la pregunta original detrás de escena, por lo que aún se alinea una importación WHOOP. Los elementos personalizados se eliminan; los incorporados están ocultos y se pueden restaurar a continuación."
+            "value" : "Cambia el nombre, reagrupa o elimina un elemento para ordenar tu lista. El cambio de nombre mantiene la pregunta original detrás de escena, por lo que aún se alinea una importación WHOOP. Los elementos personalizados se eliminan; los incorporados están ocultos y se pueden restaurar a continuación."
           }
         },
         "fr" : {
@@ -483482,7 +483482,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guarde um cópia de segurança completo numa pasta à sua escolha - aponte-o para o Google Drive, iCloud ou Dropbox para tincronização fora do dispositivo."
+            "value" : "Guarde um cópia de segurança completo numa pasta à sua escolha - aponte-o para o Google Drive, iCloud ou Dropbox para sincronização fora do dispositivo."
           }
         },
         "ru" : {
@@ -489140,7 +489140,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seleccione sesiones para fusionar o eliminar"
+            "value" : "Selecciona sesiones para fusionar o eliminar"
           }
         },
         "fr" : {
@@ -538805,7 +538805,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es por eso que una Recovery sólo de reloj comienza a “Calibrar”. Forge necesita alrededor de siete noches de su HRV para aprender lo que parece normal para usted. Hasta que los tenga retiene la puntuación en lugar de adivinar. Una vez que se establece la base de línea base, su Recovery aparece con su confianza, en la misma escala 0-100 como una correa."
+            "value" : "Es por eso que una Recovery sólo de reloj comienza a “Calibrar”. Forge necesita alrededor de siete noches de su HRV para aprender lo que parece normal para ti. Hasta que los tenga retiene la puntuación en lugar de adivinar. Una vez que se establece la base de línea base, su Recovery aparece con su confianza, en la misma escala 0-100 como una correa."
           }
         },
         "fr" : {
@@ -540474,7 +540474,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Coaching-Modell leitet das Gespräch. Hintergrundmodelle für Chat-Zusammenfassungen oder Kartenlesungen sind optional und deaktiviert, es sei denn, Sie richten sie ein (Einstellungen → Verbindung & Modell). Forge sendet niemals mehr personenbezogene Daten, als für eine Anfrage erforderlich sind."
+            "value" : "Das Coaching-Modell leitet das Gespräch. Hintergrundmodelle für Chat-Zusammenfassungen oder Kartenlesungen sind optional und deaktiviert, es sei denn, du richtest sie ein (Einstellungen → Verbindung & Modell). Forge sendet niemals mehr personenbezogene Daten, als für eine Anfrage erforderlich sind."
           }
         },
         "en" : {
@@ -540795,7 +540795,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La ventana de sueño profundo HRV necesita una noche con etapa de sueño profundo para obtener una puntuación de Recovery. Cambie a Toda la noche en Configuración o espere una noche con un sueño más profundo."
+            "value" : "La ventana de sueño profundo HRV necesita una noche con etapa de sueño profundo para obtener una puntuación de Recovery. Cambia a Toda la noche en Configuración o espera una noche con un sueño más profundo."
           }
         },
         "fr" : {
@@ -547451,7 +547451,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estas son coincidencias de textos locales del PDF, no interpretaciones médicas. Verifique cada valor con su informe y anule la selección de todo lo que no desee conservar."
+            "value" : "Estas son coincidencias de textos locales del PDF, no interpretaciones médicas. Verifica cada valor con tu informe y anula la selección de todo lo que no desee conservar."
           }
         },
         "fr" : {
@@ -548068,7 +548068,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estas sesiones aún no tienen etiqueta deportiva. Elija uno para la sesión fusionada."
+            "value" : "Estas sesiones aún no tienen etiqueta deportiva. Elige uno para la sesión fusionada."
           }
         },
         "fr" : {
@@ -568066,7 +568066,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Active el uso compartido de datos en Privacidad y datos para usarlo."
+            "value" : "Activa el uso compartido de datos en Privacidad y datos para usarlo."
           }
         },
         "fr" : {
@@ -568531,7 +568531,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn Sie dies deaktivieren, wird Coach aus der App ausgeblendet und das Einchecken von Coach gestoppt. Chats oder Gesundheitsdaten werden nicht gelöscht."
+            "value" : "Wenn du dies ausschaltest, wird Coach aus der App ausgeblendet und das Einchecken von Coach gestoppt. Chats oder Gesundheitsdaten werden nicht gelöscht."
           }
         },
         "en" : {
@@ -574251,7 +574251,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utilice la propia carpeta de Forge (busque en Archivos)"
+            "value" : "Utiliza la propia carpeta de Forge (búscala en Archivos)"
           }
         },
         "fr" : {
@@ -591536,7 +591536,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was Sie für dieses Ziel getan haben"
+            "value" : "Was du für dieses Ziel getan hast"
           }
         },
         "en" : {
@@ -593367,7 +593367,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuando hace una pregunta con el intercambio de datos activado, envía un breve resumen de texto o el resultado de una herramienta permitida al proveedor elegido; nunca flujos de sensores sin procesar ni acceso sin restricciones a la base de datos. Con el intercambio de datos desactivado, solo envía su pregunta. Nada sale hasta que usted solicite u opte por una automatización Coach."
+            "value" : "Cuando hace una pregunta con el intercambio de datos activado, envía un breve resumen de texto o el resultado de una herramienta permitida al proveedor elegido; nunca flujos de sensores sin procesar ni acceso sin restricciones a la base de datos. Con el intercambio de datos desactivado, solo envía su pregunta. Nada sale hasta que lo pidas o actives por una automatización Coach."
           }
         },
         "fr" : {
@@ -604869,7 +604869,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imposti direttamente le frequenze cardiache, quelle che ti dà un test di soglia o del lattato. Restano ferme quando cambia il tuo massimo."
+            "value" : "Imposta direttamente le frequenze cardiache, quelle che ti dà un test di soglia o del lattato. Restano ferme quando cambia il tuo massimo."
           }
         },
         "pl" : {
@@ -604933,7 +604933,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imposti le percentuali. Seguono la tua frequenza cardiaca massima, quindi ristimarla sposta tutte le fasce."
+            "value" : "Imposta le percentuali. Seguono la tua frequenza cardiaca massima, quindi ristimarla sposta tutte le fasce."
           }
         },
         "pl" : {
@@ -617523,7 +617523,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein WHOOP 5.0/MG sendt einen auf dem Strap basierenden SpO₂-Prozentsatz (das @82-Kandidaten-Byte) alle Sekunden — eine 8-Nächte-Unabhängigkeit validiert ihn mit corr +0,99 gegenüber der WHOOP-App, aber zwei Nächte auf dem ursprünglichen Testgerät in die entgegengesetzte Richtung, daher ist die Gerät-/Firmware-Varianz ungeklärt. Ein Oura-Ring zeigt auf Drahtniveau einen hohen SpO₂ (über 100% o bei einem Viertel bis zur Hälfte der Messungen bei einer sauberen Nacht); stattdessen wird der Durchschnitt des Rings pro Stichprobe mit einer Begrenzung von 100% f angezeigt, was den Wert der Oura-App in allen bisher überprüfbaren vollen Nächten so weitgehend entspricht, wie es bisher überprüft wurde, auch wenn nur wenige Nächte. Wenn du dies aktiviert machst, erscheint in der Blutoxygen-Karte „Strap-Schätzung (nicht bestätigt)“, falls keine kalibrierte Eingabe vorliegt. Es beeinflusst weder die Erholungs- noch die Krankheitsbewertung. Bei WHOOP 4.0 gibt es keinen @82-Stream, daher hat dies dort keine Wirkung."
+            "value" : "Dein WHOOP 5.0/MG sendet einen auf dem Strap basierenden SpO₂-Prozentsatz (das @82-Kandidaten-Byte) alle Sekunden — eine 8-Nächte-Unabhängigkeit validiert ihn mit corr +0,99 gegenüber der WHOOP-App, aber zwei Nächte auf dem ursprünglichen Testgerät in die entgegengesetzte Richtung, daher ist die Gerät-/Firmware-Varianz ungeklärt. Ein Oura-Ring zeigt auf Drahtniveau einen hohen SpO₂ (über 100% o bei einem Viertel bis zur Hälfte der Messungen bei einer sauberen Nacht); stattdessen wird der Durchschnitt des Rings pro Stichprobe mit einer Begrenzung von 100% f angezeigt, was den Wert der Oura-App in allen bisher überprüfbaren vollen Nächten so weitgehend entspricht, wie es bisher überprüft wurde, auch wenn nur wenige Nächte. Wenn du dies aktiviert machst, erscheint in der Blutoxygen-Karte „Strap-Schätzung (nicht bestätigt)“, falls keine kalibrierte Eingabe vorliegt. Es beeinflusst weder die Erholungs- noch die Krankheitsbewertung. Bei WHOOP 4.0 gibt es keinen @82-Stream, daher hat dies dort keine Wirkung."
           }
         },
         "es" : {
@@ -617553,7 +617553,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu WHOOP 5.0/MG envia uma porcentagem de oxigênio no sangue calculada pelo cinto (byte candidato @82) a cada segundo — uma validação independente de 8 noites a mostrou em correlação +0,99 com o aplicativo WHOOP, mas duas noites no dispositivo de teste original moveram na direção OPPOSTA, então a variação de dispositivo/software não foi resolvida. Uma pulseira Oura mede alto pelo fio (mais de 100% o em até um quinto a metade das amostras em uma noite limpa); isso, por sua vez, mostra o valor médio da pulseira com cada amostra limitada a 100% f primeiro, que correspondeu ao valor exibido pelo aplicativo Oura em cada noite completa verificada até agora, embora apenas algumas noites. Ativar isso mostra o que for aplicável ao seu dispositivo como \"estimativa do cinto (não verificada)\" na aba Oxigênio no Sangue quando não há importação calibrada. Não influencia a avaliação de recuperação ou doença. O WHOOP 4.0 não possui fluxo @82, então isso não ocorre ali."
+            "value" : "Seu WHOOP 5.0/MG envia uma porcentagem de oxigénio no sangue calculada pelo cinto (byte candidato @82) a cada segundo — uma validação independente de 8 noites a mostrou em correlação +0,99 com o aplicativo WHOOP, mas duas noites no dispositivo de teste original moveram na direção OPPOSTA, então a variação de dispositivo/software não foi resolvida. Uma pulseira Oura mede alto pelo fio (mais de 100% o em até um quinto a metade das amostras em uma noite limpa); isso, por sua vez, mostra o valor médio da pulseira com cada amostra limitada a 100% f primeiro, que correspondeu ao valor exibido pelo aplicativo Oura em cada noite completa verificada até agora, embora apenas algumas noites. Ativar isso mostra o que for aplicável ao seu dispositivo como \"estimativa do cinto (não verificada)\" na aba Oxigênio no Sangue quando não há importação calibrada. Não influencia a avaliação de recuperação ou doença. O WHOOP 4.0 não possui fluxo @82, então isso não ocorre ali."
           }
         },
         "ru" : {
@@ -618930,7 +618930,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Herangezoomt. Ziehen zum Verschieben"
+            "value" : "Vergrößert. Ziehen zum Verschieben"
           }
         },
         "es" : {
@@ -780957,7 +780957,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este archivo de copia de seguridad está dañado: su contenido ya no es el que se guardó. No se restauró nada y sus datos actuales no se modificaron. Pruebe con un archivo de copia de seguridad anterior."
+            "value" : "Este archivo de copia de seguridad está dañado: su contenido ya no es el que se guardó. No se restauró nada y sus datos actuales no se modificaron. Prueba con un archivo de copia de seguridad anterior."
           }
         },
         "fr" : {

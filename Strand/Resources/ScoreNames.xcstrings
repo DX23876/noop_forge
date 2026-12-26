@@ -161,7 +161,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein geschütztes Training mit nur einem Fingertipp: Der Strap misst Ihre Herzfrequenz im Vergleich zu einem Bereich, der auf deine heutige Erholung abgestimmt ist, und summt immer nur, um den Kurs zu korrigieren. Stille bedeutet, dass Sie auf dem richtigen Weg sind."
+            "value" : "Ein geschütztes Training mit nur einem Fingertipp: Der Strap misst deine Herzfrequenz im Vergleich zu einem Bereich, der auf deine heutige Erholung abgestimmt ist, und summt immer nur, um den Kurs zu korrigieren. Stille bedeutet, dass du auf dem richtigen Weg bist."
           }
         }
       },
@@ -2779,7 +2779,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Fenster Tiefschlaf HRV benötigt eine Nacht mit Tiefschlaf, um Erholung zu erreichen. Wechseln Sie in den Einstellungen zu „Ganze Nacht“ oder warten Sie auf eine Nacht mit tieferem Schlaf."
+            "value" : "Das Fenster Tiefschlaf HRV benötigt eine Nacht mit Tiefschlaf, um Erholung zu erreichen. Wechsle in den Einstellungen zu „Ganze Nacht“ oder warte auf eine Nacht mit tieferem Schlaf."
           }
         }
       },

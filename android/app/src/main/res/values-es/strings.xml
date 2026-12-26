@@ -1469,7 +1469,7 @@
     <string name="sleep_customize_title">Personalizar la página Sueño</string>
     <string name="sleep_customize_description">Reordena lo que se muestra o mueve una sección a Ocultos sin eliminarla.</string>
     <string name="terms_title">Antes de usar Forge</string>
-    <string name="terms_subtitle">Por favor lea los puntos de abajo, luego confirme cada declaración.</string>
+    <string name="terms_subtitle">Por favor lee los puntos de abajo, luego confirma cada declaración.</string>
     <string name="terms_point_independent_head">Independiente: no afiliado a WHOOP</string>
     <string name="terms_point_independent_body">Forge es un proyecto no oficial: no afiliado, respaldado por, o patrocinado por WHOOP, Inc. \"WHOOP\" es su marca, utilizado sólo para nombrar el hardware con el que trabaja Forge.</string>
     <string name="terms_point_tos_head">Utilizando Forge puede violar los Términos de servicio de WHOOP\</string>
@@ -1477,11 +1477,11 @@
     <string name="terms_point_experimental_head">Experimental: a su propio riesgo</string>
     <string name="terms_point_experimental_body">Forge habla con el firmware de tu correa sobre un protocolo no oficial, de forma independiente. Existe un riesgo residual para el dispositivo, sus datos y su conexión con los servicios oficiales. Asumes ese riesgo.</string>
     <string name="terms_point_medical_head">No un dispositivo médico, no un consejo médico</string>
-    <string name="terms_point_medical_body">Cada métrica es una aproximación no validada. No utilice Forge para diagnosticar, tratar o tomar cualquier decisión de salud. Siempre consulte a un profesional calificado.</string>
+    <string name="terms_point_medical_body">Cada métrica es una aproximación no validada. No utilice Forge para diagnosticar, tratar o tomar cualquier decisión de salud. Consulta siempre a un profesional cualificado.</string>
     <string name="terms_point_warranty_head">Ninguna garantía; limitación de responsabilidad</string>
-    <string name="terms_point_warranty_body">Forge es gratuito y proporciona \"as es\", sin garantía. La responsabilidad se limita a la máxima medida que la ley que se aplica a usted permite, y nada aquí elimina las protecciones que su derecho local no nos deja eliminar.</string>
+    <string name="terms_point_warranty_body">Forge es gratuito y proporciona \"as es\", sin garantía. La responsabilidad se limita a la máxima medida que la ley que se aplica a ti permite, y nada aquí elimina las protecciones que su derecho local no nos deja eliminar.</string>
     <string name="terms_footer">Los términos completos están en TERMS.md, incluido con Forge. Esto no es asesoría legal.</string>
-    <string name="terms_attest_head">Por favor, confirme cada uno de estos:</string>
+    <string name="terms_attest_head">Por favor, confirma cada uno de estos:</string>
     <string name="terms_attest_not_affiliated">No soy un empleado, contratista o afiliado de WHOOP, y no estoy usando Forge en nombre de WHOOP.</string>
     <string name="terms_attest_own_device">Soy dueño del dispositivo WHOOP que usaré con Forge y sólo lo usaré para acceder a mis propios datos. Hacerlo es mi decisión y mi riesgo, incluyendo cualquier efecto en mi cuenta WHOOP, suscripción, dispositivo o garantía, y puede violar los Términos de servicio de WHOOP\.</string>
     <string name="terms_attest_asis">Entiendo que Forge es no oficial y experimental, se proporciona gratuitamente y \"as es\" sin garantía, y no es un dispositivo médico o consejo médico.</string>
@@ -3341,7 +3341,7 @@
     <string name="forge_hevy_routines_empty">No se encontraron rutinas en Hevy.</string>
     <string name="forge_hevy_routines_failed">No se pudieron cargar las rutinas de Hevy. No se cambió nada en este teléfono; revisa la conexión e inténtalo de nuevo.</string>
     <string name="forge_hevy_not_connected">Conecta primero Hevy con tu clave API.</string>
-    <string name="forge_hevy_bad_key">Hevy rechazó la clave de API. Compruebe en hevy.com/settings?developer y vuelva a introducirla.</string>
+    <string name="forge_hevy_bad_key">Hevy rechazó la clave de API. Comprueba en hevy.com/settings?developer y vuelve a introducirla.</string>
     <string name="forge_hevy_not_pro">La API de Hevy solo está disponible para cuentas de Hevy Pro. Su clave es válida, pero esta cuenta no puede usarla.</string>
     <string name="forge_hevy_rate_limited">Hevy está limitando las solicitudes. Inténtalo más tarde.</string>
     <string name="forge_hevy_unreadable">No se pudo leer la respuesta de Hevy.</string>
@@ -3603,7 +3603,7 @@
     <string name="forge_goals_o_missed">No logrado</string>
     <string name="forge_goals_h_decision">Requiere decisión</string>
     <string name="forge_goals_h_at_risk">En riesgo</string>
-    <string name="forge_goals_h_attention">necesita atencion</string>
+    <string name="forge_goals_h_attention">necesita atención</string>
     <string name="forge_goals_h_building">Reuniendo datos</string>
     <string name="forge_goals_range">del %1$s al %2$s</string>
     <string name="forge_goals_fraction">%1$s / %2$s</string>

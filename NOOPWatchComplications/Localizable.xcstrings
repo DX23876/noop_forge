@@ -1498,7 +1498,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forge. Aún no hay datos, abra Forge en su iPhone para sincronizar."
+            "value" : "Forge. Aún no hay datos, abre Forge en tu iPhone para sincronizar."
           }
         },
         "fr" : {
@@ -1510,7 +1510,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NÃO. Ainda não há dados, abra o Forge no teu iPhone para tincronizar."
+            "value" : "Ainda sem dados. Abre o Forge no teu iPhone para sincronizar."
           }
         },
         "ru" : {
@@ -1562,7 +1562,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forge. Resultados fuera de la fecha, último sincronizado %1$@. Abra Forge en iPhone para refrescarse."
+            "value" : "Forge. Resultados fuera de la fecha, último sincronizado %1$@. Abre Forge en iPhone para refrescarse."
           }
         },
         "fr" : {

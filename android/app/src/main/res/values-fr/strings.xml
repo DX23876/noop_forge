@@ -60,7 +60,7 @@
     <string name="l10n_automations_screen_choose_double_tap_action_6ac9a313">Choisissez l\'action double-tap</string>
     <string name="l10n_automations_screen_detect_short_naps_bbfd136d">Détection de petites siestes</string>
     <string name="l10n_automations_screen_double_tap_8d2f1646">Appui double</string>
-    <string name="l10n_automations_screen_each_day_uses_the_time_above_f9bc9ce3">Chaque jour utilise le temps ci-dessus à moins que vous définisiez un autre ici.</string>
+    <string name="l10n_automations_screen_each_day_uses_the_time_above_f9bc9ce3">Chaque jour utilise le temps ci-dessus à moins que vous définissiez un autre ici.</string>
     <string name="l10n_automations_screen_enable_inactivity_reminder_468c3017">Activer le rappel d\'inactivité</string>
     <string name="l10n_automations_screen_from_3f66052a">De</string>
     <string name="l10n_automations_screen_haptic_coaching_e2fab286">Coaching haptique</string>
