@@ -12,15 +12,15 @@ import WhoopStore
 // name + unit), then: value (numeric, the marker's canonical unit prefilled, a unit
 // switcher where sensible e.g. mmol/L↔mg/dL with the conversion shown transparently),
 // date/time taken, an optional note, and an OPTIONAL "reference range from my report"
-// free-text — NEVER a NOOP-shipped range. Blood pressure is a PAIRED marker (systolic +
+// free-text, which the rating prefers over the general range. Blood pressure is a PAIRED marker (systolic +
 // diastolic entered together, stored as two keys) so it reads naturally.
 //
 // On save it hands the caller `[LabMarkerRow]` drafts (one row, or two for BP) under the
 // strap device id with a `lab-book`-projecting write path; the caller persists + refreshes.
 // SELF-CONTAINED: no AppModel/Settings edits; the sheet owns all its state.
 //
-// NON-CLINICAL: this only captures what the user types. The reference field is theirs,
-// shown back verbatim — NOOP defines no ranges and asserts no normality.
+// NON-CLINICAL: this only captures what the user types. The reference field is theirs, stored and
+// shown back as typed; how a value is judged against it is `LabBookFormat.rating`.
 
 struct MarkerEditorView: View {
     /// Persist the validated draft row(s). Async so the caller can write + refresh.
@@ -248,7 +248,7 @@ struct MarkerEditorView: View {
                             .overlay(inputShape.strokeBorder(StrandPalette.hairline, lineWidth: 1))
                             .accessibilityLabel("Reference range from your own report, optional")
                     }
-                    Text("NOOP never fills this in. It only shows back exactly what you type from your own report.")
+                    Text("Copy it from your report, like 2.0-5.0 or < 3.0. Forge then compares your values with it instead of a general range.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -325,7 +325,7 @@ struct MarkerEditorView: View {
     // MARK: - Disclaimer + footer
 
     private var disclaimerNote: some View {
-        Text("Lab Book keeps your own numbers. It doesn't test, read, or judge them, and it's not medical advice. Everything stays on \(Platform.deviceNounPhrase).")
+        Text("Your numbers stay on \(Platform.deviceNounPhrase). Forge compares them with a range, but it doesn't test you or diagnose anything. Not medical advice.")
             .font(StrandFont.footnote)
             .foregroundStyle(StrandPalette.textTertiary)
             .fixedSize(horizontal: false, vertical: true)
@@ -479,13 +479,8 @@ struct MarkerEditorView: View {
 enum MarkerUnits {
     /// Markers whose mg/dL → mmol/L factor we know (molar-mass derived, standard clinical factors).
     /// Lipids share 38.67; glucose uses 18.0.
-    private static let mgdlToMmol: [String: Double] = [
-        "total_cholesterol": 1.0 / 38.67,
-        "ldl":               1.0 / 38.67,
-        "hdl":               1.0 / 38.67,
-        "triglycerides":     1.0 / 88.57,   // triglyceride molar conversion
-        "fasting_glucose":   1.0 / 18.0,
-    ]
+    /// The report's range is turned with the same ones, so the table lives with the ranges.
+    private static let mgdlToMmol = LabReferenceRanges.mmolPerMgdl
 
     /// The canonical (stored) unit for a marker — the catalog's, or a fallback.
     static func canonicalUnit(for key: String, fallback: String) -> String {
