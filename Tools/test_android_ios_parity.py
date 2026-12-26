@@ -226,10 +226,14 @@ class AndroidIOSParityTest(unittest.TestCase):
         namespace (Android stores a `KeyMetric` raw where iOS stores the catalog key), so the table below
         is the translation, and an iOS key that is not in it fails rather than passing unseen.
         """
-        swift = (ROOT / "Strand/Forge/ForgeTodayTileSeed.swift").read_text(encoding="utf-8")
-        m = re.search(r"static let firstSet = \[([^\]]*)\]", swift)
+        seed = (ROOT / "Strand/Forge/ForgeTodayTileSeed.swift").read_text(encoding="utf-8")
+        self.assertIn("static let firstSet = OnboardingPackage.justMeasure.tiles.compactMap(\\.measureKey)", seed,
+                      "iOS seeds its tiles from somewhere else now; this gate reads them by name")
+        swift = (ROOT / "Strand/Onboarding/OnboardingPackage.swift").read_text(encoding="utf-8")
+        m = re.search(r"case \.justMeasure: return \[(\.[^\]]*)\]", swift)
         self.assertIsNotNone(m, "iOS's seeded widget list is gone; this gate reads it by name")
-        ios = [k.strip().strip('"') for k in m.group(1).split(",")]
+        keys = dict(re.findall(r'case \.(\w+): return "([^"]+)"', swift.split("var measureKey: String? {")[1].split("var measureSource")[0]))
+        ios = [keys[k.strip().lstrip(".")] for k in m.group(1).split(",")]
         kotlin = android(f"{FORGE}/ForgeTodayWidgets.kt")
         first = re.search(r"val firstSet: List<TodayWidget> = listOf\((.*?)\)\s*\n\s*\.map", kotlin, re.S)
         self.assertIsNotNone(first, "Android's firstSet is gone; this gate reads it by name")

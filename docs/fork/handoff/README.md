@@ -40,6 +40,10 @@ operation. The linked handoff has the arguments, the states to draw and the deci
 The texts stand beside each handoff in a file ending in `-strings.md`. They are not in the catalogue yet, and the files with them
 carry `// i18n: data`, so no gate reports them: enter a list before its page ships.
 
+**Red until the catalogue is filled:** 70 texts of the input package (help, import, lab reports) are plain source literals that are
+not in the catalogue yet. `Tools/i18n_audit.py --ci origin/work` and four Tools tests (`test_help_wording` three times,
+`test_i18n_audit_gate` once) fail for that reason alone.
+
 ## One question, one answer
 
 Where two packages touched the same fact, this one decides. Do not work it out again on a page.

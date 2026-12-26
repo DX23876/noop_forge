@@ -108,6 +108,7 @@ Calls that skip a test at run time (`XCTSkip`, Kotlin `assume…`/`@Ignore`, Pyt
 | `Packages/StrandCore/Tests/StrandCoreTests/ProjectFeedTests.swift` | 1 |
 | `Packages/StrandCore/Tests/StrandCoreTests/RawHistoryArchiveReplayTests.swift` | 2 |
 | `Packages/StrandImport/Tests/StrandImportTests/XiaomiBandImporterTests.swift` | 1 |
+| `Packages/StrandTraining/Tests/StrandTrainingTests/StudioDaySessionTests.swift` | 1 |
 | `Packages/StrandTraining/Tests/StrandTrainingTests/StudioOldPlanTests.swift` | 1 |
 | `Packages/WhoopProtocol/Tests/WhoopProtocolTests/DecoderOracleTests.swift` | 1 |
 | `Packages/WhoopProtocol/Tests/WhoopProtocolTests/FrameIntegrityOracleTests.swift` | 2 |
