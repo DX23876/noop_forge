@@ -491,7 +491,7 @@ struct PlanRepair {
     /// days (four plan weeks, or the profile's longest while the plan is that young), are cut to the limit.
     private mutating func enduranceJumps(_ i: Int) {
         let week = plan.week(i)
-        let previous = (max(0, i - 4)..<i).map { plan.week($0) }
+        let previous = PlanStart.weeksBefore(i, in: plan).map { plan.week($0) }
         var families: [PlannedDay.Family] = []
         for s in week where Self.grows(s) && !families.contains(s.family) { families.append(s.family) }
         for f in families {
@@ -536,7 +536,7 @@ struct PlanRepair {
         func points(_ s: StudioSession) -> Double {
             s.isRace ? 0 : StudioLegLoad.points(s, catalogue: catalogue, profile: context.profile)
         }
-        let previous = (max(0, i - 4)..<i).map { plan.week($0).map(points).reduce(0, +) }
+        let previous = PlanStart.weeksBefore(i, in: plan).map { plan.week($0).map(points).reduce(0, +) }
         let limit = StudioLegLoad.budget(previous: previous, daysAhead: daysAhead(i), profile: context.profile)
         let week = plan.week(i)
         let total = week.map(points).reduce(0, +)

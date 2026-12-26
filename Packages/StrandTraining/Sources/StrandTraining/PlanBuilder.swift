@@ -335,6 +335,9 @@ public enum PlanBuilder {
     private static func rank(_ entry: (TrainingExercise, ExerciseAnatomy), slot: Slot,
                              style: StudioStrengthStyle? = nil) -> Int {
         var score = entry.1.confidence == .reviewed ? 0 : 100
+        // A main press or pull bends the elbow. A fly or a face pull stands in only when nothing else is there.
+        if slot.isCompound, let arm = elbowMover(entry.1.movementPattern),
+           !(entry.1.primaryMuscleIds + entry.1.secondaryMuscleIds).contains(arm) { score += 50 }
         if let style {
             return score + styleRank(entry.0.equipmentIds.map(TrainingEquipmentCatalog.canonical), slot: slot,
                                      style: style)
@@ -347,6 +350,15 @@ public enum PlanBuilder {
             else { score += 6 }
         }
         return score
+    }
+
+    /// The arm muscle that works in a press or a pull.
+    private static func elbowMover(_ pattern: TrainingMovementPattern) -> String? {
+        switch pattern {
+        case .horizontalPush, .verticalPush: return "triceps"
+        case .horizontalPull, .verticalPull: return "biceps"
+        default: return nil
+        }
     }
 
     /// The implement order of a training style (round-2 plan D.1), behind the reviewed-first rule. Mixed takes the

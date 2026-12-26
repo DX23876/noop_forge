@@ -331,11 +331,22 @@ public enum TrainingMuscleProjection {
         guard let primary = exercise.primaryMuscleId else { return nil }
         return ExerciseAnatomy(
             id: "exercise:\(exercise.id)", title: exercise.title, mode: exercise.mode,
-            movementPattern: .other, primaryMuscleIds: [primary],
+            movementPattern: bodyweightPatterns[exercise.id] ?? .other, primaryMuscleIds: [primary],
             secondaryMuscleIds: exercise.secondaryMuscleIds,
             equipmentIds: exercise.equipmentIds,
             confidence: exercise.source == .user ? .userConfirmed : .sourceFallback)
     }
+
+    /// The movement of the leg and push exercises that need no equipment. The catalogue names none for them, and
+    /// without one a session planned at home had nothing for the legs. Only the movement is added: the muscles, and so
+    /// what a finished set is credited with, stay the source's own.
+    static let bodyweightPatterns: [String: TrainingMovementPattern] = [
+        "exdb:1685": .squat,           // Squat to Overhead Reach
+        "exdb:3470": .lunge,           // Forward Lunge
+        "exdb:2368": .lunge,           // Split Squats
+        "exdb:3013": .hinge,           // Low Glute Bridge on Floor
+        "exdb:3211": .horizontalPush,  // Kneeling Push-Up
+    ]
 
     public static func routine(_ routine: TrainingRoutine,
                                exercises: [String: TrainingExercise]) -> [String: Double] {

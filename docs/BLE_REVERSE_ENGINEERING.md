@@ -329,7 +329,7 @@ record's **version is the `seq` byte** (`frame[5]`); the schema resolves it via 
 | 92 | `step_counter_92` (u32) | Candidate: a cumulative step-like counter that usually increases (on one strap, no decrease across 170,108 pairs of consecutive record counters; one across a multi-day capture gap). About 21 % above seven hand-counted walks, and it counts arm shaking. Logged only, not shown as steps. |
 
 Versions 5/7/9 are generic HR/R-R-only records with no DSP sensor block; version 12 shares the v24
-layout; **version 25** is a different WHOOP 4.0 firmware layout (84-byte, timestamp + gravity/motion,
+layout; **version 25** is a different WHOOP 4.0 firmware layout (84-byte, timestamp + optical window,
 decoded in v1.95 — see "The WHOOP 4.0 type-47 record (version 25)" below).
 `extractHistoricalStreams` (`HistoricalStreams.swift`) turns these into the typed rows
 (`HRSample`, `SpO2Sample`, `SkinTempSample`, `RespSample`, `GravitySample`, …). The raw ADCs are kept
@@ -436,23 +436,23 @@ Check their count handling and signed widths before consuming their arrays.
 
 ### The WHOOP 4.0 type-47 record (version 25) — different firmware layout
 
-WHOOP 4.0 firmware is **not** universally v24. A different firmware layout emits an **84-byte type-47
-record with version byte 25** (`frame[5] == 25`, issue #30), and as of v1.95 it is decoded by the
-`historical_data` post-hook in `PostHooks.swift` (the `v25` layout in `whoop_protocol.json`). Before
-v1.95 only live HR worked on these straps; the v25 decode is the WHOOP 4.0 **sleep + recovery unlock**,
-because the record carries the **motion vector** the sleep stager gates on. The fields were read off 45
-real 84-byte records at their absolute offsets and cross-checked physiologically, never assumed:
+A WHOOP 4.0 also writes an **84-byte type-47 record with version byte 25** (`frame[5] == 25`, issue #30), in
+bursts of 40 about every 20 minutes beside its per-second v24 records. It is decoded by the `historical_data`
+post-hook in `PostHooks.swift`:
 
 | Offset | Field | Sensor / meaning |
 |---|---|---|
-| 11 | `unix` (u32 LE) | Real unix seconds — no clock offset needed. |
-| 23–72 | optical PPG region | Raw AC-coupled optical ADCs. |
-| 73 / 75 / 77 | `gravity_x/y/z` (3× i16 LE) | Accel-derived gravity, scaled `/16384` ≈ 1 g; \|g\| ≈ 1.0 on real records. |
+| 11 | `unix` (u32 LE) | Real unix seconds, no clock offset needed. |
+| 15 | `subseconds` (u16 LE) | 1/32768 s. |
+| 17 | `burst_index` (u8) | Counts the bursts. |
+| 19 | `ppg_base_code` (i32 LE) | The window's first optical sample, an absolute ADC code. |
+| 23–70 | `ppg_waveform` (24× i16 LE) | Deltas to the next 24 samples, clamped at the i16 rails. |
+| 71 | `motion_intensity` (f32 LE) | The v24 motion intensity of the same tick. |
 
-No per-second HR field is mapped in this v25 record. WHOOP 4 v24 separately
-contains an HR field; v25's mapped contribution here is **timestamp + motion**,  which is exactly what the sleep stager (and hence
-recovery) needs. The decoded gravity/motion vector feeds `extractHistoricalStreams` unchanged, the same
-path the v24 record uses.
+There is no per-second HR field and **no gravity**. From v1.95 until 2026-12-24 NOOP read 73/75/77 as a gravity
+vector; those bytes are the upper half of the float at 71 and an optical control word. The evidence for both
+readings is in [PROTOCOL_SENSORS.md](PROTOCOL_SENSORS.md#whoop-4-historical-v25-and-unknown-versions). The sleep
+stager's motion on a WHOOP 4.0 comes from v24.
 
 ### WHOOP 4 firmware-drift check — this device showed no drift
 
@@ -467,9 +467,8 @@ as on 5.0.
 **Result on this device: no drift.** All **1704** type-47 frames pulled were **version 24**
 (`frame[5] == 24`), CRC-valid, and decoded cleanly through the *existing* documented v24 decoder — HR
 equalled `60000 / mean(R-R)` to ~1 bpm and \|gravity\| ≈ 1 g. So the documented v24 layout is confirmed
-on a second device and generation. But this is **not** a guarantee that all WHOOP 4.0 firmware is v24:
-other WHOOP 4.0 firmware emits the 84-byte **version-25** layout documented just above (issue #30, the
-gravity@73/75/77 i16/16384 record, decoded in v1.95). Always key the decode on the version byte — within
+on a second device and generation. But this is **not** a guarantee that every WHOOP 4.0 record is v24:
+the same firmware also writes the 84-byte **version-25** optical window documented just above (issue #30). Always key the decode on the version byte — within
 the WHOOP 4.0 generation you can meet v5/7/9/12, v24, **or** v25 depending on the strap's firmware.
 Real-frame parity test: `Whoop4HistoricalV24HardwareTests.swift` (`HistoricalV24Tests` covers the same
 layout synthetically). The offload streamed the same way as 4.0's realtime path, so its HR/HRV/gravity

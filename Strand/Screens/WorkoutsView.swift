@@ -369,12 +369,12 @@ struct WorkoutsView: View {
                     // average / peak HR, strain and calories appear immediately (from your own strap data)
                     // instead of waiting up to 15 minutes for the next analyze tick. No-ops when the strap
                     // had no HR for that window, and never overrides a value you typed yourself.
-                    // `allowDayReuse: false`: a workout mutation is the ONE change the per-day fingerprint cannot
+                    // `editedWorkouts`: a workout mutation is the ONE change the per-day fingerprint cannot
                     // see. `upsertWorkouts` / `deleteWorkouts` deliberately do not mark their days changed,
                     // because the analysis pass itself deletes and re-inserts DETECTED workouts in the window
                     // it just scored — marking there would have every pass invalidate its own output. So the
-                    // day this edit touches has to be re-derived by saying so, not by the fingerprint noticing.
-                    await intelligence.analyzeRecent(allowDayReuse: false)
+                    // days this edit touches have to be re-derived by naming it, not by the fingerprint noticing.
+                    await intelligence.analyzeRecent(editedWorkouts: [row] + (replacing.map { [$0] } ?? []))
                     await reload()
                     // Post-log note (#439): if this sport now has a solid/building recovery-cost
                     // entry, surface its personal-pattern sentence as a transient caption.
@@ -624,7 +624,7 @@ struct WorkoutsView: View {
             // accident is gone — the day's fingerprint has not moved, since workout mutations deliberately
             // do not mark it (see the note on the manual-save path) — so the deletion has to say so itself,
             // or the day would keep scoring a workout that is no longer there.
-            await intelligence.analyzeRecent(allowDayReuse: false)
+            await intelligence.analyzeRecent(editedWorkouts: rows)
         }
         return kept
     }

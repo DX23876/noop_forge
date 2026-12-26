@@ -1,5 +1,5 @@
 # Persona olympicTriathlonSevenHours
-engine 4
+engine 5
 An Olympic distance in sixteen weeks on seven hours, all three sports known, open water.
 
 ## primaryFirst: 337 min a week, 16 weeks

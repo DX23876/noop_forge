@@ -85,9 +85,8 @@ enum BodyMeasurementReminder {
         let key = daily ? K.dailyEnabled : K.weeklyEnabled
         guard on else {
             UserDefaults.standard.set(false, forKey: key)
-            UNUserNotificationCenter.current().removePendingNotificationRequests(
-                withIdentifiers: daily ? [dailyRequestId] + (0..<dailyAhead).map { "\(dailyRequestId)-\($0)" }
-                                       : [weeklyRequestId])
+            NotificationQueue.removePending(
+                daily ? [dailyRequestId] + (0..<dailyAhead).map { "\(dailyRequestId)-\($0)" } : [weeklyRequestId])
             completion?(.off)
             return
         }
@@ -124,9 +123,8 @@ enum BodyMeasurementReminder {
     // MARK: - Scheduling
 
     private static func schedule() {
-        let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: [weeklyRequestId, dailyRequestId]
-                                                 + (0..<dailyAhead).map { "\(dailyRequestId)-\($0)" })
+        NotificationQueue.removePending([weeklyRequestId, dailyRequestId]
+                                        + (0..<dailyAhead).map { "\(dailyRequestId)-\($0)" })
 
         // The dial, a pause and the reminder's own switch hold it (decision 3); `VoiceGate.refresh` plans it again.
         if weeklyEnabled, VoiceGate.mayPlan(.weight, at: Date()) {
@@ -138,7 +136,7 @@ enum BodyMeasurementReminder {
             components.weekday = weeklyWeekday
             components.hour = weeklyMinutes / 60
             components.minute = weeklyMinutes % 60
-            center.add(UNNotificationRequest(
+            NotificationQueue.add(UNNotificationRequest(
                 identifier: weeklyRequestId, content: content,
                 trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: true)))
         }
@@ -158,7 +156,7 @@ enum BodyMeasurementReminder {
                 let content = content.mutableCopy() as? UNMutableNotificationContent ?? content
                 VoiceGate.dress(content, .weight, id: "\(NotificationVoice.weight.rawValue).\(Repository.localDayKey(time))",
                                 planned: true)
-                center.add(UNNotificationRequest(
+                NotificationQueue.add(UNNotificationRequest(
                     identifier: "\(dailyRequestId)-\(i)", content: content,
                     trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false)))
             }

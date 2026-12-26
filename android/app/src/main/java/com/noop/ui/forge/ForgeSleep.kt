@@ -137,7 +137,8 @@ internal fun rememberClockFormatter(): DateTimeFormatter {
 }
 
 private data class SleepModel(val nights: List<CoreRead.Night>, val restByDay: Map<String, Double>,
-                              val days: List<com.noop.data.DailyMetric> = emptyList())
+                              val days: List<com.noop.data.DailyMetric> = emptyList(),
+                              val today: com.noop.core.CoreTodaySnapshot.Snapshot? = null)
 
 /**
  * Fork (DX23876), Android plan E-3: the Sleep screen on the shared core. The night's Rest as a large ring, when
@@ -169,7 +170,8 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
                     com.noop.core.CoreDailyRows.rows(LocalDate.now().minusDays(400).toString(),
                                                      LocalDate.now().toString(), "core").orEmpty()
                 }
-                SleepModel(nights.await(), rest.await().associate { it.day to it.value }, days.await())
+                val today = async { com.noop.core.CoreTodaySnapshot.read(context) }
+                SleepModel(nights.await(), rest.await().associate { it.day to it.value }, days.await(), today.await())
             }
         })
     }
@@ -269,6 +271,15 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
     val i = if (index < 0 || index >= nights.size) nights.lastIndex else index
     val night = nights.getOrNull(i)
     val wakeDay = night?.let { Instant.ofEpochSecond(it.endTs).atZone(zone).toLocalDate() }
+    // Key the result by its wake date so a late read cannot paint a previous night on this page.
+    val datedRest by androidx.compose.runtime.produceState<Pair<String, Double>?>(null, wakeDay, model) {
+        value = null
+        val day = wakeDay?.toString() ?: return@produceState
+        val loaded = model ?: return@produceState
+        if (loaded.today?.restDay == day) return@produceState
+        val snapshot = withContext(Dispatchers.IO) { com.noop.core.CoreTodaySnapshot.read(context, day) }
+        if (snapshot?.restDay == day) value = snapshot.rest?.let { day to it }
+    }
     val now = java.time.ZonedDateTime.now(zone)
     val isLastNight = night?.let { com.noop.ui.isLastNight(it.endTs, now) } == true
     androidx.compose.runtime.DisposableEffect(Unit) {
@@ -287,6 +298,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
                           coach = CoachPage("sleep", wakeDay?.toString()), viewModel = viewModel)
             }
         }
+        HistoryProgress()
         // The new design pages the nights in one line under the tab header, as iOS's `nightNavigator`; the shipped
         // design keeps its own titled header over the scene.
         if (LocalForgeOpenMore.current != null) NightNavigator(night, zone, isLastNight, now.year,
@@ -318,7 +330,10 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
             }
         }
         if (night != null) {
-            val rest = wakeDay?.let { model?.restByDay?.get(it.toString()) }
+            val rest = wakeDay?.toString()?.let { day ->
+                model?.today?.takeIf { it.restDay == day }?.rest
+                    ?: datedRest?.takeIf { it.first == day }?.second ?: model?.restByDay?.get(day)
+            }
             // The new design's summary, as iOS's `summaryTiles`: Rest and the night's sleep, each with its week; the
             // navigator above already carries the clock span, so the asleep and woke card stays in the shipped design.
             if (LocalForgeOpenMore.current != null) {
@@ -917,6 +932,18 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
     // The week strip and the night in lanes are sections of their own below, arranged like the others (iOS
     // `ForgeSleepView`, owner 2026-12-18).
     if (night != null && wakeDay != null) {
+        // Scoring the night again takes a moment; until the page has the new times it says that they are saved.
+        val clockFormat = rememberClockFormatter()
+        changes.saved?.takeIf { (from, to) ->
+            kotlin.math.abs(night.endTs - to) < 12 * 3_600 && (night.startTs != from || night.endTs != to)
+        }?.let { (from, to) ->
+            fun clock(ts: Long) = java.time.Instant.ofEpochSecond(ts).atZone(zone).format(clockFormat)
+            Text(com.noop.core.StudioText.t("New times saved: %@ to %@. The page updates in a moment.", clock(from), clock(to)),
+                 style = Forge.type.caption, color = Forge.colors.textSecondary)
+        }
+        LaunchedEffect(changes.saved) {
+            if (changes.saved != null) { kotlinx.coroutines.delay(90_000); changes.saved = null }
+        }
         correction?.takeIf { it.first == wakeDay.toString() }?.let { (_, line) ->
             Text(line, style = Forge.type.caption, color = Forge.colors.textSecondary)
         }
@@ -949,7 +976,9 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
         SleepEditDialog(n, onSave = { start, end, relocating ->
             editing = null
             scope.launch {
-                changes.accept(applySleepEdit(viewModel, context, n, start, end, experiment, relocating))
+                val change = applySleepEdit(viewModel, context, n, start, end, experiment, relocating)
+                changes.accept(change)
+                if (change.message == null) changes.saved = start to end
             }
         }, onDelete = {
             editing = null
@@ -1016,7 +1045,6 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                 }
             }
         }
-        ForgeArrangeHint()
         if (arrange.loaded && "tonight" !in shown) {
             if (temporaryCard) notificationsCard()
             NapDetectionCard(viewModel)
@@ -1103,6 +1131,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                 }
             }
         }
+        ForgeArrangeHint()
         ForgeArrangeFoot(arrange)
     }
     // Upkeep at the foot behind one quiet link, only while there is something to look after (iOS `ForgeSleepPeriodsLink`).

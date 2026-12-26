@@ -43,6 +43,43 @@ struct StudioBuilderReview: Equatable {
     var findings: [StudioFinding]
 }
 
+/// When a checked plan begins: with the next week, or at once with the rest of this one (`PlanStart`).
+enum StudioBegin: String {
+    case week, today
+}
+
+/// The choice under a checked plan, the same for the builder's review and for a draft.
+enum StudioBeginLogic {
+    typealias Validate = (StudioPlan) -> (plan: StudioPlan, findings: [StudioFinding])
+
+    static var title: String { String(localized: "When do you start?") }
+
+    /// The plan begun today, checked like every plan; nil when there is nothing to choose.
+    static func today(_ plan: StudioPlan, today: String, catalogue: [TrainingExercise], validate: Validate) -> StudioBuilderReview? {
+        let library = Dictionary(catalogue.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        guard let begun = PlanStart.today(plan, today: today, library: library) else { return nil }
+        let result = validate(begun)
+        return result.plan.sessions(on: today).isEmpty ? nil : StudioBuilderReview(plan: result.plan, findings: result.findings)
+    }
+
+    /// What the other button says: the day of the plan's first session.
+    static func laterLabel(_ plan: StudioPlan) -> String {
+        let day = plan.datedWeek(0).first { $0.session.intent != .rest }?.day ?? plan.startDay
+        return "\(StudioDateText.weekday(day)) \(StudioDateText.dayOfMonth(day))"
+    }
+
+    /// Under a plan that begins with the rest of this week.
+    static func line(_ plan: StudioPlan) -> String? {
+        guard PlanStart.hasStartWeek(plan), plan.totalWeeks > 1 else { return nil }
+        return String(localized: "You begin with the rest of this week. From \(StudioDateText.dayOfMonth(plan.weekStart(1))) the full weeks follow.")
+    }
+
+    /// The first week's days on the board; days gone by are left out.
+    static func days(_ plan: StudioPlan, today: String) -> [(day: String, sessions: [StudioSession])] {
+        StudioPlanLogic.days(plan, week: 0).filter { $0.day >= today }
+    }
+}
+
 /// Everything one open builder holds, and every rule it follows.
 struct StudioBuilderState {
     /// A proven system to start from: its goals, week and model fill the cards, and the path opens on the week.
@@ -70,7 +107,12 @@ struct StudioBuilderState {
     /// Set once the wearer picks a way in the comparison; until then a new solve starts on the suggestion.
     var pickedByHand = false
     var comparing = false
-    var checked: StudioBuilderReview?
+    /// The checked plan by when it begins; `.today` only where that is a choice.
+    var reviews: [StudioBegin: StudioBuilderReview] = [:]
+    var begins = StudioBegin.week
+    /// The checked plan the review shows and "Start plan" takes up.
+    var checked: StudioBuilderReview? { reviews[begins] ?? reviews[.week] }
+    var offersToday: Bool { reviews[.week] != nil && reviews[.today] != nil }
     var periodization = StudioPeriodization.automatic
     var openEndedWeeks = 12
     /// Busy times from the device calendar, read only while the week card's switch is on.
@@ -82,6 +124,8 @@ struct StudioBuilderState {
     var quickDays = 3
     var quickMinutes = 45
     var quickPlace = PlanIntent.Place.gym
+    /// The weekdays of the plan this one goes on from, so the wearer keeps the days they got used to.
+    var quickWeekdays: [TrainingWeekday] = []
     /// The quick path has been left for the full cards.
     var adjusting = false
 
@@ -100,8 +144,21 @@ struct StudioBuilderState {
 
     /// What the builder takes over when it opens: the profile's experience, the coach goals' motivation tags as
     /// reasons (there is no second "why" store, C.P2.6), the AgeLess start, and a system's goals, week and model.
-    mutating func open(experience: TrainingExperience, motivationTags: Set<CoachGoal.MotivationTag>, today: String) {
+    mutating func open(experience: TrainingExperience, motivationTags: Set<CoachGoal.MotivationTag>, today: String,
+                       priorities: [OnboardingPackage] = [], after: StudioPlan? = nil) {
         setup.experience = experience
+        // Going on after the first four weeks: the same goal, days, time and place, all of it changeable. The setup comes
+        // along too, so the plan stays on the machines they know and leaves out what they swapped away.
+        if quick, let after, let steps = after.firstSteps {
+            setup = after.setup
+            setup.experience = experience
+            goals = steps.wish.goals
+            quickWeekdays = after.availability.days.filter { $0.minutes > 0 }.map(\.weekday)
+            setup.addsStrength = steps.wish == .both
+            quickDays = min(max(after.availability.days.count, Self.quickDayOptions[0]), Self.quickDayOptions.last!)
+            quickMinutes = Self.quickMinuteOptions.last { $0 <= steps.minutes } ?? Self.quickMinuteOptions[0]
+            quickPlace = steps.place
+        }
         if motives.isEmpty {
             let tags = motivationTags
             motives = StudioMotive.picked([tags.contains(.moreEnergy) || tags.contains(.lessExhausted) ? .energy : nil,
@@ -112,6 +169,8 @@ struct StudioBuilderState {
             motives = StudioMotive.picked([.ageLess] + motives)
         }
         if fromRace, goals.goals.isEmpty { goals = StudioGoalStack([StudioGoal(id: Self.raceGoalId, kind: .race)]) }
+        // The quick start opens on what the wearer said matters to them at setup, for them to keep or change.
+        if quick, system == nil, goals.goals.isEmpty { goals = Self.goals(from: priorities) }
         if let system, goals.goals.isEmpty {
             goals = system.goalStack(startDay: startDay(today: today))
             availability = system.availability
@@ -129,13 +188,32 @@ struct StudioBuilderState {
         }
     }
 
+    /// The goals the setup's priorities stand for, in their order. Sleep, stress and "just measure" name none.
+    static func goals(from priorities: [OnboardingPackage]) -> StudioGoalStack {
+        StudioGoalStack(priorities.compactMap { package -> StudioGoal? in
+            switch package {
+            case .strength: return StudioGoal(id: "strength", kind: .strength)
+            case .endurance: return StudioGoal(id: "endurance", kind: .endurance)
+            case .weightLoss: return StudioGoal(id: "weightLoss", kind: .weightLoss)
+            case .healthyAging: return StudioGoal(id: "health", kind: .health)
+            case .sleep, .stress, .justMeasure: return nil
+            }
+        })
+    }
+
     // MARK: Cards
 
     var isQuick: Bool { quick && !adjusting }
 
+    /// Where the wearer is, for the progress line. The quick path has two cards, the questions and the plan.
+    var progress: (step: Int, of: Int) {
+        isQuick ? (card == .review ? 2 : 1, 2) : (card.rawValue + 1, StudioBuilderCard.allCases.count)
+    }
+
     var title: String {
         switch card {
-        case .goals: return String(localized: "What do you train for?")
+        // The quick path asks for time and place first, then what for: its goals carry their own heading.
+        case .goals: return isQuick ? TrainingFlagshipText.firstPlanTitle : String(localized: "What do you train for?")
         case .why: return String(localized: "What should it bring you?")
         case .week: return String(localized: "Your week")
         case .body: return String(localized: "Where and how")
@@ -146,6 +224,12 @@ struct StudioBuilderState {
 
     /// The card's title stands above it, except over the review once its plan is there (the plan's photo leads).
     var showsTitle: Bool { card != .review || checked == nil }
+
+    /// Why Next is still grey when the reason may be out of sight: the strength question stands below the goal tiles.
+    var nextHint: String? {
+        card == .goals && !goals.isEmpty && StudioSetup.offersStrength(goals) && setup.addsStrength == nil
+            ? String(localized: "One question on this page is still open.") : nil
+    }
 
     func canAdvance(candidates: [StudioCandidate]) -> Bool {
         switch card {
@@ -161,7 +245,9 @@ struct StudioBuilderState {
     mutating func go(_ step: Int, profile: AthleteProfile) -> StudioBuilderWork {
         // The quick path goes from the goals straight to the plan, solved with the recommended way.
         if isQuick, card == .goals, step > 0 {
-            availability = .quick(days: quickDays, minutes: quickMinutes, profile: profile)
+            availability = .quick(days: quickDays, minutes: quickMinutes, profile: profile, keeping: quickWeekdays)
+            // A way of lifting carried over from another plan belongs to its place.
+            if setup.place != quickPlace { setup.strength = nil }
             setup.place = quickPlace
             card = .review
             return .solveAndReview
@@ -328,19 +414,42 @@ struct StudioBuilderState {
                                       swaps: [(String, StudioSwapChoice)], likes: [String],
                                       catalogue: [TrainingExercise], now: Int,
                                       validate: (StudioPlan) -> (plan: StudioPlan, findings: [StudioFinding])) {
-        guard let plan = checked?.plan else { return }
-        let edited = StudioPlanLogic.edited(plan, session: session, sessionId: sessionId, week: 0, swaps: swaps,
-                                            likes: likes, catalogue: catalogue, now: now)
-        let result = validate(edited)
-        checked = StudioBuilderReview(plan: result.plan, findings: result.findings)
+        change(sessionId: sessionId, validate: validate) { plan, own, week, first in
+            // Beginning today can put the same session on another day: each plan keeps its own.
+            var edit = session
+            edit.weekday = own.weekday
+            edit.startMinute = own.startMinute
+            // A whole-plan swap once: a second one would find the new exercise and could rule that one out for good.
+            return StudioPlanLogic.edited(plan, session: edit, sessionId: sessionId, week: week, swaps: first ? swaps : [],
+                                          likes: likes, catalogue: catalogue, now: now)
+        }
     }
 
     /// A session of the first week taken out, leaving a rest day, judged like any other change.
     mutating func removeReviewedSession(sessionId: String, now: Int,
                                         validate: (StudioPlan) -> (plan: StudioPlan, findings: [StudioFinding])) {
-        guard let plan = checked?.plan else { return }
-        let result = validate(plan.removing(sessionId: sessionId, inWeek: 0, now: now))
-        checked = StudioBuilderReview(plan: result.plan, findings: result.findings)
+        change(sessionId: sessionId, validate: validate) { plan, _, week, _ in
+            plan.removing(sessionId: sessionId, inWeek: week, now: now)
+        }
+    }
+
+    /// One change on the review reaches the plan on screen and the one for the other start, so switching loses nothing.
+    /// The plan begun today holds the first full week as its second one, so a change made there reaches both; one made
+    /// on the short week stays off the full week behind it.
+    private mutating func change(sessionId: String, validate: (StudioPlan) -> (plan: StudioPlan, findings: [StudioFinding]),
+                                 _ edit: (_ plan: StudioPlan, _ own: StudioSession, _ week: Int, _ first: Bool) -> StudioPlan) {
+        for (begin, review) in reviews {
+            let both = begin == .today && begins == .week && PlanStart.hasStartWeek(review.plan)
+            var plan = review.plan, first = true
+            for week in both ? [0, 1] : [0] {
+                guard let own = plan.week(week).first(where: { $0.id == sessionId }) else { continue }
+                plan = edit(plan, own, week, first)
+                first = false
+            }
+            if first { continue }
+            let result = validate(plan)
+            reviews[begin] = StudioBuilderReview(plan: result.plan, findings: result.findings)
+        }
     }
 
     /// What the plan already respects from the safety layer, in one line.
@@ -429,11 +538,13 @@ struct StudioBuilderState {
     }
 
     /// The chosen way checked by the one validator.
-    mutating func review(_ candidates: [StudioCandidate],
+    mutating func review(_ candidates: [StudioCandidate], today: String, catalogue: [TrainingExercise],
                          validate: (StudioPlan) -> (plan: StudioPlan, findings: [StudioFinding])) {
         guard let plan = candidate(candidates)?.plan else { return }
         let result = validate(plan)
-        checked = StudioBuilderReview(plan: result.plan, findings: result.findings)
+        reviews = [.week: StudioBuilderReview(plan: result.plan, findings: result.findings)]
+        reviews[.today] = StudioBeginLogic.today(plan, today: today, catalogue: catalogue, validate: validate)
+        if reviews[.today] == nil { begins = .week }
     }
 
     /// What the validator adjusted, as the review card lists it (at most five).
@@ -466,7 +577,8 @@ struct StudioBuilderState {
     static let swim400Options = Array(stride(from: 240, through: 720, by: 5))
     static let swim200Options = Array(stride(from: 110, through: 360, by: 5))
     static let quickDayOptions = Array(2...5)
-    static let quickMinuteOptions = [30, 45, 60]
+    /// Up to two hours, which a long run uses. A strength session ends with its sets, near fifty minutes, however long the day.
+    static let quickMinuteOptions = [30, 45, 60, 90, 120]
 }
 
 // MARK: - The cards' own rules
@@ -483,9 +595,10 @@ enum StudioGoalStackLogic {
     static func full(_ stack: StudioGoalStack) -> Bool { stack.goals.count >= StudioGoalStack.maxGoals }
 
     /// A tile tapped: a goal that cannot repeat toggles; one that can (a second race) is added. Returns the goal whose
-    /// details open (a sport tile already says the sport; its details stay a tap away in the stack).
+    /// details open (a sport tile already says the sport; its details stay a tap away in the stack). On the `quick`
+    /// path the lifts of a strength goal wait there too: the plan takes the main ones without a choice.
     @discardableResult
-    static func tap(_ tile: StudioGoal.Tile, stack: inout StudioGoalStack) -> StudioGoal? {
+    static func tap(_ tile: StudioGoal.Tile, stack: inout StudioGoalStack, quick: Bool = false) -> StudioGoal? {
         if count(tile, in: stack) > 0, tile.toggles, let existing = stack.goals.first(where: tile.matches) {
             stack.remove(id: existing.id)
             return nil
@@ -493,6 +606,7 @@ enum StudioGoalStackLogic {
         let goal = StudioGoal(kind: tile.kind, family: tile.family,
                               multisport: tile.isMultisport ? StudioMultisport(format: .triSprint) : nil)
         stack.add(goal)
+        if quick, tile.kind == .strength { return nil }
         return StudioGoalNeeds.details(tile.kind) && tile.family == nil ? goal : nil
     }
 

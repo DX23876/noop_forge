@@ -122,13 +122,17 @@ public struct EquipmentSnapshot: Codable, Equatable, Sendable {
     public var loadSemantics: ExerciseLoadSemantics
     public var implementCount: Int?
     public var barWeightKg: Double?
+    /// The exercise stood in for another one whose station was taken that day. The routine is then not offered the swap
+    /// as something to keep (`RoutineStructureUpdate`). Optional so older sessions decode.
+    public var standIn: Bool?
 
     public init(equipmentIds: [String] = [], loadSemantics: ExerciseLoadSemantics,
-                implementCount: Int? = nil, barWeightKg: Double? = nil) {
+                implementCount: Int? = nil, barWeightKg: Double? = nil, standIn: Bool? = nil) {
         self.equipmentIds = Array(Set(equipmentIds)).sorted()
         self.loadSemantics = loadSemantics
         self.implementCount = implementCount.map { max(1, $0) }
         self.barWeightKg = barWeightKg.map { max(0, $0) }
+        self.standIn = standIn
     }
 }
 

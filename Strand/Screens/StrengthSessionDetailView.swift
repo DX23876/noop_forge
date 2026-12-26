@@ -57,6 +57,10 @@ struct StrengthSessionDetailView: View {
     /// True when pushed onto an existing stack (the new design's Workouts page): no stack of its own and
     /// no Done button, since there is no sheet to close.
     var embedded = false
+    @AppStorage(WorkoutDetail.key) private var detailRaw = ""
+    @State private var showsEverything = false
+    /// The night after this workout (`SessionEchoCardView`).
+    @State private var echo: SessionEchoCard?
 
     var body: some View {
         if embedded {
@@ -65,6 +69,9 @@ struct StrengthSessionDetailView: View {
             NavigationStack { content }
         }
     }
+
+    /// The guided level shows the figures and what was lifted, and the rest on a tap (`WorkoutDetail`).
+    private var brief: Bool { WorkoutDetail.resolve(detailRaw) == .guided && !showsEverything }
 
     private var content: some View {
             ScrollViewReader { proxy in
@@ -77,20 +84,23 @@ struct StrengthSessionDetailView: View {
                         header
                         statStrip
                     }
-                    heartRateCard
-                    zonesCard
+                    if !brief {
+                        heartRateCard
+                        zonesCard
+                    }
                     SessionRPECard(startTs: breakdown.startTs, sport: title,
                                    durationS: breakdown.durationS)
                     // The muscles' questions can still be answered later, and what the routine could keep.
                     if let nativeWorkout {
                         StrengthAfterSessionCards(workoutId: nativeWorkout.id).environmentObject(repo)
                     }
+                    SessionEchoCardView(card: echo)
                     exercisesSection
-                    if let nativeWorkout {
+                    if !brief, let nativeWorkout {
                         KeepSessionAsRoutineCard(workout: nativeWorkout).environmentObject(repo)
                     }
                     if let notes = breakdown.notes, !notes.isEmpty { notesCard(notes) }
-                    provenance
+                    if brief { WorkoutShowEverythingButton { showsEverything = true } } else { provenance }
                 }
                 .padding(NoopMetrics.screenPadding)
                 DemoScrollBottomAnchor()
@@ -111,6 +121,7 @@ struct StrengthSessionDetailView: View {
                     ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
                 }
             }
+            .task { echo = await SessionEchoCardView.read(startTs: breakdown.startTs, repo: repo) }
             .task {
                 await loadHeartRate()
                 await loadEnergy()

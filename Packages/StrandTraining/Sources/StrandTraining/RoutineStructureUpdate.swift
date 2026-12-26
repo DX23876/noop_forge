@@ -55,7 +55,8 @@ public struct RoutineStructureUpdate: Codable, Equatable, Sendable {
                     taken.insert(swap.exerciseId)
                     changes.append(Change(id: "swapped:\(routine.id):\(line.id)", routineId: routine.id, kind: .swapped,
                                           exerciseId: line.exerciseId, newExerciseId: swap.exerciseId, setsBefore: nil,
-                                          setsAfter: nil, isSuggested: true))
+                                          setsAfter: nil,
+                                          isSuggested: swap.equipmentSnapshot?.standIn != true))
                 } else {
                     changes.append(Change(id: "removed:\(routine.id):\(line.id)", routineId: routine.id, kind: .removed,
                                           exerciseId: line.exerciseId, newExerciseId: nil, setsBefore: nil,
@@ -66,7 +67,8 @@ public struct RoutineStructureUpdate: Codable, Equatable, Sendable {
             for entry in extra where !taken.contains(entry.exerciseId) && seen.insert(entry.exerciseId).inserted {
                 changes.append(Change(id: "added:\(routine.id):\(entry.exerciseId)", routineId: routine.id, kind: .added,
                                       exerciseId: nil, newExerciseId: entry.exerciseId, setsBefore: nil,
-                                      setsAfter: workSets(entry.sets), isSuggested: true))
+                                      setsAfter: workSets(entry.sets),
+                                      isSuggested: entry.equipmentSnapshot?.standIn != true))
             }
             if !setsAreEased {
                 for line in routine.exercises {

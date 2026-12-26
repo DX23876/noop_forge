@@ -210,6 +210,8 @@ struct SettingsPageContent: View, Equatable {
     @AppStorage(TrainingPreferences.weekStartKey) var trainingWeekStartRaw = TrainingWeekStart.monday.rawValue
     // The logger's own default since all exercises became the starting layout; the two must agree.
     @AppStorage(TrainingPreferences.activeLayoutKey) var trainingLayoutRaw = "list"
+    /// How much the logger and its summary show (`WorkoutDetail`); empty shows everything.
+    @AppStorage(WorkoutDetail.key) var trainingDetailRaw = ""
     @AppStorage(TrainingPreferences.newExerciseSetsKey) var trainingNewExerciseSets =
         TrainingPreferences.defaultNewExerciseSets
     @AppStorage(UnitPrefs.hrvWindowKey) private var hrvWindowRaw = HrvWindow.whole.rawValue

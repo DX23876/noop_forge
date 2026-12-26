@@ -316,7 +316,7 @@ private struct AuditFindings {
         let today = context.today
         if let i = weeks.indices.first(where: { i in
             let ahead = StudioDay.days(from: today, to: plan.weekStart(i)) ?? 0
-            return legLoad[i] > StudioLegLoad.budget(previous: Array(legLoad[max(0, i - 4)..<i]), daysAhead: ahead,
+            return legLoad[i] > StudioLegLoad.budget(previous: Array(legLoad[PlanStart.weeksBefore(i, in: plan)]), daysAhead: ahead,
                                                      profile: context.profile) + 0.5
         }) {
             add(.legLoadSteep, .notice, week: i, ["value": "\(Int(legLoad[i].rounded()))"])
@@ -468,7 +468,7 @@ private struct AuditFindings {
     /// A lighter week: the phase's rhythm says so, the phase is recovery, taper or race, or the planned load falls
     /// at least as far as the steepest rise the plan allows (`weeklyCeiling`) would lift it.
     private func isLighter(_ i: Int) -> Bool {
-        if plan.isLighterWeek(i) { return true }
+        if plan.isLighterWeek(i) || (i == 0 && PlanStart.hasStartWeek(plan)) { return true }
         if let kind = plan.phase(ofWeek: i)?.phase.kind, [.recovery, .taper, .race].contains(kind) { return true }
         return i > 0 && load[i - 1] > 0 && load[i] * StudioConstants.weeklyCeiling <= load[i - 1]
     }
@@ -484,7 +484,7 @@ private struct AuditFindings {
     /// week after a lighter one is measured against the weeks before it).
     private mutating func ramp() {
         for i in weeks.indices.dropFirst() {
-            let ref = load[max(0, i - 4)..<i].max() ?? 0
+            let ref = load[PlanStart.weeksBefore(i, in: plan)].max() ?? 0
             guard ref > 0, load[i] > ref * StudioConstants.weeklyCeiling + 1e-9 else { continue }
             add(.loadRampSteep, .notice, week: i,
                 ["value": PlanRepair.format(load[i].rounded()), "reference": PlanRepair.format(ref.rounded()),

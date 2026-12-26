@@ -163,7 +163,7 @@ extension WhoopStore {
     /// `HRSample` for a question whose answer is one bit.
     ///
     /// BOTH tables, because `hrSamples` is a UNION and "has heart rate" has always meant either of them.
-    /// A WHOOP 4.0 v25 record stores no per-second HR at all — it is PPG-derived and lands in
+    /// A 5/MG v26 record stores no per-second HR at all — it is PPG-derived and lands in
     /// `ppgHrSample` — so checking `hrSample` alone would have quietly stopped those days from owning
     /// themselves. The union's `NOT EXISTS` de-dupe does not affect PRESENCE: a ppgHr row suppressed
     /// because an hrSample shares its ts implies hrSample is non-empty, so "union non-empty" is exactly
@@ -1073,6 +1073,7 @@ extension WhoopStore {
         ("ecgWaveform", "ecgWaveformSample"),
         ("v18Aux", "v18AuxSample"),
         ("whoop4Aux", "whoop4AuxSample"),
+        ("spo2Pct", "spo2PctSample"),
     ]
 
     /// The raw outbox alone: batch count and total byteSize, with NO decoded-table counting.

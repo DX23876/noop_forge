@@ -9356,4 +9356,6 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="diet_end_back">Termina e usa i miei obiettivi precedenti</string>
     <string name="diet_keep_failed">Non è stato possibile tenere l\'obiettivo del piano</string>
     <string name="diet_keep_failed_note">Il tuo piano continua. Riprova tra poco.</string>
+    <string name="forge_rest_context">Il punteggio tiene conto anche dell’efficienza e della regolarità del sonno e del tempo in sonno profondo e REM.</string>
+    <string name="forge_log_generic_kind">Allenamento</string>
 </resources>

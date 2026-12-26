@@ -18,8 +18,9 @@ final class SessionSeriesTests: XCTestCase {
         XCTAssertEqual(s.grid.values, [210, nil, nil, 300])
         XCTAssertEqual(s.grid.measuredSeconds, 2)
         XCTAssertNil(SessionSeries(kind: .power, source: .file, samples: [.init(ts: 100, value: 9_999)]))
+        let eightyHoursLater: Double = 100 + 80 * 3_600
         XCTAssertNil(SessionSeries(kind: .power, source: .file, samples: [
-            .init(ts: 100, value: 1), .init(ts: 100 + 80 * 3_600, value: 1)]), "a broken clock must not fill memory")
+            .init(ts: 100, value: 1), .init(ts: eightyHoursLater, value: 1)]), "a broken clock must not fill memory")
     }
 
     func testEveryKindSurvivesStorageAtItsOwnPrecision() throws {

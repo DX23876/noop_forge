@@ -1,5 +1,5 @@
 # Persona halfTriathlonWeakSwim
-engine 4
+engine 5
 A half distance in twenty weeks, rides and runs well, swims badly; strength once a week.
 
 ## primaryFirst: 496 min a week, 20 weeks
