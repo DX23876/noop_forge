@@ -59,6 +59,7 @@ The names of the distances ("5 km", "Half marathon") are those of `core-enduranc
 | `daySession.restToo` | Resting today is fine too. | Heute auszuruhen ist auch in Ordnung. |  |
 | `daySession.start` | Start | Start | in catalogue |
 | `daySession.stop` | No session today. Have the warning sign looked at first. | Heute keine Einheit. Lass zuerst das Warnzeichen abklären. |  |
+| `daySession.paused` | Your training is paused. Nothing is asked of you until you are back. | Dein Training ist pausiert. Bis du zurück bist, wird nichts von dir verlangt. |  |
 | `daySession.waiting` | Your session comes once your night is read. | Deine Einheit kommt, sobald deine Nacht ausgewertet ist. |  |
 | `daySession.planned` | You follow a plan. It has your sessions. | Du folgst einem Plan. Dort stehen deine Einheiten. |  |
 | `daySession.done` | You trained today. That is enough. | Du hast heute trainiert. Das reicht. |  |
@@ -118,6 +119,11 @@ The names of the distances ("5 km", "Half marathon") are those of `core-enduranc
 | `runFitness.early` | Too early to say. It takes three months with at least three runs each, you have %lld. | Noch zu früh. Es braucht drei Monate mit je mindestens drei Läufen, du hast %lld. |  |
 | `runFitness.caveat` | Medicines that change your pulse, an illness, little sleep or a new strap position can shift this without your fitness changing. | Medikamente, die den Puls verändern, eine Krankheit, wenig Schlaf oder ein anderer Sitz des Straps können das verschieben, ohne dass sich deine Fitness ändert. |  |
 | `runFitness.medication` | You take a medicine that changes your pulse. This cannot say whether you are getting fitter. | Du nimmst ein Medikament, das deinen Puls verändert. Deshalb lässt sich hier nicht sagen, ob du fitter wirst. |  |
+| `runFitness.missing.pulse` | Your resting and your highest pulse are not known yet. They come with some nights and a hard session, or enter them in your profile. | Dein Ruhepuls und dein höchster Puls sind noch nicht bekannt. Sie kommen mit ein paar Nächten und einer harten Einheit, oder du trägst sie in deinem Profil ein. |  |
+| `runFitness.missing.recorded` | Your runs have no pulse for each kilometre. Record them here in the app with your strap connected. | Deinen Läufen fehlt der Puls für jeden Kilometer. Nimm sie hier in der App auf, mit verbundenem Strap. |  |
+| `runFitness.missing.heights` | Your runs have no climb, so hills cannot be taken out. Record them outside with this phone. | Deinen Läufen fehlen die Höhenmeter, darum lassen sich Hügel nicht herausrechnen. Nimm sie draußen mit diesem Handy auf. |  |
+| `runFitness.missing.hilly` | Your runs were too hilly to compare. A flatter easy run now and then is enough. | Deine Läufe waren zu hügelig für einen Vergleich. Ab und zu ein flacherer, lockerer Lauf reicht. |  |
+| `runFitness.missing.hot` | It was too hot on your runs to compare them. Cooler days count. | Bei deinen Läufen war es für einen Vergleich zu heiß. Kühlere Tage zählen. |  |
 | `runFitness.nothing` | No steady run yet with pulse and height. Record easy runs of 20 minutes or more. | Noch kein gleichmäßiger Lauf mit Puls und Höhe. Nimm lockere Läufe von mindestens 20 Minuten auf. |  |
 | `runFitness.thin` | %lld months had fewer than three such runs and have no point. | %lld Monate hatten weniger als drei solche Läufe und haben keinen Punkt. |  |
 | `runFitness.weather` | For %lld runs the weather is missing, so heat could play a part. | Für %lld Läufe fehlt das Wetter, Hitze könnte also mitspielen. |  |

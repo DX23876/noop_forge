@@ -6,7 +6,7 @@ import WhoopStore
 
 /// The session for a day without a plan on Android (`studio.day.*`) over the shared `StudioController.daySession`.
 ///
-/// Ops: `today` {minutes?, place?} what stands for today: `state` is stop, waiting, planned, done, rest or session, with
+/// Ops: `today` {minutes?, place?} what stands for today: `state` is stop, paused, waiting, planned, done, rest or session, with
 /// the session and up to two others; `start` {session} keeps a strength session as a routine for the logger and answers its
 /// id, every other session starts the guided player with what `today` gave.
 ///
@@ -42,6 +42,7 @@ enum CoreDaySession {
         out["text"] = DaySessionText.day(day).map(CorePhrase.text)
         switch day {
         case .stop: out["state"] = "stop"
+        case .paused(let p): out["state"] = "paused"; out["seeDoctor"] = p == .doctor
         case .waiting: out["state"] = "waiting"
         case .planned: out["state"] = "planned"
         case .done: out["state"] = "done"

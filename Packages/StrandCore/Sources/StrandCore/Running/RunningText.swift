@@ -68,7 +68,19 @@ public enum RunningText {
         }
         public static let caveat = CatalogPhrase("runFitness.caveat", "Medicines that change your pulse, an illness, little sleep or a new strap position can shift this without your fitness changing.")
         public static let medication = CatalogPhrase("runFitness.medication", "You take a medicine that changes your pulse. This cannot say whether you are getting fitter.")
-        public static let nothing = CatalogPhrase("runFitness.nothing", "No steady run yet with pulse and height. Record easy runs of 20 minutes or more.")
+        /// Why there is no reading, and what would give one. No run at all says it as every page does (`ValueStateText`).
+        public static func missing(_ m: RunFitness.Missing) -> CatalogPhrase {
+            switch m {
+            case .noPulseRange: return CatalogPhrase("runFitness.missing.pulse", "Your resting and your highest pulse are not known yet. They come with some nights and a hard session, or enter them in your profile.")
+            case .noRuns: return ValueStateText.sentence(.neverRecorded) ?? advice
+            case .notRecorded: return CatalogPhrase("runFitness.missing.recorded", "Your runs have no pulse for each kilometre. Record them here in the app with your strap connected.")
+            case .noHeights: return CatalogPhrase("runFitness.missing.heights", "Your runs have no climb, so hills cannot be taken out. Record them outside with this phone.")
+            case .hilly: return CatalogPhrase("runFitness.missing.hilly", "Your runs were too hilly to compare. A flatter easy run now and then is enough.")
+            case .hot: return CatalogPhrase("runFitness.missing.hot", "It was too hot on your runs to compare them. Cooler days count.")
+            case .notSteady: return advice
+            }
+        }
+        static let advice = CatalogPhrase("runFitness.nothing", "No steady run yet with pulse and height. Record easy runs of 20 minutes or more.")
         public static func thin(_ n: Int) -> CatalogPhrase? {
             n > 0 ? CatalogPhrase("runFitness.thin", "%lld months had fewer than three such runs and have no point.", [.int(n)]) : nil
         }

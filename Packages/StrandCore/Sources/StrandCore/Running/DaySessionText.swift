@@ -15,6 +15,8 @@ public enum DaySessionText {
     public static func day(_ d: StudioDaySession.Day) -> CatalogPhrase? {
         switch d {
         case .stop: return CatalogPhrase("daySession.stop", "No session today. Have the warning sign looked at first.")
+        case .paused(.doctor): return PlanPauseText.doctor
+        case .paused(.away): return CatalogPhrase("daySession.paused", "Your training is paused. Nothing is asked of you until you are back.")
         case .waiting: return CatalogPhrase("daySession.waiting", "Your session comes once your night is read.")
         case .planned: return CatalogPhrase("daySession.planned", "You follow a plan. It has your sessions.")
         case .done: return CatalogPhrase("daySession.done", "You trained today. That is enough.")

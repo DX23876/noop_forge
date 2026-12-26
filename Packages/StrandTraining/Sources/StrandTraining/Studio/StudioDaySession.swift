@@ -47,6 +47,10 @@ public enum StudioDaySession {
         public var limited: MorningAdviceLane?
         /// An open warning sign; the night is still on its way; something was already done today; a plan is followed.
         public var stop = false, waiting = false, trainedToday = false, planned = false
+        /// The wearer paused their training, with or without a plan that waits (`PlanPauseBook`).
+        public var pause: Pause?
+        /// In the easier days after a pause: how often a session is made lighter (`PlanPause.rounds(on:)`).
+        public var easeRounds = 0
         /// Minutes the advice's own cardio offer leaves, nil when it made none though the wearer has a usual sport.
         public var cardioRoom: Int?
         /// The sport that offer names: it goes first, so both name one sport.
@@ -83,7 +87,15 @@ public enum StudioDaySession {
         public var session: StudioSession
     }
 
+    public enum Pause: Equatable, Sendable {
+        case away
+        /// Fever or chest complaints: see a doctor first, and nothing else is said.
+        case doctor
+    }
+
     public enum Day: Equatable, Sendable {
+        /// The training is paused by the wearer's own word. A plan that waits is not "no plan", so nothing is offered.
+        case paused(Pause)
         /// Nothing at all: a warning sign is open.
         case stop
         /// The night is not read yet.
@@ -108,6 +120,7 @@ public enum StudioDaySession {
 
     public static func day(_ input: Input, profile: AthleteProfile) -> Day {
         if input.stop { return .stop }
+        if let p = input.pause { return .paused(p) }
         if input.planned { return .planned }
         if input.trainedToday { return .done }
         if input.waiting { return .waiting }
@@ -204,13 +217,14 @@ public enum StudioDaySession {
             return make(input, legs ? .cycling : .walking, minutes: rounded(Double(minutes)), effort: legs ? .easy : .steady, why: .firstSteps,
                         title: legs ? .easy : .brisk)
         }
-        let wish = Double(input.minutes ?? usual.minutes)
+        let ease = pow(PlanAdaptation.lighterShare, Double(max(0, input.easeRounds)))
+        let wish = min(Double(input.minutes ?? usual.minutes), input.easeRounds > 0 ? Double(usual.minutes) * ease : .infinity)
         let most = min(Double(usual.longest) * 1.1, Double(input.cardioRoom ?? .max))
         let minutes = rounded(min(wish, most))
         let small = Double(minutes) < Double(usual.minutes) * 0.75 && input.minutes == nil
         let why: Why = small ? .smallRoom : input.limited == .strength ? .otherLane
             : waited(usual.lastDay, input.today) >= 3 ? .cardioWaited : .usualSport
-        if input.advice == .push, !input.noHard, usual.sessions >= hardNeedsSessions, waited(input.lastHardDay, input.today) >= hardAfterDays,
+        if input.advice == .push, !input.noHard, input.easeRounds == 0, usual.sessions >= hardNeedsSessions, waited(input.lastHardDay, input.today) >= hardAfterDays,
            let hard = quality(input, usual: usual, minutes: minutes, profile: profile) { return hard }
         return make(input, usual.family, minutes: minutes, effort: .easy, why: why)
     }

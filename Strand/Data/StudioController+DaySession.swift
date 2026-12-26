@@ -24,9 +24,18 @@ extension StudioController {
         input.stop = guidance.safety.stop || limits.stop
         input.waiting = guidance.advice.state == .waitingForNight
         input.trainedToday = guidance.advice.state == .done
-        input.planned = await followsPlan(guidance: guidance, repo: repo)
-        input.noHard = guidance.safety.noPush || guidance.safety.noProgression || guidance.comeback.lightWeek || guidance.lowEnergy
         input.spare = Set(guidance.bodyCare.map(\.part))
+        input.planned = await followsPlan(guidance: guidance, repo: repo)
+        if let store = await repo.studioStore() {
+            let pauses = await PlanPauseBook.all(store)
+            if let p = pauses.first(where: { $0.covers(today) }) {
+                // Around an injured area training goes on: with the plan, or here without what loads it.
+                let around = !p.seeDoctor && !p.parts.isEmpty && (active?.pause(on: today)?.around ?? true)
+                if around { input.spare.formUnion(p.parts) } else { input.pause = p.seeDoctor ? .doctor : .away }
+            }
+            input.easeRounds = pauses.map { $0.rounds(on: today) }.max() ?? 0
+        }
+        input.noHard = guidance.safety.noPush || guidance.safety.noProgression || guidance.comeback.lightWeek || guidance.lowEnergy
         input.minutes = minutes.map { min(180, max(10, $0)) }
         for offer in guidance.offers {
             switch offer {

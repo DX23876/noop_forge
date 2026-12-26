@@ -76,16 +76,17 @@ public enum RunningBook {
 
     /// Runs recorded with pulse and kilometres. `weather` is what the phone has kept; an hour that is missing leaves the run
     /// without a correction and is named in `needs`.
-    public static func fitness(store: WhoopStore, profile: AthleteProfile, weather: [HeatHour], usedToHeat: Bool, now: Int, timeZone: TimeZone) async -> (reading: RunFitness.Reading?, needs: [HeatNeed]) {
-        guard let top = profile.maxHeartRate?.value, let rest = profile.restingHeartRate?.value else { return (nil, []) }
+    public static func fitness(store: WhoopStore, profile: AthleteProfile, weather: [HeatHour], usedToHeat: Bool, now: Int, timeZone: TimeZone) async -> (reading: RunFitness.Reading?, needs: [HeatNeed], missing: RunFitness.Missing?) {
+        guard let top = profile.maxHeartRate?.value, let rest = profile.restingHeartRate?.value else { return (nil, [], .noPulseRange) }
         let today = WallClock.reading(now, timeZone: timeZone).day, from = now - (RunFitness.months * 31 + 1) * 86_400
         let recordings = await AthleteModelPass.recordingTimelines(store: store, from: from)
         let routes = (try? await RouteDigests.sessions(store: store, tracks: true, families: [.running], from: from, timeZone: timeZone)) ?? []
         var tracks: [WorkoutKey: RouteTrack] = [:]
         for r in routes { for k in r.keys { tracks[k] = r.track } }
-        var runs: [RunFitness.Run] = [], needs = Set<HeatNeed>()
+        var runs: [RunFitness.Run] = [], needs = Set<HeatNeed>(), anyRun = false
         for group in SessionMeasures.group(await SessionMeasures.rows(store: store, from: from, to: now)) where SessionMeasures.family(group[0].row) == .running {
             let row = group[0].row, day = WallClock.reading(row.startTs, timeZone: timeZone).day
+            anyRun = true
             guard let t = group.lazy.compactMap({ recordings[$0.key.startTs] }).first else { continue }
             let pieces = pieces(t)
             guard !pieces.isEmpty else { continue }
@@ -98,8 +99,9 @@ public enum RunningBook {
             }
             runs.append(RunFitness.Run(id: RouteDigests.id(group[0].key), day: day, pieces: pieces, heatLoad: load))
         }
-        return (RunFitness.read(runs, today: today, maxHeartRate: top, restingHeartRate: rest, gradient: await RaceWork.ownGradient(store, now: now), usedToHeat: usedToHeat),
-                needs.sorted { ($1.ts, $0.lat, $0.lon) < ($0.ts, $1.lat, $1.lon) })
+        let reading = RunFitness.read(runs, today: today, maxHeartRate: top, restingHeartRate: rest, gradient: await RaceWork.ownGradient(store, now: now), usedToHeat: usedToHeat)
+        return (reading, needs.sorted { ($1.ts, $0.lat, $0.lon) < ($0.ts, $1.lat, $1.lon) },
+                reading == nil ? RunFitness.missing(runs, anyRun: anyRun, maxHeartRate: top) ?? .notSteady : nil)
     }
 
     /// The kilometres of a recording with their mean pulse. The pulse follows a change of pace by half a minute, so the first

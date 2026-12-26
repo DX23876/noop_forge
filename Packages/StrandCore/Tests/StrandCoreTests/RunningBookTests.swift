@@ -76,7 +76,7 @@ final class RunningBookTests: XCTestCase {
         for month in 0..<4 { for i in 0..<4 { try await run(110 - month * 30 - i * 3, km: 7, mps: 2.7 + 0.08 * Double(month), pulse: 145, store: store) } }
         // No recording, no pulse: never a point.
         for i in 0..<5 { try await run(2 + i, km: 7, mps: 4, avgHr: 145, store: store) }
-        let (r, needs) = await RunningBook.fitness(store: store, profile: profile, weather: [], usedToHeat: false, now: now, timeZone: utc)
+        let (r, needs, _) = await RunningBook.fitness(store: store, profile: profile, weather: [], usedToHeat: false, now: now, timeZone: utc)
         let reading = try XCTUnwrap(r)
         XCTAssertEqual(reading.used, 16)
         XCTAssertEqual(reading.withoutWeather, 16)
@@ -84,7 +84,21 @@ final class RunningBookTests: XCTestCase {
         XCTAssertEqual(needs, [], "without a route there is no place to ask the weather for")
         for p in reading.points { XCTAssertTrue((2.6...3.0).contains(p.speed), "\(p)") }
         let none = await RunningBook.fitness(store: store, profile: AthleteProfile(computedFor: "2026-12-20"), weather: [], usedToHeat: false, now: now, timeZone: utc)
-        XCTAssertNil(none.reading)
+        XCTAssertNil(none.reading); XCTAssertEqual(none.missing, .noPulseRange)
+    }
+
+    func testWithoutAReadingItSaysWhy() async throws {
+        let store = try await WhoopStore.inMemory()
+        func why() async -> RunFitness.Missing? { await RunningBook.fitness(store: store, profile: profile, weather: [], usedToHeat: false, now: now, timeZone: utc).missing }
+        let none = await why(); XCTAssertEqual(none, .noRuns)
+        try await run(9, km: 7, mps: 3, avgHr: 145, store: store)
+        let bare = await why(); XCTAssertEqual(bare, .notRecorded, "an imported run without its kilometres")
+        try await run(5, km: 7, mps: 3, pulse: 185, store: store)
+        let hard = await why(); XCTAssertEqual(hard, .notSteady)
+        try await run(2, km: 7, mps: 3, pulse: 145, store: store)
+        let read = await why(); XCTAssertNil(read)
+        let texts = Set(RunFitness.Missing.allCases.map { RunningText.Fitness.missing($0).english })
+        XCTAssertEqual(texts.count, RunFitness.Missing.allCases.count)
     }
 
     func testCadenceCountsBothFeet() async throws {

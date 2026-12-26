@@ -5,6 +5,31 @@ final class StudioDaySessionTests: XCTestCase {
     let today = "2026-12-26"
     typealias D = StudioDaySession
 
+    func testAPausedPlanIsNotNoPlan() {
+        var i = StudioDaySession.Input(today: "2026-12-23", advice: .push)
+        i.usual = [usual()]; i.cardioRoom = 90; i.planned = true
+        i.pause = .away
+        XCTAssertEqual(StudioDaySession.day(i, profile: AthleteProfile(computedFor: "2026-12-23")), .paused(.away))
+        i.pause = .doctor
+        XCTAssertEqual(StudioDaySession.day(i, profile: AthleteProfile(computedFor: "2026-12-23")), .paused(.doctor))
+        i.stop = true
+        XCTAssertEqual(StudioDaySession.day(i, profile: AthleteProfile(computedFor: "2026-12-23")), .stop)
+    }
+
+    func testTheWayBackIsShortAndEasyWithoutAPlanToo() throws {
+        var i = StudioDaySession.Input(today: "2026-12-23", advice: .push)
+        i.usual = [usual()]; i.cardioRoom = 90
+        func minutes(_ rounds: Int) throws -> Int {
+            i.easeRounds = rounds
+            guard case .session(let c, _) = StudioDaySession.day(i, profile: AthleteProfile(computedFor: "2026-12-23")) else { throw XCTSkip() }
+            XCTAssertTrue(rounds == 0 || !c.effort.isHard)
+            return c.minutes
+        }
+        XCTAssertEqual(try minutes(1), 30); XCTAssertEqual(try minutes(2), 20)
+        i.minutes = 60
+        XCTAssertEqual(try minutes(1), 30, "more time is no reason for more after a break")
+    }
+
     private func usual(_ f: PlannedDay.Family = .running, sessions: Int = 8, minutes: Int = 40, longest: Int = 60, last: Int = 2) -> D.Usual {
         .init(family: f, sessions: sessions, minutes: minutes, longest: longest, lastDay: StudioDay.add(today, -last))
     }

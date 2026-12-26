@@ -37,9 +37,9 @@ enum CoreRunning {
             typealias T = RunningText.Fitness
             var out: [String: Any] = ["title": CorePhrase.text(T.title), "caveat": CorePhrase.text(T.caveat)]
             guard host.studioSafety.pulseMedication != true else { out["state"] = "medication"; out["text"] = CorePhrase.text(T.medication); return CoreStudio.object(out) }
-            let (reading, needs) = await RunningBook.fitness(store: store, profile: studio.profile, weather: weather, usedToHeat: flag("usedToHeat"), now: clock.now, timeZone: clock.timeZone)
+            let (reading, needs, missing) = await RunningBook.fitness(store: store, profile: studio.profile, weather: weather, usedToHeat: flag("usedToHeat"), now: clock.now, timeZone: clock.timeZone)
             out["needs"] = CoreStudio.encode(needs)
-            guard let r = reading else { out["state"] = "nothing"; out["text"] = CorePhrase.text(T.nothing); return CoreStudio.object(out) }
+            guard let r = reading else { out["state"] = "nothing"; out["missing"] = missing?.rawValue; out["text"] = CorePhrase.text(T.missing(missing ?? .notSteady)); return CoreStudio.object(out) }
             out["state"] = r.direction?.rawValue ?? "early"
             out["text"] = CorePhrase.text(T.direction(r)); out["what"] = CorePhrase.text(T.what(bpm: r.bpm))
             out["thin"] = T.thin(r.thin.count).map(CorePhrase.text); out["weatherText"] = T.weather(r.withoutWeather).map(CorePhrase.text)

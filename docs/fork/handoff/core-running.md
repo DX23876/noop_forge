@@ -91,7 +91,7 @@ Swift: `StudioDaySession` (StrandTraining), `StudioController.daySession` (`Stra
 
 | Operation | Arguments | Answer |
 |---|---|---|
-| `studio.day.today` | `minutes`?, `place`? | `state`: `session`, `rest`, `planned`, `done`, `waiting`, `stop`; `text`; `session` and `others` |
+| `studio.day.today` | `minutes`?, `place`? | `state`: `session`, `rest`, `planned`, `paused` (with `seeDoctor`), `done`, `waiting`, `stop`; `text`; `session` and `others` |
 | `studio.day.start` | `session` as it came | `start`: `routine` with `routineId` for the strength logger, or `guided` for the guided player |
 
 Each choice has `what`, `howLong`, `howHard` and `why`, one sentence each, and `card` as other Studio pages draw it.
@@ -112,6 +112,8 @@ Swift: `RunFitness` (StrandTraining), `RunningBook.fitness`, `RunningText.Fitnes
 `studio.running.fitness` {`weather`?, `usedToHeat`?}: `state` is `up`, `steady`, `down`, `unclear`, `early`, `nothing` or `medication`; `points` with `month`, `runs`, `pace`, `slow`, `fast`
 in seconds per km; `caveat` always; `thin`, `weatherText`. `needs` lists the hours of weather that are missing; fetch them as for the heat form
 (`heat.read`) and only with the wearer's consent. Without them it still answers, but it asks for a larger change before it says up or down.
+In the state `nothing` the field `missing` names the reason (`noPulseRange`, `noRuns`, `notRecorded`, `noHeights`, `hilly`, `hot`, `notSteady`) and `text` says it, with what would
+help. "Never recorded" uses the same words as every other page (`ValueStateText`).
 
 **Only runs recorded in this app count,** with pulse, kilometres and height. Imported runs do not carry the pulse of each kilometre here.
 The Lab's "pulse at the same pace" looks at eight weeks and stays as it is; the page may link to it.

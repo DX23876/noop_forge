@@ -68,6 +68,28 @@ public enum RunFitness {
         case noHeights, hilly, hot, notSteady
     }
 
+    /// Why there is no reading at all: the one thing in the way for the most runs.
+    public enum Missing: String, Codable, CaseIterable, Sendable {
+        /// No resting or no highest pulse is known yet.
+        case noPulseRange
+        case noRuns
+        /// Runs there are, but none recorded in the app with pulse and kilometres.
+        case notRecorded
+        case noHeights, hilly, hot, notSteady
+    }
+
+    /// What kept every one of `runs` out; nil when one of them could be read. `anyRun`: the wearer ran at all in these months.
+    public static func missing(_ runs: [Run], anyRun: Bool, maxHeartRate: Double) -> Missing? {
+        guard !runs.isEmpty else { return anyRun ? .notRecorded : .noRuns }
+        var count: [Skipped: Int] = [:]
+        for r in runs {
+            guard case .failure(let why) = steady(r, maxHeartRate: maxHeartRate) else { return nil }
+            count[why.reason, default: 0] += 1
+        }
+        let most = Skipped.allCases.max { count[$0, default: 0] < count[$1, default: 0] }
+        return most.flatMap { Missing(rawValue: $0.rawValue) }
+    }
+
     public struct Point: Codable, Equatable, Sendable {
         /// "2026-11".
         public var month: String
