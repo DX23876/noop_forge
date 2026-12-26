@@ -69,7 +69,7 @@ enum JourneyExplain {
         case .weight:
             return SessionRule(
                 noun: "weigh-in", pluralNoun: "weigh-ins",
-                definition: String(localized: "Body weight moves with what you eat, and NOOP has no nutrition data. What's counted here is weigh-ins — training sessions are shown under Planned vs actual instead."),
+                definition: String(localized: "Body weight moves with what you eat, and Forge has no nutrition data. What's counted here is weigh-ins — training sessions are shown under Planned vs actual instead."),
                 countsPlanSessions: false, allowsManualLog: false)
         case .fitness, .body, .activity, .habit:
             return SessionRule(
@@ -82,7 +82,7 @@ enum JourneyExplain {
             // a counter permanently stuck at zero with no explanation.
             return SessionRule(
                 noun: "session", pluralNoun: "sessions",
-                definition: String(localized: "This is your own goal, so NOOP can't know what counts towards it. Anything you log against it counts, as does any session you tick off in Your plan while it's active."),
+                definition: String(localized: "This is your own goal, so Forge can't know what counts towards it. Anything you log against it counts, as does any session you tick off in Your plan while it's active."),
                 countsPlanSessions: true, allowsManualLog: true)
         }
     }
@@ -107,7 +107,7 @@ enum JourneyExplain {
         case .sleep:
             return String(localized: "The bar is your recent average nightly sleep placed between your starting point and your target. It needs both set, and enough nights recorded.")
         case .weight:
-            return String(localized: "The bar is your most recent logged weight placed between your starting point and your target. Without a synced weigh-in there is no bar — NOOP won't estimate your weight.")
+            return String(localized: "The bar is your most recent logged weight placed between your starting point and your target. Without a synced weigh-in there is no bar — Forge won't estimate your weight.")
         case .consistency:
             return String(localized: "The bar is your recent sessions-per-week against your weekly target. It needs a target above zero and enough training history to average.")
         case .hardSets:

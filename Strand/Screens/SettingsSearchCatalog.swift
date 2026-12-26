@@ -72,9 +72,9 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable, Sendable, Codab
         case .languageUnits: return "Language & Units"
         case .appearance: return "Appearance"
         case .calculations: return "Calculations"
-        case .dataBackup: return "Data & Backup"
+        case .dataBackup: return "Data"
         case .help: return "Help & Diagnostics"
-        case .lab: return "Lab"
+        case .lab: return "Experiments"
         case .about: return "About"
         }
     }
@@ -393,7 +393,7 @@ enum SettingsSearchCatalog {
         SettingsSearchEntry(
             id: .guides,
             title: "Guides",
-            keywords: ["how NOOP works", "how your scores work", "Apple Watch data", "limitations",
+            keywords: ["how Forge works", "how your scores work", "Apple Watch data", "limitations",
                        "what works", "help"]
         ),
         SettingsSearchEntry(
@@ -408,15 +408,15 @@ enum SettingsSearchCatalog {
         ),
         SettingsSearchEntry(
             id: .lab,
-            title: "Lab",
-            keywords: ["experimental", "beta", "stress baseline", "training-based VO2max",
+            title: "Experiments",
+            keywords: ["lab", "experimental", "beta", "stress baseline", "training-based VO2max",
                        "daily rhythm", "rhythm age", "rhythm visualization", "CosinorAge", "blood oxygen",
                        "SpO₂ estimate", "Oura", "sleep stage method", "sleep start", "sleep stages",
                        "self-hosted push", "server", "push", "experimental devices", "Garmin", "Amazfit"]
         ),
         SettingsSearchEntry(
             id: .labWhoop5,
-            title: "Lab · WHOOP 5 / MG",
+            title: "Experiments · WHOOP 5 / MG",
             keywords: ["deep-data unlock", "R22", "ECG", "MG", "WHOOP 5", "protocol probes",
                        "frame capture"]
         ),

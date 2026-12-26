@@ -59,7 +59,7 @@ struct LabBookView: View {
 
     var body: some View {
         ScreenScaffold(
-            title: "Health records",
+            title: "Lab values and blood pressure",
             subtitle: classicOnlySubtitle("Your bloods, BP and body numbers. Kept private, on \(Platform.deviceNounPhrase)."),
             onRefresh: { await load() },
             // PERF: the column ends in one `categorySection` per marker category (bloods / BP / body / …),
@@ -372,7 +372,7 @@ struct LabBookView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Divider().overlay(StrandPalette.hairline)
-                Text("Have a lab PDF or photo? NOOP can find recognisable values locally, then shows them for your approval. It does not interpret the report or upload it.")
+                Text("Have a lab PDF or photo? Forge can find recognisable values locally, then shows them for your approval. It does not interpret the report or upload it.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1002,7 +1002,7 @@ private struct MarkerDetailView: View {
                     }
 
                     if signal == nil {
-                        Text("Pick a wearable signal (resting HR, HRV, sleep, Charge, weight…) to line it up against this marker. NOOP averages the signal over the \(window.phrase) before each reading.")
+                        Text("Pick a wearable signal (resting HR, HRV, sleep, Charge, weight…) to line it up against this marker. Forge averages the signal over the \(window.phrase) before each reading.")
                             .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -1054,8 +1054,8 @@ private struct MarkerDetailView: View {
             Text(n == 0
                  ? "No overlap yet between this marker and \(signal?.title.lowercased() ?? String(localized: "that signal")). Log a few more readings (and keep wearing your strap)."
                  : (n == 1
-                    ? "1 reading lines up so far, not enough to read a trend yet (NOOP waits for \(LabBookSignals.floor))."
-                    : "\(n) readings line up so far, not enough to read a trend yet (NOOP waits for \(LabBookSignals.floor))."))
+                    ? "1 reading lines up so far, not enough to read a trend yet (Forge waits for \(LabBookSignals.floor))."
+                    : "\(n) readings line up so far, not enough to read a trend yet (Forge waits for \(LabBookSignals.floor))."))
                 .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1299,10 +1299,10 @@ private struct LabBookDisclaimerView: View {
     var body: some View {
         ScreenScaffold(title: "About your health records", subtitle: "A private notebook, not a medical service.") {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                bullet(String(localized: "NOOP stores and lines up the numbers you confirm yourself. It can recognise text locally for review, but does not give medical advice or diagnose anything."))
+                bullet(String(localized: "Forge stores and lines up the numbers you confirm yourself. It can recognise text locally for review, but does not give medical advice or diagnose anything."))
                 bullet(String(localized: "Anything you see here (including any side-by-side trend) is your own information shown back to you. It's an association, never a cause, and never a medical finding."))
                 bullet(LabBookFormat.ratingNote)
-                bullet(String(localized: "Your records never leave \(Platform.deviceNounPhrase). There's no account, no cloud, no NOOP server. Because NOOP is an independent app you run yourself (not a healthcare provider), it isn't \"HIPAA-covered,\" and that protection doesn't apply here; the safety comes from the data being local-only and yours."))
+                bullet(String(localized: "Your records never leave \(Platform.deviceNounPhrase). There's no account, no cloud, no Forge server. Because Forge is an independent app you run yourself (not a healthcare provider), it isn't \"HIPAA-covered,\" and that protection doesn't apply here; the safety comes from the data being local-only and yours."))
                 bullet(String(localized: "Always rely on your doctor, pharmacist, or a qualified professional to interpret results and make decisions. If a number worries you, talk to them, not to an app."))
                 Button("Got it") { dismiss() }
                     .buttonStyle(.noopPrimary)

@@ -528,7 +528,7 @@ private fun CorrelationResult(
                 StudioText.t("No overlap yet between this marker and %@. Log a few more readings (and keep wearing your strap).",
                     signal.title)
             } else {
-                StudioText.t("%lld readings line up so far, not enough to read a trend yet (NOOP waits for %lld).", n, LAB_FLOOR)
+                StudioText.t("%lld readings line up so far, not enough to read a trend yet (Forge waits for %lld).", n, LAB_FLOOR)
             },
             style = NoopType.subhead,
             color = Palette.textTertiary,
@@ -630,10 +630,10 @@ private fun LabBookDisclaimerSheet(ratingNote: String?, onDismiss: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(uiString(R.string.l10n_lab_book_screen_about_lab_book_37bf2691), style = NoopType.title2, color = Palette.textPrimary)
             Text(uiString(R.string.l10n_lab_book_screen_a_private_notebook_not_a_medical_f63242cb), style = NoopType.subhead, color = Palette.textSecondary)
-            DisclaimerBullet(StudioText.t("NOOP stores and lines up the numbers you enter yourself. It does not test you, give medical advice, or diagnose anything."))
+            DisclaimerBullet(StudioText.t("Forge stores and lines up the numbers you enter yourself. It does not test you, give medical advice, or diagnose anything."))
             DisclaimerBullet(StudioText.t("Anything you see here (including any side-by-side trend) is your own information shown back to you. It's an association, never a cause, and never a medical finding."))
             ratingNote?.let { DisclaimerBullet(it) }
-            DisclaimerBullet("Your records never leave this phone. There's no account, no cloud, no NOOP server. Because NOOP is an independent app you run yourself (not a healthcare provider), it isn't \"HIPAA-covered,\" and that protection doesn't apply here; the safety comes from the data being local-only and yours.")
+            DisclaimerBullet("Your records never leave this phone. There's no account, no cloud, no Forge server. Because Forge is an independent app you run yourself (not a healthcare provider), it isn't \"HIPAA-covered,\" and that protection doesn't apply here; the safety comes from the data being local-only and yours.")
             DisclaimerBullet(StudioText.t("Always rely on your doctor, pharmacist, or a qualified professional to interpret results and make decisions. If a number worries you, talk to them, not to an app."))
             PrimaryActionButton("Got it", Icons.Filled.Check, onClick = onDismiss)
         }

@@ -63,6 +63,8 @@ struct ForgeScoreDayHost<Today: View>: View {
                 today()
             }
         }
+        // Opening a score is the tour's first step.
+        .onAppear { HelpTour.mark(.rings, coachAvailable: CoachFeaturePrefs.isEnabled) }
         .environment(\.forgeScoreDay, control)
         .task(id: "\(day ?? "")|\(repo.refreshSeq)") {
             let read = await repo.scoreDayNavigation(kind, day: day)

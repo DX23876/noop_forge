@@ -57,6 +57,9 @@ internal object ImportRunner {
             if (summary.totalRows > 0) {
                 val countsText = summary.counts.entries.joinToString(", ") { "${it.key}=${it.value}" }
                 vm.ble.externalLog("Import ${summary.source}: $countsText")
+                // The point "Bring in old data" of the setup's list is done, wherever the import was started.
+                if (!summary.failed) withContext(Dispatchers.IO) { com.noop.core.CoreFinishSetup.done("importData") }
+                com.noop.ui.forge.ForgeFinishSetup.changed()
             } else if (!summary.failed) {
                 vm.ble.externalLog("Import ${summary.source}: ${summary.message}")
             } else {

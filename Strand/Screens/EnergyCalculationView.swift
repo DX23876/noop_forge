@@ -131,7 +131,7 @@ struct EnergyCalculationView: View {
                 summary.loggedActivityIsEstimated
                     ? "\(kcal) · \(String(localized: "estimated"))" : kcal)
             if summary.loggedActivityIsEstimated {
-                note("At least one session had no energy recorded, so NOOP estimated it from its average heart rate, or from the activity's published energy cost when there was none.")
+                note("At least one session had no energy recorded, so Forge estimated it from its average heart rate, or from the activity's published energy cost when there was none.")
             }
         }
         if let energy = summary.coverage.energy { row("Energy coverage", EnergyProvenance.percent(energy)) }
@@ -156,7 +156,7 @@ struct EnergyCalculationView: View {
         if summary.unresolvedElevatedHRSeconds > 0 {
             let minutes = Int((Double(summary.unresolvedElevatedHRSeconds) / 60).rounded())
             row("Unexplained elevated heart rate", "\(minutes) min")
-            note("This time had elevated heart rate without confirmed movement or a workout. NOOP does not count it as activity and widens the uncertainty range.")
+            note("This time had elevated heart rate without confirmed movement or a workout. Forge does not count it as activity and widens the uncertainty range.")
         }
     }
 

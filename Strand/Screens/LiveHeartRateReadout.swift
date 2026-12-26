@@ -46,9 +46,9 @@ enum LiveHeartRateCopy {
         case .asking: return String(localized: "Asking your Apple Watch for your heart rate.")
         case .streaming: return String(localized: "Live from your Apple Watch. It stops when you leave this page.")
         case .notInstalled:
-            return String(localized: "NOOP is not on your Apple Watch, so this shows the latest reading from Apple Health.")
+            return String(localized: "Forge is not on your Apple Watch, so this shows the latest reading from Apple Health.")
         case .couldNotStart:
-            return String(localized: "Your Apple Watch did not open NOOP. Open NOOP on the watch, then come back here.")
+            return String(localized: "Your Apple Watch did not open Forge. Open Forge on the watch, then come back here.")
         case .noAnswer:
             return String(localized: "No heart rate from your Apple Watch yet. Keep it on your wrist and near your iPhone.")
         }

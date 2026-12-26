@@ -85,7 +85,7 @@ struct EnergyOnboardingFlow: View {
     private var whyStep: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             stepBody(title: String(localized: "Three routes to one number"),
-                     body: String(localized: "How much you burn in a day cannot be measured directly outside a laboratory. Everything else is an estimate by another route.\n\nNOOP takes three. A published formula predicts what a body like yours costs. Your strap records what your days actually looked like. And your intake against your weight change says what you must have burned, whatever any device thought.\n\nThey will not agree. The distance between them is the useful part — it tells you how much confidence the plan deserves."))
+                     body: String(localized: "How much you burn in a day cannot be measured directly outside a laboratory. Everything else is an estimate by another route.\n\nForge takes three. A published formula predicts what a body like yours costs. Your strap records what your days actually looked like. And your intake against your weight change says what you must have burned, whatever any device thought.\n\nThey will not agree. The distance between them is the useful part — it tells you how much confidence the plan deserves."))
             NoopCard {
                 VStack(alignment: .leading, spacing: 12) {
                     routeRow(id: "energy.formula", symbol: "function",
@@ -111,7 +111,7 @@ struct EnergyOnboardingFlow: View {
     private var bodyStep: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             stepBody(title: String(localized: "What the formula needs"),
-                     body: String(localized: "Height, weight, age and sex. These four are all a basal formula uses — it is a population regression, not a measurement of your metabolism, and it cannot see anything else about you.\n\nIf you also have a body-fat figure, a better formula becomes available: Katch-McArdle works from lean mass, so it can tell two people of the same height and weight apart. It is only better when that figure is good, which is why NOOP offers it rather than switching for you."))
+                     body: String(localized: "Height, weight, age and sex. These four are all a basal formula uses — it is a population regression, not a measurement of your metabolism, and it cannot see anything else about you.\n\nIf you also have a body-fat figure, a better formula becomes available: Katch-McArdle works from lean mass, so it can tell two people of the same height and weight apart. It is only better when that figure is good, which is why Forge offers it rather than switching for you."))
             if !hasBody {
                 Text("Your height is not recorded yet. The Body page is where it goes, along with everything else that has a date.")
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.statusWarningForeground)
@@ -167,7 +167,7 @@ struct EnergyOnboardingFlow: View {
     private var goalStep: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             stepBody(title: String(localized: "What are you aiming for?"),
-                     body: String(localized: "A target rate of change, not a calorie number. The calories follow from it.\n\nThe conversion uses 7 700 kcal per kilogram — the Wishnofsky convention from 1958. It is an approximation and it runs optimistic over months, because a body that has been in a deficit for a while burns a little less than it used to. Once you have logged enough intake and weigh-ins, NOOP replaces it with your own observed figure."))
+                     body: String(localized: "A target rate of change, not a calorie number. The calories follow from it.\n\nThe conversion uses 7 700 kcal per kilogram — the Wishnofsky convention from 1958. It is an approximation and it runs optimistic over months, because a body that has been in a deficit for a while burns a little less than it used to. Once you have logged enough intake and weigh-ins, Forge replaces it with your own observed figure."))
             Text(rateText).font(StrandFont.number(24))
                 .foregroundStyle(StrandPalette.textPrimary)
             Slider(value: $model.targetKgPerWeek, in: -1...0.5, step: 0.05)

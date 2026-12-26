@@ -419,11 +419,11 @@ struct StrengthWorkoutSummaryView: View {
 
     private var sourceDescription: String {
         switch workout.physiologyProvider {
-        case .appleWatch: return String(localized: "Sets logged in NOOP · heart rate from Apple Watch")
-        case .noopBand: return String(localized: "Sets logged in NOOP · heart rate from NOOP band")
-        case .externalTracker: return String(localized: "Sets logged in NOOP · heart rate from selected tracker")
+        case .appleWatch: return String(localized: "Sets logged in Forge · heart rate from Apple Watch")
+        case .noopBand: return String(localized: "Sets logged in Forge · heart rate from Forge band")
+        case .externalTracker: return String(localized: "Sets logged in Forge · heart rate from selected tracker")
         case .some(.none), nil:
-            return String(localized: "Sets logged in NOOP · no heart-rate tracker selected")
+            return String(localized: "Sets logged in Forge · no heart-rate tracker selected")
         }
     }
 
@@ -513,7 +513,7 @@ struct PastWorkoutStartView: View {
                             .tag(tracker.trackerId)
                     }
                 }
-                Text("Choose only the device worn for this session. NOOP does not average multiple trackers.")
+                Text("Choose only the device worn for this session. Forge does not average multiple trackers.")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }

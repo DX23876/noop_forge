@@ -10,7 +10,7 @@ struct AppleHealthWriteSwitches: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-            Label("What NOOP writes to Apple Health", systemImage: "square.and.arrow.up")
+            Label("What Forge writes to Apple Health", systemImage: "square.and.arrow.up")
                 .font(NoopVisualStyle.skin == .forge ? SettingsRowFont.value.weight(.semibold) : StrandFont.headline)
                 .foregroundStyle(StrandPalette.textPrimary)
             ForEach(HealthWriteKind.allCases, id: \.self) { kind in
@@ -18,7 +18,7 @@ struct AppleHealthWriteSwitches: View {
                     Row(kind: kind) { await switched(kind, on: $0) }
                     if let note = Self.note(kind) { caption(note) }
                     if kind == .steps, stepsRefused {
-                        caption("If you don't see the prompt, enable NOOP under Settings › Health › Data Access & Devices.")
+                        caption("If you don't see the prompt, enable NOOP Forge under Settings › Health › Data Access & Devices.")
                     }
                 }
             }

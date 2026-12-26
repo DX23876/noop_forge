@@ -13,7 +13,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -66,8 +65,7 @@ internal enum class AllInTab(val titleRes: Int) {
 
 /** What a tab does itself instead of opening a page: the actions among the shared rows (`AppPages.ID.isAction`). */
 private val ACTION_ICONS: Map<String, ImageVector> = mapOf(
-    "arrangeToday" to Icons.Rounded.Tune, "trainingSettings" to Icons.Rounded.Tune, "foodData" to Icons.Rounded.Settings,
-    "addSleep" to Icons.Rounded.Add)
+    "foodData" to Icons.Rounded.Settings, "addSleep" to Icons.Rounded.Add)
 
 /**
  * The foot of a tab's start page, as iOS's `ForgeAllInFooter`: the tab's title, then its groups as quiet cards of rows.
@@ -78,10 +76,18 @@ private val ACTION_ICONS: Map<String, ImageVector> = mapOf(
 @Composable
 internal fun ForgeAllInFooter(tab: AllInTab, actions: Map<String, () -> Unit> = emptyMap(), onOpen: (MoreDest) -> Unit) {
     val groups = rememberAppPages()?.lists?.get(tab.name) ?: return
-    val colors = Forge.colors
     Column(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space3), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-        Text(stringResource(tab.titleRes), style = Forge.type.headline.copy(fontWeight = FontWeight.Bold), color = colors.text,
+        Text(stringResource(tab.titleRes), style = Forge.type.headline.copy(fontWeight = FontWeight.Bold), color = Forge.colors.text,
              modifier = Modifier.semantics { heading() })
+        ForgeAllInGroups(groups, actions, onOpen)
+    }
+}
+
+/** The shared table's groups as plain cards of rows: a tab's foot, You, "History and comparison" and "Data" draw them. */
+@Composable
+internal fun ForgeAllInGroups(groups: List<CorePages.Group>, actions: Map<String, () -> Unit> = emptyMap(), onOpen: (MoreDest) -> Unit) {
+    val colors = Forge.colors
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         groups.filter { it.rows.isNotEmpty() }.forEach { group ->
             group.title?.let {
                 Text(it, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.textSecondary,
@@ -100,30 +106,4 @@ internal fun ForgeAllInFooter(tab: AllInTab, actions: Map<String, () -> Unit> = 
             }
         }
     }
-}
-
-/** A request to open the Log sheet from a tab other than Today, consumed by Today, which owns the sheet. */
-internal object ForgeLogRequest {
-    var pending by mutableStateOf(false)
-}
-
-/**
- * The plus of every tab's header, as iOS's `ForgeTabActions`: the Log sheet. Today owns the sheet, so the plus on
- * another tab moves to Today and opens it there.
- */
-@Composable
-internal fun HeaderPlusButton() {
-    val select = LocalForgeTabSelect.current
-    val label = stringResource(R.string.f_log)
-    Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button) {
-            ForgeLogRequest.pending = true
-            select(ForgeTab.Today)
-        }.semantics { contentDescription = label },
-        contentAlignment = Alignment.Center) {
-        // The same glass circle as the other controls, the glyph in the accent (calm round, 2026-12-18, as iOS).
-        HeaderCircle {
-            Icon(Icons.Rounded.Add, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(HEADER_GLYPH + 2.dp))
-        }
-    }
-    Spacer(Modifier.size(ForgeMetrics.space1))
 }

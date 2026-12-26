@@ -137,7 +137,7 @@ struct DataSourcesView: View {
                     Text("Coming from another app?")
                         .font(StrandFont.subhead.weight(.semibold))
                         .foregroundStyle(StrandPalette.textPrimary)
-                    Text("Values you import keep that app's name as their source. NOOP works out its own scores from your strap's data.")
+                    Text("Values you import keep that app's name as their source. Forge works out its own scores from your strap's data.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -263,7 +263,7 @@ struct DataSourcesView: View {
         card(title: String(localized: "Hevy (API sync)"), icon: "dumbbell.fill",
              tint: DomainTheme.effort.color,
              status: hevyStatusPill,
-             subtitle: String(localized: "Sync your strength training from Hevy: every set, rep, weight and RPE, plus the exercise list. NOOP reads it and never writes to your Hevy log. Lifting volume is reported on its own and never becomes cardio Effort. Needs Hevy Pro — the key is at hevy.com/settings?developer.")) {
+             subtitle: String(localized: "Sync your strength training from Hevy: every set, rep, weight and RPE, plus the exercise list. Forge reads it and never writes to your Hevy log. Lifting volume is reported on its own and never becomes cardio Effort. Needs Hevy Pro — the key is at hevy.com/settings?developer.")) {
             if hevy.isConnected {
                 connectedHevyControls
             } else {
@@ -282,7 +282,7 @@ struct DataSourcesView: View {
             }
             Button(String(localized: "Cancel"), role: .cancel) {}
         } message: {
-            Text("This deletes the sessions, sets and exercises NOOP synced from Hevy. Your Hevy account is untouched.")
+            Text("This deletes the sessions, sets and exercises Forge synced from Hevy. Your Hevy account is untouched.")
         }
     }
 
@@ -389,7 +389,7 @@ struct DataSourcesView: View {
                 Text("Daily").tag(HevyAutoImport.Interval.daily)
             }
             .disabled(hevy.isBusy)
-            Text("New Hevy workouts come in on their own. In the background the system picks the moment; opening NOOP catches up on anything it skipped.")
+            Text("New Hevy workouts come in on their own. In the background the system picks the moment; opening Forge catches up on anything it skipped.")
                 .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -707,6 +707,7 @@ struct DataSourcesView: View {
                 }
                 if result.skipped > 0 { msg += " · " + String(localized: "\(result.skipped) skipped") }
                 liftingSummary = msg
+                FinishSetup.markDone(.importData)
                 liftingFailed = false
                 logImport("Lifting log: \(result.sessionCount) workouts, \(result.skipped) rejected")
             } catch {
@@ -873,6 +874,7 @@ struct DataSourcesView: View {
                 }
                 await repo.refresh()
                 wearableSummary = ImportReportText.wearable(result)
+                FinishSetup.markDone(.importData)
                 wearableFailed = false
                 logImport("\(result.brand.displayName) export: \(result.days.count) days, \(result.sleeps.count) sleeps, \(result.summary.skippedSpans) rejected")
             } catch {
@@ -903,6 +905,7 @@ struct DataSourcesView: View {
                     deletedWorkouts: defaults.stringArray(forKey: WorkoutSource.dismissedDefaultsKey) ?? [])
                 await repo.refresh()
                 forkBackupSummary = ImportReportText.forkBackup(report)
+                FinishSetup.markDone(.importData)
                 logImport(ImportReportText.log(report))
             } catch {
                 forkBackupSummary = said(ImportFailure(error, file: url), .forkBackup)
@@ -1050,7 +1053,7 @@ struct DataSourcesView: View {
              tint: StrandPalette.accent,
              status: StatePill(label, tone: tone, pulsing: live.connected && !live.bonded),
              subtitle: String(localized: "Pairs directly with your strap over Bluetooth: no WHOOP app, no cloud.")) {
-            Text("Heart rate sharing with other devices is in Settings, under Strap.")
+            Text("Heart rate sharing with other devices is on the Strap page.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)

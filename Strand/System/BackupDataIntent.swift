@@ -17,7 +17,7 @@ enum BackupIntentError: Swift.Error, CustomLocalizedStringResourceConvertible {
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
-        case .notRunning: return "NOOP could not open its data in time. Open NOOP once and run the shortcut again."
+        case .notRunning: return "Forge could not open its data in time. Open Forge once and run the shortcut again."
         case .failed(let reason): return "\(reason)"
         }
     }
@@ -26,9 +26,9 @@ enum BackupIntentError: Swift.Error, CustomLocalizedStringResourceConvertible {
 /// Return a complete NOOP backup as a `.noopbak` file, ready for a Shortcuts "Save File" step.
 @available(macOS 13.0, *)
 struct BackupDataIntent: AppIntent {
-    static let title: LocalizedStringResource = "Back Up NOOP Data"
+    static let title: LocalizedStringResource = "Back Up Forge Data"
     static let description = IntentDescription(
-        "Make a complete backup of your NOOP data as a .noopbak file, the same file Settings exports. Save it anywhere with the next step.")
+        "Make a complete backup of your Forge data as a .noopbak file, the same file Settings exports. Save it anywhere with the next step.")
     /// No screen is needed: the file is written from the store and returned.
     static let openAppWhenRun = false
 
@@ -46,7 +46,7 @@ struct BackupDataIntent: AppIntent {
         case .exported(let url), .exportedOversize(let url, _, _):
             let type = UTType(filenameExtension: "noopbak") ?? .zip
             return .result(value: IntentFile(fileURL: url, filename: name, type: type),
-                           dialog: "Backed up your NOOP data.")
+                           dialog: "Backed up your Forge data.")
         case .failure(let reason):
             throw BackupIntentError.failed(reason)
         default:

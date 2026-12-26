@@ -657,9 +657,8 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                     if (asTab) {
                         // The day picker below owns the selected date, as on iOS.
                         val openSettings = LocalForgeOpenSettings.current ?: LocalForgeOpenMore.current
-                        TabHeader(stringResource(R.string.food_title), onProfile = { openSettings?.invoke() },
-                                  onSearch = rememberOpenSearch(), coach = CoachPage("nutrition", day.toString()), showsDate = false,
-                                  viewModel = viewModel)
+                        ForgeTabHeader(ForgeHeaderContent(stringResource(R.string.food_title), CoachPage("nutrition", day.toString()), date = null,
+                                                          onProfile = { openSettings?.invoke() }), viewModel)
                     } else {
                         PageTitle(stringResource(R.string.food_title), onBack) { foodButtons() }
                         Text(dayTitle(day), style = Forge.type.overline, color = Forge.sceneInk.secondary)

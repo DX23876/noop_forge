@@ -109,10 +109,10 @@ enum FertileReminder {
         let items: [(String, Date?, String, String)] = [
             (eveId, at(eveDay, eveningMinutes),
              quiet ? String(localized: "Cycle update") : String(localized: "Fertile days start tomorrow"),
-             quiet ? String(localized: "Open NOOP to see your cycle.") : String(localized: "A rough estimate from your past cycles. Not birth control.")),
+             quiet ? String(localized: "Open Forge to see your cycle.") : String(localized: "A rough estimate from your past cycles. Not birth control.")),
             (startId, at(day, morningMinutes),
              quiet ? String(localized: "Cycle update") : String(localized: "Likely fertile from today"),
-             quiet ? String(localized: "Open NOOP to see your cycle.") : String(localized: "A rough estimate from your past cycles. Not birth control.")),
+             quiet ? String(localized: "Open Forge to see your cycle.") : String(localized: "A rough estimate from your past cycles. Not birth control.")),
         ]
         for (id, date, title, body) in items {
             // The dial, a pause running at that time and the voice's own switch (decision 3).

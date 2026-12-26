@@ -22,7 +22,7 @@ struct ExportEverythingView: View {
 
     var body: some View {
         ScreenScaffold(title: "Export everything",
-                       subtitle: "Everything NOOP holds, as files you can open in a spreadsheet or a text editor.") {
+                       subtitle: "Everything Forge holds, as files you can open in a spreadsheet or a text editor.") {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 SettingsSubGroup(
                     title: "What goes in",
@@ -47,7 +47,7 @@ struct ExportEverythingView: View {
                             .settingsCaption()
                             .monospacedDigit()
                     }
-                    Text("This export is for reading and for keeping. To move NOOP to another \(Platform.deviceNoun), use a backup instead.")
+                    Text("This export is for reading and for keeping. To move Forge to another \(Platform.deviceNoun), use a backup instead.")
                         .settingsCaption()
                 }
             }

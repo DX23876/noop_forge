@@ -264,7 +264,7 @@ struct JourneyView: View {
                         Text("Your measured target appears reached")
                             .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                     }
-                    Text("NOOP will not close the goal for you. Confirm it only if this measurement means the goal is complete to you.")
+                    Text("Forge will not close the goal for you. Confirm it only if this measurement means the goal is complete to you.")
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 10) {

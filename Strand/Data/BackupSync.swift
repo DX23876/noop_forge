@@ -317,7 +317,7 @@ enum FolderBackup {
     /// the gap was never the choosing — it was that the result was unidentifiable afterwards. A user on
     /// the internal fallback saw a bare "Backups" and could not tell their backups were on-device only.
     static func folderLabel() -> String? {
-        if useInternalFolder { return String(localized: "NOOP (in Files)") }
+        if useInternalFolder { return String(localized: "Forge (in Files)") }
         guard let path = resolveFolder()?.path else { return nil }
         let trail = folderTrail(path: path)
         if isICloudPath(path) {
@@ -442,7 +442,7 @@ enum FolderBackup {
         guard BackupChecks.noteRun(outcome), automatic else { return }
         AlertInbox.post(.backupFailing,
                         title: String(localized: "Backups are failing"),
-                        message: String(localized: "NOOP could not save a working backup to your folder. Open Backup to see what is wrong."))
+                        message: String(localized: "Forge could not save a working backup to your folder. Open Backup to see what is wrong."))
     }
 
     /// True while backups keep failing: the red mark on the Backup page.
@@ -725,7 +725,7 @@ enum FolderBackup {
         UserDefaults.standard.set(nowMs, forKey: deviceOnlyNoticeKey)
         AlertInbox.post(.backupDeviceOnly,
                         title: String(localized: "Your backups are only on \(Platform.deviceNounPhrase)"),
-                        message: String(localized: "Deleting NOOP deletes them too. Open Backup to move them to iCloud Drive."),
+                        message: String(localized: "Deleting Forge deletes them too. Open Backup to move them to iCloud Drive."),
                         now: now)
     }
 
@@ -812,7 +812,7 @@ enum FolderBackup {
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
         panel.prompt = String(localized: "Choose")
-        panel.message = String(localized: "Choose a folder for NOOP backups (for example a Google Drive or iCloud folder).")
+        panel.message = String(localized: "Choose a folder for Forge backups (for example a Google Drive or iCloud folder).")
         guard panel.runModal() == .OK, let url = panel.url else { return nil }
         saveFolder(url)
         return url

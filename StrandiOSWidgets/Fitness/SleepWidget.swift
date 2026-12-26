@@ -34,7 +34,7 @@ struct SleepWidgetView: View {
                 }
             } else {
                 FitnessNoData(title: "Sleep", symbol: "moon.zzz", tint: tint,
-                              message: "Last night shows here once NOOP has scored it.")
+                              message: "Last night shows here once Forge has scored it.")
             }
         }
         .widgetURL(URL(string: "noop://sleep"))

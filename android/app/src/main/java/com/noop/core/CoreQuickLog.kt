@@ -45,6 +45,31 @@ object CoreQuickLog {
     }
 
     /**
+     * The plus sheet as the core orders it (`PlusSheet`): [due] parts with the line that says why, the [blocks] after them,
+     * the entries as id and name, and the last weigh-in in kilograms.
+     */
+    data class PlusSheet(val due: List<Pair<String, String>>, val blocks: List<String>, val frequent: List<Pair<String, String>>,
+                         val more: List<Pair<String, String>>, val lastKg: Double?)
+
+    /** What stands on the plus sheet now. The phone adds a running workout, the weigh-in reminder and whether water is tracked. */
+    fun plusSheet(context: Context, workoutRunning: Boolean): PlusSheet? {
+        val args = CoreJournal.base(context).put("workoutRunning", workoutRunning)
+        if (com.noop.ui.NoopPrefs.hydrationTracking(context)) args.put("waterMl", com.noop.analytics.HydrationGoal.localCupMl())
+        if (com.noop.notif.BodyMeasurementReminder.dailyEnabled(context)) {
+            args.put("weighMinutes", com.noop.notif.BodyMeasurementReminder.dailyMinutes(context))
+                .put("weighDays", JSONArray(com.noop.notif.BodyMeasurementReminder.dailyWeekdays(context).toList()))
+        }
+        return call("journal.plusSheet", args)?.let(::plusSheet)
+    }
+
+    internal fun plusSheet(o: JSONObject): PlusSheet {
+        fun entries(key: String) = o.optJSONArray(key).objects().map { it.optString("id") to it.optString("title") }
+        return PlusSheet(o.optJSONArray("due").objects().map { it.optString("block") to it.optString("line") },
+                         o.optJSONArray("blocks")?.let { a -> (0 until a.length()).map(a::optString) }.orEmpty(),
+                         entries("frequent"), entries("more"), o.number("lastKg"))
+    }
+
+    /**
      * Stores one tap. [current] and [loggedAt] are the tile's token now and when it was last logged, so a tap on an
      * older drawing or a double tap stores nothing. Null when nothing could be stored; the same tap can be made again.
      */

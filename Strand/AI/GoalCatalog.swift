@@ -154,7 +154,7 @@ enum GoalCatalog {
               blurb: "Your average daily steps over four weeks.",
               icon: "figure.walk.motion", sportChoices: [], inWalkthrough: true),
         .init(id: .activeEnergyWeekly, area: .daily, title: "Active energy every week",
-              blurb: "Active calories each week, as NOOP estimates them.",
+              blurb: "Active calories each week, as Forge estimates them.",
               icon: "flame.fill", sportChoices: [], inWalkthrough: true),
         .init(id: .trainingDays, area: .daily, title: "Active days",
               blurb: "Days with at least one workout each week.",

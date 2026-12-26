@@ -713,7 +713,7 @@ struct WeightDetailView: View {
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("No weigh-ins yet").font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-            Text("Log one and NOOP will track the trend behind the daily ups and downs. Weigh-ins from Apple Health show up here too.")
+            Text("Log one and Forge will track the trend behind the daily ups and downs. Weigh-ins from Apple Health show up here too.")
                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
         }
     }
@@ -842,10 +842,10 @@ struct WeightLogDraft: Identifiable {
 
     /// A fresh weigh-in, seeded with the last known weight so the field starts somewhere sensible
     /// rather than empty.
-    init(seedKg: Double) {
+    init(seedKg: Double, at: Date = Date()) {
         self.id = UUID().uuidString
         self.kg = seedKg
-        self.at = Date()
+        self.at = at
         self.note = nil
         self.waterMark = nil
         self.isExisting = false
@@ -889,17 +889,28 @@ struct WeightLogSheet: View {
     @State private var waterMark: BodyWeightRow.WaterMark?
     @State private var saving = false
 
+    private var parsedKg: Double? { Self.kilograms(text, units: unitSystem) }
+
     /// The typed value converted back to kilograms, or nil when it isn't a usable number. Accepts a
     /// comma decimal separator: a German keyboard's number pad offers "," and rejecting it would make
-    /// the field feel broken for half the shipped locales.
-    private var parsedKg: Double? {
+    /// the field feel broken for half the shipped locales. The plus sheet's field reads the same way.
+    static func kilograms(_ text: String, units: UnitSystem) -> Double? {
         let normalised = text.replacingOccurrences(of: ",", with: ".")
             .trimmingCharacters(in: .whitespaces)
         guard let entered = Double(normalised), entered > 0 else { return nil }
-        let kg = unitSystem == .imperial ? entered / UnitFormatter.poundsPerKilogram : entered
+        let kg = units == .imperial ? entered / UnitFormatter.poundsPerKilogram : entered
         // Same plausibility bounds the trend fold applies, so a value the maths would silently drop
         // can't be saved in the first place.
         return GoalMeasure.isPlausible(kg, cfg: GoalMeasure.weightTrend) ? kg : nil
+    }
+
+    /// A weight as the field shows it: one decimal in the wearer's unit and number format.
+    static func fieldText(_ kg: Double, units: UnitSystem) -> String {
+        UnitFormatter.localizedMark(String(format: "%.1f", units == .imperial ? UnitFormatter.kgToPounds(kg) : kg))
+    }
+
+    static func rangeText(_ units: UnitSystem) -> String {
+        String(localized: "Enter a weight between \(UnitFormatter.massText(GoalMeasure.weightTrend.minVal, system: units, maxDigits: 0)) and \(UnitFormatter.massText(GoalMeasure.weightTrend.maxVal, system: units, maxDigits: 0)).")
     }
 
     var body: some View {
@@ -920,7 +931,7 @@ struct WeightLogSheet: View {
                     DatePicker("When", selection: $at, in: ...Date())
                 } footer: {
                     if !text.isEmpty && parsedKg == nil {
-                        Text("Enter a weight between \(UnitFormatter.massText(GoalMeasure.weightTrend.minVal, system: unitSystem, maxDigits: 0)) and \(UnitFormatter.massText(GoalMeasure.weightTrend.maxVal, system: unitSystem, maxDigits: 0)).")
+                        Text(verbatim: Self.rangeText(unitSystem))
                             .foregroundStyle(StrandPalette.metricAmber)
                     }
                 }
@@ -1003,7 +1014,7 @@ struct WeightLogSheet: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, NoopMetrics.space4)
                 if !text.isEmpty && parsedKg == nil {
-                    Text("Enter a weight between \(UnitFormatter.massText(GoalMeasure.weightTrend.minVal, system: unitSystem, maxDigits: 0)) and \(UnitFormatter.massText(GoalMeasure.weightTrend.maxVal, system: unitSystem, maxDigits: 0)).")
+                    Text(verbatim: Self.rangeText(unitSystem))
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.statusWarningForeground)
                 }

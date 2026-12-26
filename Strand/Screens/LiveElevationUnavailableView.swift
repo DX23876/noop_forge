@@ -18,5 +18,5 @@ struct LiveElevationUnavailableView: View {
     }
 
     private static let explanation: LocalizedStringKey =
-        "This device has no barometer, so NOOP shows no elevation rather than guessing it from GPS."
+        "This device has no barometer, so Forge shows no elevation rather than guessing it from GPS."
 }

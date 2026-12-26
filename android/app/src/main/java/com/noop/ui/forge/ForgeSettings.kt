@@ -1,27 +1,14 @@
 package com.noop.ui.forge
 
-import com.noop.core.StudioText
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.Dispatchers
-import com.noop.ingest.WhoopCsvExporter
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.noop.ui.watchActive
-import androidx.compose.material.icons.rounded.Dashboard
-import androidx.compose.runtime.CompositionLocalProvider
-import com.noop.ui.LightTokens
-import com.noop.ui.DarkTokens
-import com.noop.ui.PaletteTokens
-import com.noop.ui.HostedPalette
-import com.noop.ui.LocalHostedChrome
-import com.noop.ui.HostedChrome
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -49,40 +36,44 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.DeviceHub
-import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.FitnessCenter
-import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Help
 import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Battery5Bar
-import androidx.compose.material.icons.rounded.Functions
-import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Bedtime
-import androidx.compose.material.icons.rounded.Vibration
-import androidx.compose.material.icons.rounded.School
-import androidx.compose.material.icons.rounded.Science
-import androidx.compose.material.icons.rounded.SettingsInputAntenna
-import androidx.compose.material.icons.rounded.Storage
-import androidx.compose.material.icons.rounded.TouchApp
-import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Contrast
+import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.DeviceHub
+import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.Functions
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Science
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SettingsInputAntenna
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.UnfoldMore
+import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -95,10 +86,9 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.material.icons.rounded.Check
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -110,8 +100,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -122,57 +112,68 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.noop.BuildConfig
 import com.noop.BuildIdentity
 import com.noop.R
-import android.widget.Toast
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.noop.analytics.ClockFormatPreference
 import com.noop.analytics.DayCycleMode
 import com.noop.analytics.SkinTempDisplay
 import com.noop.ble.PuffinExperiment
 import com.noop.core.CoreShadow
+import com.noop.core.StudioText
+import com.noop.ingest.WhoopCsvExporter
 import com.noop.push.SelfHostedPushScreen
+import com.noop.ui.AppLanguage
+import com.noop.ui.AppLanguagePrefs
 import com.noop.ui.AppViewModel
-import com.noop.ui.CardAppearance
+import com.noop.ui.AppearanceMode
+import com.noop.ui.AppearancePrefs
 import com.noop.ui.BackupSyncScreen
+import com.noop.ui.CardAppearance
 import com.noop.ui.ClassicSettingsCard
+import com.noop.ui.ClockPrefs
 import com.noop.ui.CoachSettingsScreen
 import com.noop.ui.CoachViewModel
+import com.noop.ui.DarkTokens
 import com.noop.ui.DataSourcesScreen
+import com.noop.ui.EffortScale
+import com.noop.ui.GroundTruthCollectorScreen
 import com.noop.ui.HealthConnectWeightSync
+import com.noop.ui.HostedChrome
+import com.noop.ui.HostedPalette
 import com.noop.ui.HowNoopWorksScreen
 import com.noop.ui.HrvWindow
+import com.noop.ui.LightTokens
+import com.noop.ui.LocalHostedChrome
 import com.noop.ui.NoopLimitationsScreen
+import com.noop.ui.NoopPrefs
 import com.noop.ui.NotificationsSettingsScreen
 import com.noop.ui.Palette
+import com.noop.ui.PaletteTokens
+import com.noop.ui.ProfileStore
 import com.noop.ui.ScoringGuideScreen
 import com.noop.ui.SettingsScreen
 import com.noop.ui.StepsCalibrationScreen
 import com.noop.ui.TemperatureUnit
-import com.noop.ui.GroundTruthCollectorScreen
 import com.noop.ui.TestCentreScreen
 import com.noop.ui.TestCentreSection
+import com.noop.ui.UnitFormatter
+import com.noop.ui.UnitPrefs
+import com.noop.ui.UnitSystem
 import com.noop.ui.WhatsNewSheet
 import com.noop.ui.WhoopModelComparisonScreen
 import com.noop.ui.setAppIcon
 import com.noop.ui.waistCmStep
 import com.noop.ui.waistInchesStep
-import com.noop.ui.AppLanguage
-import com.noop.ui.AppLanguagePrefs
-import com.noop.ui.AppearanceMode
-import com.noop.ui.AppearancePrefs
-import com.noop.ui.ClockPrefs
-import com.noop.ui.EffortScale
-import com.noop.ui.NoopPrefs
-import com.noop.ui.ProfileStore
-import com.noop.ui.UnitFormatter
-import com.noop.ui.UnitPrefs
-import com.noop.ui.UnitSystem
+import com.noop.ui.watchActive
 import com.noop.update.UpdateCheck
 import com.noop.update.UpdateWatch
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private const val ISSUES_URL = "https://github.com/DX23876/noop_forge/issues"
 
@@ -244,6 +245,10 @@ enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCar
     SelfHostedPush(R.string.nav_self_hosted_push),
     Storage(R.string.fsp5_storage_title),
     YourData(R.string.forge_your_data),
+    /** Everything as files (iOS `ExportEverythingView`), from Data and Your data. */
+    ExportEverything(R.string.e_export_title),
+    /** What goes, what stays, and the confirmation (iOS `DeleteEverythingView`). */
+    DeleteEverything(R.string.e_delete_title),
     /** How much Forge may say on its own (plan "lebendig"), from the Notifications page. */
     ConversationDial(R.string.conv_dial_title),
     /** What Forge learned from the wearer's answers (plan "lebendig"), beside Your data. */
@@ -285,6 +290,10 @@ enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCar
     IntervalsICU(R.string.icu_title),
     /** The wearer's own themes (iOS `SettingsThemeLibrary`), from Appearance. */
     ThemeLibrary(R.string.tl_title),
+    /** The setup's four finished looks (iOS `ForgeReadyLooksView`), from Appearance. It names itself. */
+    ReadyLooks(R.string.l10n_settings_screen_appearance_41def7a0),
+    /** What the setup left for later (iOS `ForgeFinishSetupPage`), from Today and You. It names itself. */
+    FinishSetup(R.string.l10n_settings_screen_settings_c7f73bb5),
 }
 
 /** One step of the Settings stack: a hub page or a screen below it. */
@@ -378,8 +387,8 @@ fun ForgeSettings(viewModel: AppViewModel, onClose: () -> Unit, initialPage: For
         ) { shown ->
             pageStates.SaveableStateProvider(shown.encode()) {
             when (val top = shown.lastOrNull()) {
-                null -> if (ForgeDesign.preview) NewDesignHub(viewModel, onClose, onOpen = { push(Route.Page(it)) },
-                                                         onSub = { push(Route.Sub(it)) }, onSearch = hubSearch)
+                null -> if (ForgeDesign.preview) NewDesignHub(onClose, onOpen = { push(Route.Page(it)) }, onOpenLooks = { push(Route.Sub(ForgeSettingsSub.ReadyLooks)) },
+                                                             onSearch = hubSearch)
                         else Hub(onClose, onOpen = { push(Route.Page(it)) })
                 is Route.Page ->
                     if (top.page.hosted) HostedPage(top.page, viewModel, onBack = ::pop)
@@ -422,23 +431,19 @@ private fun Hub(onClose: () -> Unit, onOpen: (ForgeSettingsPage) -> Unit) {
 }
 
 /**
- * The Forge Settings index, in the same order as iOS: search, profile and strap, then the page categories.
+ * The Forge Settings index, in the same order as iOS: search, the profile, then the pages grouped by what they change.
  */
 @Composable
-private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (ForgeSettingsPage) -> Unit,
-                         onSub: (ForgeSettingsSub) -> Unit, onSearch: (() -> Unit)?) {
+private fun NewDesignHub(onClose: () -> Unit, onOpen: (ForgeSettingsPage) -> Unit, onOpenLooks: () -> Unit, onSearch: (() -> Unit)?) {
     val context = LocalContext.current
     val colors = Forge.colors
     LaunchedEffect(Unit) { ForgeBackground.load(context) }
     val coachOn = com.noop.ui.BottomBarStyleStore.coachEnabled
-    // With a Health Connect watch as the active device there is no strap: its row and actions stay out, as iOS
-    // `StrapOnly` keeps them out for the Apple Watch.
-    val strapless = viewModel.watchActive()
     val labelInset = MenuRowLabelInset
     @Composable
-    fun group(title: Int, rows: List<@Composable () -> Unit>) {
+    fun group(title: String, rows: List<@Composable () -> Unit>) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-            SettingsGroupHeader(stringResource(title))
+            SettingsGroupHeader(title)
             SettingsGroupSurface(contentPadding = 0.dp) {
                 rows.forEachIndexed { i, row -> row(); if (i < rows.lastIndex) HubDivider(labelInset) }
             }
@@ -447,8 +452,8 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
     // A page's row: its name and, in grey under it, what the page holds (iOS `pageRow` over `SettingsPage.subtitle`).
     // Its symbol is the page's topic colour (ForgeMenuHues), or [hue] where another row of this index already
     // carries that colour.
-    fun page(p: ForgeSettingsPage, title: Int? = null, value: String? = null, hue: MenuHue? = null): @Composable () -> Unit = {
-        HubRow(p.icon, hue?.symbol() ?: p.menuTopic.symbol(), stringResource(title ?: p.titleRes),
+    fun page(p: ForgeSettingsPage, title: String? = null, value: String? = null, hue: MenuHue? = null): @Composable () -> Unit = {
+        HubRow(p.icon, hue?.symbol() ?: p.menuTopic.symbol(), title ?: stringResource(p.titleRes),
                stringResource(p.subtitleRes), value) { onOpen(p) }
     }
     SettingsColumn {
@@ -464,6 +469,7 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
                 Text(stringResource(R.string.forge_hub_search), style = Forge.type.body, color = colors.textSecondary)
             }
         }
+        ForgeMovedNote("settings")
         StaleBuildNote { onOpen(ForgeSettingsPage.About) }
         SettingsGroupSurface(contentPadding = 0.dp) {
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) { onOpen(ForgeSettingsPage.Profile) }
@@ -479,81 +485,36 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
                 }
                 Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
             }
-            if (!strapless) {
-                HubDivider(labelInset)
-                StrapHubRow(viewModel) { onOpen(ForgeSettingsPage.Strap) }
-            }
         }
-        group(R.string.forge_hub_plan_coach, listOf(
+        group(stringResource(R.string.forge_hub_plan_coach), listOf(
             page(ForgeSettingsPage.Training),
             page(ForgeSettingsPage.Coach, value = stringResource(if (coachOn) R.string.forge_hub_on else R.string.forge_hub_off))))
-        group(if (strapless) R.string.watch_settings_devices else R.string.forge_set_strap_devices, listOfNotNull(
-            // As iOS's hub: Battery & Recording sits on the Strap page, not in this group.
-            if (strapless) null else page(ForgeSettingsPage.StrapActions),
-            { HubRow(Icons.Rounded.DeviceHub, MenuTopic.water.symbol(), stringResource(R.string.forge_set_devices_sources),
-                     StudioText.t("Devices, imports and where steps come from")) { onSub(ForgeSettingsSub.DevicesSources) } }))
+        // The strap, the stored data, goals and help stand on "You", one page up (usability round, 2026-12-26): one home
+        // each, and the search finds them from here too.
         val language = AppLanguagePrefs.selected(context)
-        group(R.string.forge_hub_look_language, listOf(
+        group(stringResource(R.string.forge_hub_look_language), listOf(
             // device blue is the strap actions' above
             page(ForgeSettingsPage.Appearance, value = ForgeColorProfile.current.settingsLabel(), hue = MenuHue.cyan),
+            {
+                HubRow(Icons.Rounded.Palette, MenuHue.orange.symbol(), StudioText.t("Ready looks"), StudioText.t("Four finished looks, one tap each"),
+                       onClick = onOpenLooks)
+            },
             // no topic of its own; the free hue
             page(ForgeSettingsPage.TodayTrends, hue = MenuHue.green),
             page(ForgeSettingsPage.LanguageUnits, value = language.autonym.takeUnless { language == AppLanguage.SYSTEM }, hue = MenuHue.gray),
         ))
-        group(R.string.forge_settings_group_notifications_alerts, listOf(
+        group(stringResource(R.string.forge_settings_group_notifications_alerts), listOf(
             // alerts in red, as the page has always been marked
             page(ForgeSettingsPage.Notifications, hue = MenuHue.red),
             // device blue is taken; the alert is felt on the wrist
             page(ForgeSettingsPage.WristAlerts, hue = MenuHue.pink),
             page(ForgeSettingsPage.QuietHours)))
-        // As iOS's hub: data and calculations only; how the scores work sits under Help ("How your scores work").
-        // Sixteen rows and thirteen hues: Data & backup repeats Devices & sources' water, Lab repeats Coach and About
-        // repeats the strap actions' blue, each the same meaning in another group.
-        group(R.string.forge_hub_data_calc, listOf(page(ForgeSettingsPage.DataBackup),
+        group(StudioText.t("Calculation"), listOf(
             // coach purple is the Coach row's
-            page(ForgeSettingsPage.Calculations, hue = MenuHue.mint)))
-        group(R.string.forge_hub_help_more, listOf(page(ForgeSettingsPage.Help), page(ForgeSettingsPage.Roadmap),
-            page(ForgeSettingsPage.Lab),
-            // journal brown is Help's, one row above
-            page(ForgeSettingsPage.About, hue = MenuHue.blue)))
-    }
-}
-
-/** The strap's row at the head of the index: a battery ring and its state at the end, as iOS's `ForgeStrapRow`. */
-@Composable
-private fun StrapHubRow(viewModel: AppViewModel, onClick: () -> Unit) {
-    val colors = Forge.colors
-    // The one strap battery status the battery page and the strap settings show (iOS `ForgeStrapRow` over
-    // `StrapBatteryStatusReader`): a level from an earlier link carries its stamp and a quieter ring.
-    val status = rememberStrapBatteryStatus(viewModel)
-    // "Not connected" is an answer, not the first picture: with the core loaded, no status yet is still being read.
-    val loading = status == null && com.noop.core.SwiftCore.available
-    val state = status?.summary ?: stringResource(R.string.forge_strap_disconnected)
-    val fraction = status?.takeIf { it.active }?.percent?.let { (it / 100.0).coerceIn(0.0, 1.0).toFloat() }
-    val ringAlpha = if (status?.isLive == true) 1f else 0.4f
-    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space2),
-        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
-        // The battery ring while a level is known; with none (nothing connected) the empty ring said nothing, so the
-        // row carries the strap's own symbol on its device tile instead, as every menu row (ForgeMenuIcon).
-        if (fraction == null) {
-            ForgeMenuIcon(ForgeSettingsPage.Strap.icon, MenuTopic.device.color(), SettingsGlyphSize)
-        } else Box(Modifier.size(SettingsGlyphSize).drawBehind {
-            val w = ForgeMetrics.space1.toPx()
-            val inset = w / 2
-            val size = androidx.compose.ui.geometry.Size(this.size.width - w, this.size.height - w)
-            val topLeft = androidx.compose.ui.geometry.Offset(inset, inset)
-            drawArc(colors.inset, 0f, 360f, false, topLeft, size, style = androidx.compose.ui.graphics.drawscope.Stroke(w))
-            drawArc(colors.charge.copy(alpha = ringAlpha), -90f, 360f * fraction, false, topLeft, size,
-                style = androidx.compose.ui.graphics.drawscope.Stroke(w, cap = androidx.compose.ui.graphics.StrokeCap.Round))
-        })
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.l10n_settings_screen_strap_02b88eeb),
-                 style = Forge.type.body.copy(fontWeight = FontWeight.Medium), color = colors.text)
-            if (loading) ForgeLinesLoading(lines = 1, modifier = Modifier.padding(vertical = ForgeMetrics.space1))
-            else Text(state, style = Forge.type.subhead, color = colors.textSecondary)
-        }
-        Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
+            page(ForgeSettingsPage.Calculations, hue = MenuHue.mint),
+            page(ForgeSettingsPage.Lab, title = StudioText.t("Experiments"))))
+        group(stringResource(R.string.l10n_settings_screen_about_6b21fb79), listOf(
+            page(ForgeSettingsPage.About, hue = MenuHue.blue), page(ForgeSettingsPage.Roadmap)))
     }
 }
 
@@ -592,7 +553,7 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
     var profileEditing by remember { mutableStateOf(false) }
     val scroll = rememberScrollState()
     SettingsColumn(scroll) {
-        PageTitle(stringResource(page.titleRes), onBack)
+        PageTitle(if (page == ForgeSettingsPage.DataBackup) MoreDest.Data.pageTitle() else stringResource(page.titleRes), onBack)
         // The Forge pages begin with their controls, as on iPhone.
         if (!ForgeDesign.preview && page != ForgeSettingsPage.Profile && page != ForgeSettingsPage.Strap) SettingsPageHead(page)
         key(revision) {
@@ -624,7 +585,10 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                 // new design (iOS `todayLayoutCard`, macOS only since the same day).
                 ForgeSettingsPage.TodayTrends -> TodayCardsSection(::change)
                 ForgeSettingsPage.Calculations -> CalculationsSection(viewModel, ::change, onOpen)
-                ForgeSettingsPage.DataBackup -> DataBackupSection(viewModel, onOpen)
+                // The old name of the Data page, kept for links that still ask for it.
+                ForgeSettingsPage.DataBackup -> ForgeDataRows { dest ->
+                    (if (dest == MoreDest.Fused) ForgeSettingsSub.FusedRecord else dest.settingsSub)?.let(onOpen)
+                }
                 ForgeSettingsPage.Help -> HelpSection(viewModel, onOpen)
                 ForgeSettingsPage.Lab -> LabSection(viewModel, onOpen)
                 ForgeSettingsPage.About -> AboutSection(onOpen)
@@ -804,7 +768,7 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.TrainingSensors -> TrainingSensorsPage(stringResource(sub.titleRes), onBack) { onOpen(ForgeSettingsSub.SensorTest) }
         ForgeSettingsSub.SensorTest -> SensorTestPage(stringResource(sub.titleRes), onBack)
         ForgeSettingsSub.DevicesSources -> SettingsColumn {
-            PageTitle(stringResource(sub.titleRes), onBack)
+            PageTitle(MoreDest.SourceChoice.pageTitle(), onBack)
             DevicesSourcesSettings(viewModel.watchActive(), onOpen, viewModel::pickWearable)
         }
         ForgeSettingsSub.FusedRecord -> ValuesBySourcePage(viewModel, onBack, stringResource(sub.titleRes))
@@ -837,6 +801,8 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.TestCentreCollector -> Hosted(stringResource(sub.titleRes), onBack) { GroundTruthCollectorScreen(viewModel) }
         ForgeSettingsSub.Acknowledgements -> AcknowledgementsPage(onBack)
         ForgeSettingsSub.ThemeLibrary -> ForgeThemeLibraryPage(stringResource(sub.titleRes), onBack)
+        ForgeSettingsSub.ReadyLooks -> ForgeReadyLooksPage(onBack) { onOpenPage(ForgeSettingsPage.Appearance) }
+        ForgeSettingsSub.FinishSetup -> ForgeFinishSetupPage(onBack, onOpen, onOpenPage)
         ForgeSettingsSub.Accuracy -> ForgeAccuracyPage(onBack)
         ForgeSettingsSub.ExerciseMedia -> ForgeExerciseMediaSettings(onBack)
         ForgeSettingsSub.HrZones -> HrZonesSettingsPage(onBack)
@@ -846,6 +812,8 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.OwnedWeights -> OwnedWeightsSettingsPage(stringResource(sub.titleRes), onBack)
         ForgeSettingsSub.Storage -> StorageSettingsPage(onBack)
         ForgeSettingsSub.YourData -> YourDataPage(onBack, onOpen, onOpenPage)
+        ForgeSettingsSub.ExportEverything -> ExportEverythingPage(onBack)
+        ForgeSettingsSub.DeleteEverything -> DeleteEverythingPage(onBack) { onOpen(ForgeSettingsSub.ExportEverything) }
         ForgeSettingsSub.ConversationDial -> ForgeConversationDialPage(onBack)
         ForgeSettingsSub.Learned -> ForgeLearnedPage(onBack)
         ForgeSettingsSub.ProjectRoadmap -> SettingsColumn {

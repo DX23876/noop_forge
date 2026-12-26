@@ -229,7 +229,7 @@ struct NOOPMetricView: View {
     // MARK: Inline
 
     private var inlineText: String {
-        if data.snapshot == nil && data.bundle == nil { return String(localized: "NOOP · open on iPhone") }
+        if data.snapshot == nil && data.bundle == nil { return String(localized: "Forge · open on iPhone") }
         switch metric {
         case .water:
             return String(localized: "Water \(ComplicationFormat.whole(data.waterMl(at: date))) ml")
@@ -449,42 +449,42 @@ struct ComplicationSparkline: Shape {
 struct NOOPRestComplication: Widget {
     var body: some WidgetConfiguration {
         NOOPMetricConfiguration.make(kind: "NOOPRestComplication", metric: .rest,
-                                     name: "NOOP Rest", description: "Your Rest score and last night's sleep.")
+                                     name: "Forge Rest", description: "Your Rest score and last night's sleep.")
     }
 }
 
 struct NOOPEffortComplication: Widget {
     var body: some WidgetConfiguration {
         NOOPMetricConfiguration.make(kind: "NOOPEffortComplication", metric: .effort,
-                                     name: "NOOP Effort", description: "Today's Effort as the phone shows it.")
+                                     name: "Forge Effort", description: "Today's Effort as the phone shows it.")
     }
 }
 
 struct NOOPHRVComplication: Widget {
     var body: some WidgetConfiguration {
         NOOPMetricConfiguration.make(kind: "NOOPHRVComplication", metric: .hrv,
-                                     name: "NOOP HRV", description: "Today's HRV and your usual range.")
+                                     name: "Forge HRV", description: "Today's HRV and your usual range.")
     }
 }
 
 struct NOOPWaterComplication: Widget {
     var body: some WidgetConfiguration {
         NOOPMetricConfiguration.make(kind: "NOOPWaterComplication", metric: .water,
-                                     name: "NOOP Water", description: "Water today against your goal.")
+                                     name: "Forge Water", description: "Water today against your goal.")
     }
 }
 
 struct NOOPNextSessionComplication: Widget {
     var body: some WidgetConfiguration {
         NOOPMetricConfiguration.make(kind: "NOOPNextSessionComplication", metric: .nextSession,
-                                     name: "NOOP Next session", description: "Your next planned session.")
+                                     name: "Forge Next session", description: "Your next planned session.")
     }
 }
 
 struct NOOPHeartRateComplication: Widget {
     var body: some WidgetConfiguration {
         NOOPMetricConfiguration.make(kind: "NOOPHeartRateComplication", metric: .heartRate,
-                                     name: "NOOP Heart rate",
+                                     name: "Forge Heart rate",
                                      description: "Your strap's last heart rate and today's curve. A tap shows it live.")
     }
 }
@@ -492,7 +492,7 @@ struct NOOPHeartRateComplication: Widget {
 struct NOOPStressComplication: Widget {
     var body: some WidgetConfiguration {
         NOOPMetricConfiguration.make(kind: "NOOPStressComplication", metric: .stress,
-                                     name: "NOOP Stress", description: "Your stress level now and through the day.")
+                                     name: "Forge Stress", description: "Your stress level now and through the day.")
     }
 }
 
@@ -557,8 +557,8 @@ struct NOOPMetricComplication: Widget {
             NOOPMetricView(metric: entry.focus, entry: entry)
                 .containerBackground(ForgeWatchPalette.canvas, for: .widget)
         }
-        .configurationDisplayName("NOOP Metric")
-        .description("The NOOP value you choose.")
+        .configurationDisplayName("Forge Metric")
+        .description("The Forge value you choose.")
         .supportedFamilies(NOOPFamilies.all)
     }
 }

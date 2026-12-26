@@ -34,7 +34,7 @@ struct WeightWidgetView: View {
                 }
             } else {
                 FitnessNoData(title: "Weight", symbol: "scalemass", tint: tint,
-                              message: "Weigh-ins from NOOP or Apple Health show here.")
+                              message: "Weigh-ins from Forge or Apple Health show here.")
             }
         }
         .widgetURL(URL(string: "noop://weight"))

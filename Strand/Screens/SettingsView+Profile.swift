@@ -110,7 +110,7 @@ extension SettingsPageContent {
                         .disabled(!profileEditing)
                         .accessibilityLabel("Body composition formula")
                     }
-                    Text("Which published equation the body-fat estimate should use. It is a question about body composition rather than about identity, and NOOP has no way to infer it — so it asks instead of assuming.")
+                    Text("Which published equation the body-fat estimate should use. It is a question about body composition rather than about identity, and Forge has no way to infer it — so it asks instead of assuming.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -540,7 +540,7 @@ extension SettingsPageContent {
 
     func showImageImportProblem() {
         backupAlertTitle = String(localized: "Image problem")
-        backupAlertMessage = String(localized: "NOOP couldn't read that image. Try another photo or a JPEG or PNG file.")
+        backupAlertMessage = String(localized: "Forge couldn't read that image. Try another photo or a JPEG or PNG file.")
         showBackupAlert = true
     }
 

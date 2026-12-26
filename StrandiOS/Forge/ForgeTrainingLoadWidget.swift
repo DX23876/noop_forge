@@ -14,7 +14,7 @@ struct ForgeTrainingLoadLanes: View {
     var body: some View {
         if let payload {
             if payload.lanes.isEmpty {
-                ForgeTileEmpty(symbol: nil, text: String(localized: "Log a workout and NOOP compares your training with your usual load."),
+                ForgeTileEmpty(symbol: nil, text: String(localized: "Log a workout and Forge compares your training with your usual load."),
                                tint: ForgeColor.trainingAccent)
             } else {
                 VStack(alignment: .leading, spacing: 14) {

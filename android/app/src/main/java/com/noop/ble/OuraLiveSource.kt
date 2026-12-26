@@ -2632,8 +2632,8 @@ class OuraLiveSource(
          * not succeed on every ring or firmware yet. No "installing key" wording (no install ran here).
          */
         private const val KEY_INSTALL_MESSAGE =
-            "NOOP couldn't pair with this Oura ring. Live data isn't available. The ring is not damaged: " +
-                "re-pair it in the Oura app to set it up again. NOOP adopt is Beta and may not work on " +
+            "Forge couldn't pair with this Oura ring. Live data isn't available. The ring is not damaged: " +
+                "re-pair it in the Oura app to set it up again. Forge adopt is Beta and may not work on " +
                 "every ring or firmware yet. You can also export from the Oura app and use file import."
 
         /** Honest fallback copy: a key IS installed but it does not match this ring. Same recovery note. */

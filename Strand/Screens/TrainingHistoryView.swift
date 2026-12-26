@@ -529,13 +529,13 @@ struct TrainingHistoryVO2Chart: View {
                 .foregroundStyle(StrandPalette.textTertiary)
         } else {
             VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                Text("VO₂max (ml/kg/min) — line: NOOP estimate · dots: Apple Watch")
+                Text("VO₂max (ml/kg/min) — line: Forge estimate · dots: Apple Watch")
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textSecondary)
                 Chart {
                     ForEach(noop) { point in
                         LineMark(x: .value("Period", point.date), y: .value("VO₂max", point.value),
-                                 series: .value("Source", "NOOP"))
+                                 series: .value("Source", "Forge"))
                             .foregroundStyle(ChartLook.ink(StrandPalette.cardioColor))
                             .lineStyle(ChartLook.line(or: 2))
                             .interpolationMethod(.monotone)
@@ -550,7 +550,7 @@ struct TrainingHistoryVO2Chart: View {
                 .chartYScale(domain: .automatic(includesZero: false))
                 .frame(height: 110)
                 .spokenChart(String(localized: "VO₂max"), [
-                    .dated(noop.map { (date: $0.date, value: $0.value) }, as: .month, name: "NOOP"),
+                    .dated(noop.map { (date: $0.date, value: $0.value) }, as: .month, name: "Forge"),
                     .dated(watch.map { (date: $0.date, value: $0.value) }, as: .month, name: "Apple Watch"),
                 ], as: .number(decimals: 1))
             }

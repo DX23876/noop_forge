@@ -293,9 +293,10 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
     }
 
     ScreenScaffold(
-        title = stringResource(R.string.deep_timeline_title),
+        title = if (com.noop.ui.forge.ForgeDesign.preview) stringResource(R.string.forge_heart_rate) else stringResource(R.string.deep_timeline_title),
         subtitle = stringResource(R.string.timeline_subtitle),
     ) {
+        com.noop.ui.forge.ForgeLiveNowRow(vm)
         // Row order follows iOS FullDayChartView: the day and its whole-day card first, then one metric.
         TimelineDayStepper(dayStartSec, todayStart) { dayStartSec = it; window = null }
         NoopCard {

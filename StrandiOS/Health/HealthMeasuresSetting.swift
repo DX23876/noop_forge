@@ -13,7 +13,7 @@ struct HealthMeasuresSetting: View {
     var body: some View {
         SettingsSubGroup(note: note) {
             SettingsSubToggle(title: "Power and form from Apple Health",
-                              hint: Text("NOOP asks for running power, running form, cycling power and swim strokes, because the workout page shows them and thresholds are learned from them. The strokes are counted per pool length. NOOP only reads them."),
+                              hint: Text("Forge asks for running power, running form, cycling power and swim strokes, because the workout page shows them and thresholds are learned from them. The strokes are counted per pool length. Forge only reads them."),
                               isOn: Binding(get: { on || asking }, set: change))
                 .disabled(asking)
         }
@@ -22,7 +22,7 @@ struct HealthMeasuresSetting: View {
     private var note: Text? {
         if failed { return Text("Apple Health did not answer. Try again.") }
         if asking { return Text("Reading your workouts…") }
-        return on ? Text("If nothing appears after a workout, check in the Health app what NOOP may read.") : nil
+        return on ? Text("If nothing appears after a workout, check in the Health app what Forge may read.") : nil
     }
 
     private func change(_ wanted: Bool) {

@@ -62,32 +62,6 @@ internal fun coachPageSuggestions(context: Context, kind: String): List<String> 
     else -> emptyList()
 }.map(context::getString)
 
-/** The header's coach button: the coach's face, with a dot while the coach wrote something on its own that is unseen. */
-@Composable
-internal fun ForgeHeaderCoachButton(kind: String, day: String?) {
-    val open = LocalForgeOpenCoach.current ?: return
-    // A brief or a nudge can arrive while a page is open, so the dot is read again every minute, as the floating button's.
-    val unseen by produceState(false) {
-        while (true) {
-            value = withContext(Dispatchers.IO) { CoreCoach.unseen() }
-            delay(60_000)
-        }
-    }
-    // The coach's identity (Svea, Marv, a symbol or the wearer's own photo), read once; Svea until it is known.
-    val identity by produceState<CoreCoach.Identity?>(null) { value = withContext(Dispatchers.IO) { CoreCoach.identity() } }
-    val label = stringResource(R.string.nav_coach)
-    Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClickLabel = label) { open(CoachPage(kind, day)) },
-        contentAlignment = Alignment.Center) {
-        // The coach's own face where a sparkle stood (calm-chrome round, 2026-12-14), as iOS's coach button.
-        Box(Modifier.semantics { contentDescription = label }) { CoachIdentityAvatar(identity, 36.dp) }
-        if (unseen) {
-            Box(Modifier.align(Alignment.TopEnd).offset(x = (-4).dp, y = 4.dp).size(9.dp)
-                    .border(1.5.dp, Forge.colors.canvas, CircleShape)
-                    .background(Forge.colors.accent, CircleShape))
-        }
-    }
-}
-
 /** The 34 dp round ground of a header button, the same as Today's plus: iOS draws these as glass circles. */
 @Composable
 internal fun HeaderCircle(prominent: Boolean = false, content: @Composable () -> Unit) {

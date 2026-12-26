@@ -11,7 +11,8 @@ object CorePages {
     /** What decides whether some rows are there. */
     data class Switches(val cycle: Boolean, val ageless: Boolean, val dailyRhythm: Boolean, val beatToBeat: Boolean, val coach: Boolean)
 
-    class Page(val title: String, val keywords: List<String>)
+    /** [opens] is the place the search opens for something that is no page of its own (`HelpTarget`). */
+    class Page(val title: String, val keywords: List<String>, val place: String = "", val opens: String? = null)
     /** [topic] and [hue] are `MenuTopic` and `MenuHue` names; [hue] stands in where the group already shows the topic's. */
     class Row(val id: String, val title: String, val subtitle: String, val topic: String, val hue: String?)
     class Group(val title: String?, val rows: List<Row>)
@@ -37,7 +38,8 @@ object CorePages {
         val search = LinkedHashMap<String?, Page>()
         json.objects("search").forEach { p ->
             val words = p.getJSONArray("keywords")
-            search[p.getString("id")] = Page(p.getString("title"), (0 until words.length()).map(words::getString))
+            search[p.getString("id")] = Page(p.getString("title"), (0 until words.length()).map(words::getString),
+                                              p.optString("place"), p.text("opens"))
         }
         val lists = json.getJSONObject("lists")
         return Table(search, lists.keys().asSequence().associateWith { tab ->
@@ -50,5 +52,5 @@ object CorePages {
     }
 
     private fun JSONObject.objects(key: String): List<JSONObject> = getJSONArray(key).let { a -> (0 until a.length()).map(a::getJSONObject) }
-    private fun JSONObject.text(key: String): String? = if (isNull(key)) null else getString(key)
+    private fun JSONObject.text(key: String): String? = if (!has(key) || isNull(key)) null else getString(key)
 }

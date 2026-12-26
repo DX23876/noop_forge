@@ -76,9 +76,9 @@ struct AppleHealthView: View {
         }
         switch (stopped, count) {
         case (false, let n?):
-            return String(localized: "Import done. NOOP now has Apple Health data for \(n) days of that time.")
+            return String(localized: "Import done. Forge now has Apple Health data for \(n) days of that time.")
         case (true, let n?):
-            return String(localized: "Import stopped. The days read until then are kept: NOOP has Apple Health data for \(n) days of that time. Start it again to read the rest; nothing is read twice.")
+            return String(localized: "Import stopped. The days read until then are kept: Forge has Apple Health data for \(n) days of that time. Start it again to read the rest; nothing is read twice.")
         case (false, nil):
             return String(localized: "Import done.")
         case (true, nil):
@@ -504,10 +504,10 @@ struct AppleHealthView: View {
     private var liveSyncFooter: some View {
         switch health.auth {
         case .unknown, .denied:
-            Text("Read your heart rate, HRV, blood oxygen, respiratory rate, sleep, steps and energy straight from Apple Health, and write NOOP's strap data back: sleep with full stages, continuous heart rate, workouts, nightly vitals, and your profile weight. Everything stays on \(Platform.deviceNounPhrase).")
+            Text("Read your heart rate, HRV, blood oxygen, respiratory rate, sleep, steps and energy straight from Apple Health, and write Forge's strap data back: sleep with full stages, continuous heart rate, workouts, nightly vitals, and your profile weight. Everything stays on \(Platform.deviceNounPhrase).")
                 .settingsCaption()
         case .authorized:
-            Text("Import all Apple Health history once to make older values available to the Coach. Later syncs only refresh recent changes. Missing a metric like weight? Tap Refresh permissions to grant data types added in a later update. To fully disconnect, use Settings › Health › Data Access & Devices › NOOP.")
+            Text("Import all Apple Health history once to make older values available to the Coach. Later syncs only refresh recent changes. Missing a metric like weight? Tap Refresh permissions to grant data types added in a later update. To fully disconnect, use Settings › Health › Data Access & Devices › NOOP Forge.")
                 .settingsCaption()
         default:
             EmptyView()
@@ -542,7 +542,7 @@ struct AppleHealthView: View {
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     DisclosureGroup {
-                        Text("It was signed with a profile that doesn't include Apple's Health permission, so there's nothing to enable, and NOOP won't appear under Settings › Health. A build installed from the App Store or signed with a paid Apple Developer account connects directly.")
+                        Text("It was signed with a profile that doesn't include Apple's Health permission, so there's nothing to enable, and NOOP Forge won't appear under Settings › Health. A build installed from the App Store or signed with a paid Apple Developer account connects directly.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -556,7 +556,7 @@ struct AppleHealthView: View {
 
                 case .unknown, .denied:
                     if !forge {
-                    Text("Read your heart rate, HRV, blood oxygen, respiratory rate, sleep, steps and energy straight from Apple Health, and write NOOP's strap data back: sleep with full stages, continuous heart rate, workouts, nightly vitals, and your profile weight. Everything stays on \(Platform.deviceNounPhrase).")
+                    Text("Read your heart rate, HRV, blood oxygen, respiratory rate, sleep, steps and energy straight from Apple Health, and write Forge's strap data back: sleep with full stages, continuous heart rate, workouts, nightly vitals, and your profile weight. Everything stays on \(Platform.deviceNounPhrase).")
                         .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -579,7 +579,7 @@ struct AppleHealthView: View {
                     .buttonStyle(.noopProminent)
                     .tint(StrandPalette.metricCyan)
                     if health.auth == .denied {
-                        Text("If you don't see the prompt, enable NOOP under Settings › Health › Data Access & Devices.")
+                        Text("If you don't see the prompt, enable NOOP Forge under Settings › Health › Data Access & Devices.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -684,7 +684,7 @@ struct AppleHealthView: View {
                             // Say WHY before offering the button: this install's series was cut to the
                             // regular 14-day write-back window by the 10.0.0 migration.
                             if health.hrvHistoryWasTruncated, !health.hrvRepairCompleted {
-                                Text("An earlier update replaced NOOP's HRV values in Apple Health and only rewrote the last 14 days. Rebuilding restores every night NOOP still holds beat data for.")
+                                Text("An earlier update replaced Forge's HRV values in Apple Health and only rewrote the last 14 days. Rebuilding restores every night Forge still holds beat data for.")
                                     .font(StrandFont.footnote)
                                     .foregroundStyle(StrandPalette.textTertiary)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -717,7 +717,7 @@ struct AppleHealthView: View {
                     .tint(StrandPalette.metricCyan)
                     .disabled(health.syncing)
                     if !forge {
-                    Text("Import all Apple Health history once to make older values available to the Coach. Later syncs only refresh recent changes. Missing a metric like weight? Tap Refresh permissions to grant data types added in a later update. To fully disconnect, use Settings › Health › Data Access & Devices › NOOP.")
+                    Text("Import all Apple Health history once to make older values available to the Coach. Later syncs only refresh recent changes. Missing a metric like weight? Tap Refresh permissions to grant data types added in a later update. To fully disconnect, use Settings › Health › Data Access & Devices › NOOP Forge.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -735,7 +735,7 @@ struct AppleHealthView: View {
                         Button("Disconnect", role: .destructive) { health.disconnect() }
                         Button("Cancel", role: .cancel) {}
                     } message: {
-                        Text("NOOP stops reading and writing at once. What is already in Apple Health and in NOOP stays. You can connect again any time. To take back the permission itself, use Settings › Health › Data Access & Devices › NOOP.")
+                        Text("Forge stops reading and writing at once. What is already in Apple Health and in Forge stays. You can connect again any time. To take back the permission itself, use Settings › Health › Data Access & Devices › NOOP Forge.")
                     }
 
                     Divider().overlay(StrandPalette.hairline)

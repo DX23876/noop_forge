@@ -29,7 +29,7 @@ enum HevyError: LocalizedError, Equatable {
         case .notPro:
             return String(localized: "Hevy's API is only available to Hevy Pro accounts. Your key is valid, but this account cannot use it.")
         case .rateLimited:
-            return String(localized: "Hevy is rate-limiting requests. NOOP will wait and try again.")
+            return String(localized: "Hevy is rate-limiting requests. Forge will wait and try again.")
         case .badResponse(let code, let detail):
             let extra = detail.isEmpty ? "" : " — \(detail)"
             return String(localized: "Hevy returned an error (\(code))\(extra).")

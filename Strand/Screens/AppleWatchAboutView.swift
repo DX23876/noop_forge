@@ -89,7 +89,7 @@ struct AppleWatchAboutView: View {
                     detail: String(localized: "Heart rate plus active energy give a solid daily cardiovascular load. An on-watch workout sharpens it further.")),
         WatchMetric(icon: "heart.fill", metric: String(localized: "Recovery / Charge"),
                     confidence: .calibrating,
-                    detail: String(localized: "Led by your heart-rate variability versus your own baseline. The watch samples HRV rather than streaming it, so this needs about four nights to give a first score and about two weeks to settle. Until then NOOP shows \u{201C}needs more data\u{201D}, never a guessed number.")),
+                    detail: String(localized: "Led by your heart-rate variability versus your own baseline. The watch samples HRV rather than streaming it, so this needs about four nights to give a first score and about two weeks to settle. Until then Forge shows \u{201C}needs more data\u{201D}, never a guessed number.")),
         WatchMetric(icon: "brain.head.profile", metric: String(localized: "Stress"),
                     confidence: .good,
                     detail: String(localized: "The daily stress score works. The hour-by-hour view is estimated from a reading every few minutes, and hours you walked are left out.")),
@@ -98,24 +98,24 @@ struct AppleWatchAboutView: View {
                     detail: String(localized: "From the watch's wrist-temperature sensor during sleep, on Series 8 and later. Older models don't have the sensor, so it reads \u{201C}not available\u{201D} rather than zero.")),
         WatchMetric(icon: "bed.double", metric: String(localized: "Sleep restlessness"),
                     confidence: .unavailable,
-                    detail: String(localized: "The restlessness strip under a night is drawn from a strap's motion. The watch gives NOOP no motion trace, so it is not shown.")),
+                    detail: String(localized: "The restlessness strip under a night is drawn from a strap's motion. The watch gives Forge no motion trace, so it is not shown.")),
         WatchMetric(icon: "powersleep", metric: String(localized: "Nap detection"),
                     confidence: .unavailable,
                     detail: String(localized: "Finding a nap needs a strap's motion. Naps you add by hand still count.")),
         WatchMetric(icon: "figure.stand", metric: String(localized: "Inactivity reminder"),
                     confidence: .unavailable,
-                    detail: String(localized: "It reads a strap's motion, which the watch does not give NOOP. Your watch's own stand reminders still work.")),
+                    detail: String(localized: "It reads a strap's motion, which the watch does not give Forge. Your watch's own stand reminders still work.")),
         WatchMetric(icon: "figure.run", metric: String(localized: "Workout auto-detection"),
                     confidence: .unavailable,
-                    detail: String(localized: "NOOP cannot spot a workout you did not start, because that needs a strap's motion. Workouts your watch records itself do arrive.")),
+                    detail: String(localized: "Forge cannot spot a workout you did not start, because that needs a strap's motion. Workouts your watch records itself do arrive.")),
         WatchMetric(icon: "drop.degreesign", metric: String(localized: "Blood oxygen (SpO₂)"),
                     confidence: .unavailable,
-                    detail: String(localized: "Trend only where supported, and Apple removed the SpO₂ sensor from the newest US units, so on those it simply isn't there. NOOP shows nothing rather than a fake reading.")),
+                    detail: String(localized: "Trend only where supported, and Apple removed the SpO₂ sensor from the newest US units, so on those it simply isn't there. Forge shows nothing rather than a fake reading.")),
     ]
 
     var body: some View {
         ScreenScaffold(title: "About Apple Watch data",
-                       subtitle: classicOnlySubtitle("What your watch is great at, where it's lighter than a chest strap, and how sure NOOP is."),
+                       subtitle: classicOnlySubtitle("What your watch is great at, where it's lighter than a chest strap, and how sure Forge is."),
                        lazy: true) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 if NoopVisualStyle.skin == .forge {
@@ -141,8 +141,8 @@ struct AppleWatchAboutView: View {
     private var forgeBody: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
             SettingsSubGroup(title: "Your Apple Watch as a device",
-                             footer: Text("A watch is not a chest strap. It does well at sleep, steps, workouts and fitness, and reads heart-rate variability less densely than a strap does all night. So recovery takes a few nights to calibrate, a few features that need a strap's motion are not offered, and a couple of metrics depend on your watch model. Every watch-derived number carries a confidence, and where the watch cannot measure something, NOOP shows nothing instead of a made-up figure.")) {
-                Text("NOOP can run off only an Apple Watch, no chest strap needed. The watch is the sensor; NOOP does the thinking on your phone, computing Charge, Rest, Effort and your Fitness Age from your Health data, all on-device.")
+                             footer: Text("A watch is not a chest strap. It does well at sleep, steps, workouts and fitness, and reads heart-rate variability less densely than a strap does all night. So recovery takes a few nights to calibrate, a few features that need a strap's motion are not offered, and a couple of metrics depend on your watch model. Every watch-derived number carries a confidence, and where the watch cannot measure something, Forge shows nothing instead of a made-up figure.")) {
+                Text("Forge can run off only an Apple Watch, no chest strap needed. The watch is the sensor; Forge does the thinking on your phone, computing Charge, Rest, Effort and your Fitness Age from your Health data, all on-device.")
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -153,20 +153,20 @@ struct AppleWatchAboutView: View {
                 }
             }
             SettingsSubGroup(title: "How recovery calibrates",
-                             footer: Text("That's why a watch-only Charge starts out \u{201C}Calibrating\u{201D}. NOOP needs about four nights of your HRV before it states a first Charge, and about two weeks before it counts the baseline as firm. Until it has the four it withholds the score rather than guess. Then your Charge appears with its confidence, on the same 0-100 scale as a strap's.")) {
-                Text("Recovery, NOOP's Charge score, is led by your heart-rate variability measured against your own personal baseline. Where the watch recorded a beat-to-beat series, NOOP works the variability out from those beats the way it does for a strap. Otherwise it uses the figure Apple states for the night, which is kept apart from a strap's. A chest strap streams beats densely all night, so it can learn the baseline fast. An Apple Watch records only a handful of series through the day plus overnight, so the signal is real but sparser.")
+                             footer: Text("That's why a watch-only Charge starts out \u{201C}Calibrating\u{201D}. Forge needs about four nights of your HRV before it states a first Charge, and about two weeks before it counts the baseline as firm. Until it has the four it withholds the score rather than guess. Then your Charge appears with its confidence, on the same 0-100 scale as a strap's.")) {
+                Text("Recovery, Forge's Charge score, is led by your heart-rate variability measured against your own personal baseline. Where the watch recorded a beat-to-beat series, Forge works the variability out from those beats the way it does for a strap. Otherwise it uses the figure Apple states for the night, which is kept apart from a strap's. A chest strap streams beats densely all night, so it can learn the baseline fast. An Apple Watch records only a handful of series through the day plus overnight, so the signal is real but sparser.")
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             SettingsSubGroup(title: "A note on blood oxygen and your model",
-                             footer: Text("Where a sensor isn't on your watch, NOOP reads \u{201C}not available\u{201D} for that metric, never a zero, never an invented number. Everything else keeps working.")) {
+                             footer: Text("Where a sensor isn't on your watch, Forge reads \u{201C}not available\u{201D} for that metric, never a zero, never an invented number. Everything else keeps working.")) {
                 Text("A couple of metrics depend on which Apple Watch you wear. Wrist temperature, which feeds skin temp, arrived with Series 8, so older watches don't report it. Blood oxygen is the bigger one: Apple removed the SpO₂ sensor from the newest US units over a patent dispute, so those simply don't measure it.")
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let onStartSetup {
                 SettingsSubGroup(title: "Ready to connect your watch?",
-                                 footer: Text("NOOP reads your Apple Watch data through Apple Health, on your phone, nothing leaves the device. You choose exactly what to share.")) {
+                                 footer: Text("Forge reads your Apple Watch data through Apple Health, on your phone, nothing leaves the device. You choose exactly what to share.")) {
                     Button(action: onStartSetup) {
                         Label("Set up Apple Watch", systemImage: "applewatch")
                     }
@@ -174,7 +174,7 @@ struct AppleWatchAboutView: View {
                     .accessibilityHint("Opens the Apple Watch setup and Health permission")
                 }
             }
-            Text("These are independent estimates computed on your device from your Apple Health data, not medical advice. Confidence labels show how much NOOP knows so far.")
+            Text("These are independent estimates computed on your device from your Apple Health data, not medical advice. Confidence labels show how much Forge knows so far.")
                 .settingsCaption()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, NoopMetrics.space4)
@@ -219,11 +219,11 @@ struct AppleWatchAboutView: View {
                         .foregroundStyle(StrandPalette.textPrimary)
                     Spacer(minLength: 0)
                 }
-                Text("NOOP can run off only an Apple Watch, no chest strap needed. The watch is the sensor; NOOP does the thinking on your phone, computing Charge, Rest, Effort and your Fitness Age from your Health data, all on-device.")
+                Text("Forge can run off only an Apple Watch, no chest strap needed. The watch is the sensor; Forge does the thinking on your phone, computing Charge, Rest, Effort and your Fitness Age from your Health data, all on-device.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("A watch is not a chest strap. It does well at sleep, steps, workouts and fitness, and reads heart-rate variability less densely than a strap does all night. So recovery takes a few nights to calibrate, a few features that need a strap's motion are not offered, and a couple of metrics depend on your watch model. Every watch-derived number carries a confidence, and where the watch cannot measure something, NOOP shows nothing instead of a made-up figure.")
+                Text("A watch is not a chest strap. It does well at sleep, steps, workouts and fitness, and reads heart-rate variability less densely than a strap does all night. So recovery takes a few nights to calibrate, a few features that need a strap's motion are not offered, and a couple of metrics depend on your watch model. Every watch-derived number carries a confidence, and where the watch cannot measure something, Forge shows nothing instead of a made-up figure.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -300,11 +300,11 @@ struct AppleWatchAboutView: View {
                         .foregroundStyle(StrandPalette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Text("Recovery, NOOP's Charge score, is led by your heart-rate variability measured against your own personal baseline. Where the watch recorded a beat-to-beat series, NOOP works the variability out from those beats the way it does for a strap. Otherwise it uses the figure Apple states for the night, which is kept apart from a strap's. A chest strap streams beats densely all night, so it can learn the baseline fast. An Apple Watch records only a handful of series through the day plus overnight, so the signal is real but sparser.")
+                Text("Recovery, Forge's Charge score, is led by your heart-rate variability measured against your own personal baseline. Where the watch recorded a beat-to-beat series, Forge works the variability out from those beats the way it does for a strap. Otherwise it uses the figure Apple states for the night, which is kept apart from a strap's. A chest strap streams beats densely all night, so it can learn the baseline fast. An Apple Watch records only a handful of series through the day plus overnight, so the signal is real but sparser.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("That's why a watch-only Charge starts out \u{201C}Calibrating\u{201D}. NOOP needs about four nights of your HRV before it states a first Charge, and about two weeks before it counts the baseline as firm. Until it has the four it withholds the score rather than guess. Then your Charge appears with its confidence, on the same 0-100 scale as a strap's.")
+                Text("That's why a watch-only Charge starts out \u{201C}Calibrating\u{201D}. Forge needs about four nights of your HRV before it states a first Charge, and about two weeks before it counts the baseline as firm. Until it has the four it withholds the score rather than guess. Then your Charge appears with its confidence, on the same 0-100 scale as a strap's.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -332,7 +332,7 @@ struct AppleWatchAboutView: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Where a sensor isn't on your watch, NOOP reads \u{201C}not available\u{201D} for that metric, never a zero, never an invented number. Everything else keeps working.")
+                Text("Where a sensor isn't on your watch, Forge reads \u{201C}not available\u{201D} for that metric, never a zero, never an invented number. Everything else keeps working.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -349,7 +349,7 @@ struct AppleWatchAboutView: View {
                 Text("Ready to connect your watch?")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
-                Text("NOOP reads your Apple Watch data through Apple Health, on your phone, nothing leaves the device. You choose exactly what to share.")
+                Text("Forge reads your Apple Watch data through Apple Health, on your phone, nothing leaves the device. You choose exactly what to share.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -364,7 +364,7 @@ struct AppleWatchAboutView: View {
     }
 
     private var footerNote: some View {
-        Text("These are independent estimates computed on your device from your Apple Health data, not medical advice. Confidence labels show how much NOOP knows so far.")
+        Text("These are independent estimates computed on your device from your Apple Health data, not medical advice. Confidence labels show how much Forge knows so far.")
             .font(StrandFont.footnote)
             .foregroundStyle(StrandPalette.textTertiary)
             .fixedSize(horizontal: false, vertical: true)

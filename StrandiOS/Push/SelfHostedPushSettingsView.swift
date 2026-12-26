@@ -43,7 +43,7 @@ struct SelfHostedPushSettingsView: View {
             footer: Text("Use an HTTPS address of your own receiver. Plain HTTP is accepted only for an address on your own network or in your Tailnet. The token is kept in the iPhone's keychain and never leaves this device except as the request's authorization.")
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("This sends raw health data off your iPhone, to the address below only. NOOP never receives it.")
+                Text("This sends raw health data off your iPhone, to the address below only. Forge never receives it.")
                     .settingsCaption()
                     .foregroundStyle(StrandPalette.statusWarningForeground)
                 TextField("https://receiver.example/push", text: $endpoint)
@@ -83,7 +83,7 @@ struct SelfHostedPushSettingsView: View {
     private var switchesGroup: some View {
         SettingsSubGroup(
             title: "Export",
-            footer: Text("NOOP pushes when you open the app and after a strap sync. iOS may also give it a few seconds in the background now and then, but it promises no schedule, so a closed app catches up the next time you open it.")
+            footer: Text("Forge pushes when you open the app and after a strap sync. iOS may also give it a few seconds in the background now and then, but it promises no schedule, so a closed app catches up the next time you open it.")
         ) {
             SettingsSubToggle(title: "Push automatically", isOn: Binding(
                 get: { enabled },
@@ -100,7 +100,7 @@ struct SelfHostedPushSettingsView: View {
             SettingsSubToggle(title: "Wi-Fi only", hint: Text("Never on mobile data or a low-data network."),
                               isOn: Binding(get: { wifiOnly }, set: { wifiOnly = $0; SelfHostedPushSettingsStore.wifiOnly = $0 }))
             SettingsSubToggle(title: "Agent inbox (meal suggestions)",
-                              hint: Text("Lets your own endpoint suggest meals. NOOP fetches only food blocks from it and shows them as a preview you confirm. Nothing is logged without you and everything else is discarded."),
+                              hint: Text("Lets your own endpoint suggest meals. Forge fetches only food blocks from it and shows them as a preview you confirm. Nothing is logged without you and everything else is discarded."),
                               isOn: Binding(
                                 get: { inbox },
                                 set: { requested in
@@ -216,10 +216,10 @@ struct SelfHostedPushSettingsView: View {
         case .httpAuth: text = String(localized: "The receiver refused the token.")
         case .httpNotFound: text = String(localized: "Nothing answers at that address on the receiver.")
         case .httpTimeout, .httpRateLimit, .httpServer:
-            text = String(localized: "The receiver is busy or failed. NOOP tries again later.")
-        case .localData, .localDatabase: text = String(localized: "NOOP could not read its own data for the push.")
+            text = String(localized: "The receiver is busy or failed. Forge tries again later.")
+        case .localData, .localDatabase: text = String(localized: "Forge could not read its own data for the push.")
         case .localDayTooLarge: text = String(localized: "One day holds more entries than a push can carry.")
-        default: text = String(localized: "The receiver did not accept what NOOP sent.")
+        default: text = String(localized: "The receiver did not accept what Forge sent.")
         }
         return "\(text) (\(safeCode))"
     }

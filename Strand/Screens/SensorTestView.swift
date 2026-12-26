@@ -21,7 +21,7 @@ struct SensorTestView: View {
     var body: some View {
         ScreenScaffold(title: "Test a sensor") {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
-                Text("New, please test. No one has tried these sensors with NOOP yet, so your result helps.")
+                Text("New, please test. No one has tried these sensors with Forge yet, so your result helps.")
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 SensorRadioNote(radio: hub.radio)

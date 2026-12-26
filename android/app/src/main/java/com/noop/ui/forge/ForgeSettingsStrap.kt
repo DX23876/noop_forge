@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BatteryStd
 import androidx.compose.material.icons.rounded.DeviceHub
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.TouchApp
@@ -47,16 +48,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.R
 import com.noop.ble.BackgroundHealth
 import com.noop.ble.PuffinExperiment
+import com.noop.core.StudioText
 import com.noop.testcentre.TestCentre
 import com.noop.testcentre.TestDomain
 import com.noop.ui.AppViewModel
-import com.noop.ui.watchActive
 import com.noop.ui.ProfileStore
 import com.noop.ui.StrandTone
 import com.noop.ui.batteryTone
 import com.noop.ui.rememberRequestAdvertise
 import com.noop.ui.rememberRequestScan
 import com.noop.ui.strapTone
+import com.noop.ui.watchActive
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -120,7 +122,11 @@ internal fun StrapSettingsPage(viewModel: AppViewModel, onOpenPage: (ForgeSettin
     com.noop.ui.forge.ForgeHostedClassic { com.noop.ui.SyncStatusSection(viewModel) }
     StrapConnectionSettings(viewModel, onOpenSub, withHeartRateSharing = false)
     BatteryRecordingSettings(viewModel)
+    val openBattery = LocalForgeOpenBattery.current
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
+        HubRow(Icons.Rounded.BatteryStd, MenuHue.green.color(), StudioText.t("Battery"),
+               StudioText.t("Its level through the days and how long it lasts"), onClick = openBattery)
+        HubDivider()
         HubRow(Icons.Rounded.TouchApp, MenuTopic.device.color(), stringResource(ForgeSettingsPage.StrapActions.titleRes),
                stringResource(ForgeSettingsPage.StrapActions.subtitleRes)) { onOpenPage(ForgeSettingsPage.StrapActions) }
         HubDivider()
@@ -246,7 +252,7 @@ internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSett
 
     // Directly under the strap, as iOS's `strapGroups`.
     var screenOn by remember { mutableStateOf(com.noop.ui.SyncKeepScreenOn.isOn(context)) }
-    SettingsCard(title = null, blurb = com.noop.core.StudioText.t("Only while a sync runs and NOOP is open. Uses a little more battery.")) {
+    SettingsCard(title = null, blurb = com.noop.core.StudioText.t("Only while a sync runs and Forge is open. Uses a little more battery.")) {
         ToggleRow(com.noop.core.StudioText.t("Keep screen on while syncing"), null, screenOn) {
             screenOn = it
             com.noop.ui.SyncKeepScreenOn.set(context, it)

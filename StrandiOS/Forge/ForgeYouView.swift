@@ -6,19 +6,14 @@ import StrandDesign
 /// Pushes inside the "You" sheet that are neither a `MoreDestination` nor a Settings route.
 enum ForgeYouRoute: Hashable {
     case settings
-    case badges
-    /// "What Forge learned": what the answers taught the app, and how to correct it.
-    case learned
-    /// "Your data": export, backup and delete in one place.
-    case yourData
 }
 
-/// The page behind the profile photo: only "me" (decision 10, 2026-12-17). The profile, journal and goals as the
-/// head, then what the app learned, the wearer's data, achievements, Settings and help as quiet rows. The tools that
-/// stood here as eight coloured tiles (breathing, compare, body, what works, momentum, explore, records) moved to the
-/// "All in" list of their tab, so no screen has two homes. Every row opens a page that already exists.
+/// The page behind the header's person (usability round, 2026-12-26): the profile, journal and goals as the head, then
+/// achievements, the strap, the stored data, what the app learned and help, as the rows both phones share
+/// (`AppPages.list(.you)`). The gear at the top right opens Settings.
 struct ForgeYouView: View {
     @EnvironmentObject private var profile: ProfileStore
+    @WatchedRepository(.refresh) private var repo: Repository
     @Environment(\.dismiss) private var dismiss
     @Environment(\.forgeTab) private var tab
     @AppStorage(NoopVisualStyle.ForgeColorProfile.storageKey) private var profileRaw = NoopVisualStyle.ForgeColorProfile.colorful.rawValue
@@ -34,28 +29,8 @@ struct ForgeYouView: View {
                     ForgeYouFeatureTile(item: .journal, tall: true)
                     ForgeYouFeatureTile(item: .goals, tall: true)
                 }
-                ForgeGroup {
-                    row(ForgeYouRoute.learned, symbol: "lightbulb", hue: MenuTopic.coach.role,
-                        title: String(localized: "What Forge learned"),
-                        subtitle: String(localized: "What your answers taught the app"))
-                    ForgeRowDivider(inset: ForgeRowDivider.menuInset)
-                    row(ForgeYouRoute.yourData, symbol: "externaldrive", hue: MenuTopic.water.role,
-                        title: String(localized: "Your data"),
-                        subtitle: String(localized: "Export, backup and delete"))
-                    ForgeRowDivider(inset: ForgeRowDivider.menuInset)
-                    // Goals by topic, but the My goals tile holds yellow on this page; pink is free.
-                    row(ForgeYouRoute.badges, symbol: "medal", hue: .pink, title: String(localized: "Achievements"),
-                        subtitle: String(localized: "Badges and records"))
-                }
-                ForgeGroup {
-                    row(ForgeYouRoute.settings, symbol: "gearshape", hue: MenuTopic.device.role,
-                        title: String(localized: "Settings"), subtitle: nil)
-                    ForgeRowDivider(inset: ForgeRowDivider.menuInset)
-                    // The journal topic, but the Journal tile holds brown on this page; green is free.
-                    row(MoreDestination.settingsPage(.help), symbol: "questionmark.circle", hue: .green,
-                        title: String(localized: "Help"),
-                        subtitle: String(localized: "Guides, tips and reporting a problem"))
-                }
+                ForgeFinishSetupLine()
+                ForgeAllInGroups(groups: ForgeAllIn.groups(.you, AppPages.Switches(beatToBeat: !repo.activeDeviceIsAppleWatch)))
             }
             .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.top, NoopMetrics.space2)
@@ -77,17 +52,13 @@ struct ForgeYouView: View {
             }
         }
         .settingsHeader("You") { dismiss() }
-    }
-
-    /// One row: the symbol on the menu tile in its topic's colour, no colour twice on the page (menu colours,
-    /// 2026-12-18).
-    private func row<Route: Hashable>(_ route: Route, symbol: String, hue: AppleInspiredColorRole, title: String,
-                                      subtitle: String?) -> some View {
-        NavigationLink(value: route) {
-            ForgeRow(systemImage: symbol, tint: hue.color, title: title, subtitle: subtitle,
-                     compact: true, menuRole: hue)
+        .onAppear { FinishSetupProgress.shared.refresh() }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink(value: ForgeYouRoute.settings) { Image(systemName: "gearshape") }
+                    .accessibilityLabel(Text("Settings"))
+            }
         }
-        .buttonStyle(.plain)
     }
 
     /// The photo large, so the page reads as the person's own; a tap opens the profile. Beside it the strap's

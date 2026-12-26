@@ -68,13 +68,13 @@ struct FiveMGSettingsCard: View {
         return String(localized: "The ECG gate needs an iPhone or Android. A Mac can't form the encrypted bond a 5/MG requires.")
         #else
         if !live.encryptedBond {
-            return String(localized: "Needs the full encrypted bond: close the official WHOOP app and pair the strap to NOOP first (a live-HR-only link can't carry a config write).")
+            return String(localized: "Needs the full encrypted bond: close the official WHOOP app and pair the strap to Forge first (a live-HR-only link can't carry a config write).")
         }
         if !ecgVariantIsMG {
             // A nil / non-MG variant lands here too, and deliberately: an unattested strap is not an MG.
-            return String(localized: "Waiting for your strap to identify itself as an MG. Only a WHOOP MG has ECG electrodes, so NOOP won't write this key to anything else.")
+            return String(localized: "Waiting for your strap to identify itself as an MG. Only a WHOOP MG has ECG electrodes, so Forge won't write this key to anything else.")
         }
-        return String(localized: "One tap writes the key; NOOP then reads it back off the strap and reports the value it actually stores — the write's own \"success\" is not treated as proof.")
+        return String(localized: "One tap writes the key; Forge then reads it back off the strap and reports the value it actually stores — the write's own \"success\" is not treated as proof.")
         #endif
     }
 
@@ -123,7 +123,7 @@ struct FiveMGSettingsCard: View {
             Button("Clear flags on strap") { model.ble.disableWhoop5DeepData() }
             Button("Just stop sending", role: .cancel) { }
         } message: {
-            Text("Turning this switch off only stops NOOP sending the unlock. The flags it already wrote stay on the strap until something clears them. NOOP can write the off value to all 16 now and read each one back so you can see what the strap actually stores. Needs the strap connected and bonded.")
+            Text("Turning this switch off only stops Forge sending the unlock. The flags it already wrote stay on the strap until something clears them. Forge can write the off value to all 16 now and read each one back so you can see what the strap actually stores. Needs the strap connected and bonded.")
         }
         .confirmationDialog("Mark optical experiment phase",
                             isPresented: $showOpticalPhasePicker, titleVisibility: .visible) {
@@ -156,7 +156,7 @@ struct FiveMGSettingsCard: View {
         return String(localized: "Deep data (R22) needs an iPhone or Android. A Mac can't form the encrypted bond a 5/MG requires.")
         #else
         if !live.encryptedBond {
-            return String(localized: "Needs the full encrypted bond: close the official WHOOP app and pair the strap to NOOP first (a live-HR-only link can't carry the unlock).")
+            return String(localized: "Needs the full encrypted bond: close the official WHOOP app and pair the strap to Forge first (a live-HR-only link can't carry the unlock).")
         }
         return live.worn
             ? String(localized: "Wear the strap, tap once, then let it sync and share your strap log.")
@@ -187,9 +187,9 @@ struct FiveMGSettingsCard: View {
         return String(localized: "Turning deep data back off needs an iPhone or Android. A Mac can't form the encrypted bond a 5/MG requires.")
         #else
         if !live.encryptedBond {
-            return String(localized: "Needs the full encrypted bond: close the official WHOOP app and pair the strap to NOOP first (a live-HR-only link can't carry the write).")
+            return String(localized: "Needs the full encrypted bond: close the official WHOOP app and pair the strap to Forge first (a live-HR-only link can't carry the write).")
         }
-        return String(localized: "Writes the off value to all 16 flags and reads each one back, so you see what the strap stores rather than just that it acked. The off value is inferred from the flag NOOP already turns off this way for Garmin broadcast — it has never been seen on an R22 flag, so NOOP tries one flag first and stops if the strap refuses it. Clearing the flags is not the same as watching the deep records stop: check that by syncing afterwards.")
+        return String(localized: "Writes the off value to all 16 flags and reads each one back, so you see what the strap stores rather than just that it acked. The off value is inferred from the flag Forge already turns off this way for Garmin broadcast — it has never been seen on an R22 flag, so Forge tries one flag first and stops if the strap refuses it. Clearing the flags is not the same as watching the deep records stop: check that by syncing afterwards.")
         #endif
     }
 
@@ -197,7 +197,7 @@ struct FiveMGSettingsCard: View {
         SettingsSection(
             icon: "flask.fill",
             title: "WHOOP 5 / MG",
-            blurb: "Developer experiments for protocol features NOOP has not mapped yet. Normal recording and sync do not need them."
+            blurb: "Developer experiments for protocol features Forge has not mapped yet. Normal recording and sync do not need them."
         ) {
             SettingsRowStack(spacing: NoopMetrics.rowSpacing) {
                 Toggle(isOn: $puffinExperiments) {
@@ -207,7 +207,7 @@ struct FiveMGSettingsCard: View {
                 }
                 .toggleStyle(.switch)
                 .appleInspiredTint("settings.controls")
-                Text("On a 5/MG connection NOOP will send a puffin realtime-stream request after the handshake, and log what comes back. If you have a 5/MG strap, turning this on and sharing your strap log helps map the protocol. No effect on WHOOP 4.0.")
+                Text("On a 5/MG connection Forge will send a puffin realtime-stream request after the handshake, and log what comes back. If you have a 5/MG strap, turning this on and sharing your strap log helps map the protocol. No effect on WHOOP 4.0.")
                     .settingsCaption()
 
                 rowDivider
@@ -224,7 +224,7 @@ struct FiveMGSettingsCard: View {
                 // strap kept every flag the enable sequence set while the UI implied it had been undone.
                 // Now it offers the real undo. Turning it ON still writes nothing until the button is tapped.
                 .onChangeCompat(of: deepDataEnabled) { on in if !on { confirmingDeepDataDisable = true } }
-                Text("Legacy R22 feature-flag experiment. The strap accepts these writes, but NOOP has not observed them enabling a separate live stream. This is not required for normal WHOOP 5/MG support or for the Raw Data Collector. It writes persistent strap settings and may do nothing on your firmware.")
+                Text("Legacy R22 feature-flag experiment. The strap accepts these writes, but Forge has not observed them enabling a separate live stream. This is not required for normal WHOOP 5/MG support or for the Raw Data Collector. It writes persistent strap settings and may do nothing on your firmware.")
                     .settingsCaption()
 
                 if deepDataEnabled {
@@ -316,7 +316,7 @@ struct FiveMGSettingsCard: View {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .foregroundStyle(StrandPalette.statusWarningForeground)
                             .accessibilityHidden(true)
-                        Text("This writes a setting that STAYS ON YOUR STRAP until you change it back — it isn't an app preference, and closing NOOP won't undo it. \"Turn gate off\" below writes '0' again, in one tap. Only this one key is ever written; the other six your strap listed are never touched.")
+                        Text("This writes a setting that STAYS ON YOUR STRAP until you change it back — it isn't an app preference, and closing Forge won't undo it. \"Turn gate off\" below writes '0' again, in one tap. Only this one key is ever written; the other six your strap listed are never touched.")
                             .font(StrandFont.caption)
                             .foregroundStyle(StrandPalette.statusWarningForeground)
                             .fixedSize(horizontal: false, vertical: true)
@@ -370,7 +370,7 @@ struct FiveMGSettingsCard: View {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .foregroundStyle(StrandPalette.statusWarningForeground)
                             .accessibilityHidden(true)
-                        Text("NOOP is not a medical device and this is not an ECG test. Anything the strap reports here — including any heart-rhythm classification it happens to send — is unvalidated instrumentation for protocol research, not a measurement and not a diagnosis. Never use it to make a decision about your health. If you have symptoms or are worried about your heart, talk to a doctor.")
+                        Text("Forge is not a medical device and this is not an ECG test. Anything the strap reports here — including any heart-rhythm classification it happens to send — is unvalidated instrumentation for protocol research, not a measurement and not a diagnosis. Never use it to make a decision about your health. If you have symptoms or are worried about your heart, talk to a doctor.")
                             .font(StrandFont.caption)
                             .foregroundStyle(StrandPalette.statusWarningForeground)
                             .fixedSize(horizontal: false, vertical: true)
@@ -394,7 +394,7 @@ struct FiveMGSettingsCard: View {
                     Text("Optical block experiment")
                         .font(SettingsRowFont.value)
                         .foregroundStyle(StrandPalette.textPrimary)
-                    Text("Mark the start of each physical phase while wearing or handling the strap. NOOP aligns the marker to the timestamp inside delayed history buffers, then the offline analyzer compares block activation, header bytes and raw ADC changes. It does not assume a wavelength or calculate SpO₂/BP.")
+                    Text("Mark the start of each physical phase while wearing or handling the strap. Forge aligns the marker to the timestamp inside delayed history buffers, then the offline analyzer compares block activation, header bytes and raw ADC changes. It does not assume a wavelength or calculate SpO₂/BP.")
                         .settingsCaption()
                     HStack(spacing: NoopMetrics.space3) {
                         NoopButton("Mark phase…", systemImage: "flag.fill", kind: .primary) {

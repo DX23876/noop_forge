@@ -20,16 +20,41 @@ enum AppPages {
         case alarms, addSleep, jetLag
         // Health
         case vitals, live, heartDay, ecg, heartRhythm, weight, body, healthRecords, cycle, stress, mood, breathe
-        case ageless, trends, weeklyReport, dailyRhythm, whatWorks, allMetrics, compare
-        // In no tab's list: found by the search, and from the pages they belong to
-        case food, journal, coach, scoringModel, valuesBySource, devices, dataSources, strap, powerSaving, backup, automations
-        case intervalsICU, selfHostedPush, testCentre, whatNoopReads, appleHealth, miBand, siri
+        case ageless, history
+        // History and comparison, the page behind Health's row
+        case trends, weeklyReport, dailyRhythm, whatWorks, allMetrics, compare
+        // You
+        case achievements, strap, data, learned, help
+        // Data, the page behind You's row
+        case dataSources, appleHealth, miBand, valuesBySource, sourceChoice, backup, exportAll, shortcutsExport, storage, deleteAll, yourData
+        // In no list: found by the search, and from the pages they belong to
+        case food, journal, coach, scoringModel, devices, powerSaving, automations
+        case intervalsICU, selfHostedPush, testCentre, whatNoopReads, siri
+        // Things to do rather than pages: the search carries them out (`HelpTarget`)
+        case startWorkout, status, addDevice
 
-        /// An action of its tab (arranging it, a settings sheet) with no page the search could open.
-        var isAction: Bool { [.arrangeToday, .trainingSettings, .foodData, .addSleep].contains(self) }
+        /// An action of its tab (a settings sheet, an add sheet) the tab itself carries out.
+        var isAction: Bool { [.trainingSettings, .foodData, .addSleep].contains(self) }
+
+        /// What the search does instead of opening a page; both phones already know the way (`HelpTarget`).
+        var opens: HelpTarget? {
+            switch self {
+            case .arrangeToday: return .todayEdit
+            case .startWorkout: return .startWorkout
+            case .status: return .status
+            case .addDevice: return .devices
+            case .addSleep: return .addSleep
+            default: return nil
+            }
+        }
+
+        /// Pages only an Apple phone has: Android reads Health Connect and Mi Band files on its data sources page, and
+        /// keeps what the strap does by itself under Strap Actions.
+        var appleOnly: Bool { [.miBand, .shortcutsExport, .siri, .automations].contains(self) }
     }
 
-    enum Tab: String, CaseIterable { case today, training, nutrition, sleep, health }
+    /// The tabs, and the pages that are a list themselves: `history` behind Health, `data` behind You.
+    enum Tab: String, CaseIterable { case today, training, nutrition, sleep, health, you, history, data }
 
     /// The topic whose colour a row's symbol takes, and a free hue where its group already shows that colour. The names
     /// are `MenuTopic`'s and `AppleInspiredColorRole`'s (`MenuHue` on Android).
@@ -59,8 +84,11 @@ enum AppPages {
         /// False with a watch as the source: it never stores the R-R intervals the beat-to-beat picture reads.
         var beatToBeat = true
         var coach = true
+        /// False on Android, which has no page for `appleOnly` ids.
+        var apple = true
 
         func shows(_ id: ID) -> Bool {
+            if id.appleOnly, !apple { return false }
             switch id {
             case .cycle: return cycle
             case .ageless: return ageless
@@ -78,7 +106,7 @@ enum AppPages {
         switch id {
         case .charge: return String(localized: "Charge")
         case .momentum: return String(localized: "Momentum")
-        case .messages: return String(localized: "Messages")
+        case .messages: return String(localized: "Inbox")
         case .arrangeToday: return String(localized: "Arrange Today")
         case .trainingStudio: return "Training Studio"
         case .race: return String(localized: "Race")
@@ -107,7 +135,7 @@ enum AppPages {
         case .heartRhythm: return String(localized: "Heart rhythm")
         case .weight: return String(localized: "Weight")
         case .body: return String(localized: "Body")
-        case .healthRecords: return String(localized: "Health records")
+        case .healthRecords: return String(localized: "Lab values and blood pressure")
         case .cycle: return String(localized: "Cycle")
         case .stress: return String(localized: "Stress")
         case .mood: return String(localized: "Mood")
@@ -132,40 +160,57 @@ enum AppPages {
         case .automations: return String(localized: "Automations")
         case .intervalsICU: return "intervals.icu"
         case .selfHostedPush: return String(localized: "Self-hosted push")
-        case .testCentre: return "Test Centre"
-        case .whatNoopReads: return String(localized: "What NOOP reads")
+        case .testCentre: return String(localized: "Test Centre")
+        case .whatNoopReads: return String(localized: "What Forge reads")
         case .appleHealth: return "Apple Health"
         case .miBand: return "Mi Band"
         case .siri: return String(localized: "Siri and Shortcuts")
+        case .history: return String(localized: "History and comparison")
+        case .achievements: return String(localized: "Achievements")
+        case .data: return String(localized: "Data")
+        case .learned: return String(localized: "What Forge learned")
+        case .help: return String(localized: "Help")
+        case .sourceChoice: return String(localized: "Which source counts")
+        case .exportAll: return String(localized: "Export everything")
+        case .shortcutsExport: return String(localized: "Shortcuts Export")
+        case .storage: return String(localized: "Storage")
+        case .deleteAll: return String(localized: "Delete everything")
+        case .yourData: return String(localized: "Your data")
+        case .startWorkout: return String(localized: "Start workout")
+        case .status: return String(localized: "Sick, injured or a break")
+        case .addDevice: return String(localized: "Add a device")
         }
     }
 
     /// Where the search says a page lives.
     static func place(_ id: ID) -> String {
         switch id {
-        case .charge, .momentum, .messages, .arrangeToday: return String(localized: "Today")
+        case .charge, .momentum, .messages, .arrangeToday, .status: return String(localized: "Today")
         case .trainingStudio, .race, .exercises, .weekPlan, .routines, .goals, .workouts, .strength, .muscles, .endurance, .trainingLoad, .fitness,
-             .trainingSettings:
+             .trainingSettings, .startWorkout:
             return String(localized: "Training")
         case .energyDay, .energyPlan, .water, .foodData, .food: return String(localized: "Nutrition")
         case .alarms, .addSleep, .jetLag: return String(localized: "Sleep")
         case .vitals, .live, .heartDay, .ecg, .heartRhythm, .weight, .body, .healthRecords, .cycle, .stress, .mood, .breathe,
-             .ageless, .trends, .weeklyReport, .whatWorks, .allMetrics, .compare, .coach:
+             .ageless, .history, .coach:
             return String(localized: "Health")
-        case .journal, .scoringModel, .valuesBySource, .dataSources, .strap, .backup, .automations, .intervalsICU, .testCentre,
-             .whatNoopReads, .appleHealth, .miBand, .siri:
-            return String(localized: "Profile")
-        case .devices, .powerSaving: return String(localized: "Strap")
-        case .dailyRhythm, .selfHostedPush: return String(localized: "Lab")
+        case .trends, .weeklyReport, .whatWorks, .allMetrics, .compare: return title(.history)
+        case .journal, .achievements, .strap, .data, .learned, .help: return String(localized: "You")
+        case .dataSources, .appleHealth, .miBand, .valuesBySource, .sourceChoice, .backup, .exportAll, .shortcutsExport, .storage,
+             .deleteAll, .yourData:
+            return title(.data)
+        case .scoringModel, .automations, .intervalsICU, .testCentre, .whatNoopReads, .siri: return String(localized: "Settings")
+        case .devices, .addDevice, .powerSaving: return title(.strap)
+        case .dailyRhythm, .selfHostedPush: return String(localized: "Experiments")
         }
     }
 
     /// The English words a page is found by beside its title; `SearchWordTable` carries them into the other languages.
     static func keywords(_ id: ID) -> [String] {
         switch id {
-        case .charge: return ["recovery", "charge", "readiness", "calibration"]
+        case .charge: return ["recovery", "charge", "readiness", "calibration", "getting to know you"]
         case .momentum: return ["priority", "what matters", "levers", "today"]
-        case .messages: return ["inbox", "letters", "coach letter", "updates", "notifications", "news", "messages"]
+        case .messages: return ["inbox", "letters", "coach letter", "updates", "notifications", "news", "messages", "bell"]
         case .trainingStudio: return ["studio", "plan builder", "training plan", "new plan", "hybrid"]
         case .race: return ["race", "competition", "marathon", "half marathon", "triathlon", "target time", "pacing", "taper",
                             "fuelling", "running shoes", "sweat test"]
@@ -192,7 +237,7 @@ enum AppPages {
         case .heartRhythm: return ["beat rhythm", "beat-to-beat", "irregular", "beta", "R-R", "regularity", "experimental"]
         case .weight: return ["weigh-in", "kg", "lb", "scale", "forecast"]
         case .body: return ["photos", "waist", "measurements", "blood pressure", "body fat", "composition", "tape", "circumference", "weight", "scale"]
-        case .healthRecords: return ["lab book", "biomarkers", "blood tests", "blood pressure", "cholesterol", "imaging", "appointment", "lab results"]
+        case .healthRecords: return ["lab book", "biomarkers", "blood tests", "blood pressure", "cholesterol", "imaging", "appointment", "lab results", "health records", "lab values"]
         case .cycle: return ["cycle awareness", "period"]
         case .stress: return ["tension", "calm", "strain"]
         case .mood: return ["mood", "feeling"]
@@ -212,7 +257,7 @@ enum AppPages {
         case .devices: return ["strap", "pair", "add device", "battery", "bluetooth", "strap health", "training sensors", "power meter",
                                "smart trainer", "chest strap"]
         case .dataSources: return ["import", "apple health", "conflict"]
-        case .strap: return ["sync now", "sync", "connection", "strap actions", "heart rate sharing"]
+        case .strap: return ["sync now", "sync", "connection", "strap actions", "heart rate sharing", "battery"]
         case .powerSaving: return ["battery", "recording"]
         case .backup: return ["restore", "export", "icloud"]
         case .automations: return ["shortcuts", "rules"]
@@ -223,35 +268,57 @@ enum AppPages {
         case .appleHealth: return ["health app", "sync", "import"]
         case .miBand: return ["xiaomi", "zepp"]
         case .siri: return ["voice", "shortcut"]
-        case .arrangeToday, .trainingSettings, .foodData, .addSleep: return []
+        case .arrangeToday: return ["tiles", "tile", "widgets", "arrange", "edit today", "customize"]
+        case .addSleep: return ["add a sleep", "nap", "missed night"]
+        case .history: return ["history", "comparison", "trends", "analysis"]
+        case .achievements: return ["badges", "medals", "records", "streak"]
+        case .data: return ["your data", "data and backup", "import", "export", "backup", "privacy"]
+        case .learned: return ["what forge learned", "memory", "patterns"]
+        case .help: return ["guide", "how it works", "how to", "support"]
+        case .sourceChoice: return ["steps from", "wearable", "watch or strap", "sources"]
+        case .exportAll: return ["export", "download my data", "csv", "take along"]
+        case .shortcutsExport: return ["shortcuts", "sideload", "health app"]
+        case .storage: return ["space", "clean up", "database size"]
+        case .deleteAll: return ["delete data", "erase", "reset", "remove everything"]
+        case .yourData: return ["privacy", "data protection", "what is recorded", "tracking"]
+        case .startWorkout: return ["start training", "record workout", "start workout", "new workout"]
+        case .status: return ["sick", "ill", "illness", "injured", "break", "rest day", "status", "active"]
+        case .addDevice: return ["add device", "pair", "new strap", "connect strap"]
+        case .trainingSettings, .foodData: return []
         }
     }
 
-    /// The pages the search offers, in the order it lists them. A phone leaves out those it has no page for.
+    /// What the search offers, in the order it lists it: every page, and the things to do both phones know a way to.
     static func searchable(_ switches: Switches) -> [ID] {
-        ID.allCases.filter { !$0.isAction && switches.shows($0) }
+        ID.allCases.filter { (!$0.isAction || $0.opens != nil) && switches.shows($0) }
     }
 
     // MARK: - All in <tab>
 
-    /// A tab's list. No page stands under two tabs, except goals, which the owner wants under Training as well as on
-    /// the "You" page. No colour appears twice in one group.
+    /// A list's groups. No page stands under two of them. No colour appears twice in one group.
     static func list(_ tab: Tab, _ switches: Switches = Switches()) -> [Group] {
-        groups(tab).map { group in Group(title: group.title, rows: group.rows.filter { switches.shows($0.id) }) }
+        groups(tab).map { group in
+            Group(title: group.title, rows: group.rows.filter { switches.shows($0.id) }.map { row in
+                // Someone who wears a watch has no strap page; their devices take its place on "You".
+                guard row.id == .strap, !switches.beatToBeat else { return row }
+                return Row(id: .devices, subtitle: String(localized: "Strap, chest strap, ring, Apple Watch"), topic: .device)
+            })
+        }
     }
 
     private static func groups(_ tab: Tab) -> [Group] {
         switch tab {
         case .today:
+            // Arranging Today stands under its tiles, where the wish comes up, and not in this list.
             return [Group(title: nil, rows: [
                 Row(id: .charge, subtitle: String(localized: "What moved it today"), topic: .heart),
                 Row(id: .momentum, subtitle: String(localized: "What is next"), topic: .goals),
                 Row(id: .messages, subtitle: String(localized: "Letters from the coach and app messages"), topic: .coach),
-                Row(id: .arrangeToday, subtitle: String(localized: "Choose and order the tiles"), topic: .device),
             ])]
         case .training:
+            // Its settings are the sliders in the tab's header; the muscles are a page of Strength.
             return [Group(title: String(localized: "Train"), rows: [
-                Row(id: .trainingStudio, subtitle: String(localized: "All your training in one plan"), topic: .training, hue: .mint),
+                Row(id: .trainingStudio, subtitle: String(localized: "Your training planner"), topic: .training, hue: .mint),
                 Row(id: .race, subtitle: String(localized: "Target time, course and fuelling"), topic: .training, hue: .cyan),
                 Row(id: .exercises, subtitle: String(localized: "Find exercises, instructions and your records"), topic: .training, hue: .blue),
                 Row(id: .weekPlan, subtitle: String(localized: "What is planned for each day"), topic: .training),
@@ -260,12 +327,9 @@ enum AppPages {
             ]), Group(title: String(localized: "Understand"), rows: [
                 Row(id: .workouts, subtitle: String(localized: "Thirteen weeks at a glance"), topic: .training, hue: .green),
                 Row(id: .strength, subtitle: String(localized: "Volume, sessions and muscles"), topic: .training, hue: .indigo),
-                Row(id: .muscles, subtitle: String(localized: "Balance, fatigue and strength on a body map"), topic: .body),
                 Row(id: .endurance, subtitle: String(localized: "Load, pace and bests"), topic: .heart),
                 Row(id: .trainingLoad, subtitle: String(localized: "Strength and cardio against your usual week"), topic: .training, hue: .teal),
                 Row(id: .fitness, subtitle: String(localized: "What your training builds"), topic: .training, hue: .purple),
-            ]), Group(title: String(localized: "Settings"), rows: [
-                Row(id: .trainingSettings, subtitle: String(localized: "Sets, rest timers and weights"), topic: .device),
             ])]
         case .nutrition:
             return [Group(title: nil, rows: [
@@ -283,28 +347,56 @@ enum AppPages {
         case .health:
             return [Group(title: String(localized: "Heart"), rows: [
                 Row(id: .vitals, subtitle: String(localized: "Each vital against your usual"), topic: .heart),
-                Row(id: .live, subtitle: String(localized: "Heart rate as it happens"), topic: .heart, hue: .orange),
-                Row(id: .heartDay, subtitle: String(localized: "The whole day, beat by beat"), topic: .heart, hue: .yellow),
+                Row(id: .heartDay, subtitle: String(localized: "Through the day, and live"), topic: .heart, hue: .orange),
                 Row(id: .ecg, subtitle: String(localized: "Saved readings"), topic: .heart, hue: .cyan),
                 Row(id: .heartRhythm, subtitle: String(localized: "Beat to beat, experimental"), topic: .heart, hue: .indigo),
             ]), Group(title: String(localized: "Body"), rows: [
                 Row(id: .weight, subtitle: String(localized: "Weigh-ins and trend"), topic: .body),
                 Row(id: .body, subtitle: String(localized: "Measurements and composition"), topic: .body, hue: .teal),
-                Row(id: .healthRecords, subtitle: String(localized: "Blood tests, blood pressure"), topic: .body, hue: .blue),
+                Row(id: .healthRecords, subtitle: String(localized: "Blood tests, blood pressure, appointments"), topic: .body, hue: .blue),
                 Row(id: .cycle, subtitle: String(localized: "Phase, period and your nights"), topic: .body, hue: .brown),
             ]), Group(title: String(localized: "Mind"), rows: [
                 Row(id: .stress, subtitle: String(localized: "Through the day"), topic: .mind),
                 Row(id: .mood, subtitle: String(localized: "How your days felt"), topic: .mind, hue: .green),
                 Row(id: .breathe, subtitle: String(localized: "Guided breathing"), topic: .mind, hue: .indigo),
             ]), Group(title: String(localized: "Over time"), rows: [
-                Row(id: .ageless, subtitle: String(localized: "Your health age and fitness age"), topic: .goals),
-                Row(id: .trends, subtitle: String(localized: "Charge, Effort and Rest over months"), topic: .neutral),
+                Row(id: .ageless, subtitle: String(localized: "Your body age"), topic: .goals),
+                Row(id: .history, subtitle: String(localized: "Trends, weekly report, every measure side by side"), topic: .neutral),
+            ])]
+        case .history:
+            return [Group(title: String(localized: "Over time"), rows: [
+                Row(id: .trends, subtitle: String(localized: "Charge, Effort and Rest over months"), topic: .heart),
                 Row(id: .weeklyReport, subtitle: String(localized: "Your week read back"), topic: .journal),
                 Row(id: .dailyRhythm, subtitle: String(localized: "Your rhythm age"), topic: .sleep, lab: true),
-            ]), Group(title: String(localized: "Discover"), rows: [
+            ]), Group(title: String(localized: "Compare"), rows: [
                 Row(id: .whatWorks, subtitle: String(localized: "What went together with your scores"), topic: .coach),
                 Row(id: .allMetrics, subtitle: String(localized: "Every measure and its history"), topic: .device),
                 Row(id: .compare, subtitle: String(localized: "Measures side by side"), topic: .water),
+            ])]
+        case .you:
+            return [Group(title: nil, rows: [
+                Row(id: .achievements, subtitle: String(localized: "What you reached so far"), topic: .training),
+                Row(id: .strap, subtitle: String(localized: "Battery, sync, devices"), topic: .device),
+                Row(id: .data, subtitle: String(localized: "Bring in, back up, export or delete"), topic: .water),
+                Row(id: .learned, subtitle: String(localized: "What your answers changed, and how to take it back"), topic: .coach),
+                Row(id: .help, subtitle: String(localized: "Short answers and the tour"), topic: .neutral),
+            ])]
+        case .data:
+            return [Group(title: String(localized: "Bring in"), rows: [
+                Row(id: .dataSources, subtitle: String(localized: "WHOOP, Fitbit, Oura, Garmin, Hevy, workout files and other apps"), topic: .device),
+                Row(id: .appleHealth, subtitle: String(localized: "What Forge reads there"), topic: .body),
+                Row(id: .miBand, subtitle: String(localized: "What came from your Mi Band"), topic: .training),
+                Row(id: .valuesBySource, subtitle: String(localized: "Which value comes from where"), topic: .coach),
+                Row(id: .sourceChoice, subtitle: String(localized: "Your wearable, and where steps come from"), topic: .neutral),
+            ]), Group(title: String(localized: "Back up"), rows: [
+                Row(id: .backup, subtitle: String(localized: "Folder, daily backup, restore"), topic: .water),
+            ]), Group(title: String(localized: "Take along or delete"), rows: [
+                Row(id: .exportAll, subtitle: String(localized: "Everything as files you can open"), topic: .device),
+                Row(id: .shortcutsExport, subtitle: String(localized: "Apple Health without HealthKit, for sideloaded installs"), topic: .sleep),
+                Row(id: .storage, subtitle: String(localized: "What takes up space, and a clean-up"), topic: .neutral),
+                Row(id: .deleteAll, subtitle: String(localized: "Removes everything Forge stored on this phone"), topic: .heart),
+            ]), Group(title: String(localized: "Privacy"), rows: [
+                Row(id: .yourData, subtitle: String(localized: "What is recorded, where it is kept and every way out"), topic: .journal),
             ])]
         }
     }

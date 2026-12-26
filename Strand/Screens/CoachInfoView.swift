@@ -142,13 +142,13 @@ struct CoachInfoView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     section("How it works", icon: "sparkles", colorID: "coach.info.howItWorks") {
-                        para("NOOP first interprets your question locally. Its local data planner checks which categories you allowed and prepares only the relevant compact context — for example recovery, workouts, a journal pattern or a long-term aggregate. The provider never gets direct access to your database.")
+                        para("Forge first interprets your question locally. Its local data planner checks which categories you allowed and prepares only the relevant compact context — for example recovery, workouts, a journal pattern or a long-term aggregate. The provider never gets direct access to your database.")
                         para("On iPhone, Nomic can also find related text in your approved memories, your own chat messages and journal notes. This semantic search runs entirely on the iPhone. It does not embed raw sensor streams or numerical health histories, and it falls back to keyword search if the local model is not ready.")
-                        para("The model then writes the answer in plain language. When a specific number is needed, it can use a permitted tool; NOOP checks that tool locally before returning a result.")
+                        para("The model then writes the answer in plain language. When a specific number is needed, it can use a permitted tool; Forge checks that tool locally before returning a result.")
                     }
 
                     section("What stays here, what's sent", icon: "lock.shield", colorID: "coach.info.whatIsShared") {
-                        para("Everything is computed on \(Platform.deviceNounPhrase). The coach is the ONE feature in NOOP that talks to the internet.")
+                        para("Everything is computed on \(Platform.deviceNounPhrase). The coach is the ONE feature in Forge that talks to the internet.")
                         para("When you ask a question with data sharing on, it sends a short text summary or a permitted tool result to your chosen provider — never raw sensor streams or unrestricted database access. With data sharing off, it sends only your question. Nothing leaves until you ask or opt into a Coach automation.")
                         if forgeDesign {
                             para("In the new design the coach also writes short notes on its own: one after a workout and an evening recap. Each sends the same kind of short summary, at most three coach notes a day, never between 22:00 and 07:00, and only with data sharing on. They use the cheaper model for card reads, or your provider's own cheaper model. Each kind can be turned off from the note itself.")
@@ -159,7 +159,7 @@ struct CoachInfoView: View {
                     section("Provider & model", icon: "server.rack", colorID: "coach.info.providerModel") {
                         para("You bring your own API key. The provider — right now \(providerName) — is who actually receives your data, so it's the real privacy choice: pick one you trust, and check how they handle it.")
                         para("Nomic is not the coaching model. It only retrieves relevant local text and is loaded on demand, then released after inactivity, a memory warning or a privacy change. The selected provider model still reasons over the compact context and writes the reply.")
-                        para("The coaching model runs the conversation. Background models for chat summaries or card reads are optional and off unless you set them up (Settings → Connection & model). NOOP never sends more personal data than a request needs.")
+                        para("The coaching model runs the conversation. Background models for chat summaries or card reads are optional and off unless you set them up (Settings → Connection & model). Forge never sends more personal data than a request needs.")
                     }
 
                     section("Why the model matters", icon: "cpu", colorID: "coach.info.whyModelMatters") {

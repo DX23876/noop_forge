@@ -834,7 +834,7 @@ private struct TrainingExerciseDetailView: View {
 
     private var sourceTitle: String {
         switch exercise.source {
-        case .noop: return "NOOP"
+        case .noop: return "Forge"
         case .user: return String(localized: "Created by you")
         case .exerciseDB: return "ExerciseDB"
         case .imported: return String(localized: "Imported")
@@ -869,7 +869,7 @@ struct ExerciseMediaManagementView: View {
                 } header: {
                     Text("Optional exercise media")
                 } footer: {
-                    Text("Exercise logging, routines and analytics work without media. NOOP does not bundle, host or mirror these files.")
+                    Text("Exercise logging, routines and analytics work without media. Forge does not bundle, host or mirror these files.")
                 }
                 Section {
                     LabeledContent("Source", value: media.provider.source.host ?? media.provider.source.absoluteString)
@@ -889,7 +889,7 @@ struct ExerciseMediaManagementView: View {
                 }
             } else {
             Section("Optional exercise media") {
-                Text("Exercise logging, routines and analytics work without media. NOOP does not bundle, host or mirror these files.")
+                Text("Exercise logging, routines and analytics work without media. Forge does not bundle, host or mirror these files.")
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                 stateRow
             }
@@ -908,7 +908,7 @@ struct ExerciseMediaManagementView: View {
             }
             Section("Controls") {
                 if media.isWithdrawn {
-                    Label("NOOP has withdrawn this media provider. Exercises, routines and analytics are unaffected.",
+                    Label("Forge has withdrawn this media provider. Exercises, routines and analytics are unaffected.",
                           systemImage: "nosign")
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                 } else {
@@ -1104,7 +1104,7 @@ private struct ExerciseDBSourceView: View {
             } header: {
                 Text("Personal provider access")
             } footer: {
-                Text("A key is stored securely on this device and used only for the endpoint you choose. NOOP reads one page and sends no workout or health data.")
+                Text("A key is stored securely on this device and used only for the endpoint you choose. Forge reads one page and sends no workout or health data.")
             }
 
             if !results.isEmpty {

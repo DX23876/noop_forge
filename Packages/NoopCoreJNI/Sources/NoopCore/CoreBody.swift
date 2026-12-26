@@ -108,7 +108,8 @@ enum CoreBody {
 
     /// A weigh-in write's answer to the host: done, and the instant the stored energy days are priced again from
     /// (`energy.repriceFrom`), as Apple's `scheduleEnergyRefresh(coveringStart:)` follows every weigh-in.
-    static func written(repriceFrom startTs: Int) -> String {
-        #"{"ok":true,"repriceFrom":\#(startTs)}"#
+    /// A new weigh-in's `id` rides along, so the host can take it back.
+    static func written(repriceFrom startTs: Int, id: String? = nil) -> String {
+        #"{"ok":true,"repriceFrom":\#(startTs)\#(id.map { #","id":"\#($0)""# } ?? "")}"#
     }
 }

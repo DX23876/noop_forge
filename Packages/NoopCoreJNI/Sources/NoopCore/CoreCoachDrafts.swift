@@ -136,7 +136,7 @@ enum CoreCoachDrafts {
             "hevy": "Hevy", "review": "Review before sending",
             "nothingSent": "Nothing has been sent to Hevy. Your account is unchanged until you send this.",
             "worth": "Worth a look", "check": "Check",
-            "checkNote": "These come from NOOP's own check against your recent training, not from the coach. You can send it anyway.",
+            "checkNote": "These come from Forge's own check against your recent training, not from the coach. You can send it anyway.",
             "changes": "What changes", "beforeAfter": "Before and after",
             "replaces": "Sending this replaces the whole routine in Hevy — the exercises below are the routine afterwards.",
             "removed": "Removed", "added": "Added", "same": "Same exercises — only the sets change.",

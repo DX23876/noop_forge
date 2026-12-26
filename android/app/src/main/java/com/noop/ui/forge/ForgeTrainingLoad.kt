@@ -1346,7 +1346,7 @@ private fun sourceName(kind: String): String = when (kind) {
     "hevy" -> "Hevy"
     "lifting" -> stringResource(R.string.tl_src_imported)
     "activityFile" -> stringResource(R.string.tl_src_activity)
-    "manual" -> "NOOP"
+    "manual" -> "Forge"
     "oura" -> "Oura"
     else -> stringResource(R.string.tl_src_band)
 }

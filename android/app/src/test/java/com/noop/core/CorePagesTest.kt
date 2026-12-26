@@ -9,11 +9,14 @@ import org.junit.Test
 class CorePagesTest {
     @Test fun namesWordsAndListsAreRead() {
         val table = CorePages.parse(JSONObject("""{"search":[{"id":"weeklyReport","title":"Weekly report","place":"Health",
-            "keywords":["recap","summary"]}],"lists":{"today":[{"rows":[{"id":"charge","title":"Recovery","subtitle":"Why",
+            "keywords":["recap","summary"]},{"id":"startWorkout","title":"Start workout","place":"Training","keywords":[],"opens":"startWorkout"}],"lists":{"today":[{"rows":[{"id":"charge","title":"Recovery","subtitle":"Why",
             "topic":"heart"}]}],"health":[{"title":"Mind","rows":[{"id":"mood","title":"Mood","subtitle":"How","topic":"mind",
             "hue":"green"}]}]}}"""))
         assertEquals("Weekly report", table.search["weeklyReport"]?.title)
         assertEquals(listOf("recap", "summary"), table.search["weeklyReport"]?.keywords)
+        assertEquals("Health", table.search["weeklyReport"]?.place)
+        assertNull(table.search["weeklyReport"]?.opens)
+        assertEquals("startWorkout", table.search["startWorkout"]?.opens)
         val today = table.lists.getValue("today").single()
         assertNull(today.title)
         assertNull(today.rows.single().hue)

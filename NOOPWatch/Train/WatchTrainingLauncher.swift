@@ -214,7 +214,7 @@ enum WatchWorkoutStartChoice: String, AppEnum {
 /// Starts today's planned workout (or the last one) on the watch, or opens the workout list. Assign it
 /// to the Action button on Apple Watch Ultra through Shortcuts.
 struct StartNOOPWorkoutIntent: AppIntent {
-    static let title: LocalizedStringResource = "Start NOOP Workout"
+    static let title: LocalizedStringResource = "Start Forge Workout"
     static let description = IntentDescription("Start today's planned workout, the last one, or open the list.")
     static let openAppWhenRun = true
 

@@ -34,7 +34,7 @@ extension CoreCall {
                     note: args["note"] as? String, source: "manual",
                     waterMark: (args["waterMark"] as? String).flatMap(BodyWeightRow.WaterMark.init(rawValue:)))
             else { return ok(false) }
-            return CoreBody.written(repriceFrom: row.takenAt)
+            return CoreBody.written(repriceFrom: row.takenAt, id: row.id)
         case "health.planExports": return await CoreHealthExport.plan(store: store, args: args)
         case "health.commitExports": return await CoreHealthExport.commit(store: store, args: args)
         case "health.invalidateExports": return await CoreHealthExport.invalidate(store: store, args: args)

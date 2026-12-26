@@ -92,7 +92,7 @@ struct HeartRateSharingView: View {
             icon: "iphone.radiowaves.left.and.right",
             title: Self.phoneTitle,
             blurb: repo.activeDeviceIsAppleWatch
-                ? "Acts as a standard Bluetooth heart-rate sensor. Shares the live heart rate NOOP is receiving, which needs a strap or a chest strap: the Apple Watch does not stream one all day. Shares only while this screen is open."
+                ? "Acts as a standard Bluetooth heart-rate sensor. Shares the live heart rate Forge is receiving, which needs a strap or a chest strap: the Apple Watch does not stream one all day. Shares only while this screen is open."
                 : "Acts as a standard Bluetooth heart-rate sensor. Works with every strap. Shares only while this screen is open."
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
@@ -216,7 +216,7 @@ struct HeartRateSharingView: View {
                            kind: .secondary) {
                     model.ble.stopStrapSharingOnStrap()
                 }
-                Text("Sends the off command again, even if the switch above already looks off. Your live heart rate in NOOP is not affected.")
+                Text("Sends the off command again, even if the switch above already looks off. Your live heart rate in Forge is not affected.")
                     .font(Self.noteFont)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)

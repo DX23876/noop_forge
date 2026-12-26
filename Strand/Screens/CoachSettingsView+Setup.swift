@@ -178,7 +178,7 @@ extension CoachSettingsView {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.statusPositive.legibleText)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Replies count against your ChatGPT plan's limits. You can cap how much NOOP may use.")
+                Text("Replies count against your ChatGPT plan's limits. You can cap how much Forge may use.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -197,10 +197,10 @@ extension CoachSettingsView {
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(StrandPalette.statusCritical)
-                    .accessibilityHint("Signs NOOP out of your ChatGPT account. Your conversations stay.")
+                    .accessibilityHint("Signs Forge out of your ChatGPT account. Your conversations stay.")
                 }
             } else {
-                Text("Use an eligible ChatGPT Plus or Pro plan instead of an API key. You sign in on OpenAI's own page, so NOOP never sees your password.")
+                Text("Use an eligible ChatGPT Plus or Pro plan instead of an API key. You sign in on OpenAI's own page, so Forge never sees your password.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -219,7 +219,7 @@ extension CoachSettingsView {
         .alert("You're using your ChatGPT plan", isPresented: $showChatGPTWelcome) {
             Button("Got it") { chatGPTWelcomed = true }
         } message: {
-            Text("The coach now runs on your ChatGPT plan. Its replies count toward your plan's limits, and you can set a cap for NOOP under Manage usage.")
+            Text("The coach now runs on your ChatGPT plan. Its replies count toward your plan's limits, and you can set a cap for Forge under Manage usage.")
         }
     }
 

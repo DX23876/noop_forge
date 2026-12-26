@@ -63,7 +63,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.ui.platform.LocalContext
 import com.noop.R
@@ -74,65 +74,40 @@ import kotlin.math.roundToInt
 /** What the Today header's "+" opens, after the iOS `QuickAction`. */
 enum class QuickAction { Battery, Live, Workout, Journal, Food, Breathe, Goals, LiveSession, CustomizeToday }
 
-/**
- * The header's trailing controls, in iOS's order (`DashboardBatteryButton`, `LiquidAddButton`,
- * `headerProfileButton`): the strap's charge, then "+", then the profile photo. Android drew the photo
- * first and no charge at all; both were put right on 2026-11-19 at the owner's word, because a wearer
- * moving between the two phones reaches for the control that sits where the other one has it.
- *
- * [viewModel] and [onBattery] are optional because only the new design's header carries the charge; a
- * caller that passes neither gets the pair it always had.
- */
+/** The shipped design's trailing controls: the quick actions, then the wearer's page. The new design has [ForgeTabHeader]. */
 @Composable
-internal fun TodayHeaderButtons(onProfile: () -> Unit, onQuickActions: () -> Unit, modifier: Modifier = Modifier,
-                                viewModel: AppViewModel? = null, onBattery: (() -> Unit)? = null,
-                                coach: (@Composable () -> Unit)? = null,
-                                bell: (@Composable () -> Unit)? = null, search: (() -> Unit)? = null,
-                                quickLabelRes: Int = R.string.forge_qa_quick_actions) {
-    val colors = Forge.colors
-    val profileLabel = stringResource(R.string.forge_qa_profile_settings)
-    val quickLabel = stringResource(quickLabelRes)
-    // With the search six controls can stand beside the title, so they sit as close as the other tabs' do.
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(if (search != null) 0.dp else ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
-        if (viewModel != null && onBattery != null) TodayHeaderBattery(viewModel, onBattery)
-        // Bell, add, coach, then the profile, as iOS's header orders them (owner 2026-11-28).
-        bell?.invoke()
-        // Search sits in the same place on every tab, Today included, as on iOS.
-        if (search != null) Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClick = search),
-                                contentAlignment = Alignment.Center) {
-            HeaderCircle {
-                Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.forge_more_search),
-                     tint = colors.text, modifier = Modifier.size(HEADER_GLYPH))
-            }
-        }
-        // The plus on the same glass circle as the other controls, its glyph in the accent (calm round, 2026-12-18, as
-        // iOS), inside the 44 dp target.
-        Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClick = onQuickActions)
-                .semantics { contentDescription = quickLabel },
-            contentAlignment = Alignment.Center) {
-            HeaderCircle {
-                Icon(Icons.Rounded.Add, contentDescription = null, tint = colors.accent, modifier = Modifier.size(HEADER_GLYPH + 2.dp))
-            }
-        }
-        coach?.invoke()
-        // A gear rather than the wearer's picture (owner 2026-12-06), as iOS's header: the page it opens holds the
-        // settings, and a gear is where people look for them.
-        HeaderGearButton(profileLabel, onProfile)
+internal fun TodayHeaderButtons(onProfile: () -> Unit, onQuickActions: () -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
+        ForgeHeaderButton(Icons.Rounded.Add, stringResource(R.string.forge_qa_quick_actions), prominent = true, onClick = onQuickActions)
+        ForgeHeaderButton(Icons.Rounded.Person, stringResource(R.string.forge_you_title), onClick = onProfile)
     }
 }
 
-/** The header's door to the You page and its settings: a gear in the glass circle every header control uses. */
+/** The strap's charge as a header states it; [pct] is null once the link is gone, so an old level is never shown as today's. */
+internal class HeaderBattery(val row: StrapRow, val charging: Boolean, val pct: Double?, val label: String,
+                             /** The strap's data is on its way right now; else when it last was fetched (Unix seconds). */
+                             val syncing: Boolean = false, val syncedAt: Long? = null)
+
+/** What the header's words and the You page's ring both read, so they cannot disagree; null for a device without a known charge. */
 @Composable
-internal fun HeaderGearButton(label: String, onClick: () -> Unit) {
-    // Moved out by the touch target's own margin, so the circle ends on the cards' edge (iOS `ForgeSpacing.headerTrailing`).
-    Box(Modifier.offset(x = (ForgeMetrics.minHitTarget - HEADER_CIRCLE) / 2).size(ForgeMetrics.minHitTarget)
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center) {
-        HeaderCircle {
-            Icon(Icons.Rounded.Settings, contentDescription = null, tint = Forge.colors.text, modifier = Modifier.size(HEADER_GLYPH))
-        }
+internal fun rememberHeaderBattery(viewModel: AppViewModel): HeaderBattery? {
+    val live = rememberLive(viewModel) { it.steady() }
+    val name by viewModel.activeDeviceName.collectAsState()
+    val activeIsWhoop by viewModel.activeIsWhoop.collectAsState()
+    val row = StrapRowStatus.of(named = name != null, onAir = live.connected || live.bonded,
+                                syncing = live.backfilling, charging = live.charging, batteryPct = live.batteryPct)
+    if (row == StrapRow.None || !activeIsWhoop) return null
+    val charging = live.charging == true
+    val pct = if (row == StrapRow.Disconnected) null else live.batteryPct
+    // Spoken with the words the sheet's own battery row uses. A charging strap with a reading is announced by its reading:
+    // the number is the thing a wearer wants, and the bolt beside it is on screen for everyone else.
+    val label = when {
+        pct != null -> stringResource(R.string.forge_qa_connected_battery, pct.roundToInt())
+        row == StrapRow.Disconnected -> stringResource(R.string.forge_qa_not_connected)
+        charging -> stringResource(R.string.forge_qa_charging)
+        else -> stringResource(R.string.forge_qa_connected)
     }
+    return HeaderBattery(row, charging, pct, label, syncing = live.backfilling, syncedAt = live.lastSyncAt?.takeIf { it > 0 })
 }
 
 /**
@@ -147,24 +122,12 @@ internal fun HeaderGearButton(label: String, onClick: () -> Unit) {
 @Composable
 internal fun TodayHeaderBattery(viewModel: AppViewModel, onBattery: () -> Unit) {
     val colors = Forge.colors
-    val live = rememberLive(viewModel) { it.steady() }
-    val name by viewModel.activeDeviceName.collectAsState()
-    val row = StrapRowStatus.of(named = name != null, onAir = live.connected || live.bonded,
-                                syncing = live.backfilling, charging = live.charging, batteryPct = live.batteryPct)
-    val activeIsWhoop by viewModel.activeIsWhoop.collectAsState()
-    // The strap's flag only speaks for the strap, as iOS's `notActiveDevice`.
-    val charging = live.charging == true && activeIsWhoop
-    if (!StrapRowStatus.showsInHeader(row, charging, live.batteryPct)) return
-    val pct = if (row == StrapRow.Disconnected) null else live.batteryPct
-    // Spoken with the words the sheet's own battery row uses, so nothing new has to be translated for a
-    // control that says what that row says. A charging strap with a reading is announced by its reading:
-    // the number is the thing a wearer wants, and the bolt beside it is on screen for everyone else.
-    val label = when {
-        pct != null -> stringResource(R.string.forge_qa_connected_battery, pct.roundToInt())
-        row == StrapRow.Disconnected -> stringResource(R.string.forge_qa_not_connected)
-        charging -> stringResource(R.string.forge_qa_charging)
-        else -> stringResource(R.string.forge_qa_connected)
-    }
+    val battery = rememberHeaderBattery(viewModel) ?: return
+    val row = battery.row
+    val charging = battery.charging
+    val pct = battery.pct
+    if (!StrapRowStatus.showsInHeader(row, charging, pct)) return
+    val label = battery.label
     Box(Modifier.size(HEADER_BUTTON).background(colors.heroFill, CircleShape).border(1.dp, colors.heroBorder, CircleShape)
             .clickable(role = Role.Button, onClick = onBattery)
             .semantics { contentDescription = label },

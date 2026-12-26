@@ -26,7 +26,7 @@ final class CoreAppPagesTests: XCTestCase {
                                                    .goals: .yellow, .neutral: .gray]
         let groups = AppPages.Tab.allCases.flatMap { AppPages.list($0, everything) }
         let rows = groups.flatMap(\.rows)
-        XCTAssertEqual(Set(rows.map(\.id)).count, rows.count)
+        XCTAssertEqual(Set(rows.map(\.id)).count, rows.count, "a page stands in two lists")
         for group in groups {
             let hues = group.rows.map { $0.hue ?? hue[$0.topic]! }
             XCTAssertEqual(Set(hues).count, hues.count, "a colour twice in \(group.title ?? "the list")")
@@ -49,11 +49,46 @@ final class CoreAppPagesTests: XCTestCase {
         let text = await CoreCall.run("pages.all", #"{"cycle":true,"dailyRhythm":true}"#)
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any])
         let search = try XCTUnwrap(json["search"] as? [[String: Any]])
-        XCTAssertEqual(search.compactMap { $0["id"] as? String }, AppPages.searchable(everything).map(\.rawValue))
+        var android = everything
+        android.apple = false
+        XCTAssertEqual(search.compactMap { $0["id"] as? String }, AppPages.searchable(android).map(\.rawValue))
+        XCTAssertFalse(search.contains { $0["id"] as? String == "shortcutsExport" }, "Android has no page for it")
+        XCTAssertEqual(search.first { $0["id"] as? String == "startWorkout" }?["opens"] as? String, "startWorkout")
         let lists = try XCTUnwrap(json["lists"] as? [String: [[String: Any]]])
         XCTAssertEqual(Set(lists.keys), Set(AppPages.Tab.allCases.map(\.rawValue)))
-        let rows = try XCTUnwrap(lists["health"]).flatMap { $0["rows"] as? [[String: Any]] ?? [] }
-        XCTAssertEqual(rows.compactMap { $0["id"] as? String }, AppPages.list(.health, everything).flatMap(\.rows).map(\.id.rawValue))
-        XCTAssertEqual(rows.first { $0["id"] as? String == "dailyRhythm" }?["subtitle"] as? String, "From the Lab · Your rhythm age")
+        func rows(_ list: String) throws -> [[String: Any]] { try XCTUnwrap(lists[list]).flatMap { $0["rows"] as? [[String: Any]] ?? [] } }
+        XCTAssertEqual(try rows("health").compactMap { $0["id"] as? String }, AppPages.list(.health, everything).flatMap(\.rows).map(\.id.rawValue))
+        XCTAssertEqual(try rows("history").first { $0["id"] as? String == "dailyRhythm" }?["subtitle"] as? String, "Experiment · Your rhythm age")
+    }
+
+    /// The usability round (2026-12-26) moved these pages out of the tabs' lists. Each still has a home and the search.
+    func testEveryPageThatMovedStandsInItsNewList() {
+        func ids(_ tab: AppPages.Tab) -> Set<AppPages.ID> { Set(AppPages.list(tab, everything).flatMap(\.rows).map(\.id)) }
+        XCTAssertTrue(ids(.health).contains(.history))
+        XCTAssertEqual(ids(.history), [.trends, .weeklyReport, .dailyRhythm, .whatWorks, .allMetrics, .compare])
+        XCTAssertTrue(ids(.you).isSuperset(of: [.strap, .data, .learned, .help, .achievements]))
+        XCTAssertTrue(ids(.data).isSuperset(of: [.dataSources, .appleHealth, .backup, .exportAll, .deleteAll, .storage, .yourData]))
+        XCTAssertEqual(AppPages.list(.health, everything).flatMap(\.rows).count, 13)
+        let found = Set(AppPages.searchable(everything))
+        XCTAssertTrue(found.isSuperset(of: [.live, .muscles, .arrangeToday, .data, .history, .trends, .backup, .dataSources]))
+    }
+
+    /// The Data page's permissions: each phone lists only what it has, and Android gets a word for every state.
+    func testThePermissionsNameWhatEachIsFor() async throws {
+        let text = await CoreCall.run("pages.permissions", "{}")
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any])
+        let rows = try XCTUnwrap(json["rows"] as? [[String: String]])
+        XCTAssertEqual(rows.compactMap { $0["id"] }, ["bluetooth", "notifications", "location", "health", "microphone", "camera", "calendar",
+                                                      "wristAlerts", "calls", "quiet"])
+        XCTAssertEqual(rows.first { $0["id"] == "health" }?["title"], "Health Connect")
+        XCTAssertTrue(rows.allSatisfy { !($0["purpose"] ?? "").isEmpty })
+        XCTAssertEqual(Set((json["states"] as? [String: String] ?? [:]).keys), Set(AppPermissions.State.allCases.map(\.rawValue)))
+        XCTAssertFalse(AppPermissions.kinds(apple: true).contains(.wristAlerts))
+    }
+
+    /// Something to do is carried out through the ways the help already knows, never through a page of its own.
+    func testWhatTheSearchDoesHasAWay() {
+        for id in [AppPages.ID.startWorkout, .status, .addDevice, .arrangeToday, .addSleep] { XCTAssertNotNil(id.opens, "\(id)") }
+        XCTAssertNil(AppPages.ID.weight.opens)
     }
 }

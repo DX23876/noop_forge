@@ -233,8 +233,8 @@ enum RacePage {
         guard let left = s.daysLeft, left >= 0 else { return nil }
         var card = RaceCardModel(kind: .weather, title: String(localized: "Weather on the day"))
         if s.sources.weatherConsent == nil {
-            card.sub = s.multisport == nil ? String(localized: "NOOP can read the forecast for your race and count heat and wind into your time.")
-                                           : String(localized: "NOOP can read the forecast for your race and count the heat into your run.")
+            card.sub = s.multisport == nil ? String(localized: "Forge can read the forecast for your race and count heat and wind into your time.")
+                                           : String(localized: "Forge can read the forecast for your race and count the heat into your run.")
             card.info = consentInfo
             card.actions = [RaceAction(kind: .allowWeather, title: String(localized: "Turn weather on")),
                             RaceAction(kind: .denyWeather, title: String(localized: "Not now"))]
@@ -284,7 +284,7 @@ enum RacePage {
     }
 
     static var consentInfo: String {
-        String(localized: "NOOP asks Open-Meteo, a free weather service. It sends the place rounded to about 10 km and the dates, nothing about you. You can switch it off in Settings under Your data.")
+        String(localized: "Forge asks Open-Meteo, a free weather service. It sends the place rounded to about 10 km and the dates, nothing about you. You can switch it off in Settings under Your data.")
     }
 
     // MARK: Course
@@ -460,7 +460,7 @@ enum RacePage {
     private static func day(_ s: RaceSnapshot, _ b: RaceBasics) -> RaceCardModel {
         var card = RaceCardModel(kind: .day, title: String(localized: "Race day"))
         guard !b.day.isEmpty else {
-            card.sub = String(localized: "With the start time, NOOP lays out the morning for you.")
+            card.sub = String(localized: "With the start time, Forge lays out the morning for you.")
             card.actions = [RaceAction(kind: .setup, title: String(localized: "Set the start time"), step: RaceSetupStep.day.rawValue)]
             return card
         }
@@ -560,7 +560,7 @@ enum RacePage {
         var card = RaceCardModel(kind: .shoes, title: String(localized: "Race shoes"))
         let pairs = s.sources.shoes.filter { !$0.retired }
         guard let pair = pairs.first(where: { $0.id == s.setup.shoeId }) ?? pairs.first(where: { $0.everydaySince != nil }) ?? pairs.first else {
-            card.sub = String(localized: "Add your shoes and NOOP counts their distance, so the race pair is worn in but not worn out.")
+            card.sub = String(localized: "Add your shoes and Forge counts their distance, so the race pair is worn in but not worn out.")
             card.actions = [RaceAction(kind: .shoes, title: String(localized: "Add shoes"))]
             return card
         }

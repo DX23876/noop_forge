@@ -140,10 +140,8 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
         }
     }
     var tileColumns by remember(width) { mutableStateOf(VitalTilePrefs.columns(context, if (width == ForgeWidth.Compact) 2 else 3)) }
-    var weeklyOpen by remember { mutableStateOf(false) }
     var cycleOpen by remember { mutableStateOf(false) }
     var cycleLogFirst by remember { mutableStateOf(false) }
-    var fullDayOpen by remember { mutableStateOf(false) }
     val selectTab = LocalForgeTabSelect.current
 
     Column(
@@ -153,9 +151,9 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
     ) {
         val openMore = LocalForgeOpenMore.current
         val openSettings = LocalForgeOpenSettings.current ?: openMore
-        TabHeader(stringResource(R.string.nav_health), onProfile = { openSettings?.invoke() ?: run { settingsOpen = true } },
-                  coach = CoachPage("health", LocalDate.now().toString()), viewModel = viewModel,
-                  onSearch = rememberOpenSearch())
+        ForgeTabHeader(ForgeHeaderContent(stringResource(R.string.nav_health), CoachPage("health", LocalDate.now().toString()),
+                                          onProfile = { openSettings?.invoke() ?: run { settingsOpen = true } }), viewModel)
+        ForgeMovedNote("health")
 
         val cycleOn by viewModel.cycleTrackingEnabled.collectAsStateWithLifecycle()
         val periodStarts by viewModel.periodStarts.collectAsStateWithLifecycle()
@@ -303,15 +301,12 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                     }
                     "areas" -> Column(Modifier.fillMaxWidth().arrangeHold(arrange)) {
                         // "All in Health" (navigation round 2026-12-17, as iOS's `ForgeHealthAllIn`): everything the tab
-                        // holds, one tap each, in place of the Vitals, Body and Mind area pages. The weekly report and
-                        // the daily rhythm moved here from the long-term section.
+                        // holds, in place of the Vitals, Body and Mind area pages. Trends, the weekly report and the
+                        // measures side by side stand on "History and comparison" (usability round, 2026-12-26).
                         ForgeAllInFooter(AllInTab.health) { dest ->
                             when (dest) {
-                                MoreDest.HeartDay -> fullDayOpen = true
                                 MoreDest.Cycle -> cycleOpen = true
                                 MoreDest.Mood -> openMeasure("mood")
-                                MoreDest.Trends -> trendsOpen = true
-                                MoreDest.WeeklyReport -> weeklyOpen = true
                                 else -> open(dest)
                             }
                         }
@@ -323,20 +318,6 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
         Spacer(Modifier.height(ForgeMetrics.space4))
     }
 
-    if (weeklyOpen) {
-        ForgeOverlayPage(onDismiss = { weeklyOpen = false }) {
-            ForgeSceneBackdrop(ForgeBackdrop.Canvas) {
-                androidx.activity.compose.BackHandler { weeklyOpen = false }
-                // A host of its own, so the report keeps its place while a day opens over it.
-                ForgeOverlayHost {
-                    ForgeWeeklyReportPage(viewModel, onBack = { weeklyOpen = false },
-                        onAsk = if (com.noop.ui.BottomBarStyleStore.coachEnabled) { prompt ->
-                            com.noop.ui.CoachHandoff.pendingPrompt = prompt; weeklyOpen = false; selectTab(ForgeTab.Coach)
-                        } else null)
-                }
-            }
-        }
-    }
     // The cycle, from a focus link or the cycle card: the new design's cycle page, the classic tracker otherwise.
     if (cycleOpen && ForgeDesign.preview) {
         ForgeCycleOverlay(viewModel, logFirst = cycleLogFirst, onDismiss = { cycleOpen = false; cycleLogFirst = false })
@@ -366,13 +347,6 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
             }
         }
     }
-    if (fullDayOpen) {
-        // The whole day's heart rate from the store, as the day-heart card opens it. The Health page's chart holds
-        // only the minutes since it opened, which is not what "The whole day, beat by beat" promises.
-        ForgeOverlayPage(onDismiss = { fullDayOpen = false }) {
-            ForgeSceneBackdrop(ForgeBackdrop.Sky) { com.noop.ui.FullDayChartScreen(vm = viewModel, onBack = { fullDayOpen = false }) }
-        }
-    }
     if (trendsOpen) {
         // On a backdrop of its own, clear of the system bars, with a way back: drawn bare, the Health tab and the
         // tab bar showed through it.
@@ -387,59 +361,6 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
     }
     if (settingsOpen) {
         ForgeOverlayPage(onDismiss = { settingsOpen = false }) { ForgeSettings(viewModel, onClose = { settingsOpen = false }) }
-    }
-}
-
-/**
- * A tab's title and optional date, with the page actions kept together when the header wraps.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun TabHeader(title: String, onProfile: () -> Unit, onSearch: (() -> Unit)? = null, coach: CoachPage? = null,
-                      showsDate: Boolean = true, viewModel: com.noop.ui.AppViewModel? = null,
-                      onTune: Pair<String, () -> Unit>? = null) {
-    FlowRow(
-        Modifier.fillMaxWidth().padding(top = ForgeMetrics.space4),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1),
-    ) {
-        Column(Modifier.align(Alignment.CenterVertically).padding(end = ForgeMetrics.space1)) {
-            Text(title, style = forgeHeaderTitleStyle(), color = Forge.sceneInk.text,
-                 modifier = Modifier.semantics { heading() })
-            if (showsDate) {
-                val locale = Locale.getDefault()
-                val date = com.noop.ui.logicalDayNow().format(DateTimeFormatter.ofPattern(
-                    DateFormat.getBestDateTimePattern(locale, "EEEMMMd"), locale))
-                Text(date, style = Forge.type.subhead, color = Forge.sceneInk.secondary)
-            }
-        }
-        Row(Modifier.align(Alignment.CenterVertically), verticalAlignment = Alignment.CenterVertically) {
-            val openMore = LocalForgeOpenMore.current
-            if (viewModel != null && openMore != null) TodayHeaderBattery(viewModel, openMore)
-            if (coach != null) ForgeHeaderCoachButton(coach.kind, coach.day)
-            if (onSearch != null) {
-                Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClick = onSearch),
-                    contentAlignment = Alignment.Center) {
-                    HeaderCircle {
-                        Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.forge_more_search),
-                             tint = Forge.colors.text, modifier = Modifier.size(HEADER_GLYPH))
-                    }
-                }
-                Spacer(Modifier.size(ForgeMetrics.space1))
-            }
-            onTune?.let { (label, open) ->
-                Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClick = open),
-                    contentAlignment = Alignment.Center) {
-                    HeaderCircle {
-                        Icon(Icons.Rounded.Tune, contentDescription = label,
-                             tint = Forge.colors.text, modifier = Modifier.size(HEADER_GLYPH))
-                    }
-                }
-                Spacer(Modifier.size(ForgeMetrics.space1))
-            }
-            if (ForgeDesign.preview) HeaderPlusButton()
-            HeaderGearButton(stringResource(R.string.forge_qa_profile_settings), onProfile)
-        }
     }
 }
 

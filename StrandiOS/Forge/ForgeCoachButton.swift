@@ -1,7 +1,7 @@
 #if os(iOS)
 import SwiftUI
 
-/// The coach in a main page's header (owner, 2026-11-21), left of the search. It replaces the coach tab: an
+/// The coach in a main page's header (owner, 2026-11-21), under its buttons. It replaces the coach tab: an
 /// iPhone's tab bar holds five, and Nutrition took the fifth place. Shown only while the coach is on (the tab
 /// shell sets `forgeOpenCoach` then). A tap tells the coach the page and its day and opens the same chat, with
 /// the page's suggestions as chips; a dot marks a message the coach wrote on its own.
@@ -17,12 +17,19 @@ struct ForgeCoachButton: View {
                 HelpTour.mark(.coach)
                 openCoach(CoachEntryPage(kind: page, day: day, suggestions: Self.suggestions(for: page)))
             }) {
-                // The coach's own face, where a sparkle stood (calm-chrome round, 2026-12-14): the one header
-                // control that is a person, so it leads by being a face rather than by an accent fill.
-                CoachAvatarView(size: 36)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-                    .overlay(alignment: .topTrailing) { ForgeCoachUnseenDot().padding(4) }
+                // The coach's own face with its name beside it (usability round, 2026-12-26): a portrait alone among
+                // the header's symbols did not say what it opens.
+                HStack(spacing: 6) {
+                    CoachAvatarView(size: 22)
+                        .overlay(alignment: .topTrailing) { ForgeCoachUnseenDot().offset(x: 3, y: -3) }
+                    Text("Coach").font(ForgeFont.roundedText(.footnote, .semibold)).foregroundStyle(ForgeColor.text).lineLimit(1)
+                }
+                .padding(.leading, 4)
+                .padding(.trailing, 10)
+                .frame(minHeight: 30)
+                .forgeGlassCapsule()
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Coach"))

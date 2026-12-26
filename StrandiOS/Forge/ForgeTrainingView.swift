@@ -100,18 +100,26 @@ struct ForgeTrainingView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    // The same header as every tab (decision 11); the training settings moved from a sliders button
-                    // here into "All in Training" at the foot of the page.
-                    ForgeLargeHeader(title: "Training", onProfile: onProfile) {
-                        ForgeTabActions(tab: .training, page: .training, day: Repository.logicalDayKey(Date()))
-                    }.id("forge-training-top")
+                    ForgeLargeHeader(content: ForgeHeaderContent(title: "Training", page: .training,
+                                                                 day: Repository.logicalDayKey(Date()), onProfile: onProfile))
+                        .id("forge-training-top")
                     // The tab is for acting (design round 2026-12-02): start, today's advice, every plan, the week,
                     // routines and recent sessions. Understanding lives one tap away, on Training Load and on
                     // Fitness & progress.
-                    Picker("Page", selection: Binding(get: { page }, set: { turn(to: $0) })) {
-                        ForEach(Page.allCases) { Text($0.title).tag($0) }
+                    HStack(spacing: 4) {
+                        Picker("Page", selection: Binding(get: { page }, set: { turn(to: $0) })) {
+                            ForEach(Page.allCases) { Text($0.title).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        // The settings of this tab, where they apply; Settings has the same page (2026-12-26).
+                        Button { settingsOpen = true } label: {
+                            Image(systemName: "slider.horizontal.3").font(.system(.body, weight: .medium))
+                                .foregroundStyle(ForgeColor.text)
+                                .frame(minWidth: 36, minHeight: 44).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text(verbatim: AppPages.title(.trainingSettings)))
                     }
-                    .pickerStyle(.segmented)
                     .padding(.horizontal, ForgeSpacing.gutter)
                     // Room under the page switch, so the big start button does not sit on it (owner 2026-12-09).
                     .padding(.bottom, 14)
@@ -143,7 +151,7 @@ struct ForgeTrainingView: View {
                         case .history:
                             history
                         }
-                        ForgeAllInFooter(tab: .training, groups: ForgeAllIn.groups(.training, actions: [.trainingSettings: { settingsOpen = true }]))
+                        ForgeAllInFooter(tab: .training, groups: ForgeAllIn.groups(.training))
                     }
                     .padding(.horizontal, ForgeSpacing.gutter)
                     .offset(x: pageShift)

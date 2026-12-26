@@ -104,7 +104,7 @@ struct HevyRoutineReviewView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    Text("These come from NOOP's own check against your recent training, not from the coach. You can send it anyway.")
+                    Text("These come from Forge's own check against your recent training, not from the coach. You can send it anyway.")
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

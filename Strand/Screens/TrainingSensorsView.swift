@@ -19,7 +19,7 @@ struct TrainingSensorsView: View {
     var body: some View {
         ScreenScaffold(title: "Training sensors") {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
-                Text("What they measure is saved with every workout you start in NOOP.")
+                Text("What they measure is saved with every workout you start in Forge.")
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 SensorRadioNote(radio: hub.radio)
@@ -132,7 +132,7 @@ struct SensorRadioNote: View {
     private var text: String? {
         switch radio {
         case .poweredOff?: return String(localized: "Bluetooth is off. Turn it on to use sensors.")
-        case .unauthorized?: return String(localized: "NOOP may not use Bluetooth. Allow it in the system settings.")
+        case .unauthorized?: return String(localized: "Forge may not use Bluetooth. Allow it in the system settings.")
         case .unsupported?: return String(localized: "This device has no Bluetooth for sensors.")
         default: return nil
         }

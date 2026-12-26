@@ -32,6 +32,11 @@ public enum ScoreNaming {
         defaults.bool(forKey: inAppLanguageKey)
     }
 
+    /// A score's name in the app's language whether or not the switch is on, for the question that offers both.
+    public static func nameInAppLanguage(_ name: String) -> String {
+        Bundle.main.localizedString(forKey: name, value: name, table: tableName)
+    }
+
     /// The English name of each score, shown in every language while the switch is off.
     public static func englishName(_ theme: DomainTheme) -> String? {
         switch theme {

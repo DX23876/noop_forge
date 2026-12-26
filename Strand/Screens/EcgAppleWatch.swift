@@ -126,7 +126,7 @@ struct AppleWatchEcgSection: View {
                 Button("Try again") { Task { await load() } }
             case .loaded:
                 if ecgs.isEmpty {
-                    Text("No Apple Watch ECGs found, or NOOP is not allowed to read them. Apple Health settings decide that.")
+                    Text("No Apple Watch ECGs found, or Forge is not allowed to read them. Apple Health settings decide that.")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textSecondary)
                 }
@@ -160,7 +160,7 @@ struct AppleWatchEcgSection: View {
         } header: {
             Text("Apple Watch")
         } footer: {
-            Text("Measured with the same method as the strap, for comparison. Read from Apple Health, not stored by NOOP.")
+            Text("Measured with the same method as the strap, for comparison. Read from Apple Health, not stored by Forge.")
         }
         .task(id: refreshToken) {
             if loadedBefore || refreshToken > 0 { await load() }

@@ -1,22 +1,14 @@
 package com.noop.ui.forge
 
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.Job
-import com.noop.core.CoreWorkoutDetail
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.selectable
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -26,69 +18,71 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.Link
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.ListAlt
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.SportsGymnastics
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
-import com.noop.core.CoreGoals
-import androidx.compose.material.icons.rounded.TrackChanges
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.runtime.produceState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -101,9 +95,13 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -111,18 +109,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.noop.R
 import com.noop.NoopApplication
+import com.noop.R
 import com.noop.analytics.Sport
 import com.noop.analytics.WorkoutSport
-import com.noop.core.CoreRead
-import com.noop.core.CorePrefs
+import com.noop.core.CoreGoals
 import com.noop.core.CoreGymCoach
+import com.noop.core.CorePrefs
+import com.noop.core.CoreRead
 import com.noop.core.CoreStrengthRound
 import com.noop.core.CoreTraining
+import com.noop.core.CoreWorkoutDetail
 import com.noop.core.StudioText
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import com.noop.ui.AppViewModel
 import com.noop.ui.LiveWorkoutScreen
 import com.noop.ui.NoopPrefs
@@ -130,10 +128,6 @@ import com.noop.ui.RecentSportsPrefs
 import com.noop.ui.StartWorkoutSheet
 import com.noop.ui.rememberRequestLocation
 import com.noop.ui.sportIcon
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -142,6 +136,13 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /** Runs [block] on the IO dispatcher with the core's store open. */
 internal suspend fun <T> core(context: android.content.Context, block: () -> T): T =
@@ -315,8 +316,9 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         val openMore = LocalForgeOpenMore.current
         var tuning by remember { mutableStateOf(false) }
         // The new design's header, as iOS's `ForgeLargeHeader`: the title with today's date, the profile at the end.
-        if (openMore != null) TabHeader(stringResource(R.string.forge_training), onProfile = LocalForgeOpenSettings.current ?: openMore, onSearch = rememberOpenSearch(),
-                          coach = CoachPage("training", java.time.LocalDate.now().toString()), viewModel = viewModel)
+        if (openMore != null) ForgeTabHeader(
+            ForgeHeaderContent(stringResource(R.string.forge_training), CoachPage("training", java.time.LocalDate.now().toString()),
+                               onProfile = LocalForgeOpenSettings.current ?: openMore), viewModel)
         else Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space4), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.forge_training_overline), style = Forge.type.overline,
@@ -330,7 +332,15 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         }
         if (ForgeDesign.preview) {
             // The column's own gap is the room under the switch (owner 2026-12-09); a spacer here counted it twice.
-            TrainingPagePicker(tab) { tab = it }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+                Box(Modifier.weight(1f)) { TrainingPagePicker(tab) { tab = it } }
+                // The settings of this tab, where they apply; Settings has the same page (2026-12-26, as iOS).
+                val label = rememberAppPages()?.search?.get("trainingSettings")?.title ?: stringResource(R.string.forge_training)
+                Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button) { tuning = true }.semantics { contentDescription = label },
+                    contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Tune, contentDescription = null, tint = Forge.colors.text, modifier = Modifier.size(22.dp))
+                }
+            }
         }
         // Everything under the picker, in one column so a swiped page can arrive with a small push (not indented: the
         // whole page is inside).
@@ -595,9 +605,8 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                                                      Icons.Rounded.FitnessCenter) { page = TrainingPage.Muscles }
             }
         }
-        // "All in Training" at the foot of the tab (navigation round 2026-12-17, as iOS), with the workout settings that
-        // left the header's sliders.
-        if (ForgeDesign.preview) ForgeAllInFooter(AllInTab.training, mapOf("trainingSettings" to { tuning = true })) { dest ->
+        // "All in Training" at the foot of the tab (navigation round 2026-12-17, as iOS).
+        if (ForgeDesign.preview) ForgeAllInFooter(AllInTab.training) { dest ->
             when (dest) {
                 MoreDest.WeekPlan -> page = TrainingPage.WeekPlan
                 MoreDest.Routines -> page = TrainingPage.PlanLibrary
@@ -866,6 +875,7 @@ private fun TrainingStartHero(onStart: () -> Unit, onAdd: () -> Unit, onImported
                     id = "activity-file", brand = "Workout files", model = "", nickname = null, peripheralId = null,
                     sourceKind = com.noop.data.SourceKind.activityFile.name, capabilities = com.noop.data.Metric.hr.name,
                     status = com.noop.data.DeviceStatus.paired.name, addedAt = now, lastSeenAt = now), makeActive = false)
+                withContext(Dispatchers.IO) { com.noop.core.CoreFinishSetup.done("importData") }
                 onImported()
             }
             importing = false

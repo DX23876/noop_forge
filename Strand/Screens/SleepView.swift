@@ -2259,12 +2259,12 @@ struct SleepFreshnessWords {
     var message: LocalizedStringKey? {
         switch status {
         case .syncing: return chunks > 0 ? "\(chunks) chunks pulled" : nil
-        case .calculating: return "Your strap history is in. NOOP is detecting and staging the night now."
+        case .calculating: return "Your strap history is in. Forge is detecting and staging the night now."
         case .syncFailed: return "The history sync stopped before it finished. Keep the strap nearby and try Sync again."
         case .awaitingSync:
-            return "Connect the strap and sync its history. NOOP will calculate the night when the overnight data arrives."
+            return "Connect the strap and sync its history. Forge will calculate the night when the overnight data arrives."
         case .notDetected:
-            return "Sync finished, but NOOP couldn't confidently identify a sleep window. Keep the strap connected and try Sync again; the older night below is still your latest detected sleep."
+            return "Sync finished, but Forge couldn't confidently identify a sleep window. Keep the strap connected and try Sync again; the older night below is still your latest detected sleep."
         }
     }
     var symbol: String {
@@ -2658,7 +2658,7 @@ struct SleepTimeEditor: View {
             // A detected night is tombstoned so it won't re-detect; a userEdited/nap row writes no
             // tombstone, so its copy drops that (false) promise. Mirrors the undo banner. (#65)
             Text(suppressesReDetection
-                 ? "Removes this recorded sleep and recomputes the day without it. NOOP won't re-detect sleep in this window. You can undo for a few seconds after."
+                 ? "Removes this recorded sleep and recomputes the day without it. Forge won't re-detect sleep in this window. You can undo for a few seconds after."
                  : "Removes this sleep and recomputes the day without it. You can undo for a few seconds after.")
         }
     }

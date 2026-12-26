@@ -35,7 +35,7 @@ struct DashboardArrangeHintSheet: View {
                     .foregroundStyle(StrandPalette.textPrimary)
             }
 
-            Text("Press and hold the NOOP wordmark at the top to change the order of the sections, or to show and hide them.")
+            Text("Press and hold the Forge wordmark at the top to change the order of the sections, or to show and hide them.")
                 .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)

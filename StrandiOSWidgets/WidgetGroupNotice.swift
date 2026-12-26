@@ -21,7 +21,7 @@ struct AppGroupNotice: ViewModifier {
                 Text("No shared data")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
-                Text("This install method gives NOOP no App Group, so widgets can't read the app. Install with Xcode, AltStore or SideStore.")
+                Text("This install method gives Forge no App Group, so widgets can't read the app. Install with Xcode, AltStore or SideStore.")
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .minimumScaleFactor(0.7)

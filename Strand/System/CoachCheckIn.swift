@@ -214,7 +214,7 @@ enum CoachCheckIn {
     static func snooze() {
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Your coach has today's brief")
-        content.body = String(localized: "Open NOOP for your readiness and today's plan.")
+        content.body = String(localized: "Open Forge for your readiness and today's plan.")
         content.categoryIdentifier = Action.category
         // The snoozed one is the same saying of the day, already counted when the first arrived.
         VoiceGate.dress(content, .coachCheckIn, id: "\(NotificationVoice.coachCheckIn.rawValue).\(Repository.localDayKey(Date()))")
@@ -253,7 +253,7 @@ enum CoachCheckIn {
         // does not state figures it can't stand behind. The brief itself is generated on open, where the
         // data is current.
         content.title = String(localized: "Your coach has today's brief")
-        content.body = String(localized: "Open NOOP for your readiness and today's plan.")
+        content.body = String(localized: "Open Forge for your readiness and today's plan.")
         content.categoryIdentifier = Action.category
         // Counted in the ledger on the day it arrives, so the morning advice after it stays silent.
         VoiceGate.dress(content, .coachCheckIn, planned: true)

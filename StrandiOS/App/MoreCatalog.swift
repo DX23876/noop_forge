@@ -158,7 +158,7 @@ enum MoreCatalog {
                       featureKey: RhythmAgeFeature.defaultsKey),
             // Renamed from "Lab Book": names the content directly (blood/BP/body numbers), not the
             // record-keeping metaphor.
-            MoreEntry("Health records", "books.vertical.fill", .labBook,
+            MoreEntry("Lab values and blood pressure", "books.vertical.fill", .labBook,
                       keywords: ["lab book", "biomarkers", "blood", "blood pressure", "lab results", "body composition", "imaging", "appointment"]),
             MoreEntry("Stress", "bolt.heart.fill", .stress,
                       keywords: ["strain", "load", "tension"]),

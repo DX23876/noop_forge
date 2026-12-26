@@ -55,7 +55,7 @@ enum TrainingDisplayNames {
     /// session states its provenance, so a workout logged in NOOP can never be labelled as an import.
     static func strengthSource(_ source: StrengthDataSource) -> String {
         switch source {
-        case .noopNative: return String(localized: "Logged in NOOP")
+        case .noopNative: return String(localized: "Logged in Forge")
         case .hevyAPI, .hevyCSV: return "Hevy"
         case .liftosaur: return "Liftosaur"
         case .fitNotes: return "FitNotes"

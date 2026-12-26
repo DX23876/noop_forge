@@ -115,7 +115,7 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
     SettingsSearchEntry(ForgeSettingsPage.Lab, R.string.nav_self_hosted_push,
         listOf("push", "server", "self-hosted", "agent", "AI agent", "Tailscale", "inbox", "meal suggestions", "webhook")),
     SettingsSearchEntry(ForgeSettingsPage.Help, R.string.forge_settings_guides,
-        listOf("how NOOP works", "how your scores work", "limitations", "what works", "help")),
+        listOf("how Forge works", "how your scores work", "limitations", "what works", "help")),
     SettingsSearchEntry(ForgeSettingsPage.Help, R.string.nav_test_centre,
         listOf("diagnostics", "bug report", "strap log", "scheduled export", "experimental probes")),
     SettingsSearchEntry(ForgeSettingsPage.Help, R.string.l10n_settings_screen_diagnostics_3af2279f,

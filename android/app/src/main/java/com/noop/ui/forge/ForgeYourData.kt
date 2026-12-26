@@ -142,14 +142,8 @@ private fun yourDataIcon(id: String): Pair<ImageVector, Color> = when (id) {
 @Composable
 internal fun YourDataPage(onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit, onOpenPage: (ForgeSettingsPage) -> Unit = {}) {
     val context = LocalContext.current
-    // "Export everything" opens over this page, as a pushed page does on the iPhone.
-    var exportOpen by rememberSaveable { mutableStateOf(false) }
-    if (exportOpen) { ExportEverythingPage(onBack = { exportOpen = false }); return }
     var weatherOpen by rememberSaveable { mutableStateOf(false) }
     if (weatherOpen) { WeatherSettingsPage(onBack = { weatherOpen = false }); return }
-    // "Delete everything on this phone" (iOS `DeleteEverythingView`): what goes and what stays first, then a
-    // confirmation that it cannot be undone.
-    var deleteStep by rememberSaveable { mutableIntStateOf(0) }
     var read by remember { mutableStateOf(false) }
     val page by produceState<CoreYourData.Page?>(null) {
         value = withContext(Dispatchers.IO) { runCatching { CoreYourData.read(context) }.getOrNull() }
@@ -180,7 +174,7 @@ internal fun YourDataPage(onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit
                         "coach" -> { { onOpenPage(ForgeSettingsPage.Coach) } }
                         "updateCheck" -> { { onOpenPage(ForgeSettingsPage.About) } }
                         "weather" -> { { weatherOpen = true } }
-                        "manualExport" -> { { exportOpen = true } }
+                        "manualExport" -> { { onOpen(ForgeSettingsSub.ExportEverything) } }
                         else -> null
                     }
                     YourDataRow(row, open)
@@ -190,70 +184,60 @@ internal fun YourDataPage(onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit
             if (g === p.groups.getOrNull(p.groups.size - 2)) {
                 SettingsCard(title = stringResource(R.string.e_your_data_all_title), blurb = null) {
                     LinkRow(stringResource(R.string.e_export_title), stringResource(R.string.e_export_row_detail)) {
-                        exportOpen = true
+                        onOpen(ForgeSettingsSub.ExportEverything)
                     }
                     RowDivider()
-                    ActionRow(null, stringResource(R.string.e_delete_title), destructive = true) { deleteStep = 1 }
+                    ActionRow(null, stringResource(R.string.e_delete_title), destructive = true) { onOpen(ForgeSettingsSub.DeleteEverything) }
                 }
             }
         }
     }
-    DeleteEverythingDialogs(deleteStep, onStep = { deleteStep = it }, onExportFirst = { exportOpen = true })
 }
 
 /**
- * The two steps of "Delete everything on this phone": what goes and what stays, with the export first on offer, then
- * the confirmation. Android clears the app's data itself (`ActivityManager.clearApplicationUserData`), which ends the
- * app; the next start shows setup.
+ * "Delete everything on this phone" (iOS `DeleteEverythingView`): what goes and what stays, the export first on offer, then
+ * the confirmation that it cannot be undone. Android clears the app's data itself
+ * (`ActivityManager.clearApplicationUserData`), which ends the app; the next start shows setup.
  */
 @Composable
-private fun DeleteEverythingDialogs(step: Int, onStep: (Int) -> Unit, onExportFirst: () -> Unit) {
+internal fun DeleteEverythingPage(onBack: () -> Unit, onExportFirst: () -> Unit) {
     val context = LocalContext.current
     val colors = Forge.colors
     val critical = ForgeTokens.StrandPalette.statusCritical.resolve()
-    when (step) {
-        1 -> AlertDialog(
-            onDismissRequest = { onStep(0) },
-            containerColor = colors.surface,
-            title = { Text(stringResource(R.string.e_delete_title), style = Forge.type.title2, color = colors.text) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                    Text(stringResource(R.string.e_delete_goes), style = Forge.type.subhead, color = colors.textSecondary)
-                    Text(stringResource(R.string.e_delete_stays), style = Forge.type.subhead, color = colors.textSecondary)
-                    Text(stringResource(R.string.e_delete_export_first), style = Forge.type.body, color = colors.accent,
-                         modifier = Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
-                             .clickable(role = Role.Button) { onStep(0); onExportFirst() }
-                             .padding(vertical = ForgeMetrics.space2))
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { onStep(2) }) { Text(stringResource(R.string.e_delete_continue), color = critical) }
-            },
-            dismissButton = {
-                TextButton(onClick = { onStep(0) }) { Text(stringResource(R.string.forge_cancel), color = colors.textSecondary) }
-            },
-        )
-        2 -> AlertDialog(
-            onDismissRequest = { onStep(0) },
-            containerColor = colors.surface,
-            title = { Text(stringResource(R.string.e_delete_confirm_title), style = Forge.type.title2, color = colors.text) },
-            text = { Text(stringResource(R.string.e_delete_confirm_text), style = Forge.type.subhead, color = colors.textSecondary) },
-            confirmButton = {
-                TextButton(onClick = {
-                    onStep(0)
-                    val am = context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
-                    if (am?.clearApplicationUserData() != true) {
-                        android.widget.Toast.makeText(context, context.getString(R.string.e_delete_failed),
-                                                      android.widget.Toast.LENGTH_LONG).show()
-                    }
-                }) { Text(stringResource(R.string.e_delete_now), color = critical) }
-            },
-            dismissButton = {
-                TextButton(onClick = { onStep(0) }) { Text(stringResource(R.string.forge_cancel), color = colors.textSecondary) }
-            },
-        )
-        else -> {}
+    var confirming by rememberSaveable { mutableStateOf(false) }
+    SettingsColumn {
+        PageTitle(stringResource(R.string.e_delete_title), onBack)
+        SettingsCard(title = null, blurb = null) {
+            Column(Modifier.padding(vertical = ForgeMetrics.space2), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                Text(stringResource(R.string.e_delete_goes), style = Forge.type.body, color = colors.text)
+                Text(stringResource(R.string.e_delete_stays), style = Forge.type.body, color = colors.textSecondary)
+            }
+        }
+        SettingsCard(title = null, blurb = null) {
+            LinkRow(stringResource(R.string.e_delete_export_first), stringResource(R.string.e_export_row_detail), onClick = onExportFirst)
+            RowDivider()
+            ActionRow(null, stringResource(R.string.e_delete_title), destructive = true) { confirming = true }
+        }
     }
+    if (confirming) AlertDialog(
+        onDismissRequest = { confirming = false },
+        containerColor = colors.surface,
+        title = { Text(stringResource(R.string.e_delete_confirm_title), style = Forge.type.title2, color = colors.text) },
+        text = { Text(stringResource(R.string.e_delete_confirm_text), style = Forge.type.subhead, color = colors.textSecondary) },
+        confirmButton = {
+            TextButton(onClick = {
+                confirming = false
+                val am = context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
+                if (am?.clearApplicationUserData() != true) {
+                    android.widget.Toast.makeText(context, context.getString(R.string.e_delete_failed),
+                                                  android.widget.Toast.LENGTH_LONG).show()
+                }
+            }) { Text(stringResource(R.string.e_delete_now), color = critical) }
+        },
+        dismissButton = {
+            TextButton(onClick = { confirming = false }) { Text(stringResource(R.string.forge_cancel), color = colors.textSecondary) }
+        },
+    )
 }
 
 /** iOS `WeatherSettingsView`: the weather's one switch. Off until the wearer said yes; off again, nothing more is asked. */

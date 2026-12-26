@@ -29,7 +29,7 @@ struct ForgeCycleFertileInfo: View {
                             }
                             .font(ForgeFont.body)
                         }
-                        Text("The wider your rises spread, the wider the window NOOP shows.")
+                        Text("The wider your rises spread, the wider the window Forge shows.")
                             .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     }
                     .forgeCard(radius: ForgeRadius.card, padding: 16)
@@ -69,7 +69,7 @@ struct ForgeCycleFertileInfo: View {
             return (lo, hi)
         }
         return VStack(alignment: .leading, spacing: 14) {
-            Text("How NOOP estimates your fertile days").font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
+            Text("How Forge estimates your fertile days").font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
             step(1, String(localized: "Your temperature rises a day or two after ovulation."),
                  range.map { r in
                      String(localized: "In your last \(f?.pastRiseDays.count ?? 0) cycles it rose between day \(r.0) and day \(r.1).")
@@ -295,7 +295,7 @@ struct ForgeFertileReminderToggles: View {
             }
             .tint(ForgeColor.accent)
             if denied {
-                Text("Notifications are off for NOOP. Turn them on in the iPhone Settings app.")
+                Text("Notifications are off for NOOP Forge. Turn them on in the iPhone Settings app.")
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.effort)
                     .fixedSize(horizontal: false, vertical: true)
             }

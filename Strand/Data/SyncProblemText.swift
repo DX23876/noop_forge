@@ -28,9 +28,9 @@ enum SyncProblemText {
     static func message(_ problem: Problem) -> String {
         switch problem {
         case .strapQuiet:
-            return String(localized: "The last sync stopped early because the strap went quiet. NOOP tries again on its own.")
+            return String(localized: "The last sync stopped early because the strap went quiet. Forge tries again on its own.")
         case .clockAhead:
-            return String(localized: "Your strap's clock is set to a day in the future, so NOOP did not take over its stored data. Charge the strap to 100%, restart it under Devices, then connect it again.")
+            return String(localized: "Your strap's clock is set to a day in the future, so Forge did not take over its stored data. Charge the strap to 100%, restart it under Devices, then connect it again.")
         case .silentFor(let days):
             return String(localized: "The strap handed over no stored data. Its newest entry is about \(days) days old. If you have worn it since then, it has stopped saving. Charge it fully and connect it again. If that does not help, restart it under Devices.")
         case .clockLost:
@@ -41,15 +41,15 @@ enum SyncProblemText {
             return String(localized: "The strap handed over no measured data. If this keeps happening, report the problem in Settings.")
         case .unreadable(let lost):
             return lost
-                ? String(localized: "The strap sent entries NOOP can't read yet, and there was no room to keep all of them. Please report the problem in Settings.")
-                : String(localized: "The strap sent entries NOOP can't read yet. They are kept on this device. Please report the problem in Settings.")
+                ? String(localized: "The strap sent entries Forge can't read yet, and there was no room to keep all of them. Please report the problem in Settings.")
+                : String(localized: "The strap sent entries Forge can't read yet. They are kept on this device. Please report the problem in Settings.")
         }
     }
 
     /// The strap warning on Today and the sync line say the same about a wrong clock.
     static var clockWrongTitle: String { String(localized: "Your strap's clock is wrong") }
     static var clockWrongDetail: String {
-        String(localized: "NOOP could not set it. Until the time is right, the strap only sends live heart rate and saves nothing for sleep, steps and recovery. Charge it to 100%, then connect it again.")
+        String(localized: "Forge could not set it. Until the time is right, the strap only sends live heart rate and saves nothing for sleep, steps and recovery. Charge it to 100%, then connect it again.")
     }
 
     /// A finished sync that brought nothing, again and again. A clock known to be wrong is the reason; a dated

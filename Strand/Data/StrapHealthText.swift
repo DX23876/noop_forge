@@ -114,7 +114,7 @@ enum StrapHealthText {
             return (.attention, String(localized: "Your strap hardly records"), missing(.hardlyRecorded), nil)
         case .nightPending:
             return (.neutral, String(localized: "Last night has not arrived yet"),
-                    String(localized: "Keep the strap near your phone and open NOOP for a few minutes. The strap hands over its oldest data first."),
+                    String(localized: "Keep the strap near your phone and open Forge for a few minutes. The strap hands over its oldest data first."),
                     reading.facts.connected ? nil : connect)
         case .waiting:
             return (.neutral, String(localized: "Waiting for the first data"),
@@ -123,12 +123,12 @@ enum StrapHealthText {
         case .catchingUp:
             let detail = reading.strap.lastHistoryTs.map(when).map {
                 String(localized: "It is handing over what it stored while it was not connected, oldest data first. The newest data here: \($0). Keep it near your phone.")
-            } ?? String(localized: "Keep the strap near your phone and open NOOP for a few minutes. The strap hands over its oldest data first.")
+            } ?? String(localized: "Keep the strap near your phone and open Forge for a few minutes. The strap hands over its oldest data first.")
             return (.neutral, String(localized: "Your strap is catching up"), detail, nil)
         case .justBack:
             let detail = reading.strap.lastHistoryTs.map(when).map {
                 String(localized: "What it stored in the meantime comes over in the next minutes. The newest data here: \($0). Keep it near your phone.")
-            } ?? String(localized: "Keep the strap near your phone and open NOOP for a few minutes. The strap hands over its oldest data first.")
+            } ?? String(localized: "Keep the strap near your phone and open Forge for a few minutes. The strap hands over its oldest data first.")
             return (.neutral, String(localized: "Your strap is connected"), detail, nil)
         case .apart:
             let title = String(localized: "Your strap is not connected right now")

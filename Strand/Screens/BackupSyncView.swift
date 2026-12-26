@@ -59,7 +59,7 @@ struct BackupSyncView: View {
         ScreenScaffold(
             title: NoopVisualStyle.skin == .forge ? "Backup" : "Backup & Sync",
             subtitle: NoopVisualStyle.skin == .forge
-                ? "Every backup is one full file with everything NOOP holds. NOOP reads each one back after writing it."
+                ? "Every backup is one full file with everything Forge holds. Forge reads each one back after writing it."
                 : "Save a full backup to a folder you choose - point it at Google Drive, iCloud or Dropbox for off-device sync."
         ) {
             if NoopVisualStyle.skin == .forge {
@@ -115,8 +115,8 @@ struct BackupSyncView: View {
         } message: { snap in
             // A hand-named file with no resolved date (timeMs 0) confirms by NAME, not "1 Jan 1970".
             Text(snap.timeMs > 0
-                ? "Replace all current data with the backup from \(absoluteTime(snap.timeMs))? NOOP saves a copy of your current data first, so you can undo it here."
-                : "Replace all current data with the backup \(snap.name)? NOOP saves a copy of your current data first, so you can undo it here.")
+                ? "Replace all current data with the backup from \(absoluteTime(snap.timeMs))? Forge saves a copy of your current data first, so you can undo it here."
+                : "Replace all current data with the backup \(snap.name)? Forge saves a copy of your current data first, so you can undo it here.")
         }
         // The copy could not be written: the restore did not run. It can still run without one, said plainly.
         .alert("No copy of your current data", isPresented: Binding(
@@ -144,7 +144,7 @@ struct BackupSyncView: View {
             Button("Undo restore", role: .destructive) { runUndo() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This puts back what NOOP held before the restore and replaces what the restore brought.")
+            Text("This puts back what Forge held before the restore and replaces what the restore brought.")
         }
         .alert("Keep the restored data?", isPresented: $confirmKeep) {
             Button("Remove the copy", role: .destructive) {
@@ -183,7 +183,7 @@ struct BackupSyncView: View {
                     BackupDeviceOnlyNotice(busy: busy, onMove: moveToICloud, onSaveCopy: saveCopy)
                 }
                 if !FolderBackup.useInternalFolder {
-                    Button("Use NOOP's own folder (browse in Files)") { useNoopFolder() }
+                    Button("Use Forge's own folder (browse in Files)") { useNoopFolder() }
                         .font(SettingsRowFont.value.weight(.semibold))
                         .foregroundStyle(StrandPalette.accent)
                         .buttonStyle(.plain)
@@ -207,7 +207,7 @@ struct BackupSyncView: View {
                     SettingsSubToggle(title: "Daily auto-backup", isOn: $auto)
                         .disabled(folderLabel == nil)
                         .onChangeCompat(of: auto) { on in FolderBackup.autoEnabled = on }
-                    Text("About once a day, when you open NOOP. Older backups beyond the number below are removed, oldest first.")
+                    Text("About once a day, when you open Forge. Older backups beyond the number below are removed, oldest first.")
                         .settingsCaption()
                 }
                 HStack {
@@ -256,7 +256,7 @@ struct BackupSyncView: View {
     private func undoGroup(_ offer: RestoreSafetyNet.Record) -> some View {
         SettingsSubGroup(
             title: "Undo restore",
-            note: Text("NOOP saved a copy of your data just before the restore on \(absoluteTime(Int(offer.madeAt.timeIntervalSince1970 * 1000))). It stays here for 30 days.")
+            note: Text("Forge saved a copy of your data just before the restore on \(absoluteTime(Int(offer.madeAt.timeIntervalSince1970 * 1000))). It stays here for 30 days.")
         ) {
             backupActionRow("Undo restore", systemImage: "arrow.uturn.backward", hue: .orange) { confirmUndo = true }
             backupActionRow("Keep the restored data", systemImage: "checkmark", hue: .mint) { confirmKeep = true }
@@ -269,7 +269,7 @@ struct BackupSyncView: View {
     private var backupListGroup: some View {
         SettingsSubGroup(
             title: "Your backups",
-            footer: Text("Checked: read back in full after it was written, and again once a week while it is on \(Platform.deviceNounPhrase). Thoroughly checked: restored once into a throwaway copy that opened without a fault. Not yet checked: made before NOOP checked backups, or not read back yet. Damaged: its contents are no longer what was saved, so it cannot be restored.")
+            footer: Text("Checked: read back in full after it was written, and again once a week while it is on \(Platform.deviceNounPhrase). Thoroughly checked: restored once into a throwaway copy that opened without a fault. Not yet checked: made before Forge checked backups, or not read back yet. Damaged: its contents are no longer what was saved, so it cannot be restored.")
         ) {
             if listed.isEmpty {
                 Text("No backups in this folder yet.")
@@ -469,7 +469,7 @@ struct BackupSyncView: View {
                 // #52: some iOS 26 users can't select a folder in the system picker (its "Open" button
                 // never fires). This backs up inside NOOP's own Files-visible folder instead — no picker.
                 if !FolderBackup.useInternalFolder {
-                    NoopButton("Use NOOP's own folder (browse in Files)",
+                    NoopButton("Use Forge's own folder (browse in Files)",
                                systemImage: "iphone", kind: .tertiary) { useNoopFolder() }
                         .disabled(busy)
                 }
@@ -490,7 +490,7 @@ struct BackupSyncView: View {
                             Text("Daily auto-backup")
                                 .font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
                         }
-                        Text("Backs up to your folder about once a day and keeps the latest \(keep). On this platform it runs when you next open NOOP.")
+                        Text("Backs up to your folder about once a day and keeps the latest \(keep). On this platform it runs when you next open Forge.")
                             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -598,7 +598,7 @@ struct BackupSyncView: View {
                 // active, a cancelled picker changed nothing — and the button the message points at is
                 // hidden, so alerting here would send the user chasing a control that isn't shown.
                 alertTitle = String(localized: "No folder selected")
-                alertMessage = String(localized: "NOOP didn't get a folder back from the picker. If the Open button won't do anything, tap \"Use NOOP's own folder\" below to back up inside NOOP instead — you can read those backups from the Files app.")
+                alertMessage = String(localized: "Forge didn't get a folder back from the picker. If the Open button won't do anything, tap \"Use Forge's own folder\" below to back up inside Forge instead — you can read those backups from the Files app.")
                 showAlert = true
             }
         }
@@ -612,8 +612,8 @@ struct BackupSyncView: View {
         FolderBackup.useNoopFolder()
         folderLabel = FolderBackup.folderLabel()
         placement = FolderBackup.placement()
-        alertTitle = String(localized: "Using NOOP's folder")
-        alertMessage = String(localized: "Backups will be saved inside NOOP. Open the Files app → On My iPhone → NOOP → Backups to see them, or drag that folder into iCloud Drive to read it on your Mac. To use a different folder later, tap Change folder.")
+        alertTitle = String(localized: "Using Forge's folder")
+        alertMessage = String(localized: "Backups will be saved inside Forge. Open the Files app → On My iPhone → NOOP Forge → Backups to see them, or drag that folder into iCloud Drive to read it on your Mac. To use a different folder later, tap Change folder.")
         showAlert = true
     }
 
@@ -631,17 +631,17 @@ struct BackupSyncView: View {
                 alertTitle = String(localized: "No folder selected")
                 alertMessage = String(localized: "If the Open button does nothing, tap Save a copy instead to put your newest backup in iCloud Drive.")
             case .stillDeviceOnly:
-                alertTitle = String(localized: "That folder is inside NOOP too")
-                alertMessage = String(localized: "It would be deleted along with NOOP. Pick a folder in iCloud Drive, or tap Save a copy instead.")
+                alertTitle = String(localized: "That folder is inside Forge too")
+                alertMessage = String(localized: "It would be deleted along with Forge. Pick a folder in iCloud Drive, or tap Save a copy instead.")
             case .moved(let copied, let failed):
                 let label = folderLabel ?? String(localized: "iCloud Drive")
                 alertTitle = String(localized: "Backups moved")
                 if failed > 0 {
-                    alertMessage = String(localized: "NOOP now backs up to \(label). Some earlier backups could not be copied; they are still in NOOP's own folder.")
+                    alertMessage = String(localized: "Forge now backs up to \(label). Some earlier backups could not be copied; they are still in Forge's own folder.")
                 } else if copied > 0 {
-                    alertMessage = String(localized: "NOOP now backs up to \(label). Your earlier backups were copied there.")
+                    alertMessage = String(localized: "Forge now backs up to \(label). Your earlier backups were copied there.")
                 } else {
-                    alertMessage = String(localized: "NOOP now backs up to \(label).")
+                    alertMessage = String(localized: "Forge now backs up to \(label).")
                 }
             }
             showAlert = true
@@ -656,7 +656,7 @@ struct BackupSyncView: View {
             switch await FolderBackup.saveNewestCopy() {
             case .some(true):
                 alertTitle = String(localized: "Copy saved")
-                alertMessage = String(localized: "This copy does not update by itself. NOOP keeps backing up to its own folder, so save a new copy now and then.")
+                alertMessage = String(localized: "This copy does not update by itself. Forge keeps backing up to its own folder, so save a new copy now and then.")
             case .some(false):
                 alertTitle = String(localized: "No backup to copy yet")
                 alertMessage = String(localized: "Tap Back up now first, then save a copy.")
@@ -689,7 +689,7 @@ struct BackupSyncView: View {
         snapshots = FolderBackup.listSnapshots()
         if snapshots.isEmpty {
             alertTitle = String(localized: "No backups found")
-            alertMessage = String(localized: "There are no NOOP backups in your folder yet. Use Back up now first.")
+            alertMessage = String(localized: "There are no Forge backups in your folder yet. Use Back up now first.")
             showAlert = true
         } else {
             showRestoreSheet = true
@@ -732,7 +732,7 @@ struct BackupSyncView: View {
                     // than leaving the user with a refusal and nowhere to go.
                     let cap = ByteCountFormatter.string(fromByteCount: limit, countStyle: .file)
                     alertTitle = String(localized: "Backup problem")
-                    alertMessage = String(localized: "\(name) is larger than the \(cap) NOOP restores without asking. You can still restore it with Import… at the bottom of this page, which will ask you to confirm.")
+                    alertMessage = String(localized: "\(name) is larger than the \(cap) Forge restores without asking. You can still restore it with Import… at the bottom of this page, which will ask you to confirm.")
                 case .cancelled, .exported, .exportedOversize:
                     alertTitle = String(localized: "Restore problem"); alertMessage = String(localized: "Couldn't restore that backup.")
                 }
@@ -777,7 +777,7 @@ struct BackupSyncView: View {
                 alertMessage = String(localized: "Checking this backup thoroughly needs \(neededText) free for a moment. \(freeText) is free now. Nothing was checked.")
             case .couldNotCheck:
                 alertTitle = String(localized: "Couldn't check this backup")
-                alertMessage = String(localized: "NOOP couldn't read the file. If it is in iCloud, open the folder in Files once so it downloads, then try again.")
+                alertMessage = String(localized: "Forge couldn't read the file. If it is in iCloud, open the folder in Files once so it downloads, then try again.")
             }
             showAlert = true
         }
@@ -837,7 +837,7 @@ struct BackupSyncView: View {
                 return
             case .exported(let url):
                 alertTitle = String(localized: "CSV exported")
-                alertMessage = String(localized: "Saved to \(url.lastPathComponent). The zip re-imports into NOOP (Data Sources → WHOOP Export) on any Mac, iPhone, or Android device.")
+                alertMessage = String(localized: "Saved to \(url.lastPathComponent). The zip re-imports into Forge (Data Sources → WHOOP Export) on any Mac, iPhone, or Android device.")
             case .failure(let message):
                 alertTitle = String(localized: "Export problem")
                 alertMessage = message
@@ -859,10 +859,10 @@ struct BackupSyncView: View {
             let size = ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
             let cap = ByteCountFormatter.string(fromByteCount: limit, countStyle: .file)
             alertTitle = String(localized: "Backup exported")
-            alertMessage = String(localized: "Saved to \(url.lastPathComponent). Your database is \(size), over the \(cap) NOOP restores without asking — the backup is complete and valid, and restoring it will ask you to confirm once.")
+            alertMessage = String(localized: "Saved to \(url.lastPathComponent). Your database is \(size), over the \(cap) Forge restores without asking — the backup is complete and valid, and restoring it will ask you to confirm once.")
         case .restoreTooLarge(let name, let limit):
             let cap = ByteCountFormatter.string(fromByteCount: limit, countStyle: .file)
-            oversizeImportMessage = String(localized: "\(name) is larger than the \(cap) NOOP restores without asking. That limit guards against a malicious archive expanding to fill this \(Platform.deviceNoun) — a backup you exported yourself is not that. Restoring it needs the space the database will take. You'll be asked to choose the file again.")
+            oversizeImportMessage = String(localized: "\(name) is larger than the \(cap) Forge restores without asking. That limit guards against a malicious archive expanding to fill this \(Platform.deviceNoun) — a backup you exported yourself is not that. Restoring it needs the space the database will take. You'll be asked to choose the file again.")
             showOversizeImport = true
             return
         case .imported:
@@ -999,7 +999,7 @@ struct BackupDeviceOnlyNotice: View {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundStyle(StrandPalette.statusWarningForeground)
             }
-            Text("Deleting NOOP deletes these backups too. Move them to iCloud Drive and they survive a reinstall.")
+            Text("Deleting Forge deletes these backups too. Move them to iCloud Drive and they survive a reinstall.")
                 .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             NoopButton("Move to iCloud Drive", systemImage: "icloud.and.arrow.up", kind: .primary, fullWidth: true) {

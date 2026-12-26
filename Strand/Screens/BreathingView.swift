@@ -833,7 +833,7 @@ private struct BreathingContent: View {
             Image(systemName: "applewatch.radiowaves.left.and.right")
                 .foregroundStyle(StrandPalette.statusWarningForeground)
             Text(repo.activeDeviceIsAppleWatch
-                 ? "For haptic guidance, open the breathing exercise in the NOOP app on your Apple Watch."
+                 ? "For haptic guidance, open the breathing exercise in the Forge app on your Apple Watch."
                  : "Connect your strap for haptic guidance. You'll feel one pulse on the inhale, two on the exhale, so you can breathe with your eyes closed.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textSecondary)

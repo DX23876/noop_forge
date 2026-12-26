@@ -13,7 +13,7 @@ struct WorkoutPersonalBestView: View {
                 .font(StrandFont.number(32)).monospacedDigit().foregroundStyle(StrandPalette.textPrimary)
             Text("Previous: \(ActiveWorkoutClock.clock(Int(result.previous.seconds.rounded())))")
                 .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-            Text("Compared with your earlier NOOP recordings of this sport and split distance. Paused workouts and GPS gaps are excluded.")
+            Text("Compared with your earlier Forge recordings of this sport and split distance. Paused workouts and GPS gaps are excluded.")
                 .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
         }
         .padding(NoopMetrics.space4)

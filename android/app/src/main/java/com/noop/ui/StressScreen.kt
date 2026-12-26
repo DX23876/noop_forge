@@ -450,7 +450,7 @@ private fun ForgeStressHeaderActions(model: StressModel?, daytime: DaytimeStress
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         com.noop.ui.forge.ExplainerInfoButton(
             title = StudioText.t("What stress means here"),
-            text = StudioText.t("NOOP reads stress from your heart. A higher resting pulse and more even gaps between beats than you usually have push it up, the reverse brings it down. It shows the load on your body, not your mood."),
+            text = StudioText.t("Forge reads stress from your heart. A higher resting pulse and more even gaps between beats than you usually have push it up, the reverse brings it down. It shows the load on your body, not your mood."),
         ) { com.noop.ui.forge.ExplainerStressHearts() }
         if (model != null && onAskCoach != null && BottomBarStyleStore.coachEnabled) {
             Row(
@@ -1028,13 +1028,8 @@ internal fun StressTodayCard(
                 val outsideScoredWindow =
                     !DaytimeStress.isWakingHourOfDay(java.time.LocalTime.now().hour)
                 Text(
-                    uiString(
-                        if (outsideScoredWindow) {
-                            R.string.l10n_stress_glance_widget_resumes_in_the_morning_a640b49f
-                        } else {
-                            R.string.l10n_today_screen_calibrating_37c2c9bd
-                        }
-                    ),
+                    if (outsideScoredWindow) uiString(R.string.l10n_stress_glance_widget_resumes_in_the_morning_a640b49f)
+                    else com.noop.core.StudioText.t("Still measuring"),
                     style = NoopType.footnote,
                     color = textTertiary,
                 )

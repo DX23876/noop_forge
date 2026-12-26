@@ -1,0 +1,118 @@
+package com.noop.ui.forge
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.noop.R
+import com.noop.core.CoreCoach
+import com.noop.core.CoreHelpTour
+import com.noop.ui.AppViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** What the plus, a quick action or a help topic asks [ForgeLogHost] to open. */
+internal object ForgeLogRequest {
+    /** The plus sheet itself. */
+    var pending by mutableStateOf(false)
+    var startWorkout by mutableStateOf(false)
+    var status by mutableStateOf(false)
+}
+
+/** The tour's steps as they are done, from wherever they are done (`HelpTour` in the core); Today's card reads again. */
+internal object ForgeTour {
+    val revision = MutableStateFlow(0)
+
+    fun mark(scope: CoroutineScope, topic: String) {
+        val coachOn = com.noop.ui.BottomBarStyleStore.coachEnabled
+        scope.launch(Dispatchers.IO) { CoreHelpTour.mark(topic, coachOn); revision.value += 1 }
+    }
+}
+
+/**
+ * The plus and what it opens, over whichever tab is open (usability round, 2026-12-26, as iOS's `openLogEntry`): closing it
+ * puts the wearer back where they were. Before, the plus of every tab moved to Today, which owned the sheet. Only adding a
+ * sleep still goes to its tab, whose editor needs the nights there.
+ */
+@Composable
+internal fun ForgeLogHost(viewModel: AppViewModel, onOpenSettings: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val select = LocalForgeTabSelect.current
+    val pages = rememberMoreNavigator()
+    var picking by remember { mutableStateOf(false) }
+    var addingWorkout by rememberSaveable { mutableStateOf(false) }
+    var liveWorkout by rememberSaveable { mutableStateOf(false) }
+    fun startOrReturn() { if (viewModel.activeWorkout.value != null) liveWorkout = true else picking = true }
+    // The page over the tab, alone on its stack: Back leads to the tab.
+    fun page(dest: MoreDest) {
+        while (pages.stack.isNotEmpty()) pages.pop()
+        pages.push(MoreRoute.Dest(dest))
+    }
+
+    LaunchedEffect(ForgeLogRequest.pending) { if (ForgeLogRequest.pending) ForgeTour.mark(scope, "logEntry") }
+    LaunchedEffect(ForgeLogRequest.startWorkout) {
+        if (ForgeLogRequest.startWorkout) { ForgeLogRequest.startWorkout = false; startOrReturn() }
+    }
+    LaunchedEffect(picking) { if (picking) ForgeTour.mark(scope, "startWorkout") }
+
+    // Log by photo (iOS `coachPhoto`): the picked image goes to the coach with one question, then the chat opens.
+    val photoQuestion = stringResource(R.string.forge_log_photo_question)
+    val coachPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) scope.launch {
+            withContext(Dispatchers.IO) { coachPhotoPng(context, uri)?.let { CoreCoach.sendPhoto(it, photoQuestion) } }
+            select(ForgeTab.Coach)
+        }
+    }
+    if (ForgeLogRequest.pending) {
+        val coachOn = com.noop.ui.BottomBarStyleStore.coachEnabled
+        val photos by produceState(false, coachOn) { value = coachOn && withContext(Dispatchers.IO) { CoreCoach.acceptsPhotos() } }
+        ForgeLogSheet(viewModel, coachOn = coachOn, coachPhotos = photos, onDismiss = { ForgeLogRequest.pending = false }) { choice ->
+            ForgeLogRequest.pending = false
+            when (choice) {
+                ForgeLogChoice.CoachWrite, ForgeLogChoice.CoachSpeak -> select(ForgeTab.Coach)
+                ForgeLogChoice.CoachPhoto -> coachPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                // "Add workout" is for one that already happened; "Start workout" starts a live one, or returns to it.
+                ForgeLogChoice.AddWorkout -> addingWorkout = true
+                ForgeLogChoice.StartWorkout -> startOrReturn()
+                ForgeLogChoice.Status -> ForgeLogRequest.status = true
+                ForgeLogChoice.Journal -> page(MoreDest.Journal)
+                ForgeLogChoice.Drink -> page(MoreDest.Hydration)
+                ForgeLogChoice.Food -> { FoodArrival.requestAdd(); page(MoreDest.Food) }
+                ForgeLogChoice.Sleep -> { SleepArrival.requestAdd(); select(ForgeTab.Sleep) }
+                ForgeLogChoice.HealthRecords -> page(MoreDest.Biomarkers)
+                ForgeLogChoice.Breathe -> page(MoreDest.Breathe)
+                ForgeLogChoice.LiveHeartRate -> page(MoreDest.Live)
+                // The sheet itself starts and ends a fast.
+                ForgeLogChoice.Fasting -> Unit
+            }
+        }
+    }
+    if (ForgeLogRequest.status) ForgeActivityStatusSheetHost(onDismiss = { ForgeLogRequest.status = false })
+    if (addingWorkout) com.noop.ui.ManualWorkoutDialog(editing = null, onDismiss = { addingWorkout = false },
+        onSave = { row, replacing -> viewModel.saveManualWorkout(row, replacing); addingWorkout = false })
+    // The workout picker, then the live workout once one runs, as the Training tab opens them.
+    if (picking) com.noop.ui.StartWorkoutSheet(vm = viewModel, onDismiss = {
+        picking = false
+        if (viewModel.activeWorkout.value != null) liveWorkout = true
+    })
+    if (liveWorkout) Dialog(onDismissRequest = { liveWorkout = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        com.noop.ui.LiveWorkoutScreen(vm = viewModel, onClose = { liveWorkout = false })
+    }
+    MoreOverlay(pages, viewModel, onOpenSettings = onOpenSettings)
+}

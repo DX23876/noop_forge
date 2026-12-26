@@ -236,7 +236,7 @@ struct TodayGlanceTile<Accessory: View>: View {
 
 struct TodayUpdateBanner: View {
     var body: some View {
-        Label("Update NOOP on your iPhone", systemImage: "arrow.down.app.fill")
+        Label("Update Forge on your iPhone", systemImage: "arrow.down.app.fill")
             .font(ForgeWatchPalette.Font.label)
             .foregroundStyle(ForgeWatchPalette.caution)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -261,7 +261,7 @@ struct TodayEmptyState: View {
             Image(systemName: "iphone.gen3")
                 .font(.title2)
                 .foregroundStyle(ForgeWatchPalette.tertiaryText)
-            Text("Open NOOP on your iPhone to sync")
+            Text("Open Forge on your iPhone to sync")
                 .font(ForgeWatchPalette.Font.label)
                 .foregroundStyle(ForgeWatchPalette.secondaryText)
                 .multilineTextAlignment(.center)

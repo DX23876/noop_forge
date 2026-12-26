@@ -59,7 +59,7 @@ struct SessionEchoCard: Codable, Equatable {
             rows = [Row(name: String(localized: "After demanding days"), offsets: found.demanding, own: echo.demanding == true ? echo.offset : nil),
                     Row(name: String(localized: "After easy days"), offsets: found.easy, own: echo.demanding == false ? echo.offset : nil)]
         } else {
-            pattern = String(localized: "NOOP shows your own pattern once it knows enough nights after demanding and after easy days.")
+            pattern = String(localized: "Forge shows your own pattern once it knows enough nights after demanding and after easy days.")
             rows = []
         }
     }

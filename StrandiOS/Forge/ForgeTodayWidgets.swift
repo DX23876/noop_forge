@@ -413,6 +413,8 @@ enum ForgeWidgetMeasures {
 
 struct ForgeTodayWidgetArea: View {
     @Binding var editing: Bool
+    /// Starts editing from the row under the tiles; holding a tile does the same.
+    let onEdit: () -> Void
     @ObservedObject private var store = ForgeTodayWidgetStore.shared
     @State private var addingWidget = false
     /// The area's width, for the column widths a tile over two columns needs.
@@ -498,6 +500,23 @@ struct ForgeTodayWidgetArea: View {
     }
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            tiles
+            // Said in words under the tiles (usability round, 2026-12-26): nobody finds a hold on their own.
+            if !editing {
+                Button(action: onEdit) {
+                    Label("Change tiles", systemImage: "square.grid.2x2")
+                        .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.secondary)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .legibleOnPhoto()
+            }
+        }
+    }
+
+    @ViewBuilder private var tiles: some View {
         if editing || !shown.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 if editing {
@@ -1044,7 +1063,7 @@ struct ForgeStressDayWidget: View {
                     // The honest blank, in the word the other stress cards already use: only waking hours
                     // score and an hour needs enough heart rate, so early morning is empty by
                     // construction rather than by failure.
-                    ForgeTileEmpty(symbol: "clock", text: String(localized: "Calibrating"), tint: StressRamp.calm)
+                    ForgeTileEmpty(symbol: "clock", text: String(localized: "Still measuring"), tint: StressRamp.calm)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

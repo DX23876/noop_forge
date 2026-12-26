@@ -91,7 +91,7 @@ enum RaceText {
         switch p {
         case .stopped:
             return (String(localized: "See a doctor first"),
-                    String(localized: "You reported a warning sign in your health settings. NOOP plans no race until it is cleared."))
+                    String(localized: "You reported a warning sign in your health settings. Forge plans no race until it is cleared."))
         case .noSpeed:
             return (String(localized: "How fast do you run?"),
                     String(localized: "Name one recent result, or record a few faster runs. Then your time shows here."))

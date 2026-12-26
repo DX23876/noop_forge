@@ -15,7 +15,7 @@ enum ImportProblemText {
     static func message(_ problem: ImportProblem, _ source: Source) -> String {
         switch problem {
         case .fileMissing:
-            return String(localized: "NOOP can't open this file any more. Choose it again.")
+            return String(localized: "Forge can't open this file any more. Choose it again.")
         case .wrongFile:
             return wrongFile(source)
         case .unfinished:
@@ -35,7 +35,7 @@ enum ImportProblemText {
         case .ownBackup:
             return String(localized: "This is a Forge backup. Restore it in Settings under Backup instead.")
         case .storeUnavailable:
-            return String(localized: "NOOP can't open its data right now. Close NOOP, open it again and repeat the import.")
+            return String(localized: "Forge can't open its data right now. Close Forge, open it again and repeat the import.")
         case .unknown:
             return String(localized: "The import didn't work. Try again. If it keeps failing, report the problem in Settings.")
         }
@@ -61,7 +61,7 @@ enum ImportProblemText {
         case .forkBackup:
             return String(localized: "This isn't an Aura backup. Make a backup in Aura and choose that file here.")
         case .healthShortcut:
-            return String(localized: "The Shortcut sent nothing NOOP can read. Run the Shortcut again.")
+            return String(localized: "The Shortcut sent nothing Forge can read. Run the Shortcut again.")
         case .nutrition, .lifting, .activity, .markers:
             return nothingUsable(source)
         }
@@ -78,7 +78,7 @@ enum ImportProblemText {
         case .lifting:
             return String(localized: "No workouts found. Point at a Hevy CSV export or a Liftosaur JSON export.")
         case .whoop, .appleHealth, .xiaomi, .wearable, .healthShortcut, .forkBackup:
-            return String(localized: "This export holds nothing NOOP can use. Make a new export that covers the days you want.")
+            return String(localized: "This export holds nothing Forge can use. Make a new export that covers the days you want.")
         }
     }
 

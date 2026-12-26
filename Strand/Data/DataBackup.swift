@@ -87,7 +87,7 @@ enum DataBackup {
 
         #if os(macOS)
         let panel = NSSavePanel()
-        panel.title = String(localized: "Export NOOP backup")
+        panel.title = String(localized: "Export Forge backup")
         panel.prompt = String(localized: "Export")
         panel.canCreateDirectories = true
         panel.nameFieldStringValue = defaultBackupName()
@@ -288,7 +288,7 @@ enum DataBackup {
 
         #if os(macOS)
         let panel = NSOpenPanel()
-        panel.title = String(localized: "Import NOOP backup")
+        panel.title = String(localized: "Import Forge backup")
         panel.prompt = String(localized: "Import")
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false

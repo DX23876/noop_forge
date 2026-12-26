@@ -59,7 +59,7 @@ public enum ReadableExport {
                  about: """
                  One row per day and source. day is the calendar day the night ends on. deviceId says where the \
                  row comes from (see Sources below). recovery is Charge, 0 to 100. strain is Effort as the source \
-                 stored it (NOOP's own days use 0 to 100). totalSleepMin, deepMin, remMin and lightMin are minutes. \
+                 stored it (Forge's own days use 0 to 100). totalSleepMin, deepMin, remMin and lightMin are minutes. \
                  restingHr is beats per minute. avgHrv and avgSdnn are milliseconds. spo2Pct is blood oxygen in \
                  percent. skinTempC and skinTempDevC are degrees Celsius (the second is the change against your \
                  usual). respRateBpm is breaths per minute. steps is a count. activeKcalEst is kilocalories.
@@ -67,9 +67,9 @@ public enum ReadableExport {
         FileSpec("daily_values.csv", table: "metricSeries",
                  sql: "SELECT deviceId, day, key, value FROM metricSeries ORDER BY day, key, deviceId",
                  about: """
-                 Every other daily value NOOP keeps, one row per day, value name (key) and source. It holds the \
+                 Every other daily value Forge keeps, one row per day, value name (key) and source. It holds the \
                  extra columns of a WHOOP export, values imported from Apple Health or Health Connect, and daily \
-                 figures NOOP works out. Keys ending in _min are minutes, _kcal kilocalories, _hr beats per minute.
+                 figures Forge works out. Keys ending in _min are minutes, _kcal kilocalories, _hr beats per minute.
                  """),
         FileSpec("sleep.csv", table: "sleepSession",
                  sql: "SELECT * FROM sleepSession ORDER BY startTs",
@@ -92,7 +92,7 @@ public enum ReadableExport {
                  sql: "SELECT * FROM trainingWorkoutNative ORDER BY startedAtTs",
                  drop: ["trackerJSON", "lifecycleVersion"],
                  about: """
-                 The workouts you trained with NOOP's own training screens, one row per session. startedAtTs and \
+                 The workouts you trained with Forge's own training screens, one row per session. startedAtTs and \
                  endedAtTs are when it began and ended. sessionRPE is how hard the whole session felt, from 1 to 10. \
                  note is your note. Its exercises are in training_exercises.csv and its sets in training_sets.csv, \
                  both by workoutId.
@@ -240,7 +240,7 @@ public enum ReadableExport {
         FileSpec("health_app_days.csv", table: "appleDaily",
                  sql: "SELECT * FROM appleDaily ORDER BY day, deviceId",
                  about: """
-                 What NOOP read from Apple Health or Health Connect, one row per day. steps is a count, activeKcal \
+                 What Forge read from Apple Health or Health Connect, one row per day. steps is a count, activeKcal \
                  and basalKcal kilocalories, vo2max millilitres per kilogram per minute, avgHr, maxHr and walkingHr \
                  beats per minute, weightKg kilograms.
                  """),
@@ -252,7 +252,7 @@ public enum ReadableExport {
                  """),
         FileSpec("devices.csv", table: "device",
                  sql: "SELECT id, name, firstSeen, lastSeen FROM device ORDER BY firstSeen",
-                 about: "The straps and sources NOOP has seen, with when each was first and last seen."),
+                 about: "The straps and sources Forge has seen, with when each was first and last seen."),
     ]
 
     /// The raw sample streams, written only with `Options.includeRaw`.
@@ -298,7 +298,7 @@ public enum ReadableExport {
         var about: String {
             switch self {
             case .goals:
-                return "Your goals and goal settings, each under the name NOOP stores it with."
+                return "Your goals and goal settings, each under the name Forge stores it with."
             case .coachConversations:
                 return "Your conversations with the AI coach, each with its messages and when they were written."
             }
@@ -580,12 +580,12 @@ public enum ReadableExport {
             "",
             "Made on \(stamp) (\(options.timeZone.identifier)) by NOOP Forge \(options.appVersion).",
             "",
-            "Your records from NOOP on this device, as files you can open in a spreadsheet or a text editor. The CSV files",
+            "Your records from Forge on this device, as files you can open in a spreadsheet or a text editor. The CSV files",
             "use a comma between fields and a point as the decimal mark. Times are stored as Unix seconds; the column",
             "next to each one, ending in _local, gives the same moment as a date and time in the time zone above.",
             "An empty field means the value was not recorded.",
             "",
-            "This export is for reading. To move NOOP to another device, use a backup (.noopbak) instead.",
+            "This export is for reading. To move Forge to another device, use a backup (.noopbak) instead.",
             "",
             "Files",
             "-----",
@@ -607,7 +607,7 @@ public enum ReadableExport {
         }
         lines += [
             "", "Sources", "-------",
-            "deviceId names where a row comes from. An id ending in -noop is what NOOP worked out on this device from",
+            "deviceId names where a row comes from. An id ending in -noop is what Forge worked out on this device from",
             "the strap. my-whoop and ids starting with whoop- hold a WHOOP export you imported and the strap's own",
             "records. apple-health is Apple Health, health-connect is Health Connect. Other ids are further imports",
             "or devices; devices.csv lists them.",

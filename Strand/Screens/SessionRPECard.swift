@@ -57,7 +57,7 @@ struct SessionRPECard: View {
             Text("How demanding did the whole session feel?")
                 .font(StrandFont.headline)
                 .foregroundStyle(StrandPalette.textPrimary)
-            Text("Rate it from 1 to 10. NOOP multiplies your rating by the session duration and keeps it separate from heart-rate and strength load.")
+            Text("Rate it from 1 to 10. Forge multiplies your rating by the session duration and keeps it separate from heart-rate and strength load.")
                 .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)

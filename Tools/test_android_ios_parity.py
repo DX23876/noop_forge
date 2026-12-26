@@ -119,6 +119,10 @@ ROUTE_WITNESS = {
     "day": "DayArrow",
     "strengthChanges": "ForgeStrengthChangesPage", "enduranceStrength": "ForgeStrengthEndurancePage",
     "trainingStudio": "StudioHomePage", "race": "StudioHomePage", "exercises": "ForgeExerciseLibrary",
+    "history": "ForgeHistoryPage", "data": "ForgeDataPage", "sourceChoice": "DevicesSourcesSettings",
+    "exportAll": "ExportEverythingPage", "storage": "StorageSettingsPage", "deleteAll": "DeleteEverythingPage",
+    "yourData": "YourDataPage", "learned": "ForgeLearnedPage", "achievements": "ForgeGoalsPage",
+    "finishSetup": "ForgeFinishSetupPage", "readyLooks": "ForgeReadyLooksPage",
 }
 
 # iOS `SettingsPage` (Strand/Screens/SettingsSearchCatalog.swift).

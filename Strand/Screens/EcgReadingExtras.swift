@@ -226,7 +226,7 @@ struct EcgReportPage: View {
             }
             EcgPrintout(samples: samples, beats: analysis?.beatPositions ?? [], fixedWidth: Self.width - 2 * Self.margin)
             Text("25 mm/s, 10 mm/mV nominal: the strap's amplitude scale is not calibrated.")
-            Text("NOOP is not a medical device. These numbers are estimates and no diagnosis.")
+            Text("Forge is not a medical device. These numbers are estimates and no diagnosis.")
             Spacer(minLength: 0)
         }
         .font(StrandFont.footnote)

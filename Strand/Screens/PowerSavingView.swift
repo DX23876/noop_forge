@@ -58,11 +58,11 @@ struct PowerSavingView: View {
         // BLEManager.backfillIntervalSeconds, lowBatteryBackfillIntervalSeconds and
         // lowRefreshBackfillIntervalSeconds); the info symbol keeps the longer explanation.
         SettingsEffectToggleRow(icon: SettingsIcon("leaf.fill"), title: "Power saving mode",
-                                info: Text("The strap keeps banking data on its own, so nothing is lost — NOOP just talks to it less often to help it last until you can charge it. Slows background strap-sync (every 45 min instead of 15) while your strap's battery is low."),
+                                info: Text("The strap keeps banking data on its own, so nothing is lost — Forge just talks to it less often to help it last until you can charge it. Slows background strap-sync (every 45 min instead of 15) while your strap's battery is low."),
                                 isOn: $powerSavingEnabled,
-                                effectOn: Text(String(format: String(localized: "At %lld%% strap battery or less, NOOP syncs every 45 minutes instead of 15. The strap keeps every reading."),
+                                effectOn: Text(String(format: String(localized: "At %lld%% strap battery or less, Forge syncs every 45 minutes instead of 15. The strap keeps every reading."),
                                                       locale: AppLanguage.activeLocale, Int64(powerSavingPct))),
-                                effectOff: Text("NOOP syncs every 15 minutes, whatever the strap's charge."))
+                                effectOff: Text("Forge syncs every 15 minutes, whatever the strap's charge."))
             .onChangeCompat(of: powerSavingEnabled) { _ in model.applyPowerSaving() }
         if powerSavingEnabled {
             powerSavingThreshold
@@ -77,8 +77,8 @@ struct PowerSavingView: View {
             SettingsEffectToggleRow(icon: SettingsIcon("tortoise.fill", hue: .mint), title: "Low refresh",
                                     info: Text("Sync in the background every hour instead of every 15 minutes, whatever the strap's charge — fewer reconnections is the biggest saving on a WHOOP 4.0. Nothing is lost: the strap banks everything and hands it over in larger batches. Pull to sync still runs straight away, and live heart rate is untouched."),
                                     isOn: $lowRefreshEnabled,
-                                    effectOn: Text("NOOP syncs once an hour at any charge. Fewer reconnections save battery, and nothing is lost."),
-                                    effectOff: Text("While the strap has enough charge, NOOP syncs every 15 minutes."))
+                                    effectOn: Text("Forge syncs once an hour at any charge. Fewer reconnections save battery, and nothing is lost."),
+                                    effectOff: Text("While the strap has enough charge, Forge syncs every 15 minutes."))
                 .onChangeCompat(of: lowRefreshEnabled) { _ in model.applyPowerSaving() }
         }
     }
@@ -146,7 +146,7 @@ struct PowerSavingView: View {
         SettingsSection(
             icon: "battery.25",
             title: "Power saving",
-            blurb: "The strap keeps banking data on its own, so nothing is lost — NOOP just talks to it less often to help it last until you can charge it."
+            blurb: "The strap keeps banking data on its own, so nothing is lost — Forge just talks to it less often to help it last until you can charge it."
         ) {
             VStack(alignment: .leading, spacing: 16) {
                 powerSavingToggle

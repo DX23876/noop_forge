@@ -37,13 +37,13 @@ enum AppRestart {
 
     /// The button's words: "Restart NOOP" on the Mac, "Close NOOP" on iOS. A `Text` so an alert can carry it.
     static var buttonTitle: Text {
-        reopensItself ? Text("Restart NOOP") : Text("Close NOOP")
+        reopensItself ? Text("Restart Forge") : Text("Close Forge")
     }
 
     /// What the restart is for, said once: NOOP shows the old data until it starts again.
     static var explanation: Text {
         reopensItself
-            ? Text("NOOP has to start again to open your data. Until then it shows what it had before.")
-            : Text("NOOP has to start again to open your data. Close it now and open it again from the Home Screen. Until then it shows what it had before.")
+            ? Text("Forge has to start again to open your data. Until then it shows what it had before.")
+            : Text("Forge has to start again to open your data. Close it now and open it again from the Home Screen. Until then it shows what it had before.")
     }
 }

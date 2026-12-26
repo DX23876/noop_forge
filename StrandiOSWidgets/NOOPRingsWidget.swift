@@ -110,7 +110,7 @@ struct NOOPRingsWidget: Widget {
                     .background(StrandPalette.surfaceBase)
             }
         }
-        .configurationDisplayName("NOOP Rings")
+        .configurationDisplayName("Forge Rings")
         .description("Charge, Effort and Rest as three rings, just like Today.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }

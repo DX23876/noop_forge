@@ -130,8 +130,8 @@ struct TrainingLoadView: View {
         case .hevy: return "Hevy"
         case .lifting: return String(localized: "Imported file")
         case .activityFile: return String(localized: "Activity file")
-        case .manual: return "NOOP"
-        case .detected, .confirmed, .whoop: return String(localized: "NOOP band")
+        case .manual: return "Forge"
+        case .detected, .confirmed, .whoop: return String(localized: "Forge band")
         case .oura: return String(localized: "Oura")
         }
     }
@@ -1868,11 +1868,11 @@ struct TrainingLoadView: View {
             // cards above and have to name them the same way in every language.
             methodRow("Strength load", "Working sets weighted by proximity to failure. Tonnage remains a training statistic, not the load.")
             Divider().overlay(StrandPalette.hairline)
-            methodRow("Cardiovascular load", "Every minute counts by how far into your heart-rate reserve it went, rising steeply towards the top, with the resting heart rate of that week and a coefficient for your profile. NOOP band data wins; workout-associated Health data fills only when the band trace is incomplete.")
+            methodRow("Cardiovascular load", "Every minute counts by how far into your heart-rate reserve it went, rising steeply towards the top, with the resting heart rate of that week and a coefficient for your profile. Forge band data wins; workout-associated Health data fills only when the band trace is incomplete.")
             Divider().overlay(StrandPalette.hairline)
             methodRow("Session load", "Your whole-session RPE × duration. Add it from any workout detail; missing ratings are never guessed.")
             Divider().overlay(StrandPalette.hairline)
-            methodRow("How comparison works", "NOOP compares the last 7 days with an earlier, non-overlapping baseline: through today once you have trained today, through yesterday before that. A day whose training could not be measured leaves both windows while at least 5 of the 7 days and three quarters of the baseline are known; otherwise there is no comparison. For the first eight weeks, below usual starts under −25 % and well above over +44 % — Polar's thresholds on these windows — with usual up to +15 %; after that your own robust weekly variation sets the range, with well above starting between +15 % and +44 % and below usual no earlier than −10 %. A band changes only once the change clears its edge by 5 points. With fewer than 3 sessions in the baseline there is no band, and a baseline under the WHO weekly minimum reads at most above usual.")
+            methodRow("How comparison works", "Forge compares the last 7 days with an earlier, non-overlapping baseline: through today once you have trained today, through yesterday before that. A day whose training could not be measured leaves both windows while at least 5 of the 7 days and three quarters of the baseline are known; otherwise there is no comparison. For the first eight weeks, below usual starts under −25 % and well above over +44 % — Polar's thresholds on these windows — with usual up to +15 %; after that your own robust weekly variation sets the range, with well above starting between +15 % and +44 % and below usual no earlier than −10 %. A band changes only once the change clears its edge by 5 points. With fewer than 3 sessions in the baseline there is no band, and a baseline under the WHO weekly minimum reads at most above usual.")
             Divider().overlay(StrandPalette.hairline)
             methodRow("Load and adaptation", "Relative load is descriptive. A verdict such as productive, maintaining or unproductive needs a clear performance trend: estimated one-rep max for strength or VO₂max within one consistent measurement method for cardiovascular training. Without one, the statement only describes the load.")
             Divider().overlay(StrandPalette.hairline)

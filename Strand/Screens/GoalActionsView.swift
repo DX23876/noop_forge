@@ -135,7 +135,7 @@ struct GoalActionEditorView: View {
                         Stepper(String(format: "%.1f h", locale: .current, sleepHours), value: $sleepHours, in: 4...12, step: 0.5)
                     } else if kind == .calories {
                         Stepper("\(activeKcal.formatted()) kcal", value: $activeKcal, in: 100...2_000, step: 50)
-                        Text("Checked against NOOP's own active-energy estimate, not a measured figure.")
+                        Text("Checked against Forge's own active-energy estimate, not a measured figure.")
                             .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                     } else if kind == .workout {
                         // Picked from the sports in the wearer's own workouts (plan §17i, Q25): typed names
@@ -163,7 +163,7 @@ struct GoalActionEditorView: View {
                             Text(journalWantsYes ? "Done the day you log it with yes." : "Done the day you log it with no.")
                                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                         } else {
-                            Text("If it is still open the next day, NOOP asks whether you did it.")
+                            Text("If it is still open the next day, Forge asks whether you did it.")
                                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                         }
                     }

@@ -169,6 +169,7 @@ HANDS_ON = {
     "ForgeFastingQuestion": "read in a task or a button, or handed to a child view that follows it itself",
     "ForgeFoodView": "read in a task or a button, or handed to a child view that follows it itself",
     "DietPlanView": "read in a task or a button, or handed to a child view that follows it itself",
+    "ForgeLogSheet": "read in tasks and the fast's button; the sheet reads itself anew when it opens",
     "ForgeQuickLogCard": "read in a task or a button, or handed to a child view that follows it itself",
     "ForgeStrengthView": "read in a task or a button, or handed to a child view that follows it itself",
     "ForgeMusclesView": "read in a task or a button, or handed to a child view that follows it itself",

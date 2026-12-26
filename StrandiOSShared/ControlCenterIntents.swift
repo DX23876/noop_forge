@@ -33,7 +33,7 @@ enum ControlCenterState {
 /// "Sync strap" in Control Center: pulls the strap's stored history now, without opening NOOP.
 struct SyncStrapControlIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Sync strap"
-    static let description = IntentDescription("Pull your strap's stored history into NOOP now.")
+    static let description = IntentDescription("Pull your strap's stored history into Forge now.")
     static let isDiscoverable = false
 
     init() {}

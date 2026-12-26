@@ -61,7 +61,7 @@ private struct WeightNoData: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Image(systemName: "scalemass").font(.title3)
-            Text("Weigh-ins from NOOP or Apple Health show here.").font(.caption).foregroundStyle(.secondary)
+            Text("Weigh-ins from Forge or Apple Health show here.").font(.caption).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }

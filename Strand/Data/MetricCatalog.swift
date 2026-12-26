@@ -24,7 +24,7 @@ struct MetricDescriptor: Identifiable, Hashable {
         case "xiaomi-band":  return "Mi Band"
         case "nutrition-csv": return String(localized: "Nutrition")
         case "noop-mood":    return String(localized: "Mood")
-        case "noop-weight":  return String(localized: "Logged in NOOP")
+        case "noop-weight":  return String(localized: "Logged in Forge")
         default:             return "Whoop"   // "my-whoop" + on-device computed sources
         }
     }

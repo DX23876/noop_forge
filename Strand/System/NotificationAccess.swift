@@ -41,7 +41,7 @@ struct NotificationsOffRow: View {
         SettingsList {
             HStack(alignment: .center, spacing: NoopMetrics.space3) {
                 Label {
-                    Text("Notifications for NOOP are off in your system settings, so these alerts cannot appear.")
+                    Text("Notifications for NOOP Forge are off in your system settings, so these alerts cannot appear.")
                         .settingsCaption()
                 } icon: {
                     Image(systemName: "bell.slash.fill").foregroundStyle(StrandPalette.statusWarning)
@@ -61,7 +61,7 @@ extension View {
             Button(String(localized: "Open Settings")) { NotificationAccess.openSettings() }
             Button(String(localized: "Not now"), role: .cancel) {}
         } message: {
-            Text("Allow notifications for NOOP in the system settings, so this can reach you.")
+            Text("Allow notifications for NOOP Forge in the system settings, so this can reach you.")
         }
     }
 }

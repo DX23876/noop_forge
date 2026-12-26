@@ -487,7 +487,7 @@ internal fun AppearanceSection(change: (() -> Unit) -> Unit, onOpenThemes: () ->
 
 /** The light, dark and split system previews in the Style card, as on iOS. */
 @Composable
-private fun AppearanceModeChoices(onSelect: (AppearanceMode) -> Unit) {
+internal fun AppearanceModeChoices(onSelect: (AppearanceMode) -> Unit) {
     val title = stringResource(R.string.l10n_settings_screen_theme_a797e309)
     val modes = listOf(AppearanceMode.SYSTEM, AppearanceMode.LIGHT, AppearanceMode.DARK)
     val label: @Composable (AppearanceMode) -> String = { stringResource(when (it) {
@@ -659,7 +659,7 @@ private fun BackgroundCard() {
     }
 }
 
-private fun Context.hostingActivity(): Activity? {
+internal fun Context.hostingActivity(): Activity? {
     var current: Context = this
     while (current is ContextWrapper) {
         if (current is Activity) return current

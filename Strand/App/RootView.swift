@@ -35,7 +35,7 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
     case backupSync = "Backup & Sync"
     case fusedRecord = "Your Data, Fused"
     case devices = "Devices"
-    case noopLimitations = "NOOP Limitations"
+    case noopLimitations = "Forge Limitations"
     case notifications = "Notifications"
     case automation = "Automations"
     case smartAlarm = "Smart Alarm"
@@ -72,7 +72,7 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
         case .energyPlan: return "Energy"
         case .health: return "Health"
         case .stress: return "Stress"
-        case .labBook: return "Health records"
+        case .labBook: return "Lab values and blood pressure"
         case .rhythm: return "Heart rhythm"
         case .ecg: return "Saved ECGs"
         case .appleHealth: return "Apple Health"
@@ -81,7 +81,7 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
         case .backupSync: return "Backup"
         case .fusedRecord: return "Values by source"
         case .devices: return "Devices"
-        case .noopLimitations: return "NOOP Limitations"
+        case .noopLimitations: return "Forge Limitations"
         case .notifications: return "Notifications"
         case .automation: return "Automations"
         // "Alarms" is the ONE alarm surface (#766): the strap's silent wake-alarm (moved in from
@@ -125,7 +125,7 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
         case .energyPlan: return String(localized: "Energy")
         case .health: return String(localized: "Health")
         case .stress: return String(localized: "Stress")
-        case .labBook: return String(localized: "Health records")
+        case .labBook: return String(localized: "Lab values and blood pressure")
         case .rhythm: return String(localized: "Heart rhythm")
         case .ecg: return String(localized: "Saved ECGs")
         case .appleHealth: return String(localized: "Apple Health")
@@ -134,7 +134,7 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
         case .backupSync: return String(localized: "Backup")
         case .fusedRecord: return String(localized: "Values by source")
         case .devices: return String(localized: "Devices")
-        case .noopLimitations: return String(localized: "NOOP Limitations")
+        case .noopLimitations: return String(localized: "Forge Limitations")
         case .notifications: return String(localized: "Notifications")
         case .automation: return String(localized: "Automations")
         // Mirrors the `titleKey` remap above (#766): the row reads "Alarms", not the raw "Smart Alarm".
@@ -548,7 +548,7 @@ struct RootView: View {
             // In-app logo: the open recovery-ring mark so the wordmark reads as a true lockup
             // (README logo system — mark + "NOOP"). Flat gold gradient, low glow per the v3 restraint.
             BrandMark(size: 22)
-            Text("NOOP")
+            Text("Forge")
                 .font(StrandFont.rounded(20, weight: .bold))
                 .foregroundStyle(StrandPalette.textPrimary)
             Spacer()

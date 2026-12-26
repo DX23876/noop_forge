@@ -44,7 +44,7 @@ struct JournalReminderRow: View {
                     }
             }
             if denied {
-                Text("Notifications are turned off for NOOP in system settings, so a reminder would never arrive. Nothing was scheduled.")
+                Text("Notifications are turned off for NOOP Forge in system settings, so a reminder would never arrive. Nothing was scheduled.")
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.statusWarningForeground)
                     .fixedSize(horizontal: false, vertical: true)

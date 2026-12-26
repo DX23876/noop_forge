@@ -97,7 +97,7 @@ struct SmartAlarmView: View {
             Button(String(localized: "Open Settings")) { NotificationAccess.openSettings() }
             Button(String(localized: "Not now"), role: .cancel) {}
         } message: {
-            Text("Turn on notifications for NOOP in Settings to get your wind-down reminder.")
+            Text("Turn on notifications for NOOP Forge in Settings to get your wind-down reminder.")
         }
     }
 
@@ -273,7 +273,7 @@ struct SmartAlarmView: View {
                         Text("Your strap isn't accepting the alarm")
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
-                        Text("The strap keeps reporting a different time than NOOP sends, so its firmware alarm won't fire at your wake time — usually a strap whose clock or alarm has reset. Restart the strap from Devices, or fully charge it and reconnect; keep your phone's Clock alarm as your wake until it takes.")
+                        Text("The strap keeps reporting a different time than Forge sends, so its firmware alarm won't fire at your wake time — usually a strap whose clock or alarm has reset. Restart the strap from Devices, or fully charge it and reconnect; keep your phone's Clock alarm as your wake until it takes.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -302,15 +302,15 @@ struct SmartAlarmView: View {
                 }
                 strapAlarmLimit(symbol: "antenna.radiowaves.left.and.right.slash",
                                 title: "It never reached the strap",
-                                detail: "The strap holds one wake at a time and gets it from NOOP when it connects. If it stays out of reach of this phone from the moment you set or change the alarm until your wake time, it does not get that wake.")
+                                detail: "The strap holds one wake at a time and gets it from Forge when it connects. If it stays out of reach of this phone from the moment you set or change the alarm until your wake time, it does not get that wake.")
                 if model.whoop5Detected {
                     strapAlarmLimit(symbol: "questionmark.circle",
                                     title: "The strap did not keep the time",
-                                    detail: "A 5.0 or MG strap is not asked what it stored, so NOOP cannot tell whether it kept your wake time.")
+                                    detail: "A 5.0 or MG strap is not asked what it stored, so Forge cannot tell whether it kept your wake time.")
                 } else {
                     strapAlarmLimit(symbol: "clock.badge.exclamationmark",
                                     title: "The strap did not keep the time",
-                                    detail: "Each time NOOP sends your wake time it asks the strap what it stored. If the strap keeps answering with another time or none, a warning appears on this page.")
+                                    detail: "Each time Forge sends your wake time it asks the strap what it stored. If the strap keeps answering with another time or none, a warning appears on this page.")
                 }
                 strapAlarmLimit(symbol: "battery.0",
                                 title: "The battery runs empty",
@@ -347,7 +347,7 @@ struct SmartAlarmView: View {
     // describes.
     @ViewBuilder private var honestyCard: some View {
         if watchActive {
-            Text("Your Apple Watch rings at the time you set, as a plain alarm. It does not look for light sleep first. It needs the NOOP app on your watch, opened at least once. Keep your phone's built-in Clock alarm as your real backup.")
+            Text("Your Apple Watch rings at the time you set, as a plain alarm. It does not look for light sleep first. It needs the Forge app on your watch, opened at least once. Keep your phone's built-in Clock alarm as your real backup.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -419,7 +419,7 @@ struct SmartAlarmView: View {
                         Text(watchActive ? "Wake me with my Apple Watch" : "Wake me with a strap buzz")
                             .font(StrandFont.body)
                             .foregroundStyle(StrandPalette.textPrimary)
-                        Text(watchActive ? "Your Apple Watch wakes you at your wake time, as a plain alarm at the time you set. It needs the NOOP app on your watch." : Self.forge ? "Arms the strap to buzz at your wake time, even if NOOP is closed." : "Arms the strap to buzz at your wake time, even if NOOP is closed. Sends the exact alarm command the official app sends, confirmed buzzing on a real WHOOP 4.0 (community wire capture + on-device test, #535). Keep a backup alarm for anything you truly can't miss.")
+                        Text(watchActive ? "Your Apple Watch wakes you at your wake time, as a plain alarm at the time you set. It needs the Forge app on your watch." : Self.forge ? "Arms the strap to buzz at your wake time, even if Forge is closed." : "Arms the strap to buzz at your wake time, even if Forge is closed. Sends the exact alarm command the official app sends, confirmed buzzing on a real WHOOP 4.0 (community wire capture + on-device test, #535). Keep a backup alarm for anything you truly can't miss.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -454,7 +454,7 @@ struct SmartAlarmView: View {
                     // capture + on-device buzz by the capture author); 5/MG remains experimental, so this
                     // gated branch keeps its backup-alarm wording.
                     if watchActive {
-                        Text("The alarm rings on your Apple Watch at your wake time. Open the NOOP app on your watch once so it can take the alarm, and keep a backup alarm for anything you cannot miss.")
+                        Text("The alarm rings on your Apple Watch at your wake time. Open the Forge app on your watch once so it can take the alarm, and keep a backup alarm for anything you cannot miss.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -471,7 +471,7 @@ struct SmartAlarmView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     } else {
                         if !Self.forge {
-                        Text("Armed on the strap itself, so it can buzz at your wake time even if your phone is asleep or NOOP is closed. Sends the exact alarm command the official app sends, confirmed buzzing on a real WHOOP 4.0 (community wire capture + on-device test, #535). Keep a backup alarm for anything you truly can't miss.")
+                        Text("Armed on the strap itself, so it can buzz at your wake time even if your phone is asleep or Forge is closed. Sends the exact alarm command the official app sends, confirmed buzzing on a real WHOOP 4.0 (community wire capture + on-device test, #535). Keep a backup alarm for anything you truly can't miss.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -540,7 +540,7 @@ struct SmartAlarmView: View {
             }
             .frame(minHeight: 42)
             if phoneAlarm.status == .notAllowed {
-                Text("Your iPhone does not let Forge set alarms, so it will not ring. Allow alarms for Forge in Settings, then switch this on.")
+                Text("Your iPhone does not let Forge set alarms, so it will not ring. Allow alarms for NOOP Forge in Settings, then switch this on.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.statusWarningForeground)
                     .fixedSize(horizontal: false, vertical: true)
@@ -585,17 +585,17 @@ struct SmartAlarmView: View {
         .frame(minHeight: 42)
         if behavior.smartAlarmFollowsPhone {
             if resolvedStrapAlarm(from: Date()).fire == nil {
-                Text("NOOP has no phone alarm right now, so the strap stays quiet.")
+                Text("Forge has no phone alarm right now, so the strap stays quiet.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.statusWarningForeground)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             DisclosureGroup {
                 VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                    Text("Your iPhone does not let apps read its alarms, so a Shortcuts automation hands the time to NOOP each evening.")
+                    Text("Your iPhone does not let apps read its alarms, so a Shortcuts automation hands the time to Forge each evening.")
                     Text("1. In the Shortcuts app, open Automation and add an automation that runs every evening, for example at 21:00. Let it run without asking.")
                     Text("2. Add the Clock action \"Get All Alarms\" and pick the alarm you wake up to.")
-                    Text("3. Add NOOP's \"Set Strap Alarm\" action with that alarm's time. On nights without an alarm, use \"Clear Strap Alarm\" instead.")
+                    Text("3. Add Forge's \"Set Strap Alarm\" action with that alarm's time. On nights without an alarm, use \"Clear Strap Alarm\" instead.")
                 }
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textSecondary)

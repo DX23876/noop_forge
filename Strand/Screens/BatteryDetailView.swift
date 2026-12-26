@@ -84,6 +84,13 @@ enum StrapBatteryCopy {
         return String(localized: "~\(Int((hours / 24).rounded())) days left")
     }
 
+    /// "5m", "3h", "2d", for a line that has little room.
+    static func shortAgo(_ ts: TimeInterval, now: Date = Date()) -> String {
+        let mins = Int(max(0, now.timeIntervalSince1970 - ts)) / 60
+        if mins < 1 { return "<1m" }
+        return mins < 60 ? "\(mins)m" : mins < 1440 ? "\(mins / 60)h" : "\(mins / 1440)d"
+    }
+
     /// The level as a whole percent, for the compact controls that show a number beside the ring.
     static func percentText(_ pct: Double) -> String { UnitFormatter.percent(pct) }
 }
@@ -238,8 +245,11 @@ struct DashboardBatteryButton: View {
 
     private func tint(_ pct: Double) -> Color { StrapBatteryDisplayState.tint(pct) }
 
-    private var accessibilityText: String {
-        switch state {
+    private var accessibilityText: String { Self.accessibilityText(live) }
+
+    /// The battery in words for VoiceOver, for every compact control that shows it.
+    static func accessibilityText(_ live: LiveState) -> String {
+        switch state(live) {
         case .notActiveDevice: return ""   // not drawn; the label is unreachable and must not claim anything
         case .offline: return String(localized: "Strap battery, strap not connected")
         case .pending(let charging): return charging

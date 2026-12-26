@@ -87,7 +87,7 @@ struct ActiveSessionPresentation: ViewModifier {
                 #endif
                 Button("Not now", role: .cancel) {}
             } message: {
-                Text("Your workout is recording. Allowing NOOP to share workouts with Apple Health lets iOS treat it as a running workout while you use other apps.")
+                Text("Your workout is recording. Allowing Forge to share workouts with Apple Health lets iOS treat it as a running workout while you use other apps.")
             }
             .alert(Text("Workout"),
                    isPresented: Binding(get: { session.errorMessage != nil },

@@ -1213,7 +1213,7 @@ fun RecoveryRing(
         startDeg = -90f,
         spanDeg = 288f,
         coreDot = Palette.gold,
-        wordmark = "NOOP",
+        wordmark = "Forge",
         modifier = modifier,
     )
 }

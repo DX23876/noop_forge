@@ -91,7 +91,7 @@ enum SensorCardText {
     /// Up to 5 percent less for each heartbeat counts as steady: a rule of thumb from coaching, not a measured limit.
     static func steady(_ a: SessionAnalysis, info: inout [String]) -> (headline: String, detail: String?) {
         if let d = a.decoupling.value {
-            info.append(String(localized: "NOOP compares both halves: how much power or pace each heartbeat gave. Up to 5 percent less counts as steady, a rule of thumb from coaching."))
+            info.append(String(localized: "Forge compares both halves: how much power or pace each heartbeat gave. Up to 5 percent less counts as steady, a rule of thumb from coaching."))
             let percent = Int(abs(d.percent).rounded())
             let hearts = String(localized: "Heart rate \(Int(d.firstHeartRate.rounded())) in the first half, \(Int(d.secondHeartRate.rounded())) in the second.")
             if d.percent > 5 {
@@ -111,8 +111,8 @@ enum SensorCardText {
     /// Why the halves are not compared; nil when saying so would help nobody.
     static func refusal(_ r: InsightRefusal) -> String? {
         switch r {
-        case .tooShort: return String(localized: "From 40 minutes on, NOOP also tells you whether you held steady.")
-        case .noHeartRate: return String(localized: "Without a heart rate for the whole workout, NOOP cannot say whether you held steady.")
+        case .tooShort: return String(localized: "From 40 minutes on, Forge also tells you whether you held steady.")
+        case .noHeartRate: return String(localized: "Without a heart rate for the whole workout, Forge cannot say whether you held steady.")
         case .uneven: return String(localized: "Your effort changed too much to compare the two halves. That is normal for intervals.")
         case .tooHard: return String(localized: "This was too hard to compare the two halves. Easy and steady workouts show it best.")
         case .hilly: return String(localized: "Too hilly to compare the two halves by pace.")

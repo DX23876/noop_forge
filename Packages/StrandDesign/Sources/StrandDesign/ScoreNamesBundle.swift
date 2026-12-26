@@ -42,10 +42,20 @@ public final class ScoreNamesBundle: Bundle, @unchecked Sendable {
         return original(self, Self.privateSelector, key, value, table, localizations)
     }
 
+    /// The setup's question: its answer holds at once, both ways, for every page drawn after it.
+    public static func follow(_ inAppLanguage: Bool) {
+        if inAppLanguage, !(Bundle.main is ScoreNamesBundle) {
+            plainClass = object_getClass(Bundle.main)
+            object_setClass(Bundle.main, ScoreNamesBundle.self)
+        } else if !inAppLanguage, let plainClass, Bundle.main is ScoreNamesBundle {
+            object_setClass(Bundle.main, plainClass)
+        }
+    }
+    nonisolated(unsafe) private static var plainClass: AnyClass?
+
     /// Swaps the main bundle's class when the switch is on. Idempotent; does nothing while it is off. An
     /// extension (widgets, complications) passes the App Group's defaults, where the app mirrors the switch.
     public static func installIfChosen(_ defaults: UserDefaults = .standard) {
-        guard ScoreNaming.inAppLanguage(defaults), !(Bundle.main is ScoreNamesBundle) else { return }
-        object_setClass(Bundle.main, ScoreNamesBundle.self)
+        if ScoreNaming.inAppLanguage(defaults) { follow(true) }
     }
 }

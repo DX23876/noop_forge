@@ -85,9 +85,9 @@ enum SensorWords {
 
     static func result(_ v: SensorDiagnosis.Verdict) -> String {
         switch v {
-        case .works: return String(localized: "NOOP reads this sensor")
-        case .partly: return String(localized: "NOOP reads only part of it")
-        case .notUnderstood: return String(localized: "It sends, but NOOP cannot read it yet")
+        case .works: return String(localized: "Forge reads this sensor")
+        case .partly: return String(localized: "Forge reads only part of it")
+        case .notUnderstood: return String(localized: "It sends, but Forge cannot read it yet")
         case .silent: return String(localized: "Connected, but nothing was sent")
         case .neverConnected: return String(localized: "No connection yet")
         }
@@ -182,8 +182,8 @@ enum SensorWords {
         case .notConnected: return nil
         case .alreadyControlling: return nil
         case .pressNotFresh: return String(localized: "Please press Start again.")
-        case .powerNotSupported: return String(localized: "This trainer does not say that it can hold a power. NOOP only reads it.")
-        case .powerRangeUnknown: return String(localized: "This trainer does not say which power it can hold, so NOOP does not control it.")
+        case .powerNotSupported: return String(localized: "This trainer does not say that it can hold a power. Forge only reads it.")
+        case .powerRangeUnknown: return String(localized: "This trainer does not say which power it can hold, so Forge does not control it.")
         }
     }
 
@@ -212,7 +212,7 @@ enum SensorWords {
         switch r.result {
         case .notSupported: return String(localized: "The trainer does not know this command.")
         case .invalidParameter: return String(localized: "The trainer cannot hold this power.")
-        case .controlNotPermitted: return String(localized: "The trainer does not let NOOP control it right now.")
+        case .controlNotPermitted: return String(localized: "The trainer does not let Forge control it right now.")
         case .failed, .unknown: return String(localized: "The trainer did not carry out the last command.")
         case .success: return nil
         }

@@ -142,7 +142,7 @@ struct ThemePreviewPage: View {
         }
     }
 
-    /// A tab's header row as `ForgeLargeHeader` lays it out: the title in the header face and the gear.
+    /// A tab's header row as `ForgeLargeHeader` lays it out: the title in the header face and the person.
     private var header: some View {
         HStack(alignment: .center, spacing: 0) {
             Text(kind.title)
@@ -150,7 +150,7 @@ struct ThemePreviewPage: View {
                 .foregroundStyle(ForgeColor.text)
                 .lineLimit(1)
             Spacer(minLength: 8)
-            ForgeHeaderIcon(symbol: "gearshape")
+            ForgeHeaderIcon(symbol: "person")
         }
         .padding(.trailing, ForgeSpacing.headerTrailing - ForgeSpacing.gutter)
     }

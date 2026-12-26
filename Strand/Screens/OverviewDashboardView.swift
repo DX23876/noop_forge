@@ -1238,7 +1238,7 @@ private struct DashboardStepGoalSheet: View {
                         }
                     }
                 } footer: {
-                    Text("When no goal is set, NOOP shows your steps without inventing a target.")
+                    Text("When no goal is set, Forge shows your steps without inventing a target.")
                 }
             }
             .forgeListBackground()

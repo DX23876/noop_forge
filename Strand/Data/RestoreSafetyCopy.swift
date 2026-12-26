@@ -47,7 +47,7 @@ enum RestoreSafetyCopy {
     /// the import can tell this stop from a damaged file and offer the restore without a copy.
     @MainActor
     static func stoppedText(_ why: String) -> String {
-        let text = String(localized: "NOOP couldn't save a copy of your current data first, so nothing was restored. \(why)")
+        let text = String(localized: "Forge couldn't save a copy of your current data first, so nothing was restored. \(why)")
         lastStop = text
         return text
     }

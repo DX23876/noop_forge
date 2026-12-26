@@ -12,7 +12,7 @@ struct AcknowledgementsView: View {
         NavigationStack {
             List {
                 Section {
-                    Text("NOOP uses the following third-party content under its own licence. A licence in one domain (code, data, media) is not treated as a licence in another.")
+                    Text("Forge uses the following third-party content under its own licence. A licence in one domain (code, data, media) is not treated as a licence in another.")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textSecondary)
                 }

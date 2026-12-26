@@ -54,7 +54,7 @@ enum AppleWatchAvailabilityReader {
         case .noWatchPaired:
             return String(localized: "No Apple Watch is paired with this iPhone.")
         case .watchAppNotInstalled:
-            return String(localized: "NOOP is not on your watch yet. Install it in the Watch app on your iPhone.")
+            return String(localized: "Forge is not on your watch yet. Install it in the Watch app on your iPhone.")
         }
     }
 }

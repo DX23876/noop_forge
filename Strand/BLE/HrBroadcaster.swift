@@ -216,7 +216,7 @@ extension HrBroadcaster: @preconcurrency CBPeripheralManagerDelegate {
             log("HR-out: Bluetooth is off, cannot broadcast")
         case .unauthorized:
             advertising = false
-            statusNote = "NOOP needs Bluetooth permission to broadcast your heart rate."
+            statusNote = "Forge needs Bluetooth permission to broadcast your heart rate."
             log("HR-out: Bluetooth permission not granted, cannot broadcast")
         case .unsupported:
             advertising = false

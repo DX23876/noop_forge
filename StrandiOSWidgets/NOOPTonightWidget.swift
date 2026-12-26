@@ -130,7 +130,7 @@ struct NOOPTonightWidgetView: View {
     private var empty: some View {
         VStack(alignment: .leading, spacing: 6) {
             title
-            Text("Open NOOP once to fill this widget.")
+            Text("Open Forge once to fill this widget.")
                 .font(.caption).foregroundStyle(StrandPalette.textSecondary)
         }
     }
@@ -144,7 +144,7 @@ struct NOOPTonightWidget: Widget {
             NOOPTonightWidgetView(entry: entry)
                 .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget).widgetThemeScheme()
         }
-        .configurationDisplayName("NOOP Tonight")
+        .configurationDisplayName("Forge Tonight")
         .description("Bedtime for a full night, the next alarm and a note when the strap needs charging first.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }

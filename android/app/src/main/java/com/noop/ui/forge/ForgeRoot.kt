@@ -50,6 +50,9 @@ fun ForgeRoot(viewModel: AppViewModel) {
     // "jetLag" and "reports", which stand on no list of More.
     val tapped = rememberMoreNavigator()
     var tappedPage by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    // The strap's battery page, from the battery in a tab's header, and the strap's settings behind it.
+    var batteryOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    var strapOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     // A tab asked for by a page drawn over the shell (search, a tapped page, "You", the coach). The shell hands its own
     // switch only to the tabs inside it, so up here `LocalForgeTabSelect` did nothing: a routine started from the search
     // began and left the reader on the search.
@@ -70,6 +73,9 @@ fun ForgeRoot(viewModel: AppViewModel) {
             LocalForgeOpenMore provides (if (ForgeDesign.preview) ({ moreOpen = true }) else null),
             LocalForgeOpenSettings provides (if (ForgeDesign.preview) ({ settingsOpen = true }) else null),
             LocalForgeOpenCoach provides openCoach,
+            LocalForgeOpenBattery provides { batteryOpen = true },
+            LocalForgeOpenStrap provides { strapOpen = true },
+            LocalForgeOpenDest provides { dest -> tapped.push(MoreRoute.Dest(dest)) },
             // The tabs lie under the More page while it is open.
             LocalForgeCovered provides (LocalForgeCovered.current || (moreOpen && ForgeDesign.preview))) {
         ForgeShell { tab, padding, width ->
@@ -117,7 +123,23 @@ fun ForgeRoot(viewModel: AppViewModel) {
                 moreOpen = false
                 settingsOpen = false
                 coachOpen = false
-                if (tab != ForgeTab.Today) selectTab(ForgeTab.Today)
+                strapOpen = false
+                batteryOpen = false
+                tappedPage = null
+                while (tapped.stack.isNotEmpty()) tapped.pop()
+                // What the plus holds and the pages of "You" open over the tab the reader is on; Today opens the rest.
+                val here: (() -> Unit)? = when (helpTarget) {
+                    "add" -> ({ ForgeLogRequest.pending = true })
+                    "status" -> ({ ForgeLogRequest.status = true })
+                    "startWorkout" -> ({ ForgeLogRequest.startWorkout = true })
+                    "addSleep" -> ({ SleepArrival.requestAdd(); selectTab(ForgeTab.Sleep) })
+                    "data" -> ({ tapped.push(MoreRoute.Dest(MoreDest.Data)) })
+                    else -> null
+                }
+                if (here != null) {
+                    ForgeHelpRequest.target = null
+                    here()
+                } else if (tab != ForgeTab.Today) selectTab(ForgeTab.Today)
             }
             // A tapped notification: the core names its page, what covers the tabs closes and the page opens. The tap
             // is cleared last, because clearing it ends this effect.
@@ -208,7 +230,7 @@ fun ForgeRoot(viewModel: AppViewModel) {
             exit = androidx.compose.animation.slideOutHorizontally { it } + androidx.compose.animation.fadeOut()) {
             ForgeMoreOverlay(viewModel, onDismiss = { moreOpen = false })
         }
-        // The profile photo opens the You page, as on iOS; Settings is its quiet row at the foot.
+        // The header's person opens the You page, as on iOS; Settings is the gear at its top.
         if (settingsOpen && ForgeDesign.preview) {
             ForgeYouPage(viewModel, onClose = { settingsOpen = false },
                          onSearch = { settingsOpen = false; ForgeDesign.focusSearch = true; moreOpen = true })
@@ -218,6 +240,17 @@ fun ForgeRoot(viewModel: AppViewModel) {
         if (coachOpen && openCoach != null) ForgeCoachSheet(viewModel, onDismiss = { coachOpen = false })
         if (!ForgeDesign.preview) ForgeCoachButton(viewModel)
         MoreOverlay(tapped, viewModel, onOpenSettings = { settingsOpen = true })
+        // The plus and what it opens, over whichever tab is open.
+        ForgeLogHost(viewModel, onOpenSettings = { settingsOpen = true })
+        if (batteryOpen) ForgeOverlayPage(onDismiss = { batteryOpen = false }) {
+            androidx.activity.compose.BackHandler { batteryOpen = false }
+            ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+                ForgeStrapBatteryPage(viewModel, onBack = { batteryOpen = false }, onDevices = { batteryOpen = false; strapOpen = true })
+            }
+        }
+        if (strapOpen) ForgeOverlayPage(onDismiss = { strapOpen = false }) {
+            ForgeSettings(viewModel, onClose = { strapOpen = false }, initialPage = ForgeSettingsPage.Strap)
+        }
         ForgeJetLagOverlay(tappedPage == "jetLag") { tappedPage = null }
         when (tappedPage) {
             "cycle" -> ForgeCycleOverlay(viewModel, onDismiss = { tappedPage = null })

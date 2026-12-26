@@ -178,7 +178,7 @@ struct BloodPressureCard: View {
             Toggle(isOn: Binding(get: { on }, set: { flip($0) })) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Read from Apple Health").font(StrandFont.subhead.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
-                    Text("NOOP only reads the readings. Your own entries stay as they are.")
+                    Text("Forge only reads the readings. Your own entries stay as they are.")
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -194,7 +194,7 @@ struct BloodPressureCard: View {
 
     private var outcomeLine: String? {
         switch outcome {
-        case .read(0): return String(localized: "No reading arrived from Apple Health. Access is in the Health app under Sharing, Apps, NOOP.")
+        case .read(0): return String(localized: "No reading arrived from Apple Health. Access is in the Health app under Sharing, Apps, NOOP Forge.")
         case .failed: return String(localized: "Apple Health could not be read just now.")
         case .read, nil: return nil
         }

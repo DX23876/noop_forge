@@ -5,8 +5,8 @@ import StrandAnalytics
 import StrandCore
 
 // The navigation round of 2026-12-17 (package F): every function has one home and one page. This file holds the
-// pieces every tab shares: the header's buttons, the "All in <tab>" list at the foot of each tab, the quiet
-// "From the Lab" note and the few pages the round needed (the vitals against the usual, one strength session).
+// pieces every tab shares: the plus' opener, the "All in <tab>" list at the foot of each tab, the quiet
+// "Experiment" note and the few pages the round needed (the vitals against the usual, one strength session).
 
 /// The plus in every tab's header. A closure in the environment never compares equal, so it is wrapped as the
 /// coach's opener is, and each pass of the tab shell does not redraw every page that reads it.
@@ -21,34 +21,6 @@ extension EnvironmentValues {
     @Entry var forgeOpenLog: ForgeLogOpener? = nil
 }
 
-/// The buttons every tab's header carries (decision 11): search, plus and the coach, the bell on Today only. The
-/// gear is `ForgeLargeHeader`'s own and opens the "You" page. One view, so the five headers cannot drift apart.
-struct ForgeTabActions: View {
-    let tab: ForgeTab
-    let page: CoachEntryPage.Kind
-    /// The day the page shows, `yyyy-MM-dd`, for the coach.
-    var day: String? = nil
-    @Environment(\.forgeOpenLog) private var openLog
-
-    var body: some View {
-        if tab == .today { ForgeBellButton() }
-        ForgeSearchButton()
-        if let openLog {
-            Button {
-                HelpTour.mark(.logEntry, coachAvailable: CoachFeaturePrefs.isEnabled)
-                openLog()
-            } label: {
-                ForgeHeaderIcon(symbol: "plus", prominent: true)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("Add entry"))
-        }
-        ForgeCoachButton(page: page, day: day)
-    }
-}
-
 // MARK: - All in <tab>
 
 /// One row of a tab's "All in" list: a page by the route its stack already knows, or an action of the tab itself.
@@ -57,6 +29,8 @@ struct ForgeAllInEntry: Identifiable {
         case forge(ForgeRoute)
         case tab(TabRoute)
         case more(MoreDestination)
+        /// Something the app does rather than a page, by the way the help knows (`NavRouter.open(help:)`).
+        case help(HelpTarget)
         case action(() -> Void)
     }
     let title: String
@@ -96,26 +70,35 @@ struct ForgeAllInFooter: View {
     }
 
     var body: some View {
-        let shown = groups.filter { !$0.entries.isEmpty }
-        if !shown.isEmpty {
+        if groups.contains(where: { !$0.entries.isEmpty }) {
             VStack(alignment: .leading, spacing: 12) {
                 ForgeSectionTitle(title: title)
-                ForEach(shown) { group in
-                    VStack(alignment: .leading, spacing: 8) {
-                        if let title = group.title {
-                            Text(title).font(ForgeFont.overDate).foregroundStyle(ForgeColor.secondary)
-                                .accessibilityAddTraits(.isHeader)
-                        }
-                        ForgeGroup {
-                            ForEach(Array(group.entries.enumerated()), id: \.element.id) { i, e in
-                                if i > 0 { ForgeRowDivider(inset: ForgeRowDivider.menuInset) }
-                                row(e)
-                            }
-                        }
+                ForgeAllInGroups(groups: groups)
+            }
+            .padding(.top, 8)
+        }
+    }
+}
+
+/// The groups of a list, each a card of rows under its heading: the foot of a tab, "History and comparison", "Data".
+struct ForgeAllInGroups: View {
+    let groups: [ForgeAllInGroup]
+    @EnvironmentObject private var router: NavRouter
+
+    var body: some View {
+        ForEach(groups.filter { !$0.entries.isEmpty }) { group in
+            VStack(alignment: .leading, spacing: 8) {
+                if let title = group.title {
+                    Text(title).font(ForgeFont.overDate).foregroundStyle(ForgeColor.secondary)
+                        .accessibilityAddTraits(.isHeader)
+                }
+                ForgeGroup {
+                    ForEach(Array(group.entries.enumerated()), id: \.element.id) { i, e in
+                        if i > 0 { ForgeRowDivider(inset: ForgeRowDivider.menuInset) }
+                        row(e)
                     }
                 }
             }
-            .padding(.top, 8)
         }
     }
 
@@ -124,12 +107,13 @@ struct ForgeAllInFooter: View {
         let role = e.hue ?? e.topic.role
         let label = ForgeRow(systemImage: e.symbol, tint: role.color,
                              title: e.title,
-                             subtitle: e.lab ? String(localized: "From the Lab · \(e.subtitle)") : e.subtitle,
+                             subtitle: e.lab ? String(localized: "Experiment · \(e.subtitle)") : e.subtitle,
                              compact: true, menuRole: role)
         switch e.target {
         case .forge(let r): NavigationLink(value: r) { label }.buttonStyle(.plain)
         case .tab(let r): NavigationLink(value: r) { label }.buttonStyle(.plain)
         case .more(let r): NavigationLink(value: r) { label }.buttonStyle(.plain)
+        case .help(let target): Button { router.open(help: target) } label: { label }.buttonStyle(.plain)
         case .action(let run): Button(action: run) { label }.buttonStyle(.plain)
         }
     }
@@ -192,11 +176,26 @@ extension AppPages.ID {
         case .testCentre: return "stethoscope"
         case .miBand: return "figure.walk.motion"
         case .siri: return "mic"
+        case .history: return "chart.xyaxis.line"
+        case .achievements: return "medal"
+        case .data: return "externaldrive"
+        case .learned: return "lightbulb"
+        case .help: return "questionmark.circle"
+        case .sourceChoice: return "arrow.triangle.branch"
+        case .exportAll: return "square.and.arrow.up"
+        case .shortcutsExport: return "square.stack.3d.forward.dottedline"
+        case .storage: return "internaldrive"
+        case .deleteAll: return "trash"
+        case .yourData: return "hand.raised"
+        case .startWorkout: return "play"
+        case .status: return "bandage"
+        case .addDevice: return "plus.circle"
         }
     }
 
     /// Nil for an action, which its tab hands over (`ForgeAllIn.groups`).
     var target: ForgeSearchView.Target? {
+        if let opens { return .help(opens) }
         switch self {
         case .charge: return .forge(.charge)
         case .momentum: return .more(.momentum)
@@ -255,7 +254,19 @@ extension AppPages.ID {
         case .appleHealth: return .more(.appleHealth)
         case .miBand: return .more(.miBand)
         case .siri: return .more(.siriShortcuts)
-        case .arrangeToday, .trainingSettings, .foodData, .addSleep: return nil
+        case .history: return .forge(.history)
+        case .data: return .forge(.data)
+        case .achievements: return .forge(.achievements)
+        case .learned: return .forge(.learned)
+        case .help: return .more(.settingsPage(.help))
+        case .sourceChoice: return .forge(.sourceChoice)
+        case .exportAll: return .forge(.exportAll)
+        case .shortcutsExport: return .more(.shortcutsExport)
+        case .storage: return .forge(.storage)
+        case .deleteAll: return .forge(.deleteAll)
+        case .yourData: return .forge(.yourData)
+        // Things to do: `opens` has answered already, or the tab hands the action over.
+        case .arrangeToday, .trainingSettings, .foodData, .addSleep, .startWorkout, .status, .addDevice: return nil
         }
     }
 }
@@ -310,9 +321,7 @@ struct ForgeTodayAllIn: View {
     @EnvironmentObject private var router: NavRouter
 
     var body: some View {
-        ForgeAllInFooter(tab: .today, groups: ForgeAllIn.groups(.today, actions: [
-            .messages: { router.presentUpdatesInbox = true }, .arrangeToday: { router.presentTodayCustomization = true },
-        ]))
+        ForgeAllInFooter(tab: .today, groups: ForgeAllIn.groups(.today, actions: [.messages: { router.presentUpdatesInbox = true }]))
     }
 }
 
@@ -348,7 +357,7 @@ struct ForgeLabNote: View {
         NavigationLink(value: MoreDestination.settingsPage(.lab)) {
             HStack(spacing: 6) {
                 Image(systemName: "flask").font(.system(.caption2, weight: .semibold)).accessibilityHidden(true)
-                Text("From the Lab: \(feature)").font(ForgeFont.caption)
+                Text("Experiment: \(feature)").font(ForgeFont.caption)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)
                 Image(systemName: "chevron.right").font(.system(.caption2, weight: .semibold)).accessibilityHidden(true)
@@ -358,7 +367,7 @@ struct ForgeLabNote: View {
             .tapArea(6)
         }
         .buttonStyle(.plain)
-        .accessibilityHint(Text("Opens the Lab, where this can be switched off."))
+        .accessibilityHint(Text("Opens Experiments, where this can be switched off."))
     }
 }
 

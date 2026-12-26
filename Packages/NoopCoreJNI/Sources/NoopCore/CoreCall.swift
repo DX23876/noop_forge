@@ -212,6 +212,7 @@ public enum CoreCall {
         // The search (`SearchWords`) and the strap alarm that follows the phone alarm (`PhoneAlarmFollow`) need no
         // store either.
         // The pages and the tabs' lists (`AppPages`) need only the switches Kotlin names.
+        if op == "pages.permissions", let answer = CoreAppPages.permissions() { return answer }
         if op == "pages.all", let answer = CoreAppPages.all(args) { return answer }
         if op == "search.hits", let answer = CoreSearch.hits(args) { return answer }
         // The week's HRV against the usual (`HRVWeek`) reads the nights the page hands over.

@@ -520,9 +520,9 @@ struct RhythmAgeAboutSheet: View {
     private var method: some View {
         DisclosureGroup {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text("NOOP draws a smooth 24-hour curve through every minute of the last seven days. Its average height is your movement over the day and its swing the difference between day and night. The study's model turns these, the time the curve peaks and your age into years.")
-                Text("Your strap measures movement its own way. NOOP translates it into the study's measure with a table built from one person's week of raw strap data, so for very active people the result may come out too low.")
-                Text("It needs three days of wear, day and night, without the same hours missing every day. NOOP calculates it once a day on your device. Below age 40 it is a rough guide.")
+                Text("Forge draws a smooth 24-hour curve through every minute of the last seven days. Its average height is your movement over the day and its swing the difference between day and night. The study's model turns these, the time the curve peaks and your age into years.")
+                Text("Your strap measures movement its own way. Forge translates it into the study's measure with a table built from one person's week of raw strap data, so for very active people the result may come out too low.")
+                Text("It needs three days of wear, day and night, without the same hours missing every day. Forge calculates it once a day on your device. Below age 40 it is a rough guide.")
             }
             .font(StrandFont.subhead)
             .foregroundStyle(StrandPalette.textSecondary)

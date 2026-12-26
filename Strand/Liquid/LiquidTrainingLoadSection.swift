@@ -111,7 +111,7 @@ struct LiquidTrainingLoadSection: View {
                         .padding(.top, NoopMetrics.space3)
                 }
             } else if payload != nil {
-                Text("Log a workout and NOOP compares your training with your usual load.")
+                Text("Log a workout and Forge compares your training with your usual load.")
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {

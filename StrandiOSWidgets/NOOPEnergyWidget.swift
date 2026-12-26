@@ -208,7 +208,7 @@ struct NOOPEnergyWidget: Widget {
                     .background(StrandPalette.surfaceBase)
             }
         }
-        .configurationDisplayName("NOOP Energy")
+        .configurationDisplayName("Forge Energy")
         .description("Total, active and basal calories for today, with an honest projection.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryInline, .accessoryRectangular])
     }
