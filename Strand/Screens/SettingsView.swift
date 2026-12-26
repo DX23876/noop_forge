@@ -978,7 +978,7 @@ struct SettingsPageContent: View, Equatable {
     private var labClassicCard: some View {
         SettingsSection(
             icon: "flask",
-            title: "Lab",
+            title: "Experiments",
             blurb: "Unfinished features. Off by default; turn one off again any time."
         ) {
             SettingsRowStack(spacing: NoopMetrics.rowSpacing) {

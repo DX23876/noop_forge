@@ -1739,7 +1739,7 @@ struct ForgeTodayView: View {
     static func momentumTopic(_ kind: MomentumKind) -> String {
         switch kind {
         case .statusOverride: return String(localized: "Status")
-        case .calibrating: return String(localized: "Calibrating")
+        case .calibrating: return String(localized: "Getting to know you")
         case .planDeviation: return String(localized: "Plan")
         case .weeklyTrainingGoal: return String(localized: "Weekly goal")
         case .milestone: return String(localized: "Goal")

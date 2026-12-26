@@ -118,9 +118,9 @@ final class ChargeBreakdownFormatTests: XCTestCase {
 
     func testCalibrationProgressReadsBankedOfSeed() {
         XCTAssertEqual(ChargeBreakdownFormat.calibrationProgress(banked: 1, seed: 4),
-                       "Calibrating, 1 of 4 nights")
+                       "Getting to know you, 1 of 4 nights")
         XCTAssertEqual(ChargeBreakdownFormat.calibrationProgress(banked: 0, seed: 4),
-                       "Calibrating, 0 of 4 nights")
+                       "Getting to know you, 0 of 4 nights")
     }
 
     // MARK: - A5: relative skin-temp label

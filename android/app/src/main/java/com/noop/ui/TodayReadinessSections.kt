@@ -726,7 +726,7 @@ private const val STRESS_CALIBRATING = "noop:calibrating"
 @Composable
 private fun localizedMetricValue(value: String): String = when (value) {
     NO_DATA -> uiString(R.string.today_no_data)
-    STRESS_CALIBRATING -> uiString(R.string.today_calibrating)
+    STRESS_CALIBRATING -> com.noop.core.StudioText.t("Still measuring")
     else -> value
 }
 

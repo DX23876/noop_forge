@@ -72,7 +72,7 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
         case .energyPlan: return "Energy"
         case .health: return "Health"
         case .stress: return "Stress"
-        case .labBook: return "Health records"
+        case .labBook: return "Lab values and blood pressure"
         case .rhythm: return "Heart rhythm"
         case .ecg: return "Saved ECGs"
         case .appleHealth: return "Apple Health"
@@ -125,7 +125,7 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
         case .energyPlan: return String(localized: "Energy")
         case .health: return String(localized: "Health")
         case .stress: return String(localized: "Stress")
-        case .labBook: return String(localized: "Health records")
+        case .labBook: return String(localized: "Lab values and blood pressure")
         case .rhythm: return String(localized: "Heart rhythm")
         case .ecg: return String(localized: "Saved ECGs")
         case .appleHealth: return String(localized: "Apple Health")

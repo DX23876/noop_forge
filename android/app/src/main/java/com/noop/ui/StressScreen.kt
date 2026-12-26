@@ -1028,13 +1028,8 @@ internal fun StressTodayCard(
                 val outsideScoredWindow =
                     !DaytimeStress.isWakingHourOfDay(java.time.LocalTime.now().hour)
                 Text(
-                    uiString(
-                        if (outsideScoredWindow) {
-                            R.string.l10n_stress_glance_widget_resumes_in_the_morning_a640b49f
-                        } else {
-                            R.string.l10n_today_screen_calibrating_37c2c9bd
-                        }
-                    ),
+                    if (outsideScoredWindow) uiString(R.string.l10n_stress_glance_widget_resumes_in_the_morning_a640b49f)
+                    else com.noop.core.StudioText.t("Still measuring"),
                     style = NoopType.footnote,
                     color = textTertiary,
                 )

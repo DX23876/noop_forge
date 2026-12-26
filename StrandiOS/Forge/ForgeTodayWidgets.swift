@@ -1063,7 +1063,7 @@ struct ForgeStressDayWidget: View {
                     // The honest blank, in the word the other stress cards already use: only waking hours
                     // score and an hour needs enough heart rate, so early morning is empty by
                     // construction rather than by failure.
-                    ForgeTileEmpty(symbol: "clock", text: String(localized: "Calibrating"), tint: StressRamp.calm)
+                    ForgeTileEmpty(symbol: "clock", text: String(localized: "Still measuring"), tint: StressRamp.calm)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

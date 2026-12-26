@@ -176,10 +176,10 @@ enum ChargeBreakdownFormat {
         String(localized: "more overnight wear to unlock your \(scoreName) baseline")
     }
 
-    /// "Calibrating, 1 of 4 nights" progress label for the countdown card header. `banked` is the
+    /// "Getting to know you, 1 of 4 nights" progress label for the countdown card header. `banked` is the
     /// nights gathered so far, `seed` the gate (`Baselines.minNightsSeed`). Pure + unit-tested.
     static func calibrationProgress(banked: Int, seed: Int) -> String {
-        String(localized: "Calibrating, \(max(0, banked)) of \(seed) nights")
+        String(localized: "Getting to know you, \(max(0, banked)) of \(seed) nights")
     }
 
     // MARK: - Relative skin-temp label (A5)

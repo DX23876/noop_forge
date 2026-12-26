@@ -122,7 +122,7 @@ struct ForgeChargeDetailView: View {
     /// How sure the breakdown is, in words: the shipped chip abbreviates it ("REL.", "EST.").
     static func confidenceWord(_ c: ScoreConfidence) -> String {
         switch c {
-        case .calibrating: return String(localized: "Calibrating")
+        case .calibrating: return String(localized: "Getting to know you")
         case .building: return String(localized: "Still building")
         case .solid: return String(localized: "Reliable")
         }
@@ -244,8 +244,8 @@ struct ForgeChargeDetailView: View {
                     }
                     .forgeCard(radius: ForgeRadius.card, padding: 16)
                 } else if case .calibrating(let nights) = display {
-                    ForgeTabHero(overline: String(localized: "Calibrating"),
-                                 headline: ChargeBreakdownFormat.calibrationCountdown(nightsRemaining: nights))
+                    ForgeTabHero(overline: ChargeBreakdownFormat.calibrationProgress(banked: nights, seed: Baselines.minNightsSeed),
+                                 headline: ChargeBreakdownFormat.calibrationCountdown(nightsRemaining: max(0, Baselines.minNightsSeed - nights)))
                 }
 
                 if coachFeatureEnabled {
