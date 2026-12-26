@@ -5,6 +5,28 @@ history lives in git and in [`decisions.md`](decisions.md).
 
 Last updated: 2026-12-26 (**13.2.0 is released**: tag `v13.2.0-dx` on 04e06092c, build 338, marked latest, with iPhone, Android and Mac files)
 
+## Next big release, first round (from 2026-12-26, working branch `feature/forge-next-big`, local)
+
+The branch joins `origin/main` (13.2.0), the theme work, the notes of round four and the 3D exercise figure (738b42ef9).
+Checked on that commit: the `Tools/` tests, the translation audit, the theme generator, the builds of StrandCore,
+StrandDesign, WhoopStore and NoopCoreJNI, and the Kotlin compile. **Not compiled since the merge: the iPhone, Mac and watch
+apps.** Nothing of it is on `origin/main`.
+
+Order agreed with the owner: two large rounds, each with two big builds, one full test and one tester build; then one
+common release. Packages in work, each on its own local branch cut from 738b42ef9 and not merged back yet:
+
+| Branch | Package |
+|---|---|
+| `feature/big-connection` | outside pull requests 185 to 188 and 190, reconnect gaps, charging state |
+| `feature/big-small-fixes` | coach instructions and models, lab book wording, help and search words, iPhone alarm |
+| `feature/big-design` | one design rule set on every page, widgets, share picture |
+| `feature/big-smooth` | smaller observable objects, animations only while visible |
+| `feature/big-sleep-net` | measuring a published sleep stage network on the lab sets, no app change |
+
+Imports and the core of round two (sober counter v134, medications v135, medals v137) are built in cloud sessions and come
+back as branches. Migration numbers up to v139 are reserved; ask before taking one. Still to start in round one: usability,
+themes that also decide header, night, bars and figures, customising, the guide for theme authors.
+
 ## Fourth round (2026-12-25, branch `fix/round-four`, on `origin/main` and released as 13.2.0)
 
 On top of `fix/round-three` at c0b604def, which passed `Tools/local-tests.sh` and the `Tools/` tests; that commit is the one
