@@ -134,12 +134,12 @@ public enum HealthspanSliders {
         case .sleepDuration:
             // Counselling took short sleepers from under 6.5 h to 1.2 h more within two weeks; here half an hour a week.
             return Pace(perWeek: 0.5, most: 1.2, isStudied: true,
-                        source: Study(citation: "Tasali et al., JAMA Internal Medicine 2022", url: "https://pubmed.ncbi.nlm.nih.gov/35129580/"))
+                        source: Study(citation: "Tasali et al., JAMA Internal Medicine 2022", url: "https://pubmed.ncbi.nlm.nih.gov/35129580/")) // i18n: ignore citation, stays as published
         case .sleepConsistency: return Pace(perWeek: 2, most: 25, isStudied: false, source: nil)
         case .dailySteps:
             // Step counters brought about 2,500 steps a day more; the review gives no weekly pace.
             return Pace(perWeek: 500, most: 5_000, isStudied: false,
-                        source: Study(citation: "Bravata et al., JAMA 2007", url: "https://pubmed.ncbi.nlm.nih.gov/18029834/"))
+                        source: Study(citation: "Bravata et al., JAMA 2007", url: "https://pubmed.ncbi.nlm.nih.gov/18029834/")) // i18n: ignore citation, stays as published
         case .zone13: return Pace(perWeek: 15, most: 300, isStudied: false, source: nil)
         case .zone45: return Pace(perWeek: 5, most: 55, isStudied: false, source: nil)
         case .strength: return Pace(perWeek: 10, most: 60, isStudied: false, source: nil)
@@ -147,16 +147,16 @@ public enum HealthspanSliders {
             // Endurance training raised it by 4.9 against no training, in programmes from two weeks up; the pace spreads
             // that over twenty weeks.
             return Pace(perWeek: 0.25, most: 4.9, isStudied: false,
-                        source: Study(citation: "Milanović et al., Sports Medicine 2015", url: "https://pubmed.ncbi.nlm.nih.gov/26243014/"))
+                        source: Study(citation: "Milanović et al., Sports Medicine 2015", url: "https://pubmed.ncbi.nlm.nih.gov/26243014/")) // i18n: ignore citation, stays as published
         case .restingHR:
             // Endurance training lowers it; how many beats a week the review does not say in its abstract.
             return Pace(perWeek: 0.25, most: 4, isStudied: false,
-                        source: Study(citation: "Reimers et al., Journal of Clinical Medicine 2018", url: "https://pubmed.ncbi.nlm.nih.gov/30513777/"))
+                        source: Study(citation: "Reimers et al., Journal of Clinical Medicine 2018", url: "https://pubmed.ncbi.nlm.nih.gov/30513777/")) // i18n: ignore citation, stays as published
         case .leanMass:
             // Athletes who lost 0.7 % of their weight a week with strength training kept, and gained, muscle. At half a
             // percent a week and with the muscle kept the share rises by this much.
             return Pace(perWeek: v * (1 / (1 - weightLossPerWeek) - 1), most: 8, isStudied: true,
-                        source: Study(citation: "Garthe et al., International Journal of Sport Nutrition and Exercise Metabolism 2011", url: "https://pubmed.ncbi.nlm.nih.gov/21558571/"))
+                        source: Study(citation: "Garthe et al., International Journal of Sport Nutrition and Exercise Metabolism 2011", url: "https://pubmed.ncbi.nlm.nih.gov/21558571/")) // i18n: ignore citation, stays as published
         }
     }
     static let weightLossPerWeek = 0.005
