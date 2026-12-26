@@ -87,6 +87,7 @@ public struct OverviewHRChart: View {
     public var workoutTint: Color
 
     private let averageValue: Double
+    @Environment(\.locale) private var locale
 
     public init(
         points: [TrendPoint],
@@ -312,7 +313,7 @@ public struct OverviewHRChart: View {
             startPoint: .top, endPoint: .bottom)
         let lineStroke = valueGradient
         // Sleep band — shaded region behind the curve (drawn first so the HR line/area sit on top).
-        if let sleep, sleep.end > xDomain.lowerBound {
+        if let sleep = sleepInView {
             RectangleMark(
                 xStart: .value("Sleep start", clampX(sleep.start)),
                 xEnd: .value("Sleep end", clampX(sleep.end))
@@ -346,7 +347,7 @@ public struct OverviewHRChart: View {
 
         // Wake divider — the sleep→day boundary. Always shown with a sleep band so the band reads
         // even before recovery calibrates (when the gold recovery rule is absent).
-        if let sleep, sleep.end > xDomain.lowerBound, sleep.end < xDomain.upperBound {
+        if let sleep = sleepInView, sleep.end < xDomain.upperBound {
             RuleMark(x: .value("Wake", clampX(sleep.end)))
                 .foregroundStyle(StrandPalette.sleepLight.opacity(0.5))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
@@ -384,7 +385,7 @@ public struct OverviewHRChart: View {
     @ViewBuilder
     private func markerLabels(proxy: ChartProxy, plot: CGRect) -> some View {
         let topY = plot.minY + 12
-        if let sleep, let label = sleep.label, sleep.end > xDomain.lowerBound {
+        if let sleep = sleepInView, let label = sleep.label {
             placed(SleepBandLabel(text: label),
                    atX: xPos(clampX(sleep.start), proxy, plot) ?? plot.minX,
                    topY: topY, width: estWidth(label, extra: 34), plot: plot)
@@ -491,11 +492,15 @@ public struct OverviewHRChart: View {
                        deepZoom: zoomBounds != nil)
     }
 
-    /// A time with minutes is drawn to the right of its line: at the end of a zoomed window it would leave the card.
+    /// The night, while any of it is in the window: a drag to another day leaves its band and its badge behind.
+    private var sleepInView: SleepSpan? { sleep.flatMap { Self.mainSleep([$0], overlapping: xDomain) } }
+
+    /// A time is drawn to the right of its line: at the end of the Deep Timeline's window it would leave the card.
+    /// One with minutes is the wider.
     private func labelFits(_ tick: Date?) -> Bool {
         let span = xDomain.upperBound.timeIntervalSince(xDomain.lowerBound)
-        guard zoomBounds != nil, span < 7_200, let tick else { return true }
-        return xDomain.upperBound.timeIntervalSince(tick) > span * 0.15
+        guard zoomBounds != nil, let tick else { return true }
+        return xDomain.upperBound.timeIntervalSince(tick) > span * (span < 7_200 ? 0.15 : 0.11)
     }
 
     public var body: some View {
@@ -512,7 +517,8 @@ public struct OverviewHRChart: View {
             AxisMarks(values: xTicks) { mark in
                 AxisGridLine().foregroundStyle(StrandPalette.hairline.opacity(0.4))
                 if labelFits(mark.as(Date.self)) {
-                    AxisValueLabel().foregroundStyle(StrandPalette.textTertiary)
+                    AxisValueLabel(format: chartTimeLabelFormat(for: xTicks, locale: locale))
+                        .foregroundStyle(StrandPalette.textTertiary)
                         .font(StrandFont.footnote)
                 }
             }
@@ -667,7 +673,7 @@ public struct OverviewHRChart: View {
 /// draw ten 1-minute gridlines on a small card.
 ///
 /// Tick POSITIONS are the twin of Android `chartTimeTicks` (Charts.kt), thresholds included. The
-/// labels are not, and deliberately: Swift draws them with `AxisValueLabel()` in the viewer's locale,
+/// labels are not, and deliberately: Swift draws them with `chartTimeLabelFormat` in the viewer's locale,
 /// where the Kotlin side formats "HH:mm" itself. So this returns dates and never formats a string.
 public func chartTimeTicks(start: Date, end: Date, calendar: Calendar = .current,
                            deepZoom: Bool = false) -> [Date] {
@@ -716,6 +722,16 @@ public func chartTimeTicks(start: Date, end: Date, calendar: Calendar = .current
         tick = calendar.date(byAdding: .minute, value: stepMinutes, to: tick) ?? end
     }
     return out
+}
+
+/// How the ticks of one axis are written: the hour alone while every tick is on the hour, else with minutes. Never
+/// the date. Left to itself Swift Charts adds it to every label as soon as two ticks fall on different days, and the
+/// labels then run into each other.
+public func chartTimeLabelFormat(for ticks: [Date], calendar: Calendar = .current,
+                                 locale: Locale = .autoupdatingCurrent) -> Date.FormatStyle {
+    var style = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
+    style = ticks.allSatisfy { calendar.component(.minute, from: $0) == 0 } ? style.hour() : style.hour().minute()
+    return style
 }
 
 // MARK: - Marker chrome

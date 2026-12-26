@@ -271,7 +271,7 @@ struct FullDayChartView: View {
     @ViewBuilder private var chartCard: some View {
         ChartCard(
             title: LocalizedStringKey(metric.title),
-            subtitle: resolutionSubtitle,
+            subtitle: [draggedToDays, resolutionSubtitle].compactMap { $0 }.joined(separator: " · "),
             trailing: latestReadout,
             height: 280,
             tint: StrandPalette.metricRose
@@ -492,6 +492,15 @@ struct FullDayChartView: View {
     }
 
     // MARK: Presentation helpers
+
+    /// The day or days on screen once a drag has left the day the page is on: the axis has only the times.
+    private var draggedToDays: String? {
+        guard let window = zoomDomain, window.lowerBound < dayBounds.lowerBound else { return nil }
+        // A window that ends at midnight has nothing of the next day.
+        let last = max(window.lowerBound, window.upperBound.addingTimeInterval(-1))
+        return (window.lowerBound..<last).formatted(
+            .interval.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale))
+    }
 
     private var resolutionSubtitle: String {
         guard !series.points.isEmpty else { return "—" }

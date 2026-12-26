@@ -322,7 +322,8 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                 Row(verticalAlignment = Alignment.Top) {
                     Column(modifier = Modifier.weight(1f)) {
                         Overline(metric.title)
-                        Text(resolutionSubtitle(points, isRaw, bucketSeconds),
+                        Text(listOfNotNull(draggedToDays(context, window, dayBounds.first), resolutionSubtitle(points, isRaw, bucketSeconds))
+                            .joinToString(" · "),
                             style = NoopType.footnote, color = Palette.textTertiary)
                     }
                     displayPoints.lastOrNull()?.let {
@@ -586,6 +587,18 @@ fun downsampleTimeline(points: List<TimelinePoint>, bucketSeconds: Long): List<T
 }
 
 // MARK: - Presentation
+
+/** The day or days on screen once a drag has left the day the page is on: the axis has only the times (as on iOS). */
+private fun draggedToDays(context: android.content.Context, window: LongRange?, dayStart: Long): String? {
+    if (window == null || window.first >= dayStart) return null
+    // A window that ends at midnight has nothing of the next day.
+    val last = maxOf(window.first, window.last - 1)
+    return android.text.format.DateUtils.formatDateRange(
+        context, window.first * 1_000, last * 1_000,
+        android.text.format.DateUtils.FORMAT_SHOW_DATE or android.text.format.DateUtils.FORMAT_SHOW_WEEKDAY or
+            android.text.format.DateUtils.FORMAT_ABBREV_ALL or android.text.format.DateUtils.FORMAT_NO_YEAR,
+    )
+}
 
 private fun resolutionSubtitle(points: List<TimelinePoint>, isRaw: Boolean, bucketSeconds: Long): String {
     if (points.isEmpty()) return "—"
