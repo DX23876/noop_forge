@@ -1,5 +1,7 @@
 import Foundation
 
+// i18n: prompt: the block goes to the coach's model, never onto a screen.
+
 /// The instructions a wearer writes for the coach, kept apart from the ones the app brings.
 ///
 /// Until 13.2 a stored text REPLACED the app's whole prompt, the rules on safety and on their data included, and

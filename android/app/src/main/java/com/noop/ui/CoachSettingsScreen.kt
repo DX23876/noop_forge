@@ -4,6 +4,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material3.Switch
 import com.noop.R
 import com.noop.ai.AiProvider
+import com.noop.core.StudioText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -493,8 +494,8 @@ private fun CoachInstructions(vm: CoachViewModel) {
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(uiString(R.string.l10n_coach_screen_coach_instructions_28a07975), style = NoopType.subhead, color = Palette.textPrimary)
                     Text(
-                        if (hasCustom) "Your own instructions go along with every message."
-                        else "Add your own wishes for how the coach talks and what it looks at.",
+                        if (hasCustom) StudioText.t("Your own instructions go along with every message.")
+                        else StudioText.t("Add your own wishes for how the coach talks and what it looks at."),
                         style = NoopType.footnote, color = Palette.textTertiary,
                     )
                 }
@@ -508,13 +509,13 @@ private fun CoachInstructions(vm: CoachViewModel) {
 
             if (expanded) {
                 Text(
-                    "They come on top of the built-in instructions. The rules for your safety and your data always apply.",
+                    StudioText.t("They come on top of the built-in instructions. The rules for your safety and your data always apply."),
                     style = NoopType.footnote, color = Palette.textSecondary,
                 )
                 OutlinedTextField(
                     value = prompt,
                     placeholder = {
-                        Text("For example: Keep it short. I am training for a half marathon.",
+                        Text(StudioText.t("For example: Keep it short. I am training for a half marathon."),
                              style = NoopType.body, color = Palette.textTertiary)
                     },
                     onValueChange = { vm.setSystemPrompt(context, it) },
@@ -533,7 +534,7 @@ private fun CoachInstructions(vm: CoachViewModel) {
                         enabled = hasCustom,
                     ) {
                         Text(
-                            "Remove my instructions",
+                            StudioText.t("Remove my instructions"),
                             style = NoopType.footnote,
                             color = if (hasCustom) Palette.accent else Palette.textTertiary,
                         )
