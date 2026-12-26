@@ -5455,7 +5455,7 @@
     <string name="forge_tr_goals_sub">Esta semana, este mes, a largo plazo</string>
     <string name="forge_tr_week_plan">Plan de esta semana</string>
     <string name="forge_tr_week_plan_sub">Hecho y planificado, día a día</string>
-    <string name="forge_tr_plan_library">Plan y biblioteca</string>
+    <string name="forge_tr_plan_library">Planes y rutinas</string>
     <string name="forge_tr_plan_library_sub">Calendario, rutinas, importaciones, sesiones pasadas</string>
     <string name="forge_tr_all_link">Todo</string>
     <string name="forge_hf_focus">Áreas clave</string>
@@ -6141,8 +6141,8 @@
     <string name="forge_so_strength">Fuerza</string>
     <string name="forge_so_recent">Reciente</string>
     <string name="forge_so_sets">series</string>
-    <string name="forge_so_plan_library">Plan y biblioteca</string>
-    <string name="forge_so_routines">Rutinas y ejercicios</string>
+    <string name="forge_so_plan_library">Rutinas</string>
+    <string name="forge_so_routines">Planes y rutinas</string>
     <string name="forge_so_routine_count">%1$d rutinas</string>
     <string name="forge_so_muscles">Músculos</string>
     <string name="forge_so_muscles_detail">Equilibrio, fatiga y fuerza en un mapa corporal</string>

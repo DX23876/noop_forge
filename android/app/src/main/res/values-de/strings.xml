@@ -5436,7 +5436,7 @@
     <string name="forge_tr_goals_sub">Diese Woche, diesen Monat, langfristig</string>
     <string name="forge_tr_week_plan">Plan dieser Woche</string>
     <string name="forge_tr_week_plan_sub">Erledigt und geplant, Tag für Tag</string>
-    <string name="forge_tr_plan_library">Plan und Bibliothek</string>
+    <string name="forge_tr_plan_library">Pläne und Routinen</string>
     <string name="forge_tr_plan_library_sub">Zeitplan, Routinen, Importe, vergangene Einheiten</string>
     <string name="forge_tr_all_link">Alle</string>
     <string name="forge_hf_focus">Fokusbereiche</string>
@@ -6121,8 +6121,8 @@
     <string name="forge_so_strength">Kraft</string>
     <string name="forge_so_recent">Kürzlich</string>
     <string name="forge_so_sets">Sätze</string>
-    <string name="forge_so_plan_library">Plan und Bibliothek</string>
-    <string name="forge_so_routines">Routinen und Übungen</string>
+    <string name="forge_so_plan_library">Routinen</string>
+    <string name="forge_so_routines">Pläne und Routinen</string>
     <string name="forge_so_routine_count">%1$d Routinen</string>
     <string name="forge_so_muscles">Muskeln</string>
     <string name="forge_so_muscles_detail">Balance, Ermüdung und Kraft auf einer Körperkarte</string>

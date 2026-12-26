@@ -118,7 +118,7 @@ ROUTE_WITNESS = {
     "fitnessProgress": "ForgeFitnessProfileCard", "jetLag": "ForgeJetLagOverlay", "scoreDay": "ForgeScoreDayOverlay",
     "day": "DayArrow",
     "strengthChanges": "ForgeStrengthChangesPage", "enduranceStrength": "ForgeStrengthEndurancePage",
-    "trainingStudio": "StudioHomePage", "race": "StudioHomePage",
+    "trainingStudio": "StudioHomePage", "race": "StudioHomePage", "exercises": "ForgeExerciseLibrary",
 }
 
 # iOS `SettingsPage` (Strand/Screens/SettingsSearchCatalog.swift).

@@ -182,14 +182,14 @@ struct ForgeStrengthView: View {
         return parts.joined(separator: " · ")
     }
 
-    // MARK: Plan and library
+    // MARK: Plans and routines
 
     private var library: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ForgeSectionTitle(title: "Plan and library")
+            ForgeSectionTitle(title: "Routines")
             ForgeGroup {
                 NavigationLink(value: MoreDestination.training) {
-                    ForgeRow(systemImage: "calendar", tint: ForgeColor.trainingAccent, title: String(localized: "Routines and exercises"),
+                    ForgeRow(systemImage: "calendar", tint: ForgeColor.trainingAccent, title: String(localized: "Plans and routines"),
                              subtitle: hub.loaded ? String(localized: "\(hub.plan.routines.count) routines") : nil)
                 }
                 ForgeRowDivider()

@@ -662,6 +662,7 @@
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Routine", "lang": ["de"], "kind": "cognate", "reason": "same in German"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Routine", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Routine", "lang": ["it"], "kind": "cognate", "reason": "same in Italian"},
+    {"catalog": "android/app/src/main/res", "key": "forge_so_plan_library", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Routines", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "SCORES", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "SEC", "lang": ["fr"], "kind": "unit", "reason": "abbreviation"},

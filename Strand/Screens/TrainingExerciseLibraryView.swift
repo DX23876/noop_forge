@@ -30,6 +30,8 @@ struct TrainingExerciseLibraryView: View {
     let exercises: [TrainingExercise]
     var performance: TrainingPerformanceHistory = .empty
     var mode: ExerciseLibraryMode = .browse
+    /// Pushed as a page of its own rather than shown in a sheet: the way back is the navigation bar's.
+    var isPage = false
     /// Present only while a workout is running, so the library can add straight into it.
     var onAddToWorkout: ((TrainingExercise) -> Void)?
     /// The quick action for `mode` other than browsing.
@@ -50,6 +52,7 @@ struct TrainingExerciseLibraryView: View {
     @State private var message: String?
     @State private var favoritesOnly = false
     @State private var showingMusclePicker = false
+    @State private var figuresOnly = false
     @AppStorage("training.favoriteExerciseIds") private var favoritePayload = ""
     var weightUnitSetting = TrainingWeightUnitSetting()
 
@@ -60,12 +63,6 @@ struct TrainingExerciseLibraryView: View {
                 Button { showingMusclePicker = true } label: {
                     Label("Find by muscle", systemImage: "figure.stand")
                         .font(StrandFont.subhead.weight(.semibold))
-                }
-                if onSave != nil {
-                    Button { showingNewExercise = true } label: {
-                        Label("Create your own exercise", systemImage: "plus.square.dashed")
-                            .font(StrandFont.subhead.weight(.semibold))
-                    }
                 }
             }
             if !favoritesOnly && !favoriteExercises.isEmpty && query.isEmpty && !hasActiveFilters {
@@ -93,6 +90,11 @@ struct TrainingExerciseLibraryView: View {
                             .font(StrandFont.caption)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .multilineTextAlignment(.center)
+                        if onSave != nil {
+                            Button("Create your own exercise") { showingNewExercise = true }
+                                .font(StrandFont.subhead.weight(.semibold))
+                                .padding(.top, 4)
+                        }
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 24)
@@ -104,11 +106,25 @@ struct TrainingExerciseLibraryView: View {
         }
         .forgeListBackground()
         .navigationTitle(Text("Exercise library"))
+        #if os(iOS)
+        .task {
+            // The figure is prepared while the list is read, so the first exercise opened shows it at once.
+            try? await Task.sleep(for: .milliseconds(400))
+            if !Task.isCancelled { Exercise3DStage.shared.warm() }
+        }
+        #endif
+        #if os(iOS)
+        // Always there: with 1,300 exercises the search is the first thing one looks for, not something to pull down.
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Exercise, muscle or equipment"))
+        #else
         .searchable(text: $query, prompt: Text("Exercise, muscle or equipment"))
+        #endif
         .safeAreaInset(edge: .top) { filterChips }
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button(mode == .browse ? "Done" : "Cancel") { dismiss() }
+            if !isPage {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(mode == .browse ? "Done" : "Cancel") { dismiss() }
+                }
             }
             ToolbarItem(placement: .primaryAction) {
                 Menu {
@@ -197,45 +213,55 @@ struct TrainingExerciseLibraryView: View {
         } message: { Text(message ?? "") }
     }
 
+    /// One row: the equipment as a menu, then the parts of the body. Two rows of capsules pushed the list down and
+    /// looked like the same choice twice.
     private var filterChips: some View {
-        VStack(spacing: 0) {
-            ScrollView(.horizontal) {
-                HStack(spacing: 8) {
-                    ExerciseFilterChip(title: String(localized: "All"), selected: region == nil && !favoritesOnly) {
-                        region = nil; favoritesOnly = false
-                    }
-                    if !favorites.isEmpty {
-                        ExerciseFilterChip(title: String(localized: "Favorites"), systemImage: "star.fill",
-                                           selected: favoritesOnly) { favoritesOnly.toggle() }
-                    }
-                    ForEach(TrainingBodyRegion.allCases.filter { $0 != .other }) { value in
-                        ExerciseFilterChip(title: TrainingDisplayNames.region(value), selected: region == value) {
-                            region = region == value ? nil : value
-                        }
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                equipmentMenu
+                if Exercise3DCatalog.isPartial {
+                    ExerciseFilterChip(title: "3D", systemImage: "rotate.3d", selected: figuresOnly) { figuresOnly.toggle() }
+                }
+                if !favorites.isEmpty {
+                    ExerciseFilterChip(title: String(localized: "Favorites"), systemImage: "star.fill",
+                                       selected: favoritesOnly) { favoritesOnly.toggle() }
+                }
+                ForEach(TrainingBodyRegion.allCases.filter { $0 != .other }) { value in
+                    ExerciseFilterChip(title: TrainingDisplayNames.region(value), selected: region == value) {
+                        region = region == value ? nil : value
                     }
                 }
-                .padding(.horizontal, NoopMetrics.screenPadding)
-                .padding(.top, 8)
             }
-            .scrollIndicators(.hidden)
-            ScrollView(.horizontal) {
-                HStack(spacing: 8) {
-                    filterChip(String(localized: "Any equipment"), id: "all")
-                    if !availableEquipment.isEmpty {
-                        filterChip(String(localized: "My equipment"), id: "available")
-                    }
-                    ForEach(equipmentOptions, id: \.self) { value in
-                        filterChip(TrainingDisplayNames.equipment(value), id: value)
-                    }
-                }
-                .padding(.horizontal, NoopMetrics.screenPadding)
-                .padding(.vertical, 8)
-            }
-            .scrollIndicators(.hidden)
+            .padding(.horizontal, NoopMetrics.screenPadding)
+            .padding(.vertical, 8)
         }
+        .scrollIndicators(.hidden)
         .background {
             if NoopVisualStyle.skin != .forge { Rectangle().fill(.bar) }
         }
+    }
+
+    private var equipmentMenu: some View {
+        Menu {
+            Picker("Equipment", selection: $equipment) {
+                Text("Any equipment").tag("all")
+                if !availableEquipment.isEmpty { Text("My equipment").tag("available") }
+                ForEach(equipmentOptions, id: \.self) { Text(TrainingDisplayNames.equipment($0)).tag($0) }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(equipment == "all" ? String(localized: "Equipment")
+                     : equipment == "available" ? String(localized: "My equipment") : TrainingDisplayNames.equipment(equipment))
+                Image(systemName: "chevron.down").imageScale(.small)
+            }
+            .font(StrandFont.caption.weight(.semibold))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .foregroundStyle(equipment == "all" ? StrandPalette.textSecondary : StrandPalette.surfaceBase)
+            .background(equipment == "all" ? StrandPalette.surfaceRaised : ExerciseFilterChip.chosen, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
     }
 
     /// One row per lift: the same exercise from two catalogues shares its history (`ExerciseIdentity`).
@@ -260,10 +286,6 @@ struct TrainingExerciseLibraryView: View {
                                   onToggleFavorite: { toggleFavorite(exercise.id) })
     }
 
-    private func filterChip(_ title: String, id: String) -> some View {
-        ExerciseFilterChip(title: title, selected: equipment == id) { equipment = id }
-    }
-
     private func row(_ exercise: TrainingExercise) -> some View {
         ExerciseLibraryRow(exercise: exercise, subtitle: ExerciseLibraryRow.metadata(exercise),
                            isFavorite: favorites.contains(exercise.id), mode: mode,
@@ -278,7 +300,7 @@ struct TrainingExerciseLibraryView: View {
     }
 
     private var hasActiveFilters: Bool {
-        region != nil || muscle != nil || measurement != nil || equipment != "all" || favoritesOnly
+        region != nil || muscle != nil || measurement != nil || equipment != "all" || favoritesOnly || figuresOnly
     }
 
     private func clearFilters() {
@@ -287,6 +309,7 @@ struct TrainingExerciseLibraryView: View {
         measurement = nil
         equipment = "all"
         favoritesOnly = false
+        figuresOnly = false
     }
 
     /// The region comes from the reviewed anatomy where there is one, so a filter can never disagree
@@ -311,7 +334,8 @@ struct TrainingExerciseLibraryView: View {
                 || (equipment == "available" && matchesAvailableEquipment(exercise))
                 || exercise.equipmentIds.map(TrainingDisplayNames.canonicalEquipment).contains(equipment)
             let favoriteMatches = !favoritesOnly || favorites.contains(exercise.id)
-            return regionMatches && muscleMatches && measurementMatches && equipmentMatches && favoriteMatches
+            let figureMatches = !figuresOnly || Exercise3DCatalog.animation(for: exercise) != nil
+            return regionMatches && muscleMatches && measurementMatches && equipmentMatches && favoriteMatches && figureMatches
         }
         guard !needle.isEmpty else { return ExerciseTitles.sortedByShownTitle(listed) }
         // What the words ask for first, best hit first (abbreviations, any order, a slip of the finger), then what
@@ -385,11 +409,16 @@ private struct TrainingExerciseDetailView: View {
     let onAddToWorkout: (() -> Void)?
     var actionTitle: String = String(localized: "Add to workout")
     let onToggleFavorite: () -> Void
-    /// Whoever asked how the exercise goes reads that before their records.
-    var instructionsFirst = false
+    /// From a running workout the wearer's own sets come first; in the library, how the exercise goes.
+    var progressFirst = false
     @ObservedObject private var media = ExerciseMediaStore.shared
     @State private var showingMediaManager = false
     @State private var chartRange: ChartRange = .quarter
+    /// Nil until the wearer turns the page themselves.
+    @State private var chosenPart: Part?
+
+    private enum Part: Hashable { case instructions, progress }
+    private var part: Part { records.sessionCount == 0 ? .instructions : chosenPart ?? (progressFirst ? .progress : .instructions) }
     var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
         weightUnitSetting.unit
@@ -449,7 +478,9 @@ private struct TrainingExerciseDetailView: View {
                     }
                 }
 
-                if let item = ExerciseMediaRegistry.shared.media(for: exercise) {
+                if let animation = figureAnimation {
+                    NoopCard { figure(animation) }
+                } else if let item = ExerciseMediaRegistry.shared.media(for: exercise) {
                     NoopCard {
                         VStack(alignment: .leading, spacing: 8) {
                             ExerciseMediaView(media: item, minHeight: 150, maxHeight: 280)
@@ -498,6 +529,9 @@ private struct TrainingExerciseDetailView: View {
         }
         .forgeScreenBackground()
         .navigationTitle(Text("Exercise"))
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
         .safeAreaInset(edge: .bottom) {
             if let onAddToWorkout {
                 Button(action: onAddToWorkout) {
@@ -515,11 +549,14 @@ private struct TrainingExerciseDetailView: View {
         }
     }
 
-    /// The new design: the wearer's best first, then their sessions, then how the exercise is done.
+    /// The new design: the exercise itself on top, large, then its name and muscles. Under it one part at a time, how it
+    /// is done or what the wearer has lifted; both at once made a long page with the picture at its very end.
     private func forgeContent(_ info: TrainingLibraryPreparation.Info) -> some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+            forgePicture
             HStack(alignment: .firstTextBaseline) {
                 Text(ExerciseNameText.title(exercise)).font(StrandFont.title1).foregroundStyle(StrandPalette.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: NoopMetrics.space2)
                 Button(action: onToggleFavorite) {
                     Image(systemName: isFavorite ? "star.fill" : "star")
@@ -530,70 +567,102 @@ private struct TrainingExerciseDetailView: View {
                 .foregroundStyle(isFavorite ? StrandPalette.metricAmber : StrandPalette.textSecondary)
                 .accessibilityLabel(Text("Favorite"))
             }
-            if instructionsFirst { forgeInstructions }
-            if let best = records.bestEstimatedOneRepMaxKg {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(TrainingPreferences.formattedWeight(best, unit: weightUnit))
-                        .font(StrandFont.number(44).monospacedDigit())
-                        .foregroundStyle(StrandPalette.textPrimary)
-                    Spacer(minLength: NoopMetrics.space2)
-                    Text("Best 1RM · est.").font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                muscleLine("Primary muscle", info.primary.isEmpty ? [muscle(nil)] : info.primary.map { muscle($0) },
+                           color: StrandPalette.liquidHeart)
+                if !info.secondary.isEmpty {
+                    muscleLine("Also involved", info.secondary.map { muscle($0) }, color: StrandPalette.metricAmber)
                 }
-                .accessibilityElement(children: .combine)
+                muscleLine("Equipment", exercise.equipmentIds.isEmpty ? [String(localized: "No equipment")]
+                           : exercise.equipmentIds.map(TrainingDisplayNames.equipment), color: nil)
             }
-            if !recent.isEmpty {
-                forgeHistory
-            } else {
-                NoopCard {
-                    Text("No sessions with this exercise yet. Once you log one, its records and history appear here.")
-                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+            if records.sessionCount > 0 {
+                Picker("Page", selection: Binding(get: { part }, set: { chosenPart = $0 })) {
+                    Text("How to perform it").tag(Part.instructions)
+                    Text("Your progress").tag(Part.progress)
                 }
+                .pickerStyle(.segmented)
+                .labelsHidden()
             }
-            if !instructionsFirst { forgeInstructions }
-            NoopCard {
-                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                    ForgeFactRow(label: "Primary muscle", value: info.primary.isEmpty ? muscle(nil) : info.primary.map { muscle($0) }.joined(separator: ", "))
-                    if !info.secondary.isEmpty {
-                        ForgeFactRow(label: "Also involved", value: info.secondary.map { muscle($0) }.joined(separator: ", "))
-                    }
-                    ForgeFactRow(label: "Equipment", value: exercise.equipmentIds.isEmpty
-                                 ? String(localized: "No equipment")
-                                 : exercise.equipmentIds.map(TrainingDisplayNames.equipment).joined(separator: ", "))
-                    ForgeFactRow(label: "Content source", value: sourceTitle)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            switch part {
+            case .instructions: forgeInstructions
+            case .progress: forgeProgress
             }
-            Text(sourceExplanation).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+            if records.sessionCount == 0 {
+                Text("No sessions with this exercise yet. Once you log one, its records and history appear here.")
+                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            // Where a name comes from matters for the wearer's own and imported exercises, not for the built-in ones.
+            if exercise.source == .user || exercise.source == .imported {
+                Text(sourceExplanation).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(NoopMetrics.screenPadding)
     }
 
-    /// How the exercise is done: its pictures when they are loaded and the steps in words.
-    @ViewBuilder private var forgeInstructions: some View {
-        ForgeSectionHeading("How to perform it").padding(.top, NoopMetrics.space2)
-        NoopCard {
+    /// A muscle group in the colour the figure lights it in.
+    private func muscleLine(_ label: LocalizedStringKey, _ names: [String], color: Color?) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
+            Circle().fill(color ?? .clear).frame(width: 9, height: 9)
+                .overlay { if color == nil { Circle().strokeBorder(StrandPalette.textTertiary, lineWidth: 1.5) } }
+                .accessibilityHidden(true)
+            Text(label).foregroundStyle(StrandPalette.textSecondary)
+            Spacer(minLength: NoopMetrics.space2)
+            Text(names.joined(separator: ", ")).foregroundStyle(StrandPalette.textPrimary)
+                .multilineTextAlignment(.trailing).fixedSize(horizontal: false, vertical: true)
+        }
+        .font(StrandFont.subhead)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The turnable figure, else the downloaded pictures, else the way to them.
+    @ViewBuilder private var forgePicture: some View {
+        if let animation = figureAnimation {
+            figure(animation)
+        } else if let item = ExerciseMediaRegistry.shared.media(for: exercise) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                ExerciseMediaView(media: item, minHeight: 200, maxHeight: 320)
+                Text(ExerciseMediaStore.Provider.displayCredit)
+                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+            }
+        } else if exercise.mediaId != nil {
+            ExerciseMediaDownloadCard(dismissible: false)
+        }
+    }
+
+    @ViewBuilder private var forgeProgress: some View {
+        if let best = records.bestEstimatedOneRepMaxKg {
+            HStack(alignment: .firstTextBaseline) {
+                Text(TrainingPreferences.formattedWeight(best, unit: weightUnit))
+                    .font(StrandFont.number(44).monospacedDigit())
+                    .foregroundStyle(StrandPalette.textPrimary)
+                Spacer(minLength: NoopMetrics.space2)
+                Text("Best 1RM · est.").font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+            }
+            .accessibilityElement(children: .combine)
+        }
+        if !recent.isEmpty { forgeHistory }
+    }
+
+    /// How the exercise is done, step by step.
+    private var forgeInstructions: some View {
+        let steps = ExerciseInstructions.steps(exercise)
+        return NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                if let item = ExerciseMediaRegistry.shared.media(for: exercise) {
-                    ExerciseMediaView(media: item, minHeight: 150, maxHeight: 280)
-                    Text(ExerciseMediaStore.Provider.displayCredit)
-                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                } else if exercise.mediaId != nil {
-                    ExerciseMediaDownloadCard(dismissible: false)
-                }
-                if ExerciseInstructions.steps(exercise).isEmpty {
+                if steps.isEmpty {
                     Text("Instructions are not available for this exercise yet. You can still use it for logging.")
                         .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
-                } else {
-                    ForEach(Array(ExerciseInstructions.steps(exercise).enumerated()), id: \.offset) { index, instruction in
-                        HStack(alignment: .top, spacing: NoopMetrics.space2) {
-                            Text("\(index + 1)")
-                                .font(StrandFont.caption.weight(.bold))
-                                .foregroundStyle(StrandPalette.textSecondary)
-                                .frame(width: 20, alignment: .leading)
-                            Text(instruction).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                        }
+                }
+                ForEach(Array(steps.enumerated()), id: \.offset) { index, instruction in
+                    HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space3) {
+                        Text("\(index + 1)")
+                            .font(StrandFont.headline.monospacedDigit())
+                            .foregroundStyle(StrandPalette.textTertiary)
+                            .frame(width: 20, alignment: .leading)
+                        Text(instruction).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
@@ -732,6 +801,21 @@ private struct TrainingExerciseDetailView: View {
 
     private func muscle(_ value: String?) -> String {
         TrainingDisplayNames.muscle(value)
+    }
+
+    /// The turnable figure stands in for the downloaded picture where the app has one.
+    private var figureAnimation: String? {
+        #if os(iOS)
+        Exercise3DCatalog.animation(for: exercise)
+        #else
+        nil
+        #endif
+    }
+
+    @ViewBuilder private func figure(_ animation: String) -> some View {
+        #if os(iOS)
+        Exercise3DCard(animation: animation, title: ExerciseNameText.title(exercise))
+        #endif
     }
 
     private func modeTitle(_ mode: TrainingMeasurementMode) -> String {
@@ -1196,7 +1280,7 @@ struct TrainingExerciseDetailSheet: View {
                     if !values.insert(exercise.id).inserted { values.remove(exercise.id) }
                     favoritePayload = values.sorted().joined(separator: "\n")
                 },
-                instructionsFirst: instructionsFirst)
+                progressFirst: !instructionsFirst)
         }
     }
 }

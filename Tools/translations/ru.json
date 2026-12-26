@@ -8012,5 +8012,7 @@
   "Connect Hevy first: paste your API key in Data Sources.": "Сначала подключите Hevy: вставьте ключ API в источниках данных.",
   "This deletes the sessions, sets and exercises NOOP synced from Hevy. Your Hevy account is untouched.": "У удаление удаляются сессии, наборы и упражнения __NOOP__ сгенерированные __Hevy__. Конфигурация __Hevy__ остаётся без изменений.",
   "Your first training day. A great start!": "Твой первый тренировочный день. Отличное начало!",
-  "Train as usual today": "Тренируйся сегодня как обычно"
+  "Train as usual today": "Тренируйся сегодня как обычно",
+  "Find exercises, instructions and your records": "Упражнения, инструкции и ваши рекорды",
+  "Plans and routines": "Планы и программы"
 }
