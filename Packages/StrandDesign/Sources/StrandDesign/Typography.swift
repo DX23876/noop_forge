@@ -37,10 +37,12 @@ public enum StrandFont {
     /// `literal`, or in the new design the theme's face for `role` at `style` when the theme sets that role. Written as
     /// one wrapper around the literal, so `Tools/design_tokens.py` still reads the literal as the token.
     static func themedOr(_ role: ThemeFonts.Role, _ style: Font.TextStyle, _ weight: Font.Weight?, _ literal: Font) -> Font {
-        guard themes(role) else { return literal }
+        // The only figure set this way is a page's main one (`heroNumber`), so it takes the theme's header role too.
+        guard themes(role) else { return role == .figure ? ThemeHeader.active.figure(literal) : literal }
         if role == .figure {
-            return ThemeFonts.font(.figure, style: style, defaultWeight: weight, defaultDesign: .rounded,
-                                   themedWeight: ThemeFonts.figureWeight(size: ThemeFonts.baseSize(style))).monospacedDigit()
+            return ThemeHeader.active.figure(
+                ThemeFonts.font(.figure, style: style, defaultWeight: weight, defaultDesign: .rounded,
+                                themedWeight: ThemeFonts.figureWeight(size: ThemeFonts.baseSize(style))).monospacedDigit())
         }
         return ThemeFonts.font(role, style: style, defaultWeight: weight)
     }
@@ -55,8 +57,7 @@ public enum StrandFont {
     /// Display 64–80 / Bold — the SF Rounded gauge score number. Fixed geometry and tabular digits
     /// keep a changing live value from reflowing its ring or tile.
     public static func display(_ size: CGFloat = 72) -> Font {
-        if themes(.figure) { return themedFigure(size) }
-        return roundedSystem(size, weight: .bold).monospacedDigit()
+        ThemeHeader.active.figure(themes(.figure) ? themedFigure(size) : roundedSystem(size, weight: .bold).monospacedDigit())
     }
 
     /// The tight tracking for big display numbers (≈ -0.04em). Apply alongside

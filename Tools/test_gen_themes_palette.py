@@ -70,7 +70,7 @@ class PaletteControlsSectionLabelTest(unittest.TestCase):
         doc = raw("lumen")
         doc["colors"]["tertiaryText"] = "#EDF1EF60"
         t = g.normalise(doc)
-        self.assertTrue(any("surface under glass" in f for f in g.contrast_failures(t)))
+        self.assertTrue(any("surfaceUnderGlass" in f for f in g.contrast_failures(t)))
 
 
 if __name__ == "__main__":

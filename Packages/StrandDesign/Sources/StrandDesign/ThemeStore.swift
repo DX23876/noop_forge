@@ -25,6 +25,12 @@ public final class ResolvedTheme: @unchecked Sendable {
     public let controls: ThemeControls
     public let sectionLabel: ThemeSectionLabel
     public let typography: ThemeTypography
+    public let charts: ThemeCharts
+    public let sleepStages: ThemeSleepStages
+    public let rating: ThemeRating
+    public let header: ThemeHeader
+    public let night: ThemeNight
+    public let background: ThemeBackdropKind
     /// One bit per `ThemeFonts.Role` (`Role.bit`) the theme leaves as the code drew it before themes.
     private let defaultRoles: UInt16
 
@@ -58,6 +64,12 @@ public final class ResolvedTheme: @unchecked Sendable {
         controls = theme.controls ?? .standard
         sectionLabel = theme.sectionLabel ?? .standard
         typography = theme.typography ?? .standard
+        charts = theme.charts ?? .standard
+        sleepStages = theme.sleepStages ?? .standard
+        rating = theme.rating ?? ThemeDefaults.rating
+        header = theme.header ?? .standard
+        night = theme.night ?? .standard
+        background = ThemeBackdropKind(theme.background)
         defaultRoles = ThemeFonts.Role.allCases.reduce(0) { bits, role in
             ThemeFonts.role(role, in: theme.fonts) == ThemeFonts.defaultRole(role) ? bits | role.bit : bits
         }

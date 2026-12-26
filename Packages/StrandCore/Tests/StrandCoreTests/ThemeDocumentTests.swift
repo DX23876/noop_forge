@@ -217,7 +217,7 @@ final class ThemeDocumentTests: XCTestCase {
                        ["scriptFallbacks.cyrillic", "Outfit", "cyrillic"])
         let contrast = v.issues.filter { $0.code == "lowContrast" }
         XCTAssertFalse(contrast.isEmpty)
-        XCTAssertTrue(contrast.allSatisfy { $0.path == "colors.tertiaryText" && $0.args.count == 4 && $0.args[3] == "4.5" }, "\(contrast)")
+        XCTAssertTrue(contrast.allSatisfy { $0.path == "colors.tertiaryText" && $0.args.count == 5 && $0.args[3] == "4.5" }, "\(contrast)")
         XCTAssertTrue(v.issues.allSatisfy { $0.severity == .warning })
 
         // A family the device has (imported or installed) is known, by name with case and spaces ignored.

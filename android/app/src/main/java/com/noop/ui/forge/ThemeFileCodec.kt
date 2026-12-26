@@ -170,6 +170,33 @@ internal object ThemeFileCodec {
                 figureScale = y.num("figureScale", ThemeDefaults.TYPOGRAPHY_FIGURE_SCALE).coerceIn(ThemeLimits.figureScale),
             )
         }
+        val charts = o.optJSONObject("charts")?.let { k ->
+            val d = ThemeCharts.STANDARD
+            ThemeCharts(
+                line = themeRaw<ThemeLineInk>(k.optText("line")) ?: d.line, lineWidth = k.num("lineWidth", d.lineWidth).coerceIn(ThemeLimits.chartLineWidth),
+                endPoint = k.optBool("endPoint") ?: d.endPoint, gridWidth = k.num("gridWidth", d.gridWidth).coerceIn(ThemeLimits.chartGridWidth),
+                rangeOpacity = k.num("rangeOpacity", d.rangeOpacity).coerceIn(ThemeLimits.chartRangeOpacity),
+                pastOpacity = k.num("pastOpacity", d.pastOpacity).coerceIn(ThemeLimits.chartPastOpacity),
+                barRadius = k.optNum("barRadius")?.coerceIn(ThemeLimits.chartBarRadius),
+                estimated = themeRaw<ThemeEstimateMark>(k.optText("estimated")) ?: d.estimated,
+            )
+        }
+        val sleepStages = o.optJSONObject("sleepStages")?.let { k ->
+            ThemeSleepStages(
+                colors = k.optJSONObject("colors")?.let { ThemeStageColors(it.pair("awake"), it.pair("rem"), it.pair("light"), it.pair("deep")) },
+                mark = themeRaw<ThemeStageMark>(k.optText("mark")) ?: ThemeDefaults.STAGE_MARK,
+            )
+        }
+        val rating = o.optJSONObject("rating")?.let {
+            ThemeRating(it.pair("veryLow"), it.pair("low"), it.pair("middle"), it.pair("high"), it.pair("veryHigh"))
+        }
+        val header = o.optJSONObject("header")?.let { k ->
+            val d = ThemeHeader.STANDARD
+            ThemeHeader(surface = themeRaw<ThemeHeaderSurface>(k.optText("surface")) ?: d.surface,
+                        figureWeight = k.optText("figureWeight")?.let { weights[it] ?: error("weight") },
+                        figureWidth = themeRaw<ThemeFigureWidth>(k.optText("figureWidth")) ?: d.figureWidth)
+        }
+        val night = o.optJSONObject("night")?.let { ThemeNight(themeRaw<ThemeNightTop>(it.optText("top")) ?: ThemeDefaults.NIGHT_TOP) }
         val standard = ThemeCatalog.colorful.colors
         val dataDefault = colors.charge == standard.charge && colors.effort == standard.effort && colors.rest == standard.rest &&
             colors.chargeInk == standard.chargeInk && colors.effortInk == standard.effortInk && colors.restInk == standard.restInk
@@ -183,7 +210,8 @@ internal object ThemeFileCodec {
             colors = colors, fonts = fonts, radii = radii, spacing = spacing, card = card, ring = ring, washes = washes,
             scene = scene, chrome = chrome, pageGlow = pageGlow, tabBar = tabBar, palette = palette, controls = controls,
             sectionLabel = sectionLabel, scriptFallbacks = fallbacks, typography = typography,
-            widgetSet = o.optText("widgetSet"), dataColorsAreDefault = dataDefault,
+            widgetSet = o.optText("widgetSet"), charts = charts, sleepStages = sleepStages, rating = rating, header = header,
+            night = night, background = o.optText("background"), dataColorsAreDefault = dataDefault,
         )
     }
 
@@ -334,6 +362,27 @@ internal object ThemeFileCodec {
                 .put("figureScale", n(y.figureScale)))
         }
         theme.widgetSet?.let { out.put("widgetSet", it) }
+        theme.charts?.let { k ->
+            out.put("charts", JSONObject().put("line", k.line.raw).put("lineWidth", n(k.lineWidth)).put("endPoint", k.endPoint)
+                .put("gridWidth", n(k.gridWidth)).put("rangeOpacity", n(k.rangeOpacity)).put("pastOpacity", n(k.pastOpacity))
+                .put("barRadius", k.barRadius?.let(::n) ?: JSONObject.NULL).put("estimated", k.estimated.raw))
+        }
+        theme.sleepStages?.let { k ->
+            val stages = k.colors?.let {
+                JSONObject().put("awake", pair(it.awake)).put("rem", pair(it.rem)).put("light", pair(it.light)).put("deep", pair(it.deep))
+            }
+            out.put("sleepStages", JSONObject().put("colors", stages ?: JSONObject.NULL).put("mark", k.mark.raw))
+        }
+        theme.rating?.let { k ->
+            out.put("rating", JSONObject().put("veryLow", pair(k.veryLow)).put("low", pair(k.low)).put("middle", pair(k.middle))
+                .put("high", pair(k.high)).put("veryHigh", pair(k.veryHigh)))
+        }
+        theme.header?.let { k ->
+            out.put("header", JSONObject().put("surface", k.surface.raw).put("figureWidth", k.figureWidth.raw)
+                .put("figureWeight", k.figureWeight?.let(weightNames::getValue) ?: JSONObject.NULL))
+        }
+        theme.night?.let { out.put("night", JSONObject().put("top", it.top.raw)) }
+        theme.background?.let { out.put("background", it) }
         return out
     }
 

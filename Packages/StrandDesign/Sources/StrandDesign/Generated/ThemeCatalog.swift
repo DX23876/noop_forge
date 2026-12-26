@@ -285,6 +285,11 @@ public enum ThemeLimits {
     public static let titleScale: ClosedRange<Double> = 1...2
     public static let unitScale: ClosedRange<Double> = 0.3...1
     public static let figureScale: ClosedRange<Double> = 0.8...1.4
+    public static let chartLineWidth: ClosedRange<Double> = 1...5
+    public static let chartGridWidth: ClosedRange<Double> = 0...2
+    public static let chartRangeOpacity: ClosedRange<Double> = 0.08...0.5
+    public static let chartPastOpacity: ClosedRange<Double> = 0.2...1
+    public static let chartBarRadius: ClosedRange<Double> = 0...12
 }
 
 /// Every default a theme file may leave out, and the scripts each app language needs. Written once in
@@ -347,6 +352,34 @@ public enum ThemeDefaults {
         public static let daySky = false
         public static let atmosphere = false
     }
+
+    public enum Charts {
+        public static let line: ThemeLineInk = .data
+        public static let lineWidth: Double = 2.5
+        public static let endPoint: Bool = true
+        public static let gridWidth: Double = 0.5
+        public static let rangeOpacity: Double = 0.16
+        public static let pastOpacity: Double = 0.4
+        public static let barRadius: Double? = nil
+        public static let estimated: ThemeEstimateMark = .dashed
+    }
+
+    public enum Header {
+        public static let surface: ThemeHeaderSurface = .plain
+        public static let figureWeight: ThemeFontWeight? = nil
+        public static let figureWidth: ThemeFigureWidth = .standard
+    }
+
+    public enum Night {
+        public static let top: ThemeNightTop = .standard
+    }
+
+    /// The second mark of the sleep stages, the five rating steps and the page's background.
+    public static let stageMark: ThemeStageMark = .plain
+    public static let rating = ThemeRating(veryLow: .init(light: "#C2410C", dark: "#FF8A5C"), low: .init(light: "#A16207", dark: "#F2B84B"), middle: .init(light: "#5F6B7E", dark: "#A7B0BE"), high: .init(light: "#0E7490", dark: "#4FC3D9"), veryHigh: .init(light: "#1D4ED8", dark: "#7FA8FF"))
+    public static let background = "none"
+    /// Every background a theme can name; the scenes are the ones the app ships.
+    public static let backgrounds: [String] = ["none", "gradient", "scene:test"]
 
     /// The scripts a language code needs beyond the basic Latin letters (`LANGUAGE_SCRIPTS`); any other code
     /// needs Latin only.

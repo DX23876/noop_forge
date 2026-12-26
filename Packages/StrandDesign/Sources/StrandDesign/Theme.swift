@@ -526,7 +526,7 @@ extension ThemeColorPair {
 /// Charge's ring per band and the per-measure accents. Every key is optional; one a theme leaves out keeps what
 /// `StrandPalette` draws for the wearer's chart style, so the older themes, which carry no palette, draw as before.
 /// Colours with a fixed meaning across themes (food macronutrients, heart-rate zones, the coloured ring style's
-/// traffic light, sleep stages, cycle phases) are not themed.
+/// traffic light, cycle phases) are not themed; sleep stages have a group of their own (`ThemeSleepStages`).
 public struct ThemePalette: Hashable, Codable, Sendable {
     public let chargeLine, effortLine, restLine: ThemeColorPair?
     public let ringEffort, ringRest: ThemeColorPair?
@@ -606,7 +606,8 @@ public struct ThemeAreaColor: Hashable, Codable, Sendable {
 }
 
 /// The areas whose chrome a theme may recolour. Colours that carry meaning in them (macronutrients, heart-rate zones,
-/// sleep stages, cycle phase dots, the stress traffic light, good and bad status) are not part of an area.
+/// sleep stages, which have a group of their own, cycle phase dots, the stress traffic light, good and bad status) are
+/// not part of an area.
 public enum ThemeArea: String, CaseIterable, Sendable {
     case weight, training, nutrition, stress, energy, insights, cycle, health
 }
@@ -900,13 +901,30 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
     /// The extra set of Today widgets this theme offers while it is chosen (`widgetSet`, "lumen"); nil for none.
     /// Widgets of a set stay in the stored layout under any other theme and return with one that offers it.
     public let widgetSet: String?
+    /// How charts, sleep stages, ratings, the main figure and the top of the Sleep page are drawn (`ThemeRoles.swift`);
+    /// each nil is the drawing before the group.
+    public let charts: ThemeCharts?
+    public let sleepStages: ThemeSleepStages?
+    public let rating: ThemeRating?
+    public let header: ThemeHeader?
+    public let night: ThemeNight?
+    /// What a page stands on, by name (`ThemeBackdropKind`); nil is `none`.
+    public let background: String?
 
     public init(id: String, name: String, scheme: ThemeScheme, colors: ThemeColors, fonts: ThemeFontSet,
                 radii: ThemeRadii, spacing: ThemeSpacing, card: ThemeCardStyle, ring: ThemeRingStyle,
                 washes: ThemeWashes? = nil, scene: ThemeScene? = nil, chrome: ThemeChrome? = nil,
                 palette: ThemePalette? = nil, controls: ThemeControls? = nil, sectionLabel: ThemeSectionLabel? = nil,
                 pageGlow: ThemePageGlow? = nil, tabBar: ThemeTabBar? = nil, scriptFallbacks: [String: String]? = nil,
-                typography: ThemeTypography? = nil, widgetSet: String? = nil) {
+                typography: ThemeTypography? = nil, widgetSet: String? = nil,
+                charts: ThemeCharts? = nil, sleepStages: ThemeSleepStages? = nil, rating: ThemeRating? = nil,
+                header: ThemeHeader? = nil, night: ThemeNight? = nil, background: String? = nil) {
+        self.charts = charts
+        self.sleepStages = sleepStages
+        self.rating = rating
+        self.header = header
+        self.night = night
+        self.background = background
         self.widgetSet = widgetSet
         self.typography = typography
         self.scriptFallbacks = scriptFallbacks
@@ -1005,7 +1023,8 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
                                   role: $0.role, tone: $0.tone)
             },
             pageGlow: pageGlow?.clamped(), tabBar: tabBar?.clamped(), scriptFallbacks: scriptFallbacks,
-            typography: typography?.clamped(), widgetSet: widgetSet)
+            typography: typography?.clamped(), widgetSet: widgetSet, charts: charts?.clamped(),
+            sleepStages: sleepStages, rating: rating, header: header, night: night, background: background)
     }
 
     /// The family this theme draws `script` in when a role's own family lacks it; nil when it names none.

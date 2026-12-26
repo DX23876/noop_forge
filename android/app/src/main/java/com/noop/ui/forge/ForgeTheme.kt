@@ -284,7 +284,7 @@ data class ThemeTabBar(
  * The data palette beside Charge, Effort and Rest (iOS `ThemePalette`): the scores' chart and tile colours, the living
  * rings, Charge's ring per band and the per-measure accents. A key left null keeps the chart style's own colour, so a
  * theme without a palette draws as before. Colours with a fixed meaning (food macronutrients, heart-rate zones, the
- * coloured ring style, sleep stages, cycle phases) are not themed.
+ * coloured ring style, cycle phases) are not themed; sleep stages have a group of their own ([ThemeSleepStages]).
  */
 @Immutable
 data class ThemePalette(
@@ -409,6 +409,14 @@ data class Theme(
      * `Theme.widgetSet`); null for none. Android reads it once it draws that set.
      */
     val widgetSet: String? = null,
+    /**
+     * How charts, sleep stages, ratings, the main figure and the top of the Sleep page are drawn (`ThemeRoles.kt`); each
+     * null is the drawing before the group.
+     */
+    val charts: ThemeCharts? = null, val sleepStages: ThemeSleepStages? = null, val rating: ThemeRating? = null,
+    val header: ThemeHeader? = null, val night: ThemeNight? = null,
+    /** What a page stands on, by name ([ThemeBackdropKind]); null is `none`. */
+    val background: String? = null,
     /**
      * True when Charge, Effort and Rest are the iPhone's defaults. Android then keeps its own design-system data
      * colours ([ForgeTokens.StrandPalette]), as before themes; a theme with its own data colours draws them.
@@ -601,13 +609,13 @@ object ForgeAccent {
     }
 }
 
-/** One appearance's data colours under the chosen chart style: the sleep stages and the Charge bands. */
 /** Light sleep: blue instead of teal in the new design's standard ramp, so a night is blues and violets (iOS `StrandPalette.sleepLight`). */
 private fun forgeSleepLight(dark: Boolean, newDesign: Boolean): Color =
     if (newDesign && com.noop.ui.ChartStylePrefs.style == com.noop.ui.ChartStyle.HEALTH)
         ForgeTokens.StrandPalette.cSleepLight.pick(dark)
     else styleRamp(dark).sleepLight
 
+/** One appearance's data colours under the chosen chart style: the sleep stages and the Charge bands. */
 private fun styleRamp(dark: Boolean) = com.noop.ui.ChartStyleTable.of(com.noop.ui.ChartStylePrefs.style, light = !dark)
 
 /**
@@ -624,6 +632,7 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
     // Scene and chrome tokens: the theme's keys in the new design, over the defaults (`ThemeCatalog.defaultScene`/`defaultChrome`).
     val ownChrome = theme.chrome.takeIf { newDesign }
     val ownScene = theme.scene.takeIf { newDesign }
+    val ownStages = theme.sleepStages?.colors.takeIf { newDesign }
     val dc = ThemeCatalog.defaultChrome
     val ds = ThemeCatalog.defaultScene
     fun token(own: ForgeColor?, default: ForgeColor?): Color =
@@ -655,9 +664,12 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
         listOf(p?.chargeDepleted, p?.chargeLow, p?.chargeModerate, p?.chargePrimed, p?.chargePeak)
             .mapIndexed { i, own -> own?.pick(dark) ?: ramp[i] }
     },
-    // The sleep stages follow the chart style, as iOS's Forge pages read `StrandPalette.sleepStageColor`.
-    sleepDeep = styleRamp(dark).sleepDeep, sleepLight = forgeSleepLight(dark, newDesign), sleepRem = styleRamp(dark).sleepREM,
-    sleepAwake = styleRamp(dark).sleepAwake,
+    // The theme's own set of sleep stages in the new design, else the chart style's, as iOS's Forge pages read
+    // `StrandPalette.sleepStageColor`.
+    sleepDeep = ownStages?.deep?.pick(dark) ?: styleRamp(dark).sleepDeep,
+    sleepLight = ownStages?.light?.pick(dark) ?: forgeSleepLight(dark, newDesign),
+    sleepRem = ownStages?.rem?.pick(dark) ?: styleRamp(dark).sleepREM,
+    sleepAwake = ownStages?.awake?.pick(dark) ?: styleRamp(dark).sleepAwake,
     heart = P.liquidHeart.pick(dark),
     food = FoodInk.food.pick(dark), protein = FoodInk.protein.pick(dark), carbs = FoodInk.carbs.pick(dark),
     fat = FoodInk.fat.pick(dark),
@@ -940,7 +952,9 @@ internal val forgeFigureScale: Float get() = if (ForgeDesign.preview) figureScal
 internal fun forgeFigureStyle(size: Float): TextStyle {
     val theme = ForgeColorProfile.current.theme
     val weight = figureWeight(theme.fonts.figure, size, (theme.typography ?: ThemeTypography.STANDARD).figureWeightStep)
-    return Forge.type.heroNumber.copy(fontSize = size.sp * forgeFigureScale, lineHeight = (size * 1.15f).sp, fontWeight = FontWeight(weight.value))
+    // Not a page's main figure, so the header role's width stays off it (its weight is set here anyway).
+    return Forge.type.heroNumber.copy(fontSize = size.sp * forgeFigureScale, lineHeight = (size * 1.15f).sp,
+                                      fontWeight = FontWeight(weight.value), textGeometricTransform = null)
 }
 
 private fun TextStyle.grown(scale: Float): TextStyle =
@@ -951,7 +965,9 @@ private fun TextStyle.grown(scale: Float): TextStyle =
 internal fun forgeTypeFor(theme: Theme, language: String = appFontLanguage()): ForgeType {
     val f = theme.fonts
     val d = ThemeCatalog.defaultFonts
-    if (f == d) return forgeType
+    val header = theme.header ?: ThemeHeader.STANDARD
+    if (f == d) return if (header == ThemeHeader.STANDARD) forgeType
+                       else forgeType.copy(heroNumber = header.figure(forgeType.heroNumber, f.figure.family))
     val figureStep = (theme.typography ?: ThemeTypography.STANDARD).figureWeightStep
     val figureScale = figureScaleOf(theme)
     val t = forgeType
@@ -964,7 +980,7 @@ internal fun forgeTypeFor(theme: Theme, language: String = appFontLanguage()): F
         subhead = t.subhead.role(f.body, d.body), caption = t.caption.role(f.caption, d.caption),
         captionNumber = t.captionNumber.role(f.figure, d.figure, figureWeight(f.figure, step = figureStep, size = ForgeTokens.StrandFont.captionNumber.size)).grown(figureScale),
         footnote = t.footnote.role(f.caption, d.caption), overline = t.overline.role(f.label, d.label),
-        heroNumber = t.heroNumber.role(f.figure, d.figure, figureWeight(f.figure, step = figureStep, size = ForgeTokens.StrandFont.heroNumber.size)).grown(figureScale),
+        heroNumber = header.figure(t.heroNumber.role(f.figure, d.figure, figureWeight(f.figure, step = figureStep, size = ForgeTokens.StrandFont.heroNumber.size)).grown(figureScale), f.figure.family),
     )
 }
 
