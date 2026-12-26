@@ -12,7 +12,7 @@ as punctuation. The other languages of the app are open.
 | `span.explain` | Choose where the workout really began and ended. You can bring the full one back at any time. | Wähle, wo das Training wirklich begann und endete. Du kannst das ganze jederzeit zurückholen. | |
 | `span.restore` | Bring back the full workout | Ganzes Training zurückholen | button |
 | `span.restored` | The full workout is back. | Das ganze Training ist wieder da. | |
-| `span.shortened` | Shortened. Recorded from %1$@ to %2$@. | Gekürzt. Aufgezeichnet von %1$@ bis %2$@. | two times of day |
+| `span.shortened` | Shortened. The full workout is kept. | Gekürzt. Das ganze Training ist noch da. | beside the recorded times |
 | `span.unknown.heartRate` | No heart rate for the shorter workout. | Kein Puls für das kürzere Training. | |
 | `span.unknown.load` | The load of the shorter workout is not known, because too much heart rate is missing. | Die Belastung des kürzeren Trainings ist nicht bekannt, weil zu viel Puls fehlt. | |
 | `span.unknown.energy` | The calories of the shorter workout are not known, because too much heart rate is missing. | Die Kalorien des kürzeren Trainings sind nicht bekannt, weil zu viel Puls fehlt. | |
@@ -28,6 +28,18 @@ as punctuation. The other languages of the app are open.
 | `span.refusal.outside` | Choose times within the recorded workout. | Wähle Zeiten innerhalb des aufgezeichneten Trainings. | |
 | `span.refusal.elsewhere` | The times of this workout cannot be changed here. | Die Zeiten dieses Trainings lassen sich hier nicht ändern. | |
 | `span.refusal.unreadable` | The full workout could not be read. Nothing was changed. | Das ganze Training ließ sich nicht lesen. Es wurde nichts geändert. | |
+
+## 2. A forgotten stop (`StopText`)
+
+| Id | English (key) | German | Note |
+|---|---|---|---|
+| `stop.title` | Did you forget to stop? | Hast du vergessen zu stoppen? | |
+| `stop.line` | The last %lld minutes look like rest. | Die letzten %lld Minuten sehen nach Ruhe aus. | at least 10 |
+| `stop.end` | Probable end | Wahrscheinliches Ende | before a time of day |
+| `stop.unsure` | This comes from your heart rate alone, because your strap stored too little movement for this time. Check the time before you shorten the workout. | Das kommt nur aus deinem Puls, weil dein Strap für diese Zeit zu wenig Bewegung gespeichert hat. Prüfe die Uhrzeit, bevor du das Training kürzt. | |
+| `stop.shorten` | Shorten to this time | Auf diese Zeit kürzen | button |
+| `stop.choose` | Choose another time | Andere Zeit wählen | button |
+| `stop.keep` | The end is right | Das Ende stimmt | button |
 
 ## Own routes for today (`RouteSuggestionText`)
 

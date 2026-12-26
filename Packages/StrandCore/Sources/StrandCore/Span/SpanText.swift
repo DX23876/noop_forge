@@ -8,10 +8,8 @@ public enum SpanText {
     public static let restore = CatalogPhrase("span.restore", "Bring back the full workout")
     public static let restored = CatalogPhrase("span.restored", "The full workout is back.")
 
-    /// Under a shortened workout. Both times already formatted by the phone.
-    public static func shortened(from: String, to: String) -> CatalogPhrase {
-        CatalogPhrase("span.shortened", "Shortened. Recorded from %1$@ to %2$@.", [.text(from), .text(to)])
-    }
+    /// On a shortened workout, beside the times it was recorded with.
+    public static let shortened = CatalogPhrase("span.shortened", "Shortened. The full workout is kept.")
 
     public static func unknown(_ f: SessionSpan.Field) -> CatalogPhrase {
         switch f {

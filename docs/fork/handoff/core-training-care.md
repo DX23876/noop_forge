@@ -8,6 +8,7 @@ tests; no screen and no setting was added. The texts are in
 | Part | Analysis migration required | Storage |
 |---|---|---|
 | 1. Bring back a shortened workout | no | `raceRecord`, kind `workoutSpan`, no migration |
+| 2. A forgotten stop | no | `raceRecord`, kind `stopAnswer`, no migration |
 | Own routes for today | no | none, read on demand |
 
 ## 1. Bring back a shortened workout
@@ -66,10 +67,48 @@ transaction.
 - A session made of several copies becomes one row while it is short. Imported copies are kept away through `removedImport`, as when
   a wearer deletes one, or the next sync would bring the long one back; a restore lets them in again.
 - A strength workout logged in the app changes only its times. All sets stay, also one that would lie after the end.
+- The page writes the times itself (`originalStartTs`, `originalEndTs`) beside `shortenedText`.
 - Rating, name and merge decisions hang on the session's id, so its shorter row is linked to the same id.
 - The document goes when its workout is deleted (`pruneWorkoutSpans`, run by `routes.refresh`). It is part of a backup.
 - Assumptions: half of the minutes as the least heart rate, 100 m as "standing still".
 - Not decided here: whether a shorter workout is sent again to a health store the phone exports to. The phones own that export.
+
+## 2. A forgotten stop
+
+Swift: `ForgottenStop.check` (StrandAnalytics), `StopCheck`, `StopText` (StrandCore, folder `Span`). Android: `span.stop`, `span.keepEnd`.
+
+`span.stop` takes the shown row as the operations above, and `lastActionTs` when the phone knows when the last set was ticked off or the last lap
+pressed (the store keeps no time for a set, so hand it over right after the workout). The answer has `suggestion` or nothing:
+
+| Field | Meaning |
+|---|---|
+| `endTs` | the suggested end |
+| `earliestTs`, `latestTs` | the last moment that was surely training, the first that was surely rest. The real end lies between |
+| `restMinutes` | how long the rest at the end is |
+| `motionKnown` | something besides the pulse says that nobody moved. Without it show `unsureText` |
+
+Nothing is cut here. "Shorten" calls `span.set` with this end or the one the wearer chose; "The end is right" calls `span.keepEnd`, and the question
+does not come back for this end. There is also no question for a workout that is already shortened or cannot be changed here.
+
+**When to ask:** once after the workout is stored and its strap data is there, and on the page of the workout. Never as a warning.
+
+### How it decides
+
+- Only the end counts: rest means that the pulse has come down to within 40 percent of the way from resting to working pulse and stays there until the
+  end. Up to three minutes of moving about are allowed. A break with training after it is never the end, however long it is.
+- At least 10 minutes of rest, 15 after strength training. Ten more when nothing but the pulse tells it.
+- Motion counts as known when 6 of 10 minutes of the rest have at least ten readings each. **A WHOOP 4.0 often stores fewer**, so there the rest has to
+  be longer and the page says that the pulse alone tells it. The rule looks at the readings and not at the model, so a WHOOP 5 or MG with gaps
+  is treated the same way.
+- Position, speed, cadence and power beat the pulse: an easy way home after a coffee stop has a low pulse and is not rest. When they measured to the
+  end, the workout ends where they stopped.
+- A cool-down belongs to the workout: without such a source the end is halfway between the last hard minute and the first of rest.
+- No question without a resting heart rate from the last two weeks, without a pulse at the end (the strap was taken off), or when the pulse never
+  rose 25 beats above rest.
+
+All limits are assumptions, tried on made-up sessions: runs with 15 minutes to 3 hours on the sofa, strength with breaks of 4 to 8 minutes, intervals
+with standing breaks, a ride with a 40 minute stop. **Not checked on recordings of a real strap.** Somebody who walks about at home after training gets
+no suggestion.
 
 ## Own routes for today
 

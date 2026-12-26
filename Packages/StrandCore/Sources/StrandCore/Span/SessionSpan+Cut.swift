@@ -122,8 +122,10 @@ extension SessionSpan {
         /// Something recorded this session, so its distance was measured and not typed.
         var isMeasured: Bool
 
-        init(_ o: Original) {
-            let ordered = (o.base.map { [o.copies[$0]] } ?? []) + o.copies.enumerated().filter { $0.offset != o.base }.map(\.element)
+        init(_ o: Original) { self.init((o.base.map { [o.copies[$0]] } ?? []) + o.copies.enumerated().filter { $0.offset != o.base }.map(\.element)) }
+
+        /// The copy to be believed first comes first.
+        init(_ ordered: [WorkoutCopy]) {
             timeline = ordered.lazy.compactMap { c in c.tables["workoutRecording"]?.first?["payloadJSON"]?.text }.compactMap(SessionSpan.timelines).first?.first
             var best: (RouteDigests.Source, RouteTrack)?
             for d in ordered.compactMap({ $0.tables["routeDigest"]?.first }) {
@@ -148,13 +150,28 @@ extension SessionSpan {
                 }
             }
             isMeasured = timeline != nil || track != nil || !series.isEmpty || !pool.isEmpty
-                || o.copies.contains { WorkoutSource.removableImport($0.cell("source")?.text ?? "") != nil || !($0.cell("routePolyline")?.text ?? "").isEmpty }
+                || ordered.contains { WorkoutSource.removableImport($0.cell("source")?.text ?? "") != nil || !($0.cell("routePolyline")?.text ?? "").isEmpty }
         }
 
         private func best(_ kind: MeasuredKind) -> SecondGrid? {
             var best: SessionSeries?
             for s in series where s.kind == kind { best = best.map { SessionSeries.better($0, s) } ?? s }
             return best?.grid
+        }
+
+        /// The last second something measured the wearer going, and whether it was still measuring at `end`: the position, a
+        /// speed, a cadence, a power. nil when nothing did. The last 60 m of a way are the drift of a phone lying still.
+        func lastMoving(end: Int) -> (ts: Int, toEnd: Bool)? {
+            var found: [(ts: Int, toEnd: Bool)] = []
+            if let t = track, t.isTimed, let last = t.times.last, let there = t.along.firstIndex(where: { $0 >= t.meters - 60 }) {
+                found.append((Int(t.times[there].rounded(.up)), last >= Double(end - 120)))
+            }
+            for (kind, least) in [(MeasuredKind.speed, 0.8), (.cadence, 20), (.power, 20), (.runningPower, 20)] {
+                guard let g = best(kind), let i = g.values.lastIndex(where: { ($0 ?? 0) >= least }) else { continue }
+                found.append((g.firstTs + i + 1, (g.values.lastIndex { $0 != nil } ?? 0) + g.firstTs >= end - 120))
+            }
+            guard let latest = found.map(\.ts).max() else { return nil }
+            return (latest, found.contains(where: \.toEnd))
         }
 
         /// The share of the way that lies in a span; nil when nothing timed measured it.

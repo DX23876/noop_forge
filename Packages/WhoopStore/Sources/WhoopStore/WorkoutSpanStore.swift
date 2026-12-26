@@ -195,13 +195,15 @@ extension WhoopStore {
             """, arguments: StatementArguments(names.map { row[$0]!.databaseValue }))
     }
 
-    /// Removes the originals of workouts that were deleted since, so that nothing outlives its workout.
+    /// Removes the originals of workouts that were deleted since, so that nothing outlives its workout; the answers about
+    /// their end as well.
     public func pruneWorkoutSpans() async throws {
         try syncWrite { db in
-            let kind = RaceRecordKind.workoutSpan.rawValue
-            for id in try String.fetchAll(db, sql: "SELECT id FROM raceRecord WHERE kind = ?", arguments: [kind]) {
-                guard try !Self.spanOwnerExists(id, db) else { continue }
-                try db.execute(sql: "DELETE FROM raceRecord WHERE kind = ? AND id = ?", arguments: [kind, id])
+            for kind in [RaceRecordKind.workoutSpan.rawValue, RaceRecordKind.stopAnswer.rawValue] {
+                for id in try String.fetchAll(db, sql: "SELECT id FROM raceRecord WHERE kind = ?", arguments: [kind]) {
+                    guard try !Self.spanOwnerExists(id, db) else { continue }
+                    try db.execute(sql: "DELETE FROM raceRecord WHERE kind = ? AND id = ?", arguments: [kind, id])
+                }
             }
         }
     }

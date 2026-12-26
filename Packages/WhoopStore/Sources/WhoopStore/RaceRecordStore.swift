@@ -26,6 +26,8 @@ public enum RaceRecordKind: String, CaseIterable, Sendable {
     /// What a workout was before the wearer shortened it (`SessionSpan` in StrandCore), the id naming the workout as it
     /// stands now. No table of its own: it is the wearer's input, belongs in a backup and is read one at a time.
     case workoutSpan
+    /// "The end is right as it is", said by the wearer about one workout (`StopCheck` in StrandCore).
+    case stopAnswer
 }
 
 public struct RaceRecord: Equatable, Sendable {
