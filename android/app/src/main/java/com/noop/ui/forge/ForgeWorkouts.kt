@@ -177,7 +177,7 @@ internal fun ForgeWorkoutsPage(viewModel: AppViewModel, onBack: () -> Unit) {
     ForgeUndoBarHost(undo, Modifier.align(Alignment.BottomCenter))
     }
     detail?.let { row ->
-        com.noop.ui.WorkoutDetailSheet(vm = viewModel, row = row, onDismiss = { detail = null }, actions = {
+        ForgeWorkoutDetail(vm = viewModel, row = row, onDismiss = { detail = null }, actions = {
             ForgeWorkoutActions(viewModel, row, onEdit = { r, copy -> detail = null; editing = r to copy }, onRemoved = { detail = null })
         })
     }
@@ -448,7 +448,10 @@ internal fun ForgeWorkoutMenu(viewModel: AppViewModel, row: WorkoutRow, expanded
     }
     DropdownMenu(expanded = relabel, onDismissRequest = { relabel = false }) {
         WorkoutEditing.relabelSports.forEach { sport ->
-            DropdownMenuItem(text = { Text(sport) }, onClick = { relabel = false; viewModel.relabelDetected(row, sport) })
+            DropdownMenuItem(text = { Text(sport) }, onClick = {
+                // The detected session is replaced by a new one, so a page on the old one closes.
+                relabel = false; viewModel.relabelDetected(row, sport); onRemoved()
+            })
         }
     }
 }

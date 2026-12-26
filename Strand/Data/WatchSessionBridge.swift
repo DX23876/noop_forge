@@ -58,6 +58,11 @@ final class WatchSessionBridge: NSObject, ObservableObject {
     private let session: WCSession?
     private var strengthWorkoutState: StrengthWorkoutCompanionState?
     private let applier = WatchWriteApplier()
+    /// Which watch workouts are stored already. A file whose ack got lost comes again; storing it again would undo
+    /// what the wearer has corrected here since, or bring back a workout they deleted.
+    private let workoutIntake = WatchSessionBridge.makeWorkoutIntake()
+    /// Whether the Health import runs here, so a workout the watch saved to Health arrives by itself.
+    var importsHealthWorkouts: () -> Bool = { false }
     /// The Sleep tab's own presentation cache, so last night is the night the Sleep tab shows.
     private let sleepPresentation = SleepPresentationStore()
 
@@ -151,6 +156,8 @@ final class WatchSessionBridge: NSObject, ObservableObject {
     }
 
     func sendStrengthWorkoutState(_ state: StrengthWorkoutCompanionState?) {
+        // How a session ended stays until the next one runs: a watch out of reach has not read it yet.
+        if state == nil, let last = strengthWorkoutState, !last.isRunning { return }
         strengthWorkoutState = state
         guard let session, session.activationState == .activated else { return }
         var context = session.applicationContext
@@ -270,6 +277,10 @@ final class WatchSessionBridge: NSObject, ObservableObject {
             context[WatchLinkKey.bundle] = bundleData
             context[WatchScoreSnapshot.contextKey] = try JSONEncoder().encode(snap)
             context[WatchScoreSnapshot.forgeDesignKey] = forgeDesign
+            // Said before the session was activated, it never reached the context (`sendStrengthWorkoutState`).
+            if let state = strengthWorkoutState, let data = try? JSONEncoder().encode(state) {
+                context[StrengthWorkoutCompanionState.contextKey] = data
+            }
             // The watch alarm (`WatchSmartAlarm` on the watch) for a wearer whose active device is the watch.
             if let window = watchWakeWindow() {
                 context[Self.watchAlarmKey] = window
@@ -642,7 +653,10 @@ final class WatchSessionBridge: NSObject, ObservableObject {
         let system = UnitSystem(rawValue: UserDefaults.standard.string(forKey: UnitPrefs.systemKey) ?? "") ?? .metric
         return WatchStateBundle.Profile(hrMax: profile.hrMax > 0 ? profile.hrMax : nil, restingHr: anchor?.restingHr, zones: zones,
                      weightUnit: system == .imperial ? "lb" : "kg",
-                     latestWeightKg: profile.weightKg > 0 ? profile.weightKg : nil)
+                     latestWeightKg: profile.weightKg > 0 ? profile.weightKg : nil,
+                     distanceUnit: UnitPrefs.resolveDistance(
+                        system: system, override: UserDefaults.standard.string(forKey: UnitPrefs.distanceSystemKey) ?? "")
+                        == .imperial ? "mi" : "km")
     }
 
     // MARK: - Training pack
@@ -845,39 +859,92 @@ final class WatchSessionBridge: NSObject, ObservableObject {
 
     /// A workout finished on the watch. Strength goes through the same idempotent completion the phone's
     /// own logger uses (`finishNativeWorkout`, keyed by the workout id), then its physiology is linked;
-    /// cardio was saved to Health by the watch and arrives through the Health import, so it is only
-    /// acknowledged. A store that is not open yet is not acked, so the watch sends the file again.
+    /// cardio the watch saved to Health arrives through the Health import, and is stored from the file only
+    /// where that import cannot bring it. Each id is stored once (`workoutIntake`). A store that is not open yet
+    /// is not acked, so the watch sends the file again.
     private func handle(completed workout: WatchCompletedWorkout) async {
         guard let model = AppModel.shared else { return }
-        var ack = WatchAck()
-        if let strength = workout.strength {
-            var saved = strength
-            do {
-                try await model.repo.finishNativeWorkout(saved)
-            } catch Repository.RepositoryTrainingError.storeUnavailable {
-                return
-            } catch {
-                // The one other refusal is the session rating (out of range, or a different rating
-                // already stored for that start). The sets matter more than the rating: store without it.
-                saved.sessionRPE = nil
-                saved.sessionRPEOrigin = nil
-                do {
-                    try await model.repo.finishNativeWorkout(saved)
-                } catch {
-                    ack.rejected.append(WatchAck.Rejection(id: workout.id, reason: "invalid"))
-                    sendAck(ack)
-                    return
-                }
+        var refused = false
+        let outcome = await workoutIntake.apply(workout.id, now: Date()) {
+            switch await self.store(workout, model: model) {
+            case .stored: return true
+            case .unavailable: return false
+            case .refused:
+                refused = true
+                return false
             }
-            let linked = saved
-            Task { await model.repo.linkNativeWorkoutPhysiology(linked) }
-            ack.applied.append(workout.id)
-        } else {
-            ack.applied.append(workout.id)
+        }
+        var ack = WatchAck()
+        switch outcome {
+        case .applied, .duplicate: ack.applied.append(workout.id)
+        case .rejected, .notStored, .inProgress:
+            guard refused else { return }
+            ack.rejected.append(WatchAck.Rejection(id: workout.id, reason: "invalid"))
         }
         sendAck(ack)
         // The "last time" values changed: rebuild the pack now.
-        await pushLatest(from: model, force: true)
+        if outcome == .applied { await pushLatest(from: model, force: true) }
+    }
+
+    private enum WorkoutStoreResult { case stored, unavailable, refused }
+
+    private func store(_ workout: WatchCompletedWorkout, model: AppModel) async -> WorkoutStoreResult {
+        guard let strength = workout.strength else { return await storeCardio(workout, model: model) }
+        var saved = strength
+        do {
+            try await model.repo.finishNativeWorkout(saved)
+        } catch Repository.RepositoryTrainingError.storeUnavailable {
+            return .unavailable
+        } catch {
+            // The one other refusal is the session rating (out of range, or a different rating
+            // already stored for that start). The sets matter more than the rating: store without it.
+            saved.sessionRPE = nil
+            saved.sessionRPEOrigin = nil
+            do {
+                try await model.repo.finishNativeWorkout(saved)
+            } catch {
+                // Without its rating nothing in a workout is refused, so this is the store (a full disk): the watch
+                // keeps the workout and sends it again.
+                return .unavailable
+            }
+        }
+        let linked = saved
+        Task { await model.repo.linkNativeWorkoutPhysiology(linked) }
+        return .stored
+    }
+
+    /// A cardio workout the Health import will not bring (no Health access here, or the watch could not save it
+    /// to Health) is stored from what the watch measured. It takes the import's own key and names, so the import
+    /// updates this row instead of adding a second one if access is given later.
+    private func storeCardio(_ workout: WatchCompletedWorkout, model: AppModel) async -> WorkoutStoreResult {
+        if workout.healthKitWorkoutId != nil, importsHealthWorkouts() { return .stored }
+        guard let cardio = workout.cardio else { return .refused }
+        guard let store = await model.repo.storeHandle() else { return .unavailable }
+        let start = Int(workout.start.timeIntervalSince1970)
+        let end = max(Int(workout.end.timeIntervalSince1970), start)
+        let type = HealthKitBridge.activityType(forSport: cardio.sportId)
+        let row = WorkoutRow(startTs: start, endTs: end,
+                             sport: HealthWorkoutActivityCatalog.descriptor(for: type).storedName,
+                             source: HealthKitBridge.appleWorkoutSource,
+                             durationS: cardio.durationS ?? Double(end - start), energyKcal: cardio.activeKcal,
+                             avgHr: cardio.avgHr.map { Int($0.rounded()) }, maxHr: cardio.maxHr.map { Int($0.rounded()) },
+                             strain: nil, distanceM: cardio.distanceMeters, zonesJSON: nil, notes: nil, steps: nil)
+        do {
+            _ = try await store.upsertWorkouts([row], deviceId: model.appleDeviceId)
+        } catch {
+            return .unavailable
+        }
+        await model.repo.refresh()
+        return .stored
+    }
+
+    private static func makeWorkoutIntake(defaults: UserDefaults = .standard) -> WatchWriteIntake {
+        let key = "noop.watch.storedWorkoutRegistry"
+        let registry = defaults.data(forKey: key)
+            .flatMap { try? WatchLinkCoder.decoder().decode(WatchAppliedWriteRegistry.self, from: $0) }
+        return WatchWriteIntake(registry: registry ?? WatchAppliedWriteRegistry()) { registry in
+            if let data = try? WatchLinkCoder.encoder().encode(registry) { defaults.set(data, forKey: key) }
+        }
     }
 }
 
@@ -960,8 +1027,9 @@ extension WatchSessionBridge: WCSessionDelegate {
         if let data = message[StrengthWorkoutCompanionState.commandKey] as? Data,
            let command = try? JSONDecoder().decode(StrengthWorkoutCompanionCommand.self, from: data) {
             Task { @MainActor in
-                AppModel.shared?.strengthWorkoutWatchCommandHandler?(command)
-                replyHandler(["accepted": true])
+                let answer = await AppModel.shared?.strengthWorkoutWatchCommandHandler?(command)
+                    ?? StrengthWorkoutCompanionCommand.Answer.unknownSession
+                replyHandler(["accepted": true, StrengthWorkoutCompanionCommand.answerKey: answer.rawValue])
             }
             return
         }
@@ -1009,7 +1077,7 @@ extension WatchSessionBridge: WCSessionDelegate {
     nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
         if let data = message[StrengthWorkoutCompanionState.commandKey] as? Data,
            let command = try? JSONDecoder().decode(StrengthWorkoutCompanionCommand.self, from: data) {
-            Task { @MainActor in AppModel.shared?.strengthWorkoutWatchCommandHandler?(command) }
+            Task { @MainActor in _ = await AppModel.shared?.strengthWorkoutWatchCommandHandler?(command) }
             return
         }
         if let data = message[StrengthWorkoutCompanionTelemetry.messageKey] as? Data,
@@ -1039,8 +1107,13 @@ extension WatchSessionBridge: WCSessionDelegate {
     nonisolated func session(_ session: WCSession, didReceive file: WCSessionFile) {
         guard file.metadata?[WatchLinkKey.fileKind] as? String == WatchFileKind.completedWorkout.rawValue,
               let data = try? Data(contentsOf: file.fileURL) else { return }
-        guard let envelope = try? WatchLinkCoder.decode(WatchCompletedWorkout.self, kind: WatchCompletedWorkout.kind,
-                                                        from: data) else {
+        let envelope: WatchEnvelope<WatchCompletedWorkout>
+        do {
+            envelope = try WatchLinkCoder.decode(WatchCompletedWorkout.self, kind: WatchCompletedWorkout.kind, from: data)
+        } catch WatchLinkDecodeError.newerSchema {
+            // From a newer watch app: not refused, so the watch keeps the workout until this app is updated.
+            return
+        } catch {
             if let raw = file.metadata?[WatchLinkKey.fileRevision] as? String, let id = UUID(uuidString: raw) {
                 let ack = WatchAck(rejected: [WatchAck.Rejection(id: id, reason: "unreadable")])
                 Task { @MainActor in self.sendAck(ack) }

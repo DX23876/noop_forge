@@ -171,6 +171,8 @@ public final class DailyAnalysis {
         public var reason: AnalysisReason
         public var affectedLower: Int?
         public var affectedUpper: Int?
+        /// The spans of the workouts the wearer changed, whose days are derived again (`editedWorkouts`).
+        public var editedSpans: [Range<Int>]
         /// #2238: the caller's own name for the trace. Kept only while every coalesced request agrees, so
         /// a merged pass never reports one caller's name for another's work.
         public var triggerLabel: String?
@@ -178,7 +180,8 @@ public final class DailyAnalysis {
 
         public mutating func merge(maxDays: Int, force: Bool, skipIfUnchanged: Bool,
                             allowDayReuse: Bool, reason: AnalysisReason,
-                            affectedUTCInterval: Range<Int>?, triggerLabel: String? = nil,
+                            affectedUTCInterval: Range<Int>?, editedSpans: [Range<Int>] = [],
+                            triggerLabel: String? = nil,
                             waiter: CheckedContinuation<Void, Never>? = nil) {
             if self.triggerLabel != triggerLabel { self.triggerLabel = nil }
             self.maxDays = max(self.maxDays, maxDays)
@@ -191,6 +194,7 @@ public final class DailyAnalysis {
                 affectedLower = min(affectedLower ?? range.lowerBound, range.lowerBound)
                 affectedUpper = max(affectedUpper ?? range.upperBound, range.upperBound)
             }
+            self.editedSpans += editedSpans
             if let waiter { waiters.append(waiter) }
         }
     }
@@ -910,13 +914,15 @@ public final class DailyAnalysis {
     /// Every day with raw heart rate scored again where its signature moved, the rest reused: for a choice that
     /// changes only some days, such as the strength share of Effort (#2438), or every day, such as the Lab's
     /// sleep staging recipe. Paced like any pass. `triggerLabel` names the choice in the pass's log line.
-    public func reanalyzeHistoryReusingUnchangedDays(triggerLabel: String = "history-rescore") async {
+    /// `editedSpans`: see `analyzeRecent(editedWorkouts:)`.
+    public func reanalyzeHistoryReusingUnchangedDays(triggerLabel: String = "history-rescore",
+                                                     editedSpans: [Range<Int>] = []) async {
         guard let store = await repo.storeHandle() else { return }
         let earliestRawDay = ((try? await store.earliestHeartRateSampleTs()) ?? nil)
             .map { StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval($0))) }
         let days = AnalysisRecipe.rebuildDays(earliestRawDay: earliestRawDay, today: StoreReader.localDayKey(Date()))
         await analyzeRecent(maxDays: days, force: true, allowDayReuse: true, reason: .semanticChange,
-                            triggerLabel: triggerLabel)
+                            editedSpans: editedSpans, triggerLabel: triggerLabel)
     }
 
     private func runRebuildStep(_ step: AnalysisRecipe.RebuildStep, store: WhoopStore, from: Int) async throws {
@@ -1448,7 +1454,11 @@ public final class DailyAnalysis {
     /// The ONE thing it cannot see is a workout mutation: `upsertWorkouts` / `deleteWorkouts` deliberately
     /// do not mark their days, because the analysis pass itself deletes and re-inserts detected workouts
     /// in the window it just scored — marking there would have every pass invalidate its own output and
-    /// destroy reuse permanently. So the workout-edit callers pass `false` explicitly; see `WorkoutsView`.
+    /// destroy reuse permanently. The day's signature sees a workout's time, not its other fields (energy, heart
+    /// rate, sport). So the workout-edit callers pass the workouts they changed, before and after, as
+    /// `editedWorkouts`: the days those touch are derived again, and every other day still answers to its
+    /// fingerprint, so new data on it is never passed over (unlike `affectedUTCInterval`, whose caller vouches
+    /// for the days outside it).
     /// Which `semanticSignature` FIELDS differ between a stored fingerprint and the current pass, as
     /// "key: stored → current" strings. Empty when the two are equal or either side is unparseable.
     ///
@@ -1672,13 +1682,15 @@ public final class DailyAnalysis {
     public func analyzeRecent(maxDays: Int = 21, force: Bool = true, skipIfUnchanged: Bool = false,
                        allowDayReuse: Bool = DailyAnalysis.dayReuseDefault,
                        reason: AnalysisReason = .semanticChange,
-                       affectedUTCInterval: Range<Int>? = nil, triggerLabel: String? = nil) async {
+                       affectedUTCInterval: Range<Int>? = nil, editedWorkouts: [WorkoutRow] = [],
+                       editedSpans spans: [Range<Int>] = [], triggerLabel: String? = nil) async {
+        let editedSpans = editedWorkouts.map { $0.startTs..<max($0.endTs, $0.startTs + 1) } + spans
         await withCheckedContinuation { waiter in
             if pendingAnalysis != nil {
                 pendingAnalysis!.merge(maxDays: maxDays, force: force,
                                        skipIfUnchanged: skipIfUnchanged,
                                        allowDayReuse: allowDayReuse, reason: reason,
-                                       affectedUTCInterval: affectedUTCInterval,
+                                       affectedUTCInterval: affectedUTCInterval, editedSpans: editedSpans,
                                        triggerLabel: triggerLabel, waiter: waiter)
             } else {
                 pendingAnalysis = PendingAnalysis(
@@ -1687,6 +1699,7 @@ public final class DailyAnalysis {
                     reason: reason,
                     affectedLower: affectedUTCInterval?.lowerBound,
                     affectedUpper: affectedUTCInterval?.upperBound,
+                    editedSpans: editedSpans,
                     triggerLabel: triggerLabel,
                     waiters: [waiter])
             }
@@ -1762,6 +1775,7 @@ public final class DailyAnalysis {
                                                  lower < upper else { return nil }
                                            return lower..<upper
                                        }(),
+                                       editedSpans: request.editedSpans,
                                        triggerLabel: request.triggerLabel)
             if runningPassAbandon?.isRaised != true { await scoreWatchAlongsideIfOn(maxDays: request.maxDays) }
             computing = false
@@ -1787,6 +1801,7 @@ public final class DailyAnalysis {
                                                  lower < upper else { return nil }
                                            return lower..<upper
                                        }(),
+                                       editedSpans: request.editedSpans,
                                        triggerLabel: request.triggerLabel)
                 pendingAnalysis!.waiters += request.waiters
             } else {
@@ -1810,14 +1825,15 @@ public final class DailyAnalysis {
         } else {
             pendingAnalysis = PendingAnalysis(maxDays: maxDays, force: true,
                                               skipIfUnchanged: false, allowDayReuse: false,
-                                              reason: reason, affectedLower: nil, affectedUpper: nil,
+                                              reason: reason, affectedLower: nil, affectedUpper: nil, editedSpans: [],
                                               triggerLabel: nil, waiters: [])
         }
     }
 
     private func performAnalyzeRecent(maxDays: Int, force: Bool, skipIfUnchanged: Bool,
                                       allowDayReuse: Bool, reason: AnalysisReason,
-                                      affectedUTCInterval: Range<Int>?, triggerLabel: String?) async {
+                                      affectedUTCInterval: Range<Int>?, editedSpans: [Range<Int>],
+                                      triggerLabel: String?) async {
         // Progress starts the moment the pass does and is cleared on EVERY exit — including the early
         // `return`s below (no store, missing metric config) and a thrown error. A progress card left on
         // screen by a pass that already gave up would be the same lie as the spinner it replaces.
@@ -2396,7 +2412,10 @@ public final class DailyAnalysis {
                 let missEntriesBefore = reuseMissesByDay.count
                 var keptOnlyForWorkouts = false
                 var insideAffected = false
-                if let affectedUTCInterval,
+                // A changed workout moves no fingerprint, so the days it touches say so here: those whose read
+                // window or calendar day (26 h covers a 25 h one) it overlaps.
+                let edited = editedSpans.contains { $0.upperBound > from && $0.lowerBound <= max(to, dayStart + 26 * 3_600) }
+                if !edited, let affectedUTCInterval,
                    (to < affectedUTCInterval.lowerBound || from >= affectedUTCInterval.upperBound),
                    persistedRowsByDay[day] != nil, !owedDays.contains(day) {
                     if !bringsWorkouts {
@@ -2454,16 +2473,16 @@ public final class DailyAnalysis {
                                                          scoringVersion: scoringVersion,
                                                          semanticSignature: semanticSignature(day))
                         let misses = stored.reuseMisses(current)
-                        if misses.isEmpty, !bringsWorkouts {
+                        if misses.isEmpty, !bringsWorkouts, !edited {
                             reusedDays.append(day)
                             continue
                         }
                         if misses.contains(.semanticSignature), firstSemanticMismatch == nil {
                             firstSemanticMismatch = (day: day, stored: stored.semanticSignature ?? "")
                         }
-                        newerDayMoved = !misses.isEmpty
-                        reuseMissesByDay.append((day: day, misses: misses.isEmpty ? [Self.newerDayMovedMiss]
-                                                                                  : misses.map(\.rawValue)))
+                        newerDayMoved = !misses.isEmpty || edited
+                        reuseMissesByDay.append((day: day, misses: !misses.isEmpty ? misses.map(\.rawValue)
+                                                 : [edited ? Self.workoutEditedMiss : Self.newerDayMovedMiss]))
                     } else {
                         // Not a condition mismatch: there was nothing to compare against. Recorded
                         // separately so it can never be mistaken for a real invalidation.
@@ -4130,7 +4149,8 @@ public final class DailyAnalysis {
                 replaceMetricKeys: markerKeys,
                 additionalMetricPoints: markerPoints,
                 replaceMetricSourceIds: markerSources,
-                preservingDays: unreadDays
+                preservingDays: unreadDays,
+                reusedDays: reusedDaySet
             )
         } catch {
             scoresPersisted = false
@@ -5417,6 +5437,8 @@ public final class DailyAnalysis {
 
     /// Why an unmoved day is derived again (see `newerDayMoved` in the scan).
     nonisolated static let newerDayMovedMiss = "newerDayMoved"
+    /// Why a day whose raw inputs did not move is derived again after a workout on it changed (`editedWorkouts`).
+    nonisolated static let workoutEditedMiss = "workoutEdited"
 
     /// The days whose inputs did not move: every reused day, and a day derived again only to bring its detected
     /// workouts, which is one whose every reuse-miss entry is `newerDayMovedMiss`. A day with any other miss moved,

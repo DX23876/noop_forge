@@ -264,28 +264,26 @@ fun decodeHistorical(frame: ByteArray, family: DeviceFamily = DeviceFamily.WHOOP
 
     val version = frame[5].toInt() and 0xFF
 
-    // WHOOP 4.0 **v25** historical layout (issue #30). RE'd from 45 real records on v1.92+ full dumps
-    // (faklei / FrankdeJong / tchoucker15): an 84-byte record with `unix` @11 (u32 LE) and the DSP
-    // gravity vector @73/75/77 as 3×i16 LE / 16384 — |gravity| ≈ 1 g on 45/45 records. Bytes 23-72 are
-    // the optical PPG waveform; per-second HR is NOT stored in v25 (PPG-derived), so this yields motion
-    // + timestamp — exactly what the sleep stager gates on. Additive + version-gated; v18/v24/v26
-    // untouched. Mirrors Swift PostHooks "historical_data" v25 case.
+    // WHOOP 4.0 **v25** historical layout (issue #30, DX23876/noop_forge#87): an optical window in the v26
+    // encoding, one absolute i32 code @19 and 24 saturating i16 deltas @23..70, written in bursts of 40 beside the
+    // per-second v24 records. It carries NO gravity: @73/75/77 used to be read as one, and that was the upper half
+    // of the f32 @71 (v24 `motion_intensity@36`) and an optical control word. No heart rate either. The evidence
+    // is in the Swift twin (PostHooks "historical_data").
     if (version == 25 && frame.size >= 79) {
         val out = LinkedHashMap<String, Any?>()
         out["hist_version"] = version
         // Long, not Int — see [histU32]. Pinned by `whoop4_v25_synthetic_unix_high_bit`.
         frame.histU32(11, limit)?.let { out["unix"] = it }
-        fun grav(off: Int): Double? {
-            val u = frame.histU16(off, limit) ?: return null
-            return (if (u >= 32768) u - 65536 else u).toDouble() / 16384.0   // i16 LE, ±2 g full-scale
+        frame.histU16(15, limit)?.let { out["subseconds"] = it }
+        frame.histU8(17, limit)?.takeIf { it > 0 }?.let { out["burst_index"] = it }
+        val base = frame.histI32(19, limit)
+        val deltas = (23 until 71 step 2).mapNotNull { frame.histI16(it, limit) }
+        // The whole window or nothing: a shortened one would bank as a real window with fewer samples.
+        if (base != null && deltas.size == 24) {
+            out["ppg_base_code"] = base
+            out["ppg_waveform"] = deltas
         }
-        val gx = grav(73); val gy = grav(75); val gz = grav(77)
-        if (gx != null && gy != null && gz != null) {
-            val mag = Math.sqrt(gx * gx + gy * gy + gz * gz)
-            if (mag in 0.5..1.5) {   // a real DSP orientation vector is ~1 g; reject garbage
-                out["gravity_x"] = gx; out["gravity_y"] = gy; out["gravity_z"] = gz
-            }
-        }
+        frame.histF32(71, limit)?.takeIf { it.isFinite() && it >= 0 }?.let { out["motion_intensity"] = it }
         out["rr_intervals"] = ArrayList<Int>()
         return out
     }
@@ -889,7 +887,9 @@ fun rejectedHistoricalRecords(
         // optical (v20) and raw IMU (v21) decoders would do: without this, that port would silently stop
         // archiving the very bytes needed to work out what those channels mean. Twin of the Swift tail.
         val decoded = decodeHistorical(frame, family) ?: return@filter true
-        decoded["unix"] == null || (decoded["heart_rate"] == null && decoded["gravity_x"] == null)
+        // An optical window counts as kept: the WHOOP 4.0 v25 record is banked in `ppgWaveform`, like v26.
+        decoded["unix"] == null || (decoded["heart_rate"] == null && decoded["gravity_x"] == null &&
+            decoded["ppg_waveform"] == null)
     }
 }
 
@@ -1174,6 +1174,15 @@ fun extractHistoricalStreams(
                 // the u32 the decoder just carried in the unsigned domain, sending a post-2038 record
                 // negative and straight into the #547 drop below — silently, on Android only. See [histU32].
                 val ts = p.longOrNull("unix")?.let { correctedWall(it) } ?: continue
+
+                // A WHOOP 4.0 v25 optical window (DX23876/noop_forge#87), banked like v26's but kept out of the
+                // [PpgHr] estimator: it is sampled at 26 Hz, not 24, and #194 withdrew heart rate from this
+                // record. Records are 0.96 s apart, so two of a burst's 40 can share a second and the store keeps
+                // the first.
+                @Suppress("UNCHECKED_CAST")
+                (p["ppg_waveform"] as? List<Int>)?.let { deltas ->
+                    ppgWaveform.add(PpgWaveformRow(ts, deltas, p.intOrNull("burst_index"), p.longOrNull("ppg_base_code")))
+                }
 
                 // skip startup hr=0 (matches Swift `bpm != 0`).
                 p.intOrNull("heart_rate")?.let { bpm -> if (bpm != 0) hr.add(HrRow(ts, bpm)) }

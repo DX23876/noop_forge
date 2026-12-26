@@ -10,8 +10,8 @@ import Foundation
 /// **Data:** one flat table per language, `{"<exercise id>": "<title>"}`, shipped beside the catalogue as
 /// `Resources/exercise-titles.<code>.json` (a dotted name rather than a folder, because `.process` flattens
 /// folders). Only the ids the app ships are in it (the bundled catalogue's and NOOP's starter definitions'); an
-/// exercise the wearer made, an imported one, or an id a table lacks keeps its English title. Instructions are not
-/// translated.
+/// exercise the wearer made, an imported one, or an id a table lacks keeps its English title. The steps of an
+/// exercise have their own tables (`ExerciseInstructions`).
 ///
 /// **Language:** the app's own, as other shared text picks it. Apple reads the language the running bundle chose
 /// (`Bundle.main.preferredLocalizations`, which follows the in-app language picker); Android has no localized

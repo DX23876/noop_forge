@@ -2583,8 +2583,9 @@ final class Repository: ObservableObject {
     /// One SpO2 sample → the value the Deep Timeline plots, or nil to skip the sample.
     ///
     /// TWO SOURCE SHAPES share this one table and metric:
-    /// - **Two-channel (WHOOP 4.0 v24)**: red AND IR optical ADCs. There is no calibrated % (#166), so the
-    ///   honest proxy is the unitless `red / ir` ratio — unchanged behaviour.
+    /// - **Two-word (WHOOP 4.0 v24)**: not plotted. The two words are the long-term averages of the strap's
+    ///   capacitive wear sensor (@68 / @70, see docs/BLE_REVERSE_ENGINEERING.md), so their ratio says nothing
+    ///   about blood oxygen. The rows stay stored.
     /// - **Single-channel (Oura ring)**: the ring reports ONE SpO2 channel, so `OuraStreamMapping` stores it
     ///   in `red` and leaves `ir = 0` — an unread channel, never a fabricated second reading. The old code
     ///   computed the ratio and dropped every `ir <= 0` row, which silently discarded **100 %** of an Oura
@@ -2600,10 +2601,9 @@ final class Repository: ObservableObject {
     /// to `spo2SingleChannelPlausible` keeps every genuine reading and drops the mis-scaled ones, so one
     /// legacy outlier cannot flatten the whole chart's y-axis. This is a DISPLAY gate on a metric that is
     /// never scored; it changes no stored row, and the same idiom already guards temp (20–45 °C) and HR
-    /// (0–300 bpm) at their decoders. The two-channel ratio path is deliberately NOT gated (a ratio has no
-    /// comparable physiological range), so WHOOP output is byte-identical.
+    /// (0–300 bpm) at their decoders.
     nonisolated static func spo2TimelineValue(red: Int, ir: Int) -> Double? {
-        guard ir <= 0 else { return Double(red) / Double(ir) }   // two-channel: unchanged ratio proxy
+        guard ir <= 0 else { return nil }   // a WHOOP 4.0's wear-sensor words, not oxygen
         let v = Double(red)
         return spo2SingleChannelPlausible.contains(v) ? v : nil
     }
@@ -2775,8 +2775,8 @@ final class Repository: ObservableObject {
                     .map { Self.timelinePoint($0.ts, $0.rmssd) }
             }.value
         case .spo2:
-            // Two-channel (WHOOP) → the honest raw red/IR ratio proxy; single-channel (Oura) → the reading
-            // itself. See `spo2TimelineValue(red:ir:)` for why, and for the range gate.
+            // Single-channel (Oura) → the reading itself; a WHOOP 4.0's rows are left out. See
+            // `spo2TimelineValue(red:ir:)` for why, and for the range gate.
             let s = (try? await store.spo2Samples(deviceId: source, from: from, to: to, limit: Int.max)) ?? []
             // The up-to-200k-row conversion runs OFF the main actor; only the Sendable `s` rows cross in.
             return await Task.detached(priority: .utility) {

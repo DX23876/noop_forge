@@ -1,5 +1,9 @@
 package com.noop.ui.forge
 
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.Job
+import com.noop.core.CoreWorkoutDetail
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.selectable
@@ -33,6 +37,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.foundation.horizontalScroll
@@ -210,7 +215,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
     // A recent session edited or copied from its "•••", as on the Workouts page.
     var recentEditing by remember { mutableStateOf<Pair<com.noop.data.WorkoutRow, Boolean>?>(null) }
     recentOpen?.let { row ->
-        com.noop.ui.WorkoutDetailSheet(vm = viewModel, row = row, onDismiss = { recentOpen = null }, actions = {
+        ForgeWorkoutDetail(vm = viewModel, row = row, onDismiss = { recentOpen = null }, actions = {
             ForgeWorkoutActions(viewModel, row, onEdit = { r, copy -> recentOpen = null; recentEditing = r to copy },
                                 onRemoved = { recentOpen = null })
         })
@@ -336,6 +341,14 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         if (showW && ForgeDesign.preview && !s.hasDraft && runningSport == null) {
             TrainingStartHero(onStart = { showAll = true }, onAdd = { addingWorkout = true },
                               onImported = { viewModel.loadWorkouts() })
+        }
+        // The morning after a workout: how the night went, one row that opens it (iOS `morningRow`).
+        val morning by androidx.compose.runtime.produceState<com.noop.core.CoreSessionEcho.Morning?>(null, coreRevision, workouts) {
+            val dismissed = dismissedTrainingWorkouts(context)
+            value = core(context) { com.noop.core.CoreSessionEcho.morning(dismissed) }
+        }
+        if (showW && ForgeDesign.preview) morning?.let { m ->
+            SessionEchoMorningRow(m) { workouts.firstOrNull { it.startTs == m.startTs }?.let { recentOpen = it } }
         }
         // The new design opens on the week's workouts, then starting, as iOS's `weekHero` over `startRow`.
         // Training Load plan, phase 2: today's advice with its offers (Q5, Q26); "enough?" sits under the week's
@@ -1289,6 +1302,8 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     var swapping by remember { mutableStateOf<String?>(null) }
     /** "This joint hurts" (Q24): the entry and the core's answer, shown as a choice of swaps. */
     var painFor by remember { mutableStateOf<Pair<String, CoreTraining.JointPain>?>(null) }
+    /** "Machine is taken": the entry and the core's answer, what to do meanwhile. */
+    var takenFor by remember { mutableStateOf<Pair<String, CoreTraining.WhileTaken>?>(null) }
     // The plate calculator's starting total, while it is open (`TrainingPlateRequest`).
     var plateTarget by remember { mutableStateOf<Double?>(null) }
     // The exercise whose library page, with the wearer's history of it, is open ("Exercise history").
@@ -1299,7 +1314,27 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     var finishProblem by remember { mutableStateOf<CoreTraining.Finish?>(null) }
     val definitions = remember(exercises) { exercises.associateBy { it.id } }
     // Settings › Training's per-set effort scale; "off" hides the column and keeps ratings already logged.
-    val effortScale = remember { com.noop.ui.NoopPrefs.of(context).getString(CorePrefs.EFFORT_SCALE, null) ?: "rpe" }
+    val storedEffortScale = remember { com.noop.ui.NoopPrefs.of(context).getString(CorePrefs.EFFORT_SCALE, null) ?: "rpe" }
+    // How much this page shows (`WorkoutDetail`), its words and the one offer, from the core.
+    var detail by remember { mutableStateOf<CoreWorkoutDetail.Page?>(null) }
+    var level by remember { mutableStateOf(com.noop.ui.NoopPrefs.of(context).getString(CoreWorkoutDetail.KEY, null) ?: CoreWorkoutDetail.FULL) }
+    val full = level == CoreWorkoutDetail.FULL
+    val effortScale = if (full) storedEffortScale else "off"
+    var guidedStep by remember { mutableStateOf<CoreWorkoutDetail.Step?>(null) }
+    var guidedRead by remember { mutableStateOf(false) }
+    /** The exercise and set the guided page just completed, for taking a mistaken tap back. */
+    var guidedUndo by remember { mutableStateOf<Pair<String, String>?>(null) }
+    fun setLevel(key: String) {
+        level = key
+        com.noop.ui.NoopPrefs.of(context).edit().putString(CoreWorkoutDetail.KEY, key).apply()
+        detail = detail?.copy(level = key, offer = null)
+    }
+    LaunchedEffect(Unit) {
+        val prefs = com.noop.ui.NoopPrefs.of(context)
+        detail = core(context) { CoreWorkoutDetail.page(prefs.getString(CoreWorkoutDetail.KEY, null), prefs.getString(CoreWorkoutDetail.OFFERED, null),
+                                                              prefs.getLong(CoreWorkoutDetail.GUIDED_SINCE, 0)) }
+        detail?.let { prefs.edit().putLong(CoreWorkoutDetail.GUIDED_SINCE, it.guidedSince).apply() }
+    }
     // Settings › Training's "Workout view", also switched from the page's menu (`ActiveWorkoutLayout`).
     var layout by remember { mutableStateOf(com.noop.ui.NoopPrefs.of(context).getString(WORKOUT_LAYOUT, "list") ?: "list") }
     var effortRequest by remember { mutableStateOf<Pair<String, CoreTraining.DraftSet>?>(null) }
@@ -1360,12 +1395,12 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
      * known for: every set green and "mark at least one set as done" on the finish, because the finish
      * reads the store. So the screen keeps what the store has and says that the change did not take.
      */
+    // One change at a time and in the order they were asked for: a typed number is stored before the step or the tick
+    // that follows it.
+    val changes = remember { Mutex() }
     fun change(block: () -> CoreTraining.Draft?) = scope.launch {
-        val saved = core(context, block)
-        if (saved != null) {
-            draft = saved
-            return@launch
-        }
+        val saved = changes.withLock { core(context, block)?.also { draft = it } }
+        if (saved != null) return@launch
         strapNotice = context.getString(R.string.forge_training_not_saved)
         (context.applicationContext as NoopApplication).ble
             .externalLog("Training: a change did not take — no draft, or the store refused the write")
@@ -1470,6 +1505,11 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     }
     BackHandler { onClose() }
 
+    fun replace(entry: String, with: String, standIn: Boolean = false) {
+        val steps = TrainingStepPrefs.coreArgs(context)
+        val movesOn = level == CoreWorkoutDetail.GUIDED && guidedStep?.leads == true
+        change { CoreTraining.replaceExercise(entry, with, steps, standIn = standIn, movesOn = movesOn) }
+    }
     if (picking) {
         BackHandler { picking = false }
         ExercisePicker(multiple = false, onBack = { picking = false }) { ids ->
@@ -1482,7 +1522,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         BackHandler { swapping = null }
         ExercisePicker(multiple = false, onBack = { swapping = null }) { ids ->
             swapping = null
-            ids.firstOrNull()?.let { id -> change { CoreTraining.replaceExercise(target, id) } }
+            ids.firstOrNull()?.let { id -> replace(target, id) }
         }
         return
     }
@@ -1493,16 +1533,33 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
             text = {
                 Column {
                     pain.suggestions.forEach { (id, title) ->
-                        TextButton(onClick = { painFor = null; change { CoreTraining.replaceExercise(entry, id) } }) { Text(title) }
+                        TextButton(onClick = { painFor = null; replace(entry, id) }) { Text(title) }
                     }
                     TextButton(onClick = { painFor = null; swapping = entry }) { Text(pain.library) }
                 }
             },
             confirmButton = { TextButton(onClick = { painFor = null }) { Text(pain.keep) } })
     }
+    takenFor?.let { (entry, taken) ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { takenFor = null },
+            title = { Text(taken.title) },
+            text = {
+                Column {
+                    taken.doLater?.let { label ->
+                        TextButton(onClick = { takenFor = null; change { CoreTraining.postponeExercise(entry) } }) { Text(label) }
+                    }
+                    taken.suggestions.forEach { (id, title) ->
+                        TextButton(onClick = { takenFor = null; replace(entry, id, standIn = true) }) { Text(title) }
+                    }
+                    TextButton(onClick = { takenFor = null; swapping = entry }) { Text(taken.library) }
+                }
+            },
+            confirmButton = { TextButton(onClick = { takenFor = null }) { Text(taken.wait) } })
+    }
     historyFor?.let { id ->
         BackHandler { historyFor = null }
-        ForgeExerciseDetailPage(id, onClose = { historyFor = null })
+        ForgeExerciseDetailPage(id, onClose = { historyFor = null }, instructionsFirst = level == CoreWorkoutDetail.GUIDED)
         return
     }
     plateTarget?.let { kg ->
@@ -1515,12 +1572,37 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     // The header's running figures and the PREVIOUS column, both from the core (`WorkoutLoggerHeader`, `previousCell`).
     var figures by remember { mutableStateOf<CoreTraining.Figures?>(null) }
     LaunchedEffect(d) { if (d != null) figures = core(context) { CoreTraining.figures() } }
+    LaunchedEffect(d, level) {
+        if (d != null && level == CoreWorkoutDetail.GUIDED) {
+            guidedStep = core(context) { CoreWorkoutDetail.step() }
+            guidedRead = true
+        }
+    }
+    // A circuit runs on its own card and clock, so such a workout keeps the list.
+    val guides = level == CoreWorkoutDetail.GUIDED && guidedStep?.leads == true
+    // Until the first step is read, neither view is drawn: the list would show for a moment and jump.
+    val listed = !guides && (level != CoreWorkoutDetail.GUIDED || guidedRead)
+    // Nothing is left to rest for after the last set.
+    LaunchedEffect(guides, guidedStep?.set, rest != null) { if (guides && guidedStep?.set == null) rest = null }
     val setIds = d?.exercises?.flatMap { e -> e.sets.map { it.id } }
     var previous by remember { mutableStateOf<Map<String, CoreTraining.PreviousSet>>(emptyMap()) }
     LaunchedEffect(setIds) {
         if (setIds != null) previous = withContext(Dispatchers.IO) {
             CoreTraining.previousSets(dismissedTrainingWorkouts(context), effortScale)
         }
+    }
+    // The line that helps with the weight of an exercise done for the first time (`FirstTimeGuide`): which exercises are
+    // new is asked once per list of exercises, the line again after each change.
+    val exerciseIds = d?.exercises?.map { it.exerciseId }?.toSet()
+    var newExercises by remember { mutableStateOf<List<String>>(emptyList()) }
+    LaunchedEffect(exerciseIds) {
+        if (exerciseIds != null) newExercises = withContext(Dispatchers.IO) {
+            CoreTraining.newExercises(dismissedTrainingWorkouts(context))
+        }
+    }
+    var firstTimeLines by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    LaunchedEffect(d, newExercises) {
+        if (d != null) firstTimeLines = withContext(Dispatchers.IO) { CoreTraining.firstTimeLines(newExercises) }
     }
     var restRequest by remember { mutableStateOf<CoreTraining.DraftExercise?>(null) }
     var noteRequest by remember { mutableStateOf<CoreTraining.DraftExercise?>(null) }
@@ -1596,6 +1678,58 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
             .externalLog("Training: finish refused before the core was asked — ${draftShape()}")
     }
 
+    /** A set was ticked off: its rest and the next weight, once the tick is stored. */
+    fun afterTick(exercise: String, set: String, saving: Job) {
+        // The start has passed: an unanswered lighter-day card goes (the ledger keeps it as said).
+        lighter = null
+        saving.invokeOnCompletion { startRest(exercise, set); askCoach(exercise, set) }
+    }
+    fun askTaken(entry: String) = scope.launch {
+        val dismissed = dismissedTrainingWorkouts(context)
+        withContext(Dispatchers.IO) { CoreTraining.whileTaken(context, entry, dismissed) }?.let { takenFor = entry to it }
+    }
+    fun askPain(exercise: CoreTraining.DraftExercise) = scope.launch {
+        withContext(Dispatchers.IO) { CoreTraining.jointPain(context, exercise.exerciseId) }?.let { painFor = exercise.id to it }
+    }
+
+    /** One set and one button (iOS `guidedContent`); once no set is open, the way out. */
+    @Composable
+    fun Guided(session: CoreTraining.Draft, step: CoreWorkoutDetail.Step) {
+        val undo: (() -> Unit)? = guidedUndo?.let { (exercise, id) ->
+            {
+                guidedUndo = null
+                rest = null
+                session.exercises.firstOrNull { it.id == exercise }?.sets?.firstOrNull { it.id == id && it.done }?.let { set ->
+                    change { CoreTraining.setValues(exercise, set.copy(done = false)); CoreTraining.selectExercise(exercise) }
+                }
+            }
+        }
+        val exercise = session.exercises.firstOrNull { it.id == step.exercise }
+        val set = exercise?.sets?.firstOrNull { it.id == step.set }
+        if (exercise == null || set == null) {
+            // Only the core's word ends the workout: an exercise just swapped is unknown until the next answer.
+            if (step.set == null) GuidedEnd(step, undo, onAdd = { picking = true }) { requestFinish() }
+            return
+        }
+        val definition = definitions[exercise.exerciseId]
+        val columns = TrainingSetInput.columns(definition?.mode ?: "weight_reps", definition?.unilateral == true, exercise.loadSemantics)
+        val timed = TrainingSetInput.Seconds in columns && TrainingSetInput.Distance !in columns && session.timedSetId == null
+        GuidedSetPage(step, figures, exercise, set, definition?.title ?: exercise.exerciseId, columns, firstTimeLines[exercise.id],
+                      progressionLine(exercise.progressionReason), massUnits, distanceUnits, GuidedActions(
+            undo = undo,
+            adjust = { field, up ->
+                val steps = TrainingStepPrefs.coreArgs(context)
+                change { CoreWorkoutDetail.adjust(set.id, field.coreName, up, steps) }
+            },
+            commit = { typed -> change { CoreTraining.setValues(exercise.id, typed) } },
+            done = { typed ->
+                guidedUndo = exercise.id to set.id
+                afterTick(exercise.id, set.id, change { CoreTraining.setValues(exercise.id, typed) })
+            },
+            startTimed = if (timed) { { rest = null; change { CoreTraining.startTimedSet(exercise.id, set.id) } } } else null,
+            taken = { askTaken(exercise.id) }, howTo = { historyFor = exercise.exerciseId }, hurts = { askPain(exercise) }))
+    }
+
     @Composable
     fun ExerciseCard(exercise: CoreTraining.DraftExercise, compact: Boolean) {
         val definition = definitions[exercise.exerciseId]
@@ -1619,6 +1753,10 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                             Icon(Icons.Rounded.MoreHoriz, stringResource(R.string.forge_lg_exercise_options), tint = Forge.colors.accent)
                         }
                         DropdownMenu(menu, onDismissRequest = { menu = false }) {
+                            // First in the menu: the one entry the wearer needs in a hurry.
+                            if (exercise.sets.any { !it.done }) DropdownMenuItem(
+                                text = { Text(StudioText.t("Machine is taken")) },
+                                onClick = { menu = false; askTaken(exercise.id) })
                             if (mode == "weight_reps") DropdownMenuItem(text = { Text(stringResource(R.string.forge_pl_title)) }, onClick = {
                                 menu = false; plateTarget = exercise.sets.firstOrNull { !it.warmup }?.weightKg ?: 60.0
                             })
@@ -1636,18 +1774,11 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                             DropdownMenuItem(text = { Text(stringResource(R.string.forge_lg_swap)) },
                                              onClick = { menu = false; swapping = exercise.id })
                             DropdownMenuItem(text = { Text(stringResource(R.string.forge_lg_joint_hurts)) },
-                                             onClick = {
-                                                 menu = false
-                                                 val entry = exercise.id; val exId = exercise.exerciseId
-                                                 scope.launch {
-                                                     val answer = withContext(Dispatchers.IO) { CoreTraining.jointPain(context, exId) }
-                                                     if (answer != null) painFor = entry to answer
-                                                 }
-                                             })
+                                             onClick = { menu = false; askPain(exercise) })
                             if (exercise.supersetId != null) DropdownMenuItem(
                                 text = { Text(stringResource(R.string.forge_lg_superset_remove)) },
                                 onClick = { menu = false; change { CoreTraining.dissolveSuperset(exercise.id) } })
-                            else {
+                            else if (full) {
                                 if (draft?.exercises?.lastOrNull()?.id != exercise.id) DropdownMenuItem(
                                     text = { Text(stringResource(R.string.forge_lg_superset_next)) },
                                     onClick = { menu = false; change { CoreTraining.supersetWithNext(exercise.id) } })
@@ -1656,10 +1787,10 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                                     onClick = { menu = false; strengthSheet = LoggerSheet.Superset(exercise.id) })
                             }
                             val group = exercise.supersetId
-                            if (group != null && clock?.circuits?.firstOrNull { it.group == group }?.isStarted != true) DropdownMenuItem(
+                            if (full && group != null && clock?.circuits?.firstOrNull { it.group == group }?.isStarted != true) DropdownMenuItem(
                                 text = { Text(StudioText.t("As a circuit on the clock")) },
                                 onClick = { menu = false; strengthSheet = LoggerSheet.Circuit(group) })
-                            if (TrainingSetInput.Reps in columns && exercise.sets.any { !it.warmup && !it.done }) DropdownMenuItem(
+                            if (full && TrainingSetInput.Reps in columns && exercise.sets.any { !it.warmup && !it.done }) DropdownMenuItem(
                                 text = { Text(StudioText.t("Hold each repetition")) },
                                 onClick = { menu = false; strengthSheet = LoggerSheet.Hold(exercise.id) })
                             // The rest of the iPhone's exercise menu, its words from the shared catalogue.
@@ -1701,6 +1832,13 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                     progressionLine(exercise.progressionReason)?.let {
                         Text(it, style = Forge.type.caption, color = Forge.colors.accent)
                     }
+                    firstTimeLines[exercise.id]?.let { line ->
+                        Row(verticalAlignment = Alignment.Top) {
+                            Icon(Icons.Rounded.Lightbulb, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(line, style = Forge.type.caption, color = Forge.colors.text)
+                        }
+                    }
                 }
                 // Compact (`compactExerciseCard`) shows only the next open set, or that the exercise is complete.
                 val shown = if (compact) exercise.sets.withIndex().filter { !it.value.done }.take(1)
@@ -1726,8 +1864,9 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                                  } else null,
                                  onKind = { phase, intensifier ->
                                      change { CoreTraining.setKind(exercise.id, set.id, phase, intensifier) } },
-                                 onTechnique = { intensifier ->
+                                 onTechnique = if (!full) null else { intensifier ->
                                      change { CoreTraining.technique(exercise.id, set.id, intensifier) } },
+                                 allKinds = full,
                                  onDuplicate = { change { CoreTraining.duplicateSet(exercise.id, set.id) } },
                                  // A set held for time runs on the clock instead of being typed in afterwards.
                                  onStartTimed = if (set.done || TrainingSetInput.Seconds !in columns
@@ -1739,11 +1878,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                                      { change { CoreTraining.copySet(exercise.id, set.id) } }
                                  } else null) { updated ->
                         val saving = change { CoreTraining.setValues(exercise.id, updated) }
-                        if (!set.done && updated.done) {
-                            // The start has passed: an unanswered lighter-day card goes (the ledger keeps it as said).
-                            lighter = null
-                            saving.invokeOnCompletion { startRest(exercise.id, set.id); askCoach(exercise.id, set.id) }
-                        }
+                        if (!set.done && updated.done) afterTick(exercise.id, set.id, saving)
                     }
                 }
                 Row(Modifier.fillMaxWidth().heightIn(min = 40.dp)
@@ -1791,7 +1926,12 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                                  leadingIcon = { Icon(Icons.Rounded.Add, contentDescription = null) },
                                  onClick = { dismiss(); picking = true })
                 HorizontalDivider()
-                listOf("focus" to R.string.forge_wl_focus, "list" to R.string.forge_wl_list,
+                detail?.levels?.forEach { option ->
+                    DropdownMenuItem(text = { Text(option.title) }, onClick = { dismiss(); setLevel(option.key) },
+                        leadingIcon = { if (level == option.key) Icon(Icons.Rounded.Check, contentDescription = null) else Spacer(Modifier.size(24.dp)) })
+                }
+                HorizontalDivider()
+                if (listed) listOf("focus" to R.string.forge_wl_focus, "list" to R.string.forge_wl_list,
                        "compact" to R.string.forge_wl_compact).forEach { (id, label) ->
                     DropdownMenuItem(text = { Text(stringResource(label)) }, onClick = {
                         layout = id; dismiss()
@@ -1804,6 +1944,13 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                                  onClick = { dismiss(); confirmingDiscard = true })
             }
             if (d != null) {
+                detail?.offer?.takeIf { d.exercises.none { e -> e.sets.any { it.done } } }?.let { offer ->
+                    DetailOfferCard(offer) { take ->
+                        com.noop.ui.NoopPrefs.of(context).edit().putString(CoreWorkoutDetail.OFFERED, offer.offered).apply()
+                        if (take) setLevel(offer.key) else detail = detail?.copy(offer = null)
+                    }
+                }
+                if (guides) guidedStep?.let { Guided(d, it) }
                 LoggerHeaderCard(figures, massUnits) { change { CoreTraining.togglePause() } }
                 strapNotice?.let { notice ->
                     ForgeCard(Modifier.fillMaxWidth().clickable { strapNotice = null }, radius = ForgeMetrics.groupedRadius) {
@@ -1827,7 +1974,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                 }
                 // A running circuit stays on top: its rounds go on after the planned sets are used up.
                 clock?.circuits?.filter { it.isRunning }?.forEach { SessionCircuit(it, d) }
-                when (layout) {
+                if (listed) when (layout) {
                     "focus" -> d.exercises.getOrNull(d.activeIndex)?.let { exercise ->
                         val index = d.activeIndex
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1848,8 +1995,10 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                     "compact" -> d.exercises.forEach { WaitingCircuit(it, d); ExerciseCard(it, compact = true) }
                     else -> d.exercises.forEach { WaitingCircuit(it, d); ExerciseCard(it, compact = false) }
                 }
-                LoggerAddExerciseButton { picking = true }
-                LoggerNotesCard(d.note) { text -> change { CoreTraining.workoutNote(text) } }
+                if (listed) {
+                    LoggerAddExerciseButton { picking = true }
+                    LoggerNotesCard(d.note) { text -> change { CoreTraining.workoutNote(text) } }
+                }
             }
         }
         clock?.timed?.let { timed ->
@@ -1959,7 +2108,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                         Text(stringResource(R.string.forge_fin_question), style = Forge.type.overline,
                              color = Forge.colors.textSecondary)
                         SessionEffortPicker(rpe) { rpe = it }
-                        Text(stringResource(R.string.forge_fin_note), style = Forge.type.footnote,
+                        if (level != CoreWorkoutDetail.GUIDED) Text(stringResource(R.string.forge_fin_note), style = Forge.type.footnote,
                              color = Forge.colors.textTertiary)
                     }
                 }

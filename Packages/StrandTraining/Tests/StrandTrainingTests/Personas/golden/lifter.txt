@@ -1,5 +1,5 @@
 # Persona lifter
-engine 4
+engine 5
 An experienced lifter in a gym: strength, then muscle, five 75-minute days.
 
 ## primaryFirst: 153 min a week, 12 weeks

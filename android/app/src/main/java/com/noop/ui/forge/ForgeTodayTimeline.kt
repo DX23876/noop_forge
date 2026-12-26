@@ -177,7 +177,7 @@ internal object TodayTimeline {
 }
 
 @Composable
-internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, onOpen: (MoreDest) -> Unit = {}, openRequest: Int = 0) {
+internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, onOpen: (MoreDest) -> Unit = {}) {
     val openWorkout = rememberWorkoutOpener(viewModel)
     val context = LocalContext.current
     val workouts by viewModel.workouts.collectAsState()
@@ -205,8 +205,6 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
     val needMin = remember { com.noop.alarm.WindDownStore.from(context).sleepNeedMinutes }
     val bedtime = wake.minusMinutes(needMin.toLong()).toEpochSecond()
     var open by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    // The header's date opens the whole day, as iOS's `dayOpen = true`.
-    androidx.compose.runtime.LaunchedEffect(openRequest) { if (openRequest > 0) open = true }
     val live = rememberMomentumLive(viewModel)
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     val todayKey = com.noop.ui.logicalDayNow(ZoneId.systemDefault()).toString()

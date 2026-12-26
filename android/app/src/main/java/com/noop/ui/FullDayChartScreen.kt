@@ -343,11 +343,11 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                             loading && points.isEmpty() && window == null ->
                                 Text(stringResource(R.string.timeline_loading_day), style = NoopType.footnote, color = Palette.textTertiary)
                             points.isEmpty() && window == null -> {
-                                // #623: the metric is genuinely UNSUPPORTED on this strap — SpO2 on a 5.0-family
-                                // strap that has never produced it, respiration on any WHOOP — not merely an
+                                // #623: the metric is genuinely UNSUPPORTED on this strap — SpO2 on a 4.0 or on a
+                                // 5.0-family strap that has never produced it, respiration on any WHOOP — not merely an
                                 // empty window.
                                 val metricUnsupported = ownedOnly && when (metric) {
-                                    TimelineMetric.Spo2 -> isWhoop5 && !everSpo2
+                                    TimelineMetric.Spo2 -> if (isWhoop5) !everSpo2 else isWhoop
                                     TimelineMetric.Respiration -> isWhoop
                                     else -> false
                                 }
@@ -435,6 +435,15 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
 /** What one read of the chart asks for. */
 private data class TimelineQuery(val deviceId: String, val metric: TimelineMetric, val from: Long, val to: Long)
 
+/**
+ * One stored SpO2 row as the Deep Timeline draws it, or null to leave it out. A ring stores its reading in `red`
+ * with `ir` = 0. A WHOOP 4.0 v24 row carries two words that are the long-term averages of the strap's capacitive
+ * wear sensor (@68 / @70), not red and infrared light, so neither they nor their ratio are drawn. Twin of Swift
+ * `Repository.spo2TimelineValue(red:ir:)`, with the same 50..110 display gate.
+ */
+internal fun spo2TimelineValue(red: Int, ir: Int): Double? =
+    if (ir > 0 || red !in 50..110) null else red.toDouble()
+
 @Composable
 private fun EmptyTimelineState(metric: TimelineMetric, ownedOnly: Boolean, metricUnsupported: Boolean) {
     Column(
@@ -520,7 +529,7 @@ private suspend fun readTimeline(
         }
         TimelineMetric.Spo2 ->
             runCatching { repo.spo2Samples(deviceId, from, to, 200_000) }.getOrDefault(emptyList())
-                .mapNotNull { if (it.ir > 0) TimelinePoint(it.ts, it.red.toDouble() / it.ir) else null }
+                .mapNotNull { row -> spo2TimelineValue(row.red, row.ir)?.let { TimelinePoint(row.ts, it) } }
         TimelineMetric.SkinTemp -> {
             // #938: family-aware raw→°C — 5/MG centidegrees (raw/100, #156), WHOOP 4.0 decidegrees from @76.
             // The registry-model-label → family mapping lives in DeviceFamily.forRegistryDevice (#171).

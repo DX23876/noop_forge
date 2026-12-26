@@ -57,7 +57,7 @@ struct FullDayChartView: View {
     /// the strap label this row shipped with. `nil` (no registry row) keeps the legacy "My WHOOP".
     @State private var sourceName: String? = nil
     /// #623: true when the current SpO2/respiration metric is genuinely unsupported on the active strap —
-    /// SpO₂ on a 5.0-family strap that has NEVER produced it, respiration on any WHOOP (none sends a
+    /// SpO₂ on a 4.0 or on a 5.0-family strap that has NEVER produced it, respiration on any WHOOP (none sends a
     /// breathing stream) — vs merely an empty window.
     @State private var metricUnsupported = false
 
@@ -131,8 +131,8 @@ struct FullDayChartView: View {
     }
 
     /// #623: a SpO2/respiration track is "unsupported on this strap" only when it's a 5.0-family strap that
-    /// has never produced the metric — not merely an empty window (a 4.0-v24 banks SpO2, and the legacy
-    /// bare-"WHOOP" model resolves to the 5.0 family). Re-resolves when the metric changes.
+    /// has never produced the metric, or a 4.0 (its stored `spo2` rows are wear-sensor words, not oxygen) — not
+    /// merely an empty window (the legacy bare-"WHOOP" model resolves to the 5.0 family). Re-resolves when the metric changes.
     ///
     /// The family test must be a positive one (#1086), never a coalesced one. Respiration is unsupported on
     /// every WHOOP: a 4.0's stored `@80` is an optical control word, not breathing (#2945), and its copy
@@ -140,7 +140,7 @@ struct FullDayChartView: View {
     private func resolveMetricUnsupported() async {
         switch metric {
         case .spo2:
-            metricUnsupported = repo.activeStrapIsWhoop5() ? !(await repo.strapHasEverProduced(metric)) : false
+            metricUnsupported = repo.activeStrapIsWhoop5() ? !(await repo.strapHasEverProduced(metric)) : repo.activeStrapIsWhoop()
         case .respiration:
             metricUnsupported = repo.activeStrapIsWhoop()
         default:

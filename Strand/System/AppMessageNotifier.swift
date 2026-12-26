@@ -56,9 +56,8 @@ enum AppMessageNotifier {
     @MainActor
     static func withdraw(_ kind: AppMessageKind) {
         UpdateStore.shared.removeMessages(kind)
-        let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: [kind.rawValue])
-        center.removeDeliveredNotifications(withIdentifiers: [kind.rawValue])
+        NotificationQueue.removePending([kind.rawValue])
+        NotificationQueue.removeDelivered([kind.rawValue])
     }
 
     /// The voice a message speaks for and its priority in the ledger's scale (`NotificationVoice.forMessage`).
@@ -103,7 +102,7 @@ enum AppMessageNotifier {
             let trigger = fireAt.map {
                 UNTimeIntervalNotificationTrigger(timeInterval: max(60, $0.timeIntervalSinceNow), repeats: false)
             }
-            center.add(UNNotificationRequest(identifier: kind.rawValue, content: content, trigger: trigger))
+            NotificationQueue.add(UNNotificationRequest(identifier: kind.rawValue, content: content, trigger: trigger))
         }
         return true
     }

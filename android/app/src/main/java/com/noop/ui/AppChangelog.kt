@@ -45,6 +45,7 @@ object AppChangelog {
             items = listOf(
                 "**NOOP without a strap (Beta).** An Apple Watch, or a watch or ring through Health Connect on Android, can stand in for the strap: its heart rate, HRV and sleep are scored like a strap's.",
                 "**intervals.icu.** Send your workouts and morning wellness there, bring its activities back and train its planned workouts as guided intervals.",
+                "**Train first, plan later.** Three questions give you a workout for today, four gentle weeks can follow, and a guided view shows one set at a time.",
                 "**Food in fewer taps.** Paste a list of what you ate, log a pot once and eat it in portions, and undo any delete from the bar at the bottom.",
                 "**Snappier pages.** Sleep, Health and Training open without the long pauses, and a page reloads only when its own data changed.",
             ),

@@ -98,8 +98,7 @@ enum CoachCheckIn {
         }
         guard on else {
             UserDefaults.standard.set(false, forKey: K.enabled)
-            UNUserNotificationCenter.current()
-                .removePendingNotificationRequests(withIdentifiers: [requestId])
+            NotificationQueue.removePending([requestId])
             completion?(.off)
             return
         }
@@ -239,8 +238,7 @@ enum CoachCheckIn {
     }
 
     private static func schedule() {
-        let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: [requestId])
+        NotificationQueue.removePending([requestId])
         // One voice says the morning (decision 3, `NotificationVoice.morningOrder`): while the morning letter or the
         // brief is on, a push promising a brief would say the same morning twice. And the dial, a pause and the
         // check-in's own switch hold it; `VoiceGate.refresh` plans it again once they let it through.
@@ -267,7 +265,7 @@ enum CoachCheckIn {
         // repeats: true → a daily calendar trigger that survives relaunch (it lives in the notification
         // centre, not the process), so the check-in keeps firing each day without the app running.
         let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: true)
-        center.add(UNNotificationRequest(identifier: requestId, content: content, trigger: trigger))
+        NotificationQueue.add(UNNotificationRequest(identifier: requestId, content: content, trigger: trigger))
     }
 
     // MARK: - Wake-time tracking (.afterWake)
@@ -292,7 +290,7 @@ enum CoachCheckIn {
     static func refreshDynamicScheduleIfNeeded(repo: Repository) async {
         // A check-in scheduled before the letters were switched on stops at the next foreground.
         if isEnabled, lettersHoldTheMorning {
-            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [requestId])
+            NotificationQueue.removePending([requestId])
             return
         }
         // And comes back on the next foreground once they are off again (a fixed time is rescheduled as it was).

@@ -17,6 +17,8 @@ enum ForgeRoute: Hashable, Codable {
     case rest(Double?, carriedCaption: String? = nil, notKept: NotKeptAcrossLaunch = .init())
     /// A score page opened on a past day ("yyyy-MM-dd"), from Trends and the weekly report.
     case scoreDay(ScoreDay.Kind, day: String)
+    /// A past day's three scores, readings and workouts, from the date in Today's header.
+    case day(String)
     case weeklyReport
     /// Training › Strength and its body map.
     case strength
@@ -65,6 +67,7 @@ extension View {
                 ForgeScoreDayHost(kind: .rest) { ForgeRestDetailView(rest: rest, carriedCaption: caption, onAsk: onAsk) }
             case .scoreDay(let kind, let day):
                 ForgeScoreDayHost(kind: kind, day: day) { ForgeScoreToday(kind: kind, onAsk: onAsk) }
+            case .day(let day): ForgeTodayDayPage(day: day)
             case .weeklyReport: ForgeWeeklyReportView(onAsk: onAsk, coach: coach)
             case .strength: ForgeStrengthView()
             case .strengthChanges: StrengthChangesView()

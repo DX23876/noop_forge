@@ -276,5 +276,5 @@ public enum StudioMatchRule {
 /// change that alters a persona bank golden (`StudioPersonaBankTests`) or how a stored plan's weeks expand, so a
 /// running plan is never silently changed: a newer engine may only offer a rebuild (S27).
 public enum StudioEngine {
-    public static let version = 4
+    public static let version = 5
 }

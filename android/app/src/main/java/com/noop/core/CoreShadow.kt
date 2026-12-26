@@ -161,9 +161,9 @@ object CoreShadow {
     // The BLS food table (`FoodCatalog`); the core builds its search file from it on first use.
     private val RESOURCES = listOf("whoop_protocol.json", "exercise-catalog.json", "food-bls.tsv", "food-bls.json")
 
-    // Read beside the catalogue by `ExerciseTitles` in the core; the codes are its `tableCodes`.
+    // Read beside the catalogue by `ExerciseTitles` and `ExerciseInstructions` in the core; the codes are its `tableCodes`.
     private val OPTIONAL_RESOURCES = listOf("de", "es", "fr", "it", "pl", "pt-PT", "ru", "zh-Hans", "zh-Hant")
-        .map { "exercise-titles.$it.json" }
+        .flatMap { listOf("exercise-titles.$it.json", "exercise-instructions.$it.json") } + "exercise-instructions.en.json"
 
     /**
      * The wearer's language as a tag ("de", "es", "pt-PT"): the app's own choice, or the phone's.
@@ -286,7 +286,10 @@ object CoreShadow {
             // The same choices as last time change only what the store counts; new ones (a profile edit, a Lab
             // switch) can change any screen, so they reload everything as before.
             val choices = listOf(age, sex, weightKg, heightCm, hrMaxOverride, effortBanister, sleepStagerV2,
-                                 motionAwareWake, deepHrvWindow, dayCycleMode, healthspan, rhythmAge, extras)
+                                 motionAwareWake, deepHrvWindow, dayCycleMode, healthspan, rhythmAge,
+                                 org.json.JSONObject(extras).apply {
+                                     remove("editedWorkouts"); remove("editedSleepDays")
+                                 }.toString())
             if (choices == lastAnalysisChoices) noteStoreChanged()
             else { lastAnalysisChoices = choices; noteDataChanged() }
         }
@@ -325,10 +328,15 @@ object CoreShadow {
      * one pass cover the whole history with unchanged days reused, for a switch that moves only some old days.
      * [afterOffload] makes it the pass after a completed offload, as Apple runs that one: skipped when nothing new
      * was banked, and only the days whose raw data moved derived again.
+     * [editedWorkouts] are the spans of the workouts the wearer just added, changed or deleted, before and after:
+     * the pass derives the days they touch and keeps every other day that did not move (Apple's `editedWorkouts`).
+     * [editedSleepDays] are the wake days of nights just corrected, deleted, restored or added; it reaches back to them.
      */
     fun extras(context: Context, profile: com.noop.ui.ProfileStore, dismissedSleep: List<Pair<Long, Long>>,
                dismissedWorkouts: List<Pair<Long, Long>>, spo2CandidateDisplay: Boolean,
-               historyRescore: Boolean = false, afterOffload: Boolean = false): String =
+               historyRescore: Boolean = false, afterOffload: Boolean = false,
+               editedWorkouts: List<Pair<Long, Long>> = emptyList(),
+               editedSleepDays: List<String> = emptyList()): String =
         org.json.JSONObject().apply {
             // The automatic maximum heart rate the screens read is the one the pass scores with: ask the core, off the main thread.
             CoreProfile.refreshMaxHeartRate(profile)
@@ -339,6 +347,10 @@ object CoreShadow {
             put("effortStrengthBonus", CoreFeatures.effortStrengthBonus(context))
             put("historyRescore", historyRescore)
             put("afterOffload", afterOffload)
+            if (editedSleepDays.isNotEmpty()) put("editedSleepDays", org.json.JSONArray(editedSleepDays))
+            if (editedWorkouts.isNotEmpty()) {
+                put("editedWorkouts", org.json.JSONArray(editedWorkouts.map { "${it.first}:${it.second}" }))
+            }
             put("hrvBaselineEpoch", NoopPrefs.of(context).getLong(Baselines.hrvBaselineEpochKey, 0L).toDouble())
             put("recoveryBaselineEpoch", NoopPrefs.of(context).getLong(Baselines.recoveryBaselineEpochKey, 0L).toDouble())
             put("dismissedSleep", org.json.JSONArray(dismissedSleep.map { "${it.first}:${it.second}" }))
