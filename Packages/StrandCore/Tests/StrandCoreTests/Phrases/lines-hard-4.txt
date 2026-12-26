@@ -10,7 +10,7 @@ de|gestern abend zwei halbe bier und heute früh kopfweh|alcohol 2 beer_large @y
 de|radeln von 17 bis 18:15 gestern, 24 km, ganz gemütlich|workout Cycling 75min 24km easy @yesterday 17:00
 de|kaffee heute ausnahmsweise keinen, nur ein glas wasser|journal caffeine no ; water ?
 de|muss noch magnesium kaufen, hab vorhin die letzten 400 mg genommen|rest "muss noch magnesium kaufen" ; journal magnesium 400mg
-de|bauchumfang 84 cm, hüfte weiß ich nicht mehr|body waist 84cm ; rest "hüfte weiß ich nicht mehr"
+de|bauchumfang 84 cm, hüfte weiß ich nicht mehr|body abdomen 84cm ; rest "hüfte weiß ich nicht mehr"
 # the size of the beers was not said
 es|ayer dos cervezas, hoy ni gota de alcohol|alcohol 2 beer? @yesterday ; journal alcohol no
 es|un café a las 8 y otro a las 11|caffeine 1 coffee_cup @today 08:00 ; caffeine 1 coffee_cup @today 11:00

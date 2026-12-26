@@ -10,9 +10,9 @@ extension QuickLine {
         let clock: QuickLineClock
         let pounds: Bool
 
-        private typealias Said = QuickLineClock.Said
+        typealias Said = QuickLineClock.Said
 
-        private enum Item {
+        enum Item {
             case head(QuickWord)
             case quantity(Double, QuickWord?)
             case pair(Double, Double)
@@ -24,9 +24,15 @@ extension QuickLine {
             case eat(strong: Bool)
             case no, with, stop, filler, unknown, edible
             case comma, and, or
+            // Taken care of by `QuickLineClauses` or where the line is cut.
+            case other, me, but, result, correct, compare, low, high, wentTo, unsure
+            /// "Now", which is not yesterday any more.
+            case now
+            /// "Till 11:30".
+            case until(Said)
         }
 
-        private struct Token {
+        struct Token {
             var item: Item; var start: Int; var end: Int
             /// More than one reading was possible: what is made of it is asked.
             var doubt = false
@@ -34,7 +40,10 @@ extension QuickLine {
         }
 
         /// `either`: joined by "or", so a number in front is not the only one.
-        private struct Segment { var tokens: [Token]; var joined: Bool; var either = false }
+        private struct Segment { var tokens: [Token]; var joined: Bool; var either = false
+            /// Begins with "but", "I" or "ended up": it turns away from the stretch before.
+            var turned = false
+        }
 
         private var chinese: Bool { SpokenText.code(language) == "zh" }
 
@@ -42,21 +51,39 @@ extension QuickLine {
             let characters = Array(text), whole = text.trimmingCharacters(in: .whitespacesAndNewlines)
             // A question is never an entry.
             guard !whole.isEmpty else { return Answer(entries: [], leftover: []) }
-            guard !text.contains("?"), !text.contains("？") else { return Answer(entries: [], leftover: [whole]) }
             var tokens = self.tokens()
+            if text.contains(where: { $0 == "?" || $0 == "？" }), !answersItself(tokens) { return Answer(entries: [], leftover: [whole]) }
             tokens.append(Token(item: .comma, start: characters.count, end: characters.count))
 
-            var segments: [Segment] = [], current: [Token] = [], joined = false, either = false
+            var segments: [Segment] = [], current: [Token] = [], joined = false, either = false, turned = false
+            func has(_ test: (Item) -> Bool) -> Bool { current.contains { test($0.item) } }
             for token in tokens {
                 switch token.item {
+                // "My sister ran 12 I ran 5", "wanted to run ended up walking": a turn without a comma.
+                case .me where isSomeoneElse(current) && has({ isMeasure($0) || isHead($0) }), .result where has({ if case .stop = $0 { return true } else { return false } }) && has(isHead):
+                    segments.append(Segment(tokens: current, joined: joined, either: either, turned: turned)); joined = false; either = false; turned = true
+                    current = [token]
+                case .but:
+                    if !current.isEmpty { segments.append(Segment(tokens: current, joined: joined, either: either, turned: turned)); either = false }
+                    joined = !segments.isEmpty; turned = true; current = []
                 case .comma, .and, .or:
-                    if !current.isEmpty { segments.append(Segment(tokens: current, joined: joined, either: either)); joined = false; either = false }
+                    if !current.isEmpty { segments.append(Segment(tokens: current, joined: joined, either: either, turned: turned)); joined = false; either = false; turned = false }
                     if case .or = token.item { either = !segments.isEmpty }
                     if case .comma = token.item { joined = false } else if !segments.isEmpty { joined = true }
                     if case .or = token.item, let last = segments.last, last.tokens.contains(where: { if case .no = $0.item { return true } else { return false } }) {
                         current = [Token(item: .no, start: token.start, end: token.end)]
                     } else { current = [] }
-                default: current.append(token)
+                default:
+                    if case .result = token.item { turned = true }
+                    if case .me = token.item { turned = true }
+                    if case .now = token.item { turned = true }
+                    // "The day before yesterday 83.1 this morning 82.4": another day is another stretch.
+                    if case .time(let said) = token.item, said.daysAgo != nil || said.weekday != nil, has(isMeasure), current.contains(where: {
+                        if case .time(let old) = $0.item { return (old.daysAgo != nil || old.weekday != nil) && (old.daysAgo, old.weekday) != (said.daysAgo, said.weekday) } else { return false }
+                    }) {
+                        segments.append(Segment(tokens: current, joined: joined, either: either, turned: turned)); joined = false; either = false; turned = false; current = []
+                    }
+                    current.append(token)
                 }
             }
 
@@ -66,14 +93,21 @@ extension QuickLine {
             }
 
             // Questions, plans and instructions are not entries: the stretch, and what is joined to it by "and".
-            var stopped = segments.map { $0.tokens.contains { if case .stop = $0.item { return true } else { return false } } }
-            for index in segments.indices where index > 0 && stopped[index - 1] && segments[index].joined { stopped[index] = true }
+            var stopped = segments.map { isSomeoneElse($0.tokens) || $0.tokens.contains { if case .stop = $0.item { return true } else { return false } } }
+            // "Paul ran 10k, I did 5": a name in front, and then the wearer's own.
+            for index in segments.indices.dropLast() where !stopped[index] {
+                func first(_ at: Int) -> Token? { segments[at].tokens.first { if case .filler = $0.item { return false } else { return true } } }
+                guard let name = first(index), case .unknown = name.item, characters[name.start].isUppercase, case .me? = first(index + 1)?.item,
+                      segments[index].tokens.contains(where: { if case .head(let word) = $0.item { switch word { case .sport, .weigh, .bloodPressure, .pulse: return true; default: return false } } else { return false } }) else { continue }
+                stopped[index] = true
+            }
+            for index in segments.indices where index > 0 && stopped[index - 1] && segments[index].joined && !segments[index].turned { stopped[index] = true }
 
             var entries: [Entry] = [], leftover: [String] = []
             var lineTime = Said(), pending: [Token] = [], eating = false
             var chain = 0                  // where the entries of this "and" chain begin
             var openTime: [Int] = []       // entries of this "and" chain that carry no time of their own
-            var lastSlept = false
+            var lastSlept = false, topic: Topic?, planned = false
             var entryStart = 0             // where the last stretch with an entry began
             var restRun: (start: Int, end: Int)?
             func rest(_ from: Int, _ to: Int, extend: Bool) {
@@ -85,9 +119,16 @@ extension QuickLine {
             }
 
             for (index, segment) in segments.enumerated() {
-                let from = segment.tokens.first?.start ?? 0, to = segment.tokens.last?.end ?? 0
+                let from = (pending.first ?? segment.tokens.first)?.start ?? 0, to = segment.tokens.last?.end ?? 0
                 if !segment.joined { openTime = []; chain = entries.count }
-                if stopped[index] { rest(from, to, extend: index > 0 && stopped[index - 1] && segment.joined); lastSlept = false; continue }
+                if stopped[index] {
+                    rest(from, to, extend: index > 0 && stopped[index - 1] && segment.joined); lastSlept = false
+                    var time = Said()
+                    for token in segment.tokens { if case .time(let said) = token.item { time = merge(time, said) } }
+                    topic = self.topic(segment.tokens, time: time, happened: false) { slice($0.start, $0.end) } ?? topic
+                    planned = !isSomeoneElse(segment.tokens)
+                    continue
+                }
 
                 var work = pending + segment.tokens
                 if segment.either { for k in pending.indices { pending[k].doubt = true; work[k].doubt = true } }
@@ -97,11 +138,35 @@ extension QuickLine {
                 for k in work.indices {
                     if case .time(let said) = work[k].item { time = merge(time, said); hasTime = true; work[k].used = true }
                 }
-                let heads = work.indices.filter { if case .head = work[$0].item { return true } else { return false } }
+                var heads = work.indices.filter { if case .head = work[$0].item { return true } else { return false } }
+
+                // "Yesterday tea, now coffee".
+                if !hasTime, !lineTime.isEmpty || topic != nil, segment.tokens.contains(where: { if case .now = $0.item { return true } else { return false } }) { time.daysAgo = 0; hasTime = true }
+                // "On Monday 90.2 and today 89.6 on the scale": the thing is named with the second.
+                if heads.isEmpty, entries.isEmpty, hasTime, index + 1 < segments.count, !stopped[index + 1], work.contains(where: { isMeasure($0.item) }) {
+                    var next = Said()
+                    for token in segments[index + 1].tokens { if case .time(let said) = token.item { next = merge(next, said) } }
+                    if next.daysAgo != time.daysAgo || next.weekday != time.weekday, next.daysAgo != nil || next.weekday != nil, segments[index + 1].tokens.contains(where: { isMeasure($0.item) }) {
+                        topic = self.topic(segments[index + 1].tokens, time: next, happened: true) { slice($0.start, $0.end) } ?? topic
+                    }
+                }
+                // "Yesterday three coffees, today one": the thing is the one just named.
+                var unsaid: Topic?
+                if heads.isEmpty, let topic, let whole = completed(work, from: topic, time: time, turned: segment.turned) {
+                    work = whole; unsaid = topic
+                    for k in work.indices { if case .time = work[k].item { work[k].used = true } }
+                    heads = work.indices.filter { if case .head = work[$0].item { return true } else { return false } }
+                }
 
                 if heads.isEmpty {
                     let left = work.filter { !$0.used && !isFiller($0.item) }
                     let denies = work.contains { isNo($0.item) }
+                    // "A beer, a small one".
+                    if let last = entries.indices.last, entries[last].kind == .alcohol, entries[last].missing == [.size], left.count == 1, !denies {
+                        var size: String?
+                        switch left[0].item { case .small: size = "beer_small"; case .large: size = "beer_large"; default: break }
+                        if let size, entries[last].id == nil { entries[last].id = size; entries[last].missing = []; continue }
+                    }
                     // "Two or three coffees": the number waits for what it counts.
                     if index + 1 < segments.count, segments[index + 1].either, !left.isEmpty, left.allSatisfy({ isMeasure($0.item) }) { pending = work; continue }
                     // "Slept seven hours, badly".
@@ -146,6 +211,10 @@ extension QuickLine {
                 var found: [Entry] = []
                 var unclear = false, deniedBehind = false
                 let slept = read(&work, heads: heads, into: &found, unclear: &unclear, deniedBehind: &deniedBehind, text: { slice($0, $1) })
+                if let unsaid { for k in found.indices { if found[k].name?.isEmpty ?? false { found[k].name = unsaid.name }; if found[k].text.isEmpty { found[k].text = slice(from, to) } } }
+                // "Wanted to run 10 km, 6 km in 41 minutes" without a word that turns: perhaps still the plan.
+                if planned, !segment.turned { for k in found.indices { found[k].certainty = .likely } }
+                planned = false
                 if unclear { rest(from, to, extend: false); lastSlept = false; continue }
                 entryStart = from
                 // "Coffee and tea not drunk" may deny both.
@@ -154,6 +223,7 @@ extension QuickLine {
                 let said = time.filled(from: lineTime)
                 if hasTime, index == 0 || entries.isEmpty, leads(work, heads[0]) { lineTime = merge(lineTime, time) }
                 guard let when = resolve(said) else { rest(from, to, extend: false); continue }
+                topic = self.topic(work, time: said, happened: true) { slice($0.start, $0.end) } ?? topic
                 for k in found.indices {
                     if found[k].kind == .nightFeel {
                         // A night is rated for the morning it ended on; "last night" is this morning's.
@@ -184,9 +254,28 @@ extension QuickLine {
                 if !hasTime { openTime += Array(first..<entries.count) }
                 if !nothing { leftovers(work) { rest($0, $1, extend: false) } }
             }
+            // One weight, one pressure, one night: the second of the same moment contradicts the first.
+            for k in entries.indices {
+                let entry = entries[k]
+                guard [QuickLine.Kind.weight, .bodyMeasure, .bloodPressure, .pulse, .nightFeel].contains(entry.kind) || entry.unit == "scale" else { continue }
+                for other in entries.indices where other != k && entries[other].kind == entry.kind && entries[other].id == entry.id && entries[other].when == entry.when { entries[k].certainty = .likely }
+            }
+            if tokens.contains(where: { if case .unsure = $0.item { return true } else { return false } }) { for k in entries.indices { entries[k].certainty = .likely } }
             for token in pending where !isFiller(token.item) { rest(token.start, token.end, extend: restRun != nil) }
             flush()
             return Answer(entries: entries, leftover: leftover)
+        }
+
+        private func isBreakItem(_ item: Item) -> Bool { switch item { case .comma, .and, .or, .but: return true; default: return false } }
+
+        /// How long from one clock time to another; "from 12:10 to 1:25" crosses noon.
+        func minutes(from start: Said, to end: Said) -> Double? {
+            guard let a = start.hour, let b = end.hour, start.minute < 60, end.minute < 60 else { return nil }
+            var minutes = Double((b - a) * 60 + end.minute - start.minute)
+            while minutes <= 0 { minutes += 720 }
+            // "Afternoon one o'clock" to "two ten" with and without its part of the day.
+            if minutes > 720 { minutes -= 720 }
+            return minutes <= 360 ? minutes : nil
         }
 
         private func resolve(_ said: Said) -> (when: When, likely: Bool)? { clock.when(said) }
@@ -207,7 +296,27 @@ extension QuickLine {
         }
 
         private func isFiller(_ item: Item) -> Bool {
-            switch item { case .filler, .time, .eat, .with, .no: return true; default: return false }
+            switch item { case .filler, .time, .eat, .with, .no, .me, .result, .but, .now: return true; default: return false }
+        }
+
+        private func isHead(_ item: Item) -> Bool { if case .head = item { return true } else { return false } }
+
+        /// "My wife weighs 62", "mia madre ha la pressione alta": somebody else is what the stretch is about. "Coffee with my
+        /// wife" and "my wife made me a coffee" are not.
+        private func isSomeoneElse(_ tokens: [Token]) -> Bool {
+            guard !tokens.contains(where: { if case .me = $0.item { return true } else { return false } }) else { return false }
+            let first = tokens.first { token in switch token.item { case .filler, .time, .no: return false; default: return true } }
+            if case .other? = first?.item { return tokens.count > 1 } else { return false }
+        }
+
+        /// "Alcohol yesterday? None": a question answered in the same line.
+        private func answersItself(_ tokens: [Token]) -> Bool {
+            guard let mark = text.firstIndex(where: { $0 == "?" || $0 == "？" }) else { return true }
+            let at = text.distance(from: text.startIndex, to: mark)
+            let before = tokens.filter { $0.end <= at }, after = tokens.filter { $0.start > at }
+            guard !text[text.index(after: mark)...].contains(where: { $0 == "?" || $0 == "？" }), before.contains(where: { isHead($0.item) }), !after.isEmpty else { return false }
+            return before.allSatisfy { switch $0.item { case .head, .time, .filler, .comma: return true; default: return false } }
+                && after.allSatisfy { switch $0.item { case .no, .filler, .comma: return true; default: return false } } && after.contains { isNo($0.item) }
         }
 
         private func isNo(_ item: Item) -> Bool { if case .no = item { return true } else { return false } }
@@ -225,7 +334,7 @@ extension QuickLine {
             return out
         }
 
-        private func isMeasure(_ item: Item) -> Bool {
+        func isMeasure(_ item: Item) -> Bool {
             switch item { case .quantity, .minutes, .effort, .pair: return true; default: return false }
         }
 
@@ -424,7 +533,74 @@ extension QuickLine {
                 return (unsure ? nil : self.clock.daysAgo(day: day, month: month, year: year), count)
             }
 
+            let pressure = pieces.contains { piece in
+                if case .tag(let word) = piece.kind { return [.bloodPressure, .low, .high, .scale("tension")].contains(word) } else { return false }
+            }
+            let lasts = pieces.contains { piece in
+                if case .tag(let word) = piece.kind { switch word { case .sport, .journal("sauna"), .journal("nap"): return true; default: return false } } else { return false }
+            }
+            /// How many pieces "times" takes with its number: "2 mal", "2 x", "deux fois".
+            func times(_ index: Int) -> Int? {
+                if tag(index + 1) == .piece, written(index + 1) == "x" || written(index + 1) == "х" { return 2 }
+                if mark(index + 1) == "x" { return 2 }
+                guard index + 1 < pieces.count, mark(index + 1) == nil else { return nil }
+                return ["times", "mal", "veces", "fois", "volte", "vezes", "razy", "раза", "раз", "次"].contains(written(index + 1)) ? 2 : nil
+            }
+            /// "Halb elf" is half past ten.
+            func halfBefore(_ index: Int) -> Said? {
+                guard SpokenText.code(language) == "de", isHalf(index) || tag(index) == .halfOf, let hour = number(index + 1), (1...12).contains(hour), hour == hour.rounded(), !isUnit(tag(index + 2)) else { return nil }
+                var said = Said(); said.hour = hour == 1 ? 12 : Int(hour) - 1; said.minute = 30; said.open = true
+                return said
+            }
+            func isClock(_ word: QuickWord) -> Bool { switch word { case .clock, .halfPast, .halfTo, .quarterTo, .quarterPast, .oclock: return true; default: return false } }
+            let named = pieces.contains { if case .tag(.journal) = $0.kind { return true } else { return false } }
+            /// A clock time in any form: "9", "halb elf", "quarter to seven", "пол-одиннадцатого".
+            func anyClock(_ index: Int) -> (Said, Int)? {
+                var said = Said()
+                // "Till twenty past" counts from an hour that is not said here.
+                if index + 1 < pieces.count, ["past", "after", "to", "nach", "vor"].contains(written(index + 1)) { return nil }
+                if let half = halfBefore(index) { return (half, 2) }
+                switch tag(index) {
+                case .clock(let value)?:
+                    said.hour = value < 1 ? 12 : Int(value); said.minute = Int((value - value.rounded(.down)) * 60); said.open = true
+                    return (said, 1)
+                case .halfTo?, .halfPast?, .quarterPast?, .quarterTo?:
+                    guard let hour = number(index + 1, weak: true), (1...24).contains(hour) else { return nil }
+                    let before = tag(index) == .halfTo || tag(index) == .quarterTo
+                    said.hour = before ? (hour == 1 ? 12 : Int(hour) - 1) : Int(hour)
+                    said.minute = tag(index) == .quarterPast ? 15 : tag(index) == .quarterTo ? 45 : 30; said.open = hour < 12
+                    return (said, 2)
+                case .noon?: said.hour = 12; return (said, 1)
+                default: return clock(from: tag(index) == .at ? index + 1 : index, sure: true).map { ($0.0, $0.1 + (tag(index) == .at ? 1 : 0)) }
+                }
+            }
+            /// "From 12:10 to 1:25", "10:15-11:00": when it began and how long it took.
+            func fromTo(_ index: Int) -> (said: Said, minutes: Double, count: Int, doubt: Bool)? {
+                guard lasts else { return nil }
+                let leads = Self.fromWords.contains(written(index)), first = leads ? index + 1 : index
+                guard let (start, used) = leads ? anyClock(first) : clock(from: first, sure: false) else { return nil }
+                let to = first + used
+                guard to < pieces.count, mark(to) == "-" || Self.untilWords.contains(written(to)), let (end, more) = anyClock(to + 1), !isUnit(tag(to + 1 + more)), let minutes = minutes(from: start, to: end) else { return nil }
+                return (start, minutes, to + 1 + more - index, minutes > 240)
+            }
+
             while i < pieces.count {
+                if lasts, !out.isEmpty, Self.untilOnly.contains(written(i)), let (end, used) = anyClock(i + 1) {
+                    let began = out.lastIndex { isBreakItem($0.item) }.map { $0 + 1 } ?? 0
+                    if out[began...].contains(where: { if case .time(let said) = $0.item { return said.hour != nil } else { return false } }) { add(.until(end), used + 1); continue }
+                }
+                if let span = fromTo(i) {
+                    let from = pieces[i].start, to = pieces[i + span.count - 1].end
+                    out.append(Token(item: .time(span.said), start: from, end: to))
+                    out.append(Token(item: .minutes(span.minutes), start: from, end: to, doubt: span.doubt))
+                    i += span.count
+                    continue
+                }
+                // "Bp one thirty five over eighty eight".
+                if pressure, let hundred = number(i), hundred == 1 || hundred == 2, !pieces[i].key.isEmpty, let rest = number(i + 1), (10..<100).contains(rest), tag(i + 2) == .over || mark(i + 2) == "/",
+                   let low = number(i + 3), low < hundred * 100 + rest { add(.pair(hundred * 100 + rest, low), 4); continue }
+                // "13/8" beside a blood pressure is not the 13th of August.
+                if pressure, let high = number(i), mark(i + 1) == "/", let low = number(i + 2), high > low, mark(i + 3) != "/" { add(.pair(high, low), 3); continue }
                 if let (days, count) = date(from: i) {
                     if let days { var said = Said(); said.daysAgo = days; add(.time(said), count) } else { add(.stop, count) }
                     continue
@@ -433,6 +609,15 @@ extension QuickLine {
                 if chinese, let value = number(i), tag(i + 1) == .oclock, let digit = number(i + 2), digit < 10, let unit = tag(i + 3), isUnit(unit), unit != .minute {
                     add(.quantity(value + digit / 10, unit), 4); continue
                 }
+                // "凌晨一點半": the phrase for "a little" in front of a half is one o'clock.
+                if chinese, ["一点", "一點"].contains(written(i)) {
+                    var said = Said(); said.hour = 1; said.open = true
+                    if isHalf(i + 1) || tag(i + 1) == .halfOf { said.minute = 30; add(.time(said), 2); continue }
+                    if let part = tag(i - 1), [.morning, .noon, .afternoon, .atNight].contains(part) { add(.time(said), 1); continue }
+                }
+                // Names with a number in them.
+                if ["licor", "cuarenta"].contains(written(i)), number(i + 1) == 43 { add(.head(.spirit), 2); continue }
+                if number(i) == 1664, SpokenText.code(language) == "fr", !isUnit(tag(i + 1)) { add(.head(.beer), 1); continue }
                 switch pieces[i].kind {
                 case .mark(let mark):
                     switch mark {
@@ -441,18 +626,32 @@ extension QuickLine {
                     default: add(.filler, 1)
                     }
                 case .half:
+                    if let half = halfBefore(i) { add(.time(half), 2); continue }
                     var next = i + 1
                     if number(next, weak: true) == 1 { next += 1 }
                     if let unit = tag(next), isUnit(unit) { measure(0.5, unit, next + 1 - i) } else { add(.filler, 1) }
-                case .word: add(.unknown, 1)
+                case .word:
+                    // "Zweimal zehn Minuten".
+                    if let often = ["zweimal": 2.0, "dreimal": 3, "viermal": 4][written(i)], let each = number(i + 1), tag(i + 2) == .minute { add(.minutes(often * each), 3, doubt: true); continue }
+                    add(.unknown, 1)
                 case .number(let value, let weak, _):
                     // "一个半小时": the measure word stands between the one and the half.
                     if chinese, i + 2 < pieces.count, ["个", "個"].contains(written(i + 1)), tag(i + 2) == .halfHour { add(.minutes(value * 60 + 30), 3); continue }
+                    // "7 of the planned 10 km", "40 minutes of the 60 I wanted": the first was done.
+                    if tag(i + 1) == .outOfPlan, let plan = number(i + 2), plan > value, let unit = tag(i + 3), isUnit(unit) {
+                        measure(value, unit, 4); out[out.count - 1].doubt = true; continue
+                    }
+                    if let unit = tag(i + 1), isUnit(unit), tag(i + 2) == .outOfPlan, let plan = number(i + 3), plan > value {
+                        measure(value, unit, tag(i + 4) == unit ? 5 : 4); out[out.count - 1].doubt = true; continue
+                    }
                     if let lasted = lasted(from: i) { add(.minutes(lasted.minutes), lasted.count, doubt: lasted.doubt); continue }
                     if let spaced = spaced(from: i), let unit = tag(i + 2) {
                         // Steps are counted, not measured: the word stays for itself.
                         add(.quantity(spaced.value, isUnit(unit) ? unit : nil), isUnit(unit) ? 3 : 2, doubt: spaced.doubt); continue
                     }
+                    // "72 chili e 3" is 72.3.
+                    if ["it", "es", "pt"].contains(SpokenText.code(language)), tag(i + 1) == .kilogram, value >= 30, value == value.rounded(), tag(i + 2) == .and, let tenth = number(i + 3), (1...9).contains(tenth), tenth == tenth.rounded(),
+                       i + 4 >= pieces.count || mark(i + 4) == "," { add(.quantity(value + tenth / 10, .kilogram), 4, doubt: true); continue }
                     if let count = range(from: i) {
                         if let unit = tag(i + count), isUnit(unit) {
                             switch unit {
@@ -471,7 +670,10 @@ extension QuickLine {
                     if chinese, tag(i + 1) == .minute, tag(i + 2) == .outOf, let other = number(i + 3) { add(.pair(value, other), tag(i + 4) == .minute ? 5 : 4); continue }
                     if chinese, tag(i + 1) == .over, let other = number(i + 2), value >= 60 { add(.pair(value, other), 3); continue }
                     if mark(i + 1) == "%" { add(.quantity(value, .percent), 2); continue }
-                    if mark(i + 1) == "x" { add(.quantity(value, .piece), 2); continue }
+                    if mark(i + 1) == "x", times(i).map({ number(i + $0) == nil || tag(i + $0 + 1) != .minute }) ?? true { add(.quantity(value, .piece), 2); continue }
+                    // "Soixante-quinze kilos deux" is 75.2.
+                    if SpokenText.code(language) == "fr", tag(i + 1) == .kilogram, value >= 30, value == value.rounded(), let tenth = number(i + 2), (1...9).contains(tenth), tenth == tenth.rounded(),
+                       i + 3 >= pieces.count || mark(i + 3) == "," { add(.quantity(value + tenth / 10, .kilogram), 3, doubt: true); continue }
                     if let unit = tag(i + 1), isUnit(unit) { measure(measured(value, at: i, unit), unit, 2); continue }
                     if value == 0 { add(.no, 1); continue }
                     if chinese, tag(i + 1) == .outOfFirst, let other = number(i + 2) { add(.pair(other, value), tag(i + 3) == .minute ? 4 : 3); continue }
@@ -480,9 +682,16 @@ extension QuickLine {
                         if Self.simplified(language) { add(.quantity(value / 2, .kilogram), 2) } else { add(.unknown, 2) }
                         continue
                     }
+                    if tag(i + 1) == .deka { add(.quantity(value * 10, .gram), 2); continue }
+                    // "三两米饭": 50 g each on the mainland.
+                    if chinese, Self.simplified(language), i + 2 < pieces.count, written(i + 1) == "两", number(i + 2) == nil, !isUnit(tag(i + 2)) { add(.quantity(value * 50, .gram), 2); continue }
+                    if tag(i + 1) == .hecto { add(.quantity(value * 100, .gram), 2); continue }
+                    // "Zweimal zehn Minuten", "deux fois dix minutes".
+                    if (2...10).contains(value), let used = times(i), let each = number(i + used), tag(i + used + 1) == .minute { add(.minutes(value * each), used + 2, doubt: true); continue }
                     if weak { add(.filler, 1) } else { add(.quantity(value, nil), 1) }
                 case .tag(let word):
                     switch word {
+                    case .at where number(i + 1) != nil && (tag(i + 2) == .outOf || mark(i + 2) == "/" || (tag(i + 2) == .over && [5, 10].contains(number(i + 3) ?? 0))) && number(i + 3) != nil: add(.filler, 1)
                     case .at:
                         if date(from: i + 1) != nil || lastsAbout(i) { add(.filler, 1) }
                         else if isHalf(i + 1) == false, let (said, used) = clock(from: i + 1, sure: true) { add(.time(said), used + 1) }
@@ -534,11 +743,11 @@ extension QuickLine {
                     case .yesterday: time { $0.daysAgo = 1 }
                     case .beforeYesterday: time { $0.daysAgo = 2 }
                     case .lastNight: time { $0.daysAgo = 1; $0.part = .evening }
-                    case .now: add(.filler, 1)
+                    case .now: add(.now, 1)
                     case .weekday(let day): time { $0.weekday = day }
-                    case .morning: time { $0.part = .morning }
-                    case .noon: time { $0.part = .noon }
-                    case .afternoon: time { $0.part = .afternoon }
+                    case .morning: time { $0.part = .morning; if ofToday(i) { $0.daysAgo = 0 } }
+                    case .noon: time { $0.part = .noon; if ofToday(i) { $0.daysAgo = 0 } }
+                    case .afternoon: time { $0.part = .afternoon; if ofToday(i) { $0.daysAgo = 0 } }
                     case .evening: time { $0.part = .evening }
                     case .atNight: time { $0.part = .night }
                     case .easy: add(.effort(.easy), 1)
@@ -554,6 +763,7 @@ extension QuickLine {
                     case .and: add(["è", "é"].contains(written(i)) ? .filler : .and, 1)
                     case .or: add(written(i) == "où" ? .stop : .or, 1)
                     case .halfOf:
+                        if let half = halfBefore(i) { add(.time(half), 2); continue }
                         var next = i + 1
                         if number(next, weak: true) == 1 { next += 1 }
                         if let unit = tag(next), isUnit(unit) { measure(0.5, unit, next + 1 - i) } else { add(.quantity(0.5, nil), 1) }
@@ -564,16 +774,66 @@ extension QuickLine {
                     case .edible: add(.edible, 1)
                     case .stop: add(.stop, 1)
                     case .month: add(.unknown, 1)
+                    case .other: add(.other, 1)
+                    case .me: add(.me, 1)
+                    case .but: add(.but, 1)
+                    case .result: add(.result, 1)
+                    case .correct: add(.correct, 1)
+                    case .compare: add(.compare, 1)
+                    case .low: add(.low, 1)
+                    case .high: add(.high, 1)
+                    case .wentTo: add(.wentTo, 1)
+                    case .weighAt:
+                        guard let value = number(i + 1), (30...250).contains(value) || (pounds && (66...550).contains(value)), !isUnit(tag(i + 2)) || tag(i + 2) == .kilogram || tag(i + 2) == .pound else { add(.me, 1); continue }
+                        // "I'm at 78" of what? With kilos there is no doubt.
+                        add(.me, 1)
+                        if isUnit(tag(i + 1)) { out.append(Token(item: .head(.weigh), start: pieces[i].start, end: pieces[i].start)) }
+                    case .couple: if tag(i + 1) == .day || tag(i + 1) == .hour || tag(i + 1) == .minute { add(.few, 1) } else { add(.quantity(2, .piece), 1, doubt: true) }
+                    case .unsure: add(.unsure, 1)
+                    case .sugar:
+                        if let value = number(i + 1) ?? (mark(i + 1) == nil ? number(i + 2) : nil), (1...600).contains(value), ![.gram, .kilogram, .piece, .milligram].contains(tag(i + 2)) { add(.head(.cannot("glucose")), 1) } else { add(.unknown, 1) }
+                    case .insteadOf:
+                        out.append(Token(item: .comma, start: pieces[i].start, end: pieces[i].start)); add(.stop, 1)
+                    case .almost:
+                        if number(i + 1, weak: true) != nil || isHalf(i + 1) || isUnit(tag(i + 1)) || tag(i + 1) == .halfHour || tag(i + 1) == .aHour || tag(i + 1) == .no || i == 0 && pieces.count == 1 || SpokenText.code(language) == "de" && !(tag(i + 1) == .stop) && i > 0 { add(.filler, 1) } else { add(.stop, 1) }
+                    case .one:
+                        if case .sport? = tag(i + 1) { add(.filler, 1) } else { add(.quantity(1, nil), 1) }
+                    case .finished: add(out.contains { if case .head(.fastStart) = $0.item { return true } else { return false } } ? .head(.fastStop) : .filler, 1)
+                    case .another:
+                        var next = i + 1
+                        while tag(next) == .filler { next += 1 }
+                        if case .word? = pieces.indices.contains(next) ? pieces[next].kind : nil { add(.filler, 1); continue }
+                        if let word = tag(next), ![.at, .and, .but, .morning, .noon, .afternoon, .evening, .atNight, .now, .today, .yesterday, .result].contains(word), !isClock(word) { add(.quantity(1, nil), 1); continue }
+                        out.append(Token(item: .result, start: pieces[i].start, end: pieces[i].start)); add(.quantity(1, nil), 1)
+                    case .outOfPlan: add(.filler, 1)
+                    case .forgot: add(named ? .no : .unsure, 1)
+                    case .deka: add(.unknown, 1)
+                    case .volume(let ml): add(.quantity(ml, .ml), 1)
+                    case .hecto:
+                        if isHalf(i + 1) { add(.quantity(150, .gram), 2) } else { add(.quantity(100, .gram), 1) }
+                    case .regionalQuarter(let minute):
+                        if let hour = number(i + 1), (1...12).contains(hour), !isUnit(tag(i + 2)) {
+                            var said = Said(); said.hour = hour == 1 ? 12 : Int(hour) - 1; said.minute = Int(minute); said.open = true
+                            add(.time(said), 2)
+                        } else { add(.unknown, 1) }
                     case .vessel, .bottle: add(.quantity(1, word), 1)
                     // French "pas" counts steps only behind a number.
                     case .cannot("steps") where SpokenText.code(language) == "fr" && number(i - 1) == nil: add(.no, 1)
                     case .filler, .over, .outOf, .oclock, .am, .pm: add(.filler, 1)
+                    // "Минут пятнадцать": about fifteen.
+                    case .minute where SpokenText.code(language) == "ru" && number(i - 1) == nil && number(i + 1) != nil && !isUnit(tag(i + 2)): add(.minutes(number(i + 1) ?? 0), 2, doubt: true)
                     case let unit where isUnit(unit): add(.filler, 1)
                     default: add(.head(word), 1)
                     }
                 }
             }
-            return out
+            return settled(out, pressure: pressure)
+
+            /// "This morning" names its day, also behind a stretch about Monday.
+            func ofToday(_ index: Int) -> Bool {
+                let said = SpokenText.fold(written(index))
+                return ["this ", "today", "heute", "esta ", "este ", "hoy", "ce ", "cet ", "aujourd", "sta", "oggi", "hoje", "dzis", "сегодня", "今"].contains { said.hasPrefix($0) }
+            }
 
             func isDay(_ word: QuickWord?) -> Bool {
                 switch word { case .yesterday?, .beforeYesterday?, .weekday?, .today?: return true; default: return false }
@@ -640,6 +900,9 @@ extension QuickLine {
             }
         }
 
+        private static let untilOnly: Set<String> = ["till", "until", "til", "bis", "jusqu", "hasta", "até", "до", "do", "到", "打到", "跑到", "做到", "游到", "练到", "練到", "骑到", "騎到"]
+        private static let fromWords: Set<String> = ["from", "von", "de", "desde", "dalle", "das", "da", "od", "с", "со", "从", "從"]
+        private static let untilWords: Set<String> = ["to", "till", "until", "til", "bis", "a", "à", "jusqu", "alle", "às", "do", "до", "到", "至", "hasta", "até"]
         private static let rangeWords: Set<String> = ["to", "bis", "a", "à", "do", "до", "到", "至", "hasta", "até"]
         private static let inWords: Set<String> = ["in", "en", "em", "w", "за"]
         private static let dateWords: Set<String> = ["on", "am", "vom", "el", "le", "il", "del", "du", "em", "dia", "día", "dnia", "от"]
@@ -842,7 +1105,7 @@ extension QuickLine {
                 for k in near where isNo(work[k].item) { work[k].used = true }
                 // Two numbers for one value, or one that could be read twice.
                 let bare = items.filter { if case .quantity(_, nil) = $0 { return true } else { return false } }.count
-                if doubt || (bare > 1 && word(index) != .bloodPressure) || (given[index] ?? []).contains(where: { work[$0].doubt }) { entry.certainty = .likely }
+                if doubt || work[index].doubt || (bare > 1 && word(index) != .bloodPressure) || (given[index] ?? []).contains(where: { work[$0].doubt }) { entry.certainty = .likely }
                 found.append(entry)
             }
             // A size, a mood word or "easy" next to something understood says nothing that is missing.
@@ -852,11 +1115,11 @@ extension QuickLine {
             return slept
         }
 
-        private func isDrink(_ word: QuickWord) -> Bool {
+        func isDrink(_ word: QuickWord) -> Bool {
             switch word { case .water, .caffeine, .caffeineLoosely, .beer, .beerLarge, .beerSmall, .wine, .spirit, .alcohol: return true; default: return false }
         }
 
-        private func accepts(_ word: QuickWord, _ item: Item) -> Bool {
+        func accepts(_ word: QuickWord, _ item: Item) -> Bool {
             let unit: QuickWord?, value: Double
             switch item {
             case .quantity(let amount, let said): (value, unit) = (amount, said)
@@ -1075,7 +1338,9 @@ extension QuickLine {
             case .pulse:
                 // Above this it is hardly the pulse at rest, the only one kept.
                 guard let value = bare.first, (25...120).contains(value) else { return nil }
-                return entry(.pulse, id: "resting_pulse", amount: value, unit: "bpm", likely: true, text: text)
+                // "Resting pulse 58" says it; "pulse 58" may be any other.
+                let atRest = ["rest", "ruhe", "repos", "riposo", "repouso", "spoczyn", "поко", "静息", "靜息", "安静", "安靜", "休息"].contains { name.lowercased().contains($0) }
+                return entry(.pulse, id: "resting_pulse", amount: value, unit: "bpm", likely: !atRest, text: text)
 
             case .sport(let id):
                 var out = entry(.workout, id: id, name: name, missing: minutes == nil ? [.minutes] : [], text: text)
@@ -1153,7 +1418,11 @@ extension QuickLine {
                     entry.missing.removeAll { $0 == .minutes }
                 case .effort(let effort): guard entry.kind == .workout, entry.effort == nil else { return false }; entry.effort = effort
                 case .quantity(let value, let unit):
-                    if entry.kind == .workout, entry.km == nil, unit == .km || unit == .mile { entry.km = unit == .mile ? value * 1.609344 : value }
+                    // "A beer, half a litre".
+                    if entry.kind == .alcohol, entry.missing == [.size], entry.id == nil, let ml = Self.millilitres[unit ?? .stop].map({ $0 * value }), (200...1000).contains(ml) { entry.id = ml >= 400 ? "beer_large" : "beer_small"; entry.missing = [] }
+                    // "Tea, two cups".
+                    else if entry.kind == .caffeine, entry.count == 1, unit == .vessel, value > 1, value <= 20 { entry.count = value }
+                    else if entry.kind == .workout, entry.km == nil, unit == .km || unit == .mile { entry.km = unit == .mile ? value * 1.609344 : value }
                     else if entry.kind == .weight, entry.amount == nil, unit == .kilogram || unit == .pound || unit == nil {
                         let said = weight(value, unit == .pound || (unit == nil && pounds) ? .pound : .kilogram, text: entry.text)
                         guard (20...400).contains(said.amount ?? 0) else { return false }
@@ -1173,7 +1442,7 @@ extension QuickLine {
 
         private func matters(_ token: Token) -> Bool {
             guard !token.used else { return false }
-            switch token.item { case .unknown, .edible, .quantity, .minutes, .pair, .head, .no: return true; default: return false }
+            switch token.item { case .unknown, .unsure, .other, .edible, .quantity, .minutes, .pair, .head, .no: return true; default: return false }
         }
 
         /// Runs of words nobody used, with the little words between them.

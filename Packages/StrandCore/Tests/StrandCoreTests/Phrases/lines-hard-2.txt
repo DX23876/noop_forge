@@ -29,7 +29,7 @@ es|me iba a saltar el desayuno, al final cayeron dos tostadas y una manzana|rest
 fr|j'ai failli prendre un café, finalement un thé|rest "j'ai failli prendre un café" ; caffeine 1 tea_cup
 # Blood pressure in cmHg: 14/9 is 140/90, 13/8 is 130/80.
 fr|tension 14/9 hier, 13/8 ce matin|bp 140/90 @yesterday ; bp 130/80 @morning
-fr|nagé 40 min non pardon 50, à fond|workout Swimming 50min hard
+fr|nagé 40 min non pardon 50, à fond|workout Pool swim 50min hard
 # "un demi" is a 25 cl beer, the small size.
 fr|juste un demi hier soir et une nuit moyenne|alcohol 1 beer_small @yesterday evening ; nightfeel okay
 # Doliprane is a painkiller.
@@ -56,7 +56,7 @@ pl|żona ma 118 na 76, ja niestety 139 na 91|rest "żona ma 118 na 76" ; bp 139/
 # One and another of what? Nothing names it.
 pl|wziąłem jedną rano i drugą teraz|ask
 # "wpół do siódmej wieczorem" is 18:30; "basen" is a swim here.
-pl|wczoraj o wpół do siódmej wieczorem basen, 1 km w pół godziny|workout Swimming 30min 1km @yesterday 18:30
+pl|wczoraj o wpół do siódmej wieczorem basen, 1 km w pół godziny|workout Pool swim 30min 1km @yesterday 18:30
 ru|вчера три кофе, сегодня пока один|caffeine 3 coffee_cup @yesterday ; caffeine 1 coffee_cup
 ru|давление сто тридцать на восемьдесят пять а пульс в покое шестьдесят два|bp 130/85 ; pulse 62
 # The beer was only nearly drunk.

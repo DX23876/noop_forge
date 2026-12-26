@@ -102,6 +102,16 @@ public enum QuickLine {
     /// - Parameter pounds: the wearer weighs in pounds; used only where no unit was said.
     public static func read(_ text: String, language: String, now: Date, calendar: Calendar, pounds: Bool = false) -> Answer {
         guard text.count <= maxCharacters else { return Answer(entries: [], leftover: [String(text.prefix(maxCharacters))]) }
-        return Reading(text: text, language: language, clock: QuickLineClock(now: now, calendar: calendar), pounds: pounds).answer()
+        func answer(_ text: String) -> Answer {
+            Reading(text: text, language: language, clock: QuickLineClock(now: now, calendar: calendar), pounds: pounds).answer()
+        }
+        let first = answer(text)
+        // A slip of the finger in a word: when more is understood without it, that is offered, and asked.
+        guard !first.leftover.isEmpty, let mended = SpokenText.mended(text, language: language, phrases: QuickWord.phrases(language)) else { return first }
+        var second = answer(mended)
+        let known = first.entries.count, left = first.leftover.joined().count
+        guard second.entries.count >= known, second.leftover.joined().count + 3 < left else { return first }
+        for index in second.entries.indices { second.entries[index].certainty = .likely }
+        return second
     }
 }

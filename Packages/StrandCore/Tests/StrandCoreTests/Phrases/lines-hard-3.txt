@@ -39,11 +39,11 @@ it|mio figlio pesa 31 chili, io 68 e mezzo|rest "mio figlio pesa 31 chili" ; wei
 it|segna tre come l'altra volta|ask
 # "all'una" without am/pm: the last one that has passed is 13:00.
 it|alle dieci un espresso e all'una una piadina|caffeine 1 espresso @today 10:00 ; food "piadina" @today 13:00
-it|niente meditazione oggi, stress 4 su 5|journal meditation no ; journal stress 4/5
+it|niente meditazione oggi, stress 4 su 5|journal meditation no ; journal tension 4/5
 # "bica" is an espresso.
 pt-PT|duas bicas de manhã, aliás três|caffeine 3 espresso @morning
 # "jogar à bola" is football; 19:00 to 20:30.
-pt-PT|joguei à bola das 19h às 20h30 ontem|workout Football 90min @yesterday 19:00
+pt-PT|joguei à bola das 19h às 20h30 ontem|workout Soccer 90min @yesterday 19:00
 # "Almost 5 km" is logged as 5 km; it was walked.
 pt-PT|quase 5 km a andar em 55 minutos|workout Walking 55min 5km
 pt-PT|na balança anteontem 72,8, hoje setenta e dois e meio|weight 72.8kg @-2d ; weight 72.5kg
@@ -66,7 +66,7 @@ ru|Серёга проехал полтинник на велике, я двад
 ru|выспался отлично, таблетку от головы не пил|nightfeel good ; journal pain_relief no
 ru|вчера в девять вечера начал голодать, сегодня в час дня закончил|fast start @yesterday 21:00 ; fast stop @today 13:00
 zh|我妈血糖7.2，我血压125/80|rest "我妈血糖7.2" ; bp 125/80
-zh|前天游泳一公里，好像四十分钟，不对，三十五|workout Swimming 35min 1km @-2d
+zh|前天游泳一公里，好像四十分钟，不对，三十五|workout Pool swim 35min 1km @-2d
 # One liang is 50 g: three are 150 g.
 zh|三两米饭加两个鸡蛋|food 150g "米饭" ; food 2 "鸡蛋"
 # One more of what? Nothing names it.
