@@ -583,3 +583,11 @@ OpenStreetMap Foundation, Overture and the ODbL text were blocked from here: hav
 - When two regions hold the start, the one with more room around it is asked first, then the other.
 - Same wish, same start, same file: same loops. There is no chance in it.
 - `Tools/RouteRegions` replaces `Tools/RouteTrial`. No workflow runs its three tests; those of the search and the format run with the packages.
+
+## What was tested, and what was not
+
+On the final state, on Linux: StrandTraining 1,107 tests, StrandAnalytics 4,063, WhoopStore 1,232, NoopCoreJNI 1,103, `Tools/RouteRegions` 3 and the Python tests under `Tools` 890, all without failure.
+StrandCore 2,224 tests with one that fails: `BackupArchiveTests.testARestoreThatCannotLandLeavesTheStoreAndCanBeRetried`.
+It takes the write permission from a folder, and this machine runs tests as root, who may write anyway. Run without that right (`setpriv`), all 23 tests of the file pass.
+
+**Not done:** a build with Xcode or for Android, the StrandTests (one line was added to `ForgeTodayTileSeedTests`), anything on a phone or with a real strap.
