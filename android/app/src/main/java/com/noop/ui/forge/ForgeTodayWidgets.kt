@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddCircle
+import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.MonitorHeart
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Mood
@@ -815,6 +816,14 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                 Spacer(Modifier.size(ForgeMetrics.space2))
                 Text(stringResource(R.string.forge_w_add), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                      color = Forge.colors.accent)
+            }
+        } else {
+            // Said in words under the tiles (usability round, 2026-12-26): nobody finds a hold on their own.
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { onEditing(true) },
+                horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.GridView, contentDescription = null, tint = Forge.colors.textSecondary, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.size(ForgeMetrics.space2))
+                Text(com.noop.core.StudioText.t("Change tiles"), style = Forge.type.subhead, color = Forge.colors.textSecondary)
             }
         }
     }

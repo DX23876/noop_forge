@@ -84,6 +84,8 @@ struct ForgeHealthView: View {
         ["hrv", "rhr", "spo2", "resp", "skin"].firstIndex(of: key) ?? 99
     }
 
+    @State private var movedNote: MovedNotes.Note?
+
     var body: some View {
         let all = allReadings
         let readings = Self.ordered(all)
@@ -91,10 +93,10 @@ struct ForgeHealthView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    ForgeLargeHeader(title: "Health", onProfile: onProfile) {
-                        ForgeTabActions(tab: .health, page: .health, day: Repository.logicalDayKey(Date()))
-                    }
+                    ForgeLargeHeader(content: ForgeHeaderContent(title: "Health", page: .health,
+                                                                 day: Repository.logicalDayKey(Date()), onProfile: onProfile))
                     .id("forge-health-top")
+                    ForgeMovedNote(note: $movedNote)
                     VStack(alignment: .leading, spacing: ForgeSpacing.cardGapTab) {
                         // The sections in the wearer's order, arranged by holding one (package 9). The vitals' tiles keep
                         // their own hold, which edits the tiles; the vitals' head arranges the page.
@@ -125,6 +127,7 @@ struct ForgeHealthView: View {
         .refreshable { await ForgeConnectedRefresh.shared.pull(); await repo.refresh() }
         .overlay(alignment: .top) { ForgeRefreshStrips() }
         .sheet(item: $tilePick) { pick in tilePicker(pick) }
+        .forgeMovedNote(.health, $movedNote)
         .task(id: repo.days.count) { await load() }
         .task(id: vitalsKey) { await vitals.resolve(repo: repo) }
         .task(id: "\(repo.reloadKey(.series, .daily, .body, .profile))|\(healthspanEnabled)") {

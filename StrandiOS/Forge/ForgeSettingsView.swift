@@ -15,8 +15,8 @@ enum ForgeSettingsRoute: Hashable {
     case appleWatch
 }
 
-/// The redesign's Settings (opened from the profile photo): profile and strap first, then the existing
-/// Settings pages grouped as in the prototype. Every row opens a page that already exists
+/// The redesign's Settings, behind the gear on "You": the profile first, then the existing
+/// Settings pages grouped by what they change. Every row opens a page that already exists
 /// (`MoreDestination.settingsPage`), so this is a new index, not new settings.
 struct ForgeSettingsView<DeviceRow: View>: View {
     /// False when pushed from the "You" page: the back button leads there, so no close button beside it.
@@ -29,11 +29,13 @@ struct ForgeSettingsView<DeviceRow: View>: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachEnabled = false
     @AppStorage(AppLanguage.storageKey) private var languageRaw = AppLanguage.system.rawValue
+    @State private var movedNote: MovedNotes.Note?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: NoopMetrics.space5) {
                 searchBar
+                ForgeMovedNote(note: $movedNote)
                 SettingsList {
                     NavigationLink(value: MoreDestination.settingsPage(.profile)) {
                         HStack(spacing: SettingsListMetrics.gap) {
@@ -55,21 +57,15 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    StrapOnly {
-                        NavigationLink(value: ForgeSettingsRoute.strap) {
-                            ForgeStrapRow()
-                        }
-                        .buttonStyle(.plain)
-                    }
                 }
-                // Goals live on the "You" page since 2026-12-05; one home, not two.
+                // The strap, the stored data, goals and help stand on "You", one page up (usability round, 2026-12-26):
+                // one home each, and the search finds them from here too.
                 group("Plan and coach") {
                     pageRow(.training)
                     pageRow(.coach, value: coachEnabled ? String(localized: "On") : String(localized: "Off"))
                 }
-                // One "Strap" entry above holds the strap, its actions, battery and recording and the devices
-                // (navigation round 2026-12-17); the watch keeps its own row while one is paired or is the wearer's
-                // device. The row is the NOOP app on the watch, named so, because the watch can be the data source
+                // "Strap" on "You" holds the strap, its actions, battery and recording and the devices; the watch keeps
+                // its own row while one is paired or is the wearer's device. The row is the NOOP app on the watch, named so, because the watch can be the data source
                 // (through Apple Health) while that app is not installed: when this installation cannot use it, the
                 // row is greyed out with the one reason `AppleWatchAvailability` gives (signature, bundle, pairing).
                 if watch.hasPairedWatch || repo.activeDeviceIsAppleWatch {
@@ -94,6 +90,11 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                 }
                 group("Look and language") {
                     pageRow(.appearance, value: profileValue)
+                    NavigationLink(value: ForgeRoute.readyLooks) {
+                        ForgeHubRowLabel(icon: SettingsIcon("paintpalette.fill", hue: .orange), title: Text("Ready looks"),
+                                         subtitle: Text("Four finished looks, one tap each"))
+                    }
+                    .buttonStyle(.plain)
                     pageRow(.todayTrends)
                     pageRow(.languageUnits, value: languageValue)
                 }
@@ -101,22 +102,13 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                     pageRow(.notifications, title: "Alerts and reminders")
                     pageRow(.siri)
                 }
-                group("Data and calculation") {
-                    pageRow(.dataBackup)
-                    NavigationLink(value: ForgeSettingsRoute.devicesSources) {
-                        // Data sources are the water topic, which Data & Backup holds here; mint is free.
-                        ForgeHubRowLabel(icon: SettingsIcon("square.and.arrow.down", hue: .mint),
-                                         title: Text("Data sources"),
-                                         subtitle: Text("Imports, Apple Health and where steps come from"))
-                    }
-                    .buttonStyle(.plain)
+                group("Calculation") {
                     pageRow(.calculations)
-                }
-                group("Help and more") {
-                    pageRow(.help)
-                    pageRow(.roadmap)
                     pageRow(.lab)
+                }
+                group("About") {
                     pageRow(.about)
+                    pageRow(.roadmap)
                 }
             }
             .padding(.horizontal, NoopMetrics.screenPadding)
@@ -126,6 +118,7 @@ struct ForgeSettingsView<DeviceRow: View>: View {
         // The canvas, with a theme's faint glow (`ForgeSheetBackdrop`); the plain canvas for a theme without one.
         .background(ForgeSheetBackdrop())
         .settingsHeader("Settings", close: closes ? { dismiss() } : nil)
+        .forgeMovedNote(.settings, $movedNote)
     }
 
     /// Settings search, in the reading order before the categories.
@@ -211,35 +204,6 @@ struct ForgeHubRowLabel: View {
                 .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity, minHeight: SettingsListMetrics.rowHeight - 16)
-        .contentShape(Rectangle())
-    }
-}
-
-/// The strap's row at the head of the index with its state under the name. Its own view, so the strap's
-/// ticks redraw only this row. The state is the one strap battery status (`StrapBatteryStatusReader`)
-/// the battery page and the strap settings show, so this row cannot claim a level they do not. The row carries
-/// the strap page's device tile like every other row (owner, 2026-12-18); the level and how fresh it is are in
-/// the line under the name, which is where the ring beside it used to repeat them.
-private struct ForgeStrapRow: View {
-    var body: some View {
-        StrapBatteryStatusReader { status, _ in
-            row(status)
-        }
-    }
-
-    private func row(_ status: StrapBatteryStatus) -> some View {
-        HStack(spacing: SettingsListMetrics.gap) {
-            SettingsTile(icon: SettingsPage.strap.menuIcon)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Strap").font(ForgeFont.text(.body, .medium)).foregroundStyle(ForgeColor.text)
-                Text(StrapBatteryCopy.summary(status)).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-            }
-            Spacer(minLength: 8)
-            Image(systemName: "chevron.right")
-                .font(.system(.footnote, weight: .semibold))
-                .foregroundStyle(ForgeColor.tertiary)
-                .accessibilityHidden(true)
-        }
         .contentShape(Rectangle())
     }
 }

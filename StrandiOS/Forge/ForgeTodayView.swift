@@ -78,6 +78,7 @@ struct ForgeTodayView: View {
     // coach button moves the card on at once. Tips go to the inbox since 2026-12-12 (`HelpTips.inboxTip`).
     @AppStorage(HelpTour.activeKey) private var tourActive = false
     @AppStorage(HelpTour.doneKey) private var tourDone = ""
+    @State private var movedNote: MovedNotes.Note?
     @ObservedObject private var widgetStore = ForgeTodayWidgetStore.shared
     /// Today's session the morning note proposed, opened from the note itself.
     @ObservedObject private var planStore = CoachPlanStore.shared
@@ -218,58 +219,16 @@ struct ForgeTodayView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
-                        // The logical day, as the page's values and Liquid Today's header (#144): past midnight the
-                        // evening's day is still "Today", not the new calendar date.
-                        ForgeLargeHeader(title: "Today",
-                                         subtitle: Repository.logicalDay(Date()).formatted(
-                                             .dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale)),
-                                         showsStatus: true,
-                                         onProfile: onProfile) {
-                            // Bell, add, coach, then the profile (owner 2026-11-28).
-                            if ForgeProto.today {
-                                // Design prototype: a calm head, the plus and the profile only.
-                                addMenu
-                            } else {
-                                ForgeBellButton()
-                                // Navigation prototype: search sits in the same place on every tab, Today included.
-                                ForgeSearchButton()
-                                addMenu
-                                ForgeCoachButton(page: .today, day: Repository.logicalDayKey(Date()))
-                            }
-                        }
+                        ForgeLargeHeader(content: ForgeHeaderContent(title: "Today", isToday: true, page: .today,
+                                                                     day: Repository.logicalDayKey(Date()), onProfile: onProfile))
                             .id("forge-today-top")
                         // One rhythm down the page: 12 between two cards, 24 between two groups (the rings, what today
                         // asks, the tiles, the day, the list).
                         VStack(alignment: .leading, spacing: ForgeSpacing.cardGap) {
-                            // The illness hint as an observation with the signals that moved and "Doesn't fit"
-                            // (Forge round 2026-12-17, item 10), in place of the shared banner's diagnosis words.
-                            ForgeIllnessHintCard()
-                            // Says it where the wearer looks when the strap sends only live heart rate (2026-12-09).
-                            StrapSyncWarningCard()
-                            // Records from before the strap was paired: Keep or Delete, until it is answered.
-                            OlderStrapRecordsCard(place: .today)
-                            // A trip's plan while the phone's zone moved, through the conversation ledger (wave 2).
-                            ForgeJetLagCard()
-                            // The wearer's status stands under the title (`ForgeStatusChip`), not again here.
                             ActiveWorkoutIndicatorSection()
-                            // The strap's first history download and how far it is (package E).
-                            ForgeFirstSyncLine()
-                            // What NOOP is doing in the first week, so a new wearer knows why Charge is still empty.
-                            if let line = snapshot.firstWeek {
-                                ForgeWhatIsComingLine(text: line, onClose: snapshot.firstWeekDismissible ? {
-                                    FirstWeekLine.dismissRecap()
-                                    withAnimation(.snappy) { snapshot.firstWeek = nil }
-                                    ForgeTodayMemory.keep(snapshot, day: Repository.logicalDayKey(Date()), deviceId: repo.deviceId)
-                                } : nil)
-                            }
-                            // The tour, while it runs, at the top where the next step is easy to see.
-                            if tourActive, let step = HelpTour.current(coachAvailable: CoachFeaturePrefs.isEnabled) {
-                                ForgeTourCard(topic: step,
-                                              progress: HelpTour.progress(of: step, coachAvailable: CoachFeaturePrefs.isEnabled),
-                                              onSkip: { HelpTour.skip() })
-                                    .id(tourDone)
-                                    .transition(.opacity)
-                            }
+                            // One hint in full, the others behind "2 more hints" (usability round, 2026-12-26). The
+                            // wearer's status stands under the title (`ForgeStatusChip`), not again here.
+                            ForgeHintStack(hints: todayHints)
                             // `repo.loaded`, not only the page's own snapshot: the snapshot can finish before the store's
                             // first refresh has published the days, and the card then showed "No biometric data yet"
                             // for a few seconds on every launch of a phone full of history.
@@ -340,7 +299,7 @@ struct ForgeTodayView: View {
                             // Design prototype D: no tile grid; the measures stand on the ring card above.
                             EmptyView()
                         } else if !tilesBelowTimeline || !showsTimeline || editingWidgets {
-                            ForgeTodayWidgetArea(editing: $editingWidgets)
+                            ForgeTodayWidgetArea(editing: $editingWidgets, onEdit: startEditingWidgets)
                                 .environment(\.lumenTodayRings, lumenRings)
                         }
                     }
@@ -409,7 +368,9 @@ struct ForgeTodayView: View {
                 seenAt = Date().timeIntervalSince1970
             }
         }
+        .forgeMovedNote(.today, $movedNote)
         .onAppear {
+            FinishSetupProgress.shared.refresh()
             seenBefore = seenAt
             NoopSignposts.todayAppeared()
         }
@@ -456,8 +417,49 @@ struct ForgeTodayView: View {
         backToTop += 1
     }
 
-    /// The plus opens the Add entry sheet at once (owner 2026-12-06). Starting a workout is its first entry; Today's
-    /// tiles are changed by holding one, from the guide or from the tour.
+    /// Everything that may stand above the rings, the one that matters most first. Each decides for itself whether it
+    /// has something to say.
+    private var todayHints: [AnyView] {
+        [
+            // Where a thing that moved is now, for people who used the app before. First, because it is said only once.
+            AnyView(ForgeMovedNote(note: $movedNote)),
+            // The illness hint as an observation with the signals that moved and "Doesn't fit"
+            // (Forge round 2026-12-17, item 10), in place of the shared banner's diagnosis words.
+            AnyView(ForgeIllnessHintCard()),
+            // Says it where the wearer looks when the strap sends only live heart rate (2026-12-09).
+            AnyView(StrapSyncWarningCard()),
+            // The tour, while it runs: the wearer asked for it, and its next step should be easy to see.
+            AnyView(Group {
+                if tourActive, let step = HelpTour.current(coachAvailable: CoachFeaturePrefs.isEnabled) {
+                    ForgeTourCard(topic: step,
+                                  progress: HelpTour.progress(of: step, coachAvailable: CoachFeaturePrefs.isEnabled),
+                                  onSkip: { HelpTour.skip() })
+                        .id(tourDone)
+                        .transition(.opacity)
+                }
+            }),
+            // Records from before the strap was paired: Keep or Delete, until it is answered.
+            AnyView(OlderStrapRecordsCard(place: .today)),
+            // The strap's first history download and how far it is (package E).
+            AnyView(ForgeFirstSyncLine()),
+            // What Forge is doing in the first week, so a new wearer knows why Charge is still empty.
+            AnyView(Group {
+                if let line = snapshot.firstWeek {
+                    ForgeWhatIsComingLine(text: line, onClose: snapshot.firstWeekDismissible ? {
+                        FirstWeekLine.dismissRecap()
+                        withAnimation(.snappy) { snapshot.firstWeek = nil }
+                        ForgeTodayMemory.keep(snapshot, day: Repository.logicalDayKey(Date()), deviceId: repo.deviceId)
+                    } : nil)
+                }
+            }),
+            // A trip's plan while the phone's zone moved, through the conversation ledger (wave 2).
+            AnyView(ForgeJetLagCard()),
+            // What the short setup left for later; also on You, so it can wait behind the others here.
+            AnyView(ForgeFinishSetupLine()),
+        ]
+    }
+
+    /// The plus of the design prototypes (`ForgeProto`), whose own headers take it as a view.
     private var addMenu: some View {
         Button(action: { HelpTour.mark(.logEntry, coachAvailable: CoachFeaturePrefs.isEnabled); onLog() }) {
             ForgeHeaderIcon(symbol: "plus", prominent: true)
@@ -686,7 +688,7 @@ struct ForgeTodayView: View {
                 timeline
             }
             if tilesBelowTimeline && showsTimeline && !editingWidgets {
-                ForgeTodayWidgetArea(editing: $editingWidgets)
+                ForgeTodayWidgetArea(editing: $editingWidgets, onEdit: startEditingWidgets)
                     .environment(\.lumenTodayRings, lumenRings)
             }
         }

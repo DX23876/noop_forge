@@ -85,9 +85,8 @@ struct ForgeFoodView: View {
                     // No day beside the title: the day row right below already names it, and two readouts of one
                     // fact must not be able to disagree.
                     // The same header as every tab (decision 11); Food data is listed under "All in Nutrition".
-                    ForgeLargeHeader(title: "Nutrition", subtitle: "", onProfile: onProfile) {
-                        ForgeTabActions(tab: .nutrition, page: .nutrition, day: model.day)
-                    }
+                    ForgeLargeHeader(content: ForgeHeaderContent(title: "Nutrition", date: nil, page: .nutrition,
+                                                                 day: model.day, onProfile: onProfile))
                     .padding(.horizontal, -ForgeSpacing.gutter)
                     // Once the page scrolls, the status bar gets the tabs' backdrop; at rest the picture keeps the
                     // top to itself (design critique 2026-11-28: text ran under the clock here only).

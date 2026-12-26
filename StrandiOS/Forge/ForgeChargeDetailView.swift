@@ -56,6 +56,14 @@ enum ForgeRoute: Hashable, Codable {
     case race
     /// Every exercise with its figure, instructions and records.
     case exercises
+    /// Trends, the weekly report and every measure side by side: the page behind Health's "History and comparison".
+    case history
+    /// Everything about the stored data: bringing in, backing up, taking along or deleting, privacy.
+    case data
+    /// The pages behind Data and You that have no route of their own elsewhere.
+    case sourceChoice, exportAll, storage, deleteAll, yourData, learned, achievements
+    /// What the short setup left for later, and the ready looks it offers.
+    case finishSetup, readyLooks
 }
 
 extension View {
@@ -91,6 +99,17 @@ extension View {
             case .trainingStudio: StudioHomePage(kind: .studio, onAsk: onAsk)
             case .race: StudioHomePage(kind: .race, onAsk: onAsk)
             case .exercises: ForgeExercisesPage()
+            case .history: ForgeHistoryPage()
+            case .data: ForgeDataPage()
+            case .sourceChoice: ForgeDevicesSourcesView()
+            case .exportAll: ExportEverythingView()
+            case .storage: StorageView()
+            case .deleteAll: DeleteEverythingView()
+            case .yourData: YourDataView()
+            case .learned: LearnedAboutYouView()
+            case .achievements: GoalBadgesView()
+            case .finishSetup: ForgeFinishSetupPage()
+            case .readyLooks: ForgeReadyLooksView()
             }
         }
     }

@@ -45,31 +45,12 @@ import kotlinx.coroutines.withContext
 // page. Rows that open a page hand the route to the Settings stack in `ForgeSettings`.
 
 /**
- * Devices and data sources: everything that feeds NOOP, and which source each of today's values uses. The iOS page
- * also lists Mi Band. Health Connect and the Mi Band import are cards of Data sources on Android, so they have no row
- * of their own here; Apple Health shows the history imported from a phone's health store.
+ * Which source counts: the wearable read from Health Connect, where the steps come from and how they are counted. The
+ * imports and readers themselves are the rows above it on the Data page, the devices are under Strap.
  */
 @Composable
 internal fun DevicesSourcesSettings(watch: Boolean, onOpen: (ForgeSettingsSub) -> Unit,
                                     onPickWearable: (String) -> Unit = {}) {
-    // Symbols in their menu topics (ForgeMenuHues); no hue twice on this page.
-    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
-        HubRow(Icons.Rounded.DeviceHub, MenuTopic.device.color(), stringResource(R.string.nav_devices),
-               stringResource(R.string.fsp2_dev_row_detail)) { onOpen(ForgeSettingsSub.Devices) }
-    }
-    // What brings history in sits under its own header, as on iOS.
-    SettingsGroupHeader(com.noop.core.StudioText.t("Bring in history"))
-    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
-        HubRow(Icons.Rounded.CallSplit, MenuTopic.water.color(), stringResource(R.string.fsp2_ds_title),
-               stringResource(R.string.fsp2_ds_detail)) { onOpen(ForgeSettingsSub.DataSources) }
-        HubDivider()
-        // water teal is Data sources'; the health store's own heart in red
-        HubRow(Icons.Rounded.Favorite, MenuHue.red.color(), stringResource(R.string.nav_apple_health),
-               stringResource(R.string.fsp2_apple_health_detail)) { onOpen(ForgeSettingsSub.AppleHealth) }
-        HubDivider()
-        HubRow(Icons.Rounded.Layers, MenuTopic.coach.color(), stringResource(R.string.fsp2_values_title),
-               stringResource(R.string.fsp2_values_detail)) { onOpen(ForgeSettingsSub.FusedRecord) }
-    }
     WearableFromCard(onPickWearable)
     StepsFromCard(watch)
     // Step correction and the estimate under the source, as iOS's data sources page (`SettingsView(embedded: [.steps])`).

@@ -8,7 +8,7 @@ import StrandCore
 // only the index gets shorter.
 
 /// Strap: the one entry for the strap (navigation round 2026-12-17): syncing its history, the connection,
-/// recording and battery, what it does on a double-tap, the devices and heart-rate sharing. Before, these were
+/// recording and battery (the page behind it since 2026-12-26, when the header's battery began to lead here), what it does on a double-tap, the devices and heart-rate sharing. Before, these were
 /// four rows in Settings, and "Sync now" stood only on the Health Monitor.
 struct ForgeStrapSettingsView<DeviceRow: View>: View {
     @ViewBuilder var deviceRow: () -> DeviceRow
@@ -20,6 +20,11 @@ struct ForgeStrapSettingsView<DeviceRow: View>: View {
                 SettingsView(embedded: [.strap])
                 PowerSavingView(embedded: true)
                 SettingsList {
+                    NavigationLink(value: TabRoute.battery) {
+                        ForgeHubRowLabel(icon: SettingsIcon("battery.75percent", topic: .device), title: Text("Battery"),
+                                         subtitle: Text("Its level through the days and how long it lasts"))
+                    }
+                    .buttonStyle(.plain)
                     link(.settingsPage(.strapActions), SettingsPage.strapActions.menuIcon, "Strap Actions",
                          subtitle: Text(SettingsPage.strapActions.subtitle))
                     link(.devices, SettingsIcon("sensor.tag.radiowaves.forward", topic: .device), "Devices",
@@ -45,8 +50,8 @@ struct ForgeStrapSettingsView<DeviceRow: View>: View {
     }
 }
 
-/// Data sources: the imports and readers that feed NOOP and where the steps come from. The devices themselves are
-/// under Strap.
+/// Which source counts: the wearable read from Apple Health, where the steps come from and how they are counted. The
+/// imports and readers themselves are the rows above it on the Data page.
 struct ForgeDevicesSourcesView: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var intelligence: IntelligenceEngine
@@ -58,14 +63,6 @@ struct ForgeDevicesSourcesView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                // Devices are one tap from Strap, their one home (navigation round 2026-12-17).
-                SettingsListGroup(title: "Bring in history") {
-                    // Apple Health holds the water topic here, so the imports take indigo.
-                    link(.dataSources, SettingsIcon("square.and.arrow.down.fill", hue: .indigo), Text("Imports"))
-                    link(.appleHealth, SettingsIcon("heart.fill", topic: .water), Text(verbatim: "Apple Health"))
-                    link(.miBand, SettingsIcon("figure.walk.motion", topic: .device), Text(verbatim: "Mi Band"))
-                    link(.fusedRecord, SettingsIcon("square.stack.3d.up.fill", topic: .coach), Text("Values by source"))
-                }
                 wearablePicker
                 stepsSourcePicker
                 SettingsView(embedded: [.steps])
@@ -76,15 +73,7 @@ struct ForgeDevicesSourcesView: View {
         }
         .background(ForgeColor.canvas.ignoresSafeArea())
         .environment(\.settingsTint, .teal)
-        .settingsHeader("Data sources")
-    }
-
-    private func link(_ destination: MoreDestination, _ icon: SettingsIcon, _ title: Text,
-                      info: Text? = nil) -> some View {
-        NavigationLink(value: destination) {
-            SettingsLinkLabel(icon: icon, title: title, info: info)
-        }
-        .buttonStyle(.plain)
+        .settingsHeader("Which source counts")
     }
 
     /// Which wearable NOOP reads from Apple Health in place of a strap (`HealthWearableSource`): automatic or one

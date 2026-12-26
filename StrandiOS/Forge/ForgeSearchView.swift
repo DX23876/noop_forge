@@ -7,6 +7,7 @@ import StrandDesign
 /// `SettingsSearchCatalog`, screens from `AppPages`, the table Android's search reads too.
 struct ForgeSearchView: View {
     @EnvironmentObject private var repo: Repository
+    @EnvironmentObject private var router: NavRouter
     @State private var query = ""
     @AppStorage("forge.search.recent") private var recentRaw = ""
     @FocusState private var focused: Bool
@@ -28,6 +29,8 @@ struct ForgeSearchView: View {
         case forge(ForgeRoute)
         case tab(TabRoute)
         case more(MoreDestination)
+        /// Something to do rather than a page: the app closes what covers it and does it (`NavRouter.open(help:)`).
+        case help(HelpTarget)
 
         /// The same page as an "All in" row's target.
         var entry: ForgeAllInEntry.Target {
@@ -35,6 +38,7 @@ struct ForgeSearchView: View {
             case .forge(let r): return .forge(r)
             case .tab(let r): return .tab(r)
             case .more(let r): return .more(r)
+            case .help(let t): return .help(t)
             }
         }
     }
@@ -160,6 +164,7 @@ struct ForgeSearchView: View {
         case .forge(let r): NavigationLink(value: r, label: label)
         case .tab(let r): NavigationLink(value: r, label: label)
         case .more(let r): NavigationLink(value: r, label: label)
+        case .help(let t): Button { router.open(help: t) } label: { label() }
         }
     }
 

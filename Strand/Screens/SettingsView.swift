@@ -1300,6 +1300,11 @@ struct SettingsPageDestination: View {
             #else
             EmptyView()
             #endif
+        #if os(iOS)
+        // Everything about the stored data is one page since 2026-12-26; the old name still leads there.
+        case .dataBackup where NoopVisualStyle.skin == .forge:
+            ForgeDataPage()
+        #endif
         default:
             SettingsView(initialPage: page, declaresDestinations: !belowDeclaringScreen)
         }

@@ -101,8 +101,11 @@ struct FullDayChartView: View {
     private var visibleWindow: ClosedRange<Date> { zoomDomain ?? dayBounds }
 
     var body: some View {
-        ScreenScaffold(title: "Deep Timeline", subtitle: classicOnlySubtitle("Every second of your day, zoomable.")) {
+        ScreenScaffold(title: NoopVisualStyle.skin == .forge ? "Heart rate" : "Deep Timeline", subtitle: classicOnlySubtitle("Every second of your day, zoomable.")) {
             if NoopVisualStyle.skin == .forge {
+                #if os(iOS)
+                ForgeLiveNowRow()
+                #endif
                 dayNav
                 wholeDayCard
                 metricPills

@@ -5,17 +5,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import com.noop.core.CoreHelp
 import com.noop.core.CoreSearch
 import com.noop.ui.exploreMetrics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** What the one search found for [query], in the order iOS lists it: metrics, screens, settings. */
+/** What the one search found for [query], in the order iOS lists it: metrics, screens, settings, answers from the guide. */
 internal class SearchResults(val query: String, val metrics: List<Triple<String, String, String>>, val screens: List<MoreDest>,
                              val settings: List<SettingsSearchEntry>,
+                             /** The guide's answers that hold the query, read in place. */
+                             val help: List<CoreHelp.Topic>, val showMe: String,
+                             /** A setting is called what was typed and no page is ("units"): the settings then stand before the pages. */
+                             val settingsFirst: Boolean,
                              /** False while the core has not answered yet, so the page does not claim that nothing was found. */
                              val settled: Boolean) {
-    val isEmpty: Boolean get() = metrics.isEmpty() && screens.isEmpty() && settings.isEmpty()
+    val isEmpty: Boolean get() = metrics.isEmpty() && screens.isEmpty() && settings.isEmpty() && help.isEmpty()
 }
 
 /**
@@ -36,21 +41,25 @@ internal fun rememberSearchResults(query: String, watchActive: Boolean): SearchR
         } +
             settings.map { listOf(context.getString(it.titleRes)) + it.keywords }
     }
-    fun results(hit: (Int) -> Boolean, settled: Boolean): SearchResults {
+    fun results(hit: (Int) -> Boolean, guide: CoreHelp.Page?, settled: Boolean): SearchResults {
         val firstSetting = metrics.size + screens.size
+        val named = screens.any { (table?.search?.get(it.page)?.title ?: context.getString(it.titleRes)).contains(query, ignoreCase = true) }
         return SearchResults(
             query, metrics.filterIndexed { i, _ -> hit(i) }.take(8),
             // A page called what was typed stands before one that only knows the word, as on the iPhone.
             screens.filterIndexed { i, _ -> hit(metrics.size + i) }
                 .sortedByDescending { (table?.search?.get(it.page)?.title ?: context.getString(it.titleRes)).contains(query, ignoreCase = true) },
-            settings.filterIndexed { i, _ -> hit(firstSetting + i) }.take(6), settled)
+            settings.filterIndexed { i, _ -> hit(firstSetting + i) }.take(6),
+            guide?.sections.orEmpty().flatMap { it.topics }.take(3), guide?.labels?.get("showMe").orEmpty(),
+            settingsFirst = !named && settings.any { context.getString(it.titleRes).contains(query, ignoreCase = true) }, settled)
     }
     // Each letter drew the list twice, once from the typed letters and once from the core's answer. The last answer stays
     // until the next one is there, so a letter costs one drawing; only the very first shows the typed letters' own hits.
     val answered by produceState<SearchResults?>(null, query, rows) {
         val hits = withContext(Dispatchers.Default) { CoreSearch.hits(query, rows) }
-        value = results({ if (hits != null) it in hits else rows[it].any { word -> word.contains(query, ignoreCase = true) } }, settled = true)
+        val guide = withContext(Dispatchers.Default) { CoreHelp.topics(query) }
+        value = results({ if (hits != null) it in hits else rows[it].any { word -> word.contains(query, ignoreCase = true) } }, guide, settled = true)
     }
-    val first = remember(rows) { results({ i -> rows[i].any { it.contains(query, ignoreCase = true) } }, settled = false) }
-    return answered?.let { if (it.query == query) it else SearchResults(it.query, it.metrics, it.screens, it.settings, settled = false) } ?: first
+    val first = remember(rows) { results({ i -> rows[i].any { it.contains(query, ignoreCase = true) } }, guide = null, settled = false) }
+    return answered?.let { if (it.query == query) it else SearchResults(it.query, it.metrics, it.screens, it.settings, it.help, it.showMe, it.settingsFirst, settled = false) } ?: first
 }

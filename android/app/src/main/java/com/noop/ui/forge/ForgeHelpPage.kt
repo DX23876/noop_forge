@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,9 +20,10 @@ import androidx.compose.material.icons.rounded.ArrowCircleDown
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BatteryStd
 import androidx.compose.material.icons.rounded.BedtimeOff
-import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
@@ -40,35 +42,34 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SettingsInputAntenna
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Storage
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material3.Icon
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreHelp
 import com.noop.core.StudioText
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Where a help topic's "Show me" asked to go (`HelpTarget` on iOS, the same keys). The shell closes what covers Today
@@ -93,6 +94,8 @@ internal fun ForgeHelpPage(title: String, onBack: () -> Unit) {
     val colors = Forge.colors
     SettingsColumn {
         PageTitle(title, onBack)
+        Text(StudioText.t("Short answers to where things are and how they work. Show me takes you there."),
+             style = Forge.type.subhead, color = colors.textSecondary)
         OutlinedTextField(
             value = query, onValueChange = { query = it }, singleLine = true,
             placeholder = { Text(StudioText.t("Search the guide")) },
@@ -141,7 +144,7 @@ internal fun ForgeHelpPage(title: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun HelpRow(topic: CoreHelp.Topic, tint: Color, showMe: String, onShow: () -> Unit) {
+internal fun HelpRow(topic: CoreHelp.Topic, tint: Color, showMe: String, onShow: () -> Unit) {
     val colors = Forge.colors
     Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
         verticalAlignment = Alignment.Top) {
@@ -151,7 +154,7 @@ private fun HelpRow(topic: CoreHelp.Topic, tint: Color, showMe: String, onShow: 
             Text(topic.title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
             Text(topic.body, style = Forge.type.subhead, color = colors.textSecondary)
             if (topic.target.isNotEmpty()) {
-                Row(Modifier.padding(top = ForgeMetrics.space1).clickable(role = Role.Button, onClick = onShow),
+                Row(Modifier.clickable(role = Role.Button, onClick = onShow).heightIn(min = 44.dp),
                     horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1),
                     verticalAlignment = Alignment.CenterVertically) {
                     Text(showMe, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent)

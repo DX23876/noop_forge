@@ -1,118 +1,118 @@
 @file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 package com.noop.ui.forge
 
-import com.noop.core.ChartFigure
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInWindow
 import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
-import androidx.compose.material.icons.rounded.EditNote
-import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.DirectionsWalk
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.MonitorHeart
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.WaterDrop
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.produceState
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.background
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.noop.R
-import com.noop.core.StudioText
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.rememberCoroutineScope
+import com.noop.core.ChartFigure
 import com.noop.core.CoreGoals
 import com.noop.core.CoreRead
 import com.noop.core.CoreScoreDay
+import com.noop.core.StudioText
 import com.noop.ui.AppViewModel
 import com.noop.ui.TodayLayoutPrefs
 import com.noop.ui.TodaySection
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Date patterns: CLDR skeletons and symbols, not text. */
 private const val WEEKDAY_PATTERN = "EEEE"
@@ -184,18 +184,13 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
         TodayLayoutDefaults.visibleSections(TodayLayoutPrefs.orderRaw(context), TodayLayoutPrefs.hiddenRaw(context))
     }
     var quickActions by remember { mutableStateOf(false) }
-    var logOpen by remember { mutableStateOf(false) }
-    var addingWorkout by remember { mutableStateOf(false) }
-    var settingStatus by remember { mutableStateOf(false) }
     var settingsOpen by remember { mutableStateOf(false) }
     var devicesOpen by remember { mutableStateOf(false) }
-    // The Strap tile opens the strap's battery page, as iOS's `TabRoute.battery` (2026-11-30).
-    var batteryOpen by remember { mutableStateOf(false) }
+    // The Strap tile opens the strap's battery page, as the battery in the header (iOS's `TabRoute.battery`).
+    val openBattery = LocalForgeOpenBattery.current
     var jetLagOpen by remember { mutableStateOf(false) }
     // The metric page a "Your cards" row opens, so each card reaches its own figure (#40).
     var cardMetric by remember { mutableStateOf<CoreRead.Metric?>(null) }
-    var startWorkout by remember { mutableStateOf(false) }
-    var liveWorkout by remember { mutableStateOf(false) }
     var liveSession by remember { mutableStateOf(false) }
     var arranging by remember { mutableStateOf<String?>(null) }
     var updatesOpen by remember { mutableStateOf(false) }
@@ -239,38 +234,30 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     val openCoachFromInbox = LocalForgeOpenCoach.current
     // The tour on Today (`HelpTour` in the core): a step is done when the wearer does it, so each of these marks one.
     val coachOn = com.noop.ui.BottomBarStyleStore.coachEnabled
-    var tourRevision by remember { mutableIntStateOf(0) }
+    val tourRevision by ForgeTour.revision.collectAsState()
     val tourScope = rememberCoroutineScope()
-    fun markTour(topic: String) {
-        tourScope.launch {
-            withContext(Dispatchers.IO) { com.noop.core.CoreHelpTour.mark(topic, coachOn) }
-            tourRevision++
-        }
-    }
-    LaunchedEffect(editingWidgets) { if (editingWidgets) markTour("editTiles") }
-    LaunchedEffect(updatesOpen) { if (updatesOpen) markTour("bell") }
-    LaunchedEffect(logOpen, startWorkout) { if (logOpen || startWorkout) markTour("logEntry") }
-    // The plus of another tab's header (navigation round 2026-12-17) moves here and opens the Log sheet.
-    LaunchedEffect(ForgeLogRequest.pending) { if (ForgeLogRequest.pending) { ForgeLogRequest.pending = false; com.noop.NoopTrace.plusSheetBegan(); logOpen = true } }
+    LaunchedEffect(editingWidgets) { if (editingWidgets) ForgeTour.mark(tourScope, "editTiles") }
     LaunchedEffect(helpTarget) {
         val target = helpTarget ?: return@LaunchedEffect
         ForgeHelpRequest.target = null
+        // Asked for from the setup's list, which lies over Today itself: it closes for the page.
+        helpSettingsSub = null
+        helpSettingsPage = null
         when (target) {
             "todayEdit" -> editingWidgets = true
             "updates" -> updatesOpen = true
-            "status" -> settingStatus = true
-            "add" -> logOpen = true
             // The devices themselves, as iOS's `router.openDevices()`; the strap's own page is one of them.
             "devices" -> helpSettingsSub = ForgeSettingsSub.Devices
             "momentum" -> more.push(MoreRoute.Dest(MoreDest.Momentum))
             "goals" -> more.push(MoreRoute.Dest(MoreDest.Goals))
             "sleep" -> selectTab(ForgeTab.Sleep)
             "alarms" -> more.push(MoreRoute.Dest(MoreDest.Alarms))
-            // The weekly review leads to the trends, which the new design keeps on the Health tab, as iOS does.
-            "trends" -> selectTab(ForgeTab.Health)
+            // The weekly review leads to the trends, as iOS's `openTrends`.
+            "trends" -> more.push(MoreRoute.Dest(MoreDest.Trends))
             "metricHRV" -> selectTab(ForgeTab.Health)
             "dataSources" -> helpSettingsSub = ForgeSettingsSub.DataSources
             "backupSync" -> helpSettingsSub = ForgeSettingsSub.BackupSync
+            "appearance" -> helpSettingsSub = ForgeSettingsSub.ReadyLooks
             "coachSettings" -> helpSettingsPage = ForgeSettingsPage.Coach
             "settingsHelp" -> helpSettingsPage = ForgeSettingsPage.Help
             else -> Unit
@@ -282,7 +269,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             when (action) {
                 QuickAction.Battery -> openMore?.invoke() ?: selectTab(ForgeTab.More)
                 QuickAction.Live -> more.push(MoreRoute.Dest(MoreDest.Live))
-                QuickAction.Workout -> startWorkout = true
+                QuickAction.Workout -> ForgeLogRequest.startWorkout = true
                 QuickAction.Journal -> more.push(MoreRoute.Dest(MoreDest.Journal))
                 QuickAction.Breathe -> more.push(MoreRoute.Dest(MoreDest.Breathe))
                 QuickAction.Goals -> more.push(MoreRoute.Dest(MoreDest.Goals))
@@ -293,61 +280,9 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             }
         }
     }
-    // The new design's "+" opens the Log sheet, as iOS's `ForgeLogSheet`: each choice goes to a screen that exists.
-    // Log by photo (iOS `coachPhoto`): the picked image goes to the coach with one question, then the chat opens.
-    val photoQuestion = stringResource(R.string.forge_log_photo_question)
-    val photoContext = LocalContext.current
-    val photoScope = rememberCoroutineScope()
-    val coachPhoto = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) photoScope.launch {
-            withContext(Dispatchers.IO) { coachPhotoPng(photoContext, uri)?.let { com.noop.core.CoreCoach.sendPhoto(it, photoQuestion) } }
-            selectTab(ForgeTab.Coach)
-        }
-    }
-    if (logOpen) {
-        val coachOn = com.noop.ui.BottomBarStyleStore.coachEnabled
-        val photos by androidx.compose.runtime.produceState(false, coachOn) {
-            value = coachOn && withContext(Dispatchers.IO) { com.noop.core.CoreCoach.acceptsPhotos() }
-        }
-        ForgeLogSheet(coachOn = coachOn, onDismiss = { logOpen = false }, coachPhotos = photos, repo = viewModel.repo) { choice ->
-            logOpen = false
-            when (choice) {
-                ForgeLogChoice.CoachWrite, ForgeLogChoice.CoachSpeak -> selectTab(ForgeTab.Coach)
-                ForgeLogChoice.CoachPhoto -> coachPhoto.launch(androidx.activity.result.PickVisualMediaRequest(
-                    androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
-                // "Add workout" is for one that already happened; "Start workout" starts a live one, or returns to it.
-                ForgeLogChoice.Workout -> addingWorkout = true
-                ForgeLogChoice.StartWorkout -> if (viewModel.activeWorkout.value != null) liveWorkout = true else startWorkout = true
-                ForgeLogChoice.Weight -> more.push(MoreRoute.Dest(MoreDest.Weight))
-                ForgeLogChoice.Status -> settingStatus = true
-                ForgeLogChoice.Journal -> more.push(MoreRoute.Dest(MoreDest.Journal))
-                ForgeLogChoice.Drink -> more.push(MoreRoute.Dest(MoreDest.Hydration))
-                ForgeLogChoice.Food -> { FoodArrival.requestAdd(); more.push(MoreRoute.Dest(MoreDest.Food)) }
-                ForgeLogChoice.Sleep -> { SleepArrival.requestAdd(); selectTab(ForgeTab.Sleep) }
-                ForgeLogChoice.LabMarkers -> more.push(MoreRoute.Dest(MoreDest.Biomarkers))
-                ForgeLogChoice.Breathe -> more.push(MoreRoute.Dest(MoreDest.Breathe))
-                ForgeLogChoice.LiveHeartRate -> more.push(MoreRoute.Dest(MoreDest.Live))
-                // The sheet already started or ended the fast; the Nutrition page shows its clock.
-                ForgeLogChoice.Fasting -> more.push(MoreRoute.Dest(MoreDest.Food))
-            }
-        }
-    }
-    if (settingStatus) ForgeActivityStatusSheetHost(onDismiss = { settingStatus = false })
-    if (addingWorkout) com.noop.ui.ManualWorkoutDialog(editing = null, onDismiss = { addingWorkout = false },
-        onSave = { row, replacing -> viewModel.saveManualWorkout(row, replacing); addingWorkout = false })
     if (liveSession) ForgeLiveSessionCover(viewModel, onClose = { liveSession = false })
     MoreOverlay(more, viewModel, onOpenSettings = { settingsOpen = true })
     ForgeJetLagOverlay(jetLagOpen) { jetLagOpen = false }
-    if (batteryOpen) {
-        ForgeOverlayPage(onDismiss = { batteryOpen = false }) {
-            androidx.activity.compose.BackHandler { batteryOpen = false }
-            ForgeSceneBackdrop(ForgeBackdrop.Sky) {
-                ForgeStrapBatteryPage(viewModel, onBack = { batteryOpen = false },
-                                      onDevices = { batteryOpen = false; devicesOpen = true })
-            }
-        }
-    }
     if (devicesOpen) {
         ForgeOverlayPage(onDismiss = { devicesOpen = false }) {
             ForgeSettings(viewModel, onClose = { devicesOpen = false }, initialPage = ForgeSettingsPage.Strap)
@@ -357,24 +292,13 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     if (helpSettingsSub != null || helpSettingsPage != null) {
         val close = { helpSettingsSub = null; helpSettingsPage = null }
         ForgeOverlayPage(onDismiss = close) {
-            ForgeSettings(viewModel, onClose = close, initialPage = helpSettingsPage, initialSub = helpSettingsSub)
+            key(helpSettingsSub, helpSettingsPage) {
+                ForgeSettings(viewModel, onClose = close, initialPage = helpSettingsPage, initialSub = helpSettingsSub)
+            }
         }
     }
     if (settingsOpen) {
         ForgeOverlayPage(onDismiss = { settingsOpen = false }) { ForgeSettings(viewModel, onClose = { settingsOpen = false }) }
-    }
-    // The workout picker, then the live workout once one runs, as the Training tab opens them.
-    if (startWorkout) {
-        com.noop.ui.StartWorkoutSheet(vm = viewModel, onDismiss = {
-            startWorkout = false
-            if (viewModel.activeWorkout.value != null) liveWorkout = true
-        })
-    }
-    if (liveWorkout) {
-        androidx.compose.ui.window.Dialog(onDismissRequest = { liveWorkout = false },
-            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-            com.noop.ui.LiveWorkoutScreen(vm = viewModel, onClose = { liveWorkout = false })
-        }
     }
     if (dayPicker) ForgeDayPicker(shown, onPick = { date = it.toEpochDay() }, onDismiss = { dayPicker = false })
     if (updatesOpen) {
@@ -497,56 +421,24 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
         if (ForgeDesign.preview) {
             // The new design's Today, as iOS's `ForgeTodayView`: the header, the rings, a detected activity and the
             // morning's suggestion, the widgets, then the day as a time rail. One Today, whatever the dashboard style.
-            NewDesignHeader(shown, isToday = shown == today, backfilling = rememberLive(viewModel) { it.backfilling },
-                            onProfile = { openSettings?.invoke() ?: run { settingsOpen = true } }, onQuickActions = { com.noop.NoopTrace.plusSheetBegan(); logOpen = true },
-                            viewModel = viewModel,
-                            onBattery = { openMore?.invoke() ?: selectTab(ForgeTab.More) },
-                            unreadUpdates = unreadUpdates, onUpdates = { updatesOpen = true },
-                            onDate = { dayPicker = true }, onPrevious = { date -= 1 },
-                            onNext = if (shown < today) ({ date += 1 }) else null)
             // The running-import banner moved to `ForgePullToRefresh`, which wraps all four tabs a source
             // feeds: it used to hang on Today alone, and the page an import was started from is not the
             // page the wearer waits on.
-            // The illness early warning above the rings, as iOS's `HealthAlertBanner` on its Today; it belongs to
-            // today, so a past day does not repeat it.
-            val healthAlert by viewModel.healthAlert.collectAsState()
-            // Worded as an observation with the signals that moved and "Doesn't fit" (Forge round 2026-12-17), as iOS.
-            if (shown == today) healthAlert?.let { ForgeIllnessHint(it, today.toString()) }
-            // When the strap sends only live heart rate, said where the wearer looks (iOS `StrapSyncWarningCard`).
-            if (shown == today) StrapSyncWarningCard(viewModel) { devicesOpen = true }
-            // Records from before the strap was paired: Keep or Delete, until it is answered (iOS `OlderStrapRecordsCard`).
-            if (shown == today) {
-                OlderStrapRecordsTicker(viewModel)
-                OlderStrapRecordsCard(viewModel, everything = false)
-            }
-            // A trip's plan while the phone's zone moved, through the conversation ledger (iOS `ForgeJetLagCard`).
-            if (shown == today) ForgeJetLagCard { jetLagOpen = true }
-            // What NOOP is doing in the first week (`FirstWeekLine` in the core), so a new wearer knows why Charge is
-            // still empty. Read again after each analysis pass.
-            if (shown == today) {
-                val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-                // The strap's first history download and how far it is (iOS `ForgeFirstSyncLine`, package E).
-                val syncLive = rememberLive(viewModel) { it.steady() }
-                val firstSync by produceState<String?>(null, syncLive.backfilling, syncLive.historyOldestUnix,
-                                                       syncLive.historyNewestUnix, syncLive.historyFrontierUnix) {
-                    value = if (!syncLive.backfilling) null else withContext(Dispatchers.IO) {
-                        com.noop.core.CoreHelp.firstSyncLine(syncLive.historyOldestUnix, syncLive.historyNewestUnix,
-                                                             syncLive.historyFrontierUnix)
-                    }
+            Column(Modifier.fillMaxWidth()) {
+                val locale = Locale.getDefault()
+                val title = if (shown == today) stringResource(R.string.nav_today)
+                    else shown.format(DateTimeFormatter.ofPattern(WEEKDAY_PATTERN, locale)).replaceFirstChar { it.titlecase(locale) }
+                ForgeTabHeader(ForgeHeaderContent(title, CoachPage("today", shown.toString()), date = shown,
+                    days = ForgeHeaderContent.Days(isToday = shown == today, unread = unreadUpdates, onInbox = { updatesOpen = true },
+                        onPick = { dayPicker = true }, onPrevious = { date -= 1 }, onNext = if (shown < today) ({ date += 1 }) else null),
+                    onProfile = { openSettings?.invoke() ?: run { settingsOpen = true } }), viewModel)
+                ForgeSyncLine(rememberLive(viewModel) { it.backfilling })
+                if (shown == today) {
+                    OlderStrapRecordsTicker(viewModel)
+                    ForgeHintStack(todayHints(viewModel, today, coachOn, tourRevision, onDevices = { devicesOpen = true },
+                                              onJetLag = { jetLagOpen = true },
+                                              onFinishSetup = { helpSettingsSub = ForgeSettingsSub.FinishSetup }))
                 }
-                firstSync?.let { ForgeFirstSyncLine(it) }
-                var firstWeekGone by remember { mutableStateOf(false) }
-                val firstWeek by produceState<Pair<String, Boolean>?>(null, revision) {
-                    value = withContext(Dispatchers.IO) { com.noop.core.CoreHelp.firstWeek() }
-                }
-                firstWeek?.takeIf { !firstWeekGone }?.let { (line, dismissible) ->
-                    ForgeWhatIsComingLine(line, revision, onClose = if (dismissible) ({
-                        firstWeekGone = true
-                        tourScope.launch(Dispatchers.IO) { com.noop.core.CoreHelp.dismissFirstWeek() }
-                    }) else null)
-                }
-                // The tour keeps the top; today's tip follows the day's card (iOS, design review 2026-11-28).
-                ForgeTourCard(coachOn, tourRevision, onChanged = { tourRevision++ })
             }
             // A status the wearer set themselves (ill, injured, on a break) suppresses the training
             // suggestions, so the page says it holds rather than going quiet. Today only: a status is about
@@ -670,9 +562,9 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                                  onOpenAlarms = { more.push(MoreRoute.Dest(MoreDest.Alarms)) },
                                  onOpenTraining = { selectTab(ForgeTab.Training) },
                                  onOpenBreathe = { more.push(MoreRoute.Dest(MoreDest.Breathe)) },
-                                 onOpenStrap = { batteryOpen = true },
+                                 onOpenStrap = openBattery,
                                  onOpenInsights = { more.push(MoreRoute.Dest(MoreDest.Insights)) },
-                                 onOpenTrends = { ForgeDesign.openTrends = true; selectTab(ForgeTab.Health) },
+                                 onOpenTrends = { more.push(MoreRoute.Dest(MoreDest.Trends)) },
                                  onOpenHydration = { more.push(MoreRoute.Dest(MoreDest.Hydration)) },
                                  onOpenAgeLess = { more.push(MoreRoute.Dest(MoreDest.AgeLess)) },
                                  onOpenFood = { more.push(MoreRoute.Dest(MoreDest.Food)) },
@@ -717,8 +609,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
         sections.forEach { drawSection(it) }
         }
         // "All in Today" at the foot of the page (navigation round 2026-12-17, as iOS).
-        if (ForgeDesign.preview && shown == today) ForgeAllInFooter(
-            AllInTab.today, mapOf("arrangeToday" to { arranging = DashboardStylePrefs.style(context) })) { dest ->
+        if (ForgeDesign.preview && shown == today) ForgeAllInFooter(AllInTab.today) { dest ->
             when (dest) {
                 MoreDest.Charge -> com.noop.widget.ScoreNavigation.open.value = "charge"
                 MoreDest.Inbox -> updatesOpen = true
@@ -782,69 +673,61 @@ private fun BoxScope.ForgePinnedScores(scores: List<Double?>?, visible: Boolean,
 private val PINNED_BAR_FADE = 20.dp
 
 /**
- * The new design's Today header, as iOS's `ForgeLargeHeader(title: "Today")`: the title and its date on one line,
- * as every tab heads itself, the buttons at the end, and the strap's sync line under it while it runs. No
- * wordmark: the new design's headers carry none.
+ * The hints above Today's rings, in the order they matter and as iOS orders them (`ForgeTodayView.todayHints`): an illness
+ * hint, a strap that sends too little, the tour's next step, records from before the strap was paired, the first download,
+ * the first week, a trip.
  */
-@Composable
-private fun NewDesignHeader(date: LocalDate, isToday: Boolean, backfilling: Boolean, onProfile: () -> Unit,
-                            onQuickActions: () -> Unit,
-                            viewModel: AppViewModel, onBattery: () -> Unit, unreadUpdates: Int = 0,
-                            onUpdates: () -> Unit = {}, onDate: () -> Unit, onPrevious: () -> Unit,
-                            onNext: (() -> Unit)?) {
-    val locale = Locale.getDefault()
-    val sceneShadow = if (Forge.sceneInk.dark) Shadow(Color.Black.copy(alpha = 0.55f), Offset(0f, 1f), 8f) else null  // theme-ok: drop shadow
-    Column(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space4)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            // The title, and under it the date with the wearer's status (owner 2026-11-28), as iOS's `showsStatus`.
-            Column(Modifier.weight(1f)) {
-                Text(if (isToday) stringResource(R.string.nav_today)
-                     else date.format(DateTimeFormatter.ofPattern(WEEKDAY_PATTERN, locale)).replaceFirstChar { it.titlecase(locale) },
-                     style = forgeHeaderTitleStyle().copy(shadow = sceneShadow), color = Forge.sceneInk.text,
-                     maxLines = 1, overflow = TextOverflow.Ellipsis)
+private fun todayHints(viewModel: AppViewModel, today: LocalDate, coachOn: Boolean, tourRevision: Int, onDevices: () -> Unit,
+                       onJetLag: () -> Unit, onFinishSetup: () -> Unit): List<Pair<String, @Composable () -> Unit>> = listOf(
+    // Where the settings are now, once, for people who knew the app before (iOS `ForgeMovedNote`).
+    todayHint("moved") { ForgeMovedNote("today") },
+    // Worded as an observation with the signals that moved and "Doesn't fit" (Forge round 2026-12-17), as iOS.
+    todayHint("illness") {
+        val alert by viewModel.healthAlert.collectAsState()
+        alert?.let { ForgeIllnessHint(it, today.toString()) }
+    },
+    // When the strap sends only live heart rate, said where the wearer looks (iOS `StrapSyncWarningCard`).
+    todayHint("strap") { StrapSyncWarningCard(viewModel, onDevices) },
+    todayHint("tour") { ForgeTourCard(coachOn, tourRevision, onChanged = { ForgeTour.revision.value += 1 }) },
+    // Records from before the strap was paired: Keep or Delete, until it is answered (iOS `OlderStrapRecordsCard`).
+    todayHint("older") { OlderStrapRecordsCard(viewModel, everything = false) },
+    // The strap's first history download and how far it is (iOS `ForgeFirstSyncLine`, package E).
+    todayHint("firstSync") {
+        val live = rememberLive(viewModel) { it.steady() }
+        val line by produceState<String?>(null, live.backfilling, live.historyOldestUnix, live.historyNewestUnix, live.historyFrontierUnix) {
+            value = if (!live.backfilling) null else withContext(Dispatchers.IO) {
+                com.noop.core.CoreHelp.firstSyncLine(live.historyOldestUnix, live.historyNewestUnix, live.historyFrontierUnix)
             }
-            // As iOS's `addMenu`: the plus opens the Add entry sheet at once (owner 2026-12-06), whose first entry starts
-            // a workout. The coach sits between the strap and the plus, as iOS's `ForgeCoachButton` (owner, 2026-11-21).
-            TodayHeaderButtons(onProfile, onQuickActions, viewModel = viewModel, onBattery = onBattery,
-                               coach = { ForgeHeaderCoachButton("today", date.toString()) },
-                               // The bell only while something is unread (calm round, 2026-12-18, as iOS); the inbox
-                               // stays in the search and behind the help's "Show me".
-                               bell = if (unreadUpdates > 0) ({ ForgeHeaderBellButton(unreadUpdates, onUpdates) }) else null,
-                               search = rememberOpenSearch(), quickLabelRes = R.string.forge_log_add_entry)
         }
-        // The date with the wearer's status on its own line under the title row: beside the header's buttons the
-        // chip was cut to "Ak" on a phone (design review 2026-11-28).
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            // The arrows turn the day and the date opens the calendar, as iOS's `ForgeTodayDate`. It used to jump to the
-            // timeline, and nothing visible led to yesterday (tester report 2026-12-24).
-            DayArrow(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
-                     stringResource(R.string.forge_previous_day), onPrevious)
-            Row(Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onDate).heightIn(min = 40.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, WEEKDAY_DAY_MONTH_SKELETON), locale)),
-                     style = Forge.type.subhead.copy(shadow = sceneShadow), color = Forge.sceneInk.secondary, maxLines = 1)
-                Icon(androidx.compose.material.icons.Icons.Rounded.CalendarMonth, contentDescription = null,
-                     tint = Forge.sceneInk.secondary, modifier = Modifier.size(16.dp))
-            }
-            if (onNext != null) DayArrow(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                                         stringResource(R.string.forge_next_day), onNext)
-            if (isToday) ForgeStatusChip()
+        line?.let { ForgeFirstSyncLine(it) }
+    },
+    // What Forge is doing in the first week (`FirstWeekLine` in the core), so a new wearer knows why Recovery is still
+    // empty. Read again after each analysis pass.
+    todayHint("firstWeek") {
+        val scope = rememberCoroutineScope()
+        val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+        var gone by remember { mutableStateOf(false) }
+        val firstWeek by produceState<Pair<String, Boolean>?>(null, revision) {
+            value = withContext(Dispatchers.IO) { com.noop.core.CoreHelp.firstWeek() }
         }
-        ForgeSyncLine(backfilling)
-    }
-}
+        firstWeek?.takeIf { !gone }?.let { (line, dismissible) ->
+            ForgeWhatIsComingLine(line, revision, onClose = if (dismissible) ({
+                gone = true
+                scope.launch(Dispatchers.IO) { com.noop.core.CoreHelp.dismissFirstWeek() }
+            }) else null)
+        }
+    },
+    // A trip's plan while the phone's zone moved, through the conversation ledger (iOS `ForgeJetLagCard`).
+    todayHint("jetLag") { ForgeJetLagCard(onJetLag) },
+    // What the setup left for later; last, since nothing of it is urgent.
+    todayHint("finishSetup") { ForgeFinishSetupLine(onFinishSetup) },
+)
+
+private fun todayHint(id: String, content: @Composable () -> Unit): Pair<String, @Composable () -> Unit> = Pair(id, content)
 
 /** The other half of the distance between two groups: a zero-height child, so the column's own gap counts twice. */
 @Composable
 private fun TodayGroupGap() { Spacer(Modifier.height(0.dp)) }
-
-@Composable
-private fun DayArrow(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
-    Box(Modifier.size(40.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center) {
-        Icon(icon, contentDescription = label, tint = Forge.sceneInk.secondary, modifier = Modifier.size(24.dp))
-    }
-}
 
 @Composable
 private fun Header(date: LocalDate, isToday: Boolean, backfilling: Boolean, onProfile: () -> Unit,
@@ -926,6 +809,9 @@ private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = 
             }
         }
     }
+    // Opening a score is the tour's first step.
+    val tourScope = rememberCoroutineScope()
+    LaunchedEffect(open) { if (open != null) ForgeTour.mark(tourScope, "rings") }
     // The new design opens each score's own page, as iOS's rings push `ForgeRoute.charge`, `.effort` and `.rest`; the
     // trend stays behind each page's History. The shipped design keeps opening the trend.
     var history by remember { mutableStateOf<CoreRead.Metric?>(null) }

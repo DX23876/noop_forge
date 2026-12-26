@@ -294,8 +294,8 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         // The new design's header over the night, as iOS's `ForgeLargeHeader(title: "Sleep")`.
         LocalForgeOpenMore.current?.let { openMore ->
             Box(Modifier.padding(horizontal = ForgeMetrics.gutter)) {
-                TabHeader(stringResource(R.string.nav_sleep), onProfile = LocalForgeOpenSettings.current ?: openMore, onSearch = rememberOpenSearch(),
-                          coach = CoachPage("sleep", wakeDay?.toString()), viewModel = viewModel)
+                ForgeTabHeader(ForgeHeaderContent(stringResource(R.string.nav_sleep), CoachPage("sleep", wakeDay?.toString()),
+                                                  onProfile = LocalForgeOpenSettings.current ?: openMore), viewModel)
             }
         }
         HistoryProgress()

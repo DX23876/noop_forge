@@ -2,6 +2,7 @@
 import SwiftUI
 import Combine
 import UIKit
+import StrandCore
 import StrandDesign
 import WhoopStore
 
@@ -196,7 +197,7 @@ struct RootTabView: View {
             // "What Forge learned" and "How accurate is Forge?" on the You sheet's stack.
             case "learned":
                 var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
-                paths[4].append(ForgeYouRoute.learned)
+                paths[4].append(ForgeRoute.learned)
                 _tabPaths = State(initialValue: paths)
                 _demoOpensProfileSheet = State(initialValue: true)
             case "accuracy":
@@ -573,9 +574,6 @@ struct RootTabView: View {
                     .navigationDestination(for: ForgeYouRoute.self) { route in
                         switch route {
                         case .settings: ForgeSettingsView(closes: false) { MoreDeviceRow(model: model) }
-                        case .badges: GoalBadgesView()
-                        case .learned: LearnedAboutYouView()
-                        case .yourData: YourDataView()
                         }
                     }
                     .navigationDestination(for: MoreDestination.self) { route in
@@ -638,6 +636,11 @@ struct RootTabView: View {
             let moreStack: [HelpTarget: MoreDestination] = [
                 .momentum: .momentum, .dataSources: .dataSources, .coachSettings: .coachSettings,
                 .backupSync: .backupSync, .settingsHelp: .settingsPage(.help), .alarms: .alarms]
+            if let route: ForgeRoute = [.data: .data, .appearance: .readyLooks][target] {
+                openMoreArea()
+                tabPaths[4].append(route)
+                return
+            }
             if let destination = moreStack[target] {
                 openMoreArea()
                 tabPaths[4].append(destination)
@@ -658,7 +661,9 @@ struct RootTabView: View {
                 case .sleep: router.requestedDestination = .sleep
                 case .metricHRV: router.openTodayDetail(.metric("hrv"))
                 case .goals: router.openGoals()
-                case .momentum, .dataSources, .coachSettings, .backupSync, .settingsHelp, .alarms: break
+                case .startWorkout: openLogEntry(.startWorkout)
+                case .addSleep: openLogEntry(.sleep)
+                case .data, .appearance, .momentum, .dataSources, .coachSettings, .backupSync, .settingsHelp, .alarms: break
                 }
             }
         }
@@ -1065,6 +1070,7 @@ struct RootTabView: View {
             // The session cover cannot sit on this sheet; the `session.$isPresented` hook below closes the
             // sheet and re-issues the present.
             StartWorkoutSheet(session: session)
+                .onAppear { HelpTour.mark(.startWorkout, coachAvailable: CoachFeaturePrefs.isEnabled) }
         case .journal:
             if NoopVisualStyle.skin == .forge { quickScreen(ForgeJournalView()) } else { quickScreen(InsightsView()) }
         case .breathe:
@@ -1075,6 +1081,10 @@ struct RootTabView: View {
                 .onAppear { NoopSignposts.plusSheetShown() }
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
+        case .logFood:
+            logScreen(ForgeFoodView(onAsk: askCoach, opensAdd: true))
+        case .logDrink:
+            logScreen(HydrationView())
         case .addWorkout:
             ForgeWorkoutEditor()
         case .activityStatus:
@@ -1108,6 +1118,14 @@ struct RootTabView: View {
                     }
                 }
         }
+    }
+
+    /// A quick screen whose rows lead further, so its stack knows every page the tabs know.
+    private func logScreen<V: View>(_ view: V) -> some View {
+        quickScreen(view
+            .navigationDestination(for: MoreDestination.self) { $0.destination }
+            .forgeRouteDestinations(coach: coach, onAsk: askCoach)
+            .tabRouteDestinations())
     }
 
     /// The Devices manager wrapped in its own nav stack + Done button (mirrors `quickScreen`, but
@@ -1327,28 +1345,35 @@ struct RootTabView: View {
                     await coach.sendPhoto(png, question: String(localized: "Here is a photo I want to log, such as a meal or a workout screen. Say what you see and what I could log from it. Mark any estimate as an estimate and do not log anything yourself."))
                 }
             // "Add workout" is for one that already happened; "Start workout" starts a live one, or returns to it.
-            case .workout: withAnimation(Self.sheetEase) { quickAction = .addWorkout }
-            case .startWorkout:
-                if model.activeWorkout != nil { session.present() }
-                else { withAnimation(Self.sheetEase) { quickAction = .workout } }
-            case .status: withAnimation(Self.sheetEase) { quickAction = .activityStatus }
-            case .journal: withAnimation(Self.sheetEase) { quickAction = .journal }
-            case .breathe: withAnimation(Self.sheetEase) { quickAction = .breathe }
-            case .liveHeartRate: withAnimation(Self.sheetEase) { quickAction = .live }
-            case .weight: pushOnToday(TabRoute.weight)
-            case .drink: pushOnToday(TabRoute.hydration)
-            // Straight to adding, as the Health card's button; the page itself is one tap back.
-            case .energy: pushOnToday(ForgeRoute.foodAdd())
-            case .sleep:
-                // The Sleep tab with its own add sheet open (navigation round 2026-12-17): the old sleep page is
-                // no longer the way in. Before 2026-11-20 this opened the tab and stopped there.
-                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 3 }
-                tabPaths[3] = NavigationPath()
-                router.presentSleepAdd = true
-            case .labMarkers: routedPillar = .labBook
-            // The sheet already started or ended the fast; the Nutrition page shows its clock.
-            case .fasting: pushOnToday(ForgeRoute.food)
+            case .entry(let entry): openLogEntry(entry)
             }
+        }
+    }
+
+    /// What the plus opens stands over the tab the person is on: closing it puts them back where they were
+    /// (usability round, 2026-12-26). Only adding a sleep still goes to its tab, whose editor needs the nights there.
+    private func openLogEntry(_ entry: PlusMenu.Entry) {
+        switch entry {
+        case .addWorkout: withAnimation(Self.sheetEase) { quickAction = .addWorkout }
+        case .startWorkout:
+            if model.activeWorkout != nil { session.present() }
+            else { withAnimation(Self.sheetEase) { quickAction = .workout } }
+        case .status: withAnimation(Self.sheetEase) { quickAction = .activityStatus }
+        case .journal: withAnimation(Self.sheetEase) { quickAction = .journal }
+        case .breathe: withAnimation(Self.sheetEase) { quickAction = .breathe }
+        case .liveHeartRate: withAnimation(Self.sheetEase) { quickAction = .live }
+        case .drink: withAnimation(Self.sheetEase) { quickAction = .logDrink }
+        // Straight to adding; the food page itself is what the sheet leaves behind.
+        case .food: withAnimation(Self.sheetEase) { quickAction = .logFood }
+        case .sleep:
+            // The Sleep tab with its own add sheet open (navigation round 2026-12-17): the old sleep page is
+            // no longer the way in. Before 2026-11-20 this opened the tab and stopped there.
+            withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 3 }
+            tabPaths[3] = NavigationPath()
+            router.presentSleepAdd = true
+        case .healthRecords: routedPillar = .labBook
+        // The sheet itself starts and ends a fast.
+        case .fasting: break
         }
     }
 
@@ -1738,6 +1763,8 @@ private enum QuickAction: Int, Identifiable {
     case addWorkout
     /// The wearer's own day status (active, sick, injured, on a break), from the Log sheet.
     case activityStatus
+    /// Food and drink from the plus, over the tab the person is on.
+    case logFood, logDrink
     var id: Int { rawValue }
 }
 

@@ -81,9 +81,8 @@ struct ForgeSleepView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    ForgeLargeHeader(title: "Sleep", onProfile: onProfile) {
-                        ForgeTabActions(tab: .sleep, page: .sleep, day: wakeKey)
-                    }.id("forge-sleep-top")
+                    ForgeLargeHeader(content: ForgeHeaderContent(title: "Sleep", page: .sleep, day: wakeKey, onProfile: onProfile))
+                        .id("forge-sleep-top")
                     VStack(alignment: .leading, spacing: ForgeSpacing.cardGapTab) {
                         // The page as one story (owner, 2026-11-28): last night, the night in detail, tonight, the
                         // weeks. The coach is the header's button; a second one under the tiles said the same.

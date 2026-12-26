@@ -23,6 +23,8 @@ def table() -> tuple[set[str], set[str], set[str]]:
     text = read("Strand/Data/AppPages.swift")
     ids = {i.strip() for line in re.findall(r"^        case ([\w, ]+)$", text[:text.index("var isAction")], re.M) for i in line.split(",")}
     actions = set(re.findall(r"\.(\w+)", re.search(r"var isAction: Bool \{ \[([^\]]+)\]", text)[1]))
+    # Training's settings are the sliders in the tab's header and stand in no list.
+    actions.discard("trainingSettings")
     return ids, set(re.findall(r"Row\(id: \.(\w+)", text)), actions
 
 
@@ -33,7 +35,11 @@ class AllInLists(unittest.TestCase):
         pages = re.findall(r'page = "(\w+)"', (FORGE / "ForgeMoreIndex.kt").read_text(encoding="utf-8"))
         self.assertEqual(len(pages), len(set(pages)), "two destinations stand for one page")
         self.assertEqual(set(pages) - ids, set(), "a page id the table does not have")
-        self.assertEqual(listed - actions - set(pages), set(), "a row Android's lists would leave out")
+        text = read("Strand/Data/AppPages.swift")
+        apple_only = set(re.findall(r"\.(\w+)", re.search(r"var appleOnly: Bool \{ \[([^\]]+)\]", text)[1]))
+        self.assertEqual(listed - actions - apple_only - set(pages), set(), "a row Android's lists would leave out")
+        # The search reads the same table, so a page only one phone can open has to say so.
+        self.assertEqual(ids - {"trainingSettings", "foodData"} - apple_only - set(pages), set(), "a page Android's search would miss")
 
     def test_each_action_is_handed_over_on_both_phones(self):
         _, listed, actions = table()
@@ -52,6 +58,10 @@ class AllInLists(unittest.TestCase):
         for tab in ("today", "training", "nutrition", "sleep", "health"):
             self.assertIn(f"ForgeAllIn.groups(.{tab}", ios)
             self.assertRegex(android, rf"ForgeAllInFooter\(\s*AllInTab\.{tab}\b")
+        # The pages that are a list themselves: You, "History and comparison" and "Data".
+        for page in ("you", "history", "data"):
+            self.assertIn(f"ForgeAllIn.groups(.{page}", ios)
+            self.assertIn(f'lists?.get("{page}")', android)
 
     def test_an_android_overlay_page_can_open_another_tab(self):
         """The host draws overlay pages outside the place that opened them, so the tab switch has to be handed over."""

@@ -100,6 +100,26 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Handyman
 import androidx.compose.material.icons.rounded.SportsScore
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
+import androidx.compose.material.icons.rounded.AddLink
+import androidx.compose.material.icons.rounded.Battery5Bar
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.rounded.CallSplit
+import androidx.compose.material.icons.rounded.CloudSync
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Dns
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.Healing
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.IosShare
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.PanTool
+import androidx.compose.material.icons.rounded.QueryStats
+import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material.icons.rounded.Upload
 import com.noop.R
 import com.noop.ui.AppViewModel
 import com.noop.ui.BreatheScreen
@@ -200,7 +220,73 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     WeeklyReport(MoreCategory.HealthBody, R.string.forge_hv_weekly, Icons.Rounded.CalendarMonth, page = "weeklyReport", searchOnly = true),
     JetLag(MoreCategory.HealthBody, R.string.w2_jetlag_all_in, Icons.Rounded.Flight, page = "jetLag", searchOnly = true),
     Devices(null, R.string.nav_devices, Icons.Rounded.SettingsInputAntenna, page = "devices", searchOnly = true),
+    // The two pages that are a list themselves, behind Health's and You's rows (usability round, 2026-12-26).
+    History(MoreCategory.HealthBody, R.string.nav_trends, Icons.Rounded.QueryStats, page = "history", searchOnly = true),
+    Data(null, R.string.forge_settings_data_backup, Icons.Rounded.FolderOpen, page = "data", searchOnly = true),
+    // What You and Data list. These live in Settings' own stack ([settingsSub], [settingsPage]) and open there.
+    Achievements(null, R.string.forge_you_achievements, Icons.Rounded.EmojiEvents, page = "achievements", searchOnly = true),
+    Strap(null, R.string.l10n_settings_screen_strap_02b88eeb, Icons.Rounded.SettingsInputAntenna, page = "strap", searchOnly = true),
+    Learned(null, R.string.learned_title, Icons.Rounded.Lightbulb, page = "learned", searchOnly = true),
+    Help(null, R.string.f_you_help, Icons.AutoMirrored.Rounded.HelpOutline, page = "help", searchOnly = true),
+    DataSources(null, R.string.nav_data_sources, Icons.Rounded.Download, page = "dataSources", searchOnly = true),
+    AppleHealth(null, R.string.nav_apple_health, Icons.Rounded.Favorite, page = "appleHealth", searchOnly = true),
+    SourceChoice(null, R.string.forge_set_devices_sources, Icons.Rounded.CallSplit, page = "sourceChoice", searchOnly = true),
+    Backup(null, R.string.fsw4_backup_sync, Icons.Rounded.CloudSync, page = "backup", searchOnly = true),
+    ExportAll(null, R.string.e_export_title, Icons.Rounded.IosShare, page = "exportAll", searchOnly = true),
+    Storage(null, R.string.fsp5_storage_title, Icons.Rounded.Dns, page = "storage", searchOnly = true),
+    DeleteAll(null, R.string.e_delete_title, Icons.Rounded.DeleteOutline, page = "deleteAll", searchOnly = true),
+    YourData(null, R.string.forge_your_data, Icons.Rounded.PanTool, page = "yourData", searchOnly = true),
+    PowerSaving(null, R.string.forge_settings_battery, Icons.Rounded.Battery5Bar, page = "powerSaving", searchOnly = true),
+    IntervalsICU(null, R.string.icu_title, Icons.Rounded.Sync, page = "intervalsICU", searchOnly = true),
+    SelfHostedPush(null, R.string.nav_self_hosted_push, Icons.Rounded.Upload, page = "selfHostedPush", searchOnly = true),
+    TestCentre(null, R.string.nav_test_centre, Icons.Rounded.BugReport, page = "testCentre", searchOnly = true),
+    WhatIsRead(null, R.string.nav_noop_limitations, Icons.Rounded.Info, page = "whatNoopReads", searchOnly = true),
+    // Things to do rather than pages, found by the search ([opens]).
+    ArrangeToday(null, R.string.forge_qa_customize_home, Icons.Rounded.GridView, page = "arrangeToday", searchOnly = true),
+    AddSleep(null, R.string.forge_log_sleep, Icons.Rounded.Bedtime, page = "addSleep", searchOnly = true),
+    StartWorkout(null, R.string.forge_qa_start_workout, Icons.Rounded.DirectionsRun, page = "startWorkout", searchOnly = true),
+    Status(null, R.string.forge_log_status, Icons.Rounded.Healing, page = "status", searchOnly = true),
+    AddDevice(null, R.string.nav_devices, Icons.Rounded.AddLink, page = "addDevice", searchOnly = true),
 }
+
+/** The Settings screen a destination is, for the pages that live in Settings' own stack. */
+internal val MoreDest.settingsSub: ForgeSettingsSub?
+    get() = when (this) {
+        MoreDest.Learned -> ForgeSettingsSub.Learned
+        MoreDest.DataSources -> ForgeSettingsSub.DataSources
+        MoreDest.AppleHealth -> ForgeSettingsSub.AppleHealth
+        MoreDest.SourceChoice -> ForgeSettingsSub.DevicesSources
+        MoreDest.Backup -> ForgeSettingsSub.BackupSync
+        MoreDest.ExportAll -> ForgeSettingsSub.ExportEverything
+        MoreDest.Storage -> ForgeSettingsSub.Storage
+        MoreDest.DeleteAll -> ForgeSettingsSub.DeleteEverything
+        MoreDest.YourData -> ForgeSettingsSub.YourData
+        MoreDest.Devices -> ForgeSettingsSub.Devices
+        MoreDest.IntervalsICU -> ForgeSettingsSub.IntervalsICU
+        MoreDest.SelfHostedPush -> ForgeSettingsSub.SelfHostedPush
+        MoreDest.TestCentre -> ForgeSettingsSub.TestCentre
+        MoreDest.WhatIsRead -> ForgeSettingsSub.Limitations
+        else -> null
+    }
+
+internal val MoreDest.settingsPage: ForgeSettingsPage?
+    get() = when (this) {
+        MoreDest.Strap -> ForgeSettingsPage.Strap
+        MoreDest.Help -> ForgeSettingsPage.Help
+        MoreDest.PowerSaving -> ForgeSettingsPage.BatteryRecording
+        else -> null
+    }
+
+/** Where the search goes for something that is no page (`AppPages.ID.opens` in the core, a `HelpTarget`). */
+internal val MoreDest.opens: String?
+    get() = when (this) {
+        MoreDest.ArrangeToday -> "todayEdit"
+        MoreDest.AddSleep -> "addSleep"
+        MoreDest.StartWorkout -> "startWorkout"
+        MoreDest.Status -> "status"
+        MoreDest.AddDevice -> "devices"
+        else -> null
+    }
 
 /** The page of the Training tab a destination stands for: the tab holds these pages, so the search moves there. */
 internal val MoreDest.trainingPage: String?
@@ -236,6 +322,8 @@ internal fun MoreDest.shown(context: android.content.Context): Boolean =
         // The beat-to-beat picture reads a strap's R-R intervals and motion, which a watch never stores (as on iOS).
         MoreDest.BeatRhythm -> !com.noop.core.CoreHealthPlatform.isActive(
             (context.applicationContext as? com.noop.NoopApplication)?.activeDeviceId)
+        // A watch wearer has no strap: neither its page nor its battery and recording.
+        MoreDest.Strap, MoreDest.PowerSaving -> MoreDest.BeatRhythm.shown(context)
         else -> true
     }
 
@@ -324,6 +412,8 @@ fun MoreIndexSections(nav: MoreNavigator, onOpenSettings: () -> Unit,
             if (!found.settled) return
             Text(com.noop.core.StudioText.t("Nothing found for “%@”. Try a shorter word or another one.", q), style = Forge.type.subhead,
                  color = Forge.sceneInk.secondary, modifier = Modifier.padding(ForgeMetrics.space2))
+            // Three places most people look for, and the guide, so a search never ends in nothing.
+            DestCard(listOf(MoreDest.Weight, MoreDest.Alarms, MoreDest.Data, MoreDest.Help), ::open)
             return
         }
         if (metrics.isNotEmpty()) {
@@ -339,10 +429,13 @@ fun MoreIndexSections(nav: MoreNavigator, onOpenSettings: () -> Unit,
                 }
             }
         }
-        if (hits.isNotEmpty()) {
-            if (metrics.isNotEmpty()) SectionHeader(stringResource(R.string.forge_search_screens))
-            DestCard(hits) { SearchRecents.remember(context, q); open(it) }
+        val screens: @Composable () -> Unit = {
+            if (hits.isNotEmpty()) {
+                if (metrics.isNotEmpty() || found.settingsFirst) SectionHeader(stringResource(R.string.forge_search_screens))
+                DestCard(hits) { SearchRecents.remember(context, q); open(it) }
+            }
         }
+        if (!found.settingsFirst) screens()
         if (pages.isNotEmpty()) {
             SectionHeader(stringResource(R.string.nav_settings))
             ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
@@ -353,6 +446,20 @@ fun MoreIndexSections(nav: MoreNavigator, onOpenSettings: () -> Unit,
                         onOpenSettingsPage(e.page)
                     }
                     if (i < pages.lastIndex) HubDivider()
+                }
+            }
+        }
+        if (found.settingsFirst) screens()
+        if (found.help.isNotEmpty()) {
+            SectionHeader(com.noop.core.StudioText.t("Help"))
+            ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
+                found.help.forEachIndexed { i, topic ->
+                    HelpRow(topic, helpHue(topic.symbol).symbol(), found.showMe) {
+                        dismissKeyboard()
+                        SearchRecents.remember(context, q)
+                        ForgeHelpRequest.target = topic.target
+                    }
+                    if (i < found.help.lastIndex) HubDivider(MenuRowLabelInset)
                 }
             }
         }
@@ -426,6 +533,14 @@ fun MoreOverlay(nav: MoreNavigator, viewModel: AppViewModel, onOpenSettings: () 
     ForgeOverlayPage(onDismiss = nav::pop) {
         BackHandler { nav.pop() }
         ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+            // Each page keeps its place while one it opened lies over it, so Back returns to where the reader was.
+            val pages = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+            var before by remember { mutableStateOf(stack) }
+            LaunchedEffect(stack) {
+                before.indices.filter { stack.take(it + 1) != before.take(it + 1) }
+                    .forEach { pages.removeState(before.take(it + 1).encode()) }
+                before = stack
+            }
             AnimatedContent(
                 targetState = stack,
                 transitionSpec = {
@@ -433,13 +548,13 @@ fun MoreOverlay(nav: MoreNavigator, viewModel: AppViewModel, onOpenSettings: () 
                     (slideInHorizontally { w -> if (forward) w else -w / 3 } + fadeIn()) togetherWith
                         (slideOutHorizontally { w -> if (forward) -w / 3 else w } + fadeOut())
                 },
-            ) { shown ->
+            ) { shown -> pages.SaveableStateProvider(shown.encode()) {
                 when (val top = shown.lastOrNull()) {
                     is MoreRoute.Category -> CategoryPage(top.category, onBack = nav::pop, onOpen = ::open)
                     is MoreRoute.Dest -> MoreDestination(top.dest, viewModel, onBack = nav::pop, onOpen = ::open)
                     null -> Unit
                 }
-            }
+            } }
         }
     }
 }
@@ -530,7 +645,16 @@ internal val MoreDest.menuHue: MenuHue
         MoreDest.WeeklyReport -> MenuTopic.journal.hue
         MoreDest.Devices -> MenuTopic.device.hue
         MoreDest.Coach -> MenuTopic.coach.hue
-        MoreDest.Inbox, MoreDest.Trends -> MenuTopic.neutral.hue
+        MoreDest.Inbox, MoreDest.Trends, MoreDest.History, MoreDest.SourceChoice, MoreDest.Storage, MoreDest.Help,
+        MoreDest.TestCentre, MoreDest.WhatIsRead, MoreDest.ArrangeToday, MoreDest.Status -> MenuTopic.neutral.hue
+        MoreDest.Data, MoreDest.Backup -> MenuTopic.water.hue
+        MoreDest.Achievements, MoreDest.StartWorkout -> MenuTopic.training.hue
+        MoreDest.Strap, MoreDest.PowerSaving, MoreDest.DataSources, MoreDest.ExportAll, MoreDest.AddDevice,
+        MoreDest.IntervalsICU, MoreDest.SelfHostedPush -> MenuTopic.device.hue
+        MoreDest.Learned -> MenuTopic.coach.hue
+        MoreDest.AppleHealth, MoreDest.DeleteAll -> MenuTopic.heart.hue
+        MoreDest.YourData -> MenuTopic.journal.hue
+        MoreDest.AddSleep -> MenuTopic.sleep.hue
     }
 
 @Composable
@@ -565,9 +689,18 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
         androidx.compose.runtime.LaunchedEffect(Unit) { onBack(); select(ForgeTab.Today); ForgeHelpRequest.target = "updates" }
         return
     }
-    // Connected devices open from Today, as a help topic's "Show me" does.
-    if (dest == MoreDest.Devices) {
-        androidx.compose.runtime.LaunchedEffect(Unit) { onBack(); ForgeHelpRequest.target = "devices" }
+    when (dest) {
+        MoreDest.History -> { ForgeHistoryPage(title, onBack, onOpen); return }
+        MoreDest.Data -> { ForgeDataPage(title, onBack, onOpen); return }
+        MoreDest.Achievements -> { ForgeGoalsPage(onBack = onBack, initialPage = "badges"); return }
+        else -> Unit
+    }
+    if (dest.settingsSub != null || dest.settingsPage != null) {
+        ForgeSettings(viewModel, onClose = onBack, initialPage = dest.settingsPage, initialSub = dest.settingsSub)
+        return
+    }
+    dest.opens?.let { target ->
+        androidx.compose.runtime.LaunchedEffect(Unit) { onBack(); ForgeHelpRequest.target = target }
         return
     }
     // Recovery's page is Today's hero's, which opens it for a widget's tap too.

@@ -315,8 +315,9 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         val openMore = LocalForgeOpenMore.current
         var tuning by remember { mutableStateOf(false) }
         // The new design's header, as iOS's `ForgeLargeHeader`: the title with today's date, the profile at the end.
-        if (openMore != null) TabHeader(stringResource(R.string.forge_training), onProfile = LocalForgeOpenSettings.current ?: openMore, onSearch = rememberOpenSearch(),
-                          coach = CoachPage("training", java.time.LocalDate.now().toString()), viewModel = viewModel)
+        if (openMore != null) ForgeTabHeader(
+            ForgeHeaderContent(stringResource(R.string.forge_training), CoachPage("training", java.time.LocalDate.now().toString()),
+                               onProfile = LocalForgeOpenSettings.current ?: openMore), viewModel)
         else Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space4), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.forge_training_overline), style = Forge.type.overline,
@@ -330,7 +331,15 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         }
         if (ForgeDesign.preview) {
             // The column's own gap is the room under the switch (owner 2026-12-09); a spacer here counted it twice.
-            TrainingPagePicker(tab) { tab = it }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+                Box(Modifier.weight(1f)) { TrainingPagePicker(tab) { tab = it } }
+                // The settings of this tab, where they apply; Settings has the same page (2026-12-26, as iOS).
+                val label = rememberAppPages()?.search?.get("trainingSettings")?.title ?: stringResource(R.string.forge_training)
+                Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button) { tuning = true }.semantics { contentDescription = label },
+                    contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Tune, contentDescription = null, tint = Forge.colors.text, modifier = Modifier.size(22.dp))
+                }
+            }
         }
         // Everything under the picker, in one column so a swiped page can arrive with a small push (not indented: the
         // whole page is inside).
@@ -595,9 +604,8 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                                                      Icons.Rounded.FitnessCenter) { page = TrainingPage.Muscles }
             }
         }
-        // "All in Training" at the foot of the tab (navigation round 2026-12-17, as iOS), with the workout settings that
-        // left the header's sliders.
-        if (ForgeDesign.preview) ForgeAllInFooter(AllInTab.training, mapOf("trainingSettings" to { tuning = true })) { dest ->
+        // "All in Training" at the foot of the tab (navigation round 2026-12-17, as iOS).
+        if (ForgeDesign.preview) ForgeAllInFooter(AllInTab.training) { dest ->
             when (dest) {
                 MoreDest.WeekPlan -> page = TrainingPage.WeekPlan
                 MoreDest.Routines -> page = TrainingPage.PlanLibrary
