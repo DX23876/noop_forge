@@ -277,6 +277,16 @@ public struct WorkoutRecordingTimeline: Codable, Equatable, Sendable {
         return totals
     }
 
+    /// Fills a timeline made from a part of another (`part(from:to:...)`).
+    mutating func setPart(readings: [Reading], splits: [Section], laps: [Section], distanceM: Double, pauses: [Pause]?,
+                          hasRouteGap: Bool?, ascentM: Double?, descentM: Double?) {
+        self.readings = readings; self.splits = splits; self.laps = laps; self.distanceM = distanceM
+        self.pauses = pauses; self.hasRouteGap = hasRouteGap; self.ascentM = ascentM; self.descentM = descentM
+        splitStart = splits.last?.endSeconds ?? 0
+        lapStart = laps.last?.endSeconds ?? 0
+        lapDistance = splitLengthM == nil ? 0 : min(distanceM, laps.reduce(0) { $0 + ($1.distanceM ?? 0) })
+    }
+
     /// This timeline without its heart-rate readings. The readings grow by one per live sample, so the
     /// durable snapshot of a running workout journals them one by one (`ActiveWorkoutJournal` in StrandCore)
     /// and writes the rest, which stays small, as a whole.

@@ -61,6 +61,9 @@ public enum RouteDigests {
     @discardableResult
     public static func refresh(store: WhoopStore, files: [String: String] = [:], limit: Int = 200, now: Int) async throws -> Int {
         try await store.pruneRouteDigests()
+        try await store.pruneWorkoutSpans()
+        // A shortened workout has its cut row already, and the lines here are those of the whole way.
+        let shortened = Set(try await store.raceRecordIds(.workoutSpan))
         let keys = try await store.registryWriter.read { db in
             try Row.fetchAll(db, sql: "SELECT deviceId, startTs, sport FROM workout ORDER BY startTs DESC")
                 .map { WorkoutKey(deviceId: $0["deviceId"], startTs: $0["startTs"], sport: $0["sport"]) }
@@ -72,6 +75,7 @@ public enum RouteDigests {
         for key in keys {
             guard let line = lines[key] ?? files["\(key.startTs)|\(key.sport)"], !line.isEmpty else { continue }
             if let r = known[key], r.version == version || r.source == Source.points.rawValue { continue }
+            if shortened.contains(WhoopStore.spanId(deviceId: key.deviceId, startTs: key.startTs)) { continue }
             todo.append((key, line))
         }
         var rows: [RouteDigestRow] = []
@@ -107,6 +111,9 @@ public enum RouteDigests {
                               arguments: [key.deviceId, key.startTs, key.sport]) ?? false
         }
         guard exists else { return false }
+        // The phone hands over the whole recording; of a shortened workout only its part counts.
+        let span = try await SessionSpan.inForce(key, store: store)
+        let points = span.map { s in points.filter { $0.ts >= Double(s.lowerBound) && $0.ts <= Double(s.upperBound) } } ?? points
         if let t = RouteTrack(points, family: SessionMeasures.family(sport: key.sport)), let r = row(key, .points, t, asked: true, now: now) {
             try await store.saveRouteDigests([r])
         } else {
