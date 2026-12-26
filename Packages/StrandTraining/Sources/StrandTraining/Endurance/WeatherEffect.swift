@@ -78,7 +78,12 @@ public enum WeatherEffect {
     /// degrees over 30 minutes (Tatterson et al. 2000, J Sci Med Sport 3:186-193, doi:10.1016/s1440-2440(00)80080-8),
     /// where this rule gives 5.8. Shorter efforts are taken in proportion (assumption).
     public static func temperature(_ c: RaceConditions, seconds: Double, usedToHeat: Bool = false) -> Loss {
-        let load = c.heatLoad, share = min(1, max(0, seconds) / 1_800)
+        temperature(load: c.heatLoad, seconds: seconds, usedToHeat: usedToHeat)
+    }
+
+    /// The same for a heat load that is known already.
+    static func temperature(load: Double, seconds: Double, usedToHeat: Bool) -> Loss {
+        let share = min(1, max(0, seconds) / 1_800)
         guard load.isFinite else { return .none }
         if load > best.upperBound {
             let d = min(25, load - best.upperBound) * share
