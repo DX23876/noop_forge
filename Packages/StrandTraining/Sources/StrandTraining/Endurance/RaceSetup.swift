@@ -29,7 +29,11 @@ public struct RaceSetup: Codable, Equatable, Hashable, Sendable {
     public var surface: RideSurface
     public var gearKg: Double
     public var livesAtM: Double
-    public var usedToHeat: Bool
+    /// Used to training in the heat. Setting it is the wearer's answer and stays; `suggestHeat` fills it from their
+    /// sessions while they have given none.
+    public var usedToHeat: Bool { didSet { heatFrom = .wearer } }
+    /// Who said so; nil = nobody yet.
+    public private(set) var heatFrom: HeatSource?
     /// Grams of carbohydrate an hour long sessions have been done with, nil when never tried.
     public var trainedCarbs: Double?
     public var usedToCaffeine: Bool
@@ -76,7 +80,23 @@ public struct RaceSetup: Codable, Equatable, Hashable, Sendable {
         firstChangeS = read(.firstChangeS); secondChangeS = read(.secondChangeS)
         poolSwim = read(.poolSwim) ?? false; wetsuit = read(.wetsuit) ?? false
         swimPace100S = read(.swimPace100S)
+        heatFrom = read(.heatFrom)
     }
+
+    public enum HeatSource: String, Codable, Sendable { case wearer, sessions }
+
+    /// The answer was given by the wearer. A yes from before this was kept is theirs too: nobody else could set it.
+    public var heatIsAnswered: Bool { heatFrom == .wearer || (heatFrom == nil && usedToHeat) }
+
+    /// Fills `usedToHeat` from the heat form unless the wearer has answered.
+    public mutating func suggestHeat(_ used: Bool) {
+        guard !heatIsAnswered else { return }
+        usedToHeat = used
+        heatFrom = .sessions
+    }
+
+    /// Takes the wearer's answer back, so the suggestion counts again.
+    public mutating func forgetHeatAnswer() { usedToHeat = false; heatFrom = nil }
 
     /// The sport the course model reads for a race of this family; nil for a sport it has no model of.
     public func sport(_ family: PlannedDay.Family?) -> CourseSport? {

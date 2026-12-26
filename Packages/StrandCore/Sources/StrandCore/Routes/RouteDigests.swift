@@ -140,9 +140,10 @@ public enum RouteDigests {
 
     public static func id(_ key: WorkoutKey) -> String { "\(key.deviceId)|\(key.startTs)|\(key.sport)" }
 
-    /// The sessions with a route, newest first.
-    public static func sessions(store: WhoopStore, tracks: Bool, families: Set<PlannedDay.Family>? = nil, timeZone: TimeZone) async throws -> [Session] {
-        let digests = try await store.routeDigests(tracks: tracks)
+    /// The sessions with a route starting at `from` or later, newest first.
+    public static func sessions(store: WhoopStore, tracks: Bool, families: Set<PlannedDay.Family>? = nil, from start: Int = 0,
+                                timeZone: TimeZone) async throws -> [Session] {
+        let digests = try await store.routeDigests(tracks: tracks, from: start)
         guard let from = digests.map(\.key.startTs).min(), let to = digests.map(\.key.startTs).max() else { return [] }
         let byKey = Dictionary(digests.map { ($0.key, $0) }) { a, _ in a }
         var out: [Session] = []

@@ -1607,6 +1607,39 @@ Code: `MultisportRace.plan`.
 | Ride time | −2.5 to +5 % for wind and corners | Annahme | |
 | Range of the finishing time | the parts' ranges added as squares | Annahme that they miss independently | |
 
+## 46. Heat form
+
+Code: `HeatLoad`, `HeatForm`, `HeatBook`.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Heat load outdoors | 0.7 natural wet bulb + 0.2 globe + 0.1 air | belegt | ISO 7243 as in pythermalcomfort |
+| Wet bulb in the shade | Stull's fit | belegt | Stull 2011, ported from pythermalcomfort |
+| Globe | balance of radiation and convection, ISO 7726 | belegt | ported from pythermalcomfort |
+| Natural wet bulb | shade + 0.25 · (globe − air) and a term for wind | UNVERIFIED (original not read) | Bernard and Pourmoghani 1999 |
+| Against the physical method | 0.5 degrees apart on average, 95 of 100 within 1.1 | checked 2026-12-26 on 6000 made-up hours | Liljegren 2008 |
+| Clear sky | 1098 · cos z · exp(−0.059 / cos z) W/m² | belegt | Haurwitz 1945, as in pvlib |
+| Under cloud | · (1 − 0.75 · cover^3.4) | UNVERIFIED (not read) | Kasten and Czeplak 1980 |
+| Adaptation in one to two weeks of repeated heat | | belegt (abstract) | Racinais 2015 |
+| Loss without heat | 2.5 % a day (pulse 2.3, core temperature 2.6) | belegt (abstract) | Daanen 2018 |
+| Heat counts from | load above 23, class "hot" of topic 18 | Annahme | |
+| Heat day | 55 min in the heat | Annahme | |
+| Gain of a heat day | 18 % of what is missing: 0.75 after 7 days, 0.94 after 14 | Annahme | |
+| Used to heat | from 0.7, until below 0.5 | Annahme | |
+| Extreme heat, load above 28 | always advised against | belegt class, advice own | topic 18 |
+| Pulse compared | load within 2, pace or power within 5 %, 14 days against the 42 before, change from 3 beats | Annahme | |
+
+**Sources of topics 45 and 46**
+
+- Bernard TE, Pourmoghani M 1999. *Appl Occup Environ Hyg* 14:32-37.
+- Daanen HAM, Racinais S, Périard JD 2018. *Sports Med* 48:409-430. doi:10.1007/s40279-017-0808-x, PMC5775394.
+- Haurwitz B 1945. *J Meteorol* 2:154-166.
+- Kasten F, Czeplak G 1980. *Sol Energy* 24:177-189.
+- Liljegren JC et al. 2008. *J Occup Environ Hyg* 5:645-655. doi:10.1080/15459620802310770.
+- Racinais S et al. 2015. *Sports Med* 45:925-938. doi:10.1007/s40279-015-0343-6, PMC4473280.
+- Skiba PF et al. 2015. *Eur J Appl Physiol* 115:703-713. doi:10.1007/s00421-014-3050-3.
+- Stull R 2011. *J Appl Meteorol Climatol* 50:2267-2269. doi:10.1175/JAMC-D-11-0143.1.
+
 **Sources of topics 40 to 44** (abstract read, unless it says full text)
 
 - Andrade VFDS et al. 2023. *Eur J Sport Sci* 23:885-895. doi:10.1080/17461391.2022.2072772, PMID 35502595.

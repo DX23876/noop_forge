@@ -50,12 +50,12 @@ enum RouteDigestSchema {
 
 extension WhoopStore {
     /// Every row; without `tracks` the ways are left empty, which is all the best times need.
-    public func routeDigests(tracks: Bool) async throws -> [RouteDigestRow] {
+    public func routeDigests(tracks: Bool, from: Int = 0) async throws -> [RouteDigestRow] {
         try syncRead { db in
             try Row.fetchAll(db, sql: """
                 SELECT deviceId, startTs, sport, source, version, pointsAsked, \(tracks ? "track" : "'' AS track"), marks, updatedTs
-                FROM routeDigest ORDER BY startTs DESC, deviceId, sport
-                """).map { r in
+                FROM routeDigest WHERE startTs >= ? ORDER BY startTs DESC, deviceId, sport
+                """, arguments: [from]).map { r in
                 RouteDigestRow(key: WorkoutKey(deviceId: r["deviceId"], startTs: r["startTs"], sport: r["sport"]), source: r["source"],
                                version: r["version"], pointsAsked: r["pointsAsked"], track: r["track"], marks: r["marks"],
                                updatedTs: r["updatedTs"])

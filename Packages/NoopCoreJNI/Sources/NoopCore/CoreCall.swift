@@ -573,6 +573,8 @@ public enum CoreCall {
         if op.hasPrefix("routes.") { return await CoreRoutes.run(op, args, store: store) }
         // The map of all ways and the places kept private (endurance package).
         if op.hasPrefix("ways.") { return await CoreWays.run(op, args, store: store) }
+        // The heat form (endurance package) from the sessions and the weather the phone passes in.
+        if op.hasPrefix("heat.") { return await CoreHeat.run(op, args, store: store) }
         // The owner's hidden pattern list (memory coach package 5), read from what the weekly pass stored.
         if op.hasPrefix("coach.suggestions"),
            let handled = await CoreHiddenPatterns.suggestions(op, args: args, store: store, reader: reader) {
