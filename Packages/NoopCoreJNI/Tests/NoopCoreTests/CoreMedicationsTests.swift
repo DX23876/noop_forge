@@ -51,6 +51,19 @@ final class CoreMedicationsTests: XCTestCase {
 
         let wrong = try await dict("medications.answer", ["doses": [["medicationId": id, "day": day, "minute": 5]], "answer": "taken"], at: now)
         XCTAssertEqual(wrong["error"] as? String, "notPlanned")
+        // Changing one thing keeps the rest, null clears, and the morning taken does not take the evening along.
+        func kept(_ out: [String: Any]) throws -> [String: Any] { try XCTUnwrap(out["medication"] as? [String: Any]) }
+        _ = try await dict("medications.save", ["id": id, "endDay": "2027-01-31", "weekdays": [1, 2, 3], "remind": false], at: now)
+        _ = try await dict("medications.answer", ["doses": [dose], "answer": "taken"], at: now + 120)
+        let evening = try kept(try await dict("medications.save", ["id": id, "times": [1200], "remind": true], at: now + 5 * 3_600))
+        XCTAssertEqual(evening["name"] as? String, "Secretol"); XCTAssertEqual(evening["note"] as? String, "with water")
+        XCTAssertEqual(evening["endDay"] as? String, "2027-01-31"); XCTAssertEqual(evening["weekdays"] as? [Int], [1, 2, 3])
+        let after = try await dict("medications.state", [:], at: now + 5 * 3_600)
+        XCTAssertEqual((after["doses"] as? [[String: Any]])?.map { "\($0["minute"] ?? "") \($0["state"] ?? "")" }, ["480 taken", "1200 open"])
+        XCTAssertEqual((after["next"] as? [String: Any])?["minute"] as? Int, 1200)
+        let cleared = try kept(try await dict("medications.save", ["id": id, "note": NSNull(), "endDay": NSNull()], at: now + 5 * 3_600))
+        XCTAssertNil(cleared["note"] as? String); XCTAssertNil(cleared["endDay"] as? String)
+
         let gone = try await dict("medications.delete", ["id": id], at: now)
         XCTAssertEqual(gone["ok"] as? Bool, true)
         let none = try await dict("medications.save", ["id": id, "name": "x", "times": [1]], at: now)

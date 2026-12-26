@@ -57,21 +57,18 @@ enum CoreMedications {
                 let count = min(366, max(1, (args["count"] as? NSNumber)?.intValue ?? 7))
                 return CoreRead.json(try await days(from: WallClock.shift(to, by: 1 - count), to: WallClock.shift(to, by: 0)))
             case "medications.save":
-                guard let name = string("name"), let times = ints("times") else { return #"{"error":"args"}"# }
-                var existing: Medication?
+                // With an `id` a key that is absent keeps what is stored, and one that is null clears it.
+                let stored: Medication?
                 if let id = string("id") {
-                    existing = try await store.medication(id: id)
-                    if existing == nil { return #"{"error":"notFound"}"# }
-                }
-                let entry = MedicationPlan.Entry(name: name, note: string("note"), times: times,
-                                                 weekdays: ints("weekdays") ?? Array(1...7), startDay: string("startDay"),
-                                                 endDay: string("endDay"), remind: (args["remind"] as? NSNumber)?.boolValue ?? true)
-                switch MedicationPlan.save(entry, existing: existing, now: clock.now, timeZone: clock.timeZone) {
-                case .failure(let refusal): return CoreRead.json(["error": refusal.rawValue])
-                case .success(let medication):
-                    try await store.saveMedication(medication)
-                    return CoreRead.json(Saved(medication: medication))
-                }
+                    stored = try await store.medication(id: id)
+                    if stored == nil { return #"{"error":"notFound"}"# }
+                } else { stored = nil }
+                func kept(_ key: String, _ old: String?) -> String? { args[key] == nil ? old : string(key) }
+                guard let name = kept("name", stored?.name), let times = args["times"] == nil ? stored?.times : ints("times") else { return #"{"error":"args"}"# }
+                let entry = MedicationPlan.Entry(name: name, note: kept("note", stored?.note), times: times,
+                                                 weekdays: (args["weekdays"] == nil ? stored?.weekdays : ints("weekdays")) ?? Array(1...7), startDay: kept("startDay", stored?.startDay),
+                                                 endDay: kept("endDay", stored?.endDay), remind: (args["remind"] == nil ? stored?.remind : (args["remind"] as? NSNumber)?.boolValue) ?? true)
+                return CoreRead.json(Saved(medication: try await MedicationPlan.save(entry, id: stored?.id, store: store, now: clock.now, timeZone: clock.timeZone)))
             case "medications.delete":
                 guard let id = string("id") else { return #"{"error":"args"}"# }
                 return CoreRead.json(["ok": try await store.deleteMedication(id: id)])
@@ -85,7 +82,7 @@ enum CoreMedications {
                     guard let id = d["medicationId"] as? String, let day = d["day"] as? String,
                           let minute = (d["minute"] as? NSNumber)?.intValue else { return #"{"error":"args"}"# }
                     guard let answer = MedicationPlan.Answer(rawValue: word) else {
-                        try await store.deleteMedicationDose(medicationId: id, day: day, minute: minute)
+                        try await MedicationPlan.reopen(medicationId: id, day: day, minute: minute, store: store, now: clock.now)
                         count += 1
                         continue
                     }
@@ -110,6 +107,8 @@ enum CoreMedications {
             default:
                 return #"{"error":"unknownOp"}"#
             }
+        } catch let refusal as MedicationPlan.Refusal {
+            return CoreRead.json(["error": refusal.rawValue])
         } catch {
             return #"{"error":"write"}"#
         }

@@ -46,13 +46,14 @@ public struct Medication: Equatable, Codable, Sendable, Identifiable {
     }
 }
 
-/// The answer to one planned dose. No row means it is open.
+/// The answer to one planned dose. No row means it is open. On the day a plan was changed a row can also be a mark of
+/// `MedicationPlan`, which answers nothing.
 public struct MedicationDose: Equatable, Codable, Sendable {
     public var medicationId: String
     public var day: String
     /// The planned time, minutes after midnight on that day's clock.
     public var minute: Int
-    /// `MedicationPlan.Answer.rawValue` (taken, skipped).
+    /// `MedicationPlan.Answer.rawValue` (taken, skipped), or one of `MedicationPlan`'s marks.
     public var state: String
     /// When it was answered.
     public var answeredTs: Int
@@ -112,8 +113,9 @@ extension WhoopStore {
         }
     }
 
-    /// Writes a medication; an existing one is updated in place and keeps its answers.
-    public func saveMedication(_ m: Medication) async throws {
+    /// Writes a medication; an existing one is updated in place and keeps its answers. `doses`: rows of the day the plan was
+    /// changed on, written in the same step.
+    public func saveMedication(_ m: Medication, doses: [MedicationDose] = []) async throws {
         try syncWrite { db in
             try db.execute(sql: """
                 INSERT INTO medication (id, name, note, times, weekdays, startDay, endDay, planSince, planSinceMinute,
@@ -124,6 +126,7 @@ extension WhoopStore {
                   planSince = excluded.planSince, planSinceMinute = excluded.planSinceMinute, remind = excluded.remind, createdTs = excluded.createdTs
                 """, arguments: [m.id, m.name, m.note, Self.joined(m.times), Self.joined(m.weekdays), m.startDay, m.endDay,
                                  m.planSince, m.planSinceMinute, m.remind ? 1 : 0, m.createdTs])
+            try Self.write(doses, db)
         }
     }
 
@@ -148,12 +151,14 @@ extension WhoopStore {
 
     /// Writes the answers to several planned doses in one step (one reminder can stand for more than one).
     public func saveMedicationDoses(_ doses: [MedicationDose]) async throws {
-        try syncWrite { db in
-            for d in doses {
-                try db.execute(sql: """
-                    INSERT OR REPLACE INTO medicationDose (medicationId, day, minute, state, answeredTs) VALUES (?, ?, ?, ?, ?)
-                    """, arguments: [d.medicationId, d.day, d.minute, d.state, d.answeredTs])
-            }
+        try syncWrite { db in try Self.write(doses, db) }
+    }
+
+    private static func write(_ doses: [MedicationDose], _ db: Database) throws {
+        for d in doses {
+            try db.execute(sql: """
+                INSERT OR REPLACE INTO medicationDose (medicationId, day, minute, state, answeredTs) VALUES (?, ?, ?, ?, ?)
+                """, arguments: [d.medicationId, d.day, d.minute, d.state, d.answeredTs])
         }
     }
 

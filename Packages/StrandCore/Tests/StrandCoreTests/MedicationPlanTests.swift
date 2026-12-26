@@ -135,8 +135,9 @@ final class MedicationPlanTests: XCTestCase {
     func testMovingADoseAlreadyTakenTodayDoesNotAskForItAgain() throws {
         let day = "2026-12-28", now = at(day, 8, 30)
         let old = med(times: [480, 1200])
-        let answers = [taken("m", day, 480), taken("m", "2026-12-27", 480)]
+        var answers = [taken("m", day, 480), taken("m", "2026-12-27", 480)]
         let moved = try MedicationPlan.save(.init(name: "x", times: [540, 1260]), existing: old, now: now, timeZone: berlin).get()
+        answers += MedicationPlan.marks(from: old, to: moved, answers: answers, now: now, timeZone: berlin)
         XCTAssertEqual(moved.id, "m")
         XCTAssertEqual(moved.startDay, "2026-01-01")
         let today = MedicationPlan.doses(on: day, medications: [moved], answers: answers, now: now, timeZone: berlin)
@@ -151,6 +152,62 @@ final class MedicationPlanTests: XCTestCase {
         // A new name alone leaves the plan as it is.
         let renamed = try MedicationPlan.save(.init(name: "y", times: [480, 1200]), existing: old, now: now, timeZone: berlin).get()
         XCTAssertEqual(renamed.planSince, old.planSince)
+    }
+
+    func testTakingATimeOffThePlanLeavesTheDosesStillToCome() async throws {
+        let day = "2026-12-28", now = at(day, 12)
+        let old = med(times: [480, 1200]), answers = [taken("m", day, 480)]
+        let changed = try MedicationPlan.save(.init(name: "x", times: [1200]), existing: old, now: now, timeZone: berlin).get()
+        let today = MedicationPlan.doses(on: day, medications: [changed], answers: answers, now: now, timeZone: berlin)
+        XCTAssertEqual(today.map(\.minute), [480, 1200])
+        XCTAssertEqual(today.map(\.state), [.taken, .open])
+        XCTAssertEqual(MedicationPlan.next(medications: [changed], answers: answers, now: now, timeZone: berlin)?.at, at(day, 20))
+        XCTAssertNil(refusal(MedicationPlan.answer(.taken, medication: changed, day: day, minute: 1200, answers: answers, now: now, timeZone: berlin)))
+    }
+
+    /// Every change of a day with 08:00 and 20:00, as both phones make it: what the list says afterwards, and what is next.
+    func testWhatAChangeOfThePlanLeavesOfTheDay() async throws {
+        let day = "2026-12-28"
+        func list(answer: MedicationPlan.Answer?, times: [Int], at hour: Int, then: [Int]? = nil, reopen: Bool = false) async throws -> (doses: [String], next: Int?) {
+            let store = try await WhoopStore.inMemory()
+            func doses(_ now: Int) async throws -> [MedicationPlan.Dose] {
+                MedicationPlan.doses(on: day, medications: try await store.medications(), answers: try await store.medicationDoses(from: day, to: day), now: now, timeZone: berlin)
+            }
+            let m = try await MedicationPlan.save(.init(name: "x", times: [480, 1200], startDay: "2026-12-01"), store: store, now: at("2026-12-20", 7), timeZone: berlin)
+            if let answer { try await store.saveMedicationDoses([try MedicationPlan.answer(answer, medication: m, day: day, minute: 480, answers: [], now: at(day, 8, 1), timeZone: berlin).get()]) }
+            var now = at(day, hour)
+            for t in [times] + (then.map { [$0] } ?? []) {
+                _ = try await MedicationPlan.save(.init(name: "x", times: t, startDay: "2026-12-01"), id: m.id, store: store, now: now, timeZone: berlin)
+                now += 60
+            }
+            if reopen { try await MedicationPlan.reopen(medicationId: m.id, day: day, minute: 480, store: store, now: now) }
+            let next = try await MedicationPlan.reminders(store: store, now: now, timeZone: berlin).first
+            return (try await doses(now).map { "\($0.minute) \($0.state.rawValue)" }, next.map { $0.day == day ? $0.minute : nil } ?? nil)
+        }
+        // 08:00 taken off the plan after it was answered.
+        var r = try await list(answer: .taken, times: [1200], at: 12)
+        XCTAssertEqual(r.doses, ["480 taken", "1200 open"]); XCTAssertEqual(r.next, 1200)
+        // 08:00 moved to 09:00 before nine: the same dose, not asked for again.
+        r = try await list(answer: .taken, times: [540, 1200], at: 8)
+        XCTAssertEqual(r.doses, ["480 taken", "1200 open"]); XCTAssertEqual(r.next, 1200)
+        // The same with one more change, and with the answer taken back: then nine o'clock is asked for.
+        r = try await list(answer: .taken, times: [540, 1200], at: 8, then: [570, 1200])
+        XCTAssertEqual(r.doses, ["480 taken", "1200 open"])
+        r = try await list(answer: .taken, times: [540, 1200], at: 8, reopen: true)
+        XCTAssertEqual(r.doses, ["540 open", "1200 open"]); XCTAssertEqual(r.next, 540)
+        // Only the evening changed: the open dose of the morning stays on the list.
+        r = try await list(answer: nil, times: [480, 1260], at: 12)
+        XCTAssertEqual(r.doses, ["480 open", "1260 open"]); XCTAssertEqual(r.next, 1260)
+        r = try await list(answer: .skipped, times: [480, 1260], at: 12, reopen: true)
+        XCTAssertEqual(r.doses, ["480 open", "1260 open"], "an answer taken back after the change")
+        // A dose more is a dose more, and one from the morning to the evening is asked for again.
+        r = try await list(answer: .taken, times: [480, 780, 1200], at: 12)
+        XCTAssertEqual(r.doses, ["480 taken", "780 open", "1200 open"])
+        r = try await list(answer: .taken, times: [1080, 1200], at: 12)
+        XCTAssertEqual(r.doses, ["480 taken", "1080 open", "1200 open"])
+        // A new time that had passed was never asked for.
+        r = try await list(answer: nil, times: [420, 480, 1200], at: 12)
+        XCTAssertEqual(r.doses, ["480 open", "1200 open"])
     }
 
     func testOnlyListedDosesOfTodayAndBeforeCanBeAnswered() {
