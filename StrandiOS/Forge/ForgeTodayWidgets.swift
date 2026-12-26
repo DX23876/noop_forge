@@ -875,9 +875,9 @@ struct ForgeBeatingHeart: View {
 
     @ViewBuilder private var beating: some View {
         if let bpm, bpm > 0, onScreen, !motion.poseStill(reduceMotion) {
-            TimelineView(.animation(minimumInterval: 1.0 / 30)) { context in
+            ForgeLoopClock { seconds in
                 heart(tint: StrandPalette.metricRose)
-                    .scaleEffect(Self.scale(at: context.date.timeIntervalSinceReferenceDate, bpm: bpm))
+                    .scaleEffect(Self.scale(at: seconds ?? 0, bpm: bpm))
             }
         } else {
             heart(tint: bpm == nil ? ForgeColor.tertiary : StrandPalette.metricRose)

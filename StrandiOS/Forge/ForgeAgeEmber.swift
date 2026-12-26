@@ -50,9 +50,9 @@ struct ForgeAgeEmber: View {
             if still {
                 Canvas { context, size in draw(&context, size: size, t: 0) }
             } else {
-                TimelineView(.animation(minimumInterval: 1.0 / 30)) { timeline in
+                ForgeLoopClock { seconds in
                     Canvas { context, size in
-                        draw(&context, size: size, t: timeline.date.timeIntervalSinceReferenceDate)
+                        draw(&context, size: size, t: seconds ?? 0)
                     }
                 }
             }

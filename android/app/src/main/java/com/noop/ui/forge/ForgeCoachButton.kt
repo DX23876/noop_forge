@@ -33,7 +33,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -116,19 +115,26 @@ internal fun ForgeCoachButton(viewModel: AppViewModel) {
         // iOS's coach breath (`CoachBreath.isActive`): about 3 % over a 4 s cycle with the shadow swelling in step,
         // when the wearer left "Coach animation" on and nothing asks the app to hold still.
         val still = rememberPoseStill()
-        val breathing = CoachBreathPrefs.enabled(context) && !still
+        // Nobody sees it under a page, a sheet or a dialog, so it does not breathe there.
+        val covered = rememberForgeCovered()
+        val breathing = CoachBreathPrefs.enabled(context) && !still && !covered
         val breath = if (breathing) {
             rememberInfiniteTransition(label = ANIM_BREATH)
                 .animateFloat(0f, 1f, infiniteRepeatable(tween(BREATH_HALF_MS, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-                              label = ANIM_BREATH).value
-        } else 0f
+                              label = ANIM_BREATH)
+        } else null
 
         Box(
             Modifier
                 .offset { IntOffset((cx - half).roundToInt(), (cy - half).roundToInt()) }
                 .size(SIZE)
-                .graphicsLayer { scaleX = 1f + BREATH_SCALE * breath; scaleY = 1f + BREATH_SCALE * breath }
-                .shadow(10.dp + BREATH_GLOW * breath, CircleShape)
+                // The breath is read while drawing only: read above, it composed the button again on every frame.
+                .graphicsLayer { scaleX = 1f + BREATH_SCALE * (breath?.value ?: 0f); scaleY = scaleX }
+                .graphicsLayer {
+                    shadowElevation = (10.dp + BREATH_GLOW * (breath?.value ?: 0f)).toPx()
+                    shape = CircleShape
+                    clip = true
+                }
                 .background(colors.accent, CircleShape)
                 .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
                 .pointerInput(locked, baseX, baseY, w, h) {

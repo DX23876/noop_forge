@@ -262,32 +262,27 @@ struct LumenStressCard: View {
 /// A breathing orb inside a dial: it swells for four seconds, holds, falls for four and holds, in the rhythm of the
 /// box breath the Breathe page leads. A tap opens Breathe.
 struct LumenOrbCard: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ObservedObject private var motion = NoopMotionState.shared
     @UnobservedAppModel private var model: AppModel
 
     private static let cycle: Double = 16
-    /// The page's scroll view does not build lazily, so the card says itself whether it can be seen.
-    @State private var onScreen = true
 
     var body: some View {
         LumenOpening(open: .breathe) {
-            Group {
-                // Still (Reduce Motion, Low Power, the app's own quiet setting) or scrolled away: one resting frame,
-                // no frame loop.
-                if motion.poseStill(reduceMotion) || !onScreen {
-                    frame(phase: 0.5, rotation: 0, label: String(localized: "breath.hold", defaultValue: "Hold",
-                                                                   comment: "Breathing orb: hold the breath"))
-                } else {
-                    TimelineView(.animation(minimumInterval: 1 / 30)) { context in
-                        let t = context.date.timeIntervalSinceReferenceDate
+            // The pulse is read around the frames, not inside them: thirty times a second is for the picture alone.
+            LiveHeartRateObserver(hub: model.liveHeartRate) { hub in
+                let bpm = hub.live?.bpm
+                ForgeLoopClock { seconds in
+                    if let t = seconds {
                         frame(phase: Self.fill(t), rotation: (t.truncatingRemainder(dividingBy: 24) / 24) * 360,
-                              label: Self.label(t))
+                              label: Self.label(t), bpm: bpm)
+                    } else {
+                        // Motion is not wanted: one resting frame.
+                        frame(phase: 0.5, rotation: 0, label: String(localized: "breath.hold", defaultValue: "Hold",
+                                                                       comment: "Breathing orb: hold the breath"), bpm: bpm)
                     }
                 }
             }
             .background(dial)
-            .forgeTracksOnScreen($onScreen)
             .contentShape(Rectangle())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Breathe"))
@@ -295,7 +290,7 @@ struct LumenOrbCard: View {
         }
     }
 
-    private func frame(phase: Double, rotation: Double, label: String) -> some View {
+    private func frame(phase: Double, rotation: Double, label: String, bpm: Int?) -> some View {
         ZStack {
             Circle()
                 .fill(RadialGradient(colors: [ForgeColor.accent.opacity(0.4), ForgeColor.accent.opacity(0)],
@@ -309,9 +304,7 @@ struct LumenOrbCard: View {
                 .opacity(0.55 - 0.43 * phase)
             ball(rotation: rotation)
                 .scaleEffect(0.82 + 0.34 * phase)
-            LiveHeartRateObserver(hub: model.liveHeartRate) { hub in
-                orbText(bpm: hub.live?.bpm, label: label)
-            }
+            orbText(bpm: bpm, label: label)
         }
         .frame(maxWidth: .infinity)
         .frame(height: 318)
@@ -384,7 +377,9 @@ struct LumenOrbCard: View {
                                                             LumenPalette.white.opacity(0.18), .clear,
                                                             // The first colour again closes the sweep without a seam.
                                                             LumenPalette.white.opacity(0.32)],
-                                                   center: .center, angle: .degrees(rotation)))
+                                                   center: .center))
+                // The sheen is turned, not painted anew: the layer stays the same picture from frame to frame.
+                .rotationEffect(.degrees(rotation))
                 .blendMode(.plusLighter))
             .frame(width: 176, height: 176)
             .shadow(color: LumenPalette.orbShadow.opacity(0.55), radius: 26, y: 18)
