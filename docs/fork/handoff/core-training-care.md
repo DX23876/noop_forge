@@ -351,7 +351,8 @@ Decisions:
 - No text names another app or sends anyone to one.
 - The three Bluetooth reasons use the words of `StrapRadioText`. On the iPhone, read them there, as `StrapHelpText` answers nil.
 
-Open for the pages: the connection code knows which way pairing failed (`BondLoopPauseCause`, `peerRemovedPairingInformation`, the unanswered handshake) but does not publish it. Without `pairing`
+Open for the pages: the connection code knows which way pairing failed (`BondLoopPauseCause`, `peerRemovedPairingInformation`, the unanswered handshake) but does not publish it. Which value it must
+publish, and the state while pairing is under way, stand in [`core-gaps.md`](core-gaps.md), 5. Without `pairing`
 the page still works and starts with "close other apps". The order rests on the notes in the connection code, not on a count of what helped people. Not tried with a real strap.
 
 ## Own routes for today

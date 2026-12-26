@@ -20,6 +20,8 @@ public enum StrapHelp {
         case outOfRange
         /// The strap says no to pairing. Most often something else holds it.
         case heldElsewhere
+        /// The two are pairing right now.
+        case pairingNow
         /// The strap forgot this phone, or the phone holds an old pairing.
         case pairingLost
         /// The strap does not answer the handshake. Live heart rate may still come.
@@ -39,6 +41,8 @@ public enum StrapHelp {
         case lost
         /// No answer at all.
         case unanswered
+        /// Under way since `Input.pairingSince`. After a minute without an outcome it counts as unanswered.
+        case running
     }
 
     public enum Step: String, Codable, CaseIterable, Sendable {
@@ -55,14 +59,16 @@ public enum StrapHelp {
     public struct Input: Sendable {
         public var reading: StrapHealth.Reading
         public var pairing: Pairing?
+        /// When the pairing began, unix seconds; only for `running`.
+        public var pairingSince: Int?
         /// A 5.0 or MG: only these pair with the phone, so only for them can a pairing be forgotten or a pairing mode help.
         public var pairs: Bool
         public var host: Host
         /// The phone ends apps in the background and this one is not exempt (Android).
         public var backgroundLimited: Bool
 
-        public init(reading: StrapHealth.Reading, pairing: Pairing? = nil, pairs: Bool, host: Host, backgroundLimited: Bool = false) {
-            self.reading = reading; self.pairing = pairing; self.pairs = pairs; self.host = host; self.backgroundLimited = backgroundLimited
+        public init(reading: StrapHealth.Reading, pairing: Pairing? = nil, pairingSince: Int? = nil, pairs: Bool, host: Host, backgroundLimited: Bool = false) {
+            self.reading = reading; self.pairing = pairing; self.pairingSince = pairingSince; self.pairs = pairs; self.host = host; self.backgroundLimited = backgroundLimited
         }
     }
 
@@ -83,6 +89,9 @@ public enum StrapHelp {
 
     // MARK: The reason
 
+    /// Assumption: a pairing is done in a few seconds, and phones give up after half a minute.
+    static let pairingSeconds = 60
+
     /// Nil when nothing is wrong, or when there is no strap to help with.
     public static func reason(_ i: Input) -> Reason? {
         let r = i.reading, f = r.facts
@@ -95,9 +104,12 @@ public enum StrapHelp {
             case .unsupported: return .bluetoothUnsupported
             case .ready, .unknown: break
             }
+            if i.pairing == .running { return pairing(i) }
             // Asked for before the hours are up after which a warning is due: whoever opens the page wants to connect now.
             if f.pairingRefused || i.pairing != nil { return pairing(i) }
         }
+        // The link can be up while the two are still pairing: then nothing is wrong yet.
+        if f.connected, i.pairing == .running, pairing(i) == .pairingNow { return .pairingNow }
         let empty = r.battery.percent.map { $0 <= StrapHealth.emptyPercent } ?? false
         switch r.finding {
         case .noStrap: return nil
@@ -124,6 +136,10 @@ public enum StrapHelp {
         switch i.pairing {
         case .lost: return .pairingLost
         case .unanswered: return .noAnswer
+        case .running:
+            // Without its start nobody knows how long it has been going on: it is taken as just begun.
+            let since = i.pairingSince ?? i.reading.strap.nowTs
+            return i.reading.strap.nowTs - since < pairingSeconds ? .pairingNow : .noAnswer
         case .refused, nil: return .heldElsewhere
         }
     }
@@ -136,7 +152,7 @@ public enum StrapHelp {
         switch reason {
         case .bluetoothOff: all = [.turnOnBluetooth]
         case .bluetoothNotAllowed: all = [.allowBluetooth]
-        case .bluetoothUnsupported: all = []
+        case .bluetoothUnsupported, .pairingNow: all = []
         case .empty: all = [.charge, .comeClose, .closeOtherApps, .toggleBluetooth, .restartPhone]
         case .outOfRange: all = [.comeClose, .closeOtherApps, .charge, .keepAlive, .toggleBluetooth, .restartPhone, .forgetOnPhone, .pairingMode]
         case .heldElsewhere: all = [.closeOtherApps, .forgetOnPhone, .pairingMode, .toggleBluetooth, .restartPhone]

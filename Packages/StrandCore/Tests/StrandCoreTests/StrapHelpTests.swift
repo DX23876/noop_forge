@@ -26,6 +26,20 @@ final class StrapHelpTests: XCTestCase {
         for (cause, reason) in connected { XCTAssertEqual(StrapHelp.reason(input(connected: true, warning: (.noHistory, cause))), reason) }
     }
 
+    func testAPairingUnderWayIsNoFaultYet() throws {
+        for connected in [false, true] {
+            var i = input(connected: connected, percent: 60, pairing: .running)
+            XCTAssertEqual(StrapHelp.reason(i), .pairingNow, "no start given")
+            i.pairingSince = now - 20
+            let plan = try XCTUnwrap(StrapHelp.plan(i)); XCTAssertEqual(plan.reason, .pairingNow); XCTAssertTrue(plan.items.isEmpty)
+            i.pairingSince = now - 90
+            XCTAssertNotEqual(StrapHelp.reason(i), .pairingNow)
+            if !connected { XCTAssertEqual(StrapHelp.reason(i), .noAnswer) }
+        }
+        XCTAssertEqual(StrapHelp.reason(input(radio: .off, pairing: .running)), .bluetoothOff)
+        XCTAssertEqual(StrapHelp.reason(input(pairing: .lost)), .pairingLost)
+    }
+
     func testStepsFitTheStrapAndThePhone() throws {
         let far = try XCTUnwrap(StrapHelp.plan(input())).items.map(\.step)
         XCTAssertEqual(far.first, .comeClose); XCTAssertFalse(far.contains(.keepAlive)); XCTAssertEqual(far.last, .pairingMode)
@@ -34,7 +48,7 @@ final class StrapHelpTests: XCTestCase {
         func restart(_ pairs: Bool) -> Bool { StrapHelp.plan(input(connected: true, warning: (.noHistory, .unknown), pairs: pairs))!.items.contains { $0.step == .restartStrap } }
         XCTAssertTrue(restart(true)); XCTAssertFalse(restart(false), "a 4.0 does not react to it")
         XCTAssertEqual(StrapHelp.plan(input(radio: .off))?.items.map(\.step), [.turnOnBluetooth])
-        for r in StrapHelp.Reason.allCases { let s = StrapHelp.steps(r, input(connected: true, limited: true)); XCTAssertEqual(Set(s).count, s.count, r.rawValue); XCTAssertEqual(s.isEmpty, r == .bluetoothUnsupported) }
+        for r in StrapHelp.Reason.allCases { let s = StrapHelp.steps(r, input(connected: true, limited: true)); XCTAssertEqual(Set(s).count, s.count, r.rawValue); XCTAssertEqual(s.isEmpty, r == .bluetoothUnsupported || r == .pairingNow) }
     }
 
     func testWhatTheAppSeesCannotBeTicked() throws {

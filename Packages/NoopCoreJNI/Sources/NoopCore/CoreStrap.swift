@@ -105,7 +105,7 @@ enum CoreStrap {
         let battery = CoreStrapBattery.status(args.merging(["now": now.timeIntervalSince1970]) { $1 })
         let strap = await TodayStateLine.strapReading(store: reader.store, deviceId: reader.activeDeviceId, facts: linkFacts(args), now: now)
         let input = StrapHelp.Input(reading: .init(facts: linkFacts(args), strap: strap, battery: battery, night: nil),
-                                    pairing: (args["pairing"] as? String).flatMap(StrapHelp.Pairing.init(rawValue:)), pairs: args["pairs"] as? Bool ?? false,
+                                    pairing: (args["pairing"] as? String).flatMap(StrapHelp.Pairing.init(rawValue:)), pairingSince: (args["pairingSince"] as? NSNumber)?.intValue, pairs: args["pairs"] as? Bool ?? false,
                                     host: host, backgroundLimited: args["backgroundLimited"] as? Bool ?? false)
         guard let reason = StrapHelp.reason(input) else { return "null" }
         if op == "strap.helpTick" {

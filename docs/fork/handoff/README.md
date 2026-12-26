@@ -29,7 +29,7 @@ operation. The linked handoff has the arguments, the states to draw and the deci
 | Plan: pause and return | `plan.pause.*` | `PlanPauseBook` | [care, 4](core-training-care.md) |
 | Why a value is missing, gaps in curves | `values.states`, `values.curve` | `MetricStates`, `CurveReasons` | [care, 5 and 6](core-training-care.md) |
 | Setup: order of Today | `onboarding.today` | `TodayStart` | [care, 7](core-training-care.md) |
-| The strap does not connect | `strap.help`, `strap.helpTick` | `StrapHelp` | [care, 8](core-training-care.md) |
+| The strap does not connect | `strap.help`, `strap.helpTick` | `StrapHelp` | [care, 8](core-training-care.md), while pairing [gaps, 5](core-gaps.md) |
 | Own routes for the session of today | `routes.refresh` first, `routes.suggest` | `RouteSuggestions` | [care, own routes](core-training-care.md) |
 | Year in sport | `routes.refresh` first, `year.read`, a map only from `ways.map` | `YearInSport` | [year](core-year-routes.md) |
 | Share a workout as a picture | `share.workout.place` first, then `share.workout.picture` | `ShareBook` | [sharing, 1](core-sharing-and-voice.md) |

@@ -76,3 +76,20 @@ stored, so never change one.
 
 Declining ends the asking and nothing else: what was offered can still be found where it belongs. Ask by itself only while there is no answer.
 Offers that keep their own answer stay as they are: the suggestions of the week, a changed threshold, a trip.
+
+## 5. Connection help while pairing
+
+`strap.help` takes a new value of `pairing`, `running`, and `pairingSince` (unix seconds). While it runs, the page says so and shows no steps (`reason` is `pairingNow`).
+After 60 seconds without an outcome it counts as unanswered. No Bluetooth code was changed.
+
+**What the connection code must publish:** the state of the last pairing and when it began.
+
+| Value | When |
+|---|---|
+| `running` | from the first write that starts the pairing until an outcome, with its start time |
+| `refused` | the strap or the system refused the pairing (`BondLoopPauseCause` for a refusal) |
+| `lost` | `peerRemovedPairingInformation`, or the link drops right after pairing again and again |
+| `unanswered` | the handshake got no answer within its time |
+| nothing | paired, or not tried |
+
+A 4.0 does not pair, so pass nothing for it. Publish `running` only when a pairing is really under way: a strap that is deliberately not paired is no fault.

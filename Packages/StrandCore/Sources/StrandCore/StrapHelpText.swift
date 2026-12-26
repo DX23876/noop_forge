@@ -10,6 +10,7 @@ public enum StrapHelpText {
         case .empty: return CatalogPhrase("strapHelp.reason.empty", "Your strap was almost empty the last time it was connected.")
         case .outOfRange: return CatalogPhrase("strapHelp.reason.outOfRange", "Your phone cannot find the strap right now.")
         case .heldElsewhere: return CatalogPhrase("strapHelp.reason.heldElsewhere", "Your strap refuses to pair. Another app or phone is probably using it.")
+        case .pairingNow: return CatalogPhrase("strapHelp.reason.pairingNow", "Your strap and your phone are pairing. Keep them close together.")
         case .pairingLost: return CatalogPhrase("strapHelp.reason.pairingLost", "Your strap and your phone no longer know each other. They need to be paired again.")
         case .noAnswer: return CatalogPhrase("strapHelp.reason.noAnswer", "Your strap does not answer when the app wants its stored data.")
         case .keepsDropping: return CatalogPhrase("strapHelp.reason.keepsDropping", "The connection keeps breaking off before your data arrives.")

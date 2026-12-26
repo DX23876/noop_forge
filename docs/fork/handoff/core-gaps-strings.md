@@ -16,3 +16,9 @@ The name Forgecore and its sentence stand in [`core-everyday-strings.md`](core-e
 | `medication.journal.no` | No, thanks | Nein, danke | in catalogue |
 | `medication.journal.days` | Logged on %lld days in the last three months | An %lld Tagen in den letzten drei Monaten eingetragen |  |
 | `medication.journal.noTime` | Choose the time yourself | Wähle die Uhrzeit selbst |  |
+
+## Connection help: pairing
+
+| Id | English (key) | German | Note |
+|---|---|---|---|
+| `strapHelp.reason.pairingNow` | Your strap and your phone are pairing. Keep them close together. | Dein Strap und dein Telefon werden gerade gekoppelt. Halte sie nah beieinander. |  |
