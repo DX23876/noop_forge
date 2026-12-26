@@ -78,6 +78,8 @@ Exception: the marker names in the last table, which `MarkerCatalog` already car
 | `twice` | Printed twice with different numbers | Steht zweimal mit verschiedenen Zahlen da |
 | No `suggestedDay` | When was the blood taken? | Wann wurde das Blut abgenommen? |
 | `alternatives` | Which day is meant? | Welcher Tag ist gemeint? |
+| `severalPeople` | This text has two dates of birth. Only save your own values. | In diesem Text stehen zwei Geburtsdaten. Speichere nur deine eigenen Werte. |
+| Printed range not understood | Forge could not read this range, so the value is not rated. | Forge konnte diesen Bereich nicht lesen, deshalb wird der Wert nicht eingeordnet. |
 | `textTooLarge` | This text is too long to read. | Dieser Text ist zu lang zum Einlesen. |
 
 ## Marker names (`MarkerCatalog.displayName`)
