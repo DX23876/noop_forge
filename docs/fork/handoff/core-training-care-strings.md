@@ -183,7 +183,7 @@ Nothing to translate: "Gain weight" and "A small surplus and plenty of protein, 
 | Id | English (key) | German | Note |
 |---|---|---|---|
 | `loops.title` | New loops from here | Neue Runden ab hier | title |
-| `loops.method` | Worked out on your phone from open map data. Where you are stays on the phone. | Auf deinem Handy aus freien Kartendaten berechnet. Wo du bist, bleibt auf dem Handy. |  |
+| `loops.method` | Worked out on your phone from open map data. Where you are stays on the phone. | Auf deinem Telefon aus freien Kartendaten berechnet. Wo du bist, bleibt auf dem Telefon. |  |
 | `loops.care` | Map data can be wrong or out of date. Look out for yourself, and keep to signs and closures. | Kartendaten können falsch oder veraltet sein. Achte selbst auf den Weg, auf Schilder und auf Sperrungen. | with every loop |
 | `loops.climb` | Climb | Anstieg | before a number in metres |
 | `loops.credit` | © OpenStreetMap contributors | © OpenStreetMap-Mitwirkende | with every loop, map and shared picture |
@@ -199,7 +199,7 @@ Nothing to translate: "Gain weight" and "A small surplus and plenty of protein, 
 | `loops.note.startAway` | Starts at the nearest way, a little away from you. | Beginnt am nächsten Weg, ein Stück von dir entfernt. |  |
 | `loops.missing.noPace` | Your pace is not known yet. Choose a distance instead of a time. | Dein Tempo ist noch nicht bekannt. Wähle eine Strecke statt einer Zeit. |  |
 | `loops.missing.length` | Loops can be %lld to %lld km long for this sport. | Runden können in dieser Sportart %lld bis %lld km lang sein. |  |
-| `loops.missing.noRegion` | There is no map data for this place on your phone yet. | Für diesen Ort sind noch keine Kartendaten auf deinem Handy. | offer the regions |
+| `loops.missing.noRegion` | There is no map data for this place on your phone yet. | Für diesen Ort sind noch keine Kartendaten auf deinem Telefon. | offer the regions |
 | `loops.missing.broken` | The map data for this place cannot be read. Load the region again. | Die Kartendaten für diesen Ort lassen sich nicht lesen. Lade die Region neu. | offer the regions |
 | `loops.missing.noWays` | The map data has no way for this sport close to you. | In den Kartendaten ist in deiner Nähe kein Weg für diese Sportart. |  |
 | `loops.missing.noLoop` | No good loop of this length was found here. Try another distance or another start. | Hier wurde keine gute Runde in dieser Länge gefunden. Versuche eine andere Strecke oder einen anderen Start. |  |
@@ -210,7 +210,7 @@ Nothing to translate: "Gain weight" and "A small surplus and plenty of protein, 
 | `loops.choice.anyHills` | Flat or hilly | Flach oder hügelig | choice |
 | `loops.choice.flat` | As flat as possible | So flach wie möglich | choice |
 | `loops.choice.hilly` | Hilly | Hügelig | choice |
-| `regions.title` | Map data on this phone | Kartendaten auf diesem Handy | title |
+| `regions.title` | Map data on this phone | Kartendaten auf diesem Telefon | title |
 | `regions.intro` | Load a region once. After that, loops are found without network. | Lade eine Region einmal. Danach werden Runden ohne Netz gefunden. |  |
 | `regions.ask` | Load %@ (%lld MB)? The server sees your internet address and which region you load. It is not told where you are. | %@ laden (%lld MB)? Der Server sieht deine Internetadresse und welche Region du lädst. Wo du bist, erfährt er nicht. | before a download, with yes and no |
 | `regions.state.notLoaded` | Not loaded | Nicht geladen |  |
