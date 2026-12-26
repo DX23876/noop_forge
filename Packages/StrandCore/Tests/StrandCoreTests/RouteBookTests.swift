@@ -131,6 +131,28 @@ final class RouteBookTests: XCTestCase {
         XCTAssertEqual(bests.boards, [])
     }
 
+    /// A ride stored as a run, or the other way round, on a phone whose point files are gone.
+    func testACorrectedSportWithoutItsPointsGivesNoFalseBestTime() async throws {
+        for (wrong, right, mps) in [("Cycling", "Running", 9.0), ("Running", "Cycling", 5.5)] {
+            let store = try await WhoopStore.inMemory()
+            let k = try await add(t0, 12_000, mps, sport: wrong, to: store)
+            try await RouteDigests.refresh(store: store, now: 1)
+            try await RouteDigests.put(points(12_000, mps, start: k.startTs), for: k, store: store, now: 1)
+            try await store.registryWriter.write { db in try db.execute(sql: "UPDATE workout SET sport = ?", arguments: [right]) }
+            try await RouteDigests.refresh(store: store, now: 2)
+            let now = WorkoutKey(deviceId: k.deviceId, startTs: k.startTs, sport: right)
+            try await RouteDigests.put([], for: now, store: store, now: 2)
+            let due = try await RouteDigests.due(store: store)
+            XCTAssertEqual(due, [])
+            let runs = try await RouteBook.bests(.running, store: store, timeZone: utc), rides = try await RouteBook.bests(.cycling, store: store, timeZone: utc)
+            XCTAssertTrue(runs.boards.isEmpty, "\(wrong) to \(right)")
+            if right == "Cycling" { XCTAssertFalse(rides.boards.isEmpty) } else { XCTAssertTrue(rides.boards.isEmpty) }
+            // The way is still on the map.
+            let ways = try await RouteDigests.sessions(store: store, tracks: true, timeZone: utc)
+            XCTAssertEqual(ways.count, 1)
+        }
+    }
+
     func testTheRebuildLosesNothing() async throws {
         let store = try await WhoopStore.inMemory()
         let a = try await add(t0, 6_000, 3, to: store)
@@ -213,29 +235,35 @@ final class RouteBookTests: XCTestCase {
         let own = try await WayBook.page(store: store, timeZone: utc)
         XCTAssertLessThan(nearest(own.map.lines.compactMap { RouteMatch.decode($0.polyline) }), 30, "the wearer sees everything")
         let out = try await WayBook.page(store: store, forSharing: true, timeZone: utc)
-        XCTAssertGreaterThan(nearest(out.map.lines.compactMap { RouteMatch.decode($0.polyline) }), 245)
+        XCTAssertGreaterThan(nearest(out.map.lines.compactMap { RouteMatch.decode($0.polyline) }), 420)
         let line = points(3_000, 3, start: t0).map { RouteFix(lat: $0.lat, lon: $0.lon) }
         var shown = try await WayBook.shared(line, store: store)
-        XCTAssertGreaterThan(nearest(shown), 245)
+        XCTAssertGreaterThan(nearest(shown), 420)
+        XCTAssertLessThan(WayBook.shownMeters(shown), RouteMatch.length(line) - 400)
         shown = try await WayBook.shared(Array(line.prefix(60)), store: store)
         XCTAssertEqual(shown, [])
 
-        // A new name or size keeps the hidden shift; another position is drawn anew.
-        let bigger = try await WayBook.savePlace(id: home.id, name: "Home", lat: 48, lon: 11, radiusM: 1_000, store: store, now: 6)
-        var expected = home
-        expected.resize(1_000)
-        XCTAssertEqual(bigger, expected)
+        // A new name or size and a small correction keep the hidden middle; another house is drawn anew.
+        let bigger = try await WayBook.savePlace(id: home.id, name: "Home", lat: 48.0001, lon: 11, radiusM: 1_000, store: store, now: 6)
+        XCTAssertEqual(bigger.middle, home.middle); XCTAssertEqual(bigger.lat, 48.0001); XCTAssertEqual(bigger.radiusM, 1_000)
         let moved = try await WayBook.savePlace(id: home.id, name: "Home", lat: 48.1, lon: 11, store: store, now: 7)
-        XCTAssertEqual(moved.lat, 48.1)
+        XCTAssertEqual(moved.lat, 48.1); XCTAssertNotEqual(moved.middle, home.middle)
         let places = try await WayBook.places(store: store)
         XCTAssertEqual(places, [moved])
+        // Deleted and marked again, and back at the first house: the middles they had.
+        try await WayBook.deletePlace(home.id, store: store, now: 7)
+        let again = try await WayBook.savePlace(name: "Home", lat: 48.1, lon: 11.0001, store: store, now: 7)
+        XCTAssertEqual(again.middle, moved.middle)
+        let back = try await WayBook.savePlace(name: "Old home", lat: 48, lon: 11, store: store, now: 7)
+        XCTAssertEqual(back.middle, home.middle)
 
         // A place that cannot be read stops sharing instead of showing the door.
         try await store.upsertRaceRecord(.privacyPlace, RaceRecord(id: "broken", json: "{}", updatedAt: 8))
         do { _ = try await WayBook.shared(line, store: store); XCTFail("shared without the places") }
         catch { XCTAssertEqual(error as? WayBook.PlaceRefusal, .unreadable) }
-        try await WayBook.deletePlace("broken", store: store)
-        try await WayBook.deletePlace(home.id, store: store)
+        let broken = try await WayBook.unreadablePlaces(store: store), rest = try await WayBook.readablePlaces(store: store)
+        XCTAssertEqual(broken, ["broken"]); XCTAssertEqual(rest.count, 2)
+        for id in broken + rest.map(\.id) { try await WayBook.deletePlace(id, store: store, now: 8) }
         let none = try await WayBook.places(store: store)
         XCTAssertEqual(none, [])
     }

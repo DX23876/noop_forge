@@ -122,6 +122,23 @@ public struct RouteTrack: Codable, Equatable, Sendable {
         self.init(fixes: out.map(\.fix), times: out.map(\.ts), breaks: breaks)
     }
 
+    /// A stored way read as another sport, when its recorded points are gone: that sport's speed limits cut it again, and
+    /// nothing is smoothed a second time. A way of which nothing is left keeps its line for the map and loses its times.
+    public func reread(as family: PlannedDay.Family) -> RouteTrack {
+        guard times.count == fixes.count else { return self }
+        let points = zip(fixes, times).map { TimedFix(lat: $0.lat, lon: $0.lon, ts: $1) }
+        let top = Self.topSpeed(points, family: family), sustained = Self.sustainedSpeed(points, family: family)
+        var out: [TimedFix] = [], cuts: [Int] = []
+        for (from, to) in zip([0] + breaks, breaks + [points.count]) where from < to {
+            for part in Self.pieces(Array(points[from..<to]), top: top).flatMap({ Self.withoutVehicles($0, top: sustained) }) where part.count >= 2 {
+                if !out.isEmpty { cuts.append(out.count) }
+                out += part
+            }
+        }
+        guard out.count >= 2 else { return RouteTrack(fixes: fixes, times: [], breaks: breaks) }
+        return RouteTrack(fixes: out.map(\.fix), times: out.map(\.ts), breaks: cuts)
+    }
+
     static func isValid(_ f: RouteFix) -> Bool {
         f.lat.isFinite && f.lon.isFinite && abs(f.lat) <= 90 && abs(f.lon) <= 180
     }

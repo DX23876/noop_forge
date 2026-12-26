@@ -131,6 +131,9 @@ public enum Medals {
 
     /// Earlier sessions with an exercise or a sport before a best counts as a record: the first ones only find the level.
     public static let sessionsBeforeRecord = 3
+    /// The same plate stored by two sources differs by what they round: 45.359 and 45.36 kg are both 100 lb. The smallest
+    /// real step (half a pound on 300 kg) is over it.
+    static let weightMargin = 1.0005
     /// A distance has to be this much longer, since a watch or phone measures the same loop a little differently each time.
     static let distanceMargin = 1.01
     /// Days with training that make a week of training, and with strength training a week of strength training (the
@@ -169,7 +172,7 @@ public enum Medals {
                     Point(id: $0.workoutId, day: $0.day, ts: $0.startTs, title: $0.title, value: $0.weightKg ?? 0, reps: $0.reps)
                 }
             }
-            record(points, id: "record.weight.\(key)", kind: .weight, unit: "kg", margin: 1)
+            record(points, id: "record.weight.\(key)", kind: .weight, unit: "kg", margin: weightMargin)
         }
         for (key, sessions) in Dictionary(grouping: facts.sessions.filter { $0.kind == .endurance }, by: { sportKey($0.sport) }) {
             record(sessions.compactMap { s in

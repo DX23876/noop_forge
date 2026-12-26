@@ -79,6 +79,21 @@ final class HeatBookTests: XCTestCase {
         XCTAssertEqual(p.questions, [])
     }
 
+    func testTheAnswerOutlivesACorrectedSport() async throws {
+        let store = try await WhoopStore.inMemory()
+        let a = try await run(1, store, route: false)
+        try await HeatBook.answer(true, for: a, store: store, now: now)
+        try await store.registryWriter.write { db in try db.execute(sql: "UPDATE workout SET sport = 'Cycling'") }
+        var p = try await HeatBook.page(store: store, weather: [], now: now, timeZone: utc)
+        XCTAssertEqual(p.questions, []); XCTAssertEqual(p.state.heatDays14, 1)
+        // The new answer replaces the old one instead of standing beside it.
+        try await HeatBook.answer(false, for: WorkoutKey(deviceId: a.deviceId, startTs: a.startTs, sport: "Cycling"), store: store, now: now)
+        p = try await HeatBook.page(store: store, weather: [], now: now, timeZone: utc)
+        XCTAssertEqual(p.state.heatDays14, 0)
+        let kept = try await store.raceRecords(.heatAnswer)
+        XCTAssertEqual(kept.count, 1)
+    }
+
     func testThePulseIsComparedAndTheReasonStaysOpen() async throws {
         let store = try await WhoopStore.inMemory()
         for back in [40, 36, 30] { try await run(back, store, hr: 160) }

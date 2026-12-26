@@ -49,14 +49,20 @@ public enum HeatBook {
     /// The wearer's word for a session; nil takes it back.
     public static func answer(_ hot: Bool?, for key: WorkoutKey, store: WhoopStore, now: Int) async throws {
         let id = RouteDigests.id(key)
+        // An answer given before the sport was corrected is this one's.
+        for r in try await store.raceRecords(.heatAnswer) where r.id != id && session(r.id) == session(id) { try await store.deleteRaceRecord(.heatAnswer, id: r.id) }
         if let hot { try await RaceLibrary.write(.heatAnswer, id: id, Answer(hot: hot), store: store, now: now) }
         else { try await store.deleteRaceRecord(.heatAnswer, id: id) }
     }
 
+    /// The device and the start of a workout's id, without its sport: that is the wearer's to correct, and it stays the
+    /// session they answered for.
+    private static func session(_ id: String) -> String { id.lastIndex(of: "|").map { String(id[..<$0]) } ?? id }
+
     public static func page(store: WhoopStore, weather: [HeatHour], now: Int, timeZone: TimeZone) async throws -> Page {
         let today = WallClock.reading(now, timeZone: timeZone).day, from = now - (days + 1) * 86_400
         var answers: [String: Bool] = [:]
-        for r in try await store.raceRecords(.heatAnswer) { if let a: Answer = RaceLibrary.read(r) { answers[r.id] = a.hot } }
+        for r in try await store.raceRecords(.heatAnswer) { if let a: Answer = RaceLibrary.read(r) { answers[session(r.id)] = a.hot } }
         let routes = try await RouteDigests.sessions(store: store, tracks: true, from: from, timeZone: timeZone)
         var byKey: [WorkoutKey: RouteDigests.Session] = [:]
         for r in routes { for k in r.keys { byKey[k] = r } }
@@ -64,7 +70,7 @@ public enum HeatBook {
         var rows: [Row] = [], needs = Set<HeatNeed>(), questions: [Question] = [], efforts: [HeatForm.Effort] = []
         for group in SessionMeasures.group(await SessionMeasures.rows(store: store, from: from, to: now)) {
             let key = group[0].key, row = group[0].row, day = WallClock.reading(row.startTs, timeZone: timeZone).day
-            let answer = group.lazy.compactMap { answers[RouteDigests.id($0.key)] }.first
+            let answer = group.lazy.compactMap { answers[session(RouteDigests.id($0.key))] }.first
             let route = group.lazy.compactMap { byKey[$0.key]?.track }.first
             switch HeatForm.session(day: day, startTs: row.startTs, endTs: row.endTs, spots: spots(route, startTs: row.startTs), weather: weather, answer: answer) {
             case .heat(let h):

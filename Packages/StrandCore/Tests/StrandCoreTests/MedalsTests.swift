@@ -39,6 +39,13 @@ final class MedalsTests: XCTestCase {
         XCTAssertEqual(medal.latestDay, "2026-02-09")
     }
 
+    func testRoundingBetweenPoundsAndKilogramsIsNoRecord() {
+        func medals(_ last: Double) -> Int {
+            sync(Facts(lifts: zip(["2026-01-05", "2026-01-12", "2026-01-19", "2026-01-26"], [45.359237, 40, 45.359237, last]).map { lift($0, kg: $1) })).medals.count
+        }
+        XCTAssertEqual(medals(45.36), 0); XCTAssertEqual(medals(45.4), 1)
+    }
+
     func testADistanceRecordIgnoresTheErrorOfTheWatch() {
         func medals(_ last: Double) -> [Medals.Medal] {
             sync(Facts(sessions: zip(["2026-01-05", "2026-01-12", "2026-01-19", "2026-01-26"], [5, 10, 8, last]).map { run($0, km: $1) })).medals

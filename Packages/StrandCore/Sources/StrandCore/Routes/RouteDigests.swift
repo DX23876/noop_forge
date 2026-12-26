@@ -54,6 +54,18 @@ public enum RouteDigests {
         return RouteDigestRow(key: key, source: source.rawValue, version: version, pointsAsked: asked, track: t, marks: m, updatedTs: now)
     }
 
+    private static func packed(_ r: RouteDigestRow) -> RouteTrack? {
+        (try? JSONDecoder().decode(Packed.self, from: Data(r.track.utf8)))?.track
+    }
+
+    /// The stored way is rounded, so times read from it again can move by a second. With the same distances in reach the
+    /// old ones stay.
+    private static func sameDistances(_ a: RouteDigestRow, _ b: RouteDigestRow) -> Bool {
+        func marks(_ r: RouteDigestRow) -> [BestTimes.Mark] { (try? JSONDecoder().decode([BestTimes.Mark].self, from: Data(r.marks.utf8))) ?? [] }
+        let x = marks(a), y = marks(b)
+        return x.map(\.distanceM) == y.map(\.distanceM) && zip(x, y).allSatisfy { abs($0.seconds - $1.seconds) <= 2 }
+    }
+
     // MARK: Filling
 
     /// Works out the rows the store can fill itself, at most `limit` at a time, and returns how many are left. `files`
@@ -109,6 +121,11 @@ public enum RouteDigests {
         guard exists else { return false }
         if let t = RouteTrack(points, family: SessionMeasures.family(sport: key.sport)), let r = row(key, .points, t, asked: true, now: now) {
             try await store.saveRouteDigests([r])
+        } else if let old = try await store.routeDigest(key), old.version != version, old.source == Source.points.rawValue, let kept = packed(old),
+                  let r = row(key, .points, kept.reread(as: SessionMeasures.family(sport: key.sport)), asked: true, now: now), !sameDistances(r, old) {
+            // The points are gone but their way is stored. The marks were read under older rules or, after a corrected
+            // sport, as another sport: a ride of 5 km in nine minutes must not stand among the runs.
+            try await store.saveRouteDigests([r])
         } else {
             try await store.markRoutePointsAsked(key, version: version)
         }
@@ -152,7 +169,7 @@ public enum RouteDigests {
             if let families, !families.contains(family) { continue }
             let found = group.compactMap { byKey[$0.key] }.compactMap { r in Source(rawValue: r.source).map { (r, $0) } }
             guard let (digest, source) = found.min(by: { $0.1.rank < $1.1.rank }) else { continue }
-            let track = tracks ? (try? JSONDecoder().decode(Packed.self, from: Data(digest.track.utf8)))?.track : nil
+            let track = tracks ? packed(digest) : nil
             if tracks, track == nil { continue }
             // The marks belong to the sport they were read as; a copy under another name of the same sport shares it.
             let marks = (try? JSONDecoder().decode([BestTimes.Mark].self, from: Data(digest.marks.utf8))) ?? []

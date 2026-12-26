@@ -55,12 +55,21 @@ extension WhoopStore {
             try Row.fetchAll(db, sql: """
                 SELECT deviceId, startTs, sport, source, version, pointsAsked, \(tracks ? "track" : "'' AS track"), marks, updatedTs
                 FROM routeDigest WHERE startTs >= ? ORDER BY startTs DESC, deviceId, sport
-                """, arguments: [from]).map { r in
-                RouteDigestRow(key: WorkoutKey(deviceId: r["deviceId"], startTs: r["startTs"], sport: r["sport"]), source: r["source"],
-                               version: r["version"], pointsAsked: r["pointsAsked"], track: r["track"], marks: r["marks"],
-                               updatedTs: r["updatedTs"])
-            }
+                """, arguments: [from]).map(Self.routeDigest)
         }
+    }
+
+    public func routeDigest(_ key: WorkoutKey) async throws -> RouteDigestRow? {
+        try syncRead { db in
+            try Row.fetchOne(db, sql: "SELECT * FROM routeDigest WHERE deviceId = ? AND startTs = ? AND sport = ?",
+                             arguments: [key.deviceId, key.startTs, key.sport]).map(Self.routeDigest)
+        }
+    }
+
+    private static func routeDigest(_ r: Row) -> RouteDigestRow {
+        RouteDigestRow(key: WorkoutKey(deviceId: r["deviceId"], startTs: r["startTs"], sport: r["sport"]), source: r["source"],
+                       version: r["version"], pointsAsked: r["pointsAsked"], track: r["track"], marks: r["marks"],
+                       updatedTs: r["updatedTs"])
     }
 
     public func saveRouteDigests(_ rows: [RouteDigestRow]) async throws {

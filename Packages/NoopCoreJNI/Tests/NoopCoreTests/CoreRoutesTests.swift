@@ -69,6 +69,12 @@ final class CoreRoutesTests: XCTestCase {
         // Two points around the door, 100 m apart.
         let near = try await run("ways.shareLine", ["polyline": "_ocsBgfgbA_@_@"])
         XCTAssertEqual((near["polylines"] as? [String])?.count, 1, "far away from the place")
+        XCTAssertNotNil(near["shownMeters"])
+        // One that cannot be read is named, so that it can be removed.
+        try await store.upsertRaceRecord(.privacyPlace, RaceRecord(id: "torn", json: "{", updatedAt: 1))
+        let torn = try await run("ways.places", [:])
+        XCTAssertEqual(torn["unreadableIds"] as? [String], ["torn"]); XCTAssertEqual((torn["places"] as? [Any])?.count, 1)
+        _ = try await run("ways.deletePlace", ["id": "torn"])
         let bad = try await run("ways.savePlace", ["name": "x", "lat": 148.0, "lon": 11.0])
         XCTAssertEqual(bad["error"] as? String, "position")
         let gone = try await run("ways.deletePlace", ["id": try XCTUnwrap(saved["id"])])
