@@ -32,7 +32,7 @@ enum class AiProvider(
     ),
     ANTHROPIC(
         displayName = "Anthropic",
-        defaultModel = "claude-sonnet-4-6",
+        defaultModel = "claude-sonnet-5-5",
         endpoint = "https://api.anthropic.com/v1/messages",
     ),
 

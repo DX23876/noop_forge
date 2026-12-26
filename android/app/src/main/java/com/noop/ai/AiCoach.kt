@@ -769,12 +769,14 @@ class AiCoach(
         if (code !in 200..299) throw httpError(provider, code, text)
 
         val json = parse(text)
-        val content = json.optJSONArray("content")
-            ?.optJSONObject(0)
-            ?.optString("text")
-            ?.trim()
+        // The current models put a thinking block in front of the answer, so every text block counts, not the first block.
+        val blocks = json.optJSONArray("content")
+        val content = (0 until (blocks?.length() ?: 0)).mapNotNull { blocks?.optJSONObject(it) }
+            .filter { it.optString("type") == "text" }
+            .joinToString("\n") { it.optString("text") }
+            .trim()
 
-        if (content.isNullOrEmpty()) throw Exception(emptyReplyMessage(text))
+        if (content.isEmpty()) throw Exception(emptyReplyMessage(text))
         return content
     }
 

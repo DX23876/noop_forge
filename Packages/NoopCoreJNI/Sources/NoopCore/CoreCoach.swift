@@ -717,7 +717,7 @@ enum CoreCoach {
             coach.provider = provider
         }
         if let id = args["model"] as? String, !id.isEmpty || coach.provider.requiresModelChoice {
-            let model = coach.provider.restoredModel(id) ?? ""
+            let model = coach.provider.storedModel(id) ?? ""
             if coach.model != model { coach.model = model }
         }
         if let consent = args["consent"] as? Bool, coach.dataConsent != consent { coach.dataConsent = consent }

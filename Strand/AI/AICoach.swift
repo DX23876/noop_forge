@@ -540,7 +540,7 @@ final class AICoachEngine: ObservableObject {
             let remembered = UserDefaults.standard.string(forKey: Self.modelKey + "." + provider.rawValue)
             catalogueRequest = nil
             currentCatalogue = CoachCatalogue.load(provider.rawValue)
-            model = provider.restoredModel(remembered) ?? provider.chatDefault(in: catalogue)
+            model = provider.storedModel(remembered) ?? provider.chatDefault(in: catalogue)
             // Role overrides belong to their provider, including IDs absent from today's catalogue.
             func role(_ key: String, _ previous: String) -> String {
                 UserDefaults.standard.set(previous, forKey: key + "." + oldValue.rawValue)
@@ -1227,7 +1227,7 @@ final class AICoachEngine: ObservableObject {
         self.currentCatalogue = restoredCatalogue
 
         let storedModel = UserDefaults.standard.string(forKey: Self.modelKey)
-        self.model = storedProvider.restoredModel(storedModel) ?? storedProvider.chatDefault(in: restoredCatalogue)
+        self.model = storedProvider.storedModel(storedModel) ?? storedProvider.chatDefault(in: restoredCatalogue)
 
         // Restore which OpenRouter models are known tool-capable. Direct assignment in `init` doesn't
         // fire `didSet`, so this doesn't write straight back — same as `model`/`provider` above.
@@ -1742,6 +1742,7 @@ final class AICoachEngine: ObservableObject {
         if catalogue.follow, CoachModelFamily.newer(than: trimmed, in: catalogue.models) != nil {
             catalogue.setFollow(false)
         }
+        UserDefaults.standard.set(trimmed, forKey: provider.pickedModelKey)
         model = trimmed
     }
 

@@ -63,10 +63,11 @@ struct AnthropicClient: AIProviderClient {
         req.httpBody = try JSONSerialization.data(withJSONObject: body)
 
         let json = try await performRequest(req, session: session)
+        // The current models put a thinking block in front of the answer, so the text blocks are joined; reading
+        // only the first block would report an empty reply.
         guard let content = json["content"] as? [[String: Any]],
-              let first = content.first,
-              let text = (first["text"] as? String)?
-                  .trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else {
+              case let text = Self.joinedText(from: content).trimmingCharacters(in: .whitespacesAndNewlines),
+              !text.isEmpty else {
             throw emptyReplyError(json)   // #1074: surface the provider's real error if the 200 body has one
         }
         return CoachOutputBudget.marked(
