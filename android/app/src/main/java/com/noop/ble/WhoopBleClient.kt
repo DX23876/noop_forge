@@ -18,6 +18,7 @@ import android.bluetooth.le.ScanFilter
 import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
@@ -1515,6 +1516,14 @@ class WhoopBleClient(
 
         /** Refused arms in a row; the Alarms page warns from two on, as iOS does under the same key. */
         const val ALARM_REJECT_STREAK = "alarm.rejectStreak"
+
+        /**
+         * An alarm goes out to [deviceId]: refusals another strap piled up say nothing about this one, and a 5.0/MG is
+         * never read back, so a count carried over to it could not end. Call before `alarm.lastArmDeviceId` is rewritten.
+         */
+        internal fun dropOtherStrapsRefusals(prefs: SharedPreferences, editor: SharedPreferences.Editor, deviceId: String) {
+            if (prefs.getString("alarm.lastArmDeviceId", null) != deviceId) editor.remove(ALARM_REJECT_STREAK)
+        }
 
         /** How often one arm is sent again after the strap answered with another time, or with none. */
         const val MAX_ALARM_REPEATS = 2
@@ -7115,8 +7124,10 @@ class WhoopBleClient(
      *  strap was connected when we sent it), so a "didn't buzz" report shows sent-vs-strap-reports. */
     private fun recordAlarmArm(sentEpoch: Long) {
         runCatching {
-            val editor = NoopPrefs.of(context).edit()
-                .putLong("alarm.lastArmSentEpoch", sentEpoch)
+            val prefs = NoopPrefs.of(context)
+            val editor = prefs.edit()
+            dropOtherStrapsRefusals(prefs, editor, deviceId)
+            editor.putLong("alarm.lastArmSentEpoch", sentEpoch)
                 // #1706: WHICH strap this arm went to. Without it the export compares this epoch against
                 // a readback that, on a multi-strap install, may have come from a different device.
                 .putString("alarm.lastArmDeviceId", deviceId)
