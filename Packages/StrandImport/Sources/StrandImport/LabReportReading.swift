@@ -2,7 +2,7 @@ import Foundation
 
 /// One sheet on its way to a `LabReport.Answer`.
 struct LabReportReading {
-    private struct Hit { var key: String?; var vague: Bool; var languages: Set<String>; var end: Int; var fasting: Bool; var other: Bool }
+    struct Hit { var key: String?; var vague: Bool; var languages: Set<String>; var end: Int; var fasting: Bool; var other: Bool }
 
     private struct Line {
         var text: String
@@ -13,6 +13,11 @@ struct LabReportReading {
         /// What stands behind the name, or the whole line without one.
         var items: [LabLexer.Item]
         var day: String?
+        /// The line as printed, where the columns were brought into another order before reading.
+        var shown: String?
+        /// Paired from separate columns by order.
+        var torn = false
+        var refused: LabReport.Reason?
         /// Put together from two lines that could also be two entries.
         var weak = false
         /// The day printed behind an earlier result on the same line.
@@ -54,7 +59,7 @@ struct LabReportReading {
     init(_ raw: String, language given: String, now: Date) {
         self.now = now
         let text = Self.cleaned(raw)
-        var texts = text.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        var texts = text.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " ")) }.filter { !$0.allSatisfy(\.isWhitespace) }
         endless = texts.filter { $0.count > Self.longest }.map { String($0.prefix(200)) }
         texts.removeAll { $0.count > Self.longest }
         var votes: [String: Int] = [:]
@@ -69,14 +74,18 @@ struct LabReportReading {
         let sheet = language ?? app
         let decimal = LabLexer.decimalSign(of: text) ?? (sheet == "en" || sheet == "zh" ? "." : ",")
         let lexer = LabLexer(decimal: decimal), calendar = LabReportDates(text, english: sheet == "en", now: now)
+        let rows = LabReportColumns.arranged(texts, lexer: lexer, calendar: calendar)
         var out: [Line] = [], index = 0
-        while index < texts.count {
-            let line = Self.line(texts[index], lexer, calendar)
-            let hyphen = texts[index].hasSuffix("-")
-            if hyphen ? line.hit?.key != nil && !line.hasValue : line.isNameOnly, index + 1 < texts.count {
+        while index < rows.count {
+            var line = Self.line(rows[index].text, lexer, calendar)
+            line.shown = rows[index].shown; line.torn = rows[index].torn; line.refused = rows[index].refused
+            let hyphen = rows[index].text.hasSuffix("-")
+            if line.shown == nil, index + 1 < rows.count, rows[index + 1].shown != nil { out.append(line); index += 1; continue }
+            if line.shown != nil { out.append(line); index += 1; continue }
+            if hyphen ? line.hit?.key != nil && !line.hasValue : line.isNameOnly, index + 1 < rows.count {
                 // A name torn in two: "HDL-" above "Cholesterin 49 mg/dl", "Vitamin D" above "(25-OH) 31,6 ng/ml".
-                let next = Self.line(texts[index + 1], lexer, calendar)
-                var both = Self.line(texts[index] + " " + texts[index + 1], lexer, calendar)
+                let next = Self.line(rows[index + 1].text, lexer, calendar)
+                var both = Self.line(rows[index].text + " " + rows[index + 1].text, lexer, calendar)
                 let from = line.characters.count + 1
                 if next.hasValue, !next.isData, let hit = both.hit, hit.key != nil, hit.end > from, hit.end >= from + (next.hit?.end ?? 0) {
                     both.weak = next.hit?.key != nil && !hyphen
@@ -130,7 +139,7 @@ struct LabReportReading {
     // MARK: - Names
 
     /// A marker's name at the start of a line, with the words behind it that change nothing.
-    private static func hit(_ words: [LabReport.Word], from start: Int = 0) -> Hit? {
+    static func hit(_ words: [LabReport.Word], from start: Int = 0) -> Hit? {
         guard start < words.count else { return nil }
         // A running number, the code of the specimen ("S-") or the laboratory's own short name may stand in front.
         func mayPass(_ index: Int) -> Bool {
@@ -238,6 +247,7 @@ struct LabReportReading {
                 if words.count <= 4, Self.isOtherSpecimen(words) { urine = true }
                 else if !Set(words).isDisjoint(with: LabReportWords.bloodHeadings) || words.first == "血" { urine = false }
             }
+            if line.refused != nil { read(line, urine: urine, columns: [], rangeFirst: nil, earlier: false); i += 1; continue }
             if line.isNameOnly {
                 var names = [line], next = i + 1
                 while next < lines.count, lines[next].isNameOnly { names.append(lines[next]); next += 1 }
@@ -268,7 +278,9 @@ struct LabReportReading {
                     Self.append(piece, to: &line); used += 1
                 }
             }
-            read(line, urine: urine, columns: columns, rangeFirst: rangeFirst, earlier: earlier)
+            // An arranged row with one result carries its day itself.
+            let hasDay = line.shown != nil && line.day != nil
+            read(line, urine: urine, columns: hasDay ? [] : columns, rangeFirst: rangeFirst, earlier: earlier)
             i += used
         }
     }
@@ -333,6 +345,8 @@ struct LabReportReading {
         for (index, item) in items.enumerated() {
             var numberNext = false
             if index + 1 < items.count, case .number = items[index + 1].token { numberNext = true }
+            // "< 116 mg/dL 141" where the ranges stand first.
+            if index + 2 < items.count, case .unit = items[index + 1].token, case .number = items[index + 2].token { numberNext = true }
             switch item.token {
             case .number(let value, let text):
                 // "01" at the end of a line is the number of the laboratory, never a result.
@@ -364,12 +378,17 @@ struct LabReportReading {
     }
 
     private mutating func refuse(_ reason: LabReport.Reason, _ line: Line, key: String? = nil) {
-        guard unassigned.last?.line != line.text || unassigned.last?.reason != reason else { return }
-        unassigned.append(.init(reason: reason, line: line.text, markerKey: key.map { $0 == "bun" ? "custom_urea" : $0 }))
+        let text = line.shown ?? line.text
+        guard unassigned.last?.line != text || unassigned.last?.reason != reason else { return }
+        unassigned.append(.init(reason: reason, line: text, markerKey: key.map { $0 == "bun" ? "custom_urea" : $0 }))
     }
 
     private mutating func read(_ line: Line, urine: Bool, columns: [LabReport.SheetDate], rangeFirst: Bool?, earlier: Bool) {
         var line = line
+        if let reason = line.refused {
+            if line.hit?.key != nil { refuse(urine ? .specimen : reason, line, key: line.hit!.key) }
+            return
+        }
         // Two results beside each other: the second starts at its name, behind a finished first one.
         if columns.isEmpty, line.hit?.key != nil {
             var complete = false
@@ -526,7 +545,7 @@ struct LabReportReading {
         var doubts: [LabReport.Doubt] = []
         if hit.vague, !(key == "fasting_glucose" && hit.fasting) { doubts.append(key == "fasting_glucose" ? .fasting : .name) }
         if line.weak, !doubts.contains(.name) { doubts.append(.name) }
-        if torn { doubts.append(.columns) }
+        if torn || line.torn { doubts.append(.columns) }
         let converted = id != spec.canonical && amount != value.value
         var reference: String?, flag = value.flag
         let texts = parts.ranges.map(Self.text)
@@ -547,7 +566,7 @@ struct LabReportReading {
             }
         } else if value.minus { flag = nil }
         findings.append(.init(markerKey: key, category: definition.category, value: amount, unit: definition.canonicalUnit, bound: value.bound, printedValue: value.text,
-                              printedUnit: value.unit?.text ?? "", converted: converted, referenceText: reference, flag: flag, day: day, doubts: doubts, line: line.text))
+                              printedUnit: value.unit?.text ?? "", converted: converted, referenceText: reference, flag: flag, day: day, doubts: doubts, line: line.shown ?? line.text))
     }
 
     private static func text(_ token: LabToken) -> String {
@@ -613,6 +632,11 @@ struct LabReportReading {
             if group.allSatisfy({ $0.bound == group[0].bound && abs($0.value - group[0].value) <= 0.02 * abs(group[0].value) }) {
                 kept.append(group.first { $0.referenceText != nil } ?? group[0])
             } else { left += group.map { .init(reason: .twice, line: $0.line, markerKey: $0.markerKey) } }
+        }
+        // Where most lines hold two results that no header tells apart, a line with one of them holds either.
+        let double = Set(left.filter { $0.reason == .several }.compactMap(\.markerKey)).count
+        if double >= 3, double * 2 >= kept.count {
+            for index in kept.indices where kept[index].day == nil && !kept[index].doubts.contains(.columns) { kept[index].doubts.append(.columns) }
         }
         var seen: [LabReport.SheetDate] = []
         // A single old date beside a name is a birthday, unless the sheet calls it its date.
