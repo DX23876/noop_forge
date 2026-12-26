@@ -665,10 +665,12 @@ struct StrandiOSApp: App {
                 // The dial "How much should Forge say?" governs every notification (decision 3): read it, plan the
                 // reminders again when it changed, and count the planned ones that arrived while the app was away.
                 Task { await VoiceGate.refresh() }
-                Task { await SleepWindowProvider.refresh(repo: model.repo) }
                 // The food reminders are single notifications planned with their words; plan them again from
                 // the log as it now stands, so they keep coming without the Nutrition tab being opened.
-                Task { await FoodReminders.replan(repo: model.repo, profile: Repository.analyticsProfile(model.profile)) }
+                Task {
+                    await FoodReminders.replan(repo: model.repo, profile: Repository.analyticsProfile(model.profile),
+                                              refreshQuietHours: true)
+                }
                 // The Studio's session notes likewise: the plan's rows may have moved while the app was away.
                 Task { await StudioReminderScheduler.replan(repo: model.repo) }
                 // The coach memory works its backlog at the daily-use pace while the app is open (IndexingPace), and
