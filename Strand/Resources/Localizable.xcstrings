@@ -6344,6 +6344,64 @@
         }
       }
     },
+    "Partly allowed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teilweise erlaubt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitido en parte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisé en partie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consentito in parte"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Częściowo dozwolone"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parcialmente permitido"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешено частично"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分允许"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分允許"
+          }
+        }
+      }
+    },
     "This device has no Bluetooth for your strap" : {
       "localizations" : {
         "en" : {
@@ -995315,60 +995373,60 @@
         }
       }
     },
-    "Takes your progress photos." : {
+    "Scans the code on food packs and takes your progress photos." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Macht deine Fortschrittsfotos."
+            "value" : "Scannt den Code auf Lebensmittelpackungen und macht deine Fortschrittsfotos."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hace tus fotos de progreso."
+            "value" : "Escanea el código de los envases de alimentos y hace tus fotos de progreso."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prend tes photos de progression."
+            "value" : "Scanne le code des emballages alimentaires et prend tes photos de progression."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scatta le tue foto dei progressi."
+            "value" : "Scansiona il codice sulle confezioni alimentari e scatta le tue foto dei progressi."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Robi Twoje zdjęcia postępów."
+            "value" : "Skanuje kod na opakowaniach żywności i robi Twoje zdjęcia postępów."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tira as tuas fotografias de progresso."
+            "value" : "Lê o código das embalagens de alimentos e tira as tuas fotografias de progresso."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Делает твои фото прогресса."
+            "value" : "Сканирует код на упаковках продуктов и делает твои фото прогресса."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "拍摄你的进度照片。"
+            "value" : "扫描食品包装上的条码，并拍摄你的进度照片。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "拍攝你的進度照片。"
+            "value" : "掃描食品包裝上的條碼，並拍攝你的進度照片。"
           }
         }
       }
