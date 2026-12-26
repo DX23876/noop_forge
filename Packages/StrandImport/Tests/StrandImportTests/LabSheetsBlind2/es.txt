@@ -1,0 +1,43 @@
+LABORATORIOS CLÍNICOS DEL ALTIPLANO, S.A. DE C.V.             Sucursal 17 Jacarandas
+Calz. de los Fresnos 2260, Col. Jacarandas, C.P. 00417        Tel. 55 0000 0417
+Paciente: ARREOLA MONDRAGÓN CELIA           Folio: 4170-0092281
+Fecha de nacimiento: 14/Jun/1972            Edad: 53 años          Sexo: Femenino
+Toma de muestra: 10/Feb/2026 07:15 a.m.     Reporte: 11/Feb/2026 06:30 p.m.
+A QUIEN CORRESPONDA
+ESTUDIO                                     RESULTADO         VALORES DE REFERENCIA
+BIOMETRÍA HEMÁTICA
+Eritrocitos                                 5.36 millones/µL          4.20 - 5.40
+Hematocrito                                 47.8 %             ALTO   36.0 - 47.0
+Concentración media de Hb (CMHC)            32.9 g/dL                 31.0 - 36.0
+Linfocitos                                  27.4 %                    20.0 - 45.0
+Plaquetas                                   288 miles/µL              150 - 450
+QUÍMICA SANGUÍNEA
+Glucosa en ayuno                            126 mg/dL          ALTO   70 - 100
+Creatinina sérica                           0.74 mg/dL                0.50 - 0.90
+Colesterol HDL                              34 mg/dL           BAJO   Mayor de 50
+Triglicéridos                               244 mg/dL          ALTO   Menor de 150
+Transaminasa glutámico pirúvica (TGP)       39 U/L             ALTO   Menor de 33
+Potasio                                     4 .4 mmol/L               3.5 - 5.1
+Relación albúmina/globulina                 1.5                       1.1 - 2.2
+Factor reumatoide                           12.1 UI/mL                Menor de 14
+HORMONAS
+Insulina basal                              18.4 µUI/mL               2.6 - 24.9
+Interpretación: en ayuno de 8 horas, glucosa de 126 mg/dL o más en 2 ocasiones es compatible con diabetes.
+Muestra: suero, 1 tubo. Equipo: Alinity c, turno 2. Método: espectrofotometría.
+Q.F.B. Ignacio Bermejillo, Céd. Prof. 0000417, responsable sanitario        Hoja 1 de 1
+=== expected
+dates: collected 2026-02-10, reported 2026-02-11
+erythrocytes 5.36 10¹²/L ; ref 4.20 - 5.40
+haematocrit 47.8 % ; ref 36.0 - 47.0 ; flag H
+mchc 329 g/L ; printed 32.9 g/dL ; ref 31.0 - 36.0 g/dL
+lymphocytes_pct 27.4 % ; ref 20.0 - 45.0
+platelets 288 10⁹/L ; ref 150 - 450
+fasting_glucose 7 mmol/L ; printed 126 mg/dL ; ref 70 - 100 mg/dL ; flag H
+creatinine 65.43 µmol/L ; printed 0.74 mg/dL ; ref 0.50 - 0.90 mg/dL
+hdl 0.8792 mmol/L ; printed 34 mg/dL ; ref Mayor de 50 mg/dL ; flag L
+triglycerides 2.755 mmol/L ; printed 244 mg/dL ; ref Menor de 150 mg/dL ; flag H
+alt 39 U/L ; ref Menor de 33 ; flag H
+insulin 18.4 mIU/L ; ref 2.6 - 24.9
+- several: Potasio 4 .4 mmol/L 3.5 - 5.1
+- kind: Relación albúmina/globulina 1.5 1.1 - 2.2
+- unknown: Factor reumatoide 12.1 UI/mL Menor de 14

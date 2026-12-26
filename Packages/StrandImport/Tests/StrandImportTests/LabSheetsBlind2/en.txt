@@ -1,0 +1,53 @@
+WATTLE CREEK PATHOLOGY                                   ABN 00 000 000 417
+Unit 3, 88 Banksia Parade, Merrigong NSW 2999            Results: 1300 000 417
+Patient: DELACOURT, Imogen Rae         DOB: 26/08/1967     Sex: F     Medicare: 0000 00000 0
+Referred by: Dr P Nakashima, Merrigong Medical Centre      Your ref: 41726
+Lab No: 26-7710482                     Reported: 10-Feb-26 14:20
+CUMULATIVE REPORT - SERUM / WHOLE BLOOD
+Date                       14-Nov-25     09-Feb-26
+Time                       08:10         07:55         Units           Reference
+Haemoglobin                128           131           g/L             (115-165)
+Platelets                  402           377           x10^9/L         (150-450)
+Neutrophils                4.9           4.4           x10^9/L         (2.0-8.0)
+ESR                        31 H          22            mm/h            (1-30)
+Chloride                   104           103           mmol/L          (95-110)
+Total Bilirubin            7             8             umol/L          (3-20)
+Gamma GT                   58 H          43 H          U/L             (5-35)
+LD                         196           188           U/L             (120-250)
+Globulin                   31            29            g/L             (23-39)
+Corrected Calcium          2.41          2.38          mmol/L          (2.10-2.60)
+Iron                       8.2 L         14.6          umol/L          (9.0-30.0)
+Transferrin Saturation     12 L          23            %               (15-45)
+Vitamin B12                164           212           pmol/L          (135-650)
+Urine Sodium               71            64            mmol/L          (20-220)
+Comments on Lab No 26-7710482:
+Iron studies have improved since the last visit. A ferritin below 30 ug/L indicates iron deficiency.
+B12 between 150 and 250 pmol/L may be borderline; suggest repeat in 3 months.
+NATA accredited 0000. Tests completed: FBC, ESR, E/LFT, Fe, B12    Tests pending: nil    Page 1 of 1
+=== expected
+dates: reported 2026-02-10, column 2025-11-14, column 2026-02-09
+haemoglobin 128 g/L ; ref 115-165 ; day 2025-11-14
+haemoglobin 131 g/L ; ref 115-165 ; day 2026-02-09
+platelets 402 10⁹/L ; ref 150-450 ; day 2025-11-14
+platelets 377 10⁹/L ; ref 150-450 ; day 2026-02-09
+neutrophils 4.9 10⁹/L ; ref 2.0-8.0 ; day 2025-11-14
+neutrophils 4.4 10⁹/L ; ref 2.0-8.0 ; day 2026-02-09
+esr 31 mm/h ; ref 1-30 ; flag H ; day 2025-11-14
+esr 22 mm/h ; ref 1-30 ; day 2026-02-09
+chloride 104 mmol/L ; ref 95-110 ; day 2025-11-14
+chloride 103 mmol/L ; ref 95-110 ; day 2026-02-09
+bilirubin_total 7 µmol/L ; ref 3-20 ; day 2025-11-14
+bilirubin_total 8 µmol/L ; ref 3-20 ; day 2026-02-09
+ggt 58 U/L ; ref 5-35 ; flag H ; day 2025-11-14
+ggt 43 U/L ; ref 5-35 ; flag H ; day 2026-02-09
+ldh 196 U/L ; ref 120-250 ; day 2025-11-14
+ldh 188 U/L ; ref 120-250 ; day 2026-02-09
+iron 8.2 µmol/L ; ref 9.0-30.0 ; flag L ; day 2025-11-14
+iron 14.6 µmol/L ; ref 9.0-30.0 ; day 2026-02-09
+transferrin_saturation 12 % ; ref 15-45 ; flag L ; day 2025-11-14
+transferrin_saturation 23 % ; ref 15-45 ; day 2026-02-09
+vitamin_b12 222.3 ng/L ; printed 164 pmol/L ; ref 135-650 pmol/L ; day 2025-11-14
+vitamin_b12 287.3 ng/L ; printed 212 pmol/L ; ref 135-650 pmol/L ; day 2026-02-09
+- unknown: Globulin 31 29 g/L (23-39)
+- kind: Corrected Calcium 2.41 2.38 mmol/L (2.10-2.60)
+- specimen: Urine Sodium 71 64 mmol/L (20-220)

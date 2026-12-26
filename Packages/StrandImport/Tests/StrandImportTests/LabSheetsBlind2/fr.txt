@@ -1,0 +1,45 @@
+Laboratoire de biologie clinique HAUTE-SEMBLANCE asbl      Agrément INAMI 0-00000-41-700
+Chaussée du Vieux Lavoir 163, B-9999 Semblance             Tél. 081/00.04.17
+Patient : VANDERLINDEN-COLLARD Maxence    Né(e) le 03/12/1981    Sexe M    NISS 00.00.00-000.41
+Prescripteur : Dr Hubermont A.            Protocole n° 6021704170
+Prélevé le : 16/02/2026 08:05    Reçu le : 17/02/2026 07:20    Imprimé le : 18/02/2026
+Analyse                            Réf.                  Résultat         Unité
+HEMATOLOGIE
+Globules blancs                    3,80 - 10,40          5,63             10^3/µL
+Globules rouges                    4,30 - 5,75           4,91             10^6/µL
+Eosinophiles                       0,0 - 7,0             8,3      +       %
+Vitesse de séd. après 1 h          < 15                  4                mm/h
+CHIMIE
+Fer                                59 - 158              41       -       µg/dL
+Transferrine                       200 - 360             312              mg/dL
+Saturation de la transferrine      16 - 45               9        -       %
+Cholestérol LDL (Friedewald)       < 115                 137      +       mg/dL
+Rapport cholestérol total/HDL      < 5,0                 3,9
+Phosphatases alcalines             40 - 130              66               U/L
+Homocystéine                       < 15,0                12,8             µmol/L
+Immunoglobulines A                 0,70 - 4,00           2,14             g/L
+HORMONES ET VITAMINES
+Cortisol (8 h)                     4,8 - 19,5            11,2             µg/dL
+Acide folique                      3,9 - 26,8            4,6              ng/mL
+URINES
+Protéines urinaires                < 150                 88               mg/L
+Remarque : objectif LDL < 100 mg/dL en cas de risque élevé (ESC 2021). Le fer varie de 20 à 30 % dans la journée.
+Les analyses marquées B ne sont pas remboursées par l'INAMI ; montant à charge du patient 8,40 EUR.
+Biologiste responsable : Pharm. Biol. L. Dewandre                                  Page 1/1
+=== expected
+dates: collected 2026-02-16, reported 2026-02-17, reported 2026-02-18
+leukocytes 5.63 10⁹/L ; ref 3,80 - 10,40
+erythrocytes 4.91 10¹²/L ; ref 4,30 - 5,75
+eosinophils_pct 8.3 % ; ref 0,0 - 7,0 ; flag H
+esr 4 mm/h ; ref < 15
+iron 7.342 µmol/L ; printed 41 µg/dL ; ref 59 - 158 µg/dL ; flag L
+transferrin 3.12 g/L ; printed 312 mg/dL ; ref 200 - 360 mg/dL
+transferrin_saturation 9 % ; ref 16 - 45 ; flag L
+ldl 3.543 mmol/L ; printed 137 mg/dL ; ref < 115 mg/dL ; flag H
+alp 66 U/L ; ref 40 - 130
+homocysteine 12.8 µmol/L ; ref < 15,0
+cortisol 309 nmol/L ; printed 11,2 µg/dL ; ref 4,8 - 19,5 µg/dL
+folate 4.6 µg/L ; ref 3,9 - 26,8
+- kind: Rapport cholestérol total/HDL < 5,0 3,9
+- unknown: Immunoglobulines A 0,70 - 4,00 2,14 g/L
+- specimen: Protéines urinaires < 150 88 mg/L
