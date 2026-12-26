@@ -407885,6 +407885,54 @@
             "state" : "translated",
             "value" : "Forge nie jest wyrobem medycznym, a to nie jest badanie EKG. Wszystko, co opaska tutaj zgłasza — łącznie z ewentualną klasyfikacją rytmu serca — to niezwalidowana instrumentacja do badań nad protokołem, a nie pomiar ani diagnoza. Nigdy nie podejmuj na tej podstawie decyzji dotyczących zdrowia. Jeśli masz objawy lub niepokoisz się o serce, porozmawiaj z lekarzem."
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge ist kein Medizinprodukt und das hier ist kein EKG. Alles, was der Strap hier meldet, auch jede Einstufung des Herzrhythmus, die er eventuell mitschickt, ist ungeprüfte Messtechnik für die Protokollforschung, keine Messung und keine Diagnose. Triff nie eine Entscheidung über deine Gesundheit damit. Wenn du Beschwerden hast oder dir Sorgen um dein Herz machst, sprich mit einer Ärztin oder einem Arzt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge no es un producto sanitario y esto no es un electrocardiograma. Todo lo que la pulsera comunica aquí, incluida cualquier clasificación del ritmo cardíaco que llegue a enviar, es instrumentación sin validar para investigar el protocolo, no una medición ni un diagnóstico. No tomes nunca una decisión sobre tu salud con esto. Si tienes síntomas o te preocupa el corazón, habla con un médico."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge n’est pas un dispositif médical et ceci n’est pas un électrocardiogramme. Tout ce que le bracelet signale ici, y compris une éventuelle classification du rythme cardiaque qu’il envoie, est une instrumentation non validée pour la recherche sur le protocole, pas une mesure ni un diagnostic. Ne prends jamais de décision sur ta santé à partir de cela. Si tu as des symptômes ou si ton cœur t’inquiète, parle à un médecin."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge non è un dispositivo medico e questo non è un ECG. Tutto ciò che la fascia segnala qui, compresa l’eventuale classificazione del ritmo cardiaco che invia, è strumentazione non convalidata per la ricerca sul protocollo, non una misurazione e non una diagnosi. Non prendere mai una decisione sulla tua salute in base a questo. Se hai sintomi o sei preoccupato per il cuore, parla con un medico."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Forge não é um dispositivo médico e isto não é um eletrocardiograma. Tudo o que a pulseira comunica aqui, incluindo qualquer classificação do ritmo cardíaco que ela chegue a enviar, é instrumentação não validada para investigar o protocolo, não uma medição nem um diagnóstico. Nunca tomes uma decisão sobre a tua saúde com isto. Se tens sintomas ou te preocupas com o coração, fala com um médico."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge не медицинское устройство, и это не ЭКГ. Всё, что браслет сообщает здесь, в том числе любая классификация сердечного ритма, которую он может прислать, это непроверенная измерительная техника для исследования протокола, а не измерение и не диагноз. Никогда не принимай на этой основе решений о своём здоровье. Если у тебя есть симптомы или ты беспокоишься о сердце, обратись к врачу."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 不是医疗器械，这也不是心电图检查。手环在这里报告的一切，包括它可能发送的任何心律分类，都是用于协议研究的未经验证的测量手段，不是测量结果，也不是诊断。千万不要据此做出关于健康的决定。如果你有症状或担心心脏，请去看医生。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 不是醫療器材，這也不是心電圖檢查。手環在這裡回報的一切，包括它可能傳送的任何心律分類，都是用於通訊協定研究的未經驗證的量測手段，不是量測結果，也不是診斷。千萬不要據此做出關於健康的決定。如果你有症狀或擔心心臟，請去看醫生。"
+          }
         }
       },
       "shouldTranslate" : false
@@ -407896,6 +407944,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Forge nie jest wyrobem medycznym, a to nie jest badanie EKG. Prosi Twoje MG o uruchomienie podsystemu EKG i zapisuje to, co wróci — to niezwalidowana instrumentacja do badań nad protokołem, nigdy pomiar ani diagnoza, łącznie z ewentualną klasyfikacją rytmu serca. Nie podejmuj na tej podstawie decyzji zdrowotnych; przy objawach zgłoś się do lekarza.\n\nPrzez cały pomiar trzymaj palcami drugiej dłoni dwa wgłębienia na zapięciu. MG mierzy przez nadgarstek ORAZ przez to zapięcie, więc dopóki go nie trzymasz, obwód pozostaje otwarty, opaska nie ma czego zapisywać i zobaczyłbyś zero pakietów niezależnie od tego, co robi firmware.\n\nNikt nie potwierdził, że opaska wykonuje te polecenia, więc najprawdopodobniej nic się nie stanie. Wszystko tutaj jest odwracalne: „Stop” ponownie wyłącza strumienie. Wyniki trafiają do dziennika opaski."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge ist kein Medizinprodukt und das hier ist kein EKG. Es bittet deine MG, ihr EKG-Teilsystem zu starten, und schreibt mit, was zurückkommt. Das ist ungeprüfte Messtechnik für die Protokollforschung, nie eine Messung oder eine Diagnose, auch nicht, wenn der Strap eine Einstufung des Herzrhythmus mitschickt. Triff keine Gesundheitsentscheidung damit und geh bei Beschwerden zu einer Ärztin oder einem Arzt.\n\nHalte während der ganzen Aufnahme die beiden Mulden an der Schließe mit den Fingern deiner anderen Hand fest. Die MG misst quer über dein Handgelenk UND diese Schließe. Solange du sie nicht hältst, ist der Stromkreis offen, der Strap hat nichts aufzuzeichnen und du siehst null Pakete, egal was die Firmware tut.\n\nNiemand hat bestätigt, dass ein Strap diese Befehle befolgt. Wahrscheinlich passiert also nichts. Alles hier lässt sich rückgängig machen: „Stopp“ schaltet die Datenströme wieder aus. Die Ergebnisse landen im Strap-Protokoll."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge no es un producto sanitario y esto no es un electrocardiograma. Pide a tu MG que arranque su subsistema de ECG y registra lo que responda. Es instrumentación sin validar para investigar el protocolo, nunca una medición ni un diagnóstico, tampoco si la pulsera envía una clasificación del ritmo cardíaco. No tomes decisiones de salud con esto y, si tienes síntomas, ve al médico.\n\nSujeta con los dedos de la otra mano las dos hendiduras del cierre durante toda la captura. La MG mide a través de tu muñeca Y de ese cierre, así que mientras no lo sujetes el circuito está abierto, la pulsera no tiene nada que grabar y verías cero paquetes hiciera lo que hiciera el firmware.\n\nNadie ha confirmado que una pulsera obedezca estas órdenes, así que lo más probable es que no pase nada. Todo lo de aquí se puede deshacer: «Detener» vuelve a apagar los flujos. Los resultados quedan en el registro de la pulsera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge n’est pas un dispositif médical et ceci n’est pas un électrocardiogramme. Il demande à ton MG de démarrer son sous-système ECG et note tout ce qui revient. C’est une instrumentation non validée pour la recherche sur le protocole, jamais une mesure ni un diagnostic, même si le bracelet envoie une classification du rythme cardiaque. Ne prends pas de décision de santé à partir de cela et consulte un médecin en cas de symptômes.\n\nTiens avec les doigts de l’autre main les deux creux du fermoir pendant toute la capture. Le MG mesure à travers ton poignet ET ce fermoir : tant que tu ne le tiens pas, le circuit est ouvert, le bracelet n’a rien à enregistrer et tu verrais zéro paquet, quoi que fasse le firmware.\n\nPersonne n’a confirmé qu’un bracelet respecte ces commandes, donc il est probable qu’il ne se passe rien. Tout ici est réversible : « Arrêter » coupe de nouveau les flux. Les résultats arrivent dans le journal du bracelet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge non è un dispositivo medico e questo non è un ECG. Chiede al tuo MG di avviare il suo sottosistema ECG e registra ciò che torna indietro. È strumentazione non convalidata per la ricerca sul protocollo, mai una misurazione o una diagnosi, anche se la fascia invia una classificazione del ritmo cardiaco. Non prendere decisioni sulla salute in base a questo e, se hai sintomi, rivolgiti a un medico.\n\nTieni con le dita dell’altra mano i due incavi sulla chiusura per tutta la registrazione. L’MG misura attraverso il polso E quella chiusura: finché non la tieni, il circuito è aperto, la fascia non ha nulla da registrare e vedresti zero pacchetti, qualunque cosa faccia il firmware.\n\nNessuno ha confermato che una fascia rispetti questi comandi, quindi è probabile che non succeda nulla. Tutto qui è reversibile: «Ferma» spegne di nuovo i flussi. I risultati finiscono nel registro della fascia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Forge não é um dispositivo médico e isto não é um eletrocardiograma. Pede ao teu MG que inicie o seu subsistema de ECG e regista o que voltar. É instrumentação não validada para investigar o protocolo, nunca uma medição nem um diagnóstico, mesmo que a pulseira envie uma classificação do ritmo cardíaco. Não tomes decisões de saúde com isto e, se tens sintomas, vai ao médico.\n\nSegura com os dedos da outra mão as duas reentrâncias do fecho durante toda a captura. O MG mede através do pulso E desse fecho, por isso, enquanto não o seguras, o circuito está aberto, a pulseira não tem nada para gravar e verias zero pacotes, faça o que fizer o firmware.\n\nNinguém confirmou que uma pulseira cumpre estes comandos, por isso o mais provável é não acontecer nada. Tudo aqui é reversível: «Parar» volta a desligar os fluxos. Os resultados ficam no registo da pulseira."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge не медицинское устройство, и это не ЭКГ. Он просит твой MG запустить подсистему ЭКГ и записывает всё, что придёт в ответ. Это непроверенная измерительная техника для исследования протокола, никогда не измерение и не диагноз, даже если браслет присылает классификацию сердечного ритма. Не принимай на этой основе решений о здоровье, а при симптомах обратись к врачу.\n\nПока идёт запись, держи пальцами другой руки два углубления на застёжке. MG измеряет через запястье И через эту застёжку, поэтому пока ты её не держишь, цепь разомкнута, браслету нечего записывать, и ты увидишь ноль пакетов, что бы ни делала прошивка.\n\nНикто не подтвердил, что браслет выполняет эти команды, так что скорее всего ничего не произойдёт. Всё здесь обратимо: «Стоп» снова выключает потоки. Результаты попадают в журнал браслета."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 不是医疗器械，这也不是心电图检查。它请你的 MG 启动心电图子系统，并记录返回的一切。这是用于协议研究的未经验证的测量手段，绝不是测量结果或诊断，即使手环发送了心律分类也一样。请不要据此做健康决定，有症状请去看医生。\n\n整个采集过程中，用另一只手的手指按住表扣上的两个凹槽。MG 是通过你的手腕和这个表扣来测量的，所以不按住时电路是断开的，手环没有可记录的内容，无论固件怎么做，你都只会看到零个数据包。\n\n没有人确认过手环会执行这些命令，所以很可能什么都不会发生。这里的一切都可以撤销：点“停止”会再次关闭数据流。结果会保存在手环日志里。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 不是醫療器材，這也不是心電圖檢查。它請你的 MG 啟動心電圖子系統，並記錄傳回的一切。這是用於通訊協定研究的未經驗證的量測手段，絕不是量測結果或診斷，即使手環傳送了心律分類也一樣。請不要據此做健康決定，有症狀請去看醫生。\n\n整個擷取過程中，用另一隻手的手指按住錶扣上的兩個凹槽。MG 是透過你的手腕和這個錶扣來量測的，所以不按住時電路是斷開的，手環沒有可記錄的內容，無論韌體怎麼做，你都只會看到零個封包。\n\n沒有人確認過手環會執行這些命令，所以很可能什麼都不會發生。這裡的一切都可以還原：點「停止」會再次關閉資料流。結果會儲存在手環記錄裡。"
           }
         }
       },
