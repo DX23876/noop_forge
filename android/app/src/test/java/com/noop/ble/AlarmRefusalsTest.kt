@@ -74,6 +74,18 @@ class AlarmRefusalsTest {
         assertEquals(1, count)
     }
 
+    @Test fun aRefusedAlarmSentAgainGetsItsOwnAnswer() {
+        arm(sevenFirst)
+        assertTrue(answer(elevenFirst))
+        AlarmRefusals.onRepeat(prefs)
+        assertTrue(answer(null))
+        assertTrue(AlarmRefusals.shouldWarn(prefs))
+        AlarmRefusals.onRepeat(prefs)
+        AlarmRefusals.onArmDropped(prefs)
+        assertFalse("the repeat never reached the strap", answer(elevenFirst))
+        assertEquals(2, count)
+    }
+
     @Test fun switchingTheAlarmOffEndsTheWarning() {
         repeat(2) { arm(sevenFirst); answer(elevenFirst) }
         AlarmRefusals.onDisarm(prefs)
