@@ -155,10 +155,31 @@ public enum SpokenSet {
     }
 
     public static func read(_ text: String, context: Context) -> Answer {
-        var reading = Reading(text: text, context: context)
-        do { return .proposal(try reading.proposal()) }
-        catch let refusal as Refused { return .notUnderstood(refusal.why) }
-        catch { return .notUnderstood(.notASet) }
+        func answer(_ text: String, tolerant: Bool = false, chatty: Bool = false) -> Answer {
+            var reading = Reading(text: text, context: context)
+            reading.tolerant = tolerant || chatty
+            reading.chatty = chatty
+            do { return .proposal(try reading.proposal()) }
+            catch let refusal as Refused { return .notUnderstood(refusal.why) }
+            catch { return .notUnderstood(.notASet) }
+        }
+        let first = answer(text)
+        func asked(_ answer: Answer) -> Answer? {
+            guard case .proposal(var proposal) = answer else { return nil }
+            proposal.certainty = .likely
+            proposal.heard = text
+            return .proposal(proposal)
+        }
+        guard first == .notUnderstood(.unknownWords) else {
+            // "80 for 8, didn't stop once": what stands beside the set.
+            return first == .notUnderstood(.notASet) ? asked(answer(text, chatty: true)) ?? first : first
+        }
+        // A slip of the finger, then words nobody knows around a set that is whole. Both are always asked.
+        let mended = SpokenText.mended(text, language: context.language, phrases: SpokenSetWord.phrases(context.language))
+        for (said, tolerant) in [(mended, false), (text, true), (mended, true)] {
+            if let said, let found = asked(answer(said, tolerant: tolerant)) { return found }
+        }
+        return asked(answer(text, chatty: true)) ?? first
     }
 
     struct Refused: Error { var why: Refusal }

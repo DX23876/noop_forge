@@ -46,13 +46,52 @@ enum SpokenSetWord: Sendable, Equatable {
     /// A question, a refusal or another subject.
     case stop
 
+    // What a part of the sentence is about; `SpokenSetClauses` takes these out before the numbers are read.
+    /// "Meant to do": a plan. "Almost": what did not happen. "My mate": somebody else. "Last week": another day.
+    case aim, almost, other, earlier
+    /// What sets the wearer's own set of now against those: "I", "today", "but", "ended up with".
+    case me, today, but, result
+    /// "85, not 75", "statt".
+    case not
+    /// "I mean", which alone corrects the last set, and "sorry", which alone says nothing.
+    case rather, hesitate
+    /// "3 minutes of rest", and "after 6".
+    case rest, after
+    /// "Minuten Pause", which other lists know as one phrase.
+    case minutesRest
+    case from, perSide, bar
+    /// "a triple": three repetitions.
+    case repsOf(Int)
+    /// "A minute and a quarter".
+    case secondsOf(Int)
+    /// "5 off the bar": always weight, never repetitions.
+    case offBar
+    /// "Two plates": 225 lb to whoever lifts in pounds.
+    case plates
+    /// "Second set": twice in one sentence they are two sets.
+    case nthSet
+    /// "The sixth did not go".
+    case ordinal(Int)
+    /// "one more than last week": says nothing the set needs.
+    case thanEarlier
+    /// "多做了两个": that many more, never a new set of two.
+    case extra
+    /// "two more than last time".
+    case thanLast
+    /// "one short of ten", "差一个就十个".
+    case shortOf, shortBefore
+    /// 16.38 kg to the letter, 16 kg to everybody who lifts one.
+    case pood
+    /// "一分半鐘": half a minute that hangs on the minute.
+    case halfMinute
+
     static func phrases(_ language: String) -> SpokenText.Phrases<SpokenSetWord> { tables[SpokenText.code(language)] ?? tables["en"]! }
 
     private static let everywhere: [(SpokenSetWord, String)] = [
         (.kg, "kg|kgs|kgx"), (.lb, "lb|lbs|lbx"), (.rpe, "rpe|r p e"), (.rir, "rir|r i r"), (.times, "x"),
     ]
 
-    private static let tables: [String: SpokenText.Phrases<SpokenSetWord>] = [
+    private static let tables: [String: SpokenText.Phrases<SpokenSetWord>] = ([
         "en": [
             (.target, "to|up to|went up to|down to|went down to|dropped to|dropped down to|went back to|back to|moved up to|moved down to|increased to|increase to|raised to|lowered to|reduced to|switched to|changed to|jumped to"),
             (.single, "a single|for a single|single|just one|only one|just the one"),
@@ -354,5 +393,5 @@ enum SpokenSetWord: Sendable, Equatable {
             (.reserve, "的余力|的餘力|没力前|力竭前"),
             (.reserveBefore, "还能再做|還能再做|还能再来|還能再來|还能|還能|还可以再做|還可以再做|还剩下|還剩下|还有|還有|还差|還差|保留|可以再做"),
         ],
-    ].mapValues { SpokenText.Phrases(everywhere + $0) }
+    ] as [String: [(SpokenSetWord, String)]]).reduce(into: [:]) { $0[$1.key] = SpokenText.Phrases(everywhere + SpokenSetClauseWords.rows($1.key) + $1.value) }
 }

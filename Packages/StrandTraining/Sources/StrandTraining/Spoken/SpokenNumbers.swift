@@ -107,6 +107,8 @@ struct SpokenNumberWords: Sendable {
             let key = SpokenText.fold(word)
             guard !key.isEmpty else { return }
             out.phrases[key] = Double(value)
+            // The commonest slip in writing them.
+            if key.contains("achtzig") { add(word.replacingOccurrences(of: "achtzig", with: "achzig"), value) }
             // "zweiundachtzigeinhalb": the half is part of the word.
             out.phrases[SpokenText.fold((word.hasSuffix("eins") ? String(word.dropLast()) : word) + "einhalb")] = Double(value) + 0.5
         }
@@ -204,14 +206,14 @@ struct SpokenNumberWords: Sendable {
         tens: "dwadzieścia/dwudziestu trzydzieści/trzydziestu czterdzieści/czterdziestu pięćdziesiąt/pięćdziesięciu sześćdziesiąt/sześćdziesięciu siedemdziesiąt/siedemdziesięciu osiemdziesiąt/osiemdziesięciu dziewięćdziesiąt/dziewięćdziesięciu",
         between: [" "], hundreds: "sto/stu dwieście/dwustu trzysta/trzystu czterysta/czterystu pięćset/pięciuset sześćset/sześciuset siedemset/siedmiuset osiemset/ośmiuset dziewięćset/dziewięciuset",
         joiners: []).finished(thousands: "tysiąc tysiące tysięcy", weak: "", decimals: "przecinek kropka", halves: ["i pół"],
-                              extra: ["półtora": 1.5, "półtorej": 1.5, "setka": 100, "setkę": 100, "setki": 100])
+                              extra: ["półtora": 1.5, "półtorej": 1.5, "setka": 100, "setkę": 100, "setki": 100, "pięćdziesiątka": 50, "pięćdziesiątkę": 50, "sześćdziesiątka": 60, "sześćdziesiątkę": 60, "siedemdziesiątka": 70, "siedemdziesiątkę": 70, "osiemdziesiątka": 80, "osiemdziesiątkę": 80, "dziewięćdziesiątka": 90, "dziewięćdziesiątkę": 90])
 
     private static let russian: SpokenNumberWords = spaced(
         low: "ноль/нуль один/одна/одну/одно/одного/одной два/две/двух три/трёх четыре/четырёх пять/пяти шесть/шести семь/семи восемь/восьми девять/девяти десять/десяти одиннадцать/одиннадцати двенадцать/двенадцати тринадцать/тринадцати четырнадцать/четырнадцати пятнадцать/пятнадцати шестнадцать/шестнадцати семнадцать/семнадцати восемнадцать/восемнадцати девятнадцать/девятнадцати",
         tens: "двадцать/двадцати тридцать/тридцати сорок/сорока пятьдесят/пятидесяти шестьдесят/шестидесяти семьдесят/семидесяти восемьдесят/восьмидесяти девяносто/девяноста",
         between: [" "], hundreds: "сто/ста двести/двухсот триста/трёхсот четыреста/четырёхсот пятьсот/пятисот шестьсот/шестисот семьсот/семисот восемьсот/восьмисот девятьсот/девятисот",
         joiners: []).finished(thousands: "тысяча тысячу тысячи тысяч", weak: "", decimals: "запятая точка", halves: ["с половиной"],
-                              extra: ["полтора": 1.5, "полторы": 1.5, "сотка": 100, "сотку": 100, "сотки": 100])
+                              extra: ["полтора": 1.5, "полторы": 1.5, "сотка": 100, "сотку": 100, "сотки": 100, "полтинник": 50, "стольник": 100, "тройка": 3, "тройку": 3, "троечка": 3, "троечку": 3, "четвёрка": 4, "четвёрку": 4, "четвёрочку": 4, "пятёрочка": 5, "пятёрочку": 5, "пятёрка": 5, "пятёрку": 5, "шестёрка": 6, "шестёрку": 6, "семёрка": 7, "семёрку": 7, "восьмёрка": 8, "восьмёрку": 8, "девятка": 9, "девятку": 9, "десятка": 10, "десятку": 10, "двадцатка": 20, "двадцатку": 20, "тридцатка": 30, "тридцатку": 30, "стольника": 100, "полтос": 50])
 
     // MARK: - Chinese numerals
 
@@ -250,6 +252,10 @@ struct SpokenNumberWords: Sendable {
             for character in rest.dropFirst() {
                 guard let digit = hanDigits[character] else { break }
                 value += digit * place; place /= 10; taken += 1
+            }
+            // "七十七点五八下" are 77.5 for eight: a second decimal right before "times" is the count.
+            if taken > 1, let next = rest.dropFirst(taken + 1).first, "下个個次回".contains(next), let last = rest.dropFirst(taken).first.flatMap({ hanDigits[$0] }) {
+                value -= last * place * 10; taken -= 1
             }
             if taken > 0 { value = (value * 10_000).rounded() / 10_000; length += taken + 1 }
         }

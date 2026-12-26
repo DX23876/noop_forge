@@ -63,14 +63,22 @@ final class SpokenSetTests: XCTestCase {
 
     /// What matters most: a set that is wrong and carries no doubt is saved with one tap. None, over every phrase there is.
     func testNoWrongSetIsClear() throws {
-        for file in ["spoken-sets", "spoken-sets-blind", "spoken-sets-blind-2", "spoken-sets-review", "spoken-sets-hard"] {
+        for file in ["spoken-sets", "spoken-sets-blind", "spoken-sets-blind-2", "spoken-sets-review", "spoken-sets-hard", "spoken-sets-hard-2", "spoken-sets-hard-3", "spoken-sets-hard-4"] {
             let count = try Self.count(file)
             XCTAssertEqual(count.wrongAndClear, [], file)
         }
     }
 
     /// Difficult phrases by an author who had not seen the reader.
-    func testTheDifficultPhrases() throws { try ask("spoken-sets-hard", atLeast: 30, best: 10) }
+    func testTheDifficultPhrases() throws { try ask("spoken-sets-hard", atLeast: 30, best: 30) }
+
+    /// Three sets by authors who had not seen the reader either; it learned from each only after it had been measured on it
+    /// (`docs/fork/handoff/core-input.md`).
+    func testTheLaterDifficultPhrases() throws {
+        try ask("spoken-sets-hard-2", atLeast: 50, best: 48)
+        try ask("spoken-sets-hard-3", atLeast: 50, best: 47)
+        try ask("spoken-sets-hard-4", atLeast: 50, best: 49)
+    }
 
     /// Right, asked (refused, or offered with a doubt or a gap), and wrong without any doubt.
     static func count(_ file: String) throws -> (right: Int, asked: [String], wrongAndClear: [String]) {
@@ -129,7 +137,7 @@ final class SpokenSetTests: XCTestCase {
         XCTAssertEqual(read("5000 kilos for 8"), .notUnderstood(.outOfRange))
         XCTAssertEqual(read("20 Pfund für 8", "b", "de"), .notUnderstood(.unclearUnit))
         XCTAssertEqual(read(""), .notUnderstood(.empty))
-        XCTAssertEqual(read("the dog ate 80 kilos for 8"), .notUnderstood(.unknownWords))
+        XCTAssertEqual(read("the dog ate 8 kilos"), .notUnderstood(.unknownWords))
         XCTAssertEqual(read("what is 80 for 8"), .notUnderstood(.notASet))
     }
 
