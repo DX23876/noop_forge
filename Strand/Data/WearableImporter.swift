@@ -1,5 +1,6 @@
 import Foundation
 import StrandAnalytics
+import StrandCore
 import WhoopStore
 import StrandImport
 import WhoopProtocol
@@ -40,10 +41,11 @@ enum WearableImporter {
         // Day rollups → DailyMetric. HRV/recovery/respiration that the export lacks stay nil; NOOP
         // derives what it can locally. A brand's reference scores never populate `recovery`/`strain`.
         var metrics: [DailyMetric] = []
+        let nights = try await nightChoices(result, stored: storedDays, store: store, deviceId: deviceId)
         for d in result.days {
             let had = storedDays[d.day]
             // The night's figures belong together: they come from this file as a whole or stay as they are.
-            let night = d.totalSleepMin != nil || had == nil
+            let night = nights[d.day] != .stored
             metrics.append(DailyMetric(
                 day: d.day,
                 totalSleepMin: night ? d.totalSleepMin : had?.totalSleepMin,
@@ -121,13 +123,16 @@ enum WearableImporter {
             add(d.day, "spo2", d.spo2Pct)
             add(d.day, "vo2max", d.vo2max)
             add(d.day, "stress", d.avgStress.map(Double.init))
-            add(d.day, "sleep_total_min", d.totalSleepMin)
-            add(d.day, "sleep_deep_min", d.deepMin)
-            add(d.day, "sleep_light_min", d.lightMin)
-            add(d.day, "sleep_rem_min", d.remMin)
+            // The same night as the day's row, or the two would say different things about it.
+            if nights[d.day] != .stored {
+                add(d.day, "sleep_total_min", d.totalSleepMin)
+                add(d.day, "sleep_deep_min", d.deepMin)
+                add(d.day, "sleep_light_min", d.lightMin)
+                add(d.day, "sleep_rem_min", d.remMin)
+            }
             // Reference-only: the brand's own scores, never a NOOP Charge/Effort/Rest input.
             add(d.day, "ref_readiness_score", d.readinessScore.map(Double.init))
-            add(d.day, "ref_sleep_score", d.sleepScore.map(Double.init))
+            if nights[d.day] != .stored { add(d.day, "ref_sleep_score", d.sleepScore.map(Double.init)) }
         }
         try await store.upsertMetricSeries(points, deviceId: deviceId)
 
@@ -152,6 +157,53 @@ enum WearableImporter {
     }
 
     private static let heartRateBatch = 20_000
+
+    enum NightChoice { case stored, file }
+
+    /// Whose night a day shows after the import: the one it has or the one of this file.
+    ///
+    /// Google hands out a large export in parts, and the times of a night can come in another part than its stages. So
+    /// a night without stages never takes the place of the same night with them, and of two different sleeps on one
+    /// day the longer is the night, whichever file came first. `sameSleep` is nil when their times are not known.
+    static func nightChoice(stored: DailyMetric, file: WearableDailyRow, sameSleep: Bool?) -> NightChoice {
+        guard let new = file.totalSleepMin else { return .stored }
+        guard let had = stored.totalSleepMin else { return .file }
+        if sameSleep == false { return new > had ? .file : .stored }
+        let hadStages = stored.deepMin != nil || stored.remMin != nil
+        let newStages = file.deepMin != nil || file.remMin != nil
+        if hadStages != newStages, sameSleep == true || hadStages { return hadStages ? .stored : .file }
+        // Far shorter: a nap, or a night the export was made in the middle of.
+        return new < had / 2 ? .stored : .file
+    }
+
+    private static func nightChoices(_ result: WearableImportResult, stored days: [String: DailyMetric], store: WhoopStore,
+                                     deviceId: String) async throws -> [String: NightChoice] {
+        let open = result.days.filter { $0.totalSleepMin != nil && days[$0.day]?.totalSleepMin != nil }
+        var choices: [String: NightChoice] = [:]
+        for d in result.days { if let had = days[d.day] { choices[d.day] = nightChoice(stored: had, file: d, sameSleep: nil) } }
+        guard !open.isEmpty, let first = result.sleeps.map(\.start).min(), let last = result.sleeps.map(\.end).max() else { return choices }
+
+        // A day's night is the longest sleep that ends on it.
+        typealias Span = (start: Int, end: Int)
+        func longest(_ spans: [Span]) -> [String: Span] {
+            var out: [String: Span] = [:]
+            for span in spans {
+                let day = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(span.end)))
+                if let known = out[day], known.end - known.start >= span.end - span.start { continue }
+                out[day] = span
+            }
+            return out
+        }
+        let from = Int(first.timeIntervalSince1970) - 2 * 86_400, to = Int(last.timeIntervalSince1970) + 2 * 86_400
+        let had = longest(try await store.sleepSessions(deviceId: deviceId, from: from, to: to, limit: .max)
+            .map { ($0.effectiveStartTs, $0.endTs) })
+        let new = longest(result.sleeps.map { (Int($0.start.timeIntervalSince1970), Int($0.end.timeIntervalSince1970)) })
+        for d in open {
+            guard let stored = days[d.day], let a = had[d.day], let b = new[d.day] else { continue }
+            choices[d.day] = nightChoice(stored: stored, file: d, sameSleep: a.start < b.end && a.end > b.start)
+        }
+        return choices
+    }
 
     private static func storedTotals(_ days: [String], store: WhoopStore,
                                      deviceId: String) async throws -> [String: [String: Double]] {
