@@ -1513,9 +1513,6 @@ class WhoopBleClient(
             (droppedCmd == CommandNumber.DISABLE_ALARM || droppedCmd == CommandNumber.SET_ALARM_TIME) &&
                 redoneThisLink < MAX_ALARM_REDO_PER_LINK
 
-        /** Refused arms in a row; the Alarms page warns from two on, as iOS does under the same key. */
-        const val ALARM_REJECT_STREAK = "alarm.rejectStreak"
-
         /** How often one arm is sent again after the strap answered with another time, or with none. */
         const val MAX_ALARM_REPEATS = 2
 
@@ -7049,7 +7046,7 @@ class WhoopBleClient(
         send(CommandNumber.SET_ALARM_TIME, whoop4AlarmPayload(epochSec))
         recordAlarmArm(epochSec)
         sentArm = if (commandChannelReady) SentArm(epochSec) else null
-        alarmReadbackOwed = sentArm != null; alarmClearedForRepeat = false
+        alarmClearedForRepeat = false
         // #34: only claim "armed" when the strap is connected (the send actually went out); otherwise it's
         // queued and re-sent on the next connect.
         // "sent", for the reason given at the 5/MG line above.
@@ -7065,18 +7062,11 @@ class WhoopBleClient(
     }
 
     /**
-     * What the strap's readback says about the last arm: counts refusals for the Alarms page and sends a refused
-     * arm again, the old alarm cleared first, one command at a time with room for each answer. Port of
-     * `FrameRouter`'s streak and `BLEManager.repeatRefusedArm`.
+     * Sends a refused arm again, the old alarm cleared first, one command at a time with room for each answer. Port
+     * of `BLEManager.repeatRefusedArm`. Counting the refusals is [AlarmRefusals]' job.
      */
-    private fun noteAlarmReadback(verdict: com.noop.analytics.AlarmReadback.Verdict) {
+    private fun repeatRefusedArm(verdict: com.noop.analytics.AlarmReadback.Verdict) {
         val prefs = NoopPrefs.of(context)
-        when {
-            com.noop.analytics.AlarmReadback.countsAsRejection(verdict) ->
-                prefs.edit().putInt(ALARM_REJECT_STREAK, prefs.getInt(ALARM_REJECT_STREAK, 0) + 1).apply()
-            com.noop.analytics.AlarmReadback.clearsRejectionStreak(verdict) ->
-                prefs.edit().putInt(ALARM_REJECT_STREAK, 0).apply()
-        }
         val arm = sentArm ?: return
         if (com.noop.analytics.AlarmReadback.clearsRejectionStreak(verdict) && !alarmClearedForRepeat) {
             // Two arms in quick succession: the first one's readback looked like a refusal of the second. The
@@ -7102,10 +7092,12 @@ class WhoopBleClient(
                 send(CommandNumber.DISABLE_ALARM, byteArrayOf(0x01), withResponse = true)
             },
             {
+                // Before the write, so a write Bluetooth drops takes it back (`AlarmRefusals.onArmDropped`).
+                AlarmRefusals.onRepeat(prefs)
                 send(CommandNumber.SET_ALARM_TIME, whoop4AlarmPayload(again.epochSec), withResponse = true)
                 alarmClearedForRepeat = false
             },
-            { alarmReadbackOwed = true; send(CommandNumber.GET_ALARM_TIME, byteArrayOf(0x01)) },
+            { send(CommandNumber.GET_ALARM_TIME, byteArrayOf(0x01)) },
         ).forEachIndexed { i, step ->
             handler.postDelayed({ if (sentArm === again) step() }, hold * 1_000L + ALARM_REPEAT_STEP_MS * (i + 1))
         }
@@ -7115,8 +7107,12 @@ class WhoopBleClient(
      *  strap was connected when we sent it), so a "didn't buzz" report shows sent-vs-strap-reports. */
     private fun recordAlarmArm(sentEpoch: Long) {
         runCatching {
-            val editor = NoopPrefs.of(context).edit()
-                .putLong("alarm.lastArmSentEpoch", sentEpoch)
+            val prefs = NoopPrefs.of(context)
+            val editor = prefs.edit()
+            // Only a 4.0's readback is decoded, and only an alarm that went out can be answered.
+            AlarmRefusals.onArm(prefs, editor, deviceId,
+                answerExpected = connectedFamily == DeviceFamily.WHOOP4 && commandChannelReady)
+            editor.putLong("alarm.lastArmSentEpoch", sentEpoch)
                 // #1706: WHICH strap this arm went to. Without it the export compares this epoch against
                 // a readback that, on a multi-strap install, may have come from a different device.
                 .putString("alarm.lastArmDeviceId", deviceId)
@@ -7144,9 +7140,9 @@ class WhoopBleClient(
 
     /** Clear the strap's firmware alarm. Port of macOS `BLEManager.disableStrapAlarm`. */
     fun disableStrapAlarm() {
-        // Nothing armed means nothing to refuse (iOS clears the same two).
-        sentArm = null; alarmReadbackOwed = false; alarmClearedForRepeat = false
-        NoopPrefs.of(context).edit().putInt(ALARM_REJECT_STREAK, 0).apply()
+        // Nothing armed means nothing to refuse and nothing to send again (iOS clears the same).
+        sentArm = null; alarmClearedForRepeat = false
+        AlarmRefusals.onDisarm(NoopPrefs.of(context))
         // #730: report the OUTCOME, not the intent. [send] drops the write when the link isn't up and logs
         // "ignored — not connected", but this then logged "Alarm: disarmed" anyway — telling the user the
         // firmware alarm was cleared when the command never reached the strap, so a strap that IS armed
@@ -8145,7 +8141,9 @@ class WhoopBleClient(
                     offloadSpo2.set(0); offloadSteps.set(0); offloadChunks.set(0)
                     realtimeArmedThisLink = false
                     alarmRedoneThisLink = 0; lastDisarmQueuedMs = null
-                    sentArm = null; alarmReadbackOwed = false; alarmClearedForRepeat = false
+                    sentArm = null; alarmClearedForRepeat = false
+                    // An alarm of the last link that got no answer there gets none on this one.
+                    AlarmRefusals.onArmDropped(NoopPrefs.of(context))
                     // A connect succeeded → clear the stale-bond re-pair guide UNLESS we are in a known
                     // bond-loop (#617). In that loop the strap "connects" every ~3 s before timing out
                     // again, so clearing here wiped the guide on EVERY cycle: it flashed for ~1 s and
@@ -8855,8 +8853,6 @@ class WhoopBleClient(
     /** Between a repeat's DISABLE and its SET the strap holds no alarm, so nothing but a newer arm, a disarm or a
      *  lost link may stop the SET. */
     @Volatile private var alarmClearedForRepeat = false
-    /** True from an arm until the readback that answers it; only that one may count "nothing stored" as a refusal. */
-    @Volatile private var alarmReadbackOwed = false
     /** When this link last queued a disarm, for [isDuplicateDisarm]; cleared when an alarm write is dropped. */
     @Volatile private var lastDisarmQueuedMs: Long? = null
 
@@ -9772,11 +9768,11 @@ class WhoopBleClient(
                                 .putString("alarm.lastReportedRaw", raw)
                                 .putLong("alarm.lastReportedAt", System.currentTimeMillis())
                                 .apply()
+                            AlarmRefusals.onReadback(NoopPrefs.of(context), epoch, deviceId, System.currentTimeMillis())
                         }
-                        alarmReadbackOwed = false
                         val sent = NoopPrefs.of(context)
                         val sentEpoch = sent.getLong("alarm.lastArmSentEpoch", 0L)
-                        if (sentEpoch > 0L) noteAlarmReadback(com.noop.analytics.AlarmReadback.verdict(
+                        if (sentEpoch > 0L) repeatRefusedArm(com.noop.analytics.AlarmReadback.verdict(
                             sentEpoch, epoch, sent.getString("alarm.lastArmDeviceId", null), deviceId,
                             sentAt = sent.getLong("alarm.lastArmAt", 0L), reportedAt = System.currentTimeMillis()))
                     } else if (whoop4ReadbackReportsNoAlarm(frame)) {
@@ -9786,13 +9782,12 @@ class WhoopBleClient(
                         // "unrecognised payload" hid the single most diagnostic signal in a "didn't buzz"
                         // report: SET went out, strap kept nothing. Name it plainly. Log-only. Twin of Swift.
                         val raw = whoop4AlarmReadbackPayloadHex(frame) ?: "empty"
-                        val owed = alarmReadbackOwed
-                        alarmReadbackOwed = false
-                        log("Alarm: strap reports NO alarm currently stored (epoch 0) " +
-                            (if (owed) "— the arm did not persist on the strap (raw $raw)"
-                             else "(raw $raw) — not the answer to an arm just sent, so it is not counted as a refusal"))
-                        if (owed) NoopPrefs.of(context).let { sent ->
-                            noteAlarmReadback(com.noop.analytics.AlarmReadback.noAlarmVerdict(
+                        val refused = AlarmRefusals.onReadback(NoopPrefs.of(context), null, deviceId, System.currentTimeMillis())
+                        log("Alarm: strap reports NO alarm currently stored (epoch 0)" +
+                            (if (refused) " — the arm did not persist on the strap (raw $raw)"
+                             else " (raw $raw) — not the answer to an arm just sent, so it is not counted as a refusal"))
+                        if (refused) NoopPrefs.of(context).let { sent ->
+                            repeatRefusedArm(com.noop.analytics.AlarmReadback.noAlarmVerdict(
                                 sent.getString("alarm.lastArmDeviceId", null), deviceId,
                                 sentAt = sent.getLong("alarm.lastArmAt", 0L), reportedAt = System.currentTimeMillis()))
                         }
@@ -11446,6 +11441,7 @@ class WhoopBleClient(
                 // reconcile detects the edge and re-sends the CURRENT want (recovers a dropped ARM *or* a
                 // dropped disarm) within ~30s. Bounded by construction: the re-send rides the keep-alive
                 // cadence, not this drop path, so a persistently-busy stack retries once per tick, never in a loop.
+                if (item.cmd == CommandNumber.SET_ALARM_TIME) AlarmRefusals.onArmDropped(NoopPrefs.of(context))
                 if (shouldReconcileAlarmAfterDrop(item.cmd, alarmRedoneThisLink)) {
                     alarmRedoneThisLink++
                     lastDisarmQueuedMs = null
