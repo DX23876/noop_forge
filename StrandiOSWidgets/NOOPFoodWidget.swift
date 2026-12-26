@@ -37,9 +37,6 @@ private enum FoodWidgetInk {
         Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) })
     }
     static let food = pick(0xD42A1C, 0xFF4B33)
-    static let protein = pick(0x7C3AED, 0xB173FF)
-    static let carbs = pick(0x0A6FD1, 0x3DB8FF)
-    static let fat = pick(0xB58900, 0xFFD60A)
 }
 
 private extension UIColor {
@@ -85,7 +82,7 @@ struct NOOPFoodWidgetView: View {
     private var rectangular: some View {
         VStack(alignment: .leading, spacing: 2) {
             Label("Nutrition", systemImage: "fork.knife").font(.caption2.weight(.semibold))
-            Text(verbatim: headline).font(WidgetTheme.font(.figure, size: 20, weight: .bold, design: .rounded)).monospacedDigit()
+            Text(verbatim: headline).font(WidgetTheme.figure(20)).monospacedDigit()
             Text(caption).font(WidgetTheme.font(.caption, size: 9, weight: .regular)).foregroundStyle(StrandPalette.textSecondary)
         }
     }
@@ -95,12 +92,11 @@ struct NOOPFoodWidgetView: View {
             Label("Nutrition", systemImage: "fork.knife")
                 .font(.caption.weight(.semibold)).foregroundStyle(FoodWidgetInk.food)
             Spacer(minLength: 0)
-            Text(verbatim: headline).font(WidgetTheme.font(.figure, size: 32, weight: .bold, design: .rounded)).monospacedDigit()
+            Text(verbatim: headline).font(WidgetTheme.figure(WidgetTheme.smallFigure)).monospacedDigit()
                 .minimumScaleFactor(0.6)
             Text(caption).font(.caption).foregroundStyle(StrandPalette.textSecondary)
             if let food { bars(food) }
         }
-        .padding(12)
     }
 
     private var medium: some View {
@@ -109,38 +105,37 @@ struct NOOPFoodWidgetView: View {
                 Label("Nutrition", systemImage: "fork.knife")
                     .font(.caption.weight(.semibold)).foregroundStyle(FoodWidgetInk.food)
                 Spacer(minLength: 0)
-                Text(verbatim: headline).font(WidgetTheme.font(.figure, size: 34, weight: .bold, design: .rounded)).monospacedDigit()
+                Text(verbatim: headline).font(WidgetTheme.figure(WidgetTheme.mediumFigure)).monospacedDigit()
                 Text(caption).font(.caption).foregroundStyle(StrandPalette.textSecondary)
             }
             if let food {
                 VStack(alignment: .leading, spacing: 8) {
-                    macro("Protein", food.proteinG, food.proteinGoal, FoodWidgetInk.protein)
-                    macro("Carbs", food.carbsG, food.carbsGoal, FoodWidgetInk.carbs)
-                    macro("Fat", food.fatG, food.fatGoal, FoodWidgetInk.fat)
+                    macro("Protein", food.proteinG, food.proteinGoal)
+                    macro("Carbs", food.carbsG, food.carbsGoal)
+                    macro("Fat", food.fatG, food.fatGoal)
                 }
                 .frame(maxWidth: .infinity)
             }
         }
-        .padding(12)
     }
 
     private func bars(_ food: WidgetFoodSnapshot) -> some View {
         HStack(spacing: 4) {
-            bar(food.proteinG, food.proteinGoal, FoodWidgetInk.protein)
-            bar(food.carbsG, food.carbsGoal, FoodWidgetInk.carbs)
-            bar(food.fatG, food.fatGoal, FoodWidgetInk.fat)
+            bar(food.proteinG, food.proteinGoal)
+            bar(food.carbsG, food.carbsGoal)
+            bar(food.fatG, food.fatGoal)
         }
         .frame(height: 6)
     }
 
-    private func macro(_ name: LocalizedStringKey, _ value: Int, _ goal: Int?, _ tint: Color) -> some View {
+    private func macro(_ name: LocalizedStringKey, _ value: Int, _ goal: Int?) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack {
                 Text(name).font(.caption2).foregroundStyle(StrandPalette.textSecondary)
                 Spacer(minLength: 4)
                 Text(verbatim: Self.grams(value, of: goal)).font(.caption2.weight(.semibold)).monospacedDigit()
             }
-            bar(value, goal, tint).frame(height: 6)
+            bar(value, goal).frame(height: 6)
         }
     }
 
@@ -150,12 +145,12 @@ struct NOOPFoodWidgetView: View {
         return figure + " g"
     }
 
-    private func bar(_ value: Int, _ goal: Int?, _ tint: Color) -> some View {
+    private func bar(_ value: Int, _ goal: Int?) -> some View {
         GeometryReader { geo in
             let share = goal.map { $0 > 0 ? min(1, Double(value) / Double($0)) : 0 } ?? 0
             ZStack(alignment: .leading) {
-                Capsule().fill(tint.opacity(0.2))
-                Capsule().fill(tint).frame(width: geo.size.width * share)
+                Capsule().fill(FoodWidgetInk.food.opacity(0.2))
+                Capsule().fill(FoodWidgetInk.food).frame(width: geo.size.width * share)
             }
         }
     }

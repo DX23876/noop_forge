@@ -4,7 +4,13 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.LinearGradient
 import android.graphics.RectF
+import android.graphics.Shader
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.asAndroidPath
+import com.noop.ui.forge.ForgeChart
+import com.noop.ui.forge.monotonePath
 
 /**
  * The small charts the fitness and day widgets draw (the iPhone's `WidgetLineChart`, `WidgetBarChart`,
@@ -20,7 +26,8 @@ internal object WidgetCharts {
     private fun withAlpha(color: Int, alpha: Float): Int =
         (color and 0x00FFFFFF) or ((alpha.coerceIn(0f, 1f) * 255).toInt() shl 24)
 
-    /** A line over [values] (gaps where null), the usual band behind it, the last point marked. */
+    /** A line over [values] (gaps where null) that grows from light to full, the usual band behind it, the last point marked:
+     *  the app's own chart look (`ForgeChart`). */
     fun line(values: List<Double?>, usualLow: Double?, usualHigh: Double?, color: Int, w: Int, h: Int, density: Float): Bitmap? {
         val present = values.filterNotNull()
         if (present.isEmpty()) return null
@@ -29,31 +36,34 @@ internal object WidgetCharts {
         var lo = present.min(); var hi = present.max()
         if (usualLow != null && usualHigh != null) { lo = minOf(lo, usualLow); hi = maxOf(hi, usualHigh) }
         val span = (hi - lo).takeIf { it > 0 } ?: 1.0
-        val pad = 4 * density
+        val pad = 5 * density
         fun x(i: Int) = if (values.size <= 1) w / 2f else pad + (w - 2 * pad) * i / (values.size - 1).toFloat()
         fun y(v: Double) = (h - pad - (h - 2 * pad) * ((v - lo) / span)).toFloat()
         if (usualLow != null && usualHigh != null) {
             c.drawRect(RectF(0f, y(usualHigh), w.toFloat(), y(usualLow)),
-                       Paint().apply { this.color = withAlpha(color, 0.14f) })
+                       Paint().apply { this.color = withAlpha(color, ForgeChart.RANGE) })
         }
         val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.color = color; style = Paint.Style.STROKE; strokeWidth = 2.2f * density
+            this.color = color; style = Paint.Style.STROKE; strokeWidth = 2.5f * density
             strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
+            shader = LinearGradient(pad, 0f, maxOf(w - pad, pad + 1), 0f, withAlpha(color, 0.45f), color, Shader.TileMode.CLAMP)
         }
-        val path = Path(); var open = false
-        values.forEachIndexed { i, v ->
-            if (v == null) { open = false; return@forEachIndexed }
-            if (open) path.lineTo(x(i), y(v)) else { path.moveTo(x(i), y(v)); open = true }
+        val run = mutableListOf<Offset>()
+        fun flush() {
+            if (run.size > 1) c.drawPath(monotonePath(run.toList()).asAndroidPath(), stroke)
+            else run.firstOrNull()?.let { c.drawCircle(it.x, it.y, 1.5f * density, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }) }
+            run.clear()
         }
-        c.drawPath(path, stroke)
+        values.forEachIndexed { i, v -> if (v == null) flush() else run += Offset(x(i), y(v)) }
+        flush()
         values.indexOfLast { it != null }.takeIf { it >= 0 }?.let { i ->
-            c.drawCircle(x(i), y(values[i]!!), 3.2f * density, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
+            c.drawCircle(x(i), y(values[i]!!), 4f * density, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
         }
         return bmp
     }
 
-    /** Bars for [values] from zero to [maximum] (the largest value when null), each in [colorOf]'s colour, with an
-     *  optional dashed [goal] line; a missing day is a short muted stub. */
+    /** Bars for [values] from zero to [maximum] (the largest value when null), the newest in [colorOf]'s colour and the
+     *  days before it in a quieter step of theirs, with an optional dashed [goal] line; a missing day is a short muted stub. */
     fun bars(values: List<Double?>, maximum: Double?, goal: Double?, muted: Int, colorOf: (Double) -> Int,
              w: Int, h: Int, density: Float): Bitmap? {
         if (values.isEmpty()) return null
@@ -63,11 +73,12 @@ internal object WidgetCharts {
         val gap = 4 * density
         val bw = (w - gap * (values.size - 1)) / values.size.toFloat()
         val radius = minOf(bw / 2, 4 * density)
+        val newest = values.indexOfLast { it != null && it > 0 }
         values.forEachIndexed { i, v ->
             val left = i * (bw + gap)
             val height = if (v == null || v <= 0) 3 * density else maxOf(3 * density, (h * (v / top)).toFloat())
             c.drawRoundRect(RectF(left, h - height, left + bw, h.toFloat()), radius, radius,
-                            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (v == null || v <= 0) muted else colorOf(v) })
+                            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (v == null || v <= 0) muted else if (i == newest) colorOf(v) else withAlpha(colorOf(v), ForgeChart.PAST) })
         }
         if (goal != null && goal > 0) {
             val y = (h - h * (goal / top)).toFloat().coerceIn(1f, h - 1f)

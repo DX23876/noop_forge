@@ -2,8 +2,8 @@ import SwiftUI
 import WidgetKit
 import StrandDesign
 
-/// Daily bars, oldest first, with an optional goal line. Each bar takes its own colour (a Charge or an
-/// Effort day keeps its zone colour); a day without a value is a short empty stub, not a zero.
+/// Daily bars, oldest first, with an optional goal line. The newest day stands in full colour, the days before it in a
+/// quieter step of theirs (a Charge or an Effort day keeps its zone colour); a day without a value is a short empty stub, not a zero.
 struct WidgetBarChart: View {
     let values: [Double?]
     /// The top of the scale; the largest value (or the goal) when nil.
@@ -19,6 +19,7 @@ struct WidgetBarChart: View {
             let gap: CGFloat = 4
             let w = max(2, (size.width - gap * CGFloat(values.count - 1)) / CGFloat(values.count))
             let track = fullColor ? StrandPalette.textTertiary.opacity(0.3) : Color.primary.opacity(0.3)
+            let newest = values.lastIndex { $0 != nil }
             for (i, value) in values.enumerated() {
                 let x = CGFloat(i) * (w + gap)
                 guard let value else {
@@ -29,7 +30,7 @@ struct WidgetBarChart: View {
                 let h = max(3, size.height * CGFloat(value / top))
                 context.fill(Path(roundedRect: CGRect(x: x, y: size.height - h, width: w, height: h),
                                   cornerRadius: min(4, w / 2)),
-                             with: .color(fullColor ? color(i, value) : Color.primary))
+                             with: .color((fullColor ? color(i, value) : Color.primary).opacity(i == newest ? 1 : ChartLook.past)))
             }
             if let goal {
                 let gy = size.height - size.height * CGFloat(goal / top)

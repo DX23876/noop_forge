@@ -75,10 +75,10 @@ internal fun figureText(value: String, style: TextStyle, unitColor: Color, scale
  */
 @Composable
 internal fun ForgeFigureText(value: String, style: TextStyle, color: Color, modifier: Modifier = Modifier,
-                             unit: String = "", minScale: Float = 0.7f) {
+                             unit: String = "", minScale: Float = 0.7f, unitColor: Color = forgeUnitColor(Forge.colors.textSecondary)) {
     val text = if (unit.isEmpty()) value else "$value $unit"
     var scale by remember(text, style) { mutableFloatStateOf(1f) }
-    Text(figureText(text, style, forgeUnitColor(Forge.colors.textSecondary), scale),
+    Text(figureText(text, style, unitColor, scale),
          style = style.copy(fontSize = style.fontSize * scale), color = color, maxLines = 1, softWrap = false,
          modifier = modifier, onTextLayout = { if (it.hasVisualOverflow && scale > minScale) scale = maxOf(minScale, scale * 0.92f) })
 }

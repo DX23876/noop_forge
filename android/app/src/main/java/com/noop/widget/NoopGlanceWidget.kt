@@ -114,7 +114,7 @@ private fun WidgetContent(snap: WidgetSnapshot, dark: Boolean) {
             .background(surface)
             .cornerRadius(WidgetTheme.palette(dark).panelRadius)
             .clickable(actionStartActivity<MainActivity>())
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -126,27 +126,33 @@ private fun WidgetContent(snap: WidgetSnapshot, dark: Boolean) {
             verticalAlignment = Alignment.Bottom,
         ) {
             ScoreCell(
+                dark = dark,
+                widthDp = (LocalSize.current.width.value - 32f) / 3,
                 label = uiString(R.string.fw_rest),
                 pct = snap.restPct,
                 color = snap.restPct?.let { bandColor(it, dark) } ?: textSecondary,
-                valueSize = 22.sp,
+                valueSize = 22f,
                 textSecondary = textSecondary,
                 modifier = GlanceModifier.defaultWeight().clickable(openScoreAction(context, "rest")),
             )
             ScoreCell(
+                dark = dark,
+                widthDp = (LocalSize.current.width.value - 32f) / 3,
                 label = uiString(R.string.fw_charge),
                 pct = snap.recoveryPct,
                 color = snap.recoveryPct?.let { bandColor(it, dark) } ?: textSecondary,
-                valueSize = 30.sp,
+                valueSize = 30f,
                 textSecondary = textSecondary,
                 modifier = GlanceModifier.defaultWeight().clickable(openScoreAction(context, "charge")),
             )
             ScoreCell(
+                dark = dark,
+                widthDp = (LocalSize.current.width.value - 32f) / 3,
                 label = uiString(R.string.fw_effort),
                 pct = snap.effortPct,
                 shown = effortText(snap.effortScore),
                 color = snap.effortPct?.let { effortColor(dark) } ?: textSecondary,
-                valueSize = 22.sp,
+                valueSize = 22f,
                 textSecondary = textSecondary,
                 modifier = GlanceModifier.defaultWeight().clickable(openScoreAction(context, "effort")),
             )
@@ -214,11 +220,13 @@ private fun WidgetContent(snap: WidgetSnapshot, dark: Boolean) {
  *  than as a broken zero). (#516) */
 @Composable
 private fun ScoreCell(
+    dark: Boolean,
+    widthDp: Float,
     label: String,
     pct: Int?,
     shown: String? = null,
     color: ColorProvider,
-    valueSize: androidx.compose.ui.unit.TextUnit,
+    valueSize: Float,
     textSecondary: ColorProvider,
     modifier: GlanceModifier = GlanceModifier,
 ) {
@@ -228,11 +236,8 @@ private fun ScoreCell(
     ) {
         Text(
             text = label,
-            style = TextStyle(color = textSecondary, fontSize = 10.sp, fontWeight = FontWeight.Medium),
+            style = TextStyle(color = textSecondary, fontSize = 11.sp, fontWeight = FontWeight.Normal),
         )
-        Text(
-            text = shown ?: pct?.let { "$it%" } ?: "—",
-            style = TextStyle(color = color, fontSize = valueSize, fontWeight = FontWeight.Bold),
-        )
+        WidgetFigure(shown ?: pct?.let { "$it%" } ?: "—", valueSize, widthDp, WidgetTheme.palette(dark), color)
     }
 }

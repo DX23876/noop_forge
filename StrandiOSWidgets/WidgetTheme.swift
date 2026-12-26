@@ -56,6 +56,21 @@ enum WidgetTheme {
                      design: Font.Design = .default) -> Font {
         ThemeFonts.font(role, size: size, weight: weight, defaultDesign: design, theme: theme)
     }
+
+    /// The main figure of a home screen widget.
+    static let smallFigure: CGFloat = 30, mediumFigure: CGFloat = 34
+
+    /// A figure in the theme's own weight for its size, light where it is large, as the app writes it.
+    static func figure(_ size: CGFloat) -> Font {
+        font(.figure, size: size, weight: ThemeFonts.figureWeight(size: size, theme: theme).fontWeight, design: .rounded)
+            .monospacedDigit()
+    }
+
+    /// The same for a figure that carries its unit ("7 h 21 min", "82 bpm"): the unit at half the size, in grey.
+    static func figureText(_ value: String, _ size: CGFloat) -> Text {
+        .figure(value, font: figure(size), unitFont: font(.figure, size: max(11, size / 2), weight: .regular, design: .rounded),
+                unitColor: secondary)
+    }
 }
 
 extension View {

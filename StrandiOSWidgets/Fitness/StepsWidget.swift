@@ -59,7 +59,7 @@ struct StepsWidgetView: View {
 
     private func bars() -> some View {
         WidgetBarChart(values: FitnessWidgetSnapshot.tail(series, 7), goal: goal,
-                       color: { _, v in (goal.map { v >= $0 } ?? false) ? tint : tint.opacity(0.5) },
+                       color: { _, _ in tint },
                        fullColor: fullColor)
     }
 

@@ -67,7 +67,7 @@ private struct ForgeWidgetRing: View {
                     .rotationEffect(.degrees(-90))
                     .shadow(color: tint.opacity(0.55), radius: 5)
                 Text(shown ?? value.map(String.init) ?? "–")
-                    .font(WidgetTheme.font(.figure, size: size * 0.34, weight: .bold, design: .rounded))
+                    .font(WidgetTheme.figure(size * 0.34))
                     .foregroundStyle(WidgetTheme.text)
                     .minimumScaleFactor(0.6)
             }
@@ -95,7 +95,7 @@ struct ForgeTodayWidgetView: View {
                 Text(snap.scoresAge(now: entry.date) ?? snap.chargeWait ?? String(localized: "Today"))
                     .font(WidgetTheme.font(.label, size: 12, weight: .semibold)).widgetAccentable()
                 Text("\(snap.recovery.map(String.init) ?? "–") · \(snap.effortDisplay ?? snap.effort.map(String.init) ?? "–") · \(snap.rest.map(String.init) ?? "–")")
-                    .font(WidgetTheme.font(.figure, size: 20, weight: .bold, design: .rounded))
+                    .font(WidgetTheme.figure(20))
                 Text(verbatim: [DomainTheme.charge.productName, DomainTheme.effort.productName,
                                 DomainTheme.rest.productName].joined(separator: " · "))
                     .font(WidgetTheme.font(.caption, size: 11, weight: .regular)).foregroundStyle(.secondary)
@@ -125,7 +125,6 @@ struct ForgeTodayWidgetView: View {
                     }
                 }
             }
-            .padding(4)
         default:
             VStack(spacing: 2) {
                 ForgeWidgetRing(value: snap.recovery, tint: chargeTint, label: DomainTheme.charge.productName, size: 86)

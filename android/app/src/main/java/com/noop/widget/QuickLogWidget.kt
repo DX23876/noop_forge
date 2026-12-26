@@ -282,7 +282,7 @@ class QuickLogWidget : GlanceAppWidget() {
                   colorFilter = ColorFilter.tint(ColorProvider(accent(dark))))
             Spacer(GlanceModifier.defaultWeight())
             Text(tile.name, maxLines = 1, style = TextStyle(color = ColorProvider(WidgetTheme.palette(dark).text),
-                                                            fontSize = 13.sp, fontWeight = FontWeight.Bold))
+                                                            fontSize = 13.sp, fontWeight = FontWeight.Medium))
             Text(line, maxLines = 1, style = TextStyle(color = secondary(dark), fontSize = 11.sp))
         }
     }

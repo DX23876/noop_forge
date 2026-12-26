@@ -40,7 +40,7 @@ struct NOOPEnergyWidgetView: View {
             Label("Energy", systemImage: "flame.fill")
                 .font(.caption2.weight(.semibold))
             Text(energy?.totalKcal.map { "\(number($0)) kcal" } ?? "—")
-                .font(WidgetTheme.font(.figure, size: 20, weight: .bold, design: .rounded))
+                .font(WidgetTheme.figure(20))
                 .monospacedDigit()
             HStack(spacing: 8) {
                 if let projected = energy?.projectedKcal {
@@ -61,7 +61,7 @@ struct NOOPEnergyWidgetView: View {
             header
             Spacer(minLength: 0)
             Text(energy?.totalKcal.map(number) ?? "—")
-                .font(WidgetTheme.font(.figure, size: 34, weight: .bold, design: .rounded))
+                .font(WidgetTheme.figure(WidgetTheme.smallFigure))
                 .monospacedDigit()
                 .minimumScaleFactor(0.65)
             Text(energy == nil ? "No energy data today" : "kcal total so far")
@@ -75,17 +75,15 @@ struct NOOPEnergyWidgetView: View {
             quality
             calibration
         }
-        .padding(12)
     }
 
     private var medium: some View {
-        HStack(spacing: 18) {
+        HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
                 header
                 Spacer(minLength: 0)
-                Text(energy?.totalKcal.map { "\(number($0)) kcal" } ?? "—")
-                    .font(WidgetTheme.font(.figure, size: 30, weight: .bold, design: .rounded))
-                    .monospacedDigit()
+                WidgetTheme.figureText(energy?.totalKcal.map { "\(number($0)) kcal" } ?? "—", WidgetTheme.mediumFigure)
+                    .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Text("total burned so far")
                     .font(.caption)
@@ -109,7 +107,6 @@ struct NOOPEnergyWidgetView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(14)
     }
 
     @ViewBuilder private var calibration: some View {
@@ -137,8 +134,8 @@ struct NOOPEnergyWidgetView: View {
         HStack(spacing: 6) {
             Image(systemName: "flame.fill")
                 .foregroundStyle(StrandPalette.metricAmber)
-            Text("ENERGY")
-                .font(WidgetTheme.font(.label, size: 11, weight: .bold))
+            Text("Energy")
+                .font(WidgetTheme.font(.label, size: 12, weight: .semibold))
                 .foregroundStyle(StrandPalette.textSecondary)
             Spacer(minLength: 0)
         }

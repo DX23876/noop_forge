@@ -54,7 +54,6 @@ struct NOOPTonightWidgetView: View {
                 small
             }
         }
-        .padding(12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .widgetURL(URL(string: "noop://sleep"))
         .accessibilityElement(children: .combine)
@@ -69,7 +68,7 @@ struct NOOPTonightWidgetView: View {
 
     private func figure(_ size: CGFloat) -> some View {
         Text(verbatim: bedtime.flatMap { bed in entry.tonight.map { $0.clock(bed, now: bed) } } ?? "–")
-            .font(WidgetTheme.font(.figure, size: size, weight: .bold, design: .rounded)).monospacedDigit()
+            .font(WidgetTheme.figure(size)).monospacedDigit()
             .foregroundStyle(StrandPalette.textPrimary)
             .lineLimit(1).minimumScaleFactor(0.6)
     }
@@ -101,7 +100,7 @@ struct NOOPTonightWidgetView: View {
         VStack(alignment: .leading, spacing: 4) {
             title
             Spacer(minLength: 0)
-            figure(32)
+            figure(WidgetTheme.smallFigure)
             // Little room: the note to charge is the one that needs acting on, so it takes the caption's place.
             if charge { chargeLine } else { caption }
             alarmLine
@@ -113,7 +112,7 @@ struct NOOPTonightWidgetView: View {
             VStack(alignment: .leading, spacing: 4) {
                 title
                 Spacer(minLength: 0)
-                figure(34)
+                figure(WidgetTheme.mediumFigure)
                 caption
             }
             .frame(maxWidth: .infinity, alignment: .leading)

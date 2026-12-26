@@ -178,9 +178,6 @@ class ForgeTodayWidgetReceiver : GlanceAppWidgetReceiver() { override val glance
 class EnergyWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = EnergyGlanceWidget() }
 class FoodWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = FoodGlanceWidget() }
 
-/** The headline figure grows with the widget's height, as the rings do. */
-private fun heroSp(heightDp: Float): Float = (heightDp * 0.17f).coerceIn(28f, 48f)
-
 private fun kcal(v: Double): String = NumberFormat.getIntegerInstance(Locale.getDefault()).format(v.roundToInt())
 
 @Composable
@@ -195,7 +192,7 @@ private fun Ring(value: Int?, shown: String?, label: String, tint: Color, ink: W
                 Image(ImageProvider(it), contentDescription = null, modifier = GlanceModifier.size(size.dp), contentScale = ContentScale.Fit)
             }
             Text(shown ?: value?.toString() ?: "–", maxLines = 1, style = TextStyle(color = ColorProvider(ink.text),
-                 fontSize = (size * 0.32).sp, fontWeight = FontWeight.Bold))
+                 fontSize = (size * 0.32).sp, fontWeight = ink.palette.figureWeight(size * 0.32f)))
         }
         Text(label, maxLines = 1, style = TextStyle(color = ColorProvider(ink.secondary),
              fontSize = (size * 0.13).coerceIn(11.0, 15.0).sp, fontWeight = FontWeight.Medium))
@@ -306,20 +303,21 @@ private fun RingsContent(snap: WidgetSnapshot, dark: Boolean, forge: Boolean, br
 private fun EnergyContent(energy: DayWidgets.Energy?, dark: Boolean) {
     val context = LocalContext.current
     val ink = WidgetInk(dark)
-    val wide = LocalSize.current.width >= 250.dp
+    val size = LocalSize.current
+    val wide = size.width >= 250.dp
+    val dims = Dims(size, context.resources.displayMetrics.density)
     Column(
         modifier = GlanceModifier.fillMaxSize().background(ColorProvider(ink.surface)).cornerRadius(ink.panelRadius)
-            .clickable(openPageAction(context, WidgetPage.Energy)).padding(12.dp),
+            .clickable(openPageAction(context, WidgetPage.Energy)).padding(widgetPadding(size)),
     ) {
-        Text(context.getString(R.string.fw_energy), style = TextStyle(color = ColorProvider(ink.effort), fontSize = 13.sp, fontWeight = FontWeight.Bold))
+        Text(context.getString(R.string.fw_energy), style = TextStyle(color = ColorProvider(ink.effort), fontSize = 13.sp, fontWeight = FontWeight.Medium))
         val total = energy?.total
         if (total == null) {
             Spacer(GlanceModifier.height(6.dp))
             Text(context.getString(R.string.fw_energy_none), style = TextStyle(color = ColorProvider(ink.secondary), fontSize = 12.sp))
             return@Column
         }
-        Text(kcal(total), style = TextStyle(color = ColorProvider(ink.text), fontSize = heroSp(LocalSize.current.height.value).sp,
-             fontWeight = FontWeight.Bold))
+        WidgetFigure(kcal(total), dims.figure, dims.inner, ink.palette)
         Text(context.getString(R.string.fw_kcal_so_far), style = TextStyle(color = ColorProvider(ink.secondary), fontSize = 11.sp))
         Spacer(GlanceModifier.height(6.dp))
         energy.active?.let { Text(context.getString(R.string.fw_active, kcal(it)), style = TextStyle(color = ColorProvider(ink.text), fontSize = 12.sp)) }
@@ -333,18 +331,16 @@ private fun EnergyContent(energy: DayWidgets.Energy?, dark: Boolean) {
 private fun FoodContent(food: DayWidgets.Food?, dark: Boolean) {
     val context = LocalContext.current
     val ink = WidgetInk(dark)
-    val wide = LocalSize.current.width >= 250.dp
+    val size = LocalSize.current
+    val wide = size.width >= 250.dp
+    val dims = Dims(size, context.resources.displayMetrics.density)
     val density = context.resources.displayMetrics.density
-    val protein = Color(if (dark) 0xFFFF6B6B else 0xFFE5484D)
-    val carbs = Color(if (dark) 0xFFFFD166 else 0xFFE0A100)
-    val fat = Color(if (dark) 0xFF4FC3F7 else 0xFF0A84C6)
     Column(
         modifier = GlanceModifier.fillMaxSize().background(ColorProvider(ink.surface)).cornerRadius(ink.panelRadius)
-            .clickable(openPageAction(context, WidgetPage.Food)).padding(12.dp),
+            .clickable(openPageAction(context, WidgetPage.Food)).padding(widgetPadding(size)),
     ) {
-        Text(context.getString(R.string.fw_nutrition), style = TextStyle(color = ColorProvider(ink.green), fontSize = 13.sp, fontWeight = FontWeight.Bold))
-        Text(food?.let { kcal(it.left ?: it.eaten) } ?: "–", style = TextStyle(color = ColorProvider(ink.text),
-             fontSize = heroSp(LocalSize.current.height.value).sp, fontWeight = FontWeight.Bold))
+        Text(context.getString(R.string.fw_nutrition), style = TextStyle(color = ColorProvider(ink.green), fontSize = 13.sp, fontWeight = FontWeight.Medium))
+        WidgetFigure(food?.let { kcal(it.left ?: it.eaten) } ?: "–", dims.figure, dims.inner, ink.palette)
         Text(context.getString(when {
             food == null -> R.string.fw_nothing_logged
             food.left != null -> R.string.fw_kcal_left
@@ -352,10 +348,10 @@ private fun FoodContent(food: DayWidgets.Food?, dark: Boolean) {
         }), style = TextStyle(color = ColorProvider(ink.secondary), fontSize = 11.sp))
         if (food == null) return@Column
         Spacer(GlanceModifier.height(6.dp))
-        val macros = listOf(Triple(R.string.fw_protein, food.protein to food.proteinGoal, protein),
-                            Triple(R.string.fw_carbs, food.carbs to food.carbsGoal, carbs),
-                            Triple(R.string.fw_fat, food.fat to food.fatGoal, fat))
-        macros.forEach { (name, values, tint) ->
+        val macros = listOf(Pair(R.string.fw_protein, food.protein to food.proteinGoal),
+                            Pair(R.string.fw_carbs, food.carbs to food.carbsGoal),
+                            Pair(R.string.fw_fat, food.fat to food.fatGoal))
+        macros.forEach { (name, values) ->
             val (value, goal) = values
             if (wide) Row(GlanceModifier.fillMaxWidth()) {
                 Text(context.getString(name), modifier = GlanceModifier.defaultWeight(), style = TextStyle(color = ColorProvider(ink.secondary), fontSize = 11.sp))
@@ -363,7 +359,7 @@ private fun FoodContent(food: DayWidgets.Food?, dark: Boolean) {
                      style = TextStyle(color = ColorProvider(ink.text), fontSize = 11.sp, fontWeight = FontWeight.Medium))
             }
             val fraction = goal?.takeIf { it > 0 }?.let { (value / it).coerceIn(0.0, 1.0) } ?: 0.0
-            WidgetCharts.stack(listOf(fraction to tint.toArgb(), (1 - fraction) to ink.track.toArgb()), ink.track.toArgb(),
+            WidgetCharts.stack(listOf(fraction to ink.green.toArgb(), (1 - fraction) to ink.track.toArgb()), ink.track.toArgb(),
                                ((if (wide) 260 else 120) * density).toInt(), (5 * density).toInt(), density)?.let {
                 Image(ImageProvider(it), contentDescription = context.getString(name),
                       modifier = GlanceModifier.fillMaxWidth().height(5.dp), contentScale = ContentScale.FillBounds)

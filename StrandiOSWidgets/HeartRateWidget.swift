@@ -131,7 +131,7 @@ struct HeartRateWidgetView: View {
 
             HStack(alignment: .lastTextBaseline, spacing: 4) {
                 Text(shown.bpm.map(String.init) ?? "—")
-                    .font(WidgetTheme.font(.figure, size: 30, weight: .bold, design: .rounded))
+                    .font(WidgetTheme.figure(30))
                     .foregroundStyle(shown.stale ? StrandPalette.textSecondary : StrandPalette.textPrimary)
                 if shown.bpm != nil {
                     Text("bpm")
@@ -217,7 +217,7 @@ private struct HrTraceChart: View {
                     startPoint: .top, endPoint: .bottom,
                 ))
             HrTraceShape(series: series, filled: false)
-                .stroke(accent, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                .stroke(accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

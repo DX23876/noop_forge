@@ -7,6 +7,7 @@ import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
@@ -197,7 +198,7 @@ class VitalsFitnessWidgetReceiver : GlanceAppWidgetReceiver() { override val gla
  * The widgets' colours, light and dark. The chrome, Effort, Rest and the accent are the selected theme's
  * ([WidgetPalette]); the metric hues below have no theme role and stay the app's own.
  */
-internal class WidgetInk(val dark: Boolean, palette: WidgetPalette = WidgetTheme.palette(dark)) {
+internal class WidgetInk(val dark: Boolean, val palette: WidgetPalette = WidgetTheme.palette(dark)) {
     private fun pick(light: Long, dark: Long) = Color(if (this.dark) dark else light)
     val surface = palette.canvas
     val text = palette.text
@@ -244,9 +245,15 @@ private fun letter(key: String): String = runCatching {
  * A widget's room for its chart: the full inner width in pixels, and the height left in dp once the header, the hero
  * figure and [lines] lines of text have theirs, so the chart grows with the widget instead of leaving the bottom empty.
  */
-internal class Dims(private val widthDp: Float, private val heightDp: Float, val density: Float) {
-    val w: Int get() = ((widthDp - 24f) * density).toInt().coerceAtLeast(60)
-    fun h(lines: Int): Int = (heightDp - 24f - 18f - 34f - 15f * lines - 12f).toInt().coerceIn(28, 220)
+internal class Dims(size: DpSize, val density: Float) {
+    private val heightDp = size.height.value
+    private val margins = 2 * widgetPadding(size).value
+    /** The main figure's size. */
+    val figure = widgetFigureSp(size)
+    /** The room between the margins. */
+    val inner = size.width.value - margins
+    val w: Int get() = (inner * density).toInt().coerceAtLeast(60)
+    fun h(lines: Int): Int = (heightDp - margins - 18f - figure * 1.3f - 15f * lines - 12f).toInt().coerceIn(28, 220)
     fun px(dp: Int): Int = (dp * density).toInt()
 }
 
@@ -271,19 +278,12 @@ private fun chart(bitmap: Bitmap?, description: String, height: Int) {
 
 @Composable
 private fun Header(title: String, tint: Color) {
-    Text(title, maxLines = 1, style = TextStyle(color = ColorProvider(tint), fontSize = 13.sp, fontWeight = FontWeight.Bold))
+    Text(title, maxLines = 1, style = TextStyle(color = ColorProvider(tint), fontSize = 13.sp, fontWeight = FontWeight.Medium))
 }
 
 @Composable
-private fun Hero(value: String, unit: String?, ink: WidgetInk) {
-    Row(verticalAlignment = Alignment.Bottom) {
-        Text(value, maxLines = 1, style = TextStyle(color = ColorProvider(ink.text), fontSize = 26.sp, fontWeight = FontWeight.Bold))
-        if (!unit.isNullOrEmpty()) {
-            Spacer(GlanceModifier.width(4.dp))
-            Text(unit, maxLines = 1, style = TextStyle(color = ColorProvider(ink.secondary), fontSize = 12.sp))
-        }
-    }
-}
+private fun Hero(value: String, unit: String?, ink: WidgetInk, dims: Dims) =
+    WidgetFigure(value, dims.figure, dims.inner, ink.palette, unit = unit)
 
 @Composable
 private fun Caption(text: String?, ink: WidgetInk, lines: Int = 1) {
@@ -315,10 +315,10 @@ internal fun FitnessWidgetContent(kind: FitnessWidgets.Kind, payload: FitnessWid
     val ink = WidgetInk(dark)
     val size = LocalSize.current
     val wide = size.width >= 250.dp
-    val dims = Dims(size.width.value, size.height.value, context.resources.displayMetrics.density)
+    val dims = Dims(size, context.resources.displayMetrics.density)
     Column(
         modifier = GlanceModifier.fillMaxSize().background(ColorProvider(ink.surface)).cornerRadius(ink.panelRadius)
-            .clickable(openPageAction(context, kind.page)).padding(12.dp),
+            .clickable(openPageAction(context, kind.page)).padding(widgetPadding(size)),
         verticalAlignment = Alignment.Top,
     ) {
         when (kind) {
@@ -327,7 +327,7 @@ internal fun FitnessWidgetContent(kind: FitnessWidgets.Kind, payload: FitnessWid
             FitnessWidgets.Kind.Steps -> StepsBody(context, payload, ink, wide, dims)
             FitnessWidgets.Kind.Sleep -> SleepBody(context, payload, ink, wide, dims)
             FitnessWidgets.Kind.Weight -> WeightBody(context, payload, ink, wide, dims)
-            FitnessWidgets.Kind.Workouts -> WorkoutsBody(context, payload, ink, wide)
+            FitnessWidgets.Kind.Workouts -> WorkoutsBody(context, payload, ink, wide, dims)
             FitnessWidgets.Kind.Consistency -> ConsistencyBody(context, payload, ink, wide, dims)
             FitnessWidgets.Kind.Vitals -> VitalsBody(context, payload, ink)
         }
@@ -348,7 +348,7 @@ private fun TrendBody(context: Context, kind: FitnessWidgets.Kind, p: FitnessWid
     val shown = if (wide) series else series.takeLast(7)
     val bmp = WidgetCharts.line(shown, usual?.low, usual?.high, tint.toArgb(), dims.w, dims.px(dims.h(if (wide) 4 else 2)), dims.density)
     Header(title, tint)
-    Hero(whole(last.value), unit, ink)
+    Hero(whole(last.value), unit, ink, dims)
     if (wide && usual != null) {
         Caption(context.getString(when {
             usual.contains(last.value) -> R.string.fw_in_usual
@@ -377,7 +377,7 @@ private fun WeekBody(context: Context, kind: FitnessWidgets.Kind, p: FitnessWidg
     val bmp = WidgetCharts.bars(week, 100.0, null, ink.track.toArgb(), { v -> (if (charge) ink.charge(v) else ink.effort).toArgb() },
                                 dims.w, dims.px(dims.h(if (wide) 4 else 2)), dims.density)
     Header(title, tint)
-    Hero(text(last.value), null, ink)
+    Hero(text(last.value), null, ink, dims)
     if (wide) week.filterNotNull().takeIf { it.isNotEmpty() }?.average()?.let { mean ->
         Caption(if (charge) "Ø ${whole(mean)} %" else "Ø ${text(mean)}", ink)
     }
@@ -395,15 +395,14 @@ private fun StepsBody(context: Context, p: FitnessWidgets.Payload?, ink: WidgetI
     val last = latestDay(series, p?.days.orEmpty())
     if (p == null || last == null) return NoData(title, ink.steps, context.getString(R.string.fw_steps_none), ink)
     val goal = p.stepsGoal
-    val muted = ink.steps.copy(alpha = 0.5f).toArgb()
     val bmp = WidgetCharts.bars(series.takeLast(7), null, goal, ink.track.toArgb(),
-                                { v -> if (goal != null && v >= goal) ink.steps.toArgb() else muted },
+                                { ink.steps.toArgb() },
                                 dims.w, dims.px(dims.h(if (wide) 3 else 2)), dims.density)
     // Yesterday's count under today's goal read as today's: an older one names its day instead.
     val dayLine = if (last.isToday) null else last.day?.let { dayText(it) }
     val goalLine = goal?.let { context.getString(R.string.fw_of_goal, whole(it)) }
     Header(title, ink.steps)
-    Hero(whole(last.value), null, ink)
+    Hero(whole(last.value), null, ink, dims)
     if (wide) Caption(context.getString(R.string.fw_last_7), ink)
     Spacer(GlanceModifier.height(4.dp))
     chart(bmp, title, dims.h(if (wide) 3 else 2))
@@ -417,7 +416,7 @@ private fun SleepBody(context: Context, p: FitnessWidgets.Payload?, ink: WidgetI
     val night = p?.sleep
     if (p == null || night == null) return NoData(title, ink.sleep, context.getString(R.string.fw_sleep_none), ink)
     Header(title, ink.sleep)
-    Hero(hm(context, night.totalMin), null, ink)
+    Hero(hm(context, night.totalMin), null, ink, dims)
     Caption(night.needMin?.let { context.getString(R.string.fw_of_need, hm(context, it)) }, ink)
     Spacer(GlanceModifier.height(4.dp))
     val parts = listOfNotNull(night.deepMin?.let { it to ink.deep.toArgb() }, night.lightMin?.let { it to ink.light.toArgb() },
@@ -449,7 +448,7 @@ private fun WeightBody(context: Context, p: FitnessWidgets.Payload?, ink: Widget
         context.getString(R.string.fw_weight_change, sign, oneDecimal(abs(it)), unit)
     }
     Header(title, ink.weight)
-    Hero(oneDecimal(values.last()), unit, ink)
+    Hero(oneDecimal(values.last()), unit, ink, dims)
     Caption(if (wide) context.getString(R.string.fw_weighed, dayText(readings.last().first)) else dayText(readings.last().first), ink)
     Spacer(GlanceModifier.height(4.dp))
     chart(WidgetCharts.line(values, null, null, ink.weight.toArgb(), dims.w, dims.px(dims.h(if (wide) 4 else 3)), dims.density), title, dims.h(if (wide) 4 else 3))
@@ -459,14 +458,14 @@ private fun WeightBody(context: Context, p: FitnessWidgets.Payload?, ink: Widget
 }
 
 @Composable
-private fun WorkoutsBody(context: Context, p: FitnessWidgets.Payload?, ink: WidgetInk, wide: Boolean) {
+private fun WorkoutsBody(context: Context, p: FitnessWidgets.Payload?, ink: WidgetInk, wide: Boolean, dims: Dims) {
     val title = context.getString(R.string.fw_name_workouts)
     val week = p?.workouts
     if (p == null || week == null || (week.count == 0 && week.lastSport == null)) {
         return NoData(title, ink.effort, context.getString(R.string.fw_workouts_none), ink)
     }
     Header(title, ink.effort)
-    Hero(week.count.toString(), context.getString(R.string.fw_workouts_unit), ink)
+    Hero(week.count.toString(), context.getString(R.string.fw_workouts_unit), ink, dims)
     Caption(context.getString(R.string.fw_min_this_week, week.minutes), ink)
     Spacer(GlanceModifier.height(6.dp))
     Row(GlanceModifier.fillMaxWidth()) {
@@ -475,7 +474,7 @@ private fun WorkoutsBody(context: Context, p: FitnessWidgets.Payload?, ink: Widg
                 Text(if (week.trainedDays.getOrNull(i) == true) "●" else "○", style = TextStyle(
                     color = ColorProvider(if (week.trainedDays.getOrNull(i) == true) ink.effort else ink.track), fontSize = 14.sp))
                 Text(letter(day), style = TextStyle(color = ColorProvider(if (i == week.todayIndex) ink.text else ink.secondary), fontSize = 10.sp,
-                     fontWeight = if (i == week.todayIndex) FontWeight.Bold else FontWeight.Normal))
+                     fontWeight = if (i == week.todayIndex) FontWeight.Medium else FontWeight.Normal))
             }
         }
     }
@@ -494,7 +493,7 @@ private fun ConsistencyBody(context: Context, p: FitnessWidgets.Payload?, ink: W
     // Whole weeks ending today, the grid's columns: the last 4 weeks small, 12 when wide.
     val shown = days.takeLast(if (wide) 84 else 28)
     Header(title, ink.green)
-    Hero(recent.toString(), context.getString(R.string.fw_of_28), ink)
+    Hero(recent.toString(), context.getString(R.string.fw_of_28), ink, dims)
     if (wide) Caption(context.getString(R.string.fw_training_days_4w), ink)
     Spacer(GlanceModifier.height(4.dp))
     chart(WidgetCharts.heatGrid(shown, ink.green.toArgb(), ink.track.toArgb(), dims.w,
