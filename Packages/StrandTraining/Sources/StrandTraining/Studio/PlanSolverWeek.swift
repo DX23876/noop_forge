@@ -103,6 +103,18 @@ enum SolverDemands {
         return min(max(peak, recent), max(minimumEnduranceMinutes, Int(Double(recent) * step)))
     }
 
+    /// The wearer said yes to strength and only endurance goals stand in the plan.
+    static func promisesStrength(_ request: StudioRequest) -> Bool {
+        request.setup.addsStrength == true && !request.goals.isEmpty && request.goals.goals.allSatisfy(\.isEndurance)
+    }
+
+    /// Strength sessions a yes brings beside endurance goals: the two WHO days once the week leaves two for endurance
+    /// (three before a race), else one. NOOP: two sessions a week hold endurance (Spiering 2021).
+    static func promisedStrengthSessions(_ stack: StudioGoalStack, trainingDays: Int) -> Int {
+        let kept = stack.goals.contains { $0.kind == .race } ? 3 : 2
+        return min(StudioConstants.whoStrengthDays, max(1, trainingDays - kept))
+    }
+
     static func all(_ request: StudioRequest, strategy: StudioStrategy.Kind) -> [SolverDemand] {
         let stack = request.goals
         let e = request.setup.experience
@@ -234,6 +246,14 @@ enum SolverDemands {
             balance.mobilitySessions = StudioConstants.balanceDays
             out.append(SolverDemand(goalId: nil, kind: .mobility, isPrimary: false, rankWeight: 1, family: nil,
                                     full: balance, ample: balance, floor: balance))
+        }
+        // The wearer's yes to strength beside endurance goals alone. The other goals carry their strength days
+        // themselves; here only the balanced plan's WHO floor asked for some, and the next run always outweighed it.
+        if promisesStrength(request) {
+            var lifting = SolverNeed()
+            lifting.strengthSessions = promisedStrengthSessions(stack, trainingDays: trainingDays)
+            out.append(SolverDemand(goalId: nil, kind: .strength, isPrimary: false, rankWeight: 1, family: nil,
+                                    full: lifting, ample: lifting, floor: lifting))
         }
         if strategy == .balanced, !stack.goals.contains(where: { $0.kind == .health }) {
             var who = SolverNeed()
@@ -509,6 +529,9 @@ struct SolverSearch {
 
     // MARK: Menu
 
+    /// Minutes of the minimal week's long session: past the 30 of its quality session. NOOP solver weight.
+    private let shortestLong = 40
+
     /// The items the week can choose from, with how many of each kind and sport it may hold.
     /// `without` are sports whose sessions are chosen already.
     func menu(without seeded: [PlannedDay.Family] = []) -> [(item: SolverItem, limit: Int)] {
@@ -543,8 +566,10 @@ struct SolverSearch {
             for (kind, size, minimum, limit) in sized where size >= minimum && (kind != .long || size > easySize) {
                 let grows = kind == .long ? longGoal.flatMap { $0 > size ? $0 : nil } : nil
                 out.append((SolverItem(kind: kind, family: f, size: size, minimum: minimum, growsTo: grows), limit))
-                if strategy == .minimal, size > minimum {
-                    out.append((SolverItem(kind: kind, family: f, size: minimum, minimum: minimum), limit))
+                // The shortest long session still outlasts the shortest quality session, or its name is wrong.
+                let shortest = kind == .long ? shortestLong : minimum
+                if strategy == .minimal, size > shortest {
+                    out.append((SolverItem(kind: kind, family: f, size: shortest, minimum: minimum), limit))
                 }
             }
         }
@@ -594,8 +619,8 @@ struct SolverSearch {
                 v += SolverWeights.floorKept * stats.coverage(d.floor, family: d.family)
             }
         }
-        // The wearer's yes to balance work is kept in every strategy, like a goal's floor in the balanced one.
-        for d in demands where d.goalId == nil && d.kind == .mobility {
+        // The wearer's yes to balance or strength work is kept in every strategy, like a goal's floor in the balanced one.
+        for d in demands where d.goalId == nil && (d.kind == .mobility || d.kind == .strength) {
             v += SolverWeights.floorKept * stats.coverage(d.floor, family: d.family)
         }
         v -= layout.penalty

@@ -32,7 +32,12 @@ final class SeriesDirectionTests: XCTestCase {
     }
 
     func testALongSeriesKeepsItsDirection() {
-        let year = (0..<2_000).map { 60 - Double($0) * 0.004 + sin(Double($0)) * 3 }
+        // Typed and in steps: the pinned older compiler gives up on this as one expression.
+        let year: [Double] = (0..<2_000).map { (day: Int) -> Double in
+            let x = Double(day)
+            let trend: Double = 60 - x * 0.004
+            return trend + sin(x) * 3
+        }
         XCTAssertEqual(SeriesDirection.read(year), .falling)
     }
 }

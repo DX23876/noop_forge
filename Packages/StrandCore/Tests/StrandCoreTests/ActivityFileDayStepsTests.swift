@@ -171,9 +171,9 @@ final class ActivityFileDayStepsTests: XCTestCase {
         XCTAssertEqual(total, 4_000)
     }
 
-    /// The transaction covers the session and the day's steps, not the heart rate written after them: an import that
-    /// fails there says so and keeps both, and the same file again completes it.
-    func testAFailedHeartRateWriteKeepsTheSessionAndItsSteps() async throws {
+    /// The heart rate belongs to the same transaction: an import that fails there says so and stores nothing, and the
+    /// same file again completes it.
+    func testAFailedHeartRateWriteStoresNothing() async throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("day-steps-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
@@ -192,9 +192,9 @@ final class ActivityFileDayStepsTests: XCTestCase {
         XCTAssertFalse(failed.succeeded, "the import says it failed")
         let session = try await store.workouts(deviceId: ActivityFileImporter.sourceId, from: morning - 60,
                                                to: morning + 60, limit: 10).first
-        XCTAssertEqual(session?.steps, 4_000)
+        XCTAssertNil(session)
         var total = try await dayTotal(store, at: morning), readings = try await heartRate()
-        XCTAssertEqual(total, 4_000)
+        XCTAssertNil(total)
         XCTAssertEqual(readings, 0)
 
         try await raw.write { try $0.execute(sql: "DROP TRIGGER refuseHr") }

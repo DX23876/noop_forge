@@ -11,7 +11,7 @@ public enum ArrangeablePage: String, CaseIterable, Sendable {
         switch self {
         // The week strip and the stages chart under the head (arrangeable since 2026-12-18), the night card with
         // naps, the night in detail with its figures, tonight, the weeks.
-        case .sleep: return ["week", "stages", "night", "details", "tonight", "history"]
+        case .sleep: return ["stages", "week", "night", "details", "tonight", "history"]
         // Today's advice, the plans, routines and exercises, the muscle map, the body, the week.
         case .training: return ["advice", "plans", "library", "muscles", "body", "week"]
         // The vitals with their tiles, the cycle, the long term, the areas.

@@ -376,7 +376,6 @@ val forkRetiredParityTests = listOf(
     "com.noop.ui.CoachStaleTranscriptSurfaceTest.ios retires the stale transcript between the restore and the brief",
     "com.noop.ui.CoachStaleTranscriptSurfaceTest.the ios scheduled brief dates the transcript it creates",
     "com.noop.ui.StressPersonalBaselineSurfaceTest.Apple detail and both Today implementations share the selected lens",
-    "com.noop.ui.Spo2MissingCaptionTest.captionsMatchTheSwiftCatalogueWordForWord",
     "com.noop.ble.OuraInterruptedDrainCursorTest.swift commits an interrupted drain cursor at both teardowns",
     "com.noop.ble.OuraInterruptedDrainCursorTest.swift commits after the hypnogram flush, never before it",
     "com.noop.ble.OuraInterruptedDrainCursorTest.swift commits before the driver is torn down",

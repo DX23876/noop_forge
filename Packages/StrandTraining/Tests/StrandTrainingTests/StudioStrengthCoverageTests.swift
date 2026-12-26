@@ -67,4 +67,23 @@ final class StudioStrengthCoverageTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(plan.week(0).count, 3, "\(kind)")
         XCTAssertGreaterThanOrEqual(plan.week(0).map(\.minutes).max() ?? 0, 35, "\(kind)")
     }
+
+    /// The quick start offers up to two hours: no session runs past the time given, and a running plan uses it. Strength
+    /// sessions stay near fifty minutes however long the day is; their sets, not the clock, end them.
+    func testLongerDaysAreKeptToAndUsed() throws {
+        func longest(_ goal: StudioGoal, _ minutes: Int) throws -> Int {
+            let request = PlanSolverTests.request(
+                [goal], availability: .quick(days: 3, minutes: minutes, profile: AthleteProfile(computedFor: "2026-12-21")),
+                experience: .advanced)
+            let candidates = PlanSolver.solve(request, catalog: PlanSolverTests.library)
+            let kind = try XCTUnwrap(PlanSolver.recommended(candidates, goals: request.goals))
+            let plan = try XCTUnwrap(candidates.first { $0.strategy == kind }).plan
+            return (0..<12).flatMap { plan.week($0).map(\.minutes) }.max() ?? 0
+        }
+        for goal in [StudioGoal(id: "g", kind: .strength), StudioGoal(id: "g", kind: .endurance, family: .running)] {
+            for minutes in [60, 90, 120] { XCTAssertLessThanOrEqual(try longest(goal, minutes), minutes) }
+        }
+        let run = StudioGoal(id: "g", kind: .endurance, family: .running)
+        XCTAssertGreaterThan(try longest(run, 120), try longest(run, 60))
+    }
 }

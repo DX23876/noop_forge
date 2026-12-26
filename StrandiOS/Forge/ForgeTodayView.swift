@@ -223,10 +223,6 @@ struct ForgeTodayView: View {
                                          subtitle: Repository.logicalDay(Date()).formatted(
                                              .dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale)),
                                          showsStatus: true,
-                                         onDate: {
-                                             withAnimation(.snappy) { dayOpen = true }
-                                             withAnimation(.smooth) { proxy.scrollTo("forge-today-timeline", anchor: .top) }
-                                         },
                                          onProfile: onProfile) {
                             // Bell, add, coach, then the profile (owner 2026-11-28).
                             if ForgeProto.today {
@@ -329,6 +325,8 @@ struct ForgeTodayView: View {
                             goalsLine
                             }
                             ActivitySuggestionPrompt(compact: true)
+                                .background(ForgeColor.card.opacity(max(0.90, surfaceOpacity)),
+                                            in: RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
                         }
                         .padding(.horizontal, NoopMetrics.todayMargin)
                     }
@@ -548,6 +546,7 @@ struct ForgeTodayView: View {
         }
         .padding(.horizontal, 16)
         .frame(height: 44)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         // Backed, so the timeline scrolling under the bar never reads through its figures.
         .background(Capsule().fill(ForgeColor.card.opacity(0.88)))
         .liquidGlass(in: Capsule())
@@ -586,6 +585,7 @@ struct ForgeTodayView: View {
             Circle().fill(tint).frame(width: 8, height: 8)
             Text(value ?? "–").font(ForgeFont.figure(16)).foregroundStyle(ForgeColor.text)
             Text(label).font(.system(.caption)).foregroundStyle(ForgeColor.secondary)
+                .lineLimit(1).minimumScaleFactor(0.75)
         }
     }
 
@@ -671,7 +671,6 @@ struct ForgeTodayView: View {
     /// The day directly on the picture: only what carries text has a surface, each entry its own.
     private var dayList: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Color.clear.frame(height: 0).id("forge-today-timeline")
             if showsTimeline {
                 ForgeSectionTitle(title: "Timeline", action: (label: dayOpen ? "Show less" : "Show all", run: {
                     withAnimation(.snappy) { dayOpen.toggle() }
@@ -856,9 +855,14 @@ struct ForgeTodayView: View {
     }
 
     /// The rail's own short time: "9:00 PM" becomes "9:00 p" where the clock has twelve hours, so the
-    /// column stays narrow and the cards beside it keep their width. A 24-hour clock is unchanged.
-    private static func railTimeText(_ date: Date) -> String {
-        date.formatted(.dateTime.hour(.defaultDigits(amPM: .narrow)).minute().locale(AppLanguage.activeLocale))
+    /// column stays narrow and the cards beside it keep their width. A 24-hour clock is unchanged. The narrow
+    /// marker is still two letters in some regions (Australia's "11:29 am"), which the column cut to "11:29…".
+    static func railTimeText(_ date: Date, locale: Locale = AppLanguage.activeLocale) -> String {
+        let full = date.formatted(.dateTime.hour(.defaultDigits(amPM: .narrow)).minute().locale(locale))
+        let digits = date.formatted(.dateTime.hour(.defaultDigits(amPM: .omitted)).minute().locale(locale))
+        let marker = full.replacingOccurrences(of: digits, with: "").trimmingCharacters(in: .whitespaces)
+        guard full.contains(digits), marker.count > 1, let first = marker.first else { return full }
+        return full.hasPrefix(digits) ? "\(digits) \(first)" : "\(first) \(digits)"
     }
 
     /// One of the day's large entries on its own card: the morning, the evening, a coach note, a notice.
@@ -1492,6 +1496,7 @@ struct ForgeTodayView: View {
             // The advice's colour is passed as the wash; cards draw none since the calm-chrome round (2026-12-14).
             .forgeCard(radius: ForgeRadius.card, padding: 16, wash: tint)
             .padding(.top, 4)
+            .environment(\.forgeSurfaceOpacity, max(0.90, surfaceOpacity))
             .environment(\.forgeAdviceTint, tint)
             // The swipe has a visible twin: a long press offers the same, so it can be found without knowing it.
             .contextMenu {
@@ -1553,7 +1558,7 @@ struct ForgeTodayView: View {
             TrendsChangeSummary.categoryMark(TrainingGuidanceText.symbol(advice.stance), tint: adviceTint(advice.stance), size: 40)
             VStack(alignment: .leading, spacing: 2) {
                 Text(TrainingGuidanceText.overline).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                Text(TrainingGuidanceText.headline(advice)).font(.system(.headline, design: .rounded, weight: .medium)).foregroundStyle(ForgeColor.text)
+                Text(TrainingGuidanceText.headline(advice)).font(ForgeFont.cardTitle.weight(.medium)).foregroundStyle(ForgeColor.text)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -1576,8 +1581,8 @@ struct ForgeTodayView: View {
                     Self.advicePreview(words.text)
                 }
                 .buttonStyle(.plain)
-            } else {
-                Text(TrainingGuidanceText.reason(advice)).lineLimit(2)
+            } else if !TrainingGuidanceText.saysItAll(advice) {
+                Text(TrainingGuidanceText.reason(advice)).fixedSize(horizontal: false, vertical: true)
             }
         }
         .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
@@ -1591,7 +1596,7 @@ struct ForgeTodayView: View {
         }
         // What the advice stands on: the nights behind it and whether last night was measured (item 9).
         if let basis = snapshot.basisLine {
-            Text(basis).font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
+            Text(basis).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -2370,6 +2375,7 @@ struct ForgeTodayView: View {
         // Rest series the nights below are labelled from, and the same days every later step reads.
         let restSeries = await repo.exploreSeries(key: "sleep_performance", source: Repository.whoopSource,
                                                   days: TodaySnapshot.restSeriesDays)
+        guard !Task.isCancelled else { return }
         let rings = TodaySnapshot.make(repo: repo, now: now, restSeries: restSeries)
         let allDays = repo.days
         let todayKey = rings.logicalKey

@@ -63,7 +63,7 @@ enum PlanReminder {
     /// Silently no-ops when the reminder is off, there's nothing to fire for, or the time already passed.
     static func schedule(for proposal: PlanProposal) {
         let id = identifier(for: proposal.id)
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
+        NotificationQueue.removePending([id])
         // A session finished early has nothing left to remind about.
         guard isEnabled, proposal.status.isCommitment, proposal.status != .completed,
               let time = proposal.time, time > Date(),
@@ -78,7 +78,7 @@ enum PlanReminder {
 
         let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: time)
         let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
-        UNUserNotificationCenter.current().add(
+        NotificationQueue.add(
             UNNotificationRequest(identifier: id, content: content, trigger: trigger))
     }
 
@@ -89,14 +89,16 @@ enum PlanReminder {
     }
 
     static func cancel(for id: UUID) {
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [identifier(for: id)])
+        NotificationQueue.removePending([identifier(for: id)])
     }
 
     private static func cancelAll() {
-        UNUserNotificationCenter.current().getPendingNotificationRequests { requests in
-            let ids = requests.map(\.identifier).filter { $0.hasPrefix("plan-reminder-") }
-            guard !ids.isEmpty else { return }
-            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
+        // Asked on the queue, so a reminder still waiting there is in the list.
+        NotificationQueue.run { center in
+            center.getPendingNotificationRequests { requests in
+                let ids = requests.map(\.identifier).filter { $0.hasPrefix("plan-reminder-") }
+                if !ids.isEmpty { NotificationQueue.removePending(ids) }
+            }
         }
     }
 }

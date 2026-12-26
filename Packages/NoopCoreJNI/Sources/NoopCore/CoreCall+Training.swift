@@ -303,14 +303,18 @@ extension CoreCall {
                                                             equipment: args["equipment"] as? [String] ?? [],
                                                             today: string("day")))
         case "workout.energy": return await CoreSessionEnergy.run(args, reader: reader)
+        case "workout.shownEnergy": return await CoreSessionEnergy.shown(args, reader: reader)
         case "workout.splits":
-            let points = (args["points"] as? [[NSNumber]] ?? []).compactMap { p -> (ms: Double, lat: Double, lon: Double)? in
-                p.count >= 3 ? (ms: p[0].doubleValue, lat: p[1].doubleValue, lon: p[2].doubleValue) : nil
+            // Each point is [ms, latitude, longitude, height or null].
+            let fixes = (args["points"] as? [[Any]] ?? []).compactMap { p -> WorkoutRecordingTimeline.RouteFix? in
+                let n = p.map { ($0 as? NSNumber)?.doubleValue }
+                guard n.count >= 3, let ms = n[0], let lat = n[1], let lon = n[2] else { return nil }
+                return .init(seconds: ms / 1000, lat: lat, lon: lon, heightM: n.count > 3 ? n[3] : nil)
             }
             let hr = (args["heartRate"] as? [[NSNumber]] ?? []).compactMap { p -> (seconds: Double, bpm: Int)? in
                 p.count >= 2 ? (seconds: p[0].doubleValue, bpm: p[1].intValue) : nil
             }
-            return CoreRead.json(CoreWorkoutSplits.splits(points: points, heartRate: hr,
+            return CoreRead.json(CoreWorkoutSplits.splits(fixes: fixes, heartRate: hr, sport: string("sport"),
                                                           imperial: args["imperial"] as? Bool ?? false))
         case "workout.personalBest":
             func route(_ raw: Any?) -> [(ms: Double, lat: Double, lon: Double)] {
@@ -415,6 +419,24 @@ extension CoreCall {
             return CoreRead.json(await CoreTraining.previousSets(store: store, reader: reader,
                                                                  dismissedWorkoutSpans: args["dismissedWorkouts"] as? [String] ?? [],
                                                                  effortScale: args["effortScale"] as? String ?? "off"))
+        case "training.newExercises":
+            return CoreRead.json(await CoreTraining.newExercises(store: store, reader: reader,
+                                                                 dismissedWorkoutSpans: args["dismissedWorkouts"] as? [String] ?? []))
+        case "training.firstTimeLines":
+            return CoreRead.json(await CoreTraining.firstTimeLines(store: store, new: args["new"] as? [String] ?? []))
+        case "training.whileTaken":
+            return CoreRead.json(await CoreTraining.whileTaken(store: store, reader: reader, entry: string("exercise"),
+                                                               equipment: args["equipment"] as? [String] ?? [], today: string("day"),
+                                                               dismissedWorkoutSpans: args["dismissedWorkouts"] as? [String] ?? []))
+        case "training.detail":
+            return CoreRead.json(await CoreWorkoutDetail.page(store: store, stored: args["stored"] as? String,
+                                                              offered: args["offered"] as? String,
+                                                              guidedSince: (args["guidedSince"] as? NSNumber)?.intValue))
+        case "training.guidedStep":
+            return CoreRead.json(await CoreWorkoutDetail.step(store: store))
+        case "training.guidedAdjust":
+            return CoreRead.json(await CoreWorkoutDetail.adjust(store: store, set: string("set"), field: string("field"),
+                                                                up: args["up"] as? Bool ?? true, prefs: .from(args)))
         case "training.draftFigures":
             return CoreRead.json(await CoreTraining.draftFigures(store: store))
         case "training.strapStep":

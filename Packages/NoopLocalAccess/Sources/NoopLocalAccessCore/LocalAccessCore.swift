@@ -359,6 +359,8 @@ public final class ReadonlyNoopStore {
                 "hrSample", "rrInterval", "event", "battery", "spo2Sample",
                 "skinTempSample", "respSample", "gravitySample", "ppgHrSample", "stepSample",
                 "sleepStateSample", "ppgWaveformSample", "v18AuxSample", "whoop4AuxSample",
+                // v133: the in-band `@82` SpO2 percentages, the one table here exempt from every prune.
+                "spo2PctSample",
             ]
             var decodedRows = 0
             for table in decodedTables where tableNames.contains(table) {

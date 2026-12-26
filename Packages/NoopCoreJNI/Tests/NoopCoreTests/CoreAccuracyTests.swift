@@ -62,9 +62,16 @@ final class CoreAccuracyTests: XCTestCase {
     /// Not a jab at others: no other app or wearable brand on the page, and the strap's blood oxygen is a reading.
     func testThePageNamesNoOtherAppAndCallsNoReadingAnEstimate() {
         let page = AccuracyText.page()
-        let words = ([page.title, page.intro, page.footer] + page.sections.flatMap { s in
-            [s.title, s.note ?? ""] + s.sources + s.rows.flatMap { [$0.title, $0.text, $0.limit ?? ""] + $0.basis }
-        }).joined(separator: "\n")
+        var parts: [String] = [page.title, page.intro, page.footer]
+        for section in page.sections {
+            parts += [section.title, section.note ?? ""]
+            parts += section.sources
+            for row in section.rows {
+                parts += [row.title, row.text, row.limit ?? ""]
+                parts += row.basis
+            }
+        }
+        let words = parts.joined(separator: "\n")
         for other in ["WHOOP app", "Apple Watch", "Oura", "Garmin", "Fitbit", "Polar", "Empatica", "better than"] {
             XCTAssertFalse(words.localizedCaseInsensitiveContains(other), "the page names \(other)")
         }

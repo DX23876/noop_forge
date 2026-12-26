@@ -3,7 +3,178 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-24 (the navigation round is on `origin/main` as 9ccdb8513, a 13.2 tester build is out; the tester reports below follow)
+Last updated: 2026-12-25 (release round for 13.2 on `fix/round-four`: the whole change since `origin/main` a43a820d9 is reviewed, notes and version are ready, build 338)
+
+## Fourth round (2026-12-25, branch `fix/round-four`, not pushed)
+
+On top of `fix/round-three` at c0b604def, which passed `Tools/local-tests.sh` and the `Tools/` tests; that commit is the one
+offered for the push. Analysis migration required: no.
+
+- "Plan the next weeks" after the first four kept only how many days the wearer trained, not which: Tuesday, Thursday and
+  Sunday could become Monday, Wednesday and Saturday. The days stay now (`StudioAvailability.quick(keeping:)`), and so do the
+  machines a beginner started on and the exercises they swapped away (`StudioBuilderState.open(after:)`). Both phones.
+- Looked at and left: more Android screens on `rememberDataKey` (issue 119). Those left read daily values, which change with
+  nearly every sync, so little would be saved and a stale figure risked.
+- The first four weeks' short path counts its real steps and early weeks stay lighter (559eaa90c).
+- Tester reports of 2026-12-24 (Discord, 5.0/MG on iPhone), both phones: the missing consent for the 5.0 alarm stands at the
+  top of the alarm page and turning the alarm on gives it; Today's date has an arrow to yesterday and a calendar (iPhone:
+  `ForgeTodayDayPage`, Android turns Today itself, whose rings now open the shown day); a sleep correction finds a night
+  that was detected again or already corrected (`SleepNightEdit.successor`), and the page says that the times are saved; the
+  strap in use without a link reads "Not connected" with a Reconnect button.
+- Review of the whole change for 13.2, two passes. Fixed: dragging from Today's date scrolls the page again (iPhone); a
+  coach's draft on Android starts only with the plan of the chosen day; a 5.0/MG out of reach counts as one on Android's alarm
+  page too, so switching the alarm on there gives the consent it needs (`AppViewModel.strapIsFiveMg`).
+- Pushed to `origin/main` as f7bac4f05 (2026-12-25). Core Linux went red there: the later rebuild of `spo2PctSample` failed
+  where SQLite checks triggers on a rename (Android and Linux; Apple's build does not). Fixed on top, the test now runs in
+  the strict setting on the Mac too. The 13.2 release waits for this fix on `main` with every check green.
+- The theme branch `feature/aura-theme` is not part of 13.2.
+- Open from the same reports: why the link drops after about an hour and why the app feels slower. Neither can be told
+  without a strap log; the reply asks for it.
+- A past day on Android's Today lists its night, heart figures, breathing, steps and workouts like the iPhone's page
+  (`ForgePastDayFacts`); before, only the pinned tiles stood under its rings.
+- Seen on the emulator in German: a past day with and without a workout, the alarm page of a 5.0 without its consent and
+  after switching on, the devices page with "Not connected" and Reconnect. Seen on the iPhone simulator: Today's date, a
+  past day, the alarm card.
+- Not checked: the hand-over on a screen; the alarm and the link on a real strap; the watch on a screen. The full local test
+  runs on the commit that carries this line; its stamp lives in the git directory.
+- After 13.2: magnetarQ's pull requests 185 to 188 are not read yet; 185 touches the same 4.0 alarm repair as ours.
+
+## Third review round (2026-12-25, branch `fix/round-three`, not pushed)
+
+On top of `fix/next-round` at edbde2a11, which passed `Tools/local-tests.sh` as a whole. Read: "Begin today", the reminders'
+queue, the last watch fix and Android's workout page. Analysis migration required: no.
+
+- A strength or health plan begun today opened with the week's walk, on a Friday or Saturday with nothing else before the
+  first full week. It opens with strength now; a running plan still opens easy (`PlanStart.opening`).
+- A change made on the first full week of the review was missing after a switch to "Today" (`StudioBuilderState.change`).
+- A race in a plan's own first week stays when its first session comes forward (no plan the solver makes had one; a coach's
+  could).
+- Deleting, restoring or detecting again an old night on Android names its wake day too (missed in edbde2a11).
+- `Tools/test_android_edit_rescore.py` read the old wording and failed on edbde2a11: never push that commit by itself.
+  `Tools/local-tests.sh` does not run the `Tools/` tests, so run them beside it.
+- Rating a session on Android no longer empties its page for a moment and scrolls to the top.
+
+## Android scores what an edit touched (2026-12-25, branch `fix/next-round`, not pushed)
+
+On top of `fix/notification-waits` at 5ecfe137b, which passed `Tools/local-tests.sh` as a whole. Analysis migration
+required: no.
+
+- Android names the workouts it added, changed, merged or deleted (`editedWorkouts`), so the core derives only their days,
+  as on the iPhone. Deleting one asked for no pass at all; it does now. Removing an import still derives every day.
+- Android names the wake days of nights it corrected, deleted, restored or added (`editedSleepDays`), so the pass reaches a
+  night older than 21 days. A changed night often moves the learned habits, and then every day is derived all the same.
+- `HostWriteReuseTests` compares both with a full recalculation of the same store.
+- The alarm lines @lukelangleyai sent on 2026-12-25 (issue 165) fit the repair on `feature/training-first-steps`: the strap
+  kept its first alarm and rolled it forward a day. Still not seen on a real strap.
+
+## Reminders off the main thread, second review (2026-12-25, branch `fix/notification-waits`, not pushed)
+
+On top of `feature/training-first-steps` at 388f8e543, which passed `Tools/local-tests.sh` as a whole.
+
+- Every reminder talks to the notification centre through `NotificationQueue` (one serial queue); the iPhone app stood still
+  at launch when the centre was slow. Seen in the simulator right after boot: the queue waited, the main thread did not.
+  `Tools/test_notification_queue.py` keeps it that way.
+- Review findings fixed: Android's Rest, day and sleep-time reads carry the corrected rows (`CoreRead`); a refused strap alarm is not
+  cleared in the three minutes after it rang; Android stays awake while an alarm is cleared and sent again; the background
+  refresh waits for the queue before it ends.
+- Left as it is: Compare and the coach show a corrected night's new Rest only after the pass that follows (seconds).
+- Not checked: the alarm repeat on a real WHOOP 4.0.
+
+## First steps in training (2026-12-24, branch `feature/training-first-steps`, not pushed)
+
+Six gaps between the training app and a newcomer, closed on both phones with the logic in the core:
+
+- "Build my first week" asks for time and place before the goal, offers up to 120 minutes and says when a question is still
+  open. Strength sessions stay near fifty minutes whatever the day allows (their sets end them); a long run uses the time.
+- An exercise done for the first time says how to find a weight (`FirstTimeGuide`).
+- Exercise instructions in ten languages as text (`exercise-instructions.<code>.json`). The pictures are the owner's work.
+- "Machine is taken" is the first row of the exercise menu. The stand-in is marked (`EquipmentSnapshot.standIn`) and not
+  suggested for the routine afterwards.
+- One sentence after a workout says what it was (`SessionTakeaway`). Android opens the session's page after a
+  cardio workout too, once the recording is stored (`finishedWorkout`, `ForgeRoot`); not seen on a screen yet.
+- A session of the last three days that was not done is offered once (`PlanAdaptation.missedSession`), today too when the
+  plan's own days are full.
+- Checked: the core tests, all Android unit tests, the i18n and `Tools/` tests, and the main points in the iPhone simulator in German. Not checked: StrandTests, the Mac
+  build and `Tools/local-tests.sh`.
+
+### The three ideas on the same branch (owner's yes of 2026-12-24; pictures and videos are the owner's own work)
+
+- **Train first, plan afterwards, and the first four weeks.** Three questions (what for, minutes, place) make one workout that
+  starts at once; afterwards the wearer picks days for four gentle weeks and gets one line a week, then what they can do now.
+  Rules `StudioFirstSteps`, steps `StudioController+FirstSteps`, bridge `studio.first.*`, pages `StudioFirstViews.swift` and
+  `ForgeStudioFirst.kt`. The planner now prefers a main press and pull; the persona golden of `golfer68` was rewritten for it.
+- **Guided, Normal, Full** (`WorkoutDetail`, setting `training.detail`): only the running strength workout and the summaries.
+  Guided shows one set and one button. Nobody is switched: without a choice everything shows as before, and the logger offers
+  Guided within the first two workouts and Normal after eight guided ones, each once.
+- **The night after** (`SessionEcho`): a workout's page places the night's resting heart rate and HRV beside the 30 nights
+  before, and states the wearer's own pattern once eight nights after demanding and eight after easy days exist and differ
+  clearly. Checked on one wearer's 151 nights: +4 bpm after demanding days in both halves of the period. One night is never
+  called the workout's effect, and the evening is left out because ordinary moving changes it more. The Training tab shows one
+  row the morning after a workout that was not a walk.
+
+Analysis migration required: no for all three.
+
+### Added on 2026-12-25 (same branch, not pushed)
+
+- The 4.0 alarm (issue 165): a wake time the strap did not keep is cleared and sent again, at most twice, and Android's
+  Alarms page warns like the iPhone's. Open: a real 4.0, and why the strap ignored the second time.
+- The morning greeting names the night's length the Sleep page shows (it read the wake day's row, `LivelyMoments.read`).
+- The iPhone food test that failed on 25 December only is fixed.
+- Ten outside pull requests are merged into this branch with their authors' commits (173, 174, 175, 177 to 180, 182 to 184; the
+  owner's yes of 2026-12-25). Changed on top: a 4.0 that sends v25 only is named in the strap log (173), the unconfirmed 4.0
+  byte stays out of the blood oxygen table (175), the plain Today advice is "Train as usual today" from the core and every other
+  case keeps its reason, the quick choice of sport and the swipe hint are back (179), Android's progress card follows the core
+  (`CoreAnalysisMaintenance.announces`) and Rest follows a corrected night in the shared read (`exploreSeries`, 180).
+- 176 goes back to its author (records of a strap with a restarted clock were dropped in a test), 181 stays open. The messages are
+  drafts with the owner. Nothing is posted; GitHub shows the ten as merged once this branch is pushed.
+- `fix/pr-review-round` was the trial merge of all twelve: never push it.
+
+### Begin today, and the review of the branch (2026-12-25)
+
+- **A plan can begin today** (`PlanStart`, `StudioBeginLogic`): under the finished plan and on a draft the wearer picks between
+  today and the plan's own first day. The rest of this week becomes a short week in front; every later week keeps its date and
+  its content, so a race stays where it is. When the plan has nothing today, one session moves there if the days around it
+  allow it, else the choice is not shown. The growth limits leave the short week out (`PlanStart.weeksBefore`). The next
+  week's start stays the first choice.
+- A review by a fresh agent gave 16 findings; 15 are fixed. The 16th was no fault: a swapped exercise opens on the wearer's own last weight
+  for the new exercise, and only without one on an empty field with the help for a first weight.
+- What changed with it: engine 5 (plans of an older engine keep their exercises), the way in shows only up to two workouts in 28 days,
+  Guided is counted from the first guided workout, a first workout keeps one day of grace, a workout before 04:00 belongs to
+  the evening before, a race or a fixed date is never offered as made up.
+- **A yes to strength is kept.** Beside a running or cycling goal alone, the yes brought no strength at all: only the balanced
+  plan's WHO floor asked for it and the next run always outweighed it. Now it is a floor in every strategy
+  (`SolverDemands.promisedStrengthSessions`): two sessions once two days stay for the sport (three before a race), else one,
+  with two sets per exercise. The question therefore no longer promises "two". Found by trying the short way in the simulator.
+- The minimal plan's long session starts at 40 minutes instead of 20, so it is longer than its 30-minute quality session. Four
+  persona goldens (cyclist, hybrid, riderPower, swimmer) were rewritten; their minimal plans cover the goals better or the same.
+- `CoreGoalsTests` failed on a Friday on `origin/main` too: the pinned snapshot lacked `todayLine`, which only some weekdays carry.
+- Seen on the Android emulator in German: the way in, the first workout guided with a swap, the summary, the four weeks, the
+  quick plan with strength begun today, the setting, the night after a run. Found there and fixed: the empty plan every store is
+  born with hid the way in from every new Android user (`isUntouchedHolder`), and a first workout saved after less than five
+  minutes could not be started again on either phone (`StudioController.firstRoutine`).
+- Android's page of an endurance workout now follows the iPhone's (`ForgeWorkoutDetail.kt`); the classic sheet is gone. Seen on
+  the emulator with a run and a ride; no demo workout has a route, so height and splits are only covered by tests.
+
+### The watch while training, after a tester's report (2026-12-25)
+
+- The workout list on the watch jumped back to today's plan with every update from the phone, so nothing could be picked. It
+  keeps its place now.
+- Phone and watch follow one strength session: an end, a discard or a pause on one side reaches the other, "End" on the wrist
+  gets an answer (saved, no set done yet, not saved, no such session) and works with the phone's logger closed or the phone
+  out of reach. A phone woken by the message reopens its session first.
+- A workout from the watch is stored once per id and stays on the watch until the phone really stored it (a full disk leaves it
+  waiting). A strength recording carries the session's id, so one restarted after a flat battery is paired with its sets.
+- On the watch: undo of the last set, sets added to the right exercise, laps, splits and climb that survive a restart, a session
+  forgotten for four hours is closed.
+- Two reviews by fresh agents: twelve findings, then ten more on those fixes, all fixed. The worst one could have left an outdoor
+  recording without route and laps; it depends on the order of two HealthKit callbacks and needs a real watch to confirm.
+- Today's timeline shows "11:29 a" in full where a 12 hour clock was cut off.
+- A weekly goal made in the middle of the week no longer lists earlier workouts as counted, and their pages no longer say
+  "Counts toward Workouts: 0/2". A workout with an average pulse no longer says no pulse was recorded.
+- Not checked: the watch by eye or on a wrist (simulator access was not granted), StrandTests, the Mac build,
+  `Tools/local-tests.sh`, a real strap, the morning row of the night after by eye.
+
+Analysis migration required: no.
 
 ## Tester reports of 2026-12-24 (branch `feature/forge-polish-1223`)
 

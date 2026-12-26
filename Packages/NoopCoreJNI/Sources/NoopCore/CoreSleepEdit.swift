@@ -75,7 +75,11 @@ enum CoreSleepEdit {
     private static func keys(_ args: [String: Any]) -> [SleepNightEdit.BlockKey] {
         ((args["blocks"] as? [[String: Any]]) ?? []).compactMap { block in
             guard let startTs = (block["startTs"] as? NSNumber)?.intValue else { return nil }
-            return SleepNightEdit.BlockKey(deviceId: block["deviceId"] as? String, startTs: startTs)
+            // The window the block was drawn with, so a row replaced since is found again.
+            var window: Range<Int>?
+            if let from = (block["effectiveStartTs"] as? NSNumber)?.intValue,
+               let to = (block["endTs"] as? NSNumber)?.intValue, from < to { window = from..<to }
+            return SleepNightEdit.BlockKey(deviceId: block["deviceId"] as? String, startTs: startTs, window: window)
         }
     }
 
@@ -139,11 +143,9 @@ enum CoreSleepEdit {
             return CoreRead.json(Answer(ok: false, outcome: why.rawValue, detail: detail))
         case .success(let done):
             await SleepCorrectionEcho.hold(before, store: store, now: Int(Date().timeIntervalSince1970))
-            // A block the night named but the store no longer holds was dropped on the way in, so the
-            // correction reached fewer rows than the wearer was looking at. It happened, but not whole,
-            // and saying "saved" to that is the kind of half-truth this file exists to stop.
-            let outcome = group.count == block.count ? "saved" : "partial"
-            return CoreRead.json(Answer(ok: true, outcome: outcome, edited: done.edited,
+            // A block the store holds neither under its key nor under a row that replaced it is no longer part
+            // of the night, so the correction reached all of it: every row there is has the new times.
+            return CoreRead.json(Answer(ok: true, outcome: "saved", edited: done.edited,
                                         retired: wire(done.retired), undoToken: await Held.shared.retain(done.retired),
                                         wakeDays: done.affectedWakeDays.sorted(),
                                         rescore: done.requiresLocalRescore))

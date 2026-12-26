@@ -174,11 +174,12 @@ public func rejectedHistoricalRecords(_ rawFrames: [[UInt8]], parsed: [ParsedFra
         // `crcOK` half stays for exactly that reason: every condition here can only add to the archive.
         if !p.ok || p.crcOK == false { return true }
         // Unmapped layout: the envelope parsed but no usable biometrics decoded. A record is genuinely
-        // undecodable only if it has no timestamp, or NEITHER heart rate NOR motion. v25 (issue #30)
-        // carries gravity but no per-second HR (PPG-derived), so a gravity-bearing record is real data
-        // the sleep stager uses — keep it. Only HR-less AND gravity-less type-47 records are rejected.
+        // undecodable only if it has no timestamp, or none of heart rate, motion and an optical window.
+        // The window is the WHOOP 4.0 v25 record (DX23876/noop_forge#87): it is banked in `ppgWaveform`, on
+        // the same terms as v26 above, so the archive is not its only copy.
         return p.parsed["unix"]?.intValue == nil
-            || (p.parsed["heart_rate"]?.intValue == nil && p.parsed["gravity_x"]?.doubleValue == nil)
+            || (p.parsed["heart_rate"]?.intValue == nil && p.parsed["gravity_x"]?.doubleValue == nil
+                && p.parsed["ppg_waveform"]?.intArrayValue == nil)
     }.map(\.element)
 }
 
@@ -290,7 +291,10 @@ public func extractHistoricalStreams(_ parsed: [ParsedFrame],
             // the waveform that produced it was discarded here). A v26 record carries no
             // heart_rate/spo2/gravity, so it adds nothing to the branches below — handled here only.
             if let samples = p["ppg_waveform"]?.intArrayValue, !samples.isEmpty {
-                ppgRecords.append((ts: ts, samples: samples))
+                // A WHOOP 4.0 v25 window (DX23876/noop_forge#87) is banked the same way but never reaches the
+                // estimator: it is sampled at 26 Hz, not 24, and #194 withdrew heart rate from this record.
+                // Records are 0.96 s apart, so two of a burst's 40 can share a second and the store keeps the first.
+                if p["hist_version"]?.intValue != 25 { ppgRecords.append((ts: ts, samples: samples)) }
                 out.ppgWaveform.append(PpgWaveformSample(ts: ts, samples: samples,
                                                          burstIndex: p["burst_index"]?.intValue,
                                                          baseCode: p["ppg_base_code"]?.intValue))

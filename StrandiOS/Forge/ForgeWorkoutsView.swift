@@ -147,7 +147,7 @@ struct ForgeWorkoutsView: View {
                        let deleted = await repo.deleteWorkout(row)
                        if deleted {
                            RouteStore.remove(startTs: row.startTs, sport: row.sport)
-                           await intelligence.analyzeRecent(allowDayReuse: false)
+                           await intelligence.analyzeRecent(editedWorkouts: [row])
                        }
                        hidden.remove(key)
                        await repo.refresh()
@@ -322,7 +322,7 @@ struct ForgeWorkoutEditor: View {
             Task {
                 await repo.saveManualWorkout(row, replacing: target.isCopy ? nil : replacing)
                 await repo.refresh()
-                await intelligence.analyzeRecent(allowDayReuse: false)
+                await intelligence.analyzeRecent(editedWorkouts: [row] + (replacing.map { [$0] } ?? []))
                 await repo.refresh()
             }
         }

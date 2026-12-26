@@ -1,5 +1,5 @@
 # Persona firstSprintTriathlon
-engine 4
+engine 5
 A first sprint triathlon in twelve weeks, jogs a little, five days, about four hours.
 
 ## primaryFirst: 170 min a week, 12 weeks
