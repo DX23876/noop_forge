@@ -3,39 +3,61 @@ package com.noop.alarm
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.noop.NoopApplication
+import com.noop.ui.reconcileStrapAlarmFromSettings
+import com.noop.widget.TonightWidget
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
- * Re-arms the guaranteed wake alarm after a device reboot (#207).
+ * Plans every alarm again when what the system or the strap holds may be gone or wrong (#207):
  *
- * AlarmManager schedules are cleared by a restart, so without this a phone that reboots overnight
- * would silently drop the alarm — exactly the failure the safety guarantee exists to prevent. On
- * BOOT_COMPLETED (and the OEM "quick boot" variant) we re-schedule the SAME persisted hard deadline
- * via [SmartAlarmScheduler.rearmPersisted], which no-ops if the alarm is disabled or already past.
+ *  - after a restart, which clears AlarmManager;
+ *  - after the time zone or the clock changed. The phone alarm and the strap's alarm are both one moment, so after a
+ *    flight they would go off at the old zone's time while the page names the new one.
+ *
+ * Each is computed from the wake times the wearer set, by the same functions that arm it otherwise. A strap that is not
+ * connected gets its time with the next connection, as after any other change.
  */
 class SmartAlarmBootReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent?) {
-        when (intent?.action) {
-            Intent.ACTION_BOOT_COMPLETED,
-            "android.intent.action.QUICKBOOT_POWERON",
-            "com.htc.intent.action.QUICKBOOT_POWERON" -> {
-                runCatching {
-                    SmartAlarmScheduler.rearmPersisted(context, SmartAlarmStore.from(context))
-                }
-                // Re-schedule the (non-critical) wind-down nudge too — inexact repeating alarms are
-                // cleared by a reboot on many OEMs, so re-arm from the user's earliest wake time.
-                runCatching {
-                    val wind = WindDownStore.from(context)
-                    if (wind.enabled) {
-                        val alarm = SmartAlarmStore.from(context)
-                        // #1858: the per-day overrides go through here too. This is the ONE call site that
-                        // reschedules without a user action, so dropping them here does not fail loudly —
-                        // it quietly collapses seven weekday nudges back to one daily nudge on the default
-                        // wake time, and stays that way until the user next edits a setting.
-                        WindDownScheduler.schedule(context, wind, alarm.targetMinutes, alarm.targetOverrides)
-                    }
-                }
+        val action = intent?.action ?: return
+        val restarted = action in RESTARTS
+        if (!restarted && action != Intent.ACTION_TIMEZONE_CHANGED && action != Intent.ACTION_TIME_CHANGED) return
+        val store = SmartAlarmStore.from(context)
+        runCatching { SmartAlarmScheduler.replan(context, store) }
+        // Re-schedule the (non-critical) wind-down nudge too — inexact repeating alarms are
+        // cleared by a reboot on many OEMs, so re-arm from the user's earliest wake time.
+        runCatching {
+            val wind = WindDownStore.from(context)
+            if (wind.enabled) {
+                // #1858: the per-day overrides go through here too. This is the ONE call site that
+                // reschedules without a user action, so dropping them here does not fail loudly —
+                // it quietly collapses seven weekday nudges back to one daily nudge on the default
+                // wake time, and stays that way until the user next edits a setting.
+                WindDownScheduler.schedule(context, wind, store.targetMinutes, store.targetOverrides)
             }
         }
+        if (restarted) return
+        val ble = (context.applicationContext as? NoopApplication)?.bleIfBuilt?.takeIf { it.state.value.bonded }
+        // Without a link the next connection does it, also one the service makes with no page open.
+        store.strapReplanDue = ble == null
+        val pending = goAsync()
+        CoroutineScope(SupervisorJob() + Dispatchers.Main).launch {
+            try {
+                if (ble != null) runCatching { reconcileStrapAlarmFromSettings(context.applicationContext, ble) }
+                runCatching { TonightWidget.refreshSoon(context.applicationContext) }
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+
+    private companion object {
+        val RESTARTS = setOf(Intent.ACTION_BOOT_COMPLETED, "android.intent.action.QUICKBOOT_POWERON",
+                             "com.htc.intent.action.QUICKBOOT_POWERON")
     }
 }

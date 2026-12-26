@@ -4493,7 +4493,7 @@ class WhoopBleClient(
                                                   intentionalDisconnect, since)) {
                 pausedRetryDelayMs(autoReconnectPausedForBondLoop, _state.value.connected, intentionalDisconnect,
                                    requestOutstanding = gatt != null || scanning, msSinceLastTry = since)?.let { wait ->
-                    log("Bond-loop pause: no connect is parked, the next one follows in ${(wait + 999) / 1000}s")
+                    log("Bond-loop pause: no connect is parked, the next one follows in ${(wait + 999) / 1000}s at the earliest, later while the phone sleeps")
                     handler.removeCallbacks(pausedRetryRunnable)
                     handler.postDelayed(pausedRetryRunnable, wait)
                 }

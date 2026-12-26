@@ -120,6 +120,14 @@ final class WatchSessionBridge: NSObject, ObservableObject {
                 Task { @MainActor in await self.pushLatest(from: model) }
             }
             .store(in: &cancellables)
+        // A watch that wakes instead of a strap was given a moment, and in another zone the wake time is another one.
+        NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)
+            .debounce(for: .seconds(1), scheduler: RunLoop.main)
+            .sink { [weak self, weak model] _ in
+                guard let self, let model else { return }
+                Task { @MainActor in await self.pushLatest(from: model, force: true) }
+            }
+            .store(in: &cancellables)
         NotificationCenter.default.publisher(for: WatchWorkoutPrefs.changedNotification)
             .debounce(for: .seconds(1), scheduler: RunLoop.main)
             .sink { [weak self, weak model] _ in

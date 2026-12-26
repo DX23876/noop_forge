@@ -399,6 +399,9 @@ final class AppModel: ObservableObject {
     private var didInitialReadSpineAdopt = false
     /// Daily re-arm timer for the single-instant firmware smart alarm (see scheduleDailySmartAlarmRearm).
     private var smartAlarmRearmTimer: Timer?
+    /// The zone and the clock the alarms were last planned with (`followZoneAndClock`).
+    private var alarmZone = TimeZone.current
+    private var alarmClock = AppModel.clockReading()
 
     init() {
         let live = LiveState()
@@ -625,6 +628,7 @@ final class AppModel: ObservableObject {
         // fire once and never re-arm , silent from day two. Re-arm daily so an always-on session keeps
         // waking the user.
         scheduleDailySmartAlarmRearm()
+        followZoneAndClock()
         // Re-apply "Continuous HRV capture" on every (re)bond: if on, the strap should hold the dense
         // realtime stream armed even with no Live screen open, so it banks beat-to-beat R-R 24/7 for
         // better overnight HRV/recovery/sleep. The BLE reconciler arms it on the off→on edge; pushing it
@@ -2707,8 +2711,15 @@ final class AppModel: ObservableObject {
         AlertInbox.post(.smartAlarm, title: String(localized: "Smart alarm"), message: body)
         #if os(iOS)
         // The phone rings its own alarm at this very moment; a second sound over it says nothing new.
-        guard !NextStrapAlarm.phoneRings else { return }
-        postWristAlert(identifier: "smart-alarm-wake", title: String(localized: "Smart alarm"), body: body)
+        guard NextStrapAlarm.phoneRings else {
+            postWristAlert(identifier: "smart-alarm-wake", title: String(localized: "Smart alarm"), body: body)
+            return
+        }
+        // Asked now, not remembered: the permission can have been taken away in Settings since the alarm was set.
+        Task {
+            guard await !PhoneWakeAlarm.isAllowedNow() else { return }
+            postWristAlert(identifier: "smart-alarm-wake", title: String(localized: "Smart alarm"), body: body)
+        }
         #endif
     }
 
@@ -3186,6 +3197,45 @@ final class AppModel: ObservableObject {
         }
         RunLoop.main.add(timer, forMode: .common)
         smartAlarmRearmTimer = timer
+    }
+
+    /// The strap holds one moment, not a time of day, so after a flight or a change of the clock it would buzz at the
+    /// old zone's time while the phone rings at the new one. Plans every alarm again through `applySmartAlarm`. A strap
+    /// that is not connected gets the time with its next connection, as after any other change.
+    private func followZoneAndClock() {
+        let center = NotificationCenter.default
+        center.publisher(for: .NSSystemTimeZoneDidChange).receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.replanAlarmsForClock(zoneChanged: true) }
+            .store(in: &hrCancellables)
+        center.publisher(for: .NSSystemClockDidChange).receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.replanAlarmsForClock(zoneChanged: false) }
+            .store(in: &hrCancellables)
+        #if os(iOS)
+        PhoneWakeAlarm.shared.followPermission { [weak self] in self?.applyPhoneAlarm() }
+        #endif
+    }
+
+    private func replanAlarmsForClock(zoneChanged: Bool) {
+        let clock = Self.clockReading()
+        guard zoneChanged || WakeReplan.clockJumped(wall: clock.wall, counter: clock.counter,
+                                                    sinceWall: alarmClock.wall, sinceCounter: alarmClock.counter) else { return }
+        alarmClock = clock
+        let zone = TimeZone.current
+        #if os(iOS)
+        // The phone's own alarm moves with the zone; the moment a shortcut handed over does not.
+        if zone != alarmZone, let epoch = behavior.phoneAlarmEpoch {
+            behavior.phoneAlarmEpoch = WakeReplan.sameClockTime(epoch: epoch, from: alarmZone, to: zone)
+        }
+        #endif
+        alarmZone = zone
+        live.append(log: Self.stamped(zoneChanged ? "Alarm: the time zone changed, planning again" : "Alarm: the clock was changed, planning again"))
+        if behavior.smartAlarmEnabled { applySmartAlarm() }
+        scheduleDailySmartAlarmRearm()
+    }
+
+    /// The wall clock beside a counter that runs on while the device sleeps and that nobody can set.
+    private nonisolated static func clockReading() -> (wall: TimeInterval, counter: TimeInterval) {
+        (Date().timeIntervalSince1970, TimeInterval(clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)) / 1_000_000_000)
     }
 
     // MARK: - Physical inputs / wear automation

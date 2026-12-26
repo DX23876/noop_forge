@@ -3113,8 +3113,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *
      *  The "Strap wake-alarm" (_smartAlarmEnabled) and the "Buzz WHOOP 4/5" companion (_buzzWhoop4Enabled)
      *  both target the ONE firmware slot. Previously each armed/disarmed it independently, so turning one
-     *  off disarmed a slot the other still wanted, and whichever ran last won the time. This is now the
-     *  SOLE caller of ble.armStrapAlarm / ble.disableStrapAlarm: it computes each feature's requested wake
+     *  off disarmed a slot the other still wanted, and whichever ran last won the time. This is now, with
+     *  [reconcileStrapAlarmFromSettings], the way to [sendStrapAlarm], the sole caller of ble.armStrapAlarm /
+     *  ble.disableStrapAlarm: it computes each feature's requested wake
      *  epoch (null when that feature is off or has no valid firing day) and arms the slot to the EARLIEST
      *  of the two, or disarms when neither wants it.
      *
@@ -3147,22 +3148,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // alarm's earliest wake time, so a day whose wake time was moved must move the buzz with it — the
         // comment here used to say "the phone alarm has none", which stopped being true the moment it got
         // them, and a strap buzzing at the old time is worse than one not buzzing at all.
-        val buzzEpoch = if (_buzzWhoop4Enabled.value) {
-            nextSmartAlarmEpochSec(
-                phoneAlarmStore.targetMinutes,
-                phoneAlarmStore.weekdays,
-                dayOverrides = phoneAlarmStore.targetOverrides,
-            )
-        } else null
+        val buzzEpoch = if (_buzzWhoop4Enabled.value) buzzWithPhoneAlarmEpochSec(phoneAlarmStore) else null
 
-        val epochSec = earliestStrapAlarmEpochSec(smartEpoch, buzzEpoch)
-        if (epochSec == null) {
-            // Neither feature wants the slot (both off, or the smart set is corrupted), so disarm. Mirrors
-            // macOS's disarm-rather-than-arm-a-misleading-time stance.
-            ble.disableStrapAlarm()
-            return
-        }
-        ble.armStrapAlarm(epochSec)
+        sendStrapAlarm(ble, earliestStrapAlarmEpochSec(smartEpoch, buzzEpoch))
     }
 
     /** Fire a haptic buzz on the strap (requires a bonded connection). Scheduled cues only; for a
@@ -3391,6 +3379,37 @@ internal fun zoneCoachBuzzLoops(previousZone: Int, zone: Int, recoveryEnabled: B
         zone <= 1 && previousZone > 1 && recoveryEnabled -> 1
         else -> 0
     }
+}
+
+/** When the strap buzzes along with the phone alarm: its earliest wake time on the next day it rings on. */
+internal fun buzzWithPhoneAlarmEpochSec(phone: com.noop.alarm.SmartAlarmStore, nowMs: Long = System.currentTimeMillis()): Long? =
+    nextSmartAlarmEpochSec(phone.targetMinutes, phone.weekdays, nowMs = nowMs, dayOverrides = phone.targetOverrides)
+
+/** The one place that gives the strap its alarm or takes it away. */
+private fun sendStrapAlarm(ble: WhoopBleClient, epochSec: Long?) {
+    // Neither feature wants the slot (both off, or the smart set is corrupted), so disarm. Mirrors
+    // macOS's disarm-rather-than-arm-a-misleading-time stance.
+    if (epochSec == null) ble.disableStrapAlarm() else ble.armStrapAlarm(epochSec)
+}
+
+/**
+ * Gives the strap its next alarm again from the stored settings, for a change of the zone or the clock that comes while
+ * no page is open ([com.noop.alarm.SmartAlarmBootReceiver]). Does nothing while no strap alarm is wanted. Call it from
+ * the main thread, where the strap is written to; the core is asked off it.
+ */
+internal suspend fun reconcileStrapAlarmFromSettings(context: android.content.Context, ble: WhoopBleClient) {
+    val wake = NoopPrefs.smartAlarmEnabled(context)
+    val buzz = NoopPrefs.buzzWhoop4WithAlarm(context)
+    if (!wake && !buzz) return
+    val epoch = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        val own = if (!wake) null else resolveStrapAlarm(
+            enabled = true, follows = NoopPrefs.smartAlarmFollowsPhone(context), minutes = NoopPrefs.smartAlarmMinutes(context),
+            weekdays = NoopPrefs.smartAlarmWeekdays(context), overrides = NoopPrefs.smartAlarmDayOverrides(context),
+            followedPhoneSec = NoopPrefs.followedPhoneAlarmEpochSec(context), nowMs = now).fireEpochSec
+        earliestStrapAlarmEpochSec(own, if (buzz) buzzWithPhoneAlarmEpochSec(com.noop.alarm.SmartAlarmStore.from(context), now) else null)
+    }
+    sendStrapAlarm(ble, epoch)
 }
 
 /**

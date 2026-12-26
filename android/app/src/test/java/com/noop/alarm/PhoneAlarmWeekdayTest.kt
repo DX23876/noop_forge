@@ -265,4 +265,26 @@ class PhoneAlarmWeekdayTest {
         assertEquals(Calendar.SUNDAY, WindDownScheduler.shiftWeekday(Calendar.SATURDAY, 1))
     }
 
+    /** The system holds a moment, the wearer means a time of day: after a flight the alarm is planned again and lies
+     *  at the same time on the new clock, six hours later than the moment set in Berlin. */
+    @Test fun anotherZoneMovesTheMomentAndKeepsTheTime() {
+        fun next(zone: String): Calendar {
+            val now = Calendar.getInstance(java.util.TimeZone.getTimeZone(zone))
+            now.timeInMillis = 1_782_000_000_000L   // 2026-06-21 00:00 UTC
+            return deadline(now)!!
+        }
+        val berlin = next("Europe/Berlin")
+        val newYork = next("America/New_York")
+        assertEquals(6 * 3_600_000L, newYork.timeInMillis - berlin.timeInMillis)
+        assertEquals(7, newYork.get(Calendar.HOUR_OF_DAY))
+    }
+
+    /** Rung early in the window, then the clock is set: the end of that window must not ring as well. */
+    @Test fun anAlarmThatJustRangIsNotPlannedIntoTheSameWindow() {
+        val now = 1_782_000_000_000L
+        assertEquals(true, SmartAlarmScheduler.firedInThisWindow(now, now - 5 * 60_000L, 30))
+        assertEquals(true, SmartAlarmScheduler.firedInThisWindow(now, now + 60_000L, 30))   // the clock went back a little
+        assertEquals(false, SmartAlarmScheduler.firedInThisWindow(now, now - 6 * 3_600_000L, 30))
+        assertEquals(false, SmartAlarmScheduler.firedInThisWindow(now, 0L, 30))
+    }
 }

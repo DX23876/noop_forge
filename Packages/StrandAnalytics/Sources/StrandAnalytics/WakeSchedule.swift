@@ -57,6 +57,30 @@ public struct WakeSchedule: Equatable, Sendable {
     }
 }
 
+/// When a change of the phone's zone or clock makes an alarm that was handed over as one moment wrong. The strap holds a
+/// moment, so it has to be given the wake time again; a weekly alarm on the phone follows the clock by itself.
+public enum WakeReplan {
+    /// The clock is set by itself by fractions of a second many times a day. Only a jump a wearer would see counts.
+    public static let jumpSeconds: TimeInterval = 60
+
+    /// Whether the wall clock jumped between two readings, each a wall time beside a counter that nobody can set.
+    public static func clockJumped(wall: TimeInterval, counter: TimeInterval,
+                                   sinceWall: TimeInterval, sinceCounter: TimeInterval) -> Bool {
+        abs((wall - sinceWall) - (counter - sinceCounter)) >= jumpSeconds
+    }
+
+    /// The moment that shows the same date and time in `new` as `epoch` showed in `old`: an alarm set on the phone
+    /// moves along with its zone.
+    public static func sameClockTime(epoch: Int, from old: TimeZone, to new: TimeZone) -> Int {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = old
+        let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second],
+                                            from: Date(timeIntervalSince1970: TimeInterval(epoch)))
+        calendar.timeZone = new
+        return calendar.date(from: parts).map { Int($0.timeIntervalSince1970) } ?? epoch
+    }
+}
+
 /// One alarm on the phone that rings every week at one time on one or more days.
 public struct WeeklyRing: Hashable, Sendable, Codable {
     /// Minutes since local midnight.
@@ -115,5 +139,11 @@ public enum PhoneRing {
             }
         }
         return Changes(cancel: cancel, schedule: missing)
+    }
+
+    /// After everything was cancelled: whether an alarm may still ring. `held` is what the system lists now, nil when
+    /// it could not be read; then only an alarm that was set before can still be there.
+    public static func mayStillRing(held: [Held]?, wasSet: Bool) -> Bool {
+        held.map { !$0.isEmpty } ?? wasSet
     }
 }

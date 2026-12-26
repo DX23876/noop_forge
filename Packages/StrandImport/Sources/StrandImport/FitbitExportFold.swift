@@ -239,12 +239,19 @@ final class FitbitExportFold {
 
     private var oldDays: [String: WearableDailyRow] = [:]
     private var oldNights: [WearableSleepSession] = []
+    /// A day's steps in the old layout, by the name of the file they came from.
+    private var oldSteps: [String: [String: Int]] = [:]
 
-    /// One file of the old layout. A month's steps can be split over two files, so within this layout they add up.
-    func addOldLayout(_ parsed: (days: [WearableDailyRow], sleeps: [WearableSleepSession])) {
-        for row in parsed.days {
+    /// One file of the old layout. A month's steps can be split over two files, so files add up. The same name twice
+    /// is the same file out of two exports in one folder; of those the larger count is taken.
+    func addOldLayout(_ parsed: (days: [WearableDailyRow], sleeps: [WearableSleepSession]), file: String) {
+        for var row in parsed.days {
+            if let steps = row.steps {
+                oldSteps[row.day, default: [:]][file] = max(steps, oldSteps[row.day]?[file] ?? 0)
+                row.steps = oldSteps[row.day]?.values.reduce(0, +)
+            }
             guard var known = oldDays[row.day] else { oldDays[row.day] = row; continue }
-            if let more = row.steps { known.steps = (known.steps ?? 0) + more }
+            known.steps = row.steps ?? known.steps
             known.restingHr = row.restingHr ?? known.restingHr
             if known.totalSleepMin == nil { Self.copySleep(from: row, to: &known) }
             oldDays[row.day] = known
