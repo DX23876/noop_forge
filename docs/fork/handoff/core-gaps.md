@@ -32,6 +32,20 @@ the planned time keeps its own moment, a later one the planned time, since nobod
 A mark from the list cannot be edited on the journal page. It is taken back in the list. When a medication is deleted,
 its marks stay and become ordinary entries. On the iPhone delete through `MedicationJournal.delete`.
 
+## 2. One card after a workout
+
+Swift: `AfterWorkout.read`. Android: `afterWorkout.read` with `deviceId`, `startTs`, `sport`, `source`, `lastActionTs`? and the arguments of `training.guidance`.
+
+`card` is `stop`, `bestTime`, `medal` or nothing, in this order. Show that one card. `also` names what else there is, for one quiet line below it.
+
+- **The question whether the wearer forgot to stop comes alone.** Until it is answered, time and distance may be wrong, so no best time and no medal is shown. Ask again after the answer.
+- **A best time** needs at least three sessions over that distance. The longest distance comes first in `bests`.
+- **A medal** counts when it is new and rests on this day. A reached goal is not among them, because the wearer closes a goal.
+- During an illness or an open warning sign only the question remains.
+
+`voiceId` is the ledger's id of what the app says about this workout (`workoutMoment.<start>`). Ask `conversation.ask` with it before the card shows on Today. Then no other card speaks about the
+same workout.
+
 ## 4. "No, thanks" is kept
 
 Swift: `OfferAnswers`. Android: `offers.read {offer}` gives `answer` (`yes`, `no` or nothing), `offers.answer {offer, answer}` with `yes`, `no` or `open`.
