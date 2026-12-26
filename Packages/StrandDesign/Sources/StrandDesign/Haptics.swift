@@ -11,8 +11,40 @@ import UIKit
 // the Taptic engine; macOS is a no-op. Keep it SPARSE — confirmations and state landings
 // only, never per-keystroke or per-frame. The system already honours the user's
 // Settings ▸ Sounds & Haptics master switch.
+//
+// Six words name what a touch means: `engage`, `tick`, `edge`, `commit`, `success`, `warning` (Android `ForgeHaptic`,
+// the same names). `StrandHapticLevel` decides which of them are felt.
 
-public enum StrandHaptic {
+/// How much the app vibrates. The level is stored under `storageKey`; full until something sets it.
+public enum StrandHapticLevel: String, CaseIterable, Sendable {
+    case off
+    /// Everything but the ticks of a value being dragged.
+    case subtle
+    case full
+
+    public static let storageKey = "haptics.level"
+
+    /// The stored level; missing or unknown is full.
+    public init(stored raw: String?) { self = raw.flatMap(StrandHapticLevel.init(rawValue:)) ?? .full }
+
+    public static var current: StrandHapticLevel {
+        StrandHapticLevel(stored: UserDefaults.standard.string(forKey: storageKey))
+    }
+
+    /// Whether `haptic` is felt at this level.
+    public func plays(_ haptic: StrandHaptic) -> Bool {
+        switch self {
+        case .off: return false
+        case .subtle: return haptic != .tick
+        case .full: return true
+        }
+    }
+}
+
+public enum StrandHaptic: CaseIterable, Sendable {
+    case engage      // a hold took: something can now be dragged, moved or read off a chart
+    case tick        // a dragged value passed one step; the only one that repeats quickly
+    case edge        // the end of a range: it goes no further
     case selection   // segmented-pill / tab switch / toggle — light, frequent-safe
     case light       // a soft tap (alias kept for press-feedback call sites)
     case commit      // a primary action succeeded (save workout, finish interval)
@@ -26,6 +58,9 @@ public enum StrandHaptic {
     private func fire() {
         let device = WKInterfaceDevice.current()
         switch self {
+        case .engage:    device.play(.start)
+        case .tick:      device.play(.click)
+        case .edge:      device.play(.stop)
         case .selection: device.play(.click)
         case .light:     device.play(.click)
         case .commit:    device.play(.success)
@@ -38,6 +73,9 @@ public enum StrandHaptic {
     // generators (tab/pill taps are bursty).
     private func fire() {
         switch self {
+        case .engage:    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        case .tick:      UISelectionFeedbackGenerator().selectionChanged()
+        case .edge:      UIImpactFeedbackGenerator(style: .rigid).impactOccurred(intensity: 0.7)
         case .selection: UISelectionFeedbackGenerator().selectionChanged()
         case .light:     UIImpactFeedbackGenerator(style: .light).impactOccurred()
         case .commit:    UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
@@ -47,8 +85,9 @@ public enum StrandHaptic {
     }
     #endif
 
-    /// Fire this haptic now. No-op on macOS.
+    /// Fire this haptic now, if the wearer's level lets it through. No-op on macOS.
     public func play() {
+        guard StrandHapticLevel.current.plays(self) else { return }
         #if os(watchOS)
         fire()
         #elseif canImport(UIKit)
@@ -65,7 +104,7 @@ public extension View {
     func strandHaptic<V: Equatable>(_ haptic: StrandHaptic, trigger: V) -> some View {
         #if os(iOS)
         if #available(iOS 17.0, *) {
-            self.sensoryFeedback(trigger: trigger) { _, _ in haptic.sensory }
+            self.sensoryFeedback(trigger: trigger) { _, _ in StrandHapticLevel.current.plays(haptic) ? haptic.sensory : nil }
         } else { self }
         #else
         self
@@ -78,6 +117,9 @@ public extension View {
 private extension StrandHaptic {
     var sensory: SensoryFeedback {
         switch self {
+        case .engage:    return .impact(weight: .medium)
+        case .tick:      return .selection
+        case .edge:      return .impact(flexibility: .rigid, intensity: 0.7)
         case .selection: return .selection
         case .light:     return .impact(weight: .light)
         case .commit:    return .impact(weight: .heavy)

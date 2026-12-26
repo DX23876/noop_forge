@@ -1,0 +1,133 @@
+package com.noop.ui.forge
+
+import android.view.HapticFeedbackConstants
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/**
+ * The optional groups that say how building blocks are drawn (iOS `ThemeRolesTests`): a theme without them draws the
+ * numbers from before them, a theme with them survives its file, and the background slot and the vibration words decide
+ * the same on both phones.
+ */
+class ThemeRolesTest {
+    private val full = ThemeCatalog.colorful.copy(
+        id = "full", name = "Full",
+        charts = ThemeCharts(line = ThemeLineInk.NEUTRAL, lineWidth = 3f, endPoint = false, gridWidth = 0f, rangeOpacity = 0.2f,
+                             pastOpacity = 0.5f, barRadius = 5f, estimated = ThemeEstimateMark.DOTTED),
+        sleepStages = ThemeSleepStages(
+            ThemeStageColors(awake = ForgeColor(0xFFB45309, 0xFFFFC27A), rem = ForgeColor(0xFF7C3AED, 0xFFB79CFF),
+                             light = ForgeColor(0xFF4A69BC, 0xFF6F9BFF), deep = ForgeColor(0xFF1E2F66, 0xFF3A56B0)),
+            ThemeStageMark.PATTERN),
+        rating = ThemeDefaults.RATING,
+        header = ThemeHeader(ThemeHeaderSurface.TINT, ThemeFontWeight.BOLD, ThemeFigureWidth.CONDENSED),
+        night = ThemeNight(ThemeNightTop.SCENE), background = "scene:test",
+    )
+
+    /** The literals the screens drew before the groups. */
+    @Test fun theDefaultsAreTheOldLiterals() {
+        val c = ThemeCharts.STANDARD
+        assertEquals(ThemeCharts(ThemeLineInk.DATA, 2.5f, true, 0.5f, 0.16f, 0.4f, null, ThemeEstimateMark.DASHED), c)
+        assertEquals(ThemeSleepStages(null, ThemeStageMark.PLAIN), ThemeSleepStages.STANDARD)
+        assertEquals(ThemeHeader(ThemeHeaderSurface.PLAIN, null, ThemeFigureWidth.STANDARD), ThemeHeader.STANDARD)
+        assertEquals(ThemeNight(ThemeNightTop.STANDARD), ThemeNight.STANDARD)
+        assertEquals("none", ThemeDefaults.BACKGROUND)
+    }
+
+    @Test fun noBundledThemeNamesAGroupYet() {
+        for (t in ThemeCatalog.all) {
+            assertNull(t.id, t.charts); assertNull(t.id, t.sleepStages); assertNull(t.id, t.rating)
+            assertNull(t.id, t.header); assertNull(t.id, t.night); assertNull(t.id, t.background)
+        }
+    }
+
+    @Test fun aThemeWithEveryGroupReadsBackToItself() {
+        assertEquals(full, ThemeFileCodec.decode(ThemeFileCodec.encode(full, 100).toString()))
+        val bare = full.copy(sleepStages = ThemeSleepStages(null, ThemeStageMark.HEIGHT), header = ThemeHeader.STANDARD, charts = ThemeCharts.STANDARD)
+        assertEquals(bare, ThemeFileCodec.decode(ThemeFileCodec.encode(bare, 100).toString()))
+    }
+
+    @Test fun aGroupsMissingKeysTakeTheirDefaultsAndNumbersAreClamped() {
+        val file = ThemeFileCodec.encode(ThemeCatalog.colorful, 1)
+            .put("charts", JSONObject().put("lineWidth", 40)).put("header", JSONObject()).put("night", JSONObject())
+        val theme = ThemeFileCodec.decode(file)!!
+        assertEquals(ThemeCharts(lineWidth = ThemeLimits.chartLineWidth.endInclusive), theme.charts)
+        assertEquals(ThemeHeader.STANDARD, theme.header)
+        assertEquals(ThemeNight.STANDARD, theme.night)
+    }
+
+    @Test fun heightsTellTheStagesApart() {
+        val shares = ThemeStage.entries.map { ThemeStageMark.HEIGHT.share(it) }
+        assertEquals(shares.sortedDescending(), shares)
+        assertEquals(4, shares.toSet().size)
+        assertTrue(ThemeStage.entries.all { ThemeStageMark.PLAIN.share(it) == 1f && ThemeStageMark.PATTERN.share(it) == 1f })
+    }
+
+    @Test fun aValueFallsIntoOneOfFiveSteps() {
+        val steps = listOf(-3.0, 0.0, 19.9, 20.0, 50.0, 79.9, 80.0, 100.0, 120.0).map { ThemeRatingStep.of(it, 0.0, 100.0)?.place }
+        assertEquals(listOf(1, 1, 1, 2, 3, 4, 5, 5, 5), steps)
+        assertNull(ThemeRatingStep.of(Double.NaN, 0.0, 100.0))
+        assertNull(ThemeRatingStep.of(1.0, 5.0, 5.0))
+    }
+
+    @Test fun theNightFallsBackToTheSkyWithoutAScene() {
+        assertEquals(ThemeNightTop.SKY, ThemeNightTop.SCENE.drawn(sceneAvailable = false))
+        assertEquals(ThemeNightTop.SCENE, ThemeNightTop.SCENE.drawn(sceneAvailable = true))
+        assertEquals(ThemeNightTop.PLAIN, ThemeNightTop.PLAIN.drawn(sceneAvailable = false))
+    }
+
+    @Test fun onlyAShippedNameNamesABackground() {
+        assertEquals(ThemeBackdropKind.Gradient, ThemeBackdropKind.of("gradient"))
+        assertEquals(ThemeBackdropKind.Scene("test"), ThemeBackdropKind.of("scene:test"))
+        for (name in listOf(null, "", "none", "scene:", "scene:storm", "https://example.org/a.png", "test"))
+            assertEquals(ThemeBackdropKind.None, ThemeBackdropKind.of(name))
+        // Every scene the generator lists is one the app draws, and the other way round.
+        assertEquals(ThemeDefaults.BACKGROUNDS.filter { it.startsWith("scene:") }, ThemeSceneRegistry.all.map { "scene:${it.id}" })
+    }
+
+    @Test fun whenASceneMovesHoldsOrStandsStill() {
+        fun at(supported: Boolean = true, reduce: Boolean = false, low: Boolean = false, front: Boolean = true, scroll: Boolean = false) =
+            ThemeSceneDrawing.resolve(supported, reduce, low, front, scroll)
+        assertEquals(ThemeSceneDrawing.LIVE, at())
+        assertEquals(ThemeSceneDrawing.PAUSED, at(scroll = true))
+        assertEquals(ThemeSceneDrawing.PAUSED, at(front = false))
+        assertEquals(ThemeSceneDrawing.STILL, at(supported = false))
+        assertEquals(ThemeSceneDrawing.STILL, at(reduce = true, scroll = true))
+        assertEquals(ThemeSceneDrawing.STILL, at(low = true))
+        assertEquals(33, ThemeSceneDrawing.MIN_API)
+    }
+
+    @Test fun theFourNamedCorners() {
+        val r = ThemeCatalog.colorful.radii
+        assertEquals(listOf(r.s, r.control, r.card, r.sheet), ThemeCorner.entries.map { r[it] })
+    }
+
+    @Test fun theLevelsLetTheRightOnesThrough() {
+        assertTrue(ForgeHaptic.entries.none { ForgeHapticLevel.OFF.plays(it) })
+        assertEquals(listOf(ForgeHaptic.TICK), ForgeHaptic.entries.filterNot { ForgeHapticLevel.SUBTLE.plays(it) })
+        assertTrue(ForgeHaptic.entries.all { ForgeHapticLevel.FULL.plays(it) })
+        assertEquals(ForgeHapticLevel.FULL, ForgeHapticLevel.of(null))
+        assertEquals(ForgeHapticLevel.FULL, ForgeHapticLevel.of("loud"))
+        assertEquals(ForgeHapticLevel.SUBTLE, ForgeHapticLevel.of("subtle"))
+    }
+
+    /** Android 8 gets an effect it has for every word; nothing newer than the phone is ever asked for. */
+    @Test fun everyWordHasAnEffectOnEveryAndroid() {
+        val old = setOf(HapticFeedbackConstants.LONG_PRESS, HapticFeedbackConstants.CLOCK_TICK, HapticFeedbackConstants.VIRTUAL_KEY,
+                        HapticFeedbackConstants.CONTEXT_CLICK)
+        for (h in ForgeHaptic.entries) assertTrue("$h", h.constant(26) in old)
+        assertEquals(HapticFeedbackConstants.CONFIRM, ForgeHaptic.SUCCESS.constant(30))
+        assertEquals(HapticFeedbackConstants.CLOCK_TICK, ForgeHaptic.TICK.constant(33))
+        assertEquals(HapticFeedbackConstants.SEGMENT_TICK, ForgeHaptic.TICK.constant(34))
+    }
+
+    /** One list of words, one key: the iPhone's names are Android's. */
+    @Test fun theWordsAreTheIPhones() {
+        val swift = File("../../Packages/StrandDesign/Sources/StrandDesign/Haptics.swift").readText()
+        for (h in ForgeHaptic.entries) assertTrue("$h", Regex("case [^\\n]*\\b${h.name.lowercase()}\\b").containsMatchIn(swift))
+        assertTrue(swift.contains("\"${ForgeHapticLevel.KEY}\""))
+    }
+}
