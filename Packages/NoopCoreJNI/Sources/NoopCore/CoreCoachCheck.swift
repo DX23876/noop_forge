@@ -7,13 +7,11 @@ enum CoreCoachCheck {
     static func run(_ op: String, _ args: [String: Any]) -> String? {
         switch op {
         case "check.coach":
-            // {reply, language?, context, tools: [text], wearer: [text], earlier?: [text], today?: "yyyy-MM-dd", certain?: bool}
+            // {reply, language?, context, tools: [text], wearer: [text], earlier?: [text], today?: "yyyy-MM-dd", wide?: bool}
             let evidence = CoachFigureCheck.Evidence(context: args["context"] as? String ?? "", tools: args["tools"] as? [String] ?? [],
                                                      wearer: args["wearer"] as? [String] ?? [], earlier: args["earlier"] as? [String] ?? [])
-            var result = CoachFigureCheck.check(reply: args["reply"] as? String ?? "", language: args["language"] as? String ?? CoreLocalization.language ?? "en",
-                                                evidence: evidence, today: args["today"] as? String)
-            // The narrower choice: only what is wrong beside its own measure and day.
-            if args["certain"] as? Bool == true { result.figures.removeAll { $0.status == .notCovered && !$0.certain } }
+            let result = CoachFigureCheck.check(reply: args["reply"] as? String ?? "", language: args["language"] as? String ?? CoreLocalization.language ?? "en",
+                                                evidence: evidence, today: args["today"] as? String, wide: args["wide"] as? Bool ?? false)
             return CoreRead.json(result)
         default: return nil
         }

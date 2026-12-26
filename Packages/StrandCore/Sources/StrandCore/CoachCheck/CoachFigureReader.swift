@@ -140,6 +140,9 @@ enum CoachFigureReader {
                 if lineStart, i + 1 < t.count, decimals == 0, isMark(t[i + 1], 46) || isMark(t[i + 1], 41) { i += 2; continue }
                 var figure = CoachFigureMention(readings: [], first: i, last: i, hasUnit: false, sign: sign)
                 let value = values[0]
+                // "Du 17 au 21", "dal 17 al 21": days of the month without the month.
+                if decimals == 0, value >= 1, value <= 31, i > 0, i + 2 < t.count, ["du", "dal", "dall'", "del", "vom", "de", "do"].contains(raw(t[i - 1], text)), ["au", "al", "bis", "ao"].contains(raw(t[i + 1], text)),
+                   case let (end, 0, _)? = plain(i + 2), end > value, end <= 31, unitAt(i + 3) == nil { i += 3; continue }
                 if t[i].has(.uPct) { // 百分之九
                     figure.readings = [.init(dimension: .percent, value: value, half: 0.5)]; figure.hasUnit = true
                     out.append(figure); i += 1; continue
@@ -161,6 +164,18 @@ enum CoachFigureReader {
                         if text.language == "de", i > 0, t[i - 1].has(.half), minute == 0 { hour = h - 1; minute = 30 }
                         figure.readings += clockReadings(hour, minute, pm)
                         out.append(figure); i = figure.last + 1; continue
+                    }
+                }
+                // "siedem i pół godziny", "шесть с половиной часов", "sieben und eine halbe Stunde"
+                if decimals == 0, value < 25 {
+                    var j = i + 1
+                    while j < t.count, j < i + 3, t[j].has(.and) || t[j].article || ["с", "with"].contains(raw(t[j], text)) { j += 1 }
+                    let whole = j < t.count && ["pół godziny", "полчаса"].contains(raw(t[j], text))
+                    if j > i + 1, j < t.count, t[j].has(.half), let (dim, factor) = whole ? (.time, 60) : unitAt(j + 1)?.tags.compactMap({ unit($0, 1) }).first, dim == .time || dim == .volume || dim == .distance {
+                        if whole { j -= 1 }
+                        figure.last = j + 1; figure.hasUnit = true
+                        figure.readings = [.init(dimension: dim, value: (value + 0.5) * factor, half: 0.1 * factor)]
+                        out.append(figure); i = j + 2; continue
                     }
                 }
                 if let u = unitAt(i + 1) {
@@ -208,6 +223,18 @@ enum CoachFigureReader {
                         let ahead = text.language == "zh" && i > 0 && t[i - 1].hasAny([.uKg, .uKm]) && !(i > 1 && { if case .number = t[i - 2].kind { return true }; return false }())
                         if after || ahead { figure.composite = true }
                     }
+                    // "9 kcal na minutę", "每分钟9大卡": a price per minute; "2:42 per 500 m": what a pace is counted against; "8 × 50 m", "4组1500米": sets.
+                    func said(_ j: Int, _ words: Set<String>) -> Bool { j >= 0 && j < t.count && words.contains(raw(t[j], text)) }
+                    if u.hasAny([.uKcal, .uKj, .uM]) {
+                        if i + 3 < t.count, perWords.contains(raw(t[i + 2], text)), t[i + 3].has(.uMin) { figure.composite = true }
+                        for j in stride(from: i - 1, through: max(0, i - 4), by: -1) where text.language == "zh" && t[j].has(.uMin) && j > 0 {
+                            if case .number = t[j - 1].kind { continue }
+                            figure.composite = true
+                        }
+                    }
+                    if u.has(.uM), [100, 500, 1000].contains(value), i > 0, perWords.contains(raw(t[i - 1], text)) || (said(i - 1, ["cada", "chaque", "каждые", "każde"])) { figure.composite = true }
+                    if i > 0, isTimes(t[i - 1]) { figure.composite = true }
+                    if i > 1, t[i - 1].has(.uSet), case .number = t[i - 2].kind { figure.composite = true }
                     out.append(figure); i = figure.last + 1; continue
                 }
                 // "30-day average", "30-Tage-Schnitt"
@@ -232,6 +259,14 @@ enum CoachFigureReader {
                 }
                 for v in values { figure.readings.append(.init(dimension: .score, value: v, half: self.half(v, decimals: decimals))) }
                 out.append(figure); i += 1; continue
+
+            // "godzinę i 12 minut", "за час и восемь минут", "an hour and 12 minutes": one hour without a number in front.
+            case .term where t[i].has(.uH) && i + 2 < t.count && t[i + 1].has(.and) && !t[i].has(.half) && !(i > 0 && { if case .number = t[i - 1].kind { return true }; return false }()):
+                guard case let (minutes, 0, _)? = plain(i + 2), minutes < 60 else { i += 1; continue }
+                let withUnit = unitAt(i + 3)?.has(.uMin) == true
+                guard withUnit || (minutes >= 5 && unitAt(i + 3) == nil) else { i += 1; continue }
+                out.append(CoachFigureMention(readings: [.init(dimension: .time, value: 60 + minutes, half: 0.5)], first: i, last: withUnit ? i + 3 : i + 2, hasUnit: true))
+                i += withUnit ? 4 : 3
 
             case .term where t[i].has(.half) && !t[i].has(.avg):
                 // "half an hour", "une demi-heure", "полчаса": a figure without digits.

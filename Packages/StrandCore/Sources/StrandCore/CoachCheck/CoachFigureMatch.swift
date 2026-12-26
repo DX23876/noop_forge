@@ -132,6 +132,8 @@ extension CoachFigureCheck.Checker {
         case .miss(let reason)?:
             if isGeneral(p) { return Verdict(status: .leftAlone, reason: .general, line: nil) }
             if isProposal(f, p) { return Verdict(status: .leftAlone, reason: .proposal, line: nil) }
+            // Weight times repetitions over several sets: the evidence has it for whole sessions only.
+            if f.readings.contains(where: { $0.dimension == .mass && $0.value >= 400_000 }) { return Verdict(status: .unclear, reason: nil, line: nil, note: 6) }
             if f.countsUnknown, !(p.measureNamedHere && f.first > p.clause.lowerBound && (f.readings.first?.value ?? 0) >= 20 && text.tokens[p.clause.lowerBound..<f.first].contains { $0.hasAny(Set(p.nearest)) }) { return Verdict(status: .unclear, reason: nil, line: nil, note: 1) }
             if !f.hasUnit && !f.borrowed && !p.measureNamedHere, !(p.day.contains(where: \.isDay) && Set(p.context).intersection([.charge, .effort, .hrv, .rhr, .hr, .steps]).count == 1) { return Verdict(status: .unclear, reason: nil, line: nil, note: 2) }
             if !f.hasUnit, !f.borrowed, p.nearest.allSatisfy({ tag in Self.sports.contains { $0.0 == tag } || tag == .training }) { return Verdict(status: .unclear, reason: nil, line: nil, note: 5) }

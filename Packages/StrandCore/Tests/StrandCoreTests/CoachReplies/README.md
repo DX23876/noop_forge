@@ -18,4 +18,6 @@ bar says what is wrong: `value` (stands nowhere), `day` (true for another day), 
 
 - `replies-own.txt`: by the author of the checker, before the checker existed.
 - `replies-unseen-1.txt`: by an author who saw neither the checker nor `replies-own.txt`; the checker learned from it.
-- `replies-unseen-2.txt`: by an author who saw none of the other files; the first run on it is the fair measure.
+- `replies-unseen-2.txt`: by an author who saw none of the other files; the first run on it was a fair measure, then the checker learned from it.
+- `replies-unseen-3.txt`: the same way by another author. Its first run is the published number; a few general lessons were taken
+  from it afterwards, so later runs are no fair measure.

@@ -8,6 +8,10 @@ import Foundation
 /// difference, mean or percentage of the evidence for that measure and that day gives it. Everything it cannot place stays
 /// `unclear` and is not meant to be marked, because a false alarm costs as much trust as a missed invention.
 ///
+/// On replies by an author who had not seen the checker, everything it calls wrong gave a false alarm in one correct reply out
+/// of nine, too many to show. What is left as `notCovered` by default is therefore the narrower choice (`Figure.certain`): one
+/// in 43. `docs/fork/handoff/core-coach-check.md` has the numbers.
+///
 /// Analysis migration required: no. It reads coach text only.
 public enum CoachFigureCheck {
     public struct Evidence: Codable, Sendable {
@@ -64,7 +68,7 @@ public enum CoachFigureCheck {
         /// The line of the evidence it was found in, for a covered figure that stands there as it is.
         public var source: String?
         /// Only for `notCovered`: the measure stands beside the figure and a day or an average is named, so nothing had to be
-        /// carried over from another line, and it is not a calculated figure. The narrower choice of what to mark.
+        /// carried over from another line, and it is not a calculated figure. Without `wide` the others come back as `unclear`.
         public var certain: Bool
     }
     public struct Result: Codable, Equatable, Sendable {
@@ -72,13 +76,16 @@ public enum CoachFigureCheck {
         public var notCovered: [Figure] { figures.filter { $0.status == .notCovered } }
     }
 
-    /// - Parameter today: `yyyy-MM-dd`; without it the day comes from the context's "Right now:" line.
-    public static func check(reply: String, language: String, evidence: Evidence, today: String? = nil) -> Result {
+    /// - Parameters:
+    ///   - today: `yyyy-MM-dd`; without it the day comes from the context's "Right now:" line.
+    ///   - wide: also call wrong what is less certain. For measuring and for the Test Centre, not for marking.
+    public static func check(reply: String, language: String, evidence: Evidence, today: String? = nil, wide: Bool = false) -> Result {
         let (found, index) = trace(reply: reply, language: language, evidence: evidence, today: today)
         let units = Array(reply.utf16)
         return Result(figures: found.map { found in
-            Figure(start: found.start, length: found.end - found.start, text: String(decoding: units[found.start..<found.end], as: UTF16.self),
-                   status: found.status, reason: found.reason, source: found.line.map { index.lines[$0].trimmingCharacters(in: .whitespaces) }, certain: found.certain)
+            let held = found.status == .notCovered && !found.certain && !wide
+            return Figure(start: found.start, length: found.end - found.start, text: String(decoding: units[found.start..<found.end], as: UTF16.self),
+                   status: held ? .unclear : found.status, reason: held ? nil : found.reason, source: found.line.map { index.lines[$0].trimmingCharacters(in: .whitespaces) }, certain: found.certain)
         })
     }
 
