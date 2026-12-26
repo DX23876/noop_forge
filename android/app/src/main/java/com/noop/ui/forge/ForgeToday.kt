@@ -437,7 +437,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                     OlderStrapRecordsTicker(viewModel)
                     ForgeHintStack(todayHints(viewModel, today, coachOn, tourRevision, onDevices = { devicesOpen = true },
                                               onJetLag = { jetLagOpen = true },
-                                              onFinishSetup = { helpSettingsSub = ForgeSettingsSub.FinishSetup }))
+                                              onFinishSetup = { helpSettingsSub = ForgeSettingsSub.FinishSetup }), TODAY_WARNINGS)
                 }
             }
             // A status the wearer set themselves (ill, injured, on a break) suppresses the training
@@ -675,12 +675,12 @@ private val PINNED_BAR_FADE = 20.dp
 /**
  * The hints above Today's rings, in the order they matter and as iOS orders them (`ForgeTodayView.todayHints`): an illness
  * hint, a strap that sends too little, the tour's next step, records from before the strap was paired, the first download,
- * the first week, a trip.
+ * the first week, a trip. The first two are warnings and never wait behind the others.
  */
+private val TODAY_WARNINGS = setOf("illness", "strap")
+
 private fun todayHints(viewModel: AppViewModel, today: LocalDate, coachOn: Boolean, tourRevision: Int, onDevices: () -> Unit,
                        onJetLag: () -> Unit, onFinishSetup: () -> Unit): List<Pair<String, @Composable () -> Unit>> = listOf(
-    // Where the settings are now, once, for people who knew the app before (iOS `ForgeMovedNote`).
-    todayHint("moved") { ForgeMovedNote("today") },
     // Worded as an observation with the signals that moved and "Doesn't fit" (Forge round 2026-12-17), as iOS.
     todayHint("illness") {
         val alert by viewModel.healthAlert.collectAsState()
@@ -688,6 +688,8 @@ private fun todayHints(viewModel: AppViewModel, today: LocalDate, coachOn: Boole
     },
     // When the strap sends only live heart rate, said where the wearer looks (iOS `StrapSyncWarningCard`).
     todayHint("strap") { StrapSyncWarningCard(viewModel, onDevices) },
+    // Where the settings are now, once, for people who knew the app before (iOS `ForgeMovedNote`).
+    todayHint("moved") { ForgeMovedNote("today") },
     todayHint("tour") { ForgeTourCard(coachOn, tourRevision, onChanged = { ForgeTour.revision.value += 1 }) },
     // Records from before the strap was paired: Keep or Delete, until it is answered (iOS `OlderStrapRecordsCard`).
     todayHint("older") { OlderStrapRecordsCard(viewModel, everything = false) },

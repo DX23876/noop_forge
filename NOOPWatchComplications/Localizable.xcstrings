@@ -897,66 +897,66 @@
         }
       }
     },
-    "Charge out of date, last synced %@. Open NOOP on iPhone." : {
+    "Charge out of date, last synced %@. Open Forge on iPhone." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ladung veraltet, zuletzt synchronisiert %@. Öffne NOOP auf dem iPhone."
+            "value" : "Ladung veraltet, zuletzt synchronisiert %@. Öffne Forge auf dem iPhone."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery out of date, last synced %@. Open NOOP on iPhone."
+            "value" : "Recovery out of date, last synced %@. Open Forge on iPhone."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery fuera de la fecha, última sincronizada %1$@. Abrir NOOP en iPhone."
+            "value" : "Recovery fuera de la fecha, última sincronizada %1$@. Abrir Forge en iPhone."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery hors date, dernière synchronisation %1$@. Ouvrez NOOP sur iPhone."
+            "value" : "Recovery hors date, dernière synchronisation %1$@. Ouvrez Forge sur iPhone."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery desatualizada, última sincronização %@. Abra o NOOP no iPhone."
+            "value" : "Recovery desatualizada, última sincronização %@. Abra o Forge no iPhone."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery устарел, последняя синхронизация %@. Откройте NOOP на iPhone."
+            "value" : "Recovery устарел, последняя синхронизация %@. Откройте Forge на iPhone."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery nieaktualny, ostatnia synchronizacja %@. Otwórz NOOP na iPhonie."
+            "value" : "Recovery nieaktualny, ostatnia synchronizacja %@. Otwórz Forge na iPhonie."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery non aggiornata, ultima sincronizzazione %@. Apri NOOP su iPhone."
+            "value" : "Recovery non aggiornata, ultima sincronizzazione %@. Apri Forge su iPhone."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery已过期，上次同步：%@。请在 iPhone 上打开 NOOP。"
+            "value" : "Recovery已过期，上次同步：%@。请在 iPhone 上打开 Forge。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery已過期，上次同步：%@。請在 iPhone 上開啟 NOOP。"
+            "value" : "Recovery已過期，上次同步：%@。請在 iPhone 上開啟 Forge。"
           }
         }
       }
@@ -1217,66 +1217,66 @@
         }
       }
     },
-    "No data, open NOOP on iPhone" : {
+    "No data, open Forge on iPhone" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Daten, öffne NOOP auf dem iPhone"
+            "value" : "Keine Daten, öffne Forge auf dem iPhone"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No data, open NOOP on iPhone"
+            "value" : "No data, open Forge on iPhone"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay datos, abra NOOP en iPhone"
+            "value" : "No hay datos, abra Forge en iPhone"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas de données, ouvrir NOOP sur iPhone"
+            "value" : "Pas de données, ouvrir Forge sur iPhone"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sem dados, abra o NOOP no iPhone"
+            "value" : "Sem dados, abra o Forge no iPhone"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нет данных, откройте NOOP на iPhone"
+            "value" : "Нет данных, откройте Forge на iPhone"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brak danych, otwórz NOOP na iPhonie"
+            "value" : "Brak danych, otwórz Forge na iPhonie"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nessun dato, apri NOOP su iPhone"
+            "value" : "Nessun dato, apri Forge su iPhone"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "没有数据, 在 iPhone 上打开 NOOP"
+            "value" : "没有数据, 在 iPhone 上打开 Forge"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "沒有資料, 在 iPhone 上開啟 NOOP"
+            "value" : "沒有資料, 在 iPhone 上開啟 Forge"
           }
         }
       }
@@ -1285,54 +1285,58 @@
       "shouldTranslate" : false,
       "localizations" : {}
     },
-    "NOOP · open on iPhone" : {
+    "Forge" : {
+      "shouldTranslate" : false,
+      "localizations" : {}
+    },
+    "Forge · open on iPhone" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP · auf iPhone öffnen"
+            "value" : "Forge · auf iPhone öffnen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP · open on iPhone"
+            "value" : "Forge · open on iPhone"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP · abierto en iPhone"
+            "value" : "Forge · abierto en iPhone"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP · ouvert sur iPhone"
+            "value" : "Forge · ouvert sur iPhone"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP · abrir no iPhone"
+            "value" : "Forge · abrir no iPhone"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP · откройте на iPhone"
+            "value" : "Forge · откройте на iPhone"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP · otwórz na iPhonie"
+            "value" : "Forge · otwórz na iPhonie"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP · apri su iPhone"
+            "value" : "Forge · apri su iPhone"
           }
         },
         "zh-Hans" : {
@@ -1349,88 +1353,88 @@
         }
       }
     },
-    "NOOP Charge" : {
+    "Forge Charge" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Ladung"
+            "value" : "Forge Ladung"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Recovery"
+            "value" : "Forge Recovery"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery de NOOP"
+            "value" : "Recovery de Forge"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery NOOP"
+            "value" : "Recovery Forge"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery NOOP"
+            "value" : "Recovery Forge"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery NOOP"
+            "value" : "Recovery Forge"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Recovery"
+            "value" : "Forge Recovery"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Recovery"
+            "value" : "Forge Recovery"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Recovery"
+            "value" : "Forge Recovery"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Recovery"
+            "value" : "Forge Recovery"
           }
         }
       }
     },
-    "NOOP. %@, %@, %@." : {
+    "Forge. %@, %@, %@." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP. %@, %@, %@."
+            "value" : "Forge. %@, %@, %@."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP. %@, %@, %@."
+            "value" : "Forge. %@, %@, %@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP. %1$@, %2$@, %3$@."
+            "value" : "Forge. %1$@, %2$@, %3$@."
           }
         },
         "fr" : {
@@ -1448,19 +1452,19 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP. %@, %@, %@."
+            "value" : "Forge. %@, %@, %@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP. %@, %@, %@."
+            "value" : "Forge. %@, %@, %@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP. %@, %@, %@."
+            "value" : "Forge. %@, %@, %@."
           }
         },
         "zh-Hans" : {
@@ -1477,130 +1481,130 @@
         }
       }
     },
-    "NOOP. No data yet, open NOOP on your iPhone to sync." : {
+    "Forge. No data yet, open Forge on your iPhone to sync." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP. Noch keine Daten, öffne NOOP auf deinem iPhone zum Synchronisieren."
+            "value" : "Forge. Noch keine Daten, öffne Forge auf deinem iPhone zum Synchronisieren."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP. No data yet, open NOOP on your iPhone to sync."
+            "value" : "Forge. No data yet, open Forge on your iPhone to sync."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP. Aún no hay datos, abra NOOP en su iPhone para sincronizar."
+            "value" : "Forge. Aún no hay datos, abre Forge en tu iPhone para sincronizar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- Oui. Pas encore de données, ouvrez NOOP sur votre iPhone pour synchroniser."
+            "value" : "- Oui. Pas encore de données, ouvrez Forge sur votre iPhone pour synchroniser."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NÃO. Ainda não há dados, abra o NOOP no teu iPhone para tincronizar."
+            "value" : "Ainda sem dados. Abre o Forge no teu iPhone para sincronizar."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP. Данных пока нет, откройте NOOP на iPhone для синхронизации."
+            "value" : "Forge. Данных пока нет, откройте Forge на iPhone для синхронизации."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP. Nie ma jeszcze danych. Otwórz NOOP na swoim iPhonie, aby przeprowadzić synchronizację."
+            "value" : "Forge. Nie ma jeszcze danych. Otwórz Forge na swoim iPhonie, aby przeprowadzić synchronizację."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP. Ancora nessun dato, apri NOOP sul tuo iPhone per sincronizzare."
+            "value" : "Forge. Ancora nessun dato, apri Forge sul tuo iPhone per sincronizzare."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "没有。 尚未找到数据, 请打开您的iPhone上的 NOOP 以同步 。"
+            "value" : "没有。 尚未找到数据, 请打开您的iPhone上的 Forge 以同步 。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "沒有。 尚未找到資料, 請開啟您的iPhone上的 NOOP 以同步 。"
+            "value" : "沒有。 尚未找到資料, 請開啟您的iPhone上的 Forge 以同步 。"
           }
         }
       }
     },
-    "NOOP. Scores out of date, last synced %@. Open NOOP on iPhone to refresh." : {
+    "Forge. Scores out of date, last synced %@. Open Forge on iPhone to refresh." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP. Werte veraltet, zuletzt synchronisiert %@. Öffne NOOP auf dem iPhone zum Aktualisieren."
+            "value" : "Forge. Werte veraltet, zuletzt synchronisiert %@. Öffne Forge auf dem iPhone zum Aktualisieren."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP. Scores out of date, last synced %@. Open NOOP on iPhone to refresh."
+            "value" : "Forge. Scores out of date, last synced %@. Open Forge on iPhone to refresh."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP. Resultados fuera de la fecha, último sincronizado %1$@. Abra NOOP en iPhone para refrescarse."
+            "value" : "Forge. Resultados fuera de la fecha, último sincronizado %1$@. Abre Forge en iPhone para refrescarse."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- Oui. Les scores sont dépassés, le dernier %1$@ synchronisé. Ouvrez NOOP sur iPhone pour vous rafraîchir."
+            "value" : "- Oui. Les scores sont dépassés, le dernier %1$@ synchronisé. Ouvrez Forge sur iPhone pour vous rafraîchir."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NÃO. Pontuações desatualizadas, última sincronização %@. Abra o NOOP no iPhone para atualizar."
+            "value" : "NÃO. Pontuações desatualizadas, última sincronização %@. Abra o Forge no iPhone para atualizar."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP. Показатели устарели, последняя синхронизация %@. Откройте NOOP на iPhone, чтобы обновить."
+            "value" : "Forge. Показатели устарели, последняя синхронизация %@. Откройте Forge на iPhone, чтобы обновить."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP. Wyniki nieaktualne, ostatnia synchronizacja %@. Otwórz NOOP na iPhonie, aby odświeżyć."
+            "value" : "Forge. Wyniki nieaktualne, ostatnia synchronizacja %@. Otwórz Forge na iPhonie, aby odświeżyć."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP. Punteggi non aggiornati, ultima sincronizzazione %@. Apri NOOP su iPhone per aggiornare."
+            "value" : "Forge. Punteggi non aggiornati, ultima sincronizzazione %@. Apri Forge su iPhone per aggiornare."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "没有。 分数已过期, 上次同步%@打开 iPhone 上的 NOOP 以刷新 。"
+            "value" : "没有。 分数已过期, 上次同步%@打开 iPhone 上的 Forge 以刷新 。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "沒有。 分數已過期, 上次同步%@開啟 iPhone 上的 NOOP 以重新整理 。"
+            "value" : "沒有。 分數已過期, 上次同步%@開啟 iPhone 上的 Forge 以重新整理 。"
           }
         }
       }
@@ -1733,66 +1737,66 @@
         }
       }
     },
-    "Open NOOP" : {
+    "Open Forge" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP öffnen"
+            "value" : "Forge öffnen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open NOOP"
+            "value" : "Open Forge"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir NOOP"
+            "value" : "Abrir Forge"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir NOOP"
+            "value" : "Ouvrir Forge"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir NOOP"
+            "value" : "Abrir Forge"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть NOOP"
+            "value" : "Открыть Forge"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz NOOP"
+            "value" : "Otwórz Forge"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri NOOP"
+            "value" : "Apri Forge"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开NOOP"
+            "value" : "打开Forge"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟NOOP"
+            "value" : "開啟Forge"
           }
         }
       }
@@ -1989,60 +1993,60 @@
         }
       }
     },
-    "NOOP Goal" : {
+    "Forge Goal" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Ziel"
+            "value" : "Forge Ziel"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Objetivo de NOOP"
+            "value" : "Objetivo de Forge"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Objectif NOOP"
+            "value" : "Objectif Forge"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obiettivo NOOP"
+            "value" : "Obiettivo Forge"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cel NOOP"
+            "value" : "Cel Forge"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Objetivo NOOP"
+            "value" : "Objetivo Forge"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Цель NOOP"
+            "value" : "Цель Forge"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 目标"
+            "value" : "Forge 目标"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 目標"
+            "value" : "Forge 目標"
           }
         }
       }
@@ -2743,536 +2747,536 @@
         }
       }
     },
-    "The NOOP value you choose." : {
+    "The Forge value you choose." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der NOOP-Wert deiner Wahl."
+            "value" : "Der Forge-Wert deiner Wahl."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El valor de NOOP que elijas."
+            "value" : "El valor de Forge que elijas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La valeur NOOP de votre choix."
+            "value" : "La valeur Forge de votre choix."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il valore NOOP che scegli."
+            "value" : "Il valore Forge che scegli."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybrana wartość NOOP."
+            "value" : "Wybrana wartość Forge."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O valor NOOP que escolheres."
+            "value" : "O valor Forge que escolheres."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выбранный вами показатель NOOP."
+            "value" : "Выбранный вами показатель Forge."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你选择的 NOOP 数值。"
+            "value" : "你选择的 Forge 数值。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你選擇的 NOOP 數值。"
+            "value" : "你選擇的 Forge 數值。"
           }
         }
       }
     },
-    "NOOP Effort" : {
+    "Forge Effort" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Strain"
+            "value" : "Forge Strain"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Strain"
+            "value" : "Forge Strain"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Strain"
+            "value" : "Forge Strain"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Strain"
+            "value" : "Forge Strain"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Strain"
+            "value" : "Forge Strain"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Strain"
+            "value" : "Forge Strain"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Strain"
+            "value" : "Forge Strain"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Strain"
+            "value" : "Forge Strain"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Strain"
+            "value" : "Forge Strain"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Strain"
+            "value" : "Forge Strain"
           }
         }
       }
     },
-    "NOOP Rest" : {
+    "Forge Rest" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Sleep"
+            "value" : "Forge Sleep"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Sleep"
+            "value" : "Forge Sleep"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Sleep"
+            "value" : "Forge Sleep"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Sleep"
+            "value" : "Forge Sleep"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Sleep"
+            "value" : "Forge Sleep"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Sleep"
+            "value" : "Forge Sleep"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Sleep"
+            "value" : "Forge Sleep"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Sleep"
+            "value" : "Forge Sleep"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Sleep"
+            "value" : "Forge Sleep"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Sleep"
+            "value" : "Forge Sleep"
           }
         }
       }
     },
-    "NOOP HRV" : {
+    "Forge HRV" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV von NOOP"
+            "value" : "HRV von Forge"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP VFC"
+            "value" : "Forge VFC"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP VFC"
+            "value" : "Forge VFC"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV di NOOP"
+            "value" : "HRV di Forge"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV z NOOP"
+            "value" : "HRV z Forge"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP VFC"
+            "value" : "Forge VFC"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP ВСР"
+            "value" : "Forge ВСР"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 心率变异性"
+            "value" : "Forge 心率变异性"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 心率變異性"
+            "value" : "Forge 心率變異性"
           }
         }
       }
     },
-    "NOOP Metric" : {
+    "Forge Metric" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Messwert"
+            "value" : "Forge Messwert"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Métrica"
+            "value" : "Forge Métrica"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Mesure"
+            "value" : "Forge Mesure"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Metrica"
+            "value" : "Forge Metrica"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Wskaźnik"
+            "value" : "Forge Wskaźnik"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Métrica"
+            "value" : "Forge Métrica"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Показатель"
+            "value" : "Forge Показатель"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 指标"
+            "value" : "Forge 指标"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 指標"
+            "value" : "Forge 指標"
           }
         }
       }
     },
-    "NOOP Next session" : {
+    "Forge Next session" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Nächste Einheit"
+            "value" : "Forge Nächste Einheit"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Próxima sesión"
+            "value" : "Forge Próxima sesión"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Prochaine séance"
+            "value" : "Forge Prochaine séance"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Prossima sessione"
+            "value" : "Forge Prossima sessione"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Następna sesja"
+            "value" : "Forge Następna sesja"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Próxima sessão"
+            "value" : "Forge Próxima sessão"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Следующая тренировка"
+            "value" : "Forge Следующая тренировка"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 下一次训练"
+            "value" : "Forge 下一次训练"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 下一次訓練"
+            "value" : "Forge 下一次訓練"
           }
         }
       }
     },
-    "NOOP Stress" : {
+    "Forge Stress" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stresswert von NOOP"
+            "value" : "Stresswert von Forge"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Estrés"
+            "value" : "Forge Estrés"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niveau de stress NOOP"
+            "value" : "Niveau de stress Forge"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Livello di stress NOOP"
+            "value" : "Livello di stress Forge"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Stres"
+            "value" : "Forge Stres"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nível de stress NOOP"
+            "value" : "Nível de stress Forge"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Стресс"
+            "value" : "Forge Стресс"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 压力"
+            "value" : "Forge 压力"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 壓力"
+            "value" : "Forge 壓力"
           }
         }
       }
     },
-    "NOOP Today" : {
+    "Forge Today" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Heute"
+            "value" : "Forge Heute"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Hoy"
+            "value" : "Forge Hoy"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Aujourd'hui"
+            "value" : "Forge Aujourd'hui"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Oggi"
+            "value" : "Forge Oggi"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Dzisiaj"
+            "value" : "Forge Dzisiaj"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Hoje"
+            "value" : "Forge Hoje"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Сегодня"
+            "value" : "Forge Сегодня"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 今天"
+            "value" : "Forge 今天"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 今天"
+            "value" : "Forge 今天"
           }
         }
       }
     },
-    "NOOP Water" : {
+    "Forge Water" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Wasser"
+            "value" : "Forge Wasser"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Agua"
+            "value" : "Forge Agua"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Eau"
+            "value" : "Forge Eau"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Acqua"
+            "value" : "Forge Acqua"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Woda"
+            "value" : "Forge Woda"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Água"
+            "value" : "Forge Água"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Вода"
+            "value" : "Forge Вода"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 饮水"
+            "value" : "Forge 饮水"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 飲水"
+            "value" : "Forge 飲水"
           }
         }
       }
@@ -4919,118 +4923,118 @@
         }
       }
     },
-    "Open in NOOP" : {
+    "Open in Forge" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In NOOP öffnen"
+            "value" : "In Forge öffnen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir en NOOP"
+            "value" : "Abrir en Forge"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir dans NOOP"
+            "value" : "Ouvrir dans Forge"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri in NOOP"
+            "value" : "Apri in Forge"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz w NOOP"
+            "value" : "Otwórz w Forge"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir no NOOP"
+            "value" : "Abrir no Forge"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть в NOOP"
+            "value" : "Открыть в Forge"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 NOOP 中打开"
+            "value" : "在 Forge 中打开"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 NOOP 中打開"
+            "value" : "在 Forge 中打開"
           }
         }
       }
     },
-    "NOOP Shortcut" : {
+    "Forge Shortcut" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Kurzbefehl"
+            "value" : "Forge Kurzbefehl"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atajo de NOOP"
+            "value" : "Atajo de Forge"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Raccourci NOOP"
+            "value" : "Raccourci Forge"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scorciatoia NOOP"
+            "value" : "Scorciatoia Forge"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skrót NOOP"
+            "value" : "Skrót Forge"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atalho NOOP"
+            "value" : "Atalho Forge"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Команда NOOP"
+            "value" : "Команда Forge"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 快捷指令"
+            "value" : "Forge 快捷指令"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 捷徑"
+            "value" : "Forge 捷徑"
           }
         }
       }
@@ -5093,60 +5097,60 @@
         }
       }
     },
-    "NOOP Heart rate" : {
+    "Forge Heart rate" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Herzfrequenz"
+            "value" : "Forge Herzfrequenz"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frecuencia cardíaca NOOP"
+            "value" : "Frecuencia cardíaca Forge"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fréquence cardiaque NOOP"
+            "value" : "Fréquence cardiaque Forge"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frequenza cardiaca NOOP"
+            "value" : "Frequenza cardiaca Forge"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tętno NOOP"
+            "value" : "Tętno Forge"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frequência cardíaca NOOP"
+            "value" : "Frequência cardíaca Forge"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пульс NOOP"
+            "value" : "Пульс Forge"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 心率"
+            "value" : "Forge 心率"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 心率"
+            "value" : "Forge 心率"
           }
         }
       }

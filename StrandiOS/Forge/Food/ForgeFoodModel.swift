@@ -381,6 +381,7 @@ final class ForgeFoodModel {
 
     func load(repo: Repository, profile: UserProfile) async {
         guard let store = await repo.storeHandle() else { return }
+        readFood = store.dataRevisions.food
         // The day first, so the page fills before the catalogue and the energy plan have loaded.
         show(await FoodLog.day(store: store, day))
         // What needs no goal fills beside the energy plan: the meal pictures, the habit, the favourites, the week
@@ -614,7 +615,18 @@ final class ForgeFoodModel {
         await reload(store: store)
     }
 
+    /// The store's food counter when this model last read. The one sign that somebody else changed the food: the plus
+    /// over the Nutrition tab, the coach, an import, another page.
+    @ObservationIgnored private var readFood: Int?
+
+    /// The food counter moved. What this model wrote itself it has read already.
+    func follow(repo: Repository) async {
+        guard let readFood, let store = await repo.storeHandle(), store.dataRevisions.food != readFood else { return }
+        await reload(store: store)
+    }
+
     func reload(store: WhoopStore) async {
+        readFood = store.dataRevisions.food
         show(await FoodLog.day(store: store, day))
         await loadDayParts(store: store)
         await readGoalParts(store: store)

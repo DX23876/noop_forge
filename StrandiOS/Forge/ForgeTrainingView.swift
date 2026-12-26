@@ -115,7 +115,7 @@ struct ForgeTrainingView: View {
                         Button { settingsOpen = true } label: {
                             Image(systemName: "slider.horizontal.3").font(.system(.body, weight: .medium))
                                 .foregroundStyle(ForgeColor.text)
-                                .frame(minWidth: 36, minHeight: 44).contentShape(Rectangle())
+                                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(Text(verbatim: AppPages.title(.trainingSettings)))

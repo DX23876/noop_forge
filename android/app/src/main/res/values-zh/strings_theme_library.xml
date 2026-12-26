@@ -181,4 +181,11 @@
     <string name="tl_ring_thickness">圆环粗细</string>
     <string name="tl_thin">细</string>
     <string name="tl_thick">粗</string>
+    <string name="tl_iw_contrast_light">浅色模式下的对比度是 %1$s，至少应为 %2$s。</string>
+    <string name="tl_iw_contrast_dark">深色模式下的对比度是 %1$s，至少应为 %2$s。</string>
+    <string name="tl_iw_try_colour">试试颜色 %1$s。</string>
+    <string name="tl_iw_stages_alike">相邻的两个睡眠阶段看起来太像了。</string>
+    <string name="tl_iw_stages_fix">把其中一个调亮或调暗，或者给各阶段设置各自的高度或图案。</string>
+    <string name="tl_iw_unknown_background">这个应用没有该主题指定的背景，页面会保持素色。</string>
+    <string name="tl_pn_rating">评分颜色</string>
 </resources>

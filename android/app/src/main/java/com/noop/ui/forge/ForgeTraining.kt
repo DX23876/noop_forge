@@ -335,7 +335,8 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
                 Box(Modifier.weight(1f)) { TrainingPagePicker(tab) { tab = it } }
                 // The settings of this tab, where they apply; Settings has the same page (2026-12-26, as iOS).
-                val label = rememberAppPages()?.search?.get("trainingSettings")?.title ?: stringResource(R.string.forge_training)
+                val trainingSettingsKey = "trainingSettings"
+                val label = rememberAppPages()?.search?.get(trainingSettingsKey)?.title ?: stringResource(R.string.forge_training)
                 Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button) { tuning = true }.semantics { contentDescription = label },
                     contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.Tune, contentDescription = null, tint = Forge.colors.text, modifier = Modifier.size(22.dp))

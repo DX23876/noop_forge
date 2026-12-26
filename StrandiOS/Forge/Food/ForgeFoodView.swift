@@ -17,7 +17,7 @@ struct ForgeFoodView: View {
     /// coach, search and profile, the shown day beside the title. Pushed from elsewhere it keeps its back bar.
     var onProfile: (() -> Void)? = nil
 
-    @WatchedRepository() private var repo: Repository
+    @WatchedRepository(.data(.food)) private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @EnvironmentObject private var coach: AICoachEngine
     /// The tab's page keeps one model for the app's life (`ForgeFoodModel.tabModel`), so built again it draws the
@@ -164,6 +164,7 @@ struct ForgeFoodView: View {
         }
         .onChange(of: scenePhase) { _, phase in if phase == .active { followToday() } }
         .onChange(of: model.day) { Task { await model.reload(repo: repo) } }
+        .onChange(of: repo.dataRevisions.food) { Task { await model.follow(repo: repo) } }
         .sheet(isPresented: $planning) { DietPlannerView(model: model).environmentObject(repo) }
         .sheet(isPresented: $showAdd) { FoodAddSheet(model: model).environmentObject(repo) }
         .sheet(item: $inboxBlock, onDismiss: openNextInboxSoon) {

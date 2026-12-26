@@ -32,7 +32,7 @@
     },
     "tabToday": {
       "dark": "#FF7A3D",
-      "light": "#C23A0C"
+      "light": "#BC370B"
     },
     "tileGloss": {
       "dark": "#FFFFFF00",
@@ -42,7 +42,7 @@
   "colors": {
     "accent": {
       "dark": "#FF7A3D",
-      "light": "#C23A0C"
+      "light": "#BC370B"
     },
     "border": {
       "dark": "#4B6289",
@@ -58,7 +58,7 @@
     },
     "charge": {
       "dark": "#FFC53D",
-      "light": "#C87400"
+      "light": "#C07000"
     },
     "chargeInk": {
       "dark": "#7FE3B4",
@@ -200,7 +200,7 @@
       "energy": {
         "accent": {
           "dark": "#FF7A3D",
-          "light": "#C23A0C"
+          "light": "#BC370B"
         },
         "ink": {
           "dark": "#FFA47A",
@@ -270,7 +270,7 @@
       "training": {
         "accent": {
           "dark": "#FF7A3D",
-          "light": "#C23A0C"
+          "light": "#BC370B"
         },
         "ink": {
           "dark": "#FFA47A",
@@ -302,7 +302,7 @@
     },
     "chargeLine": {
       "dark": "#FFC53D",
-      "light": "#C87400"
+      "light": "#C07000"
     },
     "chargeLow": {
       "dark": "#FF6338",

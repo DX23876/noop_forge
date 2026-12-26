@@ -19,7 +19,7 @@ enum CoreFinishSetup {
         let item = (args["id"] as? String).flatMap(FinishSetup.Item.init)
         switch op {
         case "setup.finish":
-            return CoreRead.json(page(offered: items(args["offered"]), done: items(args["done"]), defaults))
+            return CoreRead.json(page(offered: FinishSetup.offered(coachOn: args["coachOn"] as? Bool ?? false), done: items(args["done"]), defaults))
         case "setup.finishStart":
             FinishSetup.start(defaults)
         case "setup.finishDone":

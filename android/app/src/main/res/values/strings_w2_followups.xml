@@ -4,8 +4,8 @@
     <!-- How the Health Connect import ended (iOS AppleHealthView importSummary). -->
     <string name="w2_hc_import_done">Import done.</string>
     <plurals name="w2_hc_import_done_days">
-        <item quantity="one">Import done. NOOP now has Health Connect data for %d day of that time.</item>
-        <item quantity="other">Import done. NOOP now has Health Connect data for %d days of that time.</item>
+        <item quantity="one">Import done. Forge now has Health Connect data for %d day of that time.</item>
+        <item quantity="other">Import done. Forge now has Health Connect data for %d days of that time.</item>
     </plurals>
     <!-- How old a widget's scores are (iOS ScoreFreshness, WidgetScoreAge). -->
     <string name="w2_age_today">Today</string>
@@ -26,10 +26,8 @@
     <string name="w2_shortcut_rate_long">Rate your last workout</string>
     <string name="w2_shortcut_water_done">Logged %1$d ml of water. Today: %2$d ml.</string>
     <string name="w2_shortcut_rate_none">No workout ended in the last day and a half.</string>
-    <string name="w2_shortcut_not_saved">Not saved. Open NOOP and try again.</string>
+    <string name="w2_shortcut_not_saved">Not saved. Open Forge and try again.</string>
     <!-- The Lab note under a value a Lab switch changes (iOS ForgeLabNote). %s is the switch's name. -->
-    <string name="w2_lab_note">From the Lab: %s</string>
-    <string name="w2_lab_note_hint">Open the Lab, where this can be switched off</string>
     <!-- Still open from the last days (iOS MissedGoalsBlock). -->
     <string name="w2_missed_title">Still open from the last days</string>
     <string name="w2_missed_all">All (%d)</string>
@@ -49,7 +47,7 @@
         <item quantity="other">%1$s in %2$d nights</item>
     </plurals>
     <!-- The Tonight widget: bedtime, the next alarm and the note to charge the strap. -->
-    <string name="fw_name_tonight">NOOP Tonight</string>
+    <string name="fw_name_tonight">Forge Tonight</string>
     <string name="fw_desc_tonight">Bedtime for a full night, the next alarm and a note when the strap needs charging first.</string>
     <string name="fw_tonight">Tonight</string>
     <string name="fw_tonight_full">Bedtime for a full night</string>

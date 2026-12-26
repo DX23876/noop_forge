@@ -36,6 +36,13 @@ final class FinishSetupTests: XCTestCase {
         XCTAssertEqual(FinishSetup.rows(offered: all, done: [], defaults).last?.status, .open)
     }
 
+    func testTheCoachesPointIsLeftOutWhileTheCoachIsOff() {
+        XCTAssertEqual(FinishSetup.offered(coachOn: true), all)
+        FinishSetup.start(defaults)
+        let rows = FinishSetup.rows(offered: FinishSetup.offered(coachOn: false), done: [], defaults)
+        XCTAssertEqual(rows.map(\.item), [.backup, .importData, .alarm, .appearance])
+    }
+
     func testTheLineEndsOnceNothingIsOpen() {
         FinishSetup.start(defaults)
         FinishSetup.markDone(.appearance, defaults)

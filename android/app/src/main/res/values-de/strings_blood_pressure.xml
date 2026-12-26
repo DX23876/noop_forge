@@ -3,6 +3,6 @@
 <resources>
     <string name="bp_read_health_connect">Aus Health Connect lesen</string>
     <string name="bp_no_reading">Health Connect enthält keinen Blutdruckwert.</string>
-    <string name="bp_no_access">NOOP darf den Blutdruck noch nicht lesen. Erlaube es in Health Connect oder schalte hier aus und wieder ein.</string>
+    <string name="bp_no_access">Forge darf den Blutdruck noch nicht lesen. Erlaube es in Health Connect oder schalte hier aus und wieder ein.</string>
     <string name="bp_failed">Health Connect konnte gerade nicht gelesen werden.</string>
 </resources>

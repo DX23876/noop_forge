@@ -162,6 +162,8 @@ enum ChartOrientation {
         return isOpen ? .landscape : .portrait
     }
 
+    static var hasOpenChart: Bool { leave != nil }
+
     /// Closes the large chart that is open, if one is, before the app goes somewhere else. True when there was one.
     static func leaveOpenChart() -> Bool {
         guard let leave else { return false }

@@ -476,26 +476,23 @@ struct RootTabView: View {
         }
         .activeSessionPresentation()
         .task { await session.restoreIfNeeded() }
-        // A quick-action sheet (Live, Start workout) may still be up when a session asks to present.
-        // iOS cannot stack the session's cover or dialog on top of it, so close the sheet first and
-        // re-issue the request once it has gone.
+        // A sheet of this shell (Live, Start workout, the You page) may still be up when a session asks to present.
+        // iOS cannot stack the session's cover or dialog on top of it, so close it first and re-issue the
+        // request once it has gone.
         .onReceive(session.$isPresented.removeDuplicates()) { presented in
-            guard presented, quickAction != nil else { return }
+            guard presented, coversOpen else { return }
             session.isPresented = false
-            quickAction = nil
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { session.present() }
+            afterClosingCovers { session.present() }
         }
         .onReceive(session.$isChoosingStrengthStart.removeDuplicates()) { choosing in
-            guard choosing, quickAction != nil else { return }
+            guard choosing, coversOpen else { return }
             session.isChoosingStrengthStart = false
-            quickAction = nil
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { session.isChoosingStrengthStart = true }
+            afterClosingCovers { session.isChoosingStrengthStart = true }
         }
         .onReceive(session.$pendingStart.map { $0 != nil }.removeDuplicates()) { pending in
-            guard pending, quickAction != nil, let request = session.pendingStart else { return }
+            guard pending, coversOpen, let request = session.pendingStart else { return }
             session.pendingStart = nil
-            quickAction = nil
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { session.pendingStart = request }
+            afterClosingCovers { session.pendingStart = request }
         }
         .task(id: shellScenePhase) {
             // Backup & Sync: the daily catch-up, on every return to the foreground and never in the background,
@@ -562,7 +559,6 @@ struct RootTabView: View {
                 let current = UpdateStore.shared.messageInbox.messages.first { $0.id == letter.id } ?? letter
                 let content = CoachLetter(message: current, coachName: CoachIdentityStore.shared.identity.name)
                 coach.openLetter(title: content.title, text: content.paragraphs.joined(separator: "\n\n"))
-                poppedLetter = nil
                 router.requestedDestination = .coach
             }, onClose: { poppedLetter = nil })
         }
@@ -637,19 +633,14 @@ struct RootTabView: View {
                 .momentum: .momentum, .dataSources: .dataSources, .coachSettings: .coachSettings,
                 .backupSync: .backupSync, .settingsHelp: .settingsPage(.help), .alarms: .alarms]
             if let route: ForgeRoute = [.data: .data, .appearance: .readyLooks][target] {
-                openMoreArea()
-                tabPaths[4].append(route)
+                openOnYouStack(route)
                 return
             }
             if let destination = moreStack[target] {
-                openMoreArea()
-                tabPaths[4].append(destination)
+                openOnYouStack(destination)
                 return
             }
-            let covered = showAllFeatures || quickAction != nil
-            showAllFeatures = false
-            quickAction = nil
-            DispatchQueue.main.asyncAfter(deadline: .now() + (covered ? 0.45 : 0)) {
+            afterClosingCovers {
                 switch target {
                 case .today: selectedTab = 0; tabPaths[0] = NavigationPath()
                 case .todayEdit:
@@ -668,130 +659,9 @@ struct RootTabView: View {
             }
         }
         .onChange(of: router.requestedDestination) { _, dest in
-            switch dest {
-            case .devices:
-                showDevices = true
-                router.requestedDestination = nil
-            case .insightsHub, .labBook, .fusedRecord, .rhythm, .alarms:
-                routedPillar = dest
-                router.requestedDestination = nil
-            case .coach:
-                // The fork keeps Coach under More rather than giving it a dedicated tab. Route every
-                // launcher and notification through that one canonical destination, and drop stale
-                // notification requests when the master switch is off instead of opening hidden UI.
-                guard coachFeatureEnabled else {
-                    router.requestedDestination = nil
-                    break
-                }
-                openCoachArea()
-                router.requestedDestination = nil
-            case .trends:
-                // Trends is a primary tab on iPhone (not a pillar sheet) — switch to it. The redesign keeps
-                // it under Health, so it is pushed there.
-                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 1 }
-                if forgeDesign { tabPaths[1] = NavigationPath([TabRoute.trends]) }
-                router.requestedDestination = nil
-            case .sleep:
-                // Sleep is a primary tab too. Raised by the morning card's "Fix it" when last night's
-                // wake time looks truncated, so the editor is one tap away rather than a hunt.
-                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 3 }
-                router.requestedDestination = nil
-            case .goals:
-                // Goal widget, lock-screen accessory, notification or Siri: the overview (and the goal)
-                // pushed on Today's stack, the same routes Today's own goals section uses.
-                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 0 }
-                var path = NavigationPath([TabRoute.goals])
-                if let id = router.requestedGoalId { path.append(TabRoute.periodGoal(id)) }
-                tabPaths[0] = path
-                router.requestedGoalId = nil
-                router.requestedDestination = nil
-            case .todayDetail:
-                // A fitness widget's deep link: land on Today and push the detail its Today card opens.
-                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 0 }
-                tabPaths[0] = NavigationPath(router.requestedTodayRoute.map { [$0] } ?? [])
-                router.requestedTodayRoute = nil
-                router.requestedDestination = nil
-            case .lab:
-                // A feature introduction in the bell: Settings → Lab on the More tab's own stack, appended
-                // like Data Sources so Back returns the reader to where they were.
-                openMoreArea()
-                tabPaths[4].append(MoreDestination.settingsPage(.lab))
-                router.requestedDestination = nil
-            case .backupSync:
-                // The bell's backup notice: Backup & Sync on the More stack, appended like Lab.
-                openMoreArea()
-                tabPaths[4].append(MoreDestination.backupSync)
-                router.requestedDestination = nil
-            case .howItWorks:
-                // The guide page, from the tour, a tip or the coach: on the More stack like Backup & Sync.
-                openMoreArea()
-                tabPaths[4].append(MoreDestination.howItWorks)
-                router.requestedDestination = nil
-            case .food:
-                // The Nutrition widget: the Nutrition tab under the new design, else the Food page on Today.
-                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) {
-                    selectedTab = forgeDesign ? Self.forgeNutritionTag : 0
-                }
-                if !forgeDesign { tabPaths[0] = NavigationPath([ForgeRoute.food]) }
-                router.requestedDestination = nil
-            case .energy:
-                // Widget deep link: land on Today and push the same detail route the in-app card uses.
-                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 0 }
-                tabPaths[0] = NavigationPath([TabRoute.energy])
-                router.requestedDestination = nil
-            case .activeWorkout:
-                // Whatever was started and wherever, the running session opens through its controller.
-                router.presentActiveWorkout = false
-                session.present()
-                router.requestedDestination = nil
-            case .liveSession:
-                // The Start entry no longer lives on Today (it moved into the quick-action menu), so a
-                // deep-link presents the session cover straight from the shell instead of switching tabs
-                // and hoping the user finds a card. Mirrors how `.breathe` skips the menu step below.
-                showLiveSession = true
-                router.requestedDestination = nil
-            case .breathe:
-                // Reuses the SAME quick-action sheet machinery `.activeWorkout` does for `.live` — the
-                // coach chat's action row asks for Breathe directly, skipping the quick-action MENU step.
-                withAnimation(Self.sheetEase) { quickAction = .breathe }
-                router.requestedDestination = nil
-            case .journal:
-                // The #627 Today journal widget opens the journal through the quick-action Journal sheet
-                // (InsightsView), matching the FAB's "Log journal" action. Calm sheet easing.
-                withAnimation(Self.sheetEase) { quickAction = .journal }
-                router.requestedDestination = nil
-            case .dataSources:
-                // Raised by the empty states' "Open Data Sources" button. Pushed onto the More tab's
-                // own stack — the same MoreDestination the More row uses — so Back returns the reader
-                // to where they were rather than stranding them in a tab they did not choose.
-                openMoreArea()
-                // Appended rather than assigned (the Coach deep links REPLACE the More stack): if the
-                // reader was already somewhere under More, Back should return them there instead of
-                // dropping them at the index. From any other tab the stack is at its root, so this
-                // behaves exactly like a replace.
-                tabPaths[4].append(MoreDestination.dataSources)
-                router.requestedDestination = nil
-            case .morningLetter:
-                // The morning talk carries today's letter; it opens here, the same cover a letter used to pop in.
-                // The same lookup the morning talk offered it from, so the action never opens a dismissed letter.
-                let inbox = UpdateStore.shared.messageInbox
-                if let id = LivelyMomentsText.morningLetterID(in: inbox, now: Date()),
-                   let letter = inbox.messages.first(where: { $0.id == id }) {
-                    UpdateStore.shared.markMessageRead(letter.id)
-                    poppedLetter = letter
-                }
-                router.requestedDestination = nil
-            case .journalYesterday:
-                showMorningJournal = true
-                router.requestedDestination = nil
-            case .healthTab:
-                // The vitals widget: the Health tab at its root under the new design, else the vitals on Today.
-                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = forgeDesign ? 1 : 0 }
-                if forgeDesign { tabPaths[1] = NavigationPath() } else { tabPaths[0] = NavigationPath([TabRoute.health]) }
-                router.requestedDestination = nil
-            case nil:
-                break
-            }
+            guard let dest else { return }
+            router.requestedDestination = nil
+            open(dest)
         }
         // Daily coach check-in tapped (NOOP Forge): jump to the More tab and open Coach on top of it.
         // CoachView refreshes the brief itself — it observes the same event.
@@ -836,21 +706,155 @@ struct RootTabView: View {
         }
     }
 
-    /// Opens the page a tapped notification leads to (`NotificationRoute`), from wherever the app was: what covers the
-    /// tabs closes first, because iOS cannot put a second sheet over one that is still up.
-    private func openTapped(_ tap: NotificationTap) {
-        // A chart over the whole screen lies across: it goes first, or the page behind it would open lying down.
+    /// Opens what a screen, a widget or the search asked for (`NavRouter.requestedDestination`), with nothing left over it.
+    private func open(_ dest: NavRouter.Destination) {
+        switch dest {
+        // These close what they have to themselves: the chat may stay, and so may the You page.
+        case .coach, .lab, .backupSync, .howItWorks, .dataSources: show(dest)
+        // The way back to a workout whose screen is up already is that screen.
+        case .activeWorkout where session.isPresented: router.presentActiveWorkout = false
+        default: afterClosingCovers { show(dest) }
+        }
+    }
+
+    private func show(_ dest: NavRouter.Destination) {
+        switch dest {
+        case .devices:
+            showDevices = true
+        case .insightsHub, .labBook, .fusedRecord, .rhythm, .alarms:
+            routedPillar = dest
+        case .coach:
+            // The fork keeps Coach under More rather than giving it a dedicated tab. Route every
+            // launcher and notification through that one canonical destination, and drop stale
+            // notification requests when the master switch is off instead of opening hidden UI.
+            guard coachFeatureEnabled else { return }
+            openCoachArea()
+        case .trends:
+            // Trends is a primary tab on iPhone (not a pillar sheet) — switch to it. The redesign keeps
+            // it under Health, so it is pushed there.
+            withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 1 }
+            if forgeDesign { tabPaths[1] = NavigationPath([TabRoute.trends]) }
+        case .sleep:
+            // Sleep is a primary tab too. Raised by the morning card's "Fix it" when last night's
+            // wake time looks truncated, so the editor is one tap away rather than a hunt.
+            withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 3 }
+        case .goals:
+            // Goal widget, lock-screen accessory, notification or Siri: the overview (and the goal)
+            // pushed on Today's stack, the same routes Today's own goals section uses.
+            withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 0 }
+            var path = NavigationPath([TabRoute.goals])
+            if let id = router.requestedGoalId { path.append(TabRoute.periodGoal(id)) }
+            tabPaths[0] = path
+            router.requestedGoalId = nil
+        case .todayDetail:
+            // A fitness widget's deep link: land on Today and push the detail its Today card opens.
+            withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 0 }
+            tabPaths[0] = NavigationPath(router.requestedTodayRoute.map { [$0] } ?? [])
+            router.requestedTodayRoute = nil
+        case .lab:
+            // A feature introduction in the bell: Settings → Lab on the More tab's own stack, appended
+            // like Data Sources so Back returns the reader to where they were.
+            openOnYouStack(MoreDestination.settingsPage(.lab))
+        case .backupSync:
+            // The bell's backup notice: Backup & Sync on the More stack, appended like Lab.
+            openOnYouStack(MoreDestination.backupSync)
+        case .howItWorks:
+            // The guide page, from the tour, a tip or the coach: on the More stack like Backup & Sync.
+            openOnYouStack(MoreDestination.howItWorks)
+        case .food:
+            // The Nutrition widget: the Nutrition tab under the new design, else the Food page on Today.
+            withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) {
+                selectedTab = forgeDesign ? Self.forgeNutritionTag : 0
+            }
+            if !forgeDesign { tabPaths[0] = NavigationPath([ForgeRoute.food]) }
+        case .energy:
+            // Widget deep link: land on Today and push the same detail route the in-app card uses.
+            withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 0 }
+            tabPaths[0] = NavigationPath([TabRoute.energy])
+        case .activeWorkout:
+            // Whatever was started and wherever, the running session opens through its controller.
+            router.presentActiveWorkout = false
+            session.present()
+        case .liveSession:
+            // The Start entry no longer lives on Today (it moved into the quick-action menu), so a
+            // deep-link presents the session cover straight from the shell instead of switching tabs
+            // and hoping the user finds a card. Mirrors how `.breathe` skips the menu step below.
+            showLiveSession = true
+        case .breathe:
+            // Reuses the SAME quick-action sheet machinery `.activeWorkout` does for `.live` — the
+            // coach chat's action row asks for Breathe directly, skipping the quick-action MENU step.
+            withAnimation(Self.sheetEase) { quickAction = .breathe }
+        case .journal:
+            // The #627 Today journal widget opens the journal through the quick-action Journal sheet
+            // (InsightsView), matching the FAB's "Log journal" action. Calm sheet easing.
+            withAnimation(Self.sheetEase) { quickAction = .journal }
+        case .dataSources:
+            // Raised by the empty states' "Open Data Sources" button. Pushed onto the More tab's
+            // own stack — the same MoreDestination the More row uses — so Back returns the reader
+            // to where they were rather than stranding them in a tab they did not choose.
+            // Appended rather than assigned (the Coach deep links REPLACE the More stack): if the
+            // reader was already somewhere under More, Back should return them there instead of
+            // dropping them at the index. From any other tab the stack is at its root, so this
+            // behaves exactly like a replace.
+            openOnYouStack(MoreDestination.dataSources)
+        case .morningLetter:
+            // The morning talk carries today's letter; it opens here, the same cover a letter used to pop in.
+            // The same lookup the morning talk offered it from, so the action never opens a dismissed letter.
+            let inbox = UpdateStore.shared.messageInbox
+            if let id = LivelyMomentsText.morningLetterID(in: inbox, now: Date()),
+               let letter = inbox.messages.first(where: { $0.id == id }) {
+                UpdateStore.shared.markMessageRead(letter.id)
+                poppedLetter = letter
+            }
+        case .journalYesterday:
+            showMorningJournal = true
+        case .healthTab:
+            // The vitals widget: the Health tab at its root under the new design, else the vitals on Today.
+            withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = forgeDesign ? 1 : 0 }
+            if forgeDesign { tabPaths[1] = NavigationPath() } else { tabPaths[0] = NavigationPath([TabRoute.health]) }
+        }
+    }
+
+    /// Whether anything of this shell lies over the tabs. A new sheet or cover belongs in here and in
+    /// `afterClosingCovers`; `Tools/test_close_covers.py` checks that none is left out.
+    private var coversOpen: Bool {
+        showAllFeatures || showDevices || showMorningJournal || showCoach || quickAction != nil || routedPillar != nil
+            || poppedLetter != nil || ChartOrientation.hasOpenChart
+    }
+
+    /// The one way past what covers the tabs: closes all of it, then opens the place. iOS cannot put a second sheet over
+    /// one that is still up, and a tab changed behind a sheet looks as if nothing happened. `keepCoach` and `keepYou`
+    /// leave the chat or the You page where it is, for a place that lies in it. The screen of a running workout is only
+    /// folded away, the recording goes on; a finished one keeps its screen until it is saved or dropped.
+    private func afterClosingCovers(keepCoach: Bool = false, keepYou: Bool = false, _ open: @escaping () -> Void) {
+        let recording = session.isPresented && model.workoutCompletion == nil
+        if recording { session.minimize() }
+        // A chart over the whole screen lies on a page, not on this shell. It goes too, and the phone stands upright again.
         let hadLargeChart = ChartOrientation.leaveOpenChart()
-        let covered = hadLargeChart || showAllFeatures || showDevices || showMorningJournal || quickAction != nil
-            || routedPillar != nil || poppedLetter != nil || (showCoach && tap.page != .coach)
-        showAllFeatures = false
+        let covered = recording || hadLargeChart || (showAllFeatures && !keepYou) || (showCoach && !keepCoach) || showDevices || showMorningJournal
+            || quickAction != nil || routedPillar != nil || poppedLetter != nil
+        if !keepYou { showAllFeatures = false }
+        if !keepCoach { showCoach = false }
         showDevices = false
         showMorningJournal = false
         quickAction = nil
         routedPillar = nil
         poppedLetter = nil
-        if tap.page != .coach { showCoach = false }
-        DispatchQueue.main.asyncAfter(deadline: .now() + (covered ? 0.45 : 0)) { showTapped(tap) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + (covered ? NavRouter.coverCloseTime : 0), execute: open)
+    }
+
+    /// A page of the You sheet (the More tab in the shipped design), on top of what is open there.
+    private func openOnYouStack<R: Hashable>(_ route: R) {
+        afterClosingCovers(keepYou: true) {
+            openMoreArea()
+            tabPaths[4].append(route)
+        }
+    }
+
+    /// Opens the page a tapped notification leads to (`NotificationRoute`), from wherever the app was.
+    private func openTapped(_ tap: NotificationTap) {
+        guard !(tap.page == .activeWorkout && session.isPresented) else { return }
+        afterClosingCovers(keepCoach: tap.page == .coach) { showTapped(tap) }
     }
 
     private func showTapped(_ tap: NotificationTap) {
@@ -892,8 +896,7 @@ struct RootTabView: View {
         case .cycle: if forgeDesign { openTab(1, pushing: ForgeRoute.cycle) } else { router.requestedDestination = .healthTab }
         case .jetLag: if forgeDesign { openTab(0, pushing: ForgeRoute.jetLag) } else { openTab(3) }
         case .reports:
-            openMoreArea()
-            tabPaths[4].append(MoreDestination.settingsPage(.roadmap))
+            openOnYouStack(MoreDestination.settingsPage(.roadmap))
         }
     }
 
@@ -920,20 +923,10 @@ struct RootTabView: View {
         guard homeScreenQuickActionsEnabled,
               let action = homeScreenQuickActions.pendingAction else { return }
 
-        // A chart over the whole screen goes first; the action follows once the phone stands upright again.
-        if ChartOrientation.leaveOpenChart() {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { presentPendingHomeScreenQuickActionIfPossible() }
-            return
-        }
         if action == .goals {
             // A push on the Today stack, like the battery row, not a sheet.
             homeScreenQuickActions.consume(action)
-            showDevices = false
-            routedPillar = nil
-            quickAction = nil
-            selectedTab = 0
-            tabPaths[0] = NavigationPath()
-            tabPaths[0].append(TabRoute.goals)
+            afterClosingCovers { openTab(0, pushing: TabRoute.goals) }
             return
         }
         let destination: QuickAction = switch action {
@@ -943,11 +936,8 @@ struct RootTabView: View {
         case .goals: .goals
         }
         homeScreenQuickActions.consume(action)
-        withAnimation(Self.sheetEase) {
-            showDevices = false
-            routedPillar = nil
-            quickAction = destination
-        }
+        guard quickAction != destination else { return }
+        afterClosingCovers { withAnimation(Self.sheetEase) { quickAction = destination } }
     }
 
     /// A routed v5 pillar screen wrapped in its own nav stack + Done button (mirrors `quickScreen`).
@@ -1061,8 +1051,7 @@ struct RootTabView: View {
                         tabPaths[0].append(TabRoute.goals)
                     }
                     else if picked == .workout, model.activeWorkout != nil {
-                        quickAction = nil
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { session.present() }
+                        afterClosingCovers { session.present() }
                     }
                     else { withAnimation(Self.sheetEase) { quickAction = picked } }
                 }
@@ -1164,7 +1153,7 @@ struct RootTabView: View {
     /// bar has no coach tab since Nutrition took the fifth place (owner, 2026-11-21): an iPhone shows five.
     private func presentCoach() {
         guard coachFeatureEnabled else { return }
-        showCoach = true
+        afterClosingCovers(keepCoach: true) { showCoach = true }
     }
 
     /// The header buttons' action, nil while the coach is off (which hides them). Its own property: inline, the
@@ -1324,24 +1313,15 @@ struct RootTabView: View {
     /// presents the chat cover from wherever the person is.
     private func openCoachArea() {
         if forgeDesign {
-            let wasShowingSheet = showAllFeatures || quickAction != nil
-            showAllFeatures = false
-            quickAction = nil
-            if wasShowingSheet {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { showCoach = true }
-            } else {
-                showCoach = true
-            }
+            presentCoach()
         } else {
-            withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 4 }
-            tabPaths[4] = NavigationPath([MoreDestination.coach])
+            afterClosingCovers(keepCoach: true) { openTab(4, pushing: MoreDestination.coach) }
         }
     }
 
     /// The Log sheet's choices, each mapped to a screen that already exists.
     private func handleForgeLog(_ choice: ForgeLogChoice) {
-        quickAction = nil
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+        afterClosingCovers {
             switch choice {
             case .coachWrite, .coachSpeak:
                 presentCoach()
@@ -1395,7 +1375,7 @@ struct RootTabView: View {
     private func askCoach(_ question: String) {
         guard coachFeatureEnabled else { return }
         if coach.isConfigured, !coach.dataConsent {
-            pendingAsk = question
+            afterClosingCovers(keepCoach: true) { pendingAsk = question }
             return
         }
         // A page's question opens a chat of its own; appended to the last thread it read as part of an older talk

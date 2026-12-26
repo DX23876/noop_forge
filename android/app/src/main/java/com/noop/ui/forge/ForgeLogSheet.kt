@@ -101,6 +101,7 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 /**
  * What the plus sheet can open. [ForgeLogHost] maps each to a screen that already exists, so the sheet only gathers the
@@ -157,8 +158,9 @@ internal fun ForgeLogSheet(viewModel: AppViewModel, coachOn: Boolean, coachPhoto
     var content by remember { mutableStateOf<CoreQuickLog.PlusSheet?>(null) }
     var revision by remember { mutableIntStateOf(0) }
     var showsMore by remember { mutableStateOf(false) }
-    // What a tap in the sheet itself did, said under the entries.
+    // What a tap in the sheet itself did, said where the tapped entry stands: above, or under "More".
     var fastNote by remember { mutableStateOf<String?>(null) }
+    var fastNoteOnTop by remember { mutableStateOf(false) }
     // True while a weigh-in of today, saved here, stands: the line that asked for it goes in the same moment.
     var weighedIn by remember { mutableStateOf(false) }
     LaunchedEffect(revision) {
@@ -168,6 +170,7 @@ internal fun ForgeLogSheet(viewModel: AppViewModel, coachOn: Boolean, coachPhoto
     val pick: (ForgeLogChoice) -> Unit = { choice ->
         if (choice == ForgeLogChoice.Fasting) scope.launch {
             // Starting or ending a fast is no entry to log again, and it needs no page: the sheet does it and says so.
+            fastNoteOnTop = content?.more.orEmpty().none { it.first == ForgeLogChoice.Fasting.id }
             val ending = withContext(Dispatchers.IO) {
                 (com.noop.core.CoreFasting.state(app)?.running != null).also { toggleFast(app) }
             }
@@ -193,6 +196,7 @@ internal fun ForgeLogSheet(viewModel: AppViewModel, coachOn: Boolean, coachPhoto
                     "quickLog" -> ForgeQuickLogCard()
                 }
             }
+            if (fastNoteOnTop) fastNote?.let { NoteLine(it) }
             sheet?.due?.forEach { (name, line) ->
                 // A line above each due part says why it stands first; the parts keep their full look below.
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -215,7 +219,7 @@ internal fun ForgeLogSheet(viewModel: AppViewModel, coachOn: Boolean, coachPhoto
             if (sheet != null) More(showsMore, onToggle = { showsMore = !showsMore }) {
                 Tiles(sheet.more, pick)
             }
-            fastNote?.let { NoteLine(it) }
+            if (!fastNoteOnTop) fastNote?.let { NoteLine(it) }
         }
     }
 }
@@ -428,6 +432,8 @@ private fun WaterCounter(viewModel: AppViewModel) {
     val cyan = ForgeTokens.Color.systemCyan.resolve()
     val scope = rememberCoroutineScope()
     val repo = viewModel.repo
+    val context = LocalContext.current
+    val ounces = remember { UnitPrefs.system(context) == com.noop.ui.UnitSystem.IMPERIAL }
     var totalMl by remember { mutableStateOf<Double?>(null) }
     suspend fun read() { totalMl = runCatching { com.noop.analytics.HydrationStore.total(repo) }.getOrNull() }
     LaunchedEffect(Unit) { read() }
@@ -437,8 +443,9 @@ private fun WaterCounter(viewModel: AppViewModel) {
             Icon(Icons.Rounded.WaterDrop, contentDescription = null, tint = cyan, modifier = Modifier.size(24.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(R.string.forge_log_water_today), style = Forge.type.caption, color = colors.textSecondary)
-                Text(stringResource(R.string.forge_log_water_litres,
-                                    String.format(java.util.Locale.getDefault(), "%.1f", (totalMl ?: 0.0) / 1000.0)),
+                Text(if (ounces) StudioText.t("%lld fl oz", ((totalMl ?: 0.0) / 29.5735).roundToInt())
+                     else stringResource(R.string.forge_log_water_litres,
+                                         String.format(java.util.Locale.getDefault(), "%.1f", (totalMl ?: 0.0) / 1000.0)),
                      style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
             }
             WaterButton(R.string.forge_log_plus_cup, cyan) { add(com.noop.analytics.HydrationGoal.localCupMl()) }

@@ -12,11 +12,12 @@ enum AppPermissions {
     }
 
     enum State: String, CaseIterable {
-        case allowed, notAllowed, notAsked, unavailable
+        case allowed, partly, notAllowed, notAsked, unavailable
 
         var title: String {
             switch self {
             case .allowed: return String(localized: "Allowed")
+            case .partly: return String(localized: "Partly allowed")
             case .notAllowed: return String(localized: "Not allowed")
             case .notAsked: return String(localized: "Not asked yet")
             case .unavailable: return String(localized: "Not available here")
@@ -63,7 +64,7 @@ enum AppPermissions {
         case .health: return String(localized: "Brings in what other apps measured and shares your values, if you want.")
         case .microphone: return String(localized: "Lets you ask the coach by voice.")
         case .speech: return String(localized: "Turns what you say to the coach into text on this phone.")
-        case .camera: return String(localized: "Takes your progress photos.")
+        case .camera: return String(localized: "Scans the code on food packs and takes your progress photos.")
         case .calendar: return String(localized: "Reads only when you are busy, so training fits into your free time.")
         case .motion: return String(localized: "Counts steps and height during a workout.")
         case .alarms: return String(localized: "Rings your wake alarm on this phone too.")

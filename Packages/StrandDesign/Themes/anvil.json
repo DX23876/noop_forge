@@ -38,7 +38,7 @@
       "dark": "#33466A"
     },
     "accent": {
-      "light": "#C23A0C",
+      "light": "#BC370B",
       "dark": "#FF7A3D"
     },
     "onAccent": {
@@ -58,7 +58,7 @@
       "dark": "#F4F7FCAD"
     },
     "charge": {
-      "light": "#C87400",
+      "light": "#C07000",
       "dark": "#FFC53D"
     },
     "effort": {
@@ -232,7 +232,7 @@
       "dark": "#160700"
     },
     "tabToday": {
-      "light": "#C23A0C",
+      "light": "#BC370B",
       "dark": "#FF7A3D"
     },
     "tabSleep": {
@@ -250,7 +250,7 @@
   },
   "palette": {
     "chargeLine": {
-      "light": "#C87400",
+      "light": "#C07000",
       "dark": "#FFC53D"
     },
     "effortLine": {
@@ -322,7 +322,7 @@
       },
       "training": {
         "accent": {
-          "light": "#C23A0C",
+          "light": "#BC370B",
           "dark": "#FF7A3D"
         },
         "ink": {
@@ -364,7 +364,7 @@
       },
       "energy": {
         "accent": {
-          "light": "#C23A0C",
+          "light": "#BC370B",
           "dark": "#FF7A3D"
         },
         "ink": {

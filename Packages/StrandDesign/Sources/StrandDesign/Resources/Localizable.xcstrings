@@ -1103,7 +1103,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 ч. 42 мин. спят · 92 % eэффективность"
+            "value" : "7 ч. 42 мин. сна · 92 % эффективность"
           }
         },
         "it" : {
@@ -4195,7 +4195,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewegen Sie eine Band: Künstlername, Uhr Start-Ende und Dauer."
+            "value" : "Fahre über ein Band: Phasenname, Start bis Ende und Dauer."
           }
         },
         "es" : {
@@ -4254,7 +4254,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewegen Sie eine Zelle: Ring + Datum, Punktzahl und Recovery-State-Tooltip."
+            "value" : "Fahre über eine Zelle: Ring und Datum, Wert und Name der Erholungsstufe."
           }
         },
         "es" : {
@@ -4313,7 +4313,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewegen Sie ein Messgerät für eine Dehnung + Load-Word-Tooltip."
+            "value" : "Fahre über eine Anzeige, um die Belastung und ihr Stufenwort zu sehen."
           }
         },
         "es" : {
@@ -4372,13 +4372,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewegen Sie einen Ring für eine Wiederherstellung + State-Wort-Tooltip."
+            "value" : "Fahre über einen Ring, um die Erholung und ihr Stufenwort zu sehen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abra un anillo para una recuperación + estado-palabra herramientatip."
+            "value" : "Pasa el cursor por un anillo para una recuperación + estado-palabra herramientatip."
           }
         },
         "fr" : {
@@ -4431,13 +4431,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewegen Sie eine beliebige Funklinie, um das genaue Sample unter dem Cursor zu lesen."
+            "value" : "Fahre über eine Minikurve, um den genauen Wert unter dem Zeiger zu lesen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Revise cualquier chispa para leer la muestra exacta bajo el cursor."
+            "value" : "Pasa el cursor por cualquier minigráfico para leer la muestra exacta bajo el cursor."
           }
         },
         "fr" : {
@@ -4490,7 +4490,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewegen Sie die Karten, um den Aufzug zu sehen."
+            "value" : "Fahre über die Karten, um zu sehen, wie sie sich heben."
           }
         },
         "es" : {
@@ -4549,7 +4549,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewegen Sie die Linie: Fadenkreuz + Punkt + Datum / Wert Tooltip."
+            "value" : "Fahre über die Linie: Fadenkreuz, Punkt sowie Datum und Wert."
           }
         },
         "es" : {
@@ -5746,6 +5746,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NOOP"
+          }
+        }
+      }
+    },
+    "Forge" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge"
           }
         }
       }

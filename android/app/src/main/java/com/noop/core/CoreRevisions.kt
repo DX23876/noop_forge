@@ -31,6 +31,27 @@ object CoreRevisions {
         }
     }
 
+    /**
+     * After every core call: whatever may have changed the food reads the counters again, so the Nutrition tab and
+     * Today's tile follow a meal logged anywhere. The store counts, not this; the names below only spare a look at the
+     * counters after the reads a page makes all the time. An operation missing from them costs one cheap read, and
+     * cannot leave a page on old figures.
+     */
+    internal fun after(op: String) { if (mayChangeFood(op)) refresh() }
+
+    internal fun mayChangeFood(op: String): Boolean =
+        op.startsWith("coach.food") || (op.startsWith("food.") && op !in FOOD_READS)
+
+    internal val FOOD_READS = setOf(
+        "food.day", "food.week", "food.search", "food.recents", "food.favourites", "food.own", "food.recipes", "food.item",
+        "food.barcode", "food.portions", "food.nutrients", "food.quality", "food.recap", "food.evening", "food.habit",
+        "food.sentence", "food.meals", "food.ideas", "food.motifs", "food.mealAround", "food.overWarning", "food.pots",
+        "food.portionEntries", "food.potLoggedPortions", "food.energyCheck", "food.correctable", "food.calorieGoal",
+        "food.reminderTimes", "food.blockTemplate", "food.blockPreview", "food.blockResolve", "food.blockRemove",
+        "food.blockChatValues", "food.planDay", "food.planDayGoal", "food.planResolve", "food.planAdvice", "food.planChange",
+        "food.planTraining", "food.planProgress", "food.planPace", "food.planFit", "food.planDayComplete", "food.planWeekly",
+    )
+
     internal fun parse(json: String): Map<String, Int>? = runCatching {
         val o = JSONObject(json)
         if (o.has("error")) return null

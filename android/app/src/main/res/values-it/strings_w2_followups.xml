@@ -4,9 +4,9 @@
     <!-- How the Health Connect import ended (iOS AppleHealthView importSummary). -->
     <string name="w2_hc_import_done">Importazione completata.</string>
     <plurals name="w2_hc_import_done_days">
-        <item quantity="one">Importazione completata. NOOP ha ora i dati di Health Connect per %d giorno di quel periodo.</item>
-        <item quantity="many">Importazione completata. NOOP ha ora i dati di Health Connect per %d giorni di quel periodo.</item>
-        <item quantity="other">Importazione completata. NOOP ha ora i dati di Health Connect per %d giorni di quel periodo.</item>
+        <item quantity="one">Importazione completata. Forge ha ora i dati di Health Connect per %d giorno di quel periodo.</item>
+        <item quantity="many">Importazione completata. Forge ha ora i dati di Health Connect per %d giorni di quel periodo.</item>
+        <item quantity="other">Importazione completata. Forge ha ora i dati di Health Connect per %d giorni di quel periodo.</item>
     </plurals>
     <!-- How old a widget's scores are (iOS ScoreFreshness, WidgetScoreAge). -->
     <string name="w2_age_today">Oggi</string>
@@ -28,10 +28,8 @@
     <string name="w2_shortcut_rate_long">Valuta il tuo ultimo allenamento</string>
     <string name="w2_shortcut_water_done">Registrati %1$d ml di acqua. Oggi: %2$d ml.</string>
     <string name="w2_shortcut_rate_none">Nessun allenamento è finito nell\'ultimo giorno e mezzo.</string>
-    <string name="w2_shortcut_not_saved">Non salvato. Apri NOOP e riprova.</string>
+    <string name="w2_shortcut_not_saved">Non salvato. Apri Forge e riprova.</string>
     <!-- The Lab note under a value a Lab switch changes (iOS ForgeLabNote). %s is the switch's name. -->
-    <string name="w2_lab_note">Dal Laboratorio: %s</string>
-    <string name="w2_lab_note_hint">Apri il Laboratorio, dove questo si può disattivare</string>
     <!-- Still open from the last days (iOS MissedGoalsBlock). -->
     <string name="w2_missed_title">Ancora aperto degli ultimi giorni</string>
     <string name="w2_missed_all">Tutti (%d)</string>
@@ -53,7 +51,7 @@
         <item quantity="other">%1$s tra %2$d notti</item>
     </plurals>
     <!-- The Tonight widget: bedtime, the next alarm and the note to charge the strap. -->
-    <string name="fw_name_tonight">NOOP Stanotte</string>
+    <string name="fw_name_tonight">Forge Stanotte</string>
     <string name="fw_desc_tonight">L’ora di andare a letto per una notte completa, la prossima sveglia e un avviso se la fascia va prima ricaricata.</string>
     <string name="fw_tonight">Stanotte</string>
     <string name="fw_tonight_full">Ora di andare a letto per una notte completa</string>

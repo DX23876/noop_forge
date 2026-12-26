@@ -71,9 +71,20 @@ internal class LargeChartHolder {
     /** The open chart as its button last described it; null while none is open. */
     var open by mutableStateOf<(() -> LargeChart)?>(null)
 
+    companion object {
+        private var shown: LargeChartHolder? = null
+
+        /** Closes the large chart that is open on whatever page, before the shell opens another one (`ForgeCovers.close`). */
+        fun closeShown() { shown?.open = null }
+    }
+
     @Composable
     fun Page() {
         val now = open ?: return
+        DisposableEffect(this) {
+            shown = this@LargeChartHolder
+            onDispose { if (shown === this@LargeChartHolder) shown = null }
+        }
         ForgeOverlayPage(onDismiss = { open = null }) {
             val it = now()
             LargeChartPage(it.title, it.full, it.closest, { open = null }, it.chart)

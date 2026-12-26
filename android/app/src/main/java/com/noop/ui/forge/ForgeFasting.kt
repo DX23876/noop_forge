@@ -74,7 +74,7 @@ import java.time.format.FormatStyle
  * A meal logged during a fast (the core notes it in `FoodLog.save`) brings its one question here.
  */
 @Composable
-internal fun FoodFastingCard(undo: ForgeUndoState, pageRevision: Int) {
+internal fun FoodFastingCard(undo: ForgeUndoState, pageRevision: Any) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val coreRevision by CoreShadow.dataRevision.collectAsState()

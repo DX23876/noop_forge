@@ -181,4 +181,11 @@
     <string name="tl_ring_thickness">Grubość pierścienia</string>
     <string name="tl_thin">Cienki</string>
     <string name="tl_thick">Gruby</string>
+    <string name="tl_iw_contrast_light">Kontrast w trybie jasnym wynosi %1$s, a powinien wynosić co najmniej %2$s.</string>
+    <string name="tl_iw_contrast_dark">Kontrast w trybie ciemnym wynosi %1$s, a powinien wynosić co najmniej %2$s.</string>
+    <string name="tl_iw_try_colour">Spróbuj koloru %1$s.</string>
+    <string name="tl_iw_stages_alike">Dwie sąsiednie fazy snu wyglądają zbyt podobnie.</string>
+    <string name="tl_iw_stages_fix">Zrób jedną jaśniejszą lub ciemniejszą albo nadaj fazom własne wysokości lub wzory.</string>
+    <string name="tl_iw_unknown_background">Ta aplikacja nie ma tła, które wskazuje ten motyw. Strona pozostaje gładka.</string>
+    <string name="tl_pn_rating">Kolory ocen</string>
 </resources>
