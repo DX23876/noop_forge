@@ -28,3 +28,31 @@ as punctuation. The other languages of the app are open.
 | `span.refusal.outside` | Choose times within the recorded workout. | Wähle Zeiten innerhalb des aufgezeichneten Trainings. | |
 | `span.refusal.elsewhere` | The times of this workout cannot be changed here. | Die Zeiten dieses Trainings lassen sich hier nicht ändern. | |
 | `span.refusal.unreadable` | The full workout could not be read. Nothing was changed. | Das ganze Training ließ sich nicht lesen. Es wurde nichts geändert. | |
+
+## Own routes for today (`RouteSuggestionText`)
+
+| Id | English (key) | German | Note |
+|---|---|---|---|
+| `ownRoutes.title` | Your routes for today | Deine Routen für heute | title |
+| `ownRoutes.method` | From routes you recorded. The time comes from your usual pace. | Aus Routen, die du aufgezeichnet hast. Die Zeit kommt aus deinem üblichen Tempo. |  |
+| `ownRoutes.climbUnknown` | Climb not measured | Anstieg nicht gemessen |  |
+| `ownRoutes.why.recovery.flat` | About the right length for a recovery day, and flat. | Etwa die richtige Länge für einen Erholungstag, und flach. |  |
+| `ownRoutes.why.recovery` | About the right length for a recovery day. | Etwa die richtige Länge für einen Erholungstag. |  |
+| `ownRoutes.why.easy.flat` | About the right length for an easy day, and flat. | Etwa die richtige Länge für einen lockeren Tag, und flach. |  |
+| `ownRoutes.why.easy` | About the right length for an easy day. | Etwa die richtige Länge für einen lockeren Tag. |  |
+| `ownRoutes.why.long` | About as long as your long session today. | Etwa so lang wie deine lange Einheit heute. |  |
+| `ownRoutes.why.steady.flat` | About the right length, and flat enough to hold one pace. | Etwa die richtige Länge und flach genug für ein gleichmäßiges Tempo. |  |
+| `ownRoutes.why.steady` | About the right length for today's steady session. | Etwa die richtige Länge für die gleichmäßige Einheit heute. |  |
+| `ownRoutes.why.intervals.flat` | About the right length, and flat enough for your intervals. | Etwa die richtige Länge und flach genug für deine Intervalle. |  |
+| `ownRoutes.why.intervals` | About the right length for today's intervals. | Etwa die richtige Länge für die Intervalle heute. |  |
+| `ownRoutes.why.hills` | About the right length, with the climbs today asks for. | Etwa die richtige Länge, mit den Anstiegen, die heute dran sind. |  |
+| `ownRoutes.missing.noSession` | Today's plan has no run or ride that needs a route. | Im Plan steht heute kein Lauf und keine Fahrt, die eine Route braucht. |  |
+| `ownRoutes.missing.noPace` | Your plan gives a time today, and your pace is not known yet. Record a run or ride with its route. | Dein Plan gibt heute eine Zeit vor, und dein Tempo ist noch nicht bekannt. Zeichne einen Lauf oder eine Fahrt mit Route auf. |  |
+| `ownRoutes.missing.noRoutes` | You have no recorded route for this sport yet. After your first one it can appear here. | Für diese Sportart hast du noch keine Route aufgezeichnet. Nach der ersten kann sie hier erscheinen. |  |
+| `ownRoutes.missing.noneNear` | None of your routes begins near here. | Keine deiner Routen beginnt hier in der Nähe. |  |
+| `ownRoutes.missing.noneThisLong` | None of your routes here is about as long as today's session. | Keine deiner Routen hier ist etwa so lang wie die Einheit heute. |  |
+| `ownRoutes.missing.tooHilly` | Your routes of this length climb too much for today's session. | Deine Routen in dieser Länge haben für die Einheit heute zu viel Anstieg. |  |
+| `ownRoutes.missing.noHills` | None of your routes of this length is known to have the climbs today asks for. | Von keiner deiner Routen in dieser Länge ist bekannt, dass sie die Anstiege für heute hat. |  |
+| `ownRoutes.nearest` | Closest in length | In der Länge am nächsten | before a distance |
+
+`usesText` comes from `ways.uses` in [`core-endurance-strings.md`](core-endurance-strings.md).

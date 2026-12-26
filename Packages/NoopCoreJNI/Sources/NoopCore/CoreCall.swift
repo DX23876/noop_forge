@@ -570,6 +570,7 @@ public enum CoreCall {
         // Medals and weekly suggestions (round B), with the arguments of `training.guidance`.
         if op.hasPrefix("medals.") || op.hasPrefix("quests.") { return await CoreMedals.run(op, args, store: store, reader: reader) }
         // Best times and stretches (endurance package), read from the cleaned routes.
+        if op == "routes.suggest" { return await CoreRouteSuggestions.run(args, store: store) }
         if op.hasPrefix("routes.") { return await CoreRoutes.run(op, args, store: store) }
         // The map of all ways and the places kept private (endurance package).
         if op.hasPrefix("ways.") { return await CoreWays.run(op, args, store: store) }

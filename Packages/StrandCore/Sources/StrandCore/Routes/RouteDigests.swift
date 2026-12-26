@@ -141,6 +141,8 @@ public enum RouteDigests {
         /// nil when only the marks were asked for.
         public var track: RouteTrack?
         public var marks: [BestTimes.Mark]
+        /// Time without pauses, as the workout page shows it.
+        public var seconds: Double?
         /// "device|start|sport", stable as long as the workout is.
         public var id: String { RouteDigests.id(key) }
     }
@@ -164,7 +166,8 @@ public enum RouteDigests {
             // The marks belong to the sport they were read as; a copy under another name of the same sport shares it.
             let marks = (try? JSONDecoder().decode([BestTimes.Mark].self, from: Data(digest.marks.utf8))) ?? []
             out.append(Session(key: group[0].key, keys: group.map(\.key), day: WallClock.reading(group[0].row.startTs, timeZone: timeZone).day,
-                               startTs: group[0].row.startTs, family: family, source: source, track: track, marks: marks))
+                               startTs: group[0].row.startTs, family: family, source: source, track: track, marks: marks,
+                               seconds: group[0].row.durationS ?? Double(group[0].row.endTs - group[0].row.startTs)))
         }
         return out.sorted { $0.startTs > $1.startTs }
     }
