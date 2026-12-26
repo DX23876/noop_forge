@@ -606,6 +606,8 @@ public enum CoreCall {
         if op.hasPrefix("offers.") { return await CoreOffers.run(op, args, store: store) }
         // One card after a workout.
         if op == "afterWorkout.read" { return await CoreAfterWorkout.read(args, store: store, reader: reader) }
+        // One extra line during it.
+        if op == "liveLine.pick" { return CoreLiveLine.pick(args) }
         // The owner's hidden pattern list (memory coach package 5), read from what the weekly pass stored.
         if op.hasPrefix("coach.suggestions"),
            let handled = await CoreHiddenPatterns.suggestions(op, args: args, store: store, reader: reader) {

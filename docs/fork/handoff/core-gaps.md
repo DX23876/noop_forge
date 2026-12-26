@@ -46,6 +46,26 @@ Swift: `AfterWorkout.read`. Android: `afterWorkout.read` with `deviceId`, `start
 `voiceId` is the ledger's id of what the app says about this workout (`workoutMoment.<start>`). Ask `conversation.ask` with it before the card shows on Today. Then no other card speaks about the
 same workout.
 
+## 3. One extra line during a workout
+
+Swift: `LiveLine.pick`. Android: `liveLine.pick`, once a second.
+
+| Argument | What to pass; leave it out while the feature is not in use |
+|---|---|
+| `at` | seconds of a clock that only runs forward |
+| `before` | the `shown` of the last answer |
+| `offRouteFor` | seconds since the wearer left the route |
+| `cueIn`, `cueSince` | seconds to the next change between walking and running, and since the last |
+| `lapSince` | seconds since the last lap on the track |
+| `reserve` | what is left for hard work, 0 to 1 |
+| `beat` | true while the step beat runs |
+
+The answer is `shown` with `kind` and `isNews`, or nothing. The order: off the route, walk or run, lap, reserve, beat. Something that has just happened or is about to comes before
+something that merely goes on, so somebody who left the route ten minutes ago still sees that the walking break begins. A line stays at least four seconds, unless more important
+news comes, or any news while it only shows something that goes on.
+
+This decides about the line alone. Voice and vibration come from each feature and are never held back here.
+
 ## 4. "No, thanks" is kept
 
 Swift: `OfferAnswers`. Android: `offers.read {offer}` gives `answer` (`yes`, `no` or nothing), `offers.answer {offer, answer}` with `yes`, `no` or `open`.

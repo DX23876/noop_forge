@@ -35,6 +35,16 @@ final class CoreGapsTests: XCTestCase {
         XCTAssertEqual(bad["error"] as? String, "args")
     }
 
+    func testOneLineDuringAWorkout() throws {
+        let first = try object(CoreLiveLine.pick(["at": 100, "beat": true, "lapSince": 2]))
+        let shown = try XCTUnwrap(first["shown"] as? [String: Any])
+        XCTAssertEqual(shown["kind"] as? String, "lap")
+        let next = try object(CoreLiveLine.pick(["at": 101, "beat": true, "lapSince": 3, "offRouteFor": 0, "before": shown]))
+        XCTAssertEqual((next["shown"] as? [String: Any])?["kind"] as? String, "offRoute")
+        let none = try object(CoreLiveLine.pick(["at": 102, "before": shown]))
+        XCTAssertNil(none["shown"] as? [String: Any])
+    }
+
     func testNoThanksIsKept() async throws {
         func call(_ op: String, _ a: [String: Any]) async throws -> [String: Any] { try object(await CoreOffers.run(op, args(a), store: store)) }
         _ = try await call("offers.answer", ["offer": "runWalk", "answer": "no"])
