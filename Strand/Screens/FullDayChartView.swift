@@ -22,7 +22,7 @@ import WhoopStore
 // is reachable on touch too.
 
 struct FullDayChartView: View {
-    @EnvironmentObject var repo: Repository
+    @WatchedRepository(.refresh) private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
 
     /// The day this timeline is showing (its real calendar midnight). Defaults to the logical day so an
@@ -61,7 +61,13 @@ struct FullDayChartView: View {
     /// breathing stream) — vs merely an empty window.
     @State private var metricUnsupported = false
 
-    @State private var series: Repository.TimelineSeries = .empty
+    @State private var series: Repository.TimelineSeries = .empty { didSet { drawn.key = nil } }
+    /// The series as it is drawn, kept while the wearer zooms and pans: every step of the gesture runs the body, and
+    /// each run went through all points several times for the axis, the readout and the footer.
+    @State private var drawn = DrawnSeries()
+    /// The metric and the day of the last finished read. A read for a new window of the same two waits until the
+    /// gesture has rested, so a drag no longer starts one database read per step.
+    @State private var readFor: String?
     // #979 spin-off — day annotations, mirroring the classic Today's Overview HR markers: the main
     // night's band (labelled with its duration) and each workout's sport glyph. Day-scoped facts, so
     // they're loaded per shown day (NOT per zoom window — the chart clamps them into the visible
@@ -246,8 +252,7 @@ struct FullDayChartView: View {
                 Text("The whole day")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
-                WholeDayLanes(day: dayBounds, heart: dayHeart, sleeps: daySleeps.map { $0.start...$0.end },
-                              sessions: workoutSpans.map { (start: $0.start, end: $0.end, symbol: $0.symbol) })
+                DayLanes(day: dayBounds, heart: dayHeart, sleeps: daySleeps, workouts: workoutSpans)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -256,6 +261,19 @@ struct FullDayChartView: View {
                                                    to: Int(dayBounds.upperBound.timeIntervalSince1970), targetPoints: 144)
             guard !Task.isCancelled else { return }
             dayHeart = result.points
+        }
+    }
+
+    /// A view of its own, so a zoom or a pan of the chart below does not lay the whole day out again.
+    private struct DayLanes: View {
+        let day: ClosedRange<Date>
+        let heart: [TrendPoint]
+        let sleeps: [OverviewHRChart.SleepSpan]
+        let workouts: [OverviewHRChart.WorkoutSpan]
+
+        var body: some View {
+            WholeDayLanes(day: day, heart: heart, sleeps: sleeps.map { $0.start...$0.end },
+                          sessions: workouts.map { (start: $0.start, end: $0.end, symbol: $0.symbol) })
         }
     }
 
@@ -284,11 +302,28 @@ struct FullDayChartView: View {
     /// domain AND gridlines (which plot the raw value, not `format`'s output) need the converted number,
     /// not just the readout label. The timeline series is the ABSOLUTE skin temp (`skinTempCelsius`), so
     /// the absolute °C→°F conversion (×9/5 + 32) is the right one here — not a deviation rescale.
-    private var displayPoints: [TrendPoint] {
-        guard metric == .skinTemp, temperatureUnit == .fahrenheit else { return series.points }
-        return series.points.map {
-            TrendPoint(date: $0.date, value: UnitFormatter.celsiusToFahrenheit($0.value))
+    private var displayPoints: [TrendPoint] { display.points }
+
+    private var display: DrawnSeries.Value {
+        let key = DrawnSeries.Key(metric: metric, unit: temperatureUnit)
+        if drawn.key == key { return drawn.value }
+        var points = series.points
+        if metric == .skinTemp, temperatureUnit == .fahrenheit {
+            points = points.map { TrendPoint(date: $0.date, value: UnitFormatter.celsiusToFahrenheit($0.value)) }
         }
+        let values = points.map(\.value)
+        drawn.value = .init(points: points, low: values.min(), high: values.max(),
+                            mean: values.reduce(0, +) / Double(max(1, values.count)))
+        drawn.key = key
+        return drawn.value
+    }
+
+    /// `display` for the metric and unit it was made for; a new series empties the key.
+    private final class DrawnSeries {
+        struct Key: Equatable { let metric: Repository.TimelineMetric; let unit: TemperatureUnit }
+        struct Value { var points: [TrendPoint] = []; var low: Double?; var high: Double?; var mean = 0.0 }
+        var key: Key?
+        var value = Value()
     }
 
     private var chart: some View {
@@ -303,7 +338,7 @@ struct FullDayChartView: View {
             gradient: gradientFor(metric),
             // Heart rate on the one pulse scale (blue at rest to red in zone 5), like every pulse curve.
             pulseLevel: metric == .hr ? PulseColorScale.level(profile: profile, days: repo.days) : nil,
-            valueRange: valueRange(displayPoints),
+            valueRange: valueRange(display),
             xRange: dayBounds,
             height: 280,
             // #979 spin-off — iPhone touch scrub: hold to pin the crosshair, drag to read values under
@@ -398,11 +433,11 @@ struct FullDayChartView: View {
     }
 
     private var statsFooter: some View {
-        let v = displayPoints.map(\.value)
+        let shown = display
         return ChartFooter([
-            ("Min", format(v.min() ?? 0)),
-            ("Avg", format(v.reduce(0, +) / Double(max(1, v.count)))),
-            ("Max", format(v.max() ?? 0)),
+            ("Min", format(shown.low ?? 0)),
+            ("Avg", format(shown.mean)),
+            ("Max", format(shown.high ?? 0)),
         ])
     }
 
@@ -420,6 +455,11 @@ struct FullDayChartView: View {
     }
 
     private func reload() async {
+        let wanted = "\(metric.rawValue)|\(Int(dayStart.timeIntervalSince1970))"
+        if wanted == readFor {
+            try? await Task.sleep(nanoseconds: 120_000_000)
+            guard !Task.isCancelled else { return }
+        }
         loading = true
         let window = visibleWindow
         let result = await repo.timelineSeries(
@@ -431,6 +471,7 @@ struct FullDayChartView: View {
         // Guard against a stale task landing after the user moved on.
         guard !Task.isCancelled else { return }
         series = result
+        readFor = wanted
         loading = false
     }
 
@@ -525,9 +566,8 @@ struct FullDayChartView: View {
     }
 
     /// Padded value range so the line never sits flush against an edge (mirrors MetricExplorer/TodayView).
-    private func valueRange(_ pts: [TrendPoint]) -> ClosedRange<Double> {
-        let vals = pts.map(\.value)
-        guard let lo = vals.min(), let hi = vals.max() else {
+    private func valueRange(_ shown: DrawnSeries.Value) -> ClosedRange<Double> {
+        guard let lo = shown.low, let hi = shown.high else {
             return metric == .hr ? 40...120 : 0...1
         }
         if hi <= lo { return (lo - 1)...(hi + 1) }
