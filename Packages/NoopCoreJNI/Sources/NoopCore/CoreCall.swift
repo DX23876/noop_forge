@@ -608,6 +608,8 @@ public enum CoreCall {
         if op == "afterWorkout.read" { return await CoreAfterWorkout.read(args, store: store, reader: reader) }
         // One extra line during it.
         if op == "liveLine.pick" { return CoreLiveLine.pick(args) }
+        // The yes or no for the weather of past workouts, asked once for every page that uses it.
+        if op.hasPrefix("weather.past.") { return await CorePastWeather.run(op, args, store: store) }
         // The owner's hidden pattern list (memory coach package 5), read from what the weekly pass stored.
         if op.hasPrefix("coach.suggestions"),
            let handled = await CoreHiddenPatterns.suggestions(op, args: args, store: store, reader: reader) {

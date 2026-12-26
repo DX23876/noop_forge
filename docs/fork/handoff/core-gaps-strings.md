@@ -22,3 +22,13 @@ The name Forgecore and its sentence stand in [`core-everyday-strings.md`](core-e
 | Id | English (key) | German | Note |
 |---|---|---|---|
 | `strapHelp.reason.pairingNow` | Your strap and your phone are pairing. Keep them close together. | Dein Strap und dein Telefon werden gerade gekoppelt. Halte sie nah beieinander. |  |
+
+## Weather of past workouts
+
+| Id | English (key) | German | Note |
+|---|---|---|---|
+| `weather.past.title` | How warm was it? | Wie warm war es? |  |
+| `weather.past.text` | Heat makes the same run harder. To take it into account, the app can ask Open-Meteo, a public weather service, about the hours of your workouts. It sends the day and the place rounded to about 10 km, and nothing about you. | Hitze macht denselben Lauf schwerer. Um das zu berücksichtigen, kann die App Open-Meteo, einen öffentlichen Wetterdienst, nach den Stunden deiner Trainings fragen. Sie sendet den Tag und den auf etwa 10 km gerundeten Ort und nichts über dich. |  |
+| `weather.past.yes` | Turn weather on | Wetter einschalten | in catalogue |
+| `weather.past.no` | No, thanks | Nein, danke | in catalogue |
+| `weather.past.off` | Without weather, heat is not taken into account. | Ohne Wetter wird Hitze nicht berücksichtigt. |  |

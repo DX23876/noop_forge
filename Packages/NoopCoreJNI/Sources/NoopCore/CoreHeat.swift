@@ -11,6 +11,8 @@ enum CoreHeat {
         var page: HeatBook.Page
         var title: String, line: String, daysText: String, methodText: String, sunText: String?, missingText: String?, askText: String, suggestionText: String
         var pulse: [PulseWire]
+        /// Ask for the weather of past workouts (`weather.past.*`): some is missing and nobody was asked yet.
+        var askWeather: Bool
     }
     struct AdviceWire: Encodable { var load: Double; var heatClass: HeatClass; var advice: HeatForm.Advice; var text: String? }
 
@@ -27,14 +29,18 @@ enum CoreHeat {
                     guard let read: [HeatHour] = CoreMeasures.decode(raw) else { return badArgs }
                     weather = read
                 }
-                let p = try await HeatBook.page(store: store, weather: weather, now: clock.now, timeZone: clock.timeZone)
+                let gate = try await PastWeather.gate(weather, store: store)
+                var p = try await HeatBook.page(store: store, weather: gate.weather, now: clock.now, timeZone: clock.timeZone)
+                let missing = p.needs
+                p.needs = gate.needs(missing)
                 return CoreRead.json(PageWire(
                     page: p, title: CorePhrase.text(HeatText.title(p.state.phase)), line: CorePhrase.text(HeatText.line(p.state)),
                     daysText: CorePhrase.text(HeatText.days(p.state.heatDays14)), methodText: CorePhrase.text(HeatText.method),
                     sunText: p.sessions.contains { $0.heat.sunEstimated } ? CorePhrase.text(HeatText.sunEstimated) : nil,
-                    missingText: HeatText.missing(p.needs.count).map(CorePhrase.text), askText: CorePhrase.text(HeatText.ask),
+                    missingText: HeatText.missing(missing.count).map(CorePhrase.text), askText: CorePhrase.text(HeatText.ask),
                     suggestionText: CorePhrase.text(HeatText.suggestion),
-                    pulse: p.pulse.map { PulseWire(change: $0, text: CorePhrase.text(HeatText.pulse($0)), reasonText: HeatText.pulseReason($0.direction).map(CorePhrase.text)) }))
+                    pulse: p.pulse.map { PulseWire(change: $0, text: CorePhrase.text(HeatText.pulse($0)), reasonText: HeatText.pulseReason($0.direction).map(CorePhrase.text)) },
+                    askWeather: gate.asks(missing)))
             case "heat.answer":
                 // `hot`: true, false, or left out to take the answer back.
                 guard let key = CoreMeasures.key(args) else { return badArgs }

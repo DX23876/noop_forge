@@ -89,7 +89,8 @@ Swift: `HeatBook`, `HeatText`, `RaceSources.suggestHeat` (StrandCore); `HeatLoad
 `conditions` are the fields of `RaceConditions`; new and optional are `radiationWm2` (sunlight on level ground) and `cloud`
 (0 to 1).
 
-**Weather.** The core fetches nothing and decides nothing about consent. `needs` lists places rounded to about 10 km and full
+**Weather.** The core fetches nothing. Since 2026-12-26 it keeps one yes or no for the weather of past workouts, shared with the fitness reading: `askWeather` says
+when to ask, and `needs` stays empty before a yes ([`core-gaps.md`](core-gaps.md), 6). `needs` lists places rounded to about 10 km and full
 hours. Once the wearer has agreed to a request, the page fetches exactly those, stores them on the phone and passes them
 with the next `heat.read`. Ask for sunlight or cloud too: today's request does not, and without them the sun counts as a
 clear sky, which `sunText` says.

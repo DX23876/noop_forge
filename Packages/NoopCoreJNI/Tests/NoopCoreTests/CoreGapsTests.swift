@@ -54,6 +54,25 @@ final class CoreGapsTests: XCTestCase {
         let bad = try await call("offers.answer", ["offer": "runWalk", "answer": "perhaps"]); XCTAssertEqual(bad["error"] as? String, "args")
     }
 
+    func testPastWeatherIsAskedOnceForBothPages() async throws {
+        let start = now - 3 * 86_400
+        try await store.upsertWorkouts([WorkoutRow(startTs: start, endTs: start + 4_500, sport: "Running", source: "manual", durationS: 4_500, energyKcal: nil, avgHr: 150, maxHr: nil,
+                                                   strain: nil, distanceM: 13_500, zonesJSON: nil, notes: nil, steps: nil)], deviceId: "my-whoop")
+        try await RouteDigests.put((0...450).map { TimedFix(lat: 48.13 + Double($0) * 30 / 111_195, lon: 11.57, ts: Double(start + $0 * 10)) },
+                                   for: WorkoutKey(deviceId: "my-whoop", startTs: start, sport: "Running"), store: store, now: now)
+        func heat() async throws -> (ask: Bool?, needs: Int?) {
+            let p = try object(await CoreHeat.run("heat.read", args([:]), store: store))
+            return (p["askWeather"] as? Bool, ((p["page"] as? [String: Any])?["needs"] as? [Any])?.count)
+        }
+        var h = try await heat(); XCTAssertEqual(h.ask, true); XCTAssertEqual(h.needs, 0)
+        _ = await CorePastWeather.run("weather.past.set", args(["on": true]), store: store)
+        h = try await heat(); XCTAssertEqual(h.ask, false); XCTAssertGreaterThan(h.needs ?? 0, 0)
+        _ = await CorePastWeather.run("weather.past.set", args(["on": false]), store: store)
+        h = try await heat(); XCTAssertEqual(h.ask, false); XCTAssertEqual(h.needs, 0)
+        let read = try object(await CorePastWeather.run("weather.past.read", args([:]), store: store))
+        XCTAssertEqual(read["consent"] as? Bool, false)
+    }
+
     func testAMedicineOfTheJournalMovesIntoTheList() async throws {
         let entries = await JournalBook.entries(reader: reader, today: "2026-12-20", languageTag: "en")
         let id = try XCTUnwrap(entries.first { $0.category == "medication" }?.id)

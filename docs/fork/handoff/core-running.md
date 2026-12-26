@@ -115,7 +115,7 @@ not written as a planned day; that would make the morning advice answer from its
 Swift: `RunFitness` (StrandTraining), `RunningBook.fitness`, `RunningText.Fitness`.
 
 `studio.running.fitness` {`weather`?, `usedToHeat`?}: `state` is `up`, `steady`, `down`, `unclear`, `early`, `nothing` or `medication`; `points` with `month`, `runs`, `pace`, `slow`, `fast`
-in seconds per km; `caveat` always; `thin`, `weatherText`. `needs` lists the hours of weather that are missing; fetch them as for the heat form
+in seconds per km; `caveat` always; `thin`, `weatherText`. `askWeather` and `needs` as for the heat form ([`core-gaps.md`](core-gaps.md), 6): `needs` lists the hours of weather that are missing and stays empty before a yes
 (`heat.read`) and only with the wearer's consent. Without them it still answers, but it asks for a larger change before it says up or down.
 In the state `nothing` the field `missing` names the reason (`noPulseRange`, `noRuns`, `notRecorded`, `noHeights`, `hilly`, `hot`, `notSteady`) and `text` says it, with what would
 help. "Never recorded" uses the same words as every other page (`ValueStateText`).

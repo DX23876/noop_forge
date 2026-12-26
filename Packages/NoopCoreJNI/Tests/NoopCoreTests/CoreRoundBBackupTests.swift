@@ -22,7 +22,8 @@ final class CoreRoundBBackupTests: XCTestCase {
             let medals = try await store.medals().map(\.id)
             let quests = try await store.quests(weekStart: "2026-09-14").map(\.kind)
             let no = await CoreOffers.run("offers.read", ["offer": "runWalk"], store: store)
-            return [sober, medications, question ?? "", no] + medals + quests
+            let weather = await CorePastWeather.run("weather.past.read", now, store: store)
+            return [sober, medications, question ?? "", no, weather] + medals + quests
         }
 
         let sourcePath = dir.appendingPathComponent("source.sqlite").path, targetPath = dir.appendingPathComponent("target.sqlite").path
@@ -36,11 +37,13 @@ final class CoreRoundBBackupTests: XCTestCase {
         try await source.saveMedals([MedalRow(id: "goal.x", groupName: "goals", earnedDay: "2026-09-15", evidenceId: "x", awardedTs: 1)])
         try await source.saveQuest(QuestRow(weekStart: "2026-09-14", kind: "strengthSets", usual: 20, target: 21, choice: "accepted", decidedTs: 1))
         _ = await CoreOffers.run("offers.answer", now.merging(["offer": "runWalk", "answer": "no"]) { $1 }, store: source)
+        _ = await CorePastWeather.run("weather.past.set", now.merging(["on": false]) { $1 }, store: source)
         let before = try await answers(source)
+        XCTAssertTrue(before[4].contains("\"consent\":false"), before[4])
         XCTAssertTrue(before[3].contains("no"), before[3])
         XCTAssertTrue(before[1].contains("\"inJournal\":[\"pain_relief\"]"), before[1])
         XCTAssertTrue(before[2].contains("allowed"), before[2])
-        XCTAssertEqual(before.count, 6)
+        XCTAssertEqual(before.count, 7)
 
         let backup = dir.appendingPathComponent("noop.noopbak").path
         let exported = await CoreBackup.export(store: source, dbPath: sourcePath, to: backup, scratch: dir.path, appVersion: "1", appBuild: "1")

@@ -93,3 +93,15 @@ After 60 seconds without an outcome it counts as unanswered. No Bluetooth code w
 | nothing | paired, or not tried |
 
 A 4.0 does not pair, so pass nothing for it. Publish `running` only when a pairing is really under way: a strap that is deliberately not paired is no fault.
+
+## 6. One yes for past weather
+
+Swift: `PastWeather`, `PastWeatherText`. Android: `weather.past.read` gives `consent` (true, false or nothing) and the words; `weather.past.set {on}` keeps it.
+
+The heat form and "Are you getting fitter" ask the same question and read the same answer. Both `heat.read` and `studio.running.fitness` now say `askWeather`: true while weather is missing
+and nobody was asked. **`needs` is empty without a yes,** and weather handed over without a yes is not used. After a no neither page asks again; put the switch in Settings. The page deletes
+the hours it kept when the wearer says no.
+
+It is not the yes for the weather of a race (`RaceWeatherKeeper.consent`): that one sends a place in the future, this one the places and days of past workouts.
+
+On the iPhone call `PastWeather.gate(weather, store:)` first and hand `gate.weather` to `HeatBook.page` and `RunningBook.fitness`.

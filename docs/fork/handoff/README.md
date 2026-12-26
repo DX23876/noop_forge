@@ -39,6 +39,7 @@ operation. The linked handoff has the arguments, the states to draw and the deci
 | Medicines of the journal, and the journal page | `medications.journal`, `medications.takeOver`, `inJournal` of `medications.state` | `MedicationJournal` | [gaps, 1](core-gaps.md) |
 | After a workout | `afterWorkout.read`, with its `voiceId` into `conversation.ask` | `AfterWorkout` | [gaps, 2](core-gaps.md) |
 | During a workout, the one extra line | `liveLine.pick` once a second | `LiveLine` | [gaps, 3](core-gaps.md) |
+| Weather of past workouts, asked once for the heat form and the fitness reading | `weather.past.read`, `weather.past.set`; `askWeather` on both pages | `PastWeather` | [gaps, 6](core-gaps.md) |
 | Say a set | `input.set` | `SpokenSet` | [input, 1](core-input.md) |
 | One line for anything | `input.line` | `QuickLine`, `QuickLineFood` | [input, 2](core-input.md) |
 | Lab reports | `input.lab` | `LabReport` | [input, 3](core-input.md) |

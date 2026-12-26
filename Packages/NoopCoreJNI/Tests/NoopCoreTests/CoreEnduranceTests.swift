@@ -31,6 +31,7 @@ final class CoreEnduranceTests: XCTestCase {
 
         let points = (0...420).map { TimedFix(lat: 48.13 + Double($0) * 30 / 111_195, lon: 11.57, ts: Double(noon + $0 * 10)) }
         try await RouteDigests.put(points, for: WorkoutKey(deviceId: "strap", startTs: noon, sport: "Running"), store: store, now: noon)
+        try await PastWeather.setConsent(true, store: store)
         let asked = try await heat("heat.read", [:])
         XCTAssertNotNil(asked["missingText"])
         let needs = try XCTUnwrap((asked["page"] as? [String: Any])?["needs"] as? [[String: Any]])

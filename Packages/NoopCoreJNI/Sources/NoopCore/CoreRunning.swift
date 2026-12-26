@@ -37,8 +37,9 @@ enum CoreRunning {
             typealias T = RunningText.Fitness
             var out: [String: Any] = ["title": CorePhrase.text(T.title), "caveat": CorePhrase.text(T.caveat)]
             guard host.studioSafety.pulseMedication != true else { out["state"] = "medication"; out["text"] = CorePhrase.text(T.medication); return CoreStudio.object(out) }
-            let (reading, needs, missing) = await RunningBook.fitness(store: store, profile: studio.profile, weather: weather, usedToHeat: flag("usedToHeat"), now: clock.now, timeZone: clock.timeZone)
-            out["needs"] = CoreStudio.encode(needs)
+            guard let gate = try? await PastWeather.gate(weather, store: store) else { return CoreStudio.error("store") }
+            let (reading, needs, missing) = await RunningBook.fitness(store: store, profile: studio.profile, weather: gate.weather, usedToHeat: flag("usedToHeat"), now: clock.now, timeZone: clock.timeZone)
+            out["needs"] = CoreStudio.encode(gate.needs(needs)); out["askWeather"] = gate.asks(needs)
             guard let r = reading else { out["state"] = "nothing"; out["missing"] = missing?.rawValue; out["text"] = CorePhrase.text(T.missing(missing ?? .notSteady)); return CoreStudio.object(out) }
             out["state"] = r.direction?.rawValue ?? "early"
             out["text"] = CorePhrase.text(T.direction(r)); out["what"] = CorePhrase.text(T.what(bpm: r.bpm))
