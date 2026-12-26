@@ -137,7 +137,8 @@ internal fun ForgeFinishSetupPage(onBack: () -> Unit, onOpen: (ForgeSettingsSub)
                         if (row.status != "open") {
                             Icon(if (row.status == "done") Icons.Rounded.Check else Icons.Rounded.Remove, contentDescription = null,
                                  tint = colors.textSecondary, modifier = Modifier.size(16.dp))
-                            Text(StudioText.t(if (row.status == "done") "Done" else "Not interested"), style = Forge.type.footnote, color = colors.textSecondary)
+                            val statusWord = if (row.status == "done") "Done" else "Not interested"
+                            Text(StudioText.t(statusWord), style = Forge.type.footnote, color = colors.textSecondary)
                         }
                     }
                     Text(if (row.status == "declined" && row.id == "backup") page.withoutBackup else row.reason,
