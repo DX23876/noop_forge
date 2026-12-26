@@ -1,0 +1,93 @@
+import XCTest
+import GRDB
+import StrandCore
+import WhoopStore
+
+/// The tables of round B (sober counter, medications, medals) travel in a backup and come back with the same rows, and
+/// a backup from before them restores: the tables are there afterwards, empty, and the old rows are kept.
+final class RoundBBackupTests: XCTestCase {
+    private var dir: URL!
+
+    override func setUpWithError() throws {
+        dir = FileManager.default.temporaryDirectory.appendingPathComponent("round-b-backup-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    }
+
+    override func tearDownWithError() throws { try? FileManager.default.removeItem(at: dir) }
+
+    /// Migration name and the tables it made, newest first (a table goes before the one it refers to).
+    static let added: [(migration: String, tables: [String])] = [
+        ("v134-sober-counter", ["soberEntry", "soberStretch", "soberHabit"]),
+    ]
+
+    private func fill(_ store: WhoopStore) async throws {
+        try await store.saveSober(habit: SoberHabit(id: "h", kind: "custom", customName: "Ümläut", moneyPerWeek: 12.5, createdTs: 1),
+                                  stretches: [SoberStretch(id: "s", habitId: "h", startTs: 1)],
+                                  entries: [SoberEntry(id: "e", habitId: "h", kind: "urge", ts: 2, tzOffsetSeconds: 3600, strength: 2)])
+    }
+
+    private func digest(_ path: String) async throws -> [String: StoreContentDigest.Table] {
+        let store = try await WhoopStore(path: path)
+        let all = try await store.registryWriter.read { db in try StoreContentDigest.tables(db, includeRowid: false) }
+        let mine = Set(Self.added.flatMap(\.tables))
+        return all.filter { mine.contains($0.key) }
+    }
+
+    private func backUp(_ source: URL) throws -> URL {
+        let backup = dir.appendingPathComponent("NOOP.noopbak")
+        try BackupArchive.writeVerified(dbURL: source, to: backup, settingsJSON: nil,
+                                        manifestJSON: BackupArchive.manifestJSON(appVersion: "1", appBuild: "1", platform: "test"),
+                                        scratchRoot: dir)
+        XCTAssertEqual(BackupArchive.verifyWritten(at: backup), .intact)
+        return backup
+    }
+
+    private func restore(_ backup: URL, over live: URL) throws {
+        let outcome = BackupArchive.restore(from: backup, toDatabaseAt: live.path, scratchRoot: dir,
+                                            willReplaceDatabase: {}, applySettings: { _ in })
+        guard case .imported = outcome else { return XCTFail("restore failed: \(outcome)") }
+    }
+
+    func testEveryNewTableComesBackFromABackupRowForRow() async throws {
+        let source = dir.appendingPathComponent("source.sqlite"), live = dir.appendingPathComponent("live.sqlite")
+        let store = try await WhoopStore(path: source.path)
+        try await fill(store)
+        try await store.checkpointWAL()
+        _ = try await WhoopStore(path: live.path)
+        let before = try await digest(source.path)
+        for (table, value) in before { XCTAssertGreaterThan(value.rows, 0, "\(table) is not filled by this test") }
+        XCTAssertEqual(before.count, Self.added.flatMap(\.tables).count)
+
+        try restore(try backUp(source), over: live)
+        let after = try await digest(live.path)
+        XCTAssertEqual(after, before)
+    }
+
+    func testABackupFromBeforeTheseTablesRestoresWithThemEmpty() async throws {
+        // A store as the release before left it: without these tables and without their migrations on record.
+        let old = dir.appendingPathComponent("old.sqlite"), live = dir.appendingPathComponent("live.sqlite")
+        let store = try await WhoopStore(path: old.path)
+        try await store.saveFastingWindow(FastingWindow(id: "kept", startTs: 5, createdTs: 5))
+        try await store.registryWriter.write { db in
+            for step in Self.added {
+                for table in step.tables { try db.execute(sql: "DROP TABLE \(table)") }
+                try db.execute(sql: "DELETE FROM grdb_migrations WHERE identifier = ?", arguments: [step.migration])
+                XCTAssertEqual(db.changesCount, 1, step.migration)
+            }
+        }
+        try await store.checkpointWAL()
+        let backup = try backUp(old)
+
+        // The phone it lands on has rows of its own in the new tables; a restore replaces the whole store.
+        let current = try await WhoopStore(path: live.path)
+        try await fill(current)
+        try await current.checkpointWAL()
+        try restore(backup, over: live)
+
+        let restored = try await digest(live.path)
+        XCTAssertEqual(restored.count, Self.added.flatMap(\.tables).count, "opening the restored store adds the tables")
+        for (table, value) in restored { XCTAssertEqual(value.rows, 0, table) }
+        let kept = try await WhoopStore(path: live.path).fastingWindow(id: "kept")
+        XCTAssertNotNil(kept)
+    }
+}

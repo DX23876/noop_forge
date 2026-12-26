@@ -213,6 +213,24 @@ public enum ReadableExport {
                  Every fast you started. startTs and endTs are when it began and ended (empty while it runs). \
                  targetMinutes is the length you aimed for in minutes. mealAt is a meal you logged during it.
                  """),
+        FileSpec("sober_habits.csv", table: "soberHabit",
+                 sql: "SELECT * FROM soberHabit ORDER BY createdTs, id",
+                 about: """
+                 What you count in the sober counter. goal is none or less. moneyPerWeek, minutesPerWeek and \
+                 usualPerWeek are what you entered for a usual week before. endedTs is when you ended the counter.
+                 """),
+        FileSpec("sober_stretches.csv", table: "soberStretch",
+                 sql: "SELECT * FROM soberStretch ORDER BY habitId, startTs",
+                 about: """
+                 The times you counted, one row each. endTs is empty for the one that runs; endedBy says whether a \
+                 relapse, a pause or the end closed it.
+                 """),
+        FileSpec("sober_entries.csv", table: "soberEntry",
+                 sql: "SELECT * FROM soberEntry ORDER BY ts, id",
+                 about: """
+                 Urges, uses and relapses you logged. strength is 1 to 5, amount is how much of it you had. \
+                 triggerName and helped are the choice you picked or your own words.
+                 """),
         FileSpec("journal.csv", table: "journal",
                  sql: "SELECT * FROM journal ORDER BY day, question",
                  about: """

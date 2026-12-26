@@ -2850,6 +2850,14 @@ extension WhoopStore {
         migrator.registerMigration("v133-spo2-pct-durable") { db in
             try Spo2PctArchive.migrate(db)
         }
+
+        // v134: the sober counter (round B, 2026-12-26). What the wearer stops or cuts down, the stretches they counted
+        // and what they logged on the way. See `SoberStore`. The wearer's own input; no score and not the body age
+        // reads it.
+        // Analysis migration required: no.
+        migrator.registerMigration("v134-sober-counter") { db in
+            try SoberSchema.create(db)
+        }
         return migrator
     }
 }
