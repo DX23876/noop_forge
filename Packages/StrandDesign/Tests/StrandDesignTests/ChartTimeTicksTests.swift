@@ -6,7 +6,7 @@ import XCTest
 /// duplicated across platforms is exactly the shape that drifts, and a drift is invisible in a build.
 ///
 /// Only POSITIONS are compared, because only positions are shared: Swift draws its labels with
-/// `AxisValueLabel()` in the viewer's locale while Kotlin formats "HH:mm" itself, so the function
+/// `chartTimeLabelFormat` in the viewer's locale while Kotlin formats "HH:mm" itself, so the function
 /// returns dates and never formats a string.
 final class ChartTimeTicksTests: XCTestCase {
 
@@ -59,19 +59,28 @@ final class ChartTimeTicksTests: XCTestCase {
 
     // MARK: The deep-zoom tiers, opened only by the surface that zooms
 
-    func testFiveMinuteTicksAboveHalfAnHour() {
+    /// Labels with minutes in them are wide: six or more run into each other on a phone. Every zoom from one minute
+    /// to two hours, starting on a round time (the case with the most ticks).
+    func testDeepZoomNeverHasMoreThanFiveTicks() {
+        for minutes in 1..<120 {
+            let count = ticks(at(2026, 7, 10, 14, 0), at(2026, 7, 10, 14 + minutes / 60, minutes % 60), deepZoom: true).count
+            XCTAssertTrue((2...5).contains(count), "\(minutes) min: \(count) ticks")
+        }
+    }
+
+    func testTenMinuteTicksOnHalfAnHour() {
         XCTAssertEqual(ticks(at(2026, 7, 10, 14, 2), at(2026, 7, 10, 14, 32), deepZoom: true),
-                       ["14:05", "14:10", "14:15", "14:20", "14:25", "14:30"])
+                       ["14:10", "14:20", "14:30"])
     }
 
-    func testTwoMinuteTicksAboveTenMinutes() {
+    func testFiveMinuteTicksOnTenMinutes() {
         XCTAssertEqual(ticks(at(2026, 7, 10, 14, 1), at(2026, 7, 10, 14, 11), deepZoom: true),
-                       ["14:02", "14:04", "14:06", "14:08", "14:10"])
+                       ["14:05", "14:10"])
     }
 
-    func testOneMinuteTicksBelowTenMinutes() {
+    func testTwoMinuteTicksOnFiveMinutes() {
         XCTAssertEqual(ticks(at(2026, 7, 10, 14, 0, 30), at(2026, 7, 10, 14, 5, 30), deepZoom: true),
-                       ["14:01", "14:02", "14:03", "14:04", "14:05"])
+                       ["14:02", "14:04"])
     }
 
     /// The Today guarantee. Today's HR card shares this chart and hands it the RENDERED extent of its
@@ -90,5 +99,20 @@ final class ChartTimeTicksTests: XCTestCase {
         let t = at(2026, 7, 10, 14, 0)
         XCTAssertEqual(ticks(t, t), [])
         XCTAssertEqual(ticks(at(2026, 7, 10, 15, 0), at(2026, 7, 10, 14, 0)), [])
+    }
+
+    // MARK: The labels
+
+    private func labels(_ start: Date, _ end: Date, _ locale: String) -> [String] {
+        let dates = chartTimeTicks(start: start, end: end, calendar: calendar, deepZoom: true)
+        let format = chartTimeLabelFormat(for: dates, calendar: calendar, locale: Locale(identifier: locale))
+        return dates.map { $0.formatted(format).replacingOccurrences(of: "\u{202F}", with: " ") }
+    }
+
+    /// Swift Charts' own labels add the date to every tick here, and they run into each other on a phone.
+    func testLabelsAcrossMidnightAreTimesOnly() {
+        XCTAssertEqual(labels(at(2026, 7, 9, 12, 0), at(2026, 7, 10, 12, 0), "en_US"), ["12 PM", "6 PM", "12 AM", "6 AM", "12 PM"])
+        XCTAssertEqual(labels(at(2026, 7, 9, 23, 10), at(2026, 7, 10, 0, 40), "en_US"), ["11:30 PM", "12:00 AM", "12:30 AM"])
+        XCTAssertEqual(labels(at(2026, 7, 9, 23, 10), at(2026, 7, 10, 0, 40), "de_DE"), ["23:30", "00:00", "00:30"])
     }
 }

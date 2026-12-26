@@ -70,6 +70,9 @@ struct FullDayChartView: View {
     @State private var workoutSpans: [OverviewHRChart.WorkoutSpan] = []
     /// The visible window the chart's gestures mutate. nil → full day (the chart falls back to `dayBounds`).
     @State private var zoomDomain: ClosedRange<Date>? = nil
+    /// The value axis of the last window that held readings, and the metric it was for: a zoom or drag onto a gap
+    /// keeps the axis it came from.
+    @State private var lastRange: (metric: Repository.TimelineMetric, range: ClosedRange<Double>)?
     @State private var loading = true
     /// The whole day's heart rate for the lane view, independent of the chart's zoom and chosen signal.
     @State private var dayHeart: [TrendPoint] = []
@@ -113,6 +116,12 @@ struct FullDayChartView: View {
             dayStart = TimelineDay.moved(dayStart, from: zone, today: Repository.logicalDayStart(Date()))
             zoomDomain = nil
             zone = .current
+        }
+        // Another signal opens on the whole day again (as on Android), and never draws the last one's readings as its own.
+        .onChangeCompat(of: metric) { _ in
+            zoomDomain = nil
+            series = .empty
+            loading = true
         }
         .task(id: taskKey) { await reload() }
         .task(id: annotationKey) { await reloadAnnotations() }
@@ -262,17 +271,21 @@ struct FullDayChartView: View {
     @ViewBuilder private var chartCard: some View {
         ChartCard(
             title: LocalizedStringKey(metric.title),
-            subtitle: resolutionSubtitle,
+            subtitle: [draggedToDays, resolutionSubtitle].compactMap { $0 }.joined(separator: " · "),
             trailing: latestReadout,
             height: 280,
             tint: StrandPalette.metricRose
         ) {
-            if loading && series.points.isEmpty {
+            // Zoomed in, the chart stays even over a gap: taking it away would end the pinch or drag that
+            // led there and leave nothing to drag back with.
+            if !series.points.isEmpty || zoomDomain != nil {
+                chart.overlay {
+                    if series.points.isEmpty && !loading { emptyState.allowsHitTesting(false) }
+                }
+            } else if loading {
                 loadingState
-            } else if series.points.isEmpty {
-                emptyState
             } else {
-                chart
+                emptyState
             }
         } footer: {
             if !series.points.isEmpty { statsFooter }
@@ -312,7 +325,7 @@ struct FullDayChartView: View {
             zoomDomain: $zoomDomain,
             zoomBounds: panBounds,   // #986: pan/scroll clamp is the rolling 3-day window, not one day
             valueFormat: { format($0) },
-            dateFormat: { Self.timeFmt.string(from: $0) }
+            dateFormat: { (series.isRaw ? Self.secondFmt : Self.timeFmt).string(from: $0) }
         )
         #if os(macOS)
         // macOS has no pinch here, so wheel/trackpad scroll zooms about the cursor-agnostic centre.
@@ -347,10 +360,13 @@ struct FullDayChartView: View {
             Text("No \(metric.title.lowercased()) here")
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textSecondary)
-            Text(emptyReason)
-                .font(StrandFont.footnote)
-                .foregroundStyle(StrandPalette.textTertiary)
-                .multilineTextAlignment(.center)
+            // A gap inside a zoomed-in day is off the wrist or not measured, not something still to be synced.
+            if zoomDomain == nil || metricUnsupported {
+                Text(emptyReason)
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .multilineTextAlignment(.center)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.horizontal, NoopMetrics.space6)
@@ -379,9 +395,9 @@ struct FullDayChartView: View {
             #if os(macOS)
             Text(zoomDomain == nil ? "Scroll to zoom · drag to pan" : "Zoomed in. Drag to pan")
             #else
-            // #979 spin-off: name the hold-to-scrub affordance — a hidden gesture nobody tries is a
+            // #979 spin-off: name the read-out — a hidden gesture nobody tries is a
             // feature that doesn't exist. (On the Mac the pointer hover is self-discovering.)
-            Text(zoomDomain == nil ? "Pinch to zoom · drag to pan · hold to read" : "Zoomed in. Drag to pan · hold to read")
+            Text(zoomDomain == nil ? "Pinch to zoom · drag to pan · tap to read" : "Zoomed in. Drag to pan · tap to read")
             #endif
             Spacer()
             if zoomDomain != nil {
@@ -420,17 +436,22 @@ struct FullDayChartView: View {
     }
 
     private func reload() async {
+        // A pinch or drag moves the window on every frame. Only the one it settles on is read (as on Android).
+        if zoomDomain != nil { try? await Task.sleep(nanoseconds: 130_000_000) }
+        guard !Task.isCancelled else { return }
         loading = true
         let window = visibleWindow
         let result = await repo.timelineSeries(
             metric: metric,
             from: Int(window.lowerBound.timeIntervalSince1970),
             to: Int(window.upperBound.timeIntervalSince1970),
-            targetPoints: 600
+            // One per minute of a day (also one of 25 hours), so the read-out names what was measured in that minute.
+            targetPoints: 1_500
         )
         // Guard against a stale task landing after the user moved on.
         guard !Task.isCancelled else { return }
         series = result
+        if !result.points.isEmpty { lastRange = (metric, valueRange(displayPoints)) }
         loading = false
     }
 
@@ -471,6 +492,15 @@ struct FullDayChartView: View {
     }
 
     // MARK: Presentation helpers
+
+    /// The day or days on screen once a drag has left the day the page is on: the axis has only the times.
+    private var draggedToDays: String? {
+        guard let window = zoomDomain, window.lowerBound < dayBounds.lowerBound else { return nil }
+        // A window that ends at midnight has nothing of the next day.
+        let last = max(window.lowerBound, window.upperBound.addingTimeInterval(-1))
+        return (window.lowerBound..<last).formatted(
+            .interval.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale))
+    }
 
     private var resolutionSubtitle: String {
         guard !series.points.isEmpty else { return "—" }
@@ -528,6 +558,7 @@ struct FullDayChartView: View {
     private func valueRange(_ pts: [TrendPoint]) -> ClosedRange<Double> {
         let vals = pts.map(\.value)
         guard let lo = vals.min(), let hi = vals.max() else {
+            if let lastRange, lastRange.metric == metric { return lastRange.range }
             return metric == .hr ? 40...120 : 0...1
         }
         if hi <= lo { return (lo - 1)...(hi + 1) }
@@ -551,8 +582,12 @@ struct FullDayChartView: View {
         }
     }
 
+    private static let secondFmt: DateFormatter = {
+        let f = DateFormatter(); f.setLocalizedDateFormatFromTemplate("jmmss"); return f
+    }()
+
     private static let timeFmt: DateFormatter = {
-        let f = DateFormatter(); f.dateFormat = "HH:mm"; f.locale = Locale(identifier: "en_US_POSIX"); return f
+        let f = DateFormatter(); f.setLocalizedDateFormatFromTemplate("jmm"); return f
     }()
 }
 

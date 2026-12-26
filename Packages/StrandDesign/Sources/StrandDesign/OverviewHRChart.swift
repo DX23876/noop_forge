@@ -87,6 +87,7 @@ public struct OverviewHRChart: View {
     public var workoutTint: Color
 
     private let averageValue: Double
+    @Environment(\.locale) private var locale
 
     public init(
         points: [TrendPoint],
@@ -132,12 +133,13 @@ public struct OverviewHRChart: View {
         self.averageValue = sorted.isEmpty
             ? valueRange.lowerBound
             : sorted.map(\.value).reduce(0, +) / Double(sorted.count)
-        // Deep Timeline (the only caller that supplies `zoomBounds`) keeps full resolution so pinch-zoom
-        // into sub-windows stays crisp. The default-binding case here is `zoomBounds == nil`, so the
-        // static Today chart downsamples. `zoomBounds` is the stable discriminator (set once, never
-        // toggles) — unlike the live `zoomDomain`, which is nil until the user first zooms.
+        // Deep Timeline (the only caller that supplies `zoomBounds`) draws twice as many points, so its line stays
+        // crisp; the read-out still finds every one of its per-minute readings in `points`. The default-binding case
+        // here is `zoomBounds == nil`, so the static Today chart draws fewer. `zoomBounds` is the stable
+        // discriminator (set once, never toggles) — unlike the live `zoomDomain`, nil until the user first zooms.
         self.displayPoints = (zoomBounds != nil)
-            ? sorted
+            ? ChartDownsample.minMaxBucketed(sorted, threshold: 2 * ChartDownsample.targetVertices,
+                                             targetCount: 2 * ChartDownsample.targetVertices)
             : ChartDownsample.minMaxBucketed(sorted, threshold: ChartDownsample.markThreshold,
                                              targetCount: ChartDownsample.targetVertices)
     }
@@ -146,6 +148,8 @@ public struct OverviewHRChart: View {
     /// The zoom window captured at the start of a magnify/drag gesture, so the gesture is applied
     /// against a stable anchor instead of compounding each frame.
     @State private var gestureAnchorDomain: ClosedRange<Date>? = nil
+    /// The plot's place in the chart, right of the value axis.
+    @State private var plotFrame: CGRect = .zero
     #if os(iOS)
     /// True while a touch scrub is engaged (the hold completed). Only used to fire the engage haptic
     /// exactly once per scrub — the sequenced gesture can report `.second(true, nil)` more than once.
@@ -154,14 +158,13 @@ public struct OverviewHRChart: View {
 
     /// PERF: the 24h HR line can carry hundreds of samples — more than the ~360pt plot has pixels, so most
     /// are sub-pixel pure draw cost. This is the point set actually handed to the line/area marks:
-    /// full resolution in the Deep Timeline (where the user pinches into sub-windows), else
-    /// min/max-per-bucket down to ~the plot pixel width. Min/max bucketing keeps every visible spike, so
+    /// min/max-per-bucket down to ~the plot pixel width (twice that in the Deep Timeline). Min/max bucketing keeps every visible spike, so
     /// the static Today chart is pixel-identical. Computed ONCE in `init` (not per body/hover eval) so
     /// it's memoized on `points`; hover / markers / accessibility stay on the full `points`.
     private let displayPoints: [TrendPoint]
 
-    /// Smallest zoom window we allow (1 minute) — past this the line is just two points and pinch jitters.
-    public static let minZoomSpan: TimeInterval = 60
+    /// Smallest zoom window we allow (3 minutes): it always holds two whole minutes to read the time by.
+    public static let minZoomSpan: TimeInterval = 180
 
     // MARK: Zoom / pan math (pure, testable in isolation)
 
@@ -187,6 +190,13 @@ public struct OverviewHRChart: View {
         }
         newLo = max(newLo, bounds.lowerBound.timeIntervalSince1970)
         return Date(timeIntervalSince1970: newLo)...Date(timeIntervalSince1970: max(newLo + 1, newHi))
+    }
+
+    /// Where across the plot (0…1) a pinch at `x` started, both in the chart's own coordinates. The value axis left
+    /// of the plot is not part of the window. The middle while the plot has not been measured. Pure.
+    static func pinchFraction(x: CGFloat, plot: CGRect) -> Double {
+        guard plot.width > 0 else { return 0.5 }
+        return Double(min(max((x - plot.minX) / plot.width, 0), 1))
     }
 
     // MARK: Annotation scoping (pure, testable in isolation)
@@ -303,7 +313,7 @@ public struct OverviewHRChart: View {
             startPoint: .top, endPoint: .bottom)
         let lineStroke = valueGradient
         // Sleep band — shaded region behind the curve (drawn first so the HR line/area sit on top).
-        if let sleep, sleep.end > xDomain.lowerBound {
+        if let sleep = sleepInView {
             RectangleMark(
                 xStart: .value("Sleep start", clampX(sleep.start)),
                 xEnd: .value("Sleep end", clampX(sleep.end))
@@ -337,7 +347,7 @@ public struct OverviewHRChart: View {
 
         // Wake divider — the sleep→day boundary. Always shown with a sleep band so the band reads
         // even before recovery calibrates (when the gold recovery rule is absent).
-        if let sleep, sleep.end > xDomain.lowerBound, sleep.end < xDomain.upperBound {
+        if let sleep = sleepInView, sleep.end < xDomain.upperBound {
             RuleMark(x: .value("Wake", clampX(sleep.end)))
                 .foregroundStyle(StrandPalette.sleepLight.opacity(0.5))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
@@ -375,7 +385,7 @@ public struct OverviewHRChart: View {
     @ViewBuilder
     private func markerLabels(proxy: ChartProxy, plot: CGRect) -> some View {
         let topY = plot.minY + 12
-        if let sleep, let label = sleep.label, sleep.end > xDomain.lowerBound {
+        if let sleep = sleepInView, let label = sleep.label {
             placed(SleepBandLabel(text: label),
                    atX: xPos(clampX(sleep.start), proxy, plot) ?? plot.minX,
                    topY: topY, width: estWidth(label, extra: 34), plot: plot)
@@ -430,6 +440,14 @@ public struct OverviewHRChart: View {
     }
 
     #if os(iOS)
+    /// A tap keeps the read-out at that moment after the finger is gone, so it does not cover what it points at.
+    /// Tapping there again takes it away.
+    private func pin(at x: CGFloat) {
+        var tx = Transaction()
+        tx.disablesAnimations = true
+        withTransaction(tx) { hoverX = hoverX.map { abs($0 - x) < 12 } == true ? nil : x }
+    }
+
     /// Touch-and-hold-then-drag scrub (#979 spin-off). The stationary hold (0.25 s within 8 pt) is the
     /// gate that separates scrubbing from the pan drag (min 6 pt) and pinch that own immediate movement.
     /// LongPressGesture reports no location, so the crosshair appears from the drag phase's coordinates —
@@ -474,6 +492,17 @@ public struct OverviewHRChart: View {
                        deepZoom: zoomBounds != nil)
     }
 
+    /// The night, while any of it is in the window: a drag to another day leaves its band and its badge behind.
+    private var sleepInView: SleepSpan? { sleep.flatMap { Self.mainSleep([$0], overlapping: xDomain) } }
+
+    /// A time is drawn to the right of its line: at the end of the Deep Timeline's window it would leave the card.
+    /// One with minutes is the wider.
+    private func labelFits(_ tick: Date?) -> Bool {
+        let span = xDomain.upperBound.timeIntervalSince(xDomain.lowerBound)
+        guard zoomBounds != nil, let tick else { return true }
+        return xDomain.upperBound.timeIntervalSince(tick) > span * (span < 7_200 ? 0.15 : 0.11)
+    }
+
     public var body: some View {
         Chart { marks }
         .chartXScale(domain: xDomain)
@@ -485,10 +514,13 @@ public struct OverviewHRChart: View {
         .chartXAxis {
             // Manual ticks chosen by visible span (6h down to 1min), matching Android chartTimeTicks.
             // Swift Charts' .automatic(desiredCount:) doesn't guarantee per-minute ticks at deep zoom.
-            AxisMarks(values: xTicks) { _ in
+            AxisMarks(values: xTicks) { mark in
                 AxisGridLine().foregroundStyle(StrandPalette.hairline.opacity(0.4))
-                AxisValueLabel().foregroundStyle(StrandPalette.textTertiary)
-                    .font(StrandFont.footnote)
+                if labelFits(mark.as(Date.self)) {
+                    AxisValueLabel(format: chartTimeLabelFormat(for: xTicks, locale: locale))
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .font(StrandFont.footnote)
+                }
             }
         }
         .chartYAxis {
@@ -505,6 +537,11 @@ public struct OverviewHRChart: View {
                     markerLabels(proxy: proxy, plot: plot)
                     hoverLayer(proxy: proxy, plot: plot, container: geo.size)
                 }
+                // The whole chart takes the pointer and the finger. With no marker to draw the stack is empty, and without
+                // this frame it has no size to be touched.
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+                .onAppear { plotFrame = plot }
+                .onChangeCompat(of: plot) { plotFrame = $0 }
                 .animation(StrandMotion.fade, value: hoverX)
                 .contentShape(Rectangle())
                 .onContinuousHover(coordinateSpace: .local) { phase in
@@ -529,6 +566,10 @@ public struct OverviewHRChart: View {
                 // still pans (ZoomPanModifier), pinch still zooms, double-tap still resets. `.subviews`
                 // masks the gesture entirely on the call sites that don't opt in.
                 .gesture(touchScrubGesture, including: (touchScrub && showsHover) ? .all : .subviews)
+                .simultaneousGesture(SpatialTapGesture(coordinateSpace: .local).onEnded { pin(at: $0.location.x) },
+                                     including: (touchScrub && showsHover) ? .all : .subviews)
+                // The read-out is kept by its place on the screen: under a moved window it would name another moment.
+                .onChangeCompat(of: xDomain) { _ in if !scrubEngaged { hoverX = nil } }
                 #endif
             }
         }
@@ -554,6 +595,7 @@ public struct OverviewHRChart: View {
             isZoomed: { zoomDomain != nil },
             current: { xDomain },
             bounds: zoomClampBounds,
+            pinchFraction: { Self.pinchFraction(x: $0, plot: plotFrame) },
             anchor: $gestureAnchorDomain,
             apply: { newDomain in
                 zoomDomain = (newDomain.lowerBound <= zoomClampBounds.lowerBound
@@ -625,13 +667,13 @@ public struct OverviewHRChart: View {
 /// wall-clock time from the window's local midnight, so a window crossing midnight lands on 00:00 and
 /// DST labels stay round. Pure and clock-free.
 ///
-/// `deepZoom` opens the sub-hour tiers (5min/2min/1min) that the Deep Timeline's pinch-to-zoom wants.
+/// `deepZoom` opens the finer tiers (30min down to 1min) that the Deep Timeline's pinch-to-zoom wants.
 /// It is OFF by default because the Today cards share this chart and hand it the RENDERED extent of
 /// their banked buckets, not a nominal window: a morning holding ten minutes of HR would otherwise
 /// draw ten 1-minute gridlines on a small card.
 ///
 /// Tick POSITIONS are the twin of Android `chartTimeTicks` (Charts.kt), thresholds included. The
-/// labels are not, and deliberately: Swift draws them with `AxisValueLabel()` in the viewer's locale,
+/// labels are not, and deliberately: Swift draws them with `chartTimeLabelFormat` in the viewer's locale,
 /// where the Kotlin side formats "HH:mm" itself. So this returns dates and never formats a string.
 public func chartTimeTicks(start: Date, end: Date, calendar: Calendar = .current,
                            deepZoom: Bool = false) -> [Date] {
@@ -639,8 +681,8 @@ public func chartTimeTicks(start: Date, end: Date, calendar: Calendar = .current
     let spanMinutes = end.timeIntervalSince(start) / 60.0
     // Thresholds sit below the nominal Today-card windows (24h/12h/6h/3h/1h) so a window whose
     // banked data covers slightly less than nominal still lands on its intended interval. The
-    // deep-zoom tiers (≤30min down to 1-min steps) serve the Deep Timeline's pinch-to-zoom, so
-    // a user zoomed onto a 5-minute window sees per-minute ticks instead of 15-min gaps.
+    // deep-zoom tiers (below 2h, down to 1-min steps) serve the Deep Timeline's pinch-to-zoom. Each
+    // gives at most five ticks: more labels with minutes do not fit beside each other on a phone.
     let stepMinutes: Int = {
         switch spanMinutes {
         case (20 * 60)...: return 360   // 6h ticks above 20h
@@ -652,10 +694,12 @@ public func chartTimeTicks(start: Date, end: Date, calendar: Calendar = .current
         // Below 2h the static cards stop at 15min; only the zooming surface goes finer.
         guard deepZoom else { return 15 }
         switch spanMinutes {
-        case 60...: return 15   // 15min ticks above 1h
-        case 30...: return 5    // 5min ticks above 30min
-        case 10...: return 2    // 2min ticks above 10min
-        default:    return 1    // 1min ticks below 10min
+        case 60.1...: return 30   // 30min ticks above 1h
+        case 40.1...: return 15   // 15min ticks above 40min
+        case 20.1...: return 10   // 10min ticks above 20min
+        case 9.9...:  return 5    // 5min ticks from 10min
+        case 4.1...:  return 2    // 2min ticks above 4min
+        default:      return 1    // 1min ticks below
         }
     }()
 
@@ -678,6 +722,16 @@ public func chartTimeTicks(start: Date, end: Date, calendar: Calendar = .current
         tick = calendar.date(byAdding: .minute, value: stepMinutes, to: tick) ?? end
     }
     return out
+}
+
+/// How the ticks of one axis are written: the hour alone while every tick is on the hour, else with minutes. Never
+/// the date. Left to itself Swift Charts adds it to every label as soon as two ticks fall on different days, and the
+/// labels then run into each other.
+public func chartTimeLabelFormat(for ticks: [Date], calendar: Calendar = .current,
+                                 locale: Locale = .autoupdatingCurrent) -> Date.FormatStyle {
+    var style = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
+    style = ticks.allSatisfy { calendar.component(.minute, from: $0) == 0 } ? style.hour() : style.hour().minute()
+    return style
 }
 
 // MARK: - Marker chrome
@@ -749,6 +803,8 @@ private struct ZoomPanModifier: ViewModifier {
     let isZoomed: () -> Bool
     let current: () -> ClosedRange<Date>
     let bounds: ClosedRange<Date>
+    /// Where across the plot a pinch at this x started.
+    let pinchFraction: (CGFloat) -> Double
     @Binding var anchor: ClosedRange<Date>?
     let apply: (ClosedRange<Date>) -> Void
     /// Drop the zoom window back to the full extent (sets the bound `zoomDomain` to nil).
@@ -757,6 +813,11 @@ private struct ZoomPanModifier: ViewModifier {
     let pan: (ClosedRange<Date>, CGFloat, CGFloat, ClosedRange<Date>) -> ClosedRange<Date>
 
     @State private var plotWidth: CGFloat = 1
+    /// Two fingers are zooming. The drag also sees them, and would put the window back to where the pinch began.
+    @GestureState private var pinching = false
+    /// This drag was part of a pinch, so the finger that stays down after it must not pan. Both reset by themselves,
+    /// also when the system cancels the gesture.
+    @GestureState private var dragWasPinch = false
     // Reduce Motion: the reset snaps instantly when on, otherwise it eases out (the gesture frames
     // themselves are never animated, per the per-frame apply below, so only the reset honours this).
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -772,19 +833,12 @@ private struct ZoomPanModifier: ViewModifier {
         // #1342: 10 pt (not 6) so the pan can't start inside the scrub long-press's 8 pt hold window —
         // the 6–8 pt overlap band is what let a held-then-dragged finger begin panning during a scrub.
         let drag = DragGesture(minimumDistance: 10)
+            .updating($dragWasPinch) { _, wasPinch, _ in if pinching { wasPinch = true } }
             .onChanged { value in
+                guard !pinching, !dragWasPinch else { return }
                 let base = anchor ?? current()
                 if anchor == nil { anchor = base }
                 apply(pan(base, value.translation.width, plotWidth, bounds))
-            }
-            .onEnded { _ in anchor = nil }
-
-        let magnify = MagnificationGesture()
-            .onChanged { scale in
-                let base = anchor ?? current()
-                if anchor == nil { anchor = base }
-                // Pinch zooms about the window centre (we don't get a focal point from MagnificationGesture).
-                apply(zoom(base, Double(scale), 0.5, bounds))
             }
             .onEnded { _ in anchor = nil }
 
@@ -808,11 +862,34 @@ private struct ZoomPanModifier: ViewModifier {
         #else
         // #1342: mask the pan off while a scrub is engaged so a horizontal scrub no longer ALSO slides
         // the window (the pan is `.simultaneous`, so it otherwise co-recognises alongside the scrub).
-        return AnyView(measured.gesture(magnify)
+        return AnyView(pinchable(measured)
             .simultaneousGesture(drag, including: scrubActive() ? .subviews : .all)
             .simultaneousGesture(doubleTapReset))
         #endif
     }
+
+    #if !os(macOS)
+    /// Pinch zooms about the fingers, so what the wearer pinches on stays in view (as on Android). iOS 16 does not say
+    /// where the fingers are, and zooms about the middle.
+    private func pinchable(_ content: some View) -> AnyView {
+        guard #available(iOS 17.0, *) else {
+            return AnyView(content.gesture(MagnificationGesture()
+                .updating($pinching) { _, on, _ in on = true }
+                .onChanged { pinch(scale: Double($0), at: 0.5) }
+                .onEnded { _ in anchor = nil }))
+        }
+        return AnyView(content.gesture(MagnifyGesture()
+            .updating($pinching) { _, on, _ in on = true }
+            .onChanged { pinch(scale: Double($0.magnification), at: pinchFraction($0.startLocation.x)) }
+            .onEnded { _ in anchor = nil }))
+    }
+
+    private func pinch(scale: Double, at fraction: Double) {
+        let base = anchor ?? current()
+        if anchor == nil { anchor = base }
+        apply(zoom(base, scale, fraction, bounds))
+    }
+    #endif
 }
 
 #if DEBUG
