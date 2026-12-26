@@ -179,6 +179,14 @@ public enum LadderCatalog {
         return steps
     }()
 
+    /// The run-walk ladder carried on to five kilometres in one go (`StudioRunWalk`): the same steps under the same ids, one
+    /// longer run and the distance itself. The older running plan ends at thirty minutes as before.
+    public static let runWalkToFiveK: [LadderStep] = runWalk + [
+        LadderStep(id: "run-35", intent: .easy, blocks: [LadderBlock(.walk, 5), LadderBlock(.easyRun, 35), LadderBlock(.walk, 5)]),
+        // Forty minutes stand for the distance: eight minutes a kilometre, slower than most need (assumption).
+        LadderStep(id: "run-5k", intent: .easy, blocks: [LadderBlock(.walk, 5), LadderBlock(.easyRun, 40), LadderBlock(.walk, 5)]),
+    ]
+
     /// Easy runs growing in minutes (leisure tier).
     public static let easyRuns: [LadderStep] = [30.0, 35, 40, 45, 50, 55, 60].enumerated().map { i, m in
         LadderStep(id: "easy-\(i)", intent: .easy, blocks: [LadderBlock(.easyRun, m)])
@@ -208,18 +216,55 @@ public enum LadderProgress {
     /// Evidence a done entry carries when the wearer said it hurt; such a session does not count toward the next
     /// step (Q37: two easy, pain-free sessions).
     public static let painEvidence = "pain"
+    /// Evidence of a done entry the wearer wants to do once more, or that ended early: it is done, and the step is simply
+    /// repeated.
+    public static let againEvidence = "again"
+
+    /// How one done session counts toward the next step.
+    public enum Outcome: String, Codable, CaseIterable, Sendable {
+        case managed, again, painful
+
+        public init(evidence: String?) {
+            if evidence?.contains(LadderProgress.painEvidence) ?? false { self = .painful }
+            else if evidence == LadderProgress.againEvidence { self = .again }
+            else { self = .managed }
+        }
+
+        /// What the entry stores for it.
+        public var evidence: String {
+            switch self {
+            case .managed: return "wearer"
+            case .again: return LadderProgress.againEvidence
+            case .painful: return LadderProgress.painEvidence
+            }
+        }
+    }
+
+    /// Where a replay of done sessions stands.
+    public struct Position: Equatable, Sendable {
+        public var step: Int
+        /// Sessions managed on this step so far.
+        public var managed: Int
+    }
 
     /// The step after replaying the plan's done entries, oldest first. `holdProgression` keeps the step where it is
     /// (the safety layer).
     public static func currentStep(plan: LadderPlan, done: [PlannedDay], today: String,
                                    holdProgression: Bool = false) -> Int {
-        let last = max(0, plan.ladder.count - 1)
-        var step = min(plan.startStep, last)
-        var atStep = 0
-        var previous: String?
         let sessions = done.filter { $0.source == plan.kind.source && $0.status == .done && $0.day >= plan.startedOn
                                        && $0.day <= today }
             .sorted { $0.day < $1.day }
+            .map { (day: $0.day, outcome: Outcome(evidence: $0.completionEvidence)) }
+        return climb(start: plan.startStep, last: max(0, plan.ladder.count - 1), sessions: sessions, today: today,
+                     holdProgression: holdProgression).step
+    }
+
+    /// The one rule for climbing a ladder: `sessions` oldest first, none after `today`.
+    public static func climb(start: Int, last: Int, sessions: [(day: String, outcome: Outcome)], today: String,
+                             holdProgression: Bool = false) -> Position {
+        var step = min(max(0, start), last)
+        var atStep = 0
+        var previous: String?
         for entry in sessions {
             if let previous {
                 let gap = PlannedWeek.dayNumber(entry.day).flatMap { d in PlannedWeek.dayNumber(previous).map { d - $0 } } ?? 0
@@ -227,8 +272,7 @@ public enum LadderProgress {
                 else if gap > repeatAfterDays { atStep = 0 }
             }
             previous = entry.day
-            let painful = entry.completionEvidence?.contains(painEvidence) ?? false
-            guard !painful else { atStep = 0; continue }
+            guard entry.outcome == .managed else { atStep = 0; continue }
             atStep += 1
             if atStep >= sessionsPerStep && !holdProgression {
                 step = min(step + 1, last); atStep = 0
@@ -236,10 +280,11 @@ public enum LadderProgress {
         }
         // A break still running at today counts the same way.
         if let previous, let gap = PlannedWeek.dayNumber(today).flatMap({ t in PlannedWeek.dayNumber(previous).map { t - $0 } }),
-           gap > backAfterDays {
-            step = max(0, step - 2)
+           gap > repeatAfterDays {
+            atStep = 0
+            if gap > backAfterDays { step = max(0, step - 2) }
         }
-        return step
+        return Position(step: step, managed: atStep)
     }
 
     /// The plan's week number of `day`, 1 for the week it began.

@@ -141,6 +141,8 @@ public struct StudioSetup: Codable, Equatable, Sendable {
     public var statedSwim200S: Int?
     /// The pool the wearer swims in, metres (25 or 50); nil reads as 25.
     public var poolLengthM: Int?
+    /// Easy and long runs are run with walking breaks (`WalkBreaks`). Optional, so older setups decode.
+    public var walkBreaks: WalkBreaks?
 
     public init(place: PlanIntent.Place = .gym, equipment: Set<String> = [], experience: TrainingExperience = .beginner,
                 spare: Set<BodyCare.Part> = [], wanted: [String] = [], avoided: Set<String> = [],
@@ -416,6 +418,8 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
     /// Set on the two plans of a newcomer's first weeks (`StudioFirstSteps`): the one workout they start with and the
     /// four weeks made from it. Nil for every other plan.
     public var firstSteps: StudioFirstSteps?
+    /// Set on a plan that runs with walking breaks up to five kilometres (`StudioRunWalk`). Nil for every other plan.
+    public var runWalk: StudioRunWalk?
 
     /// The engine version the plan was made under.
     public var engineVersion: Int { engine ?? 1 }
@@ -460,9 +464,13 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
     /// What week `index` holds: the override when there is one, else the phase template grown by its rule. The one
     /// reader of a week.
     public func week(_ index: Int) -> [StudioSession] {
-        if let explicit = overrides[index] { return StudioChain.joined(explicit) }
-        guard let (phase, n) = phase(ofWeek: index) else { return [] }
-        return StudioChain.joined(StudioGrowthRule.apply(phase.growth, to: phase.template, weekInPhase: n))
+        let sessions: [StudioSession]
+        if let explicit = overrides[index] { sessions = StudioChain.joined(explicit) }
+        else if let (phase, n) = phase(ofWeek: index) {
+            sessions = StudioChain.joined(StudioGrowthRule.apply(phase.growth, to: phase.template, weekInPhase: n))
+        } else { return [] }
+        guard let breaks = setup.walkBreaks else { return sessions }
+        return sessions.map(breaks.applied)
     }
 
     /// The sessions of week `index` with their dates.
