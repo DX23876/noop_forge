@@ -181,4 +181,11 @@
     <string name="tl_ring_thickness">Толщина кольца</string>
     <string name="tl_thin">Тонкое</string>
     <string name="tl_thick">Толстое</string>
+    <string name="tl_iw_contrast_light">Контраст в светлом режиме %1$s, а должен быть не меньше %2$s.</string>
+    <string name="tl_iw_contrast_dark">Контраст в тёмном режиме %1$s, а должен быть не меньше %2$s.</string>
+    <string name="tl_iw_try_colour">Попробуй цвет %1$s.</string>
+    <string name="tl_iw_stages_alike">Две соседние фазы сна слишком похожи.</string>
+    <string name="tl_iw_stages_fix">Сделай одну светлее или темнее или задай фазам свою высоту или узор.</string>
+    <string name="tl_iw_unknown_background">В этом приложении нет фона, который указан в этой теме. Страница остаётся простой.</string>
+    <string name="tl_pn_rating">Цвета оценок</string>
 </resources>

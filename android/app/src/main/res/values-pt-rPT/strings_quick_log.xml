@@ -3,7 +3,7 @@
 <resources>
     <string name="ql_widget_name">Registar</string>
     <string name="ql_widget_desc">Café, água, humor, um medicamento: até quatro entradas com um toque.</string>
-    <string name="ql_widget_empty">Abre o NOOP uma vez para preencher este widget.</string>
+    <string name="ql_widget_empty">Abre o Forge uma vez para preencher este widget.</string>
     <string name="ql_logged">Registado</string>
     <string name="ql_tap_to_log">Toque para registar</string>
     <string name="ql_choose_title">Escolher entradas</string>

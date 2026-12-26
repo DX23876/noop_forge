@@ -181,4 +181,11 @@
     <string name="tl_ring_thickness">Grosor del anillo</string>
     <string name="tl_thin">Fino</string>
     <string name="tl_thick">Grueso</string>
+    <string name="tl_iw_contrast_light">El contraste en modo claro es %1$s y debería ser al menos %2$s.</string>
+    <string name="tl_iw_contrast_dark">El contraste en modo oscuro es %1$s y debería ser al menos %2$s.</string>
+    <string name="tl_iw_try_colour">Prueba el color %1$s.</string>
+    <string name="tl_iw_stages_alike">Dos fases de sueño vecinas se parecen demasiado.</string>
+    <string name="tl_iw_stages_fix">Haz una más clara u oscura, o dale a las fases alturas o patrones propios.</string>
+    <string name="tl_iw_unknown_background">Esta app no tiene el fondo que nombra este tema. La página queda lisa.</string>
+    <string name="tl_pn_rating">Colores de valoración</string>
 </resources>

@@ -2,9 +2,9 @@
 <resources>
     <string name="w2_hc_import_done">Importação concluída.</string>
     <plurals name="w2_hc_import_done_days">
-        <item quantity="one">Importação concluída. O NOOP tem agora dados do Health Connect para %d dia desse período.</item>
-        <item quantity="many">Importação concluída. O NOOP tem agora dados do Health Connect para %d dias desse período.</item>
-        <item quantity="other">Importação concluída. O NOOP tem agora dados do Health Connect para %d dias desse período.</item>
+        <item quantity="one">Importação concluída. O Forge tem agora dados do Health Connect para %d dia desse período.</item>
+        <item quantity="many">Importação concluída. O Forge tem agora dados do Health Connect para %d dias desse período.</item>
+        <item quantity="other">Importação concluída. O Forge tem agora dados do Health Connect para %d dias desse período.</item>
     </plurals>
     <string name="w2_age_today">Hoje</string>
     <string name="w2_age_yesterday">Ontem</string>
@@ -24,9 +24,7 @@
     <string name="w2_shortcut_rate_long">Avalia o teu último treino</string>
     <string name="w2_shortcut_water_done">Registados %1$d ml de água. Hoje: %2$d ml.</string>
     <string name="w2_shortcut_rate_none">Nenhum treino terminou no último dia e meio.</string>
-    <string name="w2_shortcut_not_saved">Não guardado. Abre o NOOP e tenta de novo.</string>
-    <string name="w2_lab_note">Do Laboratório: %s</string>
-    <string name="w2_lab_note_hint">Abre o Laboratório, onde isto pode ser desligado</string>
+    <string name="w2_shortcut_not_saved">Não guardado. Abre o Forge e tenta de novo.</string>
     <string name="w2_missed_title">Ainda em aberto dos últimos dias</string>
     <string name="w2_missed_all">Todos (%d)</string>
     <string name="w2_missed_yes">Sim</string>
@@ -46,7 +44,7 @@
         <item quantity="other">%1$s daqui a %2$d noites</item>
     </plurals>
     <!-- The Tonight widget: bedtime, the next alarm and the note to charge the strap. -->
-    <string name="fw_name_tonight">NOOP Esta noite</string>
+    <string name="fw_name_tonight">Forge Esta noite</string>
     <string name="fw_desc_tonight">A hora de deitar para uma noite completa, o próximo alarme e um aviso quando a pulseira precisa de ser carregada antes.</string>
     <string name="fw_tonight">Esta noite</string>
     <string name="fw_tonight_full">Hora de deitar para uma noite completa</string>

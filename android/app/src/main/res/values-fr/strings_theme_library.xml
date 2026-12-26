@@ -181,4 +181,11 @@
     <string name="tl_ring_thickness">Épaisseur de l’anneau</string>
     <string name="tl_thin">Fin</string>
     <string name="tl_thick">Épais</string>
+    <string name="tl_iw_contrast_light">Le contraste en mode clair est de %1$s et devrait être d\'au moins %2$s.</string>
+    <string name="tl_iw_contrast_dark">Le contraste en mode sombre est de %1$s et devrait être d\'au moins %2$s.</string>
+    <string name="tl_iw_try_colour">Essaie la couleur %1$s.</string>
+    <string name="tl_iw_stages_alike">Deux phases de sommeil voisines se ressemblent trop.</string>
+    <string name="tl_iw_stages_fix">Rends l\'une plus claire ou plus sombre, ou donne aux phases des hauteurs ou des motifs à elles.</string>
+    <string name="tl_iw_unknown_background">Cette app n\'a pas le fond que ce thème nomme. La page reste unie.</string>
+    <string name="tl_pn_rating">Couleurs d\'évaluation</string>
 </resources>

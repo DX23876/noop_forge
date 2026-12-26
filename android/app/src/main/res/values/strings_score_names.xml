@@ -16,10 +16,10 @@
     <string name="l10n_intelligence_screen_estimate_from_today_s_effort_your_667d7560__native">Estimate from today\'s effort, your typical sleep and your %1$s-night recovery baseline - not a measurement. Your real Recovery is scored from tomorrow\'s HRV when you wake.</string>
     <string name="l10n_intelligence_screen_no_scored_days_yet_sync_your_cdd47684__native">No scored days yet. Sync your strap to collect raw streams. Strain and Sleep are scored once a day\'s data is in. Recovery needs about four nights of sleep to learn your baseline (you\'ll see \"Calibrating\" until then), and keeps sharpening over your first couple of weeks. On a WHOOP 5 or MG the strap banks little history, so that night count can climb slowly or sit at 0 of 4 until you have worn it across a few nights. That\'s its sync limit, not a fault. Import your WHOOP export to skip the wait.</string>
     <string name="l10n_intelligence_screen_you_ll_likely_wake_around_charge_ed3abe2e__native">You\'ll likely wake around %1$s ± %2$s Recovery if you sleep about %3$s tonight.</string>
-    <string name="l10n_lab_book_screen_pick_a_wearable_signal_resting_hr_8d8b01a2__native">Pick a wearable signal (resting HR, HRV, sleep, Recovery, weight…) to line it up against this marker. NOOP averages the signal over the %1$s before each reading.</string>
+    <string name="l10n_lab_book_screen_pick_a_wearable_signal_resting_hr_8d8b01a2__native">Pick a wearable signal (resting HR, HRV, sleep, Recovery, weight…) to line it up against this marker. Forge averages the signal over the %1$s before each reading.</string>
     <string name="l10n_live_workout_screen_effort_8c974bc6__native">Strain</string>
     <string name="l10n_scoring_guide_screen_charge_effort_rest_f396a530__native">Recovery · Strain · Sleep</string>
-    <string name="l10n_scoring_guide_screen_noop_gives_you_three_daily_scores_36244209__native">NOOP gives you three daily scores (Recovery, Strain and Sleep), each on a 0-100</string>
+    <string name="l10n_scoring_guide_screen_noop_gives_you_three_daily_scores_36244209__native">Forge gives you three daily scores (Recovery, Strain and Sleep), each on a 0-100</string>
     <string name="l10n_test_centre_screen_recalibrate_charge_baseline_52a05a26__native">Recalibrate Recovery baseline</string>
     <string name="l10n_test_centre_screen_recalibrate_your_charge_baseline_018e3846__native">Recalibrate your Recovery baseline?</string>
     <string name="l10n_test_centre_screen_this_restarts_the_roughly_4_night_33cce377__native">This restarts the roughly 4-night build-up for Recovery and your HRV baseline. Your history stays.</string>
@@ -81,9 +81,9 @@
     <string name="today_hr_a11y_effort_now__native">%1$s Strain now</string>
     <string name="today_driver_above_too_small__native">above baseline, too small to change Recovery</string>
     <string name="today_driver_below_too_small__native">below baseline, too small to change Recovery</string>
-    <string name="scoring_guide_intro_body__native">NOOP gives you three daily scores: Recovery, Strain and Sleep, each from 0 to 100. They are calculated on your device from strap signals and published sport science. They are independent approximations, not WHOOP’s private scores, so the direction may be similar while the numbers differ.</string>
+    <string name="scoring_guide_intro_body__native">Forge gives you three daily scores: Recovery, Strain and Sleep, each from 0 to 100. They are calculated on your device from strap signals and published sport science. They are independent approximations, not WHOOP’s private scores, so the direction may be similar while the numbers differ.</string>
     <string name="scoring_guide_charge_headline__native">Recovery: how recovered are you?</string>
-    <string name="scoring_guide_charge_body__native">Recovery is led by HRV compared with your personal baseline, plus resting heart rate, last night’s Sleep, breathing rate and skin temperature. Higher HRV means more Recovery. NOOP needs a few nights to learn your baseline; until then it shows “Calibrating”.</string>
+    <string name="scoring_guide_charge_body__native">Recovery is led by HRV compared with your personal baseline, plus resting heart rate, last night’s Sleep, breathing rate and skin temperature. Higher HRV means more Recovery. Forge needs a few nights to learn your baseline; until then it shows “Calibrating”.</string>
     <string name="scoring_guide_effort_headline__native">Strain: how hard did your heart work?</string>
     <string name="scoring_guide_rest_headline__native">Sleep: how restorative was your sleep?</string>
     <string name="scoring_guide_rest_body__native">Sleep combines sleep duration versus your need, sleep efficiency, restorative deep and REM sleep, and the consistency of sleep and wake times.</string>
@@ -98,7 +98,7 @@
     <string name="forge_settings_hrv_rescoring__native">Scoring your recent nights again. Recovery updates when that is done.</string>
     <string name="forge_settings_charge_detail__native">Recalibrate the Recovery baseline</string>
     <string name="forge_report_charge__native">Recovery</string>
-    <string name="forge_hevy_detail__native">Sync your strength training from Hevy: every set, rep, weight and RPE, plus the exercise list. NOOP reads it and never writes to your Hevy log. Lifting volume is reported on its own and never becomes cardio Strain. Needs Hevy Pro — the key is at hevy.com/settings?developer.</string>
+    <string name="forge_hevy_detail__native">Sync your strength training from Hevy: every set, rep, weight and RPE, plus the exercise list. Forge reads it and never writes to your Hevy log. Lifting volume is reported on its own and never becomes cardio Strain. Needs Hevy Pro — the key is at hevy.com/settings?developer.</string>
     <string name="forge_qa_guardian_sub__native">Quiet strap coaching against today\'s Recovery</string>
     <string name="forge_tr_charge_all__native">Recovery (all history)</string>
     <string name="forge_tr_charge_year__native">Recovery (past year)</string>

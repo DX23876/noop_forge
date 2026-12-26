@@ -4,10 +4,10 @@
     <!-- How the Health Connect import ended (iOS AppleHealthView importSummary). -->
     <string name="w2_hc_import_done">Import zakończony.</string>
     <plurals name="w2_hc_import_done_days">
-        <item quantity="one">Import zakończony. NOOP ma teraz dane z Health Connect za %d dzień z tego okresu.</item>
-        <item quantity="few">Import zakończony. NOOP ma teraz dane z Health Connect za %d dni z tego okresu.</item>
-        <item quantity="many">Import zakończony. NOOP ma teraz dane z Health Connect za %d dni z tego okresu.</item>
-        <item quantity="other">Import zakończony. NOOP ma teraz dane z Health Connect za %d dnia z tego okresu.</item>
+        <item quantity="one">Import zakończony. Forge ma teraz dane z Health Connect za %d dzień z tego okresu.</item>
+        <item quantity="few">Import zakończony. Forge ma teraz dane z Health Connect za %d dni z tego okresu.</item>
+        <item quantity="many">Import zakończony. Forge ma teraz dane z Health Connect za %d dni z tego okresu.</item>
+        <item quantity="other">Import zakończony. Forge ma teraz dane z Health Connect za %d dnia z tego okresu.</item>
     </plurals>
     <!-- How old a widget's scores are (iOS ScoreFreshness, WidgetScoreAge). -->
     <string name="w2_age_today">Dziś</string>
@@ -30,10 +30,8 @@
     <string name="w2_shortcut_rate_long">Oceń ostatni trening</string>
     <string name="w2_shortcut_water_done">Zapisano %1$d ml wody. Dziś: %2$d ml.</string>
     <string name="w2_shortcut_rate_none">Żaden trening nie zakończył się w ciągu ostatniej półtorej doby.</string>
-    <string name="w2_shortcut_not_saved">Nie zapisano. Otwórz NOOP i spróbuj ponownie.</string>
+    <string name="w2_shortcut_not_saved">Nie zapisano. Otwórz Forge i spróbuj ponownie.</string>
     <!-- The Lab note under a value a Lab switch changes (iOS ForgeLabNote). %s is the switch's name. -->
-    <string name="w2_lab_note">Z Laboratorium: %s</string>
-    <string name="w2_lab_note_hint">Otwórz Laboratorium, gdzie można to wyłączyć</string>
     <!-- Still open from the last days (iOS MissedGoalsBlock). -->
     <string name="w2_missed_title">Wciąż otwarte z ostatnich dni</string>
     <string name="w2_missed_all">Wszystkie (%d)</string>
@@ -57,7 +55,7 @@
         <item quantity="other">%1$s za %2$d nocy</item>
     </plurals>
     <!-- The Tonight widget: bedtime, the next alarm and the note to charge the strap. -->
-    <string name="fw_name_tonight">NOOP Dziś wieczorem</string>
+    <string name="fw_name_tonight">Forge Dziś wieczorem</string>
     <string name="fw_desc_tonight">Pora snu na pełną noc, najbliższy budzik i przypomnienie, gdy pasek trzeba najpierw naładować.</string>
     <string name="fw_tonight">Dziś wieczorem</string>
     <string name="fw_tonight_full">Pora snu na pełną noc</string>
