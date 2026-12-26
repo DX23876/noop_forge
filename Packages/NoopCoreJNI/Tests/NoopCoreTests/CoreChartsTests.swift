@@ -10,6 +10,7 @@ final class CoreChartsTests: XCTestCase {
 
     func testGapsCarryTheirWords() throws {
         let day = 86_400
+        XCTAssertFalse(try XCTUnwrap(CoreCharts.run("chart.gaps", ["key": "steps", "times": [0, 3 * day]])).contains(#""estimated":true"#))
         let text = try XCTUnwrap(CoreCharts.run("chart.gaps", ["kind": "daily", "times": [0, day, 3 * day, 9 * day]]))
         let gaps = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(text.utf8)) as? [[String: Any]])
         XCTAssertEqual(gaps.map { $0["estimated"] as? Bool }, [true, false])

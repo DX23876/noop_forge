@@ -165,6 +165,8 @@ class RepositoryWatchTests(unittest.TestCase):
 
 # Views without `.refresh` that hand the repository on, and why nothing they draw can go stale.
 HANDS_ON = {
+    "SleepHRChart": "read in the task that loads a night's second curve, keyed by the night and its readings",
+    "ForgeStageLanes": "read in the task that loads a night's second curve, keyed by the night",
     "FoodFastingCard": "read in a task or a button, or handed to a child view that follows it itself",
     "ForgeFastingQuestion": "read in a task or a button, or handed to a child view that follows it itself",
     "ForgeFoodView": "read in a task or a button, or handed to a child view that follows it itself",

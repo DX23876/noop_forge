@@ -300,7 +300,7 @@ internal fun ForgeSleepStageGraph(night: CoreRead.Night, zone: ZoneId, viewModel
             }
             val pulse = rememberNightPulse(viewModel, beats, origin, origin + span, zone, clock)
             SleepHeartChart(beats, stretches, origin, span, selected, pulse)
-            ChartCompanionButtons(pulse.companions, Modifier.padding(horizontal = 10.dp))
+            NightPulseFooter(pulse, Modifier.padding(horizontal = 10.dp))
             SleepSummary.laneOrder.forEach { stage ->
                 val minutes = summary.minutesByStage[stage] ?: 0
                 val pct = shares?.getOrNull(SleepSummary.stages.indexOf(stage)) ?: 0

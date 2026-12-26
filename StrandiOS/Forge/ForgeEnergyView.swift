@@ -123,6 +123,7 @@ struct ForgeEnergyView: View {
                 }
                 if loaded && !summaries.isEmpty { history }
                 if loaded, let summary { calculation(summary) }
+                if loaded, let words = MetricMeaningText.text("energy") { MetricMeaning { MetricMeaningWords(words: words) } }
                 // What to eat for the goal, one tap from what the day burned; the plan links back the same way.
                 if loaded {
                     NavigationLink(value: MoreDestination.energyPlan) {

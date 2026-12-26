@@ -174,7 +174,11 @@ struct SleepHRChart: View {
             .spokenChart(String(localized: "Sleeping heart rate through the night"), .dated(nightHR.filter { $0.bpm > 0 }.map {
                 (date: Date(timeIntervalSince1970: TimeInterval($0.ts)), value: $0.bpm)
             }, as: .time), as: .number(unit: "bpm"), steps: ChartStepSource(reader: reader, count: spots.count, reading: reading))
-            ChartCompanionButtons(companions: companions)
+            HStack(spacing: 8) {
+                ChartCompanionButtons(companions: companions)
+                Spacer(minLength: 0)
+                NightPulseLargeButton(beats: buckets, night: from...to, gaps: gaps, companion: companions.shown)
+            }
         } else {
             Text("No heart-rate detail for this night")
                 .font(StrandFont.footnote)
@@ -194,5 +198,25 @@ struct SleepHRChart: View {
         let note = [spot.note, companions.shown?.said(at: date)].compactMap { $0 }.joined(separator: " · ")
         return ChartReading(value: spot.value.map { String(localized: "\(Int($0.rounded())) bpm") } ?? "",
                             when: timeFormatter.string(from: date), note: note.isEmpty ? nil : note)
+    }
+}
+
+/// Opens the pulse of a night over the whole screen, with the same reading, the same gaps and the same second curve.
+struct NightPulseLargeButton: View {
+    let beats: [HRBucket]
+    let night: ClosedRange<Date>
+    let gaps: [ChartGapMark]
+    let companion: ChartCompanion?
+
+    var body: some View {
+        if beats.count >= 2 {
+            LargeChartButton(title: String(localized: "Heart rate through the night"), full: night, closest: 1_800) { height, looked in
+                let values = beats.map(\.bpm)
+                OverviewHRChart(points: beats.map { TrendPoint(date: Date(timeIntervalSince1970: TimeInterval($0.ts)), value: $0.bpm) },
+                                valueRange: max(0, (values.min() ?? 40) - 5)...((values.max() ?? 90) + 5), xRange: looked ?? night,
+                                height: height, valueFormat: { String(localized: "\(Int($0.rounded())) bpm") },
+                                dateFormat: { ChartMoment.time($0.timeIntervalSince1970) }, gaps: gaps, companion: companion)
+            }
+        }
     }
 }

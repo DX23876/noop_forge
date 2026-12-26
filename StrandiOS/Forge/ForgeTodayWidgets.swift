@@ -1558,7 +1558,8 @@ struct ForgeMeasureWidget: View {
                                // No second reference drawn in here. The usual and the range are already in
                                // the caption above, from one resolver; a dashed rule re-derived from the
                                // plotted values could disagree with the words right over it.
-                               height: Self.wideChartHeight, showsHover: false)
+                               height: Self.wideChartHeight, showsHover: false,
+                               gaps: ChartGaps.marks(Self.points(Array(dayPoints.suffix(series.count))), kind: .daily(key: key)))
                 } else if loading {
                     // Still reading: the chart's place held by a quiet bar, never "not enough days" (W2-7).
                     LoadingBar(width: 120, height: 12)

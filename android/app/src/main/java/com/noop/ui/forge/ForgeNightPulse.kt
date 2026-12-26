@@ -1,9 +1,14 @@
 package com.noop.ui.forge
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -11,6 +16,9 @@ import com.noop.core.CoreCharts
 import com.noop.core.StudioText
 import com.noop.data.HrBucket
 import com.noop.ui.AppViewModel
+import com.noop.ui.Palette
+import com.noop.ui.TimelineChart
+import com.noop.ui.TimelinePoint
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -69,6 +77,20 @@ internal fun rememberNightPulse(viewModel: AppViewModel, buckets: List<HrBucket>
     return remember(buckets, gaps, from, to, reader, companions, zone, clock) {
         NightPulse(from, to, gaps, ForgeChartReadingMath.spots(buckets.map { it.bucket.toDouble() to it.avgBpm }, gaps), reader, companions) {
             Instant.ofEpochSecond(it).atZone(zone).format(clock)
+        }
+    }
+}
+
+/** What stands under a night's pulse: the buttons for one more curve, and the pulse over the whole screen (iOS `NightPulseLargeButton`). */
+@Composable
+internal fun NightPulseFooter(pulse: NightPulse, modifier: Modifier = Modifier) {
+    val points = remember(pulse) { pulse.spots.mapNotNull { s -> s.point?.let { _ -> s.value?.let { TimelinePoint(s.at.toLong(), it) } } } }
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { ChartCompanionButtons(pulse.companions) }
+        if (points.size > 1) LargeChartButton(StudioText.t("Heart rate through the night"), pulse.from..pulse.to, 1_800L) { height, looked ->
+            TimelineChart(points = points, windowStart = looked.first, windowEnd = looked.last, bounds = looked, color = Palette.metricRose,
+                          modifier = Modifier.fillMaxWidth().height(height), onWindowChange = {}, scrubEnabled = true,
+                          formatValue = { StudioText.t("%lld bpm", it.roundToInt()) }, gaps = pulse.gaps, companion = pulse.companions.shown)
         }
     }
 }

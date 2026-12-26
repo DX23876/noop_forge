@@ -213,7 +213,7 @@ private fun PulseBlock(viewModel: com.noop.ui.AppViewModel, buckets: List<HrBuck
         val pulse = rememberNightPulse(viewModel, buckets, start, end, zone, clock)
         if (buckets.isNotEmpty()) ForgeChartReadout(pulse.reader, pulse.rest, reading = pulse::reading)
         NightPulseChart(buckets, low, start, end, zone, clock, pulse)
-        ChartCompanionButtons(pulse.companions)
+        NightPulseFooter(pulse)
     }
 }
 

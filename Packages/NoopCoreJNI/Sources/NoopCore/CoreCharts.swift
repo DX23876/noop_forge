@@ -82,7 +82,7 @@ enum CoreCharts {
     /// The gaps with their words. `times` ascending in Unix seconds, or in days for a chart whose places are days.
     static func gaps(_ args: [String: Any], facts: ChartGapFacts) -> String {
         struct Wire: Encodable { let from: Int, to: Int, estimated: Bool, note: String, step: Int? }
-        let kind = (args["kind"] as? String).flatMap(ChartGapKind.init(rawValue:)) ?? .daily
+        let kind = (args["kind"] as? String).flatMap(ChartGapKind.init(rawValue:)) ?? .daily(key: args["key"] as? String ?? "")
         let times = (args["times"] as? [NSNumber] ?? []).map(\.intValue).sorted()
         let spacing = (args["spacing"] as? NSNumber)?.intValue
         var window: ClosedRange<Int>?

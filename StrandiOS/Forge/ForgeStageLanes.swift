@@ -179,7 +179,11 @@ struct ForgeStageLanes: View {
                 .chartAudio(String(localized: "Heart rate through the night"), [.dated(beats.map {
                     (date: Date(timeIntervalSince1970: TimeInterval($0.ts)), value: $0.bpm)
                 }, as: .time)], as: .number(unit: "bpm"))
-            ChartCompanionButtons(companions: companions)
+            HStack(spacing: 8) {
+                ChartCompanionButtons(companions: companions)
+                Spacer(minLength: 0)
+                NightPulseLargeButton(beats: beats, night: night.onsetDate...end, gaps: gaps, companion: companions.shown)
+            }
         }
     }
 

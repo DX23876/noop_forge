@@ -577,7 +577,15 @@ struct StressView: View {
                     // The SLIDING series, not the bare hours (#2144). Everything that COUNTS hours
                     // keeps reading `hours`: the totals bar's shares still have to sum to the day.
                     // Only the line and its ruler follow the finer read.
-                    DaytimeLoadLine(hours: day.timeline)
+                    let line = DaytimeLoadLine(hours: day.timeline)
+                    line.readableSlots(ReadableSlots(count: day.timeline.count, rest: day.timeline.lastIndex { $0.level != nil }, edges: true,
+                                                     color: StressRamp.calm, share: { i in day.timeline[i].level.map { 1 - min(max($0 / 3, 0), 1) } },
+                                                     spoken: line.accessibilitySummary)) { i in
+                        guard day.timeline.indices.contains(i) else { return nil }
+                        let hour = day.timeline[i]
+                        return ChartReading(value: hour.level.map { stressLevelText($0) } ?? "", when: ChartMoment.time(Double(hour.startTs)),
+                                            note: hour.level == nil ? ChartWords.reason(hour.maskedForActivity ? .moved : nil) : nil)
+                    }
 
                     // Hour ruler under the line (first / midday / last covered hour).
                     if let lo = day.timeline.first?.hour, let hi = day.timeline.last?.hour {
@@ -1374,7 +1382,7 @@ struct DaytimeLoadLine: View {
         return path
     }
 
-    private var accessibilitySummary: String {
+    fileprivate var accessibilitySummary: String {
         let scored = hours.compactMap { p in p.level.map { (p.hour, $0) } }
         guard !scored.isEmpty else { return String(localized: "No intraday stress data yet today.") }
         let parts = scored.map { "\($0.0):00 \(stressLevelText($0.1))" }

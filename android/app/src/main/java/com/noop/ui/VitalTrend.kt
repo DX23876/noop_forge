@@ -67,7 +67,7 @@ internal fun vitalMeaningKey(key: String): String = when (key) {
 
 /** How long a silence of this value may be and still be drawn across (core `ChartGapRule`). */
 private fun vitalGapKind(key: String): CoreCharts.Kind = when (key) {
-    "steps_est", "strain", "active_kcal" -> CoreCharts.Kind.DAILY_TOTAL
+    "steps_est", "strain", "active_kcal", "sleep" -> CoreCharts.Kind.DAILY_TOTAL
     "vo2max_est", "fitness_age", "vitality" -> CoreCharts.Kind.SLOW
     else -> CoreCharts.Kind.DAILY
 }

@@ -50,6 +50,8 @@ struct ReadableSlots {
     var color: Color = StrandPalette.textPrimary
     /// Where a value lies, as a share of the height from the top; nil for a mark without a dot.
     var share: (Int) -> Double? = { _ in nil }
+    /// What VoiceOver says before its value by value steps; nil where the drawn marks speak for themselves.
+    var spoken: String?
 }
 
 extension View {
@@ -67,7 +69,7 @@ private struct ReadableSlotsChart: ViewModifier {
     func body(content: Content) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             ChartReadout(reader, rest: slots.rest, reading: reading)
-            content.overlay {
+            let drawn = content.overlay {
                 GeometryReader { geo in
                     let width = geo.size.width, height = slots.height ?? geo.size.height
                     ChartReadMark(reader, height: height) { index in
@@ -82,6 +84,11 @@ private struct ReadableSlotsChart: ViewModifier {
                             : ChartReadingMath.slot(at: point.x + slots.gap / 2, width: width + slots.gap, count: slots.count)
                     }
                 }
+            }
+            if let spoken = slots.spoken {
+                drawn.chartSteps(reader, count: slots.count, summary: spoken, reading: reading)
+            } else {
+                drawn
             }
         }
     }

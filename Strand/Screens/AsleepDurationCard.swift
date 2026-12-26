@@ -68,7 +68,8 @@ struct AsleepDurationCard: View {
                                    showsBars: true,
                                    height: NoopMetrics.chartHeight,
                                    valueFormat: { String(format: "%.1f h", locale: .current, $0) },
-                                   accessibilityLabel: String(localized: "Hours asleep trend"))
+                                   accessibilityLabel: String(localized: "Hours asleep trend"),
+                                   gaps: ChartGaps.marks(pts, kind: .dailyTotal))
                     } else {
                         Self.sparsePlaceholder(nights: pts.count)
                     }

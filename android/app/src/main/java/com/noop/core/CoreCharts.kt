@@ -39,6 +39,12 @@ object CoreCharts {
         return gaps(SwiftCore.call("chart.gaps", gapArgs(kind, times, from, to, spacing).toString()))
     }
 
+    /** The gaps of a stored daily value by its catalogue [key]; the core knows which are totals and which come weeks apart. */
+    fun dailyGaps(key: String, times: List<Long>): List<Gap> {
+        if (!SwiftCore.available || times.size < 2) return emptyList()
+        return gaps(SwiftCore.call("chart.gaps", JSONObject().put("key", key).put("times", JSONArray(times)).toString()))
+    }
+
     /** [gaps] with why nothing was measured, from the store. Blocking: never on the main thread. */
     fun gapsWithReasons(kind: Kind, times: List<Long>, from: Long, to: Long, spacing: Long? = null): List<Gap> {
         if (!SwiftCore.available) return emptyList()

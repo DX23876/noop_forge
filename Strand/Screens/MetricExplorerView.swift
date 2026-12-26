@@ -1960,15 +1960,7 @@ struct MetricDetailView: View {
                      when: dayWords(Date(timeIntervalSince1970: spot.at), effectiveRange: effectiveRange), note: spot.note)
     }
 
-    /// What the gaps of this value mean: totals of a day are never guessed, a fitness estimate comes weeks apart.
-    private var gapKind: ChartGapKind {
-        switch metric.key {
-        case "vo2max", "vo2max_est", "fitness_age", "vitality": return .slow
-        case "weight", "body_fat", "bmi", "lean_mass", "waist": return .measure
-        case "sleep_total_min", "active_kcal", "basal_kcal", "total_kcal", "strain": return .dailyTotal
-        default: return isStepsDetail || metric.unit == "kcal" || metric.unit == "min" ? .dailyTotal : .daily
-        }
-    }
+    private var gapKind: ChartGapKind { isStepsDetail ? .dailyTotal : .daily(key: metric.key, unit: metric.unit) }
 
     private func chartGaps(_ windowed: [(day: String, value: Double)], effectiveRange: ExploreRange) -> [ChartGapMark] {
         // Weekly and monthly bars stand for a stretch of days themselves.

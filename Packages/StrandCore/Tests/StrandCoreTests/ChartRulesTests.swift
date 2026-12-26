@@ -77,6 +77,14 @@ final class ChartRulesTests: XCTestCase {
         XCTAssertEqual(ChartGapRule.reason(from: 0, to: 100, facts: .init(known: [.init(from: 0, to: 100, why: .notWorn)], hasSource: false)), .noSource)
     }
 
+    /// The strap sends the pulse live while its history is still on it: the line goes on, only a real silence is named.
+    func testReadingsInsideAKnownStretchStayALine() {
+        let held = ChartGapFacts(known: [.init(from: 100, to: 9_000, why: .notLoaded)])
+        XCTAssertEqual(ChartGapRule.gaps(times: [0, 60, 120, 180, 240, 300], kind: .pulse, facts: held), [])
+        XCTAssertEqual(ChartGapRule.gaps(times: [0, 60, 120, 180, 5_000, 5_060], kind: .pulse, facts: held),
+                       [ChartGap(start: 180, end: 5_000, isEstimated: false, reason: .notSyncedYet)])
+    }
+
     func testAnEveningIsOnlyOnTheStrapWhileNothingLaterArrived() {
         let known: [CurveGaps.Known] = [.init(from: 0, to: 50, why: .notWorn), .init(from: 100, to: 200, why: .notLoaded)]
         XCTAssertEqual(ChartGapRead.stillThere(known, arrivedUntil: nil), known)

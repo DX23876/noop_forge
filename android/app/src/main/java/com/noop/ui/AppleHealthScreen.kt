@@ -1,6 +1,7 @@
 package com.noop.ui
 
 import com.noop.core.StudioText
+import com.noop.ui.forge.mark
 import com.noop.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
@@ -468,6 +469,8 @@ private fun MetricChartCard(
                 Text(trailing, style = NoopType.number(18f), color = if (n > 0) accent else Palette.textTertiary)
             }
 
+            val times = remember(rows) { dayEpochSeconds(rows.map { VitalReading(it.day, it.value, "") }) }
+            val gaps = remember(times, key) { times?.let { t -> com.noop.core.CoreCharts.dailyGaps(key, t).map { it.mark() } }.orEmpty() }
             when {
                 n >= 2 -> LineChart(
                     values = values,
@@ -477,6 +480,8 @@ private fun MetricChartCard(
                     selectionEnabled = true,
                     formatValue = fmt,
                     selectionLabels = rows.map { vitalReadingDateLabel(it.day) },
+                    timestamps = times,
+                    gaps = gaps,
                 )
                 n == 1 -> SinglePoint(values.first(), accent, fmt)
                 else -> EmptyChart()

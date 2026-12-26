@@ -63,7 +63,7 @@ struct HRVWeekCard: View {
                        height: 120,
                        valueFormat: { "\(Int($0.rounded())) ms" },
                        accessibilityLabel: HRVWeekText.line(.reading(reading)),
-                       yAxisLabel: { "\(Int($0.rounded())) ms" })
+                       yAxisLabel: { "\(Int($0.rounded())) ms" }, gaps: ChartGaps.marks(points, kind: .daily))
                 .frame(height: 120)
         }
     }

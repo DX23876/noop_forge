@@ -182,7 +182,8 @@ struct EnergyDetailView: View {
                        height: 180,
                        valueFormat: { "\(Int($0.rounded())) kcal" },
                        dateFormat: { $0.formatted(date: .abbreviated, time: .omitted) },
-                       accessibilityLabel: String(localized: "Daily energy burn"))
+                       accessibilityLabel: String(localized: "Daily energy burn"),
+                       gaps: ChartGaps.marks(points, kind: .dailyTotal))
         }
     }
 
@@ -497,7 +498,8 @@ struct EnergyDetailView: View {
                            height: 180,
                            valueFormat: { "\(Int($0.rounded())) kcal" },
                            dateFormat: { $0.formatted(date: .abbreviated, time: .omitted) },
-                           accessibilityLabel: String(localized: "Daily energy burn"))
+                           accessibilityLabel: String(localized: "Daily energy burn"),
+                           gaps: ChartGaps.marks(history, kind: .dailyTotal))
             }
         }
     }

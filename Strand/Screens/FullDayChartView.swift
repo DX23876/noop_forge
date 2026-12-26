@@ -321,11 +321,26 @@ struct FullDayChartView: View {
             } else if series.points.isEmpty {
                 emptyState
             } else {
-                chart
+                chart(height: 280, looked: dayBounds, zoom: $zoomDomain)
+                    #if os(macOS)
+                    // macOS has no pinch here, so wheel/trackpad scroll zooms about the cursor-agnostic centre.
+                    // (DeepTimeline owns the scroll handler; the chart's own gesture covers drag-pan.)
+                    .modifier(ScrollToZoomModifier(
+                        current: { visibleWindow },
+                        bounds: panBounds,   // #986: match the widened pan clamp
+                        apply: { zoomDomain = $0 }
+                    ))
+                    #endif
             }
         } footer: {
             if !series.points.isEmpty {
-                ChartCompanionButtons(companions: companions)
+                HStack(spacing: 8) {
+                    ChartCompanionButtons(companions: companions)
+                    Spacer(minLength: 0)
+                    LargeChartButton(title: metric.title, full: visibleWindow, closest: 1_800) { height, looked in
+                        chart(height: height, looked: looked ?? visibleWindow, zoom: .constant(nil))
+                    }
+                }
                 statsFooter
             }
         }
@@ -360,7 +375,8 @@ struct FullDayChartView: View {
         var value = Value()
     }
 
-    private var chart: some View {
+    /// `looked` is the stretch on the axis; the large view moves it itself and hands in no zoom of its own.
+    private func chart(height: CGFloat, looked: ClosedRange<Date>, zoom: Binding<ClosedRange<Date>?>) -> some View {
         OverviewHRChart(
             points: displayPoints,
             // #979 spin-off — the same sleep-band + workout-glyph layers the classic Today feeds. Passed
@@ -373,24 +389,15 @@ struct FullDayChartView: View {
             // Heart rate on the one pulse scale (blue at rest to red in zone 5), like every pulse curve.
             pulseLevel: metric == .hr ? PulseColorScale.level(profile: profile, days: repo.days) : nil,
             valueRange: valueRange(display),
-            xRange: dayBounds,
-            height: 280,
-            zoomDomain: $zoomDomain,
+            xRange: looked,
+            height: height,
+            zoomDomain: zoom,
             zoomBounds: panBounds,   // #986: pan/scroll clamp is the rolling 3-day window, not one day
             valueFormat: { "\(format($0))\(unitSuffix)" },
             dateFormat: { Self.timeFmt.string(from: $0) },
             gaps: gaps,
             companion: companions.chosen == Self.kind(of: metric) ? nil : companions.shown
         )
-        #if os(macOS)
-        // macOS has no pinch here, so wheel/trackpad scroll zooms about the cursor-agnostic centre.
-        // (DeepTimeline owns the scroll handler; the chart's own gesture covers drag-pan.)
-        .modifier(ScrollToZoomModifier(
-            current: { visibleWindow },
-            bounds: panBounds,   // #986: match the widened pan clamp
-            apply: { zoomDomain = $0 }
-        ))
-        #endif
     }
 
     // MARK: States

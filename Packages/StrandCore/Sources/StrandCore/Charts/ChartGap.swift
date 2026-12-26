@@ -21,6 +21,17 @@ public enum ChartGapKind: String, CaseIterable, Sendable {
     /// The signal of a curve through the day, nil for the kinds that count in days.
     public var signal: CurveGaps.Signal? { self == .pulse ? .heartRate : CurveGaps.Signal(rawValue: rawValue) }
 
+    /// What the gaps of a stored daily value mean, by its catalogue key: totals of a day are never guessed, a fitness
+    /// estimate comes weeks apart.
+    public static func daily(key: String, unit: String = "") -> ChartGapKind {
+        switch key {
+        case "vo2max", "vo2max_est", "fitness_age", "vitality": return .slow
+        case "weight", "body_fat", "bmi", "lean_mass", "waist": return .measure
+        case "steps", "steps_est", "sleep_total_min", "asleep_min", "active_kcal", "basal_kcal", "total_kcal", "strain": return .dailyTotal
+        default: return unit == "kcal" || unit == "min" ? .dailyTotal : .daily
+        }
+    }
+
     /// How far two readings of this kind lie apart, so each missing one inside a short gap can be read by itself. Nil
     /// where readings come when the wearer takes them, and a gap reads as one.
     public func step(spacing: Int? = nil) -> Int? {
@@ -114,8 +125,8 @@ public enum ChartGapRule {
     /// `spacing` is the distance of the readings where the caller thinned them out (a day drawn in ten-minute means).
     public static func gaps(times: [Int], kind: ChartGapKind, window: ClosedRange<Int>? = nil, spacing: Int? = nil,
                             facts: ChartGapFacts = .none) -> [ChartGap] {
-        func open(_ from: Int, _ to: Int, why: ValueState? = nil) -> ChartGap {
-            ChartGap(start: from, end: to, isEstimated: false, reason: reason(from: from, to: to, facts: facts, why: why))
+        func open(_ from: Int, _ to: Int) -> ChartGap {
+            ChartGap(start: from, end: to, isEstimated: false, reason: reason(from: from, to: to, facts: facts))
         }
         guard let first = times.first, let last = times.last else {
             guard let window, window.upperBound > window.lowerBound else { return [] }
@@ -123,7 +134,7 @@ public enum ChartGapRule {
         }
         if let signal = kind.signal {
             return curve(times, signal: signal, window: window ?? first...last, longest: max(neighbours, (spacing ?? 0) * 5 / 2),
-                         facts: facts, open: open)
+                         open: open)
         }
         let limit = max(silence(kind), spacing.map { $0 + $0 / 2 } ?? 0)
         var out: [ChartGap] = []
@@ -135,24 +146,27 @@ public enum ChartGapRule {
         return out
     }
 
-    /// The stretches of `CurveGaps` that hold no readings. An empty battery is handed over without a word of its own, so
-    /// nothing is drawn across it either, and gets its name in `reason`.
-    private static func curve(_ times: [Int], signal: CurveGaps.Signal, window: ClosedRange<Int>, longest: Int, facts: ChartGapFacts,
-                              open: (Int, Int, ValueState?) -> ChartGap) -> [ChartGap] {
-        let known = facts.known + facts.emptyBattery.map { CurveGaps.Known(from: $0.lowerBound, to: $0.upperBound, why: .unclear) }
-        let laid = CurveGaps.lay(times.map { .init(ts: $0, value: 0) }, signal: signal, from: window.lowerBound, to: window.upperBound, known: known)
+    /// The stretches of `CurveGaps` that hold no readings. It is asked without the known reasons, because it would also
+    /// break the line between readings that follow each other inside a known stretch: while the strap sends the pulse live and
+    /// still holds its history, every one of them lies in time "not synced yet". A silence with a reason is never
+    /// drawn across here either.
+    private static func curve(_ times: [Int], signal: CurveGaps.Signal, window: ClosedRange<Int>, longest: Int,
+                              open: (Int, Int) -> ChartGap) -> [ChartGap] {
+        let laid = CurveGaps.lay(times.map { .init(ts: $0, value: 0) }, signal: signal, from: window.lowerBound, to: window.upperBound)
         var out: [ChartGap] = []
         for stretch in laid {
             switch stretch.kind {
-            case .estimated: out.append(ChartGap(start: stretch.from, end: stretch.to, isEstimated: true, reason: nil))
-            case .empty: out.append(open(stretch.from, stretch.to, stretch.why))
+            case .estimated:
+                let gap = open(stretch.from, stretch.to)
+                out.append(gap.reason == nil ? ChartGap(start: gap.start, end: gap.end, isEstimated: true, reason: nil) : gap)
+            case .empty: out.append(open(stretch.from, stretch.to))
             case .measured:
-                for (a, b) in zip(stretch.points, stretch.points.dropFirst()) where b.ts - a.ts > longest { out.append(open(a.ts, b.ts, nil)) }
+                for (a, b) in zip(stretch.points, stretch.points.dropFirst()) where b.ts - a.ts > longest { out.append(open(a.ts, b.ts)) }
             }
         }
         // The same at the ends of a curve of a few readings.
-        if let first = laid.first, first.kind == .measured, first.from - window.lowerBound > longest { out.insert(open(window.lowerBound, first.from, nil), at: 0) }
-        if let last = laid.last, last.kind == .measured, window.upperBound - last.to > longest { out.append(open(last.to, window.upperBound, nil)) }
+        if let first = laid.first, first.kind == .measured, first.from - window.lowerBound > longest { out.insert(open(window.lowerBound, first.from), at: 0) }
+        if let last = laid.last, last.kind == .measured, window.upperBound - last.to > longest { out.append(open(last.to, window.upperBound)) }
         return out
     }
 
@@ -163,12 +177,10 @@ public enum ChartGapRule {
         return zip(times, times.dropFirst()).filter { !open.contains($0.0) }.map { $1 - $0 }.max() ?? 0
     }
 
-    /// Why `from..<to` is empty. `why` is what the curve's own rule found; without it the known stretch that covers at
-    /// least half of it. Nil where nothing known explains it.
-    public static func reason(from: Int, to: Int, facts: ChartGapFacts, why: ValueState? = nil) -> ChartGapReason? {
+    /// Why `from..<to` is empty: the known stretch that covers at least half of it. Nil where nothing known explains it.
+    public static func reason(from: Int, to: Int, facts: ChartGapFacts) -> ChartGapReason? {
         guard to > from else { return nil }
         guard facts.hasSource else { return .noSource }
-        if let reason = ChartGapReason(why) { return reason }
         func covers(_ a: Int, _ b: Int) -> Bool { (min(b, to) - max(a, from)) * 2 >= to - from }
         if let known = facts.known.first(where: { covers($0.from, $0.to) }) { return ChartGapReason(known.why) }
         return facts.emptyBattery.contains { covers($0.lowerBound, $0.upperBound) } ? .batteryEmpty : nil

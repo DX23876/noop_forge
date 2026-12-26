@@ -366,7 +366,7 @@ struct StrengthWorkoutSummaryView: View {
                            valueRange: hrRange, height: 130,
                            valueFormat: { String(localized: "\(Int($0.rounded())) bpm") },
                            dateFormat: { $0.formatted(date: .omitted, time: .shortened) },
-                           accessibilityLabel: String(localized: "Heart rate during this workout"))
+                           accessibilityLabel: String(localized: "Heart rate during this workout"), gaps: ChartGaps.marks(hrPoints, kind: .pulse))
             } footer: {
                 ChartFooter([
                     ("Avg", canonicalRow?.avgHr.map { "\($0) bpm" } ?? "–"),
