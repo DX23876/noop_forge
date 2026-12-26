@@ -1,0 +1,60 @@
+import StrandTraining
+import WhoopStore
+import XCTest
+@testable import NoopCore
+@testable import StrandCore
+
+/// The picture of a workout, the picture of a notification and the figure, through the operations Android calls.
+@MainActor
+final class CoreSharingTests: XCTestCase {
+    private var store: WhoopStore!
+    private var reader: StoreReader { StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: []) }
+    private let now = 1_797_768_000
+    override func setUp() async throws { store = try await WhoopStore.inMemory() }
+
+    private func object(_ text: String) throws -> [String: Any] { try XCTUnwrap(JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any], text) }
+    private var base: [String: Any] { ["now": now, "timeZone": "UTC"] }
+
+    private func share(_ op: String, _ args: [String: Any]) async throws -> [String: Any] {
+        try object(await CoreShare.run(op, base.merging(args) { $1 }, store: store))
+    }
+
+    /// Ten runs from the same door, a day apart, five kilometres straight north.
+    private func runs() async throws -> WorkoutKey {
+        var last: WorkoutKey?
+        for back in 1...10 {
+            let start = now - back * 86_400
+            try await store.upsertWorkouts([WorkoutRow(startTs: start, endTs: start + 1_800, sport: "Running", source: "manual", durationS: 1_800, energyKcal: nil, avgHr: 150, maxHr: nil,
+                                                       strain: nil, distanceM: 5_000, zonesJSON: nil, notes: "my secret note", steps: nil)], deviceId: "my-whoop")
+            let key = WorkoutKey(deviceId: "my-whoop", startTs: start, sport: "Running")
+            try await RouteDigests.put((0...500).map { TimedFix(lat: 48.13 + Double($0) * 10 / 111_195, lon: 11.57, ts: Double(start) + Double($0) * 3.6) }, for: key, store: store, now: now)
+            if last == nil { last = key }
+        }
+        return last!
+    }
+
+    func testThePictureOfAWorkoutKeepsTheDoorToItself() async throws {
+        let key = try await runs(), id: [String: Any] = ["deviceId": key.deviceId, "startTs": key.startTs, "sport": key.sport]
+        let ask = try await share("share.workout.place", id)
+        XCTAssertEqual(ask["ask"] as? Bool, true, "\(ask)"); XCTAssertEqual(ask["sessions"] as? Int, 10)
+        let p = try await share("share.workout.picture", id)
+        XCTAssertEqual(p["isCut"] as? Bool, true)
+        let meters = try XCTUnwrap(p["distanceM"] as? Double)
+        XCTAssertLessThan(meters, 4_900); XCTAssertGreaterThan(meters, 4_000)
+        XCTAssertNil(p["pulse"], "a health value waits for a yes"); XCTAssertNotNil(p["noteText"])
+        XCTAssertFalse("\(p)".contains("secret"))
+        let line = try XCTUnwrap((p["polylines"] as? [String])?.first)
+        XCTAssertGreaterThan(try XCTUnwrap(RouteMatch.decode(line)?.map(\.lat).min()), 48.13 + 50 / 111_195)
+        let again = try await share("share.workout.picture", id)
+        XCTAssertEqual(p["polylines"] as? [String], again["polylines"] as? [String], "two pictures say no more than one")
+        let whole = try await share("share.workout.picture", id.merging(["distance": "whole", "fields": ["distance", "pulse"]]) { $1 })
+        XCTAssertEqual(whole["distanceM"] as? Double, 5_000); XCTAssertEqual(whole["pulse"] as? Double, 150); XCTAssertNil(whole["day"])
+        let bad = try await share("share.workout.picture", id.merging(["distance": "x"]) { $1 })
+        XCTAssertEqual(bad["error"] as? String, "args")
+
+        _ = try await share("share.workout.notPrivate", ["lat": ask["lat"] as Any, "lon": ask["lon"] as Any])
+        let quiet = try await share("share.workout.place", id)
+        XCTAssertEqual(quiet["ask"] as? Bool, true, "the other end is a place of its own")
+        XCTAssertNotEqual(quiet["lat"] as? Double, ask["lat"] as? Double)
+    }
+}

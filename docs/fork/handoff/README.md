@@ -32,6 +32,7 @@ operation. The linked handoff has the arguments, the states to draw and the deci
 | The strap does not connect | `strap.help`, `strap.helpTick` | `StrapHelp` | [care, 8](core-training-care.md) |
 | Own routes for the session of today | `routes.refresh` first, `routes.suggest` | `RouteSuggestions` | [care, own routes](core-training-care.md) |
 | Year in sport | `routes.refresh` first, `year.read`, a map only from `ways.map` | `YearInSport` | [year](core-year-routes.md) |
+| Share a workout as a picture | `share.workout.place` first, then `share.workout.picture` | `ShareBook` | [sharing, 1](core-sharing-and-voice.md) |
 | Say a set | `input.set` | `SpokenSet` | [input, 1](core-input.md) |
 | One line for anything | `input.line` | `QuickLine`, `QuickLineFood` | [input, 2](core-input.md) |
 | Lab reports | `input.lab` | `LabReport` | [input, 3](core-input.md) |
@@ -56,7 +57,7 @@ Where two packages touched the same fact, this one decides. Do not work it out a
 | Which route for today? | `routes.suggest`. Hand it the `session` that `studio.day.today` or the plan gave, then follow it with `studio.running.follow.open` and the `polyline` as `line` |
 | How fast could I run? | `RunningBook.outlook`, for "What you could run" and the race page. `routes.suggest` works with the usual easy speed, which is another question |
 | How long and how far was it? | the stored row. A shortened workout is cut everywhere: best times, forecast, fitness, own routes, records and the year |
-| What may leave the app? | `ways.shareLine` and `ways.map` with `forSharing`. No other line, also not one from `routes.suggest` or `year.read` |
+| What may leave the app? | `share.workout.picture` for one workout, `ways.map` with `forSharing` for all ways; `ways.shareLine` cuts any other line. No other line, also not one from `routes.suggest` or `year.read` |
 | Why is there no value? | `values.states` for what the strap measures. The fitness reading has reasons of its own (`missing`), since it is about runs |
 
 ## Open after bringing the branches together

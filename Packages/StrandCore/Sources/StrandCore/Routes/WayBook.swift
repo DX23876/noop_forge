@@ -67,7 +67,8 @@ public enum WayBook {
         try await store.deleteRaceRecord(.privacyPlace, id: id)
     }
 
-    private static func remember(_ m: HiddenMiddle, store: WhoopStore, now: Int) async throws {
+    /// Keeps a middle in use for good, so that the same door never gets a second circle.
+    static func remember(_ m: HiddenMiddle, store: WhoopStore, now: Int) async throws {
         try await RaceLibrary.write(.formerPrivacyMiddle, id: "\(m.lat),\(m.lon)", m, store: store, now: now)
     }
 
