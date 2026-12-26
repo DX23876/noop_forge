@@ -1,6 +1,8 @@
 package com.noop.ble
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -112,5 +114,26 @@ class BondLoopSalvageProbeTest {
         assertFalse(WhoopBleClient.shouldStandingConnectWhilePaused(
             pausedForBondLoop = true, connected = false,
             intentionalDisconnect = true, msSincePauseTripped = null))
+    }
+
+    // --- The next try after the parked connect was used up inside the floor ------------------------
+
+    private fun retry(
+        paused: Boolean = true, connected: Boolean = false, ended: Boolean = false,
+        outstanding: Boolean = false, since: Long?,
+    ) = WhoopBleClient.pausedRetryDelayMs(paused, connected, ended, outstanding, since)
+
+    @Test fun aDropInsideTheFloorPlansTheNextTryAtItsEnd() {
+        assertEquals(588_000L, retry(since = 12_000L))
+        assertEquals(1_000L, retry(since = 599_900L))
+        assertEquals(600_000L, retry(since = -86_400_000L))
+    }
+
+    @Test fun nothingIsPlannedWithoutNeed() {
+        assertNull(retry(paused = false, since = 12_000L))
+        assertNull(retry(connected = true, since = 12_000L))
+        assertNull(retry(ended = true, since = 12_000L))
+        assertNull(retry(outstanding = true, since = 12_000L))
+        assertNull(retry(since = null))
     }
 }

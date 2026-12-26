@@ -990,6 +990,25 @@ class WhoopBleClient(
         ): Boolean = pausedForBondLoop && !connected && !intentionalDisconnect &&
             (msSincePauseTripped == null || msSincePauseTripped >= BOND_LOOP_SALVAGE_FLOOR_MS)
 
+        /**
+         * How long until the next try during the pause, or null when none is to be planned. A try inside the floor is
+         * refused, and that used to be the end of it: the strap had answered the parked connect, refused and dropped,
+         * nothing was left with the system, and only opening the app helped. [requestOutstanding]: a connect or a scan
+         * is still running. Twin of the Swift `LinkRecovery.pausedRetryDelay`.
+         */
+        fun pausedRetryDelayMs(
+            pausedForBondLoop: Boolean,
+            connected: Boolean,
+            intentionalDisconnect: Boolean,
+            requestOutstanding: Boolean,
+            msSinceLastTry: Long?,
+        ): Long? {
+            if (!pausedForBondLoop || connected || intentionalDisconnect || requestOutstanding) return null
+            val since = msSinceLastTry ?: return null
+            // A phone clock set back reads as a negative age; the wait is never longer than the floor.
+            return (BOND_LOOP_SALVAGE_FLOOR_MS - since.coerceAtLeast(0)).coerceAtLeast(1_000L)
+        }
+
         /** Give up a scan after this long with no strap found, and tell the user why. */
         private const val SCAN_TIMEOUT_MS = 20_000L
         /** Rotate to the other WHOOP family after this long with no discovery, in case the persisted
@@ -4450,6 +4469,10 @@ class WhoopBleClient(
         }
     }
 
+    /** The next try during the pause, for when the parked connect was used up inside the floor. It checks everything
+     *  again when it runs, so a pause that ended meanwhile makes it do nothing. */
+    private val pausedRetryRunnable = Runnable { standingConnectWhilePausedIfDue() }
+
     /**
      * #1539: park a standing connect while the bond-loop pause is latched, so the pause can end without the
      * user. Called from every trip site and from the paused branch of [handleDisconnect] — all of which run
@@ -4467,7 +4490,16 @@ class WhoopBleClient(
             val since =
                 if (justTripped) null else bondLoopPausedAtMs?.let { System.currentTimeMillis() - it }
             if (!shouldStandingConnectWhilePaused(autoReconnectPausedForBondLoop, _state.value.connected,
-                                                  intentionalDisconnect, since)) return@post
+                                                  intentionalDisconnect, since)) {
+                pausedRetryDelayMs(autoReconnectPausedForBondLoop, _state.value.connected, intentionalDisconnect,
+                                   requestOutstanding = gatt != null || scanning, msSinceLastTry = since)?.let { wait ->
+                    log("Bond-loop pause: no connect is parked, the next one follows in ${(wait + 999) / 1000}s")
+                    handler.removeCallbacks(pausedRetryRunnable)
+                    handler.postDelayed(pausedRetryRunnable, wait)
+                }
+                return@post
+            }
+            handler.removeCallbacks(pausedRetryRunnable)
             if (gatt != null || scanning) return@post   // an attempt is already in flight - never stack one
             val dev = lastDevice ?: return@post
             if (!isPreferred(dev)) return@post

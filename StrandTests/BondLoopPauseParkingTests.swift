@@ -42,6 +42,18 @@ final class BondLoopPauseParkingTests: XCTestCase {
         XCTAssertFalse(parked(state), "a live link needs no parked connect")
     }
 
+    /// The strap answered the parked connect, refused and dropped: the floor refuses another try, and the next one
+    /// has to be planned or nothing asks for the strap until the app is opened.
+    func testADropInsideTheFloorPlansTheNextTry() async {
+        let state = LiveState()
+        let manager = BLEManager(state: state, collector: nil)
+        manager.latchBondLoopPauseForTesting(cause: .refusedBond)
+        manager.standingConnectWhilePausedIfDue()
+        await drainMainQueue()
+        XCTAssertFalse(parked(state))
+        XCTAssertTrue(state.log.contains { $0.contains("no connect is parked, the next one follows in") }, "\(state.log)")
+    }
+
     // MARK: Paused-disconnect wording
 
     func testEachPauseCauseNamesWhatWasObserved() {
