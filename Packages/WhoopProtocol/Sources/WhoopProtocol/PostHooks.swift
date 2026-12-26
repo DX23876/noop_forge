@@ -133,6 +133,21 @@ private let utcRangeFormatter: DateFormatter = {
     return f
 }()
 
+/// The WHOOP 4.0 battery-gauge record at `base`, shared by event 63 and the command 98 reply. Raw integers: the
+/// scales are in the comment on event 63. Empty when the voltage is outside 2,500-4,600 mV, so a zeroed or
+/// different record decodes nothing. Kotlin twin: `Framing.whoop4GaugeFields`.
+private func whoop4GaugeFields(_ frame: [UInt8], at base: Int, _ limit: Int) -> [(String, Int)] {
+    guard let current = u16(frame, base + 1, limit), let average = u16(frame, base + 3, limit),
+          let mv = u16(frame, base + 5, limit), (2500...4600).contains(mv),
+          let temp = u16(frame, base + 7, limit), let throughput = u16(frame, base + 9, limit),
+          let charge = u16(frame, base + 11, limit), let capacity = u16(frame, base + 13, limit) else { return [] }
+    return [("gauge_current_raw", Int(Int16(truncatingIfNeeded: current))),
+            ("gauge_avg_current_raw", Int(Int16(truncatingIfNeeded: average))),
+            ("gauge_mV", mv), ("gauge_temp_c_x10", Int(Int16(truncatingIfNeeded: temp))),
+            ("gauge_throughput_count", throughput), ("gauge_charge_mah_x10", charge),
+            ("gauge_capacity_permille", capacity)]
+}
+
 func registerPostHooks() {
     postHooks["realtime_data"] = { fb, frame, length, _ in
         let limit = payloadLimit(frame, trailerStart: length)
@@ -215,19 +230,17 @@ func registerPostHooks() {
                 if let v = u16(frame, 38, limit) { fb.parsed["wear_state_count"] = .int(v) }
             }
         } else if evName == "EXTENDED_BATTERY_INFORMATION" {
-            // Not decoded by the WHOOP app; keep the heuristic mV scan only.
-            let payEnd = limit
-            guard 7 < payEnd else { return }
-            let pay = Array(frame[7..<payEnd])
-            fb.region(7, length, "EXTENDED_BATTERY_INFORMATION payload", "battery", note: "mV (heuristic scan)")
-            if pay.count >= 2 {
-                for o in 0..<(pay.count - 1) {
-                    let v = Int(pay[o]) | (Int(pay[o + 1]) << 8)
-                    if 3000 <= v && v <= 4300 {
-                        fb.parsed["battery_mV?"] = .int(v)
-                        break
-                    }
-                }
+            // Event 63 (WHOOP 4.0, firmware 41.17.6.0): a fixed 28-byte body at @16, sent with every event 3. Offsets
+            // below are frame-absolute. Measured on one strap, 352 events; the second strap's command-98 reply in
+            // ExtendedBatteryProbeTests carries the same record.
+            //   i16@17 current and i16@19 average current: raw. Steps of 7.8125 and the sign (positive while
+            //          charging) are exact; 0.01 mA per unit fits but was not confirmed against moved charge
+            //   u16@21 mV (equals event 3's in 352/352), u16@23 gauge temperature in 0.1 C
+            //   u16@25 a counter that rises with charge moved either way, u16@27 charge left in 0.1 mAh
+            //   u16@29 full capacity in 0.1 % (937-976 here, 1001 on the second strap)
+            // No battery_mV is set: BATTERY_LEVEL carries the same reading, and a second one would double the series.
+            if u8(frame, 7, limit) == 0, u16(frame, 14, limit) == 28, limit >= 44 {
+                for (key, value) in whoop4GaugeFields(frame, at: 16, limit) { fb.parsed[key] = .int(value) }
             }
         }
     }
@@ -264,6 +277,10 @@ func registerPostHooks() {
         case "GET_EXTENDED_BATTERY_INFO" where pay.count >= 9:
             let v = Int(pay[7]) | (Int(pay[8]) << 8)
             fb.parsed["battery_mV"] = .int(v)
+            // The rest of the record, laid out as in event 63, only on SUCCESS and when all of it is there.
+            if pay[1] == 1, pay.count >= 29 {
+                for (key, value) in whoop4GaugeFields(frame, at: 9, payEnd) { fb.parsed[key] = .int(value) }
+            }
         case "REPORT_VERSION_INFO" where pay.count >= 31:
             // "<BBBLLLLLLLL" = 3 + 8*4 = 35 bytes; pad short payloads to 35.
             var buf: [UInt8]

@@ -794,7 +794,7 @@ Key `parsed` entries by packet type:
 |--------|--------------------------|
 | `REALTIME_DATA` (40) | `heart_rate`, `rr_intervals` |
 | `REALTIME_RAW_DATA` (43) | `heart_rate`, `rr_intervals`, IMU axis means, `ppg_mean` |
-| `EVENT` (48) | `event`, `battery_pct`, `battery_mV`, `battery_charging` |
+| `EVENT` (48) | `event`, `battery_pct`, `battery_mV`, `battery_charging`, `gauge_*` (event 63) |
 | `COMMAND_RESPONSE` (36) | `battery_pct`, `clock`, `fw_harvard`, `fw_boylston`, `history_oldest`, `history_newest` |
 | `HISTORICAL_DATA` (47) | `hist_version`, schema-versioned biometric fields, `rr_intervals` |
 | `METADATA` (49) | `meta_type`, `unix`, `subsec`, `trim_cursor` |
