@@ -15,6 +15,8 @@ struct LabReportReading {
         var day: String?
         /// Put together from two lines that could also be two entries.
         var weak = false
+        /// The day printed behind an earlier result on the same line.
+        var earlierDay: String?
 
         var hasWords: Bool { items.contains { if case .word = $0.token { return true } else { return false } } }
         var hasValue: Bool {
@@ -36,6 +38,8 @@ struct LabReportReading {
     }
 
     private let lines: [Line]
+    /// Whether this laboratory prints the reference range before the result.
+    private let rangeLeads: Bool
     private let language: String?
     /// The day of a column with earlier results beside today's.
     private var previousDay: String?
@@ -73,6 +77,11 @@ struct LabReportReading {
             out.append(line); index += 1
         }
         lines = out
+        let order = out.filter { $0.hit?.key != nil }.compactMap { line -> Bool? in
+            for item in line.items { switch item.token { case .range: return true; case .number: return false; default: break } }
+            return nil
+        }
+        rangeLeads = order.filter { $0 }.count > order.count / 2
     }
 
     /// Full-width signs and special spaces as plain ones; superscripts stay, units need them.
@@ -194,15 +203,22 @@ struct LabReportReading {
                     i += 1; continue
                 }
                 let roles = read(line, before: i > 0 ? lines[i - 1] : nil)
-                if line.dates.count >= 2, roles.allSatisfy({ $0 == nil }), line.hit?.key == nil {
+                if line.dates.count >= 2, roles.allSatisfy({ $0 == nil }), line.hit?.key == nil, Self.isHeader(line) {
                     columns = line.dates.map { LabReport.SheetDate(day: $0.day, alternatives: $0.alternatives, role: .column, text: $0.text) }
                     dates += columns
                     let header = line.words.first { LabReportWords.reference.contains($0.word) }
                     rangeFirst = header.map { $0.start < line.dates[0].start }
                     i += 1; continue
                 }
-                guard line.hit?.key != nil, line.dates.count == 1, line.dates[0].day != nil else { i += 1; continue }
-                line.day = line.dates[0].day
+                guard line.dates.count == 1, let day = line.dates[0].day, line.hit?.key != nil || line.hasValue else { i += 1; continue }
+                let ahead = line.items.filter { $0.start < line.dates[0].start }
+                let numbers = ahead.filter { if case .number = $0.token { return true } else { return false } }
+                if numbers.count >= 2, ahead.last == numbers.last {
+                    // "4,08 T/l [3,70 - 5,10] 3,86 (19.08.2025)": the date belongs to the earlier result in front of it.
+                    line.earlierDay = day
+                    dates.removeAll { $0.day == day && $0.role == .unknown }
+                    if !dates.contains(where: { $0.day == day && $0.role == .column }) { dates.append(.init(day: day, alternatives: [], role: .column, text: line.dates[0].text)) }
+                } else if line.hit?.key != nil { line.day = day } else { i += 1; continue }
             }
             // Headings: which specimen follows, and whether a column holds earlier results.
             if !line.hasValue, line.hit?.key == nil || line.items.isEmpty == false && line.hasWords {
@@ -220,7 +236,7 @@ struct LabReportReading {
                 // One name: only as many of the pieces as it can hold.
                 var taken = 0
                 for piece in data {
-                    let parts = Self.parts(line.items)
+                    let parts = self.parts(line.items)
                     if !parts.values.isEmpty, parts.values.contains(where: { $0.unit != nil }), !parts.ranges.isEmpty, piece.hasValue { break }
                     Self.append(piece, to: &line); taken += 1
                 }
@@ -232,8 +248,8 @@ struct LabReportReading {
             var used = 1
             if line.hit?.key != nil, line.hasValue, columns.isEmpty {
                 while i + used < lines.count, lines[i + used].isData {
-                    let parts = Self.parts(line.items), piece = lines[i + used]
-                    let more = Self.parts(piece.items, behindAValue: true)
+                    let parts = self.parts(line.items), piece = lines[i + used]
+                    let more = self.parts(piece.items, behindAValue: true)
                     guard more.values.isEmpty, more.gap.isEmpty else { break }
                     let hasUnit = parts.before != nil || parts.values.contains { $0.unit != nil }
                     guard more.before == nil || !hasUnit, more.ranges.isEmpty || parts.ranges.isEmpty, more.before != nil || !more.ranges.isEmpty || parts.values.last?.flag == nil else { break }
@@ -254,6 +270,13 @@ struct LabReportReading {
 
     // MARK: - Dates
 
+    /// Dates over columns stand side by side; words or a colon in front of each make them the dates of the sheet.
+    private static func isHeader(_ line: Line) -> Bool {
+        for (first, second) in zip(line.dates, line.dates.dropFirst()) where line.words.contains(where: { $0.start >= first.end && $0.end <= second.start && $0.word.contains(where: \.isLetter) }) { return false }
+        let before = line.characters[..<line.dates[0].start].last { !$0.isWhitespace }
+        return before != ":"
+    }
+
     /// Notes the dates of a line and returns their labels.
     private mutating func read(_ line: Line, before: Line?) -> [LabReportDates.Label?] {
         var roles: [LabReportDates.Label?] = [], from = 0
@@ -264,7 +287,7 @@ struct LabReportReading {
             if label == nil, line.dates.count == 1, line.words.isEmpty, let before, before.dates.isEmpty { label = LabReportDates.label(before.text) }
             roles.append(label); from = date.end
         }
-        if roles.contains(where: { $0 != nil }) || line.dates.count == 1 {
+        if roles.contains(where: { $0 != nil }) || line.dates.count == 1 || (line.hit?.key == nil && !Self.isHeader(line)) {
             // A date on a result's own line belongs to that result.
             if line.hit?.key != nil, roles == [nil] { return roles }
             for (date, role) in zip(line.dates, roles) where role != .born {
@@ -276,20 +299,22 @@ struct LabReportReading {
 
     // MARK: - One line
 
-    private static func parts(_ items: [LabLexer.Item], behindAValue: Bool = false) -> Parts {
+    private func parts(_ items: [LabLexer.Item], behindAValue: Bool = false) -> Parts {
         var out = Parts()
-        var ahead: LabReport.Flag?
+        var ahead: LabReport.Flag?, aheadMinus = false
         // "CRP (mg/L) <0.5 <5.0": of two limits behind the unit the first is the result.
         let limits = items.filter { if case .limit(_, _, _, false) = $0.token { return true } else { return false } }
         let onlyLimits = limits.count == 2 && !items.contains { switch $0.token { case .number, .range: return true; default: return false } }
-        for item in items {
+        for (index, item) in items.enumerated() {
+            var numberNext = false
+            if index + 1 < items.count, case .number = items[index + 1].token { numberNext = true }
             switch item.token {
             case .number(let value, let text):
                 // "01" at the end of a line is the number of the laboratory, never a result.
                 if !out.values.isEmpty || !out.ranges.isEmpty, text.count == 2, text.hasPrefix("0") { continue }
-                out.values.append(Value(value: value, bound: nil, text: text, flag: ahead)); ahead = nil
+                out.values.append(Value(value: value, bound: nil, text: text, flag: ahead, minus: ahead != nil && aheadMinus)); ahead = nil
             case .limit(let bound, let value, let text, let worded):
-                if !worded, !behindAValue, out.values.isEmpty, out.before == nil || onlyLimits, out.ranges.isEmpty { out.values.append(Value(value: value, bound: bound, text: text)) }
+                if !worded, !behindAValue, out.values.isEmpty, out.before == nil || onlyLimits, out.ranges.isEmpty, !(rangeLeads && numberNext) { out.values.append(Value(value: value, bound: bound, text: text)) }
                 else {
                     // "Vitamin D less than 20 ng/mL (1,2)": a limit in words before any unit and value is a sentence.
                     if worded, out.values.isEmpty, out.before == nil, out.ranges.isEmpty { out.prose = true }
@@ -302,7 +327,8 @@ struct LabReportReading {
                 } else if out.before == nil || out.before!.ids == ["%"] { out.before = (ids, text) }
             case .flag(let flag, let minus):
                 if let last = out.values.indices.last { if out.values[last].flag == nil { out.values[last].flag = flag; out.values[last].minus = minus } }
-                else if !minus, flag == .marked || out.gap.isEmpty { ahead = flag }
+                else if flag == .marked || out.gap.isEmpty { ahead = flag; aheadMinus = minus }
+            case .word(let word) where LabReportWords.reference.contains(word): break
             case .word, .broken:
                 if out.values.isEmpty { out.gap.append(item.token) }
                 else if out.values.last!.unit == nil, out.before == nil, out.ranges.isEmpty { out.prose = true }
@@ -326,7 +352,7 @@ struct LabReportReading {
                 if case .unit = item.token, line.items[..<index].contains(where: { if case .number = $0.token { return true }; if case .limit = $0.token { return true }; return false }) { complete = true }
                 guard complete, case .word = item.token, let at = line.words.firstIndex(where: { $0.start == item.start }), let hit = Self.hit(line.words, from: at), hit.key != nil else { continue }
                 let rest = line.items.filter { $0.start >= hit.end }
-                let next = Self.parts(rest)
+                let next = self.parts(rest)
                 guard next.gap.isEmpty, next.values.contains(where: { $0.unit != nil }) else { continue }
                 var second = line
                 second.hit = hit; second.items = rest; second.text = String(Array(line.text)[min(item.start, line.text.count)...])
@@ -337,7 +363,15 @@ struct LabReportReading {
             }
         }
         if line.hit?.key == "bp" { bloodPressure(line); return }
-        var parts = Self.parts(line.items)
+        if line.hit?.key == nil {
+            // "Alfa-1 glicoproteina": a number tied to a name is part of it.
+            let characters = line.characters
+            line.items.removeAll { item in
+                guard case .number = item.token, item.start > 1 else { return false }
+                return characters[item.start - 1] == "-" && characters[item.start - 2].isLetter
+            }
+        }
+        var parts = self.parts(line.items)
         let names = line.words.prefix { word in !line.items.contains { item in
             switch item.token { case .number, .limit, .range: return item.start <= word.start; case .unit: return line.hit != nil && item.start <= word.start; default: return false }
         } }.map(\.word)
@@ -347,16 +381,18 @@ struct LabReportReading {
             // "糖类抗原125": a number written into a name.
             if parts.values.count == 2, let first = line.items.first(where: { if case .number = $0.token { return true } else { return false } }), first.start > 0, LabReport.isHan(line.characters[first.start - 1]) { parts.values.removeFirst() }
             let ratio = !Set(names).isDisjoint(with: LabReportWords.ratios) || names.last == "比"
-            guard parts.values.count == 1 || (earlier && parts.values.count == 2 && parts.values[1].unit == nil), !parts.prose, names.filter({ $0.first.map(LabReport.isHan) == false }).count <= 8, names.contains(where: { $0.contains(where: \.isLetter) }),
-                  parts.values[0].unit != nil || parts.before != nil || ((ratio || line.hit?.other == true) && (!parts.ranges.isEmpty || line.items.count == parts.gap.count + 1)) else { return }
+            guard parts.values.count == 1 || (!columns.isEmpty && parts.values.count == columns.count) || ((earlier || line.earlierDay != nil) && parts.values.count == 2 && parts.values[1].unit == nil), !parts.prose, names.filter({ $0.first.map(LabReport.isHan) == false }).count <= 8, names.contains(where: { $0.contains(where: \.isLetter) }),
+                  parts.values.contains { $0.unit != nil } || parts.before != nil || ((ratio || line.hit?.other == true) && (!parts.ranges.isEmpty || line.items.count == parts.gap.count + 1)) else { return }
             if urine || Self.isOtherSpecimen(names) { refuse(.specimen, line) }
             else { refuse(ratio || (line.hit?.other == true && line.hit?.vague == false) || Self.holdsAName(names) ? .kind : .unknown, line) }
             return
         }
 
-        if !columns.isEmpty { parts = Self.byColumn(line.items, columns.count, rangeFirst: rangeFirst) }
+        if !columns.isEmpty { parts = byColumn(line.items, columns.count, rangeFirst: rangeFirst) }
         let hasUnit = parts.before != nil || parts.values.contains { $0.unit != nil }
         if parts.values.isEmpty {
+            // "Kalium hämolytisch (3,5 - 5,1)": the result is a word.
+            if !parts.ranges.isEmpty, (1...2).contains(parts.gap.count), !parts.prose, !hasUnit, case .range? = line.items.last?.token { refuse(.value, line, key: key); return }
             if hasUnit, parts.gap.contains(where: { if case .broken = $0 { return true } else { return false } }) { refuse(.value, line, key: key) }
             return
         }
@@ -382,7 +418,7 @@ struct LabReportReading {
             }
             return
         }
-        if let previousDay, parts.values.count <= 2, parts.values.count == 1 || parts.values[1].unit == nil {
+        if let previousDay = line.earlierDay ?? previousDay, parts.values.count <= 2, parts.values.count == 1 || parts.values[1].unit == nil {
             let taken = Set(dates.filter { $0.role == .collected }.compactMap(\.day)), unit = parts.values[0].unit ?? parts.before
             for (value, day) in zip(parts.values, [taken.count == 1 ? taken.first : nil, previousDay]) {
                 var one = value
@@ -405,8 +441,8 @@ struct LabReportReading {
     }
 
     /// Values under dates: everything but the reference range, which stands before or behind them.
-    private static func byColumn(_ items: [LabLexer.Item], _ count: Int, rangeFirst: Bool?) -> Parts {
-        var out = parts(items)
+    private func byColumn(_ items: [LabLexer.Item], _ count: Int, rangeFirst: Bool?) -> Parts {
+        var out = self.parts(items)
         if out.before == nil { out.before = out.values.compactMap(\.unit).first }
         out.values = []; out.ranges = out.ranges.filter { if case .range = $0 { return true } else { return false } }
         var all: [(value: Value, token: LabToken)] = []
@@ -448,7 +484,9 @@ struct LabReportReading {
     private mutating func place(_ value: Value, _ hit: Hit, _ parts: Parts, _ line: Line, day: String?, fromColumn: Bool, torn: Bool = false) {
         guard let name = hit.key else { return }
         guard let (key, id, amount) = Self.stored(name, value), let definition = MarkerCatalog.definition(for: key), let spec = LabUnits.specs[key] else {
-            refuse(.unit, line, key: name); return
+            // "Bilirubina diretta/totale 0,21": two names and no unit are a ratio.
+            let isRatio = value.unit == nil && line.characters[..<(line.items.first?.start ?? 0)].contains("/")
+            refuse(isRatio ? .kind : .unit, line, key: name); return
         }
         guard spec.plausible.contains(amount) else { refuse(.value, line, key: key); return }
         var doubts: [LabReport.Doubt] = []

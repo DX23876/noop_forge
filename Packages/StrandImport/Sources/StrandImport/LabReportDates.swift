@@ -13,6 +13,8 @@ struct LabReportDates {
     private static let taiwan = regex(#"民國\s*(\d{2,3})\s*[年./-]\s*(\d{1,2})\s*[月./-]\s*(\d{1,2})(?!\d)\s*日?"#)
     private static let numeric = regex(#"(?<![\d.,])(\d{1,2})([./-])(\d{1,2})\2(\d{4}|\d{2})(?![\d])"#)
     private static let named = regex(#"(?<!\d)(\d{1,2})(?:st|nd|rd|th)?[.\s-]*(?:de\s+)?(\p{L}{3,12})\.?[\s,-]*(?:de\s+)?(\d{4})(?!\d)"#)
+    /// 14-Nov-25 and 10/Feb/2026.
+    private static let short = regex(#"(?<!\d)(\d{1,2})([-/])(\p{L}{3,9})\2(\d{4}|\d{2})(?!\d)"#)
     private static let american = regex(#"(?<!\p{L})(\p{L}{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})(?!\d)"#)
 
     private static func matches(_ regex: NSRegularExpression, _ text: String) -> [(range: Range<String.Index>, groups: [String])] {
@@ -70,6 +72,11 @@ struct LabReportDates {
         }
         for match in Self.matches(Self.named, line) {
             guard let d = Int(match.groups[0]), let month = LabReportWords.months[LabReport.fold(match.groups[1])], let year = Int(match.groups[2]), let day = Self.day(year, month, d) else { continue }
+            add(match.range, day)
+        }
+        for match in Self.matches(Self.short, line) {
+            guard let d = Int(match.groups[0]), let month = LabReportWords.months[LabReport.fold(match.groups[2])], let year = Int(match.groups[3]),
+                  let day = Self.day(year < 100 ? year + 2000 : year, month, d) else { continue }
             add(match.range, day)
         }
         for match in Self.matches(Self.american, line) {

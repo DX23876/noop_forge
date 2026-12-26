@@ -57,6 +57,17 @@ final class LabReportTests: XCTestCase {
         XCTAssertEqual(LabReport.read("Tannhauser, Ilsabe  * 17.06.1971  weiblich", language: "de").dates, [])
     }
 
+    /// Two dates with words the reader does not know were once taken for two columns, which put every reading on a wrong day.
+    func testDatesWithUnknownWordsNeverBecomeColumns() {
+        let sheet = LabReport.read("Quellzeit: 12.02.2026   Nachweis am: 13.02.2026\nKalium 3,5 - 5,1 4,2 mmol/l\nNatrium 136 - 145 140 mmol/l", language: "de")
+        XCTAssertEqual(sheet.dates.map(\.role), [.unknown, .unknown])
+        XCTAssertNil(sheet.suggestedDay)
+        XCTAssertEqual(sheet.findings.map(\.value), [4.2, 140]); XCTAssertEqual(sheet.findings.compactMap(\.day), [])
+        // The date behind an earlier result belongs to that result, never to today's.
+        let earlier = LabReport.read("Entnahme: 17.02.2026\nKreatinin 97 µmol/l [44 - 80] 91 (19.08.2025)", language: "de").findings
+        XCTAssertEqual(earlier.map(\.day), ["2026-02-17", "2025-08-19"]); XCTAssertEqual(earlier.map(\.value), [97, 91])
+    }
+
     func testEveryNameLeadsToAMarkerOfTheCatalogueWithAUnit() {
         for (words, name) in LabReportWords.table.names where name.key != "bun" && name.key != "bp" {
             XCTAssertNotNil(MarkerCatalog.definition(for: name.key), words.joined(separator: " "))

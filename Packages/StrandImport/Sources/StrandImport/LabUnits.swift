@@ -41,7 +41,7 @@ public enum LabUnits {
             "transferrin_saturation": Spec(canonical: "%", plausible: 0.5...110),
             "haemoglobin": Spec(canonical: "g/l", plausible: 20...260),
             "vitamin_d": Spec(canonical: "nmol/l", cross: ("ug/l", 2.496), plausible: 2...1000),
-            "vitamin_b12": Spec(canonical: "ng/l", cross: ("pmol/l", 1.355), plausible: 20...20_000),
+            "vitamin_b12": Spec(canonical: "ng/l", cross: ("pmol/l", 1.3554), plausible: 20...20_000),
             "folate": Spec(canonical: "ug/l", cross: ("nmol/l", 0.4414), plausible: 0.3...200),
             "tsh": Spec(canonical: "mu/l", plausible: 0...500),
             "free_t4": Spec(canonical: "pmol/l", cross: ("ng/dl", 12.87), plausible: 0.5...200),
@@ -151,7 +151,7 @@ public enum LabUnits {
     }
 
     private static let cyrillic: [(String, String)] = [
-        ("тыс", "10^3"), ("млн", "10^6"), ("мкмоль", "umol"), ("ммоль", "mmol"), ("нмоль", "nmol"), ("пмоль", "pmol"), ("моль", "mol"), ("мкг", "ug"), ("мкед", "uu"), ("мкме", "uu"),
+        ("х10", "x10"), ("тыс", "10^3"), ("млн", "10^6"), ("мкмоль", "umol"), ("ммоль", "mmol"), ("нмоль", "nmol"), ("пмоль", "pmol"), ("моль", "mol"), ("мкг", "ug"), ("мкед", "uu"), ("мкме", "uu"),
         ("ммед", "mu"), ("мме", "mu"), ("мед", "mu"), ("ед", "u"), ("ме", "u"), ("мкл", "ul"), ("мкат", "kat"), ("дл", "dl"), ("мл", "ml"), ("нг", "ng"), ("пг", "pg"), ("мг", "mg"),
         ("мин", "min"), ("мм", "mm"), ("час", "h"), ("ч", "h"), ("фл", "fl"), ("кг", "kg"), ("г", "g"), ("м2", "m2"), ("л", "l"),
     ]
