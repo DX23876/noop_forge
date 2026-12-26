@@ -311,7 +311,7 @@ enum SettingsSearchCatalog {
         SettingsSearchEntry(
             id: .todayCards,
             title: "Today cards",
-            keywords: ["water", "hydration", "journal", "journal card", "optional trackers"]
+            keywords: ["water", "hydration", "journal", "journal card", "optional trackers", "tiles", "widgets"]
         ),
         SettingsSearchEntry(
             id: .notifications,
@@ -381,7 +381,8 @@ enum SettingsSearchCatalog {
             id: .backup,
             title: "Backup",
             keywords: ["export", "import", "backup file", "noopbak", "restore",
-                       "move to another machine", "sync to a folder", "auto-backup"]
+                       "move to another machine", "sync to a folder", "auto-backup",
+                       "your data", "privacy", "delete data"]
         ),
         SettingsSearchEntry(
             id: .dataConnections,

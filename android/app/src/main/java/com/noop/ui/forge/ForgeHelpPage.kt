@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.ArrowCircleDown
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BatteryStd
@@ -25,13 +26,16 @@ import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.LocalHospital
+import androidx.compose.material.icons.rounded.MonitorWeight
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.RadioButtonChecked
+import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SettingsInputAntenna
 import androidx.compose.material.icons.rounded.Shield
@@ -161,7 +165,7 @@ private fun HelpRow(topic: CoreHelp.Topic, tint: Color, showMe: String, onShow: 
 
 /**
  * A help topic's menu colour, by its symbol (`HelpTopic.symbol`): the topic it is about (ForgeMenuHues), with an
- * explicit hue where its section already carries that colour. Twenty-one topics and thirteen hues, so no hue repeats
+ * explicit hue where its section already carries that colour. Twenty-five topics and thirteen hues, so no hue repeats
  * inside a section, while the page as a whole repeats some.
  */
 internal fun helpHue(symbol: String): MenuHue = when (symbol) {
@@ -173,13 +177,17 @@ internal fun helpHue(symbol: String): MenuHue = when (symbol) {
     "bell" -> MenuTopic.neutral.hue
     "cross.case" -> MenuTopic.heart.hue           // sick, injured or a break
     "square.and.pencil" -> MenuTopic.journal.hue
+    "fork.knife" -> MenuTopic.food.hue
+    "figure.stand" -> MenuTopic.body.hue
     "battery.75percent" -> MenuTopic.food.hue     // battery is food's in the table
     "antenna.radiowaves.left.and.right" -> MenuTopic.device.hue
     "exclamationmark.shield" -> MenuTopic.neutral.hue
     "calendar" -> MenuTopic.coach.hue             // the first days, while Forge learns your usual
     "bed.double" -> MenuTopic.sleep.hue
+    "alarm" -> MenuHue.orange                     // sleep indigo is the night's in the same section
     "heart" -> MenuTopic.heart.hue
     "figure.run" -> MenuTopic.training.hue
+    "dumbbell" -> MenuHue.mint                    // training orange is the workout's
     "arrow.down.circle" -> MenuTopic.water.hue
     "flag" -> MenuTopic.goals.hue
     "sparkles" -> MenuTopic.coach.hue
@@ -198,13 +206,17 @@ private fun helpIcon(symbol: String): ImageVector = when (symbol) {
     "bell" -> Icons.Rounded.Notifications
     "cross.case" -> Icons.Rounded.LocalHospital
     "square.and.pencil" -> Icons.Rounded.Edit
+    "fork.knife" -> Icons.Rounded.Restaurant
+    "figure.stand" -> Icons.Rounded.MonitorWeight
     "battery.75percent" -> Icons.Rounded.BatteryStd
     "antenna.radiowaves.left.and.right" -> Icons.Rounded.SettingsInputAntenna
     "exclamationmark.shield" -> Icons.Rounded.Shield
     "calendar" -> Icons.Rounded.CalendarMonth
     "bed.double" -> Icons.Rounded.BedtimeOff
+    "alarm" -> Icons.Rounded.Alarm
     "heart" -> Icons.Rounded.Favorite
     "figure.run" -> Icons.Rounded.DirectionsRun
+    "dumbbell" -> Icons.Rounded.FitnessCenter
     "arrow.down.circle" -> Icons.Rounded.Download
     "flag" -> Icons.Rounded.Flag
     "sparkles" -> Icons.Rounded.AutoAwesome

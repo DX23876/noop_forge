@@ -1,3 +1,4 @@
+import StrandCore
 import XCTest
 @testable import Strand
 
@@ -15,6 +16,16 @@ final class SettingsSearchCatalogTests: XCTestCase {
         }
         XCTAssertEqual(SettingsSearchCatalog.entries.count, SettingsSectionID.allCases.count,
                        "the catalog carries an entry for an id that no longer exists")
+    }
+
+    /// Everyday German words that led nowhere before 2026-12-26.
+    func testEverydayGermanWordsFindTheirSetting() {
+        for (query, id) in [("Datenschutz", SettingsSectionID.backup), ("Daten löschen", .backup), ("Kachel", .todayCards),
+                            ("Kalibrierung", .steps), ("Einheiten", .units)] {
+            let words = SearchWords(query, language: "de")
+            let found = SettingsSearchCatalog.entries.filter { words.matches($0.searchTerms) }.map(\.id)
+            XCTAssertTrue(found.contains(id), "\(query) should find \(id.rawValue), found \(found.map(\.rawValue))")
+        }
     }
 
     func testEverySectionBelongsToExactlyOneSettingsPage() {
