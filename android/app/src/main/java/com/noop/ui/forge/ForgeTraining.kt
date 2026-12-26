@@ -2110,7 +2110,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         }
         ModalBottomSheet(onDismissRequest = { finishing = false },
                          sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                         containerColor = Forge.colors.surface) {
+                         containerColor = Forge.colors.canvas) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
                        .padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space4),
                    verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {

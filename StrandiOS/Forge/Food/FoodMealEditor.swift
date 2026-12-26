@@ -78,6 +78,7 @@ struct FoodMealEditor: View {
                     }
                 }
             }
+            .forgeListBackground()
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(isNew ? String(localized: "New meal") : String(localized: "Edit"))
             .navigationBarTitleDisplayMode(.inline)

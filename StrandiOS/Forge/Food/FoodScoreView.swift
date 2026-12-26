@@ -103,6 +103,7 @@ struct FoodScoreView: View {
                 }
             }
         }
+        .forgeListBackground()
         .animation(.smooth, value: span)
         .navigationTitle("Nutrition quality")
         .navigationBarTitleDisplayMode(.inline)

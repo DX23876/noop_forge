@@ -43,6 +43,7 @@ struct FoodPotEditSheet: View {
                     }
                 }
             }
+            .forgeListBackground()
             .navigationTitle("Change pot")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

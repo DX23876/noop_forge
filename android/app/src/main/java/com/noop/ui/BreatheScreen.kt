@@ -1,7 +1,11 @@
 package com.noop.ui
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.Stroke
 import com.noop.core.StudioText
 import com.noop.R
+import com.noop.ui.forge.ForgeDesign
 import com.noop.ui.forge.WristAlertsShortcut
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -81,6 +85,7 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
+import com.noop.ui.forge.forgeFigureStyle
 import kotlin.math.PI
 import kotlin.math.sin
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -609,7 +614,17 @@ fun BreatheScreen(viewModel: AppViewModel, showWristAlert: Boolean = false) {
                         .height(280.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    LiquidVessel(
+                    if (ForgeDesign.preview) {
+                        // The new design's pacer, as on iOS: a soft disc that widens on the inhale and narrows on the
+                        // exhale, with a crisp rim. The same `orbProgress`, so reduced motion parks it at the same size.
+                        val tint = Palette.restColor
+                        Canvas(Modifier.size(280.dp)) {
+                            val radius = size.minDimension / 2 * (0.52f + 0.48f * orbProgress)
+                            drawCircle(Brush.radialGradient(listOf(tint.copy(alpha = 0.34f), tint.copy(alpha = 0.10f)),
+                                                            center = center, radius = radius), radius = radius)
+                            drawCircle(tint.copy(alpha = 0.7f), radius = radius - 1.dp.toPx(), style = Stroke(2.dp.toPx()))
+                        }
+                    } else LiquidVessel(
                         value = orbProgress.toDouble(),
                         tint = Palette.restBright,
                         animated = running,
@@ -621,9 +636,9 @@ fun BreatheScreen(viewModel: AppViewModel, showWristAlert: Boolean = false) {
                     ) {
                         Text(
                             bpm?.toString() ?: "—",
-                            style = NoopType.number(40f, weight = FontWeight.Bold)
+                            style = if (ForgeDesign.preview) forgeFigureStyle(40f) else NoopType.number(40f, weight = FontWeight.Bold)
                                 .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 1f), blurRadius = 6f)),
-                            color = Color.White,
+                            color = if (ForgeDesign.preview) Palette.textPrimary else Color.White,
                         )
                         Text("BPM", style = NoopType.footnote.copy(letterSpacing = 0.8.sp), color = Palette.textTertiary)
                     }

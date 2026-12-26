@@ -49,6 +49,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import com.noop.ui.Palette
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import androidx.compose.runtime.produceState
@@ -505,7 +506,7 @@ private fun VitalBadge(v: Vital) {
     val (text, tint) = when {
         v.isEstimate -> stringResource(R.string.forge_h_badge_estimated) to colors.textSecondary
         inRange -> stringResource(if (personal) R.string.forge_h_badge_in_range else R.string.forge_h_badge_typical) to colors.chargeInk
-        else -> stringResource(if (personal) R.string.forge_h_off_baseline else R.string.forge_h_off_typical) to colors.effortInk
+        else -> stringResource(if (personal) R.string.forge_h_off_baseline else R.string.forge_h_off_typical) to forgeWarning(Palette.statusWarningForeground)
     }
     Spacer(Modifier.height(ForgeMetrics.space2))
     // Words in the state's ink without a chip, as iOS's `ForgeBadge`; a long verdict wraps at a large font scale.

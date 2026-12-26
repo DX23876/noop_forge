@@ -57,6 +57,7 @@ struct FoodBlockPreviewSheet: View {
                                            description: Text("Ask your AI app for the NOOP food block, copy it and paste it here."))
                 }
             }
+            .forgeListBackground()
             .navigationTitle("Preview")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

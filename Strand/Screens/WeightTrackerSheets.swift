@@ -58,6 +58,7 @@ struct WeightEventSheet: View {
                     }
                 }
             }
+            .forgeListBackground()
             .navigationTitle(draft.isExisting ? Text("Edit date") : Text("New date"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -171,6 +172,7 @@ struct WeightSettingsSheet: View {
                     }
                 }
             }
+            .forgeListBackground()
             .navigationTitle(Text("Weight settings"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -196,9 +198,9 @@ struct WeightSettingsSheet: View {
                 } label: {
                     Text(symbols[day - 1]).font(StrandFont.footnote.weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: 32)
-                        .background(on ? WeightDetailView.weightTint.opacity(0.18) : StrandPalette.surfaceBase,
+                        .background(on ? StrandPalette.accent.opacity(0.18) : StrandPalette.surfaceBase,
                                     in: RoundedRectangle(cornerRadius: 8))
-                        .foregroundStyle(on ? WeightDetailView.weightTint : StrandPalette.textSecondary)
+                        .foregroundStyle(on ? StrandPalette.accent : StrandPalette.textSecondary)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(Calendar.current.standaloneWeekdaySymbols[day - 1]))

@@ -73,7 +73,7 @@ internal fun WeighInEditor(draft: WeighInDraft, fmt: WeightFormat, onCancel: () 
             Row(Modifier.fillMaxWidth().clickable { picking = true }.padding(vertical = ForgeMetrics.space2),
                 verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.wt_date), style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
-                Text(day.format(fmt.dayMonthYear), style = Forge.type.body, color = WEIGHT_TINT.resolve())
+                Text(day.format(fmt.dayMonthYear), style = Forge.type.body, color = Forge.colors.accent)
             }
             OutlinedTextField(value = note, onValueChange = { note = it.take(200) }, modifier = Modifier.fillMaxWidth(),
                               colors = forgeFieldColors(), label = { Text(stringResource(R.string.wt_note)) })
@@ -83,7 +83,7 @@ internal fun WeighInEditor(draft: WeighInDraft, fmt: WeightFormat, onCancel: () 
                     verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.wt_water), style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
                     Text(stringResource(waterMark?.let { waterMarkName(it) } ?: R.string.wt_water_none), style = Forge.type.body,
-                         color = WEIGHT_TINT.resolve())
+                         color = Forge.colors.accent)
                 }
                 androidx.compose.material3.DropdownMenu(expanded = marking, onDismissRequest = { marking = false }) {
                     (listOf<String?>(null) + WATER_MARKS).forEach { mark ->
@@ -132,7 +132,7 @@ internal fun EventEditor(draft: EventDraft, onCancel: () -> Unit, onSave: (Strin
             Row(Modifier.fillMaxWidth().clickable { picking = true }.padding(vertical = ForgeMetrics.space2),
                 verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.wt_date), style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
-                Text(day.format(fmt.dayMonthYear), style = Forge.type.body, color = WEIGHT_TINT.resolve())
+                Text(day.format(fmt.dayMonthYear), style = Forge.type.body, color = Forge.colors.accent)
             }
             Text(stringResource(R.string.wt_date_footer), style = Forge.type.footnote, color = colors.textSecondary)
         }
@@ -238,7 +238,7 @@ internal fun WeightSettingsPage(settings: CoreWeight.Settings, rates: CoreWeight
                     Text(stringResource(R.string.wt_time), style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
                     val clock = java.time.LocalTime.of(minutes / 60, minutes % 60)
                         .format(java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT))
-                    Text(clock, style = Forge.type.body, color = WEIGHT_TINT.resolve())
+                    Text(clock, style = Forge.type.body, color = Forge.colors.accent)
                 }
                 // Monday first; iOS numbers the weekdays 1 = Sunday ... 7 = Saturday, as the stored set does.
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -246,14 +246,14 @@ internal fun WeightSettingsPage(settings: CoreWeight.Settings, rates: CoreWeight
                         val on = reminderDays.isEmpty() || d in reminderDays
                         val label = DayOfWeek.of(((d + 5) % 7) + 1).getDisplayName(TextStyle.NARROW, Locale.getDefault())
                         Box(Modifier.weight(1f).height(32.dp)
-                                .background(if (on) WEIGHT_TINT.resolve().copy(alpha = 0.18f) else colors.inset, RoundedCornerShape(ForgeMetrics.mRadius))
+                                .background(if (on) Forge.colors.accent.copy(alpha = 0.18f) else colors.inset, RoundedCornerShape(ForgeMetrics.mRadius))
                                 .clickable {
                                     val next = (if (reminderDays.isEmpty()) (1..7).toSet() else reminderDays).toMutableSet()
                                     if (d in next) next.remove(d) else next.add(d)
                                     reminderDays = if (next.size == 7) emptySet() else next
                                 }, contentAlignment = Alignment.Center) {
                             Text(label, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold),
-                                 color = if (on) WEIGHT_TINT.resolve() else colors.textSecondary)
+                                 color = if (on) Forge.colors.accent else colors.textSecondary)
                         }
                     }
                 }

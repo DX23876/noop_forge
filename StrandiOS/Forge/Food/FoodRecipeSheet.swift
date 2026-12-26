@@ -31,6 +31,7 @@ struct FoodRecipeSheet: View {
                     }
                 }
             }
+            .forgeListBackground()
             .navigationTitle("Save as recipe")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

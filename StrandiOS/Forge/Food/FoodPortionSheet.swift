@@ -105,6 +105,7 @@ struct FoodPortionSheet: View {
                 }
                 .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
             }
+            .forgeListBackground()
             .navigationTitle("Amount")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

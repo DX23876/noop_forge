@@ -40,6 +40,7 @@ struct FoodQuickSheet: View {
                     }
                 }
             }
+            .forgeListBackground()
             .navigationTitle("Calories")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

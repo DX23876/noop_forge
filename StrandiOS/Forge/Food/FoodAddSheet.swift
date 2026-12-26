@@ -94,6 +94,7 @@ struct FoodAddSheet: View {
                     }
                 }
             }
+            .forgeListBackground()
             .overlay {
                 if !search.query.isEmpty && search.searched && search.local.isEmpty && search.online.isEmpty {
                     ContentUnavailableView.search
@@ -231,6 +232,7 @@ struct FoodAddSheet: View {
             FoodListSection(items: search.mine, empty: nil, lastGrams: search.lastGrams, favouriteIds: model.favouriteIds,
                             onPick: pick, onFavourite: favourite, onQuickAdd: quickAdd)
         }
+        .forgeListBackground()
         .navigationTitle("My foods")
         .navigationBarTitleDisplayMode(.inline)
     }
