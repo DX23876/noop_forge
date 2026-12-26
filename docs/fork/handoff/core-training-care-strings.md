@@ -185,7 +185,16 @@ Nothing to translate: "Gain weight" and "A small surplus and plenty of protein, 
 | `loops.title` | New loops from here | Neue Runden ab hier | title |
 | `loops.method` | Worked out on your phone from open map data. Where you are stays on the phone. | Auf deinem Telefon aus freien Kartendaten berechnet. Wo du bist, bleibt auf dem Telefon. |  |
 | `loops.care` | Map data can be wrong or out of date. Look out for yourself, and keep to signs and closures. | Kartendaten können falsch oder veraltet sein. Achte selbst auf den Weg, auf Schilder und auf Sperrungen. | with every loop |
-| `loops.climb` | Climb | Anstieg | before a number in metres |
+| `loops.climb.about` | About %lld m of climb | Etwa %lld m Anstieg | with every loop |
+| `loops.climb.none` | Hardly any climb | Kaum Anstieg | in its place when it rounds to zero |
+| `loops.climb.method` | The climb is worked out from map data and is only approximate. | Der Anstieg ist aus Kartendaten berechnet und nur ungefähr. | once under the loops |
+| `loops.terrain.flat` | Flat | Flach | beside the climb |
+| `loops.terrain.rolling` | Rolling | Wellig | beside the climb |
+| `loops.terrain.hilly` | Hilly | Hügelig | beside the climb |
+| `loops.unfinished` | The search was not finished. There may be better loops. | Die Suche wurde nicht fertig. Vielleicht gibt es bessere Runden. | under loops |
+| `loops.offer.longer` | Keep looking | Weiter suchen | button |
+| `loops.offer.looser` | Show loops that fit less well | Auch Runden zeigen, die weniger gut passen | button |
+| `loops.brokenRegion` | The map data of %@ cannot be read. Load that region again. | Die Kartendaten von %@ lassen sich nicht lesen. Lade diese Region neu. | beside the answer, offer the regions |
 | `loops.credit` | © OpenStreetMap contributors | © OpenStreetMap-Mitwirkende | with every loop, map and shared picture |
 | `loops.license` | The region files are made from this data and are available under the same licence, the Open Database License (ODbL) 1.0. | Die Dateien der Regionen sind aus diesen Daten gemacht und stehen unter derselben Lizenz, der Open Database License (ODbL) 1.0. | page with licences |
 | `loops.ground.firm` | Mostly paved | Meist befestigt |  |
@@ -196,12 +205,17 @@ Nothing to translate: "Gain weight" and "A small surplus and plenty of protein, 
 | `loops.note.notHillier` | It does not get much hillier here. | Viel hügeliger geht es hier nicht. |  |
 | `loops.note.mainRoad` | Partly along a main road. | Zum Teil an einer Hauptstraße. |  |
 | `loops.note.steps` | There are steps on the way. | Auf dem Weg gibt es eine Treppe. | cycling |
+| `loops.note.closedAtTimes` | Part of the way is closed at certain times. Look at the signs. | Ein Teil des Weges ist zu bestimmten Zeiten gesperrt. Achte auf die Schilder. |  |
+| `loops.note.fitsLess` | Fits your wish less well. | Passt weniger gut zu deinem Wunsch. | only after the second button |
+| `loops.note.repeats` | Part of the way comes twice, or runs right beside itself. | Ein Teil des Weges kommt doppelt vor oder verläuft direkt daneben. | only after the second button |
 | `loops.note.startAway` | Starts at the nearest way, a little away from you. | Beginnt am nächsten Weg, ein Stück von dir entfernt. |  |
 | `loops.missing.noPace` | Your pace is not known yet. Choose a distance instead of a time. | Dein Tempo ist noch nicht bekannt. Wähle eine Strecke statt einer Zeit. |  |
 | `loops.missing.length` | Loops can be %lld to %lld km long for this sport. | Runden können in dieser Sportart %lld bis %lld km lang sein. |  |
 | `loops.missing.noRegion` | There is no map data for this place on your phone yet. | Für diesen Ort sind noch keine Kartendaten auf deinem Telefon. | offer the regions |
 | `loops.missing.broken` | The map data for this place cannot be read. Load the region again. | Die Kartendaten für diesen Ort lassen sich nicht lesen. Lade die Region neu. | offer the regions |
 | `loops.missing.noWays` | The map data has no way for this sport close to you. | In den Kartendaten ist in deiner Nähe kein Weg für diese Sportart. |  |
+| `loops.missing.notFinished` | The search was not finished in time. There may still be a good loop here. | Die Suche wurde nicht rechtzeitig fertig. Vielleicht gibt es hier trotzdem eine gute Runde. | with the buttons |
+| `loops.missing.notFinishedLonger` | The search was not finished this time either. Try a shorter loop. | Die Suche wurde auch diesmal nicht fertig. Versuche eine kürzere Runde. | after the first button |
 | `loops.missing.noLoop` | No good loop of this length was found here. Try another distance or another start. | Hier wurde keine gute Runde in dieser Länge gefunden. Versuche eine andere Strecke oder einen anderen Start. |  |
 | `loops.missing.regionEnds` | The map data ends close by. Load the region next to it, or start somewhere else. | Die Kartendaten enden hier in der Nähe. Lade die Region daneben oder starte woanders. | offer the regions |
 | `loops.choice.anyGround` | Any ground | Jeder Untergrund | choice |

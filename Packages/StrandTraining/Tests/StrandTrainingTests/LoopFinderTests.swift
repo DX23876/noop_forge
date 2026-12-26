@@ -35,6 +35,7 @@ final class LoopFinderTests: XCTestCase {
         for n in 0..<(Self.side * (Self.side - 1)) { edges.append(Self.street(n, n + Self.side, .track, .gravel, .foot)) }
         edges[0].line = [WayPoint(lat: points[0].lat + 60, lon: points[0].lon + 90)]
         edges[5].turns = [130, 90]
+        edges[7].access.insert(.closedAtTimes)
         return WayRegion(points: points, heights: points.map { Int(100 + 40 * sin(Double($0.lat) / 90)) }, edges: edges)
     }
 
@@ -146,7 +147,17 @@ final class LoopFinderTests: XCTestCase {
     func testNothingIsFoundWhereThereIsNoRegionAndTheTimeLimitHolds() {
         let finder = LoopFinder(Self.flat, sport: .running)
         XCTAssertTrue(finder.loops(from: WayPoint(52, 13), LoopWish(.running, meters: 5_000)).isEmpty); XCTAssertTrue(finder.loops(from: middle, LoopWish(.running, meters: 5_000), until: Date.distantPast).isEmpty)
+        XCTAssertTrue(finder.wasStopped, "nothing found because the time was up, which is not the same as nothing there")
+        XCTAssertFalse(finder.loops(from: middle, LoopWish(.running, meters: 5_000)).isEmpty); XCTAssertFalse(finder.wasStopped)
         XCTAssertTrue(finder.loops(from: WayPoint(.nan, .infinity), LoopWish(.running, meters: 5_000)).isEmpty); XCTAssertTrue(finder.loops(from: middle, LoopWish(.running, meters: .nan)).isEmpty)
+    }
+
+    func testAWayClosedAtTimesIsKnown() {
+        for (access, closed) in [([.foot], false), ([.foot, .closedAtTimes], true)] as [(WayAccess, Bool)] {
+            let finder = LoopFinder(Self.town(access: access), sport: .running), loops = finder.loops(from: middle, LoopWish(.running, meters: 5_000))
+            XCTAssertFalse(loops.isEmpty); XCTAssertTrue(loops.allSatisfy { finder.isClosedAtTimes($0) == closed })
+        }
+        XCTAssertEqual(WayAccess([.ride, .closedAtTimes]).reversed, [.rideBack, .closedAtTimes])
     }
 
     func testAWayOutAndBackIsNotSoldAsALoop() {

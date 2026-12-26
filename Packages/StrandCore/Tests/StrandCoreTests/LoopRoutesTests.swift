@@ -87,12 +87,12 @@ final class LoopRoutesTests: XCTestCase {
         XCTAssertNil(own.missing); XCTAssertEqual(own.region, "town"); XCTAssertEqual(own.date, "2026-12-16"); XCTAssertEqual(own.loops.count, 3)
         for l in own.loops {
             XCTAssertEqual(l.meters, 8_000, accuracy: 800); XCTAssertEqual(l.line.first, l.line.last); XCTAssertEqual(RouteMatch.length(l.line), l.meters, accuracy: 100)
-            XCTAssertEqual(l.ground, .firm); XCTAssertNil(l.seconds, "no pace is known"); XCTAssertGreaterThan(l.climbM, 0)
+            XCTAssertEqual(l.ground, .firm); XCTAssertNil(l.seconds, "no pace is known"); XCTAssertGreaterThan(l.climbAboutM, 0); XCTAssertEqual(l.climbAboutM % 10, 0)
         }
         // Today's session decides ground and hills by itself.
         let hills = try await read(.kind(.hills, .running, meters: 8_000, seconds: nil)), easy = try await read(.kind(.easy, .cycling, meters: 12_000, seconds: nil))
         XCTAssertEqual(hills.wish?.hills, .hilly); XCTAssertEqual(easy.wish, LoopWish(.cycling, meters: 12_000)); XCTAssertFalse(easy.loops.isEmpty)
-        let climbs = easy.loops.map { $0.climbM / $0.meters }; XCTAssertEqual(climbs, climbs.sorted(), "the gentlest first")
+        let climbs = easy.loops.map { Double($0.climbAboutM) / $0.meters }; for (a, b) in zip(climbs, climbs.dropFirst()) { XCTAssertLessThan(a, b + 0.002, "the gentlest first") }
         // A time needs a pace. It comes from recorded ways.
         let blind = try await read(.own(.running, meters: nil, seconds: 3_000, .any, .any)); XCTAssertEqual(blind.missing, .noPace)
         let start = Self.t0 - 900_000
@@ -126,22 +126,70 @@ final class LoopRoutesTests: XCTestCase {
         try put(road([])); r = try await missing(run, RouteFix(lat: 50.045, lon: 8)); XCTAssertEqual(r.missing, .regionEnds)
         try put(road([WayPoint(49.8, 7.7), WayPoint(49.801, 7.7), WayPoint(50.3, 8.3), WayPoint(50.301, 8.3)])); r = try await missing(run, RouteFix(lat: 50.045, lon: 8)); XCTAssertEqual(r.missing, .noLoop)
         try Data("NFWAYS".utf8).write(to: folder.appendingPathComponent("town.ways"))
-        r = try await missing(run); XCTAssertEqual(r.missing, .broken)
+        // Where an unreadable file lies is not known, so it is no reason for this place. It is named beside it.
+        r = try await missing(run); XCTAssertEqual(r.missing, .noRegion); XCTAssertEqual(r.brokenRegions, ["town"]); XCTAssertEqual(r.offers, [])
+        var bent = Self.flat
+        for i in stride(from: bent.count / 8, to: bent.count, by: bent.count / 50) { bent[i] ^= 1 }
+        try bent.write(to: folder.appendingPathComponent("town.ways"))
+        r = try await missing(run); XCTAssertEqual(r.missing, .broken); XCTAssertEqual(r.brokenRegions, ["town"])
+        try put(Self.town(id: "other")); let found = LoopRoutes.find(LoopWish(.running, meters: 8_000), from: middle, folder: folder, metersPerSecond: nil)
+        XCTAssertNil(found.missing); XCTAssertEqual(found.region, "other", "a damaged neighbour does not stand in the way")
+    }
+
+    func testRunningOutOfTimeIsNotNoLoop() throws {
+        try put(Self.flat)
+        let wish = LoopWish(.running, meters: 8_000)
+        func find(_ s: LoopRoutes.Search = .init(), seconds: Double? = nil) -> LoopRoutes.Result { LoopRoutes.find(wish, from: middle, search: s, folder: folder, metersPerSecond: nil, seconds: seconds) }
+        let stopped = find(seconds: 0)
+        XCTAssertEqual(stopped.missing, .notFinished); XCTAssertTrue(stopped.isUnfinished); XCTAssertEqual(stopped.offers, [.longer, .looser])
+        let again = find(.init(longer: true), seconds: 0); XCTAssertEqual(again.missing, .notFinished); XCTAssertEqual(again.offers, [.looser])
+        XCTAssertEqual(find(.init(longer: true, looser: true), seconds: 0).offers, [], "nothing is offered twice")
+        let done = find(); XCTAssertNil(done.missing); XCTAssertFalse(done.isUnfinished); XCTAssertEqual(done.offers, [])
+        XCTAssertGreaterThan(LoopRoutes.Search(longer: true).seconds, LoopRoutes.Search().seconds)
+        // Two regions hold the start and neither gets the time to answer: still not a word about the area.
+        try put(Self.town(id: "other")); XCTAssertEqual(find(seconds: 0).missing, .notFinished)
+    }
+
+    func testLooserShowsWhatFitsLessAndSaysSo() throws {
+        // A square of 9.2 km and nothing else: too short for 11 km, unless the wearer asks for less.
+        func p(_ n: Double, _ e: Double) -> WayPoint { WayPoint(50 + n / 111_195, 8 + e / 71_474) }
+        let ring = (0..<20).map { i -> WayPoint in let s = Double(i % 5) * 460; return [p(0, s), p(s, 2_300), p(2_300, 2_300 - s), p(2_300 - s, 0)][i / 5] }
+        // A short dead end at every corner makes it a junction.
+        let points = ring + ring.map { WayPoint(lat: $0.lat - 40, lon: $0.lon - 40) }
+        let edges = ring.indices.flatMap { i in [WayRegion.Edge(a: i, b: (i + 1) % 20, kind: .path, surface: .unknown, access: .foot, meters: 460), .init(a: i, b: i + 20, kind: .path, surface: .unknown, access: .foot, meters: 53)] }
+        try put(WayRegionFile.encode(WayRegion(points: points, heights: points.map { _ in 0 }, edges: edges), id: "town", date: "2026-12-16"))
+        func find(_ s: LoopRoutes.Search) -> LoopRoutes.Result { LoopRoutes.find(LoopWish(.running, meters: 11_000), from: ring[0].fix, search: s, folder: folder, metersPerSecond: nil) }
+        let strict = find(.init()); XCTAssertTrue(strict.loops.isEmpty); XCTAssertTrue(strict.offers.contains(.looser)); XCTAssertFalse(strict.offers.contains(.longer), "more time would not help")
+        let loose = find(.init(looser: true)), loop = try XCTUnwrap(loose.loops.first); XCTAssertEqual(loop.meters, 9_200, accuracy: 60); XCTAssertEqual(loop.notes, [.fitsLess], "it is only shorter"); XCTAssertFalse(loose.offers.contains(.looser))
+    }
+
+    func testTheClimbIsRoundedAndNeverBare() {
+        XCTAssertEqual([0, 4, 6, 61, 194, 212, 238, 1_349].map(LoopRoutes.about), [0, 0, 10, 60, 190, 200, 250, 1_350])
+        XCTAssertEqual([0, 6, 12, 40].map(LoopRoutes.terrain), [.flat, .flat, .rolling, .hilly])
+        func text(_ m: Int) -> String { LoopText.climb(.init(meters: 1, climbAboutM: m, terrain: .flat, seconds: nil, ground: .firm, firmShare: 1, softShare: 0, mainRoadShare: 0, twiceShare: 0, notes: [], line: [])).english }
+        XCTAssertEqual(text(60), "About 60 m of climb"); XCTAssertEqual(text(0), "Hardly any climb")
+    }
+
+    func testCopiesLeftBehindAreSweptAway() throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data("half".utf8).write(to: folder.appendingPathComponent(".new-1"))
+        try put(Self.flat); XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), ["town.ways"])
     }
 
     func testNotesTellWhatTheLandDoesNotGive() async throws {
         try put(Self.flat)
         let flat = LoopRoutes.find(LoopWish(.running, meters: 8_000, hills: .hilly), from: middle, folder: folder, metersPerSecond: nil)
-        XCTAssertEqual(flat.loops.first?.notes, [.notHillier]); XCTAssertEqual(flat.loops.first?.climbM, 0)
+        XCTAssertEqual(flat.loops.first?.notes, [.notHillier]); XCTAssertEqual(flat.loops.first?.climbAboutM, 0); XCTAssertEqual(flat.loops.first?.terrain, .flat)
         try put(Self.town { Int(200 + 100 * sin(Double($0.lat) / 60) * cos(Double($0.lon) / 60)) })
         let steep = LoopRoutes.find(LoopWish(.running, meters: 8_000, hills: .flat), from: middle, folder: folder, metersPerSecond: nil)
-        XCTAssertEqual(steep.loops.first?.notes, [.notFlatter])
+        XCTAssertEqual(steep.loops.first?.notes, [.notFlatter]); XCTAssertEqual(steep.loops.first?.terrain, .hilly)
     }
 
     func testEveryTextIsPlain() throws {
         let (_, e) = try loaded(Self.flat)
-        let all = [LoopText.title, LoopText.method, LoopText.care, LoopText.climb, RouteCredits.line, RouteCredits.license, RouteRegionText.title, RouteRegionText.intro, RouteRegionText.ask(e, language: "en")]
+        let all = [LoopText.title, LoopText.method, LoopText.care, LoopText.climbMethod, LoopText.unfinished, LoopText.broken("Town"), LoopText.missing(.notFinished, .running, longer: true), RouteCredits.line, RouteCredits.license, RouteRegionText.title, RouteRegionText.intro, RouteRegionText.ask(e, language: "en")]
             + LoopRoutes.Ground.allCases.map(LoopText.ground) + LoopRoutes.Note.allCases.map(LoopText.note) + LoopRoutes.Missing.allCases.map { LoopText.missing($0, .cycling) }
+            + LoopRoutes.Terrain.allCases.map(LoopText.terrain) + LoopRoutes.Offer.allCases.map(LoopText.offer)
             + LoopWish.Ground.allCases.map(LoopText.choice) + LoopWish.Hills.allCases.map(LoopText.choice) + RouteRegions.State.allCases.map(RouteRegionText.state) + RouteRegions.Refusal.allCases.map(RouteRegionText.refusal)
         for t in all { XCTAssertFalse(t.english.contains(" - ") || t.english.contains("–") || t.english.contains("—") || t.english.contains("%"), t.english) }
         XCTAssertEqual(LoopText.missing(.length, .running).english, "Loops can be 3 to 25 km long for this sport."); XCTAssertTrue(RouteRegionText.ask(e, language: "de").english.contains("Erfundene Stadt (1 MB)"))

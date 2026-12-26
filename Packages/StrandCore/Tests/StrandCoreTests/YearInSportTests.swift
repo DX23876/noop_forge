@@ -200,8 +200,9 @@ final class YearInSportTests: XCTestCase {
         let out = try text(shared)
         for s in secrets + ["71.5", "strap", "\"id\"", "own"] { XCTAssertFalse(out.contains(s), s) }
         XCTAssertFalse(shared.chapters.contains { $0.kind.isHealth || $0.hours != nil })
-        XCTAssertEqual(shared.chapters.map(\.kind), year.chapters.map(\.kind).filter { !$0.isHealth })
-        XCTAssertEqual(shared.chapters.map(\.value), year.chapters.filter { !$0.kind.isHealth }.map(\.value))
+        XCTAssertNotNil(chapter(year, .partOfDay))
+        XCTAssertEqual(shared.chapters.map(\.kind), year.chapters.map(\.kind).filter { !$0.isHealth && $0 != .partOfDay })
+        XCTAssertEqual(shared.chapters.map(\.value), year.chapters.filter { !$0.kind.isHealth && $0.kind != .partOfDay }.map(\.value))
         XCTAssertEqual(Set(chapter(shared, .sport)?.items.map(\.name?.text) ?? []), ["Running", nil])
         let health = year.forSharing(includeHealth: true)
         XCTAssertEqual(chapter(health, .restingHeartRate)?.value, 51)

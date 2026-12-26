@@ -9,14 +9,18 @@ import WhoopStore
 /// the wearer said yes to `askText`.
 @MainActor
 enum CoreLoops {
-    struct LoopWire: Encodable { var loop: LoopRoutes.Suggestion; var polyline: String; var groundText: String; var noteTexts: [String] }
+    struct LoopWire: Encodable { var loop: LoopRoutes.Suggestion; var polyline: String; var climbText: String; var terrainText: String; var groundText: String; var noteTexts: [String] }
+    struct OfferWire: Encodable { var id: LoopRoutes.Offer; var text: String }
     struct Wire: Encodable {
         var wish: LoopWish?
         var loops: [LoopWire]
         var missing: LoopRoutes.Missing?, missingText: String?
+        var isUnfinished: Bool, unfinishedText: String?
+        var offers: [OfferWire]
+        var brokenTexts: [String]
         var shortestM: Double?, longestM: Double?
         var region: String?, date: String?
-        var title = CorePhrase.text(LoopText.title), methodText = CorePhrase.text(LoopText.method), careText = CorePhrase.text(LoopText.care), climbText = CorePhrase.text(LoopText.climb)
+        var title = CorePhrase.text(LoopText.title), methodText = CorePhrase.text(LoopText.method), careText = CorePhrase.text(LoopText.care), climbMethodText = CorePhrase.text(LoopText.climbMethod)
         var creditText = CorePhrase.text(RouteCredits.line), creditUrl = RouteCredits.copyright
     }
     struct Choice: Encodable { var id: String, text: String }
@@ -49,13 +53,20 @@ enum CoreLoops {
             switch op {
             case "loops.find":
                 guard let here = place, let ask = ask(args, number) else { return badArgs }
-                let clock = CoreClock(args), r = try await LoopRoutes.read(ask, from: here, folder: folder, store: store, now: clock.now, timeZone: clock.timeZone)
+                let search = LoopRoutes.Search(longer: args["longer"] as? Bool ?? false, looser: args["looser"] as? Bool ?? false)
+                // Only for the names of regions that cannot be read; without it their id has to do.
+                let names = try list(args)?.regions ?? []
+                let clock = CoreClock(args), r = try await LoopRoutes.read(ask, from: here, search: search, folder: folder, store: store, now: clock.now, timeZone: clock.timeZone)
                 let sport = r.wish?.sport ?? .running
                 return CoreRead.json(Wire(wish: r.wish, loops: r.loops.map { l in
                     var bare = l
                     bare.line = []
-                    return LoopWire(loop: bare, polyline: RouteMatch.encode(l.line), groundText: CorePhrase.text(LoopText.ground(l.ground)), noteTexts: l.notes.map { CorePhrase.text(LoopText.note($0)) })
-                }, missing: r.missing, missingText: r.missing.map { CorePhrase.text(LoopText.missing($0, sport)) }, shortestM: r.shortestM, longestM: r.longestM, region: r.region, date: r.date))
+                    return LoopWire(loop: bare, polyline: RouteMatch.encode(l.line), climbText: CorePhrase.text(LoopText.climb(l)), terrainText: CorePhrase.text(LoopText.terrain(l.terrain)),
+                                    groundText: CorePhrase.text(LoopText.ground(l.ground)), noteTexts: l.notes.map { CorePhrase.text(LoopText.note($0)) })
+                }, missing: r.missing, missingText: r.missing.map { CorePhrase.text(LoopText.missing($0, sport, longer: search.longer)) },
+                                          isUnfinished: r.isUnfinished, unfinishedText: r.isUnfinished && !r.loops.isEmpty ? CorePhrase.text(LoopText.unfinished) : nil,
+                                          offers: r.offers.map { OfferWire(id: $0, text: CorePhrase.text(LoopText.offer($0))) },
+                                          brokenTexts: r.brokenRegions.map { id in CorePhrase.text(LoopText.broken(names.first { $0.id == id }?.name(language) ?? id)) }, shortestM: r.shortestM, longestM: r.longestM, region: r.region, date: r.date))
             case "regions.list":
                 guard let list = try list(args) else { return badArgs }
                 return CoreRead.json(RowsWire(regions: RouteRegions.rows(list, folder: folder, here: place, language: language).map {

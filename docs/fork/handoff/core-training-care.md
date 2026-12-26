@@ -427,18 +427,33 @@ Android goes through `CoreLoops`. **Not decided and not done: where the files li
 | The wearer | `sport` (`running`, `cycling`), `meters` or `minutes`, `ground` (`any`, `firm`, `soft`), `hills` (`any`, `flat`, `hilly`) |
 
 Minutes become metres through the wearer's own pace, as for their recorded routes. `loops.choices` gives the choices with their words and the possible
-lengths (running 3 to 25 km, cycling 10 to 100 km).
+lengths (running 3 to 25 km, cycling 10 to 100 km). `longer` and `looser` (both off) are for the second try, see "When the time is up".
 
 | Answer | Meaning |
 |---|---|
-| `loops` | the best first; for an easy or long day of the plan the gentlest first. Each with `polyline`, `groundText`, `noteTexts` and `loop`: `meters`, `climbM`, `seconds`, `ground`, `firmShare`, `softShare`, `mainRoadShare`, `twiceShare`, `notes` |
-| `missing`, `missingText` | why there is none: `noSession`, `noPace`, `length`, `noRegion`, `broken`, `noWays`, `noLoop`, `regionEnds`. With `noRegion`, `broken` and `regionEnds` offer the page of regions |
+| `loops` | the best first; for an easy or long day of the plan the gentlest first. Each with `polyline`, `climbText`, `terrainText`, `groundText`, `noteTexts` and `loop`: `meters`, `climbAboutM`, `terrain`, `seconds`, `ground`, `firmShare`, `softShare`, `mainRoadShare`, `twiceShare`, `notes` |
+| `missing`, `missingText` | why there is none: `noSession`, `noPace`, `length`, `noRegion`, `broken`, `noWays`, `noLoop`, `regionEnds`, `notFinished`. With `noRegion`, `broken` and `regionEnds` offer the page of regions |
+| `isUnfinished`, `unfinishedText` | the time was up. `unfinishedText` is there when loops were found all the same: show it under them |
+| `offers` | buttons for a second try, each with `id` and `text`: `longer` and `looser`. Call again with that argument set to true, and keep the one already set |
+| `brokenTexts` | one sentence for each region on the phone that cannot be read. Whether it holds this place is not known, so it stands beside the answer. Pass `list` and `language` to have the region named; without them it is the id |
+| `climbMethodText` | that the climb is approximate. Once under the loops |
 | `creditText`, `creditUrl` | see "Who has to be named" |
 | `methodText`, `careText` | how it was found, and to look out for oneself. Show `careText` with every loop |
 | `region`, `date` | which file, and the day of its map data |
 
-**Always show `climbM`**, rounded to ten metres and with "about". It is what the loop has, not what was wished. There is no way to ask for a number of
-metres: the trial showed that the land decides. When the flattest loop is still hilly, or no hilly one exists, `noteTexts` says so.
+**Always show `climbText` and `terrainText`** as they come ("About 60 m of climb", "Flat"). It is what the loop has, not what was wished. The exact sum is not handed out on purpose:
+on flat land it was measured up to 39% too high (see "Numbers"). `climbAboutM` is rounded to 10 metres, from 200 on to 50. `terrain` is `flat` up to 6 m per km, `hilly` from 15 on, and
+`rolling` in between, the same limits as for recorded routes. There is no way to ask for a number of metres: the trial showed that the land decides. When the flattest loop is still hilly, or no hilly one exists, `noteTexts` says so.
+
+**When the time is up.** A search has 6 seconds, shared among the regions that hold the start, with a share for each. Nothing found by then is `notFinished`, never `noLoop`: it says nothing about the area. The
+page offers what is in `offers`:
+
+| Offer | What it does |
+|---|---|
+| `longer` | looks for up to 30 seconds. Show that it is working. Only offered when the time was up |
+| `looser` | also shows loops up to 25% off in length (else 10), with up to 35% twice (else 15), 40% beside itself (else 20) and 40% main roads (else 25). Each that would not have been shown before has the note `fitsLess`, and `repeats` when that is a reason |
+
+An offer already used does not come again. The limits are assumptions.
 
 What today's session asks for (assumptions, `LoopWish.init(_:)`):
 
@@ -479,6 +494,7 @@ The host loads two things, and only after a tap: the list of regions and one fil
 A refusal answers `error` (`notAList`, `listTooNew`, `wrongFile`, `notARegion`, `damaged`, `tooNew`, `tooOld`, `notEnoughSpace`) with `text`. Other errors: `args`, `read`, `write`.
 
 `folder` is a private folder outside the backup (Android `noBackupFilesDir`, Apple Application Support; the core marks the files there as not to be backed up).
+A copy left behind because the app ended during `install` is deleted at the next `install` or `remove`.
 SHA-256 comes from the same place as the file. It guards against damage, not against somebody who controls the host. A file made wrong on purpose is refused or
 gives poor loops, but it does not crash: a test changes 300 files at random and makes the checksums fit.
 
@@ -527,8 +543,10 @@ coast and across the border. **The climb is on the high side:** worked out anew 
 steep loops around Heidelberg (1,237 m against 1,350 m), 9 to 28% lower around Flensburg, and 26 to 39% lower in flat Bremen (39 m against 60 m). On flat land small steps in the
 height data add up. Hence "about".
 
-**Weak points.** Short runs in open country often have no loop, which is said. Private ways the map does not mark, closures, ice and darkness are unknown. Nobody has run one of
+**Weak points.** Short runs in open country often have no loop, which is said. Private ways the map does not mark, closures nobody entered, ice and darkness are unknown. Nobody has run one of
 these loops yet: ten of them outside come before any release.
+
+**Ways closed at times** (at night, in the breeding season, during school) carry a mark in the file. A loop with one gets the note `closedAtTimes`; the hours themselves are not in the file.
 
 ### Size and updates, for the owner's decision
 

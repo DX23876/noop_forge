@@ -21,8 +21,10 @@ public struct WayAccess: OptionSet, Hashable, Sendable {
     /// Riding from the first end to the second, and back.
     public static let ride = WayAccess(rawValue: 2)
     public static let rideBack = WayAccess(rawValue: 4)
+    /// Open, and closed at certain hours or seasons.
+    public static let closedAtTimes = WayAccess(rawValue: 8)
     public var reversed: WayAccess {
-        var out = intersection(.foot)
+        var out = intersection([.foot, .closedAtTimes])
         if contains(.ride) { out.insert(.rideBack) }
         if contains(.rideBack) { out.insert(.ride) }
         return out

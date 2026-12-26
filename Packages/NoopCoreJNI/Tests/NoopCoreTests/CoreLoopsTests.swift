@@ -35,7 +35,9 @@ final class CoreLoopsTests: XCTestCase {
         page = try await object("regions.install", ["list": list, "id": "town", "file": file.path]); XCTAssertEqual((page["region"] as? [String: Any])?["id"] as? String, "town")
         page = try await object("loops.find", wish)
         let loop = try XCTUnwrap((page["loops"] as? [[String: Any]])?.first), line = try XCTUnwrap((loop["polyline"] as? String).flatMap(RouteMatch.decode))
-        XCTAssertEqual(RouteMatch.length(line), 5_000, accuracy: 600); XCTAssertNotNil(loop["groundText"] as? String); XCTAssertNotNil((loop["loop"] as? [String: Any])?["climbM"] as? Double)
+        XCTAssertEqual(RouteMatch.length(line), 5_000, accuracy: 600); XCTAssertNotNil(loop["groundText"] as? String); XCTAssertEqual((loop["loop"] as? [String: Any])?["climbAboutM"] as? Int, 0); XCTAssertEqual(loop["climbText"] as? String, "Hardly any climb"); XCTAssertEqual(loop["terrainText"] as? String, "Flat")
+        XCTAssertEqual(page["isUnfinished"] as? Bool, false); XCTAssertEqual((page["offers"] as? [Any])?.count, 0); XCTAssertEqual((page["brokenTexts"] as? [Any])?.count, 0)
+        page = try await object("loops.find", wish.merging(["longer": true, "looser": true]) { $1 }); XCTAssertNil(page["missing"])
         page = try await object("loops.find", ["here": here, "kind": "easy", "family": "running", "minutes": 40]); XCTAssertEqual(page["missing"] as? String, "noPace")
 
         page = try await object("loops.choices"); XCTAssertEqual((page["hills"] as? [[String: Any]])?.count, 3)
@@ -44,6 +46,8 @@ final class CoreLoopsTests: XCTestCase {
         try Data("other".utf8).write(to: file)
         page = try await object("regions.install", ["list": list, "id": "town", "file": file.path]); XCTAssertEqual(page["error"] as? String, "wrongFile"); XCTAssertNotNil(page["text"] as? String)
         page = try await object("regions.list", ["list": "no"]); XCTAssertEqual(page["error"] as? String, "notAList")
+        try Data("broken".utf8).write(to: URL(fileURLWithPath: folder).appendingPathComponent("town.ways"))
+        page = try await object("loops.find", wish.merging(["list": list, "language": "de"]) { $1 }); XCTAssertEqual(page["missing"] as? String, "noRegion"); XCTAssertEqual((page["brokenTexts"] as? [String])?.first?.contains("Stadt"), true)
         page = try await object("regions.remove", ["id": "town"]); XCTAssertEqual(page["ok"] as? Bool, true)
         for (op, bad) in [("loops.find", ["here": here]), ("loops.find", ["sport": "running", "meters": 5_000]), ("loops.find", ["here": ["lat": 95, "lon": 1], "sport": "running", "meters": 5_000]),
                           ("loops.find", ["here": here, "sport": "running", "meters": -1]), ("loops.find", ["here": here, "sport": "rowing", "meters": 5_000]), ("loops.find", wish.merging(["folder": "maps"]) { $1 }),

@@ -85,7 +85,7 @@ The limits stand in `YearInSport.Rules`. They are assumptions.
 ### Sharing
 
 `forSharing` leaves out: every name the wearer wrote (a typed sport becomes its kind, "Morning run Seaside" is "Running"; an own
-exercise or a goal has no name, see `YearText.hidden`), the hours, ids of sessions, waiting pairs, the list of years, and the
+exercise or a goal has no name, see `YearText.hidden`), the hours and the whole chapter with the time of day, ids of sessions, waiting pairs, the list of years, and the
 heart values unless `includeHealth`. Dates of days, best times and records stay.
 
 **No route is in a year at all.** For a map picture take `ways.map` with `year` and `forSharing: true`. It applies the

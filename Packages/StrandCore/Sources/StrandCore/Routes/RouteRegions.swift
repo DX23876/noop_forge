@@ -7,6 +7,10 @@ import StrandTraining
 // Nothing here goes online. The host loads the list and a file, and only after a tap and a yes to `RouteRegionText.ask`. Which region holds a place is worked
 // out here, so that nobody is asked for it. The files are kept outside the database and outside backups: they can be loaded again.
 //
+// The rule for a file, in this order: its size is that of the list; its SHA-256 is that of the list; its version is one the app reads; the checksums of its header and
+// of every block fit; its own id is the one that was asked for. Only then it takes the place of an older one. When a loop is looked for, the header and each block that is
+// read are checked again.
+//
 // Analysis migration required: no.
 
 public enum RouteRegions {
@@ -27,8 +31,11 @@ public enum RouteRegions {
         public var sha256: String
         /// The version of the file (`WayRegionFile.version`).
         public var version: Int
-        public init(id: String, names: [String: String], country: String, box: WayRegionFile.Box, date: String, file: String, bytes: Int, sha256: String, version: Int) {
+        /// Who made the data of this file.
+        public var attribution: [RouteCredits.Source]
+        public init(id: String, names: [String: String], country: String, box: WayRegionFile.Box, date: String, file: String, bytes: Int, sha256: String, version: Int, attribution: [RouteCredits.Source] = RouteCredits.sources) {
             self.id = id; self.names = names; self.country = country; self.box = box; self.date = date; self.file = file; self.bytes = bytes; self.sha256 = sha256; self.version = version
+            self.attribution = attribution
         }
         /// `language` as `de` or `de-AT`.
         public func name(_ language: String) -> String { names[language] ?? names[String(language.prefix(2))] ?? names["en"] ?? id }
@@ -84,7 +91,7 @@ public enum RouteRegions {
         guard let head = try? JSONDecoder().decode(Head.self, from: data) else { throw Refusal.notAList }
         guard head.format <= List.format else { throw Refusal.listTooNew }
         guard let list = try? JSONDecoder().decode(List.self, from: data), Set(list.regions.map(\.id)).count == list.regions.count,
-              list.regions.allSatisfy({ isSafe($0.id) && isSafe($0.file) && $0.bytes > 0 && $0.sha256.count == 64 && $0.names["en"]?.isEmpty == false }) else { throw Refusal.notAList }
+              list.regions.allSatisfy({ isSafe($0.id) && isSafe($0.file) && $0.bytes > 0 && $0.sha256.count == 64 && $0.names["en"]?.isEmpty == false && !$0.attribution.isEmpty }) else { throw Refusal.notAList }
         return list
     }
 
@@ -122,11 +129,14 @@ public enum RouteRegions {
     public static func install(_ file: URL, as entry: Entry, folder: URL) throws -> Installed {
         guard isSafe(entry.id) else { throw Refusal.notAList }
         guard entry.version <= WayRegionFile.version else { throw Refusal.tooNew }
-        let fm = FileManager.default
+        let fm = FileManager.default, name = stagedPrefix + UUID().uuidString
+        staging.withLock { _ = $0.insert(name) }
+        defer { staging.withLock { _ = $0.remove(name) } }
+        sweep(folder)
         guard size(file) == entry.bytes else { throw Refusal.wrongFile }
         try fm.createDirectory(at: folder, withIntermediateDirectories: true)
         if let space = (try? fm.attributesOfFileSystem(forPath: folder.path))?[.systemFreeSize] as? NSNumber, space.intValue < entry.bytes + free { throw Refusal.notEnoughSpace }
-        let staged = folder.appendingPathComponent(".new-\(UUID().uuidString)")
+        let staged = folder.appendingPathComponent(name)
         defer { try? fm.removeItem(at: staged) }
         try fm.copyItem(at: file, to: staged)
         guard try ExerciseMediaPack.sha256(of: staged) == entry.sha256.lowercased() else { throw Refusal.wrongFile }
@@ -143,22 +153,36 @@ public enum RouteRegions {
         return Installed(id: read.id, bytes: entry.bytes, date: read.date, box: read.box)
     }
 
+    /// Copies left behind when the app ended while it checked one. Those of an `install` that is running stay.
+    private static func sweep(_ folder: URL) {
+        let mine = staging.withLock { $0 }
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] where name.hasPrefix(stagedPrefix) && !mine.contains(name) {
+            try? FileManager.default.removeItem(at: folder.appendingPathComponent(name))
+        }
+    }
+    private static let stagedPrefix = ".new-", staging = Staging()
+    private final class Staging: @unchecked Sendable {
+        private let lock = NSLock()
+        private var names = Set<String>()
+        func withLock<T>(_ body: (inout Set<String>) -> T) -> T { lock.lock(); defer { lock.unlock() }; return body(&names) }
+    }
+
     public static func remove(_ id: String, folder: URL) throws {
+        sweep(folder)
         let at = place(id, folder)
         guard isSafe(id), FileManager.default.fileExists(atPath: at.path) else { return }
         try FileManager.default.removeItem(at: at)
     }
 
-    /// The files on the phone that hold a place, the one with the most room around it first. Files that cannot be read are left out and reported.
-    static func holding(_ here: RouteFix, folder: URL) -> (files: [WayRegionFile], problem: Refusal?) {
-        var files: [WayRegionFile] = [], problem: Refusal?
+    /// The files on the phone that hold a place, the one with the most room around it first, and the ids of those that cannot be read. Where such a file lies is
+    /// not known.
+    static func holding(_ here: RouteFix, folder: URL) -> (files: [WayRegionFile], broken: [String]) {
+        var files: [WayRegionFile] = [], broken: [String] = []
         for i in installed(in: folder) {
-            do {
-                let f = try open(place(i.id, folder))
-                if f.box.contains(here) { files.append(f) }
-            } catch { problem = refusal(error) }
+            guard i.problem == nil, let f = try? open(place(i.id, folder)) else { broken.append(i.id); continue }
+            if f.box.contains(here) { files.append(f) }
         }
-        return (files.sorted { $0.box.room(here) > $1.box.room(here) }, problem)
+        return (files.sorted { $0.box.room(here) > $1.box.room(here) }, broken)
     }
 
     static func refusal(_ e: Error) -> Refusal { (e as? WayRegionFile.Problem).map(Refusal.init) ?? .damaged }

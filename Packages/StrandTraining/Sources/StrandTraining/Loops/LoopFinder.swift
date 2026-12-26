@@ -77,14 +77,17 @@ public struct LoopRoute: Equatable, Sendable {
     public var climbPerKm: Double { climb / max(meters, 1) * 1_000 }
 
     /// Whether it is worth showing. Where no good loop exists the answer is none, not a way out and back sold as a loop.
-    public func isWorthShowing(_ wish: LoopWish) -> Bool {
-        abs(meters / wish.meters - 1) <= 0.1 && twice <= 0.15 && beside <= 0.2 && bigRoad <= 0.25
+    /// `looser` when the wearer asked for loops that fit less well.
+    public func isWorthShowing(_ wish: LoopWish, looser: Bool = false) -> Bool {
+        abs(meters / wish.meters - 1) <= (looser ? 0.25 : 0.1) && twice <= (looser ? 0.35 : 0.15) && beside <= (looser ? 0.4 : 0.2) && bigRoad <= (looser ? 0.4 : 0.25)
     }
 }
 
 public final class LoopFinder {
     public struct Work: Sendable { public var searches = 0, settled = 0, tries = 0 }
     public private(set) var work = Work()
+    /// Whether the last search ran out of time. What it returned is then what it had, and nothing found does not mean there is nothing.
+    public private(set) var wasStopped = false
     let r: WayRegion, sport: LoopWish.Sport
 
     /// Junctions by cells of about 500 metres.
@@ -386,18 +389,22 @@ public final class LoopFinder {
         return best?.node
     }
 
-    /// At most `count` loops worth showing, the best first. `until` is the moment to stop looking; what was found by then is returned.
-    public func loops(from start: WayPoint, _ wish: LoopWish, count: Int = 3, headings: Int = 8, until: Date = .distantFuture) -> [LoopRoute] {
+    /// At most `count` loops worth showing, the best first. `until` is the moment to stop looking; what was found by then is returned, and
+    /// `wasStopped` says so.
+    public func loops(from start: WayPoint, _ wish: LoopWish, count: Int = 3, headings: Int = 8, looser: Bool = false, until: Date = .distantFuture) -> [LoopRoute] {
+        wasStopped = false
         guard r.nodeCount > 0, let s = nearest(start)?.node, wish.meters.isFinite, wish.meters > 500 else { return [] }
         work = Work()
         var found: [LoopRoute] = []
+        func isTime() -> Bool { if Date() >= until { wasStopped = true }; return !wasStopped }
         func look(_ style: Style, offset: Double = 0) {
+            guard isTime() else { return }
             let w = weight(Weight(style: style, ground: wish.ground))
             tree(from: s, w, limit: Float(wish.meters * 0.75))
             for h in 0..<headings {
                 var radius = wish.meters / 3.9, best: LoopRoute?
                 for _ in 0..<6 {
-                    guard Date() < until else { break }
+                    guard isTime() else { break }
                     work.tries += 1
                     let a = (Double(h) + offset) / Double(headings) * 2 * .pi
                     guard let one = turningPoint(s, heading: a - .pi / 6, radius: radius), let two = turningPoint(s, heading: a + .pi / 6, radius: radius), one != two,
@@ -428,9 +435,9 @@ public final class LoopFinder {
             }
         }
         // In thin country eight headings may not do: eight more in between. A flat loop that is not there does not come from another heading.
-        if found.filter({ $0.isWorthShowing(wish) }).count < count { look(.plain, offset: 0.5) }
+        if found.filter({ $0.isWorthShowing(wish, looser: looser) }).count < count { look(.plain, offset: 0.5) }
         var out: [LoopRoute] = []
-        for l in found.sorted(by: { $0.score < $1.score }) where out.count < count && l.isWorthShowing(wish) {
+        for l in found.sorted(by: { $0.score < $1.score }) where out.count < count && l.isWorthShowing(wish, looser: looser) {
             let mine = Set(l.steps.map { $0 >> 1 })
             if out.allSatisfy({ shared(mine, Set($0.steps.map { $0 >> 1 })) < 0.6 }) { out.append(l) }
         }
@@ -513,6 +520,7 @@ public final class LoopFinder {
         return Double(hits) / Double(dots.count)
     }
 
+    public func isClosedAtTimes(_ loop: LoopRoute) -> Bool { loop.steps.contains { WayAccess(rawValue: r.access[Int($0 >> 1)]).contains(.closedAtTimes) } }
     public func hasSteps(_ loop: LoopRoute) -> Bool { loop.steps.contains { r.kinds[Int($0 >> 1)] == WayKind.steps.rawValue } }
 
     /// The line of a loop, for a map.

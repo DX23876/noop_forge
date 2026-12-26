@@ -14,7 +14,7 @@ import Foundation
 //   blocks, one after the other:
 //     junctions  dLat dLon (1e-5 degrees, from the block's corner on)  dHeight (metres)
 //     ways       dA  2 * zigzag(B - A) for a neighbour in this block, else 2 * (blocks ahead) + 1 and B's number there
-//                [kind | surface << 4]  [access | hasTurns << 3 | hasShape << 4]  length (decimetres)
+//                [kind | surface << 4]  [access | hasTurns << 3 | hasShape << 4 | closedAtTimes << 5]  length (decimetres)
 //                turns?   count, dHeight …     shape?   bytes of its shape
 //     shapes     count, dLat dLon …            the points between the two ends
 //
@@ -175,7 +175,7 @@ public struct WayRegionFile: Sendable {
             guard !s.failed, own <= b.shapeBytes - shape else { throw Problem.damaged }
             defer { shape += own }
             guard let there = base[other] else { continue }
-            r.from.append(Int32(mine + a)); r.to.append(Int32(there + number)); r.kinds.append(kind & 15); r.surfaces.append(kind >> 4); r.access.append(flags & 7)
+            r.from.append(Int32(mine + a)); r.to.append(Int32(there + number)); r.kinds.append(kind & 15); r.surfaces.append(kind >> 4); r.access.append(flags & 7 | (flags & 32) >> 2)
             r.meters.append(Float(length) / 10)
             r.turns += inner; r.turnStart.append(Int32(r.turns.count))
             r.shapes += bytes[(shapesAt + shape)..<(shapesAt + shape + own)]; r.shapeStart.append(Int32(r.shapes.count))
@@ -212,7 +212,7 @@ public struct WayRegionFile: Sendable {
                     w.count((blockOf[there] - i) << 1 | 1); w.count(there - starts[blockOf[there]].first)
                 }
                 w.bytes.append(r.kinds[e] | r.surfaces[e] << 4)
-                w.bytes.append(r.access[e] | (inner.isEmpty ? 0 : 8) | (shape.isEmpty ? 0 : 16))
+                w.bytes.append(r.access[e] & 7 | (r.access[e] & 8) << 2 | (inner.isEmpty ? 0 : 8) | (shape.isEmpty ? 0 : 16))
                 w.count(Int((r.meters[e] * 10).rounded()))
                 if !inner.isEmpty {
                     w.count(inner.count)

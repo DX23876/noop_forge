@@ -50,6 +50,8 @@ public enum LoopRoutes {
         case broken
         /// No way for this sport near the start.
         case noWays
+        /// The time was up before anything good was found. Not a word about the area.
+        case notFinished
         /// Ways, but no loop worth showing.
         case noLoop
         /// The same, and the region ends close by.
@@ -61,15 +63,31 @@ public enum LoopRoutes {
     public enum Note: String, Codable, CaseIterable, Sendable {
         /// The flattest found, and still not flat; or hills were asked for and there are none.
         case notFlatter, notHillier
-        case mainRoad, steps
+        case mainRoad, steps, closedAtTimes
         case startAway
+        /// Only with `Search.looser`: it would not have been shown without. `repeats` when a part comes twice or right beside itself.
+        case fitsLess, repeats
+    }
+    public enum Terrain: String, Codable, CaseIterable, Sendable { case flat, rolling, hilly }
+
+    /// What the page can offer when there is no loop, or when there was no time to look for more. Each is one more `read` with that switch.
+    public enum Offer: String, Codable, CaseIterable, Sendable { case longer, looser }
+    public struct Search: Equatable, Sendable {
+        /// Look five times as long.
+        public var longer: Bool
+        /// Show loops that fit less well too.
+        public var looser: Bool
+        public init(longer: Bool = false, looser: Bool = false) { self.longer = longer; self.looser = looser }
+        var seconds: Double { longer ? 5 * patience : patience }
     }
 
     public struct Suggestion: Codable, Equatable, Sendable {
         public var meters: Double
-        /// What the loop really climbs, always shown.
-        public var climbM: Double
-        /// At the wearer's own pace for this session; nil when it is not known.
+        /// The climb the loop has, rounded (`about`) and always shown, with `terrain` beside it. The exact sum is not handed out: on flat land it changes by half
+        /// with the way heights are smoothed and counted.
+        public var climbAboutM: Int
+        public var terrain: Terrain
+        /// At the wearer's own pace for this session, in whole minutes; nil when it is not known.
         public var seconds: Double?
         public var ground: Ground
         public var firmShare: Double, softShare: Double, mainRoadShare: Double
@@ -83,6 +101,11 @@ public enum LoopRoutes {
         public var wish: LoopWish?
         public var loops: [Suggestion] = []
         public var missing: Missing?
+        public var offers: [Offer] = []
+        /// The search ran out of time. With `loops`, there may be better ones.
+        public var isUnfinished = false
+        /// Regions on the phone that cannot be read, by id. They may or may not hold this place.
+        public var brokenRegions: [String] = []
         /// How long loops can be, metres, with `length`.
         public var shortestM: Double?, longestM: Double?
         /// The region that was used and the day of its map data.
@@ -93,52 +116,72 @@ public enum LoopRoutes {
     /// Assumptions: the seconds a search may take, and the metres to the first way that are not worth a word.
     static let patience = 6.0, awayM = 80.0, farM = 400.0
 
-    public static func read(_ ask: Ask, from start: RouteFix, folder: URL, store: WhoopStore, now: Int, timeZone: TimeZone) async throws -> Result {
+    public static func read(_ ask: Ask, from start: RouteFix, search: Search = Search(), folder: URL, store: WhoopStore, now: Int, timeZone: TimeZone) async throws -> Result {
         // Whether the session needs a way at all does not hang on the pace.
         guard let any = ask.way(easy: 1), any.meters != nil else { return Result(missing: .noSession) }
         let easy = try await RouteSuggestions.past(ask.family, store: store, now: now, timeZone: timeZone).easy
         guard let way = ask.way(easy: easy), let wish = ask.wish(way) else { return Result(missing: .noPace) }
+        // An easy or long day may go uphill, but the gentlest way comes first. Who chose for themselves gets the best loop first.
+        var gentlest = wish.hills == .any
+        if case .own = ask { gentlest = false }
+        let speed = way.seconds.flatMap { s in way.meters.map { $0 / s } }, first = gentlest
         // The search takes up to seconds: never on the thread that draws.
-        return await Task.detached(priority: .userInitiated) {
-            var out = find(wish, from: start, folder: folder, metersPerSecond: way.seconds.flatMap { s in way.meters.map { $0 / s } })
-            // An easy or long day may go uphill, but the gentlest way comes first. Who chose for themselves gets the best loop first.
-            if case .own = ask {} else if wish.hills == .any { out.loops.sort { $0.climbM / $0.meters < $1.climbM / $1.meters } }
-            return out
-        }.value
+        return await Task.detached(priority: .userInitiated) { find(wish, from: start, search: search, folder: folder, metersPerSecond: speed, gentlestFirst: first) }.value
     }
 
-    static func find(_ wish: LoopWish, from start: RouteFix, folder: URL, metersPerSecond: Double?) -> Result {
+    static func find(_ wish: LoopWish, from start: RouteFix, search: Search = Search(), folder: URL, metersPerSecond: Double?, gentlestFirst: Bool = false, seconds: Double? = nil) -> Result {
         var out = Result(wish: wish)
         let range = LoopWish.range(wish.sport)
         guard range.contains(wish.meters) else { out.missing = .length; out.shortestM = range.lowerBound; out.longestM = range.upperBound; return out }
-        var (files, problem) = RouteRegions.holding(start, folder: folder)
-        guard !files.isEmpty else { out.missing = problem == nil ? .noRegion : .broken; return out }
-        let from = WayPoint(start.lat, start.lon), until = Date().addingTimeInterval(patience)
-        // Regions overlap at their edges: the next one may know what the first does not.
-        for file in files {
+        let (files, broken) = RouteRegions.holding(start, folder: folder)
+        out.brokenRegions = broken
+        let from = WayPoint(start.lat, start.lon), end = Date().addingTimeInterval(seconds ?? search.seconds)
+        // Regions overlap at their edges: the next one may know what the first does not. Of several reasons the one that says most stays.
+        var reason = Missing.noRegion
+        func missing(_ m: Missing) {
+            let order: [Missing] = [.noRegion, .broken, .noWays, .noLoop, .regionEnds, .notFinished]
+            if order.firstIndex(of: m)! > order.firstIndex(of: reason)! { reason = m }
+        }
+        for (i, file) in files.enumerated() {
+            // Each region gets its share of the time, so that a slow first one leaves some for the next.
+            let until = Date().addingTimeInterval(end.timeIntervalSinceNow / Double(files.count - i))
             let region: WayRegion
-            do { region = try file.region(around: from, reach: wish.reach) } catch { problem = RouteRegions.refusal(error); continue }
+            do { region = try file.region(around: from, reach: wish.reach) } catch { out.brokenRegions.append(file.id); missing(.broken); continue }
             let finder = LoopFinder(region, sport: wish.sport)
-            guard let near = finder.nearest(from), near.meters <= farM else { if out.missing == nil { out.missing = .noWays }; continue }
-            let loops = finder.loops(from: from, wish, until: until)
-            guard !loops.isEmpty else { out.missing = file.box.room(start) < wish.reach / 2 ? .regionEnds : .noLoop; continue }
-            out.missing = nil; out.region = file.id; out.date = file.date
+            guard let near = finder.nearest(from), near.meters <= farM else { missing(.noWays); continue }
+            var loops = finder.loops(from: from, wish, looser: search.looser, until: until)
+            if finder.wasStopped { out.isUnfinished = true }
+            guard !loops.isEmpty else { missing(finder.wasStopped ? .notFinished : (file.box.room(start) < wish.reach / 2 ? .regionEnds : .noLoop)); continue }
+            if gentlestFirst { loops.sort { $0.climbPerKm < $1.climbPerKm } }
+            out.isUnfinished = finder.wasStopped
+            out.region = file.id; out.date = file.date
             out.loops = loops.map { l in
+                let terrain = terrain(l.climbPerKm)
                 var notes: [Note] = []
-                if wish.hills == .flat, l.climbPerKm > OwnRoutes.unevenPerKm { notes.append(.notFlatter) }
-                if wish.hills == .hilly, l.climbPerKm < OwnRoutes.hillsPerKm { notes.append(.notHillier) }
+                if !l.isWorthShowing(wish) { notes.append(.fitsLess) }
+                if l.twice > 0.15 || l.beside > 0.2 { notes.append(.repeats) }
+                if wish.hills == .flat, terrain == .hilly { notes.append(.notFlatter) }
+                if wish.hills == .hilly, terrain != .hilly { notes.append(.notHillier) }
                 if l.bigRoad >= 0.1 { notes.append(.mainRoad) }
                 if wish.sport == .cycling, finder.hasSteps(l) { notes.append(.steps) }
+                if finder.isClosedAtTimes(l) { notes.append(.closedAtTimes) }
                 if near.meters > awayM { notes.append(.startAway) }
                 let ground: Ground = l.firm >= 0.75 ? .firm : (l.soft >= 0.6 ? .soft : (l.firm + l.soft >= 0.7 ? .mixed : .unknown))
-                return Suggestion(meters: l.meters, climbM: l.climb, seconds: metersPerSecond.map { l.meters / $0 }, ground: ground, firmShare: l.firm, softShare: l.soft,
-                                  mainRoadShare: l.bigRoad, twiceShare: l.twice, notes: notes, line: finder.line(l).map(\.fix))
+                return Suggestion(meters: l.meters, climbAboutM: about(l.climb), terrain: terrain, seconds: metersPerSecond.map { (l.meters / $0 / 60).rounded() * 60 }, ground: ground,
+                                  firmShare: l.firm, softShare: l.soft, mainRoadShare: l.bigRoad, twiceShare: l.twice, notes: notes, line: finder.line(l).map(\.fix))
             }
-            return out
+            break
         }
-        if out.missing == nil { out.missing = .broken }
+        if out.loops.isEmpty { out.missing = reason }
+        if out.isUnfinished, !search.longer { out.offers.append(.longer) }
+        if let m = out.missing, [.notFinished, .noLoop, .regionEnds].contains(m), !search.looser { out.offers.append(.looser) }
         return out
     }
+
+    /// To ten metres, from 200 on to fifty.
+    static func about(_ climb: Double) -> Int { let step = climb < 200 ? 10.0 : 50; return Int((climb / step).rounded() * step) }
+    /// The same limits as for recorded ways (`OwnRoutes`): what is flat enough for a steady pace, and what is too much for one.
+    static func terrain(_ climbPerKm: Double) -> Terrain { climbPerKm <= OwnRoutes.flatPerKm ? .flat : (climbPerKm < OwnRoutes.unevenPerKm ? .rolling : .hilly) }
 }
 
 /// The words around the loops.
@@ -147,7 +190,29 @@ public enum LoopText {
     public static let method = CatalogPhrase("loops.method", "Worked out on your phone from open map data. Where you are stays on the phone.")
     /// Always beside the loops.
     public static let care = CatalogPhrase("loops.care", "Map data can be wrong or out of date. Look out for yourself, and keep to signs and closures.")
-    public static let climb = CatalogPhrase("loops.climb", "Climb")
+    /// The climb of a loop, never without "about".
+    public static func climb(_ s: LoopRoutes.Suggestion) -> CatalogPhrase {
+        s.climbAboutM == 0 ? CatalogPhrase("loops.climb.none", "Hardly any climb") : CatalogPhrase("loops.climb.about", "About %lld m of climb", [.int(s.climbAboutM)])
+    }
+    /// Once under the loops.
+    public static let climbMethod = CatalogPhrase("loops.climb.method", "The climb is worked out from map data and is only approximate.")
+    public static func terrain(_ t: LoopRoutes.Terrain) -> CatalogPhrase {
+        switch t {
+        case .flat: return CatalogPhrase("loops.terrain.flat", "Flat")
+        case .rolling: return CatalogPhrase("loops.terrain.rolling", "Rolling")
+        case .hilly: return CatalogPhrase("loops.terrain.hilly", "Hilly")
+        }
+    }
+    /// Beside loops when the time was up.
+    public static let unfinished = CatalogPhrase("loops.unfinished", "The search was not finished. There may be better loops.")
+    public static func offer(_ o: LoopRoutes.Offer) -> CatalogPhrase {
+        switch o {
+        case .longer: return CatalogPhrase("loops.offer.longer", "Keep looking")
+        case .looser: return CatalogPhrase("loops.offer.looser", "Show loops that fit less well")
+        }
+    }
+    /// For each of `brokenRegions`, with its name from the list of regions when that is at hand.
+    public static func broken(_ name: String) -> CatalogPhrase { CatalogPhrase("loops.brokenRegion", "The map data of %@ cannot be read. Load that region again.", [.text(name)]) }
 
     public static func ground(_ g: LoopRoutes.Ground) -> CatalogPhrase {
         switch g {
@@ -164,12 +229,19 @@ public enum LoopText {
         case .notHillier: return CatalogPhrase("loops.note.notHillier", "It does not get much hillier here.")
         case .mainRoad: return CatalogPhrase("loops.note.mainRoad", "Partly along a main road.")
         case .steps: return CatalogPhrase("loops.note.steps", "There are steps on the way.")
+        case .closedAtTimes: return CatalogPhrase("loops.note.closedAtTimes", "Part of the way is closed at certain times. Look at the signs.")
+        case .fitsLess: return CatalogPhrase("loops.note.fitsLess", "Fits your wish less well.")
+        case .repeats: return CatalogPhrase("loops.note.repeats", "Part of the way comes twice, or runs right beside itself.")
         case .startAway: return CatalogPhrase("loops.note.startAway", "Starts at the nearest way, a little away from you.")
         }
     }
 
-    public static func missing(_ m: LoopRoutes.Missing, _ sport: LoopWish.Sport) -> CatalogPhrase {
+    /// `longer` when the search already had the longer time.
+    public static func missing(_ m: LoopRoutes.Missing, _ sport: LoopWish.Sport, longer: Bool = false) -> CatalogPhrase {
         switch m {
+        case .notFinished:
+            return longer ? CatalogPhrase("loops.missing.notFinishedLonger", "The search was not finished this time either. Try a shorter loop.")
+                : CatalogPhrase("loops.missing.notFinished", "The search was not finished in time. There may still be a good loop here.")
         case .noSession: return CatalogPhrase("ownRoutes.missing.noSession", "Today's plan has no run or ride that needs a route.")
         case .noPace: return CatalogPhrase("loops.missing.noPace", "Your pace is not known yet. Choose a distance instead of a time.")
         case .length:
