@@ -755853,6 +755853,134 @@
         }
       }
     },
+    "Experimental and not confirmed yet: a WHOOP 4.0 seems to measure blood oxygen while you sleep. The values stay off until you turn them on." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentell und noch nicht bestätigt: Ein WHOOP 4.0 scheint den Blutsauerstoff im Schlaf zu messen. Die Werte bleiben aus, bis du sie einschaltest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental and not confirmed yet: a WHOOP 4.0 seems to measure blood oxygen while you sleep. The values stay off until you turn them on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental y aún sin confirmar: un WHOOP 4.0 parece medir el oxígeno en sangre mientras duermes. Los valores siguen desactivados hasta que los actives."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expérimental et pas encore confirmé : un WHOOP 4.0 semble mesurer l’oxygène sanguin pendant ton sommeil. Les valeurs restent désactivées jusqu’à ce que tu les actives."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sperimentale e non ancora confermato: un WHOOP 4.0 sembra misurare l’ossigeno nel sangue mentre dormi. I valori restano disattivati finché non li attivi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksperymentalne i jeszcze niepotwierdzone: WHOOP 4.0 prawdopodobnie mierzy tlen we krwi podczas snu. Wartości są wyłączone, dopóki ich nie włączysz."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental e ainda não confirmado: um WHOOP 4.0 parece medir o oxigénio no sangue enquanto dormes. Os valores ficam desativados até os ativares."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспериментально и пока не подтверждено: WHOOP 4.0, похоже, измеряет кислород в крови во время сна. Значения скрыты, пока ты их не включишь."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实验性，尚未证实：WHOOP 4.0 似乎会在你睡眠时测量血氧。这些数值默认关闭，需要你手动开启。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "實驗性，尚未證實：WHOOP 4.0 似乎會在你睡眠時測量血氧。這些數值預設關閉，需要你手動開啟。"
+          }
+        }
+      }
+    },
+    "These values are experimental and not confirmed. They can be wrong, so don’t use them for health decisions. You can turn them off in the Lab in Settings." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Werte sind experimentell und nicht bestätigt. Sie können falsch sein, also triff damit keine Entscheidungen über deine Gesundheit. Ausschalten kannst du sie im Labor in den Einstellungen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These values are experimental and not confirmed. They can be wrong, so don’t use them for health decisions. You can turn them off in the Lab in Settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estos valores son experimentales y no están confirmados. Pueden ser erróneos, así que no los uses para decisiones de salud. Puedes desactivarlos en Laboratorio, en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces valeurs sont expérimentales et non confirmées. Elles peuvent être fausses, ne t’en sers pas pour des décisions de santé. Tu peux les désactiver dans le Labo, dans les réglages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questi valori sono sperimentali e non confermati. Possono essere sbagliati, quindi non usarli per decisioni sulla salute. Puoi disattivarli in Laboratorio, nelle Impostazioni."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te wartości są eksperymentalne i niepotwierdzone. Mogą być błędne, więc nie podejmuj na ich podstawie decyzji zdrowotnych. Możesz je wyłączyć w sekcji Laboratorium w Ustawieniach."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estes valores são experimentais e não estão confirmados. Podem estar errados, por isso não os uses para decisões de saúde. Podes desativá-los em Laboratório, nas Definições."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эти значения экспериментальные и не подтверждены. Они могут быть неверными, не принимай по ним решений о здоровье. Отключить их можно в разделе «Лаборатория» в настройках."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些数值是实验性的，尚未证实，可能有误，请勿据此做健康决定。你可以在设置的“实验室”中关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這些數值是實驗性的，尚未證實，可能有誤，請勿據此做健康決定。你可以在設定的「實驗室」中關閉。"
+          }
+        }
+      }
+    },
     "Show experimental values" : {
       "localizations" : {
         "de" : {

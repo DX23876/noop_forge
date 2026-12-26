@@ -112,6 +112,7 @@ struct FullDayChartView: View {
                 sourcePill
                 chartCard
             }
+            if spo2Experimental, spo2LabOn, !series.points.isEmpty { spo2Note }
             zoomHint
         }
         .pagePicture("chart.xyaxis.line", accent: "clock.fill", tint: StrandPalette.metricPurple)
@@ -397,7 +398,9 @@ struct FullDayChartView: View {
     /// FullDayChartScreen.EmptyTimelineState.
     private var emptyReason: String {
         if ownedOnly, spo2Experimental {
-            return String(localized: "Experimental and not confirmed: a WHOOP 4.0 seems to measure blood oxygen in short windows while you sleep.")
+            return spo2LabOn
+                ? String(localized: "Experimental and not confirmed: a WHOOP 4.0 seems to measure blood oxygen in short windows while you sleep.")
+                : String(localized: "Experimental and not confirmed yet: a WHOOP 4.0 seems to measure blood oxygen while you sleep. The values stay off until you turn them on.")
         }
         if ownedOnly, metricUnsupported, metric == .spo2 {
             return String(localized: "This strap doesn’t send SpO₂ over Bluetooth. Import a WHOOP export or Health Connect to see it.")
@@ -408,6 +411,16 @@ struct FullDayChartView: View {
         return ownedOnly
             ? String(localized: "Nothing offloaded for this window yet.")
             : String(localized: "Other sources don’t offload raw per-second data on-device.")
+    }
+
+    /// Under drawn blood oxygen of a WHOOP 4.0: what the values are worth, and where they are switched off.
+    private var spo2Note: some View {
+        Text("These values are experimental and not confirmed. They can be wrong, so don’t use them for health decisions. You can turn them off in the Lab in Settings.")
+            .font(StrandFont.footnote)
+            .foregroundStyle(StrandPalette.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, NoopMetrics.space1)
     }
 
     @ViewBuilder private var zoomHint: some View {

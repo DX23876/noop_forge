@@ -443,6 +443,12 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
             }
         }
 
+        // Under drawn blood oxygen of a WHOOP 4.0: what the values are worth, and where they are switched off, as on iOS.
+        if (metric == TimelineMetric.Spo2 && spo2Lab == true && points.isNotEmpty()) {
+            Text(StudioText.t("These values are experimental and not confirmed. They can be wrong, so don’t use them for health decisions. You can turn them off in the Lab in Settings."),
+                style = NoopType.footnote, color = Palette.textSecondary)
+        }
+
         // ZOOM HINT + reset.
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -496,7 +502,8 @@ private fun EmptyTimelineState(metric: TimelineMetric, ownedOnly: Boolean, metri
         // [metricUnsupported] already folds in the family + never-produced + ownedOnly gate.
         val reason = when {
             ownedOnly && spo2Lab != null && metric == TimelineMetric.Spo2 ->
-                StudioText.t("Experimental and not confirmed: a WHOOP 4.0 seems to measure blood oxygen in short windows while you sleep.")
+                if (spo2Lab) StudioText.t("Experimental and not confirmed: a WHOOP 4.0 seems to measure blood oxygen in short windows while you sleep.")
+                else StudioText.t("Experimental and not confirmed yet: a WHOOP 4.0 seems to measure blood oxygen while you sleep. The values stay off until you turn them on.")
             metricUnsupported && metric == TimelineMetric.Spo2 ->
                 stringResource(R.string.timeline_spo2_not_on_whoop5)
             metricUnsupported && metric == TimelineMetric.Respiration ->
