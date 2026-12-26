@@ -208,7 +208,9 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
     val todayKey = com.noop.ui.logicalDayNow(ZoneId.systemDefault()).toString()
     val weighTitle = stringResource(R.string.forge_hint_weigh_title)
     val weighDetail = stringResource(R.string.forge_hint_weigh_detail)
-    LaunchedEffect(coreRevision, live) {
+    // A meal logged from the plus over Today, which moves no other counter.
+    val foodKey = rememberDataKey("food")
+    LaunchedEffect(coreRevision, foodKey, live) {
         val end = System.currentTimeMillis() / 1000
         withContext(Dispatchers.IO) {
             CoreRead.open(context)

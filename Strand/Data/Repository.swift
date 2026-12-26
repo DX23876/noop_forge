@@ -255,10 +255,19 @@ final class Repository: ObservableObject {
     func noteAnalysisPassStarted() { passStartedAt = Date() }
 
     private func publishRevisions() {
-        if let started = passStartedAt, Date().timeIntervalSince(started) < 600 { return }
         guard let store else { return }
-        revisions.publish(store.dataRevisions)
-        announceNewDay()
+        let passRuns = passStartedAt.map { Date().timeIntervalSince($0) < 600 } ?? false
+        revisions.publish(Self.published(store.dataRevisions, shown: revisions.data, passRuns: passRuns))
+        if !passRuns { announceNewDay() }
+    }
+
+    /// What the pages see of the store's counters. A pass never writes food, so what the wearer logs meanwhile does not
+    /// wait for its end.
+    static func published(_ stored: DataRevisions, shown: DataRevisions, passRuns: Bool) -> DataRevisions {
+        guard passRuns else { return stored }
+        var next = shown
+        next.food = stored.food
+        return next
     }
 
     private var announcedDay = Repository.reloadDay()

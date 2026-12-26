@@ -28,6 +28,8 @@ struct ForgeTodayView: View {
     var onAsk: (String) -> Void = { _ in }
 
     @EnvironmentObject private var repo: Repository
+    /// The food log's counter, which `repo` does not announce: a meal logged from the plus over this page.
+    @WatchedRepository(.data(.food)) private var foodLog: Repository
     @EnvironmentObject private var profile: ProfileStore
     @EnvironmentObject private var router: NavRouter
     @Environment(\.scenePhase) private var scenePhase
@@ -406,7 +408,7 @@ struct ForgeTodayView: View {
     /// Re-read when the day list, today's stored row or the coach transcript moves, or the app comes back.
     private var reloadKey: String {
         let lastNote = coach.conversations.last?.messages.last?.id.uuidString ?? ""
-        return "\(foregroundReturns)|\(repo.days.count)|\(repo.today?.day ?? "")|\(repo.today?.strain ?? -1)|\(repo.today?.recovery ?? -1)|\(lastNote)|\(coachFeatureEnabled)|\(repo.refreshSeq)|\(repo.hydrationSeq)|\(repo.sleepPresentationRevision)|\(repo.workoutAnnotationRevision)|\(fasting.revision)"
+        return "\(foregroundReturns)|\(repo.days.count)|\(repo.today?.day ?? "")|\(repo.today?.strain ?? -1)|\(repo.today?.recovery ?? -1)|\(lastNote)|\(coachFeatureEnabled)|\(repo.refreshSeq)|\(repo.hydrationSeq)|\(repo.sleepPresentationRevision)|\(repo.workoutAnnotationRevision)|\(fasting.revision)|\(foodLog.dataRevisions.food)"
     }
 
     /// How solid every surface on this page is over the picture. The one reading of the setting here.

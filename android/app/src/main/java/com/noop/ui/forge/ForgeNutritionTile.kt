@@ -51,8 +51,9 @@ internal data class NutritionReading(
 }
 
 @Composable
-internal fun rememberNutritionReading(revision: Int): NutritionReading? {
+internal fun rememberNutritionReading(): NutritionReading? {
     val context = LocalContext.current
+    val revision = rememberDataKey("food", "energy", "body", "daily")
     val reading by produceState<NutritionReading?>(null, revision) {
         value = withContext(Dispatchers.IO) {
             runCatching {
@@ -103,7 +104,7 @@ private fun lead(r: NutritionReading): Pair<String, String>? {
 /** The tile itself, at whichever size it was placed. */
 @Composable
 internal fun TodayNutrition(compact: TileSize?, onOpen: () -> Unit) {
-    val reading = rememberNutritionReading(0)
+    val reading = rememberNutritionReading()
     val colors = Forge.colors
     val tint = ForgeTokens.StrandPalette.energyHighlight.resolve()
     val lead = reading?.let(::lead)

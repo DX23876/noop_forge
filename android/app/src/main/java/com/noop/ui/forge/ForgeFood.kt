@@ -183,7 +183,11 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     var dayNutrients by remember { mutableStateOf<CoreFood.NutrientReport?>(null) }
     var pinned by remember { mutableStateOf(foodPinned(context)) }
     var burnedByDay by remember { mutableStateOf(ForgeTabCache.get<Map<String, Double>>("food.burnedByDay") ?: emptyMap()) }
-    var revision by remember { mutableIntStateOf(0) }
+    // Bumped when a setting or the plan changed, which the store does not count as food. What is logged, wherever it was
+    // logged (this page, the plus over the tab, the coach, an import), moves the store's food counter; nothing here
+    // reads again by itself after a write.
+    var settingsRevision by remember { mutableIntStateOf(0) }
+    val revision = listOf(settingsRevision, rememberDataKey("food"))
     // The first-visit setup (owner, 2026-11-09) comes first; a request to add (Today's Log sheet, the Health & body
     // card) is kept and opens the add page once the setup closes.
     var setup by remember { mutableStateOf(foodSetupNeeded(context)) }
@@ -367,16 +371,14 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
         if (shownOnce) haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
         shownOnce = true
     }
-    fun reload() { revision++ }
     // Foods kept before the coach classified products count once it has, a few per visit, as iOS's
     // `classifyKeptFoods` (owner, 2026-11-28: many foods counted as nothing in the score).
     LaunchedEffect(Unit) {
         if (!com.noop.ui.NoopPrefs.coachEnabled(context)) return@LaunchedEffect
-        val classified = withContext(Dispatchers.IO) {
+        withContext(Dispatchers.IO) {
             CoreRead.open(context)
             CoreFood.coachClassifyKept()
         }
-        if (classified > 0) reload()
     }
 
     // A badge earned since the page last celebrated one; a log from before badges existed is taken as seen.
@@ -401,7 +403,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
         return
     }
     buildingMeal?.let { meal ->
-        val close: () -> Unit = { buildingMeal = null; revision++ }
+        val close: () -> Unit = { buildingMeal = null }
         BackHandler(onBack = close)
         ForgeMealBuilderPage(meal, meal.name, onBack = close, onSaved = close)
         return
@@ -413,23 +415,21 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                 val at = if (day == logicalDayNow()) Instant.now().epochSecond
                          else day.atTime(LocalTime.NOON).atZone(ZoneId.systemDefault()).toEpochSecond()
                 withContext(Dispatchers.IO) { FoodHealthConnect.wrote(context, CoreFood.logCart(listOf(line), at, null)) }
-                reload()
             }
         }
     }
     makingPot?.let { meal ->
-        FoodMakePotDialog(meal.entries.filter { it.portionId == null }, onDismiss = { makingPot = null }, onDone = { makingPot = null; reload() })
+        FoodMakePotDialog(meal.entries.filter { it.portionId == null }, onDismiss = { makingPot = null }, onDone = { makingPot = null })
     }
     keepingDish?.let { dish ->
         FoodMakePotDialog(dish, keepDish = true, initialName = dish.first().recipeId?.let { potNames[it] } ?: "",
-                          onDismiss = { keepingDish = null }, onDone = { keepingDish = null; reload() })
+                          onDismiss = { keepingDish = null }, onDone = { keepingDish = null })
     }
     copyingMeal?.let { meal ->
         FoodCopyDialog(day, onDismiss = { copyingMeal = null }, onCopy = { days ->
             copyingMeal = null
             scope.launch {
                 withContext(Dispatchers.IO) { FoodHealthConnect.wrote(context, CoreFood.copy(meal.entries.map { it.id }, days)) }
-                reload()
             }
         })
     }
@@ -443,7 +443,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                 }
             },
             confirmButton = { TextButton(onClick = {
-                scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreFoodNotes.saveFromEntries(name, ids) }; keepingIds = null; reload() }
+                scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreFoodNotes.saveFromEntries(name, ids) }; keepingIds = null }
             }) { Text(stringResource(R.string.food_keep)) } },
             dismissButton = { TextButton(onClick = { keepingIds = null }) { Text(stringResource(R.string.food_cancel)) } })
     }
@@ -471,7 +471,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
             onChangeApply = { next ->
                 CoreDietPlan.save(context, next); dietPlan = next; planChange = null
                 scope.launch(Dispatchers.IO) { CoreDietPlan.dismissChange() }
-                revision++
+                settingsRevision++
             },
             onChangeDismiss = { planChange = null; scope.launch(Dispatchers.IO) { CoreDietPlan.dismissChange() } },
             onAskCoach = if (com.noop.ui.BottomBarStyleStore.coachEnabled) { {
@@ -494,7 +494,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                         if (next != null) {
                             CoreDietPlan.save(context, next); dietPlan = next
                             advice?.let { r -> CoreDietPlan.dismissAdvice(context, r.week, a.kind) }
-                            revision++
+                            settingsRevision++
                         }
                     }
                 }
@@ -521,7 +521,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                     }
                     if (!kept) { keepFailed = true; return@launch }
                     CoreDietPlan.save(context, null); dietPlan = null; planResolved = null; showPlan = false
-                    revision++
+                    settingsRevision++
                 }
             },
             onPlanChange = { CoreDietPlan.save(context, it); dietPlan = it },
@@ -542,7 +542,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     }
     // A changed setting (the fixed goal, the split) changes the day's goal, which the core resolves: the
     // revision is what re-asks it.
-    fun reloadGoals() { revision++ }
+    fun reloadGoals() { settingsRevision++ }
     // Every delete on the page goes through the undo bar: hidden at once, written when the bar goes (iOS
     // `ForgeFoodModel.deleteWithUndo`). A pot portion goes whole; the core hides it so.
     fun deleteWithUndo(entries: List<CoreFood.Entry>, label: String, wholeMeal: Boolean) {
@@ -557,7 +557,6 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                            CoreFood.delete(ids.toList()).also { FoodHealthConnect.removed(context, it) }
                        }
                        hiddenEntries = hiddenEntries - ids
-                       reload()
                        removed.isNotEmpty()
                    })
     }
@@ -571,14 +570,14 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
         return
     }
     if (settings) {
-        BackHandler { settings = false; revision++ }
+        BackHandler { settings = false; reloadGoals() }
         ForgeFoodDataPage(onBack = { settings = false; reloadGoals() },
                           onSetup = { settings = false; setup = true })
         return
     }
     if (adding) {
         BackHandler { adding = false; addSlot = null }
-        ForgeFoodAddPage(day = day, slot = addSlot, onBack = { adding = false; addSlot = null; reload() }, goalKcal = goal,
+        ForgeFoodAddPage(day = day, slot = addSlot, onBack = { adding = false; addSlot = null }, goalKcal = goal,
                          dayKcal = summary?.totals?.get("energy_kcal") ?: 0.0, losing = dietPlan?.goal == "lose")
         return
     }
@@ -590,12 +589,12 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                         FoodHealthConnect.replaced(context, old, next)
                     }
                 }
-                editing = null; reload()
+                editing = null
             }
         }, onDelete = {
             editing = null
             deleteWithUndo(listOf(entry), foodUndoName(entry), wholeMeal = false)
-        }, onCorrected = { editing = null; reload() })
+        }, onCorrected = { editing = null })
     }
 
     // The Food page's picture (iOS `FoodHeroPicture`): a dark still life behind the title, fading out above the plate.
@@ -733,10 +732,9 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                                          else day.atTime(LocalTime.NOON).atZone(ZoneId.systemDefault()).toEpochSecond()
                                 withContext(Dispatchers.IO) { FoodHealthConnect.wrote(context, com.noop.core.CoreFoodNotes.log(kept.id, at)) }
                                 haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
-                                reload()
                             }
                         }, onPickFood = { favouritePick = it }, onEditMeal = { buildingMeal = it }, onRemoveMeal = { kept ->
-                            scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreFoodNotes.delete(kept.id) }; reload() }
+                            scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreFoodNotes.delete(kept.id) } }
                         })
                     }
                 }
@@ -754,7 +752,6 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                                     else com.noop.core.CoreFoodNotes.log(idea.sourceId, at))
                                 }
                                 haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
-                                reload()
                                 loggingIdea = false
                             }
                         }
@@ -777,7 +774,6 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                                 scope.launch {
                                     withContext(Dispatchers.IO) { FoodHealthConnect.wrote(context, CoreFood.copy(h.entries.map { it.id }, listOf(day.toString()))) }
                                     haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
-                                    reload()
                                 }
                             }, onDismiss = { dismissFoodHabit(context, day.toString()); habit = null })
                         }

@@ -70,6 +70,15 @@ final class RepositoryWatchTests: XCTestCase {
         XCTAssertEqual(notices.value, 1)
     }
 
+    /// A meal logged while the days are scored again shows at once; everything the pass writes waits for its end.
+    func testOnlyFoodIsPublishedDuringAnAnalysisPass() {
+        var shown = DataRevisions(); shown.daily = 2; shown.food = 1
+        var stored = shown; stored.daily = 40; stored.sleep = 9; stored.food = 2
+        var expected = shown; expected.food = 2
+        XCTAssertEqual(Repository.published(stored, shown: shown, passRuns: true), expected)
+        XCTAssertEqual(Repository.published(stored, shown: shown, passRuns: false), stored)
+    }
+
     // MARK: The relay
 
     func testEverySignalReachesTheViewThatNamesIt() async {

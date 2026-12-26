@@ -362,7 +362,7 @@ private fun cycleFace(viewModel: AppViewModel): LumenFace {
 @Composable
 private fun foodFace(): LumenFace {
     // The Food tile's own reading, with the goal the core resolves for the Food page.
-    val reading = rememberNutritionReading(0)
+    val reading = rememberNutritionReading()
     val goal = reading?.goalKcal ?: return LumenFace("—", stringResource(R.string.lumen_t_food))
     val left = goal - (reading.eatenKcal ?: 0.0)
     if (left < 0) return LumenFace(stringResource(R.string.lumen_kcal, lumenGrouped(-left)), stringResource(R.string.lumen_over_goal),
