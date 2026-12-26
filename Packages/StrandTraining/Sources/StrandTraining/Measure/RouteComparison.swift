@@ -115,16 +115,47 @@ public enum RouteMatch {
         return (x * x + y * y).squareRoot()
     }
 
-    static func distance(_ p: RouteFix, toSegment a: RouteFix, _ b: RouteFix) -> Double {
+    static func distance(_ p: RouteFix, toSegment a: RouteFix, _ b: RouteFix) -> Double { offset(p, fromSegment: a, b).off }
+
+    /// How far a point lies from a segment, and where along it (0 to 1) it is closest.
+    static func offset(_ p: RouteFix, fromSegment a: RouteFix, _ b: RouteFix) -> (off: Double, at: Double) {
         let (ax, ay) = flat(a, around: p), (bx, by) = flat(b, around: p)
         let (dx, dy) = (bx - ax, by - ay)
         let length = dx * dx + dy * dy
         let t = length > 0 ? min(1, max(0, -(ax * dx + ay * dy) / length)) : 0
         let (x, y) = (ax + t * dx, ay + t * dy)
-        return (x * x + y * y).squareRoot()
+        return ((x * x + y * y).squareRoot(), t)
     }
 
-    private static func flat(_ p: RouteFix, around o: RouteFix) -> (Double, Double) {
+    /// Direction from one point to another, degrees from north.
+    static func heading(_ a: RouteFix, _ b: RouteFix) -> Double {
+        let (x, y) = flat(b, around: a)
+        return atan2(x, y) * 180 / .pi
+    }
+
+    /// The angle between two directions, 0 to 180 degrees.
+    static func turn(_ a: Double, _ b: Double) -> Double {
+        let d = abs(a - b).truncatingRemainder(dividingBy: 360)
+        return d > 180 ? 360 - d : d
+    }
+
+    /// Google's encoded polyline at five decimals, the inverse of `decode`.
+    public static func encode(_ line: [RouteFix]) -> String {
+        var out: [UInt8] = [], lat = 0, lon = 0
+        func add(_ v: Int) {
+            var value = v < 0 ? ~(v << 1) : v << 1
+            while value >= 0x20 { out.append(UInt8((0x20 | (value & 0x1F)) + 63)); value >>= 5 }
+            out.append(UInt8(value + 63))
+        }
+        for f in line {
+            let y = Int((f.lat * 1e5).rounded()), x = Int((f.lon * 1e5).rounded())
+            add(y - lat); add(x - lon)
+            lat = y; lon = x
+        }
+        return String(decoding: out, as: UTF8.self)
+    }
+
+    static func flat(_ p: RouteFix, around o: RouteFix) -> (Double, Double) {
         var dLon = p.lon - o.lon
         if dLon > 180 { dLon -= 360 } else if dLon < -180 { dLon += 360 }
         return (dLon * cos(o.lat * .pi / 180) * metersPerDegree, (p.lat - o.lat) * metersPerDegree)

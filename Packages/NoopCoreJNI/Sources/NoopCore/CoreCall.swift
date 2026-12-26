@@ -569,6 +569,8 @@ public enum CoreCall {
         if op.hasPrefix("medications.") { return await CoreMedications.run(op, args, store: store) }
         // Medals and weekly suggestions (round B), with the arguments of `training.guidance`.
         if op.hasPrefix("medals.") || op.hasPrefix("quests.") { return await CoreMedals.run(op, args, store: store, reader: reader) }
+        // Best times and stretches (endurance package), read from the cleaned routes.
+        if op.hasPrefix("routes.") { return await CoreRoutes.run(op, args, store: store) }
         // The owner's hidden pattern list (memory coach package 5), read from what the weekly pass stored.
         if op.hasPrefix("coach.suggestions"),
            let handled = await CoreHiddenPatterns.suggestions(op, args: args, store: store, reader: reader) {

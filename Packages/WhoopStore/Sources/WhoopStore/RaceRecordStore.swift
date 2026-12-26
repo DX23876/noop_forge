@@ -17,6 +17,12 @@ public enum RaceRecordKind: String, CaseIterable, Sendable {
     case sweatTest
     /// The last answers of the weather service for one race or for the usual training place.
     case weather
+    /// A stretch the wearer named (`RouteStretch`).
+    case stretch
+    /// A place whose surroundings no picture or file shows (`PrivacyPlace`).
+    case privacyPlace
+    /// The wearer's answer whether an indoor session was hot, the id being its start time (`HeatAnswer`).
+    case heatAnswer
 }
 
 public struct RaceRecord: Equatable, Sendable {

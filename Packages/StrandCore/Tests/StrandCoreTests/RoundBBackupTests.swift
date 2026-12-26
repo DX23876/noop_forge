@@ -3,7 +3,7 @@ import GRDB
 import StrandCore
 import WhoopStore
 
-/// The tables of round B (sober counter, medications, medals) travel in a backup and come back with the same rows, and
+/// The tables of round B (sober counter, medications, medals) and of the endurance package (routes) travel in a backup and come back with the same rows, and
 /// a backup from before them restores: the tables are there afterwards, empty, and the old rows are kept.
 final class RoundBBackupTests: XCTestCase {
     private var dir: URL!
@@ -17,6 +17,7 @@ final class RoundBBackupTests: XCTestCase {
 
     /// Migration name and the tables it made, newest first (a table goes before the one it refers to).
     static let added: [(migration: String, tables: [String])] = [
+        ("v138-route-digests", ["routeDigest"]),
         ("v137-medals", ["quest", "medal"]),
         ("v135-medications", ["medicationDose", "medication"]),
         ("v134-sober-counter", ["soberEntry", "soberStretch", "soberHabit"]),
@@ -32,6 +33,8 @@ final class RoundBBackupTests: XCTestCase {
         try await store.saveMedals([MedalRow(id: "goal.x", groupName: "goals", earnedDay: "2026-01-04", evidenceId: "x", awardedTs: 4)])
         try await store.saveQuest(QuestRow(weekStart: "2026-01-05", kind: "distance", subject: "Running", usual: 20, target: 21,
                                            choice: "accepted", decidedTs: 5))
+        try await store.saveRouteDigests([RouteDigestRow(key: WorkoutKey(deviceId: "d", startTs: 6, sport: "Läufe"), source: "points", version: 1,
+                                                         pointsAsked: true, track: "{}", marks: "[]", updatedTs: 7)])
     }
 
     private func digest(_ path: String) async throws -> [String: StoreContentDigest.Table] {

@@ -1030,6 +1030,8 @@ public final class DailyAnalysis {
                                          $0.brand.caseInsensitiveCompare("WHOOP") == .orderedSame ? $0.id : nil
                                      })
             await HiddenPatternsPass.run(reader: reader, now: now, force: true)
+        case .routeDigests:
+            try await RouteDigests.rebuild(store: store, now: Int(now.timeIntervalSince1970))
         case .publish:
             await repo.refresh(days: 120)
         }

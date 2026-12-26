@@ -2872,6 +2872,14 @@ extension WhoopStore {
         migrator.registerMigration("v137-medals") { db in
             try MedalSchema.create(db)
         }
+
+        // v138: cleaned routes with their best times (endurance package, 2026-12-26). A DERIVED table, rebuilt from the
+        // routes by `RouteDigests` and marked as due by `AnalysisRecipe.RebuildStep.routeDigests`. See
+        // `RouteDigestStore`.
+        // Analysis migration required: no. A new derived table that no score reads; it fills itself.
+        migrator.registerMigration("v138-route-digests") { db in
+            try RouteDigestSchema.create(db)
+        }
         return migrator
     }
 }

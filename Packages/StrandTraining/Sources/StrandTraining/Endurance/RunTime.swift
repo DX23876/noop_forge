@@ -62,7 +62,7 @@ public enum RunTime {
     /// times (2:25:33 and 6:05:35, World Athletics) give 1.07. The truth for most lies between, hence the wide range.
     static let ultra = Exponent(low: 1.07, value: 1.15, high: 1.30)
 
-    static let halfM = 21_097.5, marathonM = 42_195.0
+    public static let halfM = 21_097.5, marathonM = 42_195.0
 
     /// The time for a flat distance. nil when the reference is not usable or the distance is outside 1 to 400 km.
     /// With a second reference of a clearly different length the runner's own exponent replaces the general one.
