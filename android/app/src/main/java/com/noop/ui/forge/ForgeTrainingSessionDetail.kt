@@ -259,7 +259,19 @@ private fun SessionHeartChart(s: CoreTrainingSession.Output) {
     val padding = maxOf(5.0, (high - low) * 0.15)
     val lower = low - padding; val upper = high + padding
     val tint = ForgeTokens.StrandPalette.metricRose.resolve()
+    val length = (s.endTs - s.startTs).coerceAtLeast(1)
+    val gaps = remember(s) { com.noop.core.CoreCharts.gaps(com.noop.core.CoreCharts.Kind.DAY_PULSE, points.map { it.ts }, spacing = s.bucketSeconds.toLong()).map { it.mark() } }
+    val reader = rememberChartReader(s)
+    val spots = remember(s, gaps) { ForgeChartReadingMath.spots(points.map { it.ts.toDouble() to it.bpm }, gaps) }
+    val read = { i: Int -> spots.getOrNull(i)?.let { ChartReading(it.value?.let { v -> sessionNumber(v, 0) + " bpm" }.orEmpty(), sessionTime(it.at.toLong()), it.note) } }
+    ForgeChartReadout(reader, spots.indexOfLast { it.point != null }, reading = read)
     Canvas(Modifier.fillMaxWidth().height(ForgeMetrics.chartHeight * 0.65f)
+               .forgeChartReading(reader, spots.size) { at, size -> ForgeChartReadingMath.spot(s.startTs + (at.x / size.width.coerceAtLeast(1)).toDouble() * length, spots) }
+               .forgeChartMark(reader) { i -> spots.getOrNull(i)?.let { spot ->
+                   ChartMark(((spot.at - s.startTs) / length * size.width).toFloat(),
+                             spot.value?.let { (size.height * (1 - (it - lower) / (upper - lower))).toFloat() }, tint)
+               } }
+               .forgeChartSteps(reader, spots.size, read)
                .spokenChart(stringResource(R.string.forge_session_heart_rate), points.map { it.bpm }, ChartFigure.Number(unit = "bpm"))) {
         var previous: Offset? = null
         var previousTs: Long? = null

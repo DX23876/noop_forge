@@ -1827,6 +1827,8 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
         roomDetail?.let { withCoreReadings(it, coreReadings, days, activeStrapId, spo2CandidateByDay, tempUnit) }
     }
     var range by remember { mutableStateOf(VitalDetailRange.MONTH) }
+    // The new design's span and how far back its chart is turned, for as long as the page is open.
+    val turned = com.noop.ui.forge.rememberMetricSpan()
 
     // The subtitle tracks how much history the metric has, so we never promise a "historical trend" the
     // view isn't showing: Fitness Age with no reading yet -> what it still needs; ANY metric with a single
@@ -1946,19 +1948,28 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
         // byte-identical charts. A locked selection (e.g. the MONTH default during the first week)
         // coerces DOWN to the largest unlocked range so a calibrating user always has a live chart.
         val unlockedRanges = remember(detail) { unlockedVitalRanges(vitalHistorySpanDays(detail.points)) }
-        val effectiveRange = coercedVitalRange(range, unlockedRanges)
+        val window = com.noop.ui.forge.rememberMetricWindow(turned, detail.points)
+        val effectiveRange = if (forgeDesign) vitalRangeOf(turned.span) else coercedVitalRange(range, unlockedRanges)
         // The trend chart, the "N readings" header, AND the readings table all derive from this ONE
         // windowed list, so the count and the rows can never disagree (task #8). filteredPoints is just
         // its (day, value) projection for the existing chart/stat code.
-        val filteredReadings = remember(detail, effectiveRange, isStepsDetail) {
-            if (isStepsDetail) filterStepReadings(detail.readings, effectiveRange)
-            else filterVitalReadings(detail.readings, effectiveRange)
+        val inWindow = remember(detail, window, forgeDesign) {
+            if (forgeDesign) detail.readings.filter { it.day in window && it.value.isFinite() } else detail.readings
         }
-        val stepsSeries = remember(detail, effectiveRange, isStepsDetail) {
-            if (isStepsDetail) projectStepsDetail(detail.readings, effectiveRange) else null
+        val filteredReadings = remember(inWindow, effectiveRange, isStepsDetail) {
+            if (isStepsDetail) filterStepReadings(inWindow, effectiveRange)
+            else if (forgeDesign) inWindow
+            else filterVitalReadings(inWindow, effectiveRange)
+        }
+        val stepsSeries = remember(inWindow, effectiveRange, isStepsDetail) {
+            if (isStepsDetail) projectStepsDetail(inWindow, effectiveRange) else null
         }
         val filteredPoints = stepsSeries?.points ?: filteredReadings.map { it.day to it.value }
-        if (filteredPoints.isEmpty() || (!isStepsDetail && filteredPoints.size < 2)) {
+        if (forgeDesign) {
+            ForgeVitalTrend(detail, key, filteredReadings, stepsSeries, effectiveRange, turned, window)
+            if (filteredPoints.isEmpty()) return@ScreenScaffold
+        }
+        if (filteredPoints.isEmpty() || (!forgeDesign && !isStepsDetail && filteredPoints.size < 2)) {
             DataPendingNote(
                 title = uiString(R.string.l10n_health_screen_not_enough_history_in_this_range_2da72f80),
                 body = if (isStepsDetail) uiString(R.string.steps_empty_range) else "Try a longer interval like 3M, 6M, 1Y, or ALL to see this vital’s trend.",
@@ -1980,7 +1991,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
         val max = values.maxOrNull()
         val avg = values.average()
 
-        if (!isStepsDetail && !com.noop.ui.forge.ForgeDesign.preview) SectionHeader(
+        if (!isStepsDetail && !forgeDesign) SectionHeader(
             detail.title,
             overline = stringResource(R.string.l10n_health_screen_vital_signs_e7d9e1b1),
             trailing = stepsSeries?.let {
@@ -1988,57 +1999,9 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
             } ?: pluralStringResource(R.plurals.forge_hl_n_readings,
                                       filteredReadings.size, filteredReadings.size),
         )
-        if (forgeDesign) {
-            // As iOS's `MetricDetailView`: the window picker on the page, the figure large under it with the day it is
-            // from, then the chart in its own card.
-            val fc = com.noop.ui.forge.Forge.colors
-            val ranges = FORGE_VITAL_RANGES
-            com.noop.ui.forge.ForgeSegmented(
-                options = ranges.map { if (isStepsDetail) context.resources.getStringArray(R.array.steps_ranges)[it.ordinal] else it.label },
-                selected = ranges.indexOf(effectiveRange).coerceAtLeast(0),
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-            ) { i -> if (ranges[i] in unlockedRanges) range = ranges[i] }
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = metricDurationSpelling(detail.unit, latest.second)
-                        ?: listOf(detail.format(latest.second), detail.unit).filter { it.isNotBlank() }.joinToString(" "),
-                    style = com.noop.ui.forge.Forge.type.heroNumber.copy(fontSize = 56.sp * forgeFigureScale, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, lineHeight = 60.sp),
-                    color = fc.text, maxLines = 1,
-                )
-                Text(uiString(if (isStepsDetail) R.string.steps_as_of else R.string.l10n_health_screen_as_of_latest_first_726f20bb, latestLabel),
-                     style = com.noop.ui.forge.Forge.type.subhead, color = fc.textSecondary)
-                // The verdict in a word, as iOS's detail: the latest reading against the shown window's spread,
-                // judged in the core (`MetricDetailTrend.rangeVerdict`).
-                val verdict by produceState<String?>(null, latest.second, filteredPoints) {
-                    value = withContext(Dispatchers.IO) {
-                        com.noop.core.CoreForgeDisplay.rangeVerdict(latest.second, filteredPoints.map { it.second })
-                    }
-                }
-                verdict?.let { v ->
-                    val inRange = v == "in"
-                    Text(stringResource(when (v) { "above" -> R.string.forge_range_above; "below" -> R.string.forge_range_below
-                                                   else -> R.string.forge_h_badge_in_range }),
-                         style = com.noop.ui.forge.Forge.type.footnote.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-                         color = fc.text,
-                         modifier = Modifier.padding(top = 8.dp)
-                             .background((if (inRange) com.noop.ui.forge.ForgeTokens.StrandPalette.statusPositive.resolve() else com.noop.ui.forge.ForgeTokens.StrandPalette.statusWarning.resolve()).copy(alpha = 0.28f), CircleShape)
-                             .padding(horizontal = 12.dp, vertical = 5.dp))
-                }
-            }
-            if (unlockedRanges.size < VitalDetailRange.entries.size) {
-                Text(uiString(if (isStepsDetail) R.string.steps_ranges_hint else R.string.l10n_health_screen_longer_ranges_unlock_as_more_history_d7da5fee),
-                     style = com.noop.ui.forge.Forge.type.footnote, color = fc.textTertiary)
-            }
-        }
-        NoopCard {
+        if (!forgeDesign) NoopCard {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (forgeDesign) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(stringResource(R.string.forge_vd_history), style = com.noop.ui.forge.Forge.type.subhead.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = Palette.textSecondary)
-                        Text(pluralStringResource(R.plurals.forge_hl_n_readings, filteredReadings.size, filteredReadings.size) + " · " + effectiveRange.label,
-                             style = com.noop.ui.forge.Forge.type.body, color = Palette.textPrimary)
-                    }
-                } else Row(verticalAlignment = Alignment.Top) {
+                Row(verticalAlignment = Alignment.Top) {
                     Column(modifier = Modifier.weight(1f)) {
                         Overline(uiString(R.string.steps_latest))
                         Text(
@@ -2063,16 +2026,15 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                         }
                     }
                 }
-                if (!forgeDesign) SegmentedPillControl(
-                    // The new design offers four windows, as iOS's `ExploreRange.displayCases`.
-                    items = if (forgeDesign) FORGE_VITAL_RANGES else VitalDetailRange.entries,
+                SegmentedPillControl(
+                    items = VitalDetailRange.entries,
                     selection = effectiveRange,
                     label = { if (isStepsDetail) context.resources.getStringArray(R.array.steps_ranges)[it.ordinal] else it.label },
                     onSelect = { range = it },
                     adaptsToAvailableWidth = true,
                     enabled = { it in unlockedRanges },
                 )
-                if (!forgeDesign && unlockedRanges.size < VitalDetailRange.entries.size) {
+                if (unlockedRanges.size < VitalDetailRange.entries.size) {
                     Text(
                         uiString(if (isStepsDetail) R.string.steps_ranges_hint else R.string.l10n_health_screen_longer_ranges_unlock_as_more_history_d7da5fee),
                         style = NoopType.footnote,
@@ -2101,34 +2063,6 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                 // normal, which does not change because they narrowed the range to a week. Null for every
                 // metric but HRV and resting HR, and null until the baseline is trusted.
                 val baseline = remember(detail.readings, key) { vitalBaseline(key, detail.readings) }
-                // The normal range (HRV and resting HR only), the 7-day mean and the 30-day direction come from
-                // the shared core (`MetricDetailTrend`), as iOS draws them. While the range is null the dashed
-                // baseline above stays.
-                val detailTrend by produceState<com.noop.core.CoreForgeDisplay.DetailTrend?>(null, detail.readings, key, forgeDesign) {
-                    value = if (!forgeDesign || isStepsDetail) null
-                    else withContext(Dispatchers.IO) {
-                        val points = detail.readings.mapNotNull { r ->
-                            runCatching { java.time.LocalDate.parse(r.day) }.getOrNull()
-                                ?.let { d -> d.toEpochDay() * 86_400L to r.value }
-                        }
-                        val today = java.time.LocalDateTime.now()
-                        val now = today.toLocalDate().toEpochDay() * 86_400L + today.toLocalTime().toSecondOfDay()
-                        com.noop.core.CoreRead.open(context)
-                        com.noop.core.CoreForgeDisplay.detailTrend(key, points, now)
-                    }
-                }
-                val trendBand = detailTrend?.let { t ->
-                    val lo = t.normalLow
-                    val hi = t.normalHigh
-                    if (lo != null && hi != null) lo..hi else null
-                }
-                // iOS `valueRange`: the window's readings and the band, padded by 12% of their span.
-                val bandDomain = trendBand?.let { band ->
-                    val all = values + listOf(band.start, band.endInclusive)
-                    val lo = all.min()
-                    val hi = all.max()
-                    if (hi <= lo) (lo - 1.0)..(hi + 1.0) else (lo - (hi - lo) * 0.12)..(hi + (hi - lo) * 0.12)
-                }
                 val bars = remember(filteredReadings, stepsSeries, key, chartStyle) {
                     when {
                         stepsSeries != null -> stepsSeries.points
@@ -2151,7 +2085,6 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                             selectionLabels = barLabels,
                             axisStep = if (isStepsDetail) 5000.0 else null,
                             showValueLabels = isStepsDetail && (effectiveRange == VitalDetailRange.WEEK || effectiveRange == VitalDetailRange.TWO_WEEK),
-                            largeSelectionReadout = isStepsDetail,
                             formatValue = { value ->
                                 stepsSeries?.let {
                                     if (it.granularity == com.noop.analytics.StepsDetailGranularity.DAILY) stepsBucketValueLabel(value, it.granularity)
@@ -2172,11 +2105,6 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                         chart()
                     }
                 } else {
-                val chartTimestamps = dayEpochSeconds(filteredReadings)
-                Box(Modifier.fillMaxWidth().height(Metrics.chartHeight)) {
-                if (trendBand != null && bandDomain != null) {
-                    DetailTrendLayer(values, chartTimestamps, bandDomain, trendBand, emptyList(), Modifier.matchParentSize())
-                }
                 LineChart(
                     values = values,
                     modifier = Modifier.height(Metrics.chartHeight),
@@ -2212,30 +2140,13 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                     segmentIds = if (key == "vo2max_est") vo2MaxTrendSegmentIds(filteredReadings) else null,
                     // Anchor the metrics whose natural range IS their interesting range, so a calm one
                     // stops being drawn as violently as a wild one.
-                    yDomain = bandDomain ?: vitalChartYDomain(key),
-                    // The normal range replaces the dashed baseline while it is drawn, as on iOS.
-                    baselineValue = if (trendBand != null) null else baseline,
+                    yDomain = vitalChartYDomain(key),
+                    baselineValue = baseline,
                     // A daily trend has few enough readings for a marker each, and they are what say where
                     // the measurements actually are once gaps stretch the line between them.
                     showsPoints = true,
                 )
-                val trendMean = detailTrend?.mean
-                if (trendMean != null && chartTimestamps != null) {
-                    val windowStart = chartTimestamps.first()
-                    DetailTrendLayer(values, chartTimestamps, bandDomain ?: vitalChartYDomain(key), null, trendMean.filter { it.first >= windowStart },
-                                     Modifier.matchParentSize())
                 }
-                }
-                }
-                // The window's first and last day under the chart, as iOS's date axis names its ends.
-                if (forgeDesign && dayLabels.size > 1 && (barValues == null || barLabels == null)) {
-                    Row(Modifier.fillMaxWidth()) {
-                        Text(dayLabels.first(), style = com.noop.ui.forge.Forge.type.footnote, color = Palette.textSecondary)
-                        Spacer(Modifier.weight(1f))
-                        Text(dayLabels.last(), style = com.noop.ui.forge.Forge.type.footnote, color = Palette.textSecondary)
-                    }
-                }
-                if (forgeDesign) DetailTrendCaption(detail.title, detailTrend, trendBand != null)
                 // #1662: the VO2max line is SPLIT on purpose wherever the estimator changes, so two
                 // non-adjacent Nes runs are never joined across an incompatible Uth stretch. Nothing said
                 // so, and a silent gap in a trend is indistinguishable from a rendering fault - it was
@@ -2249,14 +2160,13 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                         color = Palette.textTertiary,
                     )
                 }
-                // The new design moves the figures under the card, as iOS's metric page does (`statRow`).
-                if (!forgeDesign) Box(
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(Metrics.divider)
                         .background(Palette.hairline),
                 )
-                if (!forgeDesign) Row(modifier = Modifier.fillMaxWidth()) {
+                Row(modifier = Modifier.fillMaxWidth()) {
                     listOf(
                         uiString(R.string.steps_min) to min,
                         uiString(R.string.steps_avg) to avg,
@@ -2342,6 +2252,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
             if (!isStepsDetail) VitalCorrelationsCard(detail.title, insights?.correlations)
             VitalReadingsTable(rows = readingRows, tint = detail.color)
             if (isStepsDetail) VitalCorrelationsCard(detail.title, insights?.correlations)
+            com.noop.ui.forge.MetricMeaning(vitalMeaningKey(key))
         } else {
             VitalReadingsTable(rows = readingRows, tint = detail.color)
         }
@@ -2776,6 +2687,3 @@ private fun HealthEmptyState() {
     )
 }
 
-/** The windows the new design offers on a vital's page (iOS `ExploreRange.displayCases`: W, M, 6M, ALL). */
-private val FORGE_VITAL_RANGES = listOf(VitalDetailRange.WEEK, VitalDetailRange.MONTH, VitalDetailRange.SIX_MONTH,
-                                        VitalDetailRange.ALL)

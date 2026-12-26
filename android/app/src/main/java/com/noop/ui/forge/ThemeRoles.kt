@@ -1,5 +1,9 @@
 package com.noop.ui.forge
 
+import androidx.compose.ui.graphics.drawscope.inset
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -120,6 +124,25 @@ internal fun ThemeStageBlock(stage: ThemeStage, color: Color, modifier: Modifier
             if (mark == ThemeStageMark.PATTERN) stagePattern(stage, lines)
         })
     }
+}
+
+/** [ThemeStageBlock] inside a picture drawn as one canvas: the stage's block in the [box] at [at]. */
+internal fun DrawScope.themeStageBlock(stage: ThemeStage, color: Color, at: Offset, box: Size, radius: Dp, lines: Color) {
+    val mark = ThemeSleepStages.active.mark
+    val height = if (mark == ThemeStageMark.PLAIN) box.height else box.height * mark.share(stage)
+    val top = at.y + box.height - height
+    drawRoundRect(color, Offset(at.x, top), Size(box.width, height), CornerRadius(radius.toPx()))
+    if (mark == ThemeStageMark.PATTERN) clipRect(at.x, top, at.x + box.width, top + height) {
+        inset(at.x, top, size.width - at.x - box.width, size.height - top - height) { stagePattern(stage, lines) }
+    }
+}
+
+/** The stage a night's stored word stands for. */
+internal fun themeStage(word: String): ThemeStage = when (word) {
+    "wake" -> ThemeStage.AWAKE
+    "light" -> ThemeStage.LIGHT
+    "deep" -> ThemeStage.DEEP
+    else -> ThemeStage.REM
 }
 
 private fun DrawScope.stagePattern(stage: ThemeStage, ink: Color) {

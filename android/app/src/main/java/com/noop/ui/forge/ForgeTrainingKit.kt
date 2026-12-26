@@ -39,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -608,18 +609,27 @@ fun LoadRatioChart(days: List<String>, strength: List<Double?>, cardio: List<Dou
         Row(verticalAlignment = Alignment.Bottom) {
             Text(stringResource(R.string.forge_tl_load_vs_usual), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                  color = Forge.colors.text, modifier = Modifier.weight(1f))
-            if (focus != null) {
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(stringResource(R.string.forge_tl_ratio_usual,
-                                        String.format(Locale.getDefault(), "%.2f", focus.second)),
-                         style = numberStyle(Forge.type.heroNumber, 17, FontWeight.Bold), color = tint)
-                    Text(shortDate(days[focus.first]), style = Forge.type.caption, color = label)
-                }
-            }
         }
         ForgeSegmented(listOf(stringResource(R.string.forge_th_strength), stringResource(R.string.forge_tl_cardiovascular)),
                        lane, Modifier.fillMaxWidth()) { lane = it }
+        val reader = rememberChartReader(samples)
+        val usual = stringResource(R.string.forge_tl_ratio_usual, "%s")
+        val spots = remember(samples) { ForgeChartReadingMath.spots(samples.map { it.first.toDouble() to it.second }) }
+        val read = { i: Int -> samples.getOrNull(i)?.let { (day, v) ->
+            ChartReading(usual.replace("%s", String.format(Locale.getDefault(), "%.2f", v)), shortDate(days[day]))
+        } }
+        ForgeChartReadout(reader, samples.lastIndex.takeIf { it >= 0 }, reading = read)
         Canvas(Modifier.fillMaxWidth().height(190.dp)
+                   .forgeChartReading(reader, spots.size) { at, size ->
+                       val left = size.width * 0.09f
+                       ForgeChartReadingMath.spot(((at.x - left) / (size.width * 0.95f - left)).toDouble() * (days.size - 1).coerceAtLeast(1), spots)
+                   }
+                   .forgeChartMark(reader) { i -> samples.getOrNull(i)?.let { (day, v) ->
+                       val left = 32.dp.toPx()
+                       ChartMark(left + (size.width - left - 18.dp.toPx()) * day / maxOf(days.size - 1, 1),
+                                 ((size.height - 18.dp.toPx()) * (1 - (v.coerceIn(0.4, 1.8) - 0.4) / 1.4)).toFloat(), tint)
+                   } }
+                   .forgeChartSteps(reader, spots.size, read)
                    .spokenChart(stringResource(R.string.forge_tl_load_vs_usual), samples.map { it.second }, ChartFigure.Number(2),
                                 ChartReference.USUAL to 1.0)) {
             val floor = 0.4; val ceiling = 1.8

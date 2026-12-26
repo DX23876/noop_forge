@@ -634,7 +634,7 @@ private fun SignalTile(s: Signal, highlightLast: Boolean, modifier: Modifier) {
                     val h = (6 + 22 * (v - lo) / span).toFloat().dp.toPx()
                     val last = highlightLast && i == n - 1
                     drawRoundRect(colors.rest.copy(alpha = if (last) 1f else 0.35f), Offset(x, size.height - h), Size(w, h),
-                                  CornerRadius(2.dp.toPx(), 2.dp.toPx()))
+                                  CornerRadius(minOf(ForgeChart.barRadius(2.dp).toPx(), w / 2)))
                 }
             }
         }

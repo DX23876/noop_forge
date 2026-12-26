@@ -1,5 +1,8 @@
 package com.noop.ui.forge.studio
 
+import com.noop.ui.forge.ChartReading
+import com.noop.ui.forge.ForgeChart
+import com.noop.ui.forge.ReadableChart
 import com.noop.ui.forge.spokenChart
 import com.noop.ui.forge.ForgeMetrics
 import com.noop.ui.forge.ForgeDisplaySize
@@ -244,7 +247,9 @@ private fun LoadRamp(ramp: JSONObject, week: Int) {
     val effort = Forge.colors.effort
     val label = StudioText.t("Planned load per week")
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = 16.dp) {
-        BoxWithConstraints(Modifier.fillMaxWidth().height(120.dp).spokenChart(label, loads)) {
+        ReadableChart(loads.size, { i -> loads.getOrNull(i)?.let { ChartReading("%.0f".format(it), StudioText.t("Week %lld", i + 1)) } }, effort, loads,
+                      rest = week.takeIf { it in loads.indices }) { reading ->
+        BoxWithConstraints(Modifier.fillMaxWidth().height(120.dp).then(reading).spokenChart(label, loads)) {
             val n = maxOf(loads.size, 1)
             val slot: Dp = maxWidth / n
             val top = maxOf(loads.maxOrNull() ?: 0.0, 1.0)
@@ -254,7 +259,7 @@ private fun LoadRamp(ramp: JSONObject, week: Int) {
                     val h = (load / top).toFloat() * size.height
                     val colour = if (i == week) effort else effort.copy(alpha = if (lighter.getOrNull(i) == true) 0.18f else 0.4f)
                     drawRoundRect(colour, Offset(i * s + s * 0.15f, size.height - h), Size(s * 0.7f, h),
-                        CornerRadius(3.dp.toPx()))
+                        CornerRadius(minOf(ForgeChart.barRadius(3.dp).toPx(), s * 0.35f)))
                 }
             }
             // Weeks count from one, as the board and the season band count them.
@@ -264,6 +269,7 @@ private fun LoadRamp(ramp: JSONObject, week: Int) {
                     textAlign = TextAlign.Center,
                     modifier = Modifier.offset(x = slot * i, y = 104.dp).width(slot))
             }
+        }
         }
     }
 }

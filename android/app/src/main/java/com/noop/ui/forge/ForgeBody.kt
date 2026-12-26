@@ -387,7 +387,19 @@ private fun BodyComparisonCard(b: CoreBody.Snapshot, range: Int, onRange: (Int) 
             val lo = minOf(values.minOrNull() ?: -1.0, -1.0); val hi = maxOf(values.maxOrNull() ?: 1.0, 1.0)
             val first = days.minOrNull() ?: 0L; val last = maxOf(days.maxOrNull() ?: 1L, first + 1)
             val grid = colors.divider
+            // One place per day with a reading of any of the three; each line says its latest value up to that day.
+            val places = remember(lines) { days.distinct().sorted() }
+            val spots = remember(places) { ForgeChartReadingMath.spots(places.map { it.toDouble() to 0.0 }) }
+            val reader = rememberChartReader(series)
+            val read = { i: Int -> places.getOrNull(i)?.let { day ->
+                val said = lines.mapIndexedNotNull { k, (_, pts) -> pts.lastOrNull { it.first <= day }?.let { "${series[k].first} ${String.format(java.util.Locale.getDefault(), "%+.1f %%", it.second)}" } }
+                ChartReading(said.firstOrNull().orEmpty(), dayText(java.time.LocalDate.ofEpochDay(day).toString()), said.drop(1).joinToString(" · ").ifEmpty { null })
+            } }
+            ForgeChartReadout(reader, places.lastIndex, reading = read)
             androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(180.dp)
+                .forgeChartReading(reader, spots.size) { at, size -> ForgeChartReadingMath.spot(first + (at.x / size.width.coerceAtLeast(1)).toDouble() * (last - first), spots) }
+                .forgeChartMark(reader) { i -> places.getOrNull(i)?.let { ChartMark((it - first).toFloat() / (last - first) * size.width, null, grid) } }
+                .forgeChartSteps(reader, spots.size, read)
                 .spokenChart(stringResource(R.string.body_change_since),
                              series.mapIndexed { i, (name, _, _) -> ChartLine(name, lines[i].second.map { it.second }) },
                              ChartFigure.Number(1, "%"))) {
@@ -505,7 +517,10 @@ private fun BodySitePage(b: CoreBody.Snapshot, key: String, onDelete: (String) -
             val lo = values.min() - pad; val hi = values.max() + pad
             val line = ForgeTokens.Color.systemCyan.resolve()
             val imperial = units == com.noop.ui.UnitSystem.IMPERIAL
-            androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(190.dp)
+            val said = series.map { ChartReading(siteLabel(it.value, units), longDay(it.day)) }
+            ReadableChart(series.size, said::getOrNull, line, series,
+                          edges = true, y = { i -> ((hi - values[i]) / (hi - lo)).toFloat() * size.height }) { reading ->
+            androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(190.dp).then(reading)
                 .spokenChart(stringResource(R.string.body_site_history), values.map { if (imperial) com.noop.ui.UnitFormatter.cmToInches(it) else it },
                              ChartFigure.Number(1, if (imperial) "in" else "cm"))) {
                 val path = androidx.compose.ui.graphics.Path()
@@ -516,6 +531,7 @@ private fun BodySitePage(b: CoreBody.Snapshot, key: String, onDelete: (String) -
                     drawCircle(line, radius = 3.dp.toPx(), center = androidx.compose.ui.geometry.Offset(x, y))
                 }
                 drawPath(path, line, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx()))
+            }
             }
         } else Text(stringResource(R.string.body_site_one), style = Forge.type.subhead, color = colors.textSecondary)
     }

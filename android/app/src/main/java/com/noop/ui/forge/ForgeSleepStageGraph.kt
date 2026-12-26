@@ -6,7 +6,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,10 +47,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -67,7 +63,6 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.noop.R
 import com.noop.analytics.StagePercentages
 import com.noop.core.CoreRead
@@ -81,7 +76,6 @@ import org.json.JSONObject
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -301,7 +295,12 @@ internal fun ForgeSleepStageGraph(night: CoreRead.Night, zone: ZoneId, viewModel
     val span = max(1L, (stretches.maxOfOrNull { it.end } ?: (origin + 1)) - origin)
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = 16.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SleepHeartChart(buckets.filter { it.avgBpm > 0 }, stretches, origin, span, selected, zone, clock)
+            val beats = remember(buckets, origin, span) {
+                buckets.filter { it.avgBpm > 0 && it.bucket >= origin - 60 && it.bucket <= origin + span + 60 }.sortedBy { it.bucket }
+            }
+            val pulse = rememberNightPulse(viewModel, beats, origin, origin + span, zone, clock)
+            SleepHeartChart(beats, stretches, origin, span, selected, pulse)
+            ChartCompanionButtons(pulse.companions, Modifier.padding(horizontal = 10.dp))
             SleepSummary.laneOrder.forEach { stage ->
                 val minutes = summary.minutesByStage[stage] ?: 0
                 val pct = shares?.getOrNull(SleepSummary.stages.indexOf(stage)) ?: 0
@@ -318,20 +317,14 @@ internal fun ForgeSleepStageGraph(night: CoreRead.Night, zone: ZoneId, viewModel
 /**
  * The sleeping heart rate (iOS/Mac `SleepHRChart`): a thin line across the night with quiet bpm gridlines and
  * dashed onset and wake rules. With a stage selected, its columns get a faint wash and the line takes the stage's
- * colour inside it. Gaps of more than five minutes break the line rather than bridging it. Touch and hold, then
- * drag, shows the minute under the finger with its time and bpm.
+ * colour inside it. A short silence is dashed, a longer one stays empty. Held, the minute under the finger stands
+ * above the chart with its time and bpm.
  */
 @Composable
-private fun SleepHeartChart(buckets: List<HrBucket>, stretches: List<CoreRead.Night.Stage>, origin: Long, span: Long,
-                            selected: String?, zone: ZoneId, clock: DateTimeFormatter) {
+private fun SleepHeartChart(shown: List<HrBucket>, stretches: List<CoreRead.Night.Stage>, origin: Long, span: Long,
+                            selected: String?, pulse: NightPulse) {
     val colors = Forge.colors
-    val context = LocalContext.current
-    val haptics = LocalHapticFeedback.current
     val measurer = rememberTextMeasurer()
-    var hoverX by remember { mutableStateOf<Float?>(null) }
-    val shown = remember(buckets, origin, span) {
-        buckets.filter { it.bucket >= origin - 60 && it.bucket <= origin + span + 60 }.sortedBy { it.bucket }
-    }
     val modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp).padding(bottom = 2.dp).height(124.dp)
     if (shown.size < 2) {
         Box(modifier, contentAlignment = Alignment.Center) {
@@ -345,21 +338,10 @@ private fun SleepHeartChart(buckets: List<HrBucket>, stretches: List<CoreRead.Ni
     val selColor = selected?.let { stageColor(it) }
     val baseColor = if (selected == null) colors.rest.copy(alpha = 0.9f) else colors.textTertiary.copy(alpha = 0.45f)
     val gridLabel = Forge.type.caption.copy(fontSize = ForgeDisplaySize.micro, color = colors.textTertiary)
-    val tipValue = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold, color = colors.text)
-    val tipLabel = Forge.type.caption.copy(color = colors.textSecondary)
     val ranges = remember(stretches, selected) { stretches.filter { it.stage == selected }.map { it.start to it.end } }
-    Canvas(
-        modifier
-            .semantics { contentDescription = description }
-            .pointerInput(shown, origin, span) {
-                detectDragGesturesAfterLongPress(
-                    onDragStart = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); hoverX = it.x },
-                    onDrag = { change, _ -> hoverX = change.position.x },
-                    onDragEnd = { hoverX = null },
-                    onDragCancel = { hoverX = null },
-                )
-            }
-    ) {
+    ForgeChartReadout(pulse.reader, pulse.rest, Modifier.padding(horizontal = 10.dp), reading = pulse::reading)
+    Canvas(modifier.then(pulse.chart(selColor ?: colors.rest) { bpm -> (size.height * (1 - (bpm - lo) / max(1.0, hi - lo))).toFloat() })
+               .semantics { contentDescription = description }) {
         val w = size.width
         val h = size.height
         fun xOf(ts: Long) = ((ts - origin).toDouble() / span * w).toFloat()
@@ -385,13 +367,18 @@ private fun SleepHeartChart(buckets: List<HrBucket>, stretches: List<CoreRead.Ni
                 drawText(t, topLeft = Offset(10.dp.toPx() - t.size.width / 2f, y - 7.dp.toPx() - t.size.height / 2f))
                 grid += step
             }
-            // The line across the night, broken across gaps of more than five minutes.
+            // The line across the night, broken where nothing was measured; a short silence is dashed.
+            val stretch = ForgeChartReadingMath.stretches(shown.map { it.bucket.toDouble() }, pulse.gaps)
             val line = Path()
-            var prev: Long? = null
-            for (b in shown) {
+            shown.forEachIndexed { i, b ->
                 val p = Offset(xOf(b.bucket), yOf(b.avgBpm))
-                if (prev != null && b.bucket - prev <= 300) line.lineTo(p.x, p.y) else line.moveTo(p.x, p.y)
-                prev = b.bucket
+                if (i > 0 && stretch[i] == stretch[i - 1]) line.lineTo(p.x, p.y) else line.moveTo(p.x, p.y)
+            }
+            for (gap in pulse.gaps) if (gap.isEstimated) {
+                val a = shown.lastOrNull { it.bucket <= gap.from } ?: continue
+                val b = shown.firstOrNull { it.bucket >= gap.to } ?: continue
+                drawPath(Path().apply { moveTo(xOf(a.bucket), yOf(a.avgBpm)); lineTo(xOf(b.bucket), yOf(b.avgBpm)) }, baseColor, alpha = 0.7f,
+                         style = with(ForgeChart) { estimated(1.2.dp) })
             }
             drawPath(line, baseColor, style = Stroke(1.2.dp.toPx(), join = StrokeJoin.Round))
             // The line again in the selected stage's colour, only inside that stage.
@@ -417,25 +404,7 @@ private fun SleepHeartChart(buckets: List<HrBucket>, stretches: List<CoreRead.Ni
                          pathEffect = dash)
             }
         }
-        // The minute under the finger: a rule, a dot on the line and its bpm and time.
-        val hx = hoverX ?: return@Canvas
-        val nearest = shown.minByOrNull { abs(xOf(it.bucket) - hx) } ?: return@Canvas
-        val pt = Offset(xOf(nearest.bucket), yOf(nearest.avgBpm))
-        drawLine(colors.textSecondary.copy(alpha = 0.6f), Offset(pt.x, 0f), Offset(pt.x, h), strokeWidth = 1.dp.toPx())
-        drawCircle(colors.surface, 5.dp.toPx(), pt)
-        drawCircle(colors.rest, 3.5.dp.toPx(), pt)
-        val value = measurer.measure(context.getString(R.string.forge_ecg_bpm, nearest.avgBpm.roundToInt()), tipValue)
-        val label = measurer.measure(Instant.ofEpochSecond(nearest.bucket).atZone(zone).format(clock), tipLabel)
-        val pad = 6.dp.toPx()
-        val boxW = max(value.size.width, label.size.width) + pad * 2
-        val boxH = value.size.height + label.size.height + pad * 2
-        val left = (pt.x - boxW / 2).coerceIn(0f, max(0f, w - boxW))
-        val top = if (pt.y - boxH - 8.dp.toPx() >= 0f) pt.y - boxH - 8.dp.toPx() else (pt.y + 8.dp.toPx()).coerceAtMost(max(0f, h - boxH))
-        drawRoundRect(colors.surfaceTop, Offset(left, top), Size(boxW, boxH), CornerRadius(8.dp.toPx(), 8.dp.toPx()))
-        drawRoundRect(colors.border, Offset(left, top), Size(boxW, boxH), CornerRadius(8.dp.toPx(), 8.dp.toPx()),
-                      style = Stroke(1f))
-        drawText(value, topLeft = Offset(left + pad, top + pad))
-        drawText(label, topLeft = Offset(left + pad, top + pad + value.size.height))
+        with(pulse) { drawCompanion() }
     }
 }
 
@@ -487,8 +456,7 @@ private fun GraphRow(stage: String, minutes: Int, percent: Int, stretches: List<
                 stretches.forEach { s ->
                     val x0 = ((s.start - origin).toDouble() / span * w).toFloat()
                     val x1 = ((s.end - origin).toDouble() / span * w).toFloat()
-                    drawRoundRect(segment, Offset(x0, 0f), Size(max(2.dp.toPx(), x1 - x0), h),
-                                  CornerRadius(2.dp.toPx(), 2.dp.toPx()))
+                    themeStageBlock(themeStage(stage), segment, Offset(x0, 0f), Size(max(2.dp.toPx(), x1 - x0), h), 2.dp, colors.surface)
                 }
             }
         }

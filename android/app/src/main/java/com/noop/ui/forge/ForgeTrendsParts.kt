@@ -101,32 +101,28 @@ private fun TrendsThreadCard(page: CoreTrendsPage.Page, dayBefore: Boolean, onDa
                              onOpen: (CoreTrendsPage.Link) -> Unit) {
     var showsBalance by rememberSaveable { mutableStateOf(false) }
     // Another range has other points; an index of the old one would name the wrong day.
-    var point by remember(page) { mutableStateOf<Int?>(null) }
-    var week by remember(page) { mutableStateOf<Int?>(null) }
+    val point = rememberChartReader(page)
+    val week = rememberChartReader(page)
     ForgeCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
             ForgeSegmented(listOf(page.words.overTime, page.words.balance), if (showsBalance) 1 else 0, Modifier.fillMaxWidth()) {
                 showsBalance = it == 1
             }
-            if (!showsBalance) OverTime(page, point, { point = it }, dayBefore, onDayBefore, onOpen)
-            else Balance(page, week) { week = it }
+            if (!showsBalance) OverTime(page, point, dayBefore, onDayBefore, onOpen)
+            else Balance(page, week)
         }
     }
 }
 
 @Composable
-private fun OverTime(page: CoreTrendsPage.Page, selected: Int?, onSelect: (Int?) -> Unit, dayBefore: Boolean,
+private fun OverTime(page: CoreTrendsPage.Page, reader: ForgeChartReader, dayBefore: Boolean,
                      onDayBefore: (Boolean) -> Unit, onOpen: (CoreTrendsPage.Link) -> Unit) {
     val colors = Forge.colors
     val tints = scoreTints()
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
         // One line of fixed place: what is drawn, or the point under the finger with what happened on it.
-        if (selected != null && selected in page.points.indices) {
-            val shown = page.points[selected]
-            val happened = page.markers.filter { selected in it.index..it.endIndex }.map { it.label }
-            Readout(shown.`when`, (listOf(shown.read) + happened).joinToString(" · "))
-        } else Readout(page.range, page.averaging)
-        TrendsThreadChart(page, tints, selected, onSelect)
+        ReadLine(reader, page.range, page.averaging) { i -> threadReading(page, i)?.let { it.whenText to listOfNotNull(it.value, it.note).joinToString(" · ") } }
+        TrendsThreadChart(page, tints, reader)
     }
     page.importDay?.let { day -> runCatching { LocalDate.parse(day) }.getOrNull() }?.let { ForgeImportedHistoryEndNote(it) }
     page.scaleNote?.let { Caption(it) }
@@ -168,15 +164,15 @@ private fun OverTime(page: CoreTrendsPage.Page, selected: Int?, onSelect: (Int?)
 }
 
 @Composable
-private fun Balance(page: CoreTrendsPage.Page, selected: Int?, onSelect: (Int?) -> Unit) {
+private fun Balance(page: CoreTrendsPage.Page, reader: ForgeChartReader) {
     val colors = Forge.colors
     if (page.balance.isEmpty()) {
         Text(page.words.balanceWaits, style = Forge.type.subhead, color = colors.textSecondary)
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-        Readout(selected?.let { page.balance.getOrNull(it) }?.read ?: page.words.weeks, null)
-        TrendsBalanceChart(page, selected, onSelect)
+        ReadLine(reader, page.words.weeks, null) { i -> page.balance.getOrNull(i)?.let { it.read to null } }
+        TrendsBalanceChart(page, reader)
     }
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         page.zones.forEach { zone ->
@@ -189,6 +185,13 @@ private fun Balance(page: CoreTrendsPage.Page, selected: Int?, onSelect: (Int?) 
         }
     }
     Caption(page.balanceNote)
+}
+
+/** [Readout] of what the finger rests on, else of what is drawn. Alone in reading the finger, so only it is composed again. */
+@Composable
+private fun ReadLine(reader: ForgeChartReader, first: String, second: String?, reading: (Int) -> Pair<String, String?>?) {
+    val read = reader.index?.let(reading)
+    if (read != null) Readout(read.first, read.second) else Readout(first, second)
 }
 
 /** What the chart shows, or what the finger rests on. TalkBack hears it from the chart itself. */

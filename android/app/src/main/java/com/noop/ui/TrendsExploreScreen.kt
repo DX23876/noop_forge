@@ -740,6 +740,11 @@ private fun HeroChartCard(
                 val avgV = values.average()
                 val minV = values.min()
                 val fmtY: (Double) -> String = { v -> metric.format(v).substringBefore(' ').take(7) }
+                // The chart stands beside its scale at one height, so its reading stands above both.
+                val reader = com.noop.ui.forge.rememberChartReader(windowed)
+                com.noop.ui.forge.ForgeChartReadout(reader, windowed.lastIndex) { i ->
+                    windowed.getOrNull(i)?.let { com.noop.ui.forge.ChartReading(metric.format(it.value), prettyExploreDate(it.day)) }
+                }
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(
                         modifier = Modifier.height(IntrinsicSize.Min),
@@ -770,6 +775,7 @@ private fun HeroChartCard(
                                 // same point said 59. Routing the label through the same formatter makes
                                 // the chart agree with itself.
                                 formatValue = metric::format,
+                                reader = reader,
                             )
                             ExploreGlowEndCap(values = values, tipColor = metric.accent)
                         }

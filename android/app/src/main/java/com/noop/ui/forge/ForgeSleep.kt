@@ -770,8 +770,7 @@ private fun StageLane(night: CoreRead.Night, stage: String, minutes: Int, pct: I
             night.stages.filter { it.stage == stage }.forEach { s ->
                 val x0 = (s.start - night.startTs) / span * size.width
                 val x1 = (s.end - night.startTs) / span * size.width
-                drawRoundRect(color, topLeft = Offset(x0, 0f), size = Size((x1 - x0).coerceAtLeast(2f), size.height),
-                              cornerRadius = CornerRadius(1.5.dp.toPx(), 1.5.dp.toPx()))
+                themeStageBlock(themeStage(stage), color, Offset(x0, 0f), Size((x1 - x0).coerceAtLeast(2f), size.height), 1.5.dp, colors.surface)
             }
         }
     }
@@ -818,7 +817,7 @@ private fun SleepDebtLedger(onOpen: () -> Unit) {
                     val x = slot * i + (slot - bar) / 2
                     drawRoundRect(rest.copy(alpha = if (d >= 0) 1f else 0.55f),
                                   androidx.compose.ui.geometry.Offset(x, if (d >= 0) mid - h else mid),
-                                  androidx.compose.ui.geometry.Size(bar, h), androidx.compose.ui.geometry.CornerRadius(4f, 4f))
+                                  androidx.compose.ui.geometry.Size(bar, h), androidx.compose.ui.geometry.CornerRadius(minOf(ForgeChart.barRadius(2.dp).toPx(), bar / 2)))
                 }
             }
             androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth()) {

@@ -764,7 +764,25 @@ private fun ReportChart(points: List<CoreTrainingReports.Point>, tint: Color, la
     val last = valid.last()
     val latest = listOf(label, reportDate(last.day), format(last.value!!)).joinToString(", ")
     val grid = Forge.colors.inset
-    Canvas(Modifier.fillMaxWidth().height(ForgeMetrics.chartHeight).then(
+    val reader = rememberChartReader(valid)
+    val first = ordered.first().startTs
+    val length = (ordered.last().startTs - first).coerceAtLeast(1)
+    val spots = remember(valid) { ForgeChartReadingMath.spots(valid.map { it.startTs.toDouble() to it.value!! }) }
+    val read = { i: Int -> valid.getOrNull(i)?.let { ChartReading(format(it.value!!), reportDate(it.day)) } }
+    ForgeChartReadout(reader, valid.lastIndex, reading = read)
+    Canvas(Modifier.fillMaxWidth().height(ForgeMetrics.chartHeight)
+        .forgeChartReading(reader, spots.size) { at, size ->
+            val pad = size.width * 0.02f
+            ForgeChartReadingMath.spot(first + length * ((at.x - pad) / (size.width - 2 * pad)).toDouble(), spots)
+        }
+        .forgeChartMark(reader) { i ->
+            valid.getOrNull(i)?.let { p ->
+                val pad = ForgeMetrics.space2.toPx()
+                val x = if (ordered.last().startTs == first) size.width / 2 else pad + (size.width - pad * 2) * ((p.startTs - first).toDouble() / length).toFloat()
+                ChartMark(x, pad + (size.height - pad * 2) * (1 - (p.value!! - lower) / (upper - lower)).toFloat(), tint)
+            }
+        }
+        .forgeChartSteps(reader, spots.size, read).then(
         if (figure == null) Modifier.semantics { contentDescription = latest }
         else Modifier.spokenChart(label, valid.map { spoken(it.value!!) }, figure))) {
         val padding = ForgeMetrics.space2.toPx()

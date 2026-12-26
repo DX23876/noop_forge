@@ -146,7 +146,7 @@ private fun ForgeSmallDayBars(values: List<Double?>, goal: Double?, tint: Color,
         values.forEachIndexed { i, value ->
             val h = if (top > 0) maxOf(flat, (size.height * (value ?: 0.0) / top).toFloat()) else flat
             drawRoundRect(if ((value ?: 0.0) > 0) tint.copy(alpha = if (i == values.lastIndex) 1f else 0.45f) else track,
-                          Offset(i * (w + gap), size.height - h), Size(w, h), CornerRadius(2.dp.toPx()))
+                          Offset(i * (w + gap), size.height - h), Size(w, h), CornerRadius(ForgeChart.barRadius(2.dp).toPx()))
         }
         if (goal != null && goal > 0 && top > 0) goalRule(rule, goal / top)
     }

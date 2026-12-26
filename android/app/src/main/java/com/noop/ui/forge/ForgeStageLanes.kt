@@ -3,7 +3,6 @@ package com.noop.ui.forge
 import com.noop.core.ChartFigure
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -33,7 +31,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -100,7 +97,7 @@ internal fun ForgeSleepWeekStrip(wakeDay: String, days: List<DailyMetric>, needM
                          modifier = Modifier.fillMaxWidth())
                     Canvas(Modifier.fillMaxWidth().height(72.dp)) {
                         val h = size.height
-                        val r = CornerRadius(6.dp.toPx(), 6.dp.toPx())
+                        val r = CornerRadius(ForgeChart.barRadius(6.dp).toPx())
                         drawRoundRect(colors.text.copy(alpha = 0.05f), Offset.Zero, size, r)
                         if (hours != null) {
                             val bar = max(4.dp.toPx(), (h * hours / top).toFloat())
@@ -185,7 +182,7 @@ internal fun ForgeStageLanes(night: CoreRead.Night, zone: ZoneId, viewModel: com
         else if (chart == ForgeNightChart.HYPNOGRAM) ForgeStageHypnogram(summary, shares, stretches, origin, span, zone, steppedStyle)
         else ForgeCard(Modifier.fillMaxWidth(), contentPadding = 16.dp) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                PulseBlock(buckets.filter { it.avgBpm > 0 }, origin, origin + span, zone, clock)
+                PulseBlock(viewModel, remember(buckets) { buckets.filter { it.avgBpm > 0 }.sortedBy { it.bucket } }, origin, origin + span, zone, clock)
                 SleepSummary.laneOrder.forEach { stage ->
                     val minutes = summary.minutesByStage[stage] ?: 0
                     val pct = shares?.getOrNull(SleepSummary.stages.indexOf(stage)) ?: 0
@@ -197,7 +194,7 @@ internal fun ForgeStageLanes(night: CoreRead.Night, zone: ZoneId, viewModel: com
 }
 
 @Composable
-private fun PulseBlock(buckets: List<HrBucket>, start: Long, end: Long, zone: ZoneId,
+private fun PulseBlock(viewModel: com.noop.ui.AppViewModel, buckets: List<HrBucket>, start: Long, end: Long, zone: ZoneId,
                        clock: java.time.format.DateTimeFormatter) {
     val colors = Forge.colors
     // Ties on the lowest value go to the later bucket, as iOS's `min` over (bpm, then later ts).
@@ -213,7 +210,10 @@ private fun PulseBlock(buckets: List<HrBucket>, start: Long, end: Long, zone: Zo
                      style = Forge.type.caption, color = colors.textSecondary, maxLines = 1)
             }
         }
-        NightPulseChart(buckets, low, start, end, zone, clock)
+        val pulse = rememberNightPulse(viewModel, buckets, start, end, zone, clock)
+        if (buckets.isNotEmpty()) ForgeChartReadout(pulse.reader, pulse.rest, reading = pulse::reading)
+        NightPulseChart(buckets, low, start, end, zone, clock, pulse)
+        ChartCompanionButtons(pulse.companions)
     }
 }
 
@@ -223,7 +223,7 @@ private fun PulseBlock(buckets: List<HrBucket>, start: Long, end: Long, zone: Zo
  */
 @Composable
 private fun NightPulseChart(buckets: List<HrBucket>, low: HrBucket?, start: Long, end: Long, zone: ZoneId,
-                            clock: java.time.format.DateTimeFormatter) {
+                            clock: java.time.format.DateTimeFormatter, pulse: NightPulse) {
     val colors = Forge.colors
     val steps = ForgePulseColors.steps()
     val measurer = rememberTextMeasurer()
@@ -241,6 +241,7 @@ private fun NightPulseChart(buckets: List<HrBucket>, low: HrBucket?, start: Long
     val tickColor = colors.textTertiary
     Column {
         Canvas(Modifier.fillMaxWidth().height(120.dp)
+                   .then(pulse.chart(colors.heart) { bpm -> (size.height - (bpm - (lo - 6)) / (hi + 2 - (lo - 6)).coerceAtLeast(1.0) * size.height).toFloat() })
                    .spokenChart(stringResource(R.string.forge_heart_rate), buckets.map { it.avgBpm }, ChartFigure.Number(unit = "bpm"))) {
             val w = size.width
             val h = size.height
@@ -251,21 +252,33 @@ private fun NightPulseChart(buckets: List<HrBucket>, low: HrBucket?, start: Long
             // The shared time marks, carried down through the lanes below.
             ticks.forEach { t -> drawLine(axis, Offset(xOf(t), 0f), Offset(xOf(t), h), strokeWidth = 1.dp.toPx()) }
             if (buckets.isEmpty()) return@Canvas
-            val pts = buckets.sortedBy { it.bucket }.map { Offset(xOf(it.bucket), yOf(it.avgBpm)) }
-            val line = monotonePath(pts)
-            val area = Path().apply {
-                addPath(line)
-                lineTo(pts.last().x, yOf(lo - 4))
-                lineTo(pts.first().x, yOf(lo - 4))
-                close()
-            }
+            // One stretch per unbroken run of minutes; a short silence is dashed, a longer one stays empty.
+            val runs = ForgeChartReadingMath.stretches(buckets.map { it.bucket.toDouble() }, pulse.gaps)
+                .let { of -> buckets.indices.groupBy { of[it] }.values }
+                .map { run -> run.map { Offset(xOf(buckets[it].bucket), yOf(buckets[it].avgBpm)) } }
             val levels = (0..7).map { level(lo + (hi - lo) * it / 7.0) }
             val brush = ForgePulseColors.verticalBrush(levels, steps, yOf(lo), yOf(hi))
-            drawPath(area, brush, alpha = 0.18f)
-            drawPath(line, brush, style = Stroke(ForgeChart.line.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            for (pts in runs) {
+                val line = monotonePath(pts)
+                val area = Path().apply {
+                    addPath(line)
+                    lineTo(pts.last().x, yOf(lo - 4))
+                    lineTo(pts.first().x, yOf(lo - 4))
+                    close()
+                }
+                drawPath(area, brush, alpha = 0.18f)
+                drawPath(line, brush, style = Stroke(ForgeChart.line.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+            for (gap in pulse.gaps) if (gap.isEstimated) {
+                val a = buckets.lastOrNull { it.bucket <= gap.from } ?: continue
+                val b = buckets.firstOrNull { it.bucket >= gap.to } ?: continue
+                drawPath(Path().apply { moveTo(xOf(a.bucket), yOf(a.avgBpm)); lineTo(xOf(b.bucket), yOf(b.avgBpm)) }, brush, alpha = 0.7f,
+                         style = with(ForgeChart) { estimated() })
+            }
             if (low != null) {
                 drawCircle(ForgePulseColors.color(0.0, steps), 4.dp.toPx(), Offset(xOf(low.bucket), yOf(low.avgBpm)))
             }
+            with(pulse) { drawCompanion() }
         }
         // The night's timeline under the curve: the same four marks the lanes below are ruled at. The first label
         // hangs right of its mark and the last left of it, so neither runs off the card.
@@ -326,8 +339,7 @@ private fun LaneRow(stage: String, minutes: Int, percent: Int, stretches: List<C
                 stretches.forEach { s ->
                     val x0 = ((s.start - origin).toDouble() / span * w).toFloat()
                     val x1 = ((s.end - origin).toDouble() / span * w).toFloat()
-                    drawRoundRect(color, Offset(x0, 0f), Size(max(2.dp.toPx(), x1 - x0), h),
-                                  CornerRadius(3.dp.toPx(), 3.dp.toPx()))
+                    themeStageBlock(themeStage(stage), color, Offset(x0, 0f), Size(max(2.dp.toPx(), x1 - x0), h), 3.dp, colors.surface)
                 }
             }
         }

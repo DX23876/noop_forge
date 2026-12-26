@@ -178,6 +178,7 @@ internal fun ForgeWeightPage(onBack: () -> Unit) {
             return@SettingsColumn
         }
         Hero(s, p.goalSource == "dietPlan", fmt)
+        if (p.settings.shows("chart")) WeightTrend(s, fmt)
         ForgeSegmented(listOf(stringResource(R.string.wt_overview), stringResource(R.string.wt_history),
                               stringResource(R.string.wt_reports)), section,
                       // `sectionGap` above and below, as iOS's page stack sets hero, switch and first card apart.
@@ -190,6 +191,7 @@ internal fun ForgeWeightPage(onBack: () -> Unit) {
                                                                                     row.reading.waterMark) } })
             else -> Reports(p, s, fmt)
         }
+        MetricMeaning("weight")
     }
     ForgeUndoBarHost(undo, Modifier.align(Alignment.BottomCenter))
     }
@@ -538,7 +540,11 @@ private fun WeekFigure(label: String, value: String, tint: Color) {
 private fun WeightLines(readings: List<CoreWeight.Point>, trend: List<CoreWeight.Point>, goalKg: Double?, band: Double?,
                         modifier: Modifier, dots: Boolean = true, labels: Boolean = dots, dateTicks: DateTimeFormatter? = null,
                         /** Kilograms to the wearer's unit, so the axis reads in kg or lb as every other figure does. */
-                        perKg: Double = 1.0) {
+                        perKg: Double = 1.0,
+                        /** Held, the readings are read one by one; the dot stands on the trend of that moment. */
+                        reader: ForgeChartReader? = null, reading: ((Int) -> ChartReading?)? = null,
+                        /** Where nothing was weighed for long: the trend stays open there. */
+                        gaps: List<ChartGapMark> = emptyList()) {
     val colors = Forge.colors
     val tint = ForgeArea.WEIGHT.accent(or = WEIGHT_TINT.resolve())
     val goalColor = ForgeTokens.Color.systemGreen.resolve()
@@ -550,24 +556,35 @@ private fun WeightLines(readings: List<CoreWeight.Point>, trend: List<CoreWeight
     val density = androidx.compose.ui.platform.LocalDensity.current
     val labelPx = with(density) { 12.sp.toPx() }
     val monthFmt = remember { DateTimeFormatter.ofPattern("LLL", Locale.getDefault()) }
-    Canvas(modifier) {
-        val all = readings + trend
-        if (all.isEmpty()) return@Canvas
-        val values = all.map { it.kg } + listOfNotNull(goalKg?.let { it - (band ?: 0.0) }, goalKg?.let { it + (band ?: 0.0) })
-        val lo = values.min() - 0.5
-        val hi = values.max() + 0.5
-        val t0 = all.minOf { it.at }.toFloat()
-        val t1 = all.maxOf { it.at }.toFloat().coerceAtLeast(t0 + 1f)
-        // The axes as iOS's chart draws them: round values in a gutter on the left, months along the bottom.
+    val all = readings + trend
+    if (all.isEmpty()) return
+    val values = all.map { it.kg } + listOfNotNull(goalKg?.let { it - (band ?: 0.0) }, goalKg?.let { it + (band ?: 0.0) })
+    val lo = values.min() - 0.5
+    val hi = values.max() + 0.5
+    val t0 = all.minOf { it.at }.toDouble()
+    val t1 = all.maxOf { it.at }.toDouble().coerceAtLeast(t0 + 1)
+    // The axes as iOS's chart draws them: round values in a gutter on the left, months along the bottom.
+    val step = listOf(0.5, 1.0, 2.0, 5.0, 10.0, 20.0).firstOrNull { (hi - lo) * perKg / it < 4 } ?: 50.0
+    val ticks = generateSequence(kotlin.math.ceil(lo * perKg / step) * step) { it + step }.takeWhile { it <= hi * perKg }.toList()
+    fun tickText(v: Double) = if (step < 1) "%.1f".format(v) else "%.0f".format(v)
+    val pad = with(density) { 6.dp.toPx() }
+    val gutter = android.graphics.Paint().apply { textSize = labelPx }
+    val left = if (labels) (ticks.maxOfOrNull { gutter.measureText(tickText(it)) } ?: 0f) + pad else 0f
+    val bottom = if (labels || dateTicks != null) labelPx + pad else 0f
+    val held = if (reader == null || reading == null) Modifier else {
+        val spots = remember(readings) { ForgeChartReadingMath.spots(readings.map { it.at.toDouble() to it.kg }) }
+        Modifier
+            .forgeChartReading(reader, spots.size) { at, size -> ForgeChartReadingMath.spot(t0 + ((at.x - left) / (size.width - left)).toDouble() * (t1 - t0), spots) }
+            .forgeChartMark(reader) { i -> readings.getOrNull(i)?.let { p ->
+                ChartMark((left + (p.at - t0) / (t1 - t0) * (size.width - left)).toFloat(), ((hi - p.kg) / (hi - lo) * (size.height - bottom)).toFloat(), tint)
+            } }
+            .forgeChartSteps(reader, spots.size, reading)
+    }
+    Canvas(held.then(modifier)) {
         val paint = android.graphics.Paint().apply { color = labelColor; textSize = labelPx; isAntiAlias = true }
-        val step = listOf(0.5, 1.0, 2.0, 5.0, 10.0, 20.0).firstOrNull { (hi - lo) * perKg / it < 4 } ?: 50.0
-        val ticks = generateSequence(kotlin.math.ceil(lo * perKg / step) * step) { it + step }.takeWhile { it <= hi * perKg }.toList()
-        fun tickText(v: Double) = if (step < 1) "%.1f".format(v) else "%.0f".format(v)
-        val left = if (labels) (ticks.maxOfOrNull { paint.measureText(tickText(it)) } ?: 0f) + 6.dp.toPx() else 0f
-        val bottom = if (labels || dateTicks != null) labelPx + 6.dp.toPx() else 0f
         val plotW = size.width - left
         val plotH = size.height - bottom
-        fun x(t: Long) = left + (t - t0) / (t1 - t0) * plotW
+        fun x(t: Long) = (left + (t - t0) / (t1 - t0) * plotW).toFloat()
         fun y(v: Double) = ((hi - v) / (hi - lo)).toFloat() * plotH
         // A report's period: four dates along the bottom, as iOS's report chart marks it.
         if (dateTicks != null && !labels) {
@@ -613,8 +630,71 @@ private fun WeightLines(readings: List<CoreWeight.Point>, trend: List<CoreWeight
             drawPath(path, faint, style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round))
         }
         if (trend.size > 1) {
-            forgeTrendLine(trend.map { Offset(x(it.at), y(it.kg)) }, tint, surface, floor = null)
+            // A long silence stays open; the trend says nothing about weeks without a weigh-in.
+            val stretch = ForgeChartReadingMath.stretches(trend.map { it.at.toDouble() }, gaps.filter { !it.isEstimated })
+            trend.indices.groupBy { stretch[it] }.toSortedMap().values.let { runs ->
+                runs.forEachIndexed { r, run ->
+                    if (run.size > 1) forgeTrendLine(run.map { Offset(x(trend[it].at), y(trend[it].kg)) }, tint, surface, floor = null, end = r == runs.size - 1)
+                    else forgeEndPoint(Offset(x(trend[run[0]].at), y(trend[run[0]].kg)), tint, surface)
+                }
+            }
         }
+    }
+}
+
+/**
+ * The weigh-ins in the frame of every metric page: the span, the arrows and the swipe to the time before, the chart that is
+ * read by holding, and its large view. Held, a weigh-in stands above the chart with the trend of that moment.
+ */
+@Composable
+private fun WeightTrend(s: CoreWeight.Snapshot, fmt: WeightFormat) {
+    val state = rememberMetricSpan("quarter")
+    val zone = ZoneId.systemDefault()
+    fun day(p: CoreWeight.Point) = Instant.ofEpochSecond(p.at).atZone(zone).toLocalDate()
+    val points = remember(s) { s.readings.sortedBy { it.at }.map { day(it).toString() to it.kg } }
+    val window = rememberMetricWindow(state, points)
+    val readings = remember(s, window) { s.readings.filter { day(it).toString() in window }.sortedBy { it.at } }
+    val trend = remember(s, window) { s.trend.filter { day(it).toString() in window }.sortedBy { it.at } }
+    val lately = remember(points) {
+        val from = points.lastOrNull()?.first?.let { LocalDate.parse(it).minusDays(27).toString() }.orEmpty()
+        points.filter { it.first >= from }.map { it.second }
+    }
+    rememberUsual(points.lastOrNull()?.second, null, lately, fmt::mass)?.let {
+        Text(it, style = Forge.type.body, color = Forge.colors.text)
+    }
+    MetricSpanSwitch(state.span) { state.choose(it) }
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.metricTurns(state.back, window.hasEarlier) { state.back = it }, verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            MetricTimeBar(window, state.back, { state.back = it }) {
+                if (readings.size > 1) LargeChartButton(stringResource(R.string.wt_title), readings.first().at..readings.last().at, 6 * 86_400L) { height, looked ->
+                    WeightReadable(readings.filter { it.at in looked }, trend.filter { it.at in looked }, s, fmt, height)
+                }
+            }
+            if (readings.isEmpty()) Text(com.noop.core.StudioText.t("No data"), style = Forge.type.body, color = Forge.colors.textSecondary)
+            else WeightReadable(readings, trend, s, fmt, 220.dp)
+            Text(stringResource(R.string.wt_chart_legend), style = Forge.type.caption, color = Forge.colors.textSecondary)
+        }
+    }
+}
+
+@Composable
+private fun WeightReadable(readings: List<CoreWeight.Point>, trend: List<CoreWeight.Point>, s: CoreWeight.Snapshot, fmt: WeightFormat,
+                           height: androidx.compose.ui.unit.Dp) {
+    val reader = rememberChartReader(readings)
+    val trendWord = stringResource(R.string.wt_col_trend)
+    val gaps = remember(readings) {
+        com.noop.core.CoreCharts.gaps(com.noop.core.CoreCharts.Kind.MEASURE, readings.map { it.at }).map { it.mark() }
+    }
+    val read = { i: Int -> readings.getOrNull(i)?.let { p ->
+        ChartReading(fmt.mass(p.kg), fmt.day(p.at, fmt.dayMonthYear), trend.lastOrNull { it.at <= p.at }?.let { "$trendWord ${fmt.mass(it.kg)}" })
+    } }
+    Column {
+        ForgeChartReadout(reader, readings.lastIndex.takeIf { it >= 0 }, reading = read)
+        WeightLines(readings, trend, s.goal?.target, s.goal?.band,
+                    Modifier.fillMaxWidth().height(height).spokenChart(stringResource(R.string.wt_title), listOf(
+                        ChartLine(trendWord, trend.map { it.kg }),
+                        ChartLine(stringResource(R.string.wt_col_scale), readings.map { it.kg })), massFigure()),
+                    perKg = fmt.value(1.0), reader = reader, reading = read, gaps = gaps)
     }
 }
 
@@ -624,26 +704,6 @@ private fun WeightLines(readings: List<CoreWeight.Point>, trend: List<CoreWeight
 private fun History(p: CoreWeight.Page, s: CoreWeight.Snapshot, fmt: WeightFormat, hidden: Set<String> = emptySet(),
                     onLog: () -> Unit, onEdit: (CoreWeight.LogRow) -> Unit) {
     val colors = Forge.colors
-    var range by remember { mutableIntStateOf(1) }
-    val ranges = listOf(30, 90, 365, 0)
-    if (p.settings.shows("chart")) {
-        ForgeCard(Modifier.fillMaxWidth()) {
-            ForgeSegmented(listOf(pluralStringResource(R.plurals.wt_days, 30, 30), pluralStringResource(R.plurals.wt_days, 90, 90),
-                                  stringResource(R.string.wt_one_year), stringResource(R.string.wt_all)), range, Modifier.fillMaxWidth()) { range = it }
-            Spacer(Modifier.height(ForgeMetrics.space3))
-            val cutoff = if (ranges[range] == 0) Long.MIN_VALUE else Instant.now().epochSecond - ranges[range] * 86_400L
-            val readings = s.readings.filter { it.at >= cutoff }
-            val trend = s.trend.filter { it.at >= cutoff }
-            // The page's other two charts stand beside their own figures and stay quiet, as on the iPhone.
-            WeightLines(readings, trend, s.goal?.target, s.goal?.band,
-                        Modifier.fillMaxWidth().height(220.dp).spokenChart(stringResource(R.string.wt_title), listOf(
-                            ChartLine(stringResource(R.string.wt_col_trend), trend.map { it.kg }),
-                            ChartLine(stringResource(R.string.wt_col_scale), readings.map { it.kg })), massFigure()),
-                        perKg = fmt.value(1.0))
-            Spacer(Modifier.height(ForgeMetrics.space2))
-            Text(stringResource(R.string.wt_chart_legend), style = Forge.type.caption, color = colors.textSecondary)
-        }
-    }
     LogButton(onLog)
     SectionTitle(stringResource(R.string.wt_logbook))
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
