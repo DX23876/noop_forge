@@ -151,7 +151,8 @@ public struct WayRegionFile: Sendable {
         for _ in 0..<b.nodes {
             last = WayPoint(lat: last.lat &+ Int32(truncatingIfNeeded: s.signed()), lon: last.lon &+ Int32(truncatingIfNeeded: s.signed()))
             height += s.signed()
-            guard abs(last.lat) <= 9_000_000, abs(last.lon) <= 18_000_000 else { throw Problem.damaged }
+            // Outside its block a junction would also make the search lay out a grid across half the world.
+            guard Cell(last) == b.cell else { throw Problem.damaged }
             r.points.append(last); r.heights.append(Int16(truncatingIfNeeded: height))
         }
         var a = 0, shape = 0

@@ -29,7 +29,14 @@ public enum RouteSuggestions {
     public static func read(_ ask: Ask, near: RouteFix? = nil, store: WhoopStore, now: Int, timeZone: TimeZone) async throws -> OwnRoutes.Result {
         // Whether the session needs a way at all does not hang on the pace.
         guard ask.way(easy: 1) != nil else { var none = OwnRoutes.Result(); none.missing = .noSession; return none }
-        let sessions = try await RouteDigests.sessions(store: store, tracks: true, families: [ask.family], timeZone: timeZone).filter { $0.startTs <= now }
+        let (past, easy) = try await past(ask.family, store: store, now: now, timeZone: timeZone)
+        guard let way = ask.way(easy: easy) else { var none = OwnRoutes.Result(); none.missing = past.isEmpty ? .noRoutes : .noPace; return none }
+        return OwnRoutes.suggest(way, past: past, near: near, today: WallClock.reading(now, timeZone: timeZone).day)
+    }
+
+    /// The recorded ways of a sport, and the wearer's easy speed on them in metres a second.
+    static func past(_ family: PlannedDay.Family, store: WhoopStore, now: Int, timeZone: TimeZone) async throws -> (ways: [OwnRoutes.Past], easy: Double?) {
+        let sessions = try await RouteDigests.sessions(store: store, tracks: true, families: [family], timeZone: timeZone).filter { $0.startTs <= now }
         let heights = Dictionary(grouping: try await store.workoutElevations(from: (sessions.map(\.startTs).min() ?? now) - 86_400, to: now), by: { $0.key.startTs })
         let past = sessions.compactMap { s in
             s.track.map { track in
@@ -40,9 +47,8 @@ public enum RouteSuggestions {
                 return OwnRoutes.Past(id: s.id, day: s.day, startTs: s.startTs, track: track, seconds: s.seconds, climbM: climb)
             }
         }
-        let easy = OwnRoutes.easySpeed(past, best: BestTimes.boards(sessions.map(RouteBook.entry), family: ask.family), family: ask.family)
-        guard let way = ask.way(easy: easy) else { var none = OwnRoutes.Result(); none.missing = past.isEmpty ? .noRoutes : .noPace; return none }
-        return OwnRoutes.suggest(way, past: past, near: near, today: WallClock.reading(now, timeZone: timeZone).day)
+        let easy = OwnRoutes.easySpeed(past, best: BestTimes.boards(sessions.map(RouteBook.entry), family: family), family: family)
+        return (past, easy)
     }
 }
 

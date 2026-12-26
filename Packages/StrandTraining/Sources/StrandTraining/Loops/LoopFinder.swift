@@ -513,6 +513,8 @@ public final class LoopFinder {
         return Double(hits) / Double(dots.count)
     }
 
+    public func hasSteps(_ loop: LoopRoute) -> Bool { loop.steps.contains { r.kinds[Int($0 >> 1)] == WayKind.steps.rawValue } }
+
     /// The line of a loop, for a map.
     public func line(_ loop: LoopRoute) -> [WayPoint] {
         loop.steps.reduce(into: []) { $0 += r.shape($1).dropFirst($0.isEmpty ? 0 : 1) }

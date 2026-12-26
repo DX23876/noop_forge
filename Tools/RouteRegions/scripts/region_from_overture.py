@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turns one box of the open Overture road data into the raw file the trial's `pack` command reads.
+"""Turns one box of the open Overture road data into the raw file the `pack` command of `routeregions-cli` reads.
 
 Map data: (c) OpenStreetMap contributors, Overture Maps Foundation, Open Database License (ODbL 1.0). The data itself is
 never committed to this repository.
@@ -102,6 +102,15 @@ def fetch(west, south, east, north, out):
         table = pa.concat_tables(pool.map(rows, groups))
     pq.write_table(table, out)
     print(table.num_rows, "segments")
+    empty = gaps(table["bbox"].combine_chunks().field("xmin").to_numpy(), table["bbox"].combine_chunks().field("ymin").to_numpy(), west, south, east, north)
+    if empty:
+        print("NO WAY AT ALL in %d of 100 tenths of the box, counted from the south-west (row, column): %s. Sea, or data that is missing?" % (len(empty), empty))
+
+
+def gaps(x, y, west, south, east, north):
+    """The tenths of the box in which no way begins."""
+    seen, _, _ = np.histogram2d(y, x, bins=10, range=[[south, north], [west, east]])
+    return [(int(row), int(column)) for row, column in np.argwhere(seen == 0)]
 
 
 def holds(rule, at):

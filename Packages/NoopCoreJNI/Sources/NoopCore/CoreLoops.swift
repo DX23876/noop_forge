@@ -1,0 +1,98 @@
+import Foundation
+import StrandCore
+import StrandTraining
+import WhoopStore
+
+/// Loops without network and the regions of map data on Android: `loops.*` over `LoopRoutes`, `regions.*` over `RouteRegions`.
+///
+/// `folder` is a private folder of the app that backups leave out (`noBackupFilesDir`). Nothing here goes online: the host loads the list and the file, and only after
+/// the wearer said yes to `askText`.
+@MainActor
+enum CoreLoops {
+    struct LoopWire: Encodable { var loop: LoopRoutes.Suggestion; var polyline: String; var groundText: String; var noteTexts: [String] }
+    struct Wire: Encodable {
+        var wish: LoopWish?
+        var loops: [LoopWire]
+        var missing: LoopRoutes.Missing?, missingText: String?
+        var shortestM: Double?, longestM: Double?
+        var region: String?, date: String?
+        var title = CorePhrase.text(LoopText.title), methodText = CorePhrase.text(LoopText.method), careText = CorePhrase.text(LoopText.care), climbText = CorePhrase.text(LoopText.climb)
+        var creditText = CorePhrase.text(RouteCredits.line), creditUrl = RouteCredits.copyright
+    }
+    struct Choice: Encodable { var id: String, text: String }
+    struct Range: Encodable { var shortestM: Double, longestM: Double }
+    struct ChoicesWire: Encodable {
+        var ground = LoopWish.Ground.allCases.map { Choice(id: $0.rawValue, text: CorePhrase.text(LoopText.choice($0))) }
+        var hills = LoopWish.Hills.allCases.map { Choice(id: $0.rawValue, text: CorePhrase.text(LoopText.choice($0))) }
+        var ranges = Dictionary(uniqueKeysWithValues: LoopWish.Sport.allCases.map { s in (s.rawValue, Range(shortestM: LoopWish.range(s).lowerBound, longestM: LoopWish.range(s).upperBound)) })
+    }
+    struct RowWire: Encodable { var row: RouteRegions.Row; var name: String; var megabytes: Int; var stateText: String; var askText: String }
+    struct RowsWire: Encodable { var title = CorePhrase.text(RouteRegionText.title), introText = CorePhrase.text(RouteRegionText.intro); var regions: [RowWire] }
+    struct InstalledWire: Encodable { var region: RouteRegions.Installed; var problemText: String? }
+    struct CreditsWire: Encodable {
+        var line = CorePhrase.text(RouteCredits.line), url = RouteCredits.copyright, sources = RouteCredits.sources, licenseText = CorePhrase.text(RouteCredits.license)
+    }
+
+    static func run(_ op: String, _ args: [String: Any], store: WhoopStore) async -> String {
+        let badArgs = #"{"error":"args"}"#
+        func number(_ key: String) -> Double? { (args[key] as? NSNumber)?.doubleValue }
+        func path(_ key: String) -> URL? { (args[key] as? String).flatMap { $0.hasPrefix("/") ? URL(fileURLWithPath: $0) : nil } }
+        let place: RouteFix? = CoreMeasures.decode(args["here"]), language = args["language"] as? String ?? "en"
+        if args["here"] != nil, place == nil || !(abs(place!.lat) <= 90) || !(abs(place!.lon) <= 180) { return badArgs }
+        switch op {
+        case "loops.choices": return CoreRead.json(ChoicesWire())
+        case "regions.credits": return CoreRead.json(CreditsWire())
+        default: break
+        }
+        guard let folder = path("folder") else { return ["loops.find", "regions.list", "regions.installed", "regions.install", "regions.remove"].contains(op) ? badArgs : #"{"error":"unknownOp"}"# }
+        do {
+            switch op {
+            case "loops.find":
+                guard let here = place, let ask = ask(args, number) else { return badArgs }
+                let clock = CoreClock(args), r = try await LoopRoutes.read(ask, from: here, folder: folder, store: store, now: clock.now, timeZone: clock.timeZone)
+                let sport = r.wish?.sport ?? .running
+                return CoreRead.json(Wire(wish: r.wish, loops: r.loops.map { l in
+                    var bare = l
+                    bare.line = []
+                    return LoopWire(loop: bare, polyline: RouteMatch.encode(l.line), groundText: CorePhrase.text(LoopText.ground(l.ground)), noteTexts: l.notes.map { CorePhrase.text(LoopText.note($0)) })
+                }, missing: r.missing, missingText: r.missing.map { CorePhrase.text(LoopText.missing($0, sport)) }, shortestM: r.shortestM, longestM: r.longestM, region: r.region, date: r.date))
+            case "regions.list":
+                guard let list = try list(args) else { return badArgs }
+                return CoreRead.json(RowsWire(regions: RouteRegions.rows(list, folder: folder, here: place, language: language).map {
+                    RowWire(row: $0, name: $0.entry.name(language), megabytes: RouteRegionText.megabytes($0.entry.bytes), stateText: CorePhrase.text(RouteRegionText.state($0.state)),
+                            askText: CorePhrase.text(RouteRegionText.ask($0.entry, language: language)))
+                }))
+            case "regions.installed":
+                return CoreRead.json(RouteRegions.installed(in: folder).map { InstalledWire(region: $0, problemText: $0.problem.map { CorePhrase.text(RouteRegionText.refusal($0)) }) })
+            case "regions.install":
+                guard let file = path("file"), let id = args["id"] as? String, let entry = try list(args)?.regions.first(where: { $0.id == id }) else { return badArgs }
+                let done = try await Task.detached(priority: .utility) { try RouteRegions.install(file, as: entry, folder: folder) }.value
+                return CoreRead.json(InstalledWire(region: done))
+            case "regions.remove":
+                guard let id = args["id"] as? String else { return badArgs }
+                try RouteRegions.remove(id, folder: folder)
+                return #"{"ok":true}"#
+            default: return #"{"error":"unknownOp"}"#
+            }
+        } catch let r as RouteRegions.Refusal {
+            return CoreRead.json(["error": r.rawValue, "text": CorePhrase.text(RouteRegionText.refusal(r))])
+        } catch { return op == "loops.find" ? #"{"error":"read"}"# : #"{"error":"write"}"# }
+    }
+
+    /// `list` is the text of the list of regions as it was loaded.
+    private static func list(_ args: [String: Any]) throws -> RouteRegions.List? { try (args["list"] as? String).map { try RouteRegions.list(Data($0.utf8)) } }
+
+    /// `session`; or `kind` and `family`; or the wearer's own choice with `sport`, `ground` and `hills`. The last two take `meters` or `minutes`.
+    private static func ask(_ args: [String: Any], _ number: (String) -> Double?) -> LoopRoutes.Ask? {
+        if let raw = args["session"] { return (CoreMeasures.decode(raw) as StudioSession?).map(LoopRoutes.Ask.session) }
+        let meters = number("meters"), seconds = number("minutes").map { $0 * 60 }
+        guard let length = meters ?? seconds, length.isFinite, length > 0 else { return nil }
+        if let kind = args["kind"] {
+            guard let k = (kind as? String).flatMap(SessionWay.Kind.init(rawValue:)), let f = (args["family"] as? String).flatMap(PlannedDay.Family.init(rawValue:)) else { return nil }
+            return .kind(k, f, meters: meters, seconds: seconds)
+        }
+        guard let sport = (args["sport"] as? String).flatMap(LoopWish.Sport.init(rawValue:)), let ground = LoopWish.Ground(rawValue: args["ground"] as? String ?? "any"),
+              let hills = LoopWish.Hills(rawValue: args["hills"] as? String ?? "any") else { return nil }
+        return .own(sport, meters: meters, seconds: seconds, ground, hills)
+    }
+}

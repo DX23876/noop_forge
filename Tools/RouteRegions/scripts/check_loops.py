@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks loops the trial found against the untouched source data, with none of the trial's own code.
+"""Checks loops against the untouched source data, with none of the code that found them.
 
     python3 -I check_loops.py <region.parquet> <folder of .hgt> <loops.geojson> ...
 
