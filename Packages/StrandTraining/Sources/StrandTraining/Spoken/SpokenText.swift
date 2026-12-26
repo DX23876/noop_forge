@@ -34,6 +34,8 @@ public enum SpokenText {
     public struct Phrases<Tag: Sendable>: Sendable {
         var table: [String: Tag] = [:]
         var longest = 1
+        /// Every folded phrase with its tag.
+        public var all: [String: Tag] { table }
 
         /// Phrases separated by `|`. The first tag to claim a phrase keeps it.
         public init(_ lists: [(Tag, String)]) {
@@ -154,8 +156,10 @@ public enum SpokenText {
 
     /// - Parameter gymHundreds: reads "two twenty five" as 225, as weights are said in English. Off for text where the
     ///   same words can be a time of day.
-    public static func pieces<Tag: Sendable>(_ text: String, language: String, phrases: Phrases<Tag>,
-                                             gymHundreds: Bool = false) -> [Piece<Tag>] {
+    /// - Parameter halfBefore: whether a half in front of this tag starts an amount of its own ("20 minutes and half a
+    ///   litre") instead of ending the one before it.
+    public static func pieces<Tag: Sendable>(_ text: String, language: String, phrases: Phrases<Tag>, gymHundreds: Bool = false,
+                                             halfBefore: (Tag) -> Bool = { _ in false }) -> [Piece<Tag>] {
         let raws = raw(text, grouping: grouping(language))
         let table = SpokenNumberWords.words(language), chinese = code(language) == "zh"
         let words: [String?] = raws.map { if case .word(let word) = $0.kind { return word } else { return nil } }
@@ -252,11 +256,11 @@ public enum SpokenText {
             if case .digits = raws[index + 1].kind { return index + 1 }
             return words[index + 1] != nil && spelled(index + 1) != nil ? index + 1 : nil
         }
-        return joined(out, language: language)
+        return joined(out, language: language, halfBefore: halfBefore)
     }
 
     /// Puts decimals and halves back into the number they belong to.
-    private static func joined<Tag: Sendable>(_ pieces: [Piece<Tag>], language: String) -> [Piece<Tag>] {
+    private static func joined<Tag: Sendable>(_ pieces: [Piece<Tag>], language: String, halfBefore: (Tag) -> Bool) -> [Piece<Tag>] {
         var out: [Piece<Tag>] = [], i = 0
         while i < pieces.count {
             let piece = pieces[i]
@@ -289,7 +293,9 @@ public enum SpokenText {
                     return true
                 }
                 if raise(out.count - 1) { out[out.count - 1].end = piece.end; i += 1; continue }
-                if case .tag? = out.last?.kind, raise(out.count - 2) { out[out.count - 1].end = piece.end; i += 1; continue }
+                var starts = false
+                if i + 1 < pieces.count, case .tag(let next) = pieces[i + 1].kind { starts = halfBefore(next) }
+                if !starts, case .tag? = out.last?.kind, raise(out.count - 2) { out[out.count - 1].end = piece.end; i += 1; continue }
             }
             out.append(piece)
             i += 1

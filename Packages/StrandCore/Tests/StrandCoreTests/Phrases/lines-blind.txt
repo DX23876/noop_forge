@@ -1,7 +1,20 @@
+# One line that logs anything. Written without sight of the reader, by somebody who only knew the answers' form.
+# 213 of 280 were right at the first run; the reader was widened afterwards, so today's result says nothing about new
+# phrases (lines-blind-2.txt does). Expectations changed since then carry a note.
+# language|what was said|what has to come out. Test clock: Wednesday 17 June 2026, 14:30, Berlin.
+# Entries are joined by " ; ":  water 500ml (water ? without an amount), caffeine 2 coffee_cup|espresso|tea_cup|cola|
+# energy_drink|pre_workout or caffeine 200mg, alcohol 1 beer_large|beer_small|wine_glass|spirit_shot|beer? (size not said),
+# food "banana", food 2 "eggs", food 150g "rice", food 500kcal "burger", weight 81.4kg (weight ?), body waist 84cm, body body_fat 18%,
+# bp 120/80, pulse 58, workout Cycling 30min 5km easy (?min without a duration), journal <id> [amount and unit|no],
+# journal mood 4/5, nightfeel poor|okay|good, fast start|stop, cycle start, cannot (understood, but nothing stores it),
+# rest "words nobody understood, a question or a plan".
+# Time behind an entry: @today 07:30, @yesterday 18:00, @yesterday evening, @yesterday, @-2d, @morning, @noon, @afternoon,
+# @evening, @night. Nothing when no time was said.
 en|just had a glass of water|water ?
 en|500 ml of water and a banana|water 500ml ; food "banana"
 en|two coffees this morning|caffeine 2 coffee_cup @morning
-en|double checked the label, 200 mg caffeine at 7:30|caffeine 200mg @today 07:30
+# Words nobody understood are handed back.
+en|double checked the label, 200 mg caffeine at 7:30|caffeine 200mg @today 07:30 ; rest "double checked the label"
 en|had a large beer yesterday evening|alcohol 1 beer_large @yesterday evening
 en|glass of wine and two eggs|alcohol 1 wine_glass ; food 2 "eggs"
 en|weighed in at 81.4 kg this morning, then had a banana|weight 81.4kg @morning ; food "banana"
@@ -41,7 +54,8 @@ de|5 g Kreatin|journal creatine 5g
 de|schlecht geschlafen und jetzt Nackenschmerzen|nightfeel poor ; journal pain
 de|super geschlafen|nightfeel good
 de|Fasten beendet, dann drei Eier gegessen|fast stop ; food 3 "Eier"
-de|hab meine Tage bekommen und Bauchkrämpfe, Schmerztablette genommen|cycle start ; journal period_pain ; journal pain_relief
+# Belly cramps are not called period pain unless the wearer does.
+de|hab meine Tage bekommen und Bauchkrämpfe, Schmerztablette genommen|cycle start ; journal pain ; journal pain_relief
 de|Stimmung 3 von 5|journal mood 3/5
 de|200 Gramm Magerquark|food 200g "Magerquark"
 de|um 9 Uhr einen Espresso und ein Croissant|caffeine 1 espresso @today 09:00 ; food "Croissant" @today 09:00
@@ -101,7 +115,8 @@ fr|mes règles sont arrivées|cycle start
 fr|fatigue 4 sur 5|journal tiredness 4/5
 fr|à midi 100 grammes de pâtes|food 100g "pâtes" @noon
 fr|pas de cigarette mais une canette de redbull|journal nicotine no ; caffeine 1 energy_drink
-fr|hier j'étais en déplacement et j'ai mal mangé tard|journal travel @yesterday ; journal late_meal @yesterday
+# The app derives a late meal from the food log, it cannot be ticked.
+fr|hier j'étais en déplacement et j'ai mal mangé tard|journal travel @yesterday ; cannot
 fr|douche froide à 7h|journal cold_exposure @today 07:00
 fr|escalade 2 heures, c'était intense|workout Climbing 120min hard
 fr|j'ai fait 10000 pas|cannot
@@ -140,7 +155,8 @@ it|ricordami di pagare la bolletta|rest "ricordami di pagare la bolletta"
 it|quante calorie ha una pizza margherita|rest "quante calorie ha una pizza margherita"
 pt-PT|bebi um copo de água|water ?
 pt-PT|uma garrafa de 330 ml de água|water 330ml
-pt-PT|dois cafés hoje de manhã|caffeine 2 coffee_cup @morning
+# "Um café" is an espresso in Portugal.
+pt-PT|dois cafés hoje de manhã|caffeine 2 espresso @morning
 pt-PT|uma torrada e uma chávena de chá|food "torrada" ; caffeine 1 tea_cup
 pt-PT|ontem à noite bebi um copo de vinho|alcohol 1 wine_glass @yesterday evening
 pt-PT|pesei-me e deu 77,6 quilos|weight 77.6kg
@@ -150,7 +166,8 @@ pt-PT|fui correr 25 minutos nas calmas e bebi meio litro de água|workout Runnin
 pt-PT|fiz uma caminhada de 6 km|workout Walking ?min 6km
 pt-PT|estou com uma enxaqueca e tomei um comprimido para as dores|journal migraine ; journal pain_relief
 pt-PT|tomei vitamina D e magnésio|journal vitamin_d ; journal magnesium
-pt-PT|dormi pessimamente e já bebi dois cafés|nightfeel poor ; caffeine 2 coffee_cup
+# As above.
+pt-PT|dormi pessimamente e já bebi dois cafés|nightfeel poor ; caffeine 2 espresso
 pt-PT|jantei e comecei o jejum|journal dinner ; fast start
 pt-PT|veio-me o período|cycle start
 pt-PT|energia 4 em 5|journal energy 4/5
