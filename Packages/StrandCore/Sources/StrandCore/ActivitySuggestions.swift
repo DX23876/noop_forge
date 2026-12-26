@@ -236,8 +236,10 @@ public enum ActivitySuggestions {
                 let dayMinutes = slice(minutes, day, next)
                 let everyday = ActivityCandidates.everydayHRR(history: slice(minutes, day - 14 * 86_400, day),
                                                               restingHR: rest, hrMax: hrMax)
-                found += ActivityCandidates.candidates(dayMinutes, restingHR: rest, hrMax: hrMax,
+                let original = ActivityCandidates.candidates(dayMinutes, restingHR: rest, hrMax: hrMax,
                                                        everydayHRR: everyday, phoneStepHours: phoneSteps)
+                found += try await review(original, store: store, deviceId: deviceId,
+                                          from: day, to: min(next, now + 1), rest: rest, maxHR: hrMax)
             }
             day = next
         }
@@ -260,10 +262,40 @@ public enum ActivitySuggestions {
         else { return [] }
         let everyday = ActivityCandidates.everydayHRR(history: slice(minutes, dayStart - 14 * 86_400, dayStart),
                                                       restingHR: rest, hrMax: hrMax)
-        return ActivityCandidates.candidates(slice(minutes, dayStart, dayEnd), restingHR: rest, hrMax: hrMax,
+        let original = ActivityCandidates.candidates(slice(minutes, dayStart, dayEnd), restingHR: rest, hrMax: hrMax,
                                              everydayHRR: everyday,
                                              phoneStepHours: await phoneStepHours(store: store, from: dayStart,
                                                                                   to: dayEnd))
+        return try await review(original, store: store, deviceId: deviceId,
+                                from: dayStart, to: dayEnd, rest: rest, maxHR: hrMax)
+    }
+
+    private static func review(_ original: [ActivityCandidates.Candidate], store: WhoopStore, deviceId: String,
+                               from: Int, to: Int, rest: Int, maxHR: Int) async throws -> [ActivityCandidates.Candidate] {
+        guard IntervalReplay.enabled else { return original }
+        let rows = original.sorted { $0.start < $1.start }
+        let paired = maxHR > rest && zip(rows, rows.dropFirst()).contains {
+            ActivityCandidates.vigorousPair($0.0, $0.1)
+        }
+        let walks = rows.filter(ActivityCandidates.needsMotionReview)
+        guard paired || !walks.isEmpty else { return original }
+        let answers = try await store.activitySuggestionAnswers(from: from, to: to)
+        let answered = answers.compactMap { answer -> Range<Int>? in
+            guard answer.candidateStartTs < answer.candidateEndTs else { return nil }
+            return answer.candidateStartTs..<answer.candidateEndTs
+        }
+        if !paired {
+            let pending = walks.filter { row in !answered.contains { $0.overlaps(row.start..<row.end) } }
+            guard let start = pending.first?.start, let end = pending.map(\.end).max() else { return original }
+            let gravity = try await store.gravitySamples(deviceId: deviceId, from: start, to: end - 1, limit: end - start)
+            return ActivityCandidates.reviewed(rows, bouts: [], answered: answered, gravity: gravity)
+        }
+        let hr = try await store.hrSamples(deviceId: deviceId, from: from, to: to-1, limit: 100_000)
+        let gravity = try await store.gravitySamples(deviceId: deviceId, from: from, to: to-1, limit: 100_000)
+        let bouts = AnalyticsEngine.detectDayBouts(hr: hr, gravity: gravity, restingHR: Double(rest),
+                                                 maxHR: Double(maxHR), profile: .init(maxHR: Double(maxHR)))
+        return ActivityCandidates.reviewed(rows, bouts: bouts.map { $0.start..<$0.end },
+            answered: answered, hr: hr, maxHR: maxHR, gravity: gravity)
     }
 
     /// The PHONE's own hourly steps over the window, for the walks the strap never delivered. Read from both

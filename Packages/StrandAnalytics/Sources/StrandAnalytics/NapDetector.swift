@@ -100,8 +100,25 @@ public enum NapDetector {
 
     /// The tri-state verdict for one window: off or sparse is inconclusive, no long enough quiet run is none, a run
     /// longer than a nap is inconclusive, a run whose HR did not settle is none, anything else is a nap.
-    public static func evaluate(gravity: [GravitySample], hr: [HRSample], restingHr: Int?, config: Config) -> Decision {
+    public static func evaluate(gravity: [GravitySample], hr: [HRSample], restingHr: Int?, config: Config,
+                                band: [(ts: Int, state: Int)] = []) -> Decision {
         guard config.enabled, isWindowDense(gravity) else { return Decision(verdict: .inconclusive, candidate: nil) }
+        // A turn can split a nap. Join across it only with continuous strap
+        // sleep, quiet motion and a settled HR. Still review-only.
+        if let restingHr, !band.isEmpty {
+            let spans = SleepStager.observedSpans(band, state: 2, minimum: config.minNapMinutes * 60 + 1)
+            for span in spans.reversed() where span.count - 1 <= config.maxNapMinutes * 60 {
+                let motion = gravity.compactMap { span.contains($0.ts) ? $0.dynAccel : nil }
+                let beats = hr.filter { span.contains($0.ts) && (25...220).contains($0.bpm) }
+                guard motion.count >= span.count * 9 / 10, beats.count >= span.count * 9 / 10,
+                      motion.reduce(0,+) / Double(motion.count) < min(0.04, config.stillThresholdG),
+                      let mean = meanHr(beats, start: span.lowerBound, end: span.upperBound - 1),
+                      mean <= restingHr + config.hrSettleMarginBpm else { continue }
+                return Decision(verdict: .nap, candidate: Candidate(start: span.lowerBound,
+                    end: span.upperBound - 1, meanHr: mean, confidence: confidence(
+                        durationMin: Double(span.count - 1) / 60, restingHr: restingHr, meanHr: mean, config: config)))
+            }
+        }
         guard let quiet = longestQuietRun(gravity, stillThresholdG: config.stillThresholdG,
                                           smoothWindowSeconds: config.smoothWindowSeconds) else {
             return Decision(verdict: .none, candidate: nil)

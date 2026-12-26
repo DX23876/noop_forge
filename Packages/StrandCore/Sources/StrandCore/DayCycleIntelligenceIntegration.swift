@@ -169,13 +169,27 @@ public actor DayCycleIntelligenceIntegration {
         var boundaries: [PhysiologicalSteps.CycleBoundary] = []
         var wakeDayById: [String: String] = [:], ownerById: [String: String] = [:]
         var sleepContexts: [SleepSession] = []
+        // A scan ending at midnight can produce a partial copy of the next
+        // morning's sleep. Its later onset would steal the morning's load.
+        // Keep the complete interval as the cycle boundary. Never discard edits.
+        let nightsByDay = IntervalReplay.enabled ? Dictionary(grouping: nights, by: { $0.daily.day }) : [:]
+        var supersededDays = Set<String>()
         for night in nights {
+            let nextDay = IntervalReplay.enabled ? WeeklyDigestEngine.addDays(night.daily.day, 1) : ""
+            let following = (nightsByDay[nextDay] ?? []).filter { $0.owner == night.owner }.flatMap(\.sleeps)
             let dayEdits = editsByDay[night.daily.day] ?? []
             let edits = Dictionary(dayEdits.map { ($0.startTs, $0) }, uniquingKeysWith: { first, _ in first })
             let detectedStarts = Set(night.sleeps.map(\.startTs))
             var blocks: [PhysiologicalSteps.SleepBlock] = []
             for row in night.sleeps {
                 let edit = edits[row.startTs]
+                if edit == nil, !row.userEdited, following.contains(where: {
+                    $0.effectiveStartTs <= row.effectiveStartTs && $0.endTs > row.endTs &&
+                    AnalyticsEngine.dayString($0.endTs, offsetSec: offsetSec) == nextDay
+                }) {
+                    supersededDays.insert(night.daily.day)
+                    continue
+                }
                 let start = edit?.effectiveStartTs ?? row.effectiveStartTs
                 let end = edit?.endTs ?? row.endTs
                 blocks.append(.init(onset: row.startTs, end: end, id: String(row.startTs), editedOnset: start))
@@ -209,7 +223,7 @@ public actor DayCycleIntelligenceIntegration {
                 })
             recovered = try await Self.recover(candidates: candidates,
                 reader: recoveryReader ?? productionReader,
-                claimedDays: Set(wakeDayById.values), windowStart: windowStart, now: now,
+                claimedDays: Set(wakeDayById.values).union(supersededDays), windowStart: windowStart, now: now,
                 offsetSec: offsetSec, habitualMidsleepSec: habitualMidsleepSec)
         } catch is CancellationError {
             throw CancellationError()

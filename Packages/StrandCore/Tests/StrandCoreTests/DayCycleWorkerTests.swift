@@ -45,6 +45,29 @@ final class DayCycleWorkerTests: XCTestCase {
         XCTAssertTrue(result.onsetByWakeDay.isEmpty)
     }
 
+    #if FORGE_INTERVAL_REPLAY
+    func testPartialEveningCannotStealNextMorning() async throws {
+        let store = try await WhoopStore.inMemory()
+        let midnight = 20_000 * 86_400
+        func night(_ start: Int, _ end: Int) -> DayCycleIntelligenceIntegration.Night {
+            let row = DailyMetric(day: AnalyticsEngine.dayString(end, offsetSec: 0), totalSleepMin: 240,
+                efficiency: 90, deepMin: nil, remMin: nil, lightMin: nil, disturbances: nil,
+                restingHr: 55, avgHrv: 50, recovery: nil, strain: nil, exerciseCount: nil)
+            let sleep = CachedSleepSession(startTs: start, endTs: end, efficiency: 90,
+                restingHr: 55, avgHrv: 50, stagesJSON: nil)
+            return .init(daily: row, sleeps: [sleep], workouts: [], owner: "strap")
+        }
+        let partial = night(midnight - 3 * 3600, midnight - 1)
+        let whole = night(midnight - 4 * 3600, midnight + 5 * 3600)
+        let result = try await DayCycleIntelligenceIntegration().compute(
+            nights: [whole, partial], editedRows: [], store: store, candidates: [],
+            physiologyOwners: [], workouts: [], windowStart: midnight - 86400, now: midnight + 36000,
+            offsetSec: 0, habitualMidsleepSec: nil, ticksPerStep: 1, mode: .sleepOnset,
+            profile: UserProfile(), maxHROverride: nil)
+        XCTAssertEqual(result.onsetByWakeDay, [whole.daily.day: midnight - 4 * 3600])
+    }
+    #endif
+
     func testWorkerKeepsStrainCaloriesAndWindowBoundariesIdentical() async throws {
         let store = try await WhoopStore.inMemory()
         try await store.upsertDevice(id: "strap", mac: nil, name: "WHOOP")

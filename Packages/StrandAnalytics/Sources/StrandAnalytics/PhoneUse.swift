@@ -40,3 +40,45 @@ public enum PhoneUse {
         return out
     }
 }
+
+/// Release a capped phone-use override only after continuous strap evidence of sleep.
+/// Every new unlock resets confirmation and preserves its own observed wake window.
+public func guardedPhoneUse(_ events: [PhoneUseEvent], end: Int, band: [(ts: Int, state: Int)],
+                            minimum: Int = 600) -> [(start: Int, end: Int)] {
+    precondition(minimum > 0)
+    var result = [(start: Int, end: Int)]()
+    let events = events.filter { $0.ts <= end }.sorted { $0.ts < $1.ts }
+    for span in PhoneUse.spans(events, windowEnd: end) {
+        guard span.end - span.start == PhoneUse.maxSpanSec,
+              let lock = events.first(where: { !$0.unlocked && $0.ts > span.start }), lock.ts > span.end else {
+            result.append(span)
+            continue
+        }
+        let touches = Set(events.lazy.filter {
+            $0.unlocked && $0.ts >= span.start && $0.ts < span.end
+        }.map(\.ts))
+        var release = span.end
+        var run = 0
+        var previous = span.start
+        for sample in band where sample.ts >= span.start && sample.ts < span.end {
+            if sample.ts != previous + 1 || touches.contains(sample.ts) { run = 0 }
+            previous = sample.ts
+            run = sample.state == 2 ? run + 1 : 0
+            if run >= minimum {
+                release = max(span.start + PhoneUse.unpairedUnlockSec, sample.ts + 1 - minimum)
+                break
+            }
+        }
+        var stop = release
+        var begin = span.start
+        for t in touches.sorted() {
+            if t > stop {
+                result.append((begin, stop))
+                begin = t
+            }
+            stop = max(stop, min(t + PhoneUse.unpairedUnlockSec, span.end))
+        }
+        result.append((begin, stop))
+    }
+    return result
+}
