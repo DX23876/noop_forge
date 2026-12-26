@@ -58,11 +58,12 @@ On the iPhone a change is a value first: write it with `SoberCounter.write(_:sto
 **States to draw**
 
 - No counter yet; the choice of habits, and for one of the wearer's own a field for its name.
-- The notice before alcohol. `sober.start` answers `noticeDue` until `noticeConfirmed` is true. Show title, all three
+- The notice before alcohol, and the general one before every counter with a name of the wearer's own (it can be a
+  medicine). `sober.start` answers `noticeDue` until `noticeConfirmed` is true. Show title, all three
   paragraphs and the source link, then call again. The same holds for resuming when the wearer did not stay without it.
 - `status.state`: `counting`, `paused`, `ended`. Under `counting` with `goal` `less`, draw `status.less` (used this week, limit,
   what is left, weeks within the limit) in place of the days.
-- `status.saved` is nil when nothing was entered. `isLongestNow` marks the longest stretch so far.
+- `status.saved` is nil when nothing was entered, and for `less` also without a usual week. `isLongestNow` marks the longest stretch so far.
 - After a relapse: `text` from the answer, for alcohol also `notice`, and an undo while `canUndoRelapse` is true.
 - Resuming asks one question: did you stay without it during the pause? The answer is `stayedWithout`.
 - The look back: patterns (`missing` above 0: show `missingText`) and three comparisons, each `higher`, `lower`, `same` or
@@ -80,9 +81,9 @@ Swift: `MedicationPlan`, `MedicationText`, `WallClock` (StrandCore).
 |---|---|---|
 | `medications.state` | | `doses(on:...)`, `next` |
 | `medications.days` | `to` (yyyy-MM-dd), `count` | `doses(on:...)` |
-| `medications.save` | `id` (to change one), `name`, `note`, `times` (minutes after midnight), `weekdays`, `startDay`, `endDay`, `remind` | `save`, then `saveMedication` |
+| `medications.save` | `id` (to change one), `name`, `note`, `times` (minutes after midnight), `weekdays`, `startDay`, `endDay`, `remind`; with `id` a missing key stays, null clears | `save(_:id:store:now:timeZone:)` |
 | `medications.delete` | `id` | `deleteMedication(id:)` |
-| `medications.answer` | `doses` (each `medicationId`, `day`, `minute`), `answer` (`taken`, `skipped`, `open`) | `answer`, then `saveMedicationDoses` |
+| `medications.answer` | `doses` (each `medicationId`, `day`, `minute`), `answer` (`taken`, `skipped`, `open`) | `answer`, then `saveMedicationDoses`; `open` is `reopen` |
 | `medications.reminders` | `days`, 14 at most | `reminders` |
 
 **States to draw:** empty list; a day with doses `open`, `taken`, `skipped`, where `isDue` marks an open one whose time has
@@ -161,6 +162,7 @@ not on every redraw.
    stretch starts.
 2. After a relapse a new stretch starts at once. The longest stretch, all days together and reached milestones stay.
 3. The alcohol notice is shown to everyone who starts with alcohol, not only after a question about how much they drink.
+   A counter with a name of one's own always has the general notice, whatever the name: no list of words is complete.
    It stands in the answer to a relapse too, without blocking anything.
 4. "Less instead of none" only for caffeine and sugar. A counter cannot switch between the two; start a second one.
 5. For "less", whole weeks count, in total and not in a row. A week without an entry counts as within the limit.
@@ -176,14 +178,16 @@ not on every redraw.
 10. A dose is known by its day and its time on the clock, so 08:00 stays 08:00 on a trip.
 11. A time that does not exist on the day the clock goes forward (02:30) comes an hour later. One that comes twice means the
     first.
-12. A changed plan holds from now on. Days before it show only what was answered.
+12. A changed plan holds from now on. Days before it show only what was answered. On the day of the change, doses that were
+    due and open stay on the list, and a new time within three hours of an answered one that left the plan counts as that
+    dose moved (assumption). Anything further away is asked for.
 13. A dose that was missed is not reminded of again; it stays open and can be answered later.
 14. The words outside the app do not say that it is about medication at all, with any privacy setting.
 
 **Cycle**
 
 15. The window: 2 days when the last six cycles lay within 2 days of each other, 3 days up to a spread of 5, 4 days up to 8,
-    a pause from 9 on. With one or two cycles it is 4 days wide.
+    a pause from 9 on. With one or two cycles it is 4 days wide. The length comes from the same six cycles.
 16. For the spread, gaps of 15 to 45 days count, wider than the 21 to 40 days of the logged cycle length, which is unchanged.
     So one cycle of 44 days pauses the prediction until it is no longer among the last six.
 17. "Late" counts from the last day of the window. It has no end; after 45 days it asks whether an entry is missing.
@@ -206,6 +210,43 @@ not on every redraw.
 27. New suggestions only on the first three days of a week, and none after a week well below the usual, on a day whose advice
     is rest or easy, after a break, or while the safety layer holds increases back. One already taken stays visible.
 28. A suggestion that was reached gives no medal.
+
+## Review of 2026-12-26: what was fixed and what was not
+
+The review lies on `review/round-b`. Its numbers, for all three packages (round B, endurance, everyday). Every must-fix has a
+test that failed on the code before.
+
+| No. | State | What holds now |
+|---|---|---|
+| 1 | fixed | The middle of a private circle is drawn once in metres, 35 to 75 m from the place, and never moves with the radius. Deleting and marking again, or a second place at the same door, takes the same middle: the phone keeps the middles of deleted places without a name. Pictures with any sizes together say no more than one |
+| 2 | fixed | A general notice before every counter with a name of one's own, at start and when resuming without having stayed without it |
+| 3, 7 | fixed | See decision 12. What a change means for the day is written down with the change instead of being guessed later |
+| 4 | fixed | A food is called free of something only when it is one plain food of the table. Mixed, coated, filled or canned dishes are "not known" and stay out. Both names of the table count, in every app language. New contents soy, sesame and shellfish; the usual words for allergies stand for the whole group; a typed word that matches nothing is named (`unmatched`). A test walks the whole table |
+| 5 | fixed | Planned favourites are always found |
+| 6 | fixed | The length comes from the last six cycles. `loggedCycleLength` is unchanged |
+| 8 | fixed | A planned meal carries `conflict` and `conflictText` when it does not pass any more, and its food is on no shopping list. It is not replaced on its own: that stays the wearer's tap |
+| 9 | fixed | A failed read is an error everywhere: no plan, no list, no empty page to save |
+| 10 | fixed | Losing fat is a step or a goal only with weight and height, and ends at a BMI of 18.5 |
+| 11 | fixed | `alreadyThere` when a newer counter for the habit runs |
+| 12 | fixed | When the points are gone, the stored way is cut by the new sport's speeds and the times are read again |
+| 13 | fixed | A weight has to be 0.05 percent more, which covers rounding between pounds and kilograms |
+| 14 | fixed | `ways.places` answers with the readable ones and `unreadableIds`; sharing is still refused |
+| 15 | fixed | A correction under 25 m is saved; the hidden middle stays |
+| 16 | fixed | A later start after a relapse leaves the relapse where it was. An earlier one moves it, as far as the start of the stretch before |
+| 17, 18 | fixed | No figure saved without a usual week; ounces are rounded before pounds are split off |
+| 19 | fixed | The heat answer is found by device and start |
+| 20 | fixed | Missing keys stay, null clears |
+| 21 | **not changed** | Days are read in the phone's current time zone, as everywhere in the app. After a trip a week can count differently and change back. Another rule would have to store a zone with every session |
+| 22, 23, 24 | fixed | A double tap logs once and a failed write takes the log entry back; state `mealsEaten`; `unknownOp` |
+| 25 | **not changed** | `CoreRead.json` is older than this branch and used by the whole bridge. In `cycle.forecast` no number can be infinite. `routes.refresh` hands over 50 keys at a time: call it again until `due` is empty |
+| 26 | fixed | The fact is gone |
+
+One limit stays for number 1: a single picture says that the place lies within 75 m of the middle of the hidden part. If the whole
+distance stands beside a cut line, others can also estimate how much is hidden (`shownMeters` in `ways.shareLine` gives the
+length that is drawn). Whether such a picture shows the whole distance is the owner's decision.
+
+The word "dangerous" in the general notice rests on the NHS page on alcohol; its page on diazepam names withdrawal symptoms
+and a gradual reduction by the doctor, not seizures. Neither page could be opened from this machine.
 
 ## Not done here
 

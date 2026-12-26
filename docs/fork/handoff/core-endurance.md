@@ -64,10 +64,10 @@ Swift: `WayBook`, `WayText` (StrandCore); `WayMap`, `PrivacyPlace`, `RoutePrivac
 | Operation | Arguments | Answer |
 |---|---|---|
 | `ways.map` | `families`, `year`, `detailM` (coarser when zoomed out), `forSharing` | `page.map.lines` (`polyline`, `uses`, `level` for the colour), `bounds`, `sessions`, `maxUses`; `page.years` and `page.families` for the filters; `emptyText` |
-| `ways.places` | | `places`, the smallest, largest and usual radius, `text`, `limitText` |
+| `ways.places` | | `places`, the smallest, largest and usual radius, `text`, `limitText`; `unreadableIds` with `unreadableText` |
 | `ways.savePlace` | `id` (to change one), `name`, `lat`, `lon`, `radiusM` | the place |
 | `ways.deletePlace` | `id` | `ok` |
-| `ways.shareLine` | `polyline`, `toleranceM` | `polylines`, none to several, or `emptyText` |
+| `ways.shareLine` | `polyline`, `toleranceM` | `polylines`, none to several, or `emptyText`; `shownMeters` |
 
 **The rule for every shared picture** is `RoutePrivacy.forSharing`, reached through `WayBook.shared` or `ways.shareLine`. The
 existing share picture has to use it too and does not yet. It can return several pieces: never join them with a line. If a
@@ -136,9 +136,10 @@ back.
 
 **Map**
 
-7. A private circle has 200 m to 2 km, usually 500 m. Its middle is moved by a random 20 to 50 percent of the radius, once
-   per place. Deleting a place and marking it again draws a new shift, and two different pictures together tell more than
-   one. That is why changing the radius keeps the shift.
+7. A private circle has 200 m to 2 km, usually 500 m. Its middle is drawn once, 35 to 75 m from the place, and stays there
+   whatever the size. The same door gets the same middle again after deleting it: the phone keeps the middle of a deleted
+   place, without its name. So pictures with different sizes say no more together than one alone, which is that the place lies
+   within 75 m of the middle. The review of 2026-12-26 found that the first rule, a share of the radius, gave the place away.
 8. Distance and time on a shared picture still count the whole session, so they hint at how much is hidden. Exported files
    hold the whole route. The text says both.
 9. Private places apply to every sport and are not hidden on the wearer's own map.
@@ -177,6 +178,8 @@ back.
   written from memory. The first was checked by numbers: against the physical method of Liljegren over 6000 made-up hours the
   heat load is 0.5 degrees off on average and at most 2.3.
 - Wet bulb and globe are ported from pythermalcomfort 4.9.1 (MIT, in `ATTRIBUTION.md`) and agree with its output.
+
+The review of 2026-12-26 and what was changed after it stand in [`core-round-b.md`](core-round-b.md).
 
 ## Not done here
 

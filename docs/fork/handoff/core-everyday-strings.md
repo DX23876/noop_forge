@@ -52,6 +52,10 @@ The other languages of the app are open. "Charge" and "AgeLess" stay as they are
 | `mealPlan.fasting` | You are fasting. Meals can be planned when the fast is over. | Du fastest. Mahlzeiten lassen sich planen, wenn das Fasten vorbei ist. |  |
 | `mealPlan.fastingDay` | This is a fasting day in your plan. No meal is planned. | Das ist ein Fastentag in deinem Plan. Es wird keine Mahlzeit geplant. |  |
 | `mealPlan.dayOver` | The usual meal times of today are over. You can still pick a meal to plan, or plan tomorrow. | Die üblichen Essenszeiten für heute sind vorbei. Du kannst trotzdem eine Mahlzeit auswählen oder morgen planen. |  |
+| `mealPlan.mealsEaten` | All meals of the day are eaten. About %lld kcal are still missing. You can pick a meal to plan one more. | Alle Mahlzeiten des Tages sind gegessen. Es fehlen noch etwa %lld kcal. Du kannst eine Mahlzeit auswählen, um noch eine zu planen. |  |
+| `mealPlan.conflict.holds` | This holds something you leave out. Pick another dish. | Darin ist etwas, das du weglässt. Wähle ein anderes Gericht. |  |
+| `mealPlan.conflict.unknown` | It is not known whether this holds something you leave out. | Es ist nicht bekannt, ob darin etwas ist, das du weglässt. |  |
+| `mealPlan.unmatched` | No food is known by “%@”, so nothing is left out for it. Try another word. | Unter „%@“ ist kein Lebensmittel bekannt, dafür wird also nichts weggelassen. Versuche ein anderes Wort. |  |
 | `mealPlan.nothingSuits` | No dish suits what is left of the day and what you leave out. A dish of your own or fewer exclusions would help. | Kein Gericht passt zum Rest des Tages und zu dem, was du weglässt. Ein eigenes Gericht oder weniger Ausschlüsse würden helfen. |  |
 | `mealPlan.noGoal` | A plan needs a calorie goal. Set one on the food page. | Ein Plan braucht ein Kalorienziel. Lege es auf der Essensseite fest. |  |
 | `mealPlan.noFoodTable` | The food table could not be read. Try again later. | Die Lebensmitteltabelle war nicht lesbar. Versuche es später noch einmal. |  |

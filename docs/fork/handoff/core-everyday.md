@@ -154,13 +154,14 @@ Every operation takes `goals: [{day, kcal, proteinG}]`, one per day to show, as 
 | `mealPlan.servings` | `id`, `servings` 0.25 to 10 | as `read` |
 | `mealPlan.remove` | `id` | as `read` |
 | `mealPlan.eat` | `id`, `at` | `entries` of the food log, to hand to the health store as after any other meal |
-| `mealPlan.exclusions`, `mealPlan.setExclusions` | `diets`, `foods` | the choices with text and `on` |
+| `mealPlan.exclusions`, `mealPlan.setExclusions` | `diets`, `foods` | the choices with text and `on`; `unmatched` typed words with the line to show |
 | `mealPlan.shopping` | `from`, `through`, today without them | `items` with name, amount, `ticked` |
 | `mealPlan.tick` | `id`, `on`, `from`, `through` | as `shopping` |
 
 **States to draw** (`state`, each with `stateText`): `fits`, `short` (says what is missing), `over`, `empty`, `done`,
-`fasting` (`untilTs`), `fastingDay`, `dayOver`, `nothingSuits`, `noGoal`, `noFoodTable`. An item without `dish` has a
-`goneText`: the pot is empty or the meal was deleted. Refusals: `gone`, `eaten`, `otherDay`, `servings`, `notSaved`.
+`fasting` (`untilTs`), `fastingDay`, `dayOver`, `mealsEaten` (the wearer can pick a meal, `slots`), `nothingSuits`, `noGoal`, `noFoodTable`. An item without `dish` has a
+`goneText`: the pot is empty or the meal was deleted. An item with `conflict` was planned before the wearer left something
+out: show `conflictText` and offer `mealPlan.alternatives`. Refusals: `gone`, `eaten`, `otherDay`, `servings`, `notSaved`.
 
 **What it does.** Eaten plus planned ends within 5 percent of the day's calories with the protein reached. Own meals come
 first, then pots, then favourites, then recipes. The same input gives the same plan. Nothing is planned during a fast, and the
@@ -177,6 +178,8 @@ table and compares them with the figures stated. **Nobody has cooked them**; amo
 
 - The usual size of the meals (breakfast 25, lunch 32, dinner 33, snack 10 of 100 parts of the day) and the most each may take
   have no source.
+- A food is called free of something only when it is one plain food of the table. Anything mixed, coated, filled or canned counts
+  as not known. So some harmless dishes are left out as well.
 - An own dish whose contents are not known is left out as soon as something is excluded, and counted in `unknownText`.
 - Pots and salt are not on the shopping list. Rows of the plan older than 30 days are deleted.
 - "No gluten" and the others go by the ingredients, not by traces. It is no allergy check, and the text says so.
@@ -184,7 +187,8 @@ table and compares them with the figures stated. **Nobody has cooked them**; amo
 ## 3. AgeLess with sliders
 
 Swift: `HealthspanSliders` (StrandAnalytics), `AgeSlidersText` (StrandCore). Every operation takes `age` or `dobMillis` and
-`sex` as `ageless.latest` does, and if known `weightKg` and `imperial`.
+`sex` as `ageless.latest` does, and if known `weightKg`, `heightCm` and `imperial`. Without weight and height there is no step
+that loses fat.
 
 | Operation | Arguments | Answer |
 |---|---|---|
@@ -205,8 +209,12 @@ make the wearer younger. The sober counter is no input.
   marked so, also where a study is named for how far a measure can go. The papers were read only in abstracts and summaries.
 - The way asks for small steps on several measures at once, 52 weeks at most, and never for less sleep or less fat than the
   target of the model.
+- Losing fat ends where the BMI would be 18.5, for men and women. The slider itself can still be moved further: it only asks
+  "what if", and hands over no goal and no weight then.
 - The page averages about half a year, so it shows a change in full only 26 weeks later. The text says it.
 - The ends of the sliders are reasoned, not taken from a study.
+
+The review of 2026-12-26 and what was changed after it stand in [`core-round-b.md`](core-round-b.md).
 
 ## Checked and not checked
 

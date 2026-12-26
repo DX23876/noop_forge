@@ -78,6 +78,9 @@ The other languages of the app are open.
 | If you drink a lot every day, stopping suddenly can be very dangerous. It can lead to seizures and confusion. | Wenn du jeden Tag viel trinkst, kann plötzliches Aufhören sehr gefährlich sein. Es kann zu Krampfanfällen und Verwirrtheit führen. |  |
 | In that case, talk to a doctor before you stop. This counter does not replace that. | Sprich in dem Fall mit einer Ärztin oder einem Arzt, bevor du aufhörst. Dieser Zähler ersetzt das nicht. |  |
 | Call the emergency number right away if you shake badly, get confused, see or hear things that are not there, or have a seizure after stopping. | Ruf sofort den Notruf, wenn du nach dem Aufhören stark zitterst, verwirrt bist, Dinge siehst oder hörst, die nicht da sind, oder einen Krampfanfall hast. |  |
+| Before you stop | Bevor du aufhörst | before a counter with a name of one's own |
+| If this is something you take or drink every day, such as a sleeping pill, a tranquilliser, a strong painkiller or alcohol, stopping suddenly can cause withdrawal symptoms, and some can be dangerous. | Wenn du das jeden Tag nimmst oder trinkst, zum Beispiel ein Schlafmittel, ein Beruhigungsmittel, ein starkes Schmerzmittel oder Alkohol, kann plötzliches Aufhören Entzugserscheinungen auslösen, und manche davon können gefährlich sein. |  |
+| In that case, talk to a doctor before you stop. This counter does not replace that. For any other habit you can go on. | Sprich in dem Fall mit einer Ärztin oder einem Arzt, bevor du aufhörst. Dieser Zähler ersetzt das nicht. Bei jeder anderen Gewohnheit kannst du weitermachen. |  |
 | Drinking less can make you sleep deeper and wake up more rested. | Wer weniger trinkt, kann tiefer schlafen und erholter aufwachen. |  |
 | In the long run, drinking less can lower blood pressure and the risk of cancer and liver disease. | Auf Dauer kann weniger Alkohol den Blutdruck und das Risiko für Krebs und Lebererkrankungen senken. |  |
 | Within 20 minutes after the last cigarette, heart rate and blood pressure can drop. | Schon 20 Minuten nach der letzten Zigarette können Puls und Blutdruck sinken. |  |
@@ -85,7 +88,6 @@ The other languages of the app are open.
 | Two to twelve weeks after the last cigarette, circulation and lung function can improve. | Zwei bis zwölf Wochen nach der letzten Zigarette können sich Durchblutung und Lungenfunktion verbessern. |  |
 | One to nine months after the last cigarette, coughing and shortness of breath can ease. | Ein bis neun Monate nach der letzten Zigarette können Husten und Atemnot nachlassen. |  |
 | One year after the last cigarette, the added risk of heart disease can be about half that of someone who smokes. | Ein Jahr nach der letzten Zigarette kann das zusätzliche Risiko für Herzkrankheiten etwa halb so hoch sein wie bei jemandem, der raucht. |  |
-| A craving can pass within a few minutes. | Ein Verlangen kann nach wenigen Minuten vorbei sein. |  |
 | After stopping, you can be irritable, sleep badly and have less appetite for a while. | Nach dem Aufhören kannst du eine Zeit lang gereizt sein, schlecht schlafen und weniger Appetit haben. |  |
 | After the last caffeine, a headache can start within a day and last a few days. | Nach dem letzten Koffein können innerhalb eines Tages Kopfschmerzen beginnen und ein paar Tage dauern. |  |
 | Caffeine can shorten sleep even when it was six hours before bed. | Koffein kann den Schlaf verkürzen, auch wenn es sechs Stunden vor dem Zubettgehen war. |  |
