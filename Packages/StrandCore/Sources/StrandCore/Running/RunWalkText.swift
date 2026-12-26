@@ -41,13 +41,13 @@ public enum RunWalkText {
     public static func cue(_ key: String?) -> CatalogPhrase? {
         switch key {
         case StudioCue.easyRun: return CatalogPhrase("runWalk.cue.run", "Run easily")
-        case StudioCue.walkBreak: return CatalogPhrase("runWalk.cue.walk", "Walk")
+        case StudioCue.walkBreak: return CatalogPhrase("runWalk.cue.walk", "Walk now")
         default: return nil
         }
     }
 
     public static func stage(_ at: StudioRunWalk.Standing) -> CatalogPhrase {
-        CatalogPhrase("runWalk.stage", "Step %lld of %lld", [.int(at.step + 1), .int(StudioRunWalk.ladder.count)])
+        CatalogPhrase("runWalk.stage", "Stage %lld of %lld", [.int(at.step + 1), .int(StudioRunWalk.ladder.count)])
     }
 
     /// What comes next, in one sentence.

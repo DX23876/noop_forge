@@ -161,4 +161,30 @@ public enum StudioPlanSync {
             .filter { StudioMaterialize.belongs($0, to: planId) && $0.status.isOpen }
         try await store.deletePlannedDays(ids: open.map(\.id))
     }
+
+    // MARK: A session without a plan
+
+    /// The carrier of the sessions made for days without a plan (`StudioDaySession`).
+    static let dayPlanId = "day-session"
+
+    /// Keeps a strength session as a routine the logger can start, in a resting carrier no list shows, and answers its id.
+    /// Older ones nothing was logged with go.
+    public static func keepDaySession(store: WhoopStore, _ session: StudioSession, today: String,
+                                      now: Int = Int(Date().timeIntervalSince1970)) async throws -> UUID? {
+        guard let week = StudioDay.days(from: "2026-01-01", to: today),
+              let routine = StudioMaterialize.routine(for: session, planId: dayPlanId, week: week, now: now), !routine.exercises.isEmpty else { return nil }
+        let programId = StudioMaterialize.programId(planId: dayPlanId)
+        if !(try await store.trainingPrograms()).contains(where: { $0.id == programId }) {
+            try await store.upsertTrainingProgram(TrainingProgram(
+                id: programId, title: session.title, kind: .strength, isActive: false,
+                origin: TrainingProgramOrigin(kind: .builder, name: carrierPrefix + dayPlanId), createdAt: now, updatedAt: now))
+        }
+        let older = try await store.trainingRoutines(programId: programId).filter { $0.id != routine.id && $0.createdAt < now - 2 * 86_400 }
+        if !older.isEmpty {
+            let logged = Set(try await store.nativeWorkouts(from: 0, to: now + 86_400).flatMap(\.routineIds))
+            for r in older where !logged.contains(r.id) { try await store.deleteTrainingRoutine(id: r.id) }
+        }
+        try await store.upsertTrainingRoutine(routine)
+        return routine.id
+    }
 }

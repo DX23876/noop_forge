@@ -38,6 +38,7 @@ enum CoreStudio {
         case "builder": answer = await CoreStudioBuilder.run(op, args, studio: studio, host: host)
         case "first": answer = await CoreStudioFirst.run(op, args, studio: studio, host: host)
         case "runWalk": answer = await CoreRunWalk.run(op, args, studio: studio, host: host)
+        case "day": answer = await CoreDaySession.run(op, args, studio: studio, host: host)
         case "goals": answer = await CoreStudioGoals.run(op, args, studio: studio, host: host)
         case "plan": answer = await CoreStudioPlan.run(op, args, studio: studio, host: host)
         case "editor": answer = await CoreStudioEditor.run(op, args, studio: studio, host: host)
@@ -225,6 +226,9 @@ enum CoreStudio {
         var studioLowEnergy: Bool { guidance?.lowEnergy == true }
         /// The guidance's limits (`PlanSafety.limits`), as the iPhone's Training tab reads them. Unknown before a load.
         var limits: PlanLimits { PlanSafety.limits(guidance?.safety ?? TrainingSafety.Constraints()) }
+        /// The guidance as the Training tab shows it, for the session of a day without a plan.
+        var guidanceSnapshot: TrainingGuidanceReader.Snapshot? { guidance }
+        var maxHeartRate: Double { settings.energyProfile?.maxHR ?? Double(StrainScorer.defaultMaxHR()) }
         /// Today's morning advice (`TrainingGuidanceReader.Snapshot.advice`), for the living plan's offers.
         var advice: MorningAdviceReading? { guidance?.advice }
         /// Reads the guidance once, so `limits` and `studioLowEnergy` answer from it.

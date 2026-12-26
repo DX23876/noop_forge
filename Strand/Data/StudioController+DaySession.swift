@@ -1,0 +1,95 @@
+import Foundation
+import StrandAnalytics
+import StrandCore
+import StrandTraining
+import WhoopStore
+
+// One session for a day without a plan (`StudioDaySession`): the reads behind it, for both phones. The day itself comes
+// from the guidance both phones show already (`TrainingGuidanceReader.Snapshot`), so the session and the morning advice
+// are one answer.
+//
+// Analysis migration required: no.
+
+extension StudioController {
+    /// How far back "usually" looks.
+    private static let usualDays = 28
+
+    /// Today's session, its alternatives, or why there is none. `minutes` is what the wearer has today, nil without a word.
+    /// Without a snapshot the morning advice is not read yet and nothing is said.
+    func daySession(guidance: TrainingGuidanceReader.Snapshot?, minutes: Int?, place: PlanIntent.Place?, maxHeartRate: Double?,
+                    limits: PlanLimits, equipmentProfiles: String?, painReports: String?, repo: any StudioRepository) async -> StudioDaySession.Day {
+        guard let guidance, let level = MorningAdviceLevel(rawValue: guidance.advice.stance.rawValue) else { return .waiting }
+        var input = StudioDaySession.Input(today: today, advice: level)
+        input.limited = guidance.advice.limitedLane.flatMap { MorningAdviceLane(rawValue: $0.rawValue) }
+        input.stop = guidance.safety.stop || limits.stop
+        input.waiting = guidance.advice.state == .waitingForNight
+        input.trainedToday = guidance.advice.state == .done
+        input.planned = await followsPlan(guidance: guidance, repo: repo)
+        input.noHard = guidance.safety.noPush || guidance.safety.noProgression || guidance.comeback.lightWeek || guidance.lowEnergy
+        input.spare = Set(guidance.bodyCare.map(\.part))
+        input.minutes = minutes.map { min(180, max(10, $0)) }
+        for offer in guidance.offers {
+            switch offer {
+            case .cardio(let sport, let m):
+                input.cardioRoom = m
+                input.offered = AthleteModelPass.family(sport: sport, kind: .other)
+            case .strength: input.strengthOffered = true
+            default: break
+            }
+        }
+        if let week = guidance.thisWeek {
+            input.strengthDays = week.strengthDays
+            input.strengthTarget = week.target.strengthDaysLow
+        }
+
+        func key(_ ts: Int) -> String { StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(ts))) }
+        let rows = await repo.studioWorkoutRows(days: Self.usualDays).filter { WorkoutSource.classify($0.source) != .detected && $0.endTs > $0.startTs }
+        input.usual = StudioDaySession.Usual.read(rows.map {
+            (AthleteModelPass.family(sport: $0.sport, kind: .other), key($0.startTs), Int(($0.durationS ?? Double($0.endTs - $0.startTs)) / 60))
+        })
+        input.lastHardDay = rows.filter { AthleteModel.wasHard($0, maxHeartRate: maxHeartRate) }.map { key($0.startTs) }.max()
+        let history = await repo.studioStrengthHistory(days: Self.usualDays).sessions
+        input.lastStrengthDay = history.map { key($0.startTs) }.max()
+
+        let day = StudioDaySession.day(input, profile: profile)
+        guard case .session(let first, let others) = day, ([first] + others).contains(where: { $0.family == .strength }) else { return day }
+        // The exercises come from the engine that makes the plans, with the wearer's equipment, joints and experience.
+        var recent: [String: Int] = [:]
+        for s in history.filter({ key($0.startTs) >= StudioDay.add(today, -10) }) {
+            for id in s.exercises.compactMap(\.source.templateId) { recent[id, default: 0] += 1 }
+        }
+        var filled: [StudioDaySession.Choice?] = []
+        for c in [first] + others {
+            filled.append(c.family == .strength
+                ? await dayStrength(c, place: place, limits: limits, equipmentProfiles: equipmentProfiles, painReports: painReports, recent: recent) : c)
+        }
+        let kept = filled.compactMap { $0 }
+        return kept.first.map { .session($0, others: Array(kept.dropFirst())) } ?? .rest([])
+    }
+
+    /// A Studio plan, a programme on its days or the older running and walking plan: they speak for the day.
+    private func followsPlan(guidance: TrainingGuidanceReader.Snapshot, repo: any StudioRepository) async -> Bool {
+        if active != nil || guidance.offers.contains(where: { if case .planned = $0 { return true } else { return false } }) { return true }
+        guard let store = await repo.studioStore() else { return false }
+        let programs = (try? await store.trainingPrograms()) ?? []
+        if programs.contains(where: { $0.isActive && !StudioPlanSync.isCarrier($0) && $0.schedule.values.contains { !$0.isEmpty } }) { return true }
+        let rows = (try? await store.plannedDays(from: today, to: StudioDay.add(today, 6))) ?? []
+        return rows.contains { $0.status.isOpen && ($0.source == .runPlan || $0.source == .walkPlan) }
+    }
+
+    private func dayStrength(_ choice: StudioDaySession.Choice, place: PlanIntent.Place?, limits: PlanLimits, equipmentProfiles: String?,
+                             painReports: String?, recent: [String: Int]) async -> StudioDaySession.Choice? {
+        let steps = StudioFirstSteps(wish: .strength, minutes: choice.minutes, place: place ?? drafts.first?.setup.place ?? .home, startedOn: today)
+        var b = StudioBuilderState()
+        b.goals = steps.wish.goals
+        b.setup = steps.setup(experience: profile.experience)
+        b.availability = steps.probe(today: today)
+        b.openEndedWeeks = StudioFirstSteps.weeks
+        var request = b.request(profile: profile, limits: limits, today: today, age: age, preferred: [],
+                                equipmentProfiles: equipmentProfiles, painReports: painReports)
+        request.startDay = today
+        guard let plan = await solved(request) else { return nil }
+        let checked = validated(plan, limits: limits).plan
+        return StudioDaySession.picked(choice, from: checked, recentExercises: recent)
+    }
+}

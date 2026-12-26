@@ -345,3 +345,10 @@ public enum AthleteModelPass {
         return ("title:" + ExerciseIdentity.folded(title), anatomy)
     }
 }
+
+extension AthleteModel {
+    /// Whether the pulse of a stored session says it was hard (`isHard`).
+    public static func wasHard(_ row: WorkoutRow, maxHeartRate: Double?) -> Bool {
+        isHard(avgHr: row.avgHr.map(Double.init), peakHr: row.maxHr.map(Double.init), maxHeartRate: maxHeartRate)
+    }
+}

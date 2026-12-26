@@ -33,7 +33,7 @@ extension StudioController {
         return request
     }
 
-    private func solved(_ request: StudioRequest) async -> StudioPlan? {
+    func solved(_ request: StudioRequest) async -> StudioPlan? {
         let catalog = exercises
         let ways = await Task.detached(priority: .userInitiated) {
             PlanSolver.solve(request, catalog: catalog, now: Int(Date().timeIntervalSince1970))
