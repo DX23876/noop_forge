@@ -60,7 +60,7 @@ final class BrandSleepRampTests: XCTestCase {
         }
     }
 
-    /// The dark ramp is @ryanbr's and is NOT changed here. Pinned so this file notices if a later light-mode
+    /// The dark ramp is @ryanbr's; the light pass did not change it (Garmin's REM moved later, see the test below). Pinned so this file notices if a later light-mode
     /// tweak reaches across and edits it. 2:1 rather than 3:1 because the shipped Oura `deep` is 2.02:1 on
     /// the dark card — a real weak spot, but a pre-existing one and not this change's business.
     func testDarkRampIsUnchangedAndStillClearsTwoToOneOnTheDarkCard() {
@@ -121,6 +121,16 @@ final class BrandSleepRampTests: XCTestCase {
         }
     }
 
+    /// Garmin's awake and REM are one magenta, so only their lightness tells them apart: every two neighbours of the
+    /// ramp stand at least 1.5:1 apart, in both appearances. REM was 1.41:1 (light) and 1.49:1 (dark) from awake.
+    func testGarminNeighboursStandApart() {
+        let ramp = StrandPalette.BrandSleepRamp.garmin
+        for (a, b) in zip(ramp, ramp.dropFirst()) {
+            XCTAssertGreaterThanOrEqual(contrast(a.light, b.light), 1.5, "\(a.light) \(b.light)")
+            XCTAssertGreaterThanOrEqual(contrast(a.dark, b.dark), 1.5, "\(a.dark) \(b.dark)")
+        }
+    }
+
     /// The trap, pinned as a value so it cannot be re-derived by accident: clamping each band to 3:1 on its
     /// own gives Oura `rem` #1E9EDD and `light` #239FD5, which are the same colour to the eye. If a future
     /// change adopts a per-band clamp, the test above fails — this one says why in one line.
@@ -136,6 +146,6 @@ final class BrandSleepRampTests: XCTestCase {
         XCTAssertEqual(StrandPalette.BrandSleepRamp.oura.map(\.light),
                        ["#AD9153", "#1A8AC2", "#176B8E", "#12374A"])
         XCTAssertEqual(StrandPalette.BrandSleepRamp.garmin.map(\.light),
-                       ["#EF52E3", "#D91EC7", "#3099F0", "#2168C5"])
+                       ["#EF52E3", "#CC1CBB", "#3099F0", "#2168C5"])
     }
 }

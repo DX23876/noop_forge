@@ -100,7 +100,8 @@ internal fun TodayLastNightForge(days: List<DailyMetric>, onOpen: () -> Unit, co
             againstUsual?.let { Text(it, style = Forge.type.subhead, color = colors.textSecondary) }
             Spacer(Modifier.height(ForgeMetrics.space3))
             if (night.stages.size > 1) StageStairs(night)
-            else StageStrip(listOf(deep to colors.sleepDeep, light to colors.sleepLight, rem to colors.sleepRem, awake to colors.sleepAwake))
+            else StageStrip(listOf(Triple(ThemeStage.DEEP, deep, colors.sleepDeep), Triple(ThemeStage.LIGHT, light, colors.sleepLight),
+                                   Triple(ThemeStage.REM, rem, colors.sleepRem), Triple(ThemeStage.AWAKE, awake, colors.sleepAwake)))
             // Bedtime and wake stand at the picture's own ends, so they are its axis and not a second line.
             Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
                 Text(clockOf(night.startTs), style = Forge.type.captionNumber, color = colors.textSecondary)
@@ -280,14 +281,13 @@ private fun clockOf(ts: Long): String =
 
 /** The stages side by side in proportion, as iOS's `ForgeStageStrip`: 8 dp tall, 2 dp apart, at least 3 dp each. */
 @Composable
-private fun StageStrip(parts: List<Pair<Double, Color>>) {
-    val total = parts.sumOf { it.first }.coerceAtLeast(1.0)
+private fun StageStrip(parts: List<Triple<ThemeStage, Double, Color>>) {
+    val total = parts.sumOf { it.second }.coerceAtLeast(1.0)
     BoxWithConstraints(Modifier.fillMaxWidth().height(8.dp)) {
         val usable = maxWidth - 6.dp
         Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            parts.filter { it.first > 0 }.forEach { (minutes, color) ->
-                Box(Modifier.width(maxOf(3.dp, usable * (minutes / total).toFloat())).height(8.dp)
-                        .background(color, RoundedCornerShape(3.dp)))
+            parts.filter { it.second > 0 }.forEach { (stage, minutes, color) ->
+                ThemeStageBlock(stage, color, Modifier.width(maxOf(3.dp, usable * (minutes / total).toFloat())).height(8.dp))
             }
         }
     }

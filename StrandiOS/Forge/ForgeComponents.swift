@@ -337,16 +337,14 @@ struct ForgeStageStrip: View {
         // The stage colours of the Sleep page and of every legend beside a strip, as Android draws it. Tones of
         // Rest were tried here, but the legend under the Last night widget named the stages in their own colours,
         // so a dot and its bar disagreed (light was teal in the legend and pale violet in the bar).
-        let parts: [(Double, Color)] = [(deep, StrandPalette.sleepStageColor(.deep)),
-                                        (light, StrandPalette.sleepStageColor(.light)),
-                                        (rem, StrandPalette.sleepStageColor(.rem)),
-                                        (awake, StrandPalette.sleepStageColor(.awake))]
+        // `ThemeStageBlock` draws them, with the second mark a theme may ask for.
+        let parts: [(Double, SleepStage)] = [(deep, .deep), (light, .light), (rem, .rem), (awake, .awake)]
         let total = max(parts.map(\.0).reduce(0, +), 1)
         GeometryReader { geo in
             HStack(spacing: 2) {
                 ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
                     if part.0 > 0 {
-                        RoundedRectangle(cornerRadius: 3).fill(part.1)
+                        ThemeStageBlock(part.1)
                             .frame(width: max(3, (geo.size.width - 6) * part.0 / total))
                     }
                 }
