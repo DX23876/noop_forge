@@ -48,12 +48,13 @@ object DataRange {
      * immune — the real newest dominates it — which is why [newestUnix] can scan every offset. The aligned
      * grid skips that straddle, so real frames with no distinct oldest word return null here. Do NOT "make
      * this consistent with newestUnix" by scanning every offset without anchoring — see DataRangeScanTest.
-     * Mirrors Swift `DataRange.oldestUnix`.
+     * A full reply has its words at `cmdOff + 4 + 4i`, so one whose ring words check out is read on that grid: on the
+     * grid from 7 a value is made of two neighbouring fields. Mirrors Swift `DataRange.oldestUnix`.
      */
-    fun oldestUnix(frame: ByteArray): Long? {
+    fun oldestUnix(frame: ByteArray, cmdOff: Int? = null): Long? {
         if (frame.size <= 7) return null
         var oldest: Long? = null
-        var i = 7
+        var i = cmdOff?.takeIf { pagesBehind(frame, it) != null }?.let { it + 4 } ?: 7
         while (i + 4 <= frame.size) {
             val w = (frame[i].toLong() and 0xFFL) or
                 ((frame[i + 1].toLong() and 0xFFL) shl 8) or
@@ -63,6 +64,19 @@ object DataRange {
             i += 4
         }
         return oldest
+    }
+
+    /**
+     * The first record the strap still has to send: where a download starts, so what a progress display counts from.
+     * [oldestUnix] is the start of the whole ring, most of which can be sent already. A full reply has the word at
+     * `cmdOff + 44`; any other reply is read as [oldestUnix] reads it. Mirrors Swift `DataRange.firstWaitingUnix`.
+     */
+    fun firstWaitingUnix(frame: ByteArray, cmdOff: Int): Long? {
+        if (pagesBehind(frame, cmdOff) == null) return oldestUnix(frame)
+        val o = cmdOff + 44
+        if (o + 4 > frame.size) return null
+        val w = (0 until 4).fold(0L) { acc, k -> acc or ((frame[o + k].toLong() and 0xFFL) shl (8 * k)) }
+        return w.takeIf { it in 1_700_000_000L..1_900_000_000L }
     }
 
     /**
