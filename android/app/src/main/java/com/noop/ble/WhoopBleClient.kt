@@ -990,6 +990,25 @@ class WhoopBleClient(
         ): Boolean = pausedForBondLoop && !connected && !intentionalDisconnect &&
             (msSincePauseTripped == null || msSincePauseTripped >= BOND_LOOP_SALVAGE_FLOOR_MS)
 
+        /**
+         * How long until the next try during the pause, or null when none is to be planned. A try inside the floor is
+         * refused, and that used to be the end of it: the strap had answered the parked connect, refused and dropped,
+         * nothing was left with the system, and only opening the app helped. [requestOutstanding]: a connect or a scan
+         * is still running. Twin of the Swift `LinkRecovery.pausedRetryDelay`.
+         */
+        fun pausedRetryDelayMs(
+            pausedForBondLoop: Boolean,
+            connected: Boolean,
+            intentionalDisconnect: Boolean,
+            requestOutstanding: Boolean,
+            msSinceLastTry: Long?,
+        ): Long? {
+            if (!pausedForBondLoop || connected || intentionalDisconnect || requestOutstanding) return null
+            val since = msSinceLastTry ?: return null
+            // A phone clock set back reads as a negative age; the wait is never longer than the floor.
+            return (BOND_LOOP_SALVAGE_FLOOR_MS - since.coerceAtLeast(0)).coerceAtLeast(1_000L)
+        }
+
         /** Give up a scan after this long with no strap found, and tell the user why. */
         private const val SCAN_TIMEOUT_MS = 20_000L
         /** Rotate to the other WHOOP family after this long with no discovery, in case the persisted
@@ -1513,9 +1532,6 @@ class WhoopBleClient(
             (droppedCmd == CommandNumber.DISABLE_ALARM || droppedCmd == CommandNumber.SET_ALARM_TIME) &&
                 redoneThisLink < MAX_ALARM_REDO_PER_LINK
 
-        /** Refused arms in a row; the Alarms page warns from two on, as iOS does under the same key. */
-        const val ALARM_REJECT_STREAK = "alarm.rejectStreak"
-
         /** How often one arm is sent again after the strap answered with another time, or with none. */
         const val MAX_ALARM_REPEATS = 2
 
@@ -1567,7 +1583,8 @@ class WhoopBleClient(
             )
 
         /**
-         * PR #568: should a BATTERY_LEVEL event drive the LIVE charging pill? The old code gated on a 45s
+         * PR #568: should a BATTERY_LEVEL event drive the LIVE battery figures? The charging state itself is
+         * decided by [com.noop.protocol.ChargingSignal]. The old code gated on a 45s
          * event-timestamp freshness window, which suppressed the bolt for the first ~45s of every connect
          * on a strap with a stale RTC. The only thing we must still exclude is a HISTORICAL BATTERY_LEVEL
          * replayed mid-backfill — i.e. an offload frame. So the rule is simply "not a replayed offload
@@ -4452,6 +4469,10 @@ class WhoopBleClient(
         }
     }
 
+    /** The next try during the pause, for when the parked connect was used up inside the floor. It checks everything
+     *  again when it runs, so a pause that ended meanwhile makes it do nothing. */
+    private val pausedRetryRunnable = Runnable { standingConnectWhilePausedIfDue() }
+
     /**
      * #1539: park a standing connect while the bond-loop pause is latched, so the pause can end without the
      * user. Called from every trip site and from the paused branch of [handleDisconnect] — all of which run
@@ -4469,7 +4490,16 @@ class WhoopBleClient(
             val since =
                 if (justTripped) null else bondLoopPausedAtMs?.let { System.currentTimeMillis() - it }
             if (!shouldStandingConnectWhilePaused(autoReconnectPausedForBondLoop, _state.value.connected,
-                                                  intentionalDisconnect, since)) return@post
+                                                  intentionalDisconnect, since)) {
+                pausedRetryDelayMs(autoReconnectPausedForBondLoop, _state.value.connected, intentionalDisconnect,
+                                   requestOutstanding = gatt != null || scanning, msSinceLastTry = since)?.let { wait ->
+                    log("Bond-loop pause: no connect is parked, the next one follows in ${(wait + 999) / 1000}s")
+                    handler.removeCallbacks(pausedRetryRunnable)
+                    handler.postDelayed(pausedRetryRunnable, wait)
+                }
+                return@post
+            }
+            handler.removeCallbacks(pausedRetryRunnable)
             if (gatt != null || scanning) return@post   // an attempt is already in flight - never stack one
             val dev = lastDevice ?: return@post
             if (!isPreferred(dev)) return@post
@@ -5053,6 +5083,9 @@ class WhoopBleClient(
     private var clockFollowUpQueued: Runnable? = null
     /** The strap's time against the phone's as the exchange last read it on this link. */
     private var clockCorrelation: ClockRef? = null
+
+    /** What this link's events said about the charger. */
+    private val chargingSignal = com.noop.protocol.ChargingSignal()
     private var clockStanding = "unknown"
     /** When the last offload ended, so that its tail of old events is not taken for the strap's present time. */
     @Volatile private var clockOffloadEndedAtMs = 0L
@@ -7049,7 +7082,7 @@ class WhoopBleClient(
         send(CommandNumber.SET_ALARM_TIME, whoop4AlarmPayload(epochSec))
         recordAlarmArm(epochSec)
         sentArm = if (commandChannelReady) SentArm(epochSec) else null
-        alarmReadbackOwed = sentArm != null; alarmClearedForRepeat = false
+        alarmClearedForRepeat = false
         // #34: only claim "armed" when the strap is connected (the send actually went out); otherwise it's
         // queued and re-sent on the next connect.
         // "sent", for the reason given at the 5/MG line above.
@@ -7065,18 +7098,11 @@ class WhoopBleClient(
     }
 
     /**
-     * What the strap's readback says about the last arm: counts refusals for the Alarms page and sends a refused
-     * arm again, the old alarm cleared first, one command at a time with room for each answer. Port of
-     * `FrameRouter`'s streak and `BLEManager.repeatRefusedArm`.
+     * Sends a refused arm again, the old alarm cleared first, one command at a time with room for each answer. Port
+     * of `BLEManager.repeatRefusedArm`. Counting the refusals is [AlarmRefusals]' job.
      */
-    private fun noteAlarmReadback(verdict: com.noop.analytics.AlarmReadback.Verdict) {
+    private fun repeatRefusedArm(verdict: com.noop.analytics.AlarmReadback.Verdict) {
         val prefs = NoopPrefs.of(context)
-        when {
-            com.noop.analytics.AlarmReadback.countsAsRejection(verdict) ->
-                prefs.edit().putInt(ALARM_REJECT_STREAK, prefs.getInt(ALARM_REJECT_STREAK, 0) + 1).apply()
-            com.noop.analytics.AlarmReadback.clearsRejectionStreak(verdict) ->
-                prefs.edit().putInt(ALARM_REJECT_STREAK, 0).apply()
-        }
         val arm = sentArm ?: return
         if (com.noop.analytics.AlarmReadback.clearsRejectionStreak(verdict) && !alarmClearedForRepeat) {
             // Two arms in quick succession: the first one's readback looked like a refusal of the second. The
@@ -7102,10 +7128,12 @@ class WhoopBleClient(
                 send(CommandNumber.DISABLE_ALARM, byteArrayOf(0x01), withResponse = true)
             },
             {
+                // Before the write, so a write Bluetooth drops takes it back (`AlarmRefusals.onArmDropped`).
+                AlarmRefusals.onRepeat(prefs)
                 send(CommandNumber.SET_ALARM_TIME, whoop4AlarmPayload(again.epochSec), withResponse = true)
                 alarmClearedForRepeat = false
             },
-            { alarmReadbackOwed = true; send(CommandNumber.GET_ALARM_TIME, byteArrayOf(0x01)) },
+            { send(CommandNumber.GET_ALARM_TIME, byteArrayOf(0x01)) },
         ).forEachIndexed { i, step ->
             handler.postDelayed({ if (sentArm === again) step() }, hold * 1_000L + ALARM_REPEAT_STEP_MS * (i + 1))
         }
@@ -7115,8 +7143,12 @@ class WhoopBleClient(
      *  strap was connected when we sent it), so a "didn't buzz" report shows sent-vs-strap-reports. */
     private fun recordAlarmArm(sentEpoch: Long) {
         runCatching {
-            val editor = NoopPrefs.of(context).edit()
-                .putLong("alarm.lastArmSentEpoch", sentEpoch)
+            val prefs = NoopPrefs.of(context)
+            val editor = prefs.edit()
+            // Only a 4.0's readback is decoded, and only an alarm that went out can be answered.
+            AlarmRefusals.onArm(prefs, editor, deviceId,
+                answerExpected = connectedFamily == DeviceFamily.WHOOP4 && commandChannelReady)
+            editor.putLong("alarm.lastArmSentEpoch", sentEpoch)
                 // #1706: WHICH strap this arm went to. Without it the export compares this epoch against
                 // a readback that, on a multi-strap install, may have come from a different device.
                 .putString("alarm.lastArmDeviceId", deviceId)
@@ -7144,9 +7176,9 @@ class WhoopBleClient(
 
     /** Clear the strap's firmware alarm. Port of macOS `BLEManager.disableStrapAlarm`. */
     fun disableStrapAlarm() {
-        // Nothing armed means nothing to refuse (iOS clears the same two).
-        sentArm = null; alarmReadbackOwed = false; alarmClearedForRepeat = false
-        NoopPrefs.of(context).edit().putInt(ALARM_REJECT_STREAK, 0).apply()
+        // Nothing armed means nothing to refuse and nothing to send again (iOS clears the same).
+        sentArm = null; alarmClearedForRepeat = false
+        AlarmRefusals.onDisarm(NoopPrefs.of(context))
         // #730: report the OUTCOME, not the intent. [send] drops the write when the link isn't up and logs
         // "ignored — not connected", but this then logged "Alarm: disarmed" anyway — telling the user the
         // firmware alarm was cleared when the command never reached the strap, so a strap that IS armed
@@ -8144,8 +8176,11 @@ class WhoopBleClient(
                     offloadGravity.set(0); offloadResp.set(0); offloadSkinTemp.set(0)
                     offloadSpo2.set(0); offloadSteps.set(0); offloadChunks.set(0)
                     realtimeArmedThisLink = false
+                    chargingSignal.reset()
                     alarmRedoneThisLink = 0; lastDisarmQueuedMs = null
-                    sentArm = null; alarmReadbackOwed = false; alarmClearedForRepeat = false
+                    sentArm = null; alarmClearedForRepeat = false
+                    // An alarm of the last link that got no answer there gets none on this one.
+                    AlarmRefusals.onArmDropped(NoopPrefs.of(context))
                     // A connect succeeded → clear the stale-bond re-pair guide UNLESS we are in a known
                     // bond-loop (#617). In that loop the strap "connects" every ~3 s before timing out
                     // again, so clearing here wiped the guide on EVERY cycle: it flashed for ~1 s and
@@ -8855,8 +8890,6 @@ class WhoopBleClient(
     /** Between a repeat's DISABLE and its SET the strap holds no alarm, so nothing but a newer arm, a disarm or a
      *  lost link may stop the SET. */
     @Volatile private var alarmClearedForRepeat = false
-    /** True from an arm until the readback that answers it; only that one may count "nothing stored" as a refusal. */
-    @Volatile private var alarmReadbackOwed = false
     /** When this link last queued a disarm, for [isDuplicateDisarm]; cleared when an alarm write is dropped. */
     @Volatile private var lastDisarmQueuedMs: Long? = null
 
@@ -8963,12 +8996,12 @@ class WhoopBleClient(
                     noteUnbondedProbeFrame(parsed)
                     // A frame replayed as part of the historical offload (type 47/48/… during a backfill)
                     recordGroundTruthImuFrame(frame)
-                    // must not drive LIVE-only state (the charging pill). (PR #568 reimpl)
+                    // must not drive LIVE-only state; the charging state goes by the event's own time ([ChargingSignal]).
                     //
                     // NOT the same shape as iOS, despite what this said before. THIS side calls the handler
                     // for EVERY frame and gates only the live-only effects; iOS skips the router outright
                     // for offload frames and carves out the few things that must still fire (a live
-                    // gesture, and now the strap's console narration). Same outcome for the charging pill,
+                    // gesture, the charger, and now the strap's console narration). Same outcome for the charging pill,
                     // opposite structure — so a reader porting behaviour either way has to check which
                     // frames reach the handler at all, not assume it matches. That assumption is exactly
                     // how the console mirror shipped dead on iOS: decoded, keyed correctly, never called.
@@ -9772,11 +9805,11 @@ class WhoopBleClient(
                                 .putString("alarm.lastReportedRaw", raw)
                                 .putLong("alarm.lastReportedAt", System.currentTimeMillis())
                                 .apply()
+                            AlarmRefusals.onReadback(NoopPrefs.of(context), epoch, deviceId, System.currentTimeMillis())
                         }
-                        alarmReadbackOwed = false
                         val sent = NoopPrefs.of(context)
                         val sentEpoch = sent.getLong("alarm.lastArmSentEpoch", 0L)
-                        if (sentEpoch > 0L) noteAlarmReadback(com.noop.analytics.AlarmReadback.verdict(
+                        if (sentEpoch > 0L) repeatRefusedArm(com.noop.analytics.AlarmReadback.verdict(
                             sentEpoch, epoch, sent.getString("alarm.lastArmDeviceId", null), deviceId,
                             sentAt = sent.getLong("alarm.lastArmAt", 0L), reportedAt = System.currentTimeMillis()))
                     } else if (whoop4ReadbackReportsNoAlarm(frame)) {
@@ -9786,13 +9819,12 @@ class WhoopBleClient(
                         // "unrecognised payload" hid the single most diagnostic signal in a "didn't buzz"
                         // report: SET went out, strap kept nothing. Name it plainly. Log-only. Twin of Swift.
                         val raw = whoop4AlarmReadbackPayloadHex(frame) ?: "empty"
-                        val owed = alarmReadbackOwed
-                        alarmReadbackOwed = false
-                        log("Alarm: strap reports NO alarm currently stored (epoch 0) " +
-                            (if (owed) "— the arm did not persist on the strap (raw $raw)"
-                             else "(raw $raw) — not the answer to an arm just sent, so it is not counted as a refusal"))
-                        if (owed) NoopPrefs.of(context).let { sent ->
-                            noteAlarmReadback(com.noop.analytics.AlarmReadback.noAlarmVerdict(
+                        val refused = AlarmRefusals.onReadback(NoopPrefs.of(context), null, deviceId, System.currentTimeMillis())
+                        log("Alarm: strap reports NO alarm currently stored (epoch 0)" +
+                            (if (refused) " — the arm did not persist on the strap (raw $raw)"
+                             else " (raw $raw) — not the answer to an arm just sent, so it is not counted as a refusal"))
+                        if (refused) NoopPrefs.of(context).let { sent ->
+                            repeatRefusedArm(com.noop.analytics.AlarmReadback.noAlarmVerdict(
                                 sent.getString("alarm.lastArmDeviceId", null), deviceId,
                                 sentAt = sent.getLong("alarm.lastArmAt", 0L), reportedAt = System.currentTimeMillis()))
                         }
@@ -9874,17 +9906,34 @@ class WhoopBleClient(
                         if (!ev.startsWith("BLE_REALTIME_HR")) {
                             _state.update { it.copy(lastEvent = ev) }
                         }
-                        // Charging flag — wire observation: BATTERY_LEVEL u8 bit0 (4.0 @26 / 5.0 @30).
-                        // PR #568 reimpl: drop the old 45s time-freshness gate (which suppressed the bolt
-                        // for the first ~45s of every connect on a strap with a stale RTC). The only thing
-                        // we must still exclude is a HISTORICAL BATTERY_LEVEL event replayed mid-backfill —
-                        // and that's exactly [replayedOffload], the same offload discriminator iOS relies on
-                        // by skipping its live router. A genuine live battery event now lights the pill
-                        // immediately, regardless of its event_timestamp.
+                        // The charging state, from whichever event states it (see [ChargingSignal]): the flag in
+                        // BATTERY_LEVEL (about every 8 min) and, on a WHOOP 4.0, in STRAP_CONDITION_REPORT; the
+                        // edges CHARGING_ON(7) / CHARGING_OFF(8); and BATTERY_PACK_CONNECTED(21) /
+                        // BATTERY_PACK_REMOVED(22), which on a 5/MG lead 7/8. Measured on a WHOOP MG, fw 50.39.1.0:
+                        //
+                        //   01:40:51  BATTERY_PACK_CONNECTED(21)      <- attach
+                        //   01:40:51  CHARGING_ON(7)
+                        //   01:41:06  CHARGING_OFF(8)
+                        //   01:41:11  BATTERY_PACK_REMOVED(22)        <- detach
+                        //
+                        // A live one counts whatever its clock says, since a stale strap clock hid the bolt on every
+                        // connect (PR #568). During a sync every event arrives as history, the present one too, so
+                        // there its own time decides: the strap repeats these edges with identical payloads, and a
+                        // repeat must not switch the bolt back on minutes after the pack came off.
+                        val wallNow = System.currentTimeMillis() / 1000L
+                        chargingSignal.read(
+                            event = ev,
+                            chargerFlag = parsed.parsed["battery_charging"] as? Int,
+                            eventAt = (parsed.parsed["event_timestamp"] as? Number)?.toLong()?.and(0xFFFFFFFFL),
+                            withHistory = replayedOffload,
+                            strapNow = clockCorrelation?.let { it.device + (wallNow - it.wall) } ?: wallNow,
+                        )?.let { on ->
+                            // Removal clears the readout too: a detached pack must not leave a stale charge
+                            // sitting on the card.
+                            val removed = ev.startsWith("BATTERY_PACK_REMOVED")
+                            _state.update { s -> s.copy(charging = on, packSocPct = if (removed) null else s.packSocPct) }
+                        }
                         if (ev.startsWith("BATTERY_LEVEL") && shouldApplyChargingFromBatteryEvent(replayedOffload)) {
-                            (parsed.parsed["battery_charging"] as? Int)?.let {
-                                _state.update { s -> s.copy(charging = it != 0) }
-                            }
                             // #592: the same battery event carries pack voltage (mv@21) — surface it on the
                             // Devices card. Range-gated by the parser already; only a live (non-replayed) event.
                             (parsed.parsed["battery_mV"] as? Int)?.let { mv ->
@@ -9897,45 +9946,7 @@ class WhoopBleClient(
                             // keeps updating (the WHOOP 4.0 report). Same live-only guard as charging above.
                             doubleValue(parsed.parsed["battery_pct"])?.let { pct -> setBattery(pct) }
                         }
-                        // The strap raises CHARGING_ON(7)/CHARGING_OFF(8) the instant a pack goes on or comes
-                        // off — so flip the charging pill directly instead of waiting on the ~8-min
-                        // BATTERY_LEVEL cadence, which was the only thing moving it before. Same historical-
-                        // replay exclusion as the battery event: a replayed offload event must not move the
-                        // LIVE pill. Ported from tanarchytan/noop @72ac14d9.
                         if (shouldApplyChargingFromBatteryEvent(replayedOffload)) {
-                            if (ev.startsWith("CHARGING_ON")) {
-                                _state.update { s -> s.copy(charging = true) }
-                            } else if (ev.startsWith("CHARGING_OFF")) {
-                                _state.update { s -> s.copy(charging = false) }
-                            }
-                            // BATTERY_PACK_CONNECTED(21) / BATTERY_PACK_REMOVED(22) are defined in
-                            // EventNumber and handled NOWHERE. On a 5/MG they fire reliably on every
-                            // attach and detach, and they LEAD the 7/8 edges above, so handling them here
-                            // is what makes the pill respond the moment a pack goes on or comes off.
-                            //
-                            // Measured on WHOOP MG fw 50.39.1.0 over two attach/detach cycles, with every
-                            // pushed event logged:
-                            //
-                            //   01:40:51  BATTERY_PACK_CONNECTED(21)      <- attach
-                            //   01:40:51  CHARGING_ON(7)
-                            //   01:41:06  CHARGING_OFF(8)
-                            //   01:41:11  BATTERY_PACK_REMOVED(22)        <- detach
-                            //
-                            // Both families fire; 21/22 are simply the ones nothing was listening to. The
-                            // 7/8 branch above is kept exactly as it is -- this adds a second source for
-                            // the same flag, it does not replace one.
-                            //
-                            // Same replayedOffload gate as the branch above, and it is load-bearing: the
-                            // strap REPLAYS these edges during the next historical offload with identical
-                            // payloads, so an accepted replay would switch the pill back on minutes after
-                            // the pack was physically removed.
-                            if (ev.startsWith("BATTERY_PACK_CONNECTED")) {
-                                _state.update { s -> s.copy(charging = true) }
-                            } else if (ev.startsWith("BATTERY_PACK_REMOVED")) {
-                                // Removal clears the readout too: a detached pack must not leave a stale
-                                // charge sitting on the card.
-                                _state.update { s -> s.copy(charging = false, packSocPct = null) }
-                            }
                             // The pack's own charge. The strap volunteers the full pack record — present
                             // flag, BT address, serial and SoC — in the UNCATALOGUED event 109 every couple
                             // of minutes while a pack is attached, so this needs no command, no
@@ -11446,6 +11457,7 @@ class WhoopBleClient(
                 // reconcile detects the edge and re-sends the CURRENT want (recovers a dropped ARM *or* a
                 // dropped disarm) within ~30s. Bounded by construction: the re-send rides the keep-alive
                 // cadence, not this drop path, so a persistently-busy stack retries once per tick, never in a loop.
+                if (item.cmd == CommandNumber.SET_ALARM_TIME) AlarmRefusals.onArmDropped(NoopPrefs.of(context))
                 if (shouldReconcileAlarmAfterDrop(item.cmd, alarmRedoneThisLink)) {
                     alarmRedoneThisLink++
                     lastDisarmQueuedMs = null

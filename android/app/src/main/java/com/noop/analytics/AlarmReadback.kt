@@ -9,8 +9,9 @@ package com.noop.analytics
  * time" about a strap that was never asked. On Android the readback is written only on the WHOOP 4.0
  * path, so a 5.0-active install could only ever be comparing across straps.
  *
- * That verdict is not cosmetic on Apple: it also drives `alarm.rejectStreak`, which raises a warning in
- * SmartAlarmView at two. A cross-strap comparison could climb that streak forever.
+ * That verdict is not cosmetic: it also drives `alarm.rejectStreak`, which raises a warning on the Alarms
+ * screen at two (Apple's SmartAlarmView, here `AlarmRefusals`). A cross-strap comparison could climb that
+ * streak forever.
  *
  * So attribution is required, not assumed: unless both halves are known to come from the same strap,
  * this refuses to judge. Refusing is the same stance `WindowedStreamPlan` takes — a diagnosis that
