@@ -249,7 +249,8 @@ extension TrainingSessionResolver {
         let links = (try? await store.trainingSessionLinks()) ?? []
         let decisions = (try? await store.trainingSessionPairDecisions()) ?? []
         let preferences = (try? await store.trainingSessionPreferences()) ?? []
-        let shortened = (try? await SessionSpan.shortened(in: rows, store: store)) ?? []
+        // A cut at the start always writes a link of its own, so without one there is nothing to look up.
+        let shortened = links.contains { $0.origin == spanOrigin } ? (try? await SessionSpan.shortened(in: rows, store: store)) ?? [] : []
         let result = resolve(rows: rows, metadata: metadata, links: links, decisions: decisions,
                              preferences: preferences, shortened: shortened, nowTs: now)
         if !result.generatedLinks.isEmpty { try? await store.upsertTrainingSessionLinks(result.generatedLinks) }
