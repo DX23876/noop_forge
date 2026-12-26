@@ -38,6 +38,7 @@ class SmartAlarmReceiver : BroadcastReceiver() {
         val store = SmartAlarmStore.from(context)
         store.scheduledDeadlineMs = 0L
         store.scheduledWindowStartMs = 0L
+        store.lastFiredMs = System.currentTimeMillis()
         // ...then, if the alarm is still enabled, re-arm the GUARANTEED deadline for the NEXT day so
         // the smart alarm recurs each morning. `afterFire = true` forces tomorrow even on the EARLY
         // (light-sleep) fire path, where today's hard deadline is still in the future and a plain

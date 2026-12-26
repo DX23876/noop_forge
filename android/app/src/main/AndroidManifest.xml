@@ -760,14 +760,16 @@
             android:name="com.noop.alarm.SmartAlarmReceiver"
             android:exported="false" />
 
-        <!-- Re-arms the persisted hard-deadline alarm after a reboot so an overnight restart can't
-             silently drop the user's wake. -->
+        <!-- Plans the alarms again after a reboot, so an overnight restart can't silently drop the user's
+             wake, and after the time zone or the clock changed. -->
         <receiver
             android:name="com.noop.alarm.SmartAlarmBootReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
 
