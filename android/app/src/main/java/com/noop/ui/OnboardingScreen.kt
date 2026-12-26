@@ -1502,12 +1502,13 @@ private fun DoneStep(device: OnboardingDevice) {
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(10.dp))
+            val firstNightText = when (device) {
+                OnboardingDevice.Strap -> "Wear the strap tonight. Tomorrow morning you see your first night. Until then you can start a workout."
+                OnboardingDevice.Watch -> "Wear the watch tonight. Tomorrow morning you see your first night. Until then you can start a workout."
+                OnboardingDevice.Oura -> "Wear the ring tonight. Tomorrow morning you see your first night. Until then you can start a workout."
+            }
             Text(
-                com.noop.core.StudioText.t(when (device) {
-                    OnboardingDevice.Strap -> "Wear the strap tonight. Tomorrow morning you see your first night. Until then you can start a workout."
-                    OnboardingDevice.Watch -> "Wear the watch tonight. Tomorrow morning you see your first night. Until then you can start a workout."
-                    OnboardingDevice.Oura -> "Wear the ring tonight. Tomorrow morning you see your first night. Until then you can start a workout."
-                }),
+                com.noop.core.StudioText.t(firstNightText),
                 style = NoopType.body,
                 color = Palette.textSecondary,
                 textAlign = TextAlign.Center,

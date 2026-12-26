@@ -155,7 +155,7 @@
     <string name="terms_attest_not_affiliated">Non sono un dipendente, un collaboratore o un affiliato di WHOOP e non utilizzo Forge per conto di WHOOP.</string>
     <string name="terms_attest_own_device">Sono proprietario del dispositivo WHOOP che userò con Forge e lo userò solo per accedere ai miei dati. È una mia decisione e un mio rischio, compreso qualsiasi effetto sul mio account WHOOP, sull\'abbonamento, sul dispositivo o sulla garanzia, e può violare i Termini di Servizio di WHOOP.</string>
     <string name="terms_attest_asis">Comprendo che Forge non è ufficiale ed è sperimentale, è fornito gratuitamente e \"così com\'è\" senza garanzia, e non è un dispositivo medico né un consiglio medico.</string>
-    <string name="terms_attest_liability">Nella massima misura consentita dalla legge, non riterrò il progetto NOOP o i suoi contributori responsabili di perdite o danni derivanti dal mio utilizzo.</string>
+    <string name="terms_attest_liability">Nella massima misura consentita dalla legge, non riterrò il progetto Forge o i suoi contributori responsabili di perdite o danni derivanti dal mio utilizzo.</string>
     <string name="terms_checkbox">Ho letto e accetto questi termini e sto usando Forge con il mio dispositivo e i miei dati, a mio rischio.</string>
     <string name="terms_accept">Accetta e continua</string>
     <string name="trends_subtitle">Il filo di te nel tempo.</string>
@@ -3378,7 +3378,7 @@
     <string name="forge_media_small">Piccolo</string>
     <string name="forge_media_hidden">Nascosto</string>
     <string name="forge_media_failed">Non è stato possibile convalidare il pacchetto multimediale scaricato.</string>
-    <string name="forge_media_rights">Le immagini e le animazioni appartengono a Gym visual. Mantieni questa attribuzione e usale solo per scopi personali e non commerciali. NOOP non concede alcuna licenza per questi file.</string>
+    <string name="forge_media_rights">Le immagini e le animazioni appartengono a Gym visual. Mantieni questa attribuzione e usale solo per scopi personali e non commerciali. Forge non concede alcuna licenza per questi file.</string>
     <string name="forge_media_downloaded">Pronto</string>
     <string name="forge_media_unsafe">Il pacchetto multimediale scaricato conteneva un percorso file non sicuro.</string>
     <string name="forge_media_too_large">Il pacchetto multimediale degli esercizi supera il limite di 200 MB di Forge.</string>

@@ -73,7 +73,7 @@
     <string name="terms_attest_not_affiliated">Ich bin kein Mitarbeiter, Auftragnehmer oder Partner von WHOOP und nutze Forge nicht im Auftrag von WHOOP.</string>
     <string name="terms_attest_own_device">Das WHOOP-Gerät, das ich mit Forge verwende, gehört mir, und ich nutze es nur, um auf meine eigenen Daten zuzugreifen. Das ist meine Entscheidung und mein Risiko, einschließlich etwaiger Auswirkungen auf mein WHOOP-Konto, mein Abonnement, mein Gerät oder meine Garantie, und es kann gegen die Nutzungsbedingungen von WHOOP verstoßen.</string>
     <string name="terms_attest_asis">Mir ist bewusst, dass Forge inoffiziell und experimentell ist, kostenlos und „wie besehen“ ohne Gewährleistung bereitgestellt wird und weder ein Medizinprodukt noch eine medizinische Beratung darstellt.</string>
-    <string name="terms_attest_liability">Soweit gesetzlich zulässig, mache ich das NOOP-Projekt oder seine Mitwirkenden nicht für Verluste oder Schäden haftbar, die aus meiner Nutzung entstehen.</string>
+    <string name="terms_attest_liability">Soweit gesetzlich zulässig, mache ich das Forge-Projekt oder seine Mitwirkenden nicht für Verluste oder Schäden haftbar, die aus meiner Nutzung entstehen.</string>
     <string name="terms_checkbox">Ich habe diese Bedingungen gelesen und akzeptiere sie, und ich nutze Forge mit meinem eigenen Gerät und meinen eigenen Daten, auf eigenes Risiko.</string>
     <string name="terms_accept">Akzeptieren &amp; fortfahren</string>
 
@@ -3401,7 +3401,7 @@
     <string name="forge_media_small">Klein</string>
     <string name="forge_media_hidden">Ausgeblendet</string>
     <string name="forge_media_failed">Das heruntergeladene Medienpaket konnte nicht geprüft werden.</string>
-    <string name="forge_media_rights">Die Bilder und Animationen gehören Gym visual. Behalte diese Namensnennung bei und nutze sie nur privat und nicht-kommerziell. NOOP vergibt keine Lizenz für diese Dateien.</string>
+    <string name="forge_media_rights">Die Bilder und Animationen gehören Gym visual. Behalte diese Namensnennung bei und nutze sie nur privat und nicht-kommerziell. Forge vergibt keine Lizenz für diese Dateien.</string>
     <string name="forge_media_downloaded">Bereit</string>
     <string name="forge_media_unsafe">Das heruntergeladene Medienpaket enthielt einen unsicheren Dateipfad.</string>
     <string name="forge_media_too_large">Das Übungsmedienpaket überschreitet Forges Speichergrenze von 200 MB.</string>

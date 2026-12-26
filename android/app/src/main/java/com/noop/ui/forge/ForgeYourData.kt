@@ -180,7 +180,7 @@ internal fun YourDataPage(onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit
                     YourDataRow(row, open)
                 }
             }
-            // Before "What NOOP does not do", as on the iPhone: everything at once, to take along.
+            // Before "What Forge does not do", as on the iPhone: everything at once, to take along.
             if (g === p.groups.getOrNull(p.groups.size - 2)) {
                 SettingsCard(title = stringResource(R.string.e_your_data_all_title), blurb = null) {
                     LinkRow(stringResource(R.string.e_export_title), stringResource(R.string.e_export_row_detail)) {

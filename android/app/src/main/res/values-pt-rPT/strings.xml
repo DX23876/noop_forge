@@ -64,7 +64,7 @@
     <string name="terms_attest_not_affiliated">Não sou funcionário, contratado ou afiliado do WHOOP e não utilizo o Forge em nome do WHOOP.</string>
     <string name="terms_attest_own_device">Sou proprietário do dispositivo WHOOP que irei usar com o Forge e só o usarei para aceder aos meus próprios dados. Fazê-lo é uma decisão minha e um risco meu, incluindo qualquer efeito na minha conta WHOOP, subscrição, dispositivo ou garantia, e pode violar os Termos de Serviço da WHOOP.</string>
     <string name="terms_attest_asis">Compreendo que o Forge não é oficial e é experimental, é fornecido gratuitamente e "tal como está", sem garantia, e não é um dispositivo médico ou aconselhamento médico.</string>
-    <string name="terms_attest_liability">Na medida máxima permitida pela lei, não responsabilizarei o projeto NOOP nem os seus colaboradores por qualquer perda ou dano decorrente da minha utilização.</string>
+    <string name="terms_attest_liability">Na medida máxima permitida pela lei, não responsabilizarei o projeto Forge nem os seus colaboradores por qualquer perda ou dano decorrente da minha utilização.</string>
     <string name="terms_checkbox">Li e aceito estes termos e estou a utilizar o Forge com o meu próprio dispositivo e os meus próprios dados, por minha conta e risco.</string>
     <string name="terms_accept">Aceitar e continuar</string>
     <string name="trends_subtitle">O teu fio ao longo do tempo.</string>
@@ -253,8 +253,8 @@
     <string name="l10n_breathe_screen_breathe_282be568">Respirar</string>
     <string name="l10n_breathe_screen_breathe_now_98d6c341">Respire agora</string>
     <string name="l10n_breathe_screen_calm_me_3_min_11250c77">Acalma-me · 3 minutos</string>
-    <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Ligue a tua bracelete. Acalmar é um ritmo sentido no pulso, por isso precisa de uma ligação forte.</string>
-    <string name="l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684">Ligue a tua bracelete para orientação tátil. Sentirá um pulso ao inspirar e dois ao expirar, para poder respirar com os olhos fechados.</string>
+    <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Liga a tua pulseira. Acalmar é um ritmo sentido no pulso, por isso precisa de uma ligação forte.</string>
+    <string name="l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684">Liga a tua pulseira para orientação tátil. Sentirá um pulso ao inspirar e dois ao expirar, para poder respirar com os olhos fechados.</string>
     <string name="l10n_breathe_screen_estimate_from_ppg_derived_r_r_9c92fbae">Estimação de RR derivado de PPG: orientação de relaxamento, não uma leitura clínica. O teu ritmo muda, por isso datamo-lo e pode medir novamente a qualquer momento.</string>
     <string name="l10n_breathe_screen_estimate_only_a_higher_rmssd_while_bfd71bb8">Apenas uma estimativa: uma VFC mais alta enquanto respiras devagar costuma significar que o corpo está a passar para repouso. Não é uma leitura clínica; a tendência ao longo da sessão conta mais do que um número isolado.</string>
     <string name="l10n_breathe_screen_everyone_has_a_breathing_pace_usually_ad6ea0b4">Toda a gente tem um ritmo respiratório (geralmente entre 4,5 e 7 respirações por minuto) em que o ritmo do coração oscila mais a cada respiração. Acompanhamo-lo através de alguns passos candidatos, medimos como o teu HRV responde e bloqueamos aquele que ressoa melhor para ti.</string>
@@ -3402,7 +3402,7 @@
     <string name="forge_media_small">Pequeno</string>
     <string name="forge_media_hidden">Oculto</string>
     <string name="forge_media_failed">Não foi possível validar o pacote de multimédia transferido.</string>
-    <string name="forge_media_rights">As imagens e animações pertencem à Gym visual. Mantenha esta atribuição e use-as apenas para fins pessoais e não comerciais. O NOOP não concede qualquer licença para estes ficheiros.</string>
+    <string name="forge_media_rights">As imagens e animações pertencem à Gym visual. Mantenha esta atribuição e use-as apenas para fins pessoais e não comerciais. O Forge não concede qualquer licença para estes ficheiros.</string>
     <string name="forge_media_downloaded">Pronto</string>
     <string name="forge_media_unsafe">O pacote de multimédia transferido continha um caminho de ficheiro inseguro.</string>
     <string name="forge_media_too_large">O pacote de multimédia dos exercícios excede o limite de 200 MB da Forge.</string>
@@ -6601,7 +6601,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="cx_nothing_imported">Nada importado</string>
     <string name="cx_calibrating">CALIBRANDO</string>
     <string name="cx_pairing">Emparelhamento…</string>
-    <string name="cx_ready_to_sync">Pronto para tincronizar</string>
+    <string name="cx_ready_to_sync">Pronto para sincronizar</string>
     <string name="cx_sync_now">Sincronize agora</string>
     <string name="cx_syncing">Sincronizando…</string>
     <string name="cx_vital_signs">Sinais vitais</string>

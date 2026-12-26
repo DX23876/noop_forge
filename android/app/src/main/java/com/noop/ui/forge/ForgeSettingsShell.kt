@@ -23,10 +23,10 @@ import com.noop.ui.CoachViewModel
 import com.noop.ui.IntelligenceScreen
 import com.noop.ui.ScoringGuideScreen
 
-// Settings shell pages of package 6: "How NOOP scores" and the Coach settings hub.
+// Settings shell pages of package 6: "How Forge scores" and the Coach settings hub.
 
 /**
- * "How NOOP scores" (iOS `ForgeHowScoresView`): one page with a segmented "Explained" / "Your model", the scoring guide
+ * "How Forge scores" (iOS `ForgeHowScoresView`): one page with a segmented "Explained" / "Your model", the scoring guide
  * and the model the app learned from the wearer's own days.
  */
 @Composable

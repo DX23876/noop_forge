@@ -60,7 +60,7 @@
     <string name="l10n_automations_screen_choose_double_tap_action_6ac9a313">Choisissez l\'action double-tap</string>
     <string name="l10n_automations_screen_detect_short_naps_bbfd136d">Détection de petites siestes</string>
     <string name="l10n_automations_screen_double_tap_8d2f1646">Appui double</string>
-    <string name="l10n_automations_screen_each_day_uses_the_time_above_f9bc9ce3">Chaque jour utilise le temps ci-dessus à moins que vous définisiez un autre ici.</string>
+    <string name="l10n_automations_screen_each_day_uses_the_time_above_f9bc9ce3">Chaque jour utilise le temps ci-dessus à moins que vous définissiez un autre ici.</string>
     <string name="l10n_automations_screen_enable_inactivity_reminder_468c3017">Activer le rappel d\'inactivité</string>
     <string name="l10n_automations_screen_from_3f66052a">De</string>
     <string name="l10n_automations_screen_haptic_coaching_e2fab286">Coaching haptique</string>
@@ -1503,7 +1503,7 @@
     <string name="terms_attest_not_affiliated">Je ne suis pas un employé, entrepreneur ou affilié de WHOOP, et je n\'utilise pas Forge au nom de WHOOP\.</string>
     <string name="terms_attest_own_device">Je possède l\'appareil WHOOP que je vais utiliser avec Forge et je ne l\'utiliserai que pour accéder à mes propres données. Ce faisant est ma décision et mon risque, y compris tout effet sur mon compte WHOOP, abonnement, appareil, ou garantie, et il peut enfreindre les Conditions de service de WHOOP\.</string>
     <string name="terms_attest_asis">Je comprends que Forge est non officiel et expérimental, est fourni gratuitement et \"as is\" sans garantie, et n\'est pas un dispositif médical ou un conseil médical.</string>
-    <string name="terms_attest_liability">Dans toute la mesure permise par la loi, je ne tiendrai pas le projet NOOP ou ses contributeurs responsables de toute perte ou dommage découlant de mon utilisation de celui-ci.</string>
+    <string name="terms_attest_liability">Dans toute la mesure permise par la loi, je ne tiendrai pas le projet Forge ou ses contributeurs responsables de toute perte ou dommage découlant de mon utilisation de celui-ci.</string>
     <string name="terms_checkbox">J\'ai lu et j\'accepte ces conditions, et j\'utilise Forge avec mon propre appareil et mes propres données, à mes propres risques.</string>
     <string name="terms_accept">Accepter et continuer</string>
     <string name="trends_subtitle">Le fil de vous au fil du temps.</string>
@@ -3409,7 +3409,7 @@
     <string name="forge_media_small">Petit</string>
     <string name="forge_media_hidden">Masqué</string>
     <string name="forge_media_failed">Le pack de médias téléchargé n\'a pas pu être validé.</string>
-    <string name="forge_media_rights">Les images et animations appartiennent à Gym visual. Conservez cette attribution et utilisez-les uniquement à des fins personnelles et non commerciales. NOOP n’accorde aucune licence pour ces fichiers.</string>
+    <string name="forge_media_rights">Les images et animations appartiennent à Gym visual. Conservez cette attribution et utilisez-les uniquement à des fins personnelles et non commerciales. Forge n’accorde aucune licence pour ces fichiers.</string>
     <string name="forge_media_downloaded">Prêt</string>
     <string name="forge_media_unsafe">Le pack de médias téléchargé contenait un chemin de fichier dangereux.</string>
     <string name="forge_media_too_large">Le pack de médias d\'exercices dépasse la limite de stockage de 200 Mo de Forge.</string>
