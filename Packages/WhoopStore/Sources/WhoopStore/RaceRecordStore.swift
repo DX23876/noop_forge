@@ -23,6 +23,8 @@ public enum RaceRecordKind: String, CaseIterable, Sendable {
     case privacyPlace
     /// The middle of a hidden circle whose place was deleted or moved (`HiddenMiddle`), so the same door never gets a second.
     case formerPrivacyMiddle
+    /// The wearer's test week for strength (`StrengthTestWeek`), one at a time.
+    case strengthTest
     /// The wearer's answer whether an indoor session was hot, the id being `RouteDigests.id` of the workout; it is
     /// found by device and start, so it outlives a corrected sport.
     case heatAnswer
