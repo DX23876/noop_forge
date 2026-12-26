@@ -37,3 +37,37 @@ public enum SleepNeedGap: Equatable, Sendable {
         }
     }
 }
+
+/// Where the need falls on a night drawn as one band from bedtime to wake. A night that met it carries the tick where
+/// the need was reached; a night that fell short ends before the tick, so the empty rest of the track is what was
+/// missing.
+public struct SleepNeedMark: Equatable, Sendable {
+    /// The share of the track the night itself fills, 1 where the need was met.
+    public let night: Double
+    /// Where the need stands on the track, 0 to 1.
+    public let need: Double
+
+    /// `asleep` are the stretches spent asleep, in the seconds `start` and `end` are given in. Nil without a night or a
+    /// need to draw.
+    public static func resolve(start: Double, end: Double, asleep: [(start: Double, end: Double)],
+                               asleepMin: Double, needMin: Double) -> SleepNeedMark? {
+        guard start.isFinite, end.isFinite, end > start, SleepNeedGap.resolve(asleepMin: asleepMin, needMin: needMin) != nil
+        else { return nil }
+        // In the whole minutes the page writes both figures in, as the gap itself.
+        let missing = needMin.rounded() - asleepMin.rounded()
+        if missing > 0 {
+            let track = end - start + missing * 60
+            return SleepNeedMark(night: (end - start) / track, need: 1)
+        }
+        var left = needMin * 60
+        for run in asleep.sorted(by: { $0.start < $1.start }) where run.end > run.start {
+            let length = run.end - run.start
+            if length >= left {
+                return SleepNeedMark(night: 1, need: min(1, max(0, (run.start + left - start) / (end - start))))
+            }
+            left -= length
+        }
+        // The stretches hold a little less than the night's own total: the need was met with the last of them.
+        return SleepNeedMark(night: 1, need: 1)
+    }
+}

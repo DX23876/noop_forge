@@ -84,10 +84,12 @@ public enum NoopMetrics {
     public static let space10: CGFloat = 40
 
     // MARK: Named layout constants — the canonical margins/heights screens compose with.
+    /// The shipped design's page margin; a screen reads `pageMargin`.
+    public static let screenHPadding: CGFloat = 16
     /// Horizontal page margin (the gutter on the left/right edge of a screen). Use via `.screenPadding()`. In the new
     /// design it is the theme's own page margin, so a shared screen lines up with every Forge page.
-    public static var screenHPadding: CGFloat {
-        NoopVisualStyle.skin == .forge ? CGFloat(ThemeStore.current.spacing.gutterDetail) : 16
+    public static var pageMargin: CGFloat {
+        NoopVisualStyle.skin == .forge ? CGFloat(ThemeStore.current.spacing.gutterDetail) : screenHPadding
     }
     /// Vertical gap between top-level page sections.
     public static let sectionSpacing: CGFloat = NoopVisualStyle.sectionGap
@@ -137,11 +139,11 @@ public enum NoopMetrics {
 // MARK: - Screen padding
 
 public extension View {
-    /// Apply the canonical horizontal page gutter (`NoopMetrics.screenHPadding`). The single
+    /// Apply the canonical horizontal page gutter (`NoopMetrics.pageMargin`). The single
     /// source of truth for left/right screen margins — use this instead of a literal padding so
     /// every screen lines up to the same edge.
     func screenPadding() -> some View {
-        self.padding(.horizontal, NoopMetrics.screenHPadding)
+        self.padding(.horizontal, NoopMetrics.pageMargin)
     }
 }
 

@@ -357,7 +357,7 @@ struct SleepView: View {
                     .font(StrandFont.title2)
                     .foregroundStyle(StrandPalette.onDarkPrimary)
             }
-            .padding(.horizontal, NoopMetrics.screenHPadding)
+            .padding(.horizontal, NoopMetrics.pageMargin)
             let content = VStack(spacing: NoopMetrics.space4) {
                 if let score {
                     VStack(spacing: NoopMetrics.space3) {
@@ -424,7 +424,7 @@ struct SleepView: View {
     private func canvasSheet(roundedTop: Bool) -> some View {
         if !nightBehindCards {
             #if os(iOS)
-            let gutter = NoopMetrics.screenHPadding
+            let gutter = NoopMetrics.pageMargin
             #else
             let gutter: CGFloat = 28
             #endif

@@ -292,25 +292,9 @@ struct ForgeSleepView: View {
             .accessibilityLabel(Text("Previous night"))
             Spacer()
             VStack(spacing: NoopMetrics.space1) {
-                if isLastNight {
-                    ViewThatFits(in: .horizontal) {
-                        Text("\(nightDays(night)) · \(night.onsetText) to \(night.wakeText)")
-                            .fixedSize(horizontal: true, vertical: false)
-                        VStack(spacing: NoopMetrics.space1) {
-                            Text(nightDays(night))
-                            Text("\(night.onsetText) to \(night.wakeText)")
-                                .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                        }
-                        .fixedSize(horizontal: false, vertical: true)
-                    }
+                // The night's times stand under its band in the head, so the navigator names the night alone.
+                Text(verbatim: isLastNight ? nightDays(night) : nightDate(night, now: now))
                     .font(ForgeFont.calloutStrong)
-                } else {
-                    Text(verbatim: nightDate(night, now: now))
-                        .font(ForgeFont.calloutStrong)
-                    Text("\(night.onsetText) to \(night.wakeText)")
-                        .font(ForgeFont.caption)
-                        .foregroundStyle(ForgeColor.secondary)
-                }
             }
             .multilineTextAlignment(.center)
             .foregroundStyle(ForgeColor.text)

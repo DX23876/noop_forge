@@ -155,7 +155,7 @@ struct AnalysisUpdateBanner: View {
         .frame(maxWidth: 520)
         .background(StrandPalette.surfaceRaised,
                     in: RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
-        .padding(.horizontal, NoopMetrics.screenHPadding)
+        .padding(.horizontal, NoopMetrics.pageMargin)
         .padding(.bottom, NoopMetrics.space2)
         .accessibilityElement(children: .combine)
     }

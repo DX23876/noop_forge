@@ -58,8 +58,8 @@ enum ForgeNightNeed {
     }
 }
 
-/// The head of the Sleep page: the night in words. Time asleep large, the gap to the need under it, and Rest
-/// as a ring beside it. While last night is still syncing or being worked out the head says so on its first
+/// The head of the Sleep page: time asleep on a row of its own, the night under it as one band from bedtime to wake with
+/// the need as a tick, then the gap in words and Rest as a small figure. While last night is still syncing or being worked out the head says so on its first
 /// line and keeps the night it already has below, so the page never empties while it waits.
 struct ForgeSleepHead: View {
     let night: Night
@@ -68,7 +68,6 @@ struct ForgeSleepHead: View {
     let rest: Double?
     @EnvironmentObject private var repo: Repository
     let gap: SleepNeedGap?
-    @Environment(\.dynamicTypeSize) private var typeSize
     let typicalAsleepMin: Double?
     /// How many nights that usual stands on (`NightSummaryFacts.typicalAsleepNights`).
     var typicalNights: Int = 0
@@ -82,16 +81,11 @@ struct ForgeSleepHead: View {
             if showsStatus {
                 SleepFreshnessNote(latestWakeTs: latestWakeTs) { words in statusLine(words) }
             }
-            let layout = typeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: NoopMetrics.gap))
-                : AnyLayout(HStackLayout(alignment: .center, spacing: NoopMetrics.cardPadding))
-            layout {
-                NavigationLink(value: TabRoute.metric("sleep_total_min")) { durationBlock }
-                    .buttonStyle(LiquidPressStyle())
-                if !typeSize.isAccessibilitySize { Spacer(minLength: NoopMetrics.space2) }
-                NavigationLink(value: restRoute) { ForgeHeadRestRing(rest: rest) }
-                    .buttonStyle(LiquidPressStyle())
-            }
+            NavigationLink(value: TabRoute.metric("sleep_total_min")) { durationBlock }
+                .buttonStyle(LiquidPressStyle())
+            Rectangle().fill(ForgeColor.separator).frame(height: 0.5)
+            NavigationLink(value: restRoute) { ForgeHeadRestRow(rest: rest) }
+                .buttonStyle(LiquidPressStyle())
             if rest != nil, case .short = gap, !repo.activeDeviceIsOura, !repo.activeDeviceIsAppleWatch {
                 Text("Your score also reflects sleep efficiency, regularity, and time in deep and REM sleep.")
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
@@ -138,23 +132,23 @@ struct ForgeSleepHead: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(overline).font(ForgeFont.overDate).foregroundStyle(ForgeColor.secondary)
             if asleep > 0 {
-                Text.forgeFigure(DurationText.words(asleep), 46).foregroundStyle(ForgeColor.text)
-                    .lineLimit(1).minimumScaleFactor(0.6)
+                Text.forgeFigure(DurationText.words(asleep), 64).foregroundStyle(ForgeColor.text)
+                    .lineLimit(1).minimumScaleFactor(0.5)
                     .contentTransition(.numericText())
                 let needMinutes = ForgeNightNeed.needMin(night, repo: repo)
-                if needMinutes.isFinite, needMinutes > 0 {
-                    Text("\(ForgeNightNeed.durationWords(Int(needMinutes.rounded()))) needed")
-                        .font(ForgeFont.body.weight(.medium)).foregroundStyle(ForgeColor.text)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                ForgeNightBand(night: night, needMin: needMinutes)
+                    .padding(.top, 4).padding(.bottom, 8)
                 if let gap {
-                    // A chip under the duration: the night's verdict against its need, read before anything else.
+                    // The night's verdict against its need, once and in words; the tick on the band shows the same.
                     Text(ForgeNightNeed.sentence(gap))
                         .font(ForgeFont.rowLabel)
-                        .foregroundStyle(ForgeColor.restInk)
+                        .foregroundStyle(ForgeColor.text)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 12).padding(.vertical, 6)
-                        .background(Capsule().fill(ForgeColor.restInk.opacity(0.14)))
+                }
+                if needMinutes.isFinite, needMinutes > 0 {
+                    Text("\(ForgeNightNeed.durationWords(Int(needMinutes.rounded()))) needed")
+                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if let typicalAsleepMin {
                     Text(ForgeSleepView.usualText(typicalAsleepMin, nights: typicalNights))
@@ -173,9 +167,63 @@ struct ForgeSleepHead: View {
     }
 }
 
-/// Rest as a small ring for the head: the score in the middle, its word under the name.
-struct ForgeHeadRestRing: View {
+/// The night as one band from bedtime to wake: every stage in its colour, the need as a tick. A night that fell short of
+/// its need ends before the tick, and the empty rest of the track is what was missing (`SleepNeedMark` in the core).
+struct ForgeNightBand: View {
+    let night: Night
+    let needMin: Double
+
+    private static let height: CGFloat = 14
+
+    var body: some View {
+        let runs = ForgeStageLanes.smoothed(night)
+        let origin = Night.chartOrigin
+        let span = max(1, (runs.map(\.end).max() ?? 1) - origin)
+        let mark = SleepNeedMark.resolve(start: origin, end: origin + span,
+                                         asleep: runs.filter { $0.stage != .awake }.map { (start: $0.start, end: $0.end) },
+                                         asleepMin: night.stages.asleep, needMin: needMin)
+        let filled = CGFloat(mark?.night ?? 1)
+        VStack(alignment: .leading, spacing: 6) {
+            if !runs.isEmpty {
+                GeometryReader { geo in
+                    let width = geo.size.width * filled
+                    ZStack(alignment: .topLeading) {
+                        Capsule().fill(ForgeColor.text.opacity(0.1))
+                        ZStack(alignment: .topLeading) {
+                            ForEach(runs) { run in
+                                Rectangle().fill(StrandPalette.sleepStageColor(run.stage))
+                                    .frame(width: max(1, CGFloat((run.end - run.start) / span) * width), height: Self.height)
+                                    .offset(x: CGFloat((run.start - origin) / span) * width)
+                            }
+                        }
+                        .frame(width: width, height: Self.height, alignment: .topLeading)
+                        .clipShape(Capsule())
+                        if let mark {
+                            Capsule().fill(ForgeColor.text)
+                                .frame(width: 2, height: Self.height + 8)
+                                .offset(x: min(geo.size.width - 2, max(0, CGFloat(mark.need) * geo.size.width - 1)), y: -4)
+                        }
+                    }
+                }
+                .frame(height: Self.height)
+                .padding(.vertical, 4)
+            }
+            HStack(spacing: 8) {
+                Text(night.onsetText)
+                Spacer(minLength: 8)
+                Text(night.wakeText)
+            }
+            .font(ForgeFont.caption.monospacedDigit()).foregroundStyle(ForgeColor.secondary)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(night.onsetText) to \(night.wakeText)"))
+    }
+}
+
+/// Rest in the head's second row: a small ring with the score, its name and its word beside it.
+struct ForgeHeadRestRow: View {
     let rest: Double?
+    private static let diameter: CGFloat = 44
     @State private var drawn = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(ScoreRingStyle.storageKey) private var styleRaw = ScoreRingStyle.followsTheme
@@ -184,35 +232,41 @@ struct ForgeHeadRestRing: View {
 
     var body: some View {
         let kind = ScoreRingStyle.resolve(styleRaw)
-        VStack(spacing: 6) {
+        HStack(spacing: 12) {
             // The ring of the other pages where the theme or the wearer chose one of the drawn kinds.
             if kind.isStyled, let rest {
                 StyledScoreRing(kind: kind, metric: .rest, fraction: fraction, text: "\(Int(rest.rounded()))",
-                                tint: ForgeColor.rest, diameter: 68)
+                                tint: ForgeColor.rest, diameter: Self.diameter)
             } else {
             ZStack {
-                Circle().stroke(ForgeColor.rest.opacity(ForgeOpacity.wash), lineWidth: 8)
+                Circle().stroke(ForgeColor.rest.opacity(ForgeOpacity.wash), lineWidth: 4)
                 Circle()
                     .trim(from: 0, to: drawn ? fraction : 0)
                     .stroke(AngularGradient(colors: [ForgeColor.rest.opacity(0.65), ForgeColor.rest], center: .center,
                                             startAngle: .degrees(0), endAngle: .degrees(360 * max(fraction, 0.01))),
-                            style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                            style: StrokeStyle(lineWidth: 4, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 if let rest {
                     Text(verbatim: "\(Int(rest.rounded()))")
-                        .font(ForgeFont.figure(22)).foregroundStyle(ForgeColor.text)
+                        .font(ForgeFont.figure(17)).foregroundStyle(ForgeColor.text)
                         .lineLimit(1).minimumScaleFactor(0.7)
                 } else {
                     Image(systemName: "moon.zzz").font(.system(.body)).foregroundStyle(ForgeColor.tertiary)
                 }
             }
-            .frame(width: 68, height: 68)
+            .frame(width: Self.diameter, height: Self.diameter)
             }
-            Text(DomainTheme.rest.productName).font(ForgeFont.captionStrong).foregroundStyle(ForgeColor.text)
-            Text(rest.map { ForgeToday.restWord($0) } ?? String(localized: "Not scored yet"))
-                .font(ForgeFont.micro).foregroundStyle(ForgeColor.secondary)
-                .lineLimit(1).minimumScaleFactor(0.8)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(DomainTheme.rest.productName).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
+                Text(rest.map { ForgeToday.restWord($0) } ?? String(localized: "Not scored yet"))
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            Image(systemName: "chevron.right").font(ForgeFont.captionStrong).foregroundStyle(ForgeColor.tertiary)
         }
+        .frame(minHeight: NoopButtonMetrics.minHitTarget)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(DomainTheme.rest.productName))
         .accessibilityValue(Text(rest.map { "\(ForgeShareRing.percent($0)), \(ForgeToday.restWord($0))" }

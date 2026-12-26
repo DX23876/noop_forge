@@ -26,6 +26,30 @@ final class SleepNightReadoutsTests: XCTestCase {
         XCTAssertNil(SleepNeedGap.resolve(asleepMin: .nan, needMin: 480))
     }
 
+    // MARK: SleepNeedMark
+
+    func testTheNeedStandsWhereItWasReached() {
+        // Four hours, half an hour awake, four hours: seven hours were reached seven and a half into the night.
+        let runs = [(start: 0.0, end: 14400.0), (start: 16200.0, end: 30600.0)]
+        let mark = SleepNeedMark.resolve(start: 0, end: 30600, asleep: runs, asleepMin: 480, needMin: 420)
+        XCTAssertEqual(mark?.night, 1)
+        XCTAssertEqual(mark?.need ?? 0, 27000.0 / 30600, accuracy: 1e-9)
+    }
+
+    func testAShortNightEndsBeforeItsNeed() {
+        // Six hours in bed and asleep against eight: the band fills three quarters, the need stands at the end.
+        let mark = SleepNeedMark.resolve(start: 0, end: 21600, asleep: [(start: 0, end: 21600)], asleepMin: 360, needMin: 480)
+        XCTAssertEqual(mark, SleepNeedMark(night: 0.75, need: 1))
+    }
+
+    func testNoMarkWithoutANeedOrANight() {
+        XCTAssertNil(SleepNeedMark.resolve(start: 0, end: 21600, asleep: [], asleepMin: 360, needMin: 0))
+        XCTAssertNil(SleepNeedMark.resolve(start: 0, end: 0, asleep: [], asleepMin: 360, needMin: 480))
+        // Stretches a little shorter than the total still end on the need, never past the band.
+        XCTAssertEqual(SleepNeedMark.resolve(start: 0, end: 21600, asleep: [(start: 0, end: 21000)], asleepMin: 360, needMin: 360),
+                       SleepNeedMark(night: 1, need: 1))
+    }
+
     // MARK: SleepDebtHistory
 
     private func day(_ n: Int) -> String { HealthspanWindow.dayKey("2026-06-01", plus: n) }

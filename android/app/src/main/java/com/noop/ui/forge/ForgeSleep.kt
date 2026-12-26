@@ -514,18 +514,16 @@ private fun NightNavigator(night: CoreRead.Night?, zone: ZoneId, isLastNight: Bo
         ForgeDayPicker(Instant.ofEpochSecond(night.endTs).atZone(zone).toLocalDate(), onPick, firstDay) { picking = false }
     }
     val locale = Locale.getDefault()
-    val clockFormat = rememberClockFormatter()
     val historicalDate = night?.takeUnless { isLastNight }?.let {
         val wake = Instant.ofEpochSecond(it.endTs).atZone(zone)
         val skeleton = if (wake.year == currentYear) DAY_MONTH_SKELETON else "y$DAY_MONTH_SKELETON"
         wake.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale))
     }
     val weekday = DateTimeFormatter.ofPattern("EEE", locale)
+    // The night's times stand under its band in the head, so the navigator names the night alone (iOS `nightNavigator`).
     val label = night?.let {
-        stringResource(R.string.forge_sleep_nav,
-                       stringResource(R.string.forge_sleep_days, Instant.ofEpochSecond(it.startTs).atZone(zone).format(weekday),
-                                      Instant.ofEpochSecond(it.endTs).atZone(zone).format(weekday)),
-                       clock(it.startTs, zone, clockFormat), clock(it.endTs, zone, clockFormat))
+        stringResource(R.string.forge_sleep_days, Instant.ofEpochSecond(it.startTs).atZone(zone).format(weekday),
+                       Instant.ofEpochSecond(it.endTs).atZone(zone).format(weekday))
     } ?: stringResource(R.string.forge_last_night)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack, enabled = canBack) {
@@ -537,12 +535,6 @@ private fun NightNavigator(night: CoreRead.Night?, zone: ZoneId, isLastNight: Bo
                horizontalAlignment = Alignment.CenterHorizontally) {
             Text(historicalDate ?: label, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),
                  color = Forge.sceneInk.text, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            if (historicalDate != null) {
-                Text(stringResource(R.string.forge_sleep_days,
-                                    clock(night.startTs, zone, clockFormat), clock(night.endTs, zone, clockFormat)),
-                     style = Forge.type.caption, color = Forge.sceneInk.secondary,
-                     textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            }
         }
         IconButton(onClick = onForward, enabled = canForward) {
             Icon(Icons.Rounded.ChevronRight, stringResource(R.string.forge_next_night),

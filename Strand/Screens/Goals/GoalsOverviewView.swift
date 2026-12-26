@@ -1035,6 +1035,6 @@ struct GoalsFilterBar: View {
     private var band: some View {
         Rectangle().fill(.ultraThinMaterial)
             .mask(LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom))
-            .padding(.horizontal, -NoopMetrics.screenHPadding)
+            .padding(.horizontal, -NoopMetrics.pageMargin)
     }
 }

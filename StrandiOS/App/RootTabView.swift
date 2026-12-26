@@ -1794,7 +1794,7 @@ private struct QuickActionSheet: View {
                     if let status = deviceStatus {
                         row("Battery", icon: "battery.75percent", tint: StrandPalette.statusPositive,
                             subtitle: LocalizedStringKey(status)) { onPick(.battery) }
-                            .padding(.horizontal, NoopMetrics.screenHPadding)
+                            .padding(.horizontal, NoopMetrics.pageMargin)
                             .padding(.bottom, 14)
                     }
 
@@ -1803,7 +1803,7 @@ private struct QuickActionSheet: View {
                         .tracking(StrandFont.overlineTracking)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, NoopMetrics.screenHPadding)
+                        .padding(.horizontal, NoopMetrics.pageMargin)
                         .padding(.bottom, 10)
 
                     VStack(spacing: 8) {
@@ -1821,14 +1821,14 @@ private struct QuickActionSheet: View {
                                 subtitle: "Quiet strap coaching against today's Charge") { onPick(.liveSession) }
                         }
                     }
-                    .padding(.horizontal, NoopMetrics.screenHPadding)
+                    .padding(.horizontal, NoopMetrics.pageMargin)
 
                     Divider().padding(.vertical, NoopMetrics.space4)
-                        .padding(.horizontal, NoopMetrics.screenHPadding)
+                        .padding(.horizontal, NoopMetrics.pageMargin)
                     row("Customize home", icon: "slider.horizontal.3", tint: StrandPalette.textSecondary) {
                         onPick(.customizeToday)
                     }
-                    .padding(.horizontal, NoopMetrics.screenHPadding)
+                    .padding(.horizontal, NoopMetrics.pageMargin)
                     .padding(.bottom, NoopMetrics.space4)
                 }
             }

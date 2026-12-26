@@ -118,4 +118,18 @@ object CoreForgeDisplay {
         val json = SwiftCore.call("forge.needGap", args.toString()) ?: return null
         return runCatching { JSONObject(json).let { if (it.isNull("signedMinutes")) null else it.getInt("signedMinutes") } }.getOrNull()
     }
+
+    /** Where the need falls on the night's band (`SleepNeedMark`): the share the night fills, and the need's place. */
+    data class NeedMark(val night: Double, val need: Double)
+
+    fun needMark(start: Long, end: Long, asleep: List<Pair<Long, Long>>, asleepMin: Double, needMin: Double): NeedMark? {
+        if (!SwiftCore.available || !asleepMin.isFinite() || !needMin.isFinite()) return null
+        val runs = org.json.JSONArray().apply { asleep.forEach { (a, b) -> put(org.json.JSONArray().put(a).put(b)) } }
+        val args = JSONObject().put("start", start).put("end", end).put("asleep", runs)
+            .put("asleepMin", asleepMin).put("needMin", needMin)
+        val json = SwiftCore.call("forge.needMark", args.toString()) ?: return null
+        return runCatching {
+            JSONObject(json).let { if (it.isNull("night") || it.isNull("need")) null else NeedMark(it.getDouble("night"), it.getDouble("need")) }
+        }.getOrNull()
+    }
 }

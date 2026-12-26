@@ -75,6 +75,14 @@ extension CoreCall {
             // The Sleep head's verdict against the need (`SleepNeedGap`).
             return CoreRead.json(CoreForgeDisplay.needGap(asleepMin: (args["asleepMin"] as? NSNumber)?.doubleValue ?? 0,
                                                           needMin: (args["needMin"] as? NSNumber)?.doubleValue ?? 0))
+        case "forge.needMark":
+            // The tick on the Sleep head's band (`SleepNeedMark`).
+            func number(_ k: String) -> Double { (args[k] as? NSNumber)?.doubleValue ?? 0 }
+            let asleep = ((args["asleep"] as? [[NSNumber]]) ?? []).compactMap { pair in
+                pair.count == 2 ? (start: pair[0].doubleValue, end: pair[1].doubleValue) : nil
+            }
+            return CoreRead.json(CoreForgeDisplay.needMark(start: number("start"), end: number("end"), asleep: asleep,
+                                                           asleepMin: number("asleepMin"), needMin: number("needMin")))
         case "forge.lumenTileFacts":
             // The Lumen set's steps and weight tiles (`LumenTileFacts`), over the histories the measure tiles read.
             func numbers(_ k: String) -> [Double] { ((args[k] as? [NSNumber]) ?? []).map(\.doubleValue) }

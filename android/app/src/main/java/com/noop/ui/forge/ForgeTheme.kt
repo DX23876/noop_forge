@@ -602,6 +602,12 @@ object ForgeAccent {
 }
 
 /** One appearance's data colours under the chosen chart style: the sleep stages and the Charge bands. */
+/** Light sleep: blue instead of teal in the new design's standard ramp, so a night is blues and violets (iOS `StrandPalette.sleepLight`). */
+private fun forgeSleepLight(dark: Boolean, newDesign: Boolean): Color =
+    if (newDesign && com.noop.ui.ChartStylePrefs.style == com.noop.ui.ChartStyle.HEALTH)
+        ForgeTokens.StrandPalette.cSleepLight.pick(dark)
+    else styleRamp(dark).sleepLight
+
 private fun styleRamp(dark: Boolean) = com.noop.ui.ChartStyleTable.of(com.noop.ui.ChartStylePrefs.style, light = !dark)
 
 /**
@@ -650,7 +656,7 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
             .mapIndexed { i, own -> own?.pick(dark) ?: ramp[i] }
     },
     // The sleep stages follow the chart style, as iOS's Forge pages read `StrandPalette.sleepStageColor`.
-    sleepDeep = styleRamp(dark).sleepDeep, sleepLight = styleRamp(dark).sleepLight, sleepRem = styleRamp(dark).sleepREM,
+    sleepDeep = styleRamp(dark).sleepDeep, sleepLight = forgeSleepLight(dark, newDesign), sleepRem = styleRamp(dark).sleepREM,
     sleepAwake = styleRamp(dark).sleepAwake,
     heart = P.liquidHeart.pick(dark),
     food = FoodInk.food.pick(dark), protein = FoodInk.protein.pick(dark), carbs = FoodInk.carbs.pick(dark),

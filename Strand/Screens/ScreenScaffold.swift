@@ -55,7 +55,7 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
             column
             #if os(iOS)
             // One shared page gutter keeps every screen aligned with Today and the grouped lists.
-            .padding(.horizontal, NoopMetrics.screenHPadding)
+            .padding(.horizontal, NoopMetrics.pageMargin)
             // The new design's large title sits where its own pages put it, right under the back button.
             .padding(.top, NoopVisualStyle.skin == .forge ? 6 : 24)
             // No tab-bar reserve here any more. The iOS shell uses the PLATFORM tab bar, which is part
