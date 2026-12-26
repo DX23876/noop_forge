@@ -1,0 +1,178 @@
+# Handoff: spoken sets, one line for anything, lab reports
+
+Branch `cloud/core-input`, cut from `cloud/imports`, with `origin/base/small-fixes` merged first. Core only: no screen,
+no migration, no recipe bump, nothing sent anywhere, no language model. All three readers return proposals and store
+nothing. Texts for the pages are in [`core-input-strings.md`](core-input-strings.md).
+
+| Part | Where | Analysis migration required |
+|---|---|---|
+| Spoken set | `Packages/StrandTraining/.../Spoken/` | no |
+| One line for anything | `Packages/StrandCore/.../QuickLine/` | no |
+| Lab reports | `Packages/StrandImport/.../LabReport*.swift`, `LabUnits.swift`, `MarkerCatalog.swift`, `LabReferenceRanges.swift` | no |
+| Bridge | `Packages/NoopCoreJNI/.../CoreInput.swift` | no |
+
+## How well it reads
+
+Three measures, because the first one flatters. "Own" was written by the author of the reader before the reader existed.
+"Unseen 1" and "unseen 2" were written by another author who saw neither the reader nor its words; each set was committed
+before its first run. After unseen 1 the reader learned from it, then unseen 2 was written. **The first run of unseen 2 is
+the fair estimate for a stranger's words today**, before the last corrections; those have no fresh measure of their own.
+
+| | Own, first run | Unseen 1, first run | Unseen 2, first run | All, now |
+|---|---|---|---|---|
+| Spoken sets | 365 of 368 | 176 of 260 | **110 of 120 (92 %)** | 748 of 748 |
+| One line | none | 213 of 280 | **171 of 200 (86 %)** | 480 of 480 |
+| Lab sheets, lines | 323 of 342 | 122 of 272 | **77 of 149 (52 %)** | 763 of 763 |
+
+Nine expectations were changed afterwards, plus three in the lab sheets of unseen 1 and one rounding mistake in the own
+Polish sheet; each has a note in its file. Per language, first run of unseen 2:
+
+| | de | en | es | fr | it | pl | pt-PT | ru | zh | zh-Hant |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Sets, of 12 | 12 | 11 | 11 | 11 | 12 | 9 | 12 | 11 | 11 | 10 |
+| Lines, of 20 | 16 | 17 | 16 | 18 | 20 | 17 | 19 | 18 | 15 | 15 |
+| Lab lines | 12/16 | 0/26 | 11/15 | 12/16 | 11/17 | 12/26 | not in set | 4/17 | 15/16 | not in set |
+
+**What the lab figure means.** A laboratory's layout decides, not the language: one layout nobody had seen (two date
+columns with "14-Nov-25", range before the value) loses the whole sheet at once. Nearly all misses are lines handed back,
+so the wearer types them. What came out wrong instead of being handed back: in unseen 1 three values (a footnote "(1,2)"
+as a vitamin D value, "4#" as 4, an HDL value as total cholesterol) and some birthdays listed as dates of the sheet; in
+unseen 2 no value, but readings of two sheets on a wrong day. Each has a test now. Expect more of this kind from real
+sheets: the page must show the printed line beside every value.
+
+**No real report, no real voice and no native speaker** has been near any of this. Confidence in everyday phrasing:
+German and English very sure; French, Spanish, Italian sure, their gym slang a little less; Chinese (simplified) sure;
+Polish and Russian fairly sure, gym slang least; Chinese (traditional) fairly sure ("自體重量" is formal); Portuguese
+(Portugal) fairly sure, "lastro" for added weight weakest.
+
+## 1. Spoken set
+
+`SpokenSet.read(_ text:, context:) -> Answer`, and `read(alternatives:context:) -> [Answer]` for the several versions a
+speech recogniser offers. `Context`: language, the wearer's unit (kg or lb), all exercises, the open exercise, the last set
+and whose it was, recently used exercises.
+
+- `Answer.proposal(Proposal)` or `.notUnderstood(Refusal)`.
+- `Proposal`: `kind` (`newSet`, or `correctsLast`: only the values present change), `exercise` and `exerciseWasNamed`,
+  `exerciseChoices` (up to 6 when a name fits several; ask), `weight` (`kg` to store, `amount` and `unit` as said: **show
+  these, never kg only**), `bodyweightOnly`, `reps`, `leftReps`, `rightReps`, `seconds`, `metres`, `effort`, `warmup`,
+  `missing`, `notRecorded` (said, but this exercise has no such value), `certainty`, `heard`. Each number has an `origin`:
+  said, taken from the last set, or worked out ("plus 10 kilos").
+- More than one answer from `alternatives` means that the versions disagree: let the wearer pick.
+- `Refusal`: `empty`, `notASet`, `unknownWords`, `unclearNumber`, `severalSets`, `unclearUnit`, `noLastSet`, `outOfRange`.
+
+Decisions:
+- Any other subject in the sentence refuses the whole sentence. A question is never a set.
+- A bare "8" is refused while an exercise with weight is open: it could be either number.
+- Two bare numbers are weight, then repetitions, marked `likely`.
+- "3 sets of 10" is refused: one sentence, one set.
+- "Pfund", "livre" and "斤" are refused unless the wearer's unit is lb; they mean different weights.
+- "Plus 10 kilos" is added to the last set; on a bodyweight exercise it is the added weight.
+- "RPE 8" alone rates the last set. "It was 7" corrects it; "it was 80 for 8" is a new set.
+- "About 80" is read and marked `likely`, "80 or 85" is refused. Nothing above 700 kg.
+
+`ExerciseSearch.ranked` has a new parameter `languageTag` with the old behaviour as default.
+
+## 2. One line for anything
+
+`QuickLine.read(_ text:, language:, now:, calendar:, pounds:) -> Answer { entries, leftover }`, then
+`QuickLineFood.resolve(answer, store:, now:, calendar:)` for the foods. Longest line 1000 characters.
+
+What the app can store, and the function the page calls after the wearer confirmed that one entry:
+
+| `kind` | What is in the entry | Stored by |
+|---|---|---|
+| `water` | ml | `QuickLog.log(id: "water")` |
+| `caffeine` | `id` of the preset and `count`, or mg | `QuickLog.log(id: "caffeine")` |
+| `alcohol` | `id` of the preset, nil when the size was not said | `JournalBook.logIntake` |
+| `food` | `name`, g, ml, count or stated kcal | `FoodCartLog.log`, or `FoodLog.quickEntry` with stated kcal |
+| `weight` | kg | `WhoopStore.upsertBodyWeights` |
+| `bodyMeasure` | `id` is the `MarkerCatalog` key, cm or % | `BodyPreparation.measurementRows` |
+| `bloodPressure` | `amount` over `second` | `WhoopStore.upsertLabMarkers` |
+| `pulse` | bpm | `WhoopStore.upsertLabMarkers`, key `resting_pulse` |
+| `workout` | `id` is the `WorkoutCatalog` name, minutes, km, effort | the app's manual workout |
+| `journal` | `id` of `JournalBehaviourCatalog`, `answer` false for "no alcohol" | `JournalBook.add` or `answer` |
+| `nightFeel` | 1 poorly, 2 okay, 3 rested | `SleepRating.save` |
+| `fastStart`, `fastStop` | time | `FastingTimer.start`, `stop` |
+| `cycleStart` | day | `CycleLog.saveLoggingStart` |
+| `cannotLog` | `id`: `steps`, `temperature`, `glucose`, `oxygen`, `medication`, `late_meal`, `sleep_duration`, `calories_burned` | nothing: say "cannot log this yet" |
+
+- `When`: `day` is the app's day (new at four in the morning), `part` of the day, clock time, `precision`. **`at` is nil
+  when only a day or a part of it was said**; do not make a time up, ask or store it as the function allows for a day.
+- `missing`: `amount`, `size` (which preset), `minutes`, `name`. `certainty`: `clear` or `likely`.
+- `leftover`: the wearer's own words that nobody understood. The page may ASK whether the coach should help. It must not
+  hand them over by itself.
+- Foods: `resolve` returns up to 6 per entry from `FoodLibrary.search`, the search of the add sheet (own foods and recipes
+  first, then the catalogues on the phone; never online). Calories and the food's classification come only from the food
+  chosen. A leftover that consists wholly of words of a food's name becomes a food entry, `likely`, without an amount.
+
+Decisions: tomorrow and later is not logged and stays in the leftover; "a few" gives no count; a question is never logged;
+斤 is half a kilogram for simplified Chinese and handed back for traditional Chinese (600 g there).
+
+## 3. Lab reports
+
+`LabReport.read(_ text:, language:) -> Answer`. The language matters only where the sheet itself does not tell (03/04/2026,
+4.610): names of nine languages are looked up together.
+
+- `findings`: `markerKey`, `category`, `value` and `unit` as stored, `bound` (`below` for "<0.5", then `value` is the limit
+  and no measurement), `printedValue` and `printedUnit` as on the paper, `converted`, `referenceText`, `flag`
+  (`high`, `low`, `marked` for "*"), `day` (only for a column or line with its own date), `doubts`, `line`.
+- `doubts`, each to be shown as a question: `fasting` (the sheet says glucose only), `name` ("Bilirubin" without "total"),
+  `columns` (paired from torn columns by order), `flag` (flag and range disagree), `range` (several ranges, none taken).
+- `unassigned`: `reason`, `line`, `markerKey` where one was seen. Reasons: `unknown`, `unit`, `several`, `specimen`,
+  `kind`, `value`, `columns`, `twice`. Prose, addresses and headings are not listed.
+- `dates` with a role (`collected`, `reported`, `column`, `unknown`) and `alternatives` when day and month are unclear;
+  birthdays are dropped. `suggestedDay` is the day the blood was taken, or nil: then ask.
+- `Finding.marker(takenAt:)` builds the row. "<0.5" is stored as text without a number, a converted value keeps the printed
+  one in `valueText`.
+
+Units are converted only with a factor from the molar mass or a plain power of ten (`LabUnits`); lipoprotein(a) in nmol/L,
+for example, is not. A value no living person can have is handed back.
+
+The printed range wins over every general one. With a converted value it is kept with its unit ("0,70 - 1,20 mg/dl") and
+`LabReferenceRanges` converts it; without a certain factor there is no rating at all, not a general one. The new markers
+have **no** general ranges: they are rated against the sheet or not at all.
+
+### The catalogue
+
+48 markers are new, with keys that begin with `custom_`: exactly the keys that a hand entry or a CSV import of the
+same English name already got, so existing histories continue and nothing is migrated. Three things follow:
+
+- Both file importers still keep the unit the file states and never fill one in. A stored history can therefore hold two
+  units, as before ("cells/uL" beside "10⁹/L"); the chart has to go by the unit of the row.
+- New rows get the group "blood panel"; rows from before still say "other", and the Lab Book groups by the stored value. The
+  page should group by `MarkerCatalog.definition(for:)?.category ?? stored`, otherwise one marker can show in two groups. Two
+  existing tests that expected "other" were changed for this.
+- `MarkerCatalog.kt` is unchanged. Android gets names and decimals from `input.lab`.
+
+### What the existing iPhone page does today
+
+`LabReportTextImport.parse(text:)` is now a thin layer over `LabReport.read`, so the review page in `LabBookView` finds
+more without a change to it. It gets only plain numbers: no "<0.5", nothing paired from torn columns, only the newest date
+column. To do there, not done here because screens were off limits:
+
+1. `saveReportCandidates` passes `referenceText: nil` and `valueText: nil`. Pass `candidate.referenceText` and
+   `candidate.printed`, otherwise the printed range is still lost.
+2. Move to `LabReport.read` to show doubts, limits, unassigned lines, dates and the printed line.
+
+## Bridge
+
+`CoreCall.run`, none of them writes:
+
+| Operation | Arguments | Answer |
+|---|---|---|
+| `input.set` | `alternatives` (or `text`), `unit`, `exerciseId`, `lastSet` (`NativeWorkoutSet`), `lastSetExerciseId`, `recent` | `proposals` (best first), `refusal` |
+| `input.line` | `text`, `now`, `timeZone`, `pounds` | `entries`, `leftover`, `foods` (`entry` is the place in `entries`, `items`) |
+| `input.lab` | `text` | `findings`, `unassigned`, `dates`, `suggestedDay`, `language`, `textTooLarge`, `names` |
+
+`language` is optional everywhere; without it the app's language counts. Without an open store `input.set` uses the
+exercises that ship with the app, and `input.line` leaves `foods` empty.
+
+## Checked
+
+- `swift test`: StrandTraining 1029, StrandImport 516, StrandCore 2140, NoopCoreJNI 1098. No failure except
+  `BackupArchiveTests.testARestoreThatCannotLandLeavesTheStoreAndCanBeRetried`, which fails in this container because it
+  runs as root, with or without this branch.
+- `Tools/` Python tests: 4 of 887 do not pass. Three (`test_help_wording`) ask for the translations of help texts that came
+  with `base/small-fixes`; the fourth is the translation gate, which lists those and the words of the import package.
+- Not run: any Xcode build, any Android build. No Kotlin and no screen was changed in this package.
+- All sheets and phrases are invented; no real person's data is in the tests.
