@@ -578,6 +578,8 @@ public enum CoreCall {
         // The reserve in hard intervals (endurance package), live from the power meter and for a stored ride.
         if op == "reserve.live" { return await CoreReserve.live(args) }
         if op.hasPrefix("reserve.") { return await CoreReserve.run(op, args, reader: reader) }
+        // The energy battery (everyday package).
+        if op == "energyBattery.read" { return await CoreEnergyBattery.read(args, reader: reader) }
         // The owner's hidden pattern list (memory coach package 5), read from what the weekly pass stored.
         if op.hasPrefix("coach.suggestions"),
            let handled = await CoreHiddenPatterns.suggestions(op, args: args, store: store, reader: reader) {
