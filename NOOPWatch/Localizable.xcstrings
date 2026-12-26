@@ -4164,66 +4164,66 @@
         }
       }
     },
-    "Open NOOP on your iPhone to sync" : {
+    "Open Forge on your iPhone to sync" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffne NOOP auf deinem iPhone zum Synchronisieren"
+            "value" : "Öffne Forge auf deinem iPhone zum Synchronisieren"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open NOOP on your iPhone to sync"
+            "value" : "Open Forge on your iPhone to sync"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre NOOP en tu iPhone para sincronizar"
+            "value" : "Abre Forge en tu iPhone para sincronizar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrez NOOP sur votre iPhone pour synchroniser"
+            "value" : "Ouvrez Forge sur votre iPhone pour synchroniser"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri NOOP sul tuo iPhone per sincronizzare"
+            "value" : "Apri Forge sul tuo iPhone per sincronizzare"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz NOOP na swoim iPhonie, aby zsynchronizować"
+            "value" : "Otwórz Forge na swoim iPhonie, aby zsynchronizować"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abra o NOOP no teu iPhone para tincronizar"
+            "value" : "Abra o Forge no teu iPhone para tincronizar"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Откройте NOOP на iPhone для синхронизации"
+            "value" : "Откройте Forge на iPhone для синхронизации"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 iPhone 上打开 NOOP 以同步"
+            "value" : "在 iPhone 上打开 Forge 以同步"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在你的 iPhone 上打開 NOOP 以同步"
+            "value" : "在你的 iPhone 上打開 Forge 以同步"
           }
         }
       }
@@ -8760,60 +8760,60 @@
         }
       }
     },
-    "Set a goal in NOOP on your iPhone." : {
+    "Set a goal in Forge on your iPhone." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lege in NOOP auf deinem iPhone ein Ziel fest."
+            "value" : "Lege in Forge auf deinem iPhone ein Ziel fest."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fija un objetivo en NOOP en tu iPhone."
+            "value" : "Fija un objetivo en Forge en tu iPhone."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Définissez un objectif dans NOOP sur votre iPhone."
+            "value" : "Définissez un objectif dans Forge sur votre iPhone."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imposta un obiettivo in NOOP sul tuo iPhone."
+            "value" : "Imposta un obiettivo in Forge sul tuo iPhone."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ustaw cel w NOOP na iPhonie."
+            "value" : "Ustaw cel w Forge na iPhonie."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Define um objetivo no NOOP no teu iPhone."
+            "value" : "Define um objetivo no Forge no teu iPhone."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Задайте цель в NOOP на iPhone."
+            "value" : "Задайте цель в Forge на iPhone."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 iPhone 上的 NOOP 中设置目标。"
+            "value" : "在 iPhone 上的 Forge 中设置目标。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 iPhone 上的 NOOP 中設定目標。"
+            "value" : "在 iPhone 上的 Forge 中設定目標。"
           }
         }
       }
@@ -9340,60 +9340,60 @@
         }
       }
     },
-    "Update NOOP on your iPhone" : {
+    "Update Forge on your iPhone" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktualisiere NOOP auf deinem iPhone"
+            "value" : "Aktualisiere Forge auf deinem iPhone"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actualiza NOOP en tu iPhone"
+            "value" : "Actualiza Forge en tu iPhone"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mettez à jour NOOP sur votre iPhone"
+            "value" : "Mettez à jour Forge sur votre iPhone"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiorna NOOP sul tuo iPhone"
+            "value" : "Aggiorna Forge sul tuo iPhone"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zaktualizuj NOOP na iPhonie"
+            "value" : "Zaktualizuj Forge na iPhonie"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atualiza o NOOP no teu iPhone"
+            "value" : "Atualiza o Forge no teu iPhone"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обновите NOOP на iPhone"
+            "value" : "Обновите Forge на iPhone"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 iPhone 上更新 NOOP"
+            "value" : "在 iPhone 上更新 Forge"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 iPhone 上更新 NOOP"
+            "value" : "在 iPhone 上更新 Forge"
           }
         }
       }
@@ -17942,60 +17942,60 @@
         }
       }
     },
-    "Open NOOP on your iPhone once to bring your routines." : {
+    "Open Forge on your iPhone once to bring your routines." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffne NOOP einmal auf deinem iPhone, um deine Routinen zu übertragen."
+            "value" : "Öffne Forge einmal auf deinem iPhone, um deine Routinen zu übertragen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre NOOP una vez en tu iPhone para traer tus rutinas."
+            "value" : "Abre Forge una vez en tu iPhone para traer tus rutinas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrez NOOP une fois sur votre iPhone pour récupérer vos routines."
+            "value" : "Ouvrez Forge une fois sur votre iPhone pour récupérer vos routines."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri NOOP una volta sul tuo iPhone per portare le tue routine."
+            "value" : "Apri Forge una volta sul tuo iPhone per portare le tue routine."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz raz NOOP na iPhonie, aby przenieść swoje plany."
+            "value" : "Otwórz raz Forge na iPhonie, aby przenieść swoje plany."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abra o NOOP uma vez no iPhone para trazer as suas rotinas."
+            "value" : "Abra o Forge uma vez no iPhone para trazer as suas rotinas."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Откройте NOOP на iPhone один раз, чтобы перенести ваши программы."
+            "value" : "Откройте Forge на iPhone один раз, чтобы перенести ваши программы."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 iPhone 上打开一次 NOOP 以同步你的训练计划。"
+            "value" : "在 iPhone 上打开一次 Forge 以同步你的训练计划。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 iPhone 上開啟一次 NOOP 以同步你的訓練計畫。"
+            "value" : "在 iPhone 上開啟一次 Forge 以同步你的訓練計畫。"
           }
         }
       }
@@ -19102,60 +19102,60 @@
         }
       }
     },
-    "Start NOOP Workout" : {
+    "Start Forge Workout" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP-Training starten"
+            "value" : "Forge-Training starten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Iniciar entrenamiento NOOP"
+            "value" : "Iniciar entrenamiento Forge"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Démarrer un entraînement NOOP"
+            "value" : "Démarrer un entraînement Forge"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avvia allenamento NOOP"
+            "value" : "Avvia allenamento Forge"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozpocznij trening NOOP"
+            "value" : "Rozpocznij trening Forge"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Iniciar treino NOOP"
+            "value" : "Iniciar treino Forge"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Начать тренировку NOOP"
+            "value" : "Начать тренировку Forge"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开始 NOOP 训练"
+            "value" : "开始 Forge 训练"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開始 NOOP 訓練"
+            "value" : "開始 Forge 訓練"
           }
         }
       }

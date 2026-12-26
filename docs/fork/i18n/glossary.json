@@ -15,6 +15,7 @@
     {"term": "Sleep", "kind": "score", "context": "score-name", "all": "keep", "native": {"de": "Schlaf"}, "note": "Score name, see Recovery. The sleep page and the word sleep elsewhere are translated."},
     {"term": "NOOP", "kind": "brand", "all": "keep"},
     {"term": "NOOP Forge", "kind": "brand", "all": "keep"},
+    {"term": "Forge", "kind": "brand", "all": "keep", "note": "The app name since the rename from NOOP; the same in every language."},
     {"term": "Lumen", "kind": "brand", "all": "keep", "note": "Name of a bundled theme (colour profile), the same in every language."},
     {"term": "WHOOP", "kind": "brand", "spellings": ["WHOOP", "Whoop"], "all": "keep"},
     {"term": "WHOOP Blue", "kind": "brand", "all": "keep"},

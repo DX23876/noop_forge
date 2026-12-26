@@ -181,4 +181,11 @@
     <string name="tl_ring_thickness">Spessore dell’anello</string>
     <string name="tl_thin">Sottile</string>
     <string name="tl_thick">Spesso</string>
+    <string name="tl_iw_contrast_light">Il contrasto in modalità chiara è %1$s e dovrebbe essere almeno %2$s.</string>
+    <string name="tl_iw_contrast_dark">Il contrasto in modalità scura è %1$s e dovrebbe essere almeno %2$s.</string>
+    <string name="tl_iw_try_colour">Prova il colore %1$s.</string>
+    <string name="tl_iw_stages_alike">Due fasi del sonno vicine si assomigliano troppo.</string>
+    <string name="tl_iw_stages_fix">Rendine una più chiara o più scura, oppure dai alle fasi altezze o motivi propri.</string>
+    <string name="tl_iw_unknown_background">Questa app non ha lo sfondo indicato da questo tema. La pagina resta semplice.</string>
+    <string name="tl_pn_rating">Colori di valutazione</string>
 </resources>

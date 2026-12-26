@@ -181,4 +181,11 @@
     <string name="tl_ring_thickness">Ring thickness</string>
     <string name="tl_thin">Thin</string>
     <string name="tl_thick">Thick</string>
+    <string name="tl_iw_contrast_light">The contrast in light mode is %1$s and should be at least %2$s.</string>
+    <string name="tl_iw_contrast_dark">The contrast in dark mode is %1$s and should be at least %2$s.</string>
+    <string name="tl_iw_try_colour">Try the colour %1$s.</string>
+    <string name="tl_iw_stages_alike">Two neighbouring sleep stages look too much alike.</string>
+    <string name="tl_iw_stages_fix">Make one lighter or darker, or give the stages heights or patterns of their own.</string>
+    <string name="tl_iw_unknown_background">This app does not have the background this theme names. The page stays plain.</string>
+    <string name="tl_pn_rating">Rating colours</string>
 </resources>

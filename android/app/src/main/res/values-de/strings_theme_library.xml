@@ -181,4 +181,11 @@
     <string name="tl_ring_thickness">Ringdicke</string>
     <string name="tl_thin">Dünn</string>
     <string name="tl_thick">Dick</string>
+    <string name="tl_iw_contrast_light">Der Kontrast im hellen Modus ist %1$s und sollte mindestens %2$s sein.</string>
+    <string name="tl_iw_contrast_dark">Der Kontrast im dunklen Modus ist %1$s und sollte mindestens %2$s sein.</string>
+    <string name="tl_iw_try_colour">Nimm zum Beispiel die Farbe %1$s.</string>
+    <string name="tl_iw_stages_alike">Zwei benachbarte Schlafphasen sehen sich zu ähnlich.</string>
+    <string name="tl_iw_stages_fix">Mach eine heller oder dunkler oder gib den Phasen eigene Höhen oder Muster.</string>
+    <string name="tl_iw_unknown_background">Den Hintergrund, den dieses Theme nennt, hat die App nicht. Die Seite bleibt schlicht.</string>
+    <string name="tl_pn_rating">Bewertungsfarben</string>
 </resources>

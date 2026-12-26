@@ -3,6 +3,6 @@
 <resources>
     <string name="bp_read_health_connect">Odczytuj z Health Connect</string>
     <string name="bp_no_reading">Health Connect nie zawiera pomiarów ciśnienia.</string>
-    <string name="bp_no_access">NOOP nie może jeszcze odczytywać ciśnienia. Zezwól na to w Health Connect albo wyłącz i włącz ten przełącznik.</string>
+    <string name="bp_no_access">Forge nie może jeszcze odczytywać ciśnienia. Zezwól na to w Health Connect albo wyłącz i włącz ten przełącznik.</string>
     <string name="bp_failed">Nie udało się teraz odczytać Health Connect.</string>
 </resources>

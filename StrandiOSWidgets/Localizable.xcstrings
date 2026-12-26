@@ -641,66 +641,66 @@
         }
       }
     },
-    "Open NOOP once to fill this widget." : {
+    "Open Forge once to fill this widget." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffne NOOP einmal, damit sich dieses Widget füllt."
+            "value" : "Öffne Forge einmal, damit sich dieses Widget füllt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open NOOP once to fill this widget."
+            "value" : "Open Forge once to fill this widget."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre NOOP una vez para llenar este widget."
+            "value" : "Abre Forge una vez para llenar este widget."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvre NOOP une fois pour remplir ce widget."
+            "value" : "Ouvre Forge une fois pour remplir ce widget."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri NOOP una volta per riempire questo widget."
+            "value" : "Apri Forge una volta per riempire questo widget."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz raz NOOP, aby wypełnić ten widżet."
+            "value" : "Otwórz raz Forge, aby wypełnić ten widżet."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre o NOOP uma vez para preencher este widget."
+            "value" : "Abre o Forge uma vez para preencher este widget."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Откройте NOOP один раз, чтобы заполнить этот виджет."
+            "value" : "Откройте Forge один раз, чтобы заполнить этот виджет."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开一次 NOOP 即可填充此小组件。"
+            "value" : "打开一次 Forge 即可填充此小组件。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打開一次 NOOP 即可填充此小工具。"
+            "value" : "打開一次 Forge 即可填充此小工具。"
           }
         }
       }
@@ -2825,118 +2825,121 @@
     "NOOP" : {
       "shouldTranslate" : false
     },
-    "NOOP Energy" : {
+    "Forge" : {
+      "shouldTranslate" : false
+    },
+    "Forge Energy" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Energie"
+            "value" : "Forge Energie"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Energía NOOP"
+            "value" : "Energía Forge"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Énergie NOOP"
+            "value" : "Énergie Forge"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Energia NOOP"
+            "value" : "Energia Forge"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Energia NOOP"
+            "value" : "Energia Forge"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Energia NOOP"
+            "value" : "Energia Forge"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Энергия NOOP"
+            "value" : "Энергия Forge"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 能量"
+            "value" : "Forge 能量"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 能量"
+            "value" : "Forge 能量"
           }
         }
       }
     },
-    "NOOP Rings" : {
+    "Forge Rings" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP-Ringe"
+            "value" : "Forge-Ringe"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anillos NOOP"
+            "value" : "Anillos Forge"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anneaux NOOP"
+            "value" : "Anneaux Forge"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Anelli"
+            "value" : "Forge Anelli"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pierścienie NOOP"
+            "value" : "Pierścienie Forge"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Anéis"
+            "value" : "Forge Anéis"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Кольца"
+            "value" : "Forge Кольца"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 圆环"
+            "value" : "Forge 圆环"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 圓環"
+            "value" : "Forge 圓環"
           }
         }
       }
@@ -3365,60 +3368,60 @@
         }
       }
     },
-    "This install method gives NOOP no App Group, so widgets can't read the app. Install with Xcode, AltStore or SideStore." : {
+    "This install method gives Forge no App Group, so widgets can't read the app. Install with Xcode, AltStore or SideStore." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Installationsart gibt NOOP keine App Group, deshalb können Widgets die App nicht lesen. Installiere mit Xcode, AltStore oder SideStore."
+            "value" : "Diese Installationsart gibt Forge keine App Group, deshalb können Widgets die App nicht lesen. Installiere mit Xcode, AltStore oder SideStore."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este método de instalación no da a NOOP ningún App Group, así que los widgets no pueden leer la app. Instala con Xcode, AltStore o SideStore."
+            "value" : "Este método de instalación no da a Forge ningún App Group, así que los widgets no pueden leer la app. Instala con Xcode, AltStore o SideStore."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette méthode d’installation ne donne aucun App Group à NOOP, les widgets ne peuvent donc pas lire l’app. Installez avec Xcode, AltStore ou SideStore."
+            "value" : "Cette méthode d’installation ne donne aucun App Group à Forge, les widgets ne peuvent donc pas lire l’app. Installez avec Xcode, AltStore ou SideStore."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este método de instalação não dá ao NOOP nenhum App Group, por isso os widgets não conseguem ler a app. Instale com o Xcode, AltStore ou SideStore."
+            "value" : "Este método de instalação não dá ao Forge nenhum App Group, por isso os widgets não conseguem ler a app. Instale com o Xcode, AltStore ou SideStore."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta metoda instalacji nie daje NOOP żadnej App Group, więc widżety nie mogą odczytać aplikacji. Zainstaluj przez Xcode, AltStore lub SideStore."
+            "value" : "Ta metoda instalacji nie daje Forge żadnej App Group, więc widżety nie mogą odczytać aplikacji. Zainstaluj przez Xcode, AltStore lub SideStore."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo metodo di installazione non dà a NOOP alcun App Group, quindi i widget non possono leggere l’app. Installa con Xcode, AltStore o SideStore."
+            "value" : "Questo metodo di installazione non dà a Forge alcun App Group, quindi i widget non possono leggere l’app. Installa con Xcode, AltStore o SideStore."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот способ установки не даёт NOOP App Group, поэтому виджеты не могут читать данные приложения. Установите через Xcode, AltStore или SideStore."
+            "value" : "Этот способ установки не даёт Forge App Group, поэтому виджеты не могут читать данные приложения. Установите через Xcode, AltStore или SideStore."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此安装方式没有为 NOOP 提供 App Group，因此小组件无法读取应用数据。请使用 Xcode、AltStore 或 SideStore 安装。"
+            "value" : "此安装方式没有为 Forge 提供 App Group，因此小组件无法读取应用数据。请使用 Xcode、AltStore 或 SideStore 安装。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此安裝方式沒有為 NOOP 提供 App Group，因此小工具無法讀取 App 資料。請使用 Xcode、AltStore 或 SideStore 安裝。"
+            "value" : "此安裝方式沒有為 Forge 提供 App Group，因此小工具無法讀取 App 資料。請使用 Xcode、AltStore 或 SideStore 安裝。"
           }
         }
       }
@@ -4971,60 +4974,60 @@
         }
       }
     },
-    "Pick the goal this widget shows, or let NOOP show the most important one." : {
+    "Pick the goal this widget shows, or let Forge show the most important one." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle das Ziel für dieses Widget oder lass NOOP das wichtigste zeigen."
+            "value" : "Wähle das Ziel für dieses Widget oder lass Forge das wichtigste zeigen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige el objetivo de este widget o deja que NOOP muestre el más importante."
+            "value" : "Elige el objetivo de este widget o deja que Forge muestre el más importante."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisis l’objectif de ce widget ou laisse NOOP afficher le plus important."
+            "value" : "Choisis l’objectif de ce widget ou laisse Forge afficher le plus important."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scegli l’obiettivo del widget o lascia che NOOP mostri il più importante."
+            "value" : "Scegli l’obiettivo del widget o lascia che Forge mostri il più importante."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybierz cel dla tego widżetu albo pozwól NOOP pokazać najważniejszy."
+            "value" : "Wybierz cel dla tego widżetu albo pozwól Forge pokazać najważniejszy."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolhe o objetivo deste widget ou deixa o NOOP mostrar o mais importante."
+            "value" : "Escolhe o objetivo deste widget ou deixa o Forge mostrar o mais importante."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите цель для виджета или позвольте NOOP показать самую важную."
+            "value" : "Выберите цель для виджета или позвольте Forge показать самую важную."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "选择此小组件显示的目标，或让 NOOP 显示最重要的目标。"
+            "value" : "选择此小组件显示的目标，或让 Forge 显示最重要的目标。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇此小工具顯示的目標，或讓 NOOP 顯示最重要的目標。"
+            "value" : "選擇此小工具顯示的目標，或讓 Forge 顯示最重要的目標。"
           }
         }
       }
@@ -5145,60 +5148,60 @@
         }
       }
     },
-    "Set a weekly goal in NOOP to see it here." : {
+    "Set a weekly goal in Forge to see it here." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leg in NOOP ein Wochenziel an, um es hier zu sehen."
+            "value" : "Leg in Forge ein Wochenziel an, um es hier zu sehen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Crea un objetivo semanal en NOOP para verlo aquí."
+            "value" : "Crea un objetivo semanal en Forge para verlo aquí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Crée un objectif hebdomadaire dans NOOP pour le voir ici."
+            "value" : "Crée un objectif hebdomadaire dans Forge pour le voir ici."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Crea un obiettivo settimanale in NOOP per vederlo qui."
+            "value" : "Crea un obiettivo settimanale in Forge per vederlo qui."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ustaw cel tygodniowy w NOOP, aby go tu zobaczyć."
+            "value" : "Ustaw cel tygodniowy w Forge, aby go tu zobaczyć."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Define um objetivo semanal no NOOP para o veres aqui."
+            "value" : "Define um objetivo semanal no Forge para o veres aqui."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Создайте недельную цель в NOOP, чтобы увидеть её здесь."
+            "value" : "Создайте недельную цель в Forge, чтобы увидеть её здесь."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 NOOP 中设置每周目标即可在此查看。"
+            "value" : "在 Forge 中设置每周目标即可在此查看。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 NOOP 中設定每週目標即可在此查看。"
+            "value" : "在 Forge 中設定每週目標即可在此查看。"
           }
         }
       }
@@ -5261,60 +5264,60 @@
         }
       }
     },
-    "NOOP Goals" : {
+    "Forge Goals" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Ziele"
+            "value" : "Forge Ziele"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Objetivos de NOOP"
+            "value" : "Objetivos de Forge"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Objectifs NOOP"
+            "value" : "Objectifs Forge"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obiettivi NOOP"
+            "value" : "Obiettivi Forge"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cele NOOP"
+            "value" : "Cele Forge"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Objetivos NOOP"
+            "value" : "Objetivos Forge"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Цели NOOP"
+            "value" : "Цели Forge"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 目标"
+            "value" : "Forge 目标"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 目標"
+            "value" : "Forge 目標"
           }
         }
       }
@@ -8034,60 +8037,60 @@
         }
       }
     },
-    "Last night shows here once NOOP has scored it." : {
+    "Last night shows here once Forge has scored it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die letzte Nacht erscheint hier, sobald NOOP sie bewertet hat."
+            "value" : "Die letzte Nacht erscheint hier, sobald Forge sie bewertet hat."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La última noche aparece aquí cuando NOOP la haya puntuado."
+            "value" : "La última noche aparece aquí cuando Forge la haya puntuado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La nuit dernière s'affiche ici dès que NOOP l'a évaluée."
+            "value" : "La nuit dernière s'affiche ici dès que Forge l'a évaluée."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'ultima notte appare qui quando NOOP l'ha valutata."
+            "value" : "L'ultima notte appare qui quando Forge l'ha valutata."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ostatnia noc pojawi się tutaj, gdy NOOP ją oceni."
+            "value" : "Ostatnia noc pojawi się tutaj, gdy Forge ją oceni."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A última noite aparece aqui quando o NOOP a pontuar."
+            "value" : "A última noite aparece aqui quando o Forge a pontuar."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Прошлая ночь появится здесь, когда NOOP её оценит."
+            "value" : "Прошлая ночь появится здесь, когда Forge её оценит."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 评分后，昨晚的睡眠会显示在这里。"
+            "value" : "Forge 评分后，昨晚的睡眠会显示在这里。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 評分後，昨晚的睡眠會顯示在這裡。"
+            "value" : "Forge 評分後，昨晚的睡眠會顯示在這裡。"
           }
         }
       }
@@ -9462,60 +9465,60 @@
         }
       }
     },
-    "Weigh-ins from NOOP or Apple Health show here." : {
+    "Weigh-ins from Forge or Apple Health show here." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Messungen aus NOOP oder Apple Health erscheinen hier."
+            "value" : "Messungen aus Forge oder Apple Health erscheinen hier."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los pesajes de NOOP o Apple Health aparecen aquí."
+            "value" : "Los pesajes de Forge o Apple Health aparecen aquí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les pesées de NOOP ou d'Apple Health s'affichent ici."
+            "value" : "Les pesées de Forge ou d'Apple Health s'affichent ici."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le pesate di NOOP o Apple Health appaiono qui."
+            "value" : "Le pesate di Forge o Apple Health appaiono qui."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pomiary z NOOP lub Apple Health pojawią się tutaj."
+            "value" : "Pomiary z Forge lub Apple Health pojawią się tutaj."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As pesagens do NOOP ou do Apple Health aparecem aqui."
+            "value" : "As pesagens do Forge ou do Apple Health aparecem aqui."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Взвешивания из NOOP или Apple Health появятся здесь."
+            "value" : "Взвешивания из Forge или Apple Health появятся здесь."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "来自 NOOP 或 Apple Health 的称重记录会显示在这里。"
+            "value" : "来自 Forge 或 Apple Health 的称重记录会显示在这里。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "來自 NOOP 或 Apple Health 的量體重記錄會顯示在這裡。"
+            "value" : "來自 Forge 或 Apple Health 的量體重記錄會顯示在這裡。"
           }
         }
       }
@@ -10570,60 +10573,60 @@
         }
       }
     },
-    "NOOP Nutrition" : {
+    "Forge Nutrition" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Ernährung"
+            "value" : "Forge Ernährung"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Nutrición"
+            "value" : "Forge Nutrición"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Alimentation"
+            "value" : "Forge Alimentation"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Nutrizione"
+            "value" : "Forge Nutrizione"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Odżywianie"
+            "value" : "Forge Odżywianie"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Nutrição"
+            "value" : "Forge Nutrição"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Питание"
+            "value" : "Forge Питание"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 饮食"
+            "value" : "Forge 饮食"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 飲食"
+            "value" : "Forge 飲食"
           }
         }
       }
@@ -12629,61 +12632,61 @@
         }
       }
     },
-    "Pull your strap's stored history into NOOP now." : {
+    "Pull your strap's stored history into Forge now." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Holt den gespeicherten Verlauf deines Straps jetzt in NOOP."
+            "value" : "Holt den gespeicherten Verlauf deines Straps jetzt in Forge."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trae ahora a NOOP el historial guardado en tu strap."
+            "value" : "Trae ahora a Forge el historial guardado en tu strap."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Récupère maintenant dans NOOP l'historique stocké sur ton bracelet."
+            "value" : "Récupère maintenant dans Forge l'historique stocké sur ton bracelet."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Porta subito in NOOP lo storico salvato sulla tua fascia."
+            "value" : "Porta subito in Forge lo storico salvato sulla tua fascia."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pobierz teraz zapisaną historię opaski do NOOP."
+            "value" : "Pobierz teraz zapisaną historię opaski do Forge."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transfere agora o histórico guardado da tua pulseira para o NOOP."
+            "value" : "Transfere agora o histórico guardado da tua pulseira para o Forge."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Загрузить в NOOP сохранённую историю браслета сейчас."
+            "value" : "Загрузить в Forge сохранённую историю браслета сейчас."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "现在把手环里保存的历史数据导入 NOOP。"
+            "value" : "现在把手环里保存的历史数据导入 Forge。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "現在把手環裡儲存的歷史資料匯入 NOOP。"
+            "value" : "現在把手環裡儲存的歷史資料匯入 Forge。"
           }
         }
       }
@@ -14108,66 +14111,66 @@
         }
       }
     },
-    "NOOP Tonight" : {
+    "Forge Tonight" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Heute Nacht"
+            "value" : "Forge Heute Nacht"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Tonight"
+            "value" : "Forge Tonight"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Esta noche"
+            "value" : "Forge Esta noche"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Ce soir"
+            "value" : "Forge Ce soir"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Stanotte"
+            "value" : "Forge Stanotte"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Dziś wieczorem"
+            "value" : "Forge Dziś wieczorem"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Esta noite"
+            "value" : "Forge Esta noite"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Сегодня ночью"
+            "value" : "Forge Сегодня ночью"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 今晚"
+            "value" : "Forge 今晚"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 今晚"
+            "value" : "Forge 今晚"
           }
         }
       }
