@@ -19,7 +19,7 @@ common release. Packages in work, each on its own local branch:
 |---|---|
 | `feature/big-charts` | one way of reading every chart, honest gaps, landscape, metric pages built alike |
 | `feature/big-theme-lab` | an own theme with a drawn landscape, still a prototype outside the app |
-| `feature/big-theme-lab-two` | a second prototype that looks different and takes its content from a file of kinds, outside the app |
+| `feature/big-theme-lab-two` | stopped, the look was rejected; kept for its content files (sections described as kinds, not cards) |
 | `feature/big-words` | second round of the texts: what still says NOOP, and the texts of the packages below |
 | `feature/big-review-fixes` | nine findings of the read-only review of data, alarm and imports (none severe) |
 | `feature/big-screen-fixes` | fifteen findings of the read-only review of the screens (two severe) |
