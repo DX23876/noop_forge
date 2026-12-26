@@ -43,24 +43,47 @@ public enum WayBook {
         }
     }
 
-    /// Marks a place, or changes the name and size of one. A place that is moved by more than a few metres is drawn
-    /// anew; the same position keeps its hidden shift, so pictures from before and after give nothing more away.
+    /// Marks a place, or changes the name, the position and the size of one. Near a middle that was in use before, also
+    /// one of a deleted place, the new circle has that middle, so no two pictures say more than one of them.
     public static func savePlace(id: String? = nil, name: String, lat: Double, lon: Double, radiusM: Double = PrivacyPlace.usualRadiusM,
                                  store: WhoopStore, now: Int) async throws -> PrivacyPlace {
         let name = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
+        let marked = try await places(store: store), old = marked.first { $0.id == id }
+        let former: [HiddenMiddle] = try await store.raceRecords(.formerPrivacyMiddle).compactMap(RaceLibrary.read)
         var random = SystemRandomNumberGenerator()
-        guard var p = PrivacyPlace(id: id ?? UUID().uuidString, name: name, lat: lat, lon: lon, radiusM: radiusM, using: &random) else { throw PlaceRefusal.position }
-        if let id, var old = try await places(store: store).first(where: { $0.id == id }),
-           RouteMatch.length([RouteFix(lat: old.lat, lon: old.lon), RouteFix(lat: lat, lon: lon)]) < 25 {
-            old.name = name
-            old.resize(radiusM)
-            p = old
-        }
+        guard let p = PrivacyPlace(id: id ?? UUID().uuidString, name: name, lat: lat, lon: lon, radiusM: radiusM,
+                                   earlier: (old.map { [$0.middle] } ?? []) + marked.map(\.middle) + former, using: &random) else { throw PlaceRefusal.position }
+        if let old, old.middle != p.middle { try await remember(old.middle, store: store, now: now) }
         try await RaceLibrary.write(.privacyPlace, id: p.id, p, store: store, now: now)
         return p
     }
 
-    public static func deletePlace(_ id: String, store: WhoopStore) async throws { try await store.deleteRaceRecord(.privacyPlace, id: id) }
+    /// The place goes; the middle of its circle stays on the phone, without a name, for the case that the same door is
+    /// marked again.
+    public static func deletePlace(_ id: String, store: WhoopStore, now: Int) async throws {
+        if let row = try await store.raceRecord(.privacyPlace, id: id), let old: PrivacyPlace = RaceLibrary.read(row) {
+            try await remember(old.middle, store: store, now: now)
+        }
+        try await store.deleteRaceRecord(.privacyPlace, id: id)
+    }
+
+    private static func remember(_ m: HiddenMiddle, store: WhoopStore, now: Int) async throws {
+        try await RaceLibrary.write(.formerPrivacyMiddle, id: "\(m.lat),\(m.lon)", m, store: store, now: now)
+    }
+
+    /// The ids of stored places that cannot be read. While there is one nothing is shared; the page offers to remove it.
+    public static func unreadablePlaces(store: WhoopStore) async throws -> [String] {
+        try await store.raceRecords(.privacyPlace).filter { (RaceLibrary.read($0) as PrivacyPlace?) == nil }.map(\.id)
+    }
+
+    /// The readable ones, for the wearer's own page. Sharing goes through `places`, which stops at one that is not.
+    public static func readablePlaces(store: WhoopStore) async throws -> [PrivacyPlace] {
+        try await store.raceRecords(.privacyPlace).compactMap(RaceLibrary.read)
+    }
+
+    /// The length of what a picture shows. A picture that prints this number says nothing about the hidden part; the whole
+    /// distance beside a cut line tells how much is hidden, and with it about how far the door is.
+    public static func shownMeters(_ lines: [[RouteFix]]) -> Double { lines.reduce(0) { $0 + RouteMatch.length($1) } }
 
     /// What a picture of one line may show. Empty: all of it lies near a marked place, and there is nothing to draw.
     public static func shared(_ line: [RouteFix], store: WhoopStore, toleranceM: Double = 5) async throws -> [[RouteFix]] {
@@ -75,8 +98,8 @@ public enum WayText {
     public static func uses(_ n: Int) -> CatalogPhrase {
         n == 1 ? CatalogPhrase("ways.uses.one", "Used once") : CatalogPhrase("ways.uses", "Used %lld times", [.int(n)])
     }
-    public static let privacy = CatalogPhrase("ways.privacy", "Around these places no route is shown in pictures you share. The hidden circle is moved a little, so its middle does not give the place away.")
-    public static let privacyLimit = CatalogPhrase("ways.privacy.limit", "Distance and time on a picture still count the whole session. Files you export hold the whole route.")
+    public static let privacy = CatalogPhrase("ways.privacy", "Around these places no route is shown in pictures you share. The hidden circle is moved a little, so its middle is not the place itself.")
+    public static let privacyLimit = CatalogPhrase("ways.privacy.limit", "If a picture also shows the distance of the whole session, others can estimate how much of the route is hidden. Files you export hold the whole route.")
     public static let nothingToShare = CatalogPhrase("ways.privacy.nothing", "This route lies near a place you keep private. There is no line to share.")
 
     public static func refusal(_ r: WayBook.PlaceRefusal) -> CatalogPhrase {

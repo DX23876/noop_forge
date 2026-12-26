@@ -118,16 +118,43 @@ final class RoutePrivacyTests: XCTestCase {
             }
             XCTAssertEqual(cuts.count, 36)
             for c in cuts { XCTAssertEqual(RouteMatch.distance(c, p.center), 500, accuracy: 2) }
+            // Far enough from the door to give no house away, near enough that the smallest circle still covers it well.
             let off = RouteMatch.distance(p.center, home)
-            XCTAssertGreaterThan(off, 95); XCTAssertLessThan(off, 255)
+            XCTAssertGreaterThan(off, 30); XCTAssertLessThan(off, 80)
         }
         // Drawn differently for every place, and the same for every picture of one place.
         XCTAssertNotEqual(place(1).center, place(2).center)
+    }
+
+    /// Two pictures with two sizes gave the door away while the shift was a share of the size:
+    /// home = (c1 * R2 - c2 * R1) / (R2 - R1).
+    func testTwoPicturesWithTwoSizesDoNotGiveTheDoorAway() {
+        for seed in 1...12 as ClosedRange<UInt64> {
+            var p = place(seed)
+            let first = p.center
+            for size in [1_000.0, 200, 2_000, 500] {
+                p.resize(size)
+                XCTAssertEqual(RouteMatch.distance(p.center, first), 0, accuracy: 0.01, "the middle stays, whatever the size")
+                XCTAssertLessThanOrEqual(RouteMatch.distance(p.center, home), size / 2)
+            }
+        }
         var p = place(3)
-        let share = RouteMatch.distance(p.center, home) / 500
-        p.resize(1_000)
-        XCTAssertEqual(RouteMatch.distance(p.center, home) / 1_000, share, accuracy: 0.001)
         p.resize(10); XCTAssertEqual(p.radiusM, 200)
+    }
+
+    /// Marked again and again, each time some metres off: every picture has the same middle, so there is nothing to average.
+    func testADeletedPlaceMarkedAgainKeepsItsMiddle() throws {
+        var r = SeededRandom(4)
+        let first = place(4)
+        for i in 0..<40 {
+            let door = at(Double(i % 5) * 4 - 8, Double(i % 7) * 4 - 12)
+            let again = try XCTUnwrap(PrivacyPlace(id: "n\(i)", name: "", lat: door.lat, lon: door.lon, radiusM: 200, earlier: [first.middle], using: &r))
+            XCTAssertEqual(again.middle, first.middle)
+            XCTAssertLessThanOrEqual(RouteMatch.distance(again.center, door), 100, "half the smallest radius")
+        }
+        // Another house gets a circle of its own.
+        let moved = try XCTUnwrap(PrivacyPlace(id: "far", name: "", lat: at(300, 0).lat, lon: at(300, 0).lon, earlier: [first.middle], using: &r))
+        XCTAssertNotEqual(moved.middle, first.middle)
     }
 
     func testPiecesAndEmptyLines() throws {

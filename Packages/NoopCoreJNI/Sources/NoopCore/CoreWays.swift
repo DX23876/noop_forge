@@ -14,10 +14,17 @@ enum CoreWays {
     }
     struct PlacesWire: Encodable {
         var places: [PlaceWire]
+        /// Places that cannot be read: nothing is shared until they are removed (`ways.deletePlace`) and marked again.
+        var unreadableIds: [String], unreadableText: String?
         var minRadiusM = PrivacyPlace.radii.lowerBound, maxRadiusM = PrivacyPlace.radii.upperBound, usualRadiusM = PrivacyPlace.usualRadiusM
         var text = CorePhrase.text(WayText.privacy), limitText = CorePhrase.text(WayText.privacyLimit)
     }
-    struct SharedWire: Encodable { var polylines: [String]; var emptyText: String? }
+    struct SharedWire: Encodable {
+        var polylines: [String]
+        /// The length of what is shown: the distance to print beside the line.
+        var shownMeters: Double
+        var emptyText: String?
+    }
 
     static func run(_ op: String, _ args: [String: Any], store: WhoopStore) async -> String {
         let clock = CoreClock(args)
@@ -32,19 +39,21 @@ enum CoreWays {
                 let empty = page.map.lines.isEmpty ? (page.years.isEmpty ? WayText.empty : WayText.emptyFilter) : nil
                 return CoreRead.json(PageWire(page: page, emptyText: empty.map(CorePhrase.text)))
             case "ways.places":
-                return CoreRead.json(PlacesWire(places: try await WayBook.places(store: store).map(PlaceWire.init)))
+                let unreadable = try await WayBook.unreadablePlaces(store: store)
+                return CoreRead.json(PlacesWire(places: try await WayBook.readablePlaces(store: store).map(PlaceWire.init), unreadableIds: unreadable,
+                                                unreadableText: unreadable.isEmpty ? nil : CorePhrase.text(WayText.refusal(.unreadable))))
             case "ways.savePlace":
                 guard let lat = number("lat"), let lon = number("lon") else { return badArgs }
                 return CoreRead.json(PlaceWire(try await WayBook.savePlace(id: args["id"] as? String, name: args["name"] as? String ?? "", lat: lat, lon: lon,
                                                                            radiusM: number("radiusM") ?? PrivacyPlace.usualRadiusM, store: store, now: clock.now)))
             case "ways.deletePlace":
                 guard let id = args["id"] as? String else { return badArgs }
-                try await WayBook.deletePlace(id, store: store)
+                try await WayBook.deletePlace(id, store: store, now: clock.now)
                 return #"{"ok":true}"#
             case "ways.shareLine":
                 guard let line = (args["polyline"] as? String).flatMap(RouteMatch.decode) else { return badArgs }
                 let shown = try await WayBook.shared(line, store: store, toleranceM: number("toleranceM") ?? 5)
-                return CoreRead.json(SharedWire(polylines: shown.map(RouteMatch.encode), emptyText: shown.isEmpty ? CorePhrase.text(WayText.nothingToShare) : nil))
+                return CoreRead.json(SharedWire(polylines: shown.map(RouteMatch.encode), shownMeters: WayBook.shownMeters(shown), emptyText: shown.isEmpty ? CorePhrase.text(WayText.nothingToShare) : nil))
             default:
                 return #"{"error":"unknownOp"}"#
             }

@@ -21,7 +21,10 @@ public enum RaceRecordKind: String, CaseIterable, Sendable {
     case stretch
     /// A place whose surroundings no picture or file shows (`PrivacyPlace`).
     case privacyPlace
-    /// The wearer's answer whether an indoor session was hot, the id being its start time (`HeatAnswer`).
+    /// The middle of a hidden circle whose place was deleted or moved (`HiddenMiddle`), so the same door never gets a second.
+    case formerPrivacyMiddle
+    /// The wearer's answer whether an indoor session was hot, the id being `RouteDigests.id` of the workout; it is
+    /// found by device and start, so it outlives a corrected sport.
     case heatAnswer
 }
 

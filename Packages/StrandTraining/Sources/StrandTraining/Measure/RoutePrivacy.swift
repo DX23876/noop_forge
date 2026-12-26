@@ -5,11 +5,22 @@ import Foundation
 // One rule for everything that leaves the app: the share picture, a shared map, a file made for others. Around each
 // place the wearer marks nothing is shown.
 //
-// The hidden circle does not sit on the place itself. It is moved by a distance and a direction drawn once and kept, so
-// the ends of many shared lines describe a circle whose middle is not the wearer's door. The place always lies inside,
-// at least half the radius from the edge.
+// The hidden circle does not sit on the place itself. Its middle is drawn once, some way from the door, and kept: the ends
+// of many shared lines describe a circle whose middle is not the wearer's door. What must never happen is that two
+// pictures together say more than one, so the middle never moves while the place stays:
+//  - another size keeps it. It lies near enough for the smallest circle, so no size needs another one. (While the way from
+//    the door to the middle grew with the size, two sizes put both middles on one line through the door.)
+//  - a place deleted and marked again gets the middle it had (`HiddenMiddle`, kept by the caller). Otherwise every new
+//    draw would be one more point around the door, and their average the door.
+// What one picture still says: the door lies within `drawnM` of the middle, whatever the size.
 //
 // Analysis migration required: no.
+
+/// The middle of a hidden circle that was in use once, without the place it belonged to.
+public struct HiddenMiddle: Codable, Equatable, Hashable, Sendable {
+    public let lat: Double
+    public let lon: Double
+}
 
 public struct PrivacyPlace: Codable, Equatable, Hashable, Sendable, Identifiable {
     public var id: String
@@ -18,35 +29,45 @@ public struct PrivacyPlace: Codable, Equatable, Hashable, Sendable, Identifiable
     public var lat: Double
     public var lon: Double
     public private(set) var radiusM: Double
-    /// How far the circle is moved, as a share of the radius, and where to in degrees from north. Never shown and never
-    /// written anywhere but the store: whoever knows it knows the place.
-    private var shift: Double
-    private var bearing: Double
+    /// Never shown and never written anywhere but the store.
+    public let middle: HiddenMiddle
 
     /// Assumptions: below 200 m a village street gives the house away, above 2 km little of a run is left.
     public static let radii = 200.0...2_000.0
     public static let usualRadiusM = 500.0
+    /// How far from the door a new middle is drawn, evenly over that ring. Assumption: nearer it would point at the
+    /// house, and at the smallest size the door has to lie at least half the radius inside.
+    static let drawnM = 35.0...75.0
+    /// A middle in use before is taken again up to this distance, a little more than it was drawn at: marking the same door
+    /// twice misses by some metres.
+    static let reuseM = 100.0
 
-    /// nil for a position that is none.
-    public init?(id: String, name: String, lat: Double, lon: Double, radiusM: Double = usualRadiusM, using random: inout some RandomNumberGenerator) {
-        guard RouteTrack.isValid(RouteFix(lat: lat, lon: lon)), radiusM.isFinite else { return nil }
+    /// `earlier`: the middles of the wearer's other places and of the ones deleted or moved away. nil for a position that
+    /// is none.
+    public init?(id: String, name: String, lat: Double, lon: Double, radiusM: Double = usualRadiusM, earlier: [HiddenMiddle] = [],
+                 using random: inout some RandomNumberGenerator) {
+        let door = RouteFix(lat: lat, lon: lon)
+        guard RouteTrack.isValid(door), radiusM.isFinite else { return nil }
         self.id = id; self.name = name; self.lat = lat; self.lon = lon
         self.radiusM = Self.clamp(radiusM)
-        shift = Double.random(in: 0.2...0.5, using: &random)
-        bearing = Double.random(in: 0..<360, using: &random)
+        func away(_ m: HiddenMiddle) -> Double { RouteMatch.length([door, RouteFix(lat: m.lat, lon: m.lon)]) }
+        if let known = earlier.filter({ away($0) <= Self.reuseM }).min(by: { (away($0), $0.lat, $0.lon) < (away($1), $1.lat, $1.lon) }) {
+            middle = known
+        } else {
+            let low = Self.drawnM.lowerBound, high = Self.drawnM.upperBound
+            let d = Double.random(in: low * low...high * high, using: &random).squareRoot(), a = Double.random(in: 0..<(2 * .pi), using: &random)
+            middle = HiddenMiddle(lat: lat + d * cos(a) / RouteMatch.metersPerDegree,
+                                  lon: lon + d * sin(a) / (RouteMatch.metersPerDegree * max(0.01, cos(lat * .pi / 180))))
+        }
     }
 
-    /// Another size keeps the direction and the share of the shift, so old and new pictures give nothing more away.
+    /// Another size leaves the middle where it is.
     public mutating func resize(_ meters: Double) { if meters.isFinite { radiusM = Self.clamp(meters) } }
 
     private static func clamp(_ m: Double) -> Double { min(radii.upperBound, max(radii.lowerBound, m)) }
 
     /// The middle of what is hidden.
-    var center: RouteFix {
-        let d = min(0.5, max(0, shift)) * radiusM, a = bearing * .pi / 180
-        return RouteFix(lat: lat + d * cos(a) / RouteMatch.metersPerDegree,
-                        lon: lon + d * sin(a) / (RouteMatch.metersPerDegree * max(0.01, cos(lat * .pi / 180))))
-    }
+    var center: RouteFix { RouteFix(lat: middle.lat, lon: middle.lon) }
 }
 
 public enum RoutePrivacy {
