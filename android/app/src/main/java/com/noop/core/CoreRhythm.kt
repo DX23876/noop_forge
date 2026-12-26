@@ -53,19 +53,27 @@ object CoreRhythm {
         }
     }
 
+    fun observeZone(context: Context, zone: String): Boolean? {
+        CoreRead.open(context)
+        val args = JSONObject().put("timeZone", zone)
+        val changed = call("notify.observeZone", args)?.optBoolean("changed") ?: return null
+        if (changed) cachedTimes = null
+        return changed
+    }
+
     // Preserve missing start/end values: the core distinguishes unset times from explicit defaults.
     private data class QuietKey(
-        val times: String?, val start: Int?, val end: Int?, val wake: Int?, val sleepNeed: Int,
+        val times: String?, val start: Int?, val end: Int?, val wake: Int?, val sleepNeed: Int, val zone: String,
     )
 
-    private fun quietKey(context: Context): QuietKey {
+    private fun quietKey(context: Context, zone: String = java.time.ZoneId.systemDefault().id): QuietKey {
         val notif = context.applicationContext.getSharedPreferences(NOTIF_FILE, Context.MODE_PRIVATE)
         return QuietKey(
             NoopPrefs.of(context).getString(KEY_QUIET_TIMES, null),
             if (notif.contains(QUIET_START)) notif.getInt(QUIET_START, 22 * 60) else null,
             if (notif.contains(QUIET_END)) notif.getInt(QUIET_END, 7 * 60) else null,
             tomorrowWake(context),
-            com.noop.alarm.WindDownStore.from(context).sleepNeedMinutes,
+            com.noop.alarm.WindDownStore.from(context).sleepNeedMinutes, zone,
         )
     }
 
@@ -74,6 +82,7 @@ object CoreRhythm {
 
     private fun wristArgs(context: Context, key: QuietKey): JSONObject = JSONObject().apply {
         val notif = context.applicationContext.getSharedPreferences(NOTIF_FILE, Context.MODE_PRIVATE)
+        put("timeZone", key.zone)
         put("quietEnabled", notif.getBoolean(QUIET, false))
         key.start?.let { put("quietStart", it) }
         key.end?.let { put("quietEnd", it) }
@@ -114,8 +123,8 @@ object CoreRhythm {
      * wearer set their own. Kept for ten minutes per setting, since wrist alerts can arrive in bursts; null when the
      * core cannot answer.
      */
-    fun quietTimes(context: Context): Pair<Int, Int>? {
-        val key = quietKey(context)
+    fun quietTimes(context: Context, zone: String = java.time.ZoneId.systemDefault().id): Pair<Int, Int>? {
+        val key = quietKey(context, zone)
         val now = android.os.SystemClock.elapsedRealtime()
         val cached = cachedTimes
         if (cached != null && cached.first == key && now - cached.second < 10 * 60_000L) return cached.third

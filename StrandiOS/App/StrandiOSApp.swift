@@ -425,6 +425,9 @@ struct StrandiOSApp: App {
                         lastSelfWritten: health.lastSelfWrittenWeightKg) else { return }
                     Task { await health.writeWeightReportingFailure(kg: kg) }
                 }
+                .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
+                    Task { await SleepWindowProvider.refresh(repo: model.repo) }
+                }
                 // A weigh-in recorded anywhere in the app mirrors into Health under its own day.
                 // One observer rather than a call at each write
                 // site: `Repository` is shared and `HealthKitBridge` is iOS-only, so a per-call-site hook
@@ -664,7 +667,10 @@ struct StrandiOSApp: App {
                 Task { await VoiceGate.refresh() }
                 // The food reminders are single notifications planned with their words; plan them again from
                 // the log as it now stands, so they keep coming without the Nutrition tab being opened.
-                Task { await FoodReminders.replan(repo: model.repo, profile: Repository.analyticsProfile(model.profile)) }
+                Task {
+                    await FoodReminders.replan(repo: model.repo, profile: Repository.analyticsProfile(model.profile),
+                                              refreshQuietHours: true)
+                }
                 // The Studio's session notes likewise: the plan's rows may have moved while the app was away.
                 Task { await StudioReminderScheduler.replan(repo: model.repo) }
                 // The coach memory works its backlog at the daily-use pace while the app is open (IndexingPace), and

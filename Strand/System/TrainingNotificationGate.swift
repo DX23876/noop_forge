@@ -8,27 +8,34 @@ import StrandCore
 /// ledger, and answers the notifiers.
 enum SleepWindowProvider {
     private static let lock = NSLock()
-    nonisolated(unsafe) private static var cached: (day: String, window: SleepWindow)?
+    nonisolated(unsafe) private static var cached: (day: String, zone: TimeZone, window: SleepWindow)?
 
     /// The window resolved by the last `refresh`, while it is today's; else the alarm's wake time minus the sleep
     /// need, which is the window's own fallback.
     static var current: SleepWindow {
         let today = Repository.localDayKey(Date())
         lock.lock(); defer { lock.unlock() }
-        if let cached, cached.day == today { return cached.window }
+        if let cached, cached.day == today, cached.zone == .current { return cached.window }
         return fallback()
     }
 
     /// Reads the main nights from the store and keeps the window for the day.
     @MainActor @discardableResult
-    static func refresh(repo: Repository, now: Date = Date()) async -> SleepWindow {
+    static func refresh(repo: Repository, now: Date = Date(), calendar: Calendar = .current) async -> SleepWindow {
         guard let store = await repo.storeHandle() else { return current }
-        let window = await SleepWindowRead.current(reader: repo.storeReader(store), now: Int(now.timeIntervalSince1970),
+        return await refresh(reader: repo.storeReader(store), now: now, calendar: calendar)
+    }
+
+    @MainActor @discardableResult
+    static func refresh(reader: StoreReader, now: Date, calendar: Calendar) async -> SleepWindow {
+        let instant = Int(now.timeIntervalSince1970)
+        _ = try? await SleepWindowRead.observeZone(store: reader.store, zone: calendar.timeZone, now: instant)
+        let window = await SleepWindowRead.current(reader: reader, now: instant,
                                                    alarmWakeMinute: alarmWakeMinute(on: now),
-                                                   sleepNeedMinutes: WindDownNudge.sleepNeedMinutes)
-        lock.lock(); cached = (Repository.localDayKey(now), window); lock.unlock()
+                                                   sleepNeedMinutes: WindDownNudge.sleepNeedMinutes, calendar: calendar)
+        lock.lock(); cached = (Repository.localDayKey(now), calendar.timeZone, window); lock.unlock()
         // The quiet hours' "end when awake" reads the same nights (PR #124).
-        await QuietHoursReader.refreshConfirmedWake(reader: repo.storeReader(store), now: now)
+        await QuietHoursReader.refreshConfirmedWake(reader: reader, now: now)
         // The coach's notes keep to the same night (`ForgeCoachNotes.night`).
         ForgeCoachNotes.night = QuietHoursReader.times()
         return window
