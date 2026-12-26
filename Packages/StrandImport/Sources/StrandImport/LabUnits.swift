@@ -47,7 +47,7 @@ public enum LabUnits {
             "free_t4": Spec(canonical: "pmol/l", cross: ("ng/dl", 12.87), plausible: 0.5...200),
             "crp": Spec(canonical: "mg/l", plausible: 0...700),
             "egfr": Spec(canonical: "ml/min", plausible: 1...200),
-            "creatinine": Spec(canonical: umol, cross: ("mg/dl", 88.42), plausible: 5...3000),
+            "creatinine": Spec(canonical: umol, cross: ("mg/dl", 88.42), plausible: 12...3000),
             "alt": Spec(canonical: "u/l", extra: enzyme, plausible: 1...30_000), "ast": Spec(canonical: "u/l", extra: enzyme, plausible: 1...30_000),
             "ggt": Spec(canonical: "u/l", extra: enzyme, plausible: 1...10_000),
             "sodium": Spec(canonical: mmol, extra: ["meq/l": 1], plausible: 90...200),

@@ -56,7 +56,7 @@ transferrin 3.02 g/L ; ref 2,00 à 3,60 ; day 2026-01-19
 transferrin 2.88 g/L ; ref 2,00 à 3,60 ; day 2025-09-14
 transferrin_saturation 13 % ; ref 15 à 45 ; day 2026-01-19
 transferrin_saturation 17 % ; ref 15 à 45 ; day 2025-09-14
-folate 6.8 µg/L ; ref 3,9 à 26,8 ; day 2026-01-19
+folate 6.8 µg/L ; ref 3,9 à 26,8 ; day 2026-01-19 ; ?columns
 tsh 1.47 mIU/L ; ref 0,40 à 4,00 ; day 2026-01-19
 tsh 1.62 mIU/L ; ref 0,40 à 4,00 ; day 2025-09-14
 - kind: Calcium ionisé 1,22 mmol/L (1,15 à 1,32) 1,20

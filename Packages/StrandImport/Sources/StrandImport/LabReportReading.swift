@@ -43,11 +43,20 @@ struct LabReportReading {
     private let language: String?
     /// The day of a column with earlier results beside today's.
     private var previousDay: String?
+    /// The dates of birth that were printed, and an old date the sheet calls its own.
+    private var births: Set<String> = [], ownDates: Set<String> = []
+    private let now: Date
+    /// Lines nobody prints; reading them would take minutes.
+    private var endless: [String] = []
+    private static let longest = 2000
     private var findings: [LabReport.Finding] = [], unassigned: [LabReport.Unassigned] = [], dates: [LabReport.SheetDate] = []
 
-    init(_ raw: String, language given: String) {
+    init(_ raw: String, language given: String, now: Date) {
+        self.now = now
         let text = Self.cleaned(raw)
-        let texts = text.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        var texts = text.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        endless = texts.filter { $0.count > Self.longest }.map { String($0.prefix(200)) }
+        texts.removeAll { $0.count > Self.longest }
         var votes: [String: Int] = [:]
         for line in texts {
             guard let hit = Self.hit(LabReport.words(line)), hit.key != nil, hit.languages.count == 1 else { continue }
@@ -59,7 +68,7 @@ struct LabReportReading {
         language = leading.isEmpty ? nil : leading.contains(app) ? app : leading[0]
         let sheet = language ?? app
         let decimal = LabLexer.decimalSign(of: text) ?? (sheet == "en" || sheet == "zh" ? "." : ",")
-        let lexer = LabLexer(decimal: decimal), calendar = LabReportDates(text, english: sheet == "en")
+        let lexer = LabLexer(decimal: decimal), calendar = LabReportDates(text, english: sheet == "en", now: now)
         var out: [Line] = [], index = 0
         while index < texts.count {
             let line = Self.line(texts[index], lexer, calendar)
@@ -161,6 +170,9 @@ struct LabReportReading {
         }
         return nil
     }
+
+    /// Measured in whole blood everywhere.
+    private static let inCells: Set<String> = ["hba1c", "haemoglobin", "fasting_glucose"]
 
     private static func isOtherSpecimen(_ words: [String]) -> Bool {
         for (index, word) in words.enumerated() {
@@ -287,6 +299,19 @@ struct LabReportReading {
             if label == nil, line.dates.count == 1, line.words.isEmpty, let before, before.dates.isEmpty { label = LabReportDates.label(before.text) }
             roles.append(label); from = date.end
         }
+        // "Name Geburtsdatum Entnahme" above "Müller 17.06.1971 12.11.2025": the labels stand over the dates in the same order.
+        if line.dates.count >= 2, roles.allSatisfy({ $0 == nil }), let before, before.dates.isEmpty {
+            let above = LabReportDates.labels(before.text)
+            if above.count == line.dates.count { roles = above }
+        }
+        // Without any label: a lifetime lies between a birthday and a sheet, not between two sheets.
+        if line.dates.count == 2, roles == [nil, nil], let first = line.dates[0].day, let second = line.dates[1].day, let a = Int(first.prefix(4)), let b = Int(second.prefix(4)), abs(a - b) >= 18 {
+            births.insert(min(first, second))
+            dates.append(.init(day: max(first, second), alternatives: [], role: .unknown, text: line.dates[a < b ? 1 : 0].text))
+            return [.born, .born]
+        }
+        for (date, role) in zip(line.dates, roles) where role == .born { if let day = date.day { births.insert(day) } }
+        if !Set(line.words.map(\.word)).isDisjoint(with: LabReportWords.sheetDate) { ownDates.formUnion(line.dates.compactMap(\.day)) }
         if roles.contains(where: { $0 != nil }) || line.dates.count == 1 || (line.hit?.key == nil && !Self.isHeader(line)) {
             // A date on a result's own line belongs to that result.
             if line.hit?.key != nil, roles == [nil] { return roles }
@@ -402,6 +427,10 @@ struct LabReportReading {
             return
         }
         if urine || Self.isOtherSpecimen(names) { refuse(.specimen, line, key: key); return }
+        if !Self.inCells.contains(key), !key.hasPrefix("custom_") || ["custom_magnesium", "custom_zinc"].contains(key), LabReportWords.wholeBlood.contains(where: { phrase in
+            let all = line.words.map(\.word)
+            return all.count >= phrase.count && (0...(all.count - phrase.count)).contains { Array(all[$0..<($0 + phrase.count)]) == phrase }
+        }) { refuse(.kind, line, key: key); return }
         guard parts.gap.isEmpty else {
             // "(1,2)" behind words is a footnote; a sentence that starts with a name is not listed.
             if names.filter({ $0.first.map(LabReport.isHan) == false }).count <= 8 { refuse(.kind, line, key: key) }
@@ -419,11 +448,13 @@ struct LabReportReading {
             return
         }
         if let previousDay = line.earlierDay ?? previousDay, parts.values.count <= 2, parts.values.count == 1 || parts.values[1].unit == nil {
+            // Text recognition drops empty cells, so a single value can be today's or the earlier one.
+            let alone = parts.values.count == 1 && line.earlierDay == nil
             let taken = Set(dates.filter { $0.role == .collected }.compactMap(\.day)), unit = parts.values[0].unit ?? parts.before
             for (value, day) in zip(parts.values, [taken.count == 1 ? taken.first : nil, previousDay]) {
                 var one = value
                 one.unit = unit
-                place(one, hit, parts, line, day: day, fromColumn: true)
+                place(one, hit, parts, line, day: day, fromColumn: true, torn: alone)
             }
             return
         }
@@ -467,8 +498,11 @@ struct LabReportReading {
     private static func stored(_ name: String, _ value: Value) -> (key: String, id: String, value: Double)? {
         let ids = value.unit?.ids ?? []
         if name == "custom_inr", value.unit == nil { return (name, "", value.value) }
+        // Cells per microlitre are whole numbers: "3.400 /µl" are thousands whatever the rest of the sheet writes.
+        let cells = value.text.range(of: #"^\d{1,3}[.,]\d{3}$"#, options: .regularExpression) != nil && value.value < 1000
         for id in ids {
-            var key = name
+            var key = name, value = value
+            if id == "/ul", cells { value.value *= 1000 }
             if id == "%", LabUnits.specs[name + "_pct"] != nil { key += "_pct" }
             if name == "bun" {
                 // Urea nitrogen: 28.01 g of nitrogen in a mole of urea; in mmol/L both are the same number.
@@ -581,8 +615,16 @@ struct LabReportReading {
             } else { left += group.map { .init(reason: .twice, line: $0.line, markerKey: $0.markerKey) } }
         }
         var seen: [LabReport.SheetDate] = []
-        for date in dates where !seen.contains(where: { $0.day == date.day && $0.role == date.role && $0.alternatives == date.alternatives }) { seen.append(date) }
+        // A single old date beside a name is a birthday, unless the sheet calls it its date.
+        let year = Calendar(identifier: .gregorian).component(.year, from: now)
+        func isBirthday(_ date: LabReport.SheetDate) -> Bool {
+            guard date.role == .unknown, let day = date.day else { return false }
+            let newest = dates.filter { $0.day != nil && $0.day! > day }.compactMap { $0.day.flatMap { Int($0.prefix(4)) } }.max()
+            return births.contains(day) || (!ownDates.contains(day) && (newest ?? year) - (Int(day.prefix(4)) ?? year) >= 18)
+        }
+        for date in dates where !(date.day == nil && date.alternatives.isEmpty) && !isBirthday(date) && !seen.contains(where: { $0.day == date.day && $0.role == date.role && $0.alternatives == date.alternatives }) { seen.append(date) }
+        left += endless.map { .init(reason: .several, line: $0, markerKey: nil) }
         let names = ["pt": "pt-PT", "zh": "zh"]
-        return .init(findings: kept, unassigned: left, dates: seen, language: language.map { names[$0] ?? $0 }, textTooLarge: false)
+        return .init(findings: kept, unassigned: left, dates: seen, language: language.map { names[$0] ?? $0 }, textTooLarge: false, severalPeople: births.count > 1)
     }
 }

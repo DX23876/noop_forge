@@ -28,6 +28,7 @@ enum CoreInput {
         var suggestedDay: String?
         var language: String?
         var textTooLarge: Bool
+        var severalPeople: Bool
         /// Shown name and decimals of every marker in the answer.
         var names: [String: Name]
     }
@@ -76,7 +77,7 @@ enum CoreInput {
             let keys = Set(answer.findings.map(\.markerKey) + answer.unassigned.compactMap(\.markerKey))
             return CoreRead.json(LabWire(
                 findings: answer.findings, unassigned: answer.unassigned, dates: answer.dates, suggestedDay: answer.suggestedDay, language: answer.language,
-                textTooLarge: answer.textTooLarge,
+                textTooLarge: answer.textTooLarge, severalPeople: answer.severalPeople,
                 names: Dictionary(uniqueKeysWithValues: keys.compactMap { key in
                     MarkerCatalog.definition(for: key).map { (key, .init(name: $0.displayName.localizedCatalogValue, decimals: $0.decimals)) }
                 })))
