@@ -105,10 +105,12 @@ final class EnergyBatteryReadTests: XCTestCase {
         XCTAssertEqual(EnergyBatteryText.morningNote(charge: 30, start: 60, asleepMinutes: 440)?.id, "battery.aboveCharge")
         XCTAssertNil(EnergyBatteryText.morningNote(charge: 20, start: 46, asleepMinutes: 150), "2.5 hours are not \"you have slept\"")
         for (charge, start) in [(80.0, 83.0), (60, 75), (30, 45)] { XCTAssertNil(EnergyBatteryText.morningNote(charge: charge, start: start, asleepMinutes: 440)) }
-        let all = [EnergyBatteryText.title, EnergyBatteryText.estimate, EnergyBatteryText.training, EnergyBatteryText.noStress, EnergyBatteryText.missing,
+        let all = [EnergyBatteryText.what, EnergyBatteryText.estimate, EnergyBatteryText.training, EnergyBatteryText.noStress, EnergyBatteryText.missing,
                    EnergyBatteryText.morningNote(charge: 80, start: 65, asleepMinutes: 440)!, EnergyBatteryText.morningNote(charge: 30, start: 60, asleepMinutes: 440)!]
             + EnergyBattery.Phase.allCases.map(EnergyBatteryText.phase) + EnergyBattery.Cause.allCases.map(EnergyBatteryText.cause)
+        XCTAssertEqual(EnergyBatteryText.name.key, "Forgecore")
         for p in all {
+            XCTAssertFalse(p.key.contains("Forgecore"), "the name stands in one key; a sentence takes it as an argument")
             for word in ["percent", "%", "accura", "predict", "illness", "performance", "lost", "drain", "cost"] {
                 XCTAssertFalse(p.english.lowercased().contains(word), "\(p.english): \(word)")
             }

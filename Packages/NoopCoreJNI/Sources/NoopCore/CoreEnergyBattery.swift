@@ -12,7 +12,7 @@ enum CoreEnergyBattery {
     struct Wire: Encodable {
         var reading: EnergyBattery.Reading
         var portions: [PortionWire]
-        var title: String, valueText: String, morningText: String, bedtimeText: String?, estimateText: String, gapsText: String?
+        var title: String, whatText: String, valueText: String, morningText: String, bedtimeText: String?, estimateText: String, gapsText: String?
         /// Notes that apply today: why it differs from Charge, a measured maximum heart rate, no stress yet.
         var chargeText: String?, maximumText: String?, stressText: String?, trainingText: String?
         var stretches: [StretchWire]
@@ -31,7 +31,7 @@ enum CoreEnergyBattery {
         case .success(let r):
             return CoreRead.json(Wire(
                 reading: r, portions: r.portions.map { PortionWire(cause: $0.cause, points: $0.points, shown: $0.shown, text: CorePhrase.text(EnergyBatteryText.cause($0.cause))) },
-                title: CorePhrase.text(EnergyBatteryText.title), valueText: CorePhrase.text(EnergyBatteryText.value(r.now)),
+                title: CorePhrase.text(EnergyBatteryText.name), whatText: CorePhrase.text(EnergyBatteryText.what), valueText: CorePhrase.text(EnergyBatteryText.value(r.now)),
                 morningText: CorePhrase.text(EnergyBatteryText.morning(r.start)), bedtimeText: r.atBedtime.map { CorePhrase.text(EnergyBatteryText.atBedtime($0)) },
                 estimateText: CorePhrase.text(EnergyBatteryText.estimate), gapsText: EnergyBatteryText.gaps(r).map(CorePhrase.text),
                 chargeText: EnergyBatteryText.morningNote(r).map(CorePhrase.text), maximumText: EnergyBatteryText.maximum(r).map(CorePhrase.text),

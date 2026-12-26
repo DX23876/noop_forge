@@ -105,3 +105,13 @@ the hours it kept when the wearer says no.
 It is not the yes for the weather of a race (`RaceWeatherKeeper.consent`): that one sends a place in the future, this one the places and days of past workouts.
 
 On the iPhone call `PastWeather.gate(weather, store:)` first and hand `gate.weather` to `HeatBook.page` and `RunningBook.fitness`.
+
+## 7. The pose alone
+
+`figure.read` with `poseOnly`, see [`core-sharing-and-voice.md`](core-sharing-and-voice.md), 3.
+
+## The name Forgecore
+
+The energy battery is called **Forgecore**, one word, the same in every language. It stands in one key (`battery.title`, Swift `EnergyBatteryText.name`) and is never translated. A sentence that needs
+it takes the name as an argument. `energyBattery.read` answers `title` with the name and `whatText` with one plain sentence below it: "What you have left for today" (German "So viel hast
+du heute noch"). Types, files and operations keep their old names.

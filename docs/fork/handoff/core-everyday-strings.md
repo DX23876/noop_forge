@@ -5,13 +5,14 @@ The English text is the catalogue key (`CatalogPhrase.key`). The core falls back
 marks a key that already exists there with the German text shown, so nothing is to add. No text uses a dash as
 punctuation.
 
-The other languages of the app are open. "Charge" and "AgeLess" stay as they are, as elsewhere in the app.
+The other languages of the app are open. "Charge", "AgeLess" and "Forgecore" stay as they are, as elsewhere in the app.
 
-## Energy battery
+## Forgecore (energy battery)
 
 | Id | English (key) | German | Note |
 |---|---|---|---|
-| `battery.title` | Energy battery | Energie-Akku |  |
+| `battery.title` | Forgecore | Forgecore | the name, never translated |
+| `battery.what` | What you have left for today | So viel hast du heute noch |  |
 | `battery.estimate` | An estimate from your sleep, Charge, pulse and stress. It does not measure how you feel. | Eine Schätzung aus deinem Schlaf, Charge, Puls und Stress. Sie misst nicht, wie du dich fühlst. |  |
 | `battery.value` | %lld of 100 | %lld von 100 |  |
 | `battery.morning` | %lld after waking | %lld nach dem Aufwachen |  |

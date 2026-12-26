@@ -1,4 +1,4 @@
-# Everyday package in the core: energy battery, meal plan, AgeLess with sliders
+# Everyday package in the core: Forgecore (energy battery), meal plan, AgeLess with sliders
 
 Written 2026-12-26 for whoever builds the pages on the iPhone and on Android. Logic and storage are in the shared core, with
 tests. No screen and no setting was added. All texts are in [`core-everyday-strings.md`](core-everyday-strings.md), in
@@ -24,7 +24,10 @@ list before the first page ships.
 As in `core-round-b.md`: Swift functions on the iPhone, `CoreCall` operations on Android, `now` and `timeZone` with every
 call, a refusal answers `{"error": "<name>"}` and sometimes `text`.
 
-## 1. Energy battery
+## 1. Forgecore (energy battery)
+
+The app calls it **Forgecore**, in every language (decided 2026-12-26). `title` is the name, `whatText` one plain sentence that says what it is. The code keeps the
+name `EnergyBattery`.
 
 Swift: `EnergyBatteryRead.read(reader:now:calendar:maxHR:age:sex:stress:)` and `EnergyBatteryText` (StrandCore),
 `EnergyBattery` (StrandAnalytics). For `stress` hand over `DaytimeStressSpan.hours(source: repo, from:, to:, calendar:)`
@@ -135,7 +138,7 @@ value is on the screen, is optional, and an answer given after seeing it is stor
 Every constant without a source is marked ASSUMPTION in `EnergyBattery.swift`: points for sleep pressure (60), share of
 Charge in the morning (half), most and speed of load (50, 290), points for stress (2 an hour and step), quiet (5 an hour, 8
 a day, from 15 minutes below a tenth of the reserve), a missing night (30 h between sleeps), pulse needed for half the time from
-two hours on, 36 hours at most. The name "Energy battery" and the German "Energie-Akku" are proposals.
+two hours on, 36 hours at most. The name is decided: Forgecore.
 
 ## 2. Meal plan for the rest of today
 

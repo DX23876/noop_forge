@@ -9,7 +9,7 @@ operation. The linked handoff has the arguments, the states to draw and the deci
 | Medication list, reminders | `medications.*` | `MedicationPlan`, `MedicationText` | [round b, 2](core-round-b.md) |
 | Cycle | `cycle.forecast`, `cycle.phase`, `cycle.fertileReminder` | `CyclePhaseEngine` | [round b, 3](core-round-b.md) |
 | Medals, suggestions for the week | `medals.read`, `medals.seen`, `quests.read`, `quests.choose` | `Medals`, `Quests` | [round b, 4](core-round-b.md) |
-| Day battery (energy battery) | `energyBattery.read` | `EnergyBatteryRead` | [everyday, 1](core-everyday.md) |
+| Forgecore (energy battery) | `energyBattery.read` | `EnergyBatteryRead` | [everyday, 1](core-everyday.md) |
 | Meals for the rest of today, shopping list | `mealPlan.*` | `MealPlanBook` | [everyday, 2](core-everyday.md) |
 | AgeLess with sliders | `ageSliders.*` | `HealthspanSliders`, `AgeSlidersText` | [everyday, 3](core-everyday.md) |
 | Best times, repeated stretches | `routes.refresh` first, `routes.best`, `routes.stretches` | `RouteBook`, `RouteDigests` | [endurance, 1](core-endurance.md) |
@@ -34,7 +34,7 @@ operation. The linked handoff has the arguments, the states to draw and the deci
 | Year in sport | `routes.refresh` first, `year.read`, a map only from `ways.map` | `YearInSport` | [year](core-year-routes.md) |
 | Share a workout as a picture | `share.workout.place` first, then `share.workout.picture` | `ShareBook` | [sharing, 1](core-sharing-and-voice.md) |
 | Picture beside the morning or the weekly notification | `picture.night`, `picture.week`, then `picture.shown` | `NotificationPicture` | [sharing, 2](core-sharing-and-voice.md) |
-| The figure and its sentence | `figure.read`, `figure.answer` | `Figure` | [sharing, 3](core-sharing-and-voice.md) |
+| The figure and its sentence (`poseOnly` for the pose alone) | `figure.read`, `figure.answer` | `Figure` | [sharing, 3](core-sharing-and-voice.md) |
 | "No, thanks" to an offer | `offers.read`, `offers.answer` | `OfferAnswers` | [gaps, 4](core-gaps.md) |
 | Medicines of the journal, and the journal page | `medications.journal`, `medications.takeOver`, `inJournal` of `medications.state` | `MedicationJournal` | [gaps, 1](core-gaps.md) |
 | After a workout | `afterWorkout.read`, with its `voiceId` into `conversation.ask` | `AfterWorkout` | [gaps, 2](core-gaps.md) |
