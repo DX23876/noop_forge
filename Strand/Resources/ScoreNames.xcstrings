@@ -739,12 +739,12 @@
       },
       "extractionState" : "manual"
     },
-    "Charge out of date, last synced %@. Open NOOP on iPhone." : {
+    "Charge out of date, last synced %@. Open Forge on iPhone." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erholung veraltet, zuletzt synchronisiert %@. Öffne NOOP auf dem iPhone."
+            "value" : "Erholung veraltet, zuletzt synchronisiert %@. Öffne Forge auf dem iPhone."
           }
         }
       },
@@ -860,12 +860,12 @@
       },
       "extractionState" : "manual"
     },
-    "Charge weighs your HRV against your personal baseline (~55%%), resting heart rate (~20%%), rest quality (~15%%), respiration (~5%%) and skin-temperature deviation (~5%%). Effort is a 0-%@ cardiovascular load in which each minute of heart rate counts for more the closer it sits to your maximum. Rest is staged from movement and heart rate. Everything is computed here from the strap's raw data. It works for any day NOOP collected raw streams." : {
+    "Charge weighs your HRV against your personal baseline (~55%%), resting heart rate (~20%%), rest quality (~15%%), respiration (~5%%) and skin-temperature deviation (~5%%). Effort is a 0-%@ cardiovascular load in which each minute of heart rate counts for more the closer it sits to your maximum. Rest is staged from movement and heart rate. Everything is computed here from the strap's raw data. It works for any day Forge collected raw streams." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Erholung gewichtet deine HRV gegenüber deinem persönlichen Normalwert (~55%%), Ruhepuls (~20%%), Schlafqualität (~15%%), Atmung (~5%%) und Hauttemperatur-Abweichung (~5%%). Die Belastung ist eine Herz-Kreislauf-Last von 0-%@, in der jede Minute Herzfrequenz umso mehr zählt, je näher sie an deinem Maximum liegt. Schlaf wird aus Bewegung und Herzfrequenz in Schlafphasen eingeteilt. Alles wird hier aus den Rohdaten des Straps berechnet. Es funktioniert für jeden Tag, an dem NOOP Rohdaten gesammelt hat."
+            "value" : "Die Erholung gewichtet deine HRV gegenüber deinem persönlichen Normalwert (~55%%), Ruhepuls (~20%%), Schlafqualität (~15%%), Atmung (~5%%) und Hauttemperatur-Abweichung (~5%%). Die Belastung ist eine Herz-Kreislauf-Last von 0-%@, in der jede Minute Herzfrequenz umso mehr zählt, je näher sie an deinem Maximum liegt. Schlaf wird aus Bewegung und Herzfrequenz in Schlafphasen eingeteilt. Alles wird hier aus den Rohdaten des Straps berechnet. Es funktioniert für jeden Tag, an dem Forge Rohdaten gesammelt hat."
           }
         }
       },
@@ -970,12 +970,12 @@
       },
       "extractionState" : "manual"
     },
-    "Charge, Effort and Rest are scored on your own device from your strap data. Charge needs about four nights of sleep to learn your baseline (that's \"Calibrating\", counted as nights of 4 on the ring), and keeps sharpening over your first couple of weeks. On a WHOOP 5 or MG the strap banks little history, so that count can sit at 0 of 4 until you have worn it across a few nights. That's the strap's sync limit, not a fault. Before there's a number, NOOP shows what it can without faking one." : {
+    "Charge, Effort and Rest are scored on your own device from your strap data. Charge needs about four nights of sleep to learn your baseline (that's \"Calibrating\", counted as nights of 4 on the ring), and keeps sharpening over your first couple of weeks. On a WHOOP 5 or MG the strap banks little history, so that count can sit at 0 of 4 until you have worn it across a few nights. That's the strap's sync limit, not a fault. Before there's a number, Forge shows what it can without faking one." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erholung, Belastung und Schlaf werden auf deinem eigenen Gerät aus deinen Strap-Daten berechnet. Die Erholung braucht etwa vier Nächte Schlaf, um deinen Normalwert zu lernen (das ist „Kalibrierung“, auf dem Ring als Nächte von 4 gezählt), und wird über deine ersten Wochen immer genauer. Auf einem WHOOP 5 oder MG speichert der Strap wenig Verlauf, dieser Zähler kann also auf 0 von 4 stehen, bis du ihn ein paar Nächte getragen hast. Das ist die Sync-Grenze des Straps, kein Fehler. Bevor es eine Zahl gibt, zeigt NOOP, was es kann, ohne eine zu erfinden."
+            "value" : "Erholung, Belastung und Schlaf werden auf deinem eigenen Gerät aus deinen Strap-Daten berechnet. Die Erholung braucht etwa vier Nächte Schlaf, um deinen Normalwert zu lernen (das ist „Kalibrierung“, auf dem Ring als Nächte von 4 gezählt), und wird über deine ersten Wochen immer genauer. Auf einem WHOOP 5 oder MG speichert der Strap wenig Verlauf, dieser Zähler kann also auf 0 von 4 stehen, bis du ihn ein paar Nächte getragen hast. Das ist die Sync-Grenze des Straps, kein Fehler. Bevor es eine Zahl gibt, zeigt Forge, was es kann, ohne eine zu erfinden."
           }
         }
       },
@@ -1146,12 +1146,12 @@
       },
       "extractionState" : "manual"
     },
-    "Day %lld of your first week. NOOP is learning your usual values from your nights. Charge appears after four of them." : {
+    "Day %lld of your first week. Forge is learning your usual values from your nights. Charge appears after four of them." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tag %lld deiner ersten Woche. NOOP lernt deine üblichen Werte aus deinen Nächten. Erholung erscheint nach vier davon."
+            "value" : "Tag %lld deiner ersten Woche. Forge lernt deine üblichen Werte aus deinen Nächten. Erholung erscheint nach vier davon."
           }
         }
       },
@@ -1773,12 +1773,12 @@
       },
       "extractionState" : "manual"
     },
-    "Led by your heart-rate variability (HRV) measured against your own personal baseline, plus resting heart rate, last night's Rest, breathing rate, and a skin-temperature signal (an early illness or overreach flag). Higher HRV versus your baseline means more Charge. NOOP needs a few nights to learn your baseline first. Until then you'll see “Calibrating”." : {
+    "Led by your heart-rate variability (HRV) measured against your own personal baseline, plus resting heart rate, last night's Rest, breathing rate, and a skin-temperature signal (an early illness or overreach flag). Higher HRV versus your baseline means more Charge. Forge needs a few nights to learn your baseline first. Until then you'll see “Calibrating”." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Angeführt von deiner Herzfrequenzvariabilität (HRV) gegenüber deinem persönlichen Normalwert, plus Ruhepuls, Schlaf der letzten Nacht, Atemfrequenz und einem Hauttemperatur-Signal (ein frühes Zeichen für Krankheit oder Überlastung). Höhere HRV gegenüber deinem Normalwert bedeutet mehr Erholung. NOOP braucht zuerst ein paar Nächte, um deinen Normalwert zu lernen. Bis dahin siehst du „Kalibrierung“."
+            "value" : "Angeführt von deiner Herzfrequenzvariabilität (HRV) gegenüber deinem persönlichen Normalwert, plus Ruhepuls, Schlaf der letzten Nacht, Atemfrequenz und einem Hauttemperatur-Signal (ein frühes Zeichen für Krankheit oder Überlastung). Höhere HRV gegenüber deinem Normalwert bedeutet mehr Erholung. Forge braucht zuerst ein paar Nächte, um deinen Normalwert zu lernen. Bis dahin siehst du „Kalibrierung“."
           }
         }
       },
@@ -1817,12 +1817,12 @@
       },
       "extractionState" : "manual"
     },
-    "Log behaviours above. After a few days of answers, NOOP ranks how each one moves your charge, HRV and rest. Importing a WHOOP export (which includes its journal) backfills history instantly." : {
+    "Log behaviours above. After a few days of answers, Forge ranks how each one moves your charge, HRV and rest. Importing a WHOOP export (which includes its journal) backfills history instantly." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trag oben Verhaltensweisen ein. Nach ein paar Tagen mit Antworten zeigt NOOP, wie jede davon deine Erholung, HRV und deinen Schlaf bewegt. Ein importierter WHOOP-Export (mit seinem Journal) füllt den Verlauf sofort."
+            "value" : "Trag oben Verhaltensweisen ein. Nach ein paar Tagen mit Antworten zeigt Forge, wie jede davon deine Erholung, HRV und deinen Schlaf bewegt. Ein importierter WHOOP-Export (mit seinem Journal) füllt den Verlauf sofort."
           }
         }
       },
@@ -1894,34 +1894,34 @@
       },
       "extractionState" : "manual"
     },
-    "NOOP Charge" : {
+    "Forge Charge" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP-Erholung"
+            "value" : "Forge-Erholung"
           }
         }
       },
       "extractionState" : "manual"
     },
-    "NOOP can run off only an Apple Watch, no chest strap needed. The watch is the sensor; NOOP does the thinking on your phone, computing Charge, Rest, Effort and your Fitness Age from your Health data, all on-device." : {
+    "Forge can run off only an Apple Watch, no chest strap needed. The watch is the sensor; Forge does the thinking on your phone, computing Charge, Rest, Effort and your Fitness Age from your Health data, all on-device." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP kann allein mit einer Apple Watch laufen, kein Brustgurt nötig. Die Uhr ist der Sensor; NOOP übernimmt das Denken auf deinem Telefon und berechnet Erholung, Schlaf, Belastung und dein Fitnessalter aus deinen Health-Daten, alles auf dem Gerät."
+            "value" : "Forge kann allein mit einer Apple Watch laufen, kein Brustgurt nötig. Die Uhr ist der Sensor; Forge übernimmt das Denken auf deinem Telefon und berechnet Erholung, Schlaf, Belastung und dein Fitnessalter aus deinen Health-Daten, alles auf dem Gerät."
           }
         }
       },
       "extractionState" : "manual"
     },
-    "NOOP gives you three daily scores (Charge, Effort and Rest), each on a 0-100 scale. They're built from your strap's raw signals using published, peer-reviewed sport science, and computed entirely on your device. They are NOT WHOOP's scores: we don't have WHOOP's private algorithms and don't pretend to. They aim at the same three questions using open science, so they'll usually track WHOOP's in direction, but won't match number-for-number. And that's the point." : {
+    "Forge gives you three daily scores (Charge, Effort and Rest), each on a 0-100 scale. They're built from your strap's raw signals using published, peer-reviewed sport science, and computed entirely on your device. They are NOT WHOOP's scores: we don't have WHOOP's private algorithms and don't pretend to. They aim at the same three questions using open science, so they'll usually track WHOOP's in direction, but won't match number-for-number. And that's the point." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP bietet dir drei tägliche Werte (Erholung, Belastung und Schlaf), jede auf einer 0-100-Skala. Sie werden aus den rohen Signalen deines Straps mit veröffentlichten, von Experten begutachteten Sportwissenschaften aufgebaut und vollständig auf deinem Gerät berechnet. Sie sind NICHT die Ergebnisse von WHOOP: Wir haben keine privaten Algorithmen von WHOOP und tun nicht so, als ob. Sie zielen auf die gleichen drei Fragen mit Open Science, so dass sie normalerweise WHOOP in Richtung verfolgen, aber nicht mit Zahl für Zahl übereinstimmen. Und darum geht es."
+            "value" : "Forge bietet dir drei tägliche Werte (Erholung, Belastung und Schlaf), jede auf einer 0-100-Skala. Sie werden aus den rohen Signalen deines Straps mit veröffentlichten, von Experten begutachteten Sportwissenschaften aufgebaut und vollständig auf deinem Gerät berechnet. Sie sind NICHT die Ergebnisse von WHOOP: Wir haben keine privaten Algorithmen von WHOOP und tun nicht so, als ob. Sie zielen auf die gleichen drei Fragen mit Open Science, so dass sie normalerweise WHOOP in Richtung verfolgen, aber nicht mit Zahl für Zahl übereinstimmen. Und darum geht es."
           }
         }
       },
@@ -1949,23 +1949,23 @@
       },
       "extractionState" : "manual"
     },
-    "NOOP scores your charge, effort and rest itself: on-device, no cloud." : {
+    "Forge scores your charge, effort and rest itself: on-device, no cloud." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP berechnet deine Erholung, deine Belastung und deinen Schlaf selbst: auf dem Gerät, ohne Cloud."
+            "value" : "Forge berechnet deine Erholung, deine Belastung und deinen Schlaf selbst: auf dem Gerät, ohne Cloud."
           }
         }
       },
       "extractionState" : "manual"
     },
-    "NOOP's own Charge, Effort and Rest, computed on your device from published methods." : {
+    "Forge's own Charge, Effort and Rest, computed on your device from published methods." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOPs eigene Erholung, Belastung und Schlaf, berechnet auf deinem Gerät nach veröffentlichten Methoden."
+            "value" : "Forges eigene Erholung, Belastung und Schlaf, berechnet auf deinem Gerät nach veröffentlichten Methoden."
           }
         }
       },
@@ -2048,12 +2048,12 @@
       },
       "extractionState" : "manual"
     },
-    "No chest strap? No problem. NOOP can run off only your Apple Watch. It reads your watch's data through Apple Health and works out your Charge, Rest, Effort and Fitness Age right here on your phone. Everything stays on the device." : {
+    "No chest strap? No problem. Forge can run off only your Apple Watch. It reads your watch's data through Apple Health and works out your Charge, Rest, Effort and Fitness Age right here on your phone. Everything stays on the device." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kein Brustgurt? Kein Problem. NOOP kann allein mit deiner Apple Watch laufen. Es liest die Daten deiner Uhr über Apple Health und berechnet deine Erholung, Schlaf, Belastung und dein Fitnessalter direkt hier auf deinem Telefon. Alles bleibt auf dem Gerät."
+            "value" : "Kein Brustgurt? Kein Problem. Forge kann allein mit deiner Apple Watch laufen. Es liest die Daten deiner Uhr über Apple Health und berechnet deine Erholung, Schlaf, Belastung und dein Fitnessalter direkt hier auf deinem Telefon. Alles bleibt auf dem Gerät."
           }
         }
       },
@@ -2191,12 +2191,12 @@
       },
       "extractionState" : "manual"
     },
-    "Pick a wearable signal (resting HR, HRV, sleep, Charge, weight…) to line it up against this marker. NOOP averages the signal over the %@ before each reading." : {
+    "Pick a wearable signal (resting HR, HRV, sleep, Charge, weight…) to line it up against this marker. Forge averages the signal over the %@ before each reading." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle ein Wearable-Signal (Ruhepuls, HRV, Schlaf, Erholung, Gewicht …), um es gegen diesen Marker zu stellen. NOOP mittelt das Signal über die %@ vor jeder Messung."
+            "value" : "Wähle ein Wearable-Signal (Ruhepuls, HRV, Schlaf, Erholung, Gewicht …), um es gegen diesen Marker zu stellen. Forge mittelt das Signal über die %@ vor jeder Messung."
           }
         }
       },
@@ -2741,12 +2741,12 @@
       },
       "extractionState" : "manual"
     },
-    "Sync your strength training from Hevy: every set, rep, weight and RPE, plus the exercise list. NOOP reads it and never writes to your Hevy log. Lifting volume is reported on its own and never becomes cardio Effort. Needs Hevy Pro — the key is at hevy.com/settings?developer." : {
+    "Sync your strength training from Hevy: every set, rep, weight and RPE, plus the exercise list. Forge reads it and never writes to your Hevy log. Lifting volume is reported on its own and never becomes cardio Effort. Needs Hevy Pro — the key is at hevy.com/settings?developer." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stelle deine Kraftausdauer von Hevy synchron: jeder Satz, jede Wiederholung, das Gewicht und die RPE sowie die Übungsliste. NOOP liest das und schreibt niemals in dein Hevy-Log. Der Aufnahmelauf ergibt einen eigenen Wert und wird niemals zu einem kardialen Einsatz. Dafür brauchst du Hevy Pro – der Schlüssel findest du unter hevy.com/settings?developer."
+            "value" : "Stelle deine Kraftausdauer von Hevy synchron: jeder Satz, jede Wiederholung, das Gewicht und die RPE sowie die Übungsliste. Forge liest das und schreibt niemals in dein Hevy-Log. Der Aufnahmelauf ergibt einen eigenen Wert und wird niemals zu einem kardialen Einsatz. Dafür brauchst du Hevy Pro – der Schlüssel findest du unter hevy.com/settings?developer."
           }
         }
       },
@@ -2895,12 +2895,12 @@
       },
       "extractionState" : "manual"
     },
-    "This is your average Charge for the selected week—the same value used elsewhere in NOOP.\n\nRead it beside strength and cardio load. High training load with steady Charge tells a different story from high load with falling Charge." : {
+    "This is your average Charge for the selected week—the same value used elsewhere in Forge.\n\nRead it beside strength and cardio load. High training load with steady Charge tells a different story from high load with falling Charge." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das ist deine durchschnittliche Erholung in der gewählten Woche, derselbe Wert wie überall sonst in NOOP.\n\nLies ihn zusammen mit Kraft- und Cardio-Last. Hohe Trainingslast bei stabiler Erholung erzählt etwas anderes als hohe Last bei sinkender Erholung."
+            "value" : "Das ist deine durchschnittliche Erholung in der gewählten Woche, derselbe Wert wie überall sonst in Forge.\n\nLies ihn zusammen mit Kraft- und Cardio-Last. Hohe Trainingslast bei stabiler Erholung erzählt etwas anderes als hohe Last bei sinkender Erholung."
           }
         }
       },
@@ -3126,12 +3126,12 @@
       },
       "extractionState" : "manual"
     },
-    "You're connected. NOOP is reading your Apple Watch data now. Your Charge score will spend its first week or so calibrating, then settle in." : {
+    "You're connected. Forge is reading your Apple Watch data now. Your Charge score will spend its first week or so calibrating, then settle in." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du bist verbunden. NOOP liest jetzt deine Apple-Watch-Daten. Dein Erholungswert kalibriert etwa in der ersten Woche, dann pendelt er sich ein."
+            "value" : "Du bist verbunden. Forge liest jetzt deine Apple-Watch-Daten. Dein Erholungswert kalibriert etwa in der ersten Woche, dann pendelt er sich ein."
           }
         }
       },
@@ -3269,12 +3269,12 @@
       },
       "extractionState" : "manual"
     },
-    "Your first week is done, with nights recorded: %lld. NOOP knows your usual values now. From here on Charge, Rest and Effort measure you against yourself." : {
+    "Your first week is done, with nights recorded: %lld. Forge knows your usual values now. From here on Charge, Rest and Effort measure you against yourself." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine erste Woche ist geschafft, aufgezeichnete Nächte: %lld. NOOP kennt jetzt deine üblichen Werte. Ab jetzt messen Erholung, Schlaf und Belastung dich an dir selbst."
+            "value" : "Deine erste Woche ist geschafft, aufgezeichnete Nächte: %lld. Forge kennt jetzt deine üblichen Werte. Ab jetzt messen Erholung, Schlaf und Belastung dich an dir selbst."
           }
         }
       },
