@@ -366,9 +366,9 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier) {
     // The new design heads its sections as iOS's ForgeSectionTitle (`ForgeFont.section`, 20 pt bold), in sentence case.
     // A theme's section label (iOS `themedSectionLabel`, Lumen's tracked capitals) replaces it; the others keep it.
     if (ForgeDesign.preview) ForgeSectionLabel(text, Forge.type.title2, Forge.colors.text,
-                                               modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1))
+                                               modifier.fillMaxWidth())
     else Text(text, style = Forge.type.overline, color = Forge.colors.textSecondary,
-              modifier = modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1))
+              modifier = modifier.fillMaxWidth())
 }
 
 /**

@@ -117,8 +117,7 @@ internal fun ForgeExerciseMusclePicker(catalog: CoreTrainingLibrary.Catalog, onC
                 }
             }
             section {
-                Text(stringResource(R.string.forge_library_choose_muscle), style = Forge.type.caption, color = colors.textTertiary,
-                     modifier = Modifier.padding(horizontal = 4.dp))
+                Text(stringResource(R.string.forge_library_choose_muscle), style = Forge.type.caption, color = colors.textTertiary)
             }
             if (group != null) {
                 section {

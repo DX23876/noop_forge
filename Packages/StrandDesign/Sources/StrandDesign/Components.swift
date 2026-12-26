@@ -84,8 +84,11 @@ public enum NoopMetrics {
     public static let space10: CGFloat = 40
 
     // MARK: Named layout constants — the canonical margins/heights screens compose with.
-    /// Horizontal page margin (the gutter on the left/right edge of a screen). Use via `.screenPadding()`.
-    public static let screenHPadding: CGFloat = 16
+    /// Horizontal page margin (the gutter on the left/right edge of a screen). Use via `.screenPadding()`. In the new
+    /// design it is the theme's own page margin, so a shared screen lines up with every Forge page.
+    public static var screenHPadding: CGFloat {
+        NoopVisualStyle.skin == .forge ? CGFloat(ThemeStore.current.spacing.gutterDetail) : 16
+    }
     /// Vertical gap between top-level page sections.
     public static let sectionSpacing: CGFloat = NoopVisualStyle.sectionGap
     /// Interior padding inside a card's content (matches `cardPadding`).

@@ -224,7 +224,7 @@ internal fun ForgeJetLagPage(onBack: () -> Unit) {
                               onRemove = { confirmRemove = true })
             }
             trip != null -> {
-                Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(jetLagShift(page?.shiftMinutes ?: 0).capitalizedFirst(),
                          style = Forge.type.title1.copy(fontFamily = roundedFamily, fontWeight = FontWeight.SemiBold),
                          color = Forge.colors.text)
@@ -259,7 +259,7 @@ internal fun ForgeJetLagPage(onBack: () -> Unit) {
 private fun JetLagHeadline(plan: CoreJetLag.Plan) {
     val today = LocalDate.now().toString()
     val dayLabel = rememberJetLagDay()
-    Column(Modifier.padding(horizontal = 4.dp).semantics(mergeDescendants = true) {},
+    Column(Modifier.semantics(mergeDescendants = true) {},
            verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(jetLagShift(plan.shiftMinutes).capitalizedFirst(),
              style = Forge.type.title1.copy(fontFamily = roundedFamily, fontWeight = FontWeight.SemiBold, fontSize = ForgeDisplaySize.figureLarge),
@@ -348,14 +348,13 @@ private fun JetLagActions(trip: CoreJetLag.Trip, onPlan: () -> Unit, onDecline: 
 private fun JetLagEmpty(onPlan: () -> Unit) {
     // The page's own picture, the evening a new time zone asks the body to sleep in. Decorative only.
     ForgePagePhoto(R.drawable.jet_lag_hero)
-    Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(stringResource(R.string.w2_jetlag_empty_title),
              style = Forge.type.title1.copy(fontFamily = roundedFamily, fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
         Text(stringResource(R.string.w2_jetlag_empty_body), style = Forge.type.body, color = Forge.colors.textSecondary)
     }
     PillButton(Icons.Rounded.Flight, stringResource(R.string.w2_jetlag_plan_trip), onClick = onPlan)
-    Text(stringResource(R.string.w2_jetlag_guidance), style = Forge.type.caption, color = Forge.colors.textSecondary,
-         modifier = Modifier.padding(horizontal = 4.dp))
+    Text(stringResource(R.string.w2_jetlag_guidance), style = Forge.type.caption, color = Forge.colors.textSecondary)
 }
 
 // MARK: - Entering a trip

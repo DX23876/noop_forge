@@ -603,7 +603,7 @@ internal fun SleepPeriodsLink(viewModel: AppViewModel) {
                        verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     PageTitle(StudioText.t("Sleep periods"), onBack = { open = false })
                     Text(StudioText.t("A sleep you delete stays listed here, so a night deleted by mistake can come back."),
-                         style = Forge.type.body, color = colors.textSecondary, modifier = Modifier.padding(horizontal = 4.dp))
+                         style = Forge.type.body, color = colors.textSecondary)
                     DeletedSleepWindows(viewModel)
                 }
             }

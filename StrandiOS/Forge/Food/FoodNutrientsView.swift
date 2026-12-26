@@ -42,7 +42,7 @@ struct FoodNutrientsView: View {
                     .forgeCard()
                 }
             }
-            .padding(.horizontal, 16).padding(.bottom, 32)
+            .padding(.horizontal, ForgeSpacing.gutterDetail).padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .today))
         .forgeDetailBar(title: String(localized: "Nutrients"), showsTitle: scrolledPast)

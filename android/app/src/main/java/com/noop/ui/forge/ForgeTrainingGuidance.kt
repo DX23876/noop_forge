@@ -254,7 +254,7 @@ private fun ForgeWeeklyGoalSheet(week: CoreTrainingGuidance.Week, focus: String,
                           Text(week.strengthDaysLow.toString(), style = Forge.type.body, color = colors.textSecondary) }
                 }
             }
-            Text(stringResource(sourceRes), style = Forge.type.footnote, color = colors.textSecondary, modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+            Text(stringResource(sourceRes), style = Forge.type.footnote, color = colors.textSecondary)
             ForgeCard(Modifier.fillMaxWidth()) {
                 Column {
                     TRAINING_FOCUS_OPTIONS.forEach { (raw, label) ->
@@ -267,8 +267,7 @@ private fun ForgeWeeklyGoalSheet(week: CoreTrainingGuidance.Week, focus: String,
                     }
                 }
             }
-            Text(stringResource(R.string.forge_tg_focus_caption), style = Forge.type.footnote, color = colors.textSecondary,
-                 modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+            Text(stringResource(R.string.forge_tg_focus_caption), style = Forge.type.footnote, color = colors.textSecondary)
             ForgeCard(Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -284,10 +283,8 @@ private fun ForgeWeeklyGoalSheet(week: CoreTrainingGuidance.Week, focus: String,
                     }
                 }
             }
-            Text(stringResource(R.string.forge_tg_own_caption), style = Forge.type.footnote, color = colors.textSecondary,
-                 modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
-            Text(stringResource(R.string.forge_tg_enough_caption), style = Forge.type.footnote, color = colors.textSecondary,
-                 modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+            Text(stringResource(R.string.forge_tg_own_caption), style = Forge.type.footnote, color = colors.textSecondary)
+            Text(stringResource(R.string.forge_tg_enough_caption), style = Forge.type.footnote, color = colors.textSecondary)
         }
     }
 }

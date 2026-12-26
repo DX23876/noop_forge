@@ -70,7 +70,6 @@ private struct ForgeWhatIsComingSheet: View {
                     Text(WhatIsComing.footer)
                         .font(ForgeFont.caption)
                         .foregroundStyle(ForgeColor.secondary)
-                        .padding(.horizontal, 4)
                 }
                 .padding(16)
             }

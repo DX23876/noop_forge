@@ -659,8 +659,7 @@ internal fun Hosted(title: String?, onBack: () -> Unit, head: ForgeSettingsPage?
                 if (head != null) {
                     SettingsPageHead(head)
                 } else if (subtitle != null) {
-                    Text(subtitle, style = Forge.type.subhead, color = ink.secondary,
-                         modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+                    Text(subtitle, style = Forge.type.subhead, color = ink.secondary)
                 }
             }
         }

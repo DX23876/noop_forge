@@ -108,9 +108,8 @@ fun ForgeMoreScreen(padding: PaddingValues, viewModel: AppViewModel) {
 
         MoreIndexSections(more, onOpenSettings = { settings = true }, onOpenSettingsPage = { settingsPage = it })
         Text(stringResource(R.string.forge_version, BuildIdentity.uiVersion), style = Forge.type.caption,
-             color = Forge.sceneInk.tertiary, modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
-        Text(stringResource(R.string.forge_privacy), style = Forge.type.caption, color = Forge.sceneInk.tertiary,
-             modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+             color = Forge.sceneInk.tertiary)
+        Text(stringResource(R.string.forge_privacy), style = Forge.type.caption, color = Forge.sceneInk.tertiary)
         Spacer(Modifier.height(ForgeMetrics.space2))
     }
 

@@ -82,8 +82,7 @@ internal fun ExportEverythingPage(onBack: () -> Unit) {
 
     SettingsColumn {
         PageTitle(stringResource(R.string.e_export_title), onBack = { if (!running) onBack() })
-        Text(stringResource(R.string.e_export_subtitle), style = Forge.type.subhead, color = Forge.sceneInk.secondary,
-             modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        Text(stringResource(R.string.e_export_subtitle), style = Forge.type.subhead, color = Forge.sceneInk.secondary)
         SettingsCard(title = stringResource(R.string.e_export_what_title), blurb = null, footer = {
             MarkedNote(stringResource(R.string.e_export_what_note), warning = false)
         }) {

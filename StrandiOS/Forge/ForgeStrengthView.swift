@@ -36,7 +36,7 @@ struct ForgeStrengthView: View {
                 }
                 library
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .training))
@@ -242,9 +242,8 @@ struct ForgeMusclesView: View {
                      destination: URL(string: "https://github.com/melihcolpan/MuscleMap")!)
                     .font(ForgeFont.caption)
                     .tint(ForgeColor.tertiary)
-                    .padding(.horizontal, 4)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .training))

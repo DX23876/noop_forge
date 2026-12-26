@@ -91,7 +91,7 @@ import kotlin.math.roundToInt
 @Composable
 internal fun SleepSectionTitle(text: String) {
     // iOS `ForgeFont.section`: 20 pt bold.
-    Text(text, style = Forge.type.title2, color = Forge.colors.text, modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+    Text(text, style = Forge.type.title2, color = Forge.colors.text)
 }
 
 /**

@@ -251,7 +251,7 @@ struct ForgeAgeLessView: View {
                     .buttonStyle(.plain)
                 }
             }
-            Text("Beta. Not a medical value.").font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary).padding(.horizontal, 4)
+            Text("Beta. Not a medical value.").font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
         }
     }
 }

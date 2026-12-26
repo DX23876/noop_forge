@@ -104,7 +104,6 @@ struct ForgeAllInFooter: View {
                     VStack(alignment: .leading, spacing: 8) {
                         if let title = group.title {
                             Text(title).font(ForgeFont.overDate).foregroundStyle(ForgeColor.secondary)
-                                .padding(.horizontal, 4)
                                 .accessibilityAddTraits(.isHeader)
                         }
                         ForgeGroup {
@@ -355,7 +354,6 @@ struct ForgeLabNote: View {
                 Image(systemName: "chevron.right").font(.system(.caption2, weight: .semibold)).accessibilityHidden(true)
             }
             .foregroundStyle(ForgeColor.secondary)
-            .padding(.horizontal, 4)
             .frame(minHeight: 32)
             .tapArea(6)
         }
@@ -404,7 +402,7 @@ struct ForgeVitalBandsPage: View {
                 ForgeDetailHeader(overline: nil, title: String(localized: "Your vitals"), scrolledPast: $scrolledPast)
                 ForgeVitalBandsSection(snapshot: vitals.snapshot, recalculating: ForgeVitalsReadout.isRecalculating(engine))
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .health))

@@ -675,7 +675,7 @@ internal fun ForgeDietPlanPage(plan: CoreDietPlan.Plan, resolved: CoreDietPlan.R
                               dietArt(context, "diet_goal_$goal", dietFormArt(context, plan.form)))
         Image(painterResource(goalArt), null, contentScale = ContentScale.Crop,
               modifier = Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(ForgeMetrics.cardRadius)))
-        Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(goalName(goal), style = Forge.type.title1, color = colors.text)
             Text(listOfNotNull(formName(plan.form), plan.addon?.let { addonName(it) },
                                resolved?.takeIf { goal != "maintain" && goal != "recomp" && !plan.hideNumbers }
@@ -748,8 +748,7 @@ internal fun ForgeDietPlanPage(plan: CoreDietPlan.Plan, resolved: CoreDietPlan.R
             CheckRow(stringResource(R.string.diet_active_days), plan.activeDays == true) {
                 onPlanChange(plan.copy(activeDays = plan.activeDays != true))
             }
-            Text(stringResource(R.string.diet_active_days_note), style = Forge.type.footnote, color = colors.textSecondary,
-                 modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+            Text(stringResource(R.string.diet_active_days_note), style = Forge.type.footnote, color = colors.textSecondary)
         }
         CheckRow(stringResource(R.string.diet_hide_numbers), plan.hideNumbers) { onPlanChange(plan.copy(hideNumbers = !plan.hideNumbers)) }
         Box(Modifier.fillMaxWidth().clip(CircleShape).background(colors.accent).clickable(role = Role.Button, onClick = onEdit).padding(14.dp),

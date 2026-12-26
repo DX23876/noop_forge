@@ -92,14 +92,13 @@ struct ForgeEffortDetailView: View {
                         return "Why \(figure)?"
                     } ?? "What added to it today")
                         .font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
-                        .padding(.horizontal, 4)
                     if todayWorkouts == nil {
                         // Still reading today's sessions: the calm stand-in in the shape of the line, never the
                         // "no workout" sentence for a day that may have one (`LoadPhase`).
-                        ForgeLinesLoading().padding(.horizontal, 4)
+                        ForgeLinesLoading()
                     } else if let todayWorkouts, todayWorkouts.isEmpty {
                         Text("No workout yet today. Effort also counts everyday movement and heart rate through the day.")
-                            .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
+                            .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                     } else {
                         VStack(spacing: 0) {
                             ForEach(Array((todayWorkouts ?? []).enumerated()), id: \.offset) { index, row in
@@ -131,7 +130,7 @@ struct ForgeEffortDetailView: View {
                 ForgeExplainer(title: "How Effort is made",
                                text: "Effort adds up how hard your heart worked through the day against your own resting and maximum heart rate, workouts included. The target comes from this morning's Charge: more Charge, more room. Everything is calculated on this iPhone.") { ExplainerScoreInputs.effort }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .training))
@@ -198,7 +197,6 @@ struct ForgeRestDetailView: View {
                             return "Why \(figure)?"
                         } ?? "What shaped it")
                             .font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
-                            .padding(.horizontal, 4)
                         // A factor that has never left zero (last night 0, usually 0) has no nights behind it
                         // yet; it is left out rather than shown as a result.
                         // Typed and filtered in two steps: as one untyped literal with the filter chained on, Xcode
@@ -241,7 +239,7 @@ struct ForgeRestDetailView: View {
                 ForgeExplainer(title: "How Rest is made",
                                text: "Rest weighs how long you slept against what you needed, how well you slept, how regular your times were and how much deep and REM sleep you got. Everything is calculated on this iPhone.") { ExplainerScoreInputs.rest }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .sleep))
@@ -358,7 +356,6 @@ struct ForgeDailyChart: View {
                     }
                 }
             }
-            .padding(.horizontal, 4)
             VStack(alignment: .leading, spacing: 8) {
                 if points.count > 1 {
                     // Days as categories: relative bar and band widths need a categorical axis.
@@ -442,7 +439,6 @@ struct ForgeExplainer<Picture: View>: View {
                 Text(text).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, 4)
         }
     }
 }
@@ -473,7 +469,6 @@ struct ForgeDetailHeader: View {
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 4)
         .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).maxY < 0 } action: { scrolledPast = $0 }
     }
 }

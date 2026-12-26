@@ -212,7 +212,6 @@ struct ForgeChargeDetailView: View {
                         Spacer()
                         ForgeBadge(text: Self.confidenceWord(breakdown.confidence), tone: .neutral)
                     }
-                    .padding(.horizontal, 4)
                     VStack(spacing: 0) {
                         ForEach(Array(breakdown.drivers.enumerated()), id: \.offset) { index, driver in
                             if index > 0 { Rectangle().fill(ForgeColor.separator).frame(height: 0.5) }
@@ -246,7 +245,7 @@ struct ForgeChargeDetailView: View {
                 ForgeExplainer(title: "How Charge is made",
                                text: "Charge compares last night's heart rate variability, resting heart rate, breathing, skin temperature and sleep with your own usual values. Everything is calculated on this iPhone.") { ExplainerScoreInputs.charge }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .today))

@@ -68,7 +68,7 @@ struct DietPlanView: View {
                     empty
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .today))
@@ -120,7 +120,6 @@ struct DietPlanView: View {
                 Text(DietText.goal(r.goal)).font(ForgeFont.rounded(28, .bold)).foregroundStyle(ForgeColor.text)
                 Text(subtitle(plan, r)).font(ForgeFont.text(.subheadline)).foregroundStyle(ForgeColor.secondary)
             }
-            .padding(.horizontal, 4)
         }
         .padding(.top, 8)
     }
@@ -234,7 +233,7 @@ struct DietPlanView: View {
                 }))
                 Text("When your strap measures more than your usual burn, half of the extra is added to the day, as carbohydrate.")
                     .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             DietCheckRow(title: String(localized: "Hide weight and numbers"), isOn: Binding(get: { plan.hideNumbers }, set: { on in
                 var next = plan; next.hideNumbers = on; model.savePlan(next)

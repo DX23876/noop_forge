@@ -79,7 +79,7 @@ struct ForgeWorkoutsView: View {
                 ForEach(weeks, id: \.start) { week in
                     Text(Self.weekTitle(week.start, calendar: calendar))
                         .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.secondary)
-                        .padding(.horizontal, 4).padding(.top, 4)
+                        .padding(.top, 4)
                     ForgeGroup {
                         ForEach(Array(week.rows.enumerated()), id: \.offset) { index, row in
                             if index > 0 { ForgeRowDivider() }
@@ -101,14 +101,14 @@ struct ForgeWorkoutsView: View {
                             .frame(height: 200)
                             .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
                         Text("Workouts you record or import appear here.")
-                            .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
+                            .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                     } else {
                         // Still reading: a week's rows held by quiet bars, never "appear here" before it knows (W2-7).
                         ForgePageLoading(cards: 2)
                     }
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .training))

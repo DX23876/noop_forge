@@ -41,7 +41,6 @@ struct ForgeVitalBandsSection: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(.horizontal, 4)
 
             if !(snapshot?.key.loaded ?? false), rows.isEmpty {
                 ForgeLinesLoading(lines: 4).forgeCard(radius: ForgeRadius.card, padding: 16)
@@ -72,7 +71,6 @@ struct ForgeVitalBandsSection: View {
                      : String(localized: "A dot inside the shaded band means nothing unusual. The band is where your own nights usually fall."))
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 4)
             }
         }
     }

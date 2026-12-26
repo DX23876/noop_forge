@@ -263,7 +263,6 @@ struct ForgeTabHero<Accessory: View>: View {
                 .fixedSize(horizontal: false, vertical: true)
             accessory()
         }
-        .padding(.horizontal, 4)
     }
 }
 

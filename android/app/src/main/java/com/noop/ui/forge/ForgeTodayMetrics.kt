@@ -133,7 +133,7 @@ internal fun ForgeKeyMetrics(model: TodayModel?, revision: Int, onEdit: () -> Un
     val noData = stringResource(R.string.forge_no_data)
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
         val editLabel = stringResource(R.string.forge_lay_edit_key_metrics)
-        Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.forge_key_metrics), style = Forge.type.overline, color = colors.textSecondary,
                  modifier = Modifier.weight(1f))
             // The window label only while detailed tiles draw a trend; otherwise nothing here shows one.

@@ -64,7 +64,7 @@ struct ForgeWatchSettingsView: View {
                         .padding(14)
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeColor.canvas.ignoresSafeArea())

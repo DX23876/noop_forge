@@ -88,8 +88,7 @@ internal fun BackupSyncSettingsPage(viewModel: AppViewModel, onBack: () -> Unit)
     SettingsColumn {
         PageTitle(words["title"] ?: stringResource(R.string.fsw4_backup_group), onBack)
         words["subtitle"]?.let {
-            Text(it, style = Forge.type.subhead, color = Forge.sceneInk.secondary,
-                 modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+            Text(it, style = Forge.type.subhead, color = Forge.sceneInk.secondary)
         }
         BackupSyncSettings(viewModel, words, onExportEverything = { exportOpen = true })
     }

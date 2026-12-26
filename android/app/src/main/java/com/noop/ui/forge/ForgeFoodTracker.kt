@@ -84,7 +84,7 @@ internal fun FoodOtherIntakeNote(kcal: Double, source: String) {
             else -> stringResource(R.string.food_other_log)
         })
     }
-    Row(Modifier.padding(horizontal = ForgeMetrics.space1), verticalAlignment = Alignment.Top) {
+    Row(verticalAlignment = Alignment.Top) {
         Icon(Icons.Rounded.Info, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(6.dp))
         Text(text, style = Forge.type.caption, color = colors.textSecondary)

@@ -1000,7 +1000,7 @@ internal fun ScoreSlot(labelRes: Int, score: Double?, tint: Color, diameter: and
         if (score != null && band != null) {
             Text(band, style = Forge.type.caption, color = Forge.secondaryOnPicture,
                  textAlign = TextAlign.Center,
-                 modifier = Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1)
+                 modifier = Modifier.fillMaxWidth()
                      .clearAndSetSemantics {})
         }
     }

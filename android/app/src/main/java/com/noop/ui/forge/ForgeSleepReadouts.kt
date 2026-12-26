@@ -152,14 +152,13 @@ internal fun ForgeSleepDebtPage(onBack: () -> Unit) {
         ForgeSegmented(h.spans, spanIndex, Modifier.fillMaxWidth()) { spanIndex = it }
         DebtChartCard(h)
         DebtFigures(h)
-        Text(h.footnote, style = Forge.type.caption, color = Forge.colors.textSecondary,
-             modifier = Modifier.padding(horizontal = 4.dp))
+        Text(h.footnote, style = Forge.type.caption, color = Forge.colors.textSecondary)
     }
 }
 
 @Composable
 private fun DebtHeadline(h: CoreSleepReadouts.DebtHistory) {
-    Column(Modifier.padding(horizontal = 4.dp).semantics(mergeDescendants = true) {},
+    Column(Modifier.semantics(mergeDescendants = true) {},
            verticalArrangement = Arrangement.spacedBy(4.dp)) {
         when (h.state) {
             "debt" -> {

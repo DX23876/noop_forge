@@ -76,7 +76,7 @@ struct ForgeWeeklyReportView: View {
                 GoalsContextCard(context: .training)
                 GoalsContextCard(context: .sleep)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .today))
@@ -122,7 +122,6 @@ struct ForgeWeeklyReportView: View {
                     .font(ForgeFont.largeTitle).foregroundStyle(ForgeColor.text)
             }
         }
-        .padding(.horizontal, 4)
     }
 
     /// The prototype's top card: the coach's weekly review when there is one, the week's three averages as

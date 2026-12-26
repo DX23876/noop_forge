@@ -109,7 +109,7 @@ internal fun ForgeCapsuleChip(title: String, icon: ImageVector? = null, prominen
 /** A section head with a link on the right, as iOS's `sectionHeader(_:link:route:)`. */
 @Composable
 internal fun TrainingSectionHead(title: String, link: String?, onLink: () -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1).padding(top = ForgeMetrics.space3),
+    Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space3),
         verticalAlignment = Alignment.Bottom) {
         Text(title, style = Forge.type.title2, color = Forge.sceneInk.text, modifier = Modifier.weight(1f))
         if (link != null) Text(link, style = Forge.type.subhead, color = Forge.colors.effort,
@@ -211,8 +211,7 @@ internal fun TrainingRecentList(workouts: List<WorkoutRow>, viewModel: com.noop.
     val now = System.currentTimeMillis() / 1000
     val rows = workouts.filter { it.startTs in (now - 30 * 86_400)..now }.sortedByDescending { it.startTs }
     if (rows.isEmpty()) {
-        Text(stringResource(R.string.forge_tr_recent_empty), style = Forge.type.body, color = colors.textSecondary,
-             modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        Text(stringResource(R.string.forge_tr_recent_empty), style = Forge.type.body, color = colors.textSecondary)
         return
     }
     val effortFormat = rememberEffortFormat()

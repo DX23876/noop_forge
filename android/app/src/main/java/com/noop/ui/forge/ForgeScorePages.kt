@@ -102,7 +102,7 @@ internal fun ScoreDailyChart(points: List<Pair<String, Double>>, maxValue: Doubl
                              onHistory: (() -> Unit)? = null) {
     val colors = Forge.colors
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1), verticalAlignment = Alignment.Bottom) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
             Text(title ?: stringResource(R.string.forge_sp_last14), style = Forge.type.title2, color = Forge.sceneInk.text,
                  modifier = Modifier.weight(1f))
             if (onHistory != null) Text(stringResource(R.string.forge_sp_history), style = Forge.type.subhead, color = colors.accent,
@@ -175,7 +175,7 @@ internal fun ScoreExplainer(title: String, text: String, picture: ExplainedScore
     // iOS `ForgeExplainer`: the score's inputs drawn above its title and text.
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         picture?.let { ExplainerScoreInputs(it) }
-        Column(Modifier.padding(horizontal = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(title, style = Forge.type.title2, color = Forge.sceneInk.text)
             Text(text, style = Forge.type.body, color = Forge.sceneInk.secondary)
         }
@@ -306,12 +306,11 @@ internal fun ForgeEffortPage(viewModel: AppViewModel, effortStored: Double?, cha
         ForgeEffortLabNote()
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(effortStored?.let { stringResource(R.string.forge_sp_why, format(it)) } ?: stringResource(R.string.forge_sp_added),
-                 style = Forge.type.title2, color = Forge.sceneInk.text, modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+                 style = Forge.type.title2, color = Forge.sceneInk.text)
             if (todays.isEmpty() && !workoutsRead) {
-                ForgeLinesLoading(lines = 1, modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+                ForgeLinesLoading(lines = 1)
             } else if (todays.isEmpty()) {
-                Text(stringResource(R.string.forge_sp_no_workout), style = Forge.type.body, color = Forge.sceneInk.secondary,
-                     modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+                Text(stringResource(R.string.forge_sp_no_workout), style = Forge.type.body, color = Forge.sceneInk.secondary)
             } else ForgeDayWorkouts(todays, format) { openWorkout = it }
         }
         ScoreDailyChart(days.map { it.first to shown(it.second) }, max, colors.effort, bars = true,
@@ -377,7 +376,7 @@ internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () ->
                 .filter { !((it.second.latest ?: 0.0) == 0.0 && (it.second.typical ?: 0.0) == 0.0) }
             if (factors.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(rest?.let { stringResource(R.string.forge_sp_why, scorePercentText(it)) } ?: stringResource(R.string.forge_sp_shaped),
-                     style = Forge.type.title2, color = Forge.sceneInk.text, modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+                     style = Forge.type.title2, color = Forge.sceneInk.text)
                 ForgeCard(Modifier.fillMaxWidth()) {
                     factors.forEachIndexed { i, (label, metric) ->
                         if (i > 0) Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
@@ -518,7 +517,7 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
                  textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         }
         if (drivers.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(Modifier.padding(horizontal = ForgeMetrics.space1), verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(pct?.let { stringResource(R.string.forge_sp_why, scorePercentText(it)) } ?: stringResource(R.string.forge_sp_shaped),
                      style = Forge.type.title2, color = Forge.sceneInk.text, modifier = Modifier.weight(1f))
                 ForgeBadgePill(stringResource(when (tier) {

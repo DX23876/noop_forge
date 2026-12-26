@@ -161,7 +161,7 @@ fun ForgeTrainingLoadPage(onClose: () -> Unit, onStrength: (() -> Unit)? = null,
         PageTitle(stringResource(R.string.forge_tl_title), onClose)
         // iOS writes the subtitle in the shipped design only (`classicOnlySubtitle`).
         if (!ForgeDesign.preview) Text(stringResource(R.string.forge_tl_subtitle), style = Forge.type.subhead,
-                                       color = Forge.sceneInk.secondary, modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+                                       color = Forge.sceneInk.secondary)
         // The page stood empty under its title while the lanes were computed, which takes seconds after a cold start.
         if (!loaded) { TrainingLoadLoading(); return@SettingsColumn }
         if (o == null) {
@@ -792,7 +792,7 @@ private fun maturityDetail(m: String): String = stringResource(when (m) {
 private fun MaturityLine(o: CoreTrainingLoad.Output) {
     val m = maturity(o)
     if (m == "personalBaseline") return
-    Row(Modifier.padding(horizontal = ForgeMetrics.space1), verticalAlignment = Alignment.Top) {
+    Row(verticalAlignment = Alignment.Top) {
         Icon(maturityIcon(m), contentDescription = null, tint = TrainingTint.cyan, modifier = Modifier.size(14.dp))
         Spacer(Modifier.width(ForgeMetrics.space2))
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {

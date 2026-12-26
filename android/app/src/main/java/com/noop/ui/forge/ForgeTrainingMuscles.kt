@@ -302,8 +302,7 @@ fun MuscleAnalyticsPage(muscles: CoreTraining.MuscleAnalytics, onClose: () -> Un
         ForgeCard(Modifier.fillMaxWidth()) {
             MuscleAnalyticsSurface(muscles, compact = false) { mode, id -> open = mode to id }
         }
-        Text(stringResource(R.string.forge_th_musclemap_license), style = Forge.type.caption, color = Forge.colors.charge,
-             modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        Text(stringResource(R.string.forge_th_musclemap_license), style = Forge.type.caption, color = Forge.colors.charge)
     }
 }
 

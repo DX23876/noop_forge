@@ -429,7 +429,7 @@ struct ForgeTrainingView: View {
                 Text(link).font(ForgeFont.body).foregroundStyle(ForgeColor.trainingAccent)
             }
         }
-        .padding(.horizontal, 4).padding(.top, 12)
+        .padding(.top, 12)
     }
 
     // MARK: Sections
@@ -462,7 +462,7 @@ struct ForgeTrainingView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Muscles").themedSectionLabel(otherwise: ForgeFont.section, color: ForgeColor.text).legibleOnPhoto()
                     .accessibilityAddTraits(.isHeader)
-                    .padding(.horizontal, 4).padding(.top, 12)
+                    .padding(.top, 12)
                 MuscleAnalyticsSurface(history: history, compact: true, mode: .balance)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .forgeCard(radius: ForgeRadius.card, padding: 16)
@@ -499,10 +499,10 @@ struct ForgeTrainingView: View {
                     Text("All").font(ForgeFont.body).foregroundStyle(ForgeColor.trainingAccent)
                 }
             }
-            .padding(.horizontal, 4).padding(.top, 12)
+            .padding(.top, 12)
             if recent.isEmpty, recentLoaded {
                 Text("Workouts you record or import appear here.")
-                    .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
+                    .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
             }
             if recent.isEmpty, !recentLoaded { ForgePageLoading(cards: 2) }
             ForEach(historyWeeks, id: \.start) { week in

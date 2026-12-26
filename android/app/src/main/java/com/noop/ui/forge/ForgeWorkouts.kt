@@ -169,8 +169,7 @@ internal fun ForgeWorkoutsPage(viewModel: AppViewModel, onBack: () -> Unit) {
         if (rows.isEmpty() && read) item(key = "empty") {
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
                 ForgePagePhoto(R.drawable.empty_workouts)
-                Text(stringResource(R.string.forge_wk_empty), style = Forge.type.body, color = Forge.sceneInk.secondary,
-                     modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+                Text(stringResource(R.string.forge_wk_empty), style = Forge.type.body, color = Forge.sceneInk.secondary)
             }
         }
     }

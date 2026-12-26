@@ -96,8 +96,7 @@ internal fun ForgeIntervalsICUPage(onBack: () -> Unit) {
         PageTitle(stringResource(R.string.icu_title), onBack)
         // The page's own picture above the connection. Decorative only.
         ForgePagePhoto(R.drawable.intervals_hero)
-        Text(stringResource(R.string.icu_intro), style = Forge.type.subhead, color = Forge.colors.textSecondary,
-             modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        Text(stringResource(R.string.icu_intro), style = Forge.type.subhead, color = Forge.colors.textSecondary)
         val s = snapshot
         if (s == null) {
             LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -407,8 +406,7 @@ private fun IntervalsICUPreviewPage(onClose: () -> Unit) {
         }
         val anything = shown.any { it.items.isNotEmpty() }
         if (!anything) {
-            Text(stringResource(R.string.icu_preview_empty), style = Forge.type.body, color = Forge.colors.textSecondary,
-                 modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+            Text(stringResource(R.string.icu_preview_empty), style = Forge.type.body, color = Forge.colors.textSecondary)
         } else {
             shown.forEach { day ->
                 SettingsCard(title = icuDayLabel(day.day), blurb = null) {

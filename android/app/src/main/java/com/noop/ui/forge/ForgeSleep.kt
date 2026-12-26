@@ -527,7 +527,7 @@ private fun NightNavigator(night: CoreRead.Night?, zone: ZoneId, isLastNight: Bo
                                       Instant.ofEpochSecond(it.endTs).atZone(zone).format(weekday)),
                        clock(it.startTs, zone, clockFormat), clock(it.endTs, zone, clockFormat))
     } ?: stringResource(R.string.forge_last_night)
-    Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack, enabled = canBack) {
             Icon(Icons.Rounded.ChevronLeft, stringResource(R.string.forge_previous_night),
                  tint = if (canBack) Forge.sceneInk.text else Forge.sceneInk.tertiary)
@@ -626,8 +626,7 @@ private fun DayNaps(night: CoreRead.Night, wakeDay: java.time.LocalDate, zone: Z
             })
     }
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-        Text(stringResource(R.string.forge_sleep_naps), style = Forge.type.headline, color = Forge.colors.text,
-             modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        Text(stringResource(R.string.forge_sleep_naps), style = Forge.type.headline, color = Forge.colors.text)
         ForgeCard(Modifier.fillMaxWidth()) {
             naps.forEachIndexed { i, nap ->
                 if (i > 0) Box(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space2)

@@ -422,7 +422,7 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
 private fun SectionTitle(text: String) {
     // The theme's section label (Lumen's small tracked capitals), as iOS's `themedSectionLabel`; others unchanged.
     ForgeSectionLabel(text, style = Forge.type.title2, color = Forge.sceneInk.text,
-         modifier = Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1).padding(top = ForgeMetrics.space3)
+         modifier = Modifier.fillMaxWidth().padding(top = ForgeMetrics.space3)
              .semantics { heading() })
 }
 
@@ -889,7 +889,7 @@ private fun NewPlanSheet(offerWalk: Boolean, offerRun: Boolean, t: CoreTrainingF
         Column(Modifier.padding(horizontal = ForgeMetrics.space4).padding(bottom = ForgeMetrics.space6),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
             Text(stringResource(R.string.forge_tr_which_plan), style = Forge.type.title2.copy(fontWeight = FontWeight.Bold),
-                 color = colors.text, modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+                 color = colors.text)
             ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
                 NewPlanRow(Icons.Rounded.FitnessCenter, colors.effort, stringResource(R.string.forge_tr_strength_plan),
                            stringResource(R.string.forge_tr_strength_plan_pitch), divider = false) { onPick("strength") }

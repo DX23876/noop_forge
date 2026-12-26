@@ -917,7 +917,7 @@ fun ForgeTodayGoalsCard(output: CoreGoals.Output?, onOpen: () -> Unit, onToggle:
 @Composable
 internal fun GoalSectionHeader(text: String, modifier: Modifier = Modifier) {
     Text(text, style = Forge.type.overline, color = Forge.sceneInk.secondary,
-         modifier = modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1))
+         modifier = modifier.fillMaxWidth())
 }
 
 // MARK: - Context card (`GoalsContextCard`)

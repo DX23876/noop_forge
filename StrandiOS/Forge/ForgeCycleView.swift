@@ -272,7 +272,7 @@ struct ForgeCycleView: View {
             rebuild()
             FertileReminder.reschedule(windowStart: self.snap?.fertileStartAhead)
         }
-        footer.padding(.horizontal, 4)
+        footer
     }
 
     private var todayCharge: Double? {
@@ -642,9 +642,8 @@ struct ForgeCycleTopicView: View {
                     .forgeCard(radius: ForgeRadius.card, padding: 16)
                 Text("Awareness only. Not contraception, not a fertility predictor and not a diagnosis.")
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
-                    .padding(.horizontal, 4)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .health))

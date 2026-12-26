@@ -18,10 +18,9 @@ struct ForgeSleepPeriodsView: View {
                 Text("A sleep you delete stays listed here, so a night deleted by mistake can come back.")
                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 4)
                 DeletedSleepNightsSection()
             }
-            .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 32)
+            .padding(.horizontal, ForgeSpacing.gutterDetail).padding(.top, 8).padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .sleep))
         .forgeDetailBar(title: String(localized: "Sleep periods"), showsTitle: true)

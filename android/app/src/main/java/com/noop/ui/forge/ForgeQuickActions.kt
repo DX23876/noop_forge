@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -123,7 +124,9 @@ internal fun TodayHeaderButtons(onProfile: () -> Unit, onQuickActions: () -> Uni
 /** The header's door to the You page and its settings: a gear in the glass circle every header control uses. */
 @Composable
 internal fun HeaderGearButton(label: String, onClick: () -> Unit) {
-    Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClick = onClick)
+    // Moved out by the touch target's own margin, so the circle ends on the cards' edge (iOS `ForgeSpacing.headerTrailing`).
+    Box(Modifier.offset(x = (ForgeMetrics.minHitTarget - HEADER_CIRCLE) / 2).size(ForgeMetrics.minHitTarget)
+            .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center) {
         HeaderCircle {

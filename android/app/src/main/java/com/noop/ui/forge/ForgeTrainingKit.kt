@@ -449,8 +449,7 @@ data class ExplainerItem(val id: String, val icon: ImageVector, val title: Strin
 @Composable
 fun ExplainerRows(items: List<ExplainerItem>, onOpen: (ExplainerItem) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-        Text(stringResource(R.string.forge_tl_how_it_works), style = Forge.type.title2, color = Forge.sceneInk.text,
-             modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        Text(stringResource(R.string.forge_tl_how_it_works), style = Forge.type.title2, color = Forge.sceneInk.text)
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
             items.forEachIndexed { i, item ->
                 if (i > 0) androidx.compose.material3.HorizontalDivider(color = Forge.colors.border.copy(alpha = 0.5f),
@@ -475,7 +474,7 @@ fun ExplainerRows(items: List<ExplainerItem>, onOpen: (ExplainerItem) -> Unit) {
 /** A section heading with small caps over a title (`SectionHeader(_:overline:)`). */
 @Composable
 fun OverlineHeader(title: String, overline: String) {
-    Column(Modifier.padding(horizontal = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         // The new design drops the kicker and writes the heading small and semibold, as iOS's `SectionHeader`.
         if (!ForgeDesign.preview) Text(overline, style = Forge.type.overline, color = Forge.sceneInk.secondary)
         Text(title, style = if (ForgeDesign.preview) Forge.type.headline else Forge.type.title2, color = Forge.sceneInk.text)

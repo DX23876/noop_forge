@@ -170,7 +170,7 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
             sections.filter { it != "cycle" || (cycleOn && periodStarts.isNotEmpty()) }.forEach { section ->
                 when (section) {
                     "vitals" -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                        Column(Modifier.fillMaxWidth().arrangeHold(arrange).padding(horizontal = ForgeMetrics.space1),
+                        Column(Modifier.fillMaxWidth().arrangeHold(arrange),
                                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
                             Text(stringResource(R.string.forge_hh_your_vitals), style = Forge.type.headline,
                                  color = Forge.sceneInk.text, modifier = Modifier.semantics { heading() })

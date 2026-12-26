@@ -43,9 +43,8 @@ struct ForgeCycleFertileInfo: View {
                 Text("Shown only after 3 cycles with a clear temperature rise, or once you log a positive test. You can hide fertile days in the cycle settings.")
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 4)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .health))

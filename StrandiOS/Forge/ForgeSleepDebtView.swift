@@ -59,12 +59,11 @@ struct ForgeSleepDebtView: View {
                     Text("A short night adds to the debt and a longer one pays it back. Only your last 14 nights with sleep count, the recent ones most.")
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 4)
                 } else {
                     ForgePageLoading(cards: 2)
                 }
             }
-            .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 32)
+            .padding(.horizontal, ForgeSpacing.gutterDetail).padding(.top, 8).padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .sleep))
         .forgeDetailBar(title: String(localized: "Sleep debt"), showsTitle: true)
@@ -114,7 +113,6 @@ struct ForgeSleepDebtView: View {
                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
             }
         }
-        .padding(.horizontal, 4)
         .accessibilityElement(children: .combine)
     }
 

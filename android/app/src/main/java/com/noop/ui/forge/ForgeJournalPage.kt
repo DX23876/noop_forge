@@ -106,7 +106,7 @@ internal fun ForgeJournalPage(
             0f to Palette.metricCyan.copy(alpha = 0.16f), 0.45f to Palette.restColor.copy(alpha = 0.10f),
             0.85f to Color.Transparent)))
         val scroll = rememberScrollState()
-        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp)
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = ForgeMetrics.gutterDetail)
                 .padding(bottom = 48.dp).widthIn(max = ForgeMetrics.maxContentWidth),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PageTitle(title, onBack)

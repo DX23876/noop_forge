@@ -155,7 +155,7 @@ struct ForgeAgeLessDriverView: View {
                 history
                 helpCard(lever: lever, years: years)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.top, 8)
             .padding(.bottom, 32)
         }

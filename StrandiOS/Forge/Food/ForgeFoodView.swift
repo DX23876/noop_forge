@@ -254,7 +254,7 @@ struct ForgeFoodView: View {
         if let summary = model.summary {
             if summary.entries.isEmpty {
                 Text("Search for a food, scan a barcode or just enter the calories.")
-                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }
             ForEach(summary.meals) { meal in
                 FoodMealCard(meal: meal, picture: mealPictures ? model.picture(for: meal) : nil, onEdit: { editing = $0 }, onCopy: { copying = FoodEntryBatch(entries: $0) },
@@ -270,7 +270,7 @@ struct ForgeFoodView: View {
         }
         if model.catalogFailed {
             Text("The food list could not be prepared. Your own foods and quick entries still work.")
-                .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
+                .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
         }
     }
 

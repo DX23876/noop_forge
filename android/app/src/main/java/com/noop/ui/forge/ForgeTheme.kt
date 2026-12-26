@@ -1014,7 +1014,12 @@ internal fun activeForgeType(): ForgeType {
 
 /** Spacing and shapes in dp, from the same tokens; the radii and the three spacing tokens from the active theme. */
 object ForgeMetrics {
-    val screenPadding = ForgeTokens.NoopMetrics.screenPadding.dp
+    /**
+     * The side margin of a page and of a sheet: the theme's own page margin in the new design (owner, 2026-12-26: one
+     * margin everywhere), so a hosted screen, a sheet and a Forge page end on the same edge. Android's 16 otherwise.
+     */
+    val screenPadding: Dp get() =
+        if (ForgeDesign.preview) ForgeColorProfile.current.theme.spacing.gutterDetail.dp else ForgeTokens.NoopMetrics.screenPadding.dp
     val cardPadding = ForgeTokens.NoopMetrics.cardPadding.dp
     // The new design (preview) uses Apple's tight grouped corners, as iOS's `ForgeRadius.card` (14): 22 and 17 read
     // as soft and bubbly beside it. The shipped Forge keeps its tokens.
@@ -1081,11 +1086,11 @@ object ForgeMetrics {
     val themeCardPadding: Dp get() = if (ForgeDesign.preview) ForgeColorProfile.current.theme.spacing.cardPadding.dp else cardPadding
     val cardGap: Dp get() = if (ForgeDesign.preview) ForgeColorProfile.current.theme.spacing.cardGap.dp else 12.dp
     /**
-     * The per-page steps (iOS `ForgeSpacing`): Today's margin, a pushed page's. Android's own margin (22 on Today,
-     * 16 elsewhere) in the shipped design; the theme's in the new design, which is the same number for every theme
-     * that keeps the defaults.
+     * The per-page steps (iOS `ForgeSpacing`): Today's margin, a pushed page's. In the new design Today takes the
+     * page margin of every other page (iOS `ForgeSpacing.gutterToday`); Android's own margin (22 on Today, 16
+     * elsewhere) stays in the shipped design.
      */
-    val gutterToday: Dp get() = if (ForgeDesign.preview) ForgeColorProfile.current.theme.spacing.gutterToday.dp else todayMargin
+    val gutterToday: Dp get() = if (ForgeDesign.preview) gutter else todayMargin
     val gutterDetail: Dp get() = if (ForgeDesign.preview) ForgeColorProfile.current.theme.spacing.gutterDetail.dp else screenPadding
     /**
      * The gap between a tab's stack of cards (iOS `ForgeSpacing.cardGapTab`). The Android pages never drew iOS's 14, so

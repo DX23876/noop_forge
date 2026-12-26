@@ -207,8 +207,7 @@ internal fun ForgeSleepMarkCard(viewModel: com.noop.ui.AppViewModel) {
                 if (!ForgeDesign.preview) {
                     Text(stringResource(R.string.forge_sl_tap_to_log), style = Forge.type.overline, color = colors.textSecondary)
                 }
-                Text(stringResource(R.string.l10n_sleep_screen_sleep_marks_8e9b86f0), style = Forge.type.title2, color = colors.text,
-                     modifier = if (ForgeDesign.preview) Modifier.padding(horizontal = ForgeMetrics.space1) else Modifier)
+                Text(stringResource(R.string.l10n_sleep_screen_sleep_marks_8e9b86f0), style = Forge.type.title2, color = colors.text)
             }
             androidx.compose.material3.IconButton(onClick = { showsHow = !showsHow }) {
                 androidx.compose.material3.Icon(

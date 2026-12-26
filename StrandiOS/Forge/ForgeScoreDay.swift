@@ -341,10 +341,9 @@ private struct ForgeScoreDayPage: View {
                         LoadingBar(width: 240, height: 12)
                         LoadingBar(width: 180, height: 12)
                     }
-                    .padding(.horizontal, 4)
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: tab))
@@ -427,7 +426,6 @@ private struct ForgeScoreDayPage: View {
                     ForgeBadge(text: ForgeChargeDetailView.confidenceWord(confidence), tone: .neutral)
                 }
             }
-            .padding(.horizontal, 4)
             switch kind {
             case .charge: drivers(page)
             case .effort: sessions
@@ -495,7 +493,6 @@ private struct ForgeScoreDayPage: View {
     private func note(_ text: String) -> some View {
         Text(verbatim: text).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 4)
     }
 
     // MARK: The days before

@@ -320,7 +320,7 @@ private fun CycleOptIn(onTurnOn: () -> Unit, showFertile: Boolean) {
 @Composable
 private fun CycleFooter(showFertile: Boolean) {
     Text(stringResource(if (showFertile) R.string.forge_cy_awareness_only_fertile_days_are else R.string.forge_cy_awareness_only_not_contraception_not),
-         style = Forge.type.caption, color = Forge.colors.textTertiary, modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+         style = Forge.type.caption, color = Forge.colors.textTertiary)
 }
 
 /** iOS `ForgeFertileReminderToggles`; Android 13 and later ask for the notification permission when it is turned on. */
@@ -752,8 +752,7 @@ private fun CycleLogPage(viewModel: AppViewModel, loaded: CycleLoaded, onDone: (
                 draft = draft.copy(ovulationTest = !draft.ovulationTest)
             }
         }
-        Text(stringResource(R.string.forge_cy_log_note), style = Forge.type.caption, color = colors.textSecondary,
-             modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        Text(stringResource(R.string.forge_cy_log_note), style = Forge.type.caption, color = colors.textSecondary)
         Spacer(Modifier.height(ForgeMetrics.space6))
     }
 }
@@ -812,8 +811,7 @@ private fun CycleFertilePage(snap: CycleSnapshot, onBack: () -> Unit, onLog: () 
             TrainingGroupRow(Icons.Rounded.Science, colors.cycleFertile, stringResource(R.string.forge_cy_log_an_ovulation_test),
                              stringResource(R.string.forge_cy_a_positive_test_narrows_the), false, onLog)
         }
-        Text(stringResource(R.string.forge_cy_shown_only_after_3_cycles), style = Forge.type.caption, color = colors.textTertiary,
-             modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        Text(stringResource(R.string.forge_cy_shown_only_after_3_cycles), style = Forge.type.caption, color = colors.textTertiary)
         Spacer(Modifier.height(ForgeMetrics.space6))
     }
 }

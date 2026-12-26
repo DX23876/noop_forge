@@ -127,8 +127,7 @@ internal fun TrainingKeyMetrics(week: List<CoreTraining.PlannedDay>, viewModel: 
     val mean = weekEffort.filterNotNull().takeIf { it.isNotEmpty() }?.average()
 
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-        Text(stringResource(R.string.forge_th_key_metrics), style = Forge.type.title2, color = Forge.colors.text,
-             modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        Text(stringResource(R.string.forge_th_key_metrics), style = Forge.type.title2, color = Forge.colors.text)
         // In iOS's order: Effort this week, the pace (when there is one), VO₂max, the last 30 days, two to a row.
         val tiles = buildList<@Composable (Modifier) -> Unit> {
             add { m -> LoadingTile(!effortRead) { MetricTile(Icons.Rounded.Speed, Forge.colors.effort, stringResource(R.string.forge_th_effort_week),

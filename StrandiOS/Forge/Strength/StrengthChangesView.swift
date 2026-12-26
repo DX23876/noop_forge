@@ -23,7 +23,7 @@ struct StrengthChangesView: View {
                     ForgePageLoading(cards: 1)
                 }
             }
-            .padding(.horizontal, 16).padding(.bottom, 32)
+            .padding(.horizontal, ForgeSpacing.gutterDetail).padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .training))
         .forgeDetailBar(title: String(localized: "Changes to your plan"), showsTitle: scrolledPast)
@@ -32,7 +32,7 @@ struct StrengthChangesView: View {
 
     private var empty: some View {
         Text("Nothing was changed yet. What a workout, the coach or an offer changes appears here, and you can undo it.")
-            .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
+            .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
     }
 
     private func list(_ rows: [TrainingChangeRow]) -> some View {

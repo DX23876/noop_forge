@@ -251,11 +251,13 @@ enum ForgeSpacing {
     static var cardPadding: CGFloat { CGFloat(ThemeStore.current.spacing.cardPadding) }
     /// Between two cards.
     static var cardGap: CGFloat { CGFloat(ThemeStore.current.spacing.cardGap) }
-    // The pages did not share one margin before themes, so each class of page has its own step, defaulting to its
-    // own number: `gutter` (16) on Training, Sleep, Health and Nutrition, 22 on Today, 16 on a pushed page.
-    /// Today's side margin (22 before themes).
-    static var gutterToday: CGFloat { CGFloat(ThemeStore.current.spacing.gutterToday) }
-    /// A pushed page's side margin (Trends, Energy, AgeLess, Cycle; 16 before themes).
+    /// Today's side margin: the page margin of every other page (owner, 2026-12-26: one margin everywhere). The theme's
+    /// own `gutterToday` step (22 in Colorful) moved the cards sideways between Today and the page behind a card.
+    static var gutterToday: CGFloat { gutter }
+    /// Where a page's header controls end: the 32 pt circle sits in a 44 pt target, so the target reaches 6 pt past the
+    /// margin and the circle ends on the cards' edge.
+    static var headerTrailing: CGFloat { max(0, gutter - 6) }
+    /// A pushed page's side margin; a shared screen takes the same one (`NoopMetrics.screenHPadding`).
     static var gutterDetail: CGFloat { CGFloat(ThemeStore.current.spacing.gutterDetail) }
     /// The gap between the cards of a page's stack where it was 14 (the tabs, Trends).
     static var cardGapTab: CGFloat { CGFloat(ThemeStore.current.spacing.cardGapTab) }
@@ -800,8 +802,8 @@ struct ForgeLargeHeader<Trailing: View>: View {
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Profile and settings"))
         }
-        .padding(.leading, 20)
-        .padding(.trailing, 12)
+        .padding(.leading, ForgeSpacing.gutter)
+        .padding(.trailing, ForgeSpacing.headerTrailing)
     }
 
     private var statusRow: some View {
@@ -810,8 +812,8 @@ struct ForgeLargeHeader<Trailing: View>: View {
             ForgeStatusChip()
             Spacer(minLength: 0)
         }
-        .padding(.leading, 20)
-        .padding(.trailing, 12)
+        .padding(.leading, ForgeSpacing.gutter)
+        .padding(.trailing, ForgeSpacing.headerTrailing)
         .padding(.top, -6)
     }
 
@@ -868,7 +870,6 @@ struct ForgeSectionTitle: View {
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 4)
         .padding(.top, 12)
         .legibleOnPhoto()
     }

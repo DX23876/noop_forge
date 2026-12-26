@@ -62,8 +62,7 @@ internal fun AcknowledgementsPage(onBack: () -> Unit) {
     fun open(url: String) = context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_provider_acknowledgements), onBack)
-        Text(stringResource(R.string.fsp6_ack_intro), style = Forge.type.subhead, color = colors.textSecondary,
-             modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        Text(stringResource(R.string.fsp6_ack_intro), style = Forge.type.subhead, color = colors.textSecondary)
         val c = credits
         if (c == null) {
             if (failed) Text(stringResource(R.string.fsp6_ack_unavailable), style = Forge.type.subhead, color = colors.textSecondary)

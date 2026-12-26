@@ -129,8 +129,7 @@ internal fun ForgeLearnedPage(onBack: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
         SettingsColumn {
             PageTitle(stringResource(R.string.learned_title), onBack)
-            Text(stringResource(R.string.learned_intro), style = Forge.type.subhead, color = colors.textSecondary,
-                 modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+            Text(stringResource(R.string.learned_intro), style = Forge.type.subhead, color = colors.textSecondary)
             when {
                 shown == null -> ForgePageLoading()
                 shown.isEmpty() -> {
@@ -153,8 +152,7 @@ internal fun ForgeLearnedPage(onBack: () -> Unit) {
                             }
                         }
                     }
-                    Text(stringResource(R.string.learned_footnote), style = Forge.type.footnote, color = colors.textSecondary,
-                         modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+                    Text(stringResource(R.string.learned_footnote), style = Forge.type.footnote, color = colors.textSecondary)
                 }
             }
             // The page's footer: what Forge's figures rest on (wave 2).
