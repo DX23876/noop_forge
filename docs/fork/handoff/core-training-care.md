@@ -50,7 +50,9 @@ transaction.
 - Show the way back whenever `isShortened` is true, for as long as the workout exists. There is no time limit.
 - The slider goes from `originalStartTs` to `originalEndTs`. A cut can be changed or widened: the core always starts from the original.
 - Before saving, show `preview`: what is not known for the shorter workout and what stays because the wearer typed it.
-- With `refusal` `elsewhere` (a log or export of another app, a workout the strap found by itself) offer no cut.
+- With `refusal` `elsewhere` (a log or export of another app, a workout the strap found by itself) offer no cut. When the workout is shortened
+  already and such a copy joined it later, a new cut is refused as well: offer to bring the workout back, that always works.
+- A copy that arrives later is compared with the workout as it was recorded, so it joins the shortened one however much was cut from the start.
 - The existing edit sheet may go on changing sport and note; both stay after a restore. **Changes of start or end inside the original go
   through `span.set`**, otherwise the original is lost with the old row.
 

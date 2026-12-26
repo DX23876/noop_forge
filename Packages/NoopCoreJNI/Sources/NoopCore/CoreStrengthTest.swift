@@ -33,6 +33,8 @@ enum CoreStrengthTest {
                 "running": try await StrengthTestBook.current(store) != nil, "freeDays": free.map(\.rawValue),
                 "suggested": StudioFirstSteps.suggestedDays(today: today, count: 3).filter(free.contains).map(\.rawValue)])
         case "studio.strengthTest.start":
+            // A second start would write over the sets of the first and leave its plan days held back: end that one first.
+            guard try await StrengthTestBook.current(store) == nil else { return CoreStudio.error("running") }
             guard !host.limits.stop, !host.limits.holdWeights else { return CoreStudio.error("blocked") }
             let weekdays = Set((args["days"] as? [Any] ?? []).compactMap { ($0 as? NSNumber)?.intValue }.compactMap(TrainingWeekday.init(rawValue:)))
             guard (2...4).contains(weekdays.count) else { return CoreStudio.error("days") }

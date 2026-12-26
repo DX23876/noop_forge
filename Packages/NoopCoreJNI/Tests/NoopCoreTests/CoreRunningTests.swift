@@ -171,6 +171,8 @@ final class CoreRunningTests: XCTestCase {
         XCTAssertEqual(week["standing"] as? String, "today", "\(week)")
         let held = try await row()
         XCTAssertEqual(held?.status.isOpen, false, "nobody is asked for both")
+        let second = try await call("studio.strengthTest.start", ["days": rest, "place": "gym"], r)
+        XCTAssertEqual(second["error"] as? String, "running", "the running test and the days it holds stay")
         _ = try await call("studio.strengthTest.end", [:], r)
         let back = try await row()
         XCTAssertEqual(back?.status.isOpen, true)

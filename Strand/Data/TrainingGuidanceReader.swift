@@ -112,6 +112,11 @@ enum TrainingGuidanceReader {
 
         var thisWeek: EnoughWeek? { weeks.last }
         var carried: Bool { EnoughCount.isCarried(weeks) }
+        /// What the small figure on Today needs to know. Both phones hand it on as it is.
+        var forFigure: Figure.Advice {
+            Figure.Advice(stance: advice.stance, reason: advice.reason, noCelebrations: safety.noCelebrations, stop: safety.stop, away: comeback.away,
+                          lightWeek: comeback.lightWeek)
+        }
     }
 
     static let weeksRead = EnoughCount.windowWeeks + 1
@@ -218,6 +223,9 @@ enum TrainingGuidanceReader {
         let charge: Double? = todayRow?.recovery
         // The light week after a break never pushes (Q73).
         let comeback = laneHistory.comeback(today: today)
+        // Nor do the easier days after a pause, which last up to three weeks and also follow an injury the wearer trained around. A pause that
+        // cannot be read counts as one.
+        let easing = (try? await PlanPauseBook.pauses(reader.store))?.contains { $0.covers(today) || $0.rounds(on: today) > 0 } ?? true
         let safety = TrainingSafety.constraints(options.safety, TrainingSafety.Inputs(
             age: options.age, inDeficit: options.dietDirection == .lose,
             highTrainingVolume: [strengthBand, cardioBand].contains(.muchHigher),
@@ -227,7 +235,7 @@ enum TrainingGuidanceReader {
             recovery: recovery, strengthBand: strengthBand, cardioBand: cardioBand,
             plannedToday: planned.plannedTitle != nil, behindGoal: behind,
             ateTooLittle: food.ateTooLittle, trainedToday: trainedToday,
-            safetyStop: safety.stop, noPush: safety.noPush || comeback.lightWeek)
+            safetyStop: safety.stop, noPush: safety.noPush || comeback.lightWeek || easing)
         // The first ready advice holds for the day (Q15).
         let given = TrainingGuidanceAdviceStore.load(day: today, defaults: defaults)
         let advice = MorningAdvice.held(MorningAdvice.resolve(input), given: given)

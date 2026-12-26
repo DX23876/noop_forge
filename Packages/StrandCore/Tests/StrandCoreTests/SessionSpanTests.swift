@@ -206,6 +206,31 @@ final class SessionSpanTests: XCTestCase {
         XCTAssertEqual(shown.count, 1)
     }
 
+    /// Fifteen minutes cut from the start: the copy of the whole run starts more than ten minutes before the row that is left.
+    func testACopyThatArrivesAfterALongCutAtTheStartIsTheSameSession() async throws {
+        for cut in [420, 900, 1_800] {
+            let store = try await WhoopStore.inMemory(), r = reader(store); _ = try await run(store)
+            let change = try await SessionSpan.set(startTs: t0, sport: "Running", source: "manual", from: t0 + cut, to: t0 + 3_600, profile: profile, reader: r, now: 5)
+            for (n, source) in ["apple-health", "activity-file"].enumerated() {
+                try await store.upsertWorkouts([WorkoutRow(startTs: t0 + 20 + n * 20, endTs: t0 + 3_600, sport: "Running", source: source, durationS: 3_580, energyKcal: 650, avgHr: 126, maxHr: 156,
+                                                           strain: nil, distanceM: 7_300, zonesJSON: nil, notes: nil, steps: nil)], deviceId: source)
+                let read = await TrainingSessionResolver.read(reader: r, from: t0 - 100, to: t0 + 10_000, dismissedDetectedSpans: [])
+                XCTAssertEqual(read.sessions.map(\.row.startTs), [t0 + cut], "\(cut) s cut, \(source): one session, and the shortened one"); XCTAssertTrue(read.ambiguous.isEmpty)
+            }
+            // Another run in the same hour is still another run.
+            try await store.upsertWorkouts([WorkoutRow(startTs: t0 + 5_000, endTs: t0 + 6_000, sport: "Running", source: "apple-health", durationS: 1_000, energyKcal: nil, avgHr: nil, maxHr: nil,
+                                                       strain: nil, distanceM: 3_000, zonesJSON: nil, notes: nil, steps: nil)], deviceId: "apple-health")
+            var shown = try await rows(store); XCTAssertEqual(shown.count, 2)
+            // Cut once more, and back: everything that came is there.
+            let again = try await SessionSpan.set(startTs: change.startTs, sport: change.sport, source: change.source, from: t0 + cut, to: t0 + 3_000, profile: profile, reader: r, now: 6)
+            shown = try await rows(store); XCTAssertEqual(shown.count, 2)
+            try await SessionSpan.restore(startTs: again.startTs, sport: again.sport, source: again.source, reader: r, now: 7)
+            shown = try await rows(store); XCTAssertEqual(shown.count, 2)
+            let watch = try await store.workouts(deviceId: "apple-health", from: t0, to: t0 + 4_000, limit: 5), file = try await store.workouts(deviceId: "activity-file", from: t0, to: t0 + 4_000, limit: 5)
+            XCTAssertEqual(watch.count, 1); XCTAssertEqual(file.count, 1)
+        }
+    }
+
     func testATypedTreadmillDistanceStaysTyped() async throws {
         let store = try await WhoopStore.inMemory(), r = reader(store)
         var t = WorkoutRecordingTimeline(splitLengthM: 1_000)

@@ -58,6 +58,7 @@ public enum TrainingSessionResolver {
     public static func resolve(rows: [WorkoutRow], metadata: [WorkoutSourceMetadataRow],
                         links: [TrainingSessionLinkRow], decisions: [TrainingSessionPairDecisionRow] = [],
                         preferences: [TrainingSessionPreferenceRow],
+                        shortened: [ShortenedSession] = [],
                         nowTs: Int = Int(Date().timeIntervalSince1970)) -> TrainingSessionFusionResult {
         let metadataByNatural = Dictionary(grouping: metadata) { "\($0.source)|\($0.startTs)|\(WorkoutSource.sportKey($0.sport))" }
         let linkByKey = Dictionary(uniqueKeysWithValues: links.map { ($0.componentKey, $0) })
@@ -68,6 +69,13 @@ public enum TrainingSessionResolver {
             let meta = metadataByNatural[natural]?.first
             let key = meta?.componentKey ?? natural
             return TrainingSessionComponent(id: key, row: row, metadata: meta)
+        }
+        // A shortened session is compared by the span it was recorded with: a copy of the whole one that arrives later is the same session,
+        // however much was cut from the start.
+        let compared = components.map { c -> Span in
+            guard let session = linkByKey[c.id]?.sessionId,
+                  let s = shortened.first(where: { $0.sessionId == session && $0.now == [c.row.startTs, c.row.endTs] }) else { return (c.row.startTs, c.row.endTs) }
+            return (s.startTs, s.endTs)
         }
         var parent = Array(components.indices)
         func root(_ value: Int) -> Int {
@@ -91,32 +99,43 @@ public enum TrainingSessionResolver {
         // neighbour is out of reach. All-pairs was quadratic in the window's row count, which the Cardio
         // screen's "All" range (4000 days) and the workout detail both hand thousands of rows.
         var candidateSets: [Int: [Int]] = [:]
-        let byStart = components.indices.sorted { components[$0].row.startTs < components[$1].row.startTs }
+        let byStart = components.indices.sorted { compared[$0].startTs < compared[$1].startTs }
         for (position, i) in byStart.enumerated() {
             for other in byStart[(position + 1)...] {
-                guard components[other].row.startTs - components[i].row.startTs <= candidateStartWindow else { break }
+                guard compared[other].startTs - compared[i].startTs <= candidateStartWindow else { break }
                 let (a, b) = (min(i, other), max(i, other))
                 guard WorkoutSource.classify(components[a].row.source) != WorkoutSource.classify(components[b].row.source),
                       compatible(components[a].kind, components[b].kind) else { continue }
                 let decision = decisionByPair[pairKey(components[a].id, components[b].id)]
                 if decision == "separate" { continue }
                 if decision == "merge" { join(a, b); continue }
-                if overlapShare(components[a].row, components[b].row) > 0.5 {
+                if overlapShare(compared[a], compared[b]) > 0.5 {
                     candidateSets[a, default: []].append(b)
                     candidateSets[b, default: []].append(a)
                 }
             }
         }
+        // A copy that fits nothing but the parts of one shortened session belongs to it, however many copies it has: there is nothing to ask.
+        let cut = Set(shortened.map(\.sessionId))
+        func cutSession(_ i: Int) -> String? { linkByKey[components[i].id].map(\.sessionId).flatMap { cut.contains($0) ? $0 : nil } }
+        if !cut.isEmpty {
+            for i in components.indices where linkByKey[components[i].id] == nil {
+                let high = (candidateSets[i] ?? []).filter { isHighConfidence(compared[i], compared[$0]) }
+                if let first = high.first, let session = cutSession(first), high.allSatisfy({ cutSession($0) == session }) { join(first, i) }
+            }
+            let joined = Set(components.indices.filter { cutSession($0) != nil }.map(root))
+            for (i, others) in candidateSets where joined.contains(root(i)) { candidateSets[i] = others.filter { root($0) != root(i) } }
+        }
         var ambiguous: [[TrainingSessionComponent]] = []
         for i in components.indices {
             guard let candidates = candidateSets[i], !candidates.isEmpty else { continue }
-            let high = candidates.filter { isHighConfidence(components[i].row, components[$0].row) }
+            let high = candidates.filter { isHighConfidence(compared[i], compared[$0]) }
             // Auto-link only a MUTUALLY unambiguous pair: each side's single high-confidence partner is
             // the other. Anything else — one row overlapping two candidates, or a partner that also
             // matches a third row — is the wearer's call, so it stays separate and is reported once,
             // by its lowest-indexed member, rather than once per member.
             let mutual = high.count == 1
-                && (candidateSets[high[0]]?.filter { isHighConfidence(components[high[0]].row, components[$0].row) }.count ?? 0) == 1
+                && (candidateSets[high[0]]?.filter { isHighConfidence(compared[high[0]], compared[$0]) }.count ?? 0) == 1
             if mutual {
                 join(i, high[0])
             } else if candidates.allSatisfy({ $0 > i }) {
@@ -153,13 +172,20 @@ public enum TrainingSessionResolver {
     /// How far two components' starts may sit apart and still describe one session. Wide enough for the
     /// drift between a phone, a watch and a strap that were started by hand; far short of a second bout.
     public static let candidateStartWindow = 600
+    /// A session the wearer shortened: from when to when it once went, and the span in force ([start, end]).
+    public struct ShortenedSession: Decodable, Equatable, Sendable {
+        public var sessionId: String, startTs: Int, endTs: Int, now: [Int]
+        public init(sessionId: String, startTs: Int, endTs: Int, now: [Int]) { self.sessionId = sessionId; self.startTs = startTs; self.endTs = endTs; self.now = now }
+    }
     /// The origin of a link that a shortened session wrote for its row (`SessionSpan`).
     static let spanOrigin = "span"
     /// A pair NOOP may link without asking: near-identical windows, started within five minutes.
     private static let confidentStartWindow = 300
     private static let confidentOverlap = 0.8
 
-    private static func isHighConfidence(_ a: WorkoutRow, _ b: WorkoutRow) -> Bool {
+    private typealias Span = (startTs: Int, endTs: Int)
+
+    private static func isHighConfidence(_ a: Span, _ b: Span) -> Bool {
         overlapShare(a, b) > confidentOverlap && abs(a.startTs - b.startTs) <= confidentStartWindow
     }
 
@@ -169,7 +195,7 @@ public enum TrainingSessionResolver {
 
     private static func pairKey(_ a: String, _ b: String) -> String { min(a, b) + "\u{1f}" + max(a, b) }
 
-    private static func overlapShare(_ a: WorkoutRow, _ b: WorkoutRow) -> Double {
+    private static func overlapShare(_ a: Span, _ b: Span) -> Double {
         let overlap = max(0, min(a.endTs, b.endTs) - max(a.startTs, b.startTs))
         let shorter = max(1, min(a.endTs - a.startTs, b.endTs - b.startTs))
         return Double(overlap) / Double(shorter)
@@ -223,8 +249,9 @@ extension TrainingSessionResolver {
         let links = (try? await store.trainingSessionLinks()) ?? []
         let decisions = (try? await store.trainingSessionPairDecisions()) ?? []
         let preferences = (try? await store.trainingSessionPreferences()) ?? []
+        let shortened = (try? await SessionSpan.shortened(in: rows, store: store)) ?? []
         let result = resolve(rows: rows, metadata: metadata, links: links, decisions: decisions,
-                             preferences: preferences, nowTs: now)
+                             preferences: preferences, shortened: shortened, nowTs: now)
         if !result.generatedLinks.isEmpty { try? await store.upsertTrainingSessionLinks(result.generatedLinks) }
         return result
     }

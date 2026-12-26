@@ -38,6 +38,8 @@ public enum Figure {
         public var quiet = false
         /// Back from a pause since at most two days.
         public var back = false
+        /// The easier days after a pause, an illness or an injury: nothing here may send anybody to a hard session or a race.
+        public var easing = false
         /// Days to the race of the plan.
         public var raceIn: Int?
         /// A medal the wearer has not seen.
@@ -79,11 +81,11 @@ public enum Figure {
         if f.quiet { return .resting }
         if f.back { return .waving }
         if f.newMedal || f.workout.flatMap(words) != nil { return .proud }
-        if let r = f.raceIn, r <= 1 { return .ready }
+        if let r = f.raceIn, r <= 1, !f.easing { return .ready }
         if let n = f.nightDelta, n <= shortNightMinutes { return .sleepy }
         switch f.stance {
         case .rest: return .resting
-        case .push: return .ready
+        case .push where !f.easing: return .ready
         default: return .calm
         }
     }
@@ -94,7 +96,7 @@ public enum Figure {
         return Topic.allCases.filter { t in
             switch t {
             case .welcomeBack: return f.back
-            case .race: return f.raceIn.map { raceWords[$0] != nil } ?? false
+            case .race: return !f.easing && f.raceIn.map { raceWords[$0] != nil } ?? false
             case .medal: return f.newMedal
             case .workout: return f.workout.flatMap(words) != nil
             // Beside the advice to push, "a short night" would be a second opinion.
@@ -102,7 +104,7 @@ public enum Figure {
             case .longNight: return (f.nightDelta ?? 0) >= longNightMinutes && f.stance != .rest
             // Only when the plan agrees: a figure never talks anybody out of a planned session.
             case .restDay: return f.stance == .rest && !f.planned
-            case .ready: return f.stance == .push
+            case .ready: return f.stance == .push && !f.easing
             }
         }
     }
@@ -128,7 +130,7 @@ public enum Figure {
     static let raceWords: [Int: CatalogPhrase] = [
         14: CatalogPhrase("figure.race.14", "Two weeks until your race."),
         7: CatalogPhrase("figure.race.7", "One week until your race."),
-        3: CatalogPhrase("figure.race.3", "Three days until your race. The training is in your legs."),
+        3: CatalogPhrase("figure.race.3", "Three days until your race."),
         1: CatalogPhrase("figure.race.1", "Your race is tomorrow. Enjoy it."),
         0: CatalogPhrase("figure.race.0", "Today is your race. Have a good one."),
     ]
@@ -160,7 +162,7 @@ public enum Figure {
         ]
         case .shortNight: return [
             CatalogPhrase("figure.shortNight.1", "That was a short night. Today may go more slowly."),
-            CatalogPhrase("figure.shortNight.2", "Short nights happen. The next one comes tonight."),
+            CatalogPhrase("figure.shortNight.2", "Short nights happen. Tonight is a new one."),
             CatalogPhrase("figure.shortNight.3", "A short night. A quiet moment in the afternoon can help."),
         ]
         case .longNight: return [
@@ -209,16 +211,29 @@ public enum Figure {
         return e.kind == kind && e.id.hasPrefix(head) ? Said(day: e.day, sentence: String(e.id.dropFirst(head.count))) : nil
     }
 
-    /// The facts as the store holds them. `quiet` and `stance` come from the app's one training advice (`TrainingGuidanceReader.Snapshot`:
-    /// `safety.noCelebrations`, `advice.stance`), which the caller has read already.
-    public static func facts(reader: StoreReader, quiet: Bool, stance: AdviceStance?, now: Int, calendar: Calendar, dismissedDetectedSpans: [String]) async throws -> Facts {
+    /// What the app's one training advice says today (`TrainingGuidanceReader.Snapshot.forFigure`), which the caller has read already. Whether
+    /// the figure keeps quiet is worked out here and nowhere else.
+    public struct Advice: Equatable, Sendable {
+        public var stance: AdviceStance?, reason: AdviceReason?
+        /// `safety.noCelebrations`, `safety.stop`, `comeback.away`, `comeback.lightWeek`.
+        public var noCelebrations: Bool, stop: Bool, away: Bool, lightWeek: Bool
+        public init(stance: AdviceStance?, reason: AdviceReason?, noCelebrations: Bool, stop: Bool, away: Bool, lightWeek: Bool) {
+            self.stance = stance; self.reason = reason; self.noCelebrations = noCelebrations; self.stop = stop; self.away = away; self.lightWeek = lightWeek
+        }
+        /// An illness or an injury the wearer named, a raised illness signal, a warning sign, a break.
+        var quiet: Bool { noCelebrations || stop || away || reason == .illness }
+    }
+
+    /// The facts as the store holds them. Throws when something cannot be read: a figure that does not know of a pause keeps quiet.
+    public static func facts(reader: StoreReader, advice: Advice, now: Int, calendar: Calendar, dismissedDetectedSpans: [String]) async throws -> Facts {
         let store = reader.store, today = WallClock.reading(now, timeZone: calendar.timeZone).day
         var f = Facts()
-        f.stance = stance; f.quiet = quiet
-        if let pause = await PlanPauseBook.read(store, today: today) {
-            if pause.phase == .paused { f.quiet = true }
-            f.back = pause.pause.back.flatMap { StudioDay.days(from: $0, to: today) }.map { (0...2).contains($0) } ?? false
-        }
+        let pauses = try await PlanPauseBook.pauses(store)
+        f.stance = advice.stance
+        f.quiet = advice.quiet || pauses.contains { $0.covers(today) }
+        f.easing = advice.lightWeek || pauses.contains { $0.rounds(on: today) > 0 }
+        // Of every pause: a holiday planned for later does not take the welcome away.
+        f.back = pauses.contains { p in p.back.flatMap { StudioDay.days(from: $0, to: today) }.map { (0...2).contains($0) } ?? false }
         if let plan = try await store.activeStudioPlan()?.plan, let goal = plan.goals.anchorEvent(today: today), goal.kind == .race {
             f.raceIn = goal.dueDay.flatMap { StudioDay.days(from: today, to: $0) }
         }

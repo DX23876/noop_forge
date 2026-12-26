@@ -134,7 +134,7 @@ Swift: `StrengthTestWeek`, `Loadable` (StrandTraining), `StrengthTestBook`, `Str
 | Operation | Arguments | Answer |
 |---|---|---|
 | `studio.strengthTest.offer` | | words, `safety`, `beginner`, `blocked`, `suggested` days, `freeDays` (no programme has strength on them), `declined` |
-| `studio.strengthTest.start` | `days` (2 to 4), `place`? | the state |
+| `studio.strengthTest.start` | `days` (2 to 4), `place`? | the state; `running` as error while a test runs: offer `studio.strengthTest.end` first |
 | `studio.strengthTest.state` | | `standing` none, today, next, `waits`, finished; `days` with `lifts` |
 | `studio.strengthTest.set` | `exerciseId`, `weightKg`, `reps`, `left` | the state with the next set |
 | `studio.strengthTest.hurts`, `.undo` | `exerciseId` | the state |

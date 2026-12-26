@@ -34,7 +34,7 @@ enum CoreFigure {
                     return CoreRead.json(Wire(answer: answer?.rawValue, askTitle: t(Figure.askTitle), askText: t(Figure.askText), askYes: t(Figure.askYes), askNo: t(Figure.askNo)))
                 }
                 let guidance = await CoreTrainingGuidance.snapshot(args, store: store, reader: reader, now: clock.now)
-                let facts = try await Figure.facts(reader: reader, quiet: guidance.safety.noCelebrations || guidance.safety.stop || guidance.comeback.away, stance: guidance.advice.stance,
+                let facts = try await Figure.facts(reader: reader, advice: guidance.forFigure,
                                                    now: clock.now, calendar: clock.calendar, dismissedDetectedSpans: args["dismissedWorkouts"] as? [String] ?? [])
                 let shown = try await Figure.now(facts, store: store, today: WallClock.reading(clock.now, timeZone: clock.timeZone).day, now: clock.now,
                                                  poseOnly: args["poseOnly"] as? Bool ?? false)

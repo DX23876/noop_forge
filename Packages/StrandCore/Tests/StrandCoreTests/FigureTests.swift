@@ -83,4 +83,35 @@ final class FigureTests: XCTestCase {
         let shown = try await Figure.now(facts { $0.nightDelta = -90 }, store: store, today: day, now: now + 60)
         XCTAssertEqual(shown, .init(pose: .sleepy))
     }
+
+    func testNobodyIsSentOutHardOnTheWayBack() {
+        let f = facts { $0.easing = true; $0.stance = .push; $0.raceIn = 1 }
+        XCTAssertEqual(Figure.topics(f), []); XCTAssertEqual(Figure.pose(f), .calm)
+        XCTAssertEqual(Figure.topics(facts { $0.stance = .push; $0.raceIn = 1 }), [.race, .ready])
+        for d in Figure.raceWords.values { XCTAssertFalse(d.english.contains("legs"), "nobody knows whether there was any training") }
+    }
+
+    func testTheFactsKnowIllnessPausesAndTheWayBack() async throws {
+        let store = try await WhoopStore.inMemory(), now = 1_786_948_200, utc = TimeZone(identifier: "UTC")!, today = WallClock.reading(1_786_948_200, timeZone: utc).day
+        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = utc
+        let reader = StoreReader(store: store, activeDeviceId: "strap", registeredWhoopIds: ["strap"])
+        func advice(_ change: (inout Figure.Advice) -> Void = { _ in }) -> Figure.Advice {
+            var a = Figure.Advice(stance: .push, reason: nil, noCelebrations: false, stop: false, away: false, lightWeek: false); change(&a); return a
+        }
+        func read(_ a: Figure.Advice) async throws -> Figure.Facts { try await Figure.facts(reader: reader, advice: a, now: now, calendar: calendar, dismissedDetectedSpans: []) }
+        for a in [advice { $0.reason = .illness }, advice { $0.stop = true }, advice { $0.away = true }, advice { $0.noCelebrations = true }] {
+            let f = try await read(a); XCTAssertTrue(f.quiet); XCTAssertEqual(Figure.topics(f), [])
+        }
+        let plain = try await read(advice()); XCTAssertFalse(plain.quiet || plain.easing || plain.back)
+        let light = try await read(advice { $0.lightWeek = true }); XCTAssertTrue(light.easing)
+
+        // Twelve days with an injured knee, back since yesterday, and a holiday planned for next month.
+        _ = try await PlanPauseBook.set(PlanPause(id: "knee", reason: .injured, from: StudioDay.add(today, -13), back: StudioDay.add(today, -1), parts: [BodyCare.Part.allCases[0]]), store: store, today: today, now: now)
+        _ = try await PlanPauseBook.set(PlanPause(id: "trip", reason: .travelling, from: StudioDay.add(today, 30), back: StudioDay.add(today, 40)), store: store, today: today, now: now)
+        let back = try await read(advice())
+        XCTAssertTrue(back.easing); XCTAssertTrue(back.back, "a planned holiday hides no welcome"); XCTAssertEqual(Figure.pose(back), .waving)
+        XCTAssertEqual(Figure.topics(back), [.welcomeBack])
+        _ = try await PlanPauseBook.set(PlanPause(id: "ill", reason: .ill, from: today, back: StudioDay.add(today, 5)), store: store, today: today, now: now)
+        let ill = try await read(advice()); XCTAssertTrue(ill.quiet)
+    }
 }

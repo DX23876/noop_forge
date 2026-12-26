@@ -166,6 +166,18 @@ public enum SessionSpan {
         return Subject(session: session, stored: stored, native: native, original: original, recordId: recordId, refusal: refusal)
     }
 
+    /// The shortened sessions among `rows`. The documents are large, so only those whose row starts with one of them are read.
+    static func shortened(in rows: [WorkoutRow], store: WhoopStore) async throws -> [TrainingSessionResolver.ShortenedSession] {
+        let ids = try await store.raceRecordIds(.workoutSpan)
+        guard !ids.isEmpty else { return [] }
+        let starts = Set(rows.map { "row|\($0.startTs)|" })
+        var out: [TrainingSessionResolver.ShortenedSession] = []
+        for id in ids where id.hasPrefix("native|") || starts.contains(where: id.hasPrefix) {
+            if let r = try await store.raceRecord(.workoutSpan, id: id), let s: TrainingSessionResolver.ShortenedSession = RaceLibrary.read(r) { out.append(s) }
+        }
+        return out
+    }
+
     static func state(_ s: Subject) -> State {
         let row = s.session.row, now = s.original?.now ?? []
         return State(startTs: now.first ?? row.startTs, endTs: now.last ?? row.endTs, originalStartTs: s.original?.startTs ?? row.startTs,
@@ -259,8 +271,16 @@ public enum SessionSpan {
         w.native = o.native.map { (id: $0.id, startTs: $0.startTs, endTs: $0.endTs) }
         w.unlink = o.links
         // Links that were there before the cut are ordinary ones again.
-        w.link = try await store.trainingSessionLinks().filter { $0.sessionId == o.sessionId && $0.origin == TrainingSessionResolver.spanOrigin && !o.links.contains($0.componentKey) }
+        let mine = try await store.trainingSessionLinks().filter { $0.sessionId == o.sessionId }
+        w.link = mine.filter { $0.origin == TrainingSessionResolver.spanOrigin && !o.links.contains($0.componentKey) }
             .map { TrainingSessionLinkRow(componentKey: $0.componentKey, sessionId: $0.sessionId, origin: o.origins?[$0.componentKey] ?? "automatic", updatedAtTs: now) }
+        // Copies that came during the cut are joined to the session, not to the row it had then: the row that comes back keeps them.
+        if let base = o.base, w.insert.indices.contains(base) {
+            let c = w.insert[base], key = "\(c.cell("source")?.text ?? "")|\(c.startTs)|\(WorkoutSource.sportKey(c.sport))"
+            if !mine.contains(where: { $0.componentKey == key && !o.links.contains(key) }), mine.contains(where: { !o.links.contains($0.componentKey) && $0.componentKey != key }) {
+                w.link.append(TrainingSessionLinkRow(componentKey: key, sessionId: o.sessionId, origin: "automatic", updatedAtTs: now))
+            }
+        }
         w.forgetLoads = [o.sessionId]
         // With another copy beside it the stored load is no longer the session's.
         w.loads = s.late.isEmpty ? o.loads : []

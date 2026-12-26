@@ -174,7 +174,7 @@ public enum Quests {
         let start = TrainingFacts.weekStart(today, firstWeekday: firstWeekday)
         // A pause of the plans and its easier days, which can last longer than the light week of the advice.
         var advice = advice
-        if await PlanPauseBook.all(reader.store).contains(where: { $0.rounds(on: today) > 0 || $0.covers(today) }) { advice.comeback = true }
+        if try await PlanPauseBook.pauses(reader.store).contains(where: { $0.rounds(on: today) > 0 || $0.covers(today) }) { advice.comeback = true }
         let facts = try await TrainingFacts.read(reader: reader, from: now - (usualWeeks + 2) * 7 * 86_400, now: now,
                                                  timeZone: timeZone, dismissedDetectedSpans: dismissedDetectedSpans)
         return board(facts, advice: advice, chosen: try await reader.store.quests(weekStart: start), today: today,
