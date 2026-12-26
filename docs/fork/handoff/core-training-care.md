@@ -9,6 +9,7 @@ tests; no screen and no setting was added. The texts are in
 |---|---|---|
 | 1. Bring back a shortened workout | no | `raceRecord`, kind `workoutSpan`, no migration |
 | 2. A forgotten stop | no | `raceRecord`, kind `stopAnswer`, no migration |
+| 3. Move a plan day for this week | no | in the plan (`StudioPlan.overrides`) or in `plannedDay`, no migration |
 | Own routes for today | no | none, read on demand |
 
 ## 1. Bring back a shortened workout
@@ -109,6 +110,48 @@ does not come back for this end. There is also no question for a workout that is
 All limits are assumptions, tried on made-up sessions: runs with 15 minutes to 3 hours on the sofa, strength with breaks of 4 to 8 minutes, intervals
 with standing breaks, a ride with a 40 minute stop. **Not checked on recordings of a real strap.** Somebody who walks about at home after training gets
 no suggestion.
+
+## 3. Move a plan day for this week
+
+Swift: `PlanMove` (StrandTraining, folder `Studio`), `PlanMoveText` (StrandCore, folder `PlanCare`). Android: `CorePlanMove`.
+
+| Plan | Preview | Save |
+|---|---|---|
+| Training Studio | `studio.plan.moveDayPreview`: `plan`, `from`, `to` (days) | `studio.plan.moveDay`: the same and `way`. Answers as `studio.plan.move` does |
+| Run and walk plan | `plan.day.movePreview`: `from`, `to`, `weekStart` | `plan.day.move`: the same and `way`. Answers `ok` |
+
+Optional: `sessionId` for one session instead of the whole day, `doneIds` for what is already done, `raceDays` for races that are only in the race
+page and not in the plan (Studio only). When the chosen way no longer exists at saving, the preview comes back instead and nothing is written. On the
+iPhone: `PlanMove.options`, `PlanMove.apply`, then store as after any other edit.
+
+**What the page shows.** `options` is the list of ways, the one with the fewest consequences first:
+
+| Way | Meaning |
+|---|---|
+| `move` | the day is free |
+| `swap` | the two days change places. Missing when the old day is over: the other session would be lost |
+| `push` | what is there goes a day later, and so on until a free day. Missing when a fixed session or the end of the week is in the way |
+| `join` | both on one day |
+
+Each has `steps` (`id`, `from`, `to`: every session that changes its day) and `warnings` (`kind`, `days`, `text`), or `nothingText` when nothing
+follows. A warning only names what was not so before. With `refusal` there are no ways and `refusalText` says why.
+
+**What is checked:** two hard days in a row, also across the edge of the week; two hard sessions on one day; heavy leg training the day before the key
+run or ride; a long session within 3 days before or 2 days after a race; a session on race day; more sessions or minutes than the wearer gave the day; a
+day they set as free.
+
+### Decisions
+
+- **It is the wearer's plan.** What follows is told and never forbidden. Only a race, a fixed appointment and a finished session stay where they are.
+- **Only this week.** The weeks after it are not rewritten, not even when a hard Sunday now meets a hard Monday: the page says so instead.
+- **The plan check respects the choice.** Every plan passes `PlanValidator` before it is stored, and it used to move such sessions on by itself. A session
+  moved here carries the reason `dayChosen`: the check still reports it and no longer moves it, makes it easier or cuts it for its day. The coach
+  cannot set that reason. The older `studio.plan.move` (dragging on the board) works as before; use the new operation where the page can show
+  what follows.
+- A run straight after a ride goes along with its ride. Moved alone it becomes a run of its own.
+- Not across weeks: one week would lose a session and the other get one too many.
+- A long session is the plan's own long one, or 90 minutes of running, 150 of cycling, 180 of walking. These limits and the days around a race are
+  assumptions.
 
 ## Own routes for today
 

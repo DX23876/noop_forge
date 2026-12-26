@@ -41,6 +41,30 @@ as punctuation. The other languages of the app are open.
 | `stop.choose` | Choose another time | Andere Zeit wählen | button |
 | `stop.keep` | The end is right | Das Ende stimmt | button |
 
+## 3. Move a plan day (`PlanMoveText`)
+
+| Id | English (key) | German | Note |
+|---|---|---|---|
+| `planMove.title` | Move for this week | Für diese Woche verschieben | title |
+| `planMove.onlyThisWeek` | Only this week changes. The coming weeks stay as they are. | Nur diese Woche ändert sich. Die kommenden Wochen bleiben, wie sie sind. |  |
+| `planMove.nothing` | Fits well into the week. | Passt gut in die Woche. | no consequence |
+| `planMove.way.move` | Move to the free day | Auf den freien Tag legen | button |
+| `planMove.way.swap` | Swap the two days | Die beiden Tage tauschen | button |
+| `planMove.way.push` | Move the following sessions one day later | Die folgenden Einheiten einen Tag später machen | button |
+| `planMove.way.join` | Do both on the same day | Beides am selben Tag machen | button |
+| `planMove.warning.hardBackToBack` | Two hard days follow each other. | Zwei harte Tage folgen aufeinander. | the days stand beside it |
+| `planMove.warning.twoHard` | Two hard sessions fall on one day. | Zwei harte Einheiten fallen auf einen Tag. |  |
+| `planMove.warning.longBesideRace` | A long session lands close to your race. | Eine lange Einheit liegt nah an deinem Wettkampf. |  |
+| `planMove.warning.legsBeforeKey` | Heavy leg training lands the day before your most important run or ride of the week. | Schweres Beintraining liegt am Tag vor deinem wichtigsten Lauf oder deiner wichtigsten Fahrt der Woche. |  |
+| `planMove.warning.onRaceDay` | Another session lands on your race day. | Eine weitere Einheit liegt auf deinem Wettkampftag. |  |
+| `planMove.warning.twoSessions` | The day gets more sessions than you planned for it. | Der Tag bekommt mehr Einheiten, als du für ihn vorgesehen hast. |  |
+| `planMove.warning.moreTime` | The day gets longer than the time you set for it. | Der Tag wird länger als die Zeit, die du für ihn angegeben hast. |  |
+| `planMove.warning.noTrainingDay` | You set this day as free of training. | Diesen Tag hast du als trainingsfrei angegeben. |  |
+| `planMove.refusal.nothing` | There is no session to move. | Hier gibt es keine Einheit zum Verschieben. |  |
+| `planMove.refusal.fixed` | This day is fixed: a race, an appointment or a session you have done. | Dieser Tag steht fest: ein Wettkampf, ein Termin oder eine Einheit, die du schon gemacht hast. |  |
+| `planMove.refusal.past` | Choose today or a later day. | Wähle heute oder einen späteren Tag. |  |
+| `planMove.refusal.otherWeek` | A session can move within its week of the plan. | Eine Einheit lässt sich nur innerhalb ihrer Planwoche verschieben. |  |
+
 ## Own routes for today (`RouteSuggestionText`)
 
 | Id | English (key) | German | Note |
