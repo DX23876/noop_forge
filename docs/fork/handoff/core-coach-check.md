@@ -6,6 +6,7 @@ migration, no recipe bump. Words for the pages: [`core-coach-check-strings.md`](
 | Part | Analysis migration required |
 |---|---|
 | 1. Coach number check | no |
+| 2. Corrected nights at the backup import | no |
 
 ## 1. Coach number check
 
@@ -108,3 +109,42 @@ cuts its length and removes line breaks, and one sentence in the system prompt t
 
 Found on the way, not changed: `get_sleep_detail` prints a night's efficiency without converting a stored fraction, so 0.89
 reaches the model as "eff 1%" (`AICoach.swift:2875`; the context block uses `efficiencyPercentOrDash`).
+
+## 2. Corrected nights at the backup import
+
+A night corrected by hand in the other app replaces our night of the same date if ours was never corrected. No migration.
+
+| Case | What happens |
+|---|---|
+| Corrected there, not here | Our night keeps its key and gets the bed and wake time from there. It counts as corrected from then on, as if the wearer had done it here |
+| Corrected here, whatever is there | Stays |
+| Corrected there, no night here | Added, as before |
+| Nap entered there, here only a long night around it | Our night stays, the nap is counted as already here |
+| Nap entered there, nothing here at that time | Added, as before |
+| Night here in two pieces | The longer piece takes the times, a piece lying mostly inside goes |
+| Night here twice, imported and worked out | Both get the times; counted as one |
+| Night here only from an import | Gets the times, and a corrected night of our own stands beside it, so that it is staged and scored; shown as one |
+| Night deleted here | Stays deleted |
+
+- **Same night** means: the times overlap by at least half of ours, or the corrected night began as the one detected there and
+  the other app has no second sleep of an hour or more in the rest of our night.
+- **Stages.** The imported stages stand first. The next pass stages the new window from our own readings where there are
+  enough (`EditedSleepHeal`, the same as after a correction made here). Without readings the imported night stands.
+- **Scoring.** The old and the new times are marked with the two mechanisms the import already uses, so an old night is
+  scored too. That is a mark for single days, not an analysis migration.
+- **Readings** are never touched. A second run changes nothing, because our night then counts as corrected.
+- **Behaviour to know:** without an overlapping night here the correction is now added even if our own night overlapped only
+  the times that were detected there, not the corrected ones.
+
+Report: `ForkBackupReport.replacedNights`, one line in `ImportReportText.forkBackup`.
+
+Preview: `ForkBackupFile.preview` (bridge `import.preview` with `path`) runs the same import and rolls it back, so its numbers for
+nights are those of the import. Strap readings are only counted as they stand in the file, because writing gigabytes for a
+question would take minutes; some of them may be here already. Text: `ImportReportText.forkBackupPreview`.
+
+**Still open: no page shows the preview.** Both pages import as soon as a file is chosen. They need one step in between: call the
+preview, show its text, import on "yes". The sentence on the card is corrected on both pages, which was needed because it
+said that nothing here is changed; the iPhone page is not compiled.
+
+Tests: `ForkBackupImportTests` (each case above, preview equal to the import, second run) and `ForkBackupImportBridgeTests`
+(words, staging with and without own readings).

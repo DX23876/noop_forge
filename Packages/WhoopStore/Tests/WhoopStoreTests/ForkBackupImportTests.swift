@@ -55,6 +55,184 @@ final class ForkBackupImportTests: XCTestCase {
         }
     }
 
+    // MARK: nights the wearer corrected
+
+    private struct Night: Equatable, CustomStringConvertible {
+        var lane = "my-whoop-noop", key: Int, from: Int, to: Int, edited = false, stages: String? = nil
+        var description: String { "\(lane) \(key): \(from)-\(to) \(edited ? "corrected" : "") \(stages ?? "-")" }
+    }
+
+    /// Hours after `base`, a time in the evening of the first day.
+    private func at(_ hours: Double) -> Int { base + Int(hours * 3600) }
+
+    private func insert(_ nights: [Night]) -> String {
+        nights.map { night in
+            "INSERT INTO sleepSession (deviceId, startTs, endTs, efficiency, stagesJSON, userEdited, startTsAdjusted) VALUES "
+                + "('\(night.lane)', \(night.key), \(night.to), 0.9, \(night.stages.map { "'\($0)'" } ?? "NULL"), \(night.edited ? 1 : 0), \(night.from == night.key ? "NULL" : String(night.from)));"
+        }.joined(separator: "\n")
+    }
+
+    private func nights(_ store: WhoopStore) async throws -> [Night] {
+        try await store.asyncRead { db in
+            try Row.fetchAll(db, sql: "SELECT * FROM sleepSession ORDER BY startTs, deviceId").map {
+                Night(lane: $0["deviceId"], key: $0["startTs"], from: $0["startTsAdjusted"] ?? $0["startTs"], to: $0["endTs"], edited: ($0["userEdited"] as Int) == 1, stages: $0["stagesJSON"])
+            }
+        }
+    }
+
+    /// Runs preview, import and the same import again, and checks what each must never do.
+    private func takeOver(there: [Night], here: [Night], extra: String = "") async throws -> (nights: [Night], report: Report) {
+        let store = try await ownStore(), sql = insert(here) + extra
+        try await store.syncWrite { db in
+            try db.execute(sql: sql)
+            try db.execute(sql: "INSERT INTO hrSample (deviceId, ts, bpm) VALUES ('my-whoop', 1780000500, 71)")
+        }
+        let file = insert(there), before = try await contents(store)
+        let preview = try await store.previewForkBackup(stagedPath: try backup(file), options: options)
+        let untouched = try await contents(store)
+        XCTAssertEqual(untouched, before, "a preview writes nothing")
+        let report = try await store.importForkBackup(stagedPath: try backup(file), options: options)
+        XCTAssertEqual(preview.replacedNights, report.replacedNights)
+        XCTAssertEqual(preview.added[.correctedNights], report.added[.correctedNights])
+        let after = try await contents(store)
+        XCTAssertEqual(after["hrSample"], before["hrSample"], "readings stay as they are")
+        let again = try await store.importForkBackup(stagedPath: try backup(file), options: options)
+        XCTAssertFalse(again.changedAnything)
+        let second = try await contents(store)
+        XCTAssertEqual(second, after, "the second run changes nothing")
+        return (try await nights(store), report)
+    }
+
+    func testANightCorrectedThereReplacesOneThatNobodyCorrectedHere() async throws {
+        let (nights, report) = try await takeOver(there: [Night(key: at(0), from: at(1), to: at(8), edited: true, stages: "theirs")],
+                                                  here: [Night(key: at(0) + 90, from: at(0) + 90, to: at(7), stages: "ours")])
+        XCTAssertEqual(nights, [Night(key: at(0) + 90, from: at(1), to: at(8), edited: true, stages: "theirs")], "our key, their times")
+        XCTAssertEqual(report.replacedNights, 1)
+        XCTAssertNil(report.added[.correctedNights])
+        XCTAssertEqual(report.alreadyHere, [:])
+        XCTAssertEqual(report.scoreFrom, at(0) + 90, "scored again from the old start on")
+    }
+
+    func testTheReplacedNightIsMarkedForScoring() async throws {
+        let store = try await ownStore()
+        let sql = insert([Night(key: at(0), from: at(0), to: at(7), stages: "ours")])
+        try await store.syncWrite { db in try db.execute(sql: sql) }
+        _ = try await store.importForkBackup(stagedPath: try backup(insert([Night(key: at(0), from: at(1), to: at(8), edited: true)])), options: options)
+        let cursor = try await store.cursor(WhoopStore.importedDaysCursor)
+        XCTAssertEqual(cursor, at(0))
+        let marks = try await int(store, "SELECT COUNT(*) FROM analysisInputRevision WHERE deviceId LIKE 'my-whoop%'") ?? 0
+        XCTAssertGreaterThan(marks, 0)
+        let after = try await nights(store)
+        XCTAssertEqual(after.first?.stages, "ours", "stages that did not come along stay until the pass works them out")
+    }
+
+    func testANightCorrectedOnlyHereStays() async throws {
+        let mine = Night(key: at(0), from: at(0.5), to: at(6.5), edited: true, stages: "ours")
+        let (nights, report) = try await takeOver(there: [Night(key: at(0), from: at(0), to: at(7), stages: "theirs")], here: [mine])
+        XCTAssertEqual(nights, [mine])
+        XCTAssertEqual(report.replacedNights, 0)
+        XCTAssertNil(report.added[.nights])
+    }
+
+    func testANightCorrectedOnBothSidesStaysAsItIsHere() async throws {
+        let mine = Night(key: at(0), from: at(0.5), to: at(6.5), edited: true, stages: "ours")
+        let (nights, report) = try await takeOver(there: [Night(key: at(0), from: at(1), to: at(8), edited: true, stages: "theirs")], here: [mine])
+        XCTAssertEqual(nights, [mine])
+        XCTAssertEqual(report.replacedNights, 0)
+        XCTAssertEqual(report.alreadyHere[.correctedNights], 1)
+    }
+
+    /// No night and no reading here: the night comes as it is, stages included.
+    func testACorrectedNightWithoutAnythingHereStandsAsImported() async throws {
+        let theirs = Night(key: at(24), from: at(25), to: at(31), edited: true, stages: "theirs")
+        let (nights, report) = try await takeOver(there: [theirs], here: [])
+        XCTAssertEqual(nights, [theirs])
+        XCTAssertEqual(report.added[.correctedNights], 1)
+        XCTAssertEqual(report.replacedNights, 0)
+    }
+
+    func testTwoSleepsOnOneDay() async throws {
+        // The night was corrected there, the nap here was only detected: only the night changes.
+        let nap = Night(key: at(15), from: at(15), to: at(16), stages: "nap")
+        var (nights, report) = try await takeOver(there: [Night(key: at(0), from: at(1), to: at(8), edited: true, stages: "theirs"), Night(key: at(15), from: at(15), to: at(16.2))],
+                                                  here: [Night(key: at(0), from: at(0), to: at(7), stages: "ours"), nap])
+        XCTAssertEqual(nights, [Night(key: at(0), from: at(1), to: at(8), edited: true, stages: "theirs"), nap])
+        XCTAssertEqual(report.replacedNights, 1)
+
+        // A nap entered there inside what this app took for one long night: the night stays, the nap is not added on top of it.
+        let long = Night(key: at(0), from: at(0), to: at(11), stages: "ours")
+        (nights, report) = try await takeOver(there: [Night(key: at(0), from: at(0), to: at(1), edited: true)], here: [long])
+        XCTAssertEqual(nights, [long])
+        XCTAssertEqual(report.replacedNights, 0)
+        XCTAssertEqual(report.alreadyHere[.correctedNights], 1)
+
+        // Two sleeps corrected there, one here: the longer one takes the night, the other is added.
+        (nights, report) = try await takeOver(there: [Night(key: at(0), from: at(0.2), to: at(5), edited: true, stages: "one"), Night(key: at(6), from: at(6.2), to: at(8), edited: true, stages: "two")],
+                                              here: [Night(key: at(0), from: at(0), to: at(8), stages: "ours")])
+        XCTAssertEqual(nights, [Night(key: at(0), from: at(0.2), to: at(5), edited: true, stages: "one"), Night(key: at(6), from: at(6.2), to: at(8), edited: true, stages: "two")])
+        XCTAssertEqual(report.replacedNights, 1)
+        XCTAssertEqual(report.added[.correctedNights], 1)
+
+        // A nap entered there and a night here on the same day have nothing to do with each other.
+        let night = Night(key: at(0), from: at(0), to: at(7), stages: "ours"), entered = Night(key: at(15), from: at(15), to: at(16), edited: true)
+        (nights, report) = try await takeOver(there: [entered], here: [night])
+        XCTAssertEqual(nights, [night, entered])
+    }
+
+    func testANightInPiecesAndANightFromAnImport() async throws {
+        // Worked out in two pieces here: the longer one takes the times, the other goes, it lies inside.
+        var (nights, report) = try await takeOver(there: [Night(key: at(0), from: at(0.1), to: at(8), edited: true, stages: "theirs")],
+                                                  here: [Night(key: at(0), from: at(0), to: at(5), stages: "a"), Night(key: at(5.5), from: at(5.5), to: at(8), stages: "b")])
+        XCTAssertEqual(nights, [Night(key: at(0), from: at(0.1), to: at(8), edited: true, stages: "theirs")])
+        XCTAssertEqual(report.replacedNights, 1)
+
+        // From a WHOOP export and worked out: both get the times, and it is one night.
+        (nights, report) = try await takeOver(there: [Night(key: at(0), from: at(1), to: at(8), edited: true, stages: "theirs")],
+                                              here: [Night(lane: "my-whoop", key: at(0), from: at(0), to: at(7)), Night(key: at(0), from: at(0), to: at(7))])
+        XCTAssertEqual(nights.map(\.from), [at(1), at(1)])
+        XCTAssertEqual(nights.map(\.edited), [true, true])
+        XCTAssertEqual(report.replacedNights, 1)
+
+        // Corrected so far that the two no longer touch: still the night that was detected there.
+        (nights, report) = try await takeOver(there: [Night(key: at(0), from: at(3), to: at(9), edited: true)], here: [Night(key: at(0), from: at(0), to: at(2))])
+        XCTAssertEqual(nights.map(\.from), [at(3)])
+        XCTAssertEqual(report.replacedNights, 1)
+    }
+
+    /// The daily pass stages and scores the nights of its own lane, so the corrected one has to stand there.
+    func testANightThatIsHereOnlyFromAnImportGetsACorrectedOneOfItsOwn() async throws {
+        let there = [Night(key: at(0), from: at(1), to: at(8), edited: true, stages: "theirs"), Night(lane: "my-whoop", key: at(0), from: at(0), to: at(7))]
+        var (nights, report) = try await takeOver(there: there, here: [Night(lane: "my-whoop", key: at(0) + 60, from: at(0) + 60, to: at(7))])
+        XCTAssertEqual(Set(nights.map(\.lane)), ["my-whoop", "my-whoop-noop"])
+        XCTAssertEqual(nights.map(\.from), [at(1), at(1)])
+        XCTAssertEqual(nights.map(\.edited), [true, true])
+        XCTAssertEqual(report.replacedNights, 1)
+
+        // Nothing here: both rows of the backup are added, and nothing counts as replaced.
+        (nights, report) = try await takeOver(there: there, here: [])
+        XCTAssertEqual(nights.count, 2)
+        XCTAssertEqual(report.replacedNights, 0)
+        XCTAssertEqual(report.added[.correctedNights], 1)
+        XCTAssertEqual(report.added[.nights], 1)
+    }
+
+    /// Corrected here to the late half and there to the early one: one night, and ours stays the only one.
+    func testTwoCorrectionsThatShareNothingAreStillOneNight() async throws {
+        let mine = Night(key: at(0) + 90, from: at(5), to: at(9), edited: true)
+        let (nights, report) = try await takeOver(there: [Night(key: at(0), from: at(0.2), to: at(4), edited: true)], here: [mine])
+        XCTAssertEqual(nights, [mine])
+        XCTAssertEqual(report.alreadyHere[.correctedNights], 1)
+    }
+
+    func testANightDeletedHereDoesNotComeBackCorrected() async throws {
+        let store = try await ownStore()
+        var options = self.options
+        options.deletedNights = [at(0)..<at(7)]
+        let report = try await store.importForkBackup(stagedPath: try backup(insert([Night(key: at(0), from: at(0.5), to: at(7.5), edited: true)])), options: options)
+        XCTAssertNil(report.added[.correctedNights])
+        XCTAssertEqual(report.replacedNights, 0)
+    }
+
     // MARK: what is recognised
 
     func testABackupIsRecognisedByItsTables() async throws {
@@ -190,8 +368,8 @@ final class ForkBackupImportTests: XCTestCase {
             try db.execute(sql: """
                 INSERT INTO hrSample (deviceId, ts, bpm) VALUES ('my-whoop', \(base), 99);
                 INSERT INTO rrInterval (deviceId, ts, rrMs) VALUES ('my-whoop', \(base + 3), 777);
-                INSERT INTO sleepSession (deviceId, startTs, endTs, efficiency) VALUES ('my-whoop', \(base + 600), \(base + 24_000), 0.5),
-                  ('my-whoop-noop', \(base + 86_000), \(base + 111_000), 0.5);
+                INSERT INTO sleepSession (deviceId, startTs, endTs, efficiency, userEdited) VALUES ('my-whoop', \(base + 600), \(base + 24_000), 0.5, 0),
+                  ('my-whoop-noop', \(base + 86_000), \(base + 111_000), 0.5, 1);
                 INSERT INTO workout (deviceId, startTs, endTs, sport, source) VALUES ('my-whoop', \(base + 40_030), \(base + 43_000), 'Run', 'manual'),
                   ('hevy', \(base + 50_010), \(base + 53_000), 'Strength Training', 'hevy');
                 INSERT INTO trainingSessionRating (id, sessionId, workoutStartTs, ratedAtTs, rpe, sport, source)
@@ -213,7 +391,8 @@ final class ForkBackupImportTests: XCTestCase {
         }
         XCTAssertEqual(report.added[.rawSamples], 2, "one heart rate second and the battery level; the beats' minute is ours")
         XCTAssertNil(report.added[.nights])
-        XCTAssertNil(report.added[.correctedNights], "a night that is here keeps its times")
+        XCTAssertNil(report.added[.correctedNights])
+        XCTAssertEqual(report.replacedNights, 0, "a night corrected here keeps its times")
         XCTAssertNil(report.added[.strengthSessions])
         XCTAssertEqual(report.added[.workouts], 1, "only the ride")
         XCTAssertEqual(report.added[.weights], 1, "the other day's")

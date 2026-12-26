@@ -372,6 +372,10 @@ public enum CoreCall {
         case "import.file":
             guard let (store, _) = ShadowSession.storeAndPath else { return #"{"error":"noStore"}"# }
             return await CoreImport.run(kind: string("kind"), path: string("path"), deviceId: string("deviceId"), store: store)
+        case "import.preview":
+            // A fork's backup before the wearer agrees: the same answer as `import.file`, and nothing is written.
+            guard let (store, _) = ShadowSession.storeAndPath else { return #"{"error":"noStore"}"# }
+            return await CoreImport.preview(path: string("path"), store: store)
         case "import.problemText": return CoreImport.problemText(args)
         case "sql.query": return await CoreSql.query(args)
         case "sql.exec": return await CoreSql.exec(args)

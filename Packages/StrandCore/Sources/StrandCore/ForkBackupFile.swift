@@ -14,6 +14,22 @@ public enum ForkBackupFile {
     public static func add(_ picked: URL, to store: WhoopStore, scratchRoot: URL = FileManager.default.temporaryDirectory,
                            deletedNights: [String] = [], deletedWorkouts: [String] = [],
                            now: Date = Date()) async throws -> ForkBackupReport {
+        try await staged(picked, scratchRoot, deletedNights, deletedWorkouts, now) {
+            try await store.importForkBackup(stagedPath: $0, options: $1)
+        }
+    }
+
+    /// What `add` would do, before the wearer agrees. Nothing is written.
+    public static func preview(_ picked: URL, for store: WhoopStore, scratchRoot: URL = FileManager.default.temporaryDirectory,
+                               deletedNights: [String] = [], deletedWorkouts: [String] = [],
+                               now: Date = Date()) async throws -> ForkBackupReport {
+        try await staged(picked, scratchRoot, deletedNights, deletedWorkouts, now) {
+            try await store.previewForkBackup(stagedPath: $0, options: $1)
+        }
+    }
+
+    private static func staged(_ picked: URL, _ scratchRoot: URL, _ deletedNights: [String], _ deletedWorkouts: [String], _ now: Date,
+                               _ run: (String, WhoopStore.ForkBackupOptions) async throws -> ForkBackupReport) async throws -> ForkBackupReport {
         let directory = scratchRoot.appendingPathComponent("fork-backup-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         do {
@@ -23,7 +39,7 @@ public enum ForkBackupFile {
                 deletedNights: WorkoutSource.dismissedWindows(deletedNights),
                 deletedWorkouts: WorkoutSource.dismissedWindows(deletedWorkouts),
                 medicineItems: medicineItems(settings: staged.settings), now: now)
-            return try await store.importForkBackup(stagedPath: staged.database.path, options: options)
+            return try await run(staged.database.path, options)
         } catch let error as ForkBackupError {
             throw ImportFailure(problem: problem(error), technical: "fork backup \(error)")
         } catch { throw ImportFailure(error, file: picked) }

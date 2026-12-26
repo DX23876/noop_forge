@@ -10,6 +10,8 @@ import GRDB
 /// - A value that is here stays, whether it was measured, imported or entered. Where a kind has one value per day or
 ///   per moment (a journal answer, a weigh-in, a night), the stored one wins and the backup's is counted as already
 ///   here. Importing the same file again therefore adds nothing.
+/// - One exception, decided by the owner: a night here that nobody corrected takes over the bed and wake time the wearer
+///   corrected in the other app (`takeOver`). A night corrected here always stays.
 /// - What the other app computed itself (its `-noop` rows) stays out: this app scores the days again from the raw
 ///   readings. A night whose times the wearer corrected is an input and comes along.
 /// - Data that app had taken from this one carries ids that say so. It is recognised here instead of coming back twice.
@@ -69,11 +71,17 @@ extension WhoopStore {
 
     /// Adds the backup at `stagedPath`, a copy the caller made and removes afterwards, to this store.
     public func importForkBackup(stagedPath: String, options: ForkBackupOptions = .init()) async throws -> ForkBackupReport {
-        try addForkBackup(stagedPath: stagedPath, options: options)
+        try addForkBackup(stagedPath: stagedPath, options: options, keep: true)
+    }
+
+    /// What `importForkBackup` would do, from the same run, whose transaction is rolled back. Only the strap readings are not
+    /// written on the way: they are counted as they stand in the backup (`rawSamples` in `added`), so some may be here already.
+    public func previewForkBackup(stagedPath: String, options: ForkBackupOptions = .init()) async throws -> ForkBackupReport {
+        try addForkBackup(stagedPath: stagedPath, options: options, keep: false)
     }
 
     /// The synchronous body: a plain function, so every database call below is GRDB's synchronous one.
-    private func addForkBackup(stagedPath: String, options: ForkBackupOptions) throws -> ForkBackupReport {
+    private func addForkBackup(stagedPath: String, options: ForkBackupOptions, keep: Bool) throws -> ForkBackupReport {
         try Self.checkForkBackup(at: stagedPath)
         guard DatabaseIntegrity.quickCheckFailure(atPath: stagedPath) == nil else { throw ForkBackupError.unreadable }
         // A backup keeps the WAL mark in its header without its side files, and a write-ahead log beside the copy would
@@ -89,19 +97,20 @@ extension WhoopStore {
         let size = ((try? FileManager.default.attributesOfItem(atPath: stagedPath))?[.size] as? NSNumber)?.int64Value ?? 0
         let report = try dbWriter.writeWithoutTransaction { db -> ForkBackupReport in
             // One transaction keeps every new page in the write-ahead log until it ends, and then in the store as well.
-            if let free = CompactSampleLayout.freeBytes(db), free < size * 2 + 50_000_000 { throw ForkBackupError.notEnoughSpace }
+            if keep, let free = CompactSampleLayout.freeBytes(db), free < size * 2 + 50_000_000 { throw ForkBackupError.notEnoughSpace }
             try db.execute(sql: "ATTACH DATABASE ? AS fork", arguments: [stagedPath])
             defer { try? db.execute(sql: "DETACH DATABASE fork") }
             var report = ForkBackupReport()
             try db.inTransaction(.immediate) {
                 var merge = try ForkBackupMerge(db: db, store: self, options: options)
+                merge.countsReadingsOnly = !keep
                 try merge.run()
                 report = merge.report
-                return .commit
+                return keep ? .commit : .rollback
             }
             return report
         }
-        if let pool = dbWriter as? DatabasePool, report.addedTotal > 0 {
+        if let pool = dbWriter as? DatabasePool, keep, report.changedAnything {
             // The import is committed; a log that stays large costs space, not correctness.
             _ = try? pool.writeWithoutTransaction { db in try db.checkpoint(.truncate) }
         }
@@ -128,6 +137,8 @@ private struct ForkBackupMerge {
     let deletedNights: [Range<Int>], deletedWorkouts: [Range<Int>]
 
     var report = ForkBackupReport()
+    /// For a preview: gigabytes of readings are counted instead of written.
+    var countsReadingsOnly = false
     /// Moments whose days have to be scored again, by the id they are stored under.
     var touched: [String: Set<Int>] = [:]
     var usedSources: Set<String> = []
@@ -252,6 +263,7 @@ private struct ForkBackupMerge {
                                        arguments: [source]) ?? 0
             guard isKnown(source) else { report.unknownSources[source, default: 0] += all; continue }
             let target = Tables.target(source)
+            if countsReadingsOnly { report.count(.rawSamples, added: all, of: all); continue }
             var room = Int.max
             if let limit = stream.limit {
                 room = max(0, limit - (try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM main.\"\(table)\" WHERE deviceId = ?",
@@ -303,12 +315,15 @@ private struct ForkBackupMerge {
 
     private mutating func nights() throws {
         guard let columns = try sharedColumns("sleepSession") else { return }
-        let hasEdits = foreign["sleepSession"]?.contains("userEdited") == true
-        for source in try sources("sleepSession") {
+        let theirs = foreign["sleepSession"] ?? []
+        let hasEdits = theirs.contains("userEdited"), hasMoved = theirs.contains("startTsAdjusted")
+        // Corrected nights first: they are compared with what was here, not with what this run just added.
+        for source in try sources("sleepSession").sorted(by: { isComputed($0) && !isComputed($1) }) {
             let base = isComputed(source) ? String(source.dropLast(Tables.computedSuffix.count)) : source
             let rows = try Row.fetchAll(db, sql: """
-                SELECT startTs, endTs, \(hasEdits ? "userEdited" : "0") AS edited FROM fork.sleepSession
-                WHERE deviceId = ? \(isComputed(source) ? (hasEdits ? "AND userEdited = 1" : "AND 0") : "") ORDER BY startTs
+                SELECT startTs, endTs, \(hasEdits ? "userEdited" : "0") AS edited, \(hasMoved ? "startTsAdjusted" : "NULL") AS moved
+                FROM fork.sleepSession
+                WHERE deviceId = ? \(isComputed(source) ? (hasEdits ? "AND userEdited = 1" : "AND 0") : "") ORDER BY edited DESC, startTs
                 """, arguments: [source])
             guard isKnown(base) else {
                 if !rows.isEmpty { report.unknownSources[source, default: 0] += rows.count }
@@ -320,12 +335,26 @@ private struct ForkBackupMerge {
                       possible.contains(start), end - start < 2 * 86_400 else { report.unreadable += 1; continue }
                 let edited = (row.soft("edited") as Int?) == 1
                 let kind: ForkBackupReport.Kind = edited ? .correctedNights : .nights
+                let moved: Int? = edited ? row.soft("moved") : nil
+                let night = CorrectedNight(source: source, base: base, detected: start, isMoved: moved != nil, window: min(moved ?? start, end - 1)..<end)
+                guard !Self.mostlyInside(night.window.lowerBound, end, deletedNights) else {
+                    report.count(kind, added: 0, of: 1); continue
+                }
+                if edited {
+                    switch try takeOver(night, columns: columns) {
+                    case .replaced:
+                        report.replacedNights += 1
+                        usedSources.insert(base)
+                        report.cover(night.window.lowerBound); report.cover(end)
+                        continue
+                    case .stays: report.count(kind, added: 0, of: 1); continue
+                    case .none: break
+                    }
+                }
                 let here = try Bool.fetchOne(db, sql: """
                     SELECT EXISTS(SELECT 1 FROM main.sleepSession WHERE deviceId = ? AND startTs < ? AND endTs > ?)
                     """, arguments: [target, end, start]) ?? false
-                guard !here, !Self.mostlyInside(start, end, deletedNights) else {
-                    report.count(kind, added: 0, of: 1); continue
-                }
+                guard !here || edited else { report.count(kind, added: 0, of: 1); continue }
                 let new = try copyRow("sleepSession", columns: columns, target: target,
                                       where: "deviceId = ? AND startTs = ?", arguments: [source, start])
                 report.count(kind, added: new, of: 1)
@@ -336,6 +365,83 @@ private struct ForkBackupMerge {
             }
         }
         try noteNewColumns("sleepSession", exact: true)
+    }
+
+    /// A night whose times the wearer corrected in the other app, or a nap they entered there.
+    private struct CorrectedNight {
+        var source: String, base: String
+        /// Its key: the start that was detected, which a correction does not move.
+        var detected: Int
+        /// Corrected; an entered nap has no other start than its own.
+        var isMoved: Bool
+        var window: Range<Int>
+    }
+    /// `none`: nothing of ours lies there.
+    private enum TakeOver { case replaced, stays, none }
+
+    /// Gives our night of the same date the corrected times, if nobody corrected it here.
+    ///
+    /// Our row keeps its key and becomes a corrected one, as if the correction had been made here: the daily pass leaves its
+    /// times alone and stages it again from the readings in the new window where there are any (`EditedSleepHeal`). Until then,
+    /// and where there are none, it has the stages that came along. Readings are not touched.
+    private mutating func takeOver(_ night: CorrectedNight, columns: [String]) throws -> TakeOver {
+        let base = Tables.target(night.base), computed = base + Tables.computedSuffix, window = night.window
+        struct Own { var lane: String, key: Int, span: Range<Int>, edited: Bool }
+        let from = min(window.lowerBound, night.detected), to = max(window.upperBound, night.detected + 1)
+        let near = try Row.fetchAll(db, sql: """
+            SELECT deviceId, startTs, endTs, COALESCE(startTsAdjusted, startTs) AS begins, userEdited FROM main.sleepSession
+            WHERE deviceId IN (?, ?) AND endTs > ? AND MIN(COALESCE(startTsAdjusted, startTs), startTs) < ?
+            """, arguments: [base, computed, from, to]).compactMap { row -> Own? in
+            let begins: Int = row["begins"], end: Int = row["endTs"]
+            return end > begins ? Own(lane: row["deviceId"], key: row["startTs"], span: begins..<end, edited: (row["userEdited"] as Int?) == 1) : nil
+        }
+        // Corrected here, seen from its detected start on as well: two corrections of one night may share nothing.
+        if near.contains(where: \.edited) { return .stays }
+        func shared(_ own: Own) -> Int { max(0, min(own.span.upperBound, window.upperBound) - max(own.span.lowerBound, window.lowerBound)) }
+        let overlapping = near.filter { shared($0) > 0 }
+        // Corrected so far that nothing is shared any more: the night is still the one that was detected there.
+        let matching = !overlapping.isEmpty ? overlapping : night.isMoved ? near.filter { $0.span.contains(night.detected) } : []
+        guard !matching.isEmpty else { return .none }
+
+        var replaced = false
+        // A night can be here twice, from an import and worked out from the readings: both get the times.
+        for lane in [computed, base] {
+            guard let own = matching.filter({ $0.lane == lane }).max(by: { shared($0) < shared($1) }), try isSameNight(own.span, night, shared: shared(own)) else { continue }
+            let set = columns.filter { !["deviceId", "startTs", "endTs", "startTsAdjusted", "userEdited"].contains($0) }.map { name -> String in
+                let value = name == "efficiency" ? "CASE WHEN r.efficiency > 1.5 THEN r.efficiency / 100.0 ELSE r.efficiency END" : "r.\"\(name)\""
+                return "\"\(name)\" = COALESCE((SELECT \(value) FROM fork.sleepSession r WHERE r.deviceId = :source AND r.startTs = :detected), \"\(name)\")"
+            }
+            try db.execute(sql: """
+                UPDATE main.sleepSession SET \((set + ["startTsAdjusted = :from", "endTs = :to", "userEdited = 1"]).joined(separator: ", "))
+                WHERE deviceId = :lane AND startTs = :key AND userEdited = 0
+                """, arguments: ["source": night.source, "detected": night.detected, "from": window.lowerBound, "to": window.upperBound, "lane": lane, "key": own.key])
+            touch(lane, own.span.lowerBound, own.span.upperBound, window.lowerBound, window.upperBound)
+            replaced = true
+            // Other pieces of the same night that this app had worked out are inside the corrected one now.
+            if lane == computed {
+                for piece in matching where piece.lane == computed && piece.key != own.key && 2 * shared(piece) >= piece.span.count {
+                    try db.execute(sql: "DELETE FROM main.sleepSession WHERE deviceId = ? AND startTs = ? AND userEdited = 0", arguments: [computed, piece.key])
+                }
+            }
+        }
+        // Only an imported night was here: the pass works from the lane of its own nights, so the corrected one stands there too.
+        if replaced, Tables.target(night.source) == computed, !matching.contains(where: { $0.lane == computed }) {
+            _ = try copyRow("sleepSession", columns: columns, target: computed, where: "deviceId = ? AND startTs = ?", arguments: [night.source, night.detected])
+            touch(computed, window.lowerBound, window.upperBound)
+        }
+        return replaced ? .replaced : .stays
+    }
+
+    /// Whether ours is the sleep that was corrected there, and not a long night around a nap.
+    private func isSameNight(_ own: Range<Int>, _ night: CorrectedNight, shared: Int) throws -> Bool {
+        let half = 2 * shared >= own.count
+        guard night.isMoved else { return half && 2 * shared >= night.window.count }
+        if half { return true }
+        // A correction can leave less than half of what was detected. Not if the other app has a second sleep in the rest of it.
+        return try Bool.fetchOne(db, sql: """
+            SELECT NOT EXISTS(SELECT 1 FROM fork.sleepSession WHERE deviceId IN (?, ?) AND startTs <> ? AND startTs < ? AND endTs > ?
+              AND MIN(endTs, ?) - MAX(startTs, ?) >= 3600)
+            """, arguments: [night.base, night.base + Tables.computedSuffix, night.detected, own.upperBound, own.lowerBound, own.upperBound, own.lowerBound]) ?? false
     }
 
     /// At least half of the span lies in one of `windows` (the rule of `DismissedSleepSpans`).

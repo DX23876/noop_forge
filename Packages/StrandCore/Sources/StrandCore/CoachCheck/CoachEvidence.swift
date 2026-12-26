@@ -156,7 +156,7 @@ struct CoachEvidenceIndex {
         if line.hasPrefix("30-day averages") { section = .average(30); return }
         if line.hasPrefix("7-day averages") { for p in line.dropFirst(15).components(separatedBy: ",") { labelled(p[...], .average(7)) }; return }
         if line.hasPrefix("Per metric") || line.hasPrefix("RANGE REPORT") { section = .range; year = today ?? 0; rangeWindow = window(in: line) ?? rangeWindow; return }
-        if line.hasPrefix("LOCAL METRIC HISTORY") {
+        if line.hasPrefix("LOCAL METRIC HISTORY") { // i18n: ignore a heading of the prompt block, read here
             let name = line.components(separatedBy: "— ").last?.lowercased() ?? ""
             history = (name.hasPrefix("resting") ? .restingHR : Self.label(name)?.0) ?? .other
             section = .none; return
@@ -164,10 +164,10 @@ struct CoachEvidenceIndex {
         if line.hasPrefix("HYDRATION LOG") { section = .water
             if let r = line.range(of: "goal "), let n = Self.numbers(line[r.upperBound...]).first { add(.water, .volume, n, 1, .goal) }; return }
         if line.hasPrefix("LAB BOOK") { section = .labs; return }
-        if line.hasPrefix("TIME IN ZONE") { section = .zones; return }
+        if line.hasPrefix("TIME IN ZONE") { section = .zones; return } // i18n: ignore a heading of the prompt block, read here
         if line.hasPrefix("STRENGTH HISTORY") { section = .strength; loose(line); return }
         if line.hasPrefix("HR ZONES") { zoneBands(line); return }
-        if line.hasPrefix("NOTES are") || line.hasPrefix("How to read") || line.hasPrefix("SCORE NAMES") || line.hasPrefix("Recent days") { return }
+        if line.hasPrefix("NOTES are") || line.hasPrefix("How to read") || line.hasPrefix("SCORE NAMES") || line.hasPrefix("Recent days") { return } // i18n: ignore a heading of the prompt block, read here
 
         // Dated rows
         if let d = Self.key(line) {
