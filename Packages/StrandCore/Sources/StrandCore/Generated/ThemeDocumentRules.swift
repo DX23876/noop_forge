@@ -16,8 +16,70 @@ enum ThemeDocumentRules {
     static let importDefaultOrder = 100
     static let orderRange = -1000000...1000000
     static let contrastFloor = 4.5
+    static let contrastFloors: [String: Double] = ["text": 4.5, "line": 3, "stages": 1.5]
+    /// What is measured on what (`CONTRAST_CHECKS`): the floor, the colour, the one measured instead when it is
+    /// absent, and the ground (`fills` for every fill text can stand on).
+    static let contrastChecks: [(floor: String, path: String, instead: String, against: String)] = [
+        ("text", "colors.primaryText", "", "fills"),
+        ("text", "colors.secondaryText", "", "fills"),
+        ("text", "colors.tertiaryText", "", "fills"),
+        ("text", "colors.onAccent", "", "colors.accent"),
+        ("line", "colors.accent", "", "colors.surface"),
+        ("text", "chrome.onAccentFixed", "", "colors.accent"),
+        ("line", "colors.charge", "", "colors.surface"),
+        ("line", "colors.effort", "", "colors.surface"),
+        ("line", "colors.rest", "", "colors.surface"),
+        ("text", "colors.chargeInk", "", "colors.surface"),
+        ("text", "colors.effortInk", "", "colors.surface"),
+        ("text", "colors.restInk", "", "colors.surface"),
+        ("line", "palette.chargeLine", "", "colors.surface"),
+        ("line", "palette.effortLine", "", "colors.surface"),
+        ("line", "palette.restLine", "", "colors.surface"),
+        ("line", "palette.ringEffort", "", "colors.surface"),
+        ("line", "palette.ringRest", "", "colors.surface"),
+        ("line", "palette.chargeDepleted", "", "colors.surface"),
+        ("line", "palette.chargeLow", "", "colors.surface"),
+        ("line", "palette.chargeModerate", "", "colors.surface"),
+        ("line", "palette.chargePrimed", "", "colors.surface"),
+        ("line", "palette.chargePeak", "", "colors.surface"),
+        ("line", "palette.metricCyan", "", "colors.surface"),
+        ("line", "palette.metricPurple", "", "colors.surface"),
+        ("line", "palette.metricAmber", "", "colors.surface"),
+        ("line", "palette.metricRose", "", "colors.surface"),
+        ("text", "palette.areas.weight.ink", "palette.areas.weight.accent", "colors.surface"),
+        ("line", "palette.areas.weight.accent", "", "colors.surface"),
+        ("text", "palette.areas.weight.on", "", "palette.areas.weight.accent"),
+        ("text", "palette.areas.training.ink", "palette.areas.training.accent", "colors.surface"),
+        ("line", "palette.areas.training.accent", "", "colors.surface"),
+        ("text", "palette.areas.training.on", "", "palette.areas.training.accent"),
+        ("text", "palette.areas.nutrition.ink", "palette.areas.nutrition.accent", "colors.surface"),
+        ("line", "palette.areas.nutrition.accent", "", "colors.surface"),
+        ("text", "palette.areas.nutrition.on", "", "palette.areas.nutrition.accent"),
+        ("text", "palette.areas.stress.ink", "palette.areas.stress.accent", "colors.surface"),
+        ("line", "palette.areas.stress.accent", "", "colors.surface"),
+        ("text", "palette.areas.stress.on", "", "palette.areas.stress.accent"),
+        ("text", "palette.areas.energy.ink", "palette.areas.energy.accent", "colors.surface"),
+        ("line", "palette.areas.energy.accent", "", "colors.surface"),
+        ("text", "palette.areas.energy.on", "", "palette.areas.energy.accent"),
+        ("text", "palette.areas.insights.ink", "palette.areas.insights.accent", "colors.surface"),
+        ("line", "palette.areas.insights.accent", "", "colors.surface"),
+        ("text", "palette.areas.insights.on", "", "palette.areas.insights.accent"),
+        ("text", "palette.areas.cycle.ink", "palette.areas.cycle.accent", "colors.surface"),
+        ("line", "palette.areas.cycle.accent", "", "colors.surface"),
+        ("text", "palette.areas.cycle.on", "", "palette.areas.cycle.accent"),
+        ("text", "palette.areas.health.ink", "palette.areas.health.accent", "colors.surface"),
+        ("line", "palette.areas.health.accent", "", "colors.surface"),
+        ("text", "palette.areas.health.on", "", "palette.areas.health.accent"),
+        ("text", "palette.status.warning", "", "colors.surface"),
+        ("text", "palette.status.alert", "", "colors.surface"),
+        ("line", "rating.veryLow", "", "colors.surface"),
+        ("line", "rating.low", "", "colors.surface"),
+        ("line", "rating.middle", "", "colors.surface"),
+        ("line", "rating.high", "", "colors.surface"),
+        ("line", "rating.veryHigh", "", "colors.surface"),
+    ]
 
-    static let topKeys: [String] = ["card", "chrome", "colors", "controls", "fonts", "id", "name", "order", "pageGlow", "palette", "radii", "ring", "scene", "schema", "scheme", "scriptFallbacks", "sectionLabel", "spacing", "tabBar", "typography", "washes", "widgetSet"]
+    static let topKeys: [String] = ["background", "card", "charts", "chrome", "colors", "controls", "fonts", "header", "id", "name", "night", "order", "pageGlow", "palette", "radii", "rating", "ring", "scene", "schema", "scheme", "scriptFallbacks", "sectionLabel", "sleepStages", "spacing", "tabBar", "typography", "washes", "widgetSet"]
     static let requiredTopKeys: Set<String> = ["card", "colors", "fonts", "id", "name", "radii", "ring", "scheme", "spacing"]
     static let schemes: [String] = ["light", "dark", "system"]
     static let chromeColors: [String] = ["canvas", "surface", "surfaceTop", "surfaceBottom", "inset", "border", "borderHighlight", "divider"]
@@ -61,9 +123,39 @@ enum ThemeDocumentRules {
     static let glowKeys: [String] = ["color", "height", "opacity", "tabs"]
     static let tabTints: [String] = ["accent", "areas"]
     static let widgetSets: [String] = ["lumen"]
+    static let radiusShortKey = "small"
+    /// The four named corner steps and the older keys each stands for (`RADIUS_STEPS`).
+    static let radiusSteps: [(String, [String])] = [("small", ["xs", "s", "m"]), ("control", ["control", "inner", "button"]), ("card", ["card", "panel", "l", "tile"]), ("sheet", ["sheet", "xl", "feature", "xxl"])]
+    /// The groups of plain keys (`ROLE_GROUPS`): key, kind, default, and the options or the limit's name.
+    static let roleGroups: [(String, [(key: String, kind: String, standard: ThemeJSON, options: [String], limit: String)])] = [
+        ("charts", [
+            ("line", "choice", .string("data"), ["data", "neutral"], ""),
+            ("lineWidth", "number", .number(2.5), [], "chartLineWidth"),
+            ("endPoint", "bool", .bool(true), [], ""),
+            ("gridWidth", "number", .number(0.5), [], "chartGridWidth"),
+            ("rangeOpacity", "number", .number(0.16), [], "chartRangeOpacity"),
+            ("pastOpacity", "number", .number(0.4), [], "chartPastOpacity"),
+            ("barRadius", "optNumber", .null, [], "chartBarRadius"),
+            ("estimated", "choice", .string("dashed"), ["dashed", "dotted"], ""),
+        ]),
+        ("header", [
+            ("surface", "choice", .string("plain"), ["plain", "card", "tint"], ""),
+            ("figureWeight", "optChoice", .null, ["ultraLight", "thin", "light", "regular", "medium", "semibold", "bold", "heavy", "black"], ""),
+            ("figureWidth", "choice", .string("standard"), ["compressed", "condensed", "standard", "expanded"], ""),
+        ]),
+        ("night", [
+            ("top", "choice", .string("standard"), ["standard", "plain", "sky", "scene"], ""),
+        ]),
+    ]
+    static let sleepStages: [String] = ["awake", "rem", "light", "deep"]
+    static let stageMarks: [String] = ["plain", "height", "pattern"]
+    static let stageMarkDefault = "plain"
+    static let ratingSteps: [String] = ["veryLow", "low", "middle", "high", "veryHigh"]
+    static let backgrounds: [String] = ["none", "gradient", "scene:test"]
+    static let backgroundDefault = "none"
     static let tabBarDefaults: [(String, ThemeJSON)] = [("fillOpacity", .null), ("strokeOpacity", .null), ("contentFade", .number(0)), ("tint", .string("accent"))]
     static let typographyDefaults: [(String, ThemeJSON)] = [("headerTitleScale", .number(1)), ("unitScale", .null), ("unitWeight", .null), ("unitTone", .null), ("figureWeightStep", .number(1)), ("figureScale", .number(1))]
-    static let limits: [String: ClosedRange<Double>] = ["radius": 0...32, "spacing": 0...40, "tracking": -2...4, "borderWidth": 0...4, "opacity": 0...1, "ringThickness": 0.5...2, "glowHeight": 0.1...1, "contentFade": 0...160, "titleScale": 1...2, "unitScale": 0.3...1, "figureScale": 0.8...1.4]
+    static let limits: [String: ClosedRange<Double>] = ["radius": 0...32, "spacing": 0...40, "tracking": -2...4, "borderWidth": 0...4, "opacity": 0...1, "ringThickness": 0.5...2, "glowHeight": 0.1...1, "contentFade": 0...160, "titleScale": 1...2, "unitScale": 0.3...1, "figureScale": 0.8...1.4, "chartLineWidth": 1...5, "chartGridWidth": 0...2, "chartRangeOpacity": 0.08...0.5, "chartPastOpacity": 0.2...1, "chartBarRadius": 0...12]
     static let scripts: [String] = ["latin", "latin-ext", "cyrillic", "greek", "vietnamese"]
     /// The scripts a language code needs beyond the basic Latin letters (`LANGUAGE_SCRIPTS`).
     static let languageScripts: [String: [String]] = ["az": ["latin-ext"], "be": ["cyrillic"], "bg": ["cyrillic"], "bs": ["latin-ext"], "cs": ["latin-ext"], "cy": ["latin-ext"], "el": ["greek"], "eo": ["latin-ext"], "et": ["latin-ext"], "hr": ["latin-ext"], "hu": ["latin-ext"], "kk": ["cyrillic"], "ky": ["cyrillic"], "lt": ["latin-ext"], "lv": ["latin-ext"], "mk": ["cyrillic"], "mn": ["cyrillic"], "mt": ["latin-ext"], "pl": ["latin-ext"], "ro": ["latin-ext"], "ru": ["cyrillic"], "sk": ["latin-ext"], "sl": ["latin-ext"], "sr": ["cyrillic"], "tg": ["cyrillic"], "tr": ["latin-ext"], "uk": ["cyrillic"], "vi": ["vietnamese"]]

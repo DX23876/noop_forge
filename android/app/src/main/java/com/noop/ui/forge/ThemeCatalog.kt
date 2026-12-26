@@ -327,6 +327,11 @@ object ThemeLimits {
     val titleScale: ClosedFloatingPointRange<Float> = 1f..2f
     val unitScale: ClosedFloatingPointRange<Float> = 0.3f..1f
     val figureScale: ClosedFloatingPointRange<Float> = 0.8f..1.4f
+    val chartLineWidth: ClosedFloatingPointRange<Float> = 1f..5f
+    val chartGridWidth: ClosedFloatingPointRange<Float> = 0f..2f
+    val chartRangeOpacity: ClosedFloatingPointRange<Float> = 0.08f..0.5f
+    val chartPastOpacity: ClosedFloatingPointRange<Float> = 0.2f..1f
+    val chartBarRadius: ClosedFloatingPointRange<Float> = 0f..12f
 }
 
 /**
@@ -368,6 +373,25 @@ object ThemeDefaults {
     const val TYPOGRAPHY_FIGURE_SCALE = 1f
     const val SCENE_DAY_SKY = false
     const val SCENE_ATMOSPHERE = false
+    val CHARTS_LINE: ThemeLineInk = ThemeLineInk.DATA
+    val CHARTS_LINE_WIDTH: Float = 2.5f
+    val CHARTS_END_POINT: Boolean = true
+    val CHARTS_GRID_WIDTH: Float = 0.5f
+    val CHARTS_RANGE_OPACITY: Float = 0.16f
+    val CHARTS_PAST_OPACITY: Float = 0.4f
+    val CHARTS_BAR_RADIUS: Float? = null
+    val CHARTS_ESTIMATED: ThemeEstimateMark = ThemeEstimateMark.DASHED
+    val HEADER_SURFACE: ThemeHeaderSurface = ThemeHeaderSurface.PLAIN
+    val HEADER_FIGURE_WEIGHT: ThemeFontWeight? = null
+    val HEADER_FIGURE_WIDTH: ThemeFigureWidth = ThemeFigureWidth.STANDARD
+    val NIGHT_TOP: ThemeNightTop = ThemeNightTop.STANDARD
+    val STAGE_MARK = ThemeStageMark.PLAIN
+    val RATING = ThemeRating(veryLow = ForgeColor(0xFFC2410C, 0xFFFF8A5C), low = ForgeColor(0xFFA16207, 0xFFF2B84B), middle = ForgeColor(0xFF5F6B7E, 0xFFA7B0BE), high = ForgeColor(0xFF0E7490, 0xFF4FC3D9), veryHigh = ForgeColor(0xFF1D4ED8, 0xFF7FA8FF))
+    const val BACKGROUND = "none"
+    /** Every background a theme can name; the scenes are the ones the app ships. */
+    val BACKGROUNDS: List<String> = listOf("none", "gradient", "scene:test")
+    /** Every scene renderer and the values of a place it reads (`SCENE_RENDERERS`). */
+    val SCENE_RENDERERS: Map<String, List<String>> = mapOf("glow" to listOf("breathSeconds", "ground", "lightX", "lightY", "reach", "reachBreath", "sky", "stillBlur", "strength", "strengthBreath"))
 
     /** The scripts a language code needs beyond the basic Latin letters; any other code needs Latin only. */
     val LANGUAGE_SCRIPTS: Map<String, Set<String>> = mapOf(

@@ -284,7 +284,7 @@ data class ThemeTabBar(
  * The data palette beside Charge, Effort and Rest (iOS `ThemePalette`): the scores' chart and tile colours, the living
  * rings, Charge's ring per band and the per-measure accents. A key left null keeps the chart style's own colour, so a
  * theme without a palette draws as before. Colours with a fixed meaning (food macronutrients, heart-rate zones, the
- * coloured ring style, sleep stages, cycle phases) are not themed.
+ * coloured ring style, cycle phases) are not themed; sleep stages have a group of their own ([ThemeSleepStages]).
  */
 @Immutable
 data class ThemePalette(
@@ -410,6 +410,14 @@ data class Theme(
      */
     val widgetSet: String? = null,
     /**
+     * How charts, sleep stages, ratings, the main figure and the top of the Sleep page are drawn (`ThemeRoles.kt`); each
+     * null is the drawing before the group.
+     */
+    val charts: ThemeCharts? = null, val sleepStages: ThemeSleepStages? = null, val rating: ThemeRating? = null,
+    val header: ThemeHeader? = null, val night: ThemeNight? = null,
+    /** What a page stands on, by name ([ThemeBackdropKind]); null is `none`. */
+    val background: String? = null,
+    /**
      * True when Charge, Effort and Rest are the iPhone's defaults. Android then keeps its own design-system data
      * colours ([ForgeTokens.StrandPalette]), as before themes; a theme with its own data colours draws them.
      */
@@ -426,6 +434,31 @@ data class Theme(
 
     /** The tab bar this theme draws, the standard one when it has none. */
     val resolvedTabBar: ThemeTabBar get() = tabBar ?: ThemeTabBar.STANDARD
+
+    /** The scene this theme draws, its own keys over the defaults (iOS `Theme.resolvedScene`): no key is null. */
+    val resolvedScene: ThemeScene get() {
+        val d = ThemeCatalog.defaultScene
+        return ThemeScene(sky = scene?.sky ?: d.sky, settle = scene?.settle ?: d.settle,
+                          atmosphereGlow = scene?.atmosphereGlow ?: d.atmosphereGlow,
+                          atmosphereFoot = scene?.atmosphereFoot ?: d.atmosphereFoot, daySky = daySky, atmosphere = drawsAtmosphere)
+    }
+
+    /**
+     * The chrome colours this theme draws, its own keys over the defaults (iOS `Theme.resolvedChrome`): no key is null.
+     * The segment thumb without one is white in light and this theme's raised surface in dark.
+     */
+    val resolvedChrome: ThemeChrome get() {
+        val d = ThemeCatalog.defaultChrome
+        return ThemeChrome(
+            shadowTint = chrome?.shadowTint ?: d.shadowTint, cardHighlight = chrome?.cardHighlight ?: d.cardHighlight,
+            switchThumb = chrome?.switchThumb ?: d.switchThumb,
+            segmentThumb = chrome?.segmentThumb ?: ForgeColor(light = 0xFFFFFFFF, dark = colors.surfaceTop.dark),
+            tabBarBorder = chrome?.tabBarBorder ?: d.tabBarBorder, tileGloss = chrome?.tileGloss ?: d.tileGloss,
+            tileEdge = chrome?.tileEdge ?: d.tileEdge, ringHighlight = chrome?.ringHighlight ?: d.ringHighlight,
+            onAccentFixed = chrome?.onAccentFixed ?: d.onAccentFixed, tabToday = chrome?.tabToday ?: d.tabToday,
+            tabSleep = chrome?.tabSleep ?: d.tabSleep, tabHealth = chrome?.tabHealth ?: d.tabHealth,
+            tabOther = chrome?.tabOther ?: d.tabOther)
+    }
 }
 
 /**
@@ -601,13 +634,13 @@ object ForgeAccent {
     }
 }
 
-/** One appearance's data colours under the chosen chart style: the sleep stages and the Charge bands. */
 /** Light sleep: blue instead of teal in the new design's standard ramp, so a night is blues and violets (iOS `StrandPalette.sleepLight`). */
 private fun forgeSleepLight(dark: Boolean, newDesign: Boolean): Color =
     if (newDesign && com.noop.ui.ChartStylePrefs.style == com.noop.ui.ChartStyle.HEALTH)
         ForgeTokens.StrandPalette.cSleepLight.pick(dark)
     else styleRamp(dark).sleepLight
 
+/** One appearance's data colours under the chosen chart style: the sleep stages and the Charge bands. */
 private fun styleRamp(dark: Boolean) = com.noop.ui.ChartStyleTable.of(com.noop.ui.ChartStylePrefs.style, light = !dark)
 
 /**
@@ -621,13 +654,11 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
     fun chrome(standard: ForgeColor, forge: ForgeColor) = (if (newDesign) forge else standard).pick(dark)
     // Data colours: Android's own tokens unless the theme brings its own (`Theme.dataColorsAreDefault`).
     val ownData = newDesign && !theme.dataColorsAreDefault
-    // Scene and chrome tokens: the theme's keys in the new design, over the defaults (`ThemeCatalog.defaultScene`/`defaultChrome`).
-    val ownChrome = theme.chrome.takeIf { newDesign }
-    val ownScene = theme.scene.takeIf { newDesign }
-    val dc = ThemeCatalog.defaultChrome
-    val ds = ThemeCatalog.defaultScene
-    fun token(own: ForgeColor?, default: ForgeColor?): Color =
-        requireNotNull(own ?: default) { "ThemeCatalog lost a default scene or chrome colour" }.pick(dark)
+    val ownStages = theme.sleepStages?.colors.takeIf { newDesign }
+    // Scene and chrome tokens: the theme's keys over the defaults in the new design, the defaults alone otherwise.
+    val small = if (newDesign) theme.resolvedChrome else ThemeCatalog.defaultChrome
+    val scene = if (newDesign) theme.resolvedScene else ThemeCatalog.defaultScene
+    fun token(own: ForgeColor?): Color = requireNotNull(own) { "ThemeCatalog lost a default scene or chrome colour" }.pick(dark)
     val raised = chrome(Chrome.surfaceTop, c.surfaceTop)
     // Area chrome (iOS `ThemeArea`): the theme's `palette.areas` in the new design, each area's own colour otherwise.
     val areas = theme.palette?.areas.takeIf { newDesign }
@@ -655,9 +686,12 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
         listOf(p?.chargeDepleted, p?.chargeLow, p?.chargeModerate, p?.chargePrimed, p?.chargePeak)
             .mapIndexed { i, own -> own?.pick(dark) ?: ramp[i] }
     },
-    // The sleep stages follow the chart style, as iOS's Forge pages read `StrandPalette.sleepStageColor`.
-    sleepDeep = styleRamp(dark).sleepDeep, sleepLight = forgeSleepLight(dark, newDesign), sleepRem = styleRamp(dark).sleepREM,
-    sleepAwake = styleRamp(dark).sleepAwake,
+    // The theme's own set of sleep stages in the new design, else the chart style's, as iOS's Forge pages read
+    // `StrandPalette.sleepStageColor`.
+    sleepDeep = ownStages?.deep?.pick(dark) ?: styleRamp(dark).sleepDeep,
+    sleepLight = ownStages?.light?.pick(dark) ?: forgeSleepLight(dark, newDesign),
+    sleepRem = ownStages?.rem?.pick(dark) ?: styleRamp(dark).sleepREM,
+    sleepAwake = ownStages?.awake?.pick(dark) ?: styleRamp(dark).sleepAwake,
     heart = P.liquidHeart.pick(dark),
     food = FoodInk.food.pick(dark), protein = FoodInk.protein.pick(dark), carbs = FoodInk.carbs.pick(dark),
     fat = FoodInk.fat.pick(dark),
@@ -674,18 +708,18 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
     chargeInk = if (ownData) theme.colors.chargeInk.pick(dark) else if (dark) Color(0xFF7FE3B4) else Color(0xFF0E5C4A),
     effortInk = if (ownData) theme.colors.effortInk.pick(dark) else if (dark) Color(0xFFFFB07A) else Color(0xFF8C3911),
     onCyclePeriod = CycleInk.onPeriod.pick(dark),
-    shadowTint = token(ownChrome?.shadowTint, dc.shadowTint), cardHighlight = token(ownChrome?.cardHighlight, dc.cardHighlight),
-    switchThumb = token(ownChrome?.switchThumb, dc.switchThumb),
-    segmentThumb = ownChrome?.segmentThumb?.pick(dark) ?: if (dark) raised else Color.White,
-    tabBarBorder = token(ownChrome?.tabBarBorder, dc.tabBarBorder),
-    tileGloss = token(ownChrome?.tileGloss, dc.tileGloss), tileEdge = token(ownChrome?.tileEdge, dc.tileEdge),
-    ringHighlight = token(ownChrome?.ringHighlight, dc.ringHighlight),
-    onAccentFixed = token(ownChrome?.onAccentFixed, dc.onAccentFixed),
-    tabToday = token(ownChrome?.tabToday, dc.tabToday), tabSleep = token(ownChrome?.tabSleep, dc.tabSleep), tabHealth = token(ownChrome?.tabHealth, dc.tabHealth),
-    tabOther = token(ownChrome?.tabOther, dc.tabOther),
-    sceneSky = ownScene?.sky ?: ds.sky.orEmpty(), sceneSettle = token(ownScene?.settle, ds.settle),
-    atmosphereGlow = token(ownScene?.atmosphereGlow, ds.atmosphereGlow),
-    atmosphereFoot = token(ownScene?.atmosphereFoot, ds.atmosphereFoot),
+    shadowTint = token(small.shadowTint), cardHighlight = token(small.cardHighlight),
+    switchThumb = token(small.switchThumb),
+    segmentThumb = small.segmentThumb?.pick(dark) ?: if (dark) raised else Color.White,
+    tabBarBorder = token(small.tabBarBorder),
+    tileGloss = token(small.tileGloss), tileEdge = token(small.tileEdge),
+    ringHighlight = token(small.ringHighlight),
+    onAccentFixed = token(small.onAccentFixed),
+    tabToday = token(small.tabToday), tabSleep = token(small.tabSleep), tabHealth = token(small.tabHealth),
+    tabOther = token(small.tabOther),
+    sceneSky = scene.sky.orEmpty(), sceneSettle = token(scene.settle),
+    atmosphereGlow = token(scene.atmosphereGlow),
+    atmosphereFoot = token(scene.atmosphereFoot),
     )
 }
 
@@ -940,7 +974,9 @@ internal val forgeFigureScale: Float get() = if (ForgeDesign.preview) figureScal
 internal fun forgeFigureStyle(size: Float): TextStyle {
     val theme = ForgeColorProfile.current.theme
     val weight = figureWeight(theme.fonts.figure, size, (theme.typography ?: ThemeTypography.STANDARD).figureWeightStep)
-    return Forge.type.heroNumber.copy(fontSize = size.sp * forgeFigureScale, lineHeight = (size * 1.15f).sp, fontWeight = FontWeight(weight.value))
+    // Not a page's main figure, so the header role's width stays off it (its weight is set here anyway).
+    return Forge.type.heroNumber.copy(fontSize = size.sp * forgeFigureScale, lineHeight = (size * 1.15f).sp,
+                                      fontWeight = FontWeight(weight.value), textGeometricTransform = null)
 }
 
 private fun TextStyle.grown(scale: Float): TextStyle =
@@ -951,7 +987,9 @@ private fun TextStyle.grown(scale: Float): TextStyle =
 internal fun forgeTypeFor(theme: Theme, language: String = appFontLanguage()): ForgeType {
     val f = theme.fonts
     val d = ThemeCatalog.defaultFonts
-    if (f == d) return forgeType
+    val header = theme.header ?: ThemeHeader.STANDARD
+    if (f == d) return if (header == ThemeHeader.STANDARD) forgeType
+                       else forgeType.copy(heroNumber = header.figure(forgeType.heroNumber, f.figure.family))
     val figureStep = (theme.typography ?: ThemeTypography.STANDARD).figureWeightStep
     val figureScale = figureScaleOf(theme)
     val t = forgeType
@@ -964,7 +1002,7 @@ internal fun forgeTypeFor(theme: Theme, language: String = appFontLanguage()): F
         subhead = t.subhead.role(f.body, d.body), caption = t.caption.role(f.caption, d.caption),
         captionNumber = t.captionNumber.role(f.figure, d.figure, figureWeight(f.figure, step = figureStep, size = ForgeTokens.StrandFont.captionNumber.size)).grown(figureScale),
         footnote = t.footnote.role(f.caption, d.caption), overline = t.overline.role(f.label, d.label),
-        heroNumber = t.heroNumber.role(f.figure, d.figure, figureWeight(f.figure, step = figureStep, size = ForgeTokens.StrandFont.heroNumber.size)).grown(figureScale),
+        heroNumber = header.figure(t.heroNumber.role(f.figure, d.figure, figureWeight(f.figure, step = figureStep, size = ForgeTokens.StrandFont.heroNumber.size)).grown(figureScale), f.figure.family),
     )
 }
 

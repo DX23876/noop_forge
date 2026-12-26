@@ -322,7 +322,7 @@ class ThemeFilesTest(unittest.TestCase):
         self.assertEqual(lumen["areas"]["nutrition"]["accent"]["dark"], "#17A2E6")
         raw = _raw("lumen")
         raw["palette"]["areas"]["weight"] = {"ink": "#202020"}
-        self.assertTrue(any("palette.areas.weight ink" in f for f in g.contrast_failures(g.normalise(raw, strict=True))))
+        self.assertTrue(any("palette.areas.weight.ink on surface" in f for f in g.contrast_failures(g.normalise(raw, strict=True))))
         raw = _raw("lumen")
         raw["palette"]["status"]["warning"] = "#303030"
         self.assertTrue(any("palette.status.warning" in f for f in g.contrast_failures(g.normalise(raw, strict=True))))

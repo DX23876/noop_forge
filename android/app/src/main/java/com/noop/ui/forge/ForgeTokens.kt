@@ -252,7 +252,7 @@ object ForgeTokens {
         val garminAwake = ForgeColor(light = 0xFFEF52E3, dark = 0xFFF26FE8)
         val garminDeep = ForgeColor(light = 0xFF2168C5, dark = 0xFF2472D8)
         val garminLight = ForgeColor(light = 0xFF3099F0, dark = 0xFF4AA6F2)
-        val garminREM = ForgeColor(light = 0xFFD91EC7, dark = 0xFFE22DD0)
+        val garminREM = ForgeColor(light = 0xFFCC1CBB, dark = 0xFFDC1EC9)
         val gold = ForgeColor(light = 0xFF3A78C8, dark = 0xFF60A0E0)
         val goldDeep = ForgeColor(light = 0xFF2A5C9E, dark = 0xFF3A78C8)
         val goldDeepText = ForgeColor(light = 0xFFFFFFFF, dark = 0xFFFFFFFF)

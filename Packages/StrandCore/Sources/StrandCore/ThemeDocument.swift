@@ -16,6 +16,45 @@ public struct ThemeIssue: Codable, Equatable, Sendable {
         self.path = path
         self.args = args
     }
+
+    /// For a finding about colours or the background: one English sentence that names the colour, the measured and
+    /// the wanted value and what to change, for whoever writes the theme (a person or an AI agent). The generator
+    /// says the same of a bundled theme (`contrast_advice`). Nil for every other code.
+    public var advice: String? {
+        switch code {
+        case ThemeDocument.Code.lowContrast where args.count >= 4:
+            let fix = args.count > 4 && !args[4].isEmpty ? ", for example to \(args[4])" : ""
+            return "\(path) on \(args[1]) has a contrast of \(args[2]) in the \(args[0]) appearance and needs at least "
+                + "\(args[3]). Change \(path).\(args[0])\(fix)."
+        case ThemeDocument.Code.stagesTooClose where args.count >= 4:
+            return "\(path) and sleepStages.colors.\(args[1]) have a contrast of \(args[2]) in the \(args[0]) appearance "
+                + "and need at least \(args[3]). Make one of the two lighter or darker, or set sleepStages.mark to "
+                + "height or pattern."
+        case ThemeDocument.Code.unknownBackground where !args.isEmpty:
+            return "This app does not know the background \(args[0]) and draws none. Set background to one of "  // i18n: ignore for whoever writes the file; the apps word the code themselves
+                + args.dropFirst().joined(separator: ", ") + "."
+        default:
+            return nil
+        }
+    }
+
+    private enum CodingKeys: String, CodingKey { case severity, code, path, args, advice }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(severity: try c.decode(Severity.self, forKey: .severity), code: try c.decode(String.self, forKey: .code),
+                  path: try c.decode(String.self, forKey: .path), args: try c.decode([String].self, forKey: .args))
+    }
+
+    /// `advice` travels with the finding across the bridge.
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(severity, forKey: .severity)
+        try c.encode(code, forKey: .code)
+        try c.encode(path, forKey: .path)
+        try c.encode(args, forKey: .args)
+        try c.encodeIfPresent(advice, forKey: .advice)
+    }
 }
 
 /// The answer to `ThemeDocument.validate`: the theme file in its canonical form when nothing in it is an error, the
@@ -83,7 +122,16 @@ public enum ThemeDocument {
               let original = try? ThemeJSON.parse(source, maxDepth: ThemeDocumentRules.maxDepth),
               let checked = try? ThemeJSON.parse(canonical, maxDepth: ThemeDocumentRules.maxDepth),
               case .object = original, case .object = checked else { return nil }
-        return Data(merged(checked, carrying: original).canonicalText.utf8)
+        return Data(merged(checked, carrying: withoutShortRadii(original)).canonicalText.utf8)
+    }
+
+    /// `theme` without `radii.small`: the check has written the short form out as the older keys, which stand for it.
+    private static func withoutShortRadii(_ theme: ThemeJSON) -> ThemeJSON {
+        guard case let .object(members) = theme else { return theme }
+        return .object(members.map { key, value in
+            guard key == "radii", case let .object(radii) = value else { return (key, value) }
+            return (key, .object(radii.filter { $0.0 != ThemeDocumentRules.radiusShortKey }))
+        })
     }
 
     /// `checked` with the keys of `original` it lacks, recursing where both hold an object under the same key.
@@ -208,6 +256,8 @@ public enum ThemeDocument {
         static let duplicateKey = "duplicateKey"
         static let unknownFont = "unknownFont"
         static let lowContrast = "lowContrast"
+        static let stagesTooClose = "stagesTooClose"
+        static let unknownBackground = "unknownBackground"
         static let scriptFallbackUncovered = "scriptFallbackUncovered"
         static let scriptUncovered = "scriptUncovered"
     }
@@ -490,7 +540,7 @@ private struct Checker {
 
         if let v = top["colors"], let colors = colors(v) { out.append(("colors", .object(colors))) }
         if let v = top["fonts"], let fonts = fonts(v) { out.append(("fonts", .object(fonts))) }
-        if let v = top["radii"], let radii = ladder(v, "radii", R.radii, R.radiusLadder, limit: "radius") {
+        if let v = top["radii"], let radii = radii(v) {
             out.append(("radii", .object(radii)))
         }
         if let v = top["spacing"], let spacing = ladder(v, "spacing", R.spacing, R.spacingLadder, limit: "spacing") {
@@ -557,6 +607,36 @@ private struct Checker {
 
         if let v = Self.present(top, "widgetSet"), let checked = choice(v, "widgetSet", R.widgetSets) {
             out.append(("widgetSet", checked))
+        }
+
+        for (group, table) in R.roleGroups {
+            guard let v = Self.present(top, group), let o = object(v, group, known: table.map(\.key), required: []) else { continue }
+            out.append((group, .object(filled(o, group, defaults: table.map { ($0.key, $0.standard) }) { c, key, value, path in
+                guard let rule = table.first(where: { $0.key == key }) else { return nil }
+                switch rule.kind {
+                case "bool": return c.bool(value, path)
+                case "number": return c.number(value, path, limit: rule.limit)
+                case "optNumber": return c.optionalNumber(value, path, limit: rule.limit)
+                case "optChoice": return c.optionalChoice(value, path, rule.options)
+                default: return c.choice(value, path, rule.options)
+                }
+            })))
+        }
+        if let v = Self.present(top, "sleepStages"), let stages = sleepStages(v) { out.append(("sleepStages", .object(stages))) }
+        if let v = Self.present(top, "rating"), let o = object(v, "rating", known: R.ratingSteps, required: Set(R.ratingSteps)) {
+            out.append(("rating", .object(each(o, "rating", R.ratingSteps) { $0.colour($1, $2) })))
+        }
+        if let v = Self.present(top, "background") {
+            if case let .string(s) = v {
+                // A background only a newer app ships is left out, so the page is drawn plain; an export carries it on.
+                if R.backgrounds.contains(s) {
+                    out.append(("background", v))
+                } else {
+                    warn(Code.unknownBackground, "background", [String(s.prefix(64))] + R.backgrounds)
+                }
+            } else {
+                error(Code.wrongType, "background", ["string"])
+            }
         }
 
         guard !hasError else { return nil }
@@ -627,6 +707,43 @@ private struct Checker {
             } else {
                 out.append((key, .number(fallback)))
             }
+        }
+        return out
+    }
+
+    /// `radii`: the older keys, or the short form of four named steps (`ThemeDocumentRules.radiusSteps`), which gives
+    /// every older key left out its step's value. Written as the older keys either way.
+    mutating func radii(_ value: ThemeJSON) -> Members? {
+        guard case let .object(members) = value else { return ladder(value, "radii", R.radii, R.radiusLadder, limit: "radius") }
+        let keys = Set(members.map(\.0))
+        guard keys.contains(R.radiusShortKey), keys.contains("sheet") || !R.radii.allSatisfy(keys.contains) else {
+            return ladder(value, "radii", R.radii, R.radiusLadder, limit: "radius")
+        }
+        let steps = R.radiusSteps
+        let old = R.radii + R.radiusLadder.map(\.0)
+        guard let o = object(value, "radii", known: [R.radiusShortKey] + old, required: Set(steps.map(\.0))) else { return nil }
+        let given = Dictionary(each(o, "radii", [R.radiusShortKey] + old) { $0.number($1, $2, limit: "radius") },
+                               uniquingKeysWith: { a, _ in a })
+        return old.compactMap { key in
+            let step = steps.first { $0.1.contains(key) }?.0 ?? key
+            return (given[key] ?? given[step]).map { (key, $0) }
+        }
+    }
+
+    mutating func sleepStages(_ value: ThemeJSON) -> Members? {
+        guard let o = object(value, "sleepStages", known: ["colors", "mark"], required: []) else { return nil }
+        var out: Members = []
+        if let v = Self.present(o, "colors") {
+            if let c = object(v, "sleepStages.colors", known: R.sleepStages, required: Set(R.sleepStages)) {
+                out.append(("colors", .object(each(c, "sleepStages.colors", R.sleepStages) { $0.colour($1, $2) })))
+            }
+        } else {
+            out.append(("colors", .null))
+        }
+        if let v = o["mark"] {
+            if let mark = choice(v, "sleepStages.mark", R.stageMarks) { out.append(("mark", mark)) }
+        } else {
+            out.append(("mark", .string(R.stageMarkDefault)))
         }
         return out
     }
@@ -743,43 +860,50 @@ private struct Checker {
 
     // MARK: Warnings on a theme that holds together
 
-    /// Every text-on-fill pair `Tools/gen_themes.py` checks (`contrast_failures`), here at one floor for all
-    /// (`ThemeDocumentRules.contrastFloor`): an import is warned, not refused.
+    /// Everything `Tools/gen_themes.py` measures on a bundled theme (`CONTRAST_CHECKS`), from the same table and at the
+    /// same floors: an import is warned, not refused. Then every two neighbouring sleep stages of a theme that brings
+    /// its own colours for them and no second mark.
     mutating func readability(_ theme: ThemeJSON) {
-        let floor = R.contrastFloor
-        let colors = theme["colors"]
+        func at(_ path: String, _ scheme: String) -> String? {
+            var value: ThemeJSON? = theme
+            for key in path.split(separator: ".") { value = value?[String(key)] }
+            return value?[scheme]?.stringValue
+        }
         for scheme in ["light", "dark"] {
-            func hex(_ v: ThemeJSON?) -> String? { v?[scheme]?.stringValue }
-            guard let surface = hex(colors?["surface"]) else { continue }
+            guard let surface = at("colors.surface", scheme) else { continue }
             var fills: [(String, String)] = ["canvas", "surface", "surfaceTop", "surfaceBottom", "inset"].compactMap { name in
-                hex(colors?[name]).map { (name, $0) }
+                at("colors." + name, scheme).map { (name, $0) }
             }
             if let top = theme["card"]?["glass"]?["top"]?.numberValue {
-                let alpha = Self.byte(top)
-                fills.append(("surfaceUnderGlass", Contrast.compositeHex("#FFFFFF" + alpha, over: surface)))
+                fills.append(("surfaceUnderGlass", Contrast.compositeHex("#FFFFFF" + Self.byte(top), over: surface)))
             }
-            func check(_ fg: String?, _ bg: String?, _ path: String, _ bgName: String) {
-                guard let fg, let bg else { return }
-                let r = Contrast.ratio(fg, on: bg)
-                if r < floor { warn(Code.lowContrast, path, [scheme, bgName, String(format: "%.2f", r), ThemeJSON.spell(floor)]) }
+            var seen = Set<String>()
+            for row in R.contrastChecks {
+                guard let floor = R.contrastFloors[row.floor] else { continue }
+                var path = row.path
+                var fg = at(path, scheme)
+                if fg == nil, !row.instead.isEmpty {
+                    path = row.instead
+                    fg = at(path, scheme)
+                }
+                guard let fg else { continue }
+                let on = row.against == "fills" ? fills : [(row.against.split(separator: ".").last.map(String.init) ?? row.against,
+                                                            at(row.against, scheme) ?? "")]
+                for (name, bg) in on where !bg.isEmpty {
+                    let r = Contrast.ratio(fg, on: bg)
+                    guard r < floor, seen.insert(path + " " + name).inserted else { continue }
+                    warn(Code.lowContrast, path, [scheme, name, Contrast.measured(r), ThemeJSON.spell(floor),
+                                                  Contrast.suggest(fg, on: bg, floor: floor)])
+                }
             }
-            for text in R.textColors {
-                for (fillName, fill) in fills { check(hex(colors?[text]), fill, "colors." + text, fillName) }
+            guard theme["sleepStages"]?["mark"]?.stringValue == R.stageMarkDefault, let floor = R.contrastFloors["stages"] else { continue }
+            for (a, b) in zip(R.sleepStages, R.sleepStages.dropFirst()) {
+                guard let first = at("sleepStages.colors." + a, scheme), let second = at("sleepStages.colors." + b, scheme) else { continue }
+                let r = Contrast.ratio(first, on: second)
+                if r < floor {
+                    warn(Code.stagesTooClose, "sleepStages.colors." + a, [scheme, b, Contrast.measured(r), ThemeJSON.spell(floor)])
+                }
             }
-            let accent = hex(colors?["accent"]), onAccent = hex(colors?["onAccent"])
-            if accent != nil, onAccent != nil {
-                check(onAccent, accent, "colors.onAccent", "accent")
-                check(accent, surface, "colors.accent", "surface")
-                check(hex(theme["chrome"]?["onAccentFixed"]), accent, "chrome.onAccentFixed", "accent")
-            }
-            let palette = theme["palette"]
-            for area in R.paletteAreas {
-                guard let a = palette?["areas"]?[area] else { continue }
-                let inkKey = a["ink"] != nil ? "ink" : "accent"
-                check(hex(a[inkKey]), surface, "palette.areas.\(area).\(inkKey)", "surface")
-                if a["accent"] != nil { check(hex(a["on"]), hex(a["accent"]), "palette.areas.\(area).on", "accent") }
-            }
-            for key in R.statusKeys { check(hex(palette?["status"]?[key]), surface, "palette.status." + key, "surface") }
         }
     }
 
@@ -863,5 +987,28 @@ enum Contrast {
         let b = rgba(bg)
         let l1 = luminance(composite(fg, over: bg)), l2 = luminance((b.0, b.1, b.2))
         return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
+    }
+
+    /// A ratio with two decimals, cut rather than rounded, so a miss never reads as the value it missed.
+    static func measured(_ ratio: Double) -> String {
+        String(format: "%.2f", Double(Int(ratio * 100)) / 100)
+    }
+
+    /// The nearest colour to `fg` that reaches `floor` on `bg`: `fg` moved toward black or toward white in hundredths,
+    /// whichever gets there first (black on a tie); empty when neither does. The generator's `suggest`.
+    static func suggest(_ fg: String, on bg: String, floor: Double) -> String {
+        let base = composite(fg, over: bg)
+        for step in 1...100 {
+            for toward in [0.0, 1.0] {
+                let candidate = mixHex(base, toward: toward, amount: Double(step) / 100)
+                if ratio(candidate, on: bg) >= floor { return candidate }
+            }
+        }
+        return ""
+    }
+
+    private static func mixHex(_ c: (Double, Double, Double), toward: Double, amount: Double) -> String {
+        func h(_ x: Double) -> String { String(format: "%02X", Int((x * (1 - amount) + toward * amount) * 255 + 0.5)) }
+        return "#" + h(c.0) + h(c.1) + h(c.2)
     }
 }

@@ -11,6 +11,9 @@ validates every file, then writes:
 - `Packages/StrandCore/Tests/ThemeFixtures/canonical/<id>.json` and `export/<id>.json`: each bundled theme in the
   canonical form `ThemeDocument.validate` writes, and in the shape `JSONEncoder().encode(theme)` gives (the
   StrandCore and StrandDesign tests hold both sides to them)
+- `ThemeFixtures/resolved/<id>.json`, every value a theme is drawn with, and `complete/complete.json`, a theme that writes
+  every key: the parity tests of both phones compare their own resolved values with that list
+- `android/app/src/main/assets/scenes/<id>.json`, the byte copy of `Resources/Scenes/<id>.json` Android reads
 
 Both files also carry `ThemeDefaults`: every default a theme file may leave out (the radius and spacing ladders, the
 optional groups' keys) and the scripts each app language needs. They are written here once, so Swift, Kotlin and
@@ -24,6 +27,7 @@ Usage: python3 Tools/gen_themes.py [--check]
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import re
 import sys
@@ -35,6 +39,8 @@ SWIFT_OUT = ROOT / "Packages/StrandDesign/Sources/StrandDesign/Generated/ThemeCa
 KOTLIN_OUT = ROOT / "android/app/src/main/java/com/noop/ui/forge/ThemeCatalog.kt"
 CORE_RULES_OUT = ROOT / "Packages/StrandCore/Sources/StrandCore/Generated/ThemeDocumentRules.swift"
 FIXTURES_DIR = ROOT / "Packages/StrandCore/Tests/ThemeFixtures"
+SCENES_DIR = ROOT / "Packages/StrandDesign/Sources/StrandDesign/Resources/Scenes"
+SCENE_ASSETS_DIR = ROOT / "android/app/src/main/assets/scenes"
 
 SCHEMA_VERSION = 1
 FALLBACK_ID = "colorful"
@@ -55,6 +61,13 @@ RADII = ("card", "inner", "control", "button", "panel")
 # A bundled theme writes every step; an imported one may leave any out and takes its default.
 RADIUS_LADDER = {"xs": 4, "s": 6, "m": 8, "l": 16, "tile": 18, "sheet": 20, "xl": 22, "feature": 24, "xxl": 28}
 ALL_RADII = RADII + tuple(RADIUS_LADDER)
+# The short form of `radii`: four named steps that stand for all fourteen. A file that names `small` writes these four
+# and may leave every other corner out; each left out takes the value of the step it belongs to, and one written
+# anyway keeps its own. A file without `small` is read exactly as before. The canonical form always writes the fourteen
+# older keys and never `small`, so an app version from before the short form reads it too.
+RADIUS_STEPS = {"small": ("xs", "s", "m"), "control": ("control", "inner", "button"),
+                "card": ("card", "panel", "l", "tile"), "sheet": ("sheet", "xl", "feature", "xxl")}
+RADIUS_SHORT_KEY = "small"
 SPACING = ("gutter", "cardPadding", "cardGap")
 # The per-page spacing beside the three above, each defaulting to the number its pages drew before themes (Today's
 # margin 22, a pushed page's 16; the stack of cards 14 on a tab, 16 on a pushed page). Like the radius ladder: a
@@ -159,6 +172,66 @@ TAB_TINTS = ("accent", "areas")
 DEFAULT_TAB_BAR = {"fillOpacity": None, "strokeOpacity": None, "contentFade": 0.0,
                    "tint": "accent"}
 
+# How building blocks are drawn: five optional groups and one optional name, all added 2026-12-26 without a new schema
+# version (an older app warns about an unknown key and draws on). Every default is the drawing before them, so a theme
+# file without a group resolves to the same values as before.
+#
+# A group of plain keys is one table: key to (kind, default, options or limit). `choice` is one of the options,
+# `optChoice` also null, `number` a number in the named limit, `optNumber` also null, `bool` true or false.
+ROLE_GROUPS = {
+    # Every chart (`ChartLook`, Kotlin `ForgeChart`). `line` is the main line in its data colour or in the text colour,
+    # its newest point always in the data colour. `barRadius` null keeps each chart's own bar corners. `estimated` is
+    # how an estimated stretch differs from a measured one: always by its shape, never by colour alone.
+    "charts": {
+        "line": ("choice", "data", ("data", "neutral")),
+        "lineWidth": ("number", 2.5, "chartLineWidth"),
+        "endPoint": ("bool", True, None),
+        "gridWidth": ("number", 0.5, "chartGridWidth"),
+        "rangeOpacity": ("number", 0.16, "chartRangeOpacity"),
+        "pastOpacity": ("number", 0.4, "chartPastOpacity"),
+        "barRadius": ("optNumber", None, "chartBarRadius"),
+        "estimated": ("choice", "dashed", ("dashed", "dotted")),
+    },
+    # The main figure at the top of a page: the surface behind it, its weight (null: the figure role's) and its width.
+    "header": {
+        "surface": ("choice", "plain", ("plain", "card", "tint")),
+        "figureWeight": ("optChoice", None, WEIGHTS),
+        "figureWidth": ("choice", "standard", ("compressed", "condensed", "standard", "expanded")),
+    },
+    # The top of the Sleep page: `standard` is each phone's own drawing from before the key.
+    "night": {
+        "top": ("choice", "standard", ("standard", "plain", "sky", "scene")),
+    },
+}
+# The four sleep stages, in the order a night is drawn from top to bottom: neighbours here must be told apart.
+# `colors` null keeps the chart style's; a set always names all four. `mark` tells stages apart without colour:
+# `height` draws a strip's stages at four heights, `pattern` lays a pattern over them, `plain` neither.
+SLEEP_STAGES = ("awake", "rem", "light", "deep")
+STAGE_MARKS = ("plain", "height", "pattern")
+DEFAULT_STAGE_MARK = "plain"
+# Five steps from low to high for any measured value (`ThemeRating`), apart from the colours of the three rings.
+RATING_STEPS = ("veryLow", "low", "middle", "high", "veryHigh")
+DEFAULT_RATING = {
+    "veryLow": ("#C2410C", "#FF8A5C"), "low": ("#A16207", "#F2B84B"), "middle": ("#5F6B7E", "#A7B0BE"),
+    "high": ("#0E7490", "#4FC3D9"), "veryHigh": ("#1D4ED8", "#7FA8FF"),
+}
+# A scene is a renderer, which both phones have in code under one name, and the data of a place, one file in
+# `SCENES_DIR`: the iPhone reads that file from its bundle, Android the byte copy `SCENE_ASSETS_DIR` holds. Several scenes
+# may share a renderer. A renderer names every colour and number it reads, a number with its range; a scene file must
+# carry exactly those. A theme names its background from the closed list of scene files and nothing else: no address, no
+# picture, no code. `scene:test` is a plain two-tone sky that proves the slot.
+SCENE_RENDERERS = {
+    "glow": {
+        "colors": ("sky", "ground"),
+        "numbers": {"lightX": (0, 1), "lightY": (0, 1), "reach": (0.1, 3), "reachBreath": (0, 1), "strength": (0, 1),
+                    "strengthBreath": (0, 1), "breathSeconds": (4, 120), "stillBlur": (0, 60)},
+    },
+}
+SCENE_LIGHT_SIDES = ("left", "top", "right")
+BACKGROUND_SCENES = tuple(sorted(p.stem for p in SCENES_DIR.glob("*.json")))
+BACKGROUNDS = ("none", "gradient") + tuple(f"scene:{s}" for s in BACKGROUND_SCENES)
+DEFAULT_BACKGROUND = "none"
+
 # The ranges an imported theme is clamped to. A bundled theme must already lie inside them.
 LIMITS = {
     "radius": (0.0, 32.0),
@@ -172,6 +245,11 @@ LIMITS = {
     "titleScale": (1.0, 2.0),
     "unitScale": (0.3, 1.0),
     "figureScale": (0.8, 1.4),
+    "chartLineWidth": (1.0, 5.0),
+    "chartGridWidth": (0.0, 2.0),
+    "chartRangeOpacity": (0.08, 0.5),
+    "chartPastOpacity": (0.2, 1.0),
+    "chartBarRadius": (0.0, 12.0),
 }
 
 # What the code drew before themes existed. A role equal to its default keeps each call site's own weight.
@@ -204,8 +282,28 @@ IMPORT_DEFAULT_ORDER = 100
 ORDER_RANGE = (-1000000, 1000000)
 IMPORT_OPTIONAL_TOP_KEYS = frozenset({"schema", "order"})
 IMPORT_NULLABLE = {"colors": OPTIONAL_COLORS, "card": ("glass",), "ring": ("trackOpacity",)}
-# An imported theme is not refused for its contrast: each pair `contrast_failures` checks warns under this floor.
-IMPORT_CONTRAST_FLOOR = 4.5
+# The check every theme passes, one table for the generator (a bundled theme under a floor is refused) and for the
+# core's `ThemeDocument` (an imported one is warned about it and accepted). Each row: the floor's name, the colour, the
+# colour measured instead when the first is absent (an area without an ink writes its words in its accent), and what it
+# stands on. `fills` is every fill text can stand on. Light and dark are measured separately.
+CONTRAST_FLOORS = {"text": 4.5, "line": 3.0, "stages": 1.5}
+CONTRAST_CHECKS = (
+    *(("text", f"colors.{k}", "", "fills") for k in TEXT_COLORS),
+    ("text", "colors.onAccent", "", "colors.accent"),
+    ("line", "colors.accent", "", "colors.surface"),
+    ("text", "chrome.onAccentFixed", "", "colors.accent"),
+    *(("line", f"colors.{k}", "", "colors.surface") for k in ("charge", "effort", "rest")),
+    *(("text", f"colors.{k}", "", "colors.surface") for k in ("chargeInk", "effortInk", "restInk")),
+    *(("line", f"palette.{k}", "", "colors.surface") for k in PALETTE_KEYS),
+    *(row for a in PALETTE_AREAS for row in (
+        ("text", f"palette.areas.{a}.ink", f"palette.areas.{a}.accent", "colors.surface"),
+        ("line", f"palette.areas.{a}.accent", "", "colors.surface"),
+        ("text", f"palette.areas.{a}.on", "", f"palette.areas.{a}.accent"))),
+    *(("text", f"palette.status.{k}", "", "colors.surface") for k in STATUS_KEYS),
+    *(("line", f"rating.{k}", "", "colors.surface") for k in RATING_STEPS),
+)
+# What a bundled theme must reach beyond the table: its main text strongly, and its accent as words on a card.
+BUNDLED_FLOORS = {"colors.primaryText": 12.0, "colors.accent": 4.5}
 # The deepest nesting a theme file needs is 6 (palette.areas.weight.accent.light); the core refuses deeper input.
 MAX_DEPTH = 16
 
@@ -214,9 +312,9 @@ ID = re.compile(r"^[a-z][a-z0-9-]{%d,%d}$" % (ID_LENGTH[0] - 1, ID_LENGTH[1] - 1
 
 TOP_KEYS = {"schema", "id", "name", "order", "scheme", "colors", "fonts", "radii", "spacing", "card", "ring", "washes",
             "scene", "chrome", "palette", "controls", "sectionLabel", "pageGlow", "tabBar", "scriptFallbacks", "typography",
-            "widgetSet"}
+            "widgetSet", "charts", "sleepStages", "rating", "header", "night", "background"}
 OPTIONAL_TOP_KEYS = {"typography", "washes", "scene", "chrome", "palette", "controls", "sectionLabel", "pageGlow", "tabBar",
-                     "scriptFallbacks", "widgetSet"}
+                     "scriptFallbacks", "widgetSet", "charts", "sleepStages", "rating", "header", "night", "background"}
 # The extra Today widget sets a theme can offer (`widgetSet`): a theme that names one makes that set's widgets
 # available on Today while it is chosen. Placed widgets of a set stay stored under any other theme.
 WIDGET_SETS = ("lumen",)
@@ -273,53 +371,85 @@ def contrast_ratio(fg: str, bg: str) -> float:
     return (hi + 0.05) / (lo + 0.05)
 
 
+def _mix(base, toward, amount: float) -> str:
+    """`base` (channels 0 to 1) with `amount` of `toward` laid over it, opaque; rounded as the core's `Contrast.mixHex`."""
+    return "#" + "".join(format(int((x * (1 - amount) + y * amount) * 255 + 0.5), "02X") for x, y in zip(base, toward))
+
+
+def suggest(fg: str, bg: str, floor: float) -> str:
+    """The nearest colour to `fg` that reaches `floor` on `bg`: `fg` moved toward black or toward white in hundredths,
+    whichever gets there first (black on a tie). Empty when neither does. The core's `Contrast.suggest` gives the same."""
+    base = composite(fg, bg)
+    for step in range(1, 101):
+        for toward in ((0.0, 0.0, 0.0), (1.0, 1.0, 1.0)):
+            candidate = _mix(base, toward, step / 100)
+            if contrast_ratio(candidate, bg) >= floor:
+                return candidate
+    return ""
+
+
+def measured(ratio: float) -> str:
+    """A ratio with two decimals, cut rather than rounded, so a miss never reads as the value it missed."""
+    return f"{int(ratio * 100) / 100:.2f}"
+
+
+def _at(theme: dict, path: str, scheme: str):
+    value = theme
+    for key in path.split("."):
+        value = value.get(key) if isinstance(value, dict) else None
+        if value is None:
+            return None
+    return value[scheme]
+
+
 def contrast_failures(theme: dict) -> list[str]:
-    """Every text-on-fill pair under its floor: 12:1 for primary text, 4.5:1 for secondary and tertiary text,
-    4.5:1 for text on the accent and for the accent as text on a card."""
-    c = theme["colors"]
+    """Everything `CONTRAST_CHECKS` finds under its floor (`BUNDLED_FLOORS` where that is higher), and every two
+    neighbouring sleep stages too close to tell apart. Each line names the colour, what was measured, what is wanted
+    and what to change, in the words of the core's `ThemeIssue.advice`."""
     out = []
     for scheme in ("light", "dark"):
-        fills = [(name, c[name][scheme]) for name in ("canvas", "surface", "surfaceTop", "surfaceBottom", "inset")]
+        surface = theme["colors"]["surface"][scheme]
+        fills = [(name, theme["colors"][name][scheme]) for name in CHROME_COLORS[:5]]
         # A card under a glass gradient is lighter at its top than its plain fill: check text on the lit top too.
         glass = (theme.get("card") or {}).get("glass")
         if glass:
-            lit = composite("#FFFFFF" + format(round(glass["top"] * 255), "02X"), c["surface"][scheme])
-            fills.append(("surface under glass", "#" + "".join(format(round(v * 255), "02X") for v in lit)))
-        for text, floor in (("primaryText", 12.0), ("secondaryText", 4.5), ("tertiaryText", 4.5)):
-            for fill_name, fill in fills:
-                r = contrast_ratio(c[text][scheme], fill)
+            lit = composite("#FFFFFF" + format(round(glass["top"] * 255), "02X"), surface)
+            fills.append(("surfaceUnderGlass", "#" + "".join(format(round(v * 255), "02X") for v in lit)))
+        seen = set()
+        for kind, path, instead, against in CONTRAST_CHECKS:
+            fg = _at(theme, path, scheme)
+            if fg is None and instead:
+                path, fg = instead, _at(theme, instead, scheme)
+            on = fills if against == "fills" else [(against.split(".")[-1], _at(theme, against, scheme))]
+            floor = max(CONTRAST_FLOORS[kind], BUNDLED_FLOORS.get(path, 0))
+            for name, bg in on:
+                if fg is None or bg is None or (path, name) in seen:
+                    continue
+                r = contrast_ratio(fg, bg)
                 if r < floor:
-                    out.append(f"{theme['id']} {scheme}/{text} on {fill_name}: {r:.2f}:1 < {floor}")
-        if c.get("accent") and c.get("onAccent"):
-            r = contrast_ratio(c["onAccent"][scheme], c["accent"][scheme])
-            if r < 4.5:
-                out.append(f"{theme['id']} {scheme}/onAccent on accent: {r:.2f}:1 < 4.5")
-            r = contrast_ratio(c["accent"][scheme], c["surface"][scheme])
-            if r < 4.5:
-                out.append(f"{theme['id']} {scheme}/accent on surface: {r:.2f}:1 < 4.5")
-            fixed = (theme.get("chrome") or {}).get("onAccentFixed")
-            if fixed:
-                r = contrast_ratio(fixed[scheme], c["accent"][scheme])
-                if r < 4.5:
-                    out.append(f"{theme['id']} {scheme}/chrome.onAccentFixed on accent: {r:.2f}:1 < 4.5")
-        palette = theme.get("palette") or {}
-        # An area's ink (its accent when it has none) and the status colours are words on a card; `on` is text on
-        # the area's accent.
-        for area, keys in (palette.get("areas") or {}).items():
-            ink = keys.get("ink") or keys.get("accent")
-            if ink:
-                r = contrast_ratio(ink[scheme], c["surface"][scheme])
-                if r < 4.5:
-                    out.append(f"{theme['id']} {scheme}/palette.areas.{area} ink on surface: {r:.2f}:1 < 4.5")
-            if keys.get("on") and keys.get("accent"):
-                r = contrast_ratio(keys["on"][scheme], keys["accent"][scheme])
-                if r < 4.5:
-                    out.append(f"{theme['id']} {scheme}/palette.areas.{area}.on on accent: {r:.2f}:1 < 4.5")
-        for key, value in (palette.get("status") or {}).items():
-            r = contrast_ratio(value[scheme], c["surface"][scheme])
-            if r < 4.5:
-                out.append(f"{theme['id']} {scheme}/palette.status.{key} on surface: {r:.2f}:1 < 4.5")
+                    seen.add((path, name))
+                    out.append(f"{theme['id']}: " + contrast_advice(path, scheme, name, measured(r), num(floor), suggest(fg, bg, floor)))
+        stages = theme.get("sleepStages") or {}
+        if stages.get("colors") and stages["mark"] == DEFAULT_STAGE_MARK:
+            for a, b in zip(SLEEP_STAGES, SLEEP_STAGES[1:]):
+                r = contrast_ratio(stages["colors"][a][scheme], stages["colors"][b][scheme])
+                if r < CONTRAST_FLOORS["stages"]:
+                    out.append(f"{theme['id']}: " + stage_advice(a, b, scheme, measured(r), num(CONTRAST_FLOORS["stages"])))
     return out
+
+
+def contrast_advice(path: str, scheme: str, fill: str, ratio: str, floor: str, hex_text: str) -> str:
+    """One finding as a sentence that says what to change (Swift `ThemeIssue.advice`, `lowContrast`)."""
+    fix = f", for example to {hex_text}" if hex_text else ""
+    return (f"{path} on {fill} has a contrast of {ratio} in the {scheme} appearance and needs at least {floor}. "
+            f"Change {path}.{scheme}{fix}.")
+
+
+def stage_advice(a: str, b: str, scheme: str, ratio: str, floor: str) -> str:
+    """Two sleep stages too close to tell apart (Swift `ThemeIssue.advice`, `stagesTooClose`)."""
+    return (f"sleepStages.colors.{a} and sleepStages.colors.{b} have a contrast of {ratio} in the {scheme} appearance "
+            f"and need at least {floor}. Make one of the two lighter or darker, or set sleepStages.mark to height or "
+            "pattern.")
 
 
 # ---------------------------------------------------------------------------
@@ -361,6 +491,12 @@ def _keys(obj, expected: set, where: str, optional: set = frozenset()):
 def clamp(value: float, limit: str) -> float:
     lo, hi = LIMITS[limit]
     return min(max(value, lo), hi)
+
+
+def _short_radii(radii) -> bool:
+    """Whether `radii` is the short form: it names `small`, and is not an older complete file that happens to."""
+    return (isinstance(radii, dict) and RADIUS_SHORT_KEY in radii
+            and ("sheet" in radii or not all(k in radii for k in RADII)))
 
 
 def normalise(raw: dict, *, strict: bool = True) -> dict:
@@ -418,8 +554,16 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
             raise ThemeError(f"{tid}.fonts.{role}.weight: one of {WEIGHTS}")
         fonts[role] = {"family": family, "weight": r["weight"]}
 
-    _keys(raw["radii"], set(ALL_RADII), f"{tid}.radii", optional=frozenset() if strict else frozenset(RADIUS_LADDER))
-    radii = {k: ranged(raw["radii"].get(k, RADIUS_LADDER.get(k)), "radius", f"{tid}.radii.{k}") for k in ALL_RADII}
+    raw_radii = raw["radii"]
+    if _short_radii(raw_radii):
+        # The short form: the four named steps, every other corner its step's value unless the file writes it.
+        _keys(raw_radii, set(ALL_RADII) | set(RADIUS_STEPS), f"{tid}.radii", optional=frozenset(ALL_RADII) - set(RADIUS_STEPS))
+        step_of = {k: step for step, keys in RADIUS_STEPS.items() for k in keys}
+        radii = {k: ranged(raw_radii.get(k, raw_radii[step_of[k]]), "radius", f"{tid}.radii.{k}") for k in ALL_RADII}
+        ranged(raw_radii[RADIUS_SHORT_KEY], "radius", f"{tid}.radii.{RADIUS_SHORT_KEY}")
+    else:
+        _keys(raw_radii, set(ALL_RADII), f"{tid}.radii", optional=frozenset() if strict else frozenset(RADIUS_LADDER))
+        radii = {k: ranged(raw_radii.get(k, RADIUS_LADDER.get(k)), "radius", f"{tid}.radii.{k}") for k in ALL_RADII}
     _keys(raw["spacing"], set(ALL_SPACING), f"{tid}.spacing",
           optional=frozenset() if strict else frozenset(SPACING_LADDER))
     spacing = {k: ranged(raw["spacing"].get(k, SPACING_LADDER.get(k)), "spacing", f"{tid}.spacing.{k}")
@@ -575,11 +719,61 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
         ty["figureScale"] = ranged(ty["figureScale"], "figureScale", f"{tid}.typography.figureScale")
         typography = ty
 
+    def role_group(group):
+        value = raw.get(group)
+        if value is None:
+            return None
+        table, where = ROLE_GROUPS[group], f"{tid}.{group}"
+        _keys(value, set(table), where, optional=frozenset(table))
+        out = {}
+        for k, (kind, default, rule) in table.items():
+            v = value.get(k, default)
+            if v is None and kind.startswith("opt"):
+                out[k] = None
+            elif kind == "bool":
+                if not isinstance(v, bool):
+                    raise ThemeError(f"{where}.{k}: true or false")
+                out[k] = v
+            elif kind in ("number", "optNumber"):
+                out[k] = ranged(v, rule, f"{where}.{k}")
+            else:
+                if v not in rule:
+                    raise ThemeError(f"{where}.{k}: one of {rule}")
+                out[k] = v
+        return out
+
+    stages = raw.get("sleepStages")
+    if stages is not None:
+        _keys(stages, {"colors", "mark"}, f"{tid}.sleepStages", optional=frozenset({"colors", "mark"}))
+        stage_colors = stages.get("colors")
+        if stage_colors is not None:
+            _keys(stage_colors, set(SLEEP_STAGES), f"{tid}.sleepStages.colors")
+            stage_colors = {k: _pair(stage_colors[k], f"{tid}.sleepStages.colors.{k}") for k in SLEEP_STAGES}
+        mark = stages.get("mark", DEFAULT_STAGE_MARK)
+        if mark not in STAGE_MARKS:
+            raise ThemeError(f"{tid}.sleepStages.mark: one of {STAGE_MARKS}")
+        stages = {"colors": stage_colors, "mark": mark}
+
+    rating = raw.get("rating")
+    if rating is not None:
+        _keys(rating, set(RATING_STEPS), f"{tid}.rating")
+        rating = {k: _pair(rating[k], f"{tid}.rating.{k}") for k in RATING_STEPS}
+
+    background = raw.get("background")
+    if background is not None:
+        if not isinstance(background, str):
+            raise ThemeError(f"{tid}.background: one of {BACKGROUNDS}")
+        if background not in BACKGROUNDS:
+            if strict:
+                raise ThemeError(f"{tid}.background: one of {BACKGROUNDS}")
+            background = None   # an import from a newer app draws without the scene this one lacks
+
     return {"id": tid, "name": name, "order": order, "scheme": raw["scheme"], "colors": colors, "fonts": fonts,
             "radii": radii, "spacing": spacing, "card": card, "ring": ring, "washes": washes,
             "scene": scene, "chrome": chrome, "palette": palette, "controls": controls, "sectionLabel": section_label,
             "pageGlow": page_glow, "tabBar": tab_bar, "scriptFallbacks": fallbacks,
-            "typography": typography, "widgetSet": widget_set}
+            "typography": typography, "widgetSet": widget_set, "charts": role_group("charts"), "sleepStages": stages,
+            "rating": rating, "header": role_group("header"), "night": role_group("night"), "background": background}
 
 
 def _sky(value, where: str) -> list:
@@ -596,6 +790,39 @@ def _sky(value, where: str) -> list:
     if out[0]["hour"] != 0 or out[-1]["hour"] != 24:
         raise ThemeError(f"{where}: the first keyframe is hour 0 and the last hour 24")
     return out
+
+
+def scene_text(path: Path) -> str:
+    """A scene file's text, after checking it against its renderer; the Android copy is this text byte for byte."""
+    text = path.read_text(encoding="utf-8")
+    raw, where = json.loads(text), path.name
+    _keys(raw, {"schema", "id", "renderer", "light", "place"}, where)
+    if raw["schema"] != SCHEMA_VERSION or raw["id"] != path.stem or not ID.match(str(raw["id"])):
+        raise ThemeError(f"{where}: schema {SCHEMA_VERSION} and the file's name as id")
+    if raw["renderer"] not in SCENE_RENDERERS:
+        raise ThemeError(f"{where}.renderer: one of {tuple(SCENE_RENDERERS)}")
+    needs = SCENE_RENDERERS[raw["renderer"]]
+    _keys(raw["light"], {"color", "side"}, f"{where}.light")
+    _pair(raw["light"]["color"], f"{where}.light.color")
+    if raw["light"]["side"] not in SCENE_LIGHT_SIDES:
+        raise ThemeError(f"{where}.light.side: one of {SCENE_LIGHT_SIDES}")
+    _keys(raw["place"], {"colors", "numbers"}, f"{where}.place")
+    _keys(raw["place"]["colors"], set(needs["colors"]), f"{where}.place.colors")
+    _keys(raw["place"]["numbers"], set(needs["numbers"]), f"{where}.place.numbers")
+    for k in needs["colors"]:
+        pair = raw["place"]["colors"][k]
+        _pair(pair, f"{where}.place.colors.{k}")
+        if not isinstance(pair, dict):   # the phones read `{light, dark}` only
+            raise ThemeError(f"{where}.place.colors.{k}: light and dark")
+    for k, (low, high) in needs["numbers"].items():
+        if not low <= _number(raw["place"]["numbers"][k], f"{where}.place.numbers.{k}") <= high:
+            raise ThemeError(f"{where}.place.numbers.{k}: {num(low)} to {num(high)}")
+    return text
+
+
+def scene_needs() -> dict[str, list[str]]:
+    """Every value a renderer reads, by name, for the tests that hold both phones' renderers to one list."""
+    return {r: sorted([*needs["colors"], *needs["numbers"]]) for r, needs in SCENE_RENDERERS.items()}
 
 
 def default_scene() -> dict:
@@ -649,7 +876,7 @@ def load_themes(directory: Path = THEMES_DIR) -> list[dict]:
             raise ThemeError(f"{path.name}: the file name must be the id ({theme['id']}.json)")
         failures = contrast_failures(theme)
         if failures:
-            raise ThemeError(f"{path.name}: unreadable text\n  " + "\n  ".join(failures))
+            raise ThemeError(f"{path.name}: colours too close to read\n  " + "\n  ".join(failures))
         themes.append(theme)
     ids = [t["id"] for t in themes]
     unbundled = unbundled_fonts(themes)
@@ -696,6 +923,31 @@ def kotlin_string(s: str) -> str:
 
 
 HEADER = "GENERATED by Tools/gen_themes.py from Packages/StrandDesign/Themes/*.json. Do not edit; run the script."
+
+
+# The Swift and Kotlin types of the role groups, and the enum behind each `choice` key.
+ROLE_TYPES = {"charts": "ThemeCharts", "header": "ThemeHeader", "night": "ThemeNight"}
+ROLE_ENUMS = {("charts", "line"): "ThemeLineInk", ("charts", "estimated"): "ThemeEstimateMark",
+              ("header", "surface"): "ThemeHeaderSurface", ("header", "figureWeight"): "ThemeFontWeight",
+              ("header", "figureWidth"): "ThemeFigureWidth", ("night", "top"): "ThemeNightTop"}
+
+
+def swift_role(group: str, key: str, value) -> str:
+    if value is None:
+        return "nil"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return f".{value}" if isinstance(value, str) else num(value)
+
+
+def kotlin_role(group: str, key: str, value) -> str:
+    if value is None:
+        return "null"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, str):
+        return f"{ROLE_ENUMS[(group, key)]}.{constant(value)}"
+    return f"{num(value)}f"
 
 
 def emit_swift(themes: list[dict]) -> str:
@@ -776,6 +1028,19 @@ def emit_swift(themes: list[dict]) -> str:
                        f"figureScale: {num(ty['figureScale'])})")
         if t.get("widgetSet") is not None:
             groups += f",\n        widgetSet: {swift_string(t['widgetSet'])}"
+        for group in ROLE_GROUPS:
+            if group == "header" and t.get("sleepStages") is not None:
+                st = t["sleepStages"]
+                colors_arg = "nil" if st["colors"] is None else "ThemeStageColors(" + ", ".join(
+                    f"{k}: {pair(st['colors'][k])}" for k in SLEEP_STAGES) + ")"
+                groups += f",\n        sleepStages: ThemeSleepStages(colors: {colors_arg}, mark: .{st['mark']})"
+            if group == "header" and t.get("rating") is not None:
+                groups += ",\n        rating: ThemeRating(" + ", ".join(f"{k}: {pair(t['rating'][k])}" for k in RATING_STEPS) + ")"
+            if t.get(group) is not None:
+                groups += (f",\n        {group}: {ROLE_TYPES[group]}("
+                           + ", ".join(f"{k}: {swift_role(group, k, v)}" for k, v in t[group].items()) + ")")
+        if t.get("background") is not None:
+            groups += f",\n        background: {swift_string(t['background'])}"
         return (f"    public static let {ident(t['id'])} = Theme(\n"
                 f"        id: {swift_string(t['id'])}, name: {swift_string(t['name'])}, scheme: .{t['scheme']},\n"
                 f"        colors: ThemeColors(\n{colors}),\n"
@@ -921,6 +1186,19 @@ def emit_kotlin(themes: list[dict]) -> str:
                        f"figureScale = {num(ty['figureScale'])}f),\n")
         if t.get("widgetSet") is not None:
             groups += f"        widgetSet = \"{t['widgetSet']}\",\n"
+        for group in ROLE_GROUPS:
+            if t.get(group) is not None:
+                groups += (f"        {group} = {ROLE_TYPES[group]}("
+                           + ", ".join(f"{k} = {kotlin_role(group, k, v)}" for k, v in t[group].items()) + "),\n")
+        if t.get("sleepStages") is not None:
+            st = t["sleepStages"]
+            colors_arg = "null" if st["colors"] is None else "ThemeStageColors(" + ", ".join(
+                f"{k} = {pair(st['colors'][k])}" for k in SLEEP_STAGES) + ")"
+            groups += f"        sleepStages = ThemeSleepStages(colors = {colors_arg}, mark = ThemeStageMark.{st['mark'].upper()}),\n"
+        if t.get("rating") is not None:
+            groups += "        rating = ThemeRating(" + ", ".join(f"{k} = {pair(t['rating'][k])}" for k in RATING_STEPS) + "),\n"
+        if t.get("background") is not None:
+            groups += f"        background = \"{t['background']}\",\n"
         return (f"    val {kotlin_ident(t['id'])} = Theme(\n"
                 f"        id = \"{t['id']}\", name = {kotlin_string(t['name'])}, scheme = ThemeScheme.{t['scheme'].upper()},\n"
                 f"        colors = ThemeColors(\n{colors},\n        ),\n"
@@ -1043,7 +1321,24 @@ def swift_defaults() -> str:
               "    }", "",
               "    public enum Scene {"]
     lines += [f"        public static let {k} = {opt(v)}" for k, v in SCENE_FLAGS.items()]
-    lines += ["    }", "",
+    lines += ["    }", ""]
+    swift_types = {"number": "Double", "optNumber": "Double?", "bool": "Bool"}
+    for group, table in ROLE_GROUPS.items():
+        lines += [f"    public enum {group.capitalize()} {{"]
+        for k, (kind, default, _) in table.items():
+            kind_type = swift_types.get(kind) or ROLE_ENUMS[(group, k)] + ("?" if kind == "optChoice" else "")
+            lines += [f"        public static let {k}: {kind_type} = {swift_role(group, k, default)}"]
+        lines += ["    }", ""]
+    lines += ["    /// The second mark of the sleep stages, the five rating steps and the page's background.",
+              f"    public static let stageMark: ThemeStageMark = .{DEFAULT_STAGE_MARK}",
+              "    public static let rating = ThemeRating(" + ", ".join(
+                  f'{k}: .init(light: "{v[0]}", dark: "{v[1]}")' for k, v in DEFAULT_RATING.items()) + ")",
+              f"    public static let background = {swift_string(DEFAULT_BACKGROUND)}",
+              "    /// Every background a theme can name; the scenes are the ones the app ships.",
+              f"    public static let backgrounds: [String] = {_swift_list(BACKGROUNDS)}",
+              "    /// Every scene renderer and the values of a place it reads (`SCENE_RENDERERS`).",
+              "    public static let sceneRenderers: [String: [String]] = [" + ", ".join(
+                  f"{swift_string(r)}: {_swift_list(keys)}" for r, keys in scene_needs().items()) + "]", "",
               "    /// The scripts a language code needs beyond the basic Latin letters (`LANGUAGE_SCRIPTS`); any other code",
               "    /// needs Latin only.",
               "    public static let languageScripts: [String: Set<ThemeFontScript>] = ["]
@@ -1088,6 +1383,20 @@ def kotlin_defaults() -> str:
               f"    const val TYPOGRAPHY_FIGURE_WEIGHT_STEP = {DEFAULT_TYPOGRAPHY['figureWeightStep']}",
               f"    const val TYPOGRAPHY_FIGURE_SCALE = {num(DEFAULT_TYPOGRAPHY['figureScale'])}f"]
     lines += [f"    const val SCENE_{constant(k)} = {opt(v)}" for k, v in SCENE_FLAGS.items()]
+    kotlin_types = {"number": "Float", "optNumber": "Float?", "bool": "Boolean"}
+    for group, table in ROLE_GROUPS.items():
+        for k, (kind, default, _) in table.items():
+            kind_type = kotlin_types.get(kind) or ROLE_ENUMS[(group, k)] + ("?" if kind == "optChoice" else "")
+            lines += [f"    val {constant(group)}_{constant(k)}: {kind_type} = {kotlin_role(group, k, default)}"]
+    lines += [f"    val STAGE_MARK = ThemeStageMark.{DEFAULT_STAGE_MARK.upper()}",
+              "    val RATING = ThemeRating(" + ", ".join(
+                  f"{k} = ForgeColor(0xFF{v[0][1:]}, 0xFF{v[1][1:]})" for k, v in DEFAULT_RATING.items()) + ")",
+              f'    const val BACKGROUND = "{DEFAULT_BACKGROUND}"',
+              "    /** Every background a theme can name; the scenes are the ones the app ships. */",
+              "    val BACKGROUNDS: List<String> = listOf(" + ", ".join(f'"{b}"' for b in BACKGROUNDS) + ")",
+              "    /** Every scene renderer and the values of a place it reads (`SCENE_RENDERERS`). */",
+              "    val SCENE_RENDERERS: Map<String, List<String>> = mapOf(" + ", ".join(
+                  f'"{r}" to listOf(' + ", ".join(f'"{k}"' for k in keys) + ")" for r, keys in scene_needs().items()) + ")"]
     lines += ["",
               "    /** The scripts a language code needs beyond the basic Latin letters; any other code needs Latin only. */",
               "    val LANGUAGE_SCRIPTS: Map<String, Set<String>> = mapOf("]
@@ -1194,7 +1503,14 @@ def emit_core_rules(families: list[dict] | None = None, themes: list[dict] | Non
              f"    static let figureWeightSteps = {FIGURE_WEIGHT_STEPS[0]}...{FIGURE_WEIGHT_STEPS[1]}",
              f"    static let importDefaultOrder = {IMPORT_DEFAULT_ORDER}",
              f"    static let orderRange = {ORDER_RANGE[0]}...{ORDER_RANGE[1]}",
-             f"    static let contrastFloor = {num(IMPORT_CONTRAST_FLOOR)}",
+             f"    static let contrastFloor = {num(CONTRAST_FLOORS['text'])}",
+             "    static let contrastFloors: [String: Double] = ["
+             + ", ".join(f"{swift_string(k)}: {num(v)}" for k, v in CONTRAST_FLOORS.items()) + "]",
+             "    /// What is measured on what (`CONTRAST_CHECKS`): the floor, the colour, the one measured instead when it is",
+             "    /// absent, and the ground (`fills` for every fill text can stand on).",
+             "    static let contrastChecks: [(floor: String, path: String, instead: String, against: String)] = [",
+             *(f"        ({', '.join(swift_string(x) for x in row)})," for row in CONTRAST_CHECKS),
+             "    ]",
              "",
              f"    static let topKeys: [String] = {_swift_list(sorted(TOP_KEYS))}",
              f"    static let requiredTopKeys: Set<String> = {_swift_list(required_top)}",
@@ -1242,6 +1558,25 @@ def emit_core_rules(families: list[dict] | None = None, themes: list[dict] | Non
              f"    static let glowKeys: [String] = {_swift_list(sorted(GLOW_KEYS))}",
              f"    static let tabTints: [String] = {_swift_list(TAB_TINTS)}",
              f"    static let widgetSets: [String] = {_swift_list(WIDGET_SETS)}",
+             f"    static let radiusShortKey = {swift_string(RADIUS_SHORT_KEY)}",
+             "    /// The four named corner steps and the older keys each stands for (`RADIUS_STEPS`).",
+             "    static let radiusSteps: [(String, [String])] = ["
+             + ", ".join(f"({swift_string(k)}, {_swift_list(v)})" for k, v in RADIUS_STEPS.items()) + "]",
+             "    /// The groups of plain keys (`ROLE_GROUPS`): key, kind, default, and the options or the limit's name.",
+             "    static let roleGroups: [(String, [(key: String, kind: String, standard: ThemeJSON, options: [String], limit: String)])] = [",
+             *(line for group, table in ROLE_GROUPS.items() for line in (
+                 f"        ({swift_string(group)}, [",
+                 *(f"            ({swift_string(k)}, {swift_string(kind)}, {_swift_json(d)}, "
+                   f"{_swift_list(rule) if isinstance(rule, tuple) else '[]'}, {swift_string(rule) if isinstance(rule, str) else swift_string('')}),"
+                   for k, (kind, d, rule) in table.items()),
+                 "        ]),")),
+             "    ]",
+             f"    static let sleepStages: [String] = {_swift_list(SLEEP_STAGES)}",
+             f"    static let stageMarks: [String] = {_swift_list(STAGE_MARKS)}",
+             f"    static let stageMarkDefault = {swift_string(DEFAULT_STAGE_MARK)}",
+             f"    static let ratingSteps: [String] = {_swift_list(RATING_STEPS)}",
+             f"    static let backgrounds: [String] = {_swift_list(BACKGROUNDS)}",
+             f"    static let backgroundDefault = {swift_string(DEFAULT_BACKGROUND)}",
              f"    static let tabBarDefaults: [(String, ThemeJSON)] = {pairs(DEFAULT_TAB_BAR, _swift_json)}",
              f"    static let typographyDefaults: [(String, ThemeJSON)] = {pairs(DEFAULT_TYPOGRAPHY, _swift_json)}",
              "    static let limits: [String: ClosedRange<Double>] = ["
@@ -1267,14 +1602,113 @@ def fixtures(themes: list[dict]) -> dict[Path, str]:
     return out
 
 
+def _flat(value, path: str, out: dict) -> dict:
+    if isinstance(value, dict) and set(value) == {"light", "dark"}:
+        out[path] = f"{value['light']} {value['dark']}"
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            _flat(v, f"{path}.{k}" if path else k, out)
+    elif isinstance(value, list):
+        for i, v in enumerate(value):
+            _flat(v, f"{path}[{i}]", out)
+    else:
+        out[path] = ("null" if value is None else ("true" if value else "false") if isinstance(value, bool)
+                     else value if isinstance(value, str) else num(value))
+    return out
+
+
+def resolved(theme: dict) -> dict[str, str]:
+    """Every value the phones draw `theme` with, as path to text: each group the theme leaves out at its default, each
+    key without a default as `null`. Both phones' parity tests build the same list from their own types by reflection and
+    compare it with this one, so a role known to one phone only, or resolved differently, fails."""
+    t = copy.deepcopy(theme)
+    t.pop("order")
+    if t["washes"] is None:
+        raise ThemeError(f"{t['id']}: the parity list needs a theme's own washes")
+    t["ring"].setdefault("style", None)
+    t["scene"] = {**default_scene(), **SCENE_FLAGS, **(t["scene"] or {})}
+    thumb = {"light": "#FFFFFF", "dark": t["colors"]["surfaceTop"]["dark"]}
+    t["chrome"] = {**default_chrome(), "segmentThumb": thumb, **(t["chrome"] or {})}
+    if (p := t["palette"]) is not None:
+        p = {**dict.fromkeys(PALETTE_KEYS + PALETTE_GROUPS), **p}
+        if p["areas"] is not None:
+            p["areas"] = {**dict.fromkeys(PALETTE_AREAS),
+                          **{a: v and {**dict.fromkeys(AREA_KEYS), **v} for a, v in p["areas"].items()}}
+        if p["status"] is not None:
+            p["status"] = {**dict.fromkeys(STATUS_KEYS), **p["status"]}
+        t["palette"] = p
+    if t["pageGlow"] is not None:
+        t["pageGlow"]["tabs"] = {**dict.fromkeys(GLOW_TABS), **(t["pageGlow"].get("tabs") or {})}
+    for group, default in (("tabBar", DEFAULT_TAB_BAR), ("controls", DEFAULT_CONTROLS), ("sectionLabel", DEFAULT_SECTION_LABEL),
+                           ("typography", DEFAULT_TYPOGRAPHY), ("scriptFallbacks", {}), ("background", DEFAULT_BACKGROUND),
+                           ("sleepStages", {"colors": None, "mark": DEFAULT_STAGE_MARK}),
+                           ("rating", {k: {"light": v[0], "dark": v[1]} for k, v in DEFAULT_RATING.items()}),
+                           *((g, {k: d for k, (_, d, _) in table.items()}) for g, table in ROLE_GROUPS.items())):
+        if t[group] is None:
+            t[group] = default
+    return _flat(t, "", {})
+
+
+def complete_theme() -> dict:
+    """A theme that writes every key the schema has, each colour once only, so the parity tests also read every key a
+    bundled theme leaves out. Not a design, and never shipped."""
+    count = 0
+
+    def tone(alpha=""):
+        nonlocal count
+        count += 1
+        return {"light": f"#{(count * 40503) % 0x1000000:06X}{alpha}", "dark": f"#{(count * 40503 + 0x800001) % 0x1000000:06X}{alpha}"}
+
+    def tones(keys, alpha=""):
+        return {k: tone(alpha) for k in keys}
+
+    return normalise({
+        "schema": SCHEMA_VERSION, "id": "complete", "name": "Complete", "order": IMPORT_DEFAULT_ORDER, "scheme": "dark",
+        "colors": tones(ALL_COLORS),
+        "fonts": {r: {"family": "system-serif", "weight": WEIGHTS[i % len(WEIGHTS)]} for i, r in enumerate(FONT_ROLES)},
+        "radii": {k: i + 1 for i, k in enumerate(ALL_RADII)}, "spacing": {k: i + 0.5 for i, k in enumerate(ALL_SPACING)},
+        "card": {"borderWidth": 1.5, "borderOpacity": 0.3, "shadow": True, "topHighlight": True, "glass": {"top": 0.2, "bottom": 0.1}},
+        "ring": {"trackOpacity": 0.2, "cap": "butt", "thickness": 1.2, "style": "gauge"}, "washes": tones(WASHES),
+        "scene": {"sky": [{"hour": h, **tones(SKY_KEYS)} for h in (0, 12.5, 24)], **tones(SCENE_COLORS, "80"),
+                  **{k: not v for k, v in SCENE_FLAGS.items()}},
+        "chrome": tones(CHROME_KEYS),
+        "palette": {**tones(PALETTE_KEYS), "areas": {a: tones(AREA_KEYS) for a in PALETTE_AREAS}, "status": tones(STATUS_KEYS),
+                    "chartRange": tone()},
+        "controls": {k: opts[-1] for k, opts in CONTROL_OPTIONS.items()},
+        "sectionLabel": {"uppercase": True, "tracking": -0.5, "style": "caption2", "role": "title", "tone": "tertiary"},
+        "pageGlow": {"color": tone(), "height": 0.6, "opacity": 0.35, "tabs": tones(GLOW_TABS)},
+        "tabBar": {"fillOpacity": 0.7, "strokeOpacity": 0.15, "contentFade": 24, "tint": "areas"},
+        "scriptFallbacks": {"cyrillic": "Onest"},
+        "typography": {"headerTitleScale": 1.3, "unitScale": 0.45, "unitWeight": "thin", "unitTone": "secondary",
+                       "figureWeightStep": 2, "figureScale": 1.15},
+        "widgetSet": WIDGET_SETS[0],
+        "charts": {"line": "neutral", "lineWidth": 3.5, "endPoint": False, "gridWidth": 1.25, "rangeOpacity": 0.22,
+                   "pastOpacity": 0.55, "barRadius": 5, "estimated": "dotted"},
+        "sleepStages": {"colors": tones(SLEEP_STAGES), "mark": "pattern"}, "rating": tones(RATING_STEPS),
+        "header": {"surface": "tint", "figureWeight": "heavy", "figureWidth": "condensed"}, "night": {"top": "scene"},
+        "background": BACKGROUNDS[-1],
+    })
+
+
+def parity_fixtures(themes: list[dict]) -> dict[Path, str]:
+    complete = complete_theme()
+    out = {FIXTURES_DIR / "complete/complete.json": canonical_text(complete)}
+    for t in [*themes, complete]:
+        out[FIXTURES_DIR / "resolved" / f"{t['id']}.json"] = \
+            json.dumps(resolved(t), ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    return out
+
+
 def generate(themes: list[dict]) -> dict[Path, str]:
     return {SWIFT_OUT: emit_swift(themes), KOTLIN_OUT: emit_kotlin(themes), CORE_RULES_OUT: emit_core_rules(themes=themes),
-            **fixtures(themes)}
+            **fixtures(themes), **parity_fixtures(themes),
+            **{SCENE_ASSETS_DIR / p.name: scene_text(p) for p in sorted(SCENES_DIR.glob("*.json"))}}
 
 
 def stray_fixtures(expected: dict[Path, str]) -> list[Path]:
-    """Fixture files no bundled theme writes any more (a theme that was removed or renamed)."""
-    return sorted(p for p in FIXTURES_DIR.glob("*/*.json") if p not in expected)
+    """Fixture files no bundled theme writes any more (a theme that was removed or renamed), and Android's copies of
+    scenes that are gone."""
+    return sorted(p for p in [*FIXTURES_DIR.glob("*/*.json"), *SCENE_ASSETS_DIR.glob("*")] if p not in expected)
 
 
 def main(argv=None) -> int:
@@ -1282,12 +1716,11 @@ def main(argv=None) -> int:
     parser.add_argument("--check", action="store_true", help="fail when a generated file is out of date")
     args = parser.parse_args(argv)
     try:
-        themes = load_themes()
+        outputs = generate(load_themes())
     except ThemeError as e:
         print(f"gen_themes: {e}", file=sys.stderr)
         return 1
     stale = []
-    outputs = generate(themes)
     for path in stray_fixtures(outputs):
         if args.check:
             stale.append(path.relative_to(ROOT))

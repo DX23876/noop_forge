@@ -467,7 +467,7 @@ public struct TrendChart: View {
                     )
                     // Colour ENCODES the value, sampled at the bar's own height — see the comment above.
                     .foregroundStyle(ink(at: p.value))
-                    .cornerRadius(min(2, max(0, CGFloat(p.value / max(1, plotYDomain.upperBound)) * height * 0.2)))
+                    .cornerRadius(min(ChartLook.barRadius(or: 2), max(0, CGFloat(p.value / max(1, plotYDomain.upperBound)) * height * 0.2)))
                     .opacity(barOpacity(p, selected: currentSelection))
                     .annotation(position: .top, spacing: 3) {
                         if showsBarValues {
@@ -510,7 +510,7 @@ public struct TrendChart: View {
                         series: .value("Segment", p.segment)
                     )
                     .interpolationMethod(.monotone)
-                    .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                    .lineStyle(ChartLook.line(or: 2.5))
                     .foregroundStyle(color(for: p.segment))
                     .alignsMarkStylesWithPlotArea(singleTone != nil)
                 }

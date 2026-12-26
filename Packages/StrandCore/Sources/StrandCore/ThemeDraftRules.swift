@@ -339,7 +339,7 @@ public enum ThemeDraftRules {
     /// chrome, the washes, the sky and the area colours are dropped (the app draws its standard ones), the card takes
     /// the fallback theme's edge and the rings their own track. What the editor sets itself is written afresh anyway.
     static func dropAppearanceGroups(from json: inout EditableObject) {
-        for key in ["tabBar", "chrome", "washes", "scene"] { json[key] = nil }
+        for key in ["tabBar", "chrome", "washes", "scene", "sleepStages", "rating"] { json[key] = nil }
         if var palette = EditableObject(json["palette"]) {
             palette["areas"] = nil
             json["palette"] = palette.value

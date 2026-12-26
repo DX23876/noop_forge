@@ -252,7 +252,7 @@ struct ForgeStageLanes: View {
                 }
                 if let low {
                     PointMark(x: .value("Time", Date(timeIntervalSince1970: TimeInterval(low.ts))), y: .value("bpm", low.bpm))
-                        .symbolSize(ChartLook.endSymbol)
+                        .symbolSize(ChartLook.dotSymbol)
                         .foregroundStyle(StrandPalette.pulseColor(level: 0))
                 }
             }
