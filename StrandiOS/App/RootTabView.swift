@@ -1141,45 +1141,53 @@ struct RootTabView: View {
         )
     }
 
+    // The five pages are `SteadyPage`s: they take actions, so without it each rebuild of this shell (a tab switch, a sheet)
+    // rebuilt every page opened so far, on screen or not.
     private var forgeTodayRoot: some View {
-        ForgeTodayView(
-            coach: coach,
-            model: model,
-            onProfile: { showAllFeatures = true },
-            onLog: {
-                NoopSignposts.plusSheetBegan()
-                withAnimation(Self.sheetEase) { quickAction = .forgeLog }
-            },
-            onWorkout: {
-                if model.activeWorkout != nil { session.present() }
-                else { withAnimation(Self.sheetEase) { quickAction = .workout } }
-            },
-            onCoach: { presentCoach() },
-            onSleep: { withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 3 } },
-            onCoachSettings: { pushOnToday(MoreDestination.coachSettings) },
-            onAsk: askCoach
-        )
-        .safeAreaInset(edge: .bottom, spacing: 0) { AnalysisUpdateBanner() }
+        SteadyPage {
+            ForgeTodayView(
+                coach: coach,
+                model: model,
+                onProfile: { showAllFeatures = true },
+                onLog: {
+                    NoopSignposts.plusSheetBegan()
+                    withAnimation(Self.sheetEase) { quickAction = .forgeLog }
+                },
+                onWorkout: {
+                    if model.activeWorkout != nil { session.present() }
+                    else { withAnimation(Self.sheetEase) { quickAction = .workout } }
+                },
+                onCoach: { presentCoach() },
+                onSleep: { withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 3 } },
+                onCoachSettings: { pushOnToday(MoreDestination.coachSettings) },
+                onAsk: askCoach
+            )
+            .safeAreaInset(edge: .bottom, spacing: 0) { AnalysisUpdateBanner() }
+        }
     }
 
     private var forgeTrainingRoot: some View {
-        ForgeTrainingView(onProfile: { showAllFeatures = true }, onStartWorkout: {
-            if model.activeWorkout != nil { session.present() }
-            else { withAnimation(Self.sheetEase) { quickAction = .workout } }
-        }, onAsk: askCoach)
+        SteadyPage {
+            ForgeTrainingView(onProfile: { showAllFeatures = true }, onStartWorkout: {
+                if model.activeWorkout != nil { session.present() }
+                else { withAnimation(Self.sheetEase) { quickAction = .workout } }
+            }, onAsk: askCoach)
+        }
     }
 
     private var forgeSleepRoot: some View {
-        ForgeSleepView(onProfile: { showAllFeatures = true })
-            .safeAreaInset(edge: .bottom, spacing: 0) { AnalysisUpdateBanner() }
+        SteadyPage {
+            ForgeSleepView(onProfile: { showAllFeatures = true })
+                .safeAreaInset(edge: .bottom, spacing: 0) { AnalysisUpdateBanner() }
+        }
     }
 
     private var forgeNutritionRoot: some View {
-        ForgeFoodView(onAsk: askCoach, onProfile: { showAllFeatures = true })
+        SteadyPage { ForgeFoodView(onAsk: askCoach, onProfile: { showAllFeatures = true }) }
     }
 
     private var forgeHealthRoot: some View {
-        ForgeHealthView(onProfile: { showAllFeatures = true }, onAsk: askCoach)
+        SteadyPage { ForgeHealthView(onProfile: { showAllFeatures = true }, onAsk: askCoach) }
     }
 
     /// Whether Today can be seen: its tab is open and none of this shell's sheets lies over it. A sheet leaves
