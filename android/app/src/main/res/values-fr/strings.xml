@@ -4707,7 +4707,7 @@
     <string name="forge_db_regen_catching">Récupération en retard.</string>
     <string name="forge_db_all_green">Tout en vert.</string>
     <string name="forge_db_one_two">Une ou deux choses nécessitent une attention particulière.</string>
-    <string name="forge_db_several">Cette période a présenté une fréquence cardiaque élevée sans mouvement confirmé ou séance. NOOP ne la compte pas comme une activité et élargit l’intervalle d’incertitude.</string>
+    <string name="forge_db_several">Cette période a présenté une fréquence cardiaque élevée sans mouvement confirmé ou séance. Forge ne la compte pas comme une activité et élargit l’intervalle d’incertitude.</string>
     <string name="forge_db_w_depleted">Épuisé</string>
     <string name="forge_db_w_steady">Stable</string>
     <string name="forge_db_w_strong">Fort</string>

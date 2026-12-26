@@ -496131,7 +496131,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette période a présenté une fréquence cardiaque élevée sans mouvement confirmé ou séance. NOOP ne la compte pas comme une activité et élargit l’intervalle d’incertitude."
+            "value" : "Cette période a présenté une fréquence cardiaque élevée sans mouvement confirmé ou séance. Forge ne la compte pas comme une activité et élargit l’intervalle d’incertitude."
           }
         },
         "it" : {
@@ -551804,7 +551804,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这会将该晚睡眠强行移动到一个没有任何原始记录数据的时间段。由于缺失基础数据，NOOP 无法推导出睡眠分期，因此它会一直显示为空，直到您同步了补全该时段的手环数据。"
+            "value" : "这会将该晚睡眠强行移动到一个没有任何原始记录数据的时间段。由于缺失基础数据，Forge 无法推导出睡眠分期，因此它会一直显示为空，直到您同步了补全该时段的手环数据。"
           }
         },
         "zh-Hant" : {
@@ -595563,7 +595563,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Проверка обновления NOOP 4.0"
+            "value" : "Проверка обновления WHOOP 4.0"
           }
         },
         "zh-Hans" : {
@@ -617621,19 +617621,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre WHOOP 5.0/MG transmet chaque seconde un pourcentage de SpO₂ calculé par le bracelet (l’octet candidat @82). Lors d’une validation indépendante sur huit nuits, sa corrélation avec l’app WHOOP a atteint +0,99, mais deux nuits sur l’appareil de test initial ont évolué dans le sens opposé ; les différences entre appareils ou micrologiciels ne sont donc pas résolues. La mesure SpO₂ propre à une bague Oura arrive trop élevée dans le flux (plus de 100 % pour un cinquième à la moitié des échantillons d’une nuit propre). NOOP affiche plutôt la moyenne de la bague après avoir plafonné chaque échantillon à 100 % ; sur les quelques nuits complètes vérifiées jusqu’ici, elle correspondait à la valeur affichée par l’app Oura. Si vous activez cette option sans importation étalonnée, la mesure correspondant à votre appareil apparaît dans la carte Oxygène sanguin sous « estimation du bracelet (non vérifiée) ». Elle n’entre jamais dans les scores de récupération ou de maladie. Le WHOOP 4.0 ne possède pas de flux @82 ; cette option n’y a donc aucun effet."
+            "value" : "Votre WHOOP 5.0/MG transmet chaque seconde un pourcentage de SpO₂ calculé par le bracelet (l’octet candidat @82). Lors d’une validation indépendante sur huit nuits, sa corrélation avec l’app WHOOP a atteint +0,99, mais deux nuits sur l’appareil de test initial ont évolué dans le sens opposé ; les différences entre appareils ou micrologiciels ne sont donc pas résolues. La mesure SpO₂ propre à une bague Oura arrive trop élevée dans le flux (plus de 100 % pour un cinquième à la moitié des échantillons d’une nuit propre). Forge affiche plutôt la moyenne de la bague après avoir plafonné chaque échantillon à 100 % ; sur les quelques nuits complètes vérifiées jusqu’ici, elle correspondait à la valeur affichée par l’app Oura. Si vous activez cette option sans importation étalonnée, la mesure correspondant à votre appareil apparaît dans la carte Oxygène sanguin sous « estimation du bracelet (non vérifiée) ». Elle n’entre jamais dans les scores de récupération ou de maladie. Le WHOOP 4.0 ne possède pas de flux @82 ; cette option n’y a donc aucun effet."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo WHOOP 5.0/MG invia ogni secondo una percentuale di SpO₂ calcolata dalla fascia (il byte candidato @82). In una validazione indipendente di 8 notti ha mostrato una correlazione di +0,99 con l’app WHOOP, ma in due notti sul dispositivo di prova originale si è mossa nella direzione OPPOSTA: le differenze tra dispositivo e firmware restano quindi irrisolte. Anche la lettura SpO₂ dell’anello Oura risulta elevata nei dati grezzi, superando il 100% in una quota dei campioni. NOOP mostra invece la media dell’anello dopo aver limitato ogni campione al 100%; nelle poche notti complete verificate finora, il valore ha coinciso con quello mostrato dall’app Oura. Attivando questa opzione, quando non esiste un’importazione calibrata, la tessera Ossigeno nel sangue mostra il valore disponibile per il dispositivo come “stima della fascia (non verificata)”. Il valore non influisce mai sul recupero né sul rilevamento delle malattie. WHOOP 4.0 non dispone del flusso @82, quindi l’opzione non ha effetto su quel modello."
+            "value" : "Il tuo WHOOP 5.0/MG invia ogni secondo una percentuale di SpO₂ calcolata dalla fascia (il byte candidato @82). In una validazione indipendente di 8 notti ha mostrato una correlazione di +0,99 con l’app WHOOP, ma in due notti sul dispositivo di prova originale si è mossa nella direzione OPPOSTA: le differenze tra dispositivo e firmware restano quindi irrisolte. Anche la lettura SpO₂ dell’anello Oura risulta elevata nei dati grezzi, superando il 100% in una quota dei campioni. Forge mostra invece la media dell’anello dopo aver limitato ogni campione al 100%; nelle poche notti complete verificate finora, il valore ha coinciso con quello mostrato dall’app Oura. Attivando questa opzione, quando non esiste un’importazione calibrata, la tessera Ossigeno nel sangue mostra il valore disponibile per il dispositivo come “stima della fascia (non verificata)”. Il valore non influisce mai sul recupero né sul rilevamento delle malattie. WHOOP 4.0 non dispone del flusso @82, quindi l’opzione non ha effetto su quel modello."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "WHOOP 5.0/MG co sekundę przesyła wartość SpO₂ obliczoną przez opaskę (kandydat w bajcie @82). Niezależna walidacja z ośmiu nocy wykazała korelację +0,99 z aplikacją WHOOP, jednak podczas dwóch nocy na pierwszym urządzeniu testowym kierunek zmian był przeciwny. Różnice między urządzeniami lub wersjami oprogramowania nadal nie są więc wyjaśnione. Własny odczyt SpO₂ pierścienia Oura jest w surowym strumieniu zawyżony (w czystą noc od jednej piątej do połowy próbek przekracza 100%). NOOP pokazuje zamiast tego średnią pierścienia po ograniczeniu każdej próbki do 100%. W kilku dotąd sprawdzonych pełnych nocach wynik odpowiadał wartości widocznej w aplikacji Oura. Po włączeniu tej opcji, gdy nie ma skalibrowanego importu, odpowiednia wartość pojawia się na kafelku tlenu we krwi jako „szacunek opaski (niezweryfikowany)”. Nie wpływa ona na ocenę regeneracji ani choroby. WHOOP 4.0 nie ma strumienia @82, więc opcja nie ma na nim działania."
+            "value" : "WHOOP 5.0/MG co sekundę przesyła wartość SpO₂ obliczoną przez opaskę (kandydat w bajcie @82). Niezależna walidacja z ośmiu nocy wykazała korelację +0,99 z aplikacją WHOOP, jednak podczas dwóch nocy na pierwszym urządzeniu testowym kierunek zmian był przeciwny. Różnice między urządzeniami lub wersjami oprogramowania nadal nie są więc wyjaśnione. Własny odczyt SpO₂ pierścienia Oura jest w surowym strumieniu zawyżony (w czystą noc od jednej piątej do połowy próbek przekracza 100%). Forge pokazuje zamiast tego średnią pierścienia po ograniczeniu każdej próbki do 100%. W kilku dotąd sprawdzonych pełnych nocach wynik odpowiadał wartości widocznej w aplikacji Oura. Po włączeniu tej opcji, gdy nie ma skalibrowanego importu, odpowiednia wartość pojawia się na kafelku tlenu we krwi jako „szacunek opaski (niezweryfikowany)”. Nie wpływa ona na ocenę regeneracji ani choroby. WHOOP 4.0 nie ma strumienia @82, więc opcja nie ma na nim działania."
           }
         },
         "pt-PT" : {
@@ -617645,7 +617645,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "WHOOP 5.0/MG каждую секунду передаёт рассчитанный браслетом процент SpO₂ (предполагаемый байт @82). В независимой проверке за восемь ночей корреляция с приложением WHOOP составила +0,99, однако в две ночи на первом тестовом устройстве показатель изменялся в противоположном направлении. Поэтому различия между устройствами и версиями прошивки пока не выяснены. Собственное значение SpO₂ кольца Oura в необработанном потоке завышено: в чистую ночь от одной пятой до половины отсчётов превышают 100%. NOOP вместо этого показывает среднее значение кольца, предварительно ограничивая каждый отсчёт уровнем 100%. Во всех проверенных полных ночах оно совпало со значением в приложении Oura, хотя таких ночей пока немного. Если включить эту опцию без калиброванного импорта, подходящее для устройства значение появится на карточке кислорода в крови как «оценка браслета (не проверена)». Оно никогда не влияет на оценки восстановления или болезни. У WHOOP 4.0 нет потока @82, поэтому на нём эта опция ничего не меняет."
+            "value" : "WHOOP 5.0/MG каждую секунду передаёт рассчитанный браслетом процент SpO₂ (предполагаемый байт @82). В независимой проверке за восемь ночей корреляция с приложением WHOOP составила +0,99, однако в две ночи на первом тестовом устройстве показатель изменялся в противоположном направлении. Поэтому различия между устройствами и версиями прошивки пока не выяснены. Собственное значение SpO₂ кольца Oura в необработанном потоке завышено: в чистую ночь от одной пятой до половины отсчётов превышают 100%. Forge вместо этого показывает среднее значение кольца, предварительно ограничивая каждый отсчёт уровнем 100%. Во всех проверенных полных ночах оно совпало со значением в приложении Oura, хотя таких ночей пока немного. Если включить эту опцию без калиброванного импорта, подходящее для устройства значение появится на карточке кислорода в крови как «оценка браслета (не проверена)». Оно никогда не влияет на оценки восстановления или болезни. У WHOOP 4.0 нет потока @82, поэтому на нём эта опция ничего не меняет."
           }
         },
         "zh-Hans" : {
@@ -662850,7 +662850,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vergleicht, wie hart sich deine Einheiten angefühlt haben und wie viel du gehoben hast, je Phase. So weiß NOOP, wann du Gas geben kannst."
+            "value" : "Vergleicht, wie hart sich deine Einheiten angefühlt haben und wie viel du gehoben hast, je Phase. So weiß Forge, wann du Gas geben kannst."
           }
         },
         "es" : {
@@ -937904,13 +937904,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "比赛在哪里？GPX 文件会告诉 NOOP，或使用你训练的地点。"
+            "value" : "比赛在哪里？GPX 文件会告诉 Forge，或使用你训练的地点。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "比賽在哪裡？GPX 檔案會告訴 NOOP，或使用你訓練的地點。"
+            "value" : "比賽在哪裡？GPX 檔案會告訴 Forge，或使用你訓練的地點。"
           }
         }
       }
@@ -998594,57 +998594,195 @@
     "Last weigh-in %lld days ago" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zuletzt vor %lld Tagen gewogen"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zuletzt vor %lld Tag gewogen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zuletzt vor %lld Tagen gewogen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Last weigh-in %lld day ago"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Last weigh-in %lld days ago"
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Último pesaje hace %lld días"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Último pesaje hace %lld día"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Último pesaje hace %lld días"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dernière pesée il y a %lld jours"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dernière pesée il y a %lld jour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dernière pesée il y a %lld jours"
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ultima pesata %lld giorni fa"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ultima pesata %lld giorno fa"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ultima pesata %lld giorni fa"
+                }
+              }
+            }
           }
         },
         "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ostatni pomiar %lld dni temu"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ostatni pomiar %lld dzień temu"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ostatni pomiar %lld dni temu"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ostatni pomiar %lld dni temu"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ostatni pomiar %lld dnia temu"
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Última pesagem há %lld dias"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Última pesagem há %lld dia"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Última pesagem há %lld dias"
+                }
+              }
+            }
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Последнее взвешивание %lld дн. назад"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Последнее взвешивание %lld день назад"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Последнее взвешивание %lld дня назад"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Последнее взвешивание %lld дней назад"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Последнее взвешивание %lld дня назад"
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "上次称重是 %lld 天前"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "上次称重是 %lld 天前"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "上次量體重是 %lld 天前"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "上次量體重是 %lld 天前"
+                }
+              }
+            }
           }
         }
       }

@@ -500,7 +500,7 @@
     <string name="l10n_health_screen_a_wellness_estimate_from_your_habits_d00f36de">Eine Wellness-Schätzung aus deinen Gewohnheiten, kein klinisches biologisches Alter.</string>
     <string name="l10n_health_screen_as_of_latest_first_726f20bb">wie von %1$s</string>
     <string name="l10n_health_screen_as_of_one_first_2b409612">wie von %1$s</string>
-    <string name="l10n_health_screen_baselines_learned_on_device_over_14_c107f375">Die Normalwerte lernt NOOP über 14 Tage auf dem Gerät. Die Balken lesen jedes Signal gegen einen üblichen Bereich für Erwachsene (ungefähr, kein ärztlicher Rat).</string>
+    <string name="l10n_health_screen_baselines_learned_on_device_over_14_c107f375">Die Normalwerte lernt Forge über 14 Tage auf dem Gerät. Die Balken lesen jedes Signal gegen einen üblichen Bereich für Erwachsene (ungefähr, kein ärztlicher Rat).</string>
     <string name="l10n_health_screen_cycle_phase_body_clock_and_illness_59e2d9a4">Zyklusphase, innere Uhr und der Hinweis auf eine beginnende Erkrankung sind Näherungen, die auf deinem Gerät aus deiner eigenen nächtlichen Temperatur, Herzfrequenz und HRV entstehen: Beobachtungen zu deinen eigenen Zahlen, nie eine Diagnose. Sie verlassen dieses Telefon nicht.</string>
     <string name="l10n_health_screen_date_eb9a4bc1">Datum</string>
     <string name="l10n_health_screen_detail_format_latest_second_detail_unit_9664278b">%1$s %2$s</string>
@@ -762,7 +762,7 @@
     <string name="l10n_onboarding_screen_what_noop_does_b25b362d">Was Forge kann</string>
     <string name="l10n_onboarding_screen_what_to_expect_ed98f851">Was dich erwartet</string>
     <string name="l10n_onboarding_screen_you_re_connected_7e06aee0">Verbindung hergestellt</string>
-    <string name="l10n_onboarding_screen_your_thread_starts_here_acdccf92">Dein Weg mit NOOP beginnt hier.</string>
+    <string name="l10n_onboarding_screen_your_thread_starts_here_acdccf92">Dein Weg mit Forge beginnt hier.</string>
     <string name="l10n_rhythm_screen_beat_to_beat_34a3a652">Beat-to-Beat</string>
     <string name="l10n_rhythm_screen_beats_read_15da45e3">Beats lesen</string>
     <string name="l10n_rhythm_screen_close_rhythm_e0239fa8">Rhythmus schließen</string>
@@ -1555,7 +1555,7 @@
     <string name="l10n_test_centre_screen_bug_report_5a7ee5ac">Fehlerbericht</string>
     <string name="l10n_today_screen_arrange_cfdd099c">Anordnung</string>
     <string name="l10n_today_screen_arrange_today_sections_9675862b">Heute Abschnitte arrangieren</string>
-    <string name="l10n_today_screen_baselines_learned_on_device_over_14_359f6812">Die Normalwerte lernt NOOP über 14 Tage auf dem Gerät. Die Balken sind ein ungefährer Blick auf jedes Signal gegenüber einem üblichen Bereich für Erwachsene, kein ärztlicher Rat.</string>
+    <string name="l10n_today_screen_baselines_learned_on_device_over_14_359f6812">Die Normalwerte lernt Forge über 14 Tage auf dem Gerät. Die Balken sind ein ungefährer Blick auf jedes Signal gegenüber einem üblichen Bereich für Erwachsene, kein ärztlicher Rat.</string>
     <string name="l10n_today_screen_breaths_per_minute_2b197c54">Atemzüge pro Minute</string>
     <string name="l10n_today_screen_card_title_value_e4bb76b3">%1$s: %2$s</string>
     <string name="l10n_today_screen_detailed_tiles_0801721b">Detaillierte Kacheln</string>
@@ -5726,7 +5726,7 @@
     <string name="forge_cy_charge_reads_hrv_and_resting">Recovery vergleicht HRV und Ruhepuls mit deinem Üblichen und liegt in diesen Tagen deshalb oft etwas tiefer. Das gehört zum Zyklus und heißt nicht, dass du zu viel trainiert hast.</string>
     <string name="forge_cy_common_before_a_period_keep">Vor der Periode häufig. Halte die Abende ruhig und die Schlafenszeiten regelmäßig.</string>
     <string name="forge_cy_common_in_the_first_days">In den ersten Tagen häufig. Leg Wichtiges eher auf den Nachmittag.</string>
-    <string name="forge_cy_compares_how_hard_your_sessions">Vergleicht, wie hart sich deine Einheiten angefühlt haben und wie viel du gehoben hast, je Phase. So weiß NOOP, wann du Gas geben kannst.</string>
+    <string name="forge_cy_compares_how_hard_your_sessions">Vergleicht, wie hart sich deine Einheiten angefühlt haben und wie viel du gehoben hast, je Phase. So weiß Forge, wann du Gas geben kannst.</string>
     <string name="forge_cy_cramps">Krämpfe</string>
     <string name="forge_cy_cravings">Heißhunger</string>
     <string name="forge_cy_cycle_day">Zyklustag</string>
