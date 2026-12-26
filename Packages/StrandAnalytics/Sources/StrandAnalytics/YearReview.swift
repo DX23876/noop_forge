@@ -169,17 +169,16 @@ public enum YearReview {
 
         // Training: sessions and time.
         let yearSessions = sessions.filter { $0.day.hasPrefix(prefix) && $0.day <= today && $0.minutes > 0 }
-        n["sessions"] = Double(yearSessions.count)
-        n["trainingMin"] = yearSessions.reduce(0) { $0 + $1.minutes }.rounded()
+        let trained = training(yearSessions, from: prefix + "01-01", through: today)
+        n["sessions"] = Double(trained.sessions)
+        n["trainingMin"] = trained.minutes
 
         // Each month the strap covered, a month without a session among them; one it hardly covered stays away, so it
         // does not read as a month without training.
         let coveredDays = Dictionary(grouping: inYear.filter(\.hasData), by: { month($0.day) })
-        let sessionsByMonth = Dictionary(grouping: yearSessions, by: { month($0.day) })
         for (m, covered) in coveredDays where covered.count >= monthMinimumDays {
-            let rows = sessionsByMonth[m] ?? []
-            n["\(MonthKey.trainingMin)\(m)"] = rows.reduce(0) { $0 + $1.minutes }.rounded()
-            n["\(MonthKey.sessions)\(m)"] = Double(rows.count)
+            n["\(MonthKey.trainingMin)\(m)"] = trained.months[m]?.minutes ?? 0
+            n["\(MonthKey.sessions)\(m)"] = Double(trained.months[m]?.sessions ?? 0)
         }
 
         // The biggest change, from the first month with enough data to the last.
@@ -198,9 +197,35 @@ public enum YearReview {
         return Letter(year: year, kind: kind, numbers: n)
     }
 
-    // MARK: Helpers
+    // MARK: Shared with the year in sport
 
-    struct MonthValue: Equatable { let month: Int; let value: Double; let count: Int }
+    /// Sessions and whole minutes of a span, in total and per month (1 to 12). `from` and `through` lie in one year.
+    public struct Training: Equatable, Sendable {
+        public struct Month: Equatable, Sendable { public let sessions: Int; public let minutes: Double }
+        public let sessions: Int
+        public let minutes: Double
+        /// Months without a session are left out.
+        public let months: [Int: Month]
+    }
+
+    public static func training(_ sessions: [Session], from: String, through: String) -> Training {
+        let mine = sessions.filter { $0.day >= from && $0.day <= through && $0.minutes > 0 }
+        func minutes(_ s: [Session]) -> Double { s.reduce(0) { $0 + $1.minutes }.rounded() }
+        return Training(sessions: mine.count, minutes: minutes(mine),
+                        months: Dictionary(grouping: mine) { Int($0.day.dropFirst(5).prefix(2)) ?? 0 }
+                            .mapValues { Training.Month(sessions: $0.count, minutes: minutes($0)) })
+    }
+
+    /// The mean of one reading per month with at least `monthMinimumDays` of it, in calendar order, as the letter
+    /// compares them.
+    public static func monthMeans(_ days: [Day], _ reading: (Day) -> Double?) -> [MonthValue] {
+        monthly(days.compactMap { d in reading(d).map { (Int(d.day.dropFirst(5).prefix(2)) ?? 0, $0) } }, reduce: mean)
+            .map { MonthValue(month: $0.month, value: $0.value.rounded(), count: $0.count) }
+    }
+
+    public struct MonthValue: Equatable, Sendable { public let month: Int; public let value: Double; public let count: Int }
+
+    // MARK: Helpers
 
     /// One value per month that holds at least `monthMinimumDays` readings, in calendar order.
     static func monthly(_ values: [(Int, Double)], reduce: ([Double]) -> Double?) -> [MonthValue] {
@@ -218,10 +243,8 @@ public enum YearReview {
             guard let from = months.first, let to = months.last, from.month != to.month, from.value > 0 else { return }
             candidates.append((measure, from, to, abs(to.value - from.value) / from.value))
         }
-        consider(.restingHR, monthly(inYear.compactMap { d in d.restingHR.map { (month(d.day), $0) } }, reduce: mean)
-            .map { MonthValue(month: $0.month, value: $0.value.rounded(), count: $0.count) })
-        consider(.hrv, monthly(inYear.compactMap { d in d.hrv.map { (month(d.day), $0) } }, reduce: mean)
-            .map { MonthValue(month: $0.month, value: $0.value.rounded(), count: $0.count) })
+        consider(.restingHR, monthMeans(inYear, \.restingHR))
+        consider(.hrv, monthMeans(inYear, \.hrv))
         // Training time a week, over the months the strap covered (enough days of data), so a month before the
         // first recording does not read as a month without training.
         let covered = Dictionary(grouping: inYear.filter(\.hasData), by: { month($0.day) })
@@ -239,7 +262,7 @@ public enum YearReview {
         return (best.0, best.1, best.2)
     }
 
-    static func mean(_ v: [Double]) -> Double? { v.isEmpty ? nil : v.reduce(0, +) / Double(v.count) }
+    public static func mean(_ v: [Double]) -> Double? { v.isEmpty ? nil : v.reduce(0, +) / Double(v.count) }
 
     static func median(_ v: [Double]) -> Double? {
         guard !v.isEmpty else { return nil }

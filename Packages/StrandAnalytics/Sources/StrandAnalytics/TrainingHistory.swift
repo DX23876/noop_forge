@@ -340,6 +340,14 @@ public enum TrainingHistory {
     public static func mostTrainedTemplates(workouts: [HevyWorkout], templates: [String: HevyExerciseTemplate],
                                             from: String, through: String, tzOffsetSeconds: Int = 0,
                                             limit: Int = defaultLiftCount) -> [String] {
+        trainedTemplates(workouts: workouts, templates: templates, from: from, through: through,
+                         tzOffsetSeconds: tzOffsetSeconds).prefix(limit).map(\.id)
+    }
+
+    /// The same exercises in the same order, each with the sessions it was counted in.
+    public static func trainedTemplates(workouts: [HevyWorkout], templates: [String: HevyExerciseTemplate],
+                                        from: String, through: String,
+                                        tzOffsetSeconds: Int = 0) -> [(id: String, sessions: Int)] {
         var sessions: [String: Int] = [:]
         for workout in workouts {
             let day = AnalyticsEngine.dayString(workout.startTs, offsetSec: tzOffsetSeconds)
@@ -355,7 +363,7 @@ public enum TrainingHistory {
                 sessions[id, default: 0] += 1
             }
         }
-        return sessions.sorted { ($0.value, $1.key) > ($1.value, $0.key) }.prefix(limit).map(\.key)
+        return sessions.sorted { ($0.value, $1.key) > ($1.value, $0.key) }.map { (id: $0.key, sessions: $0.value) }
     }
 
     /// One lift's session-best e1RM, highest per period.

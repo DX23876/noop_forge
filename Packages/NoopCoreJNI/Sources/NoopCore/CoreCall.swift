@@ -573,6 +573,8 @@ public enum CoreCall {
         if op.hasPrefix("routes.") { return await CoreRoutes.run(op, args, store: store) }
         // The map of all ways and the places kept private (endurance package).
         if op.hasPrefix("ways.") { return await CoreWays.run(op, args, store: store) }
+        // The year in sport: a calendar year of training as chapters to draw, also in a version for sharing.
+        if op.hasPrefix("year.") { return await CoreYear.run(op, args, store: store, reader: reader) }
         // The heat form (endurance package) from the sessions and the weather the phone passes in.
         if op.hasPrefix("heat.") { return await CoreHeat.run(op, args, store: store) }
         // The reserve in hard intervals (endurance package), live from the power meter and for a stored ride.
