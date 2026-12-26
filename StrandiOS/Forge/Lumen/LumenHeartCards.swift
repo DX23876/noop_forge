@@ -7,8 +7,8 @@ import StrandAnalytics
 // MARK: - The big heart card
 
 /// "HEART RATE": the pulse large and beating while the strap is live, its zone as a chip, and the last half hour as
-/// a line coloured by zone. The figure is the one the Live page shows (`LiveHeartRateHub`); the half hour is the
-/// stored half-minute averages with the live beats laid on top.
+/// a line coloured by zone. The figure is the one the Live page shows (`LiveHeartRateHub`), and with the strap off the
+/// last stored one with its age; the half hour is the stored half-minute averages with the live beats laid on top.
 struct LumenBigHeartCard: View {
     @WatchedRepository() private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
@@ -16,43 +16,58 @@ struct LumenBigHeartCard: View {
 
     var body: some View {
         LiveHeartRateObserver(hub: model.liveHeartRate) { hub in
-            LumenBigHeartFace(reading: hub.reading, resolvedAt: hub.resolvedAt, zones: profile.hrZoneSet)
+            // A clock of its own: without a reading the hub's stands still, and the half hour has to move on.
+            TimelineView(.periodic(from: .now, by: 30)) { clock in
+                LumenBigHeartFace(current: hub.reading, now: max(hub.resolvedAt, clock.date), zones: profile.hrZoneSet)
+            }
         }
     }
 }
 
 private struct LumenBigHeartFace: View {
-    let reading: LiveHeartRateReading?
-    let resolvedAt: Date
+    let current: LiveHeartRateReading?
+    let now: Date
     let zones: HRZoneSet
     @WatchedRepository(.refresh) private var repo: Repository
     @State private var stored: [(ts: Int, bpm: Double)] = []
     @State private var liveTail: [(ts: Int, bpm: Double)] = []
 
-    private var live: LiveHeartRateReading? { reading.flatMap { $0.source.isLive && $0.bpm > 0 ? $0 : nil } }
+    /// The line's time, whatever part of it was measured.
+    private static let halfHour = 1_800
 
-    private var zone: Int? { (live ?? reading).map { zones.zoneNumber(forBPM: Double($0.bpm)) } }
+    private var live: LiveHeartRateReading? { current.flatMap { $0.source.isLive && $0.bpm > 0 ? $0 : nil } }
+
+    /// The hub's reading, else the last stored one while it is no older than an old reading may be.
+    private var reading: LiveHeartRateReading? {
+        if let current { return current }
+        guard let last = beats.last else { return nil }
+        let at = Date(timeIntervalSince1970: TimeInterval(last.ts))
+        guard now.timeIntervalSince(at) <= LiveHeartRateResolver.healthRecentWithin else { return nil }
+        return LiveHeartRateReading(bpm: Int(last.bpm.rounded()), source: .strap, measuredAt: at)
+    }
+
+    private var zone: Int? { reading.map { zones.zoneNumber(forBPM: Double($0.bpm)) } }
 
     private var tone: Color {
         guard let zone else { return ForgeColor.accent }
         return LumenPalette.zones[max(0, min(LumenPalette.zones.count - 1, zone))]
     }
 
-    /// The half hour to draw: stored averages, then the live beats after the last of them.
-    private var series: [(ts: Int, bpm: Double)] {
-        let cut = Int(resolvedAt.timeIntervalSince1970) - 1_800
-        let last = stored.last?.ts ?? cut
-        return (stored + liveTail.filter { $0.ts > last }).filter { $0.ts >= cut }
+    /// Stored averages, then the live beats after the last of them.
+    private var beats: [(ts: Int, bpm: Double)] {
+        let last = stored.last?.ts ?? 0
+        return stored + liveTail.filter { $0.ts > last }
     }
 
     var body: some View {
         LumenOpening(open: .more(.live)) {
             VStack(alignment: .leading, spacing: 14) {
                 header
-                if let reading = live ?? reading {
+                if let reading {
                     figure(reading)
-                    let points = series
-                    if points.count >= 2 { line(points) } else { Spacer().frame(height: 4) }
+                    let end = Int(now.timeIntervalSince1970)
+                    let points = beats.filter { $0.ts >= end - Self.halfHour && $0.ts <= end }
+                    if points.count >= 2 { line(points, end: end) } else { Spacer().frame(height: 4) }
                 } else {
                     Text("Put the strap on to see your pulse live.")
                         .font(LumenType.sans(LumenMetrics.footnote)).foregroundStyle(LumenPalette.copy)
@@ -71,14 +86,14 @@ private struct LumenBigHeartFace: View {
         }
         .task(id: repo.refreshSeq) {
             let now = Int(Date().timeIntervalSince1970)
-            let rows = await repo.hrBuckets(from: now - 1_800, to: now, bucketSeconds: 30)
+            let rows = await repo.hrBuckets(from: now - Int(LiveHeartRateResolver.healthRecentWithin), to: now, bucketSeconds: 30)
             guard !Task.isCancelled else { return }
             stored = rows.map { (ts: $0.ts, bpm: $0.bpm) }
         }
         .onChange(of: live?.measuredAt) { _, _ in
             guard let live else { return }
             liveTail.append((ts: Int(live.measuredAt.timeIntervalSince1970), bpm: Double(live.bpm)))
-            let cut = Int(Date().timeIntervalSince1970) - 1_800
+            let cut = Int(Date().timeIntervalSince1970) - Self.halfHour
             liveTail.removeAll { $0.ts < cut }
         }
     }
@@ -117,33 +132,43 @@ private struct LumenBigHeartFace: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: "bpm").font(LumenType.sans(LumenMetrics.subhead, weight: .semibold)).foregroundStyle(LumenPalette.copy)
                 if live == nil {
-                    Text(verbatim: LiveHeartRateCopy.age(reading, at: resolvedAt))
+                    Text(verbatim: LiveHeartRateCopy.age(reading, at: now))
                         .font(LumenType.sans(LumenMetrics.eyebrow)).foregroundStyle(LumenPalette.faint)
                 }
             }
         }
     }
 
-    private func line(_ points: [(ts: Int, bpm: Double)]) -> some View {
+    /// The half hour up to `end`: where nothing was measured, before, between or since, it stays empty.
+    private func line(_ points: [(ts: Int, bpm: Double)], end: Int) -> some View {
         let values = points.map(\.bpm)
         let lo = values.min() ?? 0, hi = values.max() ?? 1
-        let first = Double(points.first?.ts ?? 0), last = Double(points.last?.ts ?? 1)
+        let first = Double(end - Self.halfHour)
+        let trend = points.map { TrendPoint(date: Date(timeIntervalSince1970: TimeInterval($0.ts)), value: $0.bpm) }
+        let gaps = ChartGaps.marks(trend, kind: .pulse, spacing: 30)
+        let stretches = trend.map { TrendChart.stretch($0.date, over: gaps) }
+        let bridges = TrendChart.bridges(trend, over: gaps)
+        let colours = LinearGradient(colors: zoneStops(lo: lo, hi: hi), startPoint: .bottom, endPoint: .top)
         return VStack(spacing: 6) {
             GeometryReader { proxy in
                 let w = proxy.size.width, h = proxy.size.height
                 let span = max(1, hi - lo)
-                let xy: [CGPoint] = points.map { p in
-                    CGPoint(x: last > first ? (Double(p.ts) - first) / (last - first) * w : w,
-                            y: h - 4 - (p.bpm - lo) / span * (h - 8))
+                let place = { (p: TrendPoint) in
+                    CGPoint(x: (p.date.timeIntervalSince1970 - first) / Double(Self.halfHour) * w,
+                            y: h - 4 - (p.value - lo) / span * (h - 8))
                 }
+                let xy: [CGPoint] = trend.map(place)
                 ZStack(alignment: .topLeading) {
                     Path { path in
-                        guard let start = xy.first else { return }
-                        path.move(to: start)
-                        for p in xy.dropFirst() { path.addLine(to: p) }
+                        for i in xy.indices {
+                            if i == 0 || stretches[i] != stretches[i - 1] { path.move(to: xy[i]) } else { path.addLine(to: xy[i]) }
+                        }
                     }
-                    .stroke(LinearGradient(colors: zoneStops(lo: lo, hi: hi), startPoint: .bottom, endPoint: .top),
-                            style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                    .stroke(colours, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                    Path { path in
+                        for bridge in bridges { path.addLines(bridge.ends.map(place)) }
+                    }
+                    .stroke(colours, style: ChartLook.estimated()).opacity(0.7)
                     if let end = xy.last {
                         Circle().fill(tone).frame(width: 7, height: 7).position(end)
                     }

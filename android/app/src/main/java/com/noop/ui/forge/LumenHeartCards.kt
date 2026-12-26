@@ -58,8 +58,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.noop.R
+import com.noop.core.CoreCharts
 import com.noop.core.CoreLumen
 import com.noop.core.CoreRead
+import com.noop.core.StudioText
 import com.noop.ui.AppViewModel
 import com.noop.ui.ProfileStore
 import com.noop.ui.StressBand
@@ -81,8 +83,8 @@ import kotlin.math.sin
 
 /**
  * "HEART RATE": the pulse large and beating while the strap streams it, its zone as a chip, and the last half hour as
- * a line coloured by zone (iOS `LumenBigHeartCard`). The figure is the one the live tiles show (`LiveState`); the half
- * hour is the stored half-minute means with the live beats laid on top.
+ * a line coloured by zone (iOS `LumenBigHeartCard`). The figure is the one the live tiles show (`LiveState`), and with
+ * the strap off the last stored one with its age; the half hour is the stored half-minute means with the live beats on top.
  */
 @Composable
 internal fun LumenBigHeartCard(viewModel: AppViewModel, nav: LumenNav) {
@@ -91,14 +93,12 @@ internal fun LumenBigHeartCard(viewModel: AppViewModel, nav: LumenNav) {
     val live by viewModel.live.collectAsState()
     val bpm = live.heartRate?.takeIf { live.connected && it > 0 }
     val zones = remember { ProfileStore.from(context.applicationContext).hrZoneSet }
-    val zone = bpm?.let { zones.zoneNumber(it.toDouble()) }
-    val tone = zone?.let { LumenPalette.zones[it.coerceIn(0, LumenPalette.zones.size - 1)] } ?: colors.accent
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     val stored by produceState(emptyList<CoreRead.HeartPoint>(), coreRevision) {
         value = withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val now = System.currentTimeMillis() / 1000
-            CoreLumen.heartRate(now - 1_800, now, 30)
+            CoreLumen.heartRate(now - OLDEST_PULSE, now, 30)
         }
     }
     val tail = remember { mutableStateListOf<CoreRead.HeartPoint>() }
@@ -106,11 +106,21 @@ internal fun LumenBigHeartCard(viewModel: AppViewModel, nav: LumenNav) {
         val b = live.heartRate?.takeIf { live.connected && it > 0 } ?: return@LaunchedEffect
         val now = System.currentTimeMillis() / 1000
         tail.add(CoreRead.HeartPoint(now, b.toDouble()))
-        tail.removeAll { it.ts < now - 1_800 }
+        tail.removeAll { it.ts < now - HALF_HOUR }
     }
-    val cut = System.currentTimeMillis() / 1000 - 1_800
-    val lastStored = stored.lastOrNull()?.ts ?: cut
-    val series = (stored + tail.filter { it.ts > lastStored }).filter { it.ts >= cut && it.bpm.isFinite() }
+    // One clock for the line and the age. A beat moves it while the strap streams; without one it has to go on by itself.
+    val ticked by produceState(System.currentTimeMillis() / 1000) {
+        while (true) { kotlinx.coroutines.delay(30_000); value = System.currentTimeMillis() / 1000 }
+    }
+    val now = max(ticked, tail.lastOrNull()?.ts ?: 0L)
+    val lastStored = stored.lastOrNull()?.ts ?: 0L
+    val beats = (stored + tail.filter { it.ts > lastStored }).filter { it.bpm.isFinite() }
+    val series = beats.filter { it.ts in now - HALF_HOUR..now }
+    // The last one while it is no older than an old reading may be (iOS `LiveHeartRateResolver.healthRecentWithin`).
+    val last = beats.lastOrNull()?.takeIf { bpm == null && now - it.ts <= OLDEST_PULSE }
+    val figure = bpm ?: last?.bpm?.roundToInt()
+    val zone = figure?.let { zones.zoneNumber(it.toDouble()) }
+    val tone = zone?.let { LumenPalette.zones[it.coerceIn(0, LumenPalette.zones.size - 1)] } ?: colors.accent
     val shape = RoundedCornerShape(LumenMetrics.panelRadius)
     val surface = forgeCardSurface()
     Column(Modifier.fillMaxWidth()
@@ -134,29 +144,45 @@ internal fun LumenBigHeartCard(viewModel: AppViewModel, nav: LumenNav) {
                  modifier = Modifier.background((if (bpm != null) tone else LumenPalette.white).copy(alpha = 0.16f), CircleShape)
                      .padding(horizontal = 9.dp, vertical = 4.dp))
         }
-        if (bpm != null) {
+        if (figure != null) {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(Icons.Rounded.Favorite, null, tint = tone, modifier = Modifier.padding(bottom = 20.dp).size(26.dp).lumenBeat(bpm))
-                ShrinkText(bpm.toString(), lumenFigure(88f, FontWeight.Light), colors.text, minScale = 0.6f)
-                Text("bpm", style = lumenSans(LumenMetrics.subhead, FontWeight.SemiBold), color = LumenPalette.copy,
-                     modifier = Modifier.padding(bottom = 16.dp))
+                ShrinkText(figure.toString(), lumenFigure(88f, FontWeight.Light), if (bpm != null) colors.text else LumenPalette.copy,
+                           minScale = 0.6f)
+                Column(Modifier.padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("bpm", style = lumenSans(LumenMetrics.subhead, FontWeight.SemiBold), color = LumenPalette.copy)
+                    if (last != null) {
+                        val minutes = ((now - last.ts) / 60).coerceAtLeast(0)
+                        Text(if (minutes == 0L) StudioText.t("just now") else StudioText.t("%lld min ago", minutes),
+                             style = lumenSans(LumenMetrics.eyebrow), color = LumenPalette.faint)
+                    }
+                }
             }
-            if (series.size >= 2) LumenHalfHourLine(series, zones, tone) else Spacer(Modifier.height(4.dp))
+            if (series.size >= 2) LumenHalfHourLine(series, now, zones, tone) else Spacer(Modifier.height(4.dp))
         } else {
             Text(stringResource(R.string.lumen_put_strap), style = lumenSans(LumenMetrics.footnote), color = LumenPalette.copy)
         }
     }
 }
 
-/** The half hour as a line in the zones' colours from its lowest to its highest beat, with its range under it. */
+/** The time the pulse line covers, whatever part of it was measured, and how old a last pulse may be, in seconds. */
+private const val HALF_HOUR = 1_800L
+private const val OLDEST_PULSE = 3_600L
+
+/**
+ * The half hour up to [now] as a line in the zones' colours from its lowest to its highest beat, with its range under
+ * it. Where nothing was measured, before, between or since, it stays empty.
+ */
 @Composable
-private fun LumenHalfHourLine(points: List<CoreRead.HeartPoint>, zones: com.noop.analytics.HrZoneSet, tone: Color) {
+private fun LumenHalfHourLine(points: List<CoreRead.HeartPoint>, now: Long, zones: com.noop.analytics.HrZoneSet, tone: Color) {
     val colors = Forge.colors
     val values = points.map { it.bpm }
     val lo = values.minOrNull() ?: 0.0
     val hi = values.maxOrNull() ?: 1.0
-    val first = points.first().ts.toDouble()
-    val last = points.last().ts.toDouble()
+    val first = (now - HALF_HOUR).toDouble()
+    // One reading for each half minute is enough to find the gaps, and asks the core again only when one is added.
+    val halfMinutes = points.distinctBy { it.ts / 30 }.map { it.ts }
+    val gaps = remember(halfMinutes) { CoreCharts.gaps(CoreCharts.Kind.PULSE, halfMinutes, spacing = 30).map { it.mark() } }
     val a = zones.zoneNumber(lo)
     val b = max(a, zones.zoneNumber(hi))
     val stops = (a..b).map { LumenPalette.zones[it.coerceIn(0, LumenPalette.zones.size - 1)] }
@@ -168,11 +194,16 @@ private fun LumenHalfHourLine(points: List<CoreRead.HeartPoint>, zones: com.noop
             val span = max(1.0, hi - lo)
             val inset = 4.dp.toPx()
             val xy = points.map { p ->
-                Offset(if (last > first) ((p.ts - first) / (last - first) * w).toFloat() else w,
+                Offset(((p.ts - first) / HALF_HOUR * w).toFloat(),
                        (h - inset - (p.bpm - lo) / span * (h - 2 * inset)).toFloat())
             }
-            drawPath(monotonePath(xy), Brush.verticalGradient(stops.reversed(), 0f, h),
-                     style = Stroke(ForgeChart.line.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            val times = points.map { it.ts.toDouble() }
+            val stretches = ForgeChartReadingMath.stretches(times, gaps)
+            xy.indices.groupBy { stretches[it] }.values.filter { it.size > 1 }.forEach { run ->
+                drawPath(monotonePath(run.map { xy[it] }), Brush.verticalGradient(stops.reversed(), 0f, h),
+                         style = Stroke(ForgeChart.line.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+            forgeEstimated(gaps, times, xy, tone)
             forgeEndPoint(xy.last(), tone, colors.surface)
         }
         Row(Modifier.fillMaxWidth()) {
