@@ -200,12 +200,12 @@
       },
       "extractionState" : "manual"
     },
-    "A watch samples your heart-rate variability rather than streaming it all night, so your Charge score needs roughly seven nights to calibrate. Until then NOOP shows “needs more data”, never a guessed number." : {
+    "A watch samples your heart-rate variability rather than streaming it all night, so your Charge score needs roughly seven nights to calibrate. Until then Forge shows “needs more data”, never a guessed number." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Uhr misst deine Herzfrequenzvariabilität stichprobenartig, statt sie die ganze Nacht zu streamen, daher braucht dein Erholungswert etwa sieben Nächte zum Kalibrieren. Bis dahin zeigt NOOP „braucht mehr Daten“, nie eine geratene Zahl."
+            "value" : "Eine Uhr misst deine Herzfrequenzvariabilität stichprobenartig, statt sie die ganze Nacht zu streamen, daher braucht dein Erholungswert etwa sieben Nächte zum Kalibrieren. Bis dahin zeigt Forge „braucht mehr Daten“, nie eine geratene Zahl."
           }
         }
       },
@@ -3653,6 +3653,17 @@
         }
       },
       "extractionState" : "manual"
+    },
+    "Forge learns what is usual for you from your own nights. Charge shows its first value after four nights and is settled after about two weeks." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge lernt aus deinen eigenen Nächten, was für dich üblich ist. Erholung zeigt nach vier Nächten den ersten Wert und ist nach etwa zwei Wochen eingespielt."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
