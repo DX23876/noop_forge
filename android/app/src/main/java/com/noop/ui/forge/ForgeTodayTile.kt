@@ -110,8 +110,8 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
                             Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
                                 // The goal is a figure of its own ("/ 8.000 steps"), so it is set small as a whole.
                                 ForgeFigureText(value, number, colors.text, Modifier.weight(1f, fill = false), minScale = 0.58f)
-                                Text("\u2009$shownUnit", style = forgeUnitStyle(number.fontSize), color = colors.textSecondary,
-                                     maxLines = 1, modifier = Modifier.padding(bottom = 2.dp))
+                                Text(shownUnit, style = forgeUnitStyle(number.fontSize), color = colors.textSecondary,
+                                     maxLines = 1, modifier = Modifier.padding(start = 2.dp, bottom = 2.dp))
                             }
                         } else {
                             ForgeFigureText(value ?: " ", number, colors.text, Modifier.weight(1f),

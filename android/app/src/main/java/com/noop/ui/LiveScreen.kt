@@ -1204,7 +1204,7 @@ private fun HeartReadout(
             // doesn't churn an empty canvas). Mirrors the liquid Today HeroScoreVessel idiom.
             if (ForgeDesign.preview) {
                 // The new design draws the same share as a flat ring in the zone's tint, so the figure stands on the card.
-                val shown by animateFloatAsState(fraction.toFloat().coerceIn(0f, 1f), if (rememberReduceMotion()) snap() else tween(400), label = "heart ring")
+                val shown by animateFloatAsState(fraction.toFloat().coerceIn(0f, 1f), if (rememberReduceMotion()) snap() else tween(400))
                 Canvas(Modifier.fillMaxSize()) {
                     val stroke = Stroke(10.dp.toPx(), cap = StrokeCap.Round)
                     val inset = stroke.width / 2
