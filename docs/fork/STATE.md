@@ -17,7 +17,8 @@ common release. Packages in work, each on its own local branch:
 
 | Branch | Package |
 |---|---|
-| `feature/big-design` | one design rule set on every page, widgets, share picture |
+| `feature/big-usability` | the plus menu, a shorter setup, one page for data, a calm header, the app calls itself Forge |
+| `feature/big-theme-lab` | a prototype of an own theme with its own shaders, not part of the app |
 
 Merged back and reviewed on 2026-12-26: outside pull requests 185 to 188 and 190, the reconnect gaps and the charging state
 (33d1f03ff), coach instructions and models, lab ranges, help and search words and the iPhone alarm (7291d859a), the CSV layout
@@ -25,6 +26,10 @@ of a Fitbit export and adding a fork's backup (6186ba972). Also
 in: fewer redraws during a strap sync and animations that rest out of sight (`feature/big-smooth`), type-checked only; the gain
 in smoothness is not measured. The new words of these packages are not in the catalogues yet, so
 `test_help_wording` and `test_i18n_audit_gate` fail until all packages are in. Nothing of it was tried on a strap or a phone.
+
+Also in: the design round (`feature/big-design`): one margin, one title rule, one chart look, calmer tiles, the week first in
+Training, widgets and the shared workout picture, on both phones. Type-checked, never looked at on a screen; the photo round
+comes with the first big build.
 
 The published sleep stage network was measured and is not used (`decisions.md`, 2026-12-26). Its port and the scoring section
 stay on the local branch `feature/big-sleep-net`, unmerged.
