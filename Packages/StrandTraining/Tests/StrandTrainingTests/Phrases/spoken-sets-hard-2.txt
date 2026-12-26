@@ -1,0 +1,96 @@
+# Difficult phrases for one spoken strength set, second collection. All of them are invented.
+# Written without sight of the reader, so that the measurement is honest.
+# Notation as in spoken-sets.txt and spoken-sets-hard.txt: language|context|what was said|what has to come out
+
+# en
+# 10 was the plan, 6 is what happened.
+en|b|put 85 on and wanted 10, only got 6 though|85kg x6
+# Two plates a side on a 45 lb bar are 225 lb. The fifth rep was not the wearer's own.
+en|l|two plates, got four and then Mike had to help me with the fifth|225lb x4
+en|b|last one was actually 82 and a half not 80|fix 82.5kg
+# Nobody can know from the open screen what Tuesday's set was; "same" does not mean the last set here.
+en|b|same as what I did on Tuesday|ask
+en|k|minute fifteen no minute twenty|80s
+
+# de
+de|b|fünfundachzig mal sechs äh quatsch sieben warens|85kg x7
+de|b|letzte woche noch 75 für 8 heute 82,5 für 6|82.5kg x6
+# An effort of 8.5, a mistyped 85, or 8 and 5: all three are possible.
+de|b|8,5|ask
+de|p|elf saubere und dann war der Griff weg|x11
+# A question about the next set.
+de|b|mach ich gleich noch einen mit 90 oder lass ichs|no
+
+# es
+es|b|le he metido 5 kilos más y me han salido 6|^85kg x6
+# The speaker takes the helped rep off again.
+es|b|90 por 5, bueno la quinta me la ha sacado Javi, así que 4|90kg x4
+es|b|la última no fueron 8, fueron 7|fix x7
+# Two rep counts, and the speaker does not know which.
+es|b|unas 8 o 9 con 85, perdí la cuenta|ask
+# Five seconds short of a minute.
+es|k|me han faltado cinco segundos para el minuto|55s
+
+# fr
+fr|b|quatre-vingt-dix kilos cinq reps et il m'en restait une|90kg x5 @1rir
+fr|b|Karim a fait 100 par 5, moi je suis resté à 85 par 7|85kg x7
+fr|b|même poids que tout à l'heure mais deux reps de moins|~80kg ^x6
+fr|p|douze, euh non, onze, la dernière le menton passait pas|x11
+# Five kilos less or five reps less.
+fr|b|cinq de moins|ask
+
+# it
+it|b|riscaldamento 60 per 12 poi parto sul serio|warmup 60kg x12
+it|b|volevo farne 10 con 85 ma mi sono fermato a 8|85kg x8
+# The two minutes are the rest.
+it|b|ottantadue e mezzo per sei, recupero due minuti|82.5kg x6
+it|k|quasi un minuto, cinquantadue secondi|52s
+# A cancellation.
+it|b|aspetta no, non segnare niente, l'ho interrotta|no
+
+# pt-PT
+pt-PT|b|oitenta e sete e meio, saíram cinco à rasca|87.5kg x5
+pt-PT|b|na terça fiz 85 por 8, hoje com os mesmos 85 só deu 6|85kg x6
+pt-PT|b|o mesmo peso, mais uma do que há bocado|~80kg ^x9
+# Two weights, and the speaker does not know which was on the bar.
+pt-PT|b|foi com 85 ou com 87 e meio, já não sei o que meti na barra, 6 repetições|ask
+pt-PT|p|o meu colega fez 15, eu fiquei-me pelas 9|x9
+
+# pl
+pl|b|osiemdziesiat piec na szesc znaczy na siedem|85kg x7
+# The fifth rep did not go up.
+pl|b|dziewięćdziesiątka weszła cztery razy, piątej już nie ruszyłem|90kg x4
+pl|b|ta poprzednia to jednak rpe dziewięć|fix @9rpe
+# The five minutes are the rest before the set.
+pl|n|setka na trzy po pięciu minutach przerwy|100kg x3
+# Somebody else's set; the wearer is resting.
+pl|b|kumpel właśnie wycisnął 120 na dwa, ja jeszcze odpoczywam|no
+
+# ru
+ru|b|восемьдесят пять на шесть ой на пять шестой не дожал|85kg x5
+# A drop set: two sets in one sentence.
+ru|b|сотку на раз, потом сразу скинул до 80 и ещё 6|no
+ru|b|девяносто закинул, тяжело пошло|90kg ?reps
+# 12 or 13, depending on whether the swung one counts.
+ru|p|двенадцать чистых и одна с рывком|ask
+ru|b|полтинник на 15, это разминка|warmup 50kg x15
+
+# zh
+# 180 jin; one jin is half a kilogram.
+zh|b|一百八十斤推了五个|90kg x5
+# The minute is the rest.
+zh|n|做了十二个 歇了一分钟|x12 ?weight
+zh|b|上一组记错了 是七个|fix x7
+zh|b|还是刚才那个重量 多做了两个|~80kg ^x10
+# A minute and a half less five seconds.
+zh|k|一分半差五秒|85s
+
+# zh-Hant
+# 88 kilos, or 80 for 8: spoken, the two sound the same.
+zh-Hant|b|八十八|ask
+zh-Hant|b|本來想推十下 九十公斤只推了四下|90kg x4
+zh-Hant|p|徒手十一下 比上禮拜多一下|bw x11
+# Dictated without a pause: 77.5, then 8 reps, two more were possible.
+zh-Hant|b|七十七點五八下還可以再兩下|77.5kg x8 @2rir
+# A plan and a rest.
+zh-Hant|b|等一下要換九十的 先休息三分鐘|no

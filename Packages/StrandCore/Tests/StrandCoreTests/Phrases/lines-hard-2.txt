@@ -1,0 +1,81 @@
+# Difficult lines, second set. All invented; no real person.
+# Written without sight of the reader or of any existing phrase file.
+# Notation as in lines-blind.txt and lines-hard.txt. Test clock: Wednesday 17 June 2026, 14:30, Berlin.
+en|hubby's down to 91 kilos, me I'm still 78.3|rest "hubby's down to 91 kilos" ; weight 78.3kg
+# The 10k was only the plan; 6 km is what was run.
+en|was supposed to run 10k, ended up doing 6 in 41 minutes|rest "was supposed to run 10k" ; workout Running 41min 6km
+en|two coffees this morning, sorry no, three|caffeine 3 coffee_cup @morning
+# Two candidate values and the speaker does not know which.
+en|weight was 81 something, maybe 82, can't remember|ask
+# An hour before 14:30.
+en|bp one thirty five over eighty eight an hour ago and no ibuprofen so far|bp 135/88 @today 13:30 ; journal pain_relief no
+de|Kaffee getrunken äh nee war Tee, zwei Tassen|caffeine 2 tea_cup
+de|wollte eigentlich schwimmen gehen, bin dann ne dreiviertel Stunde spazieren gegangen|rest "wollte eigentlich schwimmen gehen" ; workout Walking 45min
+# Regional "dreiviertel acht" is 07:45; the time belongs to the espresso only.
+de|Ruhepuls 61 und um dreiviertel acht nen Espresso|pulse 61 ; caffeine 1 espresso @today 07:45
+# The same what? Nothing names the thing.
+de|wieder das Gleiche wie gestern|ask
+# "eine Halbe" is half a litre of beer.
+de|gestern Abend zwei Halbe, heute keinen Tropfen|alcohol 2 beer_large @yesterday evening ; journal alcohol no
+# "caña" is a small draught beer.
+es|ayer me tomé dos cañas, hoy ni una|alcohol 2 beer_small @yesterday ; journal alcohol no
+# Blood pressure is commonly said in cmHg: 13 con 8 is 130/80.
+es|me ha dado la tension 13 con 8, y el pulso en reposo 64|bp 130/80 ; pulse 64
+es|mi hermana corrió 12 km, yo 5 y en 33 minutos|rest "mi hermana corrió 12 km" ; workout Running 33min 5km
+# "The usual" is not known.
+es|lo mismo de siempre para desayunar|ask
+es|me iba a saltar el desayuno, al final cayeron dos tostadas y una manzana|rest "me iba a saltar el desayuno" ; food 2 "tostadas" ; food "manzana"
+# The coffee was only nearly drunk.
+fr|j'ai failli prendre un café, finalement un thé|rest "j'ai failli prendre un café" ; caffeine 1 tea_cup
+# Blood pressure in cmHg: 14/9 is 140/90, 13/8 is 130/80.
+fr|tension 14/9 hier, 13/8 ce matin|bp 140/90 @yesterday ; bp 130/80 @morning
+fr|nagé 40 min non pardon 50, à fond|workout Swimming 50min hard
+# "un demi" is a 25 cl beer, the small size.
+fr|juste un demi hier soir et une nuit moyenne|alcohol 1 beer_small @yesterday evening ; nightfeel okay
+# Doliprane is a painkiller.
+fr|règles arrivées ce matin et j'ai pris un doliprane|cycle start @morning ; journal pain_relief
+it|ieri 45 minuti di corsa, oggi solo una passeggiata di mezz'ora|workout Running 45min @yesterday ; workout Walking 30min
+# The lower value is said first.
+it|la minima 78, la massima invece 122|bp 122/78
+# "un etto e mezzo" is 150 g.
+it|un etto e mezzo di riso e un bicchiere d'acqua|food 150g "riso" ; water ?
+# Better in what: night, mood, weight?
+it|oggi un po' meglio di ieri|ask
+it|dovevo andare in palestra, invece ho lavorato da casa|rest "dovevo andare in palestra" ; journal home_office
+# "uma imperial" is a small draught beer.
+pt-PT|ontem bebi uma imperial, hoje só água, litro e meio|alcohol 1 beer_small @yesterday ; water 1500ml
+pt-PT|era para ir correr, fiquei-me por meia hora de pilates|rest "era para ir correr" ; workout Pilates 30min
+# Blood pressure in cmHg: 13/8 is 130/80. The second value is the mother's.
+pt-PT|a tensão estava a 13/8, a da minha mãe a 16/9|bp 130/80 ; rest "a da minha mãe a 16/9"
+# About the same as an unknown earlier weight.
+pt-PT|pesei-me e deu mais ou menos o mesmo|ask
+pt-PT|dormi assim-assim e já vou em três chás|nightfeel okay ; caffeine 3 tea_cup
+pl|dziś bez piwa, za to dwie herbaty|journal alcohol no ; caffeine 2 tea_cup
+pl|biegałem pół godziny, znaczy czterdzieści minut, jakieś 7 km|workout Running 40min 7km
+pl|żona ma 118 na 76, ja niestety 139 na 91|rest "żona ma 118 na 76" ; bp 139/91
+# One and another of what? Nothing names it.
+pl|wziąłem jedną rano i drugą teraz|ask
+# "wpół do siódmej wieczorem" is 18:30; "basen" is a swim here.
+pl|wczoraj o wpół do siódmej wieczorem basen, 1 km w pół godziny|workout Swimming 30min 1km @yesterday 18:30
+ru|вчера три кофе, сегодня пока один|caffeine 3 coffee_cup @yesterday ; caffeine 1 coffee_cup
+ru|давление сто тридцать на восемьдесят пять а пульс в покое шестьдесят два|bp 130/85 ; pulse 62
+# The beer was only nearly drunk.
+ru|чуть не выпил пива, обошёлся чаем|rest "чуть не выпил пива" ; caffeine 1 tea_cup
+# "качался" is lifting weights.
+ru|качался полтора часа, с десяти утра|workout Strength 90min @today 10:00
+# "пара" is two.
+ru|съел двести грамм гречки и пару яиц|food 200g "гречки" ; food 2 "яиц"
+# One jin is half a kilo: 142 jin are 71 kg.
+zh|今早一百四十二斤|weight 71kg @morning
+zh|本来想去跑步，结果在家做了二十分钟瑜伽|rest "本来想去跑步" ; workout Yoga 20min
+zh|高压一百二十八，低压八十二，昨晚没睡好|bp 128/82 ; nightfeel poor
+# About like last time, but what?
+zh|跟上次差不多吧|ask
+zh|喝了两杯咖啡，不对，一杯咖啡一杯茶|caffeine 1 coffee_cup ; caffeine 1 tea_cup
+# The size of the beer was not said.
+zh-Hant|昨天喝了兩杯啤酒，今天一滴都沒沾|alcohol 2 beer? @yesterday ; journal alcohol no
+zh-Hant|早上七點半量血壓，118、76|bp 118/76 @today 07:30
+zh-Hant|原本要騎車，下雨改成重訓五十分鐘|rest "原本要騎車" ; workout Strength 50min
+# Sixty-something of an unnamed thing, and forgotten.
+zh-Hant|大概六十幾吧，忘記了|ask
+zh-Hant|老公吃了三碗飯，我只吃一顆地瓜|rest "老公吃了三碗飯" ; food "地瓜"
