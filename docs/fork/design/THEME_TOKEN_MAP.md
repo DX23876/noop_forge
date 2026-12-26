@@ -165,6 +165,8 @@ ForgeRadius.s, style: .continuous)`; `.rect(cornerRadius: 4)` becomes `.rect(cor
 `.cornerRadius(6)` becomes `.cornerRadius(ForgeRadius.s)`; `forgeCard(radius: 22)` becomes `forgeCard(radius:
 ForgeRadius.xl)`. Android: `RoundedCornerShape(8.dp)` becomes `RoundedCornerShape(ForgeMetrics.mRadius)`.
 
+New code names one of four steps instead (`ThemeCorner`: small, control, card, sheet; `SCHEMA.md`, Corner steps).
+
 A pill only when its height is fixed at twice the radius; otherwise keep the number.
 
 ### Radii that stay literal
@@ -233,7 +235,8 @@ Every theme draws these as before: the colour is the information.
 
 - Nutrition: calories and macronutrients (`ForgeColor.food`, `protein`, `carbs`, `fat`) and the nutrient hues: each ring and row is read by its colour.
 - Heart-rate zones and sport colours (`AppleInspiredColors`): the zone and sport legends name them.
-- Sleep stages (hypnogram, stage lanes): the stage legend.
+- Sleep stages (hypnogram, stage lanes): the stage legend. Since 2026-12-26 a theme may bring its own set of four
+  (`sleepStages.colors`), because the legend follows it; a theme that brings none keeps these.
 - Cycle phase dots, the dial's legend, the phase's name and its capsule on the topic page, the "Period" log button and the mind headline in the phase's colour (`ForgeColor.cyclePeriod`, `cycleFollicular`, `cycleShift`, `cycleFertile`, Rest for luteal): they say which phase a day is.
 - Stress: the ring, the level word ("High"), the calm / some / high bar and the 14-day bars: the stress traffic light.
 - The marker delta chips on Stress (green / yellow "to your usual") and the Insights verdict chip ("Recovery" in Charge or Effort): good or worse than usual.

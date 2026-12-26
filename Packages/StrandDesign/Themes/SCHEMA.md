@@ -18,7 +18,7 @@ instead, more leniently (see Import check).
 | `scheme` | `light`, `dark` or `system` | `light` and `dark` force that appearance (Lumen); `system` follows the Appearance setting. |
 | `colors` | object | See below. |
 | `fonts` | object | See below. |
-| `radii` | object | Five roles, `card`, `inner`, `control`, `button`, `panel`, and the ladder for every other corner: `xs` 4, `s` 6, `m` 8, `l` 16, `tile` 18, `sheet` 20, `xl` 22, `feature` 24, `xxl` 28 (the defaults, the numbers the screens drew before themes; `RADIUS_LADDER` in the generator). In points, 0 to 32. A bundled theme writes every step; an imported theme may leave a step out and takes its default. Which literal maps to which step: `docs/fork/design/THEME_TOKEN_MAP.md`. |
+| `radii` | object | Five roles, `card`, `inner`, `control`, `button`, `panel`, and the ladder for every other corner: `xs` 4, `s` 6, `m` 8, `l` 16, `tile` 18, `sheet` 20, `xl` 22, `feature` 24, `xxl` 28 (the defaults, the numbers the screens drew before themes; `RADIUS_LADDER` in the generator). In points, 0 to 32. A bundled theme writes every step; an imported theme may leave a step out and takes its default. A file can also write four named steps instead of the fourteen, see Corner steps. Which literal maps to which step: `docs/fork/design/THEME_TOKEN_MAP.md`. |
 | `spacing` | object | `gutter` (a tab's side margin: Training, Sleep, Health, Nutrition), `cardPadding`, `cardGap`, and the per-page steps `gutterToday` 22, `gutterDetail` 16 (a pushed page: Trends, Energy, AgeLess, Cycle), `cardGapTab` 14 (the stack of cards where it was 14: the tabs, Trends), `cardGapDetail` 16 (where it was 16: Energy, AgeLess, Cycle, Nutrition, Today's tiles), in points, 0 to 40. The steps default to those numbers (`SPACING_LADDER`), since the pages never shared one margin; a bundled theme writes every step, an imported one may leave a step out. Every other spacing stays a number at its call site. |
 | `card` | object | `borderWidth` (0 to 4 pt) and `borderOpacity` (0 to 1) of a flat rim in `chrome.cardHighlight` (white unless set), `shadow` (the light-mode shadows), `topHighlight` (the top-lit rim), `glass` (null, or `{top, bottom}` white opacities of a gradient over the fill). |
 | `ring` | object | `trackOpacity` (null keeps the design's own track, else a white track at that opacity), `cap` (`round` or `butt`), `thickness` (0.5 to 2, against the size the call site asks for). `{null, round, 1}` is the standard style: every ring keeps its own track, ends and stroke. Any other value applies all three. `style` (optional) is the kind of score ring the theme brings, see Score rings. |
@@ -33,6 +33,65 @@ instead, more leniently (see Import check).
 | `typography` | object, optional | Figure weights, a figure's unit and the header title's size (see Typography). |
 | `scriptFallbacks` | object, optional | A bundled family per script, drawn when the app language needs a script a role's family lacks (see Script fallback). |
 | `widgetSet` | string, optional | An extra set of Today widgets the theme offers while it is chosen (see Widget set). |
+| `charts`, `sleepStages`, `rating`, `header`, `night` | object, optional | How building blocks are drawn (see Building blocks). |
+| `background` | string, optional | What a page stands on, by a name of a closed list (see Background). |
+
+## Corner steps
+
+New code names four corners: `small`, `control`, `card`, `sheet` (`ThemeCorner` on both phones, read as
+`radii[.card]`; `small` is the older `s`). A file may write just these four:
+
+```json
+"radii": {"small": 6, "control": 10, "card": 18, "sheet": 24}
+```
+
+Each older key then takes its step's value: `xs`, `s`, `m` from `small`; `inner`, `button` from `control`; `panel`, `l`,
+`tile` from `card`; `xl`, `feature`, `xxl` from `sheet`. An older key written beside the four keeps its own number. A
+file without `small` is read exactly as before. The canonical file always carries the fourteen older keys and never
+`small`, so an app from before the short form reads an export too. The bundled themes keep their fourteen numbers.
+
+## Building blocks
+
+Five optional groups, every key in them optional except the colours of a set. A theme that leaves a group or a key out
+draws exactly what the app drew before the groups. They say how a block is drawn, never where it stands and never
+whether a number shows. They apply in the new design only. Defaults live in the generator (`ROLE_GROUPS`,
+`DEFAULT_RATING`, `DEFAULT_STAGE_MARK`), ranges in `LIMITS`. Types: `ThemeRoles.swift` and `ThemeRoles.kt`, same names.
+
+| Group | Key | Default | Meaning |
+|---|---|---|---|
+| `charts` | `line` | `data` | the main line in the colour of what it shows, or `neutral`: in the main text colour, with the newest point still in the data colour |
+| `charts` | `lineWidth` | 2.5 | the main line, 1 to 5 points |
+| `charts` | `endPoint` | `true` | whether the newest reading has a dot; without it the line simply ends. A reading picked by hand always has its dot |
+| `charts` | `gridWidth` | 0.5 | grid lines, 0 to 2; 0 draws none. The axis numbers always stay |
+| `charts` | `rangeOpacity` | 0.16 | the usual range behind a line, 0.08 to 0.5, so it never disappears |
+| `charts` | `pastOpacity` | 0.4 | past days' bars against today's, 0.2 to 1 |
+| `charts` | `barRadius` | null | a bar's corners, 0 to 12; null keeps each chart's own |
+| `charts` | `estimated` | `dashed` | how an estimated stretch differs from a measured one: `dashed` or `dotted`, always by its shape |
+| `sleepStages` | `colors` | null | `{awake, rem, light, deep}`, always all four; null keeps the chart style's |
+| `sleepStages` | `mark` | `plain` | the second mark: `height` (a strip's stages at four heights), `pattern` (crossed, slanted, dotted, solid) or none |
+| `rating` | `veryLow`, `low`, `middle`, `high`, `veryHigh` | orange, amber, grey, teal, blue | five steps for any measured value, apart from the colours of Charge, Effort and Rest; a set always names all five. A step always comes with its place, 1 to 5 |
+| `header` | `surface` | `plain` | behind a page's main figure: nothing, the theme's `card`, or a `tint` of the page's colour |
+| `header` | `figureWeight` | null | the main figure's weight; null keeps the figure role's |
+| `header` | `figureWidth` | `standard` | `compressed`, `condensed`, `standard` or `expanded` digits of the system face; a theme's own family keeps its own |
+| `night` | `top` | `standard` | the top of the Sleep page: each phone's own drawing, `plain`, `sky`, or the theme's `scene` (the sky when it names none) |
+
+One reader draws each: `ChartLook` and `ForgeChart` the charts, `ThemeStageBlock` a strip's stages,
+`StrandPalette.sleepStageColor` and `ForgeColors.sleepDeep` and its neighbours the stage colours, `StrandFont.heroNumber`
+and `ForgeType.heroNumber` the main figure. `rating`, `header.surface` and `night` have their types and defaults; the
+pages that will read them are not moved yet.
+
+## Background
+
+`background` is one name of `BACKGROUNDS` in the generator: `none` (default), `gradient` (the accent, faint, from the
+top) or `scene:<id>` for a scene the app ships (`BACKGROUND_SCENES`; so far `scene:test`, a plain two-tone sky that
+proves the slot). A file can never bring code, a picture or an address. A bundled theme with an unknown name is
+refused; an import draws `none` and is told so (`unknownBackground`), and keeps the name for an app that knows it.
+
+A scene (`ThemeSceneDefinition`) brings three things: a view that may move, a softened still for cards to stand on,
+and its light as a colour and a side. `ThemeBackdrop` draws it on both phones: moving while the app is in front, holding
+its picture in the background and while the page scrolls, and the still under Reduce Motion, in Low Power Mode or
+battery saver and on a phone that cannot draw the view (Android below 13). A new scene is a definition in
+`ThemeSceneRegistry` on both phones and its id in `BACKGROUND_SCENES`; a test holds the lists together.
 
 ## Scene and chrome
 
@@ -88,7 +147,7 @@ Android screens do not read them yet).
 | `sectionLabel` | `tone` | `primary` | `primary`, `secondary` or `tertiary` text |
 
 Colours with a fixed meaning across themes stay out of the palette: the food log's calories and macronutrients, the
-nutrient hues, heart-rate zones, sleep stages, cycle phases, the coloured ring style's traffic light
+nutrient hues, heart-rate zones, cycle phases, the coloured ring style's traffic light
 (`StrandPalette.coloredRingTint`), sport colours (`AppleInspiredColors`), the Energy ring's three parts and good and bad
 status. Training's orange, Nutrition's sand and the Energy page's flame are area chrome (`areas`). The full list of
 sites kept fixed is `docs/fork/design/THEME_TOKEN_MAP.md`, "Meaning colours kept fixed".
@@ -148,11 +207,22 @@ the generator writes upper case. Kotlin receives `0xAARRGGBB`.
 - Data: `charge`, `effort`, `rest` and their inks `chargeInk`, `effortInk`, `restInk` (words and small marks). `chargeInk` also says "good" (in your range, helps, younger) and `effortInk` "look here", so a theme whose Charge is not a good-looking colour for that, such as Anvil's gold, keeps `chargeInk` green.
   Android keeps its own design-system data colours while a theme's data colours equal the iPhone's defaults.
 
-The generator refuses a theme whose text is unreadable: primary text 12:1, secondary and tertiary text 4.5:1 on
-`canvas`, `surface`, `surfaceTop`, `surfaceBottom`, `inset` and, for a card with glass, the surface under the glass's
-lit top, in both appearances; with an accent, `onAccent` on
-`accent` and `accent` on `surface` 4.5:1. The maths is `ChromeContrastTests`' (WCAG relative luminance, alpha
-composited over the opaque fill). A theme with a forced scheme still carries both appearances: give one hex.
+Every theme passes one check, the table `CONTRAST_CHECKS` in the generator, which the core's `ThemeDocument` reads too.
+Light and dark are measured separately, WCAG relative luminance with alpha composited over the opaque fill:
+
+| What | On | At least |
+|---|---|---|
+| `primaryText`, `secondaryText`, `tertiaryText` | `canvas`, `surface`, `surfaceTop`, `surfaceBottom`, `inset` and, for a card with glass, the surface under its lit top | 4.5 |
+| `onAccent`, `chrome.onAccentFixed` | `accent` | 4.5 |
+| `chargeInk`, `effortInk`, `restInk`, an area's `ink` (its `accent` when it has none), `palette.status` | `surface` | 4.5 |
+| an area's `on` | its `accent` | 4.5 |
+| `accent`, `charge`, `effort`, `rest`, the palette's lines, rings, bands and measures, an area's `accent`, `rating` | `surface` | 3 |
+| two neighbouring `sleepStages.colors` (awake, REM, light, deep) while `mark` is `plain` | each other | 1.5 |
+
+A bundled theme that misses is refused by the generator, and has to reach more in two places (`BUNDLED_FLOORS`): main
+text 12, accent 4.5. An import is warned and accepted. Both say the colour, what was measured, what is wanted and what to
+change, with a colour near the given one that passes. A theme with a forced scheme still carries both appearances: give
+one hex.
 
 ## Fonts
 
@@ -295,7 +365,9 @@ whole numbers without a point (byte for byte `gen_themes.py`'s `canonical_text`)
 `Theme`, and it is the file an export writes.
 
 Each issue has a `severity`, a stable `code`, a `path` (`colors.canvas`, `scene.sky[2].hour`; empty for the whole
-file) and `args`, listed here in order, for the apps to word in their language.
+file) and `args`, listed here in order, for the apps to word in their language. `lowContrast`, `stagesTooClose` and
+`unknownBackground` also carry `advice`, one English sentence with the measured and the wanted value and what to change
+(`ThemeIssue.advice`, the generator's own words for a bundled theme).
 
 | Code | Severity | Args | When |
 |---|---|---|---|
@@ -319,7 +391,9 @@ file) and `args`, listed here in order, for the apps to word in their language.
 | `unknownKey` | warning | | a key the schema does not know; dropped |
 | `duplicateKey` | warning | | a key written twice in one object; the last value counts |
 | `unknownFont` | warning | family | a family that is neither a system face, nor bundled, nor in `knownFontFamilies` (case and spaces ignored); kept, and the device draws the role's fallback |
-| `lowContrast` | warning | scheme, fill, ratio, floor | a pair `contrast_failures` checks under 4.5:1 (also primary text, whose bundled floor is 12:1); fills `canvas`, `surface`, `surfaceTop`, `surfaceBottom`, `inset`, `surfaceUnderGlass`, `accent` |
+| `lowContrast` | warning | scheme, fill, ratio, floor, a colour that passes (or empty) | a pair of the check under its floor (see Colours); fills `canvas`, `surface`, `surfaceTop`, `surfaceBottom`, `inset`, `surfaceUnderGlass`, `accent` |
+| `stagesTooClose` | warning | scheme, the neighbour, ratio, floor | two neighbouring sleep stages under 1.5 with `mark` `plain` |
+| `unknownBackground` | warning | value, then every known name | a `background` this app does not have; it draws none |
 | `scriptFallbackUncovered` | warning | family, script | a `scriptFallbacks` family that is not bundled or does not cover its script |
 | `scriptUncovered` | warning | family, script | a role in a bundled family that lacks a script an offered app language needs (`AppLanguageCatalog`, `LANGUAGE_SCRIPTS`: Cyrillic, Latin Extended-A), with no fallback covering it; an imported family's coverage is not judged |
 
