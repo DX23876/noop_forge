@@ -30,8 +30,8 @@ public enum MetricSpan: String, CaseIterable, Sendable {
         case .twoWeeks: return 14
         case .threeWeeks: return 21
         case .fourWeeks: return 28
-        case .quarter: return 91
-        case .half: return 182
+        case .quarter: return 90
+        case .half: return 180
         case .year: return 365
         case .all: return nil
         }

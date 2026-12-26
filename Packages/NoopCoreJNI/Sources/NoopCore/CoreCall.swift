@@ -22,6 +22,11 @@ public enum CoreCall {
             let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
             return CoreChartSpeech.run(args)
         }
+        // The charts' gaps, spans and words (`CoreCharts`): asked while a page draws, and pure.
+        if op.hasPrefix("chart.") {
+            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
+            return CoreCharts.run(op, args) ?? #"{"error":"unknownOp"}"#
+        }
         // The wrist alerts ask while a notification arrives or a repeat ticks, often on the main thread: pure, so they
         // skip the defaults snapshot as well (`CoreWrist`).
         if op.hasPrefix("wrist.") {

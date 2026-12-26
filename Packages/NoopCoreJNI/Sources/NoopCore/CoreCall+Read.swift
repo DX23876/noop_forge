@@ -27,6 +27,9 @@ extension CoreCall {
             return CoreRead.json(await CoreTrendsChange.summary(
                 reader: reader, span: int("span", 7), today: args["today"] as? String,
                 suppressedSleepWakeDays: Set(args["suppressedWakeDays"] as? [String] ?? [])))
+        case "read.chartGaps":
+            // A chart's gaps with why nothing was measured (`ChartGapRead`).
+            return await CoreCharts.gapsWithReasons(args, reader: reader)
         case "forge.pulseLevels":
             // Pulse colours (`HeartRateColorScale`): the level 0 to 5 of each bpm, from the zone edges and rest.
             return CoreRead.json(CoreForgeDisplay.pulseLevels(

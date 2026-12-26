@@ -17,6 +17,16 @@ public enum ChartGapKind: String, CaseIterable, Sendable {
     case measure
     /// Fitness estimates and tests, weeks apart by nature.
     case slow
+
+    /// How far two readings of this kind lie apart, so each missing one inside a short gap can be read by itself. Nil
+    /// where readings come when the wearer takes them, and a gap reads as one.
+    public func step(spacing: Int? = nil) -> Int? {
+        switch self {
+        case .daily, .dailyTotal: return 86_400
+        case .dayPulse, .nightPulse: return max(spacing ?? 60, 60)
+        case .measure, .slow: return nil
+        }
+    }
 }
 
 /// Why nothing was measured, where that is known.
