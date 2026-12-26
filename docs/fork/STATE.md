@@ -18,7 +18,8 @@ common release. Packages in work, each on its own local branch:
 | Branch | Package |
 |---|---|
 | `feature/big-usability` | the plus menu, a shorter setup, one page for data, a calm header, the app calls itself Forge |
-| `feature/big-theme-lab` | a prototype of an own theme with its own shaders, not part of the app |
+| `feature/big-theme-lab` | an own theme with a drawn landscape, still a prototype outside the app |
+| `feature/big-design-kit` | a folder with which people and AI agents write, check and preview a theme file |
 
 Merged back and reviewed on 2026-12-26: outside pull requests 185 to 188 and 190, the reconnect gaps and the charging state
 (33d1f03ff), coach instructions and models, lab ranges, help and search words and the iPhone alarm (7291d859a), the CSV layout
@@ -31,12 +32,18 @@ Also in: the design round (`feature/big-design`): one margin, one title rule, on
 Training, widgets and the shared workout picture, on both phones. Type-checked, never looked at on a screen; the photo round
 comes with the first big build.
 
+Also in: the theme technique (`feature/big-theme-technique`, dea2f1215): a theme can also decide how charts, sleep stages,
+header, night and background are drawn, one check for contrast, six vibration words with three levels, and a list of resolved
+values both phones are held to. StrandDesign (391) and the core's theme tests (50) pass. Not run when this was written: the
+Android unit tests. No page reads the header, night and background roles yet, and the levels have no setting.
+
 The published sleep stage network was measured and is not used (`decisions.md`, 2026-12-26). Its port and the scoring section
 stay on the local branch `feature/big-sleep-net`, unmerged.
 
-The core of round two (sober counter v134, medications v135, medals v137) is finished on a cloud branch and is merged after
-the tester build of round one. Migration numbers up to v139 are reserved; ask before taking one. Still to start in round one: usability,
-themes that also decide header, night, bars and figures, customising, the guide for theme authors.
+The core of round two (sober counter v134, medications v135, medals v137, meal plan, endurance, spoken and typed entry, lab
+reports) is written on cloud branches. Two read-only reviews on 2026-12-26 found 16 defects that must be fixed before it is
+merged; the fixes are in work there. Migration numbers up to v139 are reserved; ask before taking one. Still to start in round one:
+one way of reading every chart and metric page, and customising.
 
 ## Fourth round (2026-12-25, branch `fix/round-four`, on `origin/main` and released as 13.2.0)
 
