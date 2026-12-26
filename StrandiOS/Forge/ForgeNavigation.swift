@@ -518,7 +518,7 @@ enum ForgeShellMemory {
         var out = paths
         for (key, codable) in kept {
             guard let tab = Int(key), keptTabs.contains(tab), out.indices.contains(tab) else { continue }
-            out[tab] = NavigationPath(codable)
+            out[tab] = RestoredPath.path(codable, of: [TabRoute.self, ForgeRoute.self, MoreDestination.self])
         }
         return out
     }
