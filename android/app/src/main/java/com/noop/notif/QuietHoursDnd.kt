@@ -95,13 +95,14 @@ internal object QuietHoursDnd {
     // Re-arm after a force stop and warm the sleep window before a main-thread wrist alert.
     fun restore(context: Context) {
         if (NotifPrefs.getBool(context, OPT_IN, false)) {
-            refresh(context)
+            refresh(context, checkZone = true)
         } else if (NotifPrefs.getBool(context, NotifPrefs.QUIET, false) && WristAlertPolicy.followsSleep(context)) {
             worker.execute {
                 WristAlertPolicy.quietWindow(context)
                 QuietWakeFacts.configure(context)
             }
         }
+        if (!NotifPrefs.getBool(context, OPT_IN, false)) checkZone(context)
     }
 
     // Only coalesce UI edits. Broadcast receivers must always get their completion callback.
@@ -113,29 +114,42 @@ internal object QuietHoursDnd {
     }
 
     @Synchronized
-    fun refresh(context: Context, finished: () -> Unit = {}) {
+    fun refresh(context: Context, checkZone: Boolean = false, finished: () -> Unit = {}) {
         val app = context.applicationContext
         pendingEdit?.cancel(false)
         pendingEdit = null
         worker.execute {
             try {
-                updateRule(app)
+                val zone = java.time.ZoneId.systemDefault().id
+                if (checkZone) updateZone(app, zone)
+                updateRule(app, zone)
             } finally {
                 finished()
             }
         }
     }
 
-    private fun updateRule(context: Context) {
+    fun checkZone(context: Context) {
+        val app = context.applicationContext
+        worker.execute {
+            val zone = java.time.ZoneId.systemDefault().id
+            if (updateZone(app, zone)) updateRule(app, zone)
+        }
+    }
+
+    private fun updateZone(context: Context, zone: String): Boolean =
+        runCatching { com.noop.core.CoreRhythm.observeZone(context, zone) }.getOrNull() == true
+
+    private fun updateRule(context: Context, zone: String = java.time.ZoneId.systemDefault().id) {
         try {
-            QuietWakeFacts.configure(context)
-            sync(context)
+            QuietWakeFacts.configure(context, zone)
+            sync(context, zone)
         } catch (e: RuntimeException) {
             android.util.Log.w("QuietHours", "Could not update the automatic rule", e)
         }
     }
 
-    private fun sync(c: Context) {
+    private fun sync(c: Context, zone: String) {
         val alarms = c.getSystemService(AlarmManager::class.java)!!
         val pending = PendingIntent.getBroadcast(c, 0, Intent(c, QuietHoursReceiver::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -151,7 +165,7 @@ internal object QuietHoursDnd {
         }
         val on = NotifPrefs.getBool(c, OPT_IN, false) && NotifPrefs.getBool(c, NotifPrefs.QUIET, false)
         // The core's answer, without the phone's Do Not Disturb: this rule is what turns it on.
-        val quiet = if (on) WristAlertPolicy.quiet(c, followDnd = false) else null
+        val quiet = if (on) WristAlertPolicy.quiet(c, followDnd = false, zone = zone) else null
         val active = quiet?.quiet == true
         val next = quiet?.nextBoundaryMs
         if (next == null) {
@@ -201,6 +215,10 @@ class QuietHoursProvider : ConditionProviderService() {
 class QuietHoursReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val result = goAsync()
-        QuietHoursDnd.refresh(context) { result.finish() }
+        val checkZone = when (intent.action) {
+            Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> true
+            else -> false
+        }
+        QuietHoursDnd.refresh(context, checkZone = checkZone) { result.finish() }
     }
 }

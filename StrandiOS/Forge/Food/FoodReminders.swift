@@ -42,11 +42,13 @@ enum FoodReminders {
     }
 
     /// Plans them again from the store, for the app becoming active: a reminder is a single notification, and the
-    /// Food page (which also plans them when it loads) may not be opened for days. Nothing is read while both are off.
-    static func replan(repo: Repository, profile: UserProfile) async {
-        guard morningOn || eveningOn else { return }
+    /// Food page (which also plans them when it loads) may not be opened for days. Foreground can refresh
+    /// the shared sleep window for Quiet Hours even when both food reminders are off.
+    static func replan(repo: Repository, profile: UserProfile, refreshQuietHours: Bool = false) async {
+        guard refreshQuietHours || morningOn || eveningOn else { return }
         // Both times come from the measured sleep window (`SleepWindow`), read before the model plans them.
         await SleepWindowProvider.refresh(repo: repo)
+        guard morningOn || eveningOn else { return }
         // Loading the page's model plans them (`loadQuality` ends in `refresh`).
         await ForgeFoodModel().load(repo: repo, profile: profile)
     }

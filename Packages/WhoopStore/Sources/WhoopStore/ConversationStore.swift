@@ -138,6 +138,24 @@ extension WhoopStore {
         }
     }
 
+    public func sleepZones() throws -> String? {
+        try syncRead { db in try Self.sleepZones(db) }
+    }
+
+    static func sleepZones(_ db: Database) throws -> String? {
+        try String.fetchOne(db, sql: "SELECT value FROM conversationPreference WHERE key = 'sleep.zones'")
+    }
+
+    /// Commit the zone observation if it has not changed since the read.
+    public func updateSleepZones(previous: String?, value: String) throws -> Bool {
+        try syncWrite { db in
+            guard try Self.sleepZones(db) == previous else { return false }
+            try db.execute(sql: "INSERT OR REPLACE INTO conversationPreference (key, value) VALUES ('sleep.zones', ?)",
+                           arguments: [value])
+            return true
+        }
+    }
+
     /// Sets one preference; `nil` removes it.
     public func setConversationPreference(_ key: String, _ value: String?) async throws {
         try syncWrite { db in
