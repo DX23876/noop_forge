@@ -1,0 +1,414 @@
+import Foundation
+
+extension SpokenSet {
+    /// One sentence on its way to a `Proposal`.
+    struct Reading {
+        private enum Item {
+            case number(Double)
+            case word(SpokenSetWord)
+            case other(String)
+            case mark(Character)
+        }
+
+        let text: String
+        let context: Context
+        private var items: [(item: Item, start: Int, end: Int)] = []
+
+        private var load: (amount: Double, unit: WeightUnit)?
+        private var change: (amount: Double, unit: WeightUnit, relative: Bool)?
+        private var reps: Int?, left: Int?, right: Int?, seconds: Int?, metres: Double?
+        private var rpe: Double?, rir: Double?
+        private var bare: [Double] = []
+        private var likely = false
+
+        init(text: String, context: Context) {
+            self.text = text; self.context = context
+        }
+
+        private func refuse(_ why: Refusal) -> Refused { Refused(why: why) }
+
+        mutating func proposal() throws -> Proposal {
+            let pieces = SpokenText.pieces(text, language: context.language, phrases: SpokenSetWord.phrases(context.language), gymHundreds: true)
+            guard !pieces.isEmpty else { throw refuse(.empty) }
+            for (index, piece) in pieces.enumerated() {
+                switch piece.kind {
+                case .number(let value, let weak, _):
+                    if weak {
+                        // "eine Wiederholung", "un minuto": an article is a one only before a unit.
+                        guard index + 1 < pieces.count, case .tag(let next) = pieces[index + 1].kind,
+                              [.reps, .seconds, .minutes, .kg, .lb, .metres].contains(next) else { continue }
+                    }
+                    items.append((.number(value), piece.start, piece.end))
+                case .tag(let tag): items.append((.word(tag), piece.start, piece.end))
+                case .word(let word): items.append((.other(word), piece.start, piece.end))
+                case .mark(let mark): items.append((.mark(mark), piece.start, piece.end))
+                case .half: throw refuse(.unclearNumber)
+                }
+            }
+            func has(_ word: SpokenSetWord) -> Bool { items.contains { if case .word(word) = $0.item { return true } else { return false } } }
+            func hasMark(_ mark: Character) -> Bool { items.contains { if case .mark(mark) = $0.item { return true } else { return false } } }
+
+            let named = try takeExercise()
+            if hasMark("?") || has(.stop) { throw refuse(.notASet) }
+            if has(.or) { throw refuse(.unclearNumber) }
+            if has(.sets) { throw refuse(.severalSets) }
+            if has(.unclearPound) {
+                guard context.unit == .lb else { throw refuse(.unclearUnit) }
+                items = items.map { if case .word(.unclearPound) = $0.item { return (.word(.lb), $0.start, $0.end) } else { return $0 } }
+            }
+            if hasMark("/") || hasMark("%") || hasMark("-") { throw refuse(.unclearNumber) }
+            if items.contains(where: { if case .other = $0.item { return true } else { return false } }) { throw refuse(.unknownWords) }
+            // "No" corrects before a pause or "it was"; anywhere else it is a refusal.
+            var corrects = has(.last)
+            for (index, entry) in items.enumerated() {
+                guard case .word(.no) = entry.item else { continue }
+                guard index + 1 < items.count else { throw refuse(.notASet) }
+                switch items[index + 1].item {
+                case .mark(","), .word(.was), .word(.last), .number: corrects = true
+                case .word(.filler): corrects = has(.was)
+                default: throw refuse(.notASet)
+                }
+                if !corrects { throw refuse(.notASet) }
+            }
+            if has(.was), has(.was) && !has(.same) { corrects = true }
+
+            try readNumbers()
+            return try build(named: named, corrects: corrects, same: has(.same), sameWeight: has(.sameWeight),
+                             more: has(.more), bodyweight: has(.bodyweight), warmup: has(.warmup))
+        }
+
+        // MARK: - Numbers
+
+        private func word(_ index: Int) -> SpokenSetWord? {
+            guard items.indices.contains(index), case .word(let word) = items[index].item else { return nil }
+            return word
+        }
+
+        private func number(_ index: Int) -> Double? {
+            guard items.indices.contains(index), case .number(let value) = items[index].item else { return nil }
+            return value
+        }
+
+        private func mark(_ index: Int, _ mark: Character) -> Bool {
+            guard items.indices.contains(index), case .mark(mark) = items[index].item else { return false }
+            return true
+        }
+
+        private func whole(_ value: Double) throws -> Int {
+            guard value == value.rounded(), value >= 0, value < 100_000 else { throw refuse(.unclearNumber) }
+            return Int(value)
+        }
+
+        private mutating func readNumbers() throws {
+            // Words that say nothing about a number are taken out, so neighbours are neighbours.
+            items = items.filter { if case .word(.filler) = $0.item { return false } else { return true } }
+            var used = Set<Int>()
+            var i = 0
+            while i < items.count {
+                if word(i) == .aMinute, number(i - 1) == nil { try putSeconds(60); i += 1; continue }
+                guard let value = number(i), !used.contains(i) else { i += 1; continue }
+                used.insert(i)
+                let next = word(i + 1), before = word(i - 1)
+                // "1:30".
+                if mark(i + 1, ":"), let rest = number(i + 2) {
+                    used.insert(i + 2)
+                    try putSeconds(try whole(value) * 60 + whole(rest)); i += 3; continue
+                }
+                if before == .rpe || (next == .rpe && number(i + 2) == nil) { try putEffort(value, rpe: true); i += 1; continue }
+                if before == .rir || next == .rir || next == .reserve || before == .reserveBefore
+                    || (next == .reps && word(i + 2) == .reserve) || (next == .more && word(i + 2) == .reserve) {
+                    try putEffort(value, rpe: false); i += 1; continue
+                }
+                switch next {
+                case .kg?, .lb?:
+                    let unit: WeightUnit = next == .kg ? .kg : .lb
+                    let after = word(i + 2)
+                    if before == .plus || before == .more || mark(i - 1, "+") { try putChange(value, unit, relative: before == .more) }
+                    else if before == .less { try putChange(-value, unit, relative: true) }
+                    else if after == .more { try putChange(value, unit, relative: true) }
+                    else if after == .less { try putChange(-value, unit, relative: true) }
+                    else { try putLoad(value, unit) }
+                case .reps?:
+                    if before == .left { try putSide(left: true, value) } else if before == .right { try putSide(left: false, value) }
+                    else { try putReps(value) }
+                case .seconds?: try putSeconds(try whole(value))
+                case .minutes?, .aMinute?:
+                    var total = value * 60
+                    if let rest = number(i + 2), rest < 60, word(i + 3) == nil || word(i + 3) == .seconds { total += rest; used.insert(i + 2) }
+                    try putSeconds(try whole(total))
+                case .metres?:
+                    guard metres == nil else { throw refuse(.unclearNumber) }
+                    metres = value
+                case .left?: try putSide(left: true, value)
+                case .right?: try putSide(left: false, value)
+                case .times? where number(i + 2) != nil && word(i + 3) != .kg && word(i + 3) != .lb,
+                     nil where mark(i + 1, "x") && number(i + 2) != nil && word(i + 3) != .kg && word(i + 3) != .lb:
+                    // "80 x 8", "8 mal 80".
+                    let second = number(i + 2)!
+                    used.insert(i + 2)
+                    if before == .kg || before == .lb { throw refuse(.unclearNumber) }
+                    if value >= second { try putLoad(value, context.unit); try putReps(second) }
+                    else if second >= 30, value <= 20 { try putReps(value); try putLoad(second, context.unit) }
+                    else { throw refuse(.unclearNumber) }
+                case .times?: try putReps(value)
+                case .more?:
+                    try putReps(value)
+                default:
+                    if before == .left { try putSide(left: true, value) }
+                    else if before == .right { try putSide(left: false, value) }
+                    else if before == .times || before == .before || mark(i - 1, "x") { try putReps(value) }
+                    else if before == .with { try putLoad(value, context.unit) }
+                    else if before == .plus || mark(i - 1, "+") { try putChange(value, context.unit, relative: false) }
+                    else if before == .less { try putChange(-value, context.unit, relative: true) }
+                    else if before == .more { try putReps(value) }
+                    else { bare.append(value) }
+                }
+                i += 1
+            }
+        }
+
+        private mutating func putReps(_ value: Double) throws {
+            let count = try whole(value)
+            guard reps == nil else { throw refuse(.unclearNumber) }
+            reps = count
+        }
+
+        private mutating func putSide(left side: Bool, _ value: Double) throws {
+            let count = try whole(value)
+            if side { guard left == nil else { throw refuse(.unclearNumber) }; left = count }
+            else { guard right == nil else { throw refuse(.unclearNumber) }; right = count }
+        }
+
+        private mutating func putSeconds(_ value: Int) throws {
+            guard seconds == nil else { throw refuse(.unclearNumber) }
+            seconds = value
+        }
+
+        private mutating func putLoad(_ value: Double, _ unit: WeightUnit) throws {
+            guard load == nil, change == nil else { throw refuse(.unclearNumber) }
+            load = (value, unit)
+        }
+
+        private mutating func putChange(_ value: Double, _ unit: WeightUnit, relative: Bool) throws {
+            guard load == nil, change == nil else { throw refuse(.unclearNumber) }
+            change = (value, unit, relative)
+        }
+
+        private mutating func putEffort(_ value: Double, rpe isRPE: Bool) throws {
+            guard rpe == nil, rir == nil else { throw refuse(.unclearNumber) }
+            if isRPE { rpe = value } else { rir = value }
+        }
+
+        // MARK: - The exercise
+
+        private struct Named { var one: Exercise?; var choices: [Exercise] }
+
+        /// Finds an exercise's name among the words and takes it out. Words that fit none stay and refuse the sentence.
+        private mutating func takeExercise() throws -> Named? {
+            func isOther(_ index: Int) -> Bool { if case .other = items[index].item { return true } else { return false } }
+            func isName(_ index: Int) -> Bool {
+                switch items[index].item {
+                case .other: return true
+                case .word(let word):
+                    return [.with, .filler, .name, .before, .left, .right, .bodyweight, .more, .less, .was].contains(word)
+                default: return false
+                }
+            }
+            guard let first = items.indices.first(where: isOther), let last = items.indices.last(where: isOther) else { return nil }
+            // The name is one stretch without a number in it; a name part ("one arm") before it belongs to it.
+            guard (first...last).allSatisfy(isName) else { return nil }
+            var start = first
+            while start > 0, case .word(.name) = items[start - 1].item { start -= 1 }
+            let characters = Array(text)
+            let said = String(characters[items[start].start..<items[last].end])
+            let core = items[start...last].compactMap { entry -> String? in
+                if case .word(let word) = entry.item, word != .name { return nil }
+                return String(characters[entry.start..<entry.end])
+            }.joined(separator: context.language.hasPrefix("zh") ? "" : " ")
+            var before = start
+            // "bodyweight squat", "weighted": one word more in front may belong to the name.
+            while before > 0, case .word(.bodyweight) = items[before - 1].item { before -= 1 }
+            let wide = before < start ? String(characters[items[before].start..<items[last].end]) : said
+            // Words that are fillers elsewhere can belong to a name ("peso muerto", "soulevé de terre"): the widest
+            // stretch that is a whole name wins.
+            var low = first, high = last
+            while low > 0, isName(low - 1) { low -= 1 }
+            while high + 1 < items.count, isName(high + 1) { high += 1 }
+            let directory = Self.directory(context)
+            for from in low...first {
+                for to in stride(from: high, through: last, by: -1) {
+                    let query = String(characters[items[from].start..<items[to].end])
+                    guard let one = Self.exact(query, in: directory, context: context) else { continue }
+                    items.removeSubrange(from...to)
+                    return Named(one: one, choices: [])
+                }
+            }
+            for (query, from) in [(wide, before), (said, start), (core, start)] {
+                guard let found = Self.find(query, context: context) else { continue }
+                if found.typo { likely = true }
+                items.replaceSubrange(from...last, with: [])
+                return Named(one: found.exercises.count == 1 ? found.exercises[0] : nil,
+                             choices: found.exercises.count == 1 ? [] : found.exercises)
+            }
+            return nil
+        }
+
+        private static func title(_ exercise: TrainingExercise, _ context: Context) -> Exercise {
+            Exercise(id: exercise.id, title: ExerciseTitles.title(exercise, languageTag: context.language))
+        }
+
+        /// Every whole name and the exercises that carry it, folded once per sentence.
+        private static func directory(_ context: Context) -> [String: [TrainingExercise]] {
+            var out: [String: [TrainingExercise]] = [:]
+            for exercise in context.exercises { for name in Set(names(exercise, context)) { out[name, default: []].append(exercise) } }
+            return out
+        }
+
+        private static func names(_ exercise: TrainingExercise, _ context: Context) -> [String] {
+            ([exercise.title, ExerciseTitles.title(exercise, languageTag: context.language)] + exercise.aliases).map(SpokenText.foldPhrase)
+        }
+
+        /// The exercise whose whole name was said: the open one, then one the wearer trains, then the app's own.
+        private static func exact(_ query: String, in directory: [String: [TrainingExercise]], context: Context) -> Exercise? {
+            guard let hits = directory[SpokenText.foldPhrase(query)] else { return nil }
+            return (hits.first { $0.id == context.currentExerciseId } ?? hits.first { context.recentExerciseIds.contains($0.id) }
+                ?? hits.first { $0.source == .noop } ?? hits.first).map { title($0, context) }
+        }
+
+        /// The exercises a part of a name can mean, best first.
+        static func find(_ query: String, context: Context) -> (exercises: [Exercise], typo: Bool)? {
+            let wanted = SpokenText.foldPhrase(query)
+            guard !wanted.isEmpty else { return nil }
+            let current = context.exercises.first { $0.id == context.currentExerciseId }
+            var hits: [TrainingExercise], typo = false
+            if query.contains(where: SpokenText.isHan) {
+                let compact = wanted.replacingOccurrences(of: " ", with: "")
+                hits = context.exercises.filter { names($0, context).contains { $0.replacingOccurrences(of: " ", with: "").contains(compact) } }
+                    .sorted { ($0.title.count, $0.id) < ($1.title.count, $1.id) }
+            } else {
+                hits = ExerciseSearch.ranked(query, in: context.exercises, recent: context.recentExerciseIds, limit: 12, languageTag: context.language)
+                typo = !hits.isEmpty && !hits.contains {
+                    ExerciseSearch.meetsEveryWord(query, names: [$0.title, ExerciseTitles.title($0, languageTag: context.language)] + $0.aliases,
+                                                  extra: $0.equipmentIds.flatMap(ExerciseSearch.words))
+                }
+            }
+            guard !hits.isEmpty else { return nil }
+            // The open exercise is meant when the name fits it.
+            if let current, hits.contains(where: { $0.id == current.id }) { return ([title(current, context)], typo) }
+            let trained = hits.filter { context.recentExerciseIds.contains($0.id) }
+            if trained.count == 1 { return ([title(trained[0], context)], true) }
+            return (hits.prefix(6).map { title($0, context) }, typo)
+        }
+
+        // MARK: - The proposal
+
+        private mutating func build(named: Named?, corrects: Bool, same: Bool, sameWeight: Bool, more: Bool, bodyweight: Bool,
+                                    warmup: Bool) throws -> Proposal {
+            let exerciseId = named == nil ? context.currentExerciseId : named?.one?.id
+            let exercise = exerciseId.flatMap { id in context.exercises.first { $0.id == id } }
+            let inputs = exercise.map { TrainingSetColumns.inputs(mode: $0.mode, semantics: $0.loadSemantics, unilateral: $0.isUnilateral) }
+            let takesWeight = inputs?.contains(.weight) ?? true
+            // The last set only speaks for the exercise it was done on.
+            let last = context.lastSet.flatMap { set in named?.one == nil && named != nil ? nil : (context.lastSetExerciseId == exerciseId ? set : nil) }
+            if corrects || same || sameWeight, last == nil { throw refuse(.noLastSet) }
+
+            // Bare numbers: what is still open takes them, and only when that leaves no choice.
+            let loadKnown = load != nil || change != nil || bodyweight || sameWeight
+            switch bare.count {
+            case 0: break
+            case 1:
+                let value = bare[0]
+                if corrects {
+                    if reps == nil, value == value.rounded(), value <= 50 || loadKnown || !takesWeight { reps = Int(value); likely = likely || value > 30 }
+                    else if !loadKnown, takesWeight { load = (value, context.unit); likely = true }
+                    else { throw refuse(.unclearNumber) }
+                } else if reps != nil || left != nil || seconds != nil {
+                    guard !loadKnown, takesWeight else { throw refuse(.unclearNumber) }
+                    load = (value, context.unit)
+                } else if loadKnown || !takesWeight || same {
+                    guard inputs?.contains(.reps) ?? true else { throw refuse(.unclearNumber) }
+                    reps = try whole(value)
+                } else { throw refuse(.unclearNumber) }
+            case 2:
+                guard !loadKnown, reps == nil, left == nil, seconds == nil, takesWeight else { throw refuse(.unclearNumber) }
+                likely = true
+                if bare[0] != bare[0].rounded() || bare[1] == bare[1].rounded() { load = (bare[0], context.unit); reps = try whole(bare[1]) }
+                else { reps = try whole(bare[0]); load = (bare[1], context.unit) }
+            default: throw refuse(.unclearNumber)
+            }
+
+            // Effort alone rates the set just done.
+            let nothingElse = load == nil && change == nil && reps == nil && left == nil && right == nil && seconds == nil
+                && metres == nil && !same && !sameWeight && !bodyweight && !warmup
+            var kind: Kind = corrects ? .correctsLast : .newSet
+            if nothingElse {
+                guard rpe != nil || rir != nil else { throw refuse(named == nil ? .notASet : .unclearNumber) }
+                if last != nil { kind = .correctsLast }
+            }
+
+            var weight: Weight?
+            if let load { weight = Weight(kg: load.amount * load.unit.kilograms, amount: load.amount, unit: load.unit, origin: .said) }
+            if let change {
+                let bodyweightExercise = exercise.map { [.bodyweightReps, .weightedBodyweight, .repetitions].contains($0.mode) } ?? false
+                if bodyweightExercise, !change.relative || last?.weightKg == nil, change.amount > 0 {
+                    // "Pull-ups plus 10 kilos" is the weight that hangs from the belt.
+                    weight = Weight(kg: change.amount * change.unit.kilograms, amount: change.amount, unit: change.unit, origin: .said)
+                } else {
+                    guard let before = last?.weightKg else { throw refuse(.noLastSet) }
+                    let kg = before + change.amount * change.unit.kilograms
+                    weight = Weight(kg: kg, amount: Self.rounded(kg / change.unit.kilograms), unit: change.unit, origin: .lastSetChanged)
+                }
+            }
+            var count = reps.map { Count(value: $0, origin: .said) }
+            var leftCount = left.map { Count(value: $0, origin: .said) }, rightCount = right.map { Count(value: $0, origin: .said) }
+            var time = seconds.map { Count(value: $0, origin: .said) }
+            var distance = metres
+            if kind == .newSet, let last, same || sameWeight || (more && change == nil && weight == nil && !bodyweight) {
+                if weight == nil, !bodyweight, let kg = last.weightKg {
+                    weight = Weight(kg: kg, amount: Self.rounded(kg / context.unit.kilograms), unit: context.unit, origin: .lastSet)
+                }
+                if same {
+                    if count == nil, left == nil, let value = last.reps { count = Count(value: value, origin: .lastSet) }
+                    if leftCount == nil, reps == nil, let value = last.leftReps { leftCount = Count(value: value, origin: .lastSet) }
+                    if rightCount == nil, reps == nil, let value = last.rightReps { rightCount = Count(value: value, origin: .lastSet) }
+                    if time == nil, let value = last.durationS { time = Count(value: value, origin: .lastSet) }
+                    if distance == nil { distance = last.distanceM }
+                }
+            }
+
+            // Limits no set goes beyond; a misheard number falls here.
+            if let weight, !(weight.kg > 0 && weight.kg <= 700) { throw refuse(.outOfRange) }
+            for value in [count, leftCount, rightCount].compactMap({ $0?.value }) where !(1...1000).contains(value) { throw refuse(.outOfRange) }
+            if let time, !(1...21_600).contains(time.value) { throw refuse(.outOfRange) }
+            if let distance, !(distance > 0 && distance <= 100_000) { throw refuse(.outOfRange) }
+            var effort: TrainingEffortRating?
+            if let value = rpe ?? rir {
+                effort = TrainingEffortRating(scale: rpe != nil ? .rpe : .rir, value: value)
+                if effort == nil { throw refuse(.outOfRange) }
+            }
+
+            var missing: [Field] = [], extra: [Field] = []
+            if exercise == nil { missing.append(.exercise) }
+            if let inputs, kind == .newSet {
+                let optionalWeight = exercise.map { [.weightedBodyweight, .assistedBodyweight].contains($0.mode) } ?? false
+                if inputs.contains(.weight), weight == nil, !bodyweight, !optionalWeight { missing.append(.weight) }
+                if inputs.contains(.reps), count == nil { missing.append(.reps) }
+                // One number for a one-sided exercise counts for both sides, as the logger's own field does.
+                if inputs.contains(.left), leftCount == nil, count == nil { missing.append(.left) }
+                if inputs.contains(.right), rightCount == nil, count == nil { missing.append(.right) }
+                if inputs.contains(.seconds), time == nil, inputs != [.distance, .seconds] || distance == nil { missing.append(.seconds) }
+                if inputs.contains(.distance), distance == nil, inputs != [.distance, .seconds] || time == nil { missing.append(.distance) }
+                if count != nil, !inputs.contains(.reps), !inputs.contains(.left) { extra.append(.reps) }
+                if time?.origin == .said, !inputs.contains(.seconds) { extra.append(.seconds) }
+                if distance != nil, !inputs.contains(.distance) { extra.append(.distance) }
+            } else if exercise == nil, count == nil, leftCount == nil, time == nil, distance == nil { missing.append(.reps) }
+
+            return Proposal(kind: kind, exercise: exercise.map { Self.title($0, context) }, exerciseWasNamed: named != nil,
+                            exerciseChoices: named?.choices ?? [], weight: weight, bodyweightOnly: bodyweight && weight == nil,
+                            reps: count, leftReps: leftCount, rightReps: rightCount, seconds: time, metres: distance, effort: effort,
+                            warmup: warmup, missing: missing, notRecorded: extra, certainty: likely ? .likely : .clear, heard: text)
+        }
+
+        private static func rounded(_ value: Double) -> Double { (value * 100).rounded() / 100 }
+    }
+}

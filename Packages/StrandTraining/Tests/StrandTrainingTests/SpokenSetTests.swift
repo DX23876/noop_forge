@@ -1,0 +1,158 @@
+import XCTest
+@testable import StrandTraining
+
+/// The phrases of `Phrases/spoken-sets.txt`, which were written before the reader, each against its expected answer.
+final class SpokenSetTests: XCTestCase {
+    struct Phrase { var language, context, text, expected: String }
+
+    static func phrases(_ file: String) throws -> [Phrase] {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Phrases/\(file).txt")
+        return try String(contentsOf: url, encoding: .utf8).split(separator: "\n").filter { !$0.hasPrefix("#") }.map { line in
+            let parts = line.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+            return Phrase(language: parts[0], context: parts[1], text: parts[2], expected: parts[3])
+        }
+    }
+
+    static func context(_ name: String, language: String) -> SpokenSet.Context {
+        let bench = "noop:barbell-bench-press"
+        func make(_ id: String?, _ last: NativeWorkoutSet?, _ unit: SpokenSet.WeightUnit = .kg) -> SpokenSet.Context {
+            SpokenSet.Context(language: language, unit: unit, exercises: TrainingStarterCatalog.exercises, currentExerciseId: id, lastSet: last)
+        }
+        switch name {
+        case "b": return make(bench, NativeWorkoutSet(index: 0, weightKg: 80, reps: 8, isCompleted: true))
+        case "l": return make(bench, NativeWorkoutSet(index: 0, weightKg: 185 * 0.45359237, reps: 5, isCompleted: true), .lb)
+        case "p": return make("noop:pull-up", NativeWorkoutSet(index: 0, reps: 10, isCompleted: true))
+        case "k": return make("noop:plank", NativeWorkoutSet(index: 0, durationS: 45, isCompleted: true))
+        case "n": return make(bench, nil)
+        default: return make(nil, nil)
+        }
+    }
+
+    static func short(_ value: Double) -> String { value == value.rounded() ? String(Int(value)) : String(value) }
+
+    static func shown(_ answer: SpokenSet.Answer) -> String {
+        guard let p = answer.proposal else { return "no" }
+        func mark(_ origin: SpokenSet.Origin) -> String { origin == .said ? "" : origin == .lastSet ? "~" : "^" }
+        var out: [String] = []
+        if p.kind == .correctsLast { out.append("fix") }
+        if p.warmup { out.append("warmup") }
+        if p.exerciseWasNamed { out.append(p.exerciseChoices.isEmpty ? "ex=\(p.exercise?.id ?? "")" : "ex?") }
+        if let w = p.weight { out.append(mark(w.origin) + short(w.amount) + w.unit.rawValue) }
+        if p.bodyweightOnly { out.append("bw") }
+        if let r = p.reps { out.append(mark(r.origin) + "x\(r.value)") }
+        if let r = p.leftReps { out.append(mark(r.origin) + "L\(r.value)") }
+        if let r = p.rightReps { out.append(mark(r.origin) + "R\(r.value)") }
+        if let e = p.effort { out.append("@\(short(e.value))\(e.scale.rawValue)") }
+        if let s = p.seconds { out.append(mark(s.origin) + "\(s.value)s") }
+        if let m = p.metres { out.append("\(short(m))m") }
+        // The page asks for the exercise anyway when several fit, so the phrase file does not repeat it.
+        out += p.missing.filter { !($0 == .exercise && !p.exerciseChoices.isEmpty) }.map { "?\($0.rawValue)" }
+        return out.joined(separator: " ")
+    }
+
+    func testEveryPhrase() throws {
+        let phrases = try Self.phrases("spoken-sets")
+        var right: [String: Int] = [:], all: [String: Int] = [:], wrong: [String] = []
+        for phrase in phrases {
+            let got = Self.shown(SpokenSet.read(phrase.text, context: Self.context(phrase.context, language: phrase.language)))
+            all[phrase.language, default: 0] += 1
+            if got == phrase.expected { right[phrase.language, default: 0] += 1 }
+            else { wrong.append("\(phrase.language) \(phrase.context) \"\(phrase.text)\": expected \(phrase.expected), got \(got)") }
+        }
+        print(all.keys.sorted().map { "\($0) \(right[$0] ?? 0)/\(all[$0]!)" }.joined(separator: ", "))
+        XCTAssertEqual(wrong, [], "\(phrases.count - wrong.count) of \(phrases.count) right")
+        XCTAssertGreaterThan(phrases.count, 360)
+    }
+
+    private func read(_ text: String, _ context: String = "b", _ language: String = "en") -> SpokenSet.Answer {
+        SpokenSet.read(text, context: Self.context(context, language: language))
+    }
+
+    func testPoundsAreStoredExactlyAndKeepWhatWasSaid() throws {
+        let weight = try XCTUnwrap(read("185 for 5", "l").proposal?.weight)
+        XCTAssertEqual(weight.kg, 185 * 0.45359237, accuracy: 1e-9)
+        XCTAssertEqual(weight.amount, 185)
+        XCTAssertEqual(weight.unit, .lb)
+        // Kilograms said by somebody who uses pounds stay kilograms.
+        XCTAssertEqual(read("80 kilos for 5", "l").proposal?.weight?.unit, .kg)
+    }
+
+    func testWhyASentenceWasRefused() {
+        XCTAssertEqual(read("same again", "n"), .notUnderstood(.noLastSet))
+        XCTAssertEqual(read("last one was 7", "n"), .notUnderstood(.noLastSet))
+        XCTAssertEqual(read("8"), .notUnderstood(.unclearNumber))
+        XCTAssertEqual(read("3 sets of 10"), .notUnderstood(.severalSets))
+        XCTAssertEqual(read("RPE 14"), .notUnderstood(.outOfRange))
+        XCTAssertEqual(read("5000 kilos for 8"), .notUnderstood(.outOfRange))
+        XCTAssertEqual(read("20 Pfund für 8", "b", "de"), .notUnderstood(.unclearUnit))
+        XCTAssertEqual(read(""), .notUnderstood(.empty))
+        XCTAssertEqual(read("the dog ate 80 kilos for 8"), .notUnderstood(.unknownWords))
+        XCTAssertEqual(read("what is 80 for 8"), .notUnderstood(.notASet))
+    }
+
+    func testAPoundMeansAPoundWhereTheWearerUsesPounds() {
+        XCTAssertEqual(read("20 Pfund für 8", "l", "de").proposal?.weight?.unit, .lb)
+    }
+
+    func testAssumptionsAreMarked() {
+        XCTAssertEqual(read("80 kilos for 8").proposal?.certainty, .clear)
+        XCTAssertEqual(read("80 8").proposal?.certainty, .likely)
+        XCTAssertEqual(Self.shown(read("80 8")), "80kg x8")
+        XCTAssertEqual(Self.shown(read("8 82.5")), "82.5kg x8")
+    }
+
+    func testEachSideAndTheOtherMeasures() {
+        XCTAssertEqual(Self.shown(read("20 kilos 8 left 7 right")), "20kg L8 R7 ?reps")
+        XCTAssertEqual(Self.shown(read("farmer carry 40 metres", "0")), "ex=noop:farmer-carry 40m")
+        XCTAssertEqual(Self.shown(read("1:30", "k")), "90s")
+        XCTAssertEqual(Self.shown(read("one minute 15", "k")), "75s")
+        // Repetitions said for a held exercise are handed back as not recorded, and the time is still missing.
+        XCTAssertEqual(read("12 reps", "k").proposal?.notRecorded, [.reps])
+        XCTAssertEqual(read("12 reps", "k").proposal?.missing, [.seconds])
+    }
+
+    func testAlternativesThatAgreeAreOneAndThatDisagreeAreAsked() {
+        let context = Self.context("b", language: "en")
+        let same = SpokenSet.read(alternatives: ["80 kilos for ate", "80 kilos for 8", "eighty kilos for eight"], context: context)
+        XCTAssertEqual(same.map(Self.shown), ["80kg x8"])
+        let differ = SpokenSet.read(alternatives: ["80 kilos for 8", "18 kilos for 8"], context: context)
+        XCTAssertEqual(differ.map(Self.shown), ["80kg x8", "18kg x8"])
+        XCTAssertEqual(SpokenSet.read(alternatives: ["hello there"], context: context), [.notUnderstood(.unknownWords)])
+    }
+
+    /// The open exercise is meant when its name fits; the wearer's own choice of names decides between equals.
+    func testTheNameAgainstTheWholeCatalogue() throws {
+        let all = TrainingStarterCatalog.exercises + BundledExerciseCatalog.exercises
+        func context(_ current: String?, recent: Set<String> = []) -> SpokenSet.Context {
+            SpokenSet.Context(language: "en", unit: .kg, exercises: all, currentExerciseId: current, recentExerciseIds: recent)
+        }
+        let open = try XCTUnwrap(SpokenSet.read("squat 100 for 5", context: context("noop:back-squat")).proposal)
+        XCTAssertEqual(open.exercise?.id, "noop:back-squat")
+        let unknown = try XCTUnwrap(SpokenSet.read("squat 100 for 5", context: context(nil)).proposal)
+        XCTAssertNil(unknown.exercise)
+        XCTAssertGreaterThan(unknown.exerciseChoices.count, 1)
+        XCTAssertTrue(unknown.missing.contains(.exercise))
+        let trained = try XCTUnwrap(SpokenSet.read("squat 100 for 5", context: context(nil, recent: ["noop:front-squat"])).proposal)
+        XCTAssertEqual(trained.exercise?.id, "noop:front-squat")
+        XCTAssertEqual(trained.certainty, .likely)
+    }
+
+    func testEveryNumberBelowAThousandReadsBack() {
+        // Spelled by the system where it can, against the same reader.
+        for (language, locale) in [("en", "en_GB"), ("de", "de_DE"), ("es", "es_ES"), ("fr", "fr_FR"), ("it", "it_IT"), ("pt", "pt_PT"),
+                                   ("pl", "pl_PL"), ("ru", "ru_RU"), ("zh", "zh_CN"), ("zh-Hant", "zh_TW")] {
+            let formatter = NumberFormatter()
+            formatter.numberStyle = .spellOut
+            formatter.locale = Locale(identifier: locale)
+            var wrong: [String] = []
+            for value in 2..<1000 {
+                guard let text = formatter.string(from: NSNumber(value: value)) else { continue }
+                let pieces = SpokenText.pieces(text, language: language, phrases: SpokenText.Phrases<Int>([]))
+                var got: Double?
+                if pieces.count == 1, case .number(let number, _, _) = pieces[0].kind { got = number }
+                if got != Double(value) { wrong.append("\(value) \(text)") }
+            }
+            XCTAssertEqual(Array(wrong.prefix(12)), [], language)
+        }
+    }
+}
