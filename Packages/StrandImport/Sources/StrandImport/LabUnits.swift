@@ -145,7 +145,7 @@ public enum LabUnits {
         if text.hasPrefix("x10") || text.hasPrefix("*10") { text.removeFirst() }
         for (from, to) in [("10**", "10^"), ("10*", "10^"), ("10e+", "10^"), ("10e", "10^"), ("10x", "10^"), ("^^", "^"), ("mcg", "ug"), ("mcmol", "umol"), ("mcl", "ul"), ("mcu", "uu"),
                            ("mmc", "mm3"), ("mm^3", "mm3"), ("m^2", "m2"), ("m\u{b2}", "m2"), (".", "")] { text = text.replacingOccurrences(of: from, with: to) }
-        if text.range(of: #"^ml/min(/1,?73(m2|qm|m)?)?$"#, options: .regularExpression) != nil { return ["ml/min"] }
+        if text.range(of: #"^ml/min(/1,?73(m\*?2|qm|m)?)?$"#, options: .regularExpression) != nil { return ["ml/min"] }
         if let known = spelled[text] { return known }
         return simple.contains(text) ? [text] : []
     }
@@ -163,8 +163,8 @@ public enum LabUnits {
         var out: [String: [String]] = [:]
         func put(_ id: String, _ list: String) { for name in list.split(separator: " ") { out[String(name), default: []].append(id) } }
         put("ug/l", "ng/ml"); put("ng/l", "pg/ml"); put("mg/l", "ug/ml"); put("g/l", "mg/ml")
-        put("u/l", "ui/l iu/l ie/l e/l units/l unit/l uil iu/li")
-        put("mu/l", "miu/l mui/l mie/l me/l uu/ml uiu/ml uui/ml uie/ml ue/ml miu/i")
+        put("u/l", "ui/l iu/l ie/l e/l units/l unit/l uil iu/li u/i iu/i")
+        put("mu/l", "miu/l mui/l mie/l me/l uu/ml uiu/ml uui/ml uie/ml ue/ml miu/i mlu/l mlu/i")
         put("10^9/l", "/nl giga/l gpt/l tsd/ul tausend/ul tys/ul migliaia/ul mila/ul miles/ul mil/ul milhares/ul k/ul 10^3/ul 10^3/mm3 thou/ul thousand/ul 109/l 103/ul 10^3ul x10^3/ul 千/ul")
         put("10^12/l", "/pl tera/l tpt/l mio/ul mio/mm3 mln/ul mln/mm3 milioni/ul millones/ul milhoes/ul milhões/ul mill/ul mil/ul million/ul millions/ul m/ul 10^6/ul 10^6/mm3 1012/l 106/ul x10^6/ul 百万/ul")
         put("/ul", "/mm3 cells/ul zellen/ul celulas/ul células/ul cellules/ul cel/ul kom/ul cellule/ul 个/ul")

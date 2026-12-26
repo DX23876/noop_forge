@@ -20,13 +20,18 @@ struct LabLexer {
     /// The character a sheet writes decimals with, where that is known.
     var decimal: Character?
 
+    /// Stands for the space in "254 000" (`LabReportReading.line` puts it there), so that the text keeps its length.
+    static let group: Character = "\u{2007}"
+    /// What may follow a number directly. Anything else ("4#", "2?.4") means that it was not read properly.
+    private static let afterNumber: Set<Character> = Set("*+-\u{2013}\u{2014}\u{2212}),;|/%[](:~\u{FF5E}.°^↑↓⇑⇓▲▼<>≤≥=\"'×·")
+
     private static func isDigit(_ character: Character) -> Bool { character.isASCII && character.isNumber }
 
     /// Digits with points and commas from `index` on.
     private func digits(_ all: [Character], _ index: Int) -> (value: Double, end: Int)? {
         guard index < all.count, Self.isDigit(all[index]) else { return nil }
         var end = index
-        while end < all.count, Self.isDigit(all[end]) || ((all[end] == "." || all[end] == ",") && end + 1 < all.count && Self.isDigit(all[end + 1])) { end += 1 }
+        while end < all.count, Self.isDigit(all[end]) || ((all[end] == "." || all[end] == "," || all[end] == Self.group) && end + 1 < all.count && Self.isDigit(all[end + 1])) { end += 1 }
         guard let value = value(String(all[index..<end])) else { return nil }
         return (value, end)
     }
@@ -34,6 +39,7 @@ struct LabLexer {
     /// Reads "1.234,5", "4,61" and "250.000"; a single separator before exactly three digits is a decimal one only when the
     /// sheet writes decimals that way.
     func value(_ text: String) -> Double? {
+        if text.contains(Self.group) { return value(text.filter { $0 != Self.group }) }
         let marks = text.filter { $0 == "." || $0 == "," }
         guard let last = marks.last else { return Double(text) }
         let parts = text.split(whereSeparator: { $0 == "." || $0 == "," }).map(String.init)
@@ -70,7 +76,7 @@ struct LabLexer {
         var out: [Item] = [], i = from
         func space(_ index: Int) -> Int { var k = index; while k < all.count, all[k].isWhitespace { k += 1 }; return k }
         func add(_ token: LabToken, _ end: Int) { out.append(Item(token: token, start: i, end: end)); i = end }
-        func text(_ from: Int, _ to: Int) -> String { String(all[from..<to]) }
+        func text(_ from: Int, _ to: Int) -> String { String(all[from..<to].map { $0 == Self.group ? " " : $0 }) }
 
         /// A unit at `index`: up to three chunks, longest first, as "mL / min / 1.73 m²" is torn by spaces.
         func unit(_ index: Int) -> (ids: [String], end: Int)? {
@@ -145,6 +151,17 @@ struct LabLexer {
                 if joins, let (high, stop) = digits(all, k), high >= value, !(stop < all.count && "-–/".contains(all[stop]) && stop + 1 < all.count && Self.isDigit(all[stop + 1])) {
                     add(.range(value, high, text: text(i, stop)), stop); continue
                 }
+                // "4,S" was perhaps 4,5.
+                if end + 1 < all.count, ".,".contains(all[end]), all[end + 1].isLetter, !LabReport.isHan(all[end + 1]) {
+                    var stop = end + 1
+                    while stop < all.count, all[stop].isLetter || all[stop].isNumber { stop += 1 }
+                    add(.broken(text(i, stop)), stop); continue
+                }
+                if end < all.count, !all[end].isLetter, !all[end].isWhitespace, !Self.afterNumber.contains(all[end]) {
+                    var stop = end
+                    while stop < all.count, !all[stop].isWhitespace, all[stop] != "|" { stop += 1 }
+                    add(.broken(text(i, stop)), stop); continue
+                }
                 if end < all.count, all[end].isLetter, unit(end) == nil, !LabReport.isHan(all[end]) {
                     var stop = end
                     while stop < all.count, all[stop].isLetter || all[stop].isNumber { stop += 1 }
@@ -158,6 +175,7 @@ struct LabLexer {
             }
             if let after = phrase(LabReportWords.upTo, i), let (value, end) = digits(all, space(after)) { add(.limit(.below, value, text: text(i, end), worded: true), end); continue }
             if let after = phrase(LabReportWords.from, i), let (value, end) = digits(all, space(after)) { add(.limit(.above, value, text: text(i, end), worded: true), end); continue }
+            if let found = LabReportWords.flagPhrases.lazy.compactMap({ entry in phrase([entry.words], i).map { (entry.flag, $0) } }).first { add(.flag(found.0, minus: false), found.1); continue }
             guard let word = LabReport.words(text(i, min(all.count, i + 60))).first, word.start == 0 else { i += 1; continue }
             let end = i + word.end
             if LabReportWords.highFlags.contains(word.word) { add(.flag(.high, minus: false), end) }

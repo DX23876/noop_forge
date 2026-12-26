@@ -9,6 +9,8 @@ struct LabReportDates {
 
     private static func regex(_ pattern: String) -> NSRegularExpression { try! NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) }
     private static let iso = regex(#"(?<!\d)(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})(?!\d)日?"#)
+    /// Taiwan counts years from 1911.
+    private static let taiwan = regex(#"民國\s*(\d{2,3})\s*[年./-]\s*(\d{1,2})\s*[月./-]\s*(\d{1,2})(?!\d)\s*日?"#)
     private static let numeric = regex(#"(?<![\d.,])(\d{1,2})([./-])(\d{1,2})\2(\d{4}|\d{2})(?![\d])"#)
     private static let named = regex(#"(?<!\d)(\d{1,2})(?:st|nd|rd|th)?[.\s-]*(?:de\s+)?(\p{L}{3,12})\.?[\s,-]*(?:de\s+)?(\d{4})(?!\d)"#)
     private static let american = regex(#"(?<!\p{L})(\p{L}{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})(?!\d)"#)
@@ -47,6 +49,10 @@ struct LabReportDates {
             let n = match.groups.compactMap(Int.init)
             if n.count == 3, let day = Self.day(n[0], n[1], n[2]) { add(match.range, day) }
         }
+        for match in Self.matches(Self.taiwan, line) {
+            let n = match.groups.compactMap(Int.init)
+            if n.count == 3, let day = Self.day(n[0] + 1911, n[1], n[2]) { add(match.range, day) }
+        }
         for match in Self.matches(Self.numeric, line) {
             guard let a = Int(match.groups[0]), let b = Int(match.groups[2]), var year = Int(match.groups[3]) else { continue }
             if match.groups[3].count == 2 {
@@ -77,6 +83,8 @@ struct LabReportDates {
 
     /// The label nearest before a date.
     static func label(_ text: String) -> Label? {
+        // "* 17.06.1971" is how German sheets write a birthday.
+        if text.trimmingCharacters(in: .whitespaces).hasSuffix("*") { return .born }
         let words = LabReport.words(text).map(\.word)
         var best: (Label, end: Int, length: Int)?
         for (label, list) in [(Label.collected, LabReportWords.collected), (.reported, LabReportWords.reported), (.born, LabReportWords.born)] {

@@ -55,4 +55,7 @@ final class LabReportSheetTests: XCTestCase {
 
     func testEverySheet() throws { try check("LabSheets") }
 
+    /// Written by an author who had not seen the reader, after it was finished.
+    func testEveryBlindSheet() throws { try check("LabSheetsBlind") }
+
 }

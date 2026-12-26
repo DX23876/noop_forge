@@ -47,6 +47,16 @@ final class LabReportTests: XCTestCase {
         }
     }
 
+    /// Each of these was once read as a wrong value from a sheet of an unseen author.
+    func testMisreadingsThatMustNotComeBack() {
+        XCTAssertEqual(shown("vitamin D less than 20 ng/mL (1,2)."), [])
+        XCTAssertEqual(shown("Ferritin ng/ml 15-150 4#", "de"), ["- value: Ferritin ng/ml 15-150 4#"])
+        XCTAssertEqual(shown("S-Potassio mmol/L 4,S 3,5 - 5,1", "it"), ["- value: S-Potassio mmol/L 4,S 3,5 - 5,1"])
+        XCTAssertEqual(shown("HDL-\nCholesterin 49 mg/dl >40", "de"), ["hdl 1.267 mmol/L ; printed 49 mg/dl ; ref >40 mg/dl"])
+        XCTAssertEqual(shown("TSH\nGesamtcholesterin 190 mg/dl", "de"), ["total_cholesterol 4.913 mmol/L ; printed 190 mg/dl"])
+        XCTAssertEqual(LabReport.read("Tannhauser, Ilsabe  * 17.06.1971  weiblich", language: "de").dates, [])
+    }
+
     func testEveryNameLeadsToAMarkerOfTheCatalogueWithAUnit() {
         for (words, name) in LabReportWords.table.names where name.key != "bun" && name.key != "bp" {
             XCTAssertNotNil(MarkerCatalog.definition(for: name.key), words.joined(separator: " "))

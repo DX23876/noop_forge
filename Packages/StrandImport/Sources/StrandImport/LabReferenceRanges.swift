@@ -164,7 +164,7 @@ public enum LabReferenceRanges {
     /// Reads "3.5-5.1", "3,5 – 5,1", "< 3.0" or "> 1.0" from a report's reference column; nil for anything else.
     public static func parse(_ text: String?) -> LabReferenceRange? {
         guard let text else { return nil }
-        let cleaned = text.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces)
+        let cleaned = text.replacingOccurrences(of: #"(\d) (\d{3})(?!\d)"#, with: "$1$2", options: .regularExpression).replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces)
         guard !cleaned.isEmpty else { return nil }
         let number = #"(\d+(?:\.\d+)?)"#
         if let match = cleaned.firstMatch(of: try! Regex("^\(number)\\s*(?:-|–|—|to|bis|a|à|do|до|至)\\s*\(number)")),
@@ -172,7 +172,7 @@ public enum LabReferenceRanges {
            let high = match.output[2].substring.flatMap({ Double($0) }), low <= high {
             return LabReferenceRange(lower: low, upper: high, origin: .ownReport)
         }
-        if let match = cleaned.firstMatch(of: try! Regex("^(?:<=|<|≤|bis|up to|hasta|jusqu'à|fino a|até|do|до)\\s*\(number)")),
+        if let match = cleaned.firstMatch(of: try! Regex("^(?:<=|<|≤|bis|up to|hasta|[Ii]nf\\.? à|jusqu'à|fino a|até|do|до)\\s*\(number)")),
            let high = match.output[1].substring.flatMap({ Double($0) }) {
             return LabReferenceRange(lower: nil, upper: high, origin: .ownReport)
         }

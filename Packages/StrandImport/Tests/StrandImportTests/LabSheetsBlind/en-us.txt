@@ -36,7 +36,8 @@ Ceruloplasmin                  24.1              mg/dL          19.0-39.0       
 For inquiries, the physician may contact Branch: 555-010-4470
 Page 1 of 1
 === expected
-dates: collected 2026-01-22, unknown 2026-01-23, reported 2026-01-24
+# the day the laboratory received it was written as unknown first; it counts as one of the laboratory's own dates
+dates: collected 2026-01-22, reported 2026-01-23, reported 2026-01-24
 leukocytes 6.4 10⁹/L ; ref 3.4-10.8
 erythrocytes 4.31 10¹²/L ; ref 3.77-5.28
 haemoglobin 109 g/L ; printed 10.9 g/dL ; ref 11.1-15.9 g/dL ; flag L

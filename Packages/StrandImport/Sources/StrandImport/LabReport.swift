@@ -143,13 +143,20 @@ public enum LabReport {
         character.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) || (0x3400...0x4DBF).contains($0.value) }
     }
 
-    /// Runs of letters and digits, folded, Chinese characters one by one, with their place in the text.
+    /// Runs of letters and digits, folded, Chinese characters one by one, with their place in the text. "T.S.H." is one word.
     static func words(_ text: String) -> [Word] {
         let all = Array(text)
         var out: [Word] = [], i = 0
         while i < all.count {
             guard all[i].isLetter || all[i].isNumber else { i += 1; continue }
             let start = i
+            var k = i, letters = ""
+            while k + 1 < all.count, all[k].isLetter, !isHan(all[k]), all[k + 1] == "." { letters.append(all[k]); k += 2 }
+            // The last point is often left out.
+            if letters.count >= 1, k < all.count, all[k].isLetter, !isHan(all[k]), k + 1 == all.count || !(all[k + 1].isLetter || all[k + 1].isNumber) { letters.append(all[k]); k += 1 }
+            if letters.count >= 2, k == all.count || !(all[k].isLetter || all[k].isNumber) {
+                out.append(Word(word: fold(letters), start: start, end: k)); i = k; continue
+            }
             if isHan(all[i]) { i += 1 } else { while i < all.count, all[i].isLetter || all[i].isNumber, !isHan(all[i]) { i += 1 } }
             out.append(Word(word: fold(String(all[start..<i])), start: start, end: i))
         }

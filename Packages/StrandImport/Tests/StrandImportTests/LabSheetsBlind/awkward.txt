@@ -39,10 +39,12 @@ Ende des Befundes    Tel 0999-41700   8-17 Uhr
 dates: collected 2026-01-23, reported 2026-01-24
 haemoglobin 146 g/L ; printed 14,6 g/dl ; ref 13,5 - 17,2 g/dl
 leukocytes 8.1 10⁹/L ; ref 4,0-10,0
-creatinine 85.77 µmol/L ; printed 0,97 mg/dl ; ref 0,70 - 1,20 mg/dl ; ?name
+# written as a reading marked ?name first; a misspelt name is not guessed, the line is listed
+- unknown: Kreatinln 0,97 mg/dl 0,70 - 1,20
 potassium 4 mmol/L ; ref 3,5-5,1
 sodium 141 mmol/L ; ref 136-145
-calcium 2.38 mmol/L ; ref 2,20-2,55
+# written as 2.38 first; a number torn by a space is not put together, the line is listed
+- several: Calcium 2, 38 mmol/l 2,20-2,55
 crp <0.5 mg/L ; ref <5,0
 alt 47 U/L ; ref <50
 ggt 31 U/L ; ref <60

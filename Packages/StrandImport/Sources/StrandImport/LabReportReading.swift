@@ -13,6 +13,8 @@ struct LabReportReading {
         /// What stands behind the name, or the whole line without one.
         var items: [LabLexer.Item]
         var day: String?
+        /// Put together from two lines that could also be two entries.
+        var weak = false
 
         var hasWords: Bool { items.contains { if case .word = $0.token { return true } else { return false } } }
         var hasValue: Bool {
@@ -29,10 +31,14 @@ struct LabReportReading {
         var gap: [LabToken] = [], values: [Value] = [], ranges: [LabToken] = [], before: (ids: [String], text: String)?
         /// A word straight behind a value that has no unit yet: a sentence.
         var prose = false
+        /// Latin or Cyrillic words behind the value and its unit; a sentence has many.
+        var tail = 0
     }
 
     private let lines: [Line]
     private let language: String?
+    /// The day of a column with earlier results beside today's.
+    private var previousDay: String?
     private var findings: [LabReport.Finding] = [], unassigned: [LabReport.Unassigned] = [], dates: [LabReport.SheetDate] = []
 
     init(_ raw: String, language given: String) {
@@ -50,7 +56,23 @@ struct LabReportReading {
         let sheet = language ?? app
         let decimal = LabLexer.decimalSign(of: text) ?? (sheet == "en" || sheet == "zh" ? "." : ",")
         let lexer = LabLexer(decimal: decimal), calendar = LabReportDates(text, english: sheet == "en")
-        lines = texts.map { Self.line($0, lexer, calendar) }
+        var out: [Line] = [], index = 0
+        while index < texts.count {
+            let line = Self.line(texts[index], lexer, calendar)
+            let hyphen = texts[index].hasSuffix("-")
+            if hyphen ? line.hit?.key != nil && !line.hasValue : line.isNameOnly, index + 1 < texts.count {
+                // A name torn in two: "HDL-" above "Cholesterin 49 mg/dl", "Vitamin D" above "(25-OH) 31,6 ng/ml".
+                let next = Self.line(texts[index + 1], lexer, calendar)
+                var both = Self.line(texts[index] + " " + texts[index + 1], lexer, calendar)
+                let from = line.characters.count + 1
+                if next.hasValue, !next.isData, let hit = both.hit, hit.key != nil, hit.end > from, hit.end >= from + (next.hit?.end ?? 0) {
+                    both.weak = next.hit?.key != nil && !hyphen
+                    out.append(both); index += 2; continue
+                }
+            }
+            out.append(line); index += 1
+        }
+        lines = out
     }
 
     /// Full-width signs and special spaces as plain ones; superscripts stay, units need them.
@@ -68,6 +90,16 @@ struct LabReportReading {
         var characters = Array(text)
         let found = calendar.find(text)
         for date in found { for k in date.start..<min(date.end, characters.count) { characters[k] = " " } }
+        // "254 000 /mm³": the space is a thousands sign where cells per microlitre are counted.
+        if text.range(of: #"/\s*(mm³|mm3|µl|μl|ul)"#, options: [.regularExpression, .caseInsensitive]) != nil {
+            for k in characters.indices where characters[k] == " " && k > 0 && k + 3 < characters.count {
+                var start = k
+                while start > 0, characters[start - 1].isASCII && characters[start - 1].isNumber { start -= 1 }
+                guard (1...3).contains(k - start), start == 0 || !".,".contains(characters[start - 1]), characters[(k + 1)...(k + 3)].allSatisfy({ $0.isASCII && $0.isNumber }),
+                      k + 4 == characters.count || !(characters[k + 4].isNumber || ".,".contains(characters[k + 4])) else { continue }
+                characters[k] = LabLexer.group
+            }
+        }
         let words = LabReport.words(String(characters))
         let hit = hit(words)
         var from = hit?.end ?? 0
@@ -82,20 +114,29 @@ struct LabReportReading {
     /// A marker's name at the start of a line, with the words behind it that change nothing.
     private static func hit(_ words: [LabReport.Word], from start: Int = 0) -> Hit? {
         guard start < words.count else { return nil }
-        for first in [start, start + 1] {
-            if first > start, !(words[start].word.count <= 3 && words[start].word.allSatisfy(\.isNumber)) { break }
+        // A running number, the code of the specimen ("S-") or the laboratory's own short name may stand in front.
+        func mayPass(_ index: Int) -> Bool {
+            guard index + 1 < words.count else { return false }
+            let word = words[index].word, next = words[index + 1]
+            if word.count <= 3, word.allSatisfy(\.isNumber) { return true }
+            if LabReportWords.bloodWords.contains(word) || (LabReportWords.specimenCodes.contains(word) && next.start == words[index].end + 1) { return true }
+            return word.count <= 5 && word.allSatisfy(\.isASCII) && next.word.first.map(LabReport.isHan) == true
+        }
+        for first in start...(start + 2) {
+            if first > start, !mayPass(first - 1) { break }
             let limit = min(LabReportWords.table.longest, words.count - first)
             guard limit > 0 else { break }
             for count in stride(from: limit, through: 1, by: -1) {
                 let phrase = words[first..<(first + count)].map(\.word)
-                if LabReportWords.others.contains(phrase) {
-                    return Hit(key: nil, vague: false, languages: [], end: words[first + count - 1].end, fasting: false, other: true)
+                let stranger = LabReportWords.strangers.contains(phrase)
+                if stranger || LabReportWords.others.contains(phrase) {
+                    return Hit(key: nil, vague: stranger, languages: [], end: words[first + count - 1].end, fasting: false, other: true)
                 }
                 guard let name = LabReportWords.table.names[phrase] else { continue }
                 var hit = Hit(key: name.key, vague: name.vague, languages: name.languages, end: words[first + count - 1].end, fasting: false, other: false)
                 var next = first + count
                 scan: while next < words.count {
-                    for more in stride(from: min(6, words.count - next), through: 1, by: -1) {
+                    for more in stride(from: min(LabReportWords.table.longest, words.count - next), through: 1, by: -1) {
                         let part = words[next..<(next + more)].map(\.word)
                         let same = LabReportWords.table.names[part]?.key == name.key
                         guard same || LabReportWords.harmless.contains(part) else { continue }
@@ -139,11 +180,19 @@ struct LabReportReading {
 
     private mutating func run() {
         var urine = false, columns: [LabReport.SheetDate] = [], rangeFirst: Bool?, earlier = false
+        previousDay = nil
         var i = 0
         while i < lines.count {
             var line = lines[i]
             let words = line.words.map(\.word)
             if !line.dates.isEmpty {
+                // The date under or beside "earlier result" belongs to that column.
+                let around = Set(words + (i > 0 && lines[i - 1].dates.isEmpty ? lines[i - 1].words.map(\.word) : []))
+                if line.dates.count == 1, let day = line.dates[0].day, words.count <= 2, !around.isDisjoint(with: LabReportWords.previous) {
+                    earlier = true; previousDay = day
+                    dates.append(.init(day: day, alternatives: [], role: .column, text: line.dates[0].text))
+                    i += 1; continue
+                }
                 let roles = read(line, before: i > 0 ? lines[i - 1] : nil)
                 if line.dates.count >= 2, roles.allSatisfy({ $0 == nil }), line.hit?.key == nil {
                     columns = line.dates.map { LabReport.SheetDate(day: $0.day, alternatives: $0.alternatives, role: .column, text: $0.text) }
@@ -229,28 +278,42 @@ struct LabReportReading {
 
     private static func parts(_ items: [LabLexer.Item], behindAValue: Bool = false) -> Parts {
         var out = Parts()
+        var ahead: LabReport.Flag?
+        // "CRP (mg/L) <0.5 <5.0": of two limits behind the unit the first is the result.
+        let limits = items.filter { if case .limit(_, _, _, false) = $0.token { return true } else { return false } }
+        let onlyLimits = limits.count == 2 && !items.contains { switch $0.token { case .number, .range: return true; default: return false } }
         for item in items {
             switch item.token {
-            case .number(let value, let text): out.values.append(Value(value: value, bound: nil, text: text))
+            case .number(let value, let text):
+                // "01" at the end of a line is the number of the laboratory, never a result.
+                if !out.values.isEmpty || !out.ranges.isEmpty, text.count == 2, text.hasPrefix("0") { continue }
+                out.values.append(Value(value: value, bound: nil, text: text, flag: ahead)); ahead = nil
             case .limit(let bound, let value, let text, let worded):
-                if !worded, !behindAValue, out.values.isEmpty, out.before == nil, out.ranges.isEmpty { out.values.append(Value(value: value, bound: bound, text: text)) }
-                else { out.ranges.append(item.token) }
+                if !worded, !behindAValue, out.values.isEmpty, out.before == nil || onlyLimits, out.ranges.isEmpty { out.values.append(Value(value: value, bound: bound, text: text)) }
+                else {
+                    // "Vitamin D less than 20 ng/mL (1,2)": a limit in words before any unit and value is a sentence.
+                    if worded, out.values.isEmpty, out.before == nil, out.ranges.isEmpty { out.prose = true }
+                    out.ranges.append(item.token)
+                }
             case .range: out.ranges.append(item.token)
             case .unit(let ids, let text):
                 if let last = out.values.indices.last {
                     if out.values[last].unit == nil { out.values[last].unit = (ids, text) }
                 } else if out.before == nil || out.before!.ids == ["%"] { out.before = (ids, text) }
             case .flag(let flag, let minus):
-                if let last = out.values.indices.last, out.values[last].flag == nil { out.values[last].flag = flag; out.values[last].minus = minus }
+                if let last = out.values.indices.last { if out.values[last].flag == nil { out.values[last].flag = flag; out.values[last].minus = minus } }
+                else if !minus, flag == .marked || out.gap.isEmpty { ahead = flag }
             case .word, .broken:
                 if out.values.isEmpty { out.gap.append(item.token) }
                 else if out.values.last!.unit == nil, out.before == nil, out.ranges.isEmpty { out.prose = true }
+                else if case .word(let word) = item.token, word.count > 1, word.first.map(LabReport.isHan) == false { out.tail += 1; if out.tail >= 4 { out.prose = true } }
             }
         }
         return out
     }
 
     private mutating func refuse(_ reason: LabReport.Reason, _ line: Line, key: String? = nil) {
+        guard unassigned.last?.line != line.text || unassigned.last?.reason != reason else { return }
         unassigned.append(.init(reason: reason, line: line.text, markerKey: key.map { $0 == "bun" ? "custom_urea" : $0 }))
     }
 
@@ -276,15 +339,18 @@ struct LabReportReading {
         if line.hit?.key == "bp" { bloodPressure(line); return }
         var parts = Self.parts(line.items)
         let names = line.words.prefix { word in !line.items.contains { item in
-            switch item.token { case .number, .limit, .range, .unit: return item.start <= word.start; default: return false }
+            switch item.token { case .number, .limit, .range: return item.start <= word.start; case .unit: return line.hit != nil && item.start <= word.start; default: return false }
         } }.map(\.word)
 
         guard let hit = line.hit, let key = hit.key else {
             // A name nobody here knows: listed only when the line really is a result.
-            guard parts.values.count == 1, !parts.prose, names.contains(where: { $0.contains(where: \.isLetter) }),
-                  parts.values[0].unit != nil || parts.before != nil || (line.hit?.other == true && (!parts.ranges.isEmpty || line.items.count == parts.gap.count + 1)) else { return }
+            // "糖类抗原125": a number written into a name.
+            if parts.values.count == 2, let first = line.items.first(where: { if case .number = $0.token { return true } else { return false } }), first.start > 0, LabReport.isHan(line.characters[first.start - 1]) { parts.values.removeFirst() }
+            let ratio = !Set(names).isDisjoint(with: LabReportWords.ratios) || names.last == "比"
+            guard parts.values.count == 1 || (earlier && parts.values.count == 2 && parts.values[1].unit == nil), !parts.prose, names.filter({ $0.first.map(LabReport.isHan) == false }).count <= 8, names.contains(where: { $0.contains(where: \.isLetter) }),
+                  parts.values[0].unit != nil || parts.before != nil || ((ratio || line.hit?.other == true) && (!parts.ranges.isEmpty || line.items.count == parts.gap.count + 1)) else { return }
             if urine || Self.isOtherSpecimen(names) { refuse(.specimen, line) }
-            else { refuse(line.hit?.other == true || Self.holdsAName(names) ? .kind : .unknown, line) }
+            else { refuse(ratio || (line.hit?.other == true && line.hit?.vague == false) || Self.holdsAName(names) ? .kind : .unknown, line) }
             return
         }
 
@@ -300,15 +366,28 @@ struct LabReportReading {
             return
         }
         if urine || Self.isOtherSpecimen(names) { refuse(.specimen, line, key: key); return }
-        guard parts.gap.isEmpty else { refuse(.kind, line, key: key); return }
+        guard parts.gap.isEmpty else {
+            // "(1,2)" behind words is a footnote; a sentence that starts with a name is not listed.
+            if names.filter({ $0.first.map(LabReport.isHan) == false }).count <= 8 { refuse(.kind, line, key: key) }
+            return
+        }
 
         if !columns.isEmpty {
             guard parts.values.count == columns.count else { refuse(.several, line, key: key); return }
-            let unit = parts.before ?? parts.values.compactMap(\.unit).first
+            let unit = parts.before
             for (value, column) in zip(parts.values, columns) {
                 var one = value
                 one.unit = unit
                 place(one, hit, parts, line, day: column.day, fromColumn: true)
+            }
+            return
+        }
+        if let previousDay, parts.values.count <= 2, parts.values.count == 1 || parts.values[1].unit == nil {
+            let taken = Set(dates.filter { $0.role == .collected }.compactMap(\.day)), unit = parts.values[0].unit ?? parts.before
+            for (value, day) in zip(parts.values, [taken.count == 1 ? taken.first : nil, previousDay]) {
+                var one = value
+                one.unit = unit
+                place(one, hit, parts, line, day: day, fromColumn: true)
             }
             return
         }
@@ -328,6 +407,7 @@ struct LabReportReading {
     /// Values under dates: everything but the reference range, which stands before or behind them.
     private static func byColumn(_ items: [LabLexer.Item], _ count: Int, rangeFirst: Bool?) -> Parts {
         var out = parts(items)
+        if out.before == nil { out.before = out.values.compactMap(\.unit).first }
         out.values = []; out.ranges = out.ranges.filter { if case .range = $0 { return true } else { return false } }
         var all: [(value: Value, token: LabToken)] = []
         for item in items {
@@ -373,6 +453,7 @@ struct LabReportReading {
         guard spec.plausible.contains(amount) else { refuse(.value, line, key: key); return }
         var doubts: [LabReport.Doubt] = []
         if hit.vague, !(key == "fasting_glucose" && hit.fasting) { doubts.append(key == "fasting_glucose" ? .fasting : .name) }
+        if line.weak, !doubts.contains(.name) { doubts.append(.name) }
         if torn { doubts.append(.columns) }
         let converted = id != spec.canonical && amount != value.value
         var reference: String?, flag = value.flag
