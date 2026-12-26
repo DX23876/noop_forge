@@ -250,6 +250,8 @@ public enum CoreCall {
         if op.hasPrefix("page.layout."), let answer = CorePageLayout.run(op, args) { return answer }
         // A spoken set, one line for anything, a lab report's text: proposals only, the store is read for names and foods.
         if op.hasPrefix("input."), let answer = await CoreInput.run(op, args, store: ShadowSession.storeAndPath?.store) { return answer }
+        // The figures of a coach reply against what the model was given; no store needed.
+        if op.hasPrefix("check."), let answer = CoreCoachCheck.run(op, args) { return answer }
         // A sensor under diagnosis in the Test Centre; nothing of it is stored.
         if op.hasPrefix("sensors."), let answer = CoreMeasures.sensors(op, args) { return answer }
         // The Backup page's checked list and its words (`BackupChecks`); no store needed.

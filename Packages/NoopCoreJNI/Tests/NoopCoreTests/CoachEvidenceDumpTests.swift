@@ -1,7 +1,7 @@
 import Foundation
 import XCTest
 import StrandAnalytics
-import StrandCore
+@testable import StrandCore
 import StrandImport
 import StrandTraining
 import WhoopStore
@@ -60,31 +60,73 @@ final class CoachEvidenceDumpTests: XCTestCase {
                gaps: [2], sports: [("Walking", 44, 3.9, 101), ("Yoga", 30, 0, 92)], lifts: [("Goblet Squat", 24)], food: false, calls: []),
     ]
 
+    /// The engine as the app runs it, over one invented person: the context and the answer of every tool named for them.
+    private func evidence(_ p: Person) async throws -> (context: String, tools: [(String, String)]) {
+        let now = Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: Date())!
+        let store = try await WhoopStore.inMemory()
+        try await seed(p, store: store, now: now)
+        CoreCoach.resetForTesting()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        var settings = CoreGoals.Settings(profileSex: "male", lastSync: nil, agelessEnabled: false, dismissedWorkoutSpans: [])
+        settings.hydrationEnabled = true
+        let engine = await CoreCoach.engineForTesting(reader: reader, settings: settings, op: "coach.send", now: now)
+        engine.dataConsent = true
+        engine.toolConsent = ToolConsent(enabled: Set(CoachPurpose.allCases))
+        defer { CoreCoach.resetForTesting() }
+        if p.calls.isEmpty { return (await engine.buildFullContext(), []) }
+        var tools: [(String, String)] = []
+        for (tool, input) in p.calls { tools.append((tool, await engine.runCoachTool(tool, input: input))) }
+        return (engine.toolModeContext, tools)
+    }
+
+    /// The check has to understand what the tools write today, not only the frozen files: when a tool changes its words,
+    /// this fails before replies are marked wrongly.
+    func testTheFigureCheckReadsWhatTheToolsWrite() async throws {
+        let wanted: [String: [CoachMeasure]] = [
+            "get_biometric_summary": [.charge, .hrv, .restingHR, .sleep], "get_recent_workouts": [.workoutTime, .workoutDistance, .workoutHR],
+            "get_sleep_detail": [.bed, .wake, .sleep, .deep], "get_strength_history": [.liftWeight], "get_zone_minutes": [.zoneTime],
+            "get_food_log": [.foodEnergy, .protein], "get_body_metrics": [.weight]]
+        for p in people {
+            let found = try await evidence(p)
+            for (tool, text) in found.tools {
+                let index = CoachEvidenceIndex(texts: [found.context, text], today: nil)
+                XCTAssertNotNil(index.today, "\(p.name): the day of the context")
+                for measure in wanted[tool] ?? [] { XCTAssertFalse((index.byMeasure[measure] ?? []).isEmpty, "\(p.name) \(tool): \(measure)") }
+            }
+            if found.tools.isEmpty {
+                let index = CoachEvidenceIndex(texts: [found.context], today: nil)
+                for measure in [CoachMeasure.charge, .hrv, .restingHR, .sleep, .workoutTime] { XCTAssertFalse((index.byMeasure[measure] ?? []).isEmpty, "\(p.name) context: \(measure)") }
+            }
+        }
+    }
+
+    func testAReplyIsCheckedThroughTheBridge() async throws {
+        let found = try await evidence(people[0])
+        let tools = found.tools.map(\.1)
+        let index = CoachEvidenceIndex(texts: [found.context] + tools, today: nil)
+        let today = try XCTUnwrap(index.today)
+        let hrv = try XCTUnwrap((index.byMeasure[.hrv] ?? []).map { index.facts[$0] }.first { $0.scope == .day(today) }?.value)
+        for (value, status) in [(Int(hrv), "covered"), (Int(hrv) + 31, "notCovered")] {
+            let args: [String: Any] = ["reply": "Deine HRV liegt heute bei \(value) ms.", "language": "de", "context": found.context, "tools": tools, "wearer": ["Wie ist meine HRV?"]]
+            let json = String(decoding: try JSONSerialization.data(withJSONObject: args), as: UTF8.self)
+            let answer = await CoreCall.run("check.coach", json)
+            let object = try JSONSerialization.jsonObject(with: Data(answer.utf8)) as? [String: Any]
+            let figures = try XCTUnwrap(object?["figures"] as? [[String: Any]], answer)
+            XCTAssertEqual(figures.count, 1)
+            XCTAssertEqual(figures.first?["status"] as? String, status)
+            XCTAssertEqual(figures.first?["text"] as? String, "\(value) ms")
+            XCTAssertEqual(figures.first?["start"] as? Int, 26)
+        }
+    }
+
     func testWriteEvidence() async throws {
         guard let out = ProcessInfo.processInfo.environment["COACH_EVIDENCE_OUT"] else { throw XCTSkip("only on request") }
         for p in people {
-            let now = Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: Date())!
-            let store = try await WhoopStore.inMemory()
-            try await seed(p, store: store, now: now)
-            CoreCoach.resetForTesting()
-            let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
-            var settings = CoreGoals.Settings(profileSex: "male", lastSync: nil, agelessEnabled: false, dismissedWorkoutSpans: [])
-            settings.hydrationEnabled = true
-            let engine = await CoreCoach.engineForTesting(reader: reader, settings: settings, op: "coach.send", now: now)
-            engine.dataConsent = true
-            engine.toolConsent = ToolConsent(enabled: Set(CoachPurpose.allCases))
-            var text = ""
-            if p.calls.isEmpty {
-                text += "## context\n" + (await engine.buildFullContext()) + "\n"
-            } else {
-                text += "## context\n" + engine.toolModeContext + "\n"
-                for (tool, input) in p.calls {
-                    text += "## tool \(tool)\n" + (await engine.runCoachTool(tool, input: input)) + "\n"
-                }
-            }
+            let found = try await evidence(p)
+            var text = "## context\n" + found.context + "\n"
+            for (tool, answer) in found.tools { text += "## tool \(tool)\n" + answer + "\n" }
             try text.write(toFile: out + "/evidence-\(p.name).txt", atomically: true, encoding: .utf8)
         }
-        CoreCoach.resetForTesting()
     }
 
     private func seed(_ p: Person, store: WhoopStore, now: Date) async throws {
