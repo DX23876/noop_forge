@@ -46,6 +46,24 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
 
     var id: String { rawValue }
 
+    /// Where a help topic's "Show me" leads on the Mac. What the Mac has no page of its own for opens the page it lives on.
+    static func place(of target: HelpTarget, coachEnabled: Bool) -> NavItem {
+        switch target {
+        case .today, .todayEdit, .updates, .status, .add: return .today
+        case .momentum: return .momentum
+        case .devices: return .devices
+        case .sleep, .addSleep: return .sleep
+        case .alarms: return .smartAlarm
+        case .metricHRV: return .health
+        case .dataSources, .data: return .dataSources
+        case .goals: return .goalJourney
+        case .coachSettings: return coachEnabled ? .coach : .settings
+        case .backupSync: return .backupSync
+        case .startWorkout: return .workouts
+        case .settingsHelp, .appearance: return .settings
+        }
+    }
+
     /// Localized sidebar label. Each case maps to a string literal so Xcode extracts
     /// it into the String Catalog as an English (US) base entry.
     var titleKey: LocalizedStringKey {
@@ -424,6 +442,7 @@ struct RootView: View {
             if dest != nil { router.requestedDestination = nil }
         }
         .modifier(NotificationTapHost(open: openTapped))
+        .modifier(HelpTargetHost { selection = NavItem.place(of: $0, coachEnabled: coachEnabled) })
         // "Ask coach" tapped on a metric card (#P11): select the Coach pane. CoachView then consumes the
         // engine's pending card context on appear (or via the same notification if it's already up) and
         // gives a short read of that metric.

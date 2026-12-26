@@ -50,6 +50,21 @@ struct NotificationTapHost: ViewModifier {
     }
 }
 
+/// Mac: "Show me" in a tip leads to its place in the sidebar, as the iPhone's shell does with its tabs. Before, the
+/// request stayed unanswered there.
+struct HelpTargetHost: ViewModifier {
+    @EnvironmentObject private var router: NavRouter
+    let open: (HelpTarget) -> Void
+
+    func body(content: Content) -> some View {
+        content.onChangeCompat(of: router.requestedHelpTarget) { target in
+            guard let target else { return }
+            router.requestedHelpTarget = nil
+            open(target)
+        }
+    }
+}
+
 // MARK: - NavRouter
 //
 // A tiny shared navigation hook so a screen can ask the app shell to switch to another top-level
