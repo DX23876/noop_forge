@@ -4923,60 +4923,60 @@
         }
       }
     },
-    "Open in NOOP" : {
+    "Open in Forge" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In NOOP öffnen"
+            "value" : "In Forge öffnen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir en NOOP"
+            "value" : "Abrir en Forge"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir dans NOOP"
+            "value" : "Ouvrir dans Forge"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri in NOOP"
+            "value" : "Apri in Forge"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz w NOOP"
+            "value" : "Otwórz w Forge"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir no NOOP"
+            "value" : "Abrir no Forge"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть в NOOP"
+            "value" : "Открыть в Forge"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 NOOP 中打开"
+            "value" : "在 Forge 中打开"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 NOOP 中打開"
+            "value" : "在 Forge 中打開"
           }
         }
       }

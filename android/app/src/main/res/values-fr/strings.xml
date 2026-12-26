@@ -1503,7 +1503,7 @@
     <string name="terms_attest_not_affiliated">Je ne suis pas un employé, entrepreneur ou affilié de WHOOP, et je n\'utilise pas Forge au nom de WHOOP\.</string>
     <string name="terms_attest_own_device">Je possède l\'appareil WHOOP que je vais utiliser avec Forge et je ne l\'utiliserai que pour accéder à mes propres données. Ce faisant est ma décision et mon risque, y compris tout effet sur mon compte WHOOP, abonnement, appareil, ou garantie, et il peut enfreindre les Conditions de service de WHOOP\.</string>
     <string name="terms_attest_asis">Je comprends que Forge est non officiel et expérimental, est fourni gratuitement et \"as is\" sans garantie, et n\'est pas un dispositif médical ou un conseil médical.</string>
-    <string name="terms_attest_liability">Dans toute la mesure permise par la loi, je ne tiendrai pas le projet NOOP ou ses contributeurs responsables de toute perte ou dommage découlant de mon utilisation de celui-ci.</string>
+    <string name="terms_attest_liability">Dans toute la mesure permise par la loi, je ne tiendrai pas le projet Forge ou ses contributeurs responsables de toute perte ou dommage découlant de mon utilisation de celui-ci.</string>
     <string name="terms_checkbox">J\'ai lu et j\'accepte ces conditions, et j\'utilise Forge avec mon propre appareil et mes propres données, à mes propres risques.</string>
     <string name="terms_accept">Accepter et continuer</string>
     <string name="trends_subtitle">Le fil de vous au fil du temps.</string>
@@ -3409,7 +3409,7 @@
     <string name="forge_media_small">Petit</string>
     <string name="forge_media_hidden">Masqué</string>
     <string name="forge_media_failed">Le pack de médias téléchargé n\'a pas pu être validé.</string>
-    <string name="forge_media_rights">Les images et animations appartiennent à Gym visual. Conservez cette attribution et utilisez-les uniquement à des fins personnelles et non commerciales. NOOP n’accorde aucune licence pour ces fichiers.</string>
+    <string name="forge_media_rights">Les images et animations appartiennent à Gym visual. Conservez cette attribution et utilisez-les uniquement à des fins personnelles et non commerciales. Forge n’accorde aucune licence pour ces fichiers.</string>
     <string name="forge_media_downloaded">Prêt</string>
     <string name="forge_media_unsafe">Le pack de médias téléchargé contenait un chemin de fichier dangereux.</string>
     <string name="forge_media_too_large">Le pack de médias d\'exercices dépasse la limite de stockage de 200 Mo de Forge.</string>

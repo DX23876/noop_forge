@@ -37,7 +37,7 @@ final class ExerciseMediaStore: ObservableObject, ExerciseMediaProvider {
             let source = ExerciseMediaPack.Provider.upstream
             return Provider(id: source.id, version: source.version, source: source.source,
                 attribution: source.attribution,
-                rightsStatus: String(localized: "The images and animations belong to Gym visual. Keep this attribution and use them only for personal, non-commercial purposes. NOOP does not grant any licence for these files."),
+                rightsStatus: String(localized: "The images and animations belong to Gym visual. Keep this attribution and use them only for personal, non-commercial purposes. Forge does not grant any licence for these files."),
                 approximateBytes: source.approximateBytes, rightsHolder: source.rightsHolder,
                 expectedSHA256: source.expectedSHA256)
         }()

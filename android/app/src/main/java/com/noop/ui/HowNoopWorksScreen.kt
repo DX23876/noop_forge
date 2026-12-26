@@ -39,7 +39,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
-// MARK: - HowNoopWorksScreen ("How NOOP works" primer)
+// MARK: - HowNoopWorksScreen ("How Forge works" primer)
 //
 // COMPONENT 5 of the sleep-guidance / explainability layer
 // (docs/superpowers/specs/2026-06-20-sleep-guidance-explainability.md): a short,
@@ -104,7 +104,7 @@ private enum class PrimerSection(
 }
 
 /**
- * The "How NOOP works" primer sheet. [onClose] dismisses. Pure presentation — it reads
+ * The "How Forge works" primer sheet. [onClose] dismisses. Pure presentation — it reads
  * nothing and writes nothing; every line is static approved copy.
  */
 @Composable
@@ -152,7 +152,7 @@ fun HowNoopWorksScreen(onClose: () -> Unit) {
     }
 }
 
-// MARK: - Header ("How NOOP works" + tagline + close X)
+// MARK: - Header ("How Forge works" + tagline + close X)
 
 @Composable
 private fun Header(onClose: () -> Unit) {

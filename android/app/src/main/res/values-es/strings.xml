@@ -1485,7 +1485,7 @@
     <string name="terms_attest_not_affiliated">No soy un empleado, contratista o afiliado de WHOOP, y no estoy usando Forge en nombre de WHOOP.</string>
     <string name="terms_attest_own_device">Soy dueño del dispositivo WHOOP que usaré con Forge y sólo lo usaré para acceder a mis propios datos. Hacerlo es mi decisión y mi riesgo, incluyendo cualquier efecto en mi cuenta WHOOP, suscripción, dispositivo o garantía, y puede violar los Términos de servicio de WHOOP\.</string>
     <string name="terms_attest_asis">Entiendo que Forge es no oficial y experimental, se proporciona gratuitamente y \"as es\" sin garantía, y no es un dispositivo médico o consejo médico.</string>
-    <string name="terms_attest_liability">En la medida en que la ley lo permita, no sostendré el proyecto NOOP ni sus colaboradores responsables de ninguna pérdida o daño derivado de mi uso.</string>
+    <string name="terms_attest_liability">En la medida en que la ley lo permita, no sostendré el proyecto Forge ni sus colaboradores responsables de ninguna pérdida o daño derivado de mi uso.</string>
     <string name="terms_checkbox">He leído y acepto estos términos, y uso Forge con mi propio dispositivo y mis propios datos, bajo mi propio riesgo.</string>
     <string name="terms_accept">Aceptar y continuar</string>
     <string name="trends_subtitle">El hilo de ti a lo largo del tiempo.</string>
@@ -3410,7 +3410,7 @@
     <string name="forge_media_small">Pequeño</string>
     <string name="forge_media_hidden">Oculto</string>
     <string name="forge_media_failed">No se pudo validar el paquete de contenido descargado.</string>
-    <string name="forge_media_rights">Las imágenes y animaciones pertenecen a Gym visual. Mantén esta atribución y úsalas solo con fines personales y no comerciales. NOOP no concede ninguna licencia sobre estos archivos.</string>
+    <string name="forge_media_rights">Las imágenes y animaciones pertenecen a Gym visual. Mantén esta atribución y úsalas solo con fines personales y no comerciales. Forge no concede ninguna licencia sobre estos archivos.</string>
     <string name="forge_media_downloaded">Listo</string>
     <string name="forge_media_unsafe">El paquete de contenido descargado contenía una ruta de archivo insegura.</string>
     <string name="forge_media_too_large">El paquete de contenido de ejercicios supera el límite de 200 MB de Forge.</string>

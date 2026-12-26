@@ -2757,23 +2757,23 @@ enum AppChangelog {
         Expectation(
             icon: "flask",
             title: String(localized: "Independent, and experimental"),
-            body: String(localized: "NOOP is a personal, open project: not the WHOOP app, and not affiliated with WHOOP. It reads a strap or watch you own, on your own device. Treat it as a capable work-in-progress rather than a finished product.")),
+            body: String(localized: "Forge is a personal, open project: not the WHOOP app, and not affiliated with WHOOP. It reads a strap or watch you own, on your own device. Treat it as a capable work-in-progress rather than a finished product.")),
         Expectation(
             icon: "checkmark.seal",
             title: String(localized: "WHOOP 4.0 is the supported path"),
-            body: String(localized: "WHOOP 4.0 is tested and works end to end. WHOOP 5.0/MG is newer: live heart rate works today, but deeper metrics (recovery, strain, sleep) for 5/MG are still being figured out. NOOP always tells you what's live versus still building.")),
+            body: String(localized: "WHOOP 4.0 is tested and works end to end. WHOOP 5.0/MG is newer: live heart rate works today, but deeper metrics (recovery, strain, sleep) for 5/MG are still being figured out. Forge always tells you what's live versus still building.")),
         // NOOP without a strap (2026-12-09): a watch is a full device, and its scores are close, not equal.
         Expectation(
             icon: "applewatch",
             title: String(localized: "A watch works too"),
-            body: String(localized: "Without a strap, NOOP takes your watch's sleep and readings from Apple Health. The scores use the same formulas and come close to a strap's, they are not the same.")),
+            body: String(localized: "Without a strap, Forge takes your watch's sleep and readings from Apple Health. The scores use the same formulas and come close to a strap's, they are not the same.")),
         Expectation(
             icon: "hourglass",
             title: String(localized: "Your scores build over a few nights"),
-            body: String(localized: "Live heart rate is instant. Recovery, strain and sleep sharpen as NOOP learns your baseline over your first nights of wear. Want your history now? Import your WHOOP export in Data Sources and it backfills in about a minute.")),
+            body: String(localized: "Live heart rate is instant. Recovery, strain and sleep sharpen as Forge learns your baseline over your first nights of wear. Want your history now? Import your WHOOP export in Data Sources and it backfills in about a minute.")),
         Expectation(
             icon: "lock.shield",
             title: String(localized: "Everything stays on your device"),
-            body: String(localized: "No account, no cloud, no sync. NOOP reads only your strap or watch and keeps everything local. Your data is yours alone.")),
+            body: String(localized: "No account, no cloud, no sync. Forge reads only your strap or watch and keeps everything local. Your data is yours alone.")),
     ]
 }

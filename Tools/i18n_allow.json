@@ -1824,8 +1824,6 @@
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Goal ", "reason": "a single word, which may be built at run time (an enum case or a raw value spelled differently)"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Mode", "reason": "a single word, which may be built at run time (an enum case or a raw value spelled differently)"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "My Dashboard", "reason": "spelled in kt source (android/app/src/main/java/com/noop/ui/ClassicTodayCards.kt)"},
-    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "NOOP stores and lines up the numbers you enter yourself. It does not test you, read your results, give medical advice, or diagnose anything.", "reason": "spelled in kt source (android/app/src/main/java/com/noop/ui/LabBookScreen.kt)"},
-    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "NOOP-computed", "reason": "spelled in kt source (android/app/src/main/java/com/noop/ui/IntelligenceScreen.kt)"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "POWER", "reason": "a single word, which may be built at run time (an enum case or a raw value spelled differently)"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Reanalyze", "reason": "a single word, which may be built at run time (an enum case or a raw value spelled differently)"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Remembered", "reason": "a single word, which may be built at run time (an enum case or a raw value spelled differently)"},

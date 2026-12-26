@@ -849,12 +849,12 @@
       },
       "extractionState" : "manual"
     },
-    "Charge weighs your HRV against your personal baseline (~55%%), resting heart rate (~20%%), rest quality (~15%%), respiration (~5%%) and skin-temperature deviation (~5%%). Effort is a 0-%@ cardiovascular load from time in heart-rate zones. Rest is staged from movement and heart rate. Everything is computed here from the strap's raw data. It works for any day NOOP collected raw streams." : {
+    "Charge weighs your HRV against your personal baseline (~55%%), resting heart rate (~20%%), rest quality (~15%%), respiration (~5%%) and skin-temperature deviation (~5%%). Effort is a 0-%@ cardiovascular load from time in heart-rate zones. Rest is staged from movement and heart rate. Everything is computed here from the strap's raw data. It works for any day Forge collected raw streams." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erholung gewichtet deine HRV gegenüber deiner persönlichen Basislinie (~55%%), Ruheherzfrequenz (~20%%), Schlafqualität (~15%%), Atmung (~5%%) und Hauttemperatur-Abweichung (~5%%). Belastung ist eine kardiovaskuläre Last von 0-%@ aus der Zeit in Herzfrequenzzonen. Schlaf wird aus Bewegung und Herzfrequenz in Schlafphasen eingeteilt. Alles wird hier aus den Rohdaten des Straps berechnet. Es funktioniert für jeden Tag, an dem NOOP Rohdaten gesammelt hat."
+            "value" : "Erholung gewichtet deine HRV gegenüber deiner persönlichen Basislinie (~55%%), Ruheherzfrequenz (~20%%), Schlafqualität (~15%%), Atmung (~5%%) und Hauttemperatur-Abweichung (~5%%). Belastung ist eine kardiovaskuläre Last von 0-%@ aus der Zeit in Herzfrequenzzonen. Schlaf wird aus Bewegung und Herzfrequenz in Schlafphasen eingeteilt. Alles wird hier aus den Rohdaten des Straps berechnet. Es funktioniert für jeden Tag, an dem Forge Rohdaten gesammelt hat."
           }
         }
       },
@@ -871,7 +871,7 @@
       },
       "extractionState" : "manual"
     },
-    "Charge weighs your HRV against your personal baseline (~55%%), resting heart rate (~20%%), rest quality (~15%%), respiration (~5%%) and skin-temperature deviation (~5%%). Effort is a 0-%lld cardiovascular load from time in heart-rate zones. Rest is staged from movement and heart rate. Everything is computed here from the strap's raw data. It works for any day NOOP collected raw streams." : {
+    "Charge weighs your HRV against your personal baseline (~55%%), resting heart rate (~20%%), rest quality (~15%%), respiration (~5%%) and skin-temperature deviation (~5%%). Effort is a 0-%lld cardiovascular load from time in heart-rate zones. Rest is staged from movement and heart rate. Everything is computed here from the strap's raw data. It works for any day Forge collected raw streams." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -882,12 +882,12 @@
       },
       "extractionState" : "manual"
     },
-    "Charge weighs your HRV against your personal baseline (~55%%), resting heart rate (~20%%), rest quality (~15%%), respiration (~5%%) and skin-temperature deviation (~5%%). Effort is a 0–%@ cardiovascular load from time in heart-rate zones. Rest is staged from movement and heart rate. Everything is computed here from the strap's raw data. It works for any day NOOP collected raw streams." : {
+    "Charge weighs your HRV against your personal baseline (~55%%), resting heart rate (~20%%), rest quality (~15%%), respiration (~5%%) and skin-temperature deviation (~5%%). Effort is a 0–%@ cardiovascular load from time in heart-rate zones. Rest is staged from movement and heart rate. Everything is computed here from the strap's raw data. It works for any day Forge collected raw streams." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Erholung gewichtet deine HRV gegenüber deiner persönlichen Basislinie (~55%%), Ruheherzfrequenz (~20%%), Schlafqualität (~15%%), Atmung (~5%%) und Hauttemperatur-Abweichung (~5%%). Belastung ist eine kardiovaskuläre Last von 0–%@ aus der Zeit in Herzfrequenzzonen. Schlaf wird aus Bewegung und Herzfrequenz in Schlafphasen eingeteilt. Alles wird hier aus den Rohdaten des Straps berechnet. Es funktioniert für jeden Tag, an dem NOOP Roh-Streams gesammelt hat."
+            "value" : "Die Erholung gewichtet deine HRV gegenüber deiner persönlichen Basislinie (~55%%), Ruheherzfrequenz (~20%%), Schlafqualität (~15%%), Atmung (~5%%) und Hauttemperatur-Abweichung (~5%%). Belastung ist eine kardiovaskuläre Last von 0–%@ aus der Zeit in Herzfrequenzzonen. Schlaf wird aus Bewegung und Herzfrequenz in Schlafphasen eingeteilt. Alles wird hier aus den Rohdaten des Straps berechnet. Es funktioniert für jeden Tag, an dem Forge Roh-Streams gesammelt hat."
           }
         }
       },
@@ -1927,23 +1927,23 @@
       },
       "extractionState" : "manual"
     },
-    "NOOP gives you three daily scores (Charge, Effort and Rest), each on a 0–100 scale. They're built from your strap's raw signals using published, peer-reviewed sport science, and computed entirely on your device. They are NOT WHOOP's scores: we don't have WHOOP's private algorithms and don't pretend to. They aim at the same three questions using open science, so they'll usually track WHOOP's in direction, but won't match number-for-number. And that's the point." : {
+    "Forge gives you three daily scores (Charge, Effort and Rest), each on a 0–100 scale. They're built from your strap's raw signals using published, peer-reviewed sport science, and computed entirely on your device. They are NOT WHOOP's scores: we don't have WHOOP's private algorithms and don't pretend to. They aim at the same three questions using open science, so they'll usually track WHOOP's in direction, but won't match number-for-number. And that's the point." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP gibt dir drei Tageswerte (Erholung, Belastung und Schlaf), jeweils auf einer Skala von 0–100. Sie entstehen aus den Rohsignalen deines Straps mit veröffentlichter, begutachteter Sportwissenschaft und werden vollständig auf deinem Gerät berechnet. Es sind NICHT WHOOPs Werte: Wir haben WHOOPs private Algorithmen nicht und tun auch nicht so. Sie zielen mit offener Wissenschaft auf dieselben drei Fragen, folgen WHOOPs Werten also meist in der Richtung, stimmen aber nicht Zahl für Zahl überein. Und genau das ist der Punkt."
+            "value" : "Forge gibt dir drei Tageswerte (Erholung, Belastung und Schlaf), jeweils auf einer Skala von 0–100. Sie entstehen aus den Rohsignalen deines Straps mit veröffentlichter, begutachteter Sportwissenschaft und werden vollständig auf deinem Gerät berechnet. Es sind NICHT WHOOPs Werte: Wir haben WHOOPs private Algorithmen nicht und tun auch nicht so. Sie zielen mit offener Wissenschaft auf dieselben drei Fragen, folgen WHOOPs Werten also meist in der Richtung, stimmen aber nicht Zahl für Zahl überein. Und genau das ist der Punkt."
           }
         }
       },
       "extractionState" : "manual"
     },
-    "NOOP learns your usual values from your own nights. After four nights Charge has a first baseline, after two weeks it is fully settled." : {
+    "Forge learns your usual values from your own nights. After four nights Charge has a first baseline, after two weeks it is fully settled." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP lernt deine üblichen Werte aus deinen eigenen Nächten. Nach vier Nächten hat die Erholung einen ersten Normalwert, nach zwei Wochen ist sie ganz eingespielt."
+            "value" : "Forge lernt deine üblichen Werte aus deinen eigenen Nächten. Nach vier Nächten hat die Erholung einen ersten Normalwert, nach zwei Wochen ist sie ganz eingespielt."
           }
         }
       },
@@ -2378,12 +2378,12 @@
       },
       "extractionState" : "manual"
     },
-    "Recovery, NOOP's Charge score, is led by your heart-rate variability measured against your own personal baseline. A chest strap streams beat-to-beat data densely all night, so it can learn that baseline fast. An Apple Watch instead samples HRV, a handful of readings through the day plus overnight, so the signal is real but sparser." : {
+    "Recovery, Forge's Charge score, is led by your heart-rate variability measured against your own personal baseline. A chest strap streams beat-to-beat data densely all night, so it can learn that baseline fast. An Apple Watch instead samples HRV, a handful of readings through the day plus overnight, so the signal is real but sparser." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Erholung, NOOPs Recovery-Wert, wird von deiner Herzfrequenzvariabilität gegenüber deinem persönlichen Normalwert angeführt. Ein Brustgurt streamt Schlag-zu-Schlag-Daten die ganze Nacht dicht, er kann diesen Normalwert also schnell lernen. Eine Apple Watch misst HRV dagegen stichprobenartig, eine Handvoll Messungen über den Tag plus nachts: Das Signal ist echt, aber dünner."
+            "value" : "Die Erholung, Forges Recovery-Wert, wird von deiner Herzfrequenzvariabilität gegenüber deinem persönlichen Normalwert angeführt. Ein Brustgurt streamt Schlag-zu-Schlag-Daten die ganze Nacht dicht, er kann diesen Normalwert also schnell lernen. Eine Apple Watch misst HRV dagegen stichprobenartig, eine Handvoll Messungen über den Tag plus nachts: Das Signal ist echt, aber dünner."
           }
         }
       },
@@ -2752,23 +2752,23 @@
       },
       "extractionState" : "manual"
     },
-    "That's why a watch-only Charge starts out “Calibrating”. NOOP needs about seven nights of your HRV to learn what normal looks like for you. Until it has them it withholds the score rather than guess. Once the baseline is set, your Charge appears with its confidence, on the same 0-100 scale as a strap's." : {
+    "That's why a watch-only Charge starts out “Calibrating”. Forge needs about seven nights of your HRV to learn what normal looks like for you. Until it has them it withholds the score rather than guess. Once the baseline is set, your Charge appears with its confidence, on the same 0-100 scale as a strap's." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deshalb beginnt die Erholung mit nur einer Uhr mit „Kalibrierung“. NOOP braucht etwa sieben Nächte deiner HRV, um zu lernen, was für dich normal ist. Bis dahin hält es den Wert zurück, statt zu raten. Sobald der Normalwert steht, erscheint deine Erholung mit ihrer Verlässlichkeit auf derselben Skala von 0 bis 100 wie bei einem Strap."
+            "value" : "Deshalb beginnt die Erholung mit nur einer Uhr mit „Kalibrierung“. Forge braucht etwa sieben Nächte deiner HRV, um zu lernen, was für dich normal ist. Bis dahin hält es den Wert zurück, statt zu raten. Sobald der Normalwert steht, erscheint deine Erholung mit ihrer Verlässlichkeit auf derselben Skala von 0 bis 100 wie bei einem Strap."
           }
         }
       },
       "extractionState" : "manual"
     },
-    "That's why a watch-only Charge starts out “Calibrating”. NOOP needs about seven nights of your HRV to learn what normal looks like for you. Until it has them it withholds the score rather than guess. Once the baseline is set, your Charge appears with its confidence, on the same 0–100 scale as a strap's." : {
+    "That's why a watch-only Charge starts out “Calibrating”. Forge needs about seven nights of your HRV to learn what normal looks like for you. Until it has them it withholds the score rather than guess. Once the baseline is set, your Charge appears with its confidence, on the same 0–100 scale as a strap's." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deshalb startet eine Nur-Uhr-Erholung als „Kalibrierung“. NOOP braucht etwa sieben Nächte deiner HRV, um zu lernen, was für dich normal ist. Bis dahin hält es den Wert zurück, statt zu raten. Sobald die Basislinie steht, erscheint deine Erholung mit ihrer Konfidenz, auf derselben Skala von 0–100 wie bei einem Strap."
+            "value" : "Deshalb startet eine Nur-Uhr-Erholung als „Kalibrierung“. Forge braucht etwa sieben Nächte deiner HRV, um zu lernen, was für dich normal ist. Bis dahin hält es den Wert zurück, statt zu raten. Sobald die Basislinie steht, erscheint deine Erholung mit ihrer Konfidenz, auf derselben Skala von 0–100 wie bei einem Strap."
           }
         }
       },
@@ -2785,12 +2785,12 @@
       },
       "extractionState" : "manual"
     },
-    "The Effort your heart rate earned this week — the cardiovascular side, kept deliberately separate from your lifting.\n\nLifting volume never becomes Effort. A heavy session raises your heart rate and that heart rate is already in this number; the sets and kilos are not added on top.\n\nThey are not added because there is no honest exchange rate between them. Tonnes moved and heart-rate minutes measure different things on different tissue, and combining them into one training-load number would require inventing the conversion. What they DO share is one recovery budget — and NOOP already has the figure for that. Charge is where the two meet, because it is measured from what your body reported back after carrying both." : {
+    "The Effort your heart rate earned this week — the cardiovascular side, kept deliberately separate from your lifting.\n\nLifting volume never becomes Effort. A heavy session raises your heart rate and that heart rate is already in this number; the sets and kilos are not added on top.\n\nThey are not added because there is no honest exchange rate between them. Tonnes moved and heart-rate minutes measure different things on different tissue, and combining them into one training-load number would require inventing the conversion. What they DO share is one recovery budget — and Forge already has the figure for that. Charge is where the two meet, because it is measured from what your body reported back after carrying both." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Belastung, den deine Herzfrequenz diese Woche verdient hat, die Herz-Kreislauf-Seite, bewusst getrennt von deinem Krafttraining.\n\nHebevolumen wird nie zur Belastung. Eine schwere Einheit hebt deine Herzfrequenz, und die steckt schon in dieser Zahl; Sätze und Kilos kommen nicht obendrauf.\n\nSie kommen nicht obendrauf, weil es zwischen ihnen keinen ehrlichen Wechselkurs gibt. Bewegte Tonnen und Herzfrequenzminuten messen unterschiedliche Dinge an verschiedenen Geweben, und sie zu einer Trainingsbelastungszahl zu verrechnen hieße, die Umrechnung zu erfinden. Was sie wirklich teilen, ist ein Erholungsbudget, und die Zahl dafür hat NOOP schon. Bei der Erholung treffen die beiden aufeinander, denn sie wird daran gemessen, was dein Körper zurückmeldet, nachdem er beides getragen hat."
+            "value" : "Die Belastung, den deine Herzfrequenz diese Woche verdient hat, die Herz-Kreislauf-Seite, bewusst getrennt von deinem Krafttraining.\n\nHebevolumen wird nie zur Belastung. Eine schwere Einheit hebt deine Herzfrequenz, und die steckt schon in dieser Zahl; Sätze und Kilos kommen nicht obendrauf.\n\nSie kommen nicht obendrauf, weil es zwischen ihnen keinen ehrlichen Wechselkurs gibt. Bewegte Tonnen und Herzfrequenzminuten messen unterschiedliche Dinge an verschiedenen Geweben, und sie zu einer Trainingsbelastungszahl zu verrechnen hieße, die Umrechnung zu erfinden. Was sie wirklich teilen, ist ein Erholungsbudget, und die Zahl dafür hat Forge schon. Bei der Erholung treffen die beiden aufeinander, denn sie wird daran gemessen, was dein Körper zurückmeldet, nachdem er beides getragen hat."
           }
         }
       },
@@ -3236,23 +3236,23 @@
       },
       "extractionState" : "manual"
     },
-    "Your average Charge across this week — the same Charge as everywhere else in NOOP, not a new score.\n\nRead it beside the strength and Effort figures. Those two cannot be added together — there is no shared unit between tonnes lifted and heart-rate minutes — but they are carried by one body with one recovery budget, and this is the number that reflects both. A week of high load and falling Charge is a different week from one of high load and steady Charge, and that comparison is the reason all three sit together." : {
+    "Your average Charge across this week — the same Charge as everywhere else in Forge, not a new score.\n\nRead it beside the strength and Effort figures. Those two cannot be added together — there is no shared unit between tonnes lifted and heart-rate minutes — but they are carried by one body with one recovery budget, and this is the number that reflects both. A week of high load and falling Charge is a different week from one of high load and steady Charge, and that comparison is the reason all three sit together." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine durchschnittliche Erholung in dieser Woche, dieselbe Erholung wie überall sonst in NOOP, kein neuer Punktestand.\n\nLies sie neben den Kraft- und Belastungszahlen. Diese beiden können nicht addiert werden – es gibt keine gemeinsame Einheit zwischen gehobenen Tonnen und Herzfrequenzminuten – aber sie werden von einem Körper mit einem Erholungsbudget getragen, und diese Zahl spiegelt beides wider. Eine Woche mit hoher Last und sinkender Erholung ist eine andere als eine mit hoher Last und stabiler Erholung, und dieser Vergleich ist der Grund, warum alle drei zusammenstehen."
+            "value" : "Deine durchschnittliche Erholung in dieser Woche, dieselbe Erholung wie überall sonst in Forge, kein neuer Punktestand.\n\nLies sie neben den Kraft- und Belastungszahlen. Diese beiden können nicht addiert werden – es gibt keine gemeinsame Einheit zwischen gehobenen Tonnen und Herzfrequenzminuten – aber sie werden von einem Körper mit einem Erholungsbudget getragen, und diese Zahl spiegelt beides wider. Eine Woche mit hoher Last und sinkender Erholung ist eine andere als eine mit hoher Last und stabiler Erholung, und dieser Vergleich ist der Grund, warum alle drei zusammenstehen."
           }
         }
       },
       "extractionState" : "manual"
     },
-    "Your average Charge across this week — the same Charge as everywhere else in NOOP, not a new score.\n\nRead it beside the two load figures: a week of high load and falling Charge is a different week from one of high load and steady Charge, and that comparison is the reason all three sit together." : {
+    "Your average Charge across this week — the same Charge as everywhere else in Forge, not a new score.\n\nRead it beside the two load figures: a week of high load and falling Charge is a different week from one of high load and steady Charge, and that comparison is the reason all three sit together." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein durchschnittlicher Erholungswert in dieser Woche — dieselbe Erholung wie überall bei NOOP, kein neuer Wert.\n\nLies ihn neben den beiden Belastungszahlen: Eine Woche mit hoher Belastung und fallender Erholung unterscheidet sich von einer mit hoher Belastung und konstanter Erholung, und diese Verknüpfung ist der Grund, warum alle drei zusammengehören."
+            "value" : "Dein durchschnittlicher Erholungswert in dieser Woche — dieselbe Erholung wie überall bei Forge, kein neuer Wert.\n\nLies ihn neben den beiden Belastungszahlen: Eine Woche mit hoher Belastung und fallender Erholung unterscheidet sich von einer mit hoher Belastung und konstanter Erholung, und diese Verknüpfung ist der Grund, warum alle drei zusammengehören."
           }
         }
       },
