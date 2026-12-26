@@ -7,11 +7,15 @@ import WhoopProtocol
 final class GravityReadTests: XCTestCase {
     private func store() async throws -> WhoopStore {
         let store = try await WhoopStore.inMemory()
-        let mine = (0..<10).map { k in
-            GravitySample.finite(ts: 1_000 + k, x: Double(k) / 10, y: -0.5, z: 0.98,
-                                 dynAccel: k % 2 == 0 ? Double(k) / 100 : nil)!
+        // Typed and in steps: the pinned older compiler gives up on these as one expression.
+        let mine: [GravitySample] = (0..<10).map { (k: Int) -> GravitySample in
+            let value = Double(k)
+            let dynamic: Double? = k % 2 == 0 ? value / 100 : nil
+            return GravitySample.finite(ts: 1_000 + k, x: value / 10, y: -0.5, z: 0.98, dynAccel: dynamic)!
         }
-        let other = (0..<10).map { k in GravitySample.finite(ts: 1_000 + k, x: 9, y: 9, z: 9)! }
+        let other: [GravitySample] = (0..<10).map { (k: Int) -> GravitySample in
+            GravitySample.finite(ts: 1_000 + k, x: 9, y: 9, z: 9)!
+        }
         // Inserted newest first, so the order comes from the query, not from the insert.
         _ = try await store.insert(Streams(gravity: mine.reversed()), deviceId: "mine")
         _ = try await store.insert(Streams(gravity: other), deviceId: "other")
@@ -23,7 +27,8 @@ final class GravityReadTests: XCTestCase {
         XCTAssertEqual(rows.map(\.ts), Array(1_000..<1_010))
         XCTAssertEqual(rows.map(\.x), (0..<10).map { Double($0) / 10 })
         XCTAssertTrue(rows.allSatisfy { $0.y == -0.5 && $0.z == 0.98 })
-        XCTAssertEqual(rows.map(\.dynAccel), (0..<10).map { $0 % 2 == 0 ? Double($0) / 100 : nil })
+        let dynamic: [Double?] = (0..<10).map { (k: Int) -> Double? in k % 2 == 0 ? Double(k) / 100 : nil }
+        XCTAssertEqual(rows.map(\.dynAccel), dynamic)
     }
 
     func testTheRangeIsClosedAndTheLimitKeepsTheOldest() async throws {
