@@ -28,6 +28,8 @@ public enum RaceRecordKind: String, CaseIterable, Sendable {
     case workoutSpan
     /// "The end is right as it is", said by the wearer about one workout (`StopCheck` in StrandCore).
     case stopAnswer
+    /// A time the wearer did not train and why (`PlanPauseBook` in StrandCore).
+    case planPause
 }
 
 public struct RaceRecord: Equatable, Sendable {

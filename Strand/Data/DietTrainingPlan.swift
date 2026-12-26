@@ -1,4 +1,5 @@
 import Foundation
+import StrandCore
 import StrandTraining
 import WhoopStore
 
@@ -28,14 +29,14 @@ enum DietTrainingPlan {
                                 uniquingKeysWith: { first, _ in first })
         let entries = (try? await store.plannedDays(from: from, to: to)) ?? []
         return days(from: from, to: to, weekStart: weekStart, plan: plan, programKinds: kinds, entries: entries,
-                    today: today, programStarts: starts)
+                    today: today, programStarts: starts, paused: PlanPauseBook.daysAway(await PlanPauseBook.all(store), from: from, through: to))
     }
 
     /// The pure half: every day from `from` through `to` whose planned week holds diet training. A routine counts
     /// only on a day at or after both `today` and its plan's activation day (`programStarts`, by plan id).
     static func days(from: String, to: String, weekStart: TrainingWeekStart, plan: TrainingPlan,
                      programKinds: [UUID: TrainingProgramKind], entries: [PlannedDay], today: String,
-                     programStarts: [UUID: String] = [:]) -> Set<String> {
+                     programStarts: [UUID: String] = [:], paused: Set<String> = []) -> Set<String> {
         let programOfRoutine = Dictionary(plan.routines.compactMap { r in r.programId.map { (r.id, $0) } },
                                           uniquingKeysWith: { first, _ in first })
         let activated = { (item: PlannedDay) in item.routineId.flatMap { programOfRoutine[$0] }.flatMap { programStarts[$0] } }
@@ -43,7 +44,7 @@ enum DietTrainingPlan {
         var cursor = PlannedWeek.weekStart(containing: from, weekStart: weekStart)
         while cursor <= to {
             let week = PlannedWeek.resolve(containing: cursor, weekStart: weekStart, plan: plan,
-                                           programKinds: programKinds, entries: entries, today: today)
+                                           programKinds: programKinds, entries: entries, today: today, paused: paused)
             for day in week.days where day.day >= from && day.day <= to
                 && day.countsForDiet(today: today, activatedOn: activated) {
                 out.insert(day.day)

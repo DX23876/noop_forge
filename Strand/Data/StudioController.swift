@@ -340,7 +340,7 @@ final class StudioController: ObservableObject {
         var doneBefore = 0
         let week = sessionWeek ?? plan.weekIndex(of: today)
         // Through the plan's end, so a later week's sessions done ahead count as well.
-        let end = StudioDay.add(plan.startDay, plan.totalWeeks * 7)
+        let end = plan.weekStart(plan.totalWeeks)
         if let store = await repo.studioStore(),
            let rows = try? await store.plannedDays(from: plan.startDay, to: max(today, end), source: .studio) {
             for row in rows where StudioMaterialize.belongs(row, to: plan.id) && row.status == .done {
@@ -714,9 +714,7 @@ final class StudioController: ObservableObject {
 
     /// The plan's week that holds today, or nil before the start or after the end.
     func currentWeekIndex(of plan: StudioPlan) -> Int? {
-        guard let days = StudioDay.days(from: plan.startDay, to: today), days >= 0 else { return nil }
-        let index = days / 7
-        return index < plan.totalWeeks ? index : nil
+        plan.weekIndex(of: today)
     }
 }
 

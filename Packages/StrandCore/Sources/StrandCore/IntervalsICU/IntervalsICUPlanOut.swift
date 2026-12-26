@@ -128,7 +128,7 @@ public enum IntervalsICUPlanOut {
     private static func dated(_ plan: StudioPlan?, from: String,
                               to: String) -> [(uid: String, day: String, session: StudioSession)] {
         guard let plan, plan.totalWeeks > 0, to >= plan.startDay else { return [] }
-        let first = plan.weekIndex(of: from) ?? (from < plan.startDay ? 0 : plan.totalWeeks)
+        let first = plan.weekIndexOrNext(of: from)
         return (first..<min(first + 4, max(first, plan.totalWeeks))).flatMap { week in
             plan.datedWeek(week).filter { $0.day >= from && $0.day <= to }.map {
                 (uid: IntervalsICUPlanUpload.uid(planID: plan.id, week: week, sessionID: $0.session.id), day: $0.day,

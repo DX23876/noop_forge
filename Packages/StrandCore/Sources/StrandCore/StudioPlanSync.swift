@@ -72,9 +72,9 @@ public enum StudioPlanSync {
     public static func refresh(store: WhoopStore, today: String,
                                now: Int = Int(Date().timeIntervalSince1970)) async throws -> Result? {
         guard let plan = try await store.activeStudioPlan()?.plan,
-              let sinceStart = StudioDay.days(from: plan.startDay, to: today) else { return nil }
+              StudioDay.days(from: plan.startDay, to: today) != nil else { return nil }
         let mine = try await store.plannedDays(source: .studio).filter { StudioMaterialize.belongs($0, to: plan.id) }
-        let (upsert, deleteIds) = StudioMaterialize.plannedDays(plan: plan, fromWeek: max(0, sinceStart) / 7,
+        let (upsert, deleteIds) = StudioMaterialize.plannedDays(plan: plan, fromWeek: plan.weekIndexOrNext(of: today),
                                                                 weeks: weeksAhead, existing: mine, today: today, now: now)
 
         // The rows as they will stand, and the routines they point at.

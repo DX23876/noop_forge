@@ -40,9 +40,9 @@ public struct StudioWeekRecap: Equatable, Sendable {
     /// before during the first three days of a new week. Nil otherwise, before the plan or after its end.
     public static func showing(plan: StudioPlan, today: String, minuteOfDay: Int) -> Int? {
         guard let days = StudioDay.days(from: plan.startDay, to: today), days >= 0 else { return nil }
-        let current = days / 7, into = days % 7
-        if into == 6, minuteOfDay >= showsFromHour * 60, current < plan.totalWeeks { return current }
-        if into < staysDays, current >= 1, current - 1 < plan.totalWeeks { return current - 1 }
+        let into = days % 7
+        if into == 6, minuteOfDay >= showsFromHour * 60, let current = plan.weekIndex(of: today) { return current }
+        if into < staysDays, let before = plan.weekIndex(of: StudioDay.add(today, -7)) { return before }
         return nil
     }
 

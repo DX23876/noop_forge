@@ -65,6 +65,37 @@ as punctuation. The other languages of the app are open.
 | `planMove.refusal.past` | Choose today or a later day. | Wähle heute oder einen späteren Tag. |  |
 | `planMove.refusal.otherWeek` | A session can move within its week of the plan. | Eine Einheit lässt sich nur innerhalb ihrer Planwoche verschieben. |  |
 
+## 4. Pause training (`PlanPauseText`)
+
+| Id | English (key) | German | Note |
+|---|---|---|---|
+| `planPause.title` | Pause training | Training pausieren | title |
+| `planPause.explain` | Your plan waits for you. Days in a pause do not count as missed. | Dein Plan wartet auf dich. Tage in einer Pause zählen nicht als verpasst. |  |
+| `planPause.openEnd` | Until I am back | Bis ich zurück bin | instead of a date |
+| `planPause.areas` | Which area is injured? | Welche Stelle ist verletzt? | the areas have texts already (body care) |
+| `planPause.askDoctor` | I have a fever or chest complaints | Ich habe Fieber oder Beschwerden in der Brust | switch, only with the reason ill |
+| `planPause.back` | I am back | Ich bin zurück | button |
+| `planPause.cleared` | A doctor has cleared me | Ich habe ärztlich grünes Licht | button, only after the switch |
+| `planPause.undo` | Take the pause back | Pause zurücknehmen | button |
+| `planPause.doctor` | Please see a doctor before you train again. | Geh bitte zuerst zu einer Ärztin oder einem Arzt, bevor du wieder trainierst. | stands alone |
+| `planPause.rebuild` | You were away for a while. Look at your plan again to see whether it still fits. | Du warst eine Weile weg. Sieh dir deinen Plan noch einmal an, ob er noch passt. |  |
+| `planPause.unknownExercises` | The app does not know which muscles these exercises use. Decide for yourself whether to leave them out. | Die App weiß nicht, welche Muskeln diese Übungen beanspruchen. Entscheide selbst, ob du sie weglässt. | the exercises stand beside it |
+| `planPause.assumption` | A rule of thumb, not medical advice. Go by how you feel. | Eine Faustregel, kein medizinischer Rat. Richte dich danach, wie du dich fühlst. | under the way back |
+| `planPause.reason.ill` | Ill | Krank |  |
+| `planPause.reason.injured` | Injured | Verletzt |  |
+| `planPause.reason.travelling` | Travelling | Auf Reisen |  |
+| `planPause.reason.other` | Something else | Etwas anderes |  |
+| `planPause.plan.waits` | Your plan goes on where you left it. | Dein Plan geht dort weiter, wo du aufgehört hast. |  |
+| `planPause.plan.goesOn` | The pause is short, so your plan goes on as it stands. | Die Pause ist kurz, deshalb geht dein Plan weiter, wie er ist. |  |
+| `planPause.plan.raceStays` | Your race keeps its date, so your plan cannot wait. The weeks in between go by without you. | Dein Wettkampf behält sein Datum, deshalb kann dein Plan nicht warten. Die Wochen dazwischen vergehen ohne dich. |  |
+| `planPause.plan.around` | Sessions that do not load the injured area stay in your plan. | Einheiten, die die verletzte Stelle nicht belasten, bleiben im Plan. |  |
+| `planPause.wayBack.none` | You go on as before. | Du machst weiter wie vorher. |  |
+| `planPause.wayBack.deep` | The first %lld days are easy: first about half of your training, then about three quarters. | Die ersten %lld Tage sind leicht: erst etwa die Hälfte deines Trainings, dann etwa drei Viertel. | number of days, 14 or 21 |
+| `planPause.wayBack.light` | The first %lld days are easy, with about three quarters of your training. | Die ersten %lld Tage sind leicht, mit etwa drei Vierteln deines Trainings. | number of days, 3 to 7 |
+| `planPause.refusal.already` | There is already a pause on these days. | An diesen Tagen gibt es schon eine Pause. |  |
+| `planPause.refusal.dates` | The day you are back has to be after your first day off. | Der Tag, an dem du zurück bist, muss nach deinem ersten freien Tag liegen. |  |
+| `planPause.refusal.notFound` | This pause no longer exists. | Diese Pause gibt es nicht mehr. |  |
+
 ## Own routes for today (`RouteSuggestionText`)
 
 | Id | English (key) | German | Note |

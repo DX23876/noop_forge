@@ -10,6 +10,7 @@ tests; no screen and no setting was added. The texts are in
 | 1. Bring back a shortened workout | no | `raceRecord`, kind `workoutSpan`, no migration |
 | 2. A forgotten stop | no | `raceRecord`, kind `stopAnswer`, no migration |
 | 3. Move a plan day for this week | no | in the plan (`StudioPlan.overrides`) or in `plannedDay`, no migration |
+| 4. Pause the plan | no | `raceRecord`, kind `planPause`, and in the plan (`StudioPlan.pauses`), no migration |
 | Own routes for today | no | none, read on demand |
 
 ## 1. Bring back a shortened workout
@@ -152,6 +153,70 @@ day they set as free.
 - Not across weeks: one week would lose a session and the other get one too many.
 - A long session is the plan's own long one, or 90 minutes of running, 150 of cycling, 180 of walking. These limits and the days around a race are
   assumptions.
+
+## 4. Pause the plan
+
+Swift: `PlanPauseBook`, `PlanPauseText` (StrandCore, folder `PlanCare`), `PlanPause` (StrandTraining, folder `Studio`). Android: `CorePlanPause`.
+
+| Operation | Swift | Takes |
+|---|---|---|
+| `plan.pause.read` | `read` | nothing. `state` is missing when there is no pause to show |
+| `plan.pause.preview` | `preview` | `reason` (`ill`, `injured`, `travelling`, `other`), `from` (today when missing), `back` (the first day back, missing: open end), `parts` (areas, only with `injured`), `seeDoctor`. Writes nothing |
+| `plan.pause.set` | `set` | the same, and `id` to change a pause. Also extends one |
+| `plan.pause.end` | `end` | `id`, `back` (today when missing), `cleared` |
+| `plan.pause.undo` | `undo` | `id`. As if it had never been |
+
+All answers hold the texts of the page. `state` has `phase` (`planned`, `paused`, `wayBack`, `over`), `plan` (what the plan does, see below), `next` (the first session
+after the return), `daysAway`, `ease`, `easyUntil`, `rebuild`, `unknownExercises`. Errors: `args`, `write`; `refusal` with `refusalText`.
+
+**After `set` and `end` the phone does three things:**
+
+1. It sets the status of the wearer to the `status` of the answer (`sick`, `injured`, `onBreak`), and back to active on the return, so that both say the same.
+2. When `bodyCare` is there, it stores it under `training.bodyCare`, and hands that setting in with every call. The strength planner spares the areas from there,
+   and the app asks after two weeks whether it still hurts.
+3. It loads the plan again and plans its reminders anew. On Android the open Studio pages are read again by the core.
+
+### What the plan does
+
+| `plan` | Meaning |
+|---|---|
+| `waits` | The week that was interrupted stays without the days of the pause. The first week that had not begun moves to the return, and all later ones with it. When more than half of its sessions would already be over there, it begins the week after |
+| `goesOn` | the pause is too short to move a week |
+| `raceStays` | A dated goal is ahead: the weeks go on by the calendar, only the days of the pause are empty |
+| `around` | Injured with an area named: what does not load it stays. If nothing would be left, the plan waits instead |
+| `none` | no Training Studio plan |
+
+The days of a pause are missed nowhere: not in the week behind, not in the offer to make up a session, not in what the plans learn from kept days, not in the weekdays
+of a strength plan. The run and walk plan stand still as well, except around an area running does not load. The training load reads the days as a break, as it does for the
+status, and now still knows them after the status has gone back to active.
+
+### The way back
+
+| Days off | Travelling, other | Ill | Injured |
+|---|---|---|---|
+| under 7 | as before | as many easy days as it lasted, at least 3 | 7 easy days |
+| 7 to 13 | 7 easy days | 7 at about half, 7 at three quarters | 7 at about half, 7 at three quarters |
+| 14 to 27 | 7 at about half, 7 at three quarters | 14 at about half, 7 at three quarters | 14 at about half, 7 at three quarters |
+| 28 and more | 14 at about half, 7 at three quarters, and look at the plan again | the same | the same |
+
+Easy means the plan's own lighter variant (`PlanAdaptation.lighter`): no hard work, fewer sets with more in reserve. A race is never changed.
+
+**These numbers are assumptions.** The pages of the medical guidance could not be opened where this was built. Search results agreed on the direction only (no
+training with fever, return in steps, no number of days that fits everybody). The easier week after seven days away is the app's own earlier decision (Q73). Somebody should
+check the table against the sources before a page ships. The same goes for which sport loads which area (`PlanPause.loading`).
+
+### Decisions
+
+- **Never medical advice.** With fever or chest complaints the answer holds one sentence, see a doctor first, and no day, no way back and no other text. It ends only with
+  `cleared`. The page asks for it with the reason `ill`.
+- **Nothing in the plan is rewritten.** The wait and the easy days are laid over the plan when a week is read (`StudioPlan.weekStart`, `weekIndex(of:)`, `week`,
+  `datedWeek`), so the end can be moved or the pause taken back at any time. `weekIndex(of:)` is empty while the plan waits; use `weekIndexOrNext(of:)` for the week it goes
+  on with.
+- A pause may begin up to 60 days back ("ill since Monday"). Two pauses cannot overlap.
+- Sessions the coach put on single days stay as they are; they no longer count as missed.
+- An exercise the app does not know the muscles of stays in the plan and is listed in `unknownExercises`.
+- Small changes outside the packages, because the rules live there: `TrainingLoadLanes.swift`, `StudioController.swift`, `StudioController+FirstSteps.swift`, `DietTrainingPlan.swift`,
+  `TrainingGuidanceReader.swift`, `TrainingWeekReader.swift`. No view was changed.
 
 ## Own routes for today
 

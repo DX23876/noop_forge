@@ -259,7 +259,10 @@ public struct StudioFirstSteps: Codable, Equatable, Hashable, Sendable {
             // One day of grace: a workout begun on the week's last evening may end after midnight.
             return (StudioDay.days(from: plan.startDay, to: today) ?? .max) > plan.totalWeeks * 7 ? .lapsed : .workout
         case .weeks:
-            guard let week = plan.weekIndex(of: today) else { return today < plan.startDay ? .week(1) : .through }
+            guard let week = plan.weekIndex(of: today) else {
+                let next = plan.weekIndexOrNext(of: today)
+                return next < plan.totalWeeks ? .week(next + 1) : .through
+            }
             let last = plan.totalWeeks - 1
             if week == last, let final = plan.datedWeek(last).last(where: { !PlanAdaptation.isRest($0.session) }),
                done.contains("\(last):\(final.session.id)") {

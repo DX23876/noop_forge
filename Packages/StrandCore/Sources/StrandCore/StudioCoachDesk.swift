@@ -172,7 +172,7 @@ public enum StudioCoachDesk {
                           setup: plan.setup, periodization: plan.periodization, startDay: plan.startDay,
                           phases: plan.phases, overrides: plan.overrides, origin: .coach, strategy: plan.strategy,
                           coachNotes: plan.coachNotes, critiques: plan.critiques,
-                          wearerMessage: plan.wearerMessage ?? wearerMessage, createdAt: env.now)
+                          wearerMessage: plan.wearerMessage ?? wearerMessage, createdAt: env.now, pauses: plan.pauses)
         plan.engine = StudioEngine.version
         switch annotate(&plan, input) {
         case .failure(let e): return e.description
@@ -198,7 +198,7 @@ public enum StudioCoachDesk {
                               availability: plan.availability, setup: plan.setup, periodization: plan.periodization,
                               startDay: plan.startDay, phases: plan.phases, overrides: plan.overrides, origin: .coach,
                               strategy: plan.strategy, coachNotes: plan.coachNotes, critiques: plan.critiques,
-                              wearerMessage: plan.wearerMessage, createdAt: env.now)
+                              wearerMessage: plan.wearerMessage, createdAt: env.now, pauses: plan.pauses)
             plan.engine = StudioEngine.version
             notes.append("the \(row.status.rawValue) plan \(id) is unchanged; the revision is a new draft \(plan.id)")
         }

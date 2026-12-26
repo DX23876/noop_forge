@@ -30,8 +30,12 @@ public enum LadderPlanSync {
         let step = LadderProgress.currentStep(plan: plan, done: past, today: today, holdProgression: holdProgression)
         let monthAgo = PlannedWeek.addDays(today, -30)
         let longest = past.filter { $0.status == .done && $0.day >= monthAgo }.compactMap(\.durationMin).max()
+        // The plan waits while the wearer pauses, and its first days back are the light week's.
+        let pauses = await PlanPauseBook.all(store)
+        let light = lightWeek || pauses.contains { $0.rounds(on: today) > 0 && ($0.parts.isEmpty || $0.loads(plan.kind == .walk ? .walking : .running)) }
         let wanted = LadderProgress.entries(plan: plan, from: today, to: until, step: step,
-                                            longestRecentMinutes: longest, lightWeek: lightWeek, now: now)
+                                            longestRecentMinutes: longest, lightWeek: light, now: now)
+            .filter { !PlanPauseBook.holds($0.day, source, pauses) }
         let existing = Dictionary(history.filter { $0.day >= today }.map { ($0.id, $0) },
                                   uniquingKeysWith: { first, _ in first })
         // Only open entries the plan placed itself are replaced; the wearer's answers stay.
