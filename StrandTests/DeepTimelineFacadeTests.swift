@@ -227,11 +227,12 @@ final class DeepTimelineFacadeTests: XCTestCase {
         XCTAssertNil(Repository.spo2TimelineValue(red: 97, ir: 1), "a plausible first word is still not a percentage")
     }
 
-    /// A WHOOP 4.0's candidate byte is drawn from 70 to 100 only; the rest are status codes, 0 is no window.
+    /// A WHOOP 4.0's candidate byte is drawn from 77 to 100 only; the rest are unknown or status codes, 0 is no window.
     func testSpO2CandidateDrawsOnlyPercentages() {
         XCTAssertEqual(Repository.spo2CandidateTimelineValue(96), 96)
+        XCTAssertEqual(Repository.spo2CandidateTimelineValue(77), 77)
         XCTAssertEqual(Repository.spo2CandidateTimelineValue(100), 100)
-        for code in [nil, 0, 0x10, 0x20, 0x80, 0xA0] { XCTAssertNil(Repository.spo2CandidateTimelineValue(code)) }
+        for code in [nil, 0, 0x10, 0x20, 70, 72, 76, 0x80, 0xA0] { XCTAssertNil(Repository.spo2CandidateTimelineValue(code)) }
     }
 
     /// Without its Lab switch the candidate stays off the chart; with it the stored byte is drawn.

@@ -2608,10 +2608,10 @@ final class Repository: ObservableObject {
         return spo2SingleChannelPlausible.contains(v) ? v : nil
     }
 
-    /// One WHOOP 4.0 candidate byte as the timeline draws it: 70 to 100, the range the nightly mean keeps
-    /// (`AnalyticsEngine.nightlySpo2CandidateMean`). The other values are the strap's status codes.
+    /// One WHOOP 4.0 candidate byte as the timeline draws it: 77 to 100, the `percent_like` range of
+    /// `spo2_byte_class`. The few bytes seen from 70 to 76 are unknown, the other values the strap's status codes.
     nonisolated static func spo2CandidateTimelineValue(_ byte: Int?) -> Double? {
-        byte.flatMap { (70...100).contains($0) ? Double($0) : nil }
+        byte.flatMap { (77...100).contains($0) ? Double($0) : nil }
     }
 
     /// Midnight of the last day the active WHOOP 4.0 has a candidate value on. Nil without any. The 4.0 stores few

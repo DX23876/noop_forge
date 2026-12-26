@@ -481,10 +481,10 @@ internal fun spo2TimelineValue(red: Int, ir: Int): Double? =
     if (ir > 0 || red !in 50..110) null else red.toDouble()
 
 /**
- * One WHOOP 4.0 candidate byte as the timeline draws it: 70 to 100, the range the nightly mean keeps. The other values
- * are the strap's status codes. Twin of Swift `Repository.spo2CandidateTimelineValue`.
+ * One WHOOP 4.0 candidate byte as the timeline draws it: 77 to 100, the `percent_like` range of `spo2_byte_class`. The
+ * few bytes seen from 70 to 76 are unknown, the other values the strap's status codes. Twin of Swift `Repository.spo2CandidateTimelineValue`.
  */
-internal fun spo2CandidateTimelineValue(byte: Long?): Double? = byte?.takeIf { it in 70..100 }?.toDouble()
+internal fun spo2CandidateTimelineValue(byte: Long?): Double? = byte?.takeIf { it in 77..100 }?.toDouble()
 
 @Composable
 private fun EmptyTimelineState(metric: TimelineMetric, ownedOnly: Boolean, metricUnsupported: Boolean,
