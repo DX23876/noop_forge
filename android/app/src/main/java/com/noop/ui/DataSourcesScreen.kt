@@ -73,6 +73,8 @@ import com.noop.data.PairedDeviceRow
 import com.noop.data.SourceKind
 import com.noop.ble.PuffinExperiment
 import com.noop.core.CoreHealthWrite
+import com.noop.core.CoreImport
+import com.noop.core.StudioText
 import com.noop.ingest.AppleHealthImporter
 import com.noop.ingest.HealthConnectImporter
 import com.noop.ingest.HealthConnectWriter
@@ -211,6 +213,11 @@ fun DataSourcesScreen(vm: AppViewModel, onOpenIntervalsICU: (() -> Unit)? = null
 
     LaunchedEffect(Unit) { refreshCounts() }
 
+    // What the last import on these two cards did, line by line. It stays on the card: a toast is gone before a
+    // report of ten lines has been read.
+    var wearableReport by remember { mutableStateOf<ImportSummary?>(null) }
+    var forkBackupReport by remember { mutableStateOf<ImportSummary?>(null) }
+
     // Busy flag shared by every importer's Export/Import buttons. Two inputs, ONE value every button
     // reads: an import this screen started, and an import running anywhere (which a Health Connect run
     // now is, since it outlives this screen). Leaving the page and coming back used to show live buttons
@@ -240,11 +247,11 @@ fun DataSourcesScreen(vm: AppViewModel, onOpenIntervalsICU: (() -> Unit)? = null
      * screen's own scope and died with the composition. What stays here is what is this screen's:
      * the busy flag and the counts.
      */
-    fun runImport(onFinished: (suspend (ImportSummary) -> Unit)? = null, block: suspend () -> ImportSummary) {
+    fun runImport(toast: Boolean = true, onFinished: (suspend (ImportSummary) -> Unit)? = null, block: suspend () -> ImportSummary) {
         val started = ImportRunner.run(context, vm, onDone = { summary ->
             refreshCounts()
             startedHere = false
-            Toast.makeText(context, summary.message, Toast.LENGTH_LONG).show()
+            if (toast) Toast.makeText(context, summary.message, Toast.LENGTH_LONG).show()
             onFinished?.invoke(summary)
         }, block = block)
         if (started) {
@@ -288,7 +295,26 @@ fun DataSourcesScreen(vm: AppViewModel, onOpenIntervalsICU: (() -> Unit)? = null
     // Oura / Fitbit / Garmin own-data export: daily metrics + sleep sessions under the brand's source.
     val wearableImportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
-    ) { uri -> if (uri != null) runImport { WearableExportImporter.importExport(context, uri, vm.repo) } }
+    ) { uri ->
+        if (uri != null) {
+            wearableReport = null
+            runImport(toast = false, onFinished = { wearableReport = it; vm.loadWorkouts() }) {
+                WearableExportImporter.importExport(context, uri, vm.repo)
+            }
+        }
+    }
+
+    // A fork's backup: the core adds what is missing here and answers with the report.
+    val forkBackupLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            forkBackupReport = null
+            runImport(toast = false, onFinished = { forkBackupReport = it; vm.loadWorkouts() }) {
+                CoreImport.importForkBackup(context, uri)
+            }
+        }
+    }
 
     // Workout file (GPX / TCX / FIT): one imported activity → one workout; reload the Workouts list too.
     val activityFileImportLauncher = rememberLauncherForActivityResult(
@@ -1091,6 +1117,25 @@ fun DataSourcesScreen(vm: AppViewModel, onOpenIntervalsICU: (() -> Unit)? = null
                 enabled = !busy,
                 modifier = Modifier.fillMaxWidth(),
             ) { wearableImportLauncher.launch(arrayOf("*/*")) }
+            wearableReport?.let { ImportReport(it) }
+        }
+        }
+
+        // --- A fork's backup: adds what is missing here, never a restore. The words are the iPhone's (StudioText). ---
+        item {
+        SourceCard(
+            title = StudioText.t("Aura backup"),
+            icon = Icons.Filled.FileUpload,
+            tint = Palette.accent,
+            subtitle = StudioText.t("Coming from Aura? Make a backup there and choose the file here. NOOP adds what it doesn't have yet: strap readings, nights, workouts, food, weight, journal and more. Nothing that is already here is changed."),
+        ) {
+            BackupButton(
+                label = StudioText.t("Choose Aura backup…"),
+                icon = Icons.Filled.FileUpload,
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth(),
+            ) { forkBackupLauncher.launch(arrayOf("*/*")) }
+            forkBackupReport?.let { ImportReport(it) }
         }
         }
 
@@ -1416,5 +1461,16 @@ internal fun emitImportTrace(
     vm.ble.externalLog(
         com.noop.analytics.ImportTrace.dayDeltaLineUnverified(dayCategory, daysMapped = days),
         com.noop.testcentre.TestDomain.IMPORT,
+    )
+}
+
+/** An import's report as the core wrote it, one line per kind; a failure in the colour of the page's other notes. */
+@Composable
+private fun ImportReport(summary: ImportSummary) {
+    Text(
+        summary.message,
+        style = NoopType.footnote,
+        color = if (summary.failed) Palette.statusWarningForeground else Palette.textPrimary,
+        modifier = Modifier.fillMaxWidth(),
     )
 }
