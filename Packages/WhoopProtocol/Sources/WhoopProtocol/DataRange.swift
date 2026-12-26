@@ -61,6 +61,17 @@ public enum DataRange {
         return oldest
     }
 
+    /// The first record the strap still has to send: where a download starts, so what a progress display counts from.
+    /// `oldestUnix` is the start of the whole ring, most of which can be sent already. A full reply has the word at
+    /// `cmdOff + 44`; any other reply is read as `oldestUnix` reads it.
+    public static func firstWaitingUnix(from frame: [UInt8], cmdOff: Int) -> Int? {
+        guard pagesBehind(from: frame, cmdOff: cmdOff) != nil else { return oldestUnix(from: frame) }
+        let o = cmdOff + 44
+        guard o + 4 <= frame.count else { return nil }
+        let w = Int(frame[o]) | Int(frame[o + 1]) << 8 | Int(frame[o + 2]) << 16 | Int(frame[o + 3]) << 24
+        return w >= 1_700_000_000 && w <= 1_900_000_000 ? w : nil
+    }
+
     /// #689: the ring-buffer page backlog ("pages behind") the strap reports in a GET_DATA_RANGE response —
     /// DIAGNOSTIC ONLY. RE'd from the WHOOP app (facts, not copied code; see ATTRIBUTION.md) and NOT yet
     /// confirmed against real 4.0 / 5-MG captures, so it NEVER gates sync or backfill — it only logs.

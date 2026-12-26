@@ -67,6 +67,19 @@ object DataRange {
     }
 
     /**
+     * The first record the strap still has to send: where a download starts, so what a progress display counts from.
+     * [oldestUnix] is the start of the whole ring, most of which can be sent already. A full reply has the word at
+     * `cmdOff + 44`; any other reply is read as [oldestUnix] reads it. Mirrors Swift `DataRange.firstWaitingUnix`.
+     */
+    fun firstWaitingUnix(frame: ByteArray, cmdOff: Int): Long? {
+        if (pagesBehind(frame, cmdOff) == null) return oldestUnix(frame)
+        val o = cmdOff + 44
+        if (o + 4 > frame.size) return null
+        val w = (0 until 4).fold(0L) { acc, k -> acc or ((frame[o + k].toLong() and 0xFFL) shl (8 * k)) }
+        return w.takeIf { it in 1_700_000_000L..1_900_000_000L }
+    }
+
+    /**
      * #689/#815: the ring-buffer page backlog ("pages behind") the strap reports in a GET_DATA_RANGE
      * response — DIAGNOSTIC ONLY (feeds a future sync-progress UI, never gates sync or backfill itself).
      * Confirmed against real captures on both WHOOP 4.0 (#791) and 5.0/MG (#815): the write/read pointers

@@ -176,6 +176,21 @@ final class HistoricalTimestampGateTests: XCTestCase {
         XCTAssertEqual(stray.droppedImplausible, 1)
     }
 
+    /// A dead battery put the clock back to 2009. What the strap records then is in neither time inside its range.
+    func testAStrapWhoseClockRestartedKeepsItsNewRecords() {
+        let wall = wallNow, device = 1_262_304_000 + 7200
+        for newest in [wall - 40 * 86_400, wall - 20 * 86_400] {
+            let st = extractHistoricalStreams((1...5).map { histFrame(unix: device - $0 * 600) }, deviceClockRef: device,
+                                              wallClockRef: wall, sessionOldestUnix: newest - 90 * 86_400, sessionNewestUnix: newest)
+            XCTAssertEqual(st.hr.count, 5)
+            XCTAssertEqual(st.droppedImplausible, 0)
+        }
+        // With a right clock the range still catches a stray record.
+        let stray = extractHistoricalStreams([histFrame(unix: wall - 200 * 86_400)], deviceClockRef: wall, wallClockRef: wall,
+                                             sessionOldestUnix: wall - 3 * 86_400, sessionNewestUnix: wall)
+        XCTAssertEqual(stray.droppedImplausible, 1)
+    }
+
     /// From before the 2023 floor: its corrected time is what counts.
     func testAStampBelowTheFloorIsKeptWhenItsCorrectedTimeFits() {
         let wall = wallNow, device = wall - 1_200 * 86_400   // mid 2023

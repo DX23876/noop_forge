@@ -1028,7 +1028,10 @@ fun extractHistoricalStreams(
         val newest = sessionNewestUnix
         if (oldest == null || newest == null || oldest < MIN_PLAUSIBLE_UNIX || newest < oldest) return true
         val range = oldest - SESSION_RANGE_MARGIN..newest + SESSION_RANGE_MARGIN
-        return ts in range || stamp in range
+        // A wrong clock outside that range (a dead battery put it back to 2009) says nothing about what it records now.
+        val clockLeftRange = kotlin.math.abs(wallClockRef.toLong() - deviceClockRef) > HIST_STALE_CLOCK_THRESHOLD_SEC &&
+            deviceClockRef.toLong() !in range
+        return clockLeftRange || ts in range || stamp in range
     }
 
     fun wall(deviceTs: Int?): Int? = if (deviceTs == null) null else wallClockRef + (deviceTs - deviceClockRef)

@@ -107,6 +107,7 @@ class DataRangeScanTest {
         val frame = ByteArray(10) + words.flatMap { v -> (0 until 4).map { (v shr (8 * it)).toByte() } }.toByteArray()
         assertTrue(DataRange.oldestUnix(frame)!! > first + 9 * 86_400)
         assertEquals(first - 90 * 86_400, DataRange.oldestUnix(frame, 6))
+        assertEquals(first, DataRange.firstWaitingUnix(frame, 6))
     }
 
     // #689/#815 pagesBehind (ring backlog): byte-parity twin of the Swift DataRangeTests cases.

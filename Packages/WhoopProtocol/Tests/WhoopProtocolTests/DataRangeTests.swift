@@ -87,6 +87,7 @@ final class DataRangeTests: XCTestCase {
                   newest, 4096, 0] { for k in 0..<4 { f.append(UInt8((v >> (8 * k)) & 0xFF)) } }
         XCTAssertGreaterThan(DataRange.oldestUnix(from: f)!, first + 9 * 86_400)
         XCTAssertEqual(DataRange.oldestUnix(from: f, cmdOff: 6), first - 90 * 86_400)
+        XCTAssertEqual(DataRange.firstWaitingUnix(from: f, cmdOff: 6), first)   // where a progress display starts
         for ts in stride(from: first, through: newest, by: 86_400) {
             XCTAssertTrue(isPlausibleHistoricalUnix(ts, wallNow: newest, sessionOldestUnix: DataRange.oldestUnix(from: f, cmdOff: 6),
                                                     sessionNewestUnix: newest))
@@ -94,6 +95,17 @@ final class DataRangeTests: XCTestCase {
         // Without sane ring words the layout is not the known one: the old scan stays.
         f[31] = 0xFF; f[32] = 0xFF; f[33] = 0xFF
         XCTAssertEqual(DataRange.oldestUnix(from: f, cmdOff: 6), DataRange.oldestUnix(from: f))
+        XCTAssertEqual(DataRange.firstWaitingUnix(from: f, cmdOff: 6), DataRange.oldestUnix(from: f))
+    }
+
+    /// The real replies of #791 and #815: the first waiting record is the word before the newest one's pair.
+    func testFirstWaitingOnRealCaptures() {
+        XCTAssertEqual(DataRange.firstWaitingUnix(from: hex(
+            "aa4c00a7247e220a01010000000050070100a307010050070100000000000000020035030000" +
+            "c2fc13008046394b00000000bbe1636aa02d0000bbe1636aa02d0000c6e4636ac07c000000000447ea04"), cmdOff: 6), 0x6A63_E1BB)
+        XCTAssertEqual(DataRange.firstWaitingUnix(from: hex(
+            "aa014c00010032d124cc22040101c0890100b4890100b6890100b4890100110000000000020012000000" +
+            "e2ff1d00785ac169707d0000edeb626a5c0f0000edeb626a5c0f0000feeb626a5c0f00000000a7c3ec16"), cmdOff: 10), 0x6A62_EBED)
     }
 
     // MARK: - #689/#815 pagesBehind (ring backlog). Byte-parity twin of the Kotlin DataRangeScanTest cases.

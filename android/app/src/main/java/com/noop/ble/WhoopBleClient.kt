@@ -9105,7 +9105,9 @@ class WhoopBleClient(
                             // outside THIS strap's own [oldest, newest] (wandering-clock pollution that
                             // clears the absolute 2023-11 floor). The gate ignores a half/malformed window,
                             // so setting newest before oldest is decoded is safe.
-                            backfiller.sessionNewestUnix = it
+                            // Only for the 4.0, as on Apple: the 5.0/MG range is not confirmed.
+                            val feedsWindow = connectedFamily == DeviceFamily.WHOOP4
+                            if (feedsWindow) backfiller.sessionNewestUnix = it
                             // Observability for "last night didn't sync" (#364): log the NEWEST record the
                             // strap actually holds. With the persisted-N line, one connect distinguishes a
                             // banked-but-not-yet-reached backlog (newest == last night, cursor grinding) from
@@ -9114,9 +9116,12 @@ class WhoopBleClient(
                             log("Strap newest banked record: ${fmt.format(java.util.Date(it * 1000L))} (from data range)")
                             // Also surface the OLDEST banked record → the full backlog SPAN, i.e. the depth a
                             // deep oldest-first drain must cover before recent nights land (#364). Mirrors Swift.
-                            val oldestUnix = dataRangeOldestUnix(frame, cmdOff)
+                            // #547: the ring's own start closes the session window; the backlog starts at the first
+                            // record still waiting.
+                            val ringStart = dataRangeOldestUnix(frame, cmdOff)
+                            if (feedsWindow && ringStart != null && ringStart < it) backfiller.sessionOldestUnix = ringStart
+                            val oldestUnix = com.noop.protocol.DataRange.firstWaitingUnix(frame, cmdOff)
                             if (oldestUnix != null && oldestUnix < it) {
-                                backfiller.sessionOldestUnix = oldestUnix   // #547: closes the session window
                                 val spanDays = (it - oldestUnix) / 86_400L
                                 log("Strap banked history span: ${fmt.format(java.util.Date(oldestUnix * 1000L))} → newest " +
                                     "(~$spanDays day${if (spanDays == 1L) "" else "s"} of backlog, drained oldest-first)")

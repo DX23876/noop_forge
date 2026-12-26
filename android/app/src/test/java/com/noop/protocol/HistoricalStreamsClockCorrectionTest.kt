@@ -198,6 +198,19 @@ class HistoricalStreamsClockCorrectionTest {
         assertEquals(1, read(device - 200 * 86_400).droppedImplausibleTs)
     }
 
+    /** Twin of Swift `testAStrapWhoseClockRestartedKeepsItsNewRecords`. */
+    @Test fun aStrapWhoseClockRestartedKeepsItsNewRecords() {
+        val device = 1_262_304_000L + 7200
+        val wall = 1_783_512_000L
+        val newest = wall - 40 * 86_400
+        val st = extractHistoricalStreams(
+            (1..5).map { wornV18WithUnix(device - it * 600) }, device.toInt(), wall.toInt(), DeviceFamily.WHOOP5,
+            wallNow = wall, sessionOldestUnix = newest - 90 * 86_400, sessionNewestUnix = newest,
+        )
+        assertEquals(5, st.hr.size)
+        assertEquals(0, st.droppedImplausibleTs)
+    }
+
     // ── #324 bad-clock diagnostics: dropped-record epoch span ─────────────────────────────────────────
     // The EVENT-frame RTC-state capture (RTC_LOST / BOOT / SET_RTC → droppedRtcEvents) is exercised by the
     // Swift twin HistoricalTimestampGateTests (ParsedFrame fixtures); here we pin the HISTORICAL_DATA span

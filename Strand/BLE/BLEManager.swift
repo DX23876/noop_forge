@@ -8524,9 +8524,12 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
             d.formatOptions = [.withFullDate, .withTime, .withColonSeparatorInTime, .withSpaceBetweenDateAndTime]
             log("Strap newest banked record: \(d.string(from: Date(timeIntervalSince1970: TimeInterval(newest)))) (from data range)")
             // Also surface the OLDEST banked record so one connect shows the full backlog SPAN (#364).
-            let oldest = BLEManager.dataRangeOldestUnix(from: frame, cmdOff: cmdOff)
+            // #547: the ring's own start closes the session window; the backlog starts at the first record still waiting.
+            if feedsSync, let ringStart = BLEManager.dataRangeOldestUnix(from: frame, cmdOff: cmdOff), ringStart < newest {
+                backfiller?.sessionOldestUnix = ringStart
+            }
+            let oldest = DataRange.firstWaitingUnix(from: frame, cmdOff: cmdOff)
             if let oldest, oldest < newest {
-                if feedsSync { backfiller?.sessionOldestUnix = oldest }   // #547: closes the session-relative window
                 let spanDays = (newest - oldest) / 86_400
                 log("Strap banked history span: \(d.string(from: Date(timeIntervalSince1970: TimeInterval(oldest)))) → newest (~\(spanDays) day\(spanDays == 1 ? "" : "s") of backlog, drained oldest-first)")
             }

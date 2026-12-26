@@ -57,7 +57,14 @@ public struct HistoricalRecordClock: Sendable {
     /// `stamp` counts too: on a strap weeks behind, every corrected time lies outside it.
     public func isPlausible(_ ts: Int, stamp: Int) -> Bool {
         isPlausibleHistoricalUnix(ts, wallNow: wallNow)
-            && [ts, stamp].contains { isInSessionRange($0, oldest: sessionOldestUnix, newest: sessionNewestUnix) }
+            && (clockLeftSessionRange || [ts, stamp].contains { isInSessionRange($0, oldest: sessionOldestUnix, newest: sessionNewestUnix) })
+    }
+
+    /// The strap's clock is wrong and outside the range it reports, as after a dead battery put it back to 2009: what
+    /// it records now has neither a stamp nor a corrected time in there, so the range says nothing about it.
+    private var clockLeftSessionRange: Bool {
+        abs(wallClockRef - deviceClockRef) > histStaleClockThresholdSec
+            && !isInSessionRange(deviceClockRef, oldest: sessionOldestUnix, newest: sessionNewestUnix)
     }
 
     /// What a frame of an offload says about when it was recorded.
