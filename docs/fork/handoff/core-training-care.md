@@ -11,6 +11,9 @@ tests; no screen and no setting was added. The texts are in
 | 2. A forgotten stop | no | `raceRecord`, kind `stopAnswer`, no migration |
 | 3. Move a plan day for this week | no | in the plan (`StudioPlan.overrides`) or in `plannedDay`, no migration |
 | 4. Pause the plan | no | `raceRecord`, kind `planPause`, and in the plan (`StudioPlan.pauses`), no migration |
+| 5. Missing values | no | none, read on demand |
+| 6. Gaps in curves | no | none, read on demand |
+| 7. Goal orders Today | no | settings `onboarding.priorities` (as before) and `onboarding.todayLaid` |
 | Own routes for today | no | none, read on demand |
 
 ## 1. Bring back a shortened workout
@@ -217,6 +220,95 @@ check the table against the sources before a page ships. The same goes for which
 - An exercise the app does not know the muscles of stays in the plan and is listed in `unknownExercises`.
 - Small changes outside the packages, because the rules live there: `TrainingLoadLanes.swift`, `StudioController.swift`, `StudioController+FirstSteps.swift`, `DietTrainingPlan.swift`,
   `TrainingGuidanceReader.swift`, `TrainingWeekReader.swift`. No view was changed.
+
+## 5. One language for missing values
+
+Swift: `ValueState` (StrandAnalytics), `MetricStates` and `ValueStateText` (StrandCore, folder `Values`). Android: `values.states`.
+
+`MetricStates.facts` reads the store once, `resolve(metric, facts)` answers for each metric. `ValueStateText.sentence` is the one line to show, `next` the step, if there is one.
+Android gets both as `text` and `nextText` per metric.
+
+`values.states` takes `metrics` (missing: all), `hrvEpoch`, `recoveryEpoch`, `personalBaseline`, `alarmWakeMinute` and `sleepNeedMinutes` as `today.snapshot`, `stress` and
+`sleep.window` take them, `effort` (today's live effort) and, from the training load page, `hasLoad`, `loadLearningDay` and `everTrained`. Ask for `stress` only on a page
+that shows it; it reads the day.
+
+| State | When | Metrics |
+|---|---|---|
+| `measured` | nothing to say | all |
+| `estimated` (`from`) | a value stands beside it: `watch`, `partial` (night with too little motion data), `shortBaseline` (Charge under 14 nights), `pulseOnly`, `beats` (breathing on every strap), `unconfirmed` (the strap's own blood oxygen), `neighbours` (curves) | by metric |
+| `learning` (`daysLeft`) | Charge under 4 nights, skin temperature under 4 nights, training load under 28 days | these three |
+| `wornTooLittle` (`secondsLeft`) | see below | effort, stress; nights without a number |
+| `moved` | hours left out because of walking | stress only |
+| `notWorn` | the strap itself said that it was off for most of the night | nightly ones |
+| `notLoaded` | most of the night has not arrived | nightly ones |
+| `afterNight` | the usual wake time and two hours after it have not passed | nightly ones |
+| `neverRecorded` | nothing of it in the whole history | all |
+| `notSupported` | the strap has no such reading, so waiting does not help (blood oxygen on a 4.0) | blood oxygen |
+| `unclear` | there is no value and no evidence why | all |
+
+**Where a time left is honest.** Only two rules ask for a plain amount of time: today's effort (600 readings at one a second, or 20 readings over ten minutes) and one hour of stress (300
+readings within the hour). There the number is the rule's own, and a test checks that a day with exactly that much more is scored. Everything else needs a night, a
+baseline or weeks, and says so without a number. So "about 2 more hours" does not occur today; the sentence is there should a rule need it.
+
+Decisions:
+
+- **Movement is only named for stress.** Nothing stored says that a night's value failed because of movement, so the app does not say it. To change that, the nightly
+  analysis would have to store the reason.
+- An empty day alone never means "not worn". It takes the strap's own word, because the data may still be on the strap.
+- `TodaySnapshot.Charge`, `LaneReading.learningDay`, `StrapNight` and `MissingNightRule` decide as before; the new type only gives their answers one name. No threshold was
+  copied.
+- To replace on the pages: the home page says "Calibrating" for stress when the hours simply hold no heart rate (`LiquidTodayView.swift`, two places). Use the state.
+
+## 6. Gaps in curves
+
+Swift: `CurveGaps` (StrandAnalytics), `CurveReasons` (StrandCore). Android: `values.curve` with `signal`, `from`, `to` (for today: now), `ts` and `values` of equal length, for stress also
+`masked` (starts of the hours left out for movement).
+
+The answer is a list of stretches: `measured` with its points, `estimated` with the two ends of a line (`line`) to draw dashed or pale, `empty` with the reason (`why`, words in `texts`).
+`joins` is false for blood oxygen: draw dots. **An estimated stretch holds no points**, and `CurveGaps.measured` hands a calculation only what was measured.
+
+**What a gap is.** More than 2.5 times the curve's own usual spacing, and at least 30 seconds. A strap writes a record a second, a watch reads about every five minutes; both keep their own
+rhythm that way, and one missed reading is no gap.
+
+**How long is bridged.** A signal forgets where it was after its correlation time tau. The line between two readings is worst in the middle, by `s * sqrt(tanh(gap / 2 tau))`, where s is how far
+the signal wanders at all. It is drawn while that error stays under half of s, which gives a longest gap of about half of tau.
+
+| Signal | tau | Bridged up to | Where tau comes from |
+|---|---|---|---|
+| heart rate | 6 min | 3 min | the value `SparseHeartRateFill` already uses |
+| HRV | 10 min | 5 min | assumption: its longest window |
+| stress | 120 min | 61 min | assumption: hours read every half hour, so one missing point |
+| skin temperature | 40 min | 20 min | assumption |
+| breathing | 10 min | 5 min | assumption: how long a sleep stage holds |
+| blood oxygen | none | never, dots | read for half a minute about every 19 minutes |
+| movement | none | never | counted, not read |
+
+A stretch with a known reason (off the wrist, still on the strap, moving) is never bridged, however short.
+
+**Not checked on real recordings.** The repository holds none, so the sampling comes from the protocol notes and most of tau from reasoning. The formula itself is checked on signals with a known
+speed. `CurveGaps.heldOut(points, gap:)` takes stretches out of a real recording and measures the error of the line; the result should stay under 0.5 at the limits above. Somebody with
+recordings should run it before the numbers are called measured.
+
+To replace on the pages: the day chart breaks at 30 minutes, the sleep chart at 5 minutes. Both should use the stretches.
+
+## 7. Goal orders Today
+
+This existed: setup asks "What matters to you?" and proposes tiles (`OnboardingPackage`). Two things were missing.
+
+- **Gain weight** is a new choice (`weightGain`): weight, food, training load, energy, latest workout. In the training plan it stands for building muscle. "Health in view" is
+  `healthyAging`, "just look around" is `justMeasure`. The choice appears on both phones by itself; the grid then has eight.
+- **An arranged order is never touched.** So far, running setup again replaced Today, whatever stood on it. `TodayStart.tiles(picked:dropped:layout:)` answers nil when somebody arranged it.
+
+For the pages (not changed here):
+
+- iPhone, `OnboardingWizard.applyTiles`: call `TodayStart.tiles` with the stored layout as `TodayStart.token(kind:key:resized:)` spells it, nil when nothing is stored, and
+  replace the tiles only when it answers.
+- Android, leaving `OnboardingPage.Tiles`: call `onboarding.today` with `picked`, `dropped` and `layout` (measures by their catalogue key, `measure:rhr`), and save only when `arrange`
+  is true. It also keeps the picks, as `onboarding.tiles` with `save` does.
+- Hide the tiles page when `TodayStart.mayArrange` is false, otherwise it proposes something that will not happen.
+
+Also fixed: "Age healthily" proposed the fitness age, a measure that no longer has a tile, so it was offered and never placed. It now places the AgeLess card. That card shows only
+while AgeLess is switched on.
 
 ## Own routes for today
 

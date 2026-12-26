@@ -96,6 +96,52 @@ as punctuation. The other languages of the app are open.
 | `planPause.refusal.dates` | The day you are back has to be after your first day off. | Der Tag, an dem du zurück bist, muss nach deinem ersten freien Tag liegen. |  |
 | `planPause.refusal.notFound` | This pause no longer exists. | Diese Pause gibt es nicht mehr. |  |
 
+## 5. and 6. Missing values and gaps (`ValueStateText`)
+
+| Id | English (key) | German | Note |
+|---|---|---|---|
+| `value.learning.night` | Still learning. One more night. | Lernt dich noch kennen. Noch eine Nacht. |  |
+| `value.learning.nights` | Still learning. %lld more nights. | Lernt dich noch kennen. Noch %lld Nächte. |  |
+| `value.learning.day` | Still learning. One more day. | Lernt dich noch kennen. Noch ein Tag. | training load |
+| `value.learning.days` | Still learning. %lld more days. | Lernt dich noch kennen. Noch %lld Tage. | training load |
+| `value.wornTooLittle.hours` | Not worn long enough yet. About %lld more hours. | Noch nicht lange genug getragen. Noch etwa %lld Stunden. | from 90 minutes on. No rule needs it today |
+| `value.wornTooLittle.minute` | Not worn long enough yet. About one more minute. | Noch nicht lange genug getragen. Noch etwa eine Minute. |  |
+| `value.wornTooLittle.minutes` | Not worn long enough yet. About %lld more minutes. | Noch nicht lange genug getragen. Noch etwa %lld Minuten. |  |
+| `value.wornTooLittle.night` | Your strap recorded too little last night. | Dein Strap hat letzte Nacht zu wenig aufgezeichnet. |  |
+| `value.wornTooLittle` | Too few readings so far today. | Heute gibt es noch zu wenige Messwerte. |  |
+| `value.moved` | You were moving too much to measure this. | Du hast dich zu viel bewegt, um das zu messen. |  |
+| `value.notWorn.night` | You did not wear your strap last night. | Du hast deinen Strap letzte Nacht nicht getragen. |  |
+| `value.notWorn` | Your strap was not on your wrist. | Dein Strap war nicht am Handgelenk. |  |
+| `value.neverRecorded` | Nothing recorded yet. | Noch nichts aufgezeichnet. |  |
+| `value.notSupported` | Your strap does not measure this. | Dein Strap misst das nicht. |  |
+| `value.afterNight` | Comes after your next night. | Kommt nach deiner nächsten Nacht. |  |
+| `value.notLoaded` | Still on your strap. | Noch auf deinem Strap. |  |
+| `value.unclear` | No value today. The app cannot tell why. | Heute kein Wert. Die App kann nicht sagen, warum. |  |
+| `value.estimated.neighbours` | Estimated from the readings before and after. | Geschätzt aus den Messwerten davor und danach. | curves |
+| `value.estimated.watch` | Estimated. A watch measures only now and then. | Geschätzt. Eine Uhr misst nur ab und zu. |  |
+| `value.estimated.partial` | Estimated. Part of the data is missing. | Geschätzt. Ein Teil der Daten fehlt. |  |
+| `value.estimated.shortBaseline` | Estimated. The app is still getting to know you. | Geschätzt. Die App lernt dich noch kennen. |  |
+| `value.estimated.pulseOnly` | Estimated from your pulse alone. | Nur aus deinem Puls geschätzt. |  |
+| `value.estimated.beats` | Estimated from the time between your heartbeats. | Geschätzt aus der Zeit zwischen deinen Herzschlägen. |  |
+| `value.estimated.unconfirmed` | Your strap's own figure. Nobody has confirmed how accurate it is. | Die eigene Angabe deines Straps. Niemand hat bestätigt, wie genau sie ist. |  |
+| `value.next.nights` | Wear your strap at night. | Trage deinen Strap nachts. |  |
+| `value.next.fit` | Wear your strap snug, a finger's width above the wrist bone. | Trage deinen Strap eng, einen Fingerbreit über dem Handgelenkknochen. |  |
+| `value.next.keepOn` | Keep your strap on. | Behalte deinen Strap an. |  |
+| `value.next.still` | It works again once you are calm. | Es geht wieder, sobald du zur Ruhe kommst. |  |
+| `value.next.tonight` | Wear your strap tonight. | Trage deinen Strap heute Nacht. |  |
+| `value.next.putOn` | Put your strap on. | Leg deinen Strap an. |  |
+| `value.next.train` | It starts with your first workout. | Es beginnt mit deinem ersten Training. |  |
+| `value.next.sync` | Keep your strap near your phone with the app open. | Halte deinen Strap in der Nähe des Telefons, mit geöffneter App. |  |
+
+## 7. What matters to you (`OnboardingPackage`)
+
+These are plain catalogue texts, not phrases with an id.
+
+| English (key) | German | Note |
+|---|---|---|
+| Gain weight | Zunehmen | the key exists already, check its German |
+| Enough food, steady training and a weight that climbs slowly. | Genug Essen, regelmäßiges Training und ein Gewicht, das langsam steigt. | new |
+
 ## Own routes for today (`RouteSuggestionText`)
 
 | Id | English (key) | German | Note |
