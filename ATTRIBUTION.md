@@ -238,9 +238,11 @@ source and adapted, its colour values kept in one place (`LumenPalette`), and ea
 through the resolvers the matching NOOP Forge page uses. The set is offered only while the Lumen theme (or a copy of
 it) is chosen.
 
-Aura's licence notice, which the PolyForm licence asks to pass on:
+Aura's licence notices, which the PolyForm licence asks to pass on:
 
 > Required Notice: Copyright 2026 NoopApp
+> Required Notice: Copyright 2026 DX23876 (NOOP Forge) – https://github.com/DX23876/noop_forge
+> Required Notice: Copyright 2026 gdorgian (Aura) – https://github.com/gdorgian/aura – https://x.com/Busy__K
 
 Aura names three font families, all under the SIL Open Font License 1.1: **Outfit**, **Instrument Sans** and
 **Instrument Serif**. NOOP Forge ships them, with 72 more, as 75 theme font families, every one under SIL OFL 1.1 and

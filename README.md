@@ -189,12 +189,13 @@ NOOP Forge is free and stays free. If it saves you a membership, you can
 Source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE): free for personal,
 non-commercial use. See [NOTICE](NOTICE) and [ATTRIBUTION.md](ATTRIBUTION.md) for credits.
 
-Building on NOOP Forge? You are welcome to, within the license. It carries two Required Notices:
+Building on NOOP Forge? You are welcome to, within the license. It carries three Required Notices:
 
 ```
 Required Notice: Copyright 2026 NoopApp
 Required Notice: Copyright 2026 DX23876 (NOOP Forge) – https://github.com/DX23876/noop_forge
+Required Notice: Copyright 2026 gdorgian (Aura) – https://github.com/gdorgian/aura – https://x.com/Busy__K
 ```
 
-Anyone who passes on any part of this code, changed or not, has to include both lines with the license
-terms.
+Anyone who passes on any part of this code, changed or not, has to include all three lines with the
+license terms.
