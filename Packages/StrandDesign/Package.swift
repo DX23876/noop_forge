@@ -19,6 +19,8 @@ let package = Package(
             .process("Resources/MuscleMapPaths.json"),
             .process("Resources/MuscleMapPaths.LICENSE"),
             .copy("Resources/Fonts"),
+            // The scenes' places, one file each, which Android reads as a byte copy (Tools/gen_themes.py).
+            .copy("Resources/Scenes"),
         ]),
         .testTarget(name: "StrandDesignTests", dependencies: ["StrandDesign"]),
     ]

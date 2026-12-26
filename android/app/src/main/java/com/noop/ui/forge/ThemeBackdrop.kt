@@ -1,11 +1,13 @@
 package com.noop.ui.forge
 
+import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -25,7 +27,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import com.noop.ui.PowerSaveMonitor
-import com.noop.ui.rememberReduceMotion
+import com.noop.ui.rememberPoseStill
+import org.json.JSONObject
 import kotlin.math.PI
 import kotlin.math.max
 import kotlin.math.sin
@@ -42,15 +45,14 @@ sealed interface ThemeBackdropKind {
     data object None : ThemeBackdropKind
     data object Gradient : ThemeBackdropKind
 
-    /** A scene of [ThemeSceneRegistry]. */
+    /** A scene the app ships, by its id ([ThemeSceneData]). */
     data class Scene(val id: String) : ThemeBackdropKind
 
     companion object {
         /** The kind [name] stands for; anything the app does not ship is [None]. */
         fun of(name: String?): ThemeBackdropKind = when {
             name == "gradient" -> Gradient
-            name != null && name.startsWith("scene:") ->
-                name.removePrefix("scene:").let { if (ThemeSceneRegistry.scene(it) == null) None else Scene(it) }
+            name != null && name.startsWith("scene:") && name in ThemeDefaults.BACKGROUNDS -> Scene(name.removePrefix("scene:"))
             else -> None
         }
 
@@ -60,22 +62,65 @@ sealed interface ThemeBackdropKind {
 }
 
 /** Where a scene's light comes from. */
-enum class ThemeLightSide { LEFT, TOP, RIGHT }
+enum class ThemeLightSide(override val raw: String) : ThemeRaw { LEFT("left"), TOP("top"), RIGHT("right") }
 
 /**
- * One scene the app ships: a view that may move ([live], told whether to hold its picture), a softened [still] for cards
- * to stand on (and for every phone and setting that does not show the moving one), and its light.
+ * One scene the app ships: the renderer that draws it, its light, and the data of its place. The file
+ * (`assets/scenes/<id>.json`) is a byte copy of the one the iPhone reads, so a place looks alike on both phones, and
+ * several scenes can share a renderer. `Tools/gen_themes.py` writes the copy and checks it against its renderer.
  */
-internal class ThemeSceneDefinition(
-    val id: String, val light: ForgeColor, val lightSide: ThemeLightSide,
-    val live: @Composable (paused: Boolean) -> Unit, val still: @Composable () -> Unit,
-)
+@Immutable
+internal data class ThemeSceneData(
+    val id: String, val renderer: String,
+    /** The light's colour and side, for a card that stands in it. */
+    val light: ForgeColor, val lightSide: ThemeLightSide,
+    private val colors: Map<String, ForgeColor>, private val numbers: Map<String, Float>,
+) {
+    /** A place's colour by name; clear when the file lacks it (the generator refuses such a file). */
+    fun color(name: String): ForgeColor = colors[name] ?: ForgeColor(0L, 0L)
+    fun number(name: String): Float = numbers[name] ?: 0f
+    val names: List<String> get() = (colors.keys + numbers.keys).sorted()
 
-/** The scenes the app ships, by the ids `Tools/gen_themes.py` lists (`BACKGROUND_SCENES`). */
-internal object ThemeSceneRegistry {
-    val all: List<ThemeSceneDefinition> by lazy { listOf(ThemeTestScene.definition) }
+    companion object {
+        private val read = java.util.concurrent.ConcurrentHashMap<String, ThemeSceneData>()
 
-    fun scene(id: String): ThemeSceneDefinition? = all.firstOrNull { it.id == id }
+        /** The scene [id], read once from the assets; null when it cannot be read. */
+        fun load(context: Context, id: String): ThemeSceneData? = read[id] ?: runCatching {
+            parse(context.assets.open("scenes/$id.json").bufferedReader().use { it.readText() })
+        }.getOrNull()?.also { read[id] = it }
+
+        fun parse(text: String): ThemeSceneData {
+            val o = JSONObject(text)
+            fun pair(p: JSONObject) = ForgeColor(requireNotNull(ThemeFileCodec.argb(p.getString("light"))),
+                                                 requireNotNull(ThemeFileCodec.argb(p.getString("dark"))))
+            val light = o.getJSONObject("light")
+            val colors = o.getJSONObject("place").getJSONObject("colors")
+            val numbers = o.getJSONObject("place").getJSONObject("numbers")
+            return ThemeSceneData(
+                id = o.getString("id"), renderer = o.getString("renderer"), light = pair(light.getJSONObject("color")),
+                lightSide = requireNotNull(themeRaw<ThemeLightSide>(light.getString("side"))),
+                colors = colors.keys().asSequence().associateWith { pair(colors.getJSONObject(it)) },
+                numbers = numbers.keys().asSequence().associateWith { numbers.getDouble(it).toFloat() },
+            )
+        }
+    }
+}
+
+/**
+ * How a kind of scene is drawn, for any place: a view that may move (told whether to hold its picture) and a softened
+ * still. The iPhone has the same renderers under the same names ([ThemeDefaults.SCENE_RENDERERS]).
+ */
+internal class ThemeSceneRenderer(
+    val name: String,
+    /** The values of a place it reads. */
+    val needs: List<String>,
+    val live: @Composable (scene: ThemeSceneData, paused: Boolean) -> Unit, val still: @Composable (scene: ThemeSceneData) -> Unit,
+) {
+    companion object {
+        val all: List<ThemeSceneRenderer> by lazy { listOf(ThemeGlowScene.renderer) }
+
+        fun named(name: String): ThemeSceneRenderer? = all.firstOrNull { it.name == name }
+    }
 }
 
 /** What a scene shows right now: the view moving, the view holding its picture, or the still. */
@@ -116,57 +161,58 @@ internal fun ThemeBackdrop(modifier: Modifier = Modifier, kind: ThemeBackdropKin
             }
         }
         is ThemeBackdropKind.Scene -> {
-            val scene = ThemeSceneRegistry.scene(kind.id) ?: return
             val context = LocalContext.current
+            val scene = remember(kind.id) { ThemeSceneData.load(context, kind.id) } ?: return
+            val renderer = ThemeSceneRenderer.named(scene.renderer) ?: return
             SideEffect { PowerSaveMonitor.ensureStarted(context) }
             val state by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
             val drawing = ThemeSceneDrawing.resolve(
-                supported = Build.VERSION.SDK_INT >= ThemeSceneDrawing.MIN_API, reduceMotion = rememberReduceMotion(),
+                supported = Build.VERSION.SDK_INT >= ThemeSceneDrawing.MIN_API, reduceMotion = rememberPoseStill(),
                 lowPower = PowerSaveMonitor.isSaving.value, inFront = state.isAtLeast(Lifecycle.State.RESUMED), scrolling = scrolling)
             Box(quiet.fillMaxSize()) {
-                if (drawing == ThemeSceneDrawing.STILL) scene.still() else scene.live(drawing == ThemeSceneDrawing.PAUSED)
+                if (drawing == ThemeSceneDrawing.STILL) renderer.still(scene) else renderer.live(scene, drawing == ThemeSceneDrawing.PAUSED)
             }
         }
     }
 }
 
-/** The scene that proves the slot: two tones and a light from the left that breathes slowly. Not a design. */
-internal object ThemeTestScene {
-    private val sky = ForgeColor(light = 0xFFDCE8F5, dark = 0xFF101A2C)   // theme-ok: the test scene's own colours
-    private val ground = ForgeColor(light = 0xFFF3EFE6, dark = 0xFF0A0F18)   // theme-ok: the test scene's own colours
-    private val light = ForgeColor(light = 0xFFFFD9A0, dark = 0xFFF2B872)   // theme-ok: the test scene's own colours
+/** The renderer that proves the slot: two tones and one light that breathes slowly. Not a design. */
+internal object ThemeGlowScene {
+    val renderer = ThemeSceneRenderer(
+        name = "glow",
+        needs = listOf("sky", "ground", "lightX", "lightY", "reach", "reachBreath", "strength", "strengthBreath", "breathSeconds", "stillBlur"),
+        live = { scene, paused -> Live(scene, paused) },
+        still = { scene -> Picture(scene, Modifier.blur(scene.number("stillBlur").dp)) { 0.5f } },
+    )
 
-    val definition = ThemeSceneDefinition(
-        id = "test", light = light, lightSide = ThemeLightSide.LEFT,
-        live = { paused -> Live(paused) }, still = { Picture(Modifier.blur(24.dp)) { 0.5f } })
-
-    /** One slow breath in twelve seconds. */
-    fun glow(seconds: Double): Float = (0.5 + 0.5 * sin(seconds * 2 * PI / 12)).toFloat()
+    /** One slow breath in [breath] seconds. */
+    fun glow(seconds: Double, breath: Float): Float = (0.5 + 0.5 * sin(seconds * 2 * PI / max(breath, 1f))).toFloat()
 
     @Composable
-    private fun Live(paused: Boolean) {
+    private fun Live(scene: ThemeSceneData, paused: Boolean) {
         var nanos by remember { mutableLongStateOf(0L) }
         LaunchedEffect(paused) {
             if (paused) return@LaunchedEffect
             var last = withFrameNanos { it }
             while (true) withFrameNanos { now -> nanos += now - last; last = now }
         }
-        Picture(Modifier) { glow(nanos / 1e9) }
+        Picture(scene, Modifier) { glow(nanos / 1e9, scene.number("breathSeconds")) }
     }
 
     /** [glow] is read while drawing only, so a moving light redraws without composing again. */
     @Composable
-    private fun Picture(modifier: Modifier, glow: () -> Float) {
+    private fun Picture(scene: ThemeSceneData, modifier: Modifier, glow: () -> Float) {
         val dark = Forge.colors.dark
         fun tone(c: ForgeColor) = Color(if (dark) c.dark else c.light)   // theme-ok: the scene's own colours
-        val top = tone(sky)
-        val foot = tone(ground)
-        val lit = tone(light)
+        val top = tone(scene.color("sky"))
+        val foot = tone(scene.color("ground"))
+        val lit = tone(scene.light)
         Canvas(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(top, foot)))) {
             val g = glow()
-            drawRect(Brush.radialGradient(listOf(lit.copy(alpha = 0.35f + 0.15f * g), lit.copy(alpha = 0f)),
-                                          center = Offset(0f, size.height * 0.25f),
-                                          radius = max(size.width, 1f) * (0.8f + 0.1f * g)))
+            val strength = scene.number("strength") + scene.number("strengthBreath") * g
+            drawRect(Brush.radialGradient(listOf(lit.copy(alpha = strength.coerceIn(0f, 1f)), lit.copy(alpha = 0f)),
+                                          center = Offset(size.width * scene.number("lightX"), size.height * scene.number("lightY")),
+                                          radius = max(size.width, 1f) * (scene.number("reach") + scene.number("reachBreath") * g)))
         }
     }
 }

@@ -154,6 +154,18 @@ final class ThemeRolesDocumentTests: XCTestCase {
         XCTAssertEqual(try validate { $0["sleepStages"] = ["colors": self.stages] }.0.issues, [])
     }
 
+    /// The theme that writes every key there is (`complete_theme` in the generator) comes back byte for byte, so the core
+    /// reads and writes every key both phones draw.
+    func testAThemeWithEveryKeyComesBackByteForByte() throws {
+        var url = URL(fileURLWithPath: #filePath)
+        for _ in 0..<2 { url.deleteLastPathComponent() }
+        let file = try Data(contentsOf: url.appendingPathComponent("ThemeFixtures/complete/complete.json"))
+        let v = ThemeDocument.validate(file, knownFontFamilies: [], reservedIds: [])
+        XCTAssertEqual(v.issues.filter { $0.severity == .error }, [])
+        XCTAssertEqual(Set(v.issues.map(\.code)).subtracting(["lowContrast", "stagesTooClose"]), [])
+        XCTAssertEqual(v.json.map { String(decoding: $0, as: UTF8.self) }, String(decoding: file, as: UTF8.self))
+    }
+
     func testTheAdviceTravelsWithTheIssue() throws {
         let issue = ThemeIssue(severity: .warning, code: "lowContrast", path: "colors.accent", args: ["dark", "surface", "2.10", "3", ""])
         let data = try JSONEncoder().encode(issue)

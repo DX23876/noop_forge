@@ -14,6 +14,49 @@ def rating():
     return {k: {"light": light, "dark": dark} for k, (light, dark) in RATING.items()}
 
 
+class Parity(unittest.TestCase):
+    """The shared list both phones' parity tests compare with, and the scene files."""
+
+    def test_the_complete_theme_leaves_nothing_out(self):
+        values = g.resolved(g.complete_theme())
+        self.assertEqual([p for p, v in values.items() if v == "null"], [])
+        colours = [v for v in values.values() if v.startswith("#")]
+        self.assertEqual(len(colours), len(set(colours)), "two keys share a colour, so a mix-up would pass")
+        # Every value a bundled theme resolves to is one the complete theme writes too.
+        for theme in g.load_themes():
+            own = g.resolved(theme)
+            groups = {p for p, v in own.items() if v == "null" and not p in values}
+            missing = {p for p in own if p not in values and not p.startswith("scene.sky[")} - groups
+            self.assertEqual(missing, set(), theme["id"])
+
+    def test_the_complete_theme_sets_every_new_role_away_from_its_default(self):
+        full = g.complete_theme()
+        for group, table in g.ROLE_GROUPS.items():
+            for key, (_, default, _) in table.items():
+                self.assertNotEqual(full[group][key], default, (group, key))
+
+    def test_a_scene_file_is_checked_against_its_renderer(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        source = g.SCENES_DIR / "test.json"
+        self.assertEqual(g.scene_text(source), source.read_text(encoding="utf-8"))
+        def refused(change):
+            raw = json.loads(source.read_text(encoding="utf-8"))
+            change(raw)
+            with tempfile.TemporaryDirectory() as d:
+                path = Path(d) / "test.json"
+                path.write_text(json.dumps(raw), encoding="utf-8")
+                with self.assertRaises(g.ThemeError):
+                    g.scene_text(path)
+        refused(lambda r: r.update(renderer="shader"))
+        refused(lambda r: r.update(url="https://example.org"))
+        refused(lambda r: r["place"]["numbers"].pop("reach"))
+        refused(lambda r: r["place"]["numbers"].update(breathSeconds=0.1))
+        refused(lambda r: r["place"]["colors"].update(moon="#FFFFFF"))
+        refused(lambda r: r["light"].update(side="below"))
+
+
 class Roles(unittest.TestCase):
     def test_a_file_without_the_groups_has_none(self):
         for theme in g.load_themes():

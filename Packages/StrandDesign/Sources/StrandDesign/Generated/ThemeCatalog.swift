@@ -380,6 +380,8 @@ public enum ThemeDefaults {
     public static let background = "none"
     /// Every background a theme can name; the scenes are the ones the app ships.
     public static let backgrounds: [String] = ["none", "gradient", "scene:test"]
+    /// Every scene renderer and the values of a place it reads (`SCENE_RENDERERS`).
+    public static let sceneRenderers: [String: [String]] = ["glow": ["breathSeconds", "ground", "lightX", "lightY", "reach", "reachBreath", "sky", "stillBlur", "strength", "strengthBreath"]]
 
     /// The scripts a language code needs beyond the basic Latin letters (`LANGUAGE_SCRIPTS`); any other code
     /// needs Latin only.

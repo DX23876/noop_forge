@@ -11,6 +11,9 @@ validates every file, then writes:
 - `Packages/StrandCore/Tests/ThemeFixtures/canonical/<id>.json` and `export/<id>.json`: each bundled theme in the
   canonical form `ThemeDocument.validate` writes, and in the shape `JSONEncoder().encode(theme)` gives (the
   StrandCore and StrandDesign tests hold both sides to them)
+- `ThemeFixtures/resolved/<id>.json`, every value a theme is drawn with, and `complete/complete.json`, a theme that writes
+  every key: the parity tests of both phones compare their own resolved values with that list
+- `android/app/src/main/assets/scenes/<id>.json`, the byte copy of `Resources/Scenes/<id>.json` Android reads
 
 Both files also carry `ThemeDefaults`: every default a theme file may leave out (the radius and spacing ladders, the
 optional groups' keys) and the scripts each app language needs. They are written here once, so Swift, Kotlin and
@@ -24,6 +27,7 @@ Usage: python3 Tools/gen_themes.py [--check]
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import re
 import sys
@@ -35,6 +39,8 @@ SWIFT_OUT = ROOT / "Packages/StrandDesign/Sources/StrandDesign/Generated/ThemeCa
 KOTLIN_OUT = ROOT / "android/app/src/main/java/com/noop/ui/forge/ThemeCatalog.kt"
 CORE_RULES_OUT = ROOT / "Packages/StrandCore/Sources/StrandCore/Generated/ThemeDocumentRules.swift"
 FIXTURES_DIR = ROOT / "Packages/StrandCore/Tests/ThemeFixtures"
+SCENES_DIR = ROOT / "Packages/StrandDesign/Sources/StrandDesign/Resources/Scenes"
+SCENE_ASSETS_DIR = ROOT / "android/app/src/main/assets/scenes"
 
 SCHEMA_VERSION = 1
 FALLBACK_ID = "colorful"
@@ -209,10 +215,20 @@ DEFAULT_RATING = {
     "veryLow": ("#C2410C", "#FF8A5C"), "low": ("#A16207", "#F2B84B"), "middle": ("#5F6B7E", "#A7B0BE"),
     "high": ("#0E7490", "#4FC3D9"), "veryHigh": ("#1D4ED8", "#7FA8FF"),
 }
-# The scenes the app ships, by id (`ThemeSceneRegistry` on both phones draws each). A theme names its background from
-# this closed list and nothing else: no address, no picture, no code. `scene:test` is a plain two-tone sky that proves
-# the slot.
-BACKGROUND_SCENES = ("test",)
+# A scene is a renderer, which both phones have in code under one name, and the data of a place, one file in
+# `SCENES_DIR`: the iPhone reads that file from its bundle, Android the byte copy `SCENE_ASSETS_DIR` holds. Several scenes
+# may share a renderer. A renderer names every colour and number it reads, a number with its range; a scene file must
+# carry exactly those. A theme names its background from the closed list of scene files and nothing else: no address, no
+# picture, no code. `scene:test` is a plain two-tone sky that proves the slot.
+SCENE_RENDERERS = {
+    "glow": {
+        "colors": ("sky", "ground"),
+        "numbers": {"lightX": (0, 1), "lightY": (0, 1), "reach": (0.1, 3), "reachBreath": (0, 1), "strength": (0, 1),
+                    "strengthBreath": (0, 1), "breathSeconds": (4, 120), "stillBlur": (0, 60)},
+    },
+}
+SCENE_LIGHT_SIDES = ("left", "top", "right")
+BACKGROUND_SCENES = tuple(sorted(p.stem for p in SCENES_DIR.glob("*.json")))
 BACKGROUNDS = ("none", "gradient") + tuple(f"scene:{s}" for s in BACKGROUND_SCENES)
 DEFAULT_BACKGROUND = "none"
 
@@ -776,6 +792,39 @@ def _sky(value, where: str) -> list:
     return out
 
 
+def scene_text(path: Path) -> str:
+    """A scene file's text, after checking it against its renderer; the Android copy is this text byte for byte."""
+    text = path.read_text(encoding="utf-8")
+    raw, where = json.loads(text), path.name
+    _keys(raw, {"schema", "id", "renderer", "light", "place"}, where)
+    if raw["schema"] != SCHEMA_VERSION or raw["id"] != path.stem or not ID.match(str(raw["id"])):
+        raise ThemeError(f"{where}: schema {SCHEMA_VERSION} and the file's name as id")
+    if raw["renderer"] not in SCENE_RENDERERS:
+        raise ThemeError(f"{where}.renderer: one of {tuple(SCENE_RENDERERS)}")
+    needs = SCENE_RENDERERS[raw["renderer"]]
+    _keys(raw["light"], {"color", "side"}, f"{where}.light")
+    _pair(raw["light"]["color"], f"{where}.light.color")
+    if raw["light"]["side"] not in SCENE_LIGHT_SIDES:
+        raise ThemeError(f"{where}.light.side: one of {SCENE_LIGHT_SIDES}")
+    _keys(raw["place"], {"colors", "numbers"}, f"{where}.place")
+    _keys(raw["place"]["colors"], set(needs["colors"]), f"{where}.place.colors")
+    _keys(raw["place"]["numbers"], set(needs["numbers"]), f"{where}.place.numbers")
+    for k in needs["colors"]:
+        pair = raw["place"]["colors"][k]
+        _pair(pair, f"{where}.place.colors.{k}")
+        if not isinstance(pair, dict):   # the phones read `{light, dark}` only
+            raise ThemeError(f"{where}.place.colors.{k}: light and dark")
+    for k, (low, high) in needs["numbers"].items():
+        if not low <= _number(raw["place"]["numbers"][k], f"{where}.place.numbers.{k}") <= high:
+            raise ThemeError(f"{where}.place.numbers.{k}: {num(low)} to {num(high)}")
+    return text
+
+
+def scene_needs() -> dict[str, list[str]]:
+    """Every value a renderer reads, by name, for the tests that hold both phones' renderers to one list."""
+    return {r: sorted([*needs["colors"], *needs["numbers"]]) for r, needs in SCENE_RENDERERS.items()}
+
+
 def default_scene() -> dict:
     """The scene defaults in normalised form, as a theme file would carry them."""
     sky = [{"hour": float(f["hour"]), **{k: {"light": f[k][0], "dark": f[k][1]} for k in SKY_KEYS}} for f in DEFAULT_SKY]
@@ -1286,7 +1335,10 @@ def swift_defaults() -> str:
                   f'{k}: .init(light: "{v[0]}", dark: "{v[1]}")' for k, v in DEFAULT_RATING.items()) + ")",
               f"    public static let background = {swift_string(DEFAULT_BACKGROUND)}",
               "    /// Every background a theme can name; the scenes are the ones the app ships.",
-              f"    public static let backgrounds: [String] = {_swift_list(BACKGROUNDS)}", "",
+              f"    public static let backgrounds: [String] = {_swift_list(BACKGROUNDS)}",
+              "    /// Every scene renderer and the values of a place it reads (`SCENE_RENDERERS`).",
+              "    public static let sceneRenderers: [String: [String]] = [" + ", ".join(
+                  f"{swift_string(r)}: {_swift_list(keys)}" for r, keys in scene_needs().items()) + "]", "",
               "    /// The scripts a language code needs beyond the basic Latin letters (`LANGUAGE_SCRIPTS`); any other code",
               "    /// needs Latin only.",
               "    public static let languageScripts: [String: Set<ThemeFontScript>] = ["]
@@ -1341,7 +1393,10 @@ def kotlin_defaults() -> str:
                   f"{k} = ForgeColor(0xFF{v[0][1:]}, 0xFF{v[1][1:]})" for k, v in DEFAULT_RATING.items()) + ")",
               f'    const val BACKGROUND = "{DEFAULT_BACKGROUND}"',
               "    /** Every background a theme can name; the scenes are the ones the app ships. */",
-              "    val BACKGROUNDS: List<String> = listOf(" + ", ".join(f'"{b}"' for b in BACKGROUNDS) + ")"]
+              "    val BACKGROUNDS: List<String> = listOf(" + ", ".join(f'"{b}"' for b in BACKGROUNDS) + ")",
+              "    /** Every scene renderer and the values of a place it reads (`SCENE_RENDERERS`). */",
+              "    val SCENE_RENDERERS: Map<String, List<String>> = mapOf(" + ", ".join(
+                  f'"{r}" to listOf(' + ", ".join(f'"{k}"' for k in keys) + ")" for r, keys in scene_needs().items()) + ")"]
     lines += ["",
               "    /** The scripts a language code needs beyond the basic Latin letters; any other code needs Latin only. */",
               "    val LANGUAGE_SCRIPTS: Map<String, Set<String>> = mapOf("]
@@ -1547,14 +1602,113 @@ def fixtures(themes: list[dict]) -> dict[Path, str]:
     return out
 
 
+def _flat(value, path: str, out: dict) -> dict:
+    if isinstance(value, dict) and set(value) == {"light", "dark"}:
+        out[path] = f"{value['light']} {value['dark']}"
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            _flat(v, f"{path}.{k}" if path else k, out)
+    elif isinstance(value, list):
+        for i, v in enumerate(value):
+            _flat(v, f"{path}[{i}]", out)
+    else:
+        out[path] = ("null" if value is None else ("true" if value else "false") if isinstance(value, bool)
+                     else value if isinstance(value, str) else num(value))
+    return out
+
+
+def resolved(theme: dict) -> dict[str, str]:
+    """Every value the phones draw `theme` with, as path to text: each group the theme leaves out at its default, each
+    key without a default as `null`. Both phones' parity tests build the same list from their own types by reflection and
+    compare it with this one, so a role known to one phone only, or resolved differently, fails."""
+    t = copy.deepcopy(theme)
+    t.pop("order")
+    if t["washes"] is None:
+        raise ThemeError(f"{t['id']}: the parity list needs a theme's own washes")
+    t["ring"].setdefault("style", None)
+    t["scene"] = {**default_scene(), **SCENE_FLAGS, **(t["scene"] or {})}
+    thumb = {"light": "#FFFFFF", "dark": t["colors"]["surfaceTop"]["dark"]}
+    t["chrome"] = {**default_chrome(), "segmentThumb": thumb, **(t["chrome"] or {})}
+    if (p := t["palette"]) is not None:
+        p = {**dict.fromkeys(PALETTE_KEYS + PALETTE_GROUPS), **p}
+        if p["areas"] is not None:
+            p["areas"] = {**dict.fromkeys(PALETTE_AREAS),
+                          **{a: v and {**dict.fromkeys(AREA_KEYS), **v} for a, v in p["areas"].items()}}
+        if p["status"] is not None:
+            p["status"] = {**dict.fromkeys(STATUS_KEYS), **p["status"]}
+        t["palette"] = p
+    if t["pageGlow"] is not None:
+        t["pageGlow"]["tabs"] = {**dict.fromkeys(GLOW_TABS), **(t["pageGlow"].get("tabs") or {})}
+    for group, default in (("tabBar", DEFAULT_TAB_BAR), ("controls", DEFAULT_CONTROLS), ("sectionLabel", DEFAULT_SECTION_LABEL),
+                           ("typography", DEFAULT_TYPOGRAPHY), ("scriptFallbacks", {}), ("background", DEFAULT_BACKGROUND),
+                           ("sleepStages", {"colors": None, "mark": DEFAULT_STAGE_MARK}),
+                           ("rating", {k: {"light": v[0], "dark": v[1]} for k, v in DEFAULT_RATING.items()}),
+                           *((g, {k: d for k, (_, d, _) in table.items()}) for g, table in ROLE_GROUPS.items())):
+        if t[group] is None:
+            t[group] = default
+    return _flat(t, "", {})
+
+
+def complete_theme() -> dict:
+    """A theme that writes every key the schema has, each colour once only, so the parity tests also read every key a
+    bundled theme leaves out. Not a design, and never shipped."""
+    count = 0
+
+    def tone(alpha=""):
+        nonlocal count
+        count += 1
+        return {"light": f"#{(count * 40503) % 0x1000000:06X}{alpha}", "dark": f"#{(count * 40503 + 0x800001) % 0x1000000:06X}{alpha}"}
+
+    def tones(keys, alpha=""):
+        return {k: tone(alpha) for k in keys}
+
+    return normalise({
+        "schema": SCHEMA_VERSION, "id": "complete", "name": "Complete", "order": IMPORT_DEFAULT_ORDER, "scheme": "dark",
+        "colors": tones(ALL_COLORS),
+        "fonts": {r: {"family": "system-serif", "weight": WEIGHTS[i % len(WEIGHTS)]} for i, r in enumerate(FONT_ROLES)},
+        "radii": {k: i + 1 for i, k in enumerate(ALL_RADII)}, "spacing": {k: i + 0.5 for i, k in enumerate(ALL_SPACING)},
+        "card": {"borderWidth": 1.5, "borderOpacity": 0.3, "shadow": True, "topHighlight": True, "glass": {"top": 0.2, "bottom": 0.1}},
+        "ring": {"trackOpacity": 0.2, "cap": "butt", "thickness": 1.2, "style": "gauge"}, "washes": tones(WASHES),
+        "scene": {"sky": [{"hour": h, **tones(SKY_KEYS)} for h in (0, 12.5, 24)], **tones(SCENE_COLORS, "80"),
+                  **{k: not v for k, v in SCENE_FLAGS.items()}},
+        "chrome": tones(CHROME_KEYS),
+        "palette": {**tones(PALETTE_KEYS), "areas": {a: tones(AREA_KEYS) for a in PALETTE_AREAS}, "status": tones(STATUS_KEYS),
+                    "chartRange": tone()},
+        "controls": {k: opts[-1] for k, opts in CONTROL_OPTIONS.items()},
+        "sectionLabel": {"uppercase": True, "tracking": -0.5, "style": "caption2", "role": "title", "tone": "tertiary"},
+        "pageGlow": {"color": tone(), "height": 0.6, "opacity": 0.35, "tabs": tones(GLOW_TABS)},
+        "tabBar": {"fillOpacity": 0.7, "strokeOpacity": 0.15, "contentFade": 24, "tint": "areas"},
+        "scriptFallbacks": {"cyrillic": "Onest"},
+        "typography": {"headerTitleScale": 1.3, "unitScale": 0.45, "unitWeight": "thin", "unitTone": "secondary",
+                       "figureWeightStep": 2, "figureScale": 1.15},
+        "widgetSet": WIDGET_SETS[0],
+        "charts": {"line": "neutral", "lineWidth": 3.5, "endPoint": False, "gridWidth": 1.25, "rangeOpacity": 0.22,
+                   "pastOpacity": 0.55, "barRadius": 5, "estimated": "dotted"},
+        "sleepStages": {"colors": tones(SLEEP_STAGES), "mark": "pattern"}, "rating": tones(RATING_STEPS),
+        "header": {"surface": "tint", "figureWeight": "heavy", "figureWidth": "condensed"}, "night": {"top": "scene"},
+        "background": BACKGROUNDS[-1],
+    })
+
+
+def parity_fixtures(themes: list[dict]) -> dict[Path, str]:
+    complete = complete_theme()
+    out = {FIXTURES_DIR / "complete/complete.json": canonical_text(complete)}
+    for t in [*themes, complete]:
+        out[FIXTURES_DIR / "resolved" / f"{t['id']}.json"] = \
+            json.dumps(resolved(t), ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    return out
+
+
 def generate(themes: list[dict]) -> dict[Path, str]:
     return {SWIFT_OUT: emit_swift(themes), KOTLIN_OUT: emit_kotlin(themes), CORE_RULES_OUT: emit_core_rules(themes=themes),
-            **fixtures(themes)}
+            **fixtures(themes), **parity_fixtures(themes),
+            **{SCENE_ASSETS_DIR / p.name: scene_text(p) for p in sorted(SCENES_DIR.glob("*.json"))}}
 
 
 def stray_fixtures(expected: dict[Path, str]) -> list[Path]:
-    """Fixture files no bundled theme writes any more (a theme that was removed or renamed)."""
-    return sorted(p for p in FIXTURES_DIR.glob("*/*.json") if p not in expected)
+    """Fixture files no bundled theme writes any more (a theme that was removed or renamed), and Android's copies of
+    scenes that are gone."""
+    return sorted(p for p in [*FIXTURES_DIR.glob("*/*.json"), *SCENE_ASSETS_DIR.glob("*")] if p not in expected)
 
 
 def main(argv=None) -> int:
@@ -1562,12 +1716,11 @@ def main(argv=None) -> int:
     parser.add_argument("--check", action="store_true", help="fail when a generated file is out of date")
     args = parser.parse_args(argv)
     try:
-        themes = load_themes()
+        outputs = generate(load_themes())
     except ThemeError as e:
         print(f"gen_themes: {e}", file=sys.stderr)
         return 1
     stale = []
-    outputs = generate(themes)
     for path in stray_fixtures(outputs):
         if args.check:
             stale.append(path.relative_to(ROOT))

@@ -84,8 +84,20 @@ class ThemeRolesTest {
         assertEquals(ThemeBackdropKind.Scene("test"), ThemeBackdropKind.of("scene:test"))
         for (name in listOf(null, "", "none", "scene:", "scene:storm", "https://example.org/a.png", "test"))
             assertEquals(ThemeBackdropKind.None, ThemeBackdropKind.of(name))
-        // Every scene the generator lists is one the app draws, and the other way round.
-        assertEquals(ThemeDefaults.BACKGROUNDS.filter { it.startsWith("scene:") }, ThemeSceneRegistry.all.map { "scene:${it.id}" })
+    }
+
+    /** The scene files are the iPhone's, byte for byte, and each carries what its renderer reads. */
+    @Test fun theScenesAndTheirRenderersAreTheSharedOnes() {
+        assertEquals(ThemeDefaults.SCENE_RENDERERS, ThemeSceneRenderer.all.associate { it.name to it.needs.sorted() })
+        for (id in ThemeDefaults.BACKGROUNDS.filter { it.startsWith("scene:") }.map { it.removePrefix("scene:") }) {
+            val text = File("src/main/assets/scenes/$id.json").readText()
+            assertEquals(File("../../Packages/StrandDesign/Sources/StrandDesign/Resources/Scenes/$id.json").readText(), text)
+            val scene = ThemeSceneData.parse(text)
+            assertEquals(id, scene.id)
+            assertEquals(ThemeDefaults.SCENE_RENDERERS[scene.renderer], scene.names)
+        }
+        assertEquals(ThemeLightSide.LEFT, ThemeSceneData.parse(File("src/main/assets/scenes/test.json").readText()).lightSide)
+        assertEquals(1f, ThemeGlowScene.glow(3.0, 12f), 0.001f)
     }
 
     @Test fun whenASceneMovesHoldsOrStandsStill() {

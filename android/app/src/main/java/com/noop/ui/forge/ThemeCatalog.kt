@@ -390,6 +390,8 @@ object ThemeDefaults {
     const val BACKGROUND = "none"
     /** Every background a theme can name; the scenes are the ones the app ships. */
     val BACKGROUNDS: List<String> = listOf("none", "gradient", "scene:test")
+    /** Every scene renderer and the values of a place it reads (`SCENE_RENDERERS`). */
+    val SCENE_RENDERERS: Map<String, List<String>> = mapOf("glow" to listOf("breathSeconds", "ground", "lightX", "lightY", "reach", "reachBreath", "sky", "stillBlur", "strength", "strengthBreath"))
 
     /** The scripts a language code needs beyond the basic Latin letters; any other code needs Latin only. */
     val LANGUAGE_SCRIPTS: Map<String, Set<String>> = mapOf(

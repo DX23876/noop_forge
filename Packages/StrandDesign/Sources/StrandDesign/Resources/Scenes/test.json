@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "test",
+  "renderer": "glow",
+  "light": {"color": {"light": "#FFD9A0", "dark": "#F2B872"}, "side": "left"},
+  "place": {
+    "colors": {
+      "sky": {"light": "#DCE8F5", "dark": "#101A2C"},
+      "ground": {"light": "#F3EFE6", "dark": "#0A0F18"}
+    },
+    "numbers": {
+      "lightX": 0, "lightY": 0.25, "reach": 0.8, "reachBreath": 0.1, "strength": 0.35, "strengthBreath": 0.15,
+      "breathSeconds": 12, "stillBlur": 24
+    }
+  }
+}

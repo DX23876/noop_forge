@@ -434,6 +434,31 @@ data class Theme(
 
     /** The tab bar this theme draws, the standard one when it has none. */
     val resolvedTabBar: ThemeTabBar get() = tabBar ?: ThemeTabBar.STANDARD
+
+    /** The scene this theme draws, its own keys over the defaults (iOS `Theme.resolvedScene`): no key is null. */
+    val resolvedScene: ThemeScene get() {
+        val d = ThemeCatalog.defaultScene
+        return ThemeScene(sky = scene?.sky ?: d.sky, settle = scene?.settle ?: d.settle,
+                          atmosphereGlow = scene?.atmosphereGlow ?: d.atmosphereGlow,
+                          atmosphereFoot = scene?.atmosphereFoot ?: d.atmosphereFoot, daySky = daySky, atmosphere = drawsAtmosphere)
+    }
+
+    /**
+     * The chrome colours this theme draws, its own keys over the defaults (iOS `Theme.resolvedChrome`): no key is null.
+     * The segment thumb without one is white in light and this theme's raised surface in dark.
+     */
+    val resolvedChrome: ThemeChrome get() {
+        val d = ThemeCatalog.defaultChrome
+        return ThemeChrome(
+            shadowTint = chrome?.shadowTint ?: d.shadowTint, cardHighlight = chrome?.cardHighlight ?: d.cardHighlight,
+            switchThumb = chrome?.switchThumb ?: d.switchThumb,
+            segmentThumb = chrome?.segmentThumb ?: ForgeColor(light = 0xFFFFFFFF, dark = colors.surfaceTop.dark),
+            tabBarBorder = chrome?.tabBarBorder ?: d.tabBarBorder, tileGloss = chrome?.tileGloss ?: d.tileGloss,
+            tileEdge = chrome?.tileEdge ?: d.tileEdge, ringHighlight = chrome?.ringHighlight ?: d.ringHighlight,
+            onAccentFixed = chrome?.onAccentFixed ?: d.onAccentFixed, tabToday = chrome?.tabToday ?: d.tabToday,
+            tabSleep = chrome?.tabSleep ?: d.tabSleep, tabHealth = chrome?.tabHealth ?: d.tabHealth,
+            tabOther = chrome?.tabOther ?: d.tabOther)
+    }
 }
 
 /**
@@ -629,14 +654,11 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
     fun chrome(standard: ForgeColor, forge: ForgeColor) = (if (newDesign) forge else standard).pick(dark)
     // Data colours: Android's own tokens unless the theme brings its own (`Theme.dataColorsAreDefault`).
     val ownData = newDesign && !theme.dataColorsAreDefault
-    // Scene and chrome tokens: the theme's keys in the new design, over the defaults (`ThemeCatalog.defaultScene`/`defaultChrome`).
-    val ownChrome = theme.chrome.takeIf { newDesign }
-    val ownScene = theme.scene.takeIf { newDesign }
     val ownStages = theme.sleepStages?.colors.takeIf { newDesign }
-    val dc = ThemeCatalog.defaultChrome
-    val ds = ThemeCatalog.defaultScene
-    fun token(own: ForgeColor?, default: ForgeColor?): Color =
-        requireNotNull(own ?: default) { "ThemeCatalog lost a default scene or chrome colour" }.pick(dark)
+    // Scene and chrome tokens: the theme's keys over the defaults in the new design, the defaults alone otherwise.
+    val small = if (newDesign) theme.resolvedChrome else ThemeCatalog.defaultChrome
+    val scene = if (newDesign) theme.resolvedScene else ThemeCatalog.defaultScene
+    fun token(own: ForgeColor?): Color = requireNotNull(own) { "ThemeCatalog lost a default scene or chrome colour" }.pick(dark)
     val raised = chrome(Chrome.surfaceTop, c.surfaceTop)
     // Area chrome (iOS `ThemeArea`): the theme's `palette.areas` in the new design, each area's own colour otherwise.
     val areas = theme.palette?.areas.takeIf { newDesign }
@@ -686,18 +708,18 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
     chargeInk = if (ownData) theme.colors.chargeInk.pick(dark) else if (dark) Color(0xFF7FE3B4) else Color(0xFF0E5C4A),
     effortInk = if (ownData) theme.colors.effortInk.pick(dark) else if (dark) Color(0xFFFFB07A) else Color(0xFF8C3911),
     onCyclePeriod = CycleInk.onPeriod.pick(dark),
-    shadowTint = token(ownChrome?.shadowTint, dc.shadowTint), cardHighlight = token(ownChrome?.cardHighlight, dc.cardHighlight),
-    switchThumb = token(ownChrome?.switchThumb, dc.switchThumb),
-    segmentThumb = ownChrome?.segmentThumb?.pick(dark) ?: if (dark) raised else Color.White,
-    tabBarBorder = token(ownChrome?.tabBarBorder, dc.tabBarBorder),
-    tileGloss = token(ownChrome?.tileGloss, dc.tileGloss), tileEdge = token(ownChrome?.tileEdge, dc.tileEdge),
-    ringHighlight = token(ownChrome?.ringHighlight, dc.ringHighlight),
-    onAccentFixed = token(ownChrome?.onAccentFixed, dc.onAccentFixed),
-    tabToday = token(ownChrome?.tabToday, dc.tabToday), tabSleep = token(ownChrome?.tabSleep, dc.tabSleep), tabHealth = token(ownChrome?.tabHealth, dc.tabHealth),
-    tabOther = token(ownChrome?.tabOther, dc.tabOther),
-    sceneSky = ownScene?.sky ?: ds.sky.orEmpty(), sceneSettle = token(ownScene?.settle, ds.settle),
-    atmosphereGlow = token(ownScene?.atmosphereGlow, ds.atmosphereGlow),
-    atmosphereFoot = token(ownScene?.atmosphereFoot, ds.atmosphereFoot),
+    shadowTint = token(small.shadowTint), cardHighlight = token(small.cardHighlight),
+    switchThumb = token(small.switchThumb),
+    segmentThumb = small.segmentThumb?.pick(dark) ?: if (dark) raised else Color.White,
+    tabBarBorder = token(small.tabBarBorder),
+    tileGloss = token(small.tileGloss), tileEdge = token(small.tileEdge),
+    ringHighlight = token(small.ringHighlight),
+    onAccentFixed = token(small.onAccentFixed),
+    tabToday = token(small.tabToday), tabSleep = token(small.tabSleep), tabHealth = token(small.tabHealth),
+    tabOther = token(small.tabOther),
+    sceneSky = scene.sky.orEmpty(), sceneSettle = token(scene.settle),
+    atmosphereGlow = token(scene.atmosphereGlow),
+    atmosphereFoot = token(scene.atmosphereFoot),
     )
 }
 

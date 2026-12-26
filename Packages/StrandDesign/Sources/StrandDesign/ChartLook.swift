@@ -46,9 +46,12 @@ public enum ChartLook {
     /// A line's own colour from its oldest reading, lighter, to its newest, full; the main text colour the same way
     /// under a theme with neutral lines.
     public static func overTime(_ tone: Color) -> LinearGradient {
-        let tone = look.line == .neutral ? StrandPalette.textPrimary : tone
+        let tone = lineTone(tone)
         return LinearGradient(colors: [tone.opacity(0.45), tone], startPoint: .leading, endPoint: .trailing)
     }
+
+    /// The main line's one colour at its newest reading: the measure's, or the main text colour under a neutral theme.
+    static func lineTone(_ tone: Color) -> Color { look.line == .neutral ? StrandPalette.textPrimary : tone }
 
     /// `overTime` in the new design, the flat colour in the shipped one.
     public static func ink(_ tone: Color) -> AnyShapeStyle { isOn ? AnyShapeStyle(overTime(tone)) : AnyShapeStyle(tone) }

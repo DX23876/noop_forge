@@ -60,8 +60,7 @@ final class ThemeRolesTests: XCTestCase {
             XCTAssertEqual(ChartLook.past, 0.4)
             XCTAssertEqual(ChartLook.range, 0.16)
             XCTAssertEqual(ChartLook.barRadius(or: 2), 2)
-            XCTAssertEqual(ChartLook.overTime(.red),
-                           LinearGradient(colors: [Color.red.opacity(0.45), .red], startPoint: .leading, endPoint: .trailing))
+            XCTAssertEqual(ChartLook.lineTone(.red), .red)
             for stage in SleepStage.allCases { XCTAssertNil(ThemeSleepStages.activeColor(stage)) }
             XCTAssertEqual(ThemeSleepStages.active.mark, .plain)
             XCTAssertEqual(ThemeHeader.active.surface, .plain)
@@ -96,8 +95,7 @@ final class ThemeRolesTests: XCTestCase {
         XCTAssertEqual(ChartLook.range, 0.3)
         XCTAssertEqual(ChartLook.past, 0.6)
         XCTAssertEqual(ChartLook.barRadius(or: 6), 0)
-        XCTAssertEqual(ChartLook.overTime(.red), LinearGradient(
-            colors: [StrandPalette.textPrimary.opacity(0.45), StrandPalette.textPrimary], startPoint: .leading, endPoint: .trailing))
+        XCTAssertNotEqual(ChartLook.lineTone(.red), .red, "a neutral line takes the main text colour")
     }
 
     /// Dashes and dots differ from a full line and from each other by shape alone.
@@ -175,8 +173,8 @@ final class ThemeRolesTests: XCTestCase {
         for name in ["scene:beach", "scene:", "https://example.com/a.png", "/tmp/a.png", "SCENE:TEST"] {
             XCTAssertEqual(ThemeBackdropKind(name), .none, name)
         }
-        // The generator's list and the registry name the same scenes.
-        XCTAssertEqual(ThemeDefaults.backgrounds, ["none", "gradient"] + ThemeSceneRegistry.all.map { "scene:" + $0.id })
+        // Every scene the generator lists has its file in the bundle.
+        XCTAssertEqual(ThemeDefaults.backgrounds, ["none", "gradient"] + ThemeSceneData.all.keys.sorted().map { "scene:" + $0 })
     }
 
     func testWhenASceneMovesHoldsOrStandsStill() {
@@ -191,16 +189,33 @@ final class ThemeRolesTests: XCTestCase {
         }
     }
 
-    @MainActor func testTheTestSceneBringsAllThreeParts() throws {
-        let scene = try XCTUnwrap(ThemeSceneRegistry.scene(id: "test"))
-        XCTAssertEqual(scene.lightSide, .left)
-        XCTAssertNotNil(ImageRenderer(content: scene.stillView().frame(width: 60, height: 120)).cgImage)
-        XCTAssertNotNil(ImageRenderer(content: scene.live(true).frame(width: 60, height: 120)).cgImage)
-        XCTAssertEqual(ThemeTestScene.glow(at: 3), 1, accuracy: 0.001)
-        XCTAssertEqual(ThemeTestScene.glow(at: 9), 0, accuracy: 0.001)
+    func testTheRenderersAndWhatTheyReadAreTheSharedList() {
+        XCTAssertEqual(Dictionary(uniqueKeysWithValues: ThemeSceneRenderer.all.map { ($0.name, $0.needs.sorted()) }),
+                       ThemeDefaults.sceneRenderers)
+        for scene in ThemeSceneData.all.values {
+            XCTAssertEqual((Array(scene.place.colors.keys) + Array(scene.place.numbers.keys)).sorted(),
+                           ThemeDefaults.sceneRenderers[scene.renderer], scene.id)
+        }
     }
 
-    // MARK: Corners
+    /// The renderer draws the place it is given: the shipped file and a second place through the same renderer.
+    @MainActor func testOneRendererDrawsSeveralPlaces() throws {
+        let test = try XCTUnwrap(ThemeSceneData.all["test"])
+        XCTAssertEqual(test.light.side, .left)
+        XCTAssertEqual(test.light.color, ThemeColorPair(light: "#FFD9A0", dark: "#F2B872"))
+        let other = ThemeSceneData(id: "other", renderer: test.renderer, light: test.light, place: .init(
+            colors: ["sky": ThemeColorPair(light: "#205020", dark: "#205020"), "ground": ThemeColorPair(light: "#102010", dark: "#102010")],
+            numbers: test.place.numbers))
+        func picture(_ scene: ThemeSceneData) throws -> Data {
+            let renderer = try XCTUnwrap(ThemeSceneRenderer.named(scene.renderer))
+            XCTAssertNotNil(ImageRenderer(content: scene.stillView().frame(width: 60, height: 120)).cgImage)
+            let image = try XCTUnwrap(ImageRenderer(content: renderer.live(scene, true).frame(width: 60, height: 120)).cgImage)
+            return try XCTUnwrap(image.dataProvider?.data as Data?)
+        }
+        XCTAssertNotEqual(try picture(test), try picture(other))
+        XCTAssertEqual(ThemeGlowScene.glow(at: 3, breath: 12), 1, accuracy: 0.001)
+        XCTAssertEqual(ThemeGlowScene.glow(at: 9, breath: 12), 0, accuracy: 0.001)
+    }
 
     func testTheFourNamedCorners() {
         let r = ThemeRadii(card: 14, inner: 10, control: 10, button: 12, panel: 14)
