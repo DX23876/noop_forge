@@ -19,6 +19,10 @@ common release. Packages in work, each on its own local branch:
 |---|---|
 | `feature/big-charts` | one way of reading every chart, honest gaps, landscape, metric pages built alike |
 | `feature/big-theme-lab` | an own theme with a drawn landscape, still a prototype outside the app |
+| `feature/big-theme-lab-two` | a second prototype that looks different and takes its content from a file of kinds, outside the app |
+| `feature/big-words` | second round of the texts: what still says NOOP, and the texts of the packages below |
+| `feature/big-review-fixes` | nine findings of the read-only review of data, alarm and imports (none severe) |
+| `feature/big-screen-fixes` | fifteen findings of the read-only review of the screens (two severe) |
 | `feature/big-design-kit` | paused until the designs are settled: a folder with which people and AI agents write a theme file |
 
 Merged back and reviewed on 2026-12-26: outside pull requests 185 to 188 and 190, the reconnect gaps and the charging state
@@ -41,12 +45,15 @@ list of what can be finished later, one Data page with permissions, a calm heade
 texts. Type-checked and compiled for Android, never looked at on a screen; StrandTests were not run. With both in (adcc38fac)
 all Android unit tests pass (6054, 6 skipped).
 
+Also in: the texts of all merged packages in nine languages on Apple and eight on Android (84b2915e2). The translation gate still
+fails on six literals in Compose code; they are being moved.
+
 The published sleep stage network was measured and is not used (`decisions.md`, 2026-12-26). Its port and the scoring section
 stay on the local branch `feature/big-sleep-net`, unmerged.
 
 The core of round two (sober counter v134, medications v135, medals v137, meal plan, endurance, spoken and typed entry, lab
-reports) is written on cloud branches. Two read-only reviews on 2026-12-26 found 16 defects that must be fixed before it is
-merged; the fixes are in work there. Migration numbers up to v139 are reserved; ask before taking one. Still to start in round one:
+reports) is written on cloud branches. Three read-only reviews on 2026-12-26 found 21 defects that must be fixed before it is
+merged; 15 are fixed there, one waits for the merge, five are in work. Migration numbers up to v139 are reserved; ask before taking one. Still to start in round one:
 customising.
 
 ## Fourth round (2026-12-25, branch `fix/round-four`, on `origin/main` and released as 13.2.0)
