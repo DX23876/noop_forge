@@ -366,7 +366,9 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                     if (displayPoints.size > 1) com.noop.ui.forge.LargeChartButton(metric.title, visible.first..visible.last, 1_800L) { height, looked ->
                         TimelineChart(points = displayPoints, windowStart = looked.first, windowEnd = looked.last, bounds = looked, color = metricColor(metric),
                                       modifier = Modifier.fillMaxWidth().height(height), onWindowChange = {}, sleepBand = sleepBand, workouts = dayWorkouts,
-                                      scrubEnabled = true, formatValue = { formatValue(metric, it) + unitSuffix(metric, tempUnit) }, gaps = gaps,
+                                      // The large page itself looks closer and moves along; two detectors took the fingers from each other.
+                                      scrubEnabled = true, gesturesEnabled = false,
+                                      formatValue = { formatValue(metric, it) + unitSuffix(metric, tempUnit) }, gaps = gaps,
                                       companion = companions.shown,
                                       ink = if (metric != TimelineMetric.Hr) null else { lo, hi ->
                                           com.noop.ui.forge.rememberPulseBrush(lo, hi, com.noop.ui.forge.pulseScaleResting(recentDays))

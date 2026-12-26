@@ -89,7 +89,7 @@ internal fun NightPulseFooter(pulse: NightPulse, modifier: Modifier = Modifier) 
         Box(Modifier.weight(1f)) { ChartCompanionButtons(pulse.companions) }
         if (points.size > 1) LargeChartButton(StudioText.t("Heart rate through the night"), pulse.from..pulse.to, 1_800L) { height, looked ->
             TimelineChart(points = points, windowStart = looked.first, windowEnd = looked.last, bounds = looked, color = Palette.metricRose,
-                          modifier = Modifier.fillMaxWidth().height(height), onWindowChange = {}, scrubEnabled = true,
+                          modifier = Modifier.fillMaxWidth().height(height), onWindowChange = {}, scrubEnabled = true, gesturesEnabled = false,
                           formatValue = { StudioText.t("%lld bpm", it.roundToInt()) }, gaps = pulse.gaps, companion = pulse.companions.shown)
         }
     }

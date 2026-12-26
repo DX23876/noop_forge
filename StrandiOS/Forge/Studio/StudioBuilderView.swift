@@ -630,8 +630,8 @@ struct StudioBuilderView: View {
                 if let forecast = studio.forecast {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(String(localized: "How fresh you are likely to be")).font(ForgeFont.section)
-                        StudioForecastChart(forecast: forecast, eventDay: goals.anchorEvent(today: studio.today)?.dueDay)
-                            .frame(height: 200)
+                        StudioForecastChart(forecast: forecast, eventDay: goals.anchorEvent(today: studio.today)?.dueDay,
+                                            height: 200)
                     }
                     .forgeCard()
                 }

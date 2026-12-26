@@ -839,8 +839,10 @@ struct RootTabView: View {
     /// Opens the page a tapped notification leads to (`NotificationRoute`), from wherever the app was: what covers the
     /// tabs closes first, because iOS cannot put a second sheet over one that is still up.
     private func openTapped(_ tap: NotificationTap) {
-        let covered = showAllFeatures || showDevices || showMorningJournal || quickAction != nil || routedPillar != nil
-            || poppedLetter != nil || (showCoach && tap.page != .coach)
+        // A chart over the whole screen lies across: it goes first, or the page behind it would open lying down.
+        let hadLargeChart = ChartOrientation.leaveOpenChart()
+        let covered = hadLargeChart || showAllFeatures || showDevices || showMorningJournal || quickAction != nil
+            || routedPillar != nil || poppedLetter != nil || (showCoach && tap.page != .coach)
         showAllFeatures = false
         showDevices = false
         showMorningJournal = false
@@ -918,6 +920,11 @@ struct RootTabView: View {
         guard homeScreenQuickActionsEnabled,
               let action = homeScreenQuickActions.pendingAction else { return }
 
+        // A chart over the whole screen goes first; the action follows once the phone stands upright again.
+        if ChartOrientation.leaveOpenChart() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { presentPendingHomeScreenQuickActionIfPossible() }
+            return
+        }
         if action == .goals {
             // A push on the Today stack, like the battery row, not a sheet.
             homeScreenQuickActions.consume(action)

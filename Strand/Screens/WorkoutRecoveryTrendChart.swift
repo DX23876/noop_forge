@@ -122,6 +122,8 @@ struct WorkoutRecoveryTrendChart: View {
                 .foregroundStyle(StrandPalette.textTertiary)
             }
         }
+        // The plot's own height: the reading stands above it.
+        .frame(height: NoopMetrics.chartHeight)
         .readableChart(String(localized: "Heart-rate recovery trend in beats per minute"),
                      [Self.oneLabel, Self.twoLabel, Self.fiveLabel].map { interval in
                          SpokenSeries.dated(plots.filter { $0.interval == interval }.sorted { $0.startTs < $1.startTs }

@@ -24,7 +24,11 @@ struct LargeChartButton<Chart: View>: View {
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Show this chart large"))
         #if os(iOS)
-        .fullScreenCover(isPresented: $isOpen) { page.onAppear { ChartOrientation.open() } }
+        .fullScreenCover(isPresented: $isOpen) {
+            // Closed by X, by a tapped notification or with the page that held the chart: the phone always stands up again.
+            page.onAppear { ChartOrientation.open { isOpen = false } }
+                .onDisappear { ChartOrientation.close {} }
+        }
         #else
         .sheet(isPresented: $isOpen) { page.frame(minWidth: 860, idealWidth: 1_080, minHeight: 520, idealHeight: 640) }
         #endif
@@ -142,19 +146,32 @@ import UIKit
 @MainActor
 enum ChartOrientation {
     private static var isOpen = false
+    /// Takes the open large chart away without its X.
+    private static var leave: (() -> Void)?
 
     static var mask: UIInterfaceOrientationMask {
         if UIDevice.current.userInterfaceIdiom == .pad { return .all }
         return isOpen ? .landscape : .portrait
     }
 
-    static func open() {
+    /// Closes the large chart that is open, if one is, before the app goes somewhere else. True when there was one.
+    static func leaveOpenChart() -> Bool {
+        guard let leave else { return false }
+        self.leave = nil
+        leave()
+        close {}
+        return true
+    }
+
+    static func open(leave: @escaping () -> Void) {
+        self.leave = leave
         guard UIDevice.current.userInterfaceIdiom == .phone else { return }
         isOpen = true
         turn()
     }
 
     static func close(then done: @escaping () -> Void) {
+        leave = nil
         guard isOpen else { return done() }
         isOpen = false
         turn()

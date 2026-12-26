@@ -24,12 +24,14 @@ import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -55,10 +57,41 @@ import androidx.compose.ui.input.pointer.pointerInput
  */
 @Composable
 internal fun LargeChartButton(title: String, full: LongRange, closest: Long, chart: @Composable (Dp, LongRange) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    val label = StudioText.t("Show this chart large")
-    LargeButton(Icons.Rounded.OpenInFull, label, true) { open = true }
-    if (open) ForgeOverlayPage(onDismiss = { open = false }) { LargeChartPage(title, full, closest, { open = false }, chart) }
+    val page = LocalLargeChart.current
+    val own = remember { LargeChartHolder() }
+    val shown by rememberUpdatedState(LargeChart(title, full, closest, chart))
+    LargeButton(Icons.Rounded.OpenInFull, StudioText.t("Show this chart large"), true) { (page ?: own).open = { shown } }
+    if (page == null) own.Page()
+}
+
+/** The large chart of a page: what the button hands over. */
+internal class LargeChart(val title: String, val full: LongRange, val closest: Long, val chart: @Composable (Dp, LongRange) -> Unit)
+
+internal class LargeChartHolder {
+    /** The open chart as its button last described it; null while none is open. */
+    var open by mutableStateOf<(() -> LargeChart)?>(null)
+
+    @Composable
+    fun Page() {
+        val now = open ?: return
+        ForgeOverlayPage(onDismiss = { open = null }) {
+            val it = now()
+            LargeChartPage(it.title, it.full, it.closest, { open = null }, it.chart)
+        }
+    }
+}
+
+private val LocalLargeChart = staticCompositionLocalOf<LargeChartHolder?> { null }
+
+/**
+ * Holds the large chart for a page whose list drops the rows out of sight: turning the phone makes the page below half as
+ * high, and a chart held by its own row closed itself with the row.
+ */
+@Composable
+internal fun LargeChartHost(content: @Composable () -> Unit) {
+    val holder = remember { LargeChartHolder() }
+    CompositionLocalProvider(LocalLargeChart provides holder, content = content)
+    holder.Page()
 }
 
 @Composable
