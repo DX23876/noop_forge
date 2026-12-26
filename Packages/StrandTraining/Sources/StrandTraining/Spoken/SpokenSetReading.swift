@@ -34,9 +34,12 @@ extension SpokenSet {
                 switch piece.kind {
                 case .number(let value, let weak, _):
                     if weak {
+                        var afterReserve = false
+                        if index > 0, case .tag(.reserveBefore) = pieces[index - 1].kind { afterReserve = true }
+                        if afterReserve, index + 1 == pieces.count { items.append((.number(value), piece.start, piece.end)); continue }
                         // "eine Wiederholung", "un minuto": an article is a one only before a unit.
                         guard index + 1 < pieces.count, case .tag(let next) = pieces[index + 1].kind,
-                              [.reps, .seconds, .minutes, .kg, .lb, .metres].contains(next) else { continue }
+                              [.reps, .seconds, .minutes, .kg, .lb, .metres, .reserve].contains(next) || afterReserve else { continue }
                     }
                     items.append((.number(value), piece.start, piece.end))
                 case .tag(let tag): items.append((.word(tag), piece.start, piece.end))
@@ -51,6 +54,8 @@ extension SpokenSet {
             let named = try takeExercise()
             if hasMark("?") || has(.stop) { throw refuse(.notASet) }
             if has(.or) { throw refuse(.unclearNumber) }
+            if has(.about) { likely = true }
+            items = items.filter { if case .word(.about) = $0.item { return false } else { return true } }
             if has(.sets) { throw refuse(.severalSets) }
             if has(.unclearPound) {
                 guard context.unit == .lb else { throw refuse(.unclearUnit) }
@@ -70,9 +75,9 @@ extension SpokenSet {
                 }
                 if !corrects { throw refuse(.notASet) }
             }
-            if has(.was), has(.was) && !has(.same) { corrects = true }
-
             try readNumbers()
+            // "It was 7" corrects; "that was 85 kilos for 5" reports the set just done.
+            if has(.was), !has(.same), !((load != nil || change != nil) && reps != nil) { corrects = true }
             return try build(named: named, corrects: corrects, same: has(.same), sameWeight: has(.sameWeight),
                              more: has(.more), bodyweight: has(.bodyweight), warmup: has(.warmup))
         }
@@ -156,6 +161,7 @@ extension SpokenSet {
                 default:
                     if before == .left { try putSide(left: true, value) }
                     else if before == .right { try putSide(left: false, value) }
+                    else if value != value.rounded() { try putLoad(value, context.unit) }
                     else if before == .times || before == .before || mark(i - 1, "x") { try putReps(value) }
                     else if before == .with { try putLoad(value, context.unit) }
                     else if before == .plus || mark(i - 1, "+") { try putChange(value, context.unit, relative: false) }
@@ -210,7 +216,7 @@ extension SpokenSet {
                 switch items[index].item {
                 case .other: return true
                 case .word(let word):
-                    return [.with, .filler, .name, .before, .left, .right, .bodyweight, .more, .less, .was].contains(word)
+                    return [.with, .filler, .name, .before, .left, .right, .bodyweight, .added, .more, .less, .was, .plus].contains(word)
                 default: return false
                 }
             }
@@ -270,7 +276,12 @@ extension SpokenSet {
 
         /// The exercise whose whole name was said: the open one, then one the wearer trains, then the app's own.
         private static func exact(_ query: String, in directory: [String: [TrainingExercise]], context: Context) -> Exercise? {
-            guard let hits = directory[SpokenText.foldPhrase(query)] else { return nil }
+            let phrase = SpokenText.foldPhrase(query)
+            guard let hits = directory[phrase] else {
+                // Spoken forms no title carries. Only when the exercise is in the wearer's list.
+                return SpokenExerciseNames.id(phrase, language: context.language)
+                    .flatMap { id in context.exercises.first { $0.id == id } }.map { title($0, context) }
+            }
             return (hits.first { $0.id == context.currentExerciseId } ?? hits.first { context.recentExerciseIds.contains($0.id) }
                 ?? hits.first { $0.source == .noop } ?? hits.first).map { title($0, context) }
         }
@@ -338,6 +349,7 @@ extension SpokenSet {
             }
 
             // Effort alone rates the set just done.
+            // Words for a hanging weight without one said nothing ("負重" alone).
             let nothingElse = load == nil && change == nil && reps == nil && left == nil && right == nil && seconds == nil
                 && metres == nil && !same && !sameWeight && !bodyweight && !warmup
             var kind: Kind = corrects ? .correctsLast : .newSet

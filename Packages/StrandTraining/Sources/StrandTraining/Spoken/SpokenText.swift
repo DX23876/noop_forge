@@ -223,6 +223,8 @@ public enum SpokenText {
             case .word(let word):
                 var known: (Tag, Int)?
                 for count in stride(from: phrases.longest, through: 1, by: -1) {
+                    // A lone article stays a weak one, whatever the caller calls it.
+                    if count == 1, table.weakOnes.contains(word) { break }
                     if let key = phrase(i, count), let tag = phrases.table[key] { known = (tag, count); break }
                 }
                 let number = spelled(i)

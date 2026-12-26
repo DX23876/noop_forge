@@ -50,8 +50,13 @@ final class SpokenSetTests: XCTestCase {
         return out.joined(separator: " ")
     }
 
-    func testEveryPhrase() throws {
-        let phrases = try Self.phrases("spoken-sets")
+    func testEveryPhrase() throws { try check("spoken-sets", atLeast: 360) }
+
+    /// Phrases by somebody who had not seen the reader.
+    func testTheBlindPhrases() throws { try check("spoken-sets-blind", atLeast: 250) }
+
+    private func check(_ file: String, atLeast: Int) throws {
+        let phrases = try Self.phrases(file)
         var right: [String: Int] = [:], all: [String: Int] = [:], wrong: [String] = []
         for phrase in phrases {
             let got = Self.shown(SpokenSet.read(phrase.text, context: Self.context(phrase.context, language: phrase.language)))
@@ -61,7 +66,7 @@ final class SpokenSetTests: XCTestCase {
         }
         print(all.keys.sorted().map { "\($0) \(right[$0] ?? 0)/\(all[$0]!)" }.joined(separator: ", "))
         XCTAssertEqual(wrong, [], "\(phrases.count - wrong.count) of \(phrases.count) right")
-        XCTAssertGreaterThan(phrases.count, 360)
+        XCTAssertGreaterThan(phrases.count, atLeast)
     }
 
     private func read(_ text: String, _ context: String = "b", _ language: String = "en") -> SpokenSet.Answer {

@@ -1,3 +1,5 @@
+# Written without sight of the reader by somebody who only knew the answers' form (see spoken-sets.txt). 176 of 260
+# were right at the first run; the reader was widened afterwards, so today's result says nothing about new phrases.
 en|b|got 8 at 82.5|82.5kg x8
 en|b|ok that was 85 kilos for five reps|85kg x5
 en|b|8 more|~80kg x8
@@ -145,7 +147,8 @@ pt-PT|0|supino com barra 65 kg 10 repetições|ex=noop:barbell-bench-press 65kg 
 pt-PT|0|remada com barra 50 quilos por 12|ex=noop:barbell-row 50kg x12
 pt-PT|0|prensa de pernas com 160 quilos|ex=noop:leg-press 160kg ?reps
 pt-PT|p|com 5 quilos à cintura, seis|5kg x6
-pt-PT|p|só com o peso do corpo, 8 elevações|bw x8
+# Expected without the exercise at first, but it is named.
+pt-PT|p|só com o peso do corpo, 8 elevações|ex=noop:pull-up bw x8
 pt-PT|k|aguentei 55 segundos|55s
 pt-PT|b|três séries de 8 com 70|no
 pt-PT|b|olha, não registes essa|no

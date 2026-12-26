@@ -223,7 +223,8 @@ pt-PT|k|45 segundos|45s
 pt-PT|k|aguentei um minuto|60s
 pt-PT|0|agachamento com barra 100 quilos 5 repetições|ex=noop:back-squat 100kg x5
 pt-PT|0|peso morto cento e quarenta por três|ex=noop:deadlift 140kg x3
-pt-PT|0|supino 80 por 8|ex? 80kg x8
+# Expected "ex?" at first; "supino" alone is the bench press.
+pt-PT|0|supino 80 por 8|ex=noop:barbell-bench-press 80kg x8
 pt-PT|b|aquecimento 40 por 10|warmup 40kg x10
 pt-PT|b|quanto levantei na semana passada|no
 pt-PT|b|8|no
