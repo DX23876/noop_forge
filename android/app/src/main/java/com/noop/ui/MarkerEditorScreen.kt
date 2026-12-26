@@ -56,15 +56,15 @@ import java.util.UUID
 // marker"). Pick a marker from MarkerCatalog (searchable) OR add a custom marker, then:
 // value (numeric, the canonical unit prefilled, a unit switcher where sensible — mmol/L↔
 // mg/dL, conversion shown), date taken, optional note, and an OPTIONAL "reference range
-// from my report" — NEVER a NOOP-shipped range. Blood pressure is a PAIRED marker
+// from my report", which the rating prefers over the general range. Blood pressure is a PAIRED marker
 // (systolic + diastolic entered together, stored as two keys).
 //
 // On save it hands the caller `List<LabMarkerRow>` (one row, or two for BP) under the
 // strap device id; the caller persists (which also projects to metricSeries) + reloads.
 // SELF-CONTAINED: no AppViewModel/Settings edits; the sheet owns all its state.
 //
-// NON-CLINICAL: captures only what the user types. The reference field is theirs, shown
-// back verbatim — NOOP defines no ranges and asserts no normality.
+// NON-CLINICAL: captures only what the user types. The reference field is theirs, stored and
+// shown back as typed; how a value is judged against it is the core's (`lab.ratings`).
 
 private const val EDITOR_STRAP_DEVICE_ID = "my-whoop"
 
@@ -251,7 +251,7 @@ fun MarkerEditorScreen(
                             EditorTextField(referenceText, { referenceText = it }, StudioText.t("e.g. 2.0-5.0 (your report's own range)"))
                         }
                         Text(
-                            uiString(R.string.l10n_marker_editor_screen_noop_never_fills_this_in_it_7be9653b),
+                            StudioText.t("Copy it from your report, like 2.0-5.0 or < 3.0. Forge then compares your values with it instead of a general range."),
                             style = NoopType.footnote,
                             color = Palette.textTertiary,
                         )
@@ -260,7 +260,7 @@ fun MarkerEditorScreen(
             }
 
             Text(
-                uiString(R.string.l10n_marker_editor_screen_lab_book_keeps_your_own_numbers_9085ce2c),
+                StudioText.t("Your numbers stay on this phone. Forge compares them with a range, but it doesn't test you or diagnose anything. Not medical advice."),
                 style = NoopType.footnote,
                 color = Palette.textTertiary,
             )

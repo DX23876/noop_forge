@@ -11,8 +11,7 @@ import WhoopStore
 // "Your own logbook." NOOP gives you a private place to KEEP the numbers you already
 // get from your doctor or pharmacy — bloods, blood pressure, body measurements — and
 // SEE them next to your wearable signals, entirely on this device. A user may locally extract
-// recognisable text from a selected PDF or photo, but NOOP never tests, diagnoses or tells them what a
-// number means medically.
+// recognisable text from a selected PDF or photo, but NOOP never tests or diagnoses.
 // (Spec: docs/superpowers/specs/2026-06-19-v5-health-records-design.md.)
 //
 // This screen is SELF-CONTAINED: it takes the repo via the environment (the same one
@@ -23,11 +22,11 @@ import WhoopStore
 // Coach see markers unchanged. The "Compare with a signal" surface reuses the same
 // Pearson idiom + restrained copy as CompareView's pairCard.
 //
-// NON-CLINICAL (load-bearing, spec §"Non-clinical / legal framing"): no word here
-// asserts a clinical judgement — never "abnormal/high/low/normal" as NOOP's own
-// statement; any reference range shown is EXACTLY what the user typed from their own
-// report; correlation copy says "association, not a medical finding". The full
-// disclaimer shows on the screen and (Wave 3) links to the consolidated About & Legal.
+// HOW A VALUE IS JUDGED (owner's decision, `docs/fork/decisions.md`): low, in range or high
+// against the range on the wearer's own report when one is stored, otherwise against a
+// general adult range the screen calls general, and never as a diagnosis. The rating and
+// every word about it come from `LabBookFormat` so page, sheet and Android say the same.
+// Correlation copy says "association, not a medical finding".
 
 struct LabBookView: View {
     @EnvironmentObject var repo: Repository
@@ -245,8 +244,7 @@ struct LabBookView: View {
         let series = readings(for: key)
         let numeric = series.compactMap(\.value)
         let latest = series.last
-        let range = latest.flatMap { LabReferenceRanges.range(markerKey: key, unit: $0.unit, referenceText: $0.referenceText) }
-        let status = latest?.value.flatMap { range?.status(of: $0) }
+        let rating = LabBookView.rating(key, series)
         return Button { detailKey = key } label: {
             HStack(spacing: NoopMetrics.space3) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -254,7 +252,7 @@ struct LabBookView: View {
                         .font(StrandFont.subhead.weight(.semibold))
                         .foregroundStyle(StrandPalette.textPrimary)
                         .multilineTextAlignment(.leading)
-                    Text(range.flatMap { LabBookFormat.rangeCaption($0, key: key, unit: latest?.unit ?? "") } ?? lastTakenCaption(latest))
+                    Text(rating?.caption ?? lastTakenCaption(latest))
                         .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .lineLimit(1)
@@ -271,7 +269,7 @@ struct LabBookView: View {
                         .font(StrandFont.number(15).monospacedDigit())
                         .foregroundStyle(StrandPalette.textPrimary)
                         .lineLimit(1)
-                    if let status { ForgeLabStatusChip(status: status) }
+                    if let status = rating?.status { ForgeLabStatusChip(status: status) }
                 }
             }
             .frame(minHeight: 44)
@@ -307,7 +305,7 @@ struct LabBookView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel("What your health records are (and aren't)")
                 }
-                Text("It's a notebook, not a lab. NOOP can help you review recognised text, but it doesn't test or judge your readings. Not medical advice.")
+                Text("It's a notebook, not a lab. Forge can help you review recognised text and compares a value with a range, but it doesn't test you or diagnose anything. Not medical advice.")
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
@@ -665,6 +663,7 @@ struct LabBookView: View {
         let series = readings(for: key)
         let numeric = series.compactMap { $0.value }
         let latest = series.last
+        let rating = LabBookView.rating(key, series)
         return Button {
             detailKey = key
         } label: {
@@ -675,7 +674,7 @@ struct LabBookView: View {
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
                             .lineLimit(1)
-                        Text(lastTakenCaption(latest))
+                        Text(rating?.caption ?? lastTakenCaption(latest))
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
                     }
@@ -686,10 +685,13 @@ struct LabBookView: View {
                             .frame(width: 64, height: 28)
                             .accessibilityHidden(true)
                     }
-                    Text(latestLabel(latest, key: key))
-                        .font(StrandFont.number(18))
-                        .foregroundStyle(StrandPalette.textPrimary)
-                        .lineLimit(1)
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(latestLabel(latest, key: key))
+                            .font(StrandFont.number(18))
+                            .foregroundStyle(StrandPalette.textPrimary)
+                            .lineLimit(1)
+                        if let status = rating?.status { ForgeLabStatusChip(status: status) }
+                    }
                     Image(systemName: "chevron.right")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(StrandPalette.textTertiary)
@@ -708,7 +710,7 @@ struct LabBookView: View {
 
     private var disclaimerNote: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Your health records are a private notebook, not a medical service. NOOP stores and lines up the numbers you confirm. It can recognise text locally for review, but it doesn't test, diagnose, or advise. Your records never leave \(Platform.deviceNounPhrase); there's no account or cloud, so it isn't \"HIPAA-covered.\" Always rely on your doctor or pharmacist to interpret results.")
+            Text("Your health records are a private notebook, not a medical service. Forge stores the numbers you confirm and compares them with a range. It can recognise text locally for review, but it doesn't test, diagnose, or advise. Your records never leave \(Platform.deviceNounPhrase); there's no account or cloud, so it isn't \"HIPAA-covered.\" Always rely on your doctor or pharmacist to interpret results.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -726,6 +728,13 @@ struct LabBookView: View {
     private func displayName(for key: String) -> String {
         if let def = MarkerCatalog.definition(for: key) { return def.displayName }
         return LabBookView.humanise(key)
+    }
+
+    /// The newest reading's rating, from the one place both phones ask (`LabBookFormat.rating`).
+    static func rating(_ key: String, _ readings: [LabMarkerRow]) -> LabBookFormat.Rating? {
+        LabBookFormat.rating(key: key, readings: readings.map {
+            (takenAt: $0.takenAt, value: $0.value, unit: $0.unit, referenceText: $0.referenceText)
+        })
     }
 
     static func humanise(_ key: String) -> String {
@@ -888,9 +897,7 @@ private struct MarkerDetailView: View {
                 trendSection
                 if !numericReadings.isEmpty { compareSection }
                 historySection
-                Text(NoopVisualStyle.skin == .forge
-                     ? "A rating compares with your report's own range when you typed one in, otherwise with a general adult range. It can differ from your lab's and is no diagnosis. Ask your doctor about a result."
-                     : "These are your own numbers shown back to you. NOOP doesn't decide whether any value is normal, high or low.")
+                Text(LabBookFormat.ratingNote)
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -924,6 +931,15 @@ private struct MarkerDetailView: View {
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    if let rating = LabBookView.rating(markerKey, readings), let caption = rating.caption {
+                        HStack(spacing: 6) {
+                            if let status = rating.status { ForgeLabStatusChip(status: status) }
+                            Text(caption)
+                                .font(StrandFont.footnote)
+                                .foregroundStyle(StrandPalette.textSecondary)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
                     if let ref = latestReferenceText {
                         HStack(spacing: 6) {
                             SourceBadge("from your report", tint: StrandPalette.textTertiary)
@@ -1285,7 +1301,7 @@ private struct LabBookDisclaimerView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 bullet(String(localized: "NOOP stores and lines up the numbers you confirm yourself. It can recognise text locally for review, but does not give medical advice or diagnose anything."))
                 bullet(String(localized: "Anything you see here (including any side-by-side trend) is your own information shown back to you. It's an association, never a cause, and never a medical finding."))
-                bullet(String(localized: "NOOP never decides whether a value is \"normal,\" \"high,\" or \"low.\" Any reference range shown is exactly what you typed from your own report."))
+                bullet(LabBookFormat.ratingNote)
                 bullet(String(localized: "Your records never leave \(Platform.deviceNounPhrase). There's no account, no cloud, no NOOP server. Because NOOP is an independent app you run yourself (not a healthcare provider), it isn't \"HIPAA-covered,\" and that protection doesn't apply here; the safety comes from the data being local-only and yours."))
                 bullet(String(localized: "Always rely on your doctor, pharmacist, or a qualified professional to interpret results and make decisions. If a number worries you, talk to them, not to an app."))
                 Button("Got it") { dismiss() }
@@ -1359,19 +1375,3 @@ struct ForgeLabStatusChip: View {
         .background(color.opacity(0.14), in: Capsule())
     }
 }
-
-extension LabBookFormat {
-    /// "range 4.0 to 5.6" or "up to 3.0", whichever bounds the range has, and whose range it is.
-    static func rangeCaption(_ range: LabReferenceRange, key: String, unit: String) -> String? {
-        func mark(_ number: Double) -> String { UnitFormatter.localizedMark(value(number, key: key)) }
-        let text: String
-        switch (range.lower, range.upper) {
-        case let (low?, high?): text = String(localized: "range \(mark(low)) to \(mark(high))")
-        case let (nil, high?): text = String(localized: "up to \(mark(high))")
-        case let (low?, nil): text = String(localized: "from \(mark(low))")
-        case (nil, nil): return nil
-        }
-        return range.origin == .ownReport ? String(localized: "\(text) · your report") : text
-    }
-}
-

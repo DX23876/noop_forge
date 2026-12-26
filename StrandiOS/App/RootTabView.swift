@@ -637,7 +637,7 @@ struct RootTabView: View {
             router.requestedHelpTarget = nil
             let moreStack: [HelpTarget: MoreDestination] = [
                 .momentum: .momentum, .dataSources: .dataSources, .coachSettings: .coachSettings,
-                .backupSync: .backupSync, .settingsHelp: .settingsPage(.help)]
+                .backupSync: .backupSync, .settingsHelp: .settingsPage(.help), .alarms: .alarms]
             if let destination = moreStack[target] {
                 openMoreArea()
                 tabPaths[4].append(destination)
@@ -658,7 +658,7 @@ struct RootTabView: View {
                 case .sleep: router.requestedDestination = .sleep
                 case .metricHRV: router.openTodayDetail(.metric("hrv"))
                 case .goals: router.openGoals()
-                case .momentum, .dataSources, .coachSettings, .backupSync, .settingsHelp: break
+                case .momentum, .dataSources, .coachSettings, .backupSync, .settingsHelp, .alarms: break
                 }
             }
         }

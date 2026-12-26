@@ -59,6 +59,26 @@ final class CoreCoachModelsTests: CoachModelTestCase {
         XCTAssertFalse(coach.followRecommended, "an install that already chose a model keeps exactly that")
     }
 
+    /// Selecting a provider stores its default, so an old default in the store is nobody's choice and moves on.
+    func testAnEarlierVersionsDefaultMovesToTodaysUnlessTheWearerPickedIt() async throws {
+        let defaults = UserDefaults.standard
+        defaults.set("anthropic", forKey: "ai.provider")
+        defaults.set("claude-sonnet-4-6", forKey: "ai.model")
+        let (_, unpicked) = try await makeCoreCoach()
+        XCTAssertEqual(unpicked.model, AIProvider.anthropic.defaultModel)
+        XCTAssertNotEqual(AIProvider.anthropic.defaultModel, "claude-sonnet-4-6")
+
+        unpicked.setCustomModel("claude-sonnet-4-6")
+        let (reader, picked) = try await makeCoreCoach()
+        XCTAssertEqual(picked.model, "claude-sonnet-4-6", "a picked model stays")
+        // Android sends its stored model with every call.
+        _ = await CoreCoach.run("coach.models", args: ["provider": "anthropic", "action": "check", "key": "",
+                                                       "model": "claude-sonnet-4-6"], reader: reader)
+        XCTAssertEqual(picked.model, "claude-sonnet-4-6")
+        XCTAssertEqual(AIProvider.anthropic.storedModel("claude-opus-4-8"), "claude-opus-4-8", "never a default, so a choice")
+        XCTAssertEqual(AIProvider.openRouter.storedModel("anthropic/claude-sonnet-4.6"), AIProvider.openRouter.defaultModel)
+    }
+
     func testAnOlderModelCanBeTypedAndAndroidGetsNoExclusions() async throws {
         let (reader, coach) = try await makeCoreCoach()
         let response = await CoreCoach.run("coach.models", args: ["provider": "openAI", "action": "check",

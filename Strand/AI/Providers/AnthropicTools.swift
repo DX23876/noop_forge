@@ -104,7 +104,7 @@ extension AnthropicClient: ToolCallingClient {
     }
 
     /// Concatenate the `text` blocks of an Anthropic content array into one reply string.
-    private static func joinedText(from content: [[String: Any]]) -> String {
+    static func joinedText(from content: [[String: Any]]) -> String {
         let text = content
             .filter { ($0["type"] as? String) == "text" }
             .compactMap { $0["text"] as? String }

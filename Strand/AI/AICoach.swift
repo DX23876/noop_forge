@@ -540,7 +540,7 @@ final class AICoachEngine: ObservableObject {
             let remembered = UserDefaults.standard.string(forKey: Self.modelKey + "." + provider.rawValue)
             catalogueRequest = nil
             currentCatalogue = CoachCatalogue.load(provider.rawValue)
-            model = provider.restoredModel(remembered) ?? provider.chatDefault(in: catalogue)
+            model = provider.storedModel(remembered) ?? provider.chatDefault(in: catalogue)
             // Role overrides belong to their provider, including IDs absent from today's catalogue.
             func role(_ key: String, _ previous: String) -> String {
                 UserDefaults.standard.set(previous, forKey: key + "." + oldValue.rawValue)
@@ -919,14 +919,15 @@ final class AICoachEngine: ObservableObject {
     private static let orToolCapableKey = "ai.openRouterToolCapableModels"
     /// Backs `openRouterModelPrices`. JSON, since UserDefaults has no dictionary-of-struct type.
     private static let orModelPricesKey = "ai.openRouterModelPrices"
-    /// UserDefaults key holding the user's EDITED system prompt. Absent (or blank) means "use the
-    /// built-in default". Small text key, never a secret, so plain UserDefaults is fine. Read FRESH
-    /// per request (see `systemPrompt`) so an edit takes effect on the very next message.
+    /// UserDefaults key holding the wearer's OWN instructions, added to the built-in prompt. Absent (or blank)
+    /// means there are none. A text stored before 13.3 may still hold a copy of the built-in prompt, so every
+    /// read goes through `ownInstructions`. Small text key, never a secret, so plain UserDefaults is fine. Read
+    /// FRESH per request (see `systemPrompt`) so an edit takes effect on the very next message.
     static let systemPromptKey = "ai.systemPrompt"
 
     /// The built-in system prompt that frames every request. Anonymous, frames the assistant only as a
-    /// coach. Exposed (read-only) so the UI's "Reset to default" can restore it and show it when nothing
-    /// custom is stored. Editing the live prompt overrides this via `systemPromptKey`.
+    /// coach. Always sent, whatever the wearer wrote: their instructions are added (`CoachOwnInstructions`). A
+    /// changed paragraph here adds the old one's fingerprint to `CoachOwnInstructions.retiredParagraphs`.
     static let defaultSystemPrompt = """
     You are an elite, supportive recovery and performance coach with a real training methodology. \
     Your source of truth is the user's own wearable data (charge 0-100, effort 0-100, rest 0-100, \
@@ -966,7 +967,7 @@ final class AICoachEngine: ObservableObject {
     // nothing was ever created. The user then had nothing to accept — the proposal never existed.
     //
     // Appending them in `systemPrompt` rather than baking them into the default ALSO closes a second
-    // hole: a user with a custom `ai.systemPrompt` override used to lose the plan rule entirely. Now
+    // hole: a user with their own `ai.systemPrompt` text used to lose the plan rule entirely. Now
     // they get it, and — more to the point — they can never get the wrong one.
 
     /// Sent when `propose_plan` / `get_session_outlook` are genuinely on the wire.
@@ -1061,14 +1062,13 @@ final class AICoachEngine: ObservableObject {
     """
 
     /// The system prompt actually sent, read FRESH from UserDefaults on every request so an edit in
-    /// the settings takes effect on the next message, with no engine rebuild. A blank/absent stored
-    /// value falls back to `defaultSystemPrompt`, so a user who clears it never sends an empty prompt.
+    /// the settings takes effect on the next message, with no engine rebuild. The built-in prompt is always
+    /// in it; the wearer's own instructions follow it with the rule that safety and data win on conflict.
     /// `toolsActive` is per request: local policy can deliberately hand a tool-capable provider an empty
     /// list for a particular question, and the prompt must then make the same promise as the wire.
     func systemPrompt(toolsActive: Bool) -> String {
-        let stored = UserDefaults.standard.string(forKey: Self.systemPromptKey)?
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        let base = (stored?.isEmpty == false) ? stored! : Self.defaultSystemPrompt
+        let base = [Self.defaultSystemPrompt, CoachOwnInstructions.block(ownInstructions)]
+            .compactMap { $0 }.joined(separator: "\n\n")
         // The coach's IDENTITY (#R9) leads: its name and phrasing lean, so the model knows WHO it is
         // (Svea / Marv / a custom name) — the "who" axis. Then the selected persona sets the STYLE (how it
         // decides and how hard it holds you) on top of the methodology in `base`. Both read fresh so a
@@ -1133,18 +1133,27 @@ final class AICoachEngine: ObservableObject {
         }
     }
 
-    /// The user's stored prompt override, or the default when nothing custom is set. The UI binds its
-    /// editor to this: writing persists the override; writing a blank string clears it (back to default).
-    /// Only the editable instructions (`base` in `systemPrompt(toolsActive:)`), never the composed prompt:
-    /// handing the editor the identity, persona and clauses would save them into the override on the next edit.
+    /// The wearer's own instructions, read fresh and without any paragraph the app wrote itself: the editor used
+    /// to open on a copy of the built-in prompt (for a time on the whole composed one), and stored it on an edit.
+    var ownInstructions: String {
+        CoachOwnInstructions.own(from: UserDefaults.standard.string(forKey: Self.systemPromptKey),
+                                 builtIn: builtInTexts)
+    }
+
+    /// Every text `systemPrompt(toolsActive:)` can put around the wearer's instructions, for taking copies out.
+    private var builtInTexts: [String] {
+        [Self.defaultSystemPrompt, Self.planToolClause, Self.noPlanToolClause, Self.toolModeClause,
+         Self.citationClause, Self.voiceClause, Self.emojiOnClause, Self.emojiOffClause, HelpCatalog.coachClause,
+         languageClause, coachAppHooks().identityPreamble]
+            + CoachPersona.allCases.map(\.systemPreamble)
+    }
+
+    /// The wearer's own instructions as the settings editor shows and stores them, empty when there are none.
+    /// Writing a blank text, or one that holds nothing but the app's own paragraphs, clears them.
     var customSystemPrompt: String {
-        get {
-            let stored = UserDefaults.standard.string(forKey: Self.systemPromptKey)
-            return (stored?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false) ? stored! : Self.defaultSystemPrompt
-        }
+        get { ownInstructions }
         set {
-            let trimmed = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
-            if trimmed.isEmpty || trimmed == Self.defaultSystemPrompt {
+            if CoachOwnInstructions.own(from: newValue, builtIn: builtInTexts).isEmpty {
                 UserDefaults.standard.removeObject(forKey: Self.systemPromptKey)
             } else {
                 UserDefaults.standard.set(newValue, forKey: Self.systemPromptKey)
@@ -1153,15 +1162,10 @@ final class AICoachEngine: ObservableObject {
         }
     }
 
-    /// True when the user has an edited prompt that differs from the built-in default, gates the
-    /// "Reset to default" affordance in the UI.
-    var hasCustomSystemPrompt: Bool {
-        let stored = UserDefaults.standard.string(forKey: Self.systemPromptKey)?
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        return !(stored ?? "").isEmpty && stored != Self.defaultSystemPrompt
-    }
+    /// True when the wearer has instructions of their own, gates the control that removes them.
+    var hasCustomSystemPrompt: Bool { !ownInstructions.isEmpty }
 
-    /// Restore the built-in system prompt by clearing the stored override.
+    /// Remove the wearer's own instructions; the built-in prompt stays as it always was.
     func resetSystemPrompt() {
         UserDefaults.standard.removeObject(forKey: Self.systemPromptKey)
         objectWillChange.send()
@@ -1223,7 +1227,7 @@ final class AICoachEngine: ObservableObject {
         self.currentCatalogue = restoredCatalogue
 
         let storedModel = UserDefaults.standard.string(forKey: Self.modelKey)
-        self.model = storedProvider.restoredModel(storedModel) ?? storedProvider.chatDefault(in: restoredCatalogue)
+        self.model = storedProvider.storedModel(storedModel) ?? storedProvider.chatDefault(in: restoredCatalogue)
 
         // Restore which OpenRouter models are known tool-capable. Direct assignment in `init` doesn't
         // fire `didSet`, so this doesn't write straight back — same as `model`/`provider` above.
@@ -1738,6 +1742,7 @@ final class AICoachEngine: ObservableObject {
         if catalogue.follow, CoachModelFamily.newer(than: trimmed, in: catalogue.models) != nil {
             catalogue.setFollow(false)
         }
+        UserDefaults.standard.set(trimmed, forKey: provider.pickedModelKey)
         model = trimmed
     }
 

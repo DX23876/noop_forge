@@ -758,9 +758,11 @@ per provider:
 
 | Provider | Coaching default | Cheap model |
 |---|---|---|
-| Anthropic | `claude-sonnet-4-6` | `claude-haiku-4-5-20251001` |
-| OpenAI | `gpt-4o-mini` | `gpt-4o-mini` |
-| Gemini | `gemini-flash-latest` | `gemini-flash-lite-latest` |
+| Anthropic | `claude-sonnet-5-5` | `claude-haiku-5-5` |
+| OpenAI | *(you pick)* | `gpt-6-luna` |
+| ChatGPT | *(from the signed-in plan)* | *(from the signed-in plan)* |
+| Gemini | `gemini-pro-latest` | `gemini-flash-lite-latest` |
+| OpenRouter | `anthropic/claude-sonnet-5.5` | `openai/gpt-6-luna` |
 | Custom | *(you pick)* | *(falls back to your model)* |
 
 The engine exposes `memoryModel` (an optional Settings override) and `autoSummarize`. Automatic

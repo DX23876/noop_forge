@@ -11,13 +11,13 @@ import Foundation
 /// Analysis migration required: no. Presentation only.
 enum HelpTopic: String, CaseIterable, Codable, Sendable {
     // Today
-    case editTiles, arrangePages, rings, todayAdvice, momentum, bell, status, logEntry
+    case editTiles, arrangePages, rings, todayAdvice, momentum, bell, status, logEntry, logFood, logWeight
     // Strap
     case strapWearCharge, strapNotConnecting, whoopApp
     // Values
-    case firstDays, fixNight, hrvRestingHR
+    case firstDays, fixNight, setAlarm, hrvRestingHR
     // Training
-    case startWorkout, importWorkouts
+    case startWorkout, logSet, importWorkouts
     // Goals and coach
     case setGoal, coach
     // Data and help
@@ -40,10 +40,10 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
 
     var section: Section {
         switch self {
-        case .editTiles, .arrangePages, .rings, .todayAdvice, .momentum, .bell, .status, .logEntry: return .today
+        case .editTiles, .arrangePages, .rings, .todayAdvice, .momentum, .bell, .status, .logEntry, .logFood, .logWeight: return .today
         case .strapWearCharge, .strapNotConnecting, .whoopApp: return .strap
-        case .firstDays, .fixNight, .hrvRestingHR: return .values
-        case .startWorkout, .importWorkouts: return .training
+        case .firstDays, .fixNight, .setAlarm, .hrvRestingHR: return .values
+        case .startWorkout, .logSet, .importWorkouts: return .training
         case .setGoal, .coach: return .goalsCoach
         case .backup, .importHistory, .reportProblem: return .data
         }
@@ -59,13 +59,17 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
         case .bell: return String(localized: "The bell and your Inbox")
         case .status: return String(localized: "Sick, injured or taking a break")
         case .logEntry: return String(localized: "Add an entry")
+        case .logFood: return String(localized: "Log food")
+        case .logWeight: return String(localized: "Log your weight")
         case .strapWearCharge: return String(localized: "Wear, charge and sync your strap")
         case .strapNotConnecting: return String(localized: "When your strap does not connect")
         case .whoopApp: return String(localized: "Why not the official WHOOP app")
         case .firstDays: return String(localized: "Why the first days are not exact yet")
         case .fixNight: return String(localized: "Correct a night")
+        case .setAlarm: return String(localized: "Set an alarm")
         case .hrvRestingHR: return String(localized: "HRV and resting heart rate, simply put")
         case .startWorkout: return String(localized: "Start and record a workout")
+        case .logSet: return String(localized: "Log a set")
         case .importWorkouts: return String(localized: "Bring in workouts from Apple Health or Hevy")
         case .setGoal: return String(localized: "Set a goal")
         case .coach: return String(localized: "Connect the coach and ask it")
@@ -93,7 +97,11 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
         case .status:
             return String(localized: "Tap the status under the date on Today to say you are sick, injured or on a break. NOOP then stops pushing you to train and reads your values with that in mind.")
         case .logEntry:
-            return String(localized: "Tap the plus at the top of Today and choose Add entry for weight, food, water, a nap or anything else you want to note.")
+            return String(localized: "Tap the plus at the top of a main page. Pick what you want to note, such as weight, food, a drink, sleep or your mood.")
+        case .logFood:
+            return String(localized: "Tap the plus at the top of a main page and pick Food. There you search for a food, scan a barcode or enter only the calories.")
+        case .logWeight:
+            return String(localized: "Tap the plus at the top of a main page and pick Weight. Enter what the scale shows and save it.")
         case .strapWearCharge:
             return String(localized: "Wear the strap snug above the wrist bone, day and night. Charge it once it runs low, ideally in the morning. Keep NOOP nearby so it can collect what the strap stored.")
         case .strapNotConnecting:
@@ -104,22 +112,26 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
             return String(localized: "NOOP learns your usual values from your own nights. After four nights Charge has a first baseline, after two weeks it is fully settled.")
         case .fixNight:
             return String(localized: "Open Sleep, pick the night and change when you went to bed or woke up. NOOP then scores that night again.")
+        case .setAlarm:
+            return String(localized: "Open Sleep and tap Alarms in the list at the bottom. Set your wake time and turn the alarm on. Your strap then wakes you with a buzz on your wrist.")
         case .hrvRestingHR:
             return String(localized: "HRV is how much your heartbeat varies at rest; higher than your usual means you are well recovered. Resting heart rate is your lowest calm pulse at night; lower than usual is a good sign.")
         case .startWorkout:
-            return String(localized: "Tap the plus at the top of Today and choose Start workout. Your strap records heart rate and effort while you train.")
+            return String(localized: "Tap the plus at the top of a main page and pick Start workout. Your strap records your heart rate while you train.")
+        case .logSet:
+            return String(localized: "Start a strength workout. Enter weight and repetitions in the row of the set, then tap its check mark.")
         case .importWorkouts:
-            return String(localized: "Open Data Sources and connect Apple Health or Hevy. Workouts recorded there then show up in NOOP by themselves.")
+            return String(localized: "Tap the gear at the top of Today, then Settings, Data & Backup and Data Sources. Connect Apple Health or Hevy there. Workouts recorded there then show up in Forge by themselves.")
         case .setGoal:
-            return String(localized: "Open Goals and choose what you want to reach, such as a weight, more strength days or better sleep. NOOP shows each day how close you are.")
+            return String(localized: "Tap the gear at the top of Today, then My goals. Choose what you want to reach, such as a weight, more strength days or better sleep. Forge shows each day how close you are.")
         case .coach:
-            return String(localized: "The coach needs a key from an AI provider. Add it in the coach settings, then tap the coach button at the top of any page and ask what you like.")
+            return String(localized: "The coach needs a key from an AI provider. Tap the gear at the top of Today, then Settings and AI Coach to add it. After that, tap the coach button at the top of a main page and ask what you like.")
         case .backup:
-            return String(localized: "Everything NOOP stores stays on this phone. Choose a backup folder under Backup so a lost or new phone does not mean lost data.")
+            return String(localized: "Everything Forge stores stays on this phone. Tap the gear at the top of Today, then Settings, Data & Backup and Backup. Choose a folder there, so a lost or new phone does not mean lost data.")
         case .importHistory:
-            return String(localized: "Open Data Sources to bring in your past from a WHOOP export, Apple Health and other apps. NOOP then has your history from the first day.")
+            return String(localized: "Tap the gear at the top of Today, then Settings, Data & Backup and Data Sources. There you bring in your past from a WHOOP export, Apple Health and other apps.")
         case .reportProblem:
-            return String(localized: "Under Settings and Help you can share the strap log and report what went wrong. The log helps find the cause quickly.")
+            return String(localized: "Tap the gear at the top of Today, then Help. There you share the strap log and report what went wrong. The log helps find the cause quickly.")
         }
     }
 
@@ -134,13 +146,17 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
         case .bell: return "bell"
         case .status: return "cross.case"
         case .logEntry: return "square.and.pencil"
+        case .logFood: return "fork.knife"
+        case .logWeight: return "figure.stand"
         case .strapWearCharge: return "battery.75percent"
         case .strapNotConnecting: return "antenna.radiowaves.left.and.right"
         case .whoopApp: return "exclamationmark.shield"
         case .firstDays: return "calendar"
         case .fixNight: return "bed.double"
+        case .setAlarm: return "alarm"
         case .hrvRestingHR: return "heart"
         case .startWorkout: return "figure.run"
+        case .logSet: return "dumbbell"
         case .importWorkouts: return "arrow.down.circle"
         case .setGoal: return "flag"
         case .coach: return "sparkles"
@@ -158,10 +174,11 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
         case .momentum: return .momentum
         case .bell: return .updates
         case .status: return .status
-        case .logEntry, .startWorkout: return .add
+        case .logEntry, .logFood, .logWeight, .startWorkout, .logSet: return .add
         case .strapWearCharge, .strapNotConnecting: return .devices
         case .whoopApp: return nil
         case .fixNight, .arrangePages: return .sleep
+        case .setAlarm: return .alarms
         case .hrvRestingHR: return .metricHRV
         case .importWorkouts, .importHistory: return .dataSources
         case .setGoal: return .goals
@@ -175,7 +192,7 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
 /// A place in the app, named the same on both platforms. Each app maps it to its own navigation.
 enum HelpTarget: String, CaseIterable, Codable, Sendable {
     case today, todayEdit, momentum, updates, status, add
-    case devices, sleep, metricHRV, dataSources, goals, coachSettings, backupSync, settingsHelp
+    case devices, sleep, alarms, metricHRV, dataSources, goals, coachSettings, backupSync, settingsHelp
 }
 
 enum HelpCatalog {

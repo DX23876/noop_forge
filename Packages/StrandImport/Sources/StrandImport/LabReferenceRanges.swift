@@ -1,7 +1,7 @@
 import Foundation
 
 /// How one reading sits against a range.
-public enum LabRangeStatus: String, Sendable, Equatable {
+public enum LabRangeStatus: String, Codable, Sendable, Equatable {
     case low, inRange, high
 }
 
@@ -10,7 +10,7 @@ public struct LabReferenceRange: Sendable, Equatable {
     public enum Origin: Sendable, Equatable {
         /// Typed from the wearer's own lab report. It knows the lab's method, so it always wins.
         case ownReport
-        /// The general adult figure below.
+        /// The general adult figure below. A screen that rates against it says "general".
         case general
     }
 
@@ -72,11 +72,68 @@ public enum LabReferenceRanges {
         "resting_pulse": (nil, 100, "bpm"),
     ]
 
+    /// mg/dL to mmol/L for the markers that can be typed in either (lipids share 38.67, glucose uses 18).
+    /// The editor converts the value with these before it is stored, so the range has to follow with the same.
+    public static let mmolPerMgdl: [String: Double] = [
+        "total_cholesterol": 1.0 / 38.67,
+        "ldl": 1.0 / 38.67,
+        "hdl": 1.0 / 38.67,
+        "triglycerides": 1.0 / 88.57,
+        "fasting_glucose": 1.0 / 18.0,
+    ]
+
+    /// What a marker's reading was stored with, for `range(markerKey:readingsNewestFirst:)`.
+    public struct Stored: Sendable, Equatable {
+        public let unit: String
+        public let referenceText: String?
+
+        public init(unit: String, referenceText: String?) {
+            self.unit = unit
+            self.referenceText = referenceText
+        }
+    }
+
+    /// The one range a marker's newest reading is rated against. The wearer's own report comes first: the newest
+    /// range typed with a reading in the same unit, so a later reading typed without it keeps being judged by the
+    /// report and not by the general figure. Without any, the general range.
+    public static func range(markerKey: String, readingsNewestFirst readings: [Stored]) -> LabReferenceRange? {
+        guard let latest = readings.first else { return nil }
+        let unit = latest.unit.trimmingCharacters(in: .whitespaces)
+        let own = readings.first { $0.unit.trimmingCharacters(in: .whitespaces) == unit && parse($0.referenceText, markerKey: markerKey) != nil }
+        return range(markerKey: markerKey, unit: unit, referenceText: own?.referenceText)
+    }
+
     /// The range this reading is read against, or nil when there is none it can honestly use.
     public static func range(markerKey: String, unit: String, referenceText: String?) -> LabReferenceRange? {
-        if let own = parse(referenceText) { return own }
+        if let own = parse(referenceText, markerKey: markerKey) { return inReadingsUnit(own, markerKey: markerKey, unit: unit) }
         guard let entry = general[markerKey], entry.unit == unit.trimmingCharacters(in: .whitespaces) else { return nil }
         return LabReferenceRange(lower: entry.lower, upper: entry.upper, origin: .general)
+    }
+
+    /// The range as this marker reads it. Blood pressure is typed once for both numbers, so "90-129/60-79" and
+    /// "< 130/80" are split between them; a single range there can only mean the upper number.
+    static func parse(_ text: String?, markerKey: String) -> LabReferenceRange? {
+        guard markerKey == "bp_systolic" || markerKey == "bp_diastolic", let text else { return parse(text) }
+        let parts = text.split(separator: "/", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
+        guard parts.count == 2 else { return markerKey == "bp_systolic" ? parse(text) : nil }
+        guard markerKey == "bp_diastolic" else { return parse(parts[0]) }
+        let sign = parts[0].prefix { "<>≤≥=".contains($0) }
+        return parse(parts[1]) ?? parse(sign + parts[1])
+    }
+
+    /// The report's range in the unit the reading is stored in. A value typed in mg/dL is stored in mmol/L while its
+    /// range is kept as typed, so "< 115" beside a stored 3.4 would have called every value in range. The two units lie
+    /// a factor of 18 or more apart, so bounds more than eight times the general figure can only be mg/dL. HbA1c in
+    /// percent (never above 15) beside mmol/mol is turned the same way (IFCC master equation).
+    private static func inReadingsUnit(_ own: LabReferenceRange, markerKey: String, unit: String) -> LabReferenceRange {
+        guard let entry = general[markerKey], entry.unit == unit.trimmingCharacters(in: .whitespaces),
+              let usual = entry.upper ?? entry.lower, let bound = own.upper ?? own.lower else { return own }
+        func mapped(_ turn: (Double) -> Double) -> LabReferenceRange {
+            LabReferenceRange(lower: own.lower.map(turn), upper: own.upper.map(turn), origin: own.origin)
+        }
+        if let factor = mmolPerMgdl[markerKey], bound > usual * 8 { return mapped { $0 * factor } }
+        if markerKey == "hba1c", bound < 15 { return mapped { ($0 - 2.15) * 10.929 } }
+        return own
     }
 
     /// Reads "3.5-5.1", "3,5 – 5,1", "< 3.0" or "> 1.0" from a report's reference column; nil for anything else.
