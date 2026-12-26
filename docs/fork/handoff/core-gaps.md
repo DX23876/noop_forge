@@ -6,6 +6,32 @@ touched. The texts are in [`core-gaps-strings.md`](core-gaps-strings.md).
 Analysis migration required: no, for all. No migration number was used. New stored things: the answers to offers and the link from a medication to its
 journal entry (race records, kinds `offerAnswer` and `medicationLink`), the yes or no for past weather (setting `weather.past`). All are in the backup.
 
+## 1. Medications and the journal
+
+Swift: `MedicationJournal`, `MedicationJournalText`. Android, beside the operations of `core-round-b.md`:
+
+| Operation | Arguments | Answer |
+|---|---|---|
+| `medications.journal` | `lang` | `offer`, `items` with `found` (`behaviourId`, `name`, `days`, `amount`, `unit`, `amountText`, `minute`), `daysText`, `noTimeText`; the words around them |
+| `medications.takeOver` | `behaviourId`, `amount`?, `unit`? as they came, and the arguments of `medications.save` | `medication` |
+| `medications.state` | as before | new: `inJournal`, the journal entries the list asks for today |
+| `medications.answer` | as before | writes the journal's mark, and takes it back |
+
+**Offered once.** `offer` is true while the journal holds medicines that are not in the list and nobody answered. "No, thanks" is `offers.answer {medication.journal, no}`.
+The items still come after that, for a line in the medication list. Fill the form with the name, `amountText` as the note, and `minute` as the time. The time is the one the
+wearer usually logged at; without a clear one `noTimeText` asks for it. The app suggests no dose and no time of its own.
+
+**Nothing is asked for twice.** The quick log leaves out what the list asks for that day. The journal page has to do the same with `inJournal`. A medication that has not begun
+or has ended is logged in the journal again. Nothing in the journal is deleted.
+
+**A tick writes the mark** the journal needs for "What works", with the amount logged before. Taking the tick back, or changing it to skipped, takes the mark back. A tick within an hour of
+the planned time keeps its own moment, a later one the planned time, since nobody knows when it really was. A dose before four in the morning belongs to the day before, as everywhere in the journal.
+
+**On the iPhone** answer a dose only through `MedicationJournal.answer`, also from the notification and the widget. `MedicationPlan.answer` alone does not write the mark.
+
+A mark from the list cannot be edited on the journal page. It is taken back in the list. When a medication is deleted,
+its marks stay and become ordinary entries. On the iPhone delete through `MedicationJournal.delete`.
+
 ## 4. "No, thanks" is kept
 
 Swift: `OfferAnswers`. Android: `offers.read {offer}` gives `answer` (`yes`, `no` or nothing), `offers.answer {offer, answer}` with `yes`, `no` or `open`.

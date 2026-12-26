@@ -17,7 +17,7 @@ final class CoreRoundBBackupTests: XCTestCase {
         }
         func answers(_ store: WhoopStore) async throws -> [String] {
             let sober = await CoreSober.run("sober.state", now, store: store, reader: reader(store))
-            let medications = await CoreMedications.run("medications.state", now, store: store)
+            let medications = await CoreMedications.run("medications.state", now, store: store, reader: StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: []))
             let question = await CoreCycle.run("cycle.fertileReminder", now.merging(["enabled": true]) { $1 }, store: store)
             let medals = try await store.medals().map(\.id)
             let quests = try await store.quests(weekStart: "2026-09-14").map(\.kind)
@@ -30,7 +30,7 @@ final class CoreRoundBBackupTests: XCTestCase {
         let started = await CoreSober.run("sober.start", now.merging(["kind": "custom", "customName": "Chips", "noticeConfirmed": true]) { $1 }, store: source,
                                           reader: reader(source))
         XCTAssertTrue(started.contains("Chips"), started)
-        let saved = await CoreMedications.run("medications.save", now.merging(["name": "Ibu", "times": [480]]) { $1 }, store: source)
+        let saved = await CoreMedications.run("medications.takeOver", now.merging(["name": "Ibu", "times": [480], "behaviourId": "pain_relief"]) { $1 }, store: source, reader: StoreReader(store: source, activeDeviceId: "my-whoop", registeredWhoopIds: []))
         XCTAssertTrue(saved.contains("Ibu"), saved)
         _ = await CoreCycle.run("cycle.confirmFertileReminder", now.merging(["confirmed": true, "enabled": true]) { $1 }, store: source)
         try await source.saveMedals([MedalRow(id: "goal.x", groupName: "goals", earnedDay: "2026-09-15", evidenceId: "x", awardedTs: 1)])
@@ -38,6 +38,7 @@ final class CoreRoundBBackupTests: XCTestCase {
         _ = await CoreOffers.run("offers.answer", now.merging(["offer": "runWalk", "answer": "no"]) { $1 }, store: source)
         let before = try await answers(source)
         XCTAssertTrue(before[3].contains("no"), before[3])
+        XCTAssertTrue(before[1].contains("\"inJournal\":[\"pain_relief\"]"), before[1])
         XCTAssertTrue(before[2].contains("allowed"), before[2])
         XCTAssertEqual(before.count, 6)
 

@@ -23,4 +23,30 @@ final class CoreGapsTests: XCTestCase {
         let b = try await call("offers.read", ["offer": "runWalk"]); XCTAssertNil(b["answer"] as? String)
         let bad = try await call("offers.answer", ["offer": "runWalk", "answer": "perhaps"]); XCTAssertEqual(bad["error"] as? String, "args")
     }
+
+    func testAMedicineOfTheJournalMovesIntoTheList() async throws {
+        let entries = await JournalBook.entries(reader: reader, today: "2026-12-20", languageTag: "en")
+        let id = try XCTUnwrap(entries.first { $0.category == "medication" }?.id)
+        try await store.upsertJournalEvents((1...5).map { i in
+            let day = WallClock.shift("2026-12-20", by: -i), ts = WallClock.moment(day: day, minute: 480, timeZone: TimeZone(identifier: "UTC")!)!
+            return JournalEvent(id: "e\(i)", behaviourId: id, day: day, ts: ts, amount: 400, unit: "mg", createdTs: ts, updatedTs: ts)
+        })
+        func call(_ op: String, _ a: [String: Any] = [:]) async throws -> [String: Any] { try object(await CoreMedications.run(op, args(a), store: store, reader: reader)) }
+        let j = try await call("medications.journal")
+        XCTAssertEqual(j["offer"] as? Bool, true, "\(j)")
+        let found = try XCTUnwrap(((j["items"] as? [[String: Any]])?.first)?["found"] as? [String: Any])
+        XCTAssertEqual(found["minute"] as? Int, 480)
+        let saved = try await call("medications.takeOver", ["behaviourId": id, "amount": 400, "unit": "mg", "name": "Mine", "times": [480], "startDay": "2026-12-20"])
+        let medication = try XCTUnwrap((saved["medication"] as? [String: Any])?["id"] as? String, "\(saved)")
+        let state = try await call("medications.state")
+        XCTAssertEqual(state["inJournal"] as? [String], [id])
+        // Added at noon, the 08:00 dose of today is not asked for; tomorrow's is.
+        let tomorrow = ["now": now + 86_400] as [String: Any], dose: [String: Any] = ["medicationId": medication, "day": "2026-12-21", "minute": 480]
+        _ = try await call("medications.answer", tomorrow.merging(["doses": [dose], "answer": "taken"]) { $1 })
+        var marks = try await store.journalEvents(from: "2026-12-21", to: "2026-12-21")
+        XCTAssertEqual(marks.map(\.behaviourId), [id]); XCTAssertEqual(marks.first?.amount, 400)
+        _ = try await call("medications.answer", tomorrow.merging(["doses": [dose], "answer": "open"]) { $1 })
+        marks = try await store.journalEvents(from: "2026-12-21", to: "2026-12-21")
+        XCTAssertTrue(marks.isEmpty)
+    }
 }

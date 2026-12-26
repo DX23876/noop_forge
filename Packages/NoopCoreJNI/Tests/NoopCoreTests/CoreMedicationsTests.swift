@@ -14,7 +14,7 @@ final class CoreMedicationsTests: XCTestCase {
         var args = args
         args["timeZone"] = "Europe/Berlin"
         args["now"] = now
-        let out = await CoreMedications.run(op, args, store: store)
+        let out = await CoreMedications.run(op, args, store: store, reader: StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: []))
         return try JSONSerialization.jsonObject(with: Data(out.utf8), options: .fragmentsAllowed)
     }
     private func dict(_ op: String, _ args: [String: Any], at now: Int) async throws -> [String: Any] {

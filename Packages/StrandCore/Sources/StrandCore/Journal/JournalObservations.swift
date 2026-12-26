@@ -209,7 +209,7 @@ public enum JournalObservations {
 
     /// Wearer sources: what the wearer entered, directly or through the adoption of the old stores.
     static func isWearer(_ source: String) -> Bool {
-        source == JournalEvent.Source.manual || source == JournalEvent.Source.adopted
+        source == JournalEvent.Source.manual || source == JournalEvent.Source.adopted || source == JournalEvent.Source.medicationPlan
     }
 
     static func isImport(_ source: String) -> Bool { source == JournalEvent.Source.whoopImport }

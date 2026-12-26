@@ -573,7 +573,7 @@ public enum CoreCall {
         // The sober counter (round B): the counters, urges, the look back and the words outside the app.
         if op.hasPrefix("sober.") { return await CoreSober.run(op, args, store: store, reader: reader) }
         // Medications (round B): the wearer's list, the answers to planned doses and the next reminder.
-        if op.hasPrefix("medications.") { return await CoreMedications.run(op, args, store: store) }
+        if op.hasPrefix("medications.") { return await CoreMedications.run(op, args, store: store, reader: reader) }
         // Medals and weekly suggestions (round B), with the arguments of `training.guidance`.
         if op.hasPrefix("medals.") || op.hasPrefix("quests.") { return await CoreMedals.run(op, args, store: store, reader: reader) }
         // Best times and stretches (endurance package), read from the cleaned routes.

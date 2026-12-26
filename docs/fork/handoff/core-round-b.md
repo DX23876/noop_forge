@@ -75,6 +75,8 @@ watch. A missing `privacyLock` counts as on.
 
 ## 2. Medications
 
+Since 2026-12-26 a dose is answered and a medication deleted through `MedicationJournal`, which keeps the journal beside the list: see [`core-gaps.md`](core-gaps.md), 1.
+
 Swift: `MedicationPlan`, `MedicationText`, `WallClock` (StrandCore).
 
 | Operation | Arguments beside the common ones | Swift |
