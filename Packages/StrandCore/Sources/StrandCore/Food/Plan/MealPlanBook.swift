@@ -35,6 +35,8 @@ public enum MealPlanBook {
         case fastingDay
         /// The last meal of today is over.
         case dayOver
+        /// Every meal of the day is eaten and calories are left (`missingKcal`).
+        case mealsEaten
         /// Nothing suits: too much is left out, or no dish fits what is left.
         case nothingSuits
         case noGoal
@@ -47,6 +49,9 @@ public enum MealPlanBook {
         /// Nil when the pot, the meal or the food is gone, or the pot is empty by now.
         public var dish: MealPlanner.Dish?
         public var eaten: Bool
+        /// Planned before the wearer left something out: `.holds` or `.unknown` for what they leave out now. Nil when the
+        /// dish passes, is eaten or is gone. Such a meal stays until the wearer changes it; its food is on no shopping list.
+        public var conflict: MealContents.Verdict?
         public var id: String { row.id }
         public var totals: MealPlanner.Totals { dish.map { .of($0, row.servings) } ?? .init() }
     }
@@ -68,8 +73,9 @@ public enum MealPlanBook {
 
     // MARK: What is left out
 
-    public static func exclusions(store: WhoopStore) async -> MealExclusions {
-        let rows = (try? await store.mealPlanExclusions()) ?? []
+    /// Throws when they cannot be read: "nothing is left out" must never be the answer to a failed read.
+    public static func exclusions(store: WhoopStore) async throws -> MealExclusions {
+        let rows = try await store.mealPlanExclusions()
         return MealExclusions(diets: Set(rows.filter { $0.kind == "diet" }.compactMap { .init(rawValue: $0.value) }),
                               foods: rows.filter { $0.kind == "food" }.map(\.value))
     }
@@ -78,10 +84,17 @@ public enum MealPlanBook {
         try await store.setMealPlanExclusions(e.diets.map { ("diet", $0.rawValue) }.sorted { $0.1 < $1.1 } + e.foods.map { ("food", $0) }, at: now)
     }
 
+    /// The typed words that match no food the app knows and so leave nothing out.
+    public static func unmatchedWords(_ e: MealExclusions, catalog: FoodCatalog = .shared, name: (CatalogPhrase) -> String) async -> [String] {
+        guard !e.foods.isEmpty else { return [] }
+        if await catalog.item(id: MealRecipes.foods[0].foodId) == nil { try? await catalog.prepareBundled() }
+        return e.unmatched(in: MealRecipes.foods.map { [$0.name.key, name($0.name)] } + Array(await catalog.tableNames().values))
+    }
+
     // MARK: Dishes
 
     /// Every dish by its source, before anything is left out.
-    struct Kitchen { var dishes: [MealPlanner.Dish]; var hasTable: Bool; var pots: [String: FoodRecipe]; var meals: [String: FoodSavedMeal]; var foods: [String: (item: FoodItem, grams: Double)] }
+    struct Kitchen { var dishes: [MealPlanner.Dish]; var hasTable: Bool; var pots: [String: FoodRecipe]; var meals: [String: FoodSavedMeal]; var foods: [String: (item: FoodItem, grams: Double)]; var table: [String: [String]] }
 
     static func recipeDishes(catalog: FoodCatalog, name: (CatalogPhrase) -> String) async -> [MealPlanner.Dish] {
         var foods: [String: FoodItem] = [:]
@@ -97,7 +110,9 @@ public enum MealPlanBook {
         }
     }
 
-    static func kitchen(store: WhoopStore, catalog: FoodCatalog, history: [FoodLogEntry], calendar: Calendar, name: (CatalogPhrase) -> String) async -> Kitchen {
+    /// `planned`: favourites already on the plan. They are in the kitchen whatever is said of new snacks, so a planned one
+    /// can always be shown and logged.
+    static func kitchen(store: WhoopStore, catalog: FoodCatalog, history: [FoodLogEntry], planned: Set<String> = [], calendar: Calendar, name: (CatalogPhrase) -> String) async -> Kitchen {
         let recipes = await recipeDishes(catalog: catalog, name: name)
         let pots = ((try? await store.foodRecipes()) ?? []).filter { !$0.hidden && $0.servings > 0 }
         let meals = (try? await store.foodMeals()) ?? [], favourites = (try? await store.foodFavourites()) ?? []
@@ -119,49 +134,57 @@ public enum MealPlanBook {
             let kcal = one.reduce(0) { $0 + ($1.per100g["energy_kcal"] ?? 0) * $1.grams / 100 }
             dishes.append(.init(source: .pot, sourceId: p.id, name: p.name, items: one, slots: slots(kcal: kcal) { $0.entries.contains { $0.recipeId == p.id } }, available: FoodPot.left(in: p)))
         }
-        for f in favourites {
+        let kept = favourites.map(\.foodId) + planned.subtracting(favourites.map(\.foodId)).sorted()
+        for f in kept {
             // A favourite is a snack when the wearer eats it as one, or when it is a fruit or a dairy food: oil is a
             // favourite too.
-            let asSnack = logged.contains { $0.kind == .snack && $0.entries.contains { $0.foodId == f.foodId } }
-            guard let item = await FoodLibrary.item(store: store, catalog: catalog, id: f.foodId), item.source != .recipe,
-                  asSnack || [.fruit, .dairy].contains(FoodGroupMotif.forFoodId(f.foodId)),
-                  let grams = recent[f.foodId]?.grams ?? item.servingG, grams > 0 else { continue }
-            foods[f.foodId] = (item, grams)
-            dishes.append(.init(source: .favourite, sourceId: f.foodId, name: item.name, items: [.init(foodId: item.id, name: item.name, grams: grams, per100g: item.per100g.stored)], slots: [.snack]))
+            let asSnack = logged.contains { $0.kind == .snack && $0.entries.contains { $0.foodId == f } }
+            guard let item = await FoodLibrary.item(store: store, catalog: catalog, id: f), item.source != .recipe,
+                  asSnack || planned.contains(f) || [.fruit, .dairy].contains(FoodGroupMotif.forFoodId(f)),
+                  let grams = recent[f]?.grams ?? item.servingG, grams > 0 else { continue }
+            foods[f] = (item, grams)
+            dishes.append(.init(source: .favourite, sourceId: f, name: item.name, items: [.init(foodId: item.id, name: item.name, grams: grams, per100g: item.per100g.stored)], slots: [.snack]))
         }
+        // Both names of every food of the table, and for the recipes' foods the words the app shows.
+        var table = await catalog.tableNames(Set(dishes.flatMap(\.items).compactMap(\.foodId)))
+        for f in MealRecipes.foods { table[f.foodId, default: []] += [f.name.key, name(f.name)] }
         return Kitchen(dishes: dishes, hasTable: !recipes.isEmpty, pots: Dictionary(uniqueKeysWithValues: pots.map { ($0.id, $0) }),
-                       meals: Dictionary(uniqueKeysWithValues: meals.map { ($0.id, $0) }), foods: foods)
+                       meals: Dictionary(uniqueKeysWithValues: meals.map { ($0.id, $0) }), foods: foods, table: table)
     }
 
-    /// The dishes the wearer eats, and how many of their own are left out only because nothing says what is in them.
-    static func allowed(_ k: Kitchen, _ e: MealExclusions, plan: DietPlan?) -> (dishes: [MealPlanner.Dish], unknown: Int) {
+    /// What the wearer leaves out says of each dish, by `key`.
+    static func verdicts(_ k: Kitchen, _ e: MealExclusions, plan: DietPlan?) -> [String: MealContents.Verdict] {
         let (exclusions, contents) = e.adding(plan?.addon)
-        guard !exclusions.isEmpty || !contents.isEmpty else { return (k.dishes, 0) }
-        var unknown = 0
-        return (k.dishes.filter { d in
-            let v = MealContents.verdict(d.items, contents: contents, exclusions: exclusions)
-            if v == .unknown { unknown += 1 }
-            return v == .free
-        }, unknown)
+        return Dictionary(k.dishes.map { d in
+            (key(d.source.rawValue, d.sourceId), exclusions.isEmpty && contents.isEmpty ? .free : MealContents.verdict(d.items, contents: contents, exclusions: exclusions, table: k.table))
+        }, uniquingKeysWith: { a, _ in a })
     }
+    static func key(_ source: String, _ id: String) -> String { "\(source):\(id)" }
 
     // MARK: Reading
 
-    struct Desk { var kitchen: Kitchen; var allowed: [MealPlanner.Dish]; var unknown: Int; var rows: [MealPlanRow]; var history: [FoodLogEntry]; var fast: FastingWindow?; var today: String }
+    struct Desk { var kitchen: Kitchen; var verdicts: [String: MealContents.Verdict]; var allowed: [MealPlanner.Dish]; var unknown: Int; var rows: [MealPlanRow]; var history: [FoodLogEntry]; var fast: FastingWindow?; var today: String }
 
-    static func desk(store: WhoopStore, catalog: FoodCatalog, plan: DietPlan?, now: Int, calendar: Calendar, through: String, name: (CatalogPhrase) -> String) async -> Desk {
+    static func desk(store: WhoopStore, catalog: FoodCatalog, plan: DietPlan?, now: Int, calendar: Calendar, through: String, name: (CatalogPhrase) -> String) async throws -> Desk {
         let today = MealPlanner.day(now, calendar), from = MealPlanner.day(now - 60 * 86_400, calendar)
         let history = (try? await store.foodLogEntries(from: from, to: max(today, through))) ?? []
-        let kitchen = await kitchen(store: store, catalog: catalog, history: history, calendar: calendar, name: name)
-        let (allowed, unknown) = allowed(kitchen, await exclusions(store: store), plan: plan)
-        return Desk(kitchen: kitchen, allowed: allowed, unknown: unknown, rows: (try? await store.mealPlan(from: from, to: "9999-12-31")) ?? [], history: history,
+        let rows = try await store.mealPlan(from: from, to: "9999-12-31")
+        let kitchen = await kitchen(store: store, catalog: catalog, history: history, planned: Set(rows.filter { $0.source == MealPlanner.Source.favourite.rawValue }.map(\.sourceId)), calendar: calendar, name: name)
+        let verdicts = verdicts(kitchen, try await exclusions(store: store), plan: plan)
+        func verdict(_ d: MealPlanner.Dish) -> MealContents.Verdict { verdicts[key(d.source.rawValue, d.sourceId)] ?? .unknown }
+        let favourites = Set(((try? await store.foodFavourites()) ?? []).map(\.foodId))
+        // A favourite taken off the list is still planned, but not planned anew.
+        let own = kitchen.dishes.filter { $0.source != .favourite || favourites.contains($0.sourceId) }
+        return Desk(kitchen: kitchen, verdicts: verdicts, allowed: own.filter { verdict($0) == .free }, unknown: own.filter { verdict($0) == .unknown }.count, rows: rows, history: history,
                     fast: try? await store.runningFast(), today: today)
     }
 
     private static func items(_ rows: [MealPlanRow], _ d: Desk) -> [Item] {
         let logged = Set(d.history.map(\.id))
         return rows.map { r in
-            Item(row: r, dish: d.kitchen.dishes.first { $0.source.rawValue == r.source && $0.sourceId == r.sourceId }, eaten: r.entryIds.contains(where: logged.contains))
+            let dish = d.kitchen.dishes.first { $0.source.rawValue == r.source && $0.sourceId == r.sourceId }, eaten = r.entryIds.contains(where: logged.contains)
+            let verdict = dish == nil || eaten ? nil : d.verdicts[key(r.source, r.sourceId)]
+            return Item(row: r, dish: dish, eaten: eaten, conflict: verdict == .free ? nil : verdict)
         }
     }
 
@@ -195,6 +218,7 @@ public enum MealPlanBook {
         if open { out.state = .short; return out }
         out.state = .empty
         if MealPlanner.openSlots(day: g.day, now: now, calendar: calendar, eaten: []).isEmpty { out.state = .dayOver; return out }
+        if MealPlanner.openSlots(day: g.day, now: now, calendar: calendar, eaten: eaten.slots).isEmpty { out.state = .mealsEaten; return out }
         if MealPlanner.openSlots(day: g.day, now: now, calendar: calendar, eaten: eaten.slots, fast: fastSpan(d.fast)).isEmpty, d.fast != nil {
             out.state = .fasting
             out.untilTs = fastSpan(d.fast)?.end
@@ -203,8 +227,8 @@ public enum MealPlanBook {
     }
 
     public static func read(_ goals: [DayGoal], plan: DietPlan?, store: WhoopStore, catalog: FoodCatalog = .shared, now: Int, calendar: Calendar,
-                            name: (CatalogPhrase) -> String) async -> [Day] {
-        let d = await desk(store: store, catalog: catalog, plan: plan, now: now, calendar: calendar, through: goals.map(\.day).max() ?? "", name: name)
+                            name: (CatalogPhrase) -> String) async throws -> [Day] {
+        let d = try await desk(store: store, catalog: catalog, plan: plan, now: now, calendar: calendar, through: goals.map(\.day).max() ?? "", name: name)
         var out: [Day] = []
         for g in goals { out.append(await view(g, d, plan: plan, store: store, now: now, calendar: calendar)) }
         return out
@@ -217,19 +241,21 @@ public enum MealPlanBook {
     public static func make(_ goals: [DayGoal], plan: DietPlan?, store: WhoopStore, catalog: FoodCatalog = .shared, now: Int, calendar: Calendar,
                             slots: [FoodLog.MealKind]? = nil, name: (CatalogPhrase) -> String) async throws -> [Day] {
         let goals = goals.sorted { $0.day < $1.day }
-        var d = await desk(store: store, catalog: catalog, plan: plan, now: now, calendar: calendar, through: goals.last?.day ?? "", name: name)
+        var d = try await desk(store: store, catalog: catalog, plan: plan, now: now, calendar: calendar, through: goals.last?.day ?? "", name: name)
         try await store.pruneMealPlan(before: MealPlanner.day(now - 30 * 86_400, calendar))
         var out: [Day] = []
         for g in goals where g.day >= d.today {
             let old = items(d.rows.filter { $0.day == g.day }, d).filter { !$0.eaten }.map(\.row)
             d.rows.removeAll { r in old.contains { $0.id == r.id } }
             var day = await view(g, d, plan: plan, store: store, now: now, calendar: calendar)
-            guard day.state == .empty, let goal = day.goal else {
+            // Meals the wearer picked are planned after the usual hours and beside eaten ones too.
+            let picked = slots?.isEmpty == false && (day.state == .dayOver || day.state == .mealsEaten)
+            guard day.state == .empty || picked, let goal = day.goal else {
                 try await store.saveMealPlan([], removing: old.map(\.id))
                 out.append(day); continue
             }
             let eaten = await eaten(g.day, d, store: store)
-            let open = MealPlanner.openSlots(day: g.day, now: now, calendar: calendar, eaten: eaten.slots, chosen: slots, fast: fastSpan(d.fast))
+            let open = MealPlanner.openSlots(day: g.day, now: now, calendar: calendar, eaten: picked ? [] : eaten.slots, chosen: slots, fast: fastSpan(d.fast))
             let request = MealPlanner.Request(day: g.day, goal: goal, fixed: eaten.totals, open: open.map(\.kind), dishes: available(d, for: g.day), recent: recent(d, around: g.day, calendar: calendar))
             let found = MealPlanner.plan(request)
             let rows = found.meals.map { m in
@@ -278,7 +304,7 @@ public enum MealPlanBook {
                                     limit: Int = 6, name: (CatalogPhrase) -> String) async throws -> [MealPlanner.Meal] {
         let row = try await open(id, store: store)
         guard row.day == g.day, let slot = FoodLog.MealKind(rawValue: row.slot) else { throw Refusal.gone }
-        let d = await desk(store: store, catalog: catalog, plan: plan, now: now, calendar: calendar, through: g.day, name: name)
+        let d = try await desk(store: store, catalog: catalog, plan: plan, now: now, calendar: calendar, through: g.day, name: name)
         let mine = items(d.rows.filter { $0.day == g.day }, d), others = mine.filter { $0.id != id }
         let fixed = await eaten(g.day, d, store: store).totals + others.filter { !$0.eaten }.reduce(MealPlanner.Totals()) { $0 + $1.totals }
         let goal = MealPlanner.Goal.day(kcal: g.kcal ?? 0, proteinG: max(0, g.proteinG ?? 0), plan: plan)
@@ -306,13 +332,34 @@ public enum MealPlanBook {
     public static func remove(id: String, store: WhoopStore) async throws { try await store.saveMealPlan([], removing: [id]) }
 
     /// The wearer ate it: logs the meal at `at` and returns the entries for the health store, as every logging does. A
-    /// recipe and a pot go in as one dish with each ingredient. Taken back by deleting it from the food log.
+    /// recipe and a pot go in as one dish with each ingredient. Taken back by deleting it from the food log. A second tap
+    /// while the first is still being written is refused, and what was logged is taken back when the plan cannot say so.
     public static func eat(id: String, at: Int, store: WhoopStore, catalog: FoodCatalog = .shared, now: Int, calendar: Calendar,
                            name: (CatalogPhrase) -> String) async throws -> [FoodLogEntry] {
+        guard await underWay.begin(id) else { throw Refusal.eaten }
+        do {
+            let entries = try await log(id: id, at: at, store: store, catalog: catalog, now: now, calendar: calendar, name: name)
+            await underWay.end(id)
+            return entries
+        } catch {
+            await underWay.end(id)
+            throw error
+        }
+    }
+
+    private actor UnderWay {
+        private var ids: Set<String> = []
+        func begin(_ id: String) -> Bool { ids.insert(id).inserted }
+        func end(_ id: String) { ids.remove(id) }
+    }
+    private static let underWay = UnderWay()
+
+    private static func log(id: String, at: Int, store: WhoopStore, catalog: FoodCatalog, now: Int, calendar: Calendar,
+                            name: (CatalogPhrase) -> String) async throws -> [FoodLogEntry] {
         var row = try await open(id, store: store)
         let date = Date(timeIntervalSince1970: TimeInterval(at)), stamp = Date(timeIntervalSince1970: TimeInterval(now)), kind = FoodLog.MealKind(rawValue: row.slot)
         guard MealPlanner.day(at, calendar) == row.day else { throw Refusal.otherDay }
-        let k = await kitchen(store: store, catalog: catalog, history: [], calendar: calendar, name: name)
+        let k = await kitchen(store: store, catalog: catalog, history: [], planned: row.source == MealPlanner.Source.favourite.rawValue ? [row.sourceId] : [], calendar: calendar, name: name)
         guard let dish = k.dishes.first(where: { $0.source.rawValue == row.source && $0.sourceId == row.sourceId }) else { throw Refusal.gone }
         var entries: [FoodLogEntry]?
         switch dish.source {
@@ -339,7 +386,10 @@ public enum MealPlanBook {
         }
         guard let entries, !entries.isEmpty else { throw Refusal.notSaved }
         row.entryIds = entries.map(\.id); row.updatedTs = now
-        try await store.saveMealPlan([row])
+        do { try await store.saveMealPlan([row]) } catch {
+            _ = try? await store.deleteFoodLogEntries(ids: row.entryIds)
+            throw Refusal.notSaved
+        }
         return entries
     }
 
@@ -357,12 +407,13 @@ public enum MealPlanBook {
 
     /// What the planned meals that are not eaten need, by kind of food. A pot is cooked already and salt is in the house,
     /// so both are left out. A tick holds as long as the list does not need more of it than when it was ticked.
-    public static func shopping(from: String, through: String, store: WhoopStore, catalog: FoodCatalog = .shared, now: Int, calendar: Calendar,
-                                name: (CatalogPhrase) -> String) async -> [Need] {
-        let d = await desk(store: store, catalog: catalog, plan: nil, now: now, calendar: calendar, through: through, name: name)
+    /// `plan` for the vegetarian or vegan choice of the diet plan. What the wearer leaves out by now is not on the list.
+    public static func shopping(from: String, through: String, plan: DietPlan?, store: WhoopStore, catalog: FoodCatalog = .shared, now: Int, calendar: Calendar,
+                                name: (CatalogPhrase) -> String) async throws -> [Need] {
+        let d = try await desk(store: store, catalog: catalog, plan: plan, now: now, calendar: calendar, through: through, name: name)
         let ticks = Dictionary(((try? await store.mealPlanTicks()) ?? []).map { ($0.foodId, $0) }, uniquingKeysWith: { a, _ in a })
         var needs: [String: Need] = [:]
-        for item in items(d.rows.filter { $0.day >= max(from, d.today) && $0.day <= through }, d) where !item.eaten {
+        for item in items(d.rows.filter { $0.day >= max(from, d.today) && $0.day <= through }, d) where !item.eaten && item.conflict == nil {
             guard let dish = item.dish, dish.source != .pot else { continue }
             for i in dish.items {
                 let food = i.foodId.flatMap(MealRecipes.food(id:)), key = i.foodId ?? i.name

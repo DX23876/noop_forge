@@ -23,6 +23,8 @@ enum CoreMealPlan {
         var dish: DishWire?
         var name: String
         var goneText: String?
+        /// Planned before the wearer left something out: "holds" or "unknown", with the line to show.
+        var conflict: MealContents.Verdict?, conflictText: String?
     }
     struct TotalsWire: Encodable {
         var kcal: Double, proteinG: Double, carbsG: Double, fatG: Double
@@ -39,8 +41,10 @@ enum CoreMealPlan {
     }
     struct PlanWire: Encodable { var title: String; var days: [DayWire]; var estimateText: String; var allergyText: String; var citation: String? }
     struct ExclusionsWire: Encodable {
+        /// A typed word no food goes by: it leaves nothing out, and the page says so.
+        struct Unmatched: Encodable { var word: String; var text: String }
         struct Choice: Encodable { var id: MealExclusions.Diet; var text: String; var on: Bool }
-        var diets: [Choice]; var foods: [String]; var allergyText: String
+        var diets: [Choice]; var foods: [String]; var unmatched: [Unmatched]; var allergyText: String
     }
     struct NeedWire: Encodable { var id: String; var name: String; var grams: Double; var amount: String; var motif: FoodGroupMotif?; var ticked: Bool }
     struct ListWire: Encodable { var title: String; var items: [NeedWire]; var noteText: String }
@@ -84,15 +88,16 @@ enum CoreMealPlan {
                         items: d.items.map { i in
                             ItemWire(id: i.id, slot: i.row.slot, plannedTs: i.row.plannedTs, eaten: i.eaten, entryIds: i.row.entryIds,
                                      dish: i.dish.map { dish($0, i.row.servings, imperial: imperial) }, name: i.dish?.name ?? i.row.name,
-                                     goneText: i.dish == nil && !i.eaten ? name(MealPlanText.refusal(.gone)) : nil)
+                                     goneText: i.dish == nil && !i.eaten ? name(MealPlanText.refusal(.gone)) : nil,
+                                     conflict: i.conflict, conflictText: i.conflict.flatMap(MealPlanText.conflict).map(name))
                         }, unknownText: MealPlanText.unknown(d.unknownDishes).map(name))
             }, estimateText: name(MealPlanText.estimate), allergyText: name(MealPlanText.allergy), citation: FoodCatalog.bundledMeta()?.citation))
         }
-        func read() async -> String { wire(await MealPlanBook.read(goals, plan: plan, store: store, catalog: catalog, now: now, calendar: calendar, name: name)) }
+        func read() async throws -> String { wire(try await MealPlanBook.read(goals, plan: plan, store: store, catalog: catalog, now: now, calendar: calendar, name: name)) }
         do {
             switch op {
             case "mealPlan.read":
-                return await read()
+                return try await read()
             case "mealPlan.make":
                 // `slots`: the meals the wearer picked, whatever the clock says. Answers like `mealPlan.read`.
                 return wire(try await MealPlanBook.make(goals, plan: plan, store: store, catalog: catalog, now: now, calendar: calendar,
@@ -110,15 +115,15 @@ enum CoreMealPlan {
                 guard var meal = key == nil ? meals.first : meals.first(where: { $0.dish.sourceId == key && $0.dish.source.rawValue == string("source") }) else { throw MealPlanBook.Refusal.gone }
                 if let servings = number("servings") { meal.servings = servings }
                 try await MealPlanBook.swap(id: id, to: meal, store: store, now: now)
-                return await read()
+                return try await read()
             case "mealPlan.servings":
                 guard let id = string("id"), let servings = number("servings") else { return #"{"error":"args"}"# }
                 try await MealPlanBook.setServings(id: id, servings, store: store, now: now)
-                return await read()
+                return try await read()
             case "mealPlan.remove":
                 guard let id = string("id") else { return #"{"error":"args"}"# }
                 try await MealPlanBook.remove(id: id, store: store)
-                return await read()
+                return try await read()
             case "mealPlan.eat":
                 // {id, at}: logs it and answers the entries as `food.*` does, for the health store.
                 guard let id = string("id") else { return #"{"error":"args"}"# }
@@ -131,28 +136,30 @@ enum CoreMealPlan {
                     guard known.count == diets.count else { return #"{"error":"args"}"# }
                     try await MealPlanBook.setExclusions(.init(diets: Set(known), foods: foods), store: store, now: now)
                 }
-                let e = await MealPlanBook.exclusions(store: store)
+                let e = try await MealPlanBook.exclusions(store: store)
                 return CoreRead.json(ExclusionsWire(diets: MealExclusions.Diet.allCases.map { .init(id: $0, text: name(MealPlanText.diet($0)), on: e.diets.contains($0)) },
-                                                    foods: e.foods, allergyText: name(MealPlanText.allergy)))
+                                                    foods: e.foods, unmatched: await MealPlanBook.unmatchedWords(e, catalog: catalog, name: name).map { .init(word: $0, text: name(MealPlanText.unmatched($0))) },
+                                                    allergyText: name(MealPlanText.allergy)))
             case "mealPlan.shopping", "mealPlan.tick":
                 // {from, through}, today without them; `mealPlan.tick` also takes {id, on}.
                 let today = MealPlanner.day(now, calendar), from = string("from") ?? today, through = string("through") ?? from
-                func list() async -> [MealPlanBook.Need] {
-                    await MealPlanBook.shopping(from: from, through: through, store: store, catalog: catalog, now: now, calendar: calendar, name: name)
+                func list() async throws -> [MealPlanBook.Need] {
+                    try await MealPlanBook.shopping(from: from, through: through, plan: plan, store: store, catalog: catalog, now: now, calendar: calendar, name: name)
                 }
                 if op == "mealPlan.tick" {
-                    guard let need = await list().first(where: { $0.id == string("id") }), let on = args["on"] as? Bool else { return #"{"error":"args"}"# }
+                    guard let need = try await list().first(where: { $0.id == string("id") }), let on = args["on"] as? Bool else { return #"{"error":"args"}"# }
                     try await MealPlanBook.tick(need, on: on, through: through, store: store, now: now)
                 }
-                return CoreRead.json(ListWire(title: name(MealPlanText.shopping), items: await list().map {
+                return CoreRead.json(ListWire(title: name(MealPlanText.shopping), items: try await list().map {
                     NeedWire(id: $0.id, name: $0.name, grams: $0.grams, amount: name(MealAmount.phrase($0.grams, unit: $0.unit, imperial: imperial, shopping: true)), motif: $0.motif, ticked: $0.ticked)
                 }, noteText: name(MealPlanText.shoppingNote)))
             default:
-                return #"{"error":"unknown op"}"#
+                return #"{"error":"unknownOp"}"#
             }
         } catch let r as MealPlanBook.Refusal {
             return CoreRead.json(["error": r.rawValue, "text": name(MealPlanText.refusal(r))] as [String: String])
         } catch {
+            // What the wearer leaves out could not be read or a change not be written: nothing is planned or shown then.
             return #"{"error":"write"}"#
         }
     }

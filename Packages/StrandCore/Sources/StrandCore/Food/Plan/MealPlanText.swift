@@ -22,6 +22,7 @@ public enum MealPlanText {
                 ?? CatalogPhrase("mealPlan.fasting", "You are fasting. Meals can be planned when the fast is over.")
         case .fastingDay: return CatalogPhrase("mealPlan.fastingDay", "This is a fasting day in your plan. No meal is planned.")
         case .dayOver: return CatalogPhrase("mealPlan.dayOver", "The usual meal times of today are over. You can still pick a meal to plan, or plan tomorrow.")
+        case .mealsEaten: return CatalogPhrase("mealPlan.mealsEaten", "All meals of the day are eaten. About %lld kcal are still missing. You can pick a meal to plan one more.", [.int(Int((d.missingKcal / 10).rounded()) * 10)])
         case .nothingSuits: return CatalogPhrase("mealPlan.nothingSuits", "No dish suits what is left of the day and what you leave out. A dish of your own or fewer exclusions would help.")
         case .noGoal: return CatalogPhrase("mealPlan.noGoal", "A plan needs a calorie goal. Set one on the food page.")
         case .noFoodTable: return CatalogPhrase("mealPlan.noFoodTable", "The food table could not be read. Try again later.")
@@ -42,6 +43,19 @@ public enum MealPlanText {
     public static func unknown(_ n: Int) -> CatalogPhrase? {
         n <= 0 ? nil : n == 1 ? CatalogPhrase("mealPlan.unknownOne", "One of your own dishes is left out because it is not known what is in it.")
             : CatalogPhrase("mealPlan.unknown", "%lld of your own dishes are left out because it is not known what is in them.", [.int(n)])
+    }
+
+    /// Under a meal that was planned before the wearer left something out.
+    public static func conflict(_ v: MealContents.Verdict) -> CatalogPhrase? {
+        switch v {
+        case .free: return nil
+        case .holds: return CatalogPhrase("mealPlan.conflict.holds", "This holds something you leave out. Pick another dish.")
+        case .unknown: return CatalogPhrase("mealPlan.conflict.unknown", "It is not known whether this holds something you leave out.")
+        }
+    }
+    /// Under a typed word that matches nothing.
+    public static func unmatched(_ word: String) -> CatalogPhrase {
+        CatalogPhrase("mealPlan.unmatched", "No food is known by “%@”, so nothing is left out for it. Try another word.", [.text(word)])
     }
 
     public static func diet(_ d: MealExclusions.Diet) -> CatalogPhrase {

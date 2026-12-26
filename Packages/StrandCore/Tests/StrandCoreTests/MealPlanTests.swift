@@ -58,6 +58,7 @@ final class MealPlanTests: XCTestCase {
         XCTAssertEqual(text(170, .grams, true), "6 oz")
         XCTAssertEqual(text(1_250, .grams, false), "1.3 kg")
         XCTAssertEqual(text(1_250, .grams, true), "2 lb 12 oz")
+        for g in stride(from: 400.0, through: 3_000, by: 1) { XCTAssertFalse(text(g, .grams, true, shopping: true).contains(" 16 oz"), "\(g)") }
     }
 
     func testEveryExclusionLeavesEnoughAndNothingForbidden() {
@@ -70,12 +71,91 @@ final class MealPlanTests: XCTestCase {
         // The names say the same as the marks.
         let words: [MealContent: [String]] = [.meat: ["chicken", "turkey", "beef", "pork"], .pork: ["pork"], .fish: ["salmon", "cod", "tuna", "prawns"],
                                               .milk: ["low fat milk", "quark", "skyr", "cheese", "feta", "butter", "gouda", "parmesan", "low fat yoghurt"], .egg: ["eggs"],
-                                              .gluten: ["oats", "bread", "pasta", "couscous", "tortillas", "soy sauce"], .nuts: ["walnuts", "almonds", "peanut"], .honey: ["honey"]]
+                                              .gluten: ["oats", "bread", "pasta", "couscous", "tortillas", "soy sauce"], .nuts: ["walnuts", "almonds", "peanut"], .honey: ["honey"],
+                                              .shellfish: ["prawns"], .soy: ["soy", "tofu", "edamame"], .sesame: ["sesame", "hummus"]]
         for f in MealRecipes.foods {
             for c in MealContent.allCases {
                 let named = words[c]!.contains { f.name.key.contains($0) } && !(c == .milk && f.key == "peanutButter")
                 XCTAssertEqual(f.contains.contains(c), named, "\(f.key) \(c)")
             }
+        }
+    }
+
+    func testNoPreparedFoodIsCalledFreeOfWhatItCanHold() {
+        func free(_ c: MealContent, _ id: String, _ name: String) -> Bool { MealContents.holds(c, foodId: "bls:" + id, name: name) == false }
+        for (c, id, name) in [(MealContent.gluten, "K270000", "Gnocchi"), (.egg, "K270000", "Gnocchi"), (.nuts, "H810000", "Studentenfutter"),
+                              (.meat, "K392200", "Kartoffel-Speck-Rösti"), (.pork, "K392200", "Kartoffel-Speck-Rösti"), (.gluten, "T890100", "Surimi"),
+                              (.egg, "T890100", "Surimi"), (.gluten, "T930700", "Alaska pollock in frying batter"), (.milk, "T930700", "Alaska pollock in frying batter"),
+                              (.gluten, "U941100", "Königsberger Klopse, Konserve"), (.fish, "U941100", "Königsberger Klopse, Konserve"),
+                              (.gluten, "U980400", "Gulaschsuppe Konserve")] { XCTAssertFalse(free(c, id, name), "\(name) \(c)") }
+    }
+
+    /// Every food of the shipped table in both languages: a word that says "mixed", "coated" or "holds it" must never end
+    /// in "free". Written against the table and not against the rule, so a new version of the table is tried as well.
+    func testNoFoodOfTheTableIsCalledFreeAgainstItsName() async throws {
+        let b = try await bench()
+        try await b.catalog.prepareBundled()
+        let table = await b.catalog.tableNames()
+        XCTAssertGreaterThan(table.count, 7_000)
+        let mixed = ["gnocchi", "speck", "bacon", "batter", "backteig", "paniert", "breaded", "surimi", "klops", "suppe", " soup", "gulaschsuppe", "vegetarisches gulasch", "mousse", "smoothie", "döner", "teigtasche", "wurst", "sausage", "alternative", "ersatz", "substitute",
+                     "gefüllt", "filled", "pudding", "burger", "kroketten", "croquette", "rösti", "knödel", "dumpling", "remoulade", "mayonn", "salat mit", "salad with", "sauce", "soße"]
+        let saying: [MealContent: [String]] = [
+            .nuts: ["studentenfutter", "haselnuss", "hazelnut", "walnuss", "walnut", "mandel", "almond", "cashew", "pistaz", "nougat", "marzipan", "erdnuss", "peanut"], .soy: ["soja", "soya", "tofu"], .sesame: ["sesam", "tahin"],
+            .milk: ["käse", "cheese", "joghurt", "yogurt", "quark", "sahne"], .gluten: ["weizen", "wheat", "roggen", "gerste", "barley", "dinkel", "spelt", "nudel", "brot", "bread"], .egg: ["eierteigwaren", "hühnerei", "mayonn"],
+            .fish: ["fisch", "lachs", "hering", "surimi"], .shellfish: ["garnele", "shrimp", "krabbe", "hummer", "muschel", "mussel"], .honey: ["honig"], .meat: ["schinken", "speck", "bacon", "fleisch"], .pork: ["schwein", "pork", "speck", "bacon", "wildschwein"],
+        ]
+        // What a plant or an animal is called after, or what the name takes away.
+        let harmless = ["buchweizen", "buckwheat", "reisnudel", "glasnudel", "glutenfrei", "brotfrucht", "breadfruit", "käsefrei", "honigmelone", "eifrei", "speckbirne", "sweetbread", "lachsbraten", "fruchtfleisch", "fleischtomate", "limburger"]
+        var free: [MealContent: Int] = [:], wrong: [String] = []
+        for (id, names) in table where MealRecipes.food(id: id) == nil {
+            // Only the harmless word goes: "Limburger cheese" still says cheese.
+            let line = harmless.reduce(names.joined(separator: " | ").lowercased()) { $0.replacingOccurrences(of: $1, with: "") }
+            for c in MealContent.allCases where MealContents.holds(c, foodId: id, names: names) == false {
+                free[c, default: 0] += 1
+                if (mixed + saying[c]!).contains(where: line.contains) { wrong.append("\(c) \(id) \(names)") }
+            }
+        }
+        XCTAssertEqual(wrong.sorted(), [])
+        for c in MealContent.allCases { XCTAssertGreaterThan(free[c] ?? 0, 1_500, "\(c): plain foods must not be left out for nothing") }
+        if let out = ProcessInfo.processInfo.environment["MEAL_CONTENTS_OUT"] {
+            let text = table.sorted { $0.key < $1.key }.map { id, names in
+                id + "\t" + MealContent.allCases.map { c in "\(c)=" + (MealContents.holds(c, foodId: id, names: names).map { $0 ? "1" : "0" } ?? "?") }.joined(separator: " ") + "\t" + names.joined(separator: " | ")
+            }.joined(separator: "\n")
+            try text.write(toFile: out, atomically: true, encoding: .utf8)
+        }
+    }
+
+    func testOwnDishesOfPlainFoodsStayInAndUnclearOnesDoNot() async throws {
+        let b = try await bench()
+        try await b.catalog.prepareBundled()
+        func verdict(_ words: [String], _ contents: Set<MealContent>, foods: [String], _ e: [String] = []) async -> MealContents.Verdict {
+            var items: [FoodRecipe.Item] = []
+            for w in foods {
+                let hit = await b.catalog.tableNames().filter { $0.value.first == w }.min { $0.key < $1.key }
+                XCTAssertNotNil(hit, w)
+                items.append(.init(foodId: hit?.key, name: w, grams: 100, per100g: [:]))
+            }
+            items += e.map { .init(foodId: nil, name: $0, grams: 100, per100g: [:]) }
+            return MealContents.verdict(items, contents: contents, exclusions: .init(foods: words), table: await b.catalog.tableNames(Set(items.compactMap(\.foodId))))
+        }
+        let plain = ["Kartoffel geschält, gekocht", "Tomate roh", "Olivenöl", "Speisesalz/Siedesalz/Tafelsalz", "Trinkwasser"]
+        for contents in [Set<MealContent>([.gluten]), [.nuts, .soy, .sesame, .shellfish], MealExclusions.Diet.vegan.contents] {
+            let v = await verdict(["celery"], contents, foods: plain); XCTAssertEqual(v, .free, "\(contents)")
+        }
+        var v = await verdict(["Tomaten"], [], foods: plain); XCTAssertEqual(v, .holds)
+        v = await verdict(["celery"], [], foods: [], ["Grandma's stew"]); XCTAssertEqual(v, .unknown, "nobody knows what is in it")
+        v = await verdict([], [], foods: [], ["Grandma's stew"]); XCTAssertEqual(v, .free, "nothing is left out")
+        // What the app cannot find it says.
+        let e = MealExclusions(foods: ["soy", "Sellerie", "celery", "Krebstiere", "xyzzy", "bls:F503100"])
+        let unmatched = await MealPlanBook.unmatchedWords(e, catalog: b.catalog) { $0.english }
+        XCTAssertEqual(unmatched, ["xyzzy"])
+    }
+
+    func testCommonWordsForAnAllergyLeaveTheRecipesOut() {
+        for (word, key) in [("soy", "tofu"), ("Soja", "tofu"), ("soy", "edamame"), ("shellfish", "prawns"), ("Krebstiere", "prawns")] {
+            let f = MealRecipes.foods.first { $0.key == key }!
+            let item = FoodRecipe.Item(foodId: f.foodId, name: "Soya bean immature", grams: 100, per100g: [:])
+            XCTAssertEqual(MealContents.verdict([item], contents: [], exclusions: .init(foods: [word])), .holds, "\(word) \(key)")
         }
     }
 
@@ -225,13 +305,13 @@ final class MealPlanTests: XCTestCase {
     private func make(_ b: Bench, _ goals: [MealPlanBook.DayGoal], plan: DietPlan? = nil, now: Int? = nil) async throws -> [MealPlanBook.Day] {
         try await MealPlanBook.make(goals, plan: plan, store: b.store, catalog: b.catalog, now: now ?? b.now, calendar: b.calendar) { $0.english }
     }
-    private func read(_ b: Bench, _ goal: MealPlanBook.DayGoal, now: Int? = nil) async -> MealPlanBook.Day {
-        await MealPlanBook.read([goal], plan: nil, store: b.store, catalog: b.catalog, now: now ?? b.now, calendar: b.calendar) { $0.english }[0]
+    private func read(_ b: Bench, _ goal: MealPlanBook.DayGoal, now: Int? = nil) async throws -> MealPlanBook.Day {
+        try await MealPlanBook.read([goal], plan: nil, store: b.store, catalog: b.catalog, now: now ?? b.now, calendar: b.calendar) { $0.english }[0]
     }
 
     func testADayFromPlanToPlate() async throws {
         let b = try await bench(), goal = MealPlanBook.DayGoal(day: b.day, kcal: 2_200, proteinG: 120)
-        let before = await read(b, goal)
+        let before = try await read(b, goal)
         XCTAssertEqual(before.state, .empty)
         let day = try await make(b, [goal])[0]
         XCTAssertEqual(day.state, .fits); XCTAssertEqual(day.items.count, 4)
@@ -251,7 +331,7 @@ final class MealPlanTests: XCTestCase {
         XCTAssertEqual(FoodLog.dishes(entries).count, 1)
         do { _ = try await eat(breakfast.id, at: b.now + 3_700); XCTFail("twice") } catch { XCTAssertEqual(error as? MealPlanBook.Refusal, .eaten) }
         do { _ = try await eat(again.items[1].id, at: b.now + 86_400); XCTFail("tomorrow") } catch { XCTAssertEqual(error as? MealPlanBook.Refusal, .otherDay) }
-        let after = await read(b, goal)
+        let after = try await read(b, goal)
         XCTAssertEqual(after.state, .fits); XCTAssertTrue(after.items[0].eaten)
         XCTAssertEqual(after.eaten.kcal + after.planned.kcal, day.planned.kcal, accuracy: 1)
         let names = await FoodPot.dishNames(store: b.store)
@@ -259,14 +339,14 @@ final class MealPlanTests: XCTestCase {
 
         // Deleted in the food log it is open again.
         _ = await FoodPot.delete(store: b.store, ids: [entries[0].id])
-        let undone = await read(b, goal)
+        let undone = try await read(b, goal)
         XCTAssertFalse(undone.items[0].eaten)
 
         // A bigger portion takes the day over the goal, a smaller one leaves it short.
         try await MealPlanBook.setServings(id: again.items[3].id, 3, store: b.store, now: b.now)
-        let over = await read(b, goal); XCTAssertEqual(over.state, .over)
+        let over = try await read(b, goal); XCTAssertEqual(over.state, .over)
         try await MealPlanBook.setServings(id: again.items[3].id, 0.25, store: b.store, now: b.now)
-        let short = await read(b, goal); XCTAssertEqual(short.state, .short); XCTAssertGreaterThan(short.missingKcal, 0)
+        let short = try await read(b, goal); XCTAssertEqual(short.state, .short); XCTAssertGreaterThan(short.missingKcal, 0)
         do { try await MealPlanBook.setServings(id: again.items[3].id, 0, store: b.store, now: b.now); XCTFail("nothing") } catch { XCTAssertEqual(error as? MealPlanBook.Refusal, .servings) }
 
         // Another dish for one meal: the day fits again, and the other meals stay.
@@ -274,8 +354,22 @@ final class MealPlanTests: XCTestCase {
         XCTAssertGreaterThan(others.count, 2)
         XCTAssertFalse(others.contains { o in again.items.contains { $0.row.sourceId == o.dish.sourceId } })
         try await MealPlanBook.swap(id: again.items[3].id, to: others[0], store: b.store, now: b.now)
-        let swapped = await read(b, goal)
+        let swapped = try await read(b, goal)
         XCTAssertEqual(swapped.state, .fits); XCTAssertEqual(swapped.items.prefix(3).map(\.id), again.items.prefix(3).map(\.id))
+    }
+
+    /// Almonds are planned as a snack only because the wearer eats them as one; logging has to find them all the same.
+    func testAPlannedFavouriteCanBeLogged() async throws {
+        let b = try await bench(), id = "bls:H210100"
+        try await b.catalog.prepareBundled()
+        let found = await b.catalog.item(id: id), item = try XCTUnwrap(found)
+        _ = await FoodLog.save(store: b.store, [FoodLog.entry(for: item, grams: 30, at: Date(timeIntervalSince1970: TimeInterval(b.now - 86_400 + 9 * 3_600)), origin: .search, meal: .snack, now: Date(timeIntervalSince1970: TimeInterval(b.now)))])
+        try await b.store.setFoodFavourite(FoodFavourite(foodId: id, name: item.name, addedAt: 1), on: true)
+        let d = try await MealPlanBook.desk(store: b.store, catalog: b.catalog, plan: nil, now: b.now, calendar: b.calendar, through: b.day) { $0.english }
+        XCTAssertTrue(d.kitchen.dishes.contains { $0.source == .favourite && $0.sourceId == id })
+        try await b.store.saveMealPlan([MealPlanRow(id: "f", day: b.day, slot: "snack", source: "favourite", sourceId: id, name: item.name, servings: 1, plannedTs: b.now, createdTs: b.now, updatedTs: b.now)])
+        let entries = try await MealPlanBook.eat(id: "f", at: b.now + 3_600, store: b.store, catalog: b.catalog, now: b.now + 3_600, calendar: b.calendar) { $0.english }
+        XCTAssertEqual(entries.map(\.foodId), [id]); XCTAssertEqual(entries.first?.grams, 30)
     }
 
     func testTheWearersOwnDishesComeFirstAndPotsRunOut() async throws {
@@ -288,10 +382,10 @@ final class MealPlanTests: XCTestCase {
         XCTAssertFalse(pots.isEmpty); XCTAssertLessThanOrEqual(pots.reduce(0) { $0 + $1.row.servings }, 2)
         XCTAssertEqual(plan[0].items.filter { $0.row.source == "pot" }.count, 1, "the pot stands first")
         // The shopping list leaves the cooked pot and the salt out and adds the days up.
-        func list(_ to: String) async -> [MealPlanBook.Need] {
-            await MealPlanBook.shopping(from: b.day, through: to, store: b.store, catalog: b.catalog, now: b.now, calendar: b.calendar) { $0.english }
+        func list(_ to: String) async throws -> [MealPlanBook.Need] {
+            try await MealPlanBook.shopping(from: b.day, through: to, plan: nil, store: b.store, catalog: b.catalog, now: b.now, calendar: b.calendar) { $0.english }
         }
-        let one = await list(b.day), three = await list("2026-06-19")
+        let one = try await list(b.day), three = try await list("2026-06-19")
         XCTAssertGreaterThan(three.count, one.count)
         XCTAssertFalse(three.contains { ["salt"].contains($0.name) })
         let expected = plan.flatMap(\.items).filter { $0.row.source == "recipe" }.reduce(0.0) { sum, i in
@@ -301,15 +395,15 @@ final class MealPlanTests: XCTestCase {
         // A tick stays for the same amount and goes when more is needed.
         let need = try XCTUnwrap(one.first { n in three.contains { $0.id == n.id && $0.grams == n.grams } })
         try await MealPlanBook.tick(need, on: true, through: b.day, store: b.store, now: b.now)
-        let ticked = await list(b.day).first { $0.id == need.id }
+        let ticked = try await list(b.day).first { $0.id == need.id }
         XCTAssertEqual(ticked?.ticked, true)
         var less = need; less.grams = need.grams / 2
         try await MealPlanBook.tick(less, on: true, through: b.day, store: b.store, now: b.now)
-        let more = await list(b.day).first { $0.id == need.id }
+        let more = try await list(b.day).first { $0.id == need.id }
         XCTAssertEqual(more?.ticked, false)
         // The pot deleted: the meal says so instead of vanishing.
         _ = try await b.store.deleteFoodRecipe(id: "stew")
-        let gone = await read(b, goal)
+        let gone = try await read(b, goal)
         XCTAssertNil(gone.items.first { $0.row.source == "pot" }?.dish); XCTAssertEqual(gone.items.count, plan[0].items.count)
     }
 
@@ -317,7 +411,7 @@ final class MealPlanTests: XCTestCase {
         let b = try await bench(), goal = MealPlanBook.DayGoal(day: b.day, kcal: 2_000, proteinG: 80)
         try await b.store.saveFoodMeal(FoodSavedMeal(id: "bar", name: "Bar", items: [.init(foodId: "own:1", name: "Bar", grams: 100, per100g: ["energy_kcal": 600, "protein_g": 40])], createdAt: 1, updatedAt: 1))
         try await MealPlanBook.setExclusions(.init(diets: [.vegan], foods: ["tofu"]), store: b.store, now: 1)
-        let kept = await MealPlanBook.exclusions(store: b.store)
+        let kept = try await MealPlanBook.exclusions(store: b.store)
         XCTAssertEqual(kept, .init(diets: [.vegan], foods: ["tofu"]))
         let vegan = try await make(b, [goal])[0]
         XCTAssertEqual(vegan.unknownDishes, 1)
@@ -343,5 +437,62 @@ final class MealPlanTests: XCTestCase {
         _ = await FoodLog.save(store: b.store, [FoodLog.quickEntry(name: "Feast", kcal: 1_980, proteinG: 100, at: Date(timeIntervalSince1970: TimeInterval(b.now)))])
         let done = try await make(b, [goal])[0]
         XCTAssertEqual(done.state, .done)
+    }
+
+    func testAnExclusionSwitchedOnLaterIsSaidAndItsFoodIsNotBought() async throws {
+        let b = try await bench(), goal = MealPlanBook.DayGoal(day: b.day, kcal: 2_000, proteinG: 80)
+        try await b.store.saveMealPlan([MealPlanRow(id: "w", day: b.day, slot: "breakfast", source: "recipe", sourceId: "applePorridge", name: "Porridge", servings: 1, plannedTs: b.now, createdTs: b.now, updatedTs: b.now)])
+        func need() async throws -> [String] {
+            try await MealPlanBook.shopping(from: b.day, through: b.day, plan: nil, store: b.store, catalog: b.catalog, now: b.now, calendar: b.calendar) { $0.english }.map(\.name)
+        }
+        let before = try await read(b, goal), bought = try await need()
+        XCTAssertNil(before.items[0].conflict); XCTAssertFalse(bought.isEmpty)
+        try await MealPlanBook.setExclusions(.init(foods: ["nuts"]), store: b.store, now: b.now)
+        let after = try await read(b, goal), list = try await need()
+        XCTAssertEqual(after.items.map(\.conflict), [.holds]); XCTAssertEqual(list, [])
+        XCTAssertNotNil(MealPlanText.conflict(.holds)); XCTAssertNil(MealPlanText.conflict(.free))
+        // Eating it stays the wearer's choice, and an eaten meal is not argued about.
+        _ = try await MealPlanBook.eat(id: "w", at: b.now, store: b.store, catalog: b.catalog, now: b.now, calendar: b.calendar) { $0.english }
+        let eaten = try await read(b, goal)
+        XCTAssertNil(eaten.items[0].conflict)
+    }
+
+    func testWhatIsLeftOutAndCannotBeReadStopsThePlan() async throws {
+        let b = try await bench(), goal = MealPlanBook.DayGoal(day: b.day, kcal: 2_000, proteinG: 80)
+        try await MealPlanBook.setExclusions(.init(foods: ["nuts"]), store: b.store, now: 1)
+        try await b.store.registryWriter.write { db in try db.execute(sql: "ALTER TABLE mealPlanExclusion RENAME TO broken") }
+        do { _ = try await make(b, [goal]); XCTFail("planned with everything") } catch {}
+        do { _ = try await read(b, goal); XCTFail("read") } catch {}
+        do { _ = try await MealPlanBook.exclusions(store: b.store); XCTFail("an empty list") } catch {}
+        let rows = try await b.store.mealPlan(from: b.day, to: b.day)
+        XCTAssertEqual(rows, [])
+    }
+
+    func testADoubleTapLogsOnce() async throws {
+        let b = try await bench()
+        try await b.store.saveMealPlan([MealPlanRow(id: "w", day: b.day, slot: "breakfast", source: "recipe", sourceId: "applePorridge", name: "Porridge", servings: 1, plannedTs: b.now, createdTs: b.now, updatedTs: b.now)])
+        func eat() async -> Int {
+            ((try? await MealPlanBook.eat(id: "w", at: b.now, store: b.store, catalog: b.catalog, now: b.now, calendar: b.calendar) { $0.english }) ?? []).count
+        }
+        async let one = eat(), two = eat(), three = eat()
+        let logged = await [one, two, three].filter { $0 > 0 }, entries = try await b.store.foodLogEntries(from: b.day, to: b.day)
+        XCTAssertEqual(logged.count, 1); XCTAssertEqual(entries.count, logged.first)
+    }
+
+    func testAllMealsEatenIsSaidAndAPickedMealIsStillPlanned() async throws {
+        let b = try await bench(), goal = MealPlanBook.DayGoal(day: b.day, kcal: 2_400, proteinG: 80)
+        for meal in FoodLog.MealKind.allCases {
+            var e = FoodLog.quickEntry(name: "Bite", kcal: 300, proteinG: 10, at: Date(timeIntervalSince1970: TimeInterval(b.now)))
+            e.meal = meal.rawValue
+            _ = await FoodLog.save(store: b.store, [e])
+        }
+        let day = try await make(b, [goal])[0]
+        XCTAssertEqual(day.state, .mealsEaten); XCTAssertEqual(day.items, [])
+        XCTAssertTrue(MealPlanText.state(day, until: nil).english.contains("1080"), MealPlanText.state(day, until: nil).english)
+        let more = try await MealPlanBook.make([goal], plan: nil, store: b.store, catalog: b.catalog, now: b.now, calendar: b.calendar, slots: [.dinner]) { $0.english }[0]
+        XCTAssertEqual(more.items.map(\.row.slot), ["dinner"])
+        // The same late in the evening.
+        let night = try await MealPlanBook.make([goal], plan: nil, store: b.store, catalog: b.catalog, now: b.now + 16 * 3_600, calendar: b.calendar, slots: [.snack]) { $0.english }[0]
+        XCTAssertEqual(night.items.map(\.row.slot), ["snack"])
     }
 }

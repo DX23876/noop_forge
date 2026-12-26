@@ -29,7 +29,8 @@ public enum MealAmount {
         }
         let ounces = grams / 28.349523125, o = fraction(max(0.25, ounces), ounces < 2 ? quarters : [0, 0.5])
         if o.value >= 16 {
-            let pounds = Int(o.value / 16), rest = Int((o.value - Double(pounds) * 16).rounded())
+            // Whole ounces first, so that 31.5 is 2 pounds and not 1 lb 16 oz.
+            let whole = Int(o.value.rounded()), pounds = whole / 16, rest = whole % 16
             let g = (Double(pounds) * 16 + Double(rest)) * 28.349523125
             return rest == 0 ? (g, CatalogPhrase("amount.lb", "%lld lb", [.int(pounds)])) : (g, CatalogPhrase("amount.lbOz", "%lld lb %lld oz", [.int(pounds), .int(rest)]))
         }
