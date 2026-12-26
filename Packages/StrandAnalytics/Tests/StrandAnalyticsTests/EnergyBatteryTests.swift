@@ -15,15 +15,15 @@ final class EnergyBatteryTests: XCTestCase {
     }
     /// Pulse a minute; `parts` are (from hour, to hour, bpm), nil bpm for a strap that is off.
     private func day(_ hours: Double, charge: Double? = 60, sleeps s: [B.Sleep]? = nil, base: Double = 80, parts: [(Double, Double, Double?)] = [],
-                     stress: [(Double, Double, Double?)] = [], sex: String = "male", bedtime: Double = 16) -> Result<B.Reading, B.Missing> {
+                     stress: [(Double, Double, Double?)] = [], sex: String = "male", bedtime: Double = 16, calm: Double? = 75, maxHR: Double = 190, measuredMax: Double? = nil) -> Result<B.Reading, B.Missing> {
         let pulse = (0..<Int(hours * 60)).compactMap { m -> B.Pulse? in
             let h = Double(m) / 60, part = parts.last { h >= $0.0 && h < $0.1 }
             guard let bpm = part == nil ? base : part!.2 else { return nil }
             return B.Pulse(ts: wake + m * 60, bpm: bpm)
         }
         let levels = (0..<Int(hours.rounded(.up))).map { h in B.StressHour(startTs: wake + h * 3_600, level: (stress.last { Double(h) >= $0.0 && Double(h) < $0.1 }).map(\.2) ?? 1.0) }
-        return B.read(.init(wakeTs: wake, charge: charge, sleeps: s ?? sleeps(), pulse: pulse, stress: levels, restingHR: 55, maxHR: 190,
-                            sex: sex, bedtimeTs: wake + Int(bedtime * 3_600)), now: wake + Int(hours * 3_600))
+        return B.read(.init(wakeTs: wake, charge: charge, sleeps: s ?? sleeps(), pulse: pulse, stress: calm == nil ? [] : levels, calmPulse: calm, restingHR: 55, maxHR: maxHR,
+                            measuredMaxHR: measuredMax, sex: sex, bedtimeTs: wake + Int(bedtime * 3_600)), now: wake + Int(hours * 3_600))
     }
     private func ok(_ r: Result<B.Reading, B.Missing>, file: StaticString = #filePath, line: UInt = #line) throws -> B.Reading {
         guard case .success(let v) = r else { XCTFail("\(r)", file: file, line: line); throw XCTSkip() }
@@ -53,11 +53,11 @@ final class EnergyBatteryTests: XCTestCase {
         for h in [0.0, 1, 4, 8, 12, 16] {
             let r = try ok(day(h))
             XCTAssertLessThan(r.now, before, "\(h) h"); before = r.now
-            XCTAssertEqual(r.points(.awake), -100 * (B.risen(B.usualMorning, hours: h) - B.usualMorning), accuracy: 0.2)
+            XCTAssertEqual(r.points(.awake), -60 * (B.risen(B.usualMorning, hours: h) - B.usualMorning), accuracy: 0.2)
         }
         let r = try ok(day(16))
-        XCTAssertEqual(r.start, 72.6, accuracy: 0.5)
-        XCTAssertEqual(r.change, -53, accuracy: 1)
+        XCTAssertEqual(r.start, 75.6, accuracy: 0.5)
+        XCTAssertEqual(r.change, -32, accuracy: 1)
         XCTAssertTrue(r.forecast.isEmpty)
     }
 
@@ -75,7 +75,7 @@ final class EnergyBatteryTests: XCTestCase {
         for (minutes, bpm) in [(30.0, 120.0), (60, 120), (60, 150), (75, 150), (75, 165)] {
             let r = try ok(day(10, charge: 100, parts: [(4, 4 + minutes / 60, bpm)]))
             let x = (bpm - 55) / 135
-            XCTAssertEqual(r.points(.load), -0.2 * minutes * x * 0.64 * exp(1.92 * x), accuracy: 0.6, "\(minutes) at \(bpm)")
+            XCTAssertEqual(r.points(.load), -50 * (1 - exp(-minutes * x * 0.64 * exp(1.92 * x) / 290)), accuracy: 0.6, "\(minutes) at \(bpm)")
             XCTAssertEqual(r.now, calm.now + r.points(.load), accuracy: 0.6)
             results.append(r.now)
         }
@@ -110,7 +110,7 @@ final class EnergyBatteryTests: XCTestCase {
         let at = { (h: Double) in r.curve.first { $0.ts == self.wake + Int(h * 3_600) }!.value }
         XCTAssertGreaterThan(at(5.5), at(5), "the value itself rises")
         XCTAssertLessThan(at(5.5) - at(5), 4, "a little")
-        XCTAssertLessThanOrEqual(try ok(day(16, base: 57, stress: [(0, 16, 0.4)])).points(.quiet), 12, "a whole day on the sofa does not charge")
+        XCTAssertLessThanOrEqual(try ok(day(16, base: 57, stress: [(0, 16, 0.4)])).points(.quiet), 8, "a whole day on the sofa does not charge")
         XCTAssertEqual(try ok(day(9, parts: [(5, 6, 58)], stress: [(5, 6, 1.8)])).points(.quiet), 0, "not in a tense hour")
     }
 
@@ -131,11 +131,11 @@ final class EnergyBatteryTests: XCTestCase {
     }
 
     func testItEndsAtZeroAndThePortionsStillAddUp() throws {
-        let marathon = try ok(day(12, charge: 40, sleeps: sleeps(last: 4), parts: [(2, 6, 165)], stress: [(6, 12, 3)]))
+        let marathon = try ok(day(14, charge: 20, sleeps: sleeps(4), parts: [(2, 8, 170)], stress: [(8, 14, 3)]))
         XCTAssertEqual(marathon.now, 0, accuracy: 1e-9)
         XCTAssertEqual(marathon.forecast.last?.value, 0)
-        let nap = try ok(day(13, charge: 40, sleeps: sleeps(last: 4, naps: [(12, 60)]), parts: [(2, 6, 165)]))
-        XCTAssertGreaterThan(nap.now, 5, "from empty it fills again")
+        let nap = try ok(day(15, charge: 20, sleeps: sleeps(4, naps: [(14, 60)]), parts: [(2, 8, 170)], stress: [(8, 14, 3)]))
+        XCTAssertGreaterThan(nap.now, 4, "from empty it fills again")
         let best = try ok(day(3, charge: 100, sleeps: sleeps(11, naps: [(0.2, 160)])))
         XCTAssertLessThanOrEqual(best.now, 100)
     }
@@ -163,7 +163,7 @@ final class EnergyBatteryTests: XCTestCase {
     func testAWatchWithAReadingEveryFiveMinutesReadsTheSameDay() throws {
         let dense = try ok(day(10, parts: [(4, 5, 150)]))
         let pulse = stride(from: 0, to: 600, by: 5).map { B.Pulse(ts: wake + $0 * 60, bpm: (240..<300).contains($0) ? 150 : 80) }
-        let sparse = try ok(B.read(.init(wakeTs: wake, charge: 60, sleeps: sleeps(), pulse: pulse, stress: [], restingHR: 55, maxHR: 190, sex: "male",
+        let sparse = try ok(B.read(.init(wakeTs: wake, charge: 60, sleeps: sleeps(), pulse: pulse, stress: [], calmPulse: nil, restingHR: 55, maxHR: 190, sex: "male",
                                          bedtimeTs: wake + 57_600), now: wake + 36_000))
         XCTAssertEqual(sparse.measured, 1, accuracy: 0.02)
         XCTAssertEqual(sparse.now, dense.now, accuracy: 0.5)
@@ -189,5 +189,169 @@ final class EnergyBatteryTests: XCTestCase {
             let harder = try ok(day(h, charge: charge, sleeps: s, parts: [(a, b, bpm + 2)], stress: stress))
             if bpm > 100 { XCTAssertLessThanOrEqual(harder.now, r.now + 1e-9) }
         }
+    }
+
+    // MARK: What the scale is for (written before the constants were changed)
+
+    func testOrdinaryDaysStayClearOfBothEnds() throws {
+        for charge in [50.0, 60, 70] {
+            let calm = try ok(day(16, charge: charge)), hard = try ok(day(16, charge: charge, parts: [(10, 11, 150)]))
+            XCTAssertGreaterThan(calm.now, 35, "a calm day after a usual night, Charge \(charge)")
+            XCTAssertGreaterThan(hard.now, 20, "with an ordinary hard hour, Charge \(charge)")
+            XCTAssertLessThan(hard.now, calm.now - 10, "which still shows")
+        }
+        // A poor night and an ordinary hour: low, not empty.
+        XCTAssertGreaterThan(try ok(day(16, charge: 35, sleeps: sleeps(last: 5), parts: [(10, 11, 150)])).now, 8)
+        // Near the floor only after a poor night and a very hard or very long day.
+        XCTAssertLessThan(try ok(day(16, charge: 25, sleeps: sleeps(last: 4), parts: [(3, 6, 165)])).now, 5)
+        XCTAssertLessThan(try ok(day(22, charge: 25, sleeps: sleeps(last: 4), parts: [(10, 11, 150)])).now, 8)
+    }
+
+    func testARestDayNeverSticksAtTheTop() throws {
+        for charge in [85.0, 100] {
+            for night in [8.0, 10] {
+                let r = try ok(day(16, charge: charge, sleeps: sleeps(last: night), base: 60, stress: [(0, 16, 0.5)]))
+                XCTAssertLessThan(r.start, 100)
+                XCTAssertTrue(r.curve.allSatisfy { $0.value < 100 })
+                XCTAssertLessThan(r.now, r.start - 15, "even a day on the sofa gets tiring")
+            }
+        }
+    }
+
+    func testFourHardDaysInARow() throws {
+        var ends: [Double] = []
+        // What four hard days do to the night and to Charge comes from the app; the battery starts from it.
+        for (charge, night) in [(75.0, 8.0), (62, 7.5), (50, 7), (40, 7)] {
+            let r = try ok(day(16, charge: charge, sleeps: sleeps(last: night), parts: [(10, 11.25, 155)]))
+            XCTAssertGreaterThan(r.now, 5); ends.append(r.now)
+        }
+        XCTAssertEqual(ends, ends.sorted(by: >))
+    }
+
+    func testARaceDay() throws {
+        let half = try ok(day(16, charge: 75, parts: [(3, 4.75, 170)])), full = try ok(day(16, charge: 75, parts: [(3, 7, 163)]))
+        XCTAssertGreaterThan(half.now, 10); XCTAssertLessThan(half.now, 30)
+        XCTAssertLessThan(full.now, half.now)
+        XCTAssertLessThan(full.points(.load), -35)
+        // More always costs more, and never more than it is allowed to.
+        var last = 0.0
+        for hours in [0.5, 1, 2, 4, 8, 12] {
+            let r = try ok(day(14, charge: 100, parts: [(1, 1 + hours, 160)]))
+            XCTAssertLessThan(r.points(.load), last); last = r.points(.load)
+            XCTAssertGreaterThan(last, -50)
+        }
+    }
+
+    func testANightShiftIsADayLikeAnyOther() throws {
+        // Up at 14:00, working 22:00 to 06:00, no stress reading at night, asleep by day.
+        let shift = try ok(day(17, stress: [(8, 17, nil)])), usual = try ok(day(17))
+        XCTAssertEqual(shift.now, usual.now, accuracy: 0.01)
+        // The first shift: up since 08:00, a nap before it, still up at 06:00.
+        let first = try ok(day(22, sleeps: sleeps(naps: [(9, 90)]))), without = try ok(day(22))
+        XCTAssertGreaterThan(first.now, without.now + 3); XCTAssertGreaterThan(without.now, 20)
+    }
+
+    func testANapDay() throws {
+        let r = try ok(day(16, charge: 45, sleeps: sleeps(last: 5, naps: [(7, 80)]))), without = try ok(day(16, charge: 45, sleeps: sleeps(last: 5)))
+        XCTAssertGreaterThan(r.points(.nap), 4); XCTAssertGreaterThan(r.now, without.now)
+        XCTAssertLessThan(r.now, r.start, "a nap is no second night")
+        XCTAssertTrue(r.stretches.contains { $0.phase == .nap && $0.end - $0.start == 4_800 })
+    }
+
+    // MARK: Stress and what comes after training
+
+    func testWithoutTheOwnCalmPulseThereIsNoStress() throws {
+        let r = try ok(day(10, stress: [(2, 8, 3)], calm: nil)), with = try ok(day(10, stress: [(2, 8, 3)]))
+        XCTAssertFalse(r.stressKnown); XCTAssertEqual(r.points(.stress), 0)
+        XCTAssertTrue(with.stressKnown); XCTAssertLessThan(with.points(.stress), -20)
+        // Quiet needs no baseline: it is read against the resting heart rate.
+        XCTAssertGreaterThan(try ok(day(10, parts: [(5, 6, 58)], calm: nil)).points(.quiet), 0)
+    }
+
+    func testThePulseComingDownAfterTrainingIsNotStress() throws {
+        // An hour's run, then from 95 back to calm in 75 minutes. The hourly reading sees a tense hour in both.
+        let down = (0..<15).map { n -> (Double, Double, Double?) in
+            let from = 5 + Double(n) / 12
+            return (from, from + 1.0 / 12, 95 - Double(n))
+        }
+        let r = try ok(day(9, parts: [(4, 5, 150)] + down, stress: [(4, 7, 2.5)]))
+        let calm = try ok(day(9, parts: [(4, 5, 150)] + down))
+        XCTAssertEqual(r.now, calm.now, accuracy: 0.8, "the hour is read again without those minutes")
+        let after = try XCTUnwrap(r.stretches.first { $0.phase == .after })
+        XCTAssertGreaterThanOrEqual(after.start, wake + 5 * 3_600); XCTAssertEqual(Double(after.end - after.start) / 60, 75, accuracy: 12)
+        // Tension that starts once the pulse was back is stress again, and so is a pulse that never comes down.
+        XCTAssertLessThan(try ok(day(12, base: 78, parts: [(4, 5, 150), (8, 10, 95)], stress: [(8, 10, 2.5)])).points(.stress), -5)
+        let never = try ok(day(12, parts: [(4, 5, 150), (5, 12, 94)], stress: [(5, 12, 2.6)]))
+        let phase = try XCTUnwrap(never.stretches.first { $0.phase == .after })
+        XCTAssertEqual(phase.end - phase.start, 7_200, accuracy: 120); XCTAssertLessThan(never.points(.stress), -10)
+        // Above the load threshold it is still counted as training: the pulse alone cannot tell a walk home from rest.
+        let high = try ok(day(9, parts: [(4, 5, 150), (5, 5.5, 105)]))
+        XCTAssertLessThan(high.points(.load), try ok(day(9, parts: [(4, 5, 150)])).points(.load)); XCTAssertEqual(high.points(.stress), 0)
+        // Taking the stairs is no training.
+        XCTAssertFalse(try ok(day(9, parts: [(4, 4.1, 120), (4.1, 5, 92)], stress: [(4, 5, 2.2)])).stretches.contains { $0.phase == .after })
+    }
+
+    // MARK: Maximum heart rate, gaps
+
+    func testAMeasuredMaximumAboveTheProfileCounts() throws {
+        let wrong = try ok(day(10, charge: 90, parts: [(4, 5, 176)], maxHR: 165)), right = try ok(day(10, charge: 90, parts: [(4, 5, 176)], maxHR: 176))
+        XCTAssertEqual(wrong.measuredMaxHR, 176); XCTAssertNil(right.measuredMaxHR)
+        XCTAssertEqual(wrong.now, right.now, accuracy: 1e-9)
+        // Known from earlier training, without a high pulse today: the easy hour weighs less.
+        let known = try ok(day(10, parts: [(4, 5, 140)], maxHR: 165, measuredMax: 188)), unknown = try ok(day(10, parts: [(4, 5, 140)], maxHR: 165))
+        XCTAssertEqual(known.measuredMaxHR, 188); XCTAssertNil(unknown.measuredMaxHR)
+        XCTAssertGreaterThan(known.points(.load), unknown.points(.load) + 3)
+        XCTAssertNil(try ok(day(10, parts: [(4, 4.02, 180)], maxHR: 165)).measuredMaxHR, "one minute is a spike")
+        XCTAssertNil(try ok(day(10, parts: [(4, 5, 215)], maxHR: 165)).measuredMaxHR, "no heart, a sensor's mistake")
+        XCTAssertNil(try ok(day(10, maxHR: 190, measuredMax: 180)).measuredMaxHR, "below the profile it says nothing")
+    }
+
+    func testGapsAndLateHistoryNeverMakeItJump() throws {
+        // The value may never move faster than the hardest minute of the day does.
+        func steady(_ r: B.Reading, _ label: String) {
+            for (a, b) in zip(r.curve, r.curve.dropFirst()) { XCTAssertLessThan(abs(a.value - b.value), 2.5, "\(label) at \((b.ts - wake) / 60) min") }
+        }
+        let whole = try ok(day(12, parts: [(4, 5, 150)], stress: [(7, 9, 2)]))
+        steady(whole, "whole")
+        var measured = 1.01
+        for gap in [0.25, 1, 2, 4] {
+            let r = try ok(day(12, parts: [(4, 5, 150), (6, 6 + gap, nil)], stress: [(7, 9, 2)]))
+            steady(r, "gap \(gap)")
+            XCTAssertLessThan(r.measured, measured); XCTAssertEqual(r.measured, 1 - gap / 12, accuracy: 0.01); measured = r.measured
+            // Before the gap nothing changes, and a calm gap changes nothing at all.
+            XCTAssertEqual(r.curve.prefix(72), whole.curve.prefix(72))
+            XCTAssertEqual(try ok(day(12, parts: [(4, 5, 150), (10, 10 + min(2, gap), nil)])).now, try ok(day(12, parts: [(4, 5, 150)])).now, accuracy: 0.01)
+        }
+        // Read every minute over a restart with half an hour lost: from one reading to the next it moves by a minute's worth.
+        var last: Double?
+        for m in stride(from: 5 * 60, to: 8 * 60, by: 1) {
+            let v = try ok(day(Double(m) / 60 + 0.001, parts: [(4, 5, 150), (6, 6.5, nil)])).now
+            if let last { XCTAssertLessThan(abs(v - last), 0.4, "\(m)") }
+            last = v
+        }
+        // Strap history that arrives late: a calm stretch changes nothing, a session exactly what the session costs.
+        let missing = try ok(day(12, parts: [(4, 5, nil)])), calm = try ok(day(12)), trained = try ok(day(12, parts: [(4, 5, 150)]))
+        XCTAssertEqual(missing.now, calm.now, accuracy: 0.01)
+        XCTAssertEqual(trained.now - missing.now, trained.points(.load), accuracy: 0.05); steady(trained, "late")
+    }
+
+    // MARK: Process C
+
+    func testTheDayWithAndWithoutADailyRhythm() throws {
+        // The three-process model adds 2.5 x cos of the clock, highest at 16:48, to a sleep process that spans about 12
+        // of its points. On this scale that is a swing of 12.5 to either side.
+        let r = try ok(day(16))
+        func with(_ hour: Double) -> Double {
+            let c = { (h: Double) in 12.5 * cos(2 * .pi * (7 + h - 16.8) / 24) }
+            return r.curve.first { $0.ts == self.wake + Int(hour * 3_600) }!.value + c(hour) - c(0)
+        }
+        let line = [0.0, 3, 6, 9, 12, 16].map { h in "\(Int(7 + h)):00 \(Int(r.curve.first { $0.ts == self.wake + Int(h * 3_600) }!.value.rounded())) / \(Int(with(h).rounded()))" }
+        print("without / with a daily rhythm: " + line.joined(separator: ", "))
+        // With it the value would stand still from waking until late afternoon and then fall by a third, on a day in which
+        // nothing happened, and no cause on the page could say why. Whether it is closer to how a person feels cannot be
+        // told without answers from people.
+        for h in [3.0, 6, 9] { XCTAssertEqual(with(h), with(0), accuracy: 3) }
+        XCTAssertLessThan(with(16), with(9) - 20)
+        XCTAssertLessThan(r.curve.first { $0.ts == self.wake + 9 * 3_600 }!.value, r.start - 15)
     }
 }

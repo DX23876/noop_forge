@@ -32,10 +32,20 @@ final class CoreEverydayTests: XCTestCase {
         // A second by second day until one in the night: calm at 65, two tense hours at 95 in the afternoon.
         let end = wake + 17 * 3_600
         try await store.insert(Streams(hr: (wake..<end).map { HRSample(ts: $0, bpm: (8 * 3_600..<10 * 3_600).contains($0 - wake) ? 95 : 65) }), deviceId: "my-whoop")
+        // Without the calm pulse of earlier weeks there is no stress in it, and it says so.
+        let young = try await read(wake + 14 * 3_600)
+        XCTAssertNotNil(young["stressText"])
+        XCTAssertEqual((young["portions"] as? [[String: Any]])?.first { $0["cause"] as? String == "stress" }?["points"] as? Double ?? 0, 0)
+        for back in 1...20 {
+            let day = wake - back * 86_400
+            try await store.insert(Streams(hr: stride(from: day, to: day + 14 * 3_600, by: 10).map { HRSample(ts: $0, bpm: 66) }), deviceId: "my-whoop")
+        }
         let start = Date(), evening = try await read(wake + 14 * 3_600), first = Date().timeIntervalSince(start)
         let portions = try XCTUnwrap(evening["portions"] as? [[String: Any]])
         let stress = try XCTUnwrap(portions.first { $0["cause"] as? String == "stress" }?["points"] as? Double)
         XCTAssertLessThan(stress, -3)
+        XCTAssertNil(evening["stressText"])
+        XCTAssertTrue(try XCTUnwrap(evening["stretches"] as? [[String: Any]]).contains { $0["phase"] as? String == "stress" })
         let reading = try XCTUnwrap(evening["reading"] as? [String: Any]), now = try XCTUnwrap(reading["now"] as? Double), morning = try XCTUnwrap(reading["start"] as? Double)
         XCTAssertEqual(portions.compactMap { $0["shown"] as? Int }.reduce(0, +), Int(now.rounded()) - Int(morning.rounded()))
         XCTAssertNotNil(evening["bedtimeText"])

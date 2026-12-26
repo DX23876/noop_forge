@@ -56,8 +56,8 @@ final class EnergyBatteryReadTests: XCTestCase {
         let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: ["my-whoop"])
         var utc = Calendar(identifier: .gregorian); utc.timeZone = .current
         let wake = Int(utc.date(from: DateComponents(year: 2026, month: 6, day: 17, hour: 7))!.timeIntervalSince1970), now = wake + 10 * 3_600
-        func read(_ stress: [DaytimeStress.HourPoint] = []) async -> Result<EnergyBattery.Reading, EnergyBattery.Missing> {
-            await EnergyBatteryRead.read(reader: reader, now: now, calendar: utc, maxHR: 190, sex: "male") { _, _ in stress }
+        func read(_ stress: [DaytimeStress.HourPoint] = [], calm: Double? = 75, maxHR: Double = 190) async -> Result<EnergyBattery.Reading, EnergyBattery.Missing> {
+            await EnergyBatteryRead.read(reader: reader, now: now, calendar: utc, maxHR: maxHR, age: 40, sex: "male") { _, _ in .init(calmPulse: calm, hours: stress) }
         }
         func missing(_ r: Result<EnergyBattery.Reading, EnergyBattery.Missing>) -> EnergyBattery.Missing? { if case .failure(let m) = r { return m }; return nil }
         let empty = await read()
@@ -78,9 +78,39 @@ final class EnergyBatteryReadTests: XCTestCase {
         XCTAssertEqual(calm.measured, 0.9, accuracy: 0.02)
         try await pulse(wake + 4 * 3_600, wake + 5 * 3_600, 150)
         guard case .success(let run) = await read(), case .success(let tense) = await read([.init(hour: 14, startTs: wake + 7 * 3_600, level: 2.5, meanHR: 80, rmssd: nil)]) else { return XCTFail("a reading") }
-        XCTAssertLessThan(run.now, calm.now - 15)
+        XCTAssertLessThan(run.now, calm.now - 10)
         XCTAssertEqual(tense.points(.stress), -3, accuracy: 0.01)
         XCTAssertEqual(run.bedtimeTs, wake + 16 * 3_600)
         XCTAssertEqual(run.curve.first?.value, run.start)
+        // No own calm pulse yet: no stress, and the page says so.
+        guard case .success(let young) = await read(calm: nil) else { return XCTFail("a reading") }
+        XCTAssertFalse(young.stressKnown); XCTAssertEqual(young.points(.stress), 0)
+        // A maximum reached in training on two days counts when it lies above the profile's; one day proves nothing.
+        func peak(_ day: String) async throws {
+            _ = try await store.upsertMetricSeries([MetricPoint(day: day, key: DailyAnalysis.workoutPeakKey, value: 188)], deviceId: "my-whoop-noop")
+        }
+        try await peak("2026-06-03")
+        guard case .success(let once) = await read(maxHR: 170) else { return XCTFail("a reading") }
+        XCTAssertNil(once.measuredMaxHR)
+        try await peak("2026-06-10")
+        guard case .success(let twice) = await read(maxHR: 170), case .success(let enough) = await read(maxHR: 190) else { return XCTFail("a reading") }
+        XCTAssertEqual(twice.measuredMaxHR ?? 0, 188, accuracy: 0.1); XCTAssertNil(enough.measuredMaxHR)
+        XCTAssertGreaterThan(twice.points(.load), once.points(.load) + 2)
+        XCTAssertEqual(EnergyBatteryText.maximum(twice)?.english, "Your pulse reached 188, more than the maximum in your profile. This page counts with the measured value.")
+    }
+
+    func testTheWordsDoNotClaimOrBlame() {
+        XCTAssertEqual(EnergyBatteryText.value(61.6).english, "62 of 100")
+        XCTAssertEqual(EnergyBatteryText.morningNote(charge: 80, start: 65)?.id, "battery.belowCharge")
+        XCTAssertEqual(EnergyBatteryText.morningNote(charge: 30, start: 60)?.id, "battery.aboveCharge")
+        for (charge, start) in [(80.0, 83.0), (60, 75), (30, 45)] { XCTAssertNil(EnergyBatteryText.morningNote(charge: charge, start: start)) }
+        let all = [EnergyBatteryText.title, EnergyBatteryText.estimate, EnergyBatteryText.training, EnergyBatteryText.noStress, EnergyBatteryText.missing,
+                   EnergyBatteryText.morningNote(charge: 80, start: 65)!, EnergyBatteryText.morningNote(charge: 30, start: 60)!]
+            + EnergyBattery.Phase.allCases.map(EnergyBatteryText.phase) + EnergyBattery.Cause.allCases.map(EnergyBatteryText.cause)
+        for p in all {
+            for word in ["percent", "%", "accura", "predict", "illness", "performance", "lost", "drain", "cost"] {
+                XCTAssertFalse(p.english.lowercased().contains(word), "\(p.english): \(word)")
+            }
+        }
     }
 }

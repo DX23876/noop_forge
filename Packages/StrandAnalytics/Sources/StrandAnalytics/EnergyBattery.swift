@@ -3,20 +3,36 @@ import WhoopProtocol
 
 // EnergyBattery.swift: how much of the day's energy is left, 0 to 100, from waking until bedtime.
 //
+// RULES FOR THIS FILE. Published patents reach close to it (EP3677171B1, US9519755B2, US10966647B2); this is no legal
+// advice, only what the code keeps to:
+// - Sleep pressure comes from sleep and time awake alone. Neither the battery nor any heart rate variability adjusts it.
+// - No bedtime is recommended and no need for sleep is worked out from the battery and the sleep pressure. The forecast
+//   runs to the wearer's usual bedtime and says nothing about when to go to bed.
+// - The wearer is not put into one of several states out of a table of scored patterns.
+// - No ratio of low to high frequency of heart rate variability.
+// - The battery never feeds Charge or any other score.
+//
 // Nothing here is measured energy. It is an estimate that puts what the app already knows on one scale:
 //
 // - Time awake and sleep: "process S", sleep pressure, of the two-process model (Daan S, Beersma DGM, Borbély AA 1984,
 //   Am J Physiol 246:R161-R183). It rises awake towards 1 with a time constant of 18.2 hours and falls asleep towards 0
-//   with one of 4.2 hours. One unit of sleep pressure is 100 points here, so a usual day of 16 hours costs about 53.
-//   Both constants were fitted to young adults and differ between people. They were read in descriptions of the paper,
-//   not in the paper itself.
+//   with one of 4.2 hours. Both constants were fitted to young adults and differ between people. They were read in
+//   descriptions of the paper, not in the paper itself.
 // - Load: Banister's training impulse (Banister EW 1991; Morton RH et al. 1990), minutes x share of the heart rate reserve
 //   x its weight, with the pair of constants the training load of the app uses (`StrainScorer.banisterCoefficients`).
-// - Stress and quiet: the app's own hourly stress reading (`DaytimeStress`), nothing else.
+// - Stress: the app's own hourly reading (`DaytimeStress`) against the calm pulse of the wearer's last thirty days. Before
+//   that baseline exists there is no stress part: a day measured against itself cannot tell a tense day from a calm one.
+//   Hours of walking are left out by that reading; training and the time the pulse needs to come down after it are left
+//   out here.
 // - The morning: the night through process S, and Charge.
 //
 // NO SOURCE, chosen so that ordinary days use the scale: every constant marked ASSUMPTION. They were never checked against
-// how people feel. Process C, the inner clock, is left out: alertness really dips after lunch and holds in the evening.
+// how people feel; `EnergyBatteryCheck` is prepared for that. What they were chosen for stands in the tests: a calm day
+// ends well above the floor, an ordinary hard hour leaves room, only a very hard or very long day comes near it.
+//
+// Process C, the inner clock, is left out. The three-process model needs it to predict sleepiness (Ingre et al. 2014,
+// PMC4203690, read in summaries). Here it would move the value without anything the page could name as the cause, and its
+// phase is unknown after a night shift or a flight. The tests print the day with and without it.
 //
 // Analysis migration required: no. Computed when read, stored nowhere.
 public enum EnergyBattery {
@@ -34,10 +50,14 @@ public enum EnergyBattery {
     static let usualMorning = usualEvening * exp(-8 / fallHours)
     /// Awake for longer than this between two recorded sleeps means that a night is missing. ASSUMPTION.
     static let missingNightHours = 30.0
+    /// Points for one unit of sleep pressure: a usual day of 16 hours costs about 32 of them. ASSUMPTION.
+    static let pressurePoints = 60.0
     /// The share of the morning's points that Charge decides; the night alone decides the rest. ASSUMPTION.
     static let chargeShare = 0.5
-    /// Points per unit of training impulse: an hour at 70 percent of the heart rate reserve takes about 20. ASSUMPTION.
-    static let pointsPerTrimp = 0.2
+    /// What load can take on a day, and how fast it gets there in units of training impulse: an hour at 70 percent of the
+    /// heart rate reserve takes about 15, a half marathon about 30. Every further unit takes a little less, so a long day
+    /// does not end at the floor by arithmetic alone. ASSUMPTION.
+    static let loadMost = 50.0, loadScale = 290.0
     /// Below this share of the heart rate reserve a minute is no load, only time awake: the lower edge of light activity
     /// (ACSM: 30 to 39 percent).
     static let loadFrom = 0.30
@@ -47,7 +67,15 @@ public enum EnergyBattery {
     /// the lowest tenth of the reserve. ASSUMPTION.
     static let quietMinutes = 15, quietBelow = 0.10
     /// Points an hour of quiet gives back at first, and the most a day can give back that way. ASSUMPTION.
-    static let quietPerHour = 8.0, quietMost = 12.0
+    static let quietPerHour = 5.0, quietMost = 8.0
+    /// After training the pulse stays up for a while. That phase follows at least this many minutes of load, ends when the
+    /// pulse is back at the calm one, and lasts no longer than this. ASSUMPTION.
+    static let trainingMinutes = 10, afterMost = 120
+    /// An hour with training in it is read again from the rest of its minutes, if there are this many. ASSUMPTION.
+    static let restOfHour = 20
+    /// A pulse above the maximum counts as measured when it was held for this many minutes and lies no further above it
+    /// than a sensor's mistake would. ASSUMPTION, the second as in `MaxHeartRate`.
+    static let peakMinutes = 3, plausibleAbove = MaxHeartRate.plausibleAboveFormulaBpm
     /// From two hours after waking at least this share of the time needs a pulse. ASSUMPTION.
     static let minMeasured = 0.5
     /// Awake longer than this counts only if the pulse shows it, and nobody is followed beyond the second. ASSUMPTION.
@@ -87,16 +115,22 @@ public enum EnergyBattery {
         /// The sleeps of about the last week, naps and the last night among them, in any order.
         public var sleeps: [Sleep]
         public var pulse: [Pulse]
+        /// Empty while there is no `calmPulse`.
         public var stress: [StressHour]
+        /// The calm daytime pulse of the wearer's last weeks, which `stress` was read against; nil before it is known.
+        public var calmPulse: Double?
         public var restingHR: Double
+        /// The maximum heart rate of the profile, and the level the app measured in training, if any.
         public var maxHR: Double
+        public var measuredMaxHR: Double?
         /// "male", "female" or anything else, as the profile has it.
         public var sex: String
         /// When the wearer usually goes to bed after this waking.
         public var bedtimeTs: Int
-        public init(wakeTs: Int, charge: Double?, sleeps: [Sleep], pulse: [Pulse], stress: [StressHour], restingHR: Double,
-                    maxHR: Double, sex: String, bedtimeTs: Int) {
+        public init(wakeTs: Int, charge: Double?, sleeps: [Sleep], pulse: [Pulse], stress: [StressHour], calmPulse: Double?,
+                    restingHR: Double, maxHR: Double, measuredMaxHR: Double? = nil, sex: String, bedtimeTs: Int) {
             self.wakeTs = wakeTs; self.charge = charge; self.sleeps = sleeps; self.pulse = pulse; self.stress = stress
+            self.calmPulse = calmPulse; self.measuredMaxHR = measuredMaxHR
             self.restingHR = restingHR; self.maxHR = maxHR; self.sex = sex; self.bedtimeTs = bedtimeTs
         }
     }
@@ -124,6 +158,15 @@ public enum EnergyBattery {
         public var shown: Int
     }
 
+    /// What a stretch of the day was, for the curve. `after`: training is over and the pulse is still coming down. It
+    /// costs nothing beyond the time and is never read as stress.
+    public enum Phase: String, Codable, CaseIterable, Sendable { case load, after, stress, quiet, nap }
+    public struct Stretch: Codable, Equatable, Sendable {
+        public var phase: Phase
+        public var start: Int
+        public var end: Int
+    }
+
     public struct Point: Codable, Equatable, Sendable {
         public var ts: Int
         public var value: Double
@@ -146,6 +189,13 @@ public enum EnergyBattery {
         public var measured: Double
         /// Sleep of the night it started with.
         public var asleepMinutes: Double
+        public var charge: Double
+        /// Stretches of five minutes and more, in order.
+        public var stretches: [Stretch]
+        /// False while the wearer's calm pulse is not known yet: stress is not in the value then.
+        public var stressKnown: Bool
+        /// The measured maximum heart rate the load was counted with, when it lies above the profile's; nil otherwise.
+        public var measuredMaxHR: Double?
         public var change: Double { now - start }
 
         public func points(_ c: Cause) -> Double { portions.first { $0.cause == c }?.points ?? 0 }
@@ -184,13 +234,14 @@ public enum EnergyBattery {
         guard let charge = i.charge, charge.isFinite else { return .failure(.charge) }
         let hours = Double(now - i.wakeTs) / 3_600
         guard hours <= longestHours else { return .failure(.lastNight) }
-        let reserve = i.maxHR - i.restingHR
+        let minutes = (now - i.wakeTs) / 60
+        let ordered = i.pulse.filter { $0.bpm.isFinite && (25...250).contains($0.bpm) }.sorted { $0.ts < $1.ts }
+        let maxHR = max(i.maxHR, i.measuredMaxHR ?? 0, held(ordered.filter { $0.ts >= i.wakeTs && $0.ts < now }, above: i.maxHR) ?? 0)
+        let reserve = maxHR - i.restingHR
         guard i.restingHR > 0, reserve > 0, reserve.isFinite else { return .failure(.readings) }
 
         // One value a minute, each reading kept as long as its stream is dense (`StrainScorer.gapCapMinutes`).
-        let minutes = (now - i.wakeTs) / 60
         var x = [Double?](repeating: nil, count: minutes)
-        let ordered = i.pulse.filter { $0.bpm.isFinite && (25...250).contains($0.bpm) }.sorted { $0.ts < $1.ts }
         let hold = max(1, Int(StrainScorer.gapCapMinutes(ordered.map { HRSample(ts: $0.ts, bpm: Int($0.bpm)) }).rounded()))
         for (n, p) in ordered.enumerated() where p.ts >= i.wakeTs - hold * 60 && p.ts < now {
             let first = Int((Double(p.ts - i.wakeTs) / 60).rounded(.down))
@@ -212,32 +263,39 @@ public enum EnergyBattery {
         if hours > longAwakeHours, known(16 * 60..<minutes) < 0.7 { return .failure(.lastNight) }
         if hours >= 2, measured < minMeasured { return .failure(.readings) }
 
-        let level = Dictionary(i.stress.compactMap { h in h.level.map { (h.startTs, $0) } }, uniquingKeysWith: { a, _ in a }), hoursOfStress = level.keys.sorted()
-        func stress(_ m: Int) -> Double? {
-            let ts = i.wakeTs + m * 60
-            guard let h = hoursOfStress.last(where: { $0 <= ts }), ts < h + 3_600 else { return nil }
-            return level[h]
-        }
-        let quiet = quietRuns(x.indices.map { m in asleep[m] == nil && (x[m] ?? 1) <= quietBelow && (stress(m) ?? 3) < DaytimeStress.calmBandCeiling })
+        let isLoad = x.indices.map { m in asleep[m] == nil && (x[m] ?? 0) >= loadFrom }
+        let back = i.calmPulse.map { ($0 + DaytimeStress.calmExcessBPM - i.restingHR) / reserve } ?? quietBelow
+        let after = afterTraining(isLoad, pulse: x, back: back, asleep: asleep.map { $0 != nil })
+        let stress = stressMinutes(i, minutes: minutes, trained: { isLoad[$0] || after[$0] }) { m in asleep[m] == nil ? x[m].map { i.restingHR + $0 * reserve } : nil }
+        let quiet = quietRuns(x.indices.map { m in
+            asleep[m] == nil && !after[m] && (x[m] ?? 1) <= quietBelow && (stress[m] ?? 0) < DaytimeStress.calmBandCeiling
+        })
 
         var s = pressure(at: i.wakeTs, sleeps: i.sleeps)
-        let start = min(100, max(0, 100 * (1 - s) * (1 - chargeShare + chargeShare * min(100, max(0, charge)) / 100)))
+        let start = min(100, max(0, (100 - pressurePoints * s) * (1 - chargeShare + chargeShare * min(100, max(0, charge)) / 100)))
         let c = StrainScorer.banisterCoefficients(sex: i.sex)
-        var value = start, sum: [Cause: Double] = [:], curve = [Point(ts: i.wakeTs, value: start)]
+        var value = start, impulse = 0.0, sum: [Cause: Double] = [:], phases: [Phase?] = [], curve = [Point(ts: i.wakeTs, value: start)]
         for m in 0..<minutes {
             var parts: [(Cause, Double)] = []
+            var phase: Phase? = after[m] ? .after : nil
             let before = s
             if let share = asleep[m] {
                 s = risen(s, hours: (1 - share) / 60) * exp(-share / 60 / fallHours)
-                parts.append((.nap, 100 * (before - s)))
+                phase = .nap
+                parts.append((.nap, pressurePoints * (before - s)))
             } else {
                 s = risen(s, hours: 1.0 / 60)
-                parts.append((.awake, 100 * (before - s)))
-                if let v = x[m], v >= loadFrom {
-                    parts.append((.load, -pointsPerTrimp * v * c.scale * exp(c.b * v)))
+                parts.append((.awake, pressurePoints * (before - s)))
+                if isLoad[m], let v = x[m] {
+                    phase = .load
+                    let more = impulse + v * c.scale * exp(c.b * v)
+                    parts.append((.load, loadPoints(impulse) - loadPoints(more)))
+                    impulse = more
                 } else if quiet[m] {
+                    phase = .quiet
                     parts.append((.quiet, quietPerHour / 60 * max(0, 1 - sum[.quiet, default: 0] / quietMost)))
-                } else if let l = stress(m), l > DaytimeStress.calmBandCeiling {
+                } else if !after[m], let l = stress[m], l > DaytimeStress.calmBandCeiling {
+                    phase = .stress
                     parts.append((.stress, -pointsPerStressHour / 60 * (min(3, l) - DaytimeStress.calmBandCeiling)))
                 }
             }
@@ -250,6 +308,7 @@ public enum EnergyBattery {
                 sum[cause, default: 0] += q; value += q
             }
             value = min(100, max(0, value))
+            phases.append(phase)
             if (m + 1) % 5 == 0 { curve.append(Point(ts: i.wakeTs + (m + 1) * 60, value: value)) }
         }
         if curve.last?.ts != now { curve.append(Point(ts: now, value: value)) }
@@ -257,12 +316,77 @@ public enum EnergyBattery {
         var forecast: [Point] = []
         if i.bedtimeTs > now {
             for ts in stride(from: now, to: i.bedtimeTs, by: 900) + [i.bedtimeTs] {
-                forecast.append(Point(ts: ts, value: max(0, value - 100 * (risen(s, hours: Double(ts - now) / 3_600) - s))))
+                forecast.append(Point(ts: ts, value: max(0, value - pressurePoints * (risen(s, hours: Double(ts - now) / 3_600) - s))))
             }
         }
         return .success(Reading(start: start, now: value, wakeTs: i.wakeTs, bedtimeTs: i.bedtimeTs,
                                 portions: portions(sum, change: Int(value.rounded()) - Int(start.rounded())), curve: curve,
-                                forecast: forecast, atBedtime: forecast.last?.value, measured: measured, asleepMinutes: night.asleepMinutes))
+                                forecast: forecast, atBedtime: forecast.last?.value, measured: measured, asleepMinutes: night.asleepMinutes,
+                                charge: charge, stretches: stretches(phases, from: i.wakeTs), stressKnown: i.calmPulse != nil,
+                                measuredMaxHR: maxHR > i.maxHR + 0.5 ? maxHR : nil))
+    }
+
+    /// What a training impulse has taken by now.
+    static func loadPoints(_ impulse: Double) -> Double { loadMost * (1 - exp(-impulse / loadScale)) }
+
+    /// The highest pulse held for `peakMinutes` minutes in a row above `max`; nil without one, or when it cannot be real.
+    static func held(_ pulse: [Pulse], above max: Double) -> Double? {
+        guard pulse.count >= peakMinutes else { return nil }
+        let runs = (0...(pulse.count - peakMinutes)).compactMap { n -> Double? in
+            let run = pulse[n..<(n + peakMinutes)]
+            return run.last!.ts - run.first!.ts <= peakMinutes * 60 ? run.map(\.bpm).min() : nil
+        }
+        return runs.filter { $0 > max && $0 <= max + plausibleAbove }.max()
+    }
+
+    /// The minutes after training in which the pulse has not come down to `back` yet.
+    static func afterTraining(_ load: [Bool], pulse: [Double?], back: Double, asleep: [Bool]) -> [Bool] {
+        var out = [Bool](repeating: false, count: load.count), trained = 0, since = Int.max, open = false
+        for m in load.indices {
+            if load[m] {
+                // A break of up to ten minutes belongs to the session.
+                if since > 10 { trained = 0 }
+                trained += 1; since = 0
+                open = trained >= trainingMinutes
+                continue
+            }
+            since = since == Int.max ? since : since + 1
+            if since > afterMost || asleep[m] { open = false }
+            guard open else { continue }
+            if let p = pulse[m] {
+                if p <= back { open = false } else { out[m] = true }
+            }
+        }
+        return out
+    }
+
+    /// The stress reading of each minute. An hour with training in it was read with the training's pulse, or with what was
+    /// left of it: it is read again, on the same curve, from its other minutes.
+    private static func stressMinutes(_ i: Inputs, minutes: Int, trained: (Int) -> Bool, pulse: (Int) -> Double?) -> [Double?] {
+        var out = [Double?](repeating: nil, count: minutes)
+        guard let calm = i.calmPulse else { return out }
+        for h in i.stress {
+            guard var level = h.level else { continue }
+            let first = max(0, (h.startTs - i.wakeTs) / 60), last = min(minutes, (h.startTs + 3_600 - i.wakeTs) / 60)
+            guard first < last else { continue }
+            if (first..<last).contains(where: trained) {
+                let pulses = (first..<last).filter { !trained($0) }.compactMap(pulse)
+                guard pulses.count >= restOfHour else { continue }
+                level = DaytimeStress.level(excessBPM: pulses.reduce(0, +) / Double(pulses.count) - calm)
+            }
+            for m in first..<last { out[m] = level }
+        }
+        return out
+    }
+
+    /// Runs of one phase; under five minutes they are left out.
+    static func stretches(_ phases: [Phase?], from wakeTs: Int) -> [Stretch] {
+        var out: [Stretch] = [], from = 0
+        for m in 0...phases.count where m == phases.count || phases[m] != phases[from] {
+            if m > from, let p = phases[from], m - from >= 5 { out.append(.init(phase: p, start: wakeTs + from * 60, end: wakeTs + m * 60)) }
+            if m < phases.count { from = m }
+        }
+        return out
     }
 
     /// Only runs of `quietMinutes` and more stay.

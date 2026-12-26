@@ -35,6 +35,15 @@ public enum EnergyBatteryRead {
         return wake.map { Sleeps(wakeTs: $0, all: all) }
     }
 
+    /// The app's hourly stress against the wearer's own calm pulse, and that pulse; nil and empty before it is known.
+    public struct Stress: Sendable {
+        public var calmPulse: Double?
+        public var hours: [DaytimeStress.HourPoint]
+        public init(calmPulse: Double?, hours: [DaytimeStress.HourPoint]) { self.calmPulse = calmPulse; self.hours = hours }
+        /// The next day of a span; its calm pulse is the newer one.
+        public mutating func add(_ next: Stress) { calmPulse = next.calmPulse ?? calmPulse; hours += next.hours }
+    }
+
     /// The usual bedtime after a waking. One that does not lie 10 to 20 hours after it (a night shift, a new time zone)
     /// says nothing about this day; 16 hours awake stand in for it (ASSUMPTION).
     static func bedtime(after wakeTs: Int, window: SleepWindow, calendar: Calendar) -> Int {
@@ -45,9 +54,10 @@ public enum EnergyBatteryRead {
         return (10 * 3_600...20 * 3_600).contains(ts - wakeTs) ? ts : wakeTs + 16 * 3_600
     }
 
-    /// `stress` returns the app's hourly stress reading for a span; the hosts score it (`DaytimeStressSpan`).
-    public static func read(reader: StoreReader, now: Int, calendar: Calendar, maxHR: Double, sex: String,
-                            stress: (_ from: Int, _ to: Int) async -> [DaytimeStress.HourPoint]) async -> Result<EnergyBattery.Reading, EnergyBattery.Missing> {
+    /// `stress` returns the app's hourly stress reading for a span; the hosts score it (`DaytimeStressSpan`). `maxHR` is
+    /// the maximum heart rate of the profile, `age` bounds what counts as a measured one.
+    public static func read(reader: StoreReader, now: Int, calendar: Calendar, maxHR: Double, age: Double = 0, sex: String,
+                            stress: (_ from: Int, _ to: Int) async -> Stress) async -> Result<EnergyBattery.Reading, EnergyBattery.Missing> {
         let offset = calendar.timeZone.secondsFromGMT(for: Date(timeIntervalSince1970: TimeInterval(now)))
         let sessions = await reader.allSleepSessions(from: now - sleepDays * 86_400, to: now + 86_400)
         let habitual = await reader.habitualMidsleepSec(from: now - 4_000 * 86_400, to: now + 86_400, offsetSec: offset)
@@ -59,12 +69,17 @@ public enum EnergyBatteryRead {
             userEditedDays: StoreReader.userEditedDays(sessions)))
         guard let charge = rows.last(where: { $0.day == day })?.recovery else { return .failure(.charge) }
         let window = await SleepWindowRead.current(reader: reader, now: now, calendar: calendar)
+        // What training reached on two days of the last three months, as the training load reads it.
+        let peaks = await reader.exploreSeries(key: DailyAnalysis.workoutPeakKey, source: MetricResolver.whoopSource,
+                                               from: WallClock.shift(day, by: -MaxHeartRate.windowDays), to: day, dailyRows: [], suppressedSleepWakeDays: [])
+        let measured = MaxHeartRate.measuredLevels(days: [day], peaks: Dictionary(peaks.map { ($0.day, $0.value) }, uniquingKeysWith: max), age: age)[day]?.bpm
+        let tension = await stress(sleeps.wakeTs, now)
         let inputs = EnergyBattery.Inputs(
             wakeTs: sleeps.wakeTs, charge: charge, sleeps: sleeps.all,
             pulse: await reader.hrBuckets(from: sleeps.wakeTs, to: now, bucketSeconds: 60).map { .init(ts: $0.ts, bpm: $0.bpm) },
-            stress: await stress(sleeps.wakeTs, now).map { .init(startTs: $0.startTs, level: $0.level) },
+            stress: tension.hours.map { .init(startTs: $0.startTs, level: $0.level) }, calmPulse: tension.calmPulse,
             restingHR: rows.sorted { $0.day < $1.day }.last { $0.restingHr != nil }?.restingHr.map(Double.init) ?? StrainScorer.defaultRestingHR,
-            maxHR: maxHR, sex: sex, bedtimeTs: bedtime(after: sleeps.wakeTs, window: window, calendar: calendar))
+            maxHR: maxHR, measuredMaxHR: measured, sex: sex, bedtimeTs: bedtime(after: sleeps.wakeTs, window: window, calendar: calendar))
         return EnergyBattery.read(inputs, now: now)
     }
 }
@@ -73,7 +88,7 @@ public enum EnergyBatteryRead {
 public enum EnergyBatteryText {
     public static let title = CatalogPhrase("battery.title", "Energy battery")
     public static let estimate = CatalogPhrase("battery.estimate", "An estimate from your sleep, Charge, pulse and stress. It does not measure how you feel.")
-    public static func value(_ v: Double) -> CatalogPhrase { CatalogPhrase("battery.value", "About %lld of 100", [.int(Int(v.rounded()))]) }
+    public static func value(_ v: Double) -> CatalogPhrase { CatalogPhrase("battery.value", "%lld of 100", [.int(Int(v.rounded()))]) }
     public static func morning(_ v: Double) -> CatalogPhrase { CatalogPhrase("battery.morning", "%lld after waking", [.int(Int(v.rounded()))]) }
     public static func atBedtime(_ v: Double) -> CatalogPhrase {
         CatalogPhrase("battery.bedtime", "About %lld at bedtime if the rest of the day stays calm", [.int(Int(v.rounded()))])
@@ -89,7 +104,34 @@ public enum EnergyBatteryText {
     }
     /// Under a day with gaps; nil when nearly everything was measured.
     public static func gaps(_ r: EnergyBattery.Reading) -> CatalogPhrase? {
-        r.measured >= 0.9 ? nil : CatalogPhrase("battery.gaps", "No pulse for %lld percent of the day. What happened then is not in it.", [.int(Int(((1 - r.measured) * 100).rounded()))])
+        let hours = (1 - r.measured) * Double((r.curve.last?.ts ?? r.wakeTs) - r.wakeTs) / 3_600
+        return r.measured >= 0.9 || hours < 0.25 ? nil : CatalogPhrase("battery.gaps", "No pulse for about %.1f hours today. Only the time itself is counted for them.", [.double(hours)])
+    }
+    /// Why the morning and Charge can look different, when they do; nil otherwise. Neither proves the other wrong.
+    public static func morningNote(_ r: EnergyBattery.Reading) -> CatalogPhrase? { morningNote(charge: r.charge, start: r.start) }
+    static func morningNote(charge: Double, start: Double) -> CatalogPhrase? {
+        if charge >= 67, start <= charge - 8 {
+            return CatalogPhrase("battery.belowCharge", "Charge says your body recovered well. This value also counts your sleep, and there was little of it in the last nights.")
+        }
+        if charge < 50, start >= charge + 20 {
+            return CatalogPhrase("battery.aboveCharge", "Charge is low, but you have slept. This value counts both, so it starts higher than Charge.")
+        }
+        return nil
+    }
+    /// Under the training part.
+    public static let training = CatalogPhrase("battery.training", "Training uses some of it. That is what it is there for.")
+    public static let noStress = CatalogPhrase("battery.noStress", "Stress is not counted yet. It needs some more days with your strap to know your calm pulse.")
+    public static func maximum(_ r: EnergyBattery.Reading) -> CatalogPhrase? {
+        r.measuredMaxHR.map { CatalogPhrase("battery.maximum", "Your pulse reached %lld, more than the maximum in your profile. This page counts with the measured value.", [.int(Int($0.rounded()))]) }
+    }
+    public static func phase(_ p: EnergyBattery.Phase) -> CatalogPhrase {
+        switch p {
+        case .load: return cause(.load)
+        case .after: return CatalogPhrase("battery.phase.after", "After training")
+        case .stress: return cause(.stress)
+        case .quiet: return cause(.quiet)
+        case .nap: return cause(.nap)
+        }
     }
     public static let missing = CatalogPhrase("battery.missing", "Not enough data yet")
     public static func reason(_ m: EnergyBattery.Missing) -> CatalogPhrase {
