@@ -193,7 +193,7 @@ private fun BodyDevelopmentCard(b: CoreBody.Snapshot, window: Int, onWindow: (In
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             BodyCardHead(stringResource(R.string.body_what_changed), R.string.body_info_dev_title, R.string.body_info_dev)
             ForgeSegmented(listOf(stringResource(R.string.body_3_weeks), stringResource(R.string.body_6_weeks),
-                                  stringResource(R.string.body_3_months)), window, Modifier.fillMaxWidth(), onWindow)
+                                  stringResource(R.string.body_3_months)), window, Modifier.fillMaxWidth(), onSelect = onWindow)
             if (b.growingSites > 0 || b.shrinkingSites > 0) {
                 val gainLeads = b.growingSites >= b.shrinkingSites
                 val lead = if (gainLeads) b.growingSites else b.shrinkingSites
@@ -371,7 +371,7 @@ private fun BodyComparisonCard(b: CoreBody.Snapshot, range: Int, onRange: (Int) 
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             BodyCardHead(stringResource(R.string.body_change_since), R.string.body_info_cmp_title, R.string.body_info_cmp)
             ForgeSegmented(listOf(stringResource(R.string.body_3_months), stringResource(R.string.body_1_year),
-                                  stringResource(R.string.body_all)), range, Modifier.fillMaxWidth(), onRange)
+                                  stringResource(R.string.body_all)), range, Modifier.fillMaxWidth(), onSelect = onRange)
             if (series.isEmpty()) {
                 Text(stringResource(R.string.body_chart_empty), style = Forge.type.subhead, color = colors.textSecondary)
                 return@Column
