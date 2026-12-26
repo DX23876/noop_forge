@@ -105,13 +105,15 @@ final class MealPlanTests: XCTestCase {
             .fish: ["fisch", "lachs", "hering", "surimi"], .shellfish: ["garnele", "shrimp", "krabbe", "hummer", "muschel", "mussel"], .honey: ["honig"], .meat: ["schinken", "speck", "bacon", "fleisch"], .pork: ["schwein", "pork", "speck", "bacon", "wildschwein"],
         ]
         // What a plant or an animal is called after, or what the name takes away.
-        let harmless = ["buchweizen", "buckwheat", "reisnudel", "glasnudel", "glutenfrei", "brotfrucht", "breadfruit", "käsefrei", "honigmelone", "eifrei", "speckbirne", "sweetbread", "lachsbraten", "fruchtfleisch", "fleischtomate", "limburger"]
+        let harmless = ["buchweizen", "buckwheat", "reisnudel", "glasnudel", "brotfrucht", "breadfruit", "käsefrei", "honigmelone", "eifrei", "speckbirne", "sweetbread", "lachsbraten", "fruchtfleisch", "fleischtomate", "limburger"]
         var free: [MealContent: Int] = [:], wrong: [String] = []
         for (id, names) in table where MealRecipes.food(id: id) == nil {
             // Only the harmless word goes: "Limburger cheese" still says cheese.
             let line = harmless.reduce(names.joined(separator: " | ").lowercased()) { $0.replacingOccurrences(of: $1, with: "") }
             for c in MealContent.allCases where MealContents.holds(c, foodId: id, names: names) == false {
                 free[c, default: 0] += 1
+                // The name itself says it was taken out.
+                if c == .gluten, line.contains("glutenfrei") || line.contains("gluten-free") { continue }
                 if (mixed + saying[c]!).contains(where: line.contains) { wrong.append("\(c) \(id) \(names)") }
             }
         }

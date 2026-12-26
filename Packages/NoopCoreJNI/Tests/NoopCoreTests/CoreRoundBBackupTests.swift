@@ -26,7 +26,7 @@ final class CoreRoundBBackupTests: XCTestCase {
 
         let sourcePath = dir.appendingPathComponent("source.sqlite").path, targetPath = dir.appendingPathComponent("target.sqlite").path
         let source = try await WhoopStore(path: sourcePath)
-        let started = await CoreSober.run("sober.start", now.merging(["kind": "custom", "customName": "Chips"]) { $1 }, store: source,
+        let started = await CoreSober.run("sober.start", now.merging(["kind": "custom", "customName": "Chips", "noticeConfirmed": true]) { $1 }, store: source,
                                           reader: reader(source))
         XCTAssertTrue(started.contains("Chips"), started)
         let saved = await CoreMedications.run("medications.save", now.merging(["name": "Ibu", "times": [480]]) { $1 }, store: source)
