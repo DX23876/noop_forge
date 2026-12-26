@@ -27,4 +27,12 @@ class Spo2TimelineValueTest {
         assertNull(spo2TimelineValue(red = -1016, ir = 0))
         assertNull(spo2TimelineValue(red = 0, ir = 0))
     }
+
+    /** A 4.0's candidate byte: 77 to 100 only, the rest are unknown or status codes. Twin of the Swift facade test. */
+    @Test
+    fun candidateDrawsOnlyPercentages() {
+        assertEquals(96.0, spo2CandidateTimelineValue(96L)!!, 0.0)
+        assertEquals(77.0, spo2CandidateTimelineValue(77L)!!, 0.0)
+        for (code in listOf(null, 0L, 0x10L, 0x20L, 70L, 72L, 76L, 0x80L, 0xA0L)) assertNull(spo2CandidateTimelineValue(code))
+    }
 }

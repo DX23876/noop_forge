@@ -2608,6 +2608,22 @@ final class Repository: ObservableObject {
         return spo2SingleChannelPlausible.contains(v) ? v : nil
     }
 
+    /// One WHOOP 4.0 candidate byte as the timeline draws it: 77 to 100, the `percent_like` range of
+    /// `spo2_byte_class`. The few bytes seen from 70 to 76 are unknown, the other values the strap's status codes.
+    nonisolated static func spo2CandidateTimelineValue(_ byte: Int?) -> Double? {
+        byte.flatMap { (77...100).contains($0) ? Double($0) : nil }
+    }
+
+    /// Midnight of the last day the active WHOOP 4.0 has a candidate value on. Nil without any. The 4.0 stores few
+    /// of these rows (short windows of the night), so all of them are read.
+    func latestSpo2CandidateDay() async -> Date? {
+        guard let store = await ensureStore() else { return nil }
+        let rows = (try? await store.v18AuxSamples(deviceId: deviceId, from: 0, to: Int(Date().timeIntervalSince1970),
+                                                   limit: Int.max)) ?? []
+        return rows.last { Self.spo2CandidateTimelineValue($0.auxByte82) != nil }
+            .map { Calendar.current.startOfDay(for: Date(timeIntervalSince1970: TimeInterval($0.ts))) }
+    }
+
     /// Deep-Timeline read facade. Returns ~`targetPoints` points for `metric` over `[from, to]` from
     /// `source` (defaults to the user's own strap), choosing raw seconds vs coarse buckets adaptively so
     /// the chart never draws ~86k points (the #575 day-scale risk). HR rides the existing COALESCE reads
@@ -2773,6 +2789,16 @@ final class Repository: ObservableObject {
                     .map { Self.timelinePoint($0.ts, $0.rmssd) }
             }.value
         case .spo2:
+            // A WHOOP 4.0: its unconfirmed candidate byte (#2945), behind the same Lab switch as the tile.
+            if family == .whoop4 {
+                guard PuffinExperiment.whoop4Spo2CandidateEnabled else { return [] }
+                let aux = (try? await store.v18AuxSamples(deviceId: source, from: from, to: to, limit: Int.max)) ?? []
+                return await Task.detached(priority: .utility) {
+                    aux.compactMap { row in
+                        Self.spo2CandidateTimelineValue(row.auxByte82).map { Self.timelinePoint(row.ts, $0) }
+                    }
+                }.value
+            }
             // Single-channel (Oura) → the reading itself; a WHOOP 4.0's rows are left out. See
             // `spo2TimelineValue(red:ir:)` for why, and for the range gate.
             let s = (try? await store.spo2Samples(deviceId: source, from: from, to: to, limit: Int.max)) ?? []

@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 // A More-tab page (Data group): the plain tri-state capability grid of what NOOP reads live off a WHOOP
 // 4.0, a 5.0 and an MG, note-free, with a legend in place of per-row prose. Marks mirror the decoder/analytics
 // truth (Interpreter / AnalyticsEngine / HistoricalStreams): full = read and shown; partial = an on-device
-// estimate; none = not off that strap (SpO₂ % comes from an import on a 4.0; blood pressure has no path). iOS twin: NoopLimitationsView. Rendered through the shared
+// estimate; none = not off that strap (blood pressure has no path). iOS twin: NoopLimitationsView. Rendered through the shared
 // ScreenScaffold like every other More destination — the bottom bar carries navigation (no close button).
 
 /** Tri-state support for a metric on a given strap — honest, never overstated. */
@@ -58,7 +58,7 @@ private fun limitRows(): List<LimitRow> = listOf(
     LimitRow(StudioText.t("Workout detection"), LimitState.FULL, LimitState.FULL),
     LimitRow(StudioText.t("Skin temperature"), LimitState.PARTIAL, LimitState.FULL),
     LimitRow(StudioText.t("Steps"), LimitState.PARTIAL, LimitState.FULL),
-    LimitRow(StudioText.t("Blood oxygen (SpO₂ %)"), LimitState.NONE, LimitState.FULL),
+    LimitRow(StudioText.t("Blood oxygen (SpO₂ %)"), LimitState.PARTIAL, LimitState.FULL),
     // The electrodes sit in the MG's clasp; a plain 5.0 has none.
     LimitRow(StudioText.t("ECG"), LimitState.NONE, LimitState.NONE, mg = LimitState.FULL),
     LimitRow(StudioText.t("Blood pressure"), LimitState.NONE, LimitState.NONE),
@@ -112,7 +112,7 @@ private fun LegendCard() {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Overline(uiString(R.string.fsw2_lim_legend))
             LegendRow(LimitState.FULL, StudioText.t("NOOP shows it, read from the strap and worked out on this device"))
-            LegendRow(LimitState.PARTIAL, StudioText.t("Shown as an estimate on this strap"))
+            LegendRow(LimitState.PARTIAL, StudioText.t("Shown as an estimate on this strap. Blood oxygen on a 4.0 is experimental: switch it on in the Lab."))
             LegendRow(LimitState.NONE, StudioText.t("Not from this strap. Blood oxygen can also come from a WHOOP or Health export."))
         }
     }

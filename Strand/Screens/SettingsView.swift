@@ -905,10 +905,7 @@ struct SettingsPageContent: View, Equatable {
                 labToggle(SettingsIcon("drop.fill", hue: .pink), "Blood oxygen on a WHOOP 4.0", isOn: $whoop4Spo2CandidateEnabled,
                           blurb: "Shows a blood oxygen value the 4.0 may measure during sleep, marked unconfirmed. It is checked against only a few readings so far. It never counts in a score and is never written to Apple Health.")
                     .onChangeCompat(of: whoop4Spo2CandidateEnabled) { _ in
-                        Task {
-                            await model.intelligence.reanalyzeHistoryReusingUnchangedDays(triggerLabel: "whoop4-spo2")
-                            await model.repo.refresh()
-                        }
+                        Task { await model.whoop4Spo2CandidateChanged() }
                     }
                 #if os(iOS)
                 // A device row, but Experimental devices holds blue; cyan is free.
