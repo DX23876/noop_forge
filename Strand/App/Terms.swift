@@ -35,6 +35,6 @@ enum Terms {
         String(localized: "I am not a WHOOP employee, contractor, or affiliate, and I am not using Forge on WHOOP's behalf."),
         String(localized: "I own the WHOOP device I will use with Forge and will only use it to access my own data. Doing so is my decision and my risk, including any effect on my WHOOP account, subscription, device, or warranty, and it may breach WHOOP's Terms of Service."),
         String(localized: "I understand Forge is unofficial and experimental, is provided free and \"as is\" with no warranty, and is not a medical device or medical advice."),
-        String(localized: "To the fullest extent the law allows, I will not hold the Forge project or its contributors liable for any loss or damage arising from my use of it."),
+        String(localized: "To the fullest extent the law allows, I will not hold the NOOP Forge project, the NOOP project it builds on, or their contributors liable for any loss or damage arising from my use of it."),
     ]
 }

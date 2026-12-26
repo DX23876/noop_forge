@@ -175,7 +175,7 @@
     <string name="terms_attest_not_affiliated">I am not a WHOOP employee, contractor, or affiliate, and I am not using Forge on WHOOP\'s behalf.</string>
     <string name="terms_attest_own_device">I own the WHOOP device I will use with Forge and will only use it to access my own data. Doing so is my decision and my risk, including any effect on my WHOOP account, subscription, device, or warranty, and it may breach WHOOP\'s Terms of Service.</string>
     <string name="terms_attest_asis">I understand Forge is unofficial and experimental, is provided free and \"as is\" with no warranty, and is not a medical device or medical advice.</string>
-    <string name="terms_attest_liability">To the fullest extent the law allows, I will not hold the Forge project or its contributors liable for any loss or damage arising from my use of it.</string>
+    <string name="terms_attest_liability">To the fullest extent the law allows, I will not hold the NOOP Forge project, the NOOP project it builds on, or their contributors liable for any loss or damage arising from my use of it.</string>
     <string name="terms_checkbox">I have read and accept these terms, and I\'m using Forge with my own device and my own data, at my own risk.</string>
     <string name="terms_accept">Accept &amp; Continue</string>
 
