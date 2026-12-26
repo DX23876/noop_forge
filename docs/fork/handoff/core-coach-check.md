@@ -7,6 +7,7 @@ migration, no recipe bump. Words for the pages: [`core-coach-check-strings.md`](
 |---|---|
 | 1. Coach number check | no |
 | 2. Corrected nights at the backup import | no |
+| 3. Lab reports with an unfamiliar layout | no |
 
 ## 1. Coach number check
 
@@ -148,3 +149,50 @@ said that nothing here is changed; the iPhone page is not compiled.
 
 Tests: `ForkBackupImportTests` (each case above, preview equal to the import, second run) and `ForkBackupImportBridgeTests`
 (words, staging with and without own readings).
+
+## 3. Lab reports with an unfamiliar layout
+
+The reader now recognises columns instead of single sheets (`LabReportColumns.swift`): any order of name, value, unit, range,
+flag, earlier result, method, material and test code; header words in every language, or none at all; the two ends of a range in
+columns of their own; two or more dated columns; columns that arrive one after the other because the text lost its lines; a name
+above its value.
+
+### How well it works
+
+A third set of 20 sheets (two per language, 299 values), by an author who saw neither the reader nor the earlier sheets,
+committed before its first run. **These are the figures to quote.** "Not read" is what the wearer has to type or is asked about.
+
+| Language | Reader before | First run | Not read | Wrong |
+|---|---|---|---|---|
+| German | 24 of 36 | 32 of 36 | 4 | 0 |
+| English | 17 of 26 | 17 of 26 | 9 | 0 |
+| Spanish | 13 of 25 | 25 of 25 | 0 | 0 |
+| French | 32 of 37 | 32 of 37 | 5 | 0 |
+| Italian | 12 of 24 | 24 of 24 | 0 | 0 |
+| Polish | 27 of 43 | 31 of 43 | 12 | 0 |
+| Portuguese | 0 of 36 | 12 of 36 | 24 | 0 |
+| Russian | 25 of 26 | 26 of 26 | 0 | 0 |
+| Chinese, simplified | 0 of 25 | 23 of 25 | 2 | 0 |
+| Chinese, traditional | 10 of 21 | 20 of 21 | 1 | 0 |
+| **All** | 160 of 299 | **242 of 299 (81 %)** | 57 | **0** |
+
+- The count said 4 wrong values. All four are right and were only noted differently by the author. Two are a glucose printed in
+  two units, rounded; they count as read above. Two are urea nitrogen, which the author had not listed as a value.
+- One thing makes the figure a little kind: the author's list of layouts, not the sheets, was known before the last changes.
+- Layouts decide, not languages. Most of what was missing sat in four sheets: an earlier result under a bare
+  date (Portuguese), codes in front and split range columns (Polish), names above values (English), test codes at the end (German).
+- Afterwards the reader learned from this set too: now 299 of 299, 0 wrong. That says nothing about new sheets.
+- Own test over 1,240 invented layouts per form, and 10,600 sheets where every second row lacks a cell: 0 wrong values. Before
+  the guards the second one had 534.
+
+### Found on the way
+
+- A whole number on the line below its name ("Sodium" above "139 mmol/L") was taken for a running number and **disappeared
+  without a word**. Read now, with a test.
+- A range that is printed but cannot be told apart gives the doubt `range` instead of nothing.
+- A range split by sex ("M 13.5 - 17.5, F 12.0 - 16.0") stays such a doubt: the reader does not ask for the wearer's sex.
+
+### Known limits
+
+- Two tables side by side on one line are not a table for the reader; such lines are handed back.
+- A name whose value is only words ("Sample haemolysed, not reported") is not listed.

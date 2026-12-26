@@ -110,4 +110,41 @@ final class LabReviewTests: XCTestCase {
         XCTAssertEqual(answer.findings, [])
         XCTAssertEqual(answer.unassigned.map(\.reason), [.several])
     }
+
+    // MARK: found with the third unseen set
+
+    private func brief(_ text: String) -> [String] {
+        LabReport.read(text, language: "en").findings.map { "\($0.markerKey) \($0.bound.map { "\($0) " } ?? "")\($0.printedValue) \($0.printedUnit)\($0.flag.map { " \($0)" } ?? "")\($0.doubts.isEmpty ? "" : " ?")" }
+    }
+
+    /// Whole numbers were taken for running numbers and disappeared without a word.
+    func testANameAboveItsValue() {
+        XCTAssertEqual(brief("""
+            Urea and electrolytes
+            Serum sodium
+            139 mmol/L [133 - 146]
+            Serum potassium
+            Sample haemolysed, not reported
+            Serum creatinine
+            74 umol/L [59 - 104]
+            eGFR (CKD-EPI)
+            > 90 mL/min/1.73m2
+            Serum TSH level
+            5.8 mU/L [0.3 - 4.2] Above high reference limit
+            """), ["sodium 139 mmol/L", "creatinine 74 umol/L", "egfr above > 90 mL/min/1.73m2", "tsh 5.8 mU/L high"])
+    }
+
+    func testCodesInFrontAndTheTwoEndsOfTheRangeInColumns() {
+        XCTAssertEqual(brief("""
+            Kod   Badanie                    Wynik         Jedn.       Wart. ref. dolna   górna
+            C55   Neutrofile %               71,0   H      %           45,0               70,0
+            C55   Neutrofile                 8,41   H      tys/µl      1,80               7,70
+            C55   Limfocyty                  2,19          tys/µl      1,00               4,50
+            """), ["custom_neutrophils_pct 71,0 % high", "custom_neutrophils 8,41 tys/µl high", "custom_lymphocytes 2,19 tys/µl"])
+    }
+
+    func testAShareAndACountOnOneLine() {
+        XCTAssertEqual(brief("Polynucléaires neutrophiles .  54,2 %   3,21 G/L   (1,80 à 7,50)\nHémoglobine .......... 13,1 g/dL (11,5 à 16,0)"),
+                       ["custom_neutrophils_pct 54,2 %", "custom_neutrophils 3,21 G/L", "haemoglobin 13,1 g/dL"])
+    }
 }

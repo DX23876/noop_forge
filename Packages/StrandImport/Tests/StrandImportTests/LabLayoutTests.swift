@@ -114,7 +114,9 @@ final class LabLayoutTests: XCTestCase {
     /// Text recognition drops a cell of every second row. Fewer values are read then, but none wrongly.
     func testNoLayoutIsReadWronglyWithACellMissing() {
         var notes: [String] = [], sum = Count(), sheets = 0
-        for language in Self.words.keys.sorted() { for order in Self.orders { for gone in Set(order).intersection("vdeurplhf") { for form in Form.allCases {
+        // Each order in two of the languages, in turn: all of them take four minutes and find nothing more (`LAB_ALL=1` runs them).
+        let languages = Self.words.keys.sorted(), isAll = ProcessInfo.processInfo.environment["LAB_ALL"] != nil
+        for (l, language) in languages.enumerated() { for (o, order) in Self.orders.enumerated() where isAll || (o + l) % 5 == 0 { for gone in Set(order).intersection("vdeurplhf") { for form in Form.allCases {
             for (name, separator) in Self.separators.sorted(by: { $0.key < $1.key }) {
                 if form == .cells || form == .columns, name != "wide" { continue }
                 let c = Self.judge(language, order, Self.sheet(language, order, separator, form, without: gone), gone: gone)

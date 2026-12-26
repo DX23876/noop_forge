@@ -15,6 +15,8 @@ struct LabReportColumns {
         var shown: String?
         /// Names and values stood in separate columns.
         var torn = false
+        /// A range was printed that could not be told apart.
+        var lost = false
         /// Not to be read: more than one number could be the result, or torn columns do not fit together.
         var refused: LabReport.Reason?
     }
@@ -87,7 +89,9 @@ struct LabReportColumns {
         if let cells = Self.cells(text), cells.count >= 3 {
             let read = cells.map { cell -> [Column]? in
                 if cell.isEmpty { return [] }
-                guard let found = kinds(cell) else { return nil }
+                guard var found = kinds(cell) else { return nil }
+                // "Ref. low" is the lower end of the range.
+                if found.columns.count == 2, found.columns[0].kind == .range, [.low, .high].contains(found.columns[1].kind) { found.columns.removeFirst() }
                 return found.strange <= found.known + (found.columns.contains { $0.kind == .day } ? 1 : 0) ? found.columns : nil
             }
             let known = read.compactMap { $0 }.filter { !$0.isEmpty }
@@ -112,6 +116,13 @@ struct LabReportColumns {
         guard columns.contains(where: { $0.kind == .value || $0.kind == .day }) else { return nil }
         guard columns.contains(where: { [.unit, .range, .name, .flag].contains($0.kind) || $0.kinds.contains(.unit) }) else { return nil }
         if !columns.contains(where: { $0.kind == .name }) { columns.insert(Column(kinds: [.name]), at: columns.prefix { [.code, .index].contains($0.kind) }.count) }
+        // "Ref. low   high": the word for the range stands over its two ends.
+        if let low = columns.firstIndex(where: { $0.kind == .low }), low > 0, columns[low - 1].kind == .range, columns.contains(where: { $0.kind == .high }) { columns.remove(at: low - 1) }
+        // "Result ... 25-08-2025": a dated column behind today's result holds the earlier one.
+        let days = columns.indices.filter { columns[$0].kind == .day }
+        if days.count == 1, let value = columns.firstIndex(where: { $0.kind == .value }), columns[value].date == nil, value < days[0], !columns.contains(where: { $0.kind == .previous }) {
+            columns[days[0]] = Column(kinds: [.previous], date: columns[days[0]].date)
+        }
         // Two tables side by side are not one.
         for kind in [Kind.name, .value, .low, .high] where columns.filter({ $0.kind == kind }).count > 1 { return nil }
         // Dates without the word "result" are results; with it, the value column holds one of them.
@@ -153,10 +164,10 @@ struct LabReportColumns {
             guard let table = columns else { out.append(Row(text: texts[i])); i += 1; continue }
             // "HDL-" above "Cholesterin 49 mg/dl" is put together by the reader.
             let isTorn = i > 0 && (texts[i - 1].hasSuffix("-") || texts[i].hasPrefix("(")) && !elements(texts[i - 1]).contains { $0.piece == .number }
-            var read = isTorn ? Row(text: texts[i]) : row(texts[i], table)
+            var read = isTorn ? [Row(text: texts[i])] : row(texts[i], table)
             // Of a plain table only what is certainly no result of today is taken out.
-            if isPlain, !isTorn { read = Row(text: texts[i], refused: read.refused) }
-            out.append(read); i += 1
+            if isPlain, !isTorn { read = [Row(text: texts[i], refused: read[0].refused)] }
+            out += read; i += 1
         }
         withoutHeader()
     }
@@ -186,7 +197,7 @@ struct LabReportColumns {
 
     // MARK: - Rows under a header
 
-    private enum Piece: Equatable { case name, number, limit, range, unit, flag, word }
+    private enum Piece: Equatable { case name, number, limit, range, unit, flag, word, none }
     private struct Element { var piece: Piece; var text: String; var end: Int = 0; var start: Int = 0 }
 
     private func elements(_ text: String, from: Int = 0) -> [Element] {
@@ -201,7 +212,9 @@ struct LabReportColumns {
             case .flag: piece = .flag
             case .word, .broken: piece = .word
             }
-            return Element(piece: piece, text: String(characters[item.start..<item.end]), end: item.end, start: item.start)
+            let text = String(characters[item.start..<item.end])
+            // "---" is a cell with nothing in it.
+            return Element(piece: text.count > 1 && text.allSatisfy { "-–—".contains($0) } ? .none : piece, text: text, end: item.end, start: item.start)
         }
     }
 
@@ -215,11 +228,23 @@ struct LabReportColumns {
         return nil
     }
 
-    private func row(_ text: String, _ columns: [Column]) -> Row {
+    /// An arranged row; several results under dates with an empty cell among them stand one below the other.
+    private static func rows(_ text: String, shown: String, torn: Bool = false, lost: Bool = false, refused: LabReport.Reason?) -> [Row] {
+        text.components(separatedBy: "\n").map { Row(text: $0, shown: shown, torn: torn, lost: lost, refused: refused) }
+    }
+
+    private func row(_ text: String, _ columns: [Column]) -> [Row] {
+        // The number of the test in a last column ("718-7") is nothing to read.
+        var text = text, columns = columns
+        let printed = text
+        if columns.last?.kind == .code, columns.count > 3 {
+            columns.removeLast()
+            if let end = text.range(of: #"[\s|]+[A-Za-z]{0,5}\d[\w.]*(-\d)?[\s|]*$"#, options: .regularExpression) { text = String(text[..<end.lowerBound]) }
+        }
         let plain = Row(text: text)
-        if let cells = Self.cells(text), cells.count == columns.count, let done = byCell(cells, columns) { return done.text.isEmpty ? plain : Row(text: done.text, shown: text, refused: done.refused) }
-        guard let done = byOrder(text, columns) else { return plain }
-        return Row(text: done.text, shown: text, torn: done.unsure, refused: done.refused)
+        if let cells = Self.cells(text), cells.count == columns.count, let done = byCell(cells, columns) { return done.text.isEmpty ? [plain] : Self.rows(done.text, shown: printed, refused: done.refused) }
+        guard let done = byOrder(text, columns) else { return [plain] }
+        return done.text.isEmpty ? [plain] : Self.rows(done.text, shown: printed, torn: done.unsure, lost: done.lost, refused: done.refused)
     }
 
     /// Every cell under its header.
@@ -246,7 +271,7 @@ struct LabReportColumns {
     }
 
     /// The columns by order alone: every way to lay the pieces of a line over the header, and only what all of them agree on.
-    private func byOrder(_ text: String, _ columns: [Column]) -> (text: String, refused: LabReport.Reason?, unsure: Bool)? {
+    private func byOrder(_ text: String, _ columns: [Column]) -> (text: String, refused: LabReport.Reason?, unsure: Bool, lost: Bool)? {
         let characters = Array(text)
         var pieces: [Element] = []
         let lead = columns.prefix { [.code, .index].contains($0.kind) }.count
@@ -260,6 +285,9 @@ struct LabReportColumns {
                 pieces = elements(String(characters[..<name.start])) + [Element(piece: .name, text: String(characters[name.start..<name.end]))]
             }
             from = name.end
+            // "Neutrophils %   71.0 %": the first sign belongs to the name.
+            let behind = elements(text, from: from)
+            if behind.count >= 2, behind[0].text == "%", [.number, .limit, .flag].contains(behind[1].piece) { pieces[pieces.count - 1].text += " %"; from = behind[0].end }
         } else {
             // An unknown name: everything up to the first piece that is no word.
             var start = 0
@@ -276,12 +304,14 @@ struct LabReportColumns {
 
     /// Lays pieces over columns in their order; what not all of the fullest ways agree on is left out, or refused if it is a result.
     /// `unsure` when the only result could be the earlier one.
-    private func align(_ pieces: [Element], _ columns: [Column]) -> (text: String, refused: LabReport.Reason?, unsure: Bool)? {
+    private func align(_ pieces: [Element], _ columns: [Column]) -> (text: String, refused: LabReport.Reason?, unsure: Bool, lost: Bool)? {
         guard pieces.count <= 16, pieces.contains(where: { $0.piece == .number || $0.piece == .limit }) else { return nil }
 
         var best = 0, found: [[Int: [Int]]] = [], most = 0, withoutResult: [[Int: [Int]]] = []
         func fits(_ piece: Element, _ column: Column, _ held: [Int]) -> Bool {
             let numbers = held.contains { [.number, .limit].contains(pieces[$0].piece) }
+            if piece.piece == .none { return held.isEmpty && column.kind != .name }
+            if held.contains(where: { pieces[$0].piece == .none }) { return false }
             switch column.kind {
             case .name: return piece.piece == .name || (piece.piece == .word && !held.isEmpty && columns.contains { $0.kind == .other } == false)
             case .value, .previous, .day:
@@ -321,16 +351,17 @@ struct LabReportColumns {
         }
         lay(0, 0, [:])
         guard steps < 20_000, !found.isEmpty else { return nil }
-        var slots: [Int: String] = [:], unsure = false
+        var slots: [Int: String] = [:], unsure = false, lost = false
         func number(_ held: [Int]?) -> [Int] { (held ?? []).filter { [.number, .limit].contains(pieces[$0].piece) } }
         for (index, column) in columns.enumerated() {
             let ways = Set(found.map { column.isNumber ? number($0[index]) : $0[index] ?? [] })
             if ways.count > 1 {
                 // The end of a range nobody can tell apart is left out, a result is not.
                 if [.value, .previous, .day].contains(column.kind) { unsure = true }
+                else if [.range, .low, .high].contains(column.kind) { lost = true }
                 continue
             }
-            let held = found[0][index] ?? []
+            let held = (found[0][index] ?? []).filter { pieces[$0].piece != .none }
             guard !held.isEmpty else { continue }
             slots[index] = held.map { pieces[$0].text }.joined(separator: " ")
         }
@@ -339,7 +370,7 @@ struct LabReportColumns {
         let hasResult = columns.contains { $0.kind == .value } && slots.keys.contains { columns[$0].kind == .value }
         if hasResult, withoutResult.contains(where: { laid in !laid.contains { columns[$0.key].kind == .previous } }) { unsure = true }
         if unsure { done.refused = .several }
-        return (done.text, done.refused, hasResult && !withoutResult.isEmpty)
+        return (done.text, done.refused, hasResult && !withoutResult.isEmpty, lost)
     }
 
     /// "name value flag unit range" from the cells of a row; for several dated columns "name unit value value range".
@@ -358,8 +389,8 @@ struct LabReportColumns {
             let values = dated.map { slots[$0] }
             if values.allSatisfy({ $0 != nil }) { return Self.joined([name, unit ?? ""] + values.map { $0! } + [range ?? ""]) }
             let one = dated.filter { slots[$0] != nil }
-            guard one.count == 1 else { return one.isEmpty ? nil : Self.joined([name, unit ?? ""] + one.map { slots[$0]! }, .several) }
-            return Self.joined([name, slots[one[0]]!, unit ?? "", range ?? "", "(" + columns[one[0]].date! + ")"])
+            guard !one.isEmpty else { return nil }
+            return (one.map { Self.joined([name, slots[$0]!, unit ?? "", range ?? "", "(" + columns[$0].date! + ")"]).text }.joined(separator: "\n"), nil)
         }
         guard let value = slot(.value) else {
             // Only an earlier result: nothing was measured this time.
@@ -439,7 +470,7 @@ struct LabReportColumns {
                 else { pieces += elements(cell.text) }
             }
             let shown = cells.map(\.text).joined(separator: " ")
-            if let done = align(pieces, columns.filter { ![.code, .index].contains($0.kind) }), !done.text.isEmpty { rows.append(Row(text: done.text, shown: shown, torn: done.unsure, refused: done.refused)); good += 1 }
+            if let done = align(pieces, columns.filter { ![.code, .index].contains($0.kind) }), !done.text.isEmpty { rows += Self.rows(done.text, shown: shown, torn: done.unsure, lost: done.lost, refused: done.refused); good += 1 }
             else { rows.append(Row(text: shown)) }
             cells = []
         }
@@ -505,7 +536,7 @@ struct LabReportColumns {
             let slots = held.mapValues { $0[k] }
             let shown = held.keys.sorted().map { held[$0]![k] }.joined(separator: " ")
             guard let done = arranged(slots, columns), !done.text.isEmpty else { rows.append(Row(text: shown)); continue }
-            rows.append(Row(text: done.text, shown: shown, torn: true, refused: done.refused))
+            rows += Self.rows(done.text, shown: shown, torn: true, refused: done.refused)
         }
         return rows
     }

@@ -17,6 +17,8 @@ struct LabReportReading {
         var shown: String?
         /// Paired from separate columns by order.
         var torn = false
+        /// A range is printed that nobody could tell apart.
+        var lost = false
         var refused: LabReport.Reason?
         /// Put together from two lines that could also be two entries.
         var weak = false
@@ -78,7 +80,7 @@ struct LabReportReading {
         var out: [Line] = [], index = 0
         while index < rows.count {
             var line = Self.line(rows[index].text, lexer, calendar)
-            line.shown = rows[index].shown; line.torn = rows[index].torn; line.refused = rows[index].refused
+            line.shown = rows[index].shown; line.torn = rows[index].torn; line.lost = rows[index].lost; line.refused = rows[index].refused
             let hyphen = rows[index].text.hasSuffix("-")
             if line.shown == nil, index + 1 < rows.count, rows[index + 1].shown != nil { out.append(line); index += 1; continue }
             if line.shown != nil { out.append(line); index += 1; continue }
@@ -133,7 +135,18 @@ struct LabReportReading {
         // A running number in front of the name.
         if hit == nil, let first = words.first, first.word.count <= 3, first.word.allSatisfy(\.isNumber), words.count > 1, words[1].word.first?.isLetter == true,
            characters[first.end..<words[1].start].allSatisfy({ $0.isWhitespace || $0 == "." || $0 == ")" }), words[1].start > first.end || LabReport.isHan(characters[words[1].start]) { from = first.end }
-        return Line(text: text, characters: characters, words: words, dates: found, hit: hit, items: lexer.items(characters, from: from), day: nil)
+        var items = lexer.items(characters, from: from)
+        // "139 mmol/L" below its name is a result and not a running number.
+        if hit == nil, from > 0 {
+            let whole = lexer.items(characters, from: 0)
+            if whole.count >= 2, case .unit = whole[1].token {
+                switch whole[0].token { case .number, .limit: items = whole; default: break }
+            }
+        }
+        // "V.R.: 50 - 170" on a line of its own is the range of the line above.
+        if hit == nil, let first = items.firstIndex(where: { switch $0.token { case .range, .limit: return true; default: return false } }), first == items.count - 1, first > 0,
+           LabReportWords.headers.kinds[words.filter { $0.end <= items[first].start }.map(\.word)] == .range { items = [items[first]] }
+        return Line(text: text, characters: characters, words: words, dates: found, hit: hit, items: items, day: nil)
     }
 
     // MARK: - Names
@@ -288,6 +301,7 @@ struct LabReportReading {
     private static func append(_ piece: Line, to line: inout Line) {
         let shift = line.characters.count + 1
         line.text += " " + piece.text
+        if let shown = line.shown { line.shown = shown + " " + piece.text }
         line.characters += [" "] + piece.characters
         line.items += piece.items.map { LabLexer.Item(token: $0.token, start: $0.start + shift, end: $0.end + shift) }
     }
@@ -477,6 +491,18 @@ struct LabReportReading {
             }
             return
         }
+        // "Neutrophils 54.2 % 3.21 G/L (1.80 - 7.50)": the share and the count, the range belongs to what stands before it.
+        if parts.values.count == 2, let first = parts.values[0].unit, let second = parts.values[1].unit, first.ids.contains("%"), !second.ids.contains("%"), LabUnits.specs[key + "_pct"] != nil, parts.gap.isEmpty {
+            var share = parts
+            share.ranges = []
+            let ranges = line.items.filter { if case .range = $0.token { return true }; if case .limit = $0.token { return true }; return false }
+            let end = line.items.last { if case .number(_, let text) = $0.token { return text == parts.values[1].text }; return false }?.start ?? 0
+            if ranges.allSatisfy({ $0.start > end }) {
+                place(parts.values[0], hit, share, line, day: line.day, fromColumn: false)
+                place(parts.values[1], hit, parts, line, day: line.day, fromColumn: false)
+                return
+            }
+        }
         var value = parts.values[0]
         if parts.values.count > 1 {
             // One result in two units, or the column of an earlier visit behind it.
@@ -549,6 +575,7 @@ struct LabReportReading {
         let converted = id != spec.canonical && amount != value.value
         var reference: String?, flag = value.flag
         let texts = parts.ranges.map(Self.text)
+        if texts.isEmpty, line.lost { doubts.append(.range) }
         if Set(texts).count > 1 { doubts.append(.range) } else if let text = texts.first {
             reference = converted && value.unit != nil ? text + " " + value.unit!.text : text
             // The flag against the printed range, both in the printed unit.
