@@ -27,6 +27,19 @@ final class CoreInputTests: XCTestCase {
         XCTAssertEqual((refused["proposals"] as? [Any])?.count, 0); XCTAssertNotNil(refused["refusal"])
     }
 
+    /// What could not be read is told apart from "there is none" and from "not understood".
+    func testBrokenArgumentsAreAnError() async throws {
+        for op in ["input.set", "input.line", "input.lab"] {
+            let empty = try object(await CoreInput.run(op, [:], store: nil))
+            XCTAssertNotNil(empty["error"], op)
+        }
+        let broken = try object(await CoreInput.run("input.set", ["text": "80 for 8", "language": "en", "lastSet": ["reps": "eight"]], store: nil))
+        XCTAssertNotNil(broken["error"])
+        XCTAssertNil(broken["proposals"])
+        let none = try object(await CoreInput.run("input.set", ["text": "80 for 8", "language": "en", "lastSet": NSNull()], store: nil))
+        XCTAssertNil(none["error"])
+    }
+
     func testALineFindsTheWearersOwnFoodAndStoresNothing() async throws {
         let store = try await WhoopStore.inMemory()
         let own = FoodItem(id: "own:1", source: .own, name: "Skyr Vanille", per100g: NutrientAmounts([.energyKcal: 70]))

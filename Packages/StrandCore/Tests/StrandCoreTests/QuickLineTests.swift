@@ -47,7 +47,7 @@ final class QuickLineTests: XCTestCase {
                 if let amount { out += " " + amount + (entry.unit ?? "") }
                 if let kcal = entry.kcal { out += " " + number(kcal) + "kcal" }
                 out += " \"\(entry.name ?? "")\""
-            case .weight: out = "weight " + (amount.map { $0 + (entry.unit ?? "") } ?? "?")
+            case .weight: out = "weight " + (entry.saidAmount.map { number($0) + (entry.saidUnit ?? "") } ?? amount.map { $0 + (entry.unit ?? "") } ?? "?")
             case .bodyMeasure: out = "body \(id) \(amount ?? "?")\(entry.unit ?? "")"
             case .bloodPressure: out = "bp \(amount ?? "?")/\(number(entry.second ?? 0))"
             case .pulse: out = "pulse \(amount ?? "?")"
@@ -100,6 +100,48 @@ final class QuickLineTests: XCTestCase {
 
     /// A second set, written after the reader had learned from the first.
     func testTheSecondBlindPhrases() throws { try check("lines-blind-2", atLeast: 195) }
+
+    /// The findings of a review, each with the answer a careful reader would give.
+    func testTheReviewedLines() throws { try ask("lines-review", atLeast: 109, best: 107) }
+
+    /// Difficult lines by an author who had not seen the reader.
+    func testTheDifficultLines() throws { try ask("lines-hard", atLeast: 30, best: 9) }
+
+    /// What matters most: an entry that is wrong and carries no doubt is saved with one tap. None, over every phrase there is.
+    func testNoWrongEntryIsClear() throws {
+        for file in ["lines-blind", "lines-blind-2", "lines-review", "lines-hard"] {
+            XCTAssertEqual(try count(file).wrongAndClear, [], file)
+        }
+    }
+
+    /// Right, asked (handed back, or offered with a doubt or a gap), and wrong without any doubt.
+    private func count(_ file: String) throws -> (right: Int, asked: [String], wrongAndClear: [String]) {
+        var right = 0, asked: [String] = [], wrong: [String] = []
+        for phrase in try Self.phrases(file) {
+            let answer = read(phrase.said, phrase.language), got = Self.shown(answer)
+            let line = "\(phrase.language) \"\(phrase.said)\": \(phrase.expected), got \(got)"
+            // An entry that is not in the expected answer counts as wrong, unless the page has to ask about it.
+            var expected = phrase.expected.components(separatedBy: " ; ")
+            var clear: [String] = []
+            for entry in answer.entries where entry.kind != .cannotLog {
+                let one = Self.shown(QuickLine.Answer(entries: [entry], leftover: []))
+                if let index = expected.firstIndex(of: one) { expected.remove(at: index) }
+                else if entry.certainty == .clear && entry.missing.isEmpty { clear.append(one) }
+            }
+            if got == phrase.expected || (phrase.expected == "ask" && clear.isEmpty) { right += 1 }
+            else if clear.isEmpty { asked.append(line) } else { wrong.append(line) }
+        }
+        return (right, asked, wrong)
+    }
+
+    private func ask(_ file: String, atLeast: Int, best: Int) throws {
+        let count = try count(file)
+        print("ASKED \(file): right \(count.right), asked \(count.asked.count), wrong and clear \(count.wrongAndClear.count)")
+        for line in count.asked { print("ASKED \(line)") }
+        XCTAssertEqual(count.wrongAndClear, [])
+        XCTAssertGreaterThanOrEqual(count.right, best)
+        XCTAssertGreaterThanOrEqual(count.right + count.asked.count + count.wrongAndClear.count, atLeast)
+    }
 
     // MARK: - Rules
 
@@ -203,6 +245,35 @@ final class QuickLineTests: XCTestCase {
         XCTAssertEqual(read("mañana correr", "es").entries, [])
         XCTAssertEqual(read("gestern Morgen Kaffee", "de").entries.first?.when.part, .morning)
         XCTAssertEqual(read("café esta mañana", "es").entries.first?.when.part, .morning)
+    }
+
+    /// `WhoopStore.upsertBodyWeights` takes kilograms, so that is what comes out; the pounds that were said stay beside them.
+    func testAWeightInPoundsIsReturnedInKilograms() throws {
+        for answer in [read("weighed 180 lb"), read("weighed 180", pounds: true), read("180 lb"), read("weight, 180 lb")] {
+            let entry = try XCTUnwrap(answer.entries.first)
+            XCTAssertEqual(entry.amount ?? 0, 81.6466, accuracy: 0.001)
+            XCTAssertEqual(entry.unit, "kg")
+            XCTAssertEqual(entry.saidAmount, 180)
+            XCTAssertEqual(entry.saidUnit, "lb")
+        }
+        XCTAssertNil(read("weighed 81.4 kg").entries.first?.saidAmount)
+    }
+
+    /// A day is a day: too long ago, still to come or readable two ways is handed back.
+    func testDates() {
+        XCTAssertEqual(shown("weighed 81.4 on 6/14"), "weight 81.4kg @-3d")
+        XCTAssertEqual(read("weighed 81.4 on 6/5").entries, [])
+        XCTAssertEqual(read("weighed 81.4 on 14/06/2031").entries, [])
+        XCTAssertEqual(read("Geburtstag 17.06.1971", "de").entries, [])
+        XCTAssertEqual(shown("bp 128/82 on 14 june"), "bp 128/82 @-3d")
+    }
+
+    /// A litre nobody named is asked, and never a fifth of a glass.
+    func testALitreWithoutItsUnit() {
+        let wine = read("Wein 0,2", "de").entries.first
+        XCTAssertEqual(wine?.amount, 200); XCTAssertEqual(wine?.count, 1); XCTAssertEqual(wine?.certainty, .likely)
+        let water = read("выпил 0,5 воды", "ru").entries.first
+        XCTAssertEqual(water?.amount, 500); XCTAssertEqual(water?.certainty, .likely)
     }
 
     func testUnits() {
