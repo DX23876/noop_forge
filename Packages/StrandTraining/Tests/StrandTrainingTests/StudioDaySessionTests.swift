@@ -134,7 +134,7 @@ final class StudioDaySessionTests: XCTestCase {
         let (c, o) = try session(input(.push))
         XCTAssertTrue(c.effort.isHard); XCTAssertEqual(c.why, .readyForHard); XCTAssertEqual(c.family, .running)
         XCTAssertFalse(try XCTUnwrap(o.first).effort.isHard, "the shorter one is easy")
-        for change: (inout D.Input) -> Void in [{ $0.noHard = true }, { $0.lastHardDay = StudioDay.add(self.today, -2) },
+        for change: (inout D.Input) -> Void in [{ $0.noHard = true }, { $0.hardUnknown = true }, { $0.lastHardDay = StudioDay.add(self.today, -2) },
                                                 { $0.usual = [self.usual(sessions: 5)] }, { $0.minutes = 25 }] {
             let (c, o) = try session(input(.push, change))
             XCTAssertFalse(([c] + o).contains { $0.effort.isHard })

@@ -40,7 +40,7 @@ extension StudioController {
     /// The exercises of the followed plan, else of a full week the engine makes for the place and the equipment.
     func strengthTestLifts(place: PlanIntent.Place, limits: PlanLimits, equipmentProfiles: String?, painReports: String?) async -> [(lift: StrengthTestWeek.Lift, muscle: String?)] {
         var weeks: [StudioSession] = []
-        if let active { weeks = active.week(active.weekIndex(of: today) ?? 0) }
+        if let active { weeks = active.week(active.weekIndexOrNext(of: today)) }
         if !weeks.contains(where: { $0.family.isStrength }) {
             let steps = StudioFirstSteps(wish: .strength, minutes: 60, place: place, startedOn: today)
             var b = StudioBuilderState()
@@ -64,7 +64,7 @@ extension StudioController {
     /// The repetitions the plan asks for, the top of the range; ten without a plan.
     func plannedReps(_ exerciseId: String) -> Int {
         guard let active else { return 10 }
-        for s in active.week(active.weekIndex(of: today) ?? 0) {
+        for s in active.week(active.weekIndexOrNext(of: today)) {
             guard case .strength(let c) = s.content, let e = c.exercises.first(where: { $0.exerciseId == exerciseId }),
                   let work = e.sets.first(where: { $0.kind != .warmup }), let reps = work.repsMax ?? work.repsMin else { continue }
             return min(20, max(3, reps))
@@ -72,13 +72,33 @@ extension StudioController {
         return 10
     }
 
-    /// Takes confirmed weights into the test week and into the followed plan's coming weeks.
-    func takeStrengthWeights(_ weights: [String: Double], test: StrengthTestWeek, now: Int, repo: any StudioRepository) async -> StrengthTestWeek {
+    /// Whether the test week has to wait today: the limits, a pause of the training with its easier days, or a morning that says rest. Once
+    /// something was lifted today the advice no longer counts, since it answers to that.
+    func strengthTestWait(_ week: StrengthTestWeek, limits: PlanLimits, guidance: TrainingGuidanceReader.Snapshot?, store: WhoopStore) async throws -> StrengthTestWeek.Wait? {
+        if limits.stop || limits.holdWeights || guidance?.safety.stop == true { return .limits }
+        if try await PlanPauseBook.pauses(store).contains(where: { $0.covers(today) || $0.rounds(on: today) > 0 }) { return .paused }
+        guard !week.records.contains(where: { $0.day == today }) else { return nil }
+        return guidance.map { $0.advice.stance.rawValue == MorningAdviceLevel.rest.rawValue && $0.advice.state != .done } ?? false ? .rest : nil
+    }
+
+    /// The days from `days` that a programme on fixed weekdays has strength on. The test leaves them to it.
+    func strengthProgrammeDays(_ days: [String], store: WhoopStore) async throws -> Set<String> {
+        let own = try await store.trainingPrograms().filter { $0.isActive && $0.kind == .strength && !StudioPlanSync.isCarrier($0) }
+        return Set(days.filter { d in StudioDay.weekday(d).map { w in own.contains { !($0.schedule[w] ?? []).isEmpty } } ?? false })
+    }
+
+    /// Takes confirmed weights into the test week and into the followed plan from today on. Throws when the plan could not be stored.
+    func takeStrengthWeights(_ weights: [String: Double], test: StrengthTestWeek, now: Int, repo: any StudioRepository) async throws -> StrengthTestWeek {
         var test = test
-        for (id, kg) in weights where kg.isFinite && (0.5...500).contains(kg) && test.records.contains(where: { $0.exerciseId == id && !$0.pain }) { test.confirmed[id] = kg }
+        for (id, kg) in weights where kg.isFinite && (0.5...500).contains(kg) && test.records.contains(where: { $0.exerciseId == id && !$0.pain }) {
+            test.confirmed[id] = kg
+            test.confirmedReps = (test.confirmedReps ?? [:]).merging([id: plannedReps(id)]) { $1 }
+        }
         if let active {
-            let fitted = test.applied(to: active, now: now)
-            if fitted != active { await update(fitted, repo: repo) }
+            let fitted = test.applied(to: active, today: today, now: now) { gear($0) }
+            if fitted != active {
+                guard await update(fitted, repo: repo) else { throw StrengthTestBook.Failure.planNotSaved }
+            }
         }
         return test
     }

@@ -56,7 +56,7 @@ public enum StudioAddDose {
                 }
             } else {
                 for w in fromWeek..<end where !plan.isLighterWeek(w) {
-                    if let o = week(component, plan.week(w), plan: plan, catalog: catalog) {
+                    if let o = week(component, plan.plainWeek(w), plan: plan, catalog: catalog) {
                         p.overrides[w] = o; changed = true
                     }
                 }

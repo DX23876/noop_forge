@@ -259,8 +259,15 @@ public enum LadderProgress {
                      holdProgression: holdProgression).step
     }
 
-    /// The one rule for climbing a ladder: `sessions` oldest first, none after `today`.
     public static func climb(start: Int, last: Int, sessions: [(day: String, outcome: Outcome)], today: String,
+                             holdProgression: Bool = false) -> Position {
+        climb(start: start, last: last, sessions: sessions.map { ($0.day, $0.outcome, nil) }, today: today, holdProgression: holdProgression)
+    }
+
+    /// The one rule for climbing a ladder: `sessions` oldest first, none after `today`. `step` is the one a session held,
+    /// where that is known: one below the current step (a lighter week, the way back) is done and does not count toward
+    /// the next.
+    public static func climb(start: Int, last: Int, sessions: [(day: String, outcome: Outcome, step: Int?)], today: String,
                              holdProgression: Bool = false) -> Position {
         var step = min(max(0, start), last)
         var atStep = 0
@@ -273,6 +280,7 @@ public enum LadderProgress {
             }
             previous = entry.day
             guard entry.outcome == .managed else { atStep = 0; continue }
+            if let held = entry.step, held < step { continue }
             atStep += 1
             if atStep >= sessionsPerStep && !holdProgression {
                 step = min(step + 1, last); atStep = 0
@@ -287,16 +295,47 @@ public enum LadderProgress {
         return Position(step: step, managed: atStep)
     }
 
-    /// The plan's week number of `day`, 1 for the week it began.
-    public static func planWeek(plan: LadderPlan, day: String) -> Int {
+    /// The plan's week number of `day`, 1 for the week it began. The weeks of a pause do not count.
+    public static func planWeek(plan: LadderPlan, day: String, pauses: [PlanPause] = []) -> Int {
         guard let a = PlannedWeek.dayNumber(plan.startedOn), let b = PlannedWeek.dayNumber(day), b >= a else { return 1 }
-        return (b - a) / 7 + 1
+        return max(1, (b - a) / 7 + 1 - weeksWaited(plan: plan, before: day, pauses: pauses))
+    }
+
+    /// The pauses this plan waits for: every one but those around an area its sport does not load.
+    static func holding(_ pauses: [PlanPause], _ plan: LadderPlan) -> [PlanPause] {
+        pauses.filter { $0.parts.isEmpty || $0.loads(plan.kind.family) }
+    }
+
+    /// Weeks off before `day`, each pause rounded to whole ones so that a week keeps its weekdays.
+    static func weeksWaited(plan: LadderPlan, before day: String, pauses: [PlanPause]) -> Int {
+        holding(pauses, plan).filter { $0.back.map { $0 <= day } ?? false }.reduce(0) { sum, p in
+            sum + Int((Double(max(0, StudioDay.days(from: max(p.from, plan.startedOn), to: p.back!) ?? 0)) / 7).rounded())
+        }
+    }
+
+    /// How often a session of `day` is made lighter after a pause (`PlanPause.wayBack`), as in the Training Studio plan.
+    static func rounds(plan: LadderPlan, day: String, pauses: [PlanPause]) -> Int {
+        holding(pauses, plan).map { $0.rounds(on: day) }.max() ?? 0
+    }
+
+    /// A step with about three quarters of its training for every round, all of it easy: fewer repeats, or fewer minutes in one
+    /// go. The walks before and after stay.
+    static func eased(_ step: LadderStep, rounds: Int) -> LadderStep {
+        guard rounds > 0 else { return step }
+        let share = pow(PlanAdaptation.lighterShare, Double(rounds)), only = step.blocks.count == 1
+        let runs = step.blocks.contains { [.easyRun, .steadyRun, .hardRun].contains($0.kind) }
+        return LadderStep(id: step.id, intent: .easy, blocks: step.blocks.map { b in
+            let kind: LadderBlock.Kind = runs ? (b.kind == .walk ? .walk : .easyRun) : .walk
+            if b.repeats > 1 { return LadderBlock(kind, b.minutes, repeats: max(1, Int((Double(b.repeats) * share).rounded()))) }
+            if runs, b.kind == .walk { return b }
+            return LadderBlock(kind, max(only ? 10 : 1, (b.minutes * share).rounded()))
+        })
     }
 
     /// Whether `day` falls in a lighter week: every third week for beginners, every fourth otherwise (Q38).
-    public static func isLighterWeek(plan: LadderPlan, day: String) -> Bool {
+    public static func isLighterWeek(plan: LadderPlan, day: String, pauses: [PlanPause] = []) -> Bool {
         let every = plan.tier == .beginner ? 3 : 4
-        return planWeek(plan: plan, day: day) % every == 0
+        return planWeek(plan: plan, day: day, pauses: pauses) % every == 0
     }
 
     /// The longest step whose session stays within 110 % of the longest of the last thirty days, never below the
@@ -310,12 +349,12 @@ public enum LadderProgress {
 
     /// The plan's entries for the days `from` through `to`: one per plan weekday, at the current step, one step down
     /// in a lighter week or the light week after a break, within the 110 % cap. Ids are stable per day, so writing
-    /// the same days twice replaces rather than adds.
+    /// the same days twice replaces rather than adds. After a pause the first days are eased as every other plan's are.
     public static func entries(plan: LadderPlan, from: String, to: String, step: Int, longestRecentMinutes: Int?,
-                               lightWeek: Bool = false, now: Int) -> [PlannedDay] {
+                               lightWeek: Bool = false, pauses: [PlanPause] = [], now: Int) -> [PlannedDay] {
         if plan.tier == .ambitious {
             return raceEntries(plan: plan, from: from, to: to, longestRecentMinutes: longestRecentMinutes,
-                               lightWeek: lightWeek, now: now)
+                               lightWeek: lightWeek, pauses: pauses, now: now)
         }
         let ladder = plan.ladder
         guard !ladder.isEmpty, from <= to else { return [] }
@@ -324,15 +363,18 @@ public enum LadderProgress {
         while day <= to {
             if day >= plan.startedOn, plan.weekdays.contains(PlannedWeek.weekday(of: day)) {
                 var s = min(step, ladder.count - 1)
-                if lightWeek || isLighterWeek(plan: plan, day: day) { s = max(0, s - 1) }
+                // Eased once, not twice: the easier days of a pause stand for the light week.
+                let easier = rounds(plan: plan, day: day, pauses: pauses), lighter = isLighterWeek(plan: plan, day: day, pauses: pauses)
+                if easier == 0, lightWeek || lighter { s = max(0, s - 1) }
                 s = capped(step: s, ladder: ladder, longestRecentMinutes: longestRecentMinutes)
                 var chosen = ladder[s]
                 // Leisure: the last plan day of the week is the steadier session once the plan is old enough.
-                if plan.kind == .run, plan.tier == .leisure, !lightWeek, planWeek(plan: plan, day: day) >= steadyFromWeek,
+                if plan.kind == .run, plan.tier == .leisure, !lightWeek, easier == 0, planWeek(plan: plan, day: day, pauses: pauses) >= steadyFromWeek,
                    PlannedWeek.weekday(of: day) == plan.weekdays.max(by: { $0.rawValue < $1.rawValue }),
-                   !isLighterWeek(plan: plan, day: day) {
+                   !lighter {
                     chosen = LadderCatalog.steadySession
                 }
+                chosen = eased(chosen, rounds: easier)
                 out.append(PlannedDay(id: "\(plan.kind.rawValue)Plan:\(day)", day: day, source: plan.kind.source,
                                       intent: chosen.intent, family: plan.kind.family, title: chosen.id,
                                       durationMin: chosen.minutes, detail: detail(chosen),
@@ -347,11 +389,12 @@ public enum LadderProgress {
 
     /// The planned running minutes of the plan's week `index` (0 the first): the start, grown and tapered by
     /// `RunWeekPlanner.weekMinutes` week by week, so every day of a week reads the same week.
-    static func plannedWeekMinutes(plan: LadderPlan, index: Int) -> Int {
+    /// `waited` are the weeks a pause took before it, which move it closer to the race and let nothing grow.
+    static func plannedWeekMinutes(plan: LadderPlan, index: Int, waited: Int = 0) -> Int {
         let start = max(30, plan.startMinutes ?? 120)
         var minutes: Int?
         for i in 0...max(0, index) {
-            let day = PlannedWeek.addDays(plan.startedOn, i * 7)
+            let day = PlannedWeek.addDays(plan.startedOn, (i + waited) * 7)
             minutes = RunWeekPlanner.weekMinutes(lastWeekMinutes: minutes, startMinutes: start, weekIndex: i,
                                                  weeksToRace: plan.weeksToRace(from: day)).minutes
         }
@@ -377,23 +420,25 @@ public enum LadderProgress {
     }
 
     static func raceEntries(plan: LadderPlan, from: String, to: String, longestRecentMinutes: Int?,
-                            lightWeek: Bool, now: Int) -> [PlannedDay] {
+                            lightWeek: Bool, pauses: [PlanPause] = [], now: Int) -> [PlannedDay] {
         var out: [PlannedDay] = []
         var day = max(from, plan.startedOn)
         while day <= to {
             if let raceDay = plan.raceDay, day >= raceDay { break }
             let weekday = PlannedWeek.weekday(of: day)
             if plan.weekdays.contains(weekday) {
-                let index = planWeek(plan: plan, day: day) - 1
-                let last = index > 0 ? plannedWeekMinutes(plan: plan, index: index - 1) : nil
+                let index = planWeek(plan: plan, day: day, pauses: pauses) - 1, easier = rounds(plan: plan, day: day, pauses: pauses)
+                let last = index > 0 ? plannedWeekMinutes(plan: plan, index: index - 1, waited: weeksWaited(plan: plan, before: day, pauses: pauses)) : nil
                 let week = RunWeekPlanner.week(kind: .ambitious, days: plan.weekdays, lastWeekMinutes: last,
                                                startMinutes: max(30, plan.startMinutes ?? 120),
                                                longestRecentMinutes: longestRecentMinutes, weekIndex: index,
                                                weeksToRace: plan.weeksToRace(from: day))
                 if let d = week.days.first(where: { $0.weekday == weekday }) {
                     // The light week after a break keeps every session easy.
-                    let session = lightWeek && d.session != .long ? .easy : d.session
-                    let chosen = step(session, minutes: d.minutes)
+                    let session = (lightWeek || easier > 0) && d.session != .long ? .easy : d.session
+                    // Eased once, not twice: the plan's own lighter week is part of it.
+                    let share = min(1, pow(PlanAdaptation.lighterShare, Double(easier)) / (easier > 0 && week.lighter ? RunWeekPlanner.lighterShare : 1))
+                    let chosen = step(session, minutes: max(10, Int((Double(d.minutes) * share).rounded())))
                     out.append(PlannedDay(id: "\(plan.kind.rawValue)Plan:\(day)", day: day, source: plan.kind.source,
                                           intent: chosen.intent, family: plan.kind.family, title: chosen.id,
                                           durationMin: chosen.minutes, detail: detail(chosen),

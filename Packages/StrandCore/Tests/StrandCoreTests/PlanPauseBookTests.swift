@@ -54,6 +54,34 @@ final class PlanPauseBookTests: XCTestCase {
         XCTAssertEqual(back?.ease, [.init(days: 3, rounds: 1)])
     }
 
+    /// Fever stays a lock, whatever else is changed about the pause.
+    func testTheDoctorsLockIsNotLiftedByAnotherChange() async throws {
+        let s = try await store()
+        try await PlanPauseBook.set(PlanPause(id: "x", reason: .ill, from: day(7), seeDoctor: true), store: s, today: day(7), now: 20)
+        do { try await PlanPauseBook.set(PlanPause(id: "x", reason: .travelling, from: day(7), back: day(9)), store: s, today: day(8), now: 21); XCTFail() }
+        catch { XCTAssertEqual(error as? PlanPauseBook.Refusal, .seeDoctor) }
+        let moved = try await PlanPauseBook.set(PlanPause(id: "x", reason: .ill, from: day(6)), store: s, today: day(8), now: 22)
+        XCTAssertTrue(moved.pause.seeDoctor); XCTAssertEqual(moved.pause.from, day(6))
+        let back = try await PlanPauseBook.end(id: "x", cleared: true, store: s, today: day(9), now: 23)
+        XCTAssertEqual(back?.pause.seeDoctor, false); XCTAssertEqual(back?.pause.back, day(9))
+    }
+
+    /// Entered afterwards: what was missed after the return was missed.
+    func testAPauseEnteredLaterKeepsTheDaysMissedAfterIt() async throws {
+        let s = try await store()
+        try await PlanPauseBook.set(PlanPause(id: "x", reason: .travelling, from: day(1), back: day(3)), store: s, today: day(9), now: 20)
+        let left = try await rows(s)
+        XCTAssertFalse(left.contains { $0.hasPrefix("1 ") }); XCTAssertTrue(left.contains { $0.hasPrefix("4 ") }, "\(left)")
+    }
+
+    /// A knee and a plan of runs only: nothing is left, so the days are days off like any others.
+    func testAnInjuryThatLeavesNoSessionIsTimeAway() async throws {
+        let s = try await store()
+        try await PlanPauseBook.set(PlanPause(id: "x", reason: .injured, from: day(7), back: day(14), parts: [.knee]), store: s, today: day(7), now: 20)
+        let away = await PlanPauseBook.daysAway(store: s, from: day(0), through: day(20))
+        XCTAssertEqual(away, Set((7..<14).map(day)))
+    }
+
     func testTheRunPlanWaitsToo() async throws {
         let s = try await store()
         let ladder = LadderPlan(kind: .run, weekdays: [.monday, .wednesday, .friday], startedOn: monday)

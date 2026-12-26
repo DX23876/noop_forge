@@ -85,6 +85,14 @@ final class ForgottenStopTests: XCTestCase {
         XCTAssertTrue((40...42).contains(minute(s.endTs)))
     }
 
+    /// The longer it was forgotten, the more certain it should be.
+    func testForgottenForHoursAndForANight() throws {
+        for (work, rest) in [(30, 300), (60, 540), (25, 90), (20, 700)] {
+            let s = try XCTUnwrap(suggestion(input([Part(minutes: work, bpm: 150, moving: true), Part(minutes: rest, bpm: 64, moving: false)])), "\(work) + \(rest)")
+            XCTAssertEqual(minute(s.endTs), work, accuracy: 3)
+        }
+    }
+
     func testMovingAboutAtHomeIsNotCalledRest() {
         XCTAssertNil(suggestion(input([Part(minutes: 40, bpm: 150, moving: true), Part(minutes: 40, bpm: 80, moving: true)])))
         // Up once for a glass of water does not undo an hour on the sofa.

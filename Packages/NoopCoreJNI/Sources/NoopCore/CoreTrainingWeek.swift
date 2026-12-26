@@ -51,7 +51,7 @@ enum CoreTrainingWeek {
         let week = PlannedWeek.resolve(containing: day, weekStart: start, plan: plan, programKinds: kinds,
                                        entries: entries, workouts: workouts,
                                        today: StoreReader.localDayKey(now),
-                                       paused: PlanPauseBook.daysAway(await PlanPauseBook.all(store), from: first, through: PlannedWeek.addDays(first, 6)))
+                                       paused: await PlanPauseBook.daysAway(store: store, from: first, through: PlannedWeek.addDays(first, 6)))
         return wire(week, today: StoreReader.localDayKey(now))
     }
 

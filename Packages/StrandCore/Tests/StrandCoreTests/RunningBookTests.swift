@@ -30,7 +30,7 @@ final class RunningBookTests: XCTestCase {
             try await store.saveWorkoutRecording(row, deviceId: "strap", payloadJSON: String(decoding: try JSONEncoder().encode([Envelope(timeline: t)]), as: UTF8.self))
         } else { try await store.upsertWorkouts([row], deviceId: "strap") }
         if let cadence {
-            try await store.saveSessionSeries([SessionSeries(kind: .cadence, source: .file, grid: SecondGrid(firstTs: start, values: Array(repeating: cadence, count: seconds)))], for: key)
+            try await store.saveSessionSeries([(MeasuredKind.cadence, cadence), (.speed, mps)].map { SessionSeries(kind: $0, source: .file, grid: SecondGrid(firstTs: start, values: Array(repeating: $1, count: seconds))) }, for: key)
         }
         return key
     }
@@ -132,12 +132,34 @@ final class RunningBookTests: XCTestCase {
         var week = try XCTUnwrap(StrengthTestWeek.make(lifts: [(.init(exerciseId: "noop:back-squat", large: true), "quads")], days: ["2026-12-21"], beginner: true))
         XCTAssertTrue(week.add(.init(weightKg: 40, reps: 8, left: .twoOrThree), to: "noop:back-squat", day: "2026-12-21"))
         try await StrengthTestBook.save(week, store: store, now: now)
-        let back = await StrengthTestBook.current(store)
+        let back = try await StrengthTestBook.current(store)
         XCTAssertEqual(back, week)
         XCTAssertEqual(back?.workoutId(day: "2026-12-21"), week.workoutId(day: "2026-12-21"))
-        try await StrengthTestBook.end(store)
-        let gone = await StrengthTestBook.current(store)
+        try await StrengthTestBook.end(store, today: "2026-12-21", now: now)
+        let gone = try await StrengthTestBook.current(store)
         XCTAssertNil(gone)
+    }
+
+    /// One minute running, two minutes walking: the walk at 102 steps is no run on one foot.
+    func testStepsAreReadWhileRunningOnly() {
+        func grid(_ minutes: [Double]) -> SecondGrid { SecondGrid(firstTs: 1_000, values: minutes.flatMap { [Double?](repeating: $0, count: 60) }) }
+        let steps = (0..<30).map { $0 % 3 == 0 ? 160.0 : 102 }, speed = (0..<30).map { $0 % 3 == 0 ? 2.4 : 1.4 }
+        XCTAssertEqual(RunningBook.runningCadence(grid(steps), speed: grid(speed)), 160)
+        XCTAssertEqual(RunningBook.runningCadence(grid(steps), speed: nil), 160, "without a speed only what is surely running")
+        XCTAssertNil(RunningBook.runningCadence(grid(Array(steps.prefix(9))), speed: grid(Array(speed.prefix(9)))), "three minutes of running say too little")
+        // A pod that counts one foot, told by the speed; without one it stays unread.
+        let foot = [Double](repeating: 82, count: 20)
+        XCTAssertEqual(RunningBook.runningCadence(grid(foot), speed: grid([Double](repeating: 2.8, count: 20))), 164)
+        XCTAssertNil(RunningBook.runningCadence(grid(foot), speed: nil))
+        XCTAssertNil(RunningBook.runningCadence(grid([Double](repeating: 102, count: 60)), speed: grid([Double](repeating: 1.5, count: 60))), "a long walk")
+    }
+
+    func testDistancesInMiles() {
+        let r = RunBasis.stated(RunReference(distanceM: 10_000, seconds: 3_000))
+        XCTAssertEqual(RunningText.Outlook.basis(r, day: nil).english, "This rests on the result you entered: 10.0 km in 50:00.")
+        XCTAssertEqual(RunningText.Outlook.basis(r, day: nil, miles: true).english, "This rests on the result you entered: 6.2 mi in 50:00.")
+        XCTAssertEqual(RunningText.Follow.event(.leftRoute(meters: 100), miles: true).english, "You left the route. It is about 110 yards away.")
+        XCTAssertEqual(RunningText.pace(300, miles: true), "8:03 /mi"); XCTAssertEqual(RunningText.pace(300, miles: false), "5:00 /km")
     }
 }
 private extension Double { var rounded: Double { self.rounded(.toNearestOrAwayFromZero) } }

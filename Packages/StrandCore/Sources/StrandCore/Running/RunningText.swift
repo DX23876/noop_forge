@@ -19,6 +19,15 @@ public enum RunningText {
         return (clock(round(t.lowS, up: false)), clock(round(t.highS, up: true)))
     }
 
+    /// A distance in the wearer's unit (`units.distance`) and the phrase that goes with it: "km" and "mi" are sentences of their own.
+    static func far(_ id: String, _ key: String, miles: Bool, _ args: (Double) -> [CatalogPhrase.Argument]) -> CatalogPhrase {
+        miles ? CatalogPhrase(id + ".miles", key.replacingOccurrences(of: "%.1f km", with: "%.1f mi"), args(1_609.344)) : CatalogPhrase(id, key, args(1_000))
+    }
+    /// "5:12 /km" or "8:22 /mi", from seconds per kilometre.
+    public static func pace(_ secondsPerKm: Double, miles: Bool) -> String {
+        miles ? clock(secondsPerKm * 1.609344) + " /mi" : clock(secondsPerKm) + " /km"
+    }
+
     // MARK: What you could run
 
     public enum Outlook {
@@ -28,22 +37,22 @@ public enum RunningText {
         public static func time(_ t: TimeRange) -> CatalogPhrase { let r = RunningText.range(t); return CatalogPhrase("outlook.time", "%@ to %@", [.text(r.low), .text(r.high)]) }
 
         /// What the times rest on, in one sentence. `day` is the run's date as the phone writes it.
-        public static func basis(_ b: RunBasis, day: String?) -> CatalogPhrase {
+        public static func basis(_ b: RunBasis, day: String?, miles: Bool = false) -> CatalogPhrase {
             switch b {
             case .stated(let r):
-                return CatalogPhrase("outlook.basis.stated", "This rests on the result you entered: %.1f km in %@.", [.double(r.distanceM / 1_000), .text(clock(r.seconds))])
+                return far("outlook.basis.stated", "This rests on the result you entered: %.1f km in %@.", miles: miles) { [.double(r.distanceM / $0), .text(clock(r.seconds))] }
             case .efforts(_, let n) where n > 0:
                 return CatalogPhrase("outlook.basis.efforts", "This rests on %lld hard stretches in your runs of the last %lld weeks.", [.int(n), .int(RunOutlook.weeks)])
             case .efforts: return CatalogPhrase("outlook.basis.pace", "This rests on the threshold pace you entered.")
             case .shown(_, let s) where s.hard == true:
-                return CatalogPhrase("outlook.basis.hard", "This rests on your run of %@: %.1f km in %@.", [.text(day ?? s.day), .double(s.distanceM / 1_000), .text(clock(s.seconds))])
+                return far("outlook.basis.hard", "This rests on your run of %@: %.1f km in %@.", miles: miles) { [.text(day ?? s.day), .double(s.distanceM / $0), .text(clock(s.seconds))] }
             case .shown(_, let s):
-                return CatalogPhrase("outlook.basis.easy", "This rests on your run of %@: %.1f km in %@. You may not have given your all, so you could well be faster.",
-                                     [.text(day ?? s.day), .double(s.distanceM / 1_000), .text(clock(s.seconds))])
+                return far("outlook.basis.easy", "This rests on your run of %@: %.1f km in %@. You may not have given your all, so you could well be faster.",
+                           miles: miles) { [.text(day ?? s.day), .double(s.distanceM / $0), .text(clock(s.seconds))] }
             }
         }
-        public static func tooFar(longestKm: Double, needsKm: Double) -> CatalogPhrase {
-            CatalogPhrase("outlook.tooFar", "Too far to say. Your longest run was %.1f km, from about %.1f km on there is a time here.", [.double(longestKm), .double(needsKm)])
+        public static func tooFar(longestM: Double, needsM: Double, miles: Bool = false) -> CatalogPhrase {
+            far("outlook.tooFar", "Too far to say. Your longest run was %.1f km, from about %.1f km on there is a time here.", miles: miles) { [.double(longestM / $0), .double(needsM / $0)] }
         }
         public static let nothing = CatalogPhrase("outlook.nothing", "No run yet to read this from. Record a run of at least 1.5 km.")
         public static let stopped = CatalogPhrase("outlook.stopped", "No times for now. Have the warning sign looked at first.")
@@ -103,9 +112,10 @@ public enum RunningText {
             }
         }
         /// What is said aloud, once for each event.
-        public static func event(_ e: RouteFollower.Event) -> CatalogPhrase {
+        public static func event(_ e: RouteFollower.Event, miles: Bool = false) -> CatalogPhrase {
             switch e {
             case .started: return CatalogPhrase("follow.say.started", "You are on the route.")
+            case .leftRoute(let m) where miles: return CatalogPhrase("follow.say.left.miles", "You left the route. It is about %lld yards away.", [.int(Int((m / 9.144).rounded()) * 10)])
             case .leftRoute(let m): return CatalogPhrase("follow.say.left", "You left the route. It is about %lld metres away.", [.int(Int((m / 10).rounded()) * 10)])
             case .backOnRoute: return CatalogPhrase("follow.say.back", "Back on the route.")
             case .wrongWay: return CatalogPhrase("follow.say.wrongWay", "You are running the route backwards.")
@@ -132,7 +142,7 @@ public enum RunningText {
         }
         public static let count = CatalogPhrase("stepBeat.count", "No runs with a step count yet. Count your steps for 30 seconds on an easy run and enter the number.")
         public static let method = CatalogPhrase("stepBeat.method", "One minute of beats, three minutes of quiet. It stays quiet while you walk, warm up or cool down, and when you hold the rhythm by yourself.")
-        public static let promise = CatalogPhrase("stepBeat.promise", "Quicker steps can take some load off knees and hips. That they prevent injuries is not shown. Stop when something hurts.")
+        public static let promise = CatalogPhrase("stepBeat.promise", "In a study with 5 percent more steps a minute the knee had less to absorb. That this prevents injuries is not shown. Stop when something hurts.")
     }
 
     // MARK: Track

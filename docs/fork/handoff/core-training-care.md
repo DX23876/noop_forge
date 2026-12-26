@@ -399,3 +399,18 @@ private places out, as for every other line.
 All shares and limits are assumptions, written beside the constants in `OwnRoutes`.
 
 **Speed:** 1,500 sessions on 40 different ways took 0.9 s in a debug build on the Linux machine, without reading the store. Not measured on a phone.
+
+## What the review changed
+
+From `review-running.md`.
+
+- **1 A copy that arrived after the cut stays.** Restoring, and cutting again, take away only what the cut itself wrote. A copy that came later (an
+  import, the strap's own recording) is left where it is.
+- **A distance typed in on a treadmill** stays typed after a cut, and a note written on a shortened import comes along on the way back.
+- **What the wearer answered** about a session (hot indoors, one pair of recordings or two) goes along with its new start.
+- **7 The weeks of a paused plan** are counted by one rule, the plan's own (`StudioPlan.weekIndex`), also in the lighter weeks and the plan with
+  walking breaks.
+- **6 A changed week** is settled in one place (`StudioPlan.settled`) before it is stored: the easing after a pause never becomes part of the plan.
+- **9 A forgotten stop** compares the end with the middle of the hardest sixteen minutes, so one peak does not decide.
+- **12 The first workout** waits during a pause and is there on the first days back.
+- Moving a day answers with what was done (`CorePlanMove.done`).

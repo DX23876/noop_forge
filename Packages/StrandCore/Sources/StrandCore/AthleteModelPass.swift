@@ -150,7 +150,7 @@ public enum AthleteModelPass {
         let planned = (try? await store.plannedDays(from: PlannedWeek.addDays(today, -AthleteModel.behaviourDays),
                                                     to: today)) ?? []
         // A day of a pause was not missed.
-        let paused = PlanPauseBook.daysAway(await PlanPauseBook.all(store), from: PlannedWeek.addDays(today, -AthleteModel.behaviourDays), through: today)
+        let paused = await PlanPauseBook.daysAway(store: store, from: PlannedWeek.addDays(today, -AthleteModel.behaviourDays), through: today)
 
         // VO₂max through its one resolver.
         let yearAgo = PlannedWeek.addDays(today, -366)

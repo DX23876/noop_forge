@@ -101,11 +101,12 @@ final class EnergyBatteryReadTests: XCTestCase {
 
     func testTheWordsDoNotClaimOrBlame() {
         XCTAssertEqual(EnergyBatteryText.value(61.6).english, "62 of 100")
-        XCTAssertEqual(EnergyBatteryText.morningNote(charge: 80, start: 65)?.id, "battery.belowCharge")
-        XCTAssertEqual(EnergyBatteryText.morningNote(charge: 30, start: 60)?.id, "battery.aboveCharge")
-        for (charge, start) in [(80.0, 83.0), (60, 75), (30, 45)] { XCTAssertNil(EnergyBatteryText.morningNote(charge: charge, start: start)) }
+        XCTAssertEqual(EnergyBatteryText.morningNote(charge: 80, start: 65, asleepMinutes: 440)?.id, "battery.belowCharge")
+        XCTAssertEqual(EnergyBatteryText.morningNote(charge: 30, start: 60, asleepMinutes: 440)?.id, "battery.aboveCharge")
+        XCTAssertNil(EnergyBatteryText.morningNote(charge: 20, start: 46, asleepMinutes: 150), "2.5 hours are not \"you have slept\"")
+        for (charge, start) in [(80.0, 83.0), (60, 75), (30, 45)] { XCTAssertNil(EnergyBatteryText.morningNote(charge: charge, start: start, asleepMinutes: 440)) }
         let all = [EnergyBatteryText.title, EnergyBatteryText.estimate, EnergyBatteryText.training, EnergyBatteryText.noStress, EnergyBatteryText.missing,
-                   EnergyBatteryText.morningNote(charge: 80, start: 65)!, EnergyBatteryText.morningNote(charge: 30, start: 60)!]
+                   EnergyBatteryText.morningNote(charge: 80, start: 65, asleepMinutes: 440)!, EnergyBatteryText.morningNote(charge: 30, start: 60, asleepMinutes: 440)!]
             + EnergyBattery.Phase.allCases.map(EnergyBatteryText.phase) + EnergyBattery.Cause.allCases.map(EnergyBatteryText.cause)
         for p in all {
             for word in ["percent", "%", "accura", "predict", "illness", "performance", "lost", "drain", "cost"] {

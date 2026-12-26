@@ -13,6 +13,8 @@ import WhoopStore
 // - A new cut always starts from the original, so a session can be made longer again up to where it once was.
 // - A session made of several copies (strap, watch, a file) becomes one row while it is shortened. The imported copies
 //   are kept away as `removedImport` does it, or the next sync would bring the long one back, and are let in again after.
+// - A copy that arrives while the session is shortened belongs to the wearer as well: it stays when the original comes
+//   back, and the next cut takes it into the document.
 // - What cannot be worked out for the shorter span is left empty and named (`Values.unknown`), never guessed.
 // - What the wearer typed stays as typed (`Values.typed`).
 //
@@ -106,6 +108,8 @@ public enum SessionSpan {
         var loads: [WorkoutCopy.Cells]
         /// Links that exist only because of the cut.
         var links: [String]
+        /// The origin of links that were there before the cut. Absent in documents from before it was kept.
+        var origins: [String: String]?
     }
 
     /// A session with what a cut needs to know about it.
@@ -116,6 +120,16 @@ public enum SessionSpan {
         var original: Original?
         var recordId: String?
         var refusal: Refusal?
+
+        /// The row the cut in force wrote, by the id of its document; its sport may have been corrected since. An import is
+        /// never it: a cut makes the wearer's own row of one.
+        func wroteIt(_ s: (key: WorkoutKey, row: WorkoutRow)) -> Bool {
+            recordId == WhoopStore.spanId(deviceId: s.key.deviceId, startTs: s.key.startTs) && WorkoutSource.removableImport(s.row.source) == nil
+        }
+        /// Copies that arrived since the cut and stand in no document.
+        var late: [(key: WorkoutKey, row: WorkoutRow)] { original == nil ? [] : stored.filter { !wroteIt($0) } }
+        /// The row that carries what the wearer corrected.
+        var current: WorkoutRow? { original == nil ? stored.first?.row : stored.first(where: wroteIt)?.row }
     }
 
     // MARK: Reading
@@ -153,8 +167,8 @@ public enum SessionSpan {
     }
 
     static func state(_ s: Subject) -> State {
-        let row = s.session.row
-        return State(startTs: row.startTs, endTs: row.endTs, originalStartTs: s.original?.startTs ?? row.startTs,
+        let row = s.session.row, now = s.original?.now ?? []
+        return State(startTs: now.first ?? row.startTs, endTs: now.last ?? row.endTs, originalStartTs: s.original?.startTs ?? row.startTs,
                      originalEndTs: s.original?.endTs ?? row.endTs, refusal: s.refusal)
     }
 
@@ -187,20 +201,26 @@ public enum SessionSpan {
 
         var w = WorkoutSpanWrite()
         w.remove = s.stored.map(\.key)
-        w.hide = s.original == nil ? s.stored.filter { WorkoutSource.removableImport($0.row.source) != nil }.map(\.key) : []
+        w.hide = (s.original == nil ? s.stored : s.late).filter { WorkoutSource.removableImport($0.row.source) != nil }.map(\.key)
         w.insert = made.copy.map { [$0] } ?? []
         w.native = s.native.map { (id: $0.id, startTs: from, endTs: to) }
         w.forgetLoads = [o.sessionId]
         // The rating, the name and the wearer's merge decisions hang on the session's id, so its new parts keep it.
-        let before = Set((try await store.trainingSessionLinks()).map(\.componentKey))
+        let before = Dictionary((try await store.trainingSessionLinks()).map { ($0.componentKey, $0.origin) }, uniquingKeysWith: { a, _ in a })
         let parts = (made.row.map { [$0] } ?? []) + (s.native.map { n in
             var moved = n; moved.startedAt = from; moved.endedAt = to
             return [NativeTrainingProjection.workoutRow(moved)]
         } ?? [])
         w.unlink = o.links
-        let links = parts.map(componentKey)
-        w.link = links.map { TrainingSessionLinkRow(componentKey: $0, sessionId: o.sessionId, origin: "span", updatedAtTs: now) }
-        o.links = links.filter { !before.contains($0) || o.links.contains($0) }
+        // The link of a strength log to its own recording says more than ours and stays.
+        let links = parts.map(componentKey).filter { before[$0] != "native-lifecycle" }
+        w.link = links.map { TrainingSessionLinkRow(componentKey: $0, sessionId: o.sessionId, origin: TrainingSessionResolver.spanOrigin, updatedAtTs: now) }
+        for key in links { if let old = before[key], old != TrainingSessionResolver.spanOrigin { o.origins = (o.origins ?? [:]).merging([key: old]) { a, _ in a } } }
+        o.links = links.filter { before[$0] == nil || o.links.contains($0) }
+        // What the wearer answered about this session goes along with its new start; the earlier keys keep it for the way back.
+        if let row = made.row { w.carryDecisions += s.stored.map { (componentKey($0.row), componentKey(row)) } }
+        if let n = s.native, let moved = parts.last { w.carryDecisions.append((componentKey(NativeTrainingProjection.workoutRow(n)), componentKey(moved))) }
+        if let key = made.copy?.key { w.carryHeat = s.stored.reversed().map { ($0.key, key) } }
         let id = made.copy.map { WhoopStore.spanId(deviceId: $0.deviceId, startTs: $0.startTs) } ?? s.native.map { WhoopStore.spanId(native: $0.id) } ?? ""
         w.dropRecord = s.recordId == id ? nil : s.recordId
         w.record = RaceRecord(id: id, json: String(decoding: try JSONEncoder().encode(o), as: UTF8.self), updatedAt: now)
@@ -224,14 +244,26 @@ public enum SessionSpan {
             return Change(state: state(s), startTs: row.startTs, sport: row.sport, source: row.source, filesFromStartTs: row.startTs, analyse: [])
         }
         var w = WorkoutSpanWrite()
-        w.remove = s.stored.map(\.key)
+        // Only what the cut wrote. Whatever came since is no part of the document and would be gone for good.
+        w.remove = s.stored.filter(s.wroteIt).map(\.key)
         w.insert = o.copies
-        if let base = o.base, o.copies.indices.contains(base), let current = s.stored.first?.row { w.insert[base] = corrected(o.copies[base], by: current) }
+        if let base = o.base, o.copies.indices.contains(base), let current = s.current { w.insert[base] = corrected(o, base, by: current) }
+        if let base = o.base, w.insert.indices.contains(base), let current = s.stored.first(where: s.wroteIt) {
+            let r = current.row, copy = w.insert[base]
+            let back = WorkoutRow(startTs: copy.startTs, endTs: r.endTs, sport: copy.sport, source: copy.cell("source")?.text ?? r.source, durationS: nil, energyKcal: nil, avgHr: nil,
+                                  maxHr: nil, strain: nil, distanceM: nil, zonesJSON: nil, notes: nil, steps: nil)
+            w.carryDecisions = [(componentKey(r), componentKey(back))]
+            w.carryHeat = [(current.key, w.insert[base].key)]
+        }
         w.show = o.copies.map(\.key)
         w.native = o.native.map { (id: $0.id, startTs: $0.startTs, endTs: $0.endTs) }
         w.unlink = o.links
+        // Links that were there before the cut are ordinary ones again.
+        w.link = try await store.trainingSessionLinks().filter { $0.sessionId == o.sessionId && $0.origin == TrainingSessionResolver.spanOrigin && !o.links.contains($0.componentKey) }
+            .map { TrainingSessionLinkRow(componentKey: $0.componentKey, sessionId: $0.sessionId, origin: o.origins?[$0.componentKey] ?? "automatic", updatedAtTs: now) }
         w.forgetLoads = [o.sessionId]
-        w.loads = o.loads
+        // With another copy beside it the stored load is no longer the session's.
+        w.loads = s.late.isEmpty ? o.loads : []
         w.dropRecord = recordId
         try await store.writeWorkoutSpan(w)
         let row = s.session.row, back = o.base.map { w.insert[$0] }
@@ -250,8 +282,10 @@ public enum SessionSpan {
     private static func original(_ s: Subject, from: Int, to: Int, store: WhoopStore) async throws -> Original {
         if let r = s.refusal { throw r }
         guard to - from >= minSeconds else { throw Refusal.tooShort }
-        if let o = s.original {
+        if var o = s.original {
             guard from >= o.startTs, to <= o.endTs else { throw Refusal.outside }
+            for (key, _) in s.late where !o.copies.contains(where: { $0.key == key }) { if let c = try await store.workoutCopy(key) { o.copies.append(c) } }
+            if o.base == nil { o.base = o.copies.indices.first }
             return o
         }
         let row = s.session.row
@@ -267,11 +301,15 @@ public enum SessionSpan {
     }
 
     /// The original row with the sport and the note as they stand now.
-    private static func corrected(_ copy: WorkoutCopy, by row: WorkoutRow) -> WorkoutCopy {
+    private static func corrected(_ o: Original, _ base: Int, by row: WorkoutRow) -> WorkoutCopy {
+        var c = o.copies[base]
         // An imported row keeps its own name: the next sync would write it beside a renamed one.
-        guard WorkoutSource.removableImport(copy.cell("source")?.text ?? "") == nil else { return copy }
-        var c = copy.moved(to: WorkoutKey(deviceId: copy.deviceId, startTs: copy.startTs, sport: row.sport))
-        c.set("notes", StoredCell(row.notes))
+        if WorkoutSource.removableImport(c.cell("source")?.text ?? "") == nil {
+            c = c.moved(to: WorkoutKey(deviceId: c.deviceId, startTs: c.startTs, sport: row.sport))
+        }
+        // The cut showed the note of whichever copy had one; only another text is the wearer's.
+        let shown = ([o.copies[base]] + o.copies).lazy.compactMap { $0.cell("notes")?.text }.first
+        if row.notes != shown { c.set("notes", StoredCell(row.notes)) }
         return c
     }
 

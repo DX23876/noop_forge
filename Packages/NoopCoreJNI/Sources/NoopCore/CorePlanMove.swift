@@ -38,6 +38,14 @@ enum CorePlanMove {
         }
     }
 
+    /// The sessions of the week around `day` that are done, by their ids in the plan: what the phone does not say is read here.
+    static func done(_ plan: StudioPlan, around day: String, store: WhoopStore) async throws -> Set<String> {
+        let rows = try await store.plannedDays(from: StudioDay.add(day, -7), to: StudioDay.add(day, 7), source: .studio)
+        guard let week = plan.weekIndex(of: day) else { return [] }
+        let prefix = StudioMaterialize.rowId(planId: plan.id, week: week, sessionId: "")
+        return Set(rows.filter { $0.status == .done && $0.id.hasPrefix(prefix) }.map { String($0.id.dropFirst(prefix.count)) })
+    }
+
     static func options(_ plan: StudioPlan, _ r: Request, library: [TrainingExercise]) throws -> [PlanMove.Option] {
         try PlanMove.options(plan, from: r.from, to: r.to, sessionId: r.id, today: r.today, done: r.done, raceDays: r.races,
                              library: Dictionary(library.map { ($0.id, $0) }) { a, _ in a })

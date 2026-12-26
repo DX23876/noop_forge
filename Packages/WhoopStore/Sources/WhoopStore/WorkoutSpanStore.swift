@@ -117,6 +117,11 @@ public struct WorkoutSpanWrite: Sendable {
     public var loads: [WorkoutCopy.Cells] = []
     public var record: RaceRecord?
     public var dropRecord: String?
+    /// The wearer's answers about two sessions ("keep apart", "one session") hang on a key with the start: what was said of the
+    /// first key holds for the second as well.
+    public var carryDecisions: [(from: String, to: String)] = []
+    /// The answer whether it was hot, which hangs on the start too.
+    public var carryHeat: [(from: WorkoutKey, to: WorkoutKey)] = []
     public init() {}
 }
 
@@ -173,6 +178,23 @@ extension WhoopStore {
             for l in w.link {
                 try db.execute(sql: "INSERT OR REPLACE INTO trainingSessionLink (componentKey, sessionId, origin, updatedAtTs) VALUES (?, ?, ?, ?)",
                                arguments: [l.componentKey, l.sessionId, l.origin, l.updatedAtTs])
+            }
+            for (from, to) in w.carryDecisions where from != to {
+                for r in try Row.fetchAll(db, sql: "SELECT * FROM trainingSessionPairDecision WHERE leftKey = ? OR rightKey = ?", arguments: [from, from]) {
+                    let left: String = r["leftKey"], right: String = r["rightKey"], other = left == from ? right : left
+                    // One answer for a pair, whichever way round it was stored.
+                    guard other != to, try Row.fetchOne(db, sql: "SELECT 1 FROM trainingSessionPairDecision WHERE (leftKey = ? AND rightKey = ?) OR (leftKey = ? AND rightKey = ?)",
+                                                        arguments: [other, to, to, other]) == nil else { continue }
+                    try db.execute(sql: "INSERT INTO trainingSessionPairDecision (leftKey, rightKey, decision, updatedAtTs) VALUES (?, ?, ?, ?)",
+                                   arguments: [min(other, to), max(other, to), r["decision"] as String, r["updatedAtTs"] as Int])
+                }
+            }
+            for (from, to) in w.carryHeat where from.startTs != to.startTs || from.deviceId != to.deviceId {
+                let prefix = "\(from.deviceId)|\(from.startTs)|"
+                guard let r = try Row.fetchOne(db, sql: "SELECT json, updatedAt FROM raceRecord WHERE kind = ? AND substr(id, 1, length(?)) = ? ORDER BY updatedAt DESC",
+                                               arguments: [RaceRecordKind.heatAnswer.rawValue, prefix, prefix]) else { continue }
+                try db.execute(sql: "INSERT OR REPLACE INTO raceRecord (kind, id, json, updatedAt) VALUES (?, ?, ?, ?)",
+                               arguments: [RaceRecordKind.heatAnswer.rawValue, "\(to.deviceId)|\(to.startTs)|\(to.sport)", r["json"] as String, r["updatedAt"] as Int])
             }
             for id in w.forgetLoads { try db.execute(sql: "DELETE FROM trainingSessionLoad WHERE sessionId = ?", arguments: [id]) }
             for row in w.loads { try Self.insert(row, into: "trainingSessionLoad", db) }

@@ -29,12 +29,16 @@ public enum LadderPlanSync {
         let past = history.filter { $0.day <= today }
         let step = LadderProgress.currentStep(plan: plan, done: past, today: today, holdProgression: holdProgression)
         let monthAgo = PlannedWeek.addDays(today, -30)
-        let longest = past.filter { $0.status == .done && $0.day >= monthAgo }.compactMap(\.durationMin).max()
-        // The plan waits while the wearer pauses, and its first days back are the light week's.
-        let pauses = await PlanPauseBook.all(store)
-        let light = lightWeek || pauses.contains { $0.rounds(on: today) > 0 && ($0.parts.isEmpty || $0.loads(plan.kind == .walk ? .walking : .running)) }
+        let done = past.filter { $0.status == .done }
+        var longest = done.filter { $0.day >= monthAgo }.compactMap(\.durationMin).max()
+        // Off for more than a month: the month before the last run still says what a long one was.
+        if longest == nil, plan.tier == .ambitious, let last = done.map(\.day).max() {
+            longest = done.filter { $0.day >= PlannedWeek.addDays(last, -30) }.compactMap(\.durationMin).max()
+        }
+        // The plan waits while the wearer pauses, and its first days back are easier. Without knowing the pauses nothing is written.
+        guard let pauses = try? await PlanPauseBook.pauses(store) else { return nil }
         let wanted = LadderProgress.entries(plan: plan, from: today, to: until, step: step,
-                                            longestRecentMinutes: longest, lightWeek: light, now: now)
+                                            longestRecentMinutes: longest, lightWeek: lightWeek, pauses: pauses, now: now)
             .filter { !PlanPauseBook.holds($0.day, source, pauses) }
         let existing = Dictionary(history.filter { $0.day >= today }.map { ($0.id, $0) },
                                   uniquingKeysWith: { first, _ in first })

@@ -13,7 +13,7 @@ tracks. See "What needs a real run" at the end.
 ## How to call it
 
 Swift functions on the iPhone, `CoreCall` operations on Android. All operations begin with `studio.`, so `studio.load` comes first as
-for every Studio page. A refusal answers `{"error": "<name>"}`. The words come finished from the operation; on the iPhone take
+for every Studio page. `distanceUnit` (`km` or `mi`) goes along wherever a text names a distance or a pace. A refusal answers `{"error": "<name>"}`. The words come finished from the operation; on the iPhone take
 them from the `...Text` enums in `StrandCore/Running`.
 
 The files with words carry `// i18n: data`, so the translation gate does not notice missing German. Enter the list before a page ships.
@@ -31,16 +31,21 @@ Swift: `StudioRunWalk`, `WalkBreaks` (StrandTraining), `StudioPlanSync.recordRun
 | `studio.runWalk.change` | `change` again, easier, harder | the state |
 | `studio.runWalk.breaks` | `choice`? | walking breaks in the easy and long runs of another plan |
 
+`state` names in `now` the step that is run today and in `easier` whether this is a lighter week. A lighter week runs an earlier step and leaves
+the count alone.
+
 It is an ordinary Studio plan. The guided player, the voice and the vibration play its steps as they are.
 
 **What the page builder must do**
 
 - Add two lines in `StudioStepText` for the cues `run.easy` and `walk.break` (`RunWalkText.cue`). Until then the voice says "Work" and
   "Recover".
-- Call `finish` from the page after a session. Without it a run never counts, and the plan waits at its step.
+- Call `finish` from the page after a session: it records what was really run. A run that is only ticked off as done counts as managed, by the
+  wearer's word.
 
 **Decisions the owner may want to change.** Two managed runs a step, 80 % of a run counts as done, a lighter week every third, 5 km
-planned as 40 minutes, a break of more than 7 days repeats the step, more than 14 goes two back. A repeated week is worded as part of the plan.
+planned as 40 minutes, a break of more than 7 days repeats the step, more than 14 goes two back. A repeated week is worded as part of the plan. With three runs a week the way
+to 5 km takes 15 weeks when every run is managed: every third week is lighter and brings no new step.
 
 ## 2. What you could run
 
@@ -128,13 +133,17 @@ Swift: `StrengthTestWeek`, `Loadable` (StrandTraining), `StrengthTestBook`, `Str
 
 | Operation | Arguments | Answer |
 |---|---|---|
-| `studio.strengthTest.offer` | | words, `safety`, `beginner`, `blocked`, `suggested` days |
+| `studio.strengthTest.offer` | | words, `safety`, `beginner`, `blocked`, `suggested` days, `freeDays` (no programme has strength on them) |
 | `studio.strengthTest.start` | `days` (2 to 4), `place`? | the state |
-| `studio.strengthTest.state` | | `standing` none, today, next, finished; `days` with `lifts` |
+| `studio.strengthTest.state` | | `standing` none, today, next, `waits`, finished; `days` with `lifts` |
 | `studio.strengthTest.set` | `exerciseId`, `weightKg`, `reps`, `left` | the state with the next set |
 | `studio.strengthTest.hurts`, `.undo` | `exerciseId` | the state |
 | `studio.strengthTest.confirm` | `weights: {exerciseId: kg}` | the state; the weights go into the followed plan's coming weeks |
 | `studio.strengthTest.end` | | |
+
+`waits` comes with `wait` (`limits`, `paused` or `rest`) and a `text`, and `set` is refused as `waits`: the open day stays open. `start` answers
+`planned` for a day that a programme on fixed weekdays has strength on. The strength session of the followed Studio plan gives way on a day of the
+test, and comes back when the test is put away before that day was trained.
 
 A lift has `step` `set`, `done` or `pain`, the weight with `platesPerSideKg` and, when done, a `suggestion`. Every operation takes the weight settings
 `CoreStrengthRound.mirrorSettings` takes (unit, steps, plates, places), so weights are ones that can be loaded, in kg or lb. The sets of a day become one ordinary workout.
@@ -147,7 +156,7 @@ pregnancy or after a birth. The exercises are those of the followed plan, else o
 Swift: `TrackLane`, `TrackLaps` (StrandTraining), `RunningText.Track`.
 
 `studio.running.track.open` {`lane`, `lapM`?, `start`?}, `.fix` {`token`, `fixes`}, `.tap` {`ts`}, `.finish` {`ts`}, `.undo`, `.close`. The answer has `laps` with `seconds`, `pace` and `how` (`loop`, `tap`,
-`halved`), `pace` and `pace3` for the last and the last three laps, `meters`, and `state` `waiting`, `counting` or `tapOnly`. A tap close to a counted lap
+`halved`), `pace` and `pace3` for the last and the last three laps (`paceText`, `pace3Text` written out), `meters`, and `state` `waiting`, `counting` or `tapOnly`. A tap close to a counted lap
 corrects its time and adds none. Call `finish` when the runner stops, so a lap ending on the line counts.
 
 **Decisions.** Laps are only counted in the direction the run began. Changing the lane during a run needs a new `open`.
@@ -160,8 +169,24 @@ corrects its time and adds none. Call `finish` when the runner stops, so a lap e
   The speed at the same pulse was tried on made up runners who get faster, slower and stay the same, with hills and heat.
 - **Not checked:** the iPhone app (the two new files in `Strand/Data` were compiled only as part of `NoopCoreJNI`), Android (no Kotlin was
   changed, Gradle was not run), `Tools/local-tests.sh` (needs a Mac), a real strap, a real run.
-- **Sources:** two published pages and abstracts were read for topic 49. The study behind the beat (Heiderscheit 2011) and the lane
-  lengths are from memory and marked UNVERIFIED in `science.md`.
+- **Sources:** two published pages and abstracts were read for topic 49; topics 54 and 55 were checked in the review.
+
+## What the review changed
+
+From `review-running.md`. Everything it named was right and is changed, but for the notes below.
+
+- **2 A lighter week skipped a step.** Each session remembers its own step, so a lighter week counts for nothing and skips nothing. The plan got
+  longer by this: 15 weeks with three runs a week. The older running plan (`LadderPlan`) still counts the lighter weeks of its walking and first
+  running tiers as before.
+- **3 The next weight** is never above what the last set supports. When the next weight that can be loaded is too far away, the exercise ends
+  there and the suggestion says that it was still easy. One exception: for the legs and the back 2.5 kg more is always allowed, because a
+  machine that begins at 2.5 kg would otherwise end with its first set.
+- **4 The ambitious running plan** comes back from an illness at the volume before the break, eased.
+- **5 The test week** waits during a pause, an illness, a hold on weights and a morning that says rest, and takes the place of the plan's strength day.
+- **Distances in miles** in every text of this package (`distanceUnit`).
+- **Sessions without a pulse** (14): nobody knows whether they were hard, so no hard session is offered for three days.
+- **Usual steps a minute** (13) come from running only, without the walking breaks.
+- `Strand/Screens/TrainingLoadLanes.swift:93` still calls the older form of `PlanPauseBook`. It compiles and should move to the one that throws.
 
 ## What needs a real run
 

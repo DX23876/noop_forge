@@ -214,7 +214,7 @@ public enum PlanMove {
         let days = Dictionary(option.steps.map { ($0.id, $0.to) }) { a, _ in a }
         let chosen = Set(option.steps.filter { $0.from == first.from && $0.to == first.to }.map(\.id))
         var out = plan
-        out.overrides[week] = plan.week(week).map { s in
+        out.overrides[week] = plan.settled(plan.week(week).map { s in
             guard let day = days[s.id], let weekday = StudioDay.weekday(day) else { return s }
             // Its ride stays behind: a run of its own.
             var s = s.brickAfter.map { days[$0] == day } ?? true ? s : StudioChain.alone(s)
@@ -224,7 +224,7 @@ public enum PlanMove {
             if !s.reasons.contains(.dayChosen) { s.reasons.append(.dayChosen) }
             if chosen.contains(s.id), !s.reasons.contains(.wantedByWearer) { s.reasons.append(.wantedByWearer) }
             return s
-        }
+        }, week: week)
         out.updatedAt = now
         return out
     }

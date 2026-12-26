@@ -38,9 +38,12 @@ enum CoreStudioPlan {
             return await store(moved, goals: plan.goals.goals, studio: studio, host: host)
         case "studio.plan.moveDayPreview", "studio.plan.moveDay":
             // Every way to move a day, with what follows; then the chosen one, for its week alone.
-            guard let plan = CoreStudio.plan(args), let r = CorePlanMove.Request(args, today: studio.today) else { return CoreStudio.error("args") }
-            func make() throws -> [PlanMove.Option] { try CorePlanMove.options(plan, r, library: studio.exercises) }
-            guard op == "studio.plan.moveDay", let option = (try? make())?.first(where: { $0.way == r.way }) else { return CoreRead.json(CorePlanMove.wire(make)) }
+            guard let plan = CoreStudio.plan(args), var r = CorePlanMove.Request(args, today: studio.today) else { return CoreStudio.error("args") }
+            guard let done = try? await CorePlanMove.done(plan, around: r.from, store: host.reader.store) else { return CoreStudio.error("store") }
+            r.done.formUnion(done)
+            let request = r
+            func make() throws -> [PlanMove.Option] { try CorePlanMove.options(plan, request, library: studio.exercises) }
+            guard op == "studio.plan.moveDay", let option = (try? make())?.first(where: { $0.way == request.way }) else { return CoreRead.json(CorePlanMove.wire(make)) }
             return await store(PlanMove.apply(option, to: plan, now: now), goals: plan.goals.goals, studio: studio, host: host)
         case "studio.plan.sessionSave":
             guard let plan = CoreStudio.plan(args), let week = int(args["week"]),

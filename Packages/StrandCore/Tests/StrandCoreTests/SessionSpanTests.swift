@@ -70,6 +70,27 @@ final class SessionSpanTests: XCTestCase {
         XCTAssertEqual(documents, [])
     }
 
+    /// "Keep these apart" and "it was hot" hang on the start. Both hold for the new one, and after the way back.
+    func testWhatTheWearerAnsweredMovesWithTheStart() async throws {
+        let store = try await WhoopStore.inMemory(), r = reader(store), key = try await run(store), from = t0 + 1_200
+        let mine = "manual|\(t0)|\(WorkoutSource.sportKey("Running"))", other = "apple-health|\(t0 + 60)|\(WorkoutSource.sportKey("Running"))"
+        try await store.upsertTrainingSessionPairDecision(TrainingSessionPairDecisionRow(leftKey: mine, rightKey: other, decision: "separate", updatedAtTs: 1))
+        try await HeatBook.answer(true, for: key, store: store, now: 1)
+        try await SessionSpan.set(startTs: t0, sport: "Running", source: "manual", from: from, to: t0 + 3_600, profile: profile, reader: r, now: 5)
+        let cut = "manual|\(from)|\(WorkoutSource.sportKey("Running"))"
+        let decisions = try await store.trainingSessionPairDecisions()
+        XCTAssertTrue(decisions.contains { Set([$0.leftKey, $0.rightKey]) == [cut, other] && $0.decision == "separate" }, "\(decisions)")
+        let answers = try await store.raceRecordIds(.heatAnswer)
+        XCTAssertTrue(answers.contains("\(strap)|\(from)|Running"), "\(answers)")
+        // An answer changed on the shortened one is the one that counts afterwards.
+        try await HeatBook.answer(false, for: WorkoutKey(deviceId: strap, startTs: from, sport: "Running"), store: store, now: 6)
+        try await SessionSpan.restore(startTs: from, sport: "Running", source: "manual", reader: r, now: 7)
+        let back = try await store.raceRecord(.heatAnswer, id: "\(strap)|\(t0)|Running")
+        XCTAssertEqual(back?.json.contains("false"), true, "\(String(describing: back))")
+        let kept = try await store.trainingSessionPairDecisions().filter { Set([$0.leftKey, $0.rightKey]) == [mine, other] }
+        XCTAssertEqual(kept.count, 1)
+    }
+
     func testACutStartMovesEverythingWithItAndCanBeWidenedAgain() async throws {
         let store = try await WhoopStore.inMemory(), r = reader(store), key = try await run(store), before = try await store.workoutCopy(key)
         let from = t0 + 1_200
@@ -141,6 +162,75 @@ final class SessionSpanTests: XCTestCase {
         XCTAssertEqual(own.map(\.startTs), [key.startTs]); XCTAssertEqual(watch, [copy])
         shown = try await rows(store)
         XCTAssertEqual(shown.count, 1, "still one session")
+    }
+
+    /// A copy that comes after the cut is nobody's to delete: Apple Health does not deliver it again, a file never.
+    func testACopyThatArrivesAfterTheCutSurvivesTheWayBackAndASecondCut() async throws {
+        let store = try await WhoopStore.inMemory(), r = reader(store), key = try await run(store), before = try await store.workoutCopy(key)
+        func late(_ start: Int, _ source: String) -> WorkoutRow {
+            WorkoutRow(startTs: start, endTs: t0 + 3_600, sport: "Running", source: source, durationS: Double(t0 + 3_600 - start), energyKcal: 650, avgHr: 126, maxHr: 156, strain: nil,
+                       distanceM: 7_300, zonesJSON: nil, notes: nil, steps: nil)
+        }
+        func watch() async throws -> [WorkoutRow] { try await store.workouts(deviceId: "apple-health", from: t0, to: t0 + 4_000, limit: 5) }
+        func set(_ end: Int, _ now: Int) async throws -> SessionSpan.Change {
+            try await SessionSpan.set(startTs: t0, sport: "Running", source: "manual", from: t0, to: end, profile: profile, reader: r, now: now)
+        }
+        // Cut, the watch's copy arrives, back.
+        _ = try await set(t0 + 2_400, 5)
+        try await store.upsertWorkouts([late(t0 + 20, "apple-health")], deviceId: "apple-health")
+        try await store.upsertWorkoutElevations([WorkoutElevationRow(key: WorkoutKey(deviceId: "apple-health", startTs: t0 + 20, sport: "Running"), ascentM: 90, descentM: 90,
+                                                                     source: WorkoutElevationSource.barometer, updatedAtTs: 1)])
+        let whole = try await store.workoutCopy(WorkoutKey(deviceId: "apple-health", startTs: t0 + 20, sport: "Running"))
+        var shown = try await rows(store)
+        XCTAssertEqual(shown.map(\.endTs), [t0 + 2_400], "the shortened row still speaks for the session")
+        try await SessionSpan.restore(startTs: t0, sport: "Running", source: "manual", reader: r, now: 6)
+        var there = try await watch(), own = try await store.workoutCopy(key)
+        XCTAssertEqual(there, [late(t0 + 20, "apple-health")]); XCTAssertEqual(own, before)
+
+        // Cut with that copy, a file arrives, cut again: both are kept away, and both come back whole.
+        _ = try await set(t0 + 2_400, 7)
+        try await store.upsertWorkouts([late(t0 + 40, "activity-file")], deviceId: "activity-file")
+        _ = try await set(t0 + 1_800, 8)
+        shown = try await rows(store)
+        XCTAssertEqual(shown.map(\.endTs), [t0 + 1_800])
+        try await store.upsertWorkouts([late(t0 + 40, "activity-file")], deviceId: "activity-file")
+        let hidden = try await store.workouts(deviceId: "activity-file", from: t0, to: t0 + 4_000, limit: 5)
+        XCTAssertEqual(hidden, [], "the next import does not bring the long one back beside the short one")
+        try await SessionSpan.restore(startTs: t0, sport: "Running", source: "manual", reader: r, now: 9)
+        there = try await watch(); own = try await store.workoutCopy(key)
+        let file = try await store.workouts(deviceId: "activity-file", from: t0, to: t0 + 4_000, limit: 5)
+        let again = try await store.workoutCopy(WorkoutKey(deviceId: "apple-health", startTs: t0 + 20, sport: "Running"))
+        XCTAssertEqual(there.count, 1); XCTAssertEqual(again, whole, "with everything that hangs on it")
+        XCTAssertEqual(file, [late(t0 + 40, "activity-file")]); XCTAssertEqual(own, before)
+        shown = try await rows(store)
+        XCTAssertEqual(shown.count, 1)
+    }
+
+    func testATypedTreadmillDistanceStaysTyped() async throws {
+        let store = try await WhoopStore.inMemory(), r = reader(store)
+        var t = WorkoutRecordingTimeline(splitLengthM: 1_000)
+        t.startUnixSeconds = Double(t0); t.endUnixSeconds = Double(t0 + 3_000)
+        for s in stride(from: 0, through: 3_000, by: 5) { t.recordHeartRate(150, at: Double(s)) }
+        struct Envelope: Encodable { let timeline: WorkoutRecordingTimeline }
+        try await store.saveWorkoutRecording(WorkoutRow(startTs: t0, endTs: t0 + 3_000, sport: "Running", source: "manual", durationS: 3_000, energyKcal: nil, avgHr: 150, maxHr: 150, strain: 8,
+                                                        distanceM: 8_000, zonesJSON: nil, notes: nil, steps: nil), deviceId: strap,
+                                             payloadJSON: String(decoding: try JSONEncoder().encode([Envelope(timeline: t)]), as: UTF8.self))
+        let v = try await SessionSpan.preview(startTs: t0, sport: "Running", source: "manual", from: t0, to: t0 + 2_700, profile: profile, reader: r)
+        XCTAssertEqual(v.distanceM, 8_000); XCTAssertEqual(v.typed, [.distance]); XCTAssertFalse(v.unknown.contains(.distance))
+    }
+
+    func testANoteOnAShortenedImportComesAlong() async throws {
+        let store = try await WhoopStore.inMemory(), r = reader(store)
+        func ride(_ end: Int, _ source: String, note: String?) -> WorkoutRow {
+            WorkoutRow(startTs: t0, endTs: end, sport: "Cycling", source: source, durationS: Double(end - t0), energyKcal: 500, avgHr: nil, maxHr: nil, strain: nil,
+                       distanceM: 20_000, zonesJSON: nil, notes: note, steps: nil)
+        }
+        try await store.upsertWorkouts([ride(t0 + 3_600, "apple-health", note: nil)], deviceId: "apple-health")
+        try await SessionSpan.set(startTs: t0, sport: "Cycling", source: "apple-health", from: t0, to: t0 + 1_800, profile: profile, reader: r, now: 5)
+        try await store.upsertWorkouts([ride(t0 + 1_800, "manual", note: "felt good")], deviceId: strap)
+        try await SessionSpan.restore(startTs: t0, sport: "Cycling", source: "manual", reader: r, now: 6)
+        let back = try await store.workouts(deviceId: "apple-health", from: t0, to: t0, limit: 5)
+        XCTAssertEqual(back, [ride(t0 + 3_600, "apple-health", note: "felt good")])
     }
 
     func testAnImportAloneBecomesTheWearersOwnRowUntilItIsRestored() async throws {

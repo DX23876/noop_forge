@@ -93,11 +93,17 @@ public struct StrengthTestWeek: Codable, Equatable, Sendable {
     public var beginner: Bool
     /// Weights the wearer confirmed, kilograms by exercise.
     public var confirmed: [String: Double]
+    /// The repetitions each of them was confirmed for. Absent in weeks from before it was kept.
+    public var confirmedReps: [String: Int]?
 
     // Assumptions, all on the careful side.
     public static let reps = 8
     static let maxSets = 5
     static let liftsADay = 4
+    /// After "many more" the next weight may be at most this much heavier: eight repetitions with six left put the maximum at 1.47 times the
+    /// weight, and with the answer one repetition off at 1.43. For the legs and the back a step of 2.5 kg is always all right, or a machine
+    /// that begins at 2.5 kg would end the exercise with its first set.
+    static let mostStep = 1.4, smallestStepKg = 2.5
     /// How much heavier the next set is, large lifts first.
     static let bigStep = (large: 0.30, small: 0.20), littleStep = (large: 0.10, small: 0.05)
 
@@ -136,8 +142,12 @@ public struct StrengthTestWeek: Codable, Equatable, Sendable {
         if r.pain { return .stoppedForPain }
         guard r.sets.count < Self.maxSets, last.reps >= Self.reps, last.left == .more || last.left == .fourOrFive else { return .done }
         let share = last.left == .more ? (lift.large ? Self.bigStep.large : Self.bigStep.small) : (lift.large ? Self.littleStep.large : Self.littleStep.small)
-        guard let next = gear.next(above: last.weightKg) else { return .done }
-        return .set(weightKg: max(next, gear.down(to: last.weightKg * (1 + share))), reps: Self.reps, number: r.sets.count + 1, first: false)
+        // The next weight there is can lie far above, as with a few dumbbells. Never one that this set does not support for eight
+        // repetitions with one left.
+        let ceiling = last.left == .more ? max(last.weightKg * Self.mostStep, lift.large ? last.weightKg + Self.smallestStepKg : 0)
+            : TestWeekCheck.working(weightKg: last.weightKg, reps: last.reps, reserve: last.left.reps, target: Self.reps, spare: 1)
+        guard let next = gear.next(above: last.weightKg), next <= ceiling + 0.001 else { return .done }
+        return .set(weightKg: max(next, gear.down(to: min(last.weightKg * (1 + share), ceiling))), reps: Self.reps, number: r.sets.count + 1, first: false)
     }
 
     /// Takes one set. False for one that cannot be right.
@@ -169,7 +179,7 @@ public struct StrengthTestWeek: Codable, Equatable, Sendable {
         public var weightKg: Double
         /// For these repetitions, with two or three left.
         public var reps: Int
-        /// The last set was still very easy: more would have been possible.
+        /// The last set was still easy: more would have been possible, and there was no weight to show it.
         public var atLeast: Bool
         /// Even the lightest weight there is was too much for these repetitions.
         public var tooHeavy: Bool
@@ -186,7 +196,7 @@ public struct StrengthTestWeek: Codable, Equatable, Sendable {
         let top = r.sets.map(\.weightKg).max() ?? 0, last = r.sets[r.sets.count - 1]
         let limit = reps >= Self.reps ? top : top * 1.1
         let weight = gear.down(to: min(raw, limit))
-        return Suggestion(exerciseId: exerciseId, weightKg: weight, reps: reps, atLeast: last.left == .more, tooHeavy: raw < weight * 0.95,
+        return Suggestion(exerciseId: exerciseId, weightKg: weight, reps: reps, atLeast: last.left == .more || last.left == .fourOrFive, tooHeavy: raw < weight * 0.95,
                           platesPerSideKg: gear.platesPerSide(weight))
     }
 
@@ -195,6 +205,16 @@ public struct StrengthTestWeek: Codable, Equatable, Sendable {
         /// The next day that has something open.
         case next(day: String)
         case finished
+    }
+
+    /// Why nobody is asked to lift today, whatever the week says. The open day stays open.
+    public enum Wait: String, Codable, CaseIterable, Sendable {
+        /// A warning sign is open, or weights are not to go up at the moment.
+        case limits
+        /// The training is paused, or the first easier days after it are running.
+        case paused
+        /// This morning's advice is to rest.
+        case rest
     }
 
     public func isDone(_ lift: Lift, gear: Loadable) -> Bool { if case .set = step(lift, gear: gear) { return false } else { return true } }
@@ -227,14 +247,44 @@ public struct StrengthTestWeek: Codable, Equatable, Sendable {
         }, tracker: nil)
     }
 
-    /// The confirmed weights written into the working sets of a plan, in every week that is still to come.
-    public func applied(to plan: StudioPlan, now: Int) -> StudioPlan {
-        let kg = confirmed
-        guard !kg.isEmpty else { return plan }
+    /// The weight for a working set of `reps`, from the confirmed one: more repetitions take less, fewer take more, and never above
+    /// what was lifted here except a little for short sets.
+    func weight(_ exerciseId: String, reps: Int, gear: Loadable) -> Double? {
+        guard let kg = confirmed[exerciseId] else { return nil }
+        guard let at = confirmedReps?[exerciseId], at != reps else { return kg }
+        let spare = beginner ? 3 : 2
+        let top = max(kg, records.first { $0.exerciseId == exerciseId }?.sets.map(\.weightKg).max() ?? kg)
+        let raw = TestWeekCheck.working(weightKg: kg, reps: at, reserve: spare, target: reps, spare: spare)
+        return gear.down(to: min(raw, reps >= Self.reps ? top : top * 1.1))
+    }
+
+    /// The confirmed weights written into the working sets of a plan, from `today` on. Each set gets the weight for its own
+    /// repetitions: a heavy and a light day of one week are not the same. Weeks gone by stay as they were trained.
+    public func applied(to plan: StudioPlan, today: String, now: Int, gear: (String) -> Loadable) -> StudioPlan {
+        guard !confirmed.isEmpty else { return plan }
+        func fit(_ s: StudioSession) -> StudioSession {
+            guard case .strength(var c) = s.content else { return s }
+            c.exercises = c.exercises.map { e in
+                guard confirmed[e.exerciseId] != nil else { return e }
+                var e = e
+                e.sets = e.sets.map { set in
+                    guard set.kind != .warmup, set.kind != .backoff, let kg = weight(e.exerciseId, reps: set.repsMax ?? set.repsMin ?? 10, gear: gear(e.exerciseId)) else { return set }
+                    var set = set; set.weightKg = kg; return set
+                }
+                return e
+            }
+            var s = s; s.content = .strength(c); return s
+        }
         var p = plan
-        func fit(_ week: [StudioSession]) -> [StudioSession] { PlanAdaptation.fitWeights(week, kg: kg) }
-        p.phases = p.phases.map { var x = $0; x.template = fit($0.template); return x }
-        p.overrides = p.overrides.mapValues(fit)
+        let current = plan.weekIndexOrNext(of: today)
+        p.phases = p.phases.map { var x = $0; x.template = $0.template.map(fit); return x }
+        p.overrides = p.overrides.mapValues { $0.map(fit) }
+        for week in 0..<max(0, min(current + 1, plan.totalWeeks)) {
+            let old = plan.dated(plan.plainWeek(week), week: week)
+            let kept = old.map { week == current && $0.day >= today ? fit($0.session) : $0.session }
+            // Written out only where the new weights would otherwise reach back.
+            if plan.overrides[week] != nil || p.plainWeek(week) != kept { p.overrides[week] = kept }
+        }
         if p != plan { p.updatedAt = max(now, plan.updatedAt + 1) }
         return p
     }

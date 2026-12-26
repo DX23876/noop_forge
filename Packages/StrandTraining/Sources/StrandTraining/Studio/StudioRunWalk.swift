@@ -165,7 +165,8 @@ public struct StudioRunWalk: Codable, Equatable, Hashable, Sendable {
         let counted = done.filter { $0.day > anchor.day || ($0.day == anchor.day && !anchor.settled.contains($0.id)) }
         let last = ladder.count - 1
         let at = LadderProgress.climb(start: anchor.step, last: last,
-                                      sessions: counted.map { ($0.day, LadderProgress.Outcome(evidence: $0.completionEvidence)) },
+                                      sessions: counted.map { ($0.day, LadderProgress.Outcome(evidence: $0.completionEvidence),
+                                                               StudioMaterialize.session(of: $0).flatMap(step(of:))) },
                                       today: today, holdProgression: held)
         let reached = done.first {
             LadderProgress.Outcome(evidence: $0.completionEvidence) == .managed
@@ -173,6 +174,10 @@ public struct StudioRunWalk: Codable, Equatable, Hashable, Sendable {
         }?.day
         return Standing(step: at.step, managed: at.managed, done: done.count, reachedOn: reached, held: held)
     }
+
+    /// The step a session holds, read from what is run in it; nil for one the ladder does not know.
+    public static func step(of s: StudioSession) -> Int? { contents.firstIndex(of: s.content) }
+    private static let contents = ladder.map { session($0, id: "", weekday: .monday).content }
 
     static func runsGoal(_ s: StudioSession) -> Bool {
         guard case .endurance(let e) = s.content else { return false }
@@ -225,6 +230,8 @@ public struct StudioRunWalk: Codable, Equatable, Hashable, Sendable {
                 dated[i].session = new
                 if reached { continue }
                 if shown == last { reached = true; continue }
+                // The step itself still wants its sessions (`LadderProgress.climb`).
+                if shown < step { continue }
                 managed += 1
                 if managed >= LadderProgress.sessionsPerStep, !at.held { step = min(step + 1, last); managed = 0 }
             }

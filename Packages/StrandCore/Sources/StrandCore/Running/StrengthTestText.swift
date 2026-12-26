@@ -39,5 +39,13 @@ public enum StrengthTestText {
         return CatalogPhrase("strengthTest.suggestion", "%@ for %lld times", [.text(weight), .int(s.reps)])
     }
     public static func next(day: String) -> CatalogPhrase { CatalogPhrase("strengthTest.next", "That is all for today. It goes on on %@.", [.text(day)]) }
+    /// Why there is nothing to lift today although a day is open.
+    public static func waits(_ w: StrengthTestWeek.Wait) -> CatalogPhrase {
+        switch w {
+        case .limits: return CatalogPhrase("strengthTest.waits.limits", "Not now. Your test week waits until heavier weights are all right again.")
+        case .paused: return CatalogPhrase("strengthTest.waits.paused", "Your training is paused, and your test week with it. The open day stays open.")
+        case .rest: return CatalogPhrase("strengthTest.waits.rest", "Today is for resting. The open day stays open.")
+        }
+    }
     public static let finished = CatalogPhrase("strengthTest.finished", "You are through. Look at your weights and take them over.")
 }

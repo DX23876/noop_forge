@@ -6,7 +6,7 @@ import WhoopStore
 
 /// Forecast, fitness, routes, the beat and the track on Android (`studio.running.*`) over the shared `RunningBook`.
 ///
-/// Ops: `outlook` ; `fitness` {weather?, usedToHeat?} with `needs` for the weather
+/// Ops, each with `distanceUnit`? ("metric" or "imperial", kept once sent): `outlook` ; `fitness` {weather?, usedToHeat?} with `needs` for the weather
 /// addresses as in `heat.read`; `cadence` {counted?, oneFoot?, aim?}; `beat` {target, running | role, paused, secondsInStep,
 /// cadence?, voice?, everySecondStep?}; `follow.open` {line | session | courseId, reversed?}, `follow.fix` {token, fixes},
 /// `follow.tick` {token, now}, `follow.close`; `track.open` {lane, lapM?, start?}, `track.fix`, `track.tap` {ts},
@@ -19,7 +19,7 @@ enum CoreRunning {
     private static var tracks: [String: TrackLaps] = [:]
 
     static func run(_ op: String, _ args: [String: Any], studio: StudioController, host: CoreStudio.Host) async -> String? {
-        let clock = CoreClock(args), store = host.reader.store
+        let clock = CoreClock(args), store = host.reader.store, miles = miles(args)
         func double(_ k: String) -> Double? { (args[k] as? NSNumber)?.doubleValue }
         func flag(_ k: String) -> Bool { args[k] as? Bool ?? false }
         let token = args["token"] as? String ?? ""
@@ -27,7 +27,7 @@ enum CoreRunning {
         case "studio.running.outlook":
             let race = studio.active.flatMap { studio.shownRace($0) }
             let profile = studio.active?.setup.effectiveProfile(studio.profile) ?? studio.profile
-            return outlook(await RunningBook.outlook(store: store, profile: profile, race: race, stopped: host.limits.stop, now: clock.now, timeZone: clock.timeZone))
+            return outlook(await RunningBook.outlook(store: store, profile: profile, race: race, stopped: host.limits.stop, now: clock.now, timeZone: clock.timeZone), miles: miles)
         case "studio.running.fitness":
             var weather: [HeatHour] = []
             if let raw = args["weather"] {
@@ -44,7 +44,7 @@ enum CoreRunning {
             out["text"] = CorePhrase.text(T.direction(r)); out["what"] = CorePhrase.text(T.what(bpm: r.bpm))
             out["thin"] = T.thin(r.thin.count).map(CorePhrase.text); out["weatherText"] = T.weather(r.withoutWeather).map(CorePhrase.text)
             out["reading"] = CoreStudio.encode(r)
-            out["points"] = r.points.map { ["month": $0.month, "runs": $0.runs, "pace": 1_000 / $0.speed, "slow": 1_000 / $0.low, "fast": 1_000 / $0.high] as [String: Any] }
+            out["points"] = r.points.map { ["month": $0.month, "runs": $0.runs, "pace": 1_000 / $0.speed, "slow": 1_000 / $0.low, "fast": 1_000 / $0.high, "paceText": RunningText.pace(1_000 / $0.speed, miles: miles)] as [String: Any] }
             return CoreStudio.object(out)
         case "studio.running.cadence":
             typealias T = RunningText.Beat
@@ -72,17 +72,17 @@ enum CoreRunning {
             guard let r = route else { return CoreStudio.error("route") }
             let id = UUID().uuidString, used = flag("reversed") ? r.reversed : r
             followers[id] = RouteFollower(used)
-            return follow(id, nil, extra: ["line": RouteMatch.encode(used.fixes), "meters": used.meters, "isLoop": used.isLoop, "safety": CorePhrase.text(RunningText.Follow.safety)])
+            return follow(id, nil, miles: miles, extra: ["line": RouteMatch.encode(used.fixes), "meters": used.meters, "isLoop": used.isLoop, "safety": CorePhrase.text(RunningText.Follow.safety)])
         case "studio.running.follow.fix":
             guard var f = followers[token], let fixes: [TimedFix] = CoreMeasures.decode(args["fixes"]) else { return CoreStudio.error("token") }
             let events = fixes.compactMap { f.step($0) }
             followers[token] = f
-            return follow(token, events)
+            return follow(token, events, miles: miles)
         case "studio.running.follow.tick":
             guard var f = followers[token] else { return CoreStudio.error("token") }
             let e = f.tick(now: double("now") ?? Double(clock.now))
             followers[token] = f
-            return follow(token, e.map { [$0] })
+            return follow(token, e.map { [$0] }, miles: miles)
         case "studio.running.follow.close": followers[token] = nil; return CoreStudio.object(["closed": true])
 
         case "studio.running.track.open":
@@ -90,29 +90,35 @@ enum CoreRunning {
             if let s = double("start") { t.begin(at: s) }
             let id = UUID().uuidString
             tracks[id] = t
-            return track(id, [], extra: ["title": CorePhrase.text(RunningText.Track.title), "how": CorePhrase.text(RunningText.Track.how), "laneText": CorePhrase.text(RunningText.Track.lane(t.lane))])
+            return track(id, [], miles: miles, extra: ["title": CorePhrase.text(RunningText.Track.title), "how": CorePhrase.text(RunningText.Track.how), "laneText": CorePhrase.text(RunningText.Track.lane(t.lane))])
         case "studio.running.track.fix":
             guard var t = tracks[token], let fixes: [TimedFix] = CoreMeasures.decode(args["fixes"]) else { return CoreStudio.error("token") }
             let events = fixes.compactMap { t.step($0) }
             tracks[token] = t
-            return track(token, events)
+            return track(token, events, miles: miles)
         case "studio.running.track.tap":
             guard var t = tracks[token], let ts = double("ts") else { return CoreStudio.error("token") }
             let e = t.tap(at: ts)
             tracks[token] = t
-            return track(token, e.map { [$0] } ?? [])
+            return track(token, e.map { [$0] } ?? [], miles: miles)
         case "studio.running.track.finish":
             guard var t = tracks[token], let ts = double("ts") else { return CoreStudio.error("token") }
             let e = t.finish(at: ts)
             tracks[token] = t
-            return track(token, e.map { [$0] } ?? [])
+            return track(token, e.map { [$0] } ?? [], miles: miles)
         case "studio.running.track.undo":
             guard var t = tracks[token] else { return CoreStudio.error("token") }
             t.undo(); tracks[token] = t
-            return track(token, [])
+            return track(token, [], miles: miles)
         case "studio.running.track.close": tracks[token] = nil; return CoreStudio.object(["closed": true])
         default: return nil
         }
+    }
+
+    /// Whether the wearer reads distances in miles. The phone's setting lives in Kotlin's preferences and comes as `distanceUnit`.
+    static func miles(_ args: [String: Any]) -> Bool {
+        if let raw = args["distanceUnit"] as? String { UserDefaults.standard.set(raw, forKey: UnitPrefs.distanceSystemKey) }
+        return UnitPrefs.resolveDistance(system: UnitPrefs.bodySystem, override: UserDefaults.standard.string(forKey: UnitPrefs.distanceSystemKey) ?? "") == .imperial
     }
 
     /// A day as the app writes it.
@@ -122,7 +128,7 @@ enum CoreRunning {
         return StoreReader.localDay(fromKey: key).map(f.string(from:)) ?? key
     }
 
-    static func outlook(_ r: RunOutlook.Reading) -> String {
+    static func outlook(_ r: RunOutlook.Reading, miles: Bool) -> String {
         typealias T = RunningText.Outlook
         var out: [String: Any] = ["title": CorePhrase.text(T.title), "conditions": CorePhrase.text(T.conditions)]
         switch r {
@@ -135,12 +141,12 @@ enum CoreRunning {
                 out["basisDay"] = s.day; out["basisSession"] = s.sessionId
                 day = dayText(s.day)
             }
-            out["basis"] = CorePhrase.text(T.basis(basis, day: day))
+            out["basis"] = CorePhrase.text(T.basis(basis, day: day, miles: miles))
             out["rows"] = rows.map { row -> [String: Any] in
                 var o: [String: Any] = ["distanceM": row.distanceM, "name": CorePhrase.text(RouteText.distance(row.distanceM))]
                 if let t = row.time {
                     o["lowS"] = t.lowS; o["valueS"] = t.valueS; o["highS"] = t.highS; o["text"] = CorePhrase.text(T.time(t))
-                } else if let needs = row.needsM { o["text"] = CorePhrase.text(T.tooFar(longestKm: longest / 1_000, needsKm: needs / 1_000)) }
+                } else if let needs = row.needsM { o["text"] = CorePhrase.text(T.tooFar(longestM: longest, needsM: needs, miles: miles)) }
                 if let id = row.goalId { o["goalId"] = id; o["race"] = CorePhrase.text(T.race) }
                 return o
             }
@@ -148,25 +154,26 @@ enum CoreRunning {
         return CoreStudio.object(out)
     }
 
-    private static func follow(_ token: String, _ events: [RouteFollower.Event]?, extra: [String: Any] = [:]) -> String {
+    private static func follow(_ token: String, _ events: [RouteFollower.Event]?, miles: Bool, extra: [String: Any] = [:]) -> String {
         guard let f = followers[token] else { return CoreStudio.error("token") }
         var out = extra
         out["token"] = token
         out["reading"] = CoreStudio.encode(f.reading)
         out["text"] = CorePhrase.text(RunningText.Follow.state(f.state))
-        out["events"] = (events ?? []).map { ["key": RunningText.Follow.event($0).id, "say": CorePhrase.text(RunningText.Follow.event($0))] }
+        out["events"] = (events ?? []).map { ["key": RunningText.Follow.event($0, miles: miles).id, "say": CorePhrase.text(RunningText.Follow.event($0, miles: miles))] }
         return CoreStudio.object(out)
     }
 
-    private static func track(_ token: String, _ events: [TrackLaps.Event], extra: [String: Any] = [:]) -> String {
+    private static func track(_ token: String, _ events: [TrackLaps.Event], miles: Bool, extra: [String: Any] = [:]) -> String {
         guard let t = tracks[token] else { return CoreStudio.error("token") }
         var out = extra
         out["token"] = token; out["state"] = t.state.rawValue; out["meters"] = t.meters
         out["lapMeters"] = t.lane.meters
         out["pace"] = t.lastPace(); out["pace3"] = t.lastPace(3)
+        out["paceText"] = t.lastPace().map { RunningText.pace($0, miles: miles) }; out["pace3Text"] = t.lastPace(3).map { RunningText.pace($0, miles: miles) }
         if t.state == .tapOnly { out["text"] = CorePhrase.text(RunningText.Track.tapOnly) }
         out["laps"] = t.laps.map { l -> [String: Any] in
-            var o: [String: Any] = ["number": l.number, "seconds": l.seconds, "pace": l.secondsPerKm, "how": l.how.rawValue, "text": CorePhrase.text(RunningText.Track.lap(l))]
+            var o: [String: Any] = ["number": l.number, "seconds": l.seconds, "pace": l.secondsPerKm, "paceText": RunningText.pace(l.secondsPerKm, miles: miles), "how": l.how.rawValue, "text": CorePhrase.text(RunningText.Track.lap(l))]
             if l.how == .halved { o["note"] = CorePhrase.text(RunningText.Track.halved) }
             return o
         }

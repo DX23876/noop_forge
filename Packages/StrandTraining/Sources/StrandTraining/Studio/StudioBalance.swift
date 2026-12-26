@@ -57,7 +57,7 @@ public enum StudioBalanceLevel {
         var out = plan
         let current = plan.weekIndexOrNext(of: today)
         for w in 0..<min(current, plan.totalWeeks) where out.overrides[w] == nil {
-            let held = plan.week(w)
+            let held = plan.plainWeek(w)
             if held.contains(where: { $0.reasons.contains(.balance) }) { out.overrides[w] = held }
         }
         let level = min(levels.upperBound, clamped(plan.setup.balanceLevel) + 1)

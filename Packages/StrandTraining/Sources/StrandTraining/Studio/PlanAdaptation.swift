@@ -594,9 +594,9 @@ public enum PlanAdaptation {
             }
             let ids = Set(incoming.map(\.id))
             let kept = plan.week(w).filter { !touched.contains($0.weekday) && !ids.contains($0.id) }
-            p.overrides[w] = (kept + incoming).sorted {
+            p.overrides[w] = plan.settled((kept + incoming).sorted {
                 ($0.weekday.rawValue, $0.startMinute ?? 0, $0.id) < ($1.weekday.rawValue, $1.startMinute ?? 0, $1.id)
-            }
+            }, week: w)
         }
         return p
     }

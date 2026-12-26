@@ -54,7 +54,7 @@ public enum RouteDigests {
         return RouteDigestRow(key: key, source: source.rawValue, version: version, pointsAsked: asked, track: t, marks: m, updatedTs: now)
     }
 
-    private static func packed(_ r: RouteDigestRow) -> RouteTrack? {
+    static func packed(_ r: RouteDigestRow) -> RouteTrack? {
         (try? JSONDecoder().decode(Packed.self, from: Data(r.track.utf8)))?.track
     }
 

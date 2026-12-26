@@ -108,12 +108,13 @@ public enum EnergyBatteryText {
         return r.measured >= 0.9 || hours < 0.25 ? nil : CatalogPhrase("battery.gaps", "No pulse for about %.1f hours today. Only the time itself is counted for them.", [.double(hours)])
     }
     /// Why the morning and Charge can look different, when they do; nil otherwise. Neither proves the other wrong.
-    public static func morningNote(_ r: EnergyBattery.Reading) -> CatalogPhrase? { morningNote(charge: r.charge, start: r.start) }
-    static func morningNote(charge: Double, start: Double) -> CatalogPhrase? {
+    public static func morningNote(_ r: EnergyBattery.Reading) -> CatalogPhrase? { morningNote(charge: r.charge, start: r.start, asleepMinutes: r.asleepMinutes) }
+    static func morningNote(charge: Double, start: Double, asleepMinutes: Double) -> CatalogPhrase? {
         if charge >= 67, start <= charge - 8 {
             return CatalogPhrase("battery.belowCharge", "Charge says your body recovered well. This value also counts your sleep, and there was little of it in the last nights.")
         }
-        if charge < 50, start >= charge + 20 {
+        // Said only when it is true: six hours at least.
+        if charge < 50, start >= charge + 20, asleepMinutes >= 360 {
             return CatalogPhrase("battery.aboveCharge", "Charge is low, but you have slept. This value counts both, so it starts higher than Charge.")
         }
         return nil

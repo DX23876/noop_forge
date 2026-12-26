@@ -256,6 +256,53 @@ final class StrengthTestWeekTests: XCTestCase {
         XCTAssertEqual(Loadable.steps(5).lightest, 5); XCTAssertEqual(Loadable.steps(5).next(above: 5), 10)
     }
 
+    /// Dumbbells of 5, 10 and 20 kg: the next one there is may be twice as heavy.
+    func testTheNextWeightIsNeverOneTheLastSetDoesNotSupport() {
+        let gears = [Loadable.list([5, 10, 20]), .steps(5), .steps(2.5), .steps(10), bar]
+        for gear in gears { for large in [true, false] { for tenth in 60...800 { for error in [0, 1] {
+            let top = Double(tenth) / 10
+            var w = StrengthTestWeek.make(lifts: [(.init(exerciseId: "x", large: large), nil)], days: ["2026-12-21"], beginner: false)!
+            guard gear.lightest < top / 1.3 else { continue }
+            while case .set(let kg, _, let number, _) = w.step(w.days[0].lifts[0], gear: gear) {
+                // The one exception: 2.5 kg more for the legs and the back, which matters only below 7.5 kg.
+                if number > 1, !(large && kg <= 7.5) { XCTAssertLessThan(kg, top, "\(gear) max \(top), set \(number)") }
+                guard w.add(answer(kg, max: top, error: error), to: "x", day: "2026-12-21") else { return XCTFail() }
+            }
+            let sets = w.records[0].sets, s = w.suggestion("x", reps: 10, gear: gear)!
+            XCTAssertLessThanOrEqual(s.weightKg, top)
+            if sets.last!.left == .more || sets.last!.left == .fourOrFive { XCTAssertTrue(s.atLeast) }
+        } } } }
+        var w = week(["raise"])
+        _ = w.add(.init(weightKg: 5, reps: 8, left: .fourOrFive), to: "raise", day: "2026-12-21")
+        XCTAssertEqual(w.step(w.days[0].lifts[0], gear: .list([5, 10, 20])), .done, "8 x 10 kg would be more than the most this set allows")
+        for (large, next) in [(true, StrengthTestWeek.Step.set(weightKg: 5, reps: 8, number: 2, first: false)), (false, .done)] {
+            var m = StrengthTestWeek.make(lifts: [(.init(exerciseId: "press", large: large), nil)], days: ["2026-12-21"], beginner: true)!
+            _ = m.add(.init(weightKg: 2.5, reps: 8, left: .more), to: "press", day: "2026-12-21")
+            XCTAssertEqual(m.step(m.days[0].lifts[0], gear: .steps(2.5)), next, "a leg press that begins at 2.5 kg goes on")
+        }
+        for (kg, gear) in [(5.0, Loadable.steps(2.5)), (10, .steps(5))] {
+            var far = StrengthTestWeek.make(lifts: [(.init(exerciseId: "raise", large: false), nil)], days: ["2026-12-21"], beginner: true)!
+            _ = far.add(.init(weightKg: kg, reps: 8, left: .more), to: "raise", day: "2026-12-21")
+            XCTAssertEqual(far.step(far.days[0].lifts[0], gear: gear), .done, "half as much again can be more than the maximum")
+        }
+    }
+
+    /// Five repetitions on the heavy day and ten on the other are two weights, and last week stays as it was trained.
+    func testAConfirmedWeightIsFittedToEachRange() {
+        func lift(_ id: String, _ day: TrainingWeekday, _ reps: Int) -> StudioSession {
+            StudioSession(id: id, family: .strength, effort: .steady, title: id, weekday: day, minutes: 40, content: .strength(StudioStrength(exercises: [
+                StudioExercise(exerciseId: "squat", sets: [StudioSet(kind: .working, repsMin: reps, repsMax: reps, weightKg: 30)])])))
+        }
+        let plan = StudioPlan(id: "p", title: "x", goals: StudioGoalStack([]), availability: StudioAvailability(days: []), setup: StudioSetup(), startDay: "2026-12-14",
+                              phases: [StudioPhase(kind: .base, weeks: 4, template: [lift("heavy", .monday, 5), lift("light", .thursday, 10)])], createdAt: 1)
+        var w = week(["squat"])
+        for kg in [40.0, 50] { _ = w.add(.init(weightKg: kg, reps: 8, left: kg == 50 ? .twoOrThree : .more), to: "squat", day: "2026-12-21") }
+        w.confirmed["squat"] = 50; w.confirmedReps = ["squat": 5]
+        let out = w.applied(to: plan, today: "2026-12-22", now: 5) { _ in self.bar }
+        func kg(_ week: Int) -> [Double?] { out.week(week).map { if case .strength(let c) = $0.content { return c.exercises[0].sets[0].weightKg }; return nil } }
+        XCTAssertEqual(kg(0), [30, 30]); XCTAssertEqual(kg(1), [30, 42.5], "Monday is over"); XCTAssertEqual(kg(2), [50, 42.5]); XCTAssertEqual(kg(3), [50, 42.5])
+    }
+
     func testPainEndsAnExerciseWithoutAWeight() {
         var w = week(["squat", "press"])
         _ = w.add(.init(weightKg: 20, reps: 8, left: .more), to: "squat", day: "2026-12-21")

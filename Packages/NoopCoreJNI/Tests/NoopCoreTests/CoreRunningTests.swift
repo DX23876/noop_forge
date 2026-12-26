@@ -129,6 +129,53 @@ final class CoreRunningTests: XCTestCase {
         XCTAssertEqual(none["standing"] as? String, "none")
     }
 
+    func testATestWeekWaitsWhileTheTrainingIsPaused() async throws {
+        let r = try await reader(), today = StoreReader.localDayKey(Date()), now = Int(Date().timeIntervalSince1970)
+        let weekday = StudioDay.weekday(today)!.rawValue
+        let week = try await call("studio.strengthTest.start", ["days": [weekday, (weekday + 1) % 7 + 1, (weekday + 3) % 7 + 1], "place": "gym"], r)
+        XCTAssertEqual(week["standing"] as? String, "today", "\(week)")
+        let lift = try XCTUnwrap(((week["days"] as? [[String: Any]])?.first?["lifts"] as? [[String: Any]])?.first)
+        let set: [String: Any] = ["exerciseId": lift["exerciseId"] as Any, "weightKg": lift["weightKg"] as Any, "reps": 8, "left": "more"]
+        _ = try await PlanPauseBook.set(PlanPause(id: "p", reason: .ill, from: today, back: nil), store: r.store, today: today, now: now)
+
+        let waits = try await call("studio.strengthTest.state", [:], r)
+        XCTAssertEqual(waits["standing"] as? String, "waits", "\(waits)")
+        XCTAssertEqual(waits["wait"] as? String, "paused"); XCTAssertEqual((waits["text"] as? String)?.isEmpty, false)
+        let refused = try await call("studio.strengthTest.set", set, r)
+        XCTAssertEqual(refused["error"] as? String, "waits")
+        let logged = try await r.store.nativeWorkouts(from: 0, to: now + 86_400)
+        XCTAssertTrue(logged.isEmpty)
+
+        try await PlanPauseBook.undo(id: "p", store: r.store, today: today, now: now)
+        let on = try await call("studio.strengthTest.set", set, r)
+        XCTAssertNil(on["error"], "\(on)")
+    }
+
+    func testTheTestTakesTheStrengthDayOfThePlanAndGivesItBack() async throws {
+        let r = try await reader(), today = StoreReader.localDayKey(Date())
+        let weekday = StudioDay.weekday(today)!
+        let ids = ["noop:back-squat", "noop:barbell-bench-press", "noop:barbell-row"]
+        let s = StudioSession(id: "s", family: .strength, effort: .steady, title: "Strength", weekday: weekday, minutes: 40,
+                              content: .strength(StudioStrength(exercises: ids.map { StudioExercise(id: $0, exerciseId: $0, sets: [StudioSet(repsMin: 8)]) })))
+        let plan = StudioPlan(id: "P", title: "T", goals: StudioGoalStack([StudioGoal(id: "g", kind: .strength)]),
+                              availability: StudioAvailability(days: TrainingWeekday.allCases.map { .init(weekday: $0, minutes: 60) }), setup: StudioSetup(), startDay: today,
+                              phases: [StudioPhase(id: "b", kind: .base, weeks: 3, template: [s])], createdAt: 0)
+        try await r.store.saveStudioPlan(plan)
+        _ = try await StudioPlanSync.activate(store: r.store, planId: "P", today: today, now: 10)
+        _ = try await call("studio.load", [:], r)
+        func row() async throws -> PlannedDay? { try await r.store.plannedDays(from: today, to: today, source: .studio).first { $0.family == .strength } }
+        let before = try await row()
+        XCTAssertEqual(before?.status.isOpen, true)
+        let rest = [(weekday.rawValue + 1) % 7 + 1, (weekday.rawValue + 3) % 7 + 1]
+        let week = try await call("studio.strengthTest.start", ["days": [weekday.rawValue] + rest, "place": "gym"], r)
+        XCTAssertEqual(week["standing"] as? String, "today", "\(week)")
+        let held = try await row()
+        XCTAssertEqual(held?.status.isOpen, false, "nobody is asked for both")
+        _ = try await call("studio.strengthTest.end", [:], r)
+        let back = try await row()
+        XCTAssertEqual(back?.status.isOpen, true)
+    }
+
     func testTheSessionOfADayWithoutAPlan() async throws {
         let r = try await reader()
         for d in [3, 6, 9, 12] { try await run(daysAgo: d, meters: 6_000, mps: 2.8, hr: 140, r) }

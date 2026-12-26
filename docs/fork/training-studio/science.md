@@ -1775,7 +1775,7 @@ Code: `StepBeat`.
 
 | Number | Value | Mark | Source |
 |---|---|---|---|
-| 5 to 10 % more steps at the same speed take load off knee and hip | direction only | UNVERIFIED (known, not looked up again) | Heiderscheit 2011 |
+| 5 % more steps at the same speed: the knee absorbs less energy. The hip only from 10 % on, so the text names the knee alone | direction only | read in the abstract, one lab study of 45 healthy runners | Heiderscheit 2011 |
 | Target | 3 % above the usual, never above 180 | Annahme, on the small side of it | |
 | That it prevents injuries | not claimed | | |
 | Usual rate | the middle of at least 3 runs of 42 days | Annahme | |
@@ -1784,8 +1784,8 @@ Code: `StepBeat`.
 ## 55. Running track
 
 Code: `TrackLane`, `TrackLaps`. Lap of lane 1: 400 m, measured 30 cm outside the kerb, other lanes 20 cm outside their line, a lane
-1.22 m wide. This gives 407.04 m, 414.70 m up to 453.03 m, the lengths World Athletics publishes in its marking plan (UNVERIFIED, from
-memory; the arithmetic is tested). How near the line must be passed (25 m), what counts as one lap (80 to 130 % by satellite) and as
+1.22 m wide. This gives 407.04, 414.70, 422.37, 430.03, 437.70, 445.37 and
+453.03 m for lanes 2 to 8, the lengths of the marking plan of World Athletics (confirmed in the review of 2026-12-26; the arithmetic is tested). How near the line must be passed (25 m), what counts as one lap (80 to 130 % by satellite) and as
 two (170 to 245 %): Annahme.
 
 **Sources of topics 49 to 55**

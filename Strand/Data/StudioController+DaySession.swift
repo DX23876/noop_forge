@@ -57,6 +57,11 @@ extension StudioController {
             (AthleteModelPass.family(sport: $0.sport, kind: .other), key($0.startTs), Int(($0.durationS ?? Double($0.endTs - $0.startTs)) / 60))
         })
         input.lastHardDay = rows.filter { AthleteModel.wasHard($0, maxHeartRate: maxHeartRate) }.map { key($0.startTs) }.max()
+        let gentle: Set<PlannedDay.Family> = [.walking, .mobility]
+        input.hardUnknown = rows.contains {
+            $0.avgHr == nil && $0.maxHr == nil && !gentle.contains(AthleteModelPass.family(sport: $0.sport, kind: .other))
+                && key($0.startTs) > StudioDay.add(today, -StudioDaySession.hardAfterDays)
+        }
         let history = await repo.studioStrengthHistory(days: Self.usualDays).sessions
         input.lastStrengthDay = history.map { key($0.startTs) }.max()
 

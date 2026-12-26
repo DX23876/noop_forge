@@ -118,15 +118,30 @@ public enum RunningBook {
 
     // MARK: Step rate
 
+    /// Five minutes of running at least, or the run says nothing about its steps.
+    static let leastRunning = 300
+
+    /// The middle of the steps while running, nil with too little of it. Walking counts about as many steps a minute as one foot does while
+    /// running, so only the speed can tell them apart: at 2 m/s nobody walks (`SensorRecorder` draws the same line). Without a speed only
+    /// what is surely running counts, and a sensor that counts one foot stays unread.
+    static func runningCadence(_ steps: SecondGrid, speed: SecondGrid?) -> Double? {
+        func middle(_ v: [Double]) -> Double? { v.count >= leastRunning ? v.sorted()[v.count / 2] : nil }
+        guard let speed else { return middle(steps.values.compactMap { $0 }.filter { $0 >= 140 }) }
+        let running = steps.values.indices.compactMap { i -> Double? in
+            guard let c = steps.values[i], c > 0, let v = speed.value(at: steps.firstTs + i), v >= 2 else { return nil }
+            return c
+        }
+        return middle(running).map { $0 < 110 ? $0 * 2 : $0 }
+    }
+
     /// The usual steps a minute of recent runs with a sensor. Some sensors count one foot only: a rate that could not be a run
     /// but is one when doubled is doubled.
     public static func cadence(store: WhoopStore, now: Int, timeZone: TimeZone) async -> StepBeat.Usual? {
         let today = WallClock.reading(now, timeZone: timeZone).day
         let sessions = await SessionMeasures.sessions(store: store, from: now - StepBeat.days * 86_400, to: now, families: [.running])
         return StepBeat.usual(sessions.compactMap { s in
-            guard let v = s.series[.cadence]?.grid.values.compactMap({ $0 }).filter({ $0 > 0 }), v.count >= 300 else { return nil }
-            let middle = v.sorted()[v.count / 2]
-            return StepBeat.Run(day: s.day, cadence: middle < 110 ? middle * 2 : middle)
+            guard let steps = s.series[.cadence]?.grid else { return nil }
+            return runningCadence(steps, speed: s.series[.speed]?.grid).map { StepBeat.Run(day: s.day, cadence: $0) }
         }, today: today)
     }
 
@@ -134,8 +149,12 @@ public enum RunningBook {
 
     /// The way of a past session or of a stored course.
     public static func route(session key: WorkoutKey, store: WhoopStore, timeZone: TimeZone) async -> RouteToFollow? {
-        let all = (try? await RouteDigests.sessions(store: store, tracks: true, from: key.startTs - 86_400, timeZone: timeZone)) ?? []
-        return all.first { $0.keys.contains(key) }?.track.flatMap { RouteToFollow($0.fixes) }
+        // Its own row, else the one of a copy of the same session: no need to unpack the ways of three years.
+        let near = SessionMeasures.group(await SessionMeasures.rows(store: store, from: key.startTs - 86_400, to: key.startTs + 86_400))
+        for k in [key] + (near.first { $0.contains { $0.key == key } } ?? []).map(\.key).filter({ $0 != key }) {
+            if let row = try? await store.routeDigest(k), let track = RouteDigests.packed(row), let route = RouteToFollow(track.fixes) { return route }
+        }
+        return nil
     }
 
     public static func route(course id: String, store: WhoopStore) async -> RouteToFollow? {

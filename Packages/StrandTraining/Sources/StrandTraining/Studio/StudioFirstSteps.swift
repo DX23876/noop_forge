@@ -109,8 +109,8 @@ public struct StudioFirstSteps: Codable, Equatable, Hashable, Sendable {
     /// the row of a day gone by stays as it is, so the old id would leave today without a row and without a routine. On
     /// the day of grace after the week (`standing`) the plan's week moves along.
     public static func movedToToday(_ plan: StudioPlan, today: String, now: Int) -> StudioPlan? {
-        guard plan.firstSteps?.stage == .workout, let since = StudioDay.days(from: plan.startDay, to: today),
-              (0...7).contains(since), plan.sessions(on: today).isEmpty,
+        guard plan.firstSteps?.stage == .workout, let since = StudioDay.days(from: plan.weekStart(0), to: today),
+              (0...7).contains(since), plan.pause(on: today) == nil, plan.sessions(on: today).isEmpty,
               let weekday = StudioDay.weekday(today), var session = plan.phases.first?.template.first else { return nil }
         session.weekday = weekday
         session = PlanAdaptation.renamed(session, "\(session.id.prefix { $0 != "@" })@\(today)")
@@ -257,7 +257,9 @@ public struct StudioFirstSteps: Codable, Equatable, Hashable, Sendable {
         case .workout:
             if trained || !done.isEmpty { return .askDays }
             // One day of grace: a workout begun on the week's last evening may end after midnight.
-            return (StudioDay.days(from: plan.startDay, to: today) ?? .max) > plan.totalWeeks * 7 ? .lapsed : .workout
+            // While the wearer pauses, and in the week it moved to, it waits.
+            if plan.pause(on: today)?.week != nil { return .workout }
+            return (StudioDay.days(from: plan.weekStart(0), to: today) ?? .max) > plan.totalWeeks * 7 ? .lapsed : .workout
         case .weeks:
             guard let week = plan.weekIndex(of: today) else {
                 let next = plan.weekIndexOrNext(of: today)

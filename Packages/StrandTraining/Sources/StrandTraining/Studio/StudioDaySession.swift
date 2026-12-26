@@ -62,6 +62,8 @@ public enum StudioDaySession {
         public var usual: [Usual] = []
         public var lastStrengthDay: String?
         public var lastHardDay: String?
+        /// A session of the last days has no pulse, so nobody knows whether it was hard: no hard one is offered on top.
+        public var hardUnknown = false
         /// Strength days this week and how many the wearer's focus asks for at least.
         public var strengthDays = 0, strengthTarget = 2
         public var spare: Set<BodyCare.Part> = []
@@ -115,7 +117,7 @@ public enum StudioDaySession {
     /// Below this there is no strength session: warming up takes most of it.
     static let strengthLeast = 15
     static let shortShare = 0.6
-    static let hardAfterDays = 3
+    public static let hardAfterDays = 3
     static let hardNeedsSessions = 6
 
     public static func day(_ input: Input, profile: AthleteProfile) -> Day {
@@ -224,7 +226,7 @@ public enum StudioDaySession {
         let small = Double(minutes) < Double(usual.minutes) * 0.75 && input.minutes == nil
         let why: Why = small ? .smallRoom : input.limited == .strength ? .otherLane
             : waited(usual.lastDay, input.today) >= 3 ? .cardioWaited : .usualSport
-        if input.advice == .push, !input.noHard, input.easeRounds == 0, usual.sessions >= hardNeedsSessions, waited(input.lastHardDay, input.today) >= hardAfterDays,
+        if input.advice == .push, !input.noHard, !input.hardUnknown, input.easeRounds == 0, usual.sessions >= hardNeedsSessions, waited(input.lastHardDay, input.today) >= hardAfterDays,
            let hard = quality(input, usual: usual, minutes: minutes, profile: profile) { return hard }
         return make(input, usual.family, minutes: minutes, effort: .easy, why: why)
     }
@@ -259,7 +261,7 @@ public enum StudioDaySession {
     static func shorter(_ c: Choice, input: Input, profile: AthleteProfile) -> Choice? {
         let minutes = rounded(Double(c.minutes) * shortShare, least: c.family == .strength ? strengthLeast : 10)
         guard minutes <= c.minutes - 5 else { return nil }
-        return make(input, c.family, minutes: minutes, effort: c.effort.isHard ? .easy : c.effort, why: c.why,
+        return make(input, c.family, minutes: minutes, effort: c.effort.isHard ? .easy : c.effort, why: c.why == .readyForHard ? .usualSport : c.why,
                     title: c.effort.isHard ? .easy : StudioSessionTitle.match(c.session) ?? .easy)
     }
 

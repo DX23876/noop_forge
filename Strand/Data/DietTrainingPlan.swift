@@ -29,7 +29,7 @@ enum DietTrainingPlan {
                                 uniquingKeysWith: { first, _ in first })
         let entries = (try? await store.plannedDays(from: from, to: to)) ?? []
         return days(from: from, to: to, weekStart: weekStart, plan: plan, programKinds: kinds, entries: entries,
-                    today: today, programStarts: starts, paused: PlanPauseBook.daysAway(await PlanPauseBook.all(store), from: from, through: to))
+                    today: today, programStarts: starts, paused: await PlanPauseBook.daysAway(store: store, from: from, through: to))
     }
 
     /// The pure half: every day from `from` through `to` whose planned week holds diet training. A routine counts

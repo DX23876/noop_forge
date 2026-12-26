@@ -48,6 +48,7 @@ The names of the distances ("5 km", "Half marathon") are those of `core-enduranc
 | `runWalk.breaks.why` | In a study with 42 recreational runners, a marathon with short walking breaks took about as long and left less muscle pain. It did not strain the heart less. | In einer Studie mit 42 Hobbyläufern dauerte ein Marathon mit kurzen Gehpausen etwa gleich lang und die Muskeln schmerzten danach weniger. Das Herz wurde nicht weniger belastet. |  |
 | `runWalk.breaks.fourOne` | Run 4 min, walk 1 min | 4 min laufen, 1 min gehen |  |
 | `runWalk.breaks.nineOne` | Run 9 min, walk 1 min | 9 min laufen, 1 min gehen |  |
+| `runWalk.breaks.everyMile.miles` | Walk 1 min every 1.5 mi | Alle 1,5 mi 1 min gehen |  |
 | `runWalk.breaks.everyMile` | Walk 1 min every 2.4 km | Alle 2,4 km 1 min gehen |  |
 
 ## A session without a plan
@@ -103,11 +104,15 @@ The names of the distances ("5 km", "Half marathon") are those of `core-enduranc
 | `outlook.race` | The distance of your race. Its page adds the course and the weather. | Die Distanz deines Rennens. Dort zählen auch die Strecke und das Wetter. |  |
 | `outlook.time` | %@ to %@ | %@ bis %@ | in catalogue |
 | `outlook.basis.stated` | This rests on the result you entered: %.1f km in %@. | Das beruht auf dem Ergebnis, das du eingetragen hast: %.1f km in %@. |  |
+| `outlook.basis.stated.miles` | This rests on the result you entered: %.1f mi in %@. | Das beruht auf dem Ergebnis, das du eingetragen hast: %.1f mi in %@. |  |
 | `outlook.basis.efforts` | This rests on %lld hard stretches in your runs of the last %lld weeks. | Das beruht auf %lld harten Abschnitten in deinen Läufen der letzten %lld Wochen. |  |
 | `outlook.basis.pace` | This rests on the threshold pace you entered. | Das beruht auf dem Schwellentempo, das du eingetragen hast. |  |
 | `outlook.basis.hard` | This rests on your run of %@: %.1f km in %@. | Das beruht auf deinem Lauf vom %@: %.1f km in %@. |  |
+| `outlook.basis.hard.miles` | This rests on your run of %@: %.1f mi in %@. | Das beruht auf deinem Lauf vom %@: %.1f mi in %@. |  |
 | `outlook.basis.easy` | This rests on your run of %@: %.1f km in %@. You may not have given your all, so you could well be faster. | Das beruht auf deinem Lauf vom %@: %.1f km in %@. Du bist ihn vielleicht nicht voll gelaufen, also könntest du schneller sein. |  |
+| `outlook.basis.easy.miles` | This rests on your run of %@: %.1f mi in %@. You may not have given your all, so you could well be faster. | Das beruht auf deinem Lauf vom %@: %.1f mi in %@. Du bist ihn vielleicht nicht voll gelaufen, also könntest du schneller sein. |  |
 | `outlook.tooFar` | Too far to say. Your longest run was %.1f km, from about %.1f km on there is a time here. | Zu weit für eine Aussage. Dein längster Lauf war %.1f km, ab etwa %.1f km steht hier eine Zeit. |  |
+| `outlook.tooFar.miles` | Too far to say. Your longest run was %.1f mi, from about %.1f mi on there is a time here. | Zu weit für eine Aussage. Dein längster Lauf war %.1f mi, ab etwa %.1f mi steht hier eine Zeit. |  |
 | `outlook.nothing` | No run yet to read this from. Record a run of at least 1.5 km. | Noch kein Lauf, aus dem sich das ablesen lässt. Nimm einen Lauf von mindestens 1,5 km auf. |  |
 | `outlook.stopped` | No times for now. Have the warning sign looked at first. | Im Moment keine Zeiten. Lass zuerst das Warnzeichen abklären. |  |
 | `runFitness.title` | Are you getting fitter? | Wirst du fitter? |  |
@@ -134,6 +139,7 @@ The names of the distances ("5 km", "Half marathon") are those of `core-enduranc
 | `follow.finished` | You reached the end of the route | Du bist am Ende der Route |  |
 | `follow.noSignal` | No position right now | Gerade keine Position |  |
 | `follow.say.started` | You are on the route. | Du bist auf der Route. |  |
+| `follow.say.left.miles` | You left the route. It is about %lld yards away. | Du hast die Route verlassen. Sie ist etwa %lld Yards entfernt. |  |
 | `follow.say.left` | You left the route. It is about %lld metres away. | Du hast die Route verlassen. Sie ist etwa %lld Meter entfernt. |  |
 | `follow.say.back` | Back on the route. | Wieder auf der Route. |  |
 | `follow.say.wrongWay` | You are running the route backwards. | Du läufst die Route rückwärts. |  |
@@ -149,7 +155,7 @@ The names of the distances ("5 km", "Half marathon") are those of `core-enduranc
 | `stepBeat.hold` | The beat is %lld a minute, as you run anyway. It helps you hold it when you get tired. | Der Takt ist %lld pro Minute, wie du ohnehin läufst. Er hilft dir, ihn zu halten, wenn du müde wirst. |  |
 | `stepBeat.count` | No runs with a step count yet. Count your steps for 30 seconds on an easy run and enter the number. | Noch keine Läufe mit gezählten Schritten. Zähl bei einem lockeren Lauf 30 Sekunden lang deine Schritte und trag die Zahl ein. |  |
 | `stepBeat.method` | One minute of beats, three minutes of quiet. It stays quiet while you walk, warm up or cool down, and when you hold the rhythm by yourself. | Eine Minute Takt, drei Minuten Ruhe. Beim Gehen, Aufwärmen und Auslaufen bleibt es still, und auch, wenn du den Rhythmus von selbst hältst. |  |
-| `stepBeat.promise` | Quicker steps can take some load off knees and hips. That they prevent injuries is not shown. Stop when something hurts. | Schnellere Schritte können Knie und Hüfte etwas entlasten. Dass sie Verletzungen verhindern, ist nicht belegt. Hör auf, wenn etwas wehtut. |  |
+| `stepBeat.promise` | In a study with 5 percent more steps a minute the knee had less to absorb. That this prevents injuries is not shown. Stop when something hurts. | In einer Studie mit 5 Prozent mehr Schritten pro Minute musste das Knie weniger abfedern. Dass das Verletzungen verhindert, ist nicht belegt. Hör auf, wenn etwas wehtut. |  |
 | `track.title` | Running track | Laufbahn |  |
 | `track.lane` | Lane %lld: one lap is %.1f m. | Bahn %lld: eine Runde ist %.1f m. |  |
 | `track.how` | Start at a line you will pass again. Laps are counted there, and the pace comes from the length of your lane. | Starte an einer Linie, an der du wieder vorbeikommst. Dort werden die Runden gezählt, und das Tempo kommt aus der Länge deiner Bahn. |  |
@@ -183,4 +189,7 @@ The names of the distances ("5 km", "Half marathon") are those of `core-enduranc
 | `strengthTest.suggestion.atLeast` | %@ for %lld times. It was still very easy, so go up soon. | %@ für %lld Mal. Es war noch sehr leicht, also steigere dich bald. |  |
 | `strengthTest.suggestion` | %@ for %lld times | %@ für %lld Mal |  |
 | `strengthTest.next` | That is all for today. It goes on on %@. | Das war es für heute. Weiter geht es am %@. |  |
+| `strengthTest.waits.limits` | Not now. Your test week waits until heavier weights are all right again. | Jetzt nicht. Deine Testwoche wartet, bis schwerere Gewichte wieder in Ordnung sind. |  |
+| `strengthTest.waits.paused` | Your training is paused, and your test week with it. The open day stays open. | Dein Training ist pausiert und deine Testwoche auch. Der offene Tag bleibt offen. |  |
+| `strengthTest.waits.rest` | Today is for resting. The open day stays open. | Heute ist zum Ausruhen da. Der offene Tag bleibt offen. |  |
 | `strengthTest.finished` | You are through. Look at your weights and take them over. | Du bist durch. Schau dir deine Gewichte an und übernimm sie. |  |

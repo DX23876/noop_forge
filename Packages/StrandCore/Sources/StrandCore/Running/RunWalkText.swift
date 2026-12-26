@@ -88,10 +88,11 @@ public enum RunWalkText {
 
     public static let breaksTitle = CatalogPhrase("runWalk.breaks.title", "Walking breaks in easy and long runs")
     public static let breaksWhy = CatalogPhrase("runWalk.breaks.why", "In a study with 42 recreational runners, a marathon with short walking breaks took about as long and left less muscle pain. It did not strain the heart less.")
-    public static func breaks(_ c: WalkBreaks.Choice) -> CatalogPhrase {
+    public static func breaks(_ c: WalkBreaks.Choice, miles: Bool = false) -> CatalogPhrase {
         switch c {
         case .fourOne: return CatalogPhrase("runWalk.breaks.fourOne", "Run 4 min, walk 1 min")
         case .nineOne: return CatalogPhrase("runWalk.breaks.nineOne", "Run 9 min, walk 1 min")
+        case .everyMile where miles: return CatalogPhrase("runWalk.breaks.everyMile.miles", "Walk 1 min every 1.5 mi")
         case .everyMile: return CatalogPhrase("runWalk.breaks.everyMile", "Walk 1 min every 2.4 km")
         }
     }

@@ -18,7 +18,7 @@ enum CoreRunWalk {
         let older = LadderPlan.decode(args["runPlan"] as? String).flatMap { $0.kind == .run && $0.tier == .beginner ? $0 : nil }
         switch op {
         case "studio.runWalk.offer":
-            let step = await olderStep(older, store: store, today: today)
+            let step = try? await olderStep(older, store: store, today: today)
             var out: [String: Any] = [
                 "title": CorePhrase.text(RunWalkText.title), "pitch": CorePhrase.text(RunWalkText.pitch),
                 "question": CorePhrase.text(RunWalkText.question), "safety": CorePhrase.text(RunWalkText.safety),
@@ -37,12 +37,14 @@ enum CoreRunWalk {
             let days = Set((args["days"] as? [Any] ?? []).compactMap { ($0 as? NSNumber)?.intValue }.compactMap(TrainingWeekday.init(rawValue:)))
             guard StudioRunWalk.dayRange.contains(days.count) else { return CoreStudio.error("days") }
             guard !host.limits.stop else { return CoreStudio.error("blocked") }
-            let kept = await olderStep(older, store: store, today: today)
+            let kept: Int?
+            do { kept = try await olderStep(older, store: store, today: today) } catch { return CoreStudio.error("store") }
             guard let step = kept ?? (args["now"] as? String).flatMap(StudioRunWalk.Now.init(rawValue:))?.step else { return CoreStudio.error("args") }
             let start = StudioFirstSteps.weeksStart(today: PlannedWeek.addDays(today, -1), days: days, weekStart: CoreTrainingWeek.weekStart(args))
             let plan = StudioRunWalk.plan(startStep: step, days: Array(days), startDay: start, today: today,
                                           title: CorePhrase.text(RunWalkText.title), now: now)
-            await studio.activate(plan, repo: host)
+            // The older plan goes only once the new one stands.
+            guard await studio.activate(plan, repo: host) else { return CoreStudio.error("store") }
             if older != nil { await LadderPlanSync.end(store: store, kind: .run, today: today) }
             var out = await state(studio, store: store, today: today)
             out["endOlderPlan"] = older != nil
@@ -67,8 +69,9 @@ enum CoreRunWalk {
         case "studio.runWalk.change":
             guard let plan = studio.active, plan.runWalk != nil,
                   let change = (args["change"] as? String).flatMap(StudioRunWalk.Change.init(rawValue:)) else { return CoreStudio.error("args") }
-            let rows = (try? await store.plannedDays(source: .studio)) ?? []
-            await studio.update(StudioRunWalk.changed(plan, change, rows: rows, today: today, now: now), repo: host)
+            // Without the days done nobody knows where the plan stands, and a step set from that would stay.
+            guard let rows = try? await store.plannedDays(source: .studio),
+                  await studio.update(StudioRunWalk.changed(plan, change, rows: rows, today: today, now: now), repo: host) else { return CoreStudio.error("store") }
             return CoreStudio.object(await state(studio, store: store, today: today))
         case "studio.runWalk.breaks":
             // The programme has its own walking; every other plan can take breaks in its easy and long runs.
@@ -76,34 +79,37 @@ enum CoreRunWalk {
             if args.keys.contains("choice") {
                 plan.setup.walkBreaks = (args["choice"] as? String).flatMap(WalkBreaks.Choice.init(rawValue:))?.breaks
                 plan.updatedAt = now
-                await studio.update(plan, repo: host)
+                guard await studio.update(plan, repo: host) else { return CoreStudio.error("store") }
             }
             let suggested = WalkBreaks.suggested(longestRecentMinutes: studio.profile.longestRecentMinutes[.running])
             return CoreStudio.object([
                 "title": CorePhrase.text(RunWalkText.breaksTitle), "why": CorePhrase.text(RunWalkText.breaksWhy),
                 "hasRuns": (0..<plan.totalWeeks).contains { plan.week($0).contains { $0.family == .running } },
                 "choices": WalkBreaks.Choice.allCases.map { c in
-                    ["key": c.rawValue, "text": CorePhrase.text(RunWalkText.breaks(c)), "suggested": c == suggested,
+                    ["key": c.rawValue, "text": CorePhrase.text(RunWalkText.breaks(c, miles: CoreRunning.miles(args))), "suggested": c == suggested,
                      "chosen": plan.setup.walkBreaks == c.breaks] as [String: Any]
                 }])
         default: return nil
         }
     }
 
-    private static func olderStep(_ plan: LadderPlan?, store: WhoopStore, today: String) async -> Int? {
+    private static func olderStep(_ plan: LadderPlan?, store: WhoopStore, today: String) async throws -> Int? {
         guard let plan else { return nil }
-        let done = (try? await store.plannedDays(from: plan.startedOn, to: today, source: .runPlan)) ?? []
+        let done = try await store.plannedDays(from: plan.startedOn, to: today, source: .runPlan)
         return LadderProgress.currentStep(plan: plan, done: done, today: today)
     }
 
     static func state(_ studio: StudioController, store: WhoopStore, today: String) async -> [String: Any] {
         let rows = (try? await store.plannedDays(source: .studio)) ?? []
         guard let plan = studio.active, let at = StudioRunWalk.standing(plan, rows: rows, today: today) else { return ["standing": "none"] }
+        let next = plan.sessions(on: today).first { StudioRunWalk.step(of: $0) != nil } ?? plan.nextSession(after: today)?.session
+        let held = next.flatMap(StudioRunWalk.step(of:))
         var out: [String: Any] = [
             "standing": at.reachedOn != nil ? "reached" : at.held ? "held" : "running", "planId": plan.id,
             "step": at.step, "stepCount": StudioRunWalk.ladder.count, "managed": at.managed, "needed": LadderProgress.sessionsPerStep,
             "done": at.done, "weeks": plan.totalWeeks, "stage": CorePhrase.text(RunWalkText.stage(at)), "next": CorePhrase.text(RunWalkText.next(at)),
-            "now": CorePhrase.text(RunWalkText.step(StudioRunWalk.ladder[at.step])), "easy": CorePhrase.text(RunWalkText.easy),
+            // What is run today comes first: in a lighter week it is the step below.
+            "now": CorePhrase.text(RunWalkText.step(StudioRunWalk.ladder[held ?? at.step])), "easier": (held ?? at.step) < at.step, "easy": CorePhrase.text(RunWalkText.easy),
             "steps": StudioRunWalk.ladder.map { CorePhrase.text(RunWalkText.step($0)) }, "ask": CorePhrase.text(RunWalkText.askHow),
             "answers": LadderProgress.Outcome.allCases.map { ["key": $0.rawValue, "text": CorePhrase.text(RunWalkText.answer($0))] },
             "changes": StudioRunWalk.Change.allCases.map { ["key": $0.rawValue, "text": CorePhrase.text(RunWalkText.change($0))] }]

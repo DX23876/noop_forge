@@ -59,6 +59,33 @@ final class PlanPauseTests: XCTestCase {
         XCTAssertEqual(p.pausing(pause(9, 9), now: 5).pauses, nil, "back before it began")
     }
 
+    /// Moving a day of an eased week moves the day. The easing stays a thing of the pause.
+    func testAnEditOnTheWayBackDoesNotStoreTheEasing() throws {
+        let p = plan().pausing(pause(7, 15, .ill), now: 5), w = p.weekIndexOrNext(of: day(15))
+        let plain = p.plainWeek(w), eased = p.week(w)
+        let run = try XCTUnwrap(eased.first { s in plain.contains { $0.id == s.id && $0.minutes > s.minutes } })
+        let full = try XCTUnwrap(plain.first { $0.id == run.id }?.minutes)
+        let free = try XCTUnwrap(TrainingWeekday.allCases.last { d in !eased.contains { $0.weekday == d } })
+        var other = run; other.weekday = free
+        let edited = p.replacing(other, inWeek: w, now: 6)
+        XCTAssertEqual(edited.week(w).first { $0.id == run.id }?.minutes, run.minutes, "still eased while the pause stands")
+        XCTAssertEqual(edited.week(w).first { $0.id == run.id }?.weekday, free)
+        XCTAssertEqual(edited.unpausing(id: "p", now: 6).plainWeek(w).first { $0.id == run.id }?.minutes, full, "and whole again without it")
+        // What the wearer changed about the session itself is kept.
+        other.minutes = 25
+        XCTAssertEqual(p.replacing(other, inWeek: w, now: 6).plainWeek(w).first { $0.id == run.id }?.minutes, 25)
+    }
+
+    func testAnEditedWeekFollowsTheWalkingBreaks() throws {
+        var p = plan(); p.setup.walkBreaks = WalkBreaks.Choice.fourOne.breaks
+        let run = try XCTUnwrap(p.week(0).first { s in p.plainWeek(0).contains { $0.id == s.id && $0 != s } })
+        var other = run; other.startMinute = 420
+        var edited = p.replacing(other, inWeek: 0, now: 6)
+        edited.setup.walkBreaks = nil
+        XCTAssertEqual(edited.week(0).first { $0.id == run.id }?.content, p.plainWeek(0).first { $0.id == run.id }?.content)
+        XCTAssertEqual(edited.week(0).first { $0.id == run.id }?.startMinute, 420)
+    }
+
     func testARaceKeepsItsDate() {
         let q = plan(due: day(40)).pausing(pause(7, 21), now: 5)
         XCTAssertNil(q.pauses?.first?.week); XCTAssertEqual(q.weekIndex(of: day(21)), 3); XCTAssertEqual(dated(q, 1), []); XCTAssertEqual(dated(q, 3).count, 3)

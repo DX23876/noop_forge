@@ -28,8 +28,12 @@ public enum PlanPauseBook {
     // MARK: Reading
 
     /// Every pause, the oldest first.
-    public static func all(_ store: WhoopStore) async -> [PlanPause] {
-        ((try? await store.raceRecords(.planPause)) ?? []).compactMap { RaceLibrary.read($0) as PlanPause? }.sorted { $0.from < $1.from }
+    public static func all(_ store: WhoopStore) async -> [PlanPause] { (try? await pauses(store)) ?? [] }
+
+    /// The same for whoever writes training days: a read that failed is an error there and not "no pause", or an ill wearer
+    /// would find sessions.
+    public static func pauses(_ store: WhoopStore) async throws -> [PlanPause] {
+        try await store.raceRecords(.planPause).compactMap { RaceLibrary.read($0) as PlanPause? }.sorted { $0.from < $1.from }
     }
 
     /// The pause a page is about on `today`: the running one, else the next one planned, else the last one while its easier days last.
@@ -37,14 +41,20 @@ public enum PlanPauseBook {
         pauses.first { $0.covers(today) } ?? pauses.first { $0.from > today } ?? pauses.last { $0.easyUntil.map { $0 >= today } ?? false }
     }
 
-    /// The days from `from` through `to` without training by the wearer's own word. A pause with named areas is not away: they train around it.
-    public static func daysAway(_ pauses: [PlanPause], from: String, through to: String) -> Set<String> {
+    /// The days from `from` through `to` without training by the wearer's own word. A pause with named areas is not away: they train around it,
+    /// unless their plan holds nothing else (`plan`): then it waits like in any other pause.
+    public static func daysAway(_ pauses: [PlanPause], plan: StudioPlan? = nil, from: String, through to: String) -> Set<String> {
+        let waiting = Set((plan?.pauses ?? []).filter { !$0.around }.map(\.pause.id))
         var out = Set<String>()
-        for p in pauses where p.parts.isEmpty {
+        for p in pauses where p.parts.isEmpty || waiting.contains(p.id) {
             var day = max(p.from, from)
             while day <= to, p.covers(day) { out.insert(day); day = StudioDay.add(day, 1) }
         }
         return out
+    }
+
+    public static func daysAway(store: WhoopStore, from: String, through to: String) async -> Set<String> {
+        daysAway(await all(store), plan: try? await store.activeStudioPlan()?.plan, from: from, through: to)
     }
 
     /// The day a light week begins that the training advice should know of, nil when the pause asks for none.
@@ -109,8 +119,13 @@ public enum PlanPauseBook {
 
     // MARK: Changing
 
-    static func checked(_ p: PlanPause, among all: [PlanPause], today: String) throws -> PlanPause {
+    static func checked(_ p: PlanPause, among all: [PlanPause], today: String, cleared: Bool = false) throws -> PlanPause {
         var p = p
+        // Fever or chest complaints stay until a doctor has cleared them (`end`), whatever else is changed about the pause.
+        if !cleared, all.contains(where: { $0.id == p.id && $0.seeDoctor }) {
+            guard p.back == nil || p.seeDoctor else { throw Refusal.seeDoctor }
+            p.seeDoctor = true
+        }
         // Nobody is told when to come back before it is cleared.
         if p.seeDoctor { p.back = nil }
         guard StudioDay.days(from: today, to: p.from).map({ $0 >= -daysBack }) ?? false, p.back.map({ $0 > p.from }) ?? true else { throw Refusal.dates }
@@ -121,49 +136,56 @@ public enum PlanPauseBook {
 
     /// What a pause would do, writing nothing.
     public static func preview(_ p: PlanPause, store: WhoopStore, today: String, now: Int) async throws -> State {
-        let p = try checked(p, among: await all(store), today: today)
+        let p = try checked(p, among: try await pauses(store), today: today)
         return state(p, plan: (try? await store.activeStudioPlan()?.plan)?.pausing(p, now: now), today: today)
     }
 
     /// Begins a pause, or changes the one with this id.
     @discardableResult
     public static func set(_ p: PlanPause, store: WhoopStore, today: String, now: Int) async throws -> State {
-        let p = try checked(p, among: await all(store), today: today)
+        try await set(p, cleared: false, store: store, today: today, now: now)
+    }
+
+    private static func set(_ p: PlanPause, cleared: Bool, store: WhoopStore, today: String, now: Int) async throws -> State {
+        let p = try checked(p, among: try await pauses(store), today: today, cleared: cleared)
         try await RaceLibrary.write(.planPause, id: p.id, p, store: store, now: now)
-        let plan = try await lay(store: store, from: p.from, today: today, now: now) { $0.pausing(p, now: now) }
+        let plan = try await lay(store: store, from: p.from, back: p.back, today: today, now: now) { $0.pausing(p, now: now) }
         return state(p, plan: plan, today: today)
     }
 
     /// "I am back": training goes on from `back` (nil: today). `cleared` says that a doctor has cleared a pause that asked for one.
     @discardableResult
     public static func end(id: String, back: String? = nil, cleared: Bool = false, store: WhoopStore, today: String, now: Int) async throws -> State? {
-        guard var p = await all(store).first(where: { $0.id == id }) else { throw Refusal.notFound }
+        guard var p = try await pauses(store).first(where: { $0.id == id }) else { throw Refusal.notFound }
         guard !p.seeDoctor || cleared else { throw Refusal.seeDoctor }
         p.seeDoctor = false
         let day = back ?? today
         // Back on the first day off, or before it began: there was no pause.
         guard day > p.from else { try await undo(id: id, store: store, today: today, now: now); return nil }
         p.back = day
-        return try await set(p, store: store, today: today, now: now)
+        return try await set(p, cleared: true, store: store, today: today, now: now)
     }
 
     /// Takes a pause back as if it had never been set.
     public static func undo(id: String, store: WhoopStore, today: String, now: Int) async throws {
         try await store.deleteRaceRecord(.planPause, id: id)
-        _ = try await lay(store: store, from: today, today: today, now: now) { $0.unpausing(id: id, now: now) }
+        _ = try await lay(store: store, from: today, back: nil, today: today, now: now) { $0.unpausing(id: id, now: now) }
     }
 
     /// Writes the followed plan with the change and lays its days anew. The open days from the first day off on go: they were not missed.
-    private static func lay(store: WhoopStore, from: String, today: String, now: Int, _ change: (StudioPlan) -> StudioPlan) async throws -> StudioPlan? {
+    /// Open days between the return and today were missed and stay so.
+    private static func lay(store: WhoopStore, from: String, back: String?, today: String, now: Int, _ change: (StudioPlan) -> StudioPlan) async throws -> StudioPlan? {
         for source in [PlannedDay.Source.runPlan, .walkPlan] {
-            let pauses = await all(store)
+            let pauses = try await pauses(store)
             let ids = try await store.plannedDays(from: from, to: "9999-12-31", source: source).filter { $0.status.isOpen && holds($0.day, source, pauses) }.map(\.id)
             if !ids.isEmpty { try await store.deletePlannedDays(ids: ids) }
         }
         guard let plan = try await store.activeStudioPlan()?.plan else { return nil }
         let out = change(plan)
         try await store.saveStudioPlan(out)
-        try await StudioPlanSync.removeOpenDays(store: store, planId: plan.id, today: from)
+        let gone = try await store.plannedDays(from: from, to: "9999-12-31", source: .studio)
+            .filter { StudioMaterialize.belongs($0, to: plan.id) && $0.status.isOpen && ($0.day >= today || $0.day < (back ?? "9999-12-31")) }
+        try await store.deletePlannedDays(ids: gone.map(\.id))
         try await StudioPlanSync.refresh(store: store, today: today, now: now)
         return out
     }

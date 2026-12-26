@@ -46,7 +46,7 @@ extension SessionSpan {
         let hr = await heartRate(o, evidence, from: from, to: to, reader: reader)
         let typedHr = first("maxHr") == nil && first("strain") == nil ? first("avgHr")?.int : nil
         let entered = copy.tables["workoutEnergySource"]?.first?["kind"]?.text == WorkoutEnergySource.entered.rawValue
-        let sport = s.stored.first?.row.sport ?? copy.sport
+        let sport = s.current?.sport ?? copy.sport
         let day = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(from)))
         let resting = await reader.restingHrByDay(fromDay: day, toDay: day)[day]
         let effortResting = await reader.storedEffortRestingHRByDay(fromDay: day, toDay: day)[day]
@@ -100,7 +100,7 @@ extension SessionSpan {
         copy.set("avgHr", StoredCell(v.avgHr)); copy.set("maxHr", StoredCell(v.maxHr)); copy.set("strain", StoredCell(v.strain))
         copy.set("energyKcal", StoredCell(v.energyKcal)); copy.set("distanceM", StoredCell(v.distanceM))
         copy.set("zonesJSON", .null); copy.set("steps", .null)
-        copy.set("notes", s.original == nil ? first("notes") ?? .null : StoredCell(s.stored.first?.row.notes))
+        copy.set("notes", s.original == nil ? first("notes") ?? .null : s.current.map { StoredCell($0.notes) } ?? first("notes") ?? .null)
         if imported { copy.set("source", .text("manual")) }
         tables["workout"] = copy.tables["workout"]
         let made = WorkoutCopy(key: key, tables: tables.filter { !$0.value.isEmpty }).moved(to: key)
@@ -149,7 +149,8 @@ extension SessionSpan {
                     return (Int(ts), m)
                 }
             }
-            isMeasured = timeline != nil || track != nil || !series.isEmpty || !pool.isEmpty
+            // A clock that saw no way, as on a treadmill, does not make the typed distance a measured one.
+            isMeasured = (timeline?.distanceM ?? 0) > 0 || track != nil || !series.isEmpty || !pool.isEmpty
                 || ordered.contains { WorkoutSource.removableImport($0.cell("source")?.text ?? "") != nil || !($0.cell("routePolyline")?.text ?? "").isEmpty }
         }
 

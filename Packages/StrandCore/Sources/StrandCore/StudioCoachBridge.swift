@@ -968,7 +968,7 @@ final class StudioCoachReader {
         if c["week"] != nil {
             guard let week = int(c["week"], path + ".week", in: 1...max(1, plan.totalWeeks)) else { return nil }
             return SessionTarget(label: "week \(week)", prefix: "w\(week)", sessions: plan.week(week - 1)) {
-                $0.overrides[week - 1] = $1
+                $0.overrides[week - 1] = $0.settled($1, week: week - 1)
             }
         }
         if c["phase"] != nil {

@@ -62,7 +62,7 @@ public enum TrainingSessionResolver {
         let metadataByNatural = Dictionary(grouping: metadata) { "\($0.source)|\($0.startTs)|\(WorkoutSource.sportKey($0.sport))" }
         let linkByKey = Dictionary(uniqueKeysWithValues: links.map { ($0.componentKey, $0) })
         let preferenceBySession = Dictionary(uniqueKeysWithValues: preferences.map { ($0.sessionId, $0) })
-        let decisionByPair = Dictionary(uniqueKeysWithValues: decisions.map { (pairKey($0.leftKey, $0.rightKey), $0.decision) })
+        let decisionByPair = Dictionary(decisions.map { (pairKey($0.leftKey, $0.rightKey), $0.decision) }, uniquingKeysWith: { a, _ in a })
         let components = rows.map { row -> TrainingSessionComponent in
             let natural = "\(row.source)|\(row.startTs)|\(WorkoutSource.sportKey(row.sport))"
             let meta = metadataByNatural[natural]?.first
@@ -139,7 +139,9 @@ public enum TrainingSessionResolver {
             let preferredKind = preferenceBySession[sessionId]?.activityKind.flatMap(TrainingActivityKind.init(rawValue:))
             let preferredPrimary = preferenceBySession[sessionId]?.primaryComponentKey
                 .flatMap { key in members.first { $0.id == key } }
-            let primary = preferredPrimary ?? primaryComponent(in: members)
+            // A shortened session shows its shortened row, also when a richer copy of the whole one arrives later.
+            let shortened = members.filter { linkByKey[$0.id]?.origin == spanOrigin }
+            let primary = preferredPrimary ?? primaryComponent(in: shortened.isEmpty ? members : shortened)
             return UnifiedTrainingSession(id: sessionId, kind: preferredKind ?? primary.kind,
                                           row: mergedRow(primary: primary, components: members),
                                           components: members.sorted { $0.row.startTs < $1.row.startTs },
@@ -151,6 +153,8 @@ public enum TrainingSessionResolver {
     /// How far two components' starts may sit apart and still describe one session. Wide enough for the
     /// drift between a phone, a watch and a strap that were started by hand; far short of a second bout.
     public static let candidateStartWindow = 600
+    /// The origin of a link that a shortened session wrote for its row (`SessionSpan`).
+    static let spanOrigin = "span"
     /// A pair NOOP may link without asking: near-identical windows, started within five minutes.
     private static let confidentStartWindow = 300
     private static let confidentOverlap = 0.8

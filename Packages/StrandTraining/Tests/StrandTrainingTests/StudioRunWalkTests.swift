@@ -61,13 +61,40 @@ final class StudioRunWalkTests: XCTestCase {
         XCTAssertEqual(StudioRunWalk.Now.allCases.map(\.step), [0, 1, 5, 8, 11])
     }
 
-    func testWhoManagesEverythingRunsFiveKilometresInAboutTwelveWeeks() {
+    func testWhoManagesEverythingRunsFiveKilometresInUnderFourMonths() {
         let fresh = plan()
-        XCTAssertTrue((9...14).contains(fresh.totalWeeks), "\(fresh.totalWeeks)")
-        let (end, rows) = live(fresh, until: StudioDay.add(monday, 14 * 7)) { _ in .managed }
+        XCTAssertTrue((9...15).contains(fresh.totalWeeks), "\(fresh.totalWeeks)")
+        let (end, rows) = live(fresh, until: StudioDay.add(monday, 15 * 7)) { _ in .managed }
         XCTAssertEqual(end.totalWeeks, fresh.totalWeeks, "nothing went differently, so the plan stood")
-        let at = StudioRunWalk.standing(end, rows: rows, today: StudioDay.add(monday, 98))
+        let at = StudioRunWalk.standing(end, rows: rows, today: StudioDay.add(monday, 105))
         XCTAssertNotNil(at?.reachedOn)
+    }
+
+    /// What is really run, day by day, not the ladder it was made from.
+    func testThePlanNeverSkipsAStepAndEveryStepIsRunTwice() {
+        for days in [[TrainingWeekday.monday, .thursday], [.monday, .wednesday, .saturday], [.monday, .tuesday, .thursday, .saturday]] {
+            let fresh = StudioRunWalk.plan(startStep: 0, days: days, startDay: monday, today: monday, title: "x", now: 1)
+            let (_, rows) = live(fresh, until: StudioDay.add(monday, 30 * 7)) { _ in .managed }
+            let planned = (0..<fresh.totalWeeks).flatMap { fresh.datedWeek($0) }.compactMap { StudioRunWalk.step(of: $0.session) }
+            let run = rows.compactMap { StudioMaterialize.session(of: $0).flatMap(StudioRunWalk.step(of:)) }
+            for (name, steps) in [("planned", planned), ("run", run)] {
+                var highest = 0
+                for s in steps { XCTAssertLessThanOrEqual(s, highest + 1, "\(days.count) days, \(name): \(steps)"); highest = max(highest, s) }
+                let last = StudioRunWalk.ladder.count - 1
+                XCTAssertEqual(highest, last)
+                for s in 0..<last { XCTAssertGreaterThanOrEqual(steps.filter { $0 == s }.count, 2, "\(days.count) days, \(name), step \(s): \(steps)") }
+            }
+            XCTAssertEqual(planned, Array(run.prefix(planned.count)))
+        }
+    }
+
+    func testTheWayBackDoesNotSkipAStepEither() {
+        let (before, rows) = live(plan(), until: "2026-12-07") { _ in .managed }
+        let p = StudioRunWalk.advanced(before.pausing(PlanPause(id: "p", reason: .ill, from: "2026-12-09", back: "2026-12-14"), now: 3), rows: rows, today: "2026-12-09", now: 3)
+        let steps = rows.compactMap { StudioMaterialize.session(of: $0).flatMap(StudioRunWalk.step(of:)) }
+            + (0..<p.totalWeeks).flatMap { p.datedWeek($0) }.filter { $0.day > "2026-12-07" }.compactMap { StudioRunWalk.step(of: $0.session) }
+        var highest = 0
+        for s in steps { XCTAssertLessThanOrEqual(s, highest + 1, "\(steps)"); highest = max(highest, s) }
     }
 
     func testAWeekAgainKeepsTheStepAndTakesNothingAway() {

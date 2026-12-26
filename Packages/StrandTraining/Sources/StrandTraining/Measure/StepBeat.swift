@@ -6,8 +6,9 @@ import Foundation
 // lies a few percent above what they do anyway. It beats for a short while, then leaves them alone and listens; it is
 // silent in every step of a session that is no running, and while the voice speaks.
 //
-// It promises nothing about injuries. What is known: a step rate 5 to 10 percent higher lowers the load on knee and hip in
-// the laboratory (Heiderscheit et al. 2011). That this prevents injuries has not been shown.
+// It promises nothing about injuries. What is known: at a step rate 5 percent higher the knee took up about a fifth less energy
+// on a treadmill, the hip clearly less only at 10 percent (Heiderscheit et al. 2011). The beat here goes up by 3 percent, which
+// nobody studied. That any of it prevents injuries has not been shown.
 //
 // Analysis migration required: no. Nothing here is stored.
 

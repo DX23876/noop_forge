@@ -65,6 +65,8 @@ public enum ForgottenStop {
     static let restShare = 0.4, workShare = 0.6
     /// The working pulse lies at least this far above rest, or the session was too gentle to read.
     static let leastRise = 25.0
+    /// So many of the hardest minutes say what the working pulse was. A short run has as many, a climb of the stairs has not.
+    static let hardestMinutes = 16
     /// Minutes of rest before anything is said. A heavy set is seldom followed by more than five to eight.
     static let restMinutes = 10, strengthRestMinutes = 15
     /// On top when nothing but the pulse tells it.
@@ -86,8 +88,8 @@ public enum ForgottenStop {
         let pulse = beats.map { b in b.isEmpty ? nil : b.sorted()[b.count / 2] }
         let known = pulse.compactMap { $0 }.sorted()
         guard known.count >= minutes / 3 else { return .nothing(.noHeartRate) }
-        // The working level of the harder part. A forgotten hour does not pull it down: the upper tenth is still training.
-        let work = known[min(known.count - 1, known.count * 9 / 10)]
+        // The working level: the middle of the hardest minutes. A share of the whole recording would lie on the sofa after a night.
+        let work = known[known.count - 1 - min(hardestMinutes, known.count / 2) / 2]
         guard work - resting >= leastRise else { return .nothing(.neverWorked) }
         let calm = resting + restShare * (work - resting), busy = resting + workShare * (work - resting)
 

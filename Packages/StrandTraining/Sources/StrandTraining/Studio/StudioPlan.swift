@@ -535,6 +535,23 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
 
     // MARK: Changing one week
 
+    /// Sessions of week `index` as a page or a rule changed them, ready to be stored: the easing of a pause and the walking breaks
+    /// that `week` lays over the plan are taken off again wherever the change was about something else, so an edited week still
+    /// follows when the pause is taken back or the breaks are changed. Every edit of a week goes through here.
+    public func settled(_ sessions: [StudioSession], week index: Int) -> [StudioSession] {
+        guard pauses?.isEmpty == false || setup.walkBreaks != nil else { return sessions }
+        let shown = Dictionary(week(index).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let plain = Dictionary(plainWeek(index).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        return sessions.map { s in
+            guard let a = shown[s.id], let b = plain[s.id], a != b, s.content == a.content, s.minutes == a.minutes, s.effort == a.effort else { return s }
+            var out = b
+            out.weekday = s.weekday; out.startMinute = s.startMinute; out.isKey = s.isKey; out.serves = s.serves; out.brickAfter = s.brickAfter
+            if s.title != a.title { out.title = s.title }
+            out.reasons = b.reasons.filter { s.reasons.contains($0) || !a.reasons.contains($0) } + s.reasons.filter { !a.reasons.contains($0) }
+            return out
+        }
+    }
+
     /// The plan with one session of week `index` replaced (matched by id). The week becomes an override, so the
     /// phase template and every other week stay as they were. Unchanged when the week holds no such session.
     public func replacing(_ session: StudioSession, inWeek index: Int, now: Int) -> StudioPlan {
@@ -543,7 +560,7 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
         // A run put on another day than its ride, as in its sheet's day picker, is a run of its own.
         sessions[at] = session.weekday == sessions[at].weekday ? session : StudioChain.alone(session)
         var out = self
-        out.overrides[index] = sessions
+        out.overrides[index] = settled(sessions, week: index)
         out.updatedAt = now
         return out
     }
@@ -565,7 +582,7 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
         let sessions = week(index)
         guard sessions.contains(where: { $0.id == sessionId }) else { return self }
         var out = self
-        out.overrides[index] = sessions.filter { $0.id != sessionId }
+        out.overrides[index] = settled(sessions.filter { $0.id != sessionId }, week: index)
         out.updatedAt = now
         return out
     }
