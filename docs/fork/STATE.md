@@ -19,7 +19,7 @@ common release. Packages in work, each on its own local branch:
 |---|---|
 | `feature/big-usability` | the plus menu, a shorter setup, one page for data, a calm header, the app calls itself Forge |
 | `feature/big-theme-lab` | an own theme with a drawn landscape, still a prototype outside the app |
-| `feature/big-design-kit` | a folder with which people and AI agents write, check and preview a theme file |
+| `feature/big-design-kit` | paused until the designs are settled: a folder with which people and AI agents write a theme file |
 
 Merged back and reviewed on 2026-12-26: outside pull requests 185 to 188 and 190, the reconnect gaps and the charging state
 (33d1f03ff), coach instructions and models, lab ranges, help and search words and the iPhone alarm (7291d859a), the CSV layout
