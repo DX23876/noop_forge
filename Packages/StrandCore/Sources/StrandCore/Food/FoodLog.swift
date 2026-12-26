@@ -398,23 +398,44 @@ public enum FoodLog {
 
 /// Where the add sheet finds foods: the wearer's own foods and recipes first, then the catalogues.
 public enum FoodLibrary {
-    /// The wearer's own foods and recipes matching the query, then BLS and the installed packs.
+    /// The wearer's own foods and recipes matching the query, then BLS and the installed packs; what the wearer
+    /// logs often leads in both. An own food that holds the query only inside a word ("ei" in "Reis") comes last,
+    /// so a long list of own foods cannot push the food that was meant out of sight.
     public static func search(store: WhoopStore, catalog: FoodCatalog = .shared, query: String,
                               limit: Int = 40) async -> [FoodItem] {
         let words = FoodSearchText.tokens(query)
         guard !words.isEmpty else { return [] }
-        func matches(_ text: String) -> Bool {
-            let tokens = FoodSearchText.tokens(text)
-            return words.allSatisfy { word in tokens.contains { $0.hasPrefix(word) } || FoodSearchText.normalised(text).contains(word) }
+        let forms = words.map { [$0] + FoodSearchText.variants($0) }
+        /// Every word begins a word of the text (`true`), is somewhere in it (`false`), or not (nil).
+        func match(_ text: String) -> Bool? {
+            let tokens = FoodSearchText.tokens(text) + FoodSearchText.joinedPairs(text)
+            if forms.allSatisfy({ form in form.contains { word in tokens.contains { $0.hasPrefix(word) } } }) { return true }
+            let whole = FoodSearchText.normalised(text)
+            return words.allSatisfy { whole.contains($0) } ? false : nil
         }
+        let times = Dictionary(((try? await store.recentFoods(limit: 500)) ?? []).map { ($0.foodId, $0.timesLogged) },
+                               uniquingKeysWith: max)
         let customs = (try? await store.customFoods()) ?? []
-        let own = customs.map(item(for:)).filter { matches($0.name + " " + ($0.brand ?? "")) }
-        let recipes = ((try? await store.foodRecipes()) ?? []).compactMap(FoodLog.item(for:)).filter { matches($0.name) }
+        let recipes = ((try? await store.foodRecipes()) ?? []).compactMap(FoodLog.item(for:))
+        var leading: [(item: FoodItem, score: Double)] = [], inside: [FoodItem] = []
+        for item in recipes + customs.map(item(for:)) {
+            switch match(item.name + " " + (item.brand ?? "")) {
+            case true?:
+                leading.append((item, FoodCatalog.nameScore(item.name, brand: item.brand, words: words)
+                    + FoodCatalog.habitScore(times[item.id] ?? 0)))
+            case false?: inside.append(item)
+            case nil: break
+            }
+        }
+        leading.sort { $0.score != $1.score ? $0.score > $1.score : $0.item.name < $1.item.name }
         // A product kept as the wearer's own (often with its gaps filled) replaces its catalogue row.
         let kept = Set(customs.compactMap(\.sourceId))
-        let catalogue = await catalog.search(query, limit: limit).filter { !kept.contains($0.id) }
+        let catalogue = await catalog.search(query, limit: limit, timesLogged: times,
+                                             forgiving: leading.isEmpty && inside.isEmpty).filter { !kept.contains($0.id) }
         var seen = Set<String>()
-        return (recipes + own + catalogue).filter { seen.insert($0.id).inserted }.prefix(limit).map { $0 }
+        // Own foods lead, but never fill the whole list.
+        let ownFirst = leading.prefix(max(1, limit / 2)).map(\.item)
+        return (ownFirst + catalogue + leading.map(\.item) + inside).filter { seen.insert($0.id).inserted }.prefix(limit).map { $0 }
     }
 
     /// Foods eaten recently, as they were logged last time (their last amount is in `RecentFood.grams`).

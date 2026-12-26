@@ -84,7 +84,7 @@ struct FoodItemRow: View {
         let serving = item.servingG.map { abs($0 - amount) < 0.01 } == true
         let named = serving ? item.servingLabel.map { String(localized: "1 portion (\($0))") } : nil
         let drink = item.liquid == true ? "\(FoodText.grams(amount)) ml" : nil
-        return FoodCartLine(item: item, grams: amount, portionLabel: named ?? drink)
+        return FoodCartLine(item: item, grams: amount, portionLabel: FoodPortions.householdLabel(for: item, amount: amount) ?? named ?? drink)
     }
 
     private var motif: FoodGroupMotif? { FoodGroupMotif.forFoodId(item.id) ?? FoodGroupMotif.forGroup(item.group) }

@@ -4946,6 +4946,9 @@
     <string name="food_working">处理中…</string>
     <string name="food_coach_failed">教练没有回应。请重试或自行添加食物。</string>
     <string name="food_not_found_list">未找到，请自行添加：%1$s</string>
+    <string name="food_phrase_title">你的餐食</string>
+    <string name="food_phrase_add">全部加入清单</string>
+    <string name="food_phrase_assumed">份量为估计值</string>
     <string name="food_recent">最近</string>
     <string name="food_favourites">收藏</string>
     <string name="food_mine">我的食物</string>

@@ -91,6 +91,10 @@ enum CoreFood {
             let options = FoodPortions.options(for: food, lastAmount: double("lastGrams")).map { option -> OptionWire in
                 switch option.kind {
                 case .serving(let label): return OptionWire(kind: "serving", label: label, amount: option.amount)
+                case .household(let label, let count):
+                    // The finished name, count and weight included, so Kotlin only shows it.
+                    return OptionWire(kind: "household", label: FoodPortions.householdLabel(label, count: Double(count), grams: option.amount),
+                                      count: count, amount: option.amount)
                 case .lastTime: return OptionWire(kind: "lastTime", amount: option.amount)
                 case .piece(let count): return OptionWire(kind: "piece", count: count, amount: option.amount)
                 case .halfPack: return OptionWire(kind: "halfPack", amount: option.amount)
@@ -104,6 +108,13 @@ enum CoreFood {
         case "food.search":
             return CoreRead.json(["items": await FoodLibrary.search(store: store, query: string("query"),
                                                                    limit: (args["limit"] as? Int) ?? 40)])
+        case "food.phrase":
+            // A meal typed as one line ("2 Eier und 150 g Reis"), read on the phone (`FoodPhrase`). A plain food name
+            // is no phrase and answers without lines, so the search list alone shows.
+            guard FoodPhrase.isPhrase(string("text")) else {
+                return CoreRead.json(FoodPhrase.Reading(lines: [], unmatched: []))
+            }
+            return CoreRead.json(await FoodPhrase.read(store: store, string("text")))
         case "food.recents":
             let recents = await FoodLibrary.recents(store: store, limit: (args["limit"] as? Int) ?? 30)
             return CoreRead.json(["items": recents.map { RecentWire(item: $0.item, lastGrams: $0.lastGrams) }])

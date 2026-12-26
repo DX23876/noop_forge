@@ -5084,6 +5084,9 @@
     <string name="food_working">Working…</string>
     <string name="food_coach_failed">The coach did not answer. Try again or add the foods yourself.</string>
     <string name="food_not_found_list">Not found, add these yourself: %1$s</string>
+    <string name="food_phrase_title">Your meal</string>
+    <string name="food_phrase_add">Add all to the cart</string>
+    <string name="food_phrase_assumed">amount assumed</string>
     <string name="food_recent">Recent</string>
     <string name="food_favourites">Favourites</string>
     <string name="food_mine">My foods</string>

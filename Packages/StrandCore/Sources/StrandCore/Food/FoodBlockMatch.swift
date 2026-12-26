@@ -588,7 +588,7 @@ public enum FoodBlockMatch {
                 for variant in variants(words) where variant.loose == loose {
                     // A shorter query costs for every word it left out, so the fullest name that finds a food wins.
                     let dropped = Double(variant.dropped)
-                    for item in await catalog.search(variant.words.joined(separator: " "), limit: 120)
+                    for item in await catalog.search(variant.words.joined(separator: " "), limit: 120, forgiving: false, everyday: false)
                         where item.source == .bls || item.source == .off {
                         guard let cost = nameCost(variant.words, item, english: !variant.respelled) else { continue }
                         let total = cost + dropped
@@ -611,7 +611,7 @@ public enum FoodBlockMatch {
     /// first three letters whose word is at most two edits away. Counts as the name.
     static func spellingVariant(_ words: [String], catalog: FoodCatalog) async -> [Candidate]? {
         guard let head = words.first, head.count >= 6 else { return nil }
-        let items = await catalog.search(String(head.prefix(3)), limit: 600)
+        let items = await catalog.search(String(head.prefix(3)), limit: 600, forgiving: false, everyday: false)
             .filter { $0.source == .bls || $0.source == .off }
         var out: [Candidate] = []
         for item in items {

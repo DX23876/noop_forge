@@ -5005,6 +5005,9 @@
     <string name="food_working">Einen Moment…</string>
     <string name="food_coach_failed">Der Coach hat nicht geantwortet. Versuch es noch einmal oder füge die Lebensmittel selbst hinzu.</string>
     <string name="food_not_found_list">Nicht gefunden, bitte selbst hinzufügen: %1$s</string>
+    <string name="food_phrase_title">Deine Mahlzeit</string>
+    <string name="food_phrase_add">Alles in den Warenkorb</string>
+    <string name="food_phrase_assumed">Menge angenommen</string>
     <string name="food_recent">Kürzlich</string>
     <string name="food_favourites">Favoriten</string>
     <string name="food_mine">Eigene</string>

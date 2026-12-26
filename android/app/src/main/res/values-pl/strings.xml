@@ -5036,6 +5036,9 @@
     <string name="food_working">Pracujący…</string>
     <string name="food_coach_failed">Coach nie odpowiedział. Spróbuj ponownie albo dodaj produkty sam.</string>
     <string name="food_not_found_list">Nie znaleziono, dodaj je sam: %1$s</string>
+    <string name="food_phrase_title">Twój posiłek</string>
+    <string name="food_phrase_add">Dodaj wszystko do koszyka</string>
+    <string name="food_phrase_assumed">ilość założona</string>
     <string name="food_recent">Ostatni</string>
     <string name="food_favourites">Ulubione</string>
     <string name="food_mine">Moje</string>

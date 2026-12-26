@@ -5025,6 +5025,9 @@
     <string name="food_working">Traitement en cours…</string>
     <string name="food_coach_failed">Le coach n\'a pas répondu. Réessaie ou ajoute les aliments toi-même.</string>
     <string name="food_not_found_list">Introuvables, ajoute-les toi-même : %1$s</string>
+    <string name="food_phrase_title">Ton repas</string>
+    <string name="food_phrase_add">Tout ajouter au panier</string>
+    <string name="food_phrase_assumed">quantité supposée</string>
     <string name="food_recent">Récent</string>
     <string name="food_favourites">Favoris</string>
     <string name="food_mine">Les miens</string>

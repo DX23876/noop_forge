@@ -247,19 +247,32 @@ public actor FoodCatalog {
 
     // MARK: Search
 
-    /// Foods whose words start with every word of the query, best first, across BLS and every installed pack.
-    public func search(_ query: String, limit: Int = 40) -> [FoodItem] {
+    /// Foods whose words start with every word of the query, best first, across BLS and every installed pack. A
+    /// plural or an everyday synonym finds the catalogue's own word (`FoodSearchText.variants`), the foods an
+    /// everyday word means lead (`FoodEveryday`), and `timesLogged` (food id to count) lifts what the wearer
+    /// eats. `everyday` off leaves that meaning out, for a reader that weighs the candidates itself. Only when nothing at all is found, and `forgiving` is on, is the query read with typing errors.
+    public func search(_ query: String, limit: Int = 40, timesLogged: [String: Int] = [:],
+                       forgiving: Bool = true, everyday: Bool = true) -> [FoodItem] {
         let words = FoodSearchText.tokens(query)
         guard !words.isEmpty, limit > 0 else { return [] }
-        var scored: [(item: FoodItem, score: Double)] = []
-        for key in catalogKeys() {
-            guard let queue = try? queue(for: key) else { continue }
-            let sourceBonus = key == "bls" ? 0.5 : 0
-            scored += ((try? queue.read { try Self.search(db: $0, words: words, limit: limit) }) ?? [])
-                .map { ($0.item, $0.score + sourceBonus) }
+        for errors in forgiving ? [false, true] : [false] {
+            var scored: [(item: FoodItem, score: Double)] = []
+            for key in catalogKeys() {
+                guard let queue = try? queue(for: key) else { continue }
+                let sourceBonus = key == "bls" ? 0.5 : 0
+                let meant = everyday && key == "bls" ? FoodEveryday.hits(words) : [:]
+                scored += ((try? queue.read {
+                    try Self.search(db: $0, words: words, limit: limit, everyday: meant, timesLogged: timesLogged,
+                                    withErrors: errors)
+                }) ?? []).map { ($0.item, $0.score + sourceBonus) }
+            }
+            if scored.isEmpty { continue }
+            return scored.sorted {
+                $0.score != $1.score ? $0.score > $1.score
+                    : $0.item.name != $1.item.name ? $0.item.name < $1.item.name : $0.item.id < $1.item.id
+            }.prefix(limit).map(\.item)
         }
-        return scored.sorted { $0.score != $1.score ? $0.score > $1.score : $0.item.name < $1.item.name }
-            .prefix(limit).map(\.item)
+        return []
     }
 
     /// BLS foods with the most similar make-up per 100 g (`FoodEstimate.distance`), for borrowing missing values by
@@ -380,43 +393,101 @@ public actor FoodCatalog {
 
     // MARK: Query
 
-    /// Candidates per word, intersected; ranked by whole-word matches, a name that starts with the first word,
-    /// and shorter names (a plain "Apfel roh" before "Apfelstrudel mit Vanillesoße").
-    static func search(db: Database, words: [String], limit: Int) throws -> [(item: FoodItem, score: Double)] {
-        var matches: [Int64: Int]?
+    /// How much a food the wearer logged `times` times is lifted. Below what an everyday word gives its own foods,
+    /// until the food is a real habit.
+    static func habitScore(_ times: Int) -> Double { times < 1 ? 0 : 12 + 4 * log2(Double(min(times, 256))) }
+
+    /// Candidates per word, intersected; ranked by exact and whole-word matches, a name that starts with the first
+    /// word, and shorter names (a plain "Apfel roh" before "Apfelstrudel mit Vanillesoße"), then by what the word
+    /// means every day and by what the wearer eats.
+    static func search(db: Database, words: [String], limit: Int, everyday: [String: Double], timesLogged: [String: Int],
+                       withErrors: Bool) throws -> [(item: FoodItem, score: Double)] {
+        var matches: [Int64: Double]?
         for word in words {
-            let rows = try Row.fetchAll(db, sql: """
-                SELECT food, MAX(whole) AS whole FROM token WHERE token >= ? AND token < ? GROUP BY food LIMIT 20000
-                """, arguments: [word, word + "\u{10FFFF}"])
-            var next: [Int64: Int] = [:]
-            for row in rows {
-                let food: Int64 = row["food"], whole: Int = row["whole"]
-                if let previous = matches { if let count = previous[food] { next[food] = count + whole } }
-                else { next[food] = whole }
+            // The word as typed counts most, its variants less, a word with typing errors least.
+            var forms: [(text: String, penalty: Double)] = [(word, 0)]
+            forms += FoodSearchText.variants(word).map { ($0, 1.5) }
+            if withErrors { forms += try nearTokens(db: db, word: word).map { ($0, 3) } }
+            var found: [Int64: Double] = [:]
+            for form in forms {
+                let rows = try Row.fetchAll(db, sql: """
+                    SELECT food, MAX(whole * 3 + (token = ? AND whole = 1) * 2) AS points FROM token
+                    WHERE token >= ? AND token < ? GROUP BY food LIMIT 20000
+                    """, arguments: [form.text, form.text, form.text + "\u{10FFFF}"])
+                for row in rows {
+                    let food: Int64 = row["food"], points: Int = row["points"]
+                    found[food] = max(found[food] ?? -100, Double(points) - form.penalty)
+                }
             }
-            matches = next
-            if next.isEmpty { return [] }
+            if let previous = matches {
+                matches = found.reduce(into: [:]) { out, pair in
+                    if let points = previous[pair.key] { out[pair.key] = points + pair.value }
+                }
+            } else { matches = found }
+            if matches?.isEmpty == true { break }
         }
-        guard let matches else { return [] }
-        let best = matches.sorted { $0.value > $1.value }.prefix(max(limit * 8, 200))
-        let ids = best.map(\.key)
+        let matched = matches ?? [:]
+        var ids = matched.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
+            .prefix(max(limit * 8, 200)).map(\.key)
+        // An everyday food is a hit by its meaning ("leitungswasser" for "Trinkwasser"), and neither it nor a
+        // habit may fall off the end of a long candidate list.
+        let named = Array(everyday.keys) + timesLogged.keys
+        for start in stride(from: 0, to: named.count, by: 400) {
+            let part = Array(named[start..<min(start + 400, named.count)])
+            let marks = Array(repeating: "?", count: part.count).joined(separator: ",")
+            for row in try Row.fetchAll(db, sql: "SELECT rowid AS rid, id FROM food WHERE id IN (\(marks))",
+                                        arguments: StatementArguments(part)) {
+                let rid: Int64 = row["rid"], id: String = row["id"]
+                if everyday[id] != nil || matched[rid] != nil { ids.append(rid) }
+            }
+        }
+        ids = Array(Set(ids))
+        guard !ids.isEmpty else { return [] }
         let placeholders = Array(repeating: "?", count: ids.count).joined(separator: ",")
         let rows = try Row.fetchAll(db, sql: "SELECT rowid AS rid, * FROM food WHERE rowid IN (\(placeholders))",
                                     arguments: StatementArguments(ids))
-        let first = words[0], query = words.joined()
         return rows.compactMap { row -> (FoodItem, Double)? in
             guard let item = item(row) else { return nil }
             let rid: Int64 = row["rid"]
-            let normalised = FoodSearchText.normalised(item.name)
-            let compact = normalised.replacingOccurrences(of: " ", with: "")
-            var score = Double(matches[rid] ?? 0) * 3
-            if normalised.hasPrefix(first) || compact.hasPrefix(first) { score += 4 }
-            // The whole name typed: "haferflocken" for "Hafer Flocken", "hafer flocken roh" for its raw form.
-            if compact == query || compact.hasPrefix(query) && compact.count - query.count <= 4 { score += 6 }
-            if let brand = item.brand, FoodSearchText.normalised(brand).hasPrefix(first) { score += 1 }
-            score -= Double(item.name.count) / 25
+            var score = (matched[rid] ?? 0) + nameScore(item.name, brand: item.brand, words: words)
+            score += (everyday[item.id] ?? 0) * 40
+            score += habitScore(timesLogged[item.id] ?? 0)
             return (item, score)
         }
+    }
+
+    /// What the name itself says about the query, the same for catalogue rows and the wearer's own foods.
+    static func nameScore(_ name: String, brand: String?, words: [String]) -> Double {
+        guard let first = words.first else { return 0 }
+        let normalised = FoodSearchText.normalised(name), query = words.joined()
+        let compact = normalised.replacingOccurrences(of: " ", with: "")
+        var score = 0.0
+        if normalised.hasPrefix(first) || compact.hasPrefix(first) { score += 4 }
+        // The whole name typed: "haferflocken" for "Hafer Flocken", "hafer flocken roh" for its raw form.
+        if compact == query || compact.hasPrefix(query) && compact.count - query.count <= 4 { score += 6 }
+        if let brand, FoodSearchText.normalised(brand).hasPrefix(first) { score += 1 }
+        return score - Double(name.count) / 25
+    }
+
+    /// The indexed words nearest to a mistyped one, within `FoodSearchText.allowedErrors`. The first letter must be
+    /// right, which bounds the words read.
+    static func nearTokens(db: Database, word: String) throws -> [String] {
+        let allowed = FoodSearchText.allowedErrors(word)
+        guard allowed > 0 else { return [] }
+        // A misspelt everyday word stands for the catalogue's word ("brokoli" for "brokkoli" for "Broccoli").
+        let meant = FoodEveryday.synonyms.filter { FoodSearchText.prefixDistance(word, $0.key) <= allowed && abs($0.key.count - word.count) <= allowed }
+        guard let first = word.first.map(String.init) else { return [] }
+        var best = allowed, out = meant.values.flatMap { $0 }.sorted()
+        let cursor = try String.fetchCursor(db, sql: """
+            SELECT DISTINCT token FROM token WHERE token >= ? AND token < ? AND whole = 1 AND LENGTH(token) >= ?
+            """, arguments: [first, first + "\u{10FFFF}", word.count - allowed])
+        while let token = try cursor.next() {
+            let distance = FoodSearchText.prefixDistance(word, token)
+            guard distance <= best else { continue }
+            if distance < best { best = distance; out = meant.values.flatMap { $0 }.sorted() }
+            if out.count < 24 { out.append(token) }
+        }
+        return out
     }
 
     static func item(_ row: Row) -> FoodItem? {
@@ -428,11 +499,14 @@ public actor FoodCatalog {
         }
         func text(_ column: String) -> String? { (row[column] as String?).flatMap { $0.isEmpty ? nil : $0 } }
         let nameEn = text("name_en")
+        // No BLS row states a portion, so an everyday food gets its first household amount.
+        let servingG: Double? = row["serving_g"]
+        let household = source == .bls ? FoodEveryday.portions(foodId: id).first : nil
         return FoodItem(id: id, source: source,
                         name: FoodItem.displayName(name: name, nameEn: nameEn, source: source, language: nameLanguage),
                         nameEn: nameEn, brand: text("brand"),
-                        group: text("grp"), nova: row["nova"], servingG: row["serving_g"],
-                        servingLabel: text("serving_label"), per100g: NutrientAmounts(amounts),
+                        group: text("grp"), nova: row["nova"], servingG: servingG ?? household?.grams,
+                        servingLabel: text("serving_label") ?? household?.label(language: nameLanguage), per100g: NutrientAmounts(amounts),
                         barcode: source == .off ? String(id.dropFirst(4)) : nil)
     }
 }

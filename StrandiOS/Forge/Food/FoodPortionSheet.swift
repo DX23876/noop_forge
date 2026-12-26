@@ -39,6 +39,8 @@ struct FoodPortionSheet: View {
             if let label { return String(localized: "1 portion (\(label))") }
             let number = FoodText.grams(option.amount)
             return item.liquid == true ? String(localized: "1 portion (\(number) ml)") : String(localized: "1 portion (\(number) g)")
+        case .household(let label, let count):
+            return FoodPortions.householdLabel(label, count: Double(count), grams: option.amount)
         case .lastTime:
             let number = FoodText.grams(option.amount)
             return item.liquid == true ? String(localized: "Last time \(number) ml") : String(localized: "Last time \(number) g")
@@ -57,7 +59,7 @@ struct FoodPortionSheet: View {
     /// Whether the option's name is worth keeping on the entry ("1 of 6 (330 ml)"), rather than only its amount.
     static func names(_ kind: FoodPortions.Kind) -> Bool {
         switch kind {
-        case .serving, .piece, .halfPack, .wholePack: return true
+        case .serving, .household, .piece, .halfPack, .wholePack: return true
         case .lastTime, .amount: return false
         }
     }

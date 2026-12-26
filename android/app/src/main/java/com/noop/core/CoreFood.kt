@@ -55,8 +55,11 @@ object CoreFood {
             /** A one-tap add: the stated portion keeps its name, a drink its millilitres (iOS `FoodItemRow.quickLine`). */
             fun quick(item: Item, amount: Double, portionName: (String) -> String): CartLine {
                 val serving = item.servingG?.let { kotlin.math.abs(it - amount) < 0.01 } == true
-                val named = if (serving) item.servingLabel?.let(portionName) else null
                 val text = if (amount % 1.0 == 0.0) amount.toLong().toString() else "%.1f".format(java.util.Locale.ROOT, amount)
+                // A catalogue food's household amount names itself ("1 Scheibe"), a product's portion does not
+                // (core `FoodPortions.householdLabel`).
+                val named = if (!serving) null else if (item.source == "bls") item.servingLabel?.let { "$it ($text g)" }
+                    else item.servingLabel?.let(portionName)
                 return CartLine(item, amount, named ?: if (item.liquid) "$text ml" else null)
             }
         }
@@ -85,7 +88,7 @@ object CoreFood {
         json.number("packageCount")?.toInt(),
     )
 
-    /** One choice in the amount dialog, from the core (`FoodPortions`): [kind] is serving, lastTime, piece,
+    /** One choice in the amount dialog, from the core (`FoodPortions`): [kind] is serving, household, lastTime, piece,
      *  halfPack, wholePack or amount; [amount] is grams, or millilitres for a drink. */
     data class Portion(val kind: String, val label: String?, val count: Int?, val amount: Double)
 
@@ -120,6 +123,24 @@ object CoreFood {
 
     /** Builds the BLS search file on first use. */
     fun prepare(): Boolean = call("food.prepare")?.optBoolean("ok") == true
+
+    /** One food of a typed meal; [assumed] when the text gave no amount the food has a weight for. */
+    data class PhraseLine(val line: CartLine, val assumed: Boolean)
+    data class Phrase(val lines: List<PhraseLine>, val unmatched: List<String>)
+
+    /** "2 Eier und 150 g Reis" as foods with amounts, read on the phone (core `FoodPhrase`); null for a plain name. */
+    fun phrase(text: String): Phrase? {
+        val json = call("food.phrase", JSONObject().put("text", text)) ?: return null
+        val array = json.optJSONArray("lines") ?: return null
+        val lines = (0 until array.length()).mapNotNull { i ->
+            val line = array.optJSONObject(i) ?: return@mapNotNull null
+            val food = line.optJSONObject("item")?.let(::item) ?: return@mapNotNull null
+            PhraseLine(CartLine(food, line.optDouble("grams"), line.text("portionLabel")), line.optBoolean("assumed"))
+        }
+        if (lines.isEmpty()) return null
+        val missing = json.optJSONArray("unmatched")
+        return Phrase(lines, (0 until (missing?.length() ?: 0)).map { missing!!.optString(it) })
+    }
 
     fun search(query: String, limit: Int = 40): List<Item> = items(call("food.search", JSONObject().put("query", query).put("limit", limit)))
 

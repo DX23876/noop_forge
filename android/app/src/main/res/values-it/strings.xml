@@ -4994,6 +4994,9 @@
     <string name="food_working">Elaborazione…</string>
     <string name="food_coach_failed">Il coach non ha risposto. Riprova o aggiungi tu gli alimenti.</string>
     <string name="food_not_found_list">Non trovati, aggiungili tu: %1$s</string>
+    <string name="food_phrase_title">Il tuo pasto</string>
+    <string name="food_phrase_add">Aggiungi tutto al carrello</string>
+    <string name="food_phrase_assumed">quantità ipotizzata</string>
     <string name="food_recent">Recenti</string>
     <string name="food_favourites">Preferiti</string>
     <string name="food_mine">Miei</string>

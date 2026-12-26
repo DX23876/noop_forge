@@ -4058,3 +4058,17 @@ Analysis migration required: no
 Unverified: the three apps were not built with it here, and nothing was seen on a phone.
 
 Analysis migration required: no
+
+### 2026-12-26 — Food logging: everyday words, household amounts, typed meals without the coach
+
+Asked for by the owner: logging food should be as quick as in FDDB, MyFitnessPal or MacroFactor. Plan, checks still open
+and what could follow: [`food-data/LOGGING_SPEED_PLAN.md`](food-data/LOGGING_SPEED_PLAN.md).
+
+- An everyday word leads with the food it means (`FoodEveryday`), plurals and synonyms find, typing errors are tried only
+  when nothing was found, and what the wearer logs often rises.
+- About 120 BLS foods have household amounts. The weights are rounded typical values, not from a cited table.
+- A meal typed as one line is read on the phone (`FoodPhrase`) and only fills the cart; assumed amounts say so.
+
+Unverified: the apps were not built with it, and nothing was seen on a phone.
+
+Analysis migration required: no

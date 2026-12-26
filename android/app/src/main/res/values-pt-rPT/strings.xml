@@ -5018,6 +5018,9 @@
     <string name="food_working">A processar…</string>
     <string name="food_coach_failed">O coach não respondeu. Tenta de novo ou adiciona tu os alimentos.</string>
     <string name="food_not_found_list">Não encontrados, adiciona-os tu: %1$s</string>
+    <string name="food_phrase_title">A tua refeição</string>
+    <string name="food_phrase_add">Adicionar tudo ao carrinho</string>
+    <string name="food_phrase_assumed">quantidade assumida</string>
     <string name="food_recent">Recente</string>
     <string name="food_favourites">Favoritos</string>
     <string name="food_mine">Meus</string>

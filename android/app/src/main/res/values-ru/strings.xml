@@ -5030,6 +5030,9 @@
     <string name="food_working">Обработка…</string>
     <string name="food_coach_failed">Коуч не ответил. Попробуй ещё раз или добавь продукты сам.</string>
     <string name="food_not_found_list">Не найдено, добавь сам: %1$s</string>
+    <string name="food_phrase_title">Твой приём пищи</string>
+    <string name="food_phrase_add">Добавить всё в корзину</string>
+    <string name="food_phrase_assumed">количество предположительное</string>
     <string name="food_recent">Недавние</string>
     <string name="food_favourites">Избранное</string>
     <string name="food_mine">Мои</string>

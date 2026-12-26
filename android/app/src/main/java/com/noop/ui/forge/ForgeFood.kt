@@ -1238,6 +1238,8 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
     // The meal of the hour, from the core's one rule (`FoodLog.MealKind.around`), for a new meal's name.
     var hourKind by remember { mutableStateOf("snack") }
     var results by remember { mutableStateOf<List<CoreFood.Item>>(emptyList()) }
+    // The query read as a meal ("2 Eier und 150 g Reis"), null while it is a plain food name (iOS `FoodPhraseSection`).
+    var phrase by remember { mutableStateOf<CoreFood.Phrase?>(null) }
     var online by remember { mutableStateOf<List<CoreFood.Item>>(emptyList()) }
     var onlineFailed by remember { mutableStateOf(false) }
     var recents by remember { mutableStateOf<List<Pair<CoreFood.Item, Double?>>>(emptyList()) }
@@ -1274,6 +1276,12 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
     }
     LaunchedEffect(query) {
         delay(250)
+        phrase = withContext(Dispatchers.IO) { if (query.isBlank()) null else CoreFood.phrase(query) }
+        if (phrase != null) {
+            // The words of a meal together are no food's name: nothing else is searched and nothing goes online.
+            results = emptyList(); online = emptyList(); onlineFailed = false
+            return@LaunchedEffect
+        }
         results = withContext(Dispatchers.IO) { if (query.isBlank()) emptyList() else CoreFood.search(query) }
         motifs = motifs + withContext(Dispatchers.IO) { com.noop.core.CoreFoodNotes.motifs(results) }
         online = emptyList(); onlineFailed = false
@@ -1446,7 +1454,13 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
             if (query.isBlank()) {
                 Text(stringResource(R.string.food_branded_hint), style = Forge.type.footnote, color = Forge.colors.textSecondary)
             } else {
-                if (results.isEmpty() && online.isEmpty()) Text(stringResource(R.string.food_nothing_found), style = Forge.type.footnote, color = Forge.colors.textSecondary)
+                phrase?.let { reading ->
+                    FoodPhraseCard(reading) {
+                        cart.addAll(reading.lines.map { it.line })
+                        query = ""
+                    }
+                }
+                if (phrase == null && results.isEmpty() && online.isEmpty()) Text(stringResource(R.string.food_nothing_found), style = Forge.type.footnote, color = Forge.colors.textSecondary)
                 val last = recents.associate { it.first.id to it.second }
                 results.forEach { item ->
                     FoodPickRow(item, motifs[item.id], last[item.id], favourites.any { it.id == item.id }, onPick = { portionFor = item },
@@ -1523,6 +1537,28 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
     }
 }
 
+/** A meal typed into the search field: each food with its amount, and one button into the cart (iOS `FoodPhraseSection`). */
+@Composable
+private fun FoodPhraseCard(reading: CoreFood.Phrase, onAdd: () -> Unit) {
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.food_phrase_title), style = Forge.type.footnote, color = Forge.colors.textSecondary)
+        reading.lines.forEach { (line, assumed) ->
+            Column(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1)) {
+                Text(line.item.name, style = Forge.type.body, color = Forge.colors.text, maxLines = 2)
+                val unit = if (line.item.liquid) "ml" else "g"
+                val amount = line.portionLabel ?: "${gramsText(line.grams)} $unit"
+                Text(listOfNotNull(amount,
+                                   stringResource(R.string.food_kcal_value, kcalText(line.item.scaled(line.grams)["energy_kcal"])),
+                                   if (assumed) stringResource(R.string.food_phrase_assumed) else null).joinToString(" · "),
+                     style = Forge.type.footnote, color = Forge.colors.textSecondary)
+            }
+        }
+        if (reading.unmatched.isNotEmpty()) Text(stringResource(R.string.food_not_found_list, reading.unmatched.joinToString(", ")),
+                                                 style = Forge.type.footnote, color = Forge.colors.textSecondary)
+        TextButton(onClick = onAdd) { Text(stringResource(R.string.food_phrase_add)) }
+    }
+}
+
 @Composable
 private fun AddAction(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, onClick: () -> Unit) {
     Column(modifier.background(Forge.colors.inset, RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onClick)
@@ -1552,6 +1588,7 @@ internal fun FoodPortionDialog(product: CoreFood.Item, lastGrams: Double?, onDis
         val amount = "${gramsText(p.amount)} $unit"
         val label = when (p.kind) {
             "serving" -> p.label?.let { stringResource(R.string.food_portion_one, it) } ?: stringResource(R.string.food_portion_one, amount)
+            "household" -> p.label ?: amount
             "lastTime" -> stringResource(R.string.food_portion_last_time, amount)
             "piece" -> stringResource(R.string.food_portion_piece, p.count ?: 1, amount)
             "halfPack" -> stringResource(R.string.food_portion_half_pack, amount)
@@ -1560,7 +1597,7 @@ internal fun FoodPortionDialog(product: CoreFood.Item, lastGrams: Double?, onDis
                 else stringResource(R.string.food_portion_whole_pack, amount)
             else -> amount
         }
-        Triple(label, p.amount, p.kind in setOf("serving", "piece", "halfPack", "wholePack"))
+        Triple(label, p.amount, p.kind in setOf("serving", "household", "piece", "halfPack", "wholePack"))
     }
     val chips = choices.map { (label, value, _) -> label to value }
     val namedChips = choices.filter { it.third }.associate { (label, value, _) -> value to label }
