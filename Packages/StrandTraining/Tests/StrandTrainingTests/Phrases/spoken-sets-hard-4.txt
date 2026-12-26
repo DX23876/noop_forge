@@ -1,0 +1,72 @@
+en|l|one ninety five for a triple, had one more in me for sure|195lb x3 @1rir
+en|p|was going for twelve but my grip gave out at nine|x9
+# the eighth was only almost done
+en|b|same weight, almost got the eighth but it's seven|~80kg x7
+# the ninety seconds are the rest
+en|k|rested ninety seconds and then held it for a minute ten|70s
+# two different counts, nothing decides between them
+en|b|eighty five for six or seven, lost count honestly|ask
+# corrected to five, the sixth was lifted by the partner
+de|b|zweiundachtzigeinhalb mal sechs äh nee fünf, den letzten hat Jonas hochgezogen|82.5kg x5
+de|b|beim letzten satz waren's nur 7, hab mich verzählt|fix x7
+de|b|zum warmwerden erstmal 40 kilo 12 stück gemacht jetzt 90 sekunden pause|warmup 40kg x12
+# 80 + 5 and 8 - 2
+de|b|fünf kilo mehr als eben geschafft aber dafür zwei wiederholungen weniger|^85kg ^x6
+de|p|Lena hat 14 geschafft, ich wieder nur zehn|x10
+es|b|noventa por cinco, bueno cuatro, que la última me la subió Dani|90kg x4
+# the logged weight was wrong
+es|b|la de antes eran 75, no 80, me equivoqué de disco|fix 75kg
+es|b|mismo peso pero una repe menos, estoy reventado|~80kg ^x7
+es|k|un minuto y cuarto, el otro día llegué a dos|75s
+# neither the weight nor the count is known
+es|b|puse 70 u 80 y saqué unas cuantas|ask
+fr|b|quatre-vingt-douze et demi, j'en visais six, j'en ai sorti quatre|92.5kg x4
+# no set done yet, so there is no weight to go by
+fr|n|onze d'affilée, il m'en restait encore deux sous le pied|x11 @2rir ?weight
+# a plan
+fr|b|je prends trois minutes de pause et après je tente cent|no
+fr|b|rebelote, même poids même nombre|~80kg ~x8
+# never counted
+fr|b|j'ai fait ma série mais j'ai pas compté, une dizaine ou un peu moins|ask
+it|b|ottantacinque per otto, anzi no, otto era prima, adesso sei|85kg x6
+it|b|novanta chili tre colpi, direi rpe nove|90kg x3 @9rpe
+it|p|a corpo libero undici, l'ultima proprio per un pelo|bw x11
+# a cancellation
+it|b|lascia stare, questa non la segnare|no
+# Marco's count is unknown
+it|b|ne ho fatte quante ne ha fatte Marco|ask
+pt-PT|b|setenta e sete e meio, sete repetições, antes disso descansei dois minutos|77.5kg x7
+pt-PT|b|enganei-me, a última série foram nove e não oito|fix x9
+pt-PT|p|fiz onze, na semana passada só dava oito|x11
+# a question
+pt-PT|b|quanto é que levantei na terça|no
+pt-PT|b|aquecimento a cinquenta quilos, quinze vezes devagarinho|warmup 50kg x15
+pl|b|osiemdziesiąt siedem i pół na pięć, miało być sześć|87.5kg x5
+# 8 - 3
+pl|b|to samo co przed chwilą tylko trzy powtórzenia mniej|~80kg ^x5
+pl|n|sto kilo poszło, ile razy to zaraz powiem|100kg ?reps
+pl|k|półtorej minuty, na koniec już cała się trzęsłam|90s
+# two different counts, nothing decides between them
+pl|b|sześć albo siedem na osiemdziesięciu pięciu, nie pamiętam|ask
+ru|b|девяносто на пять, а напарник сто на три сделал|90kg x5
+ru|b|семьдесят два с половиной на десять, ещё два раза точно бы смог|72.5kg x10 @2rir
+# decides on twelve in the end
+ru|p|тринадцать раз, но тринадцатый не до конца, пусть будет двенадцать|x12
+# rates the set already logged
+ru|b|прошлый подход был на девятку по рпе|fix @9rpe
+# only a range
+ru|b|ну сделал сколько-то с восьмьюдесятью, раз пять, может семь|ask
+# corrected to five, the sixth was with the coach's help
+zh|b|八十五公斤做了六个，不对，算五个，最后一个是教练帮的|85kg x5
+zh|b|重量没变，比上一组多做了两个|~80kg ^x10
+zh|k|撑了一分半，中间没停|90s
+zh|b|热身组，四十公斤，十五下，还没上正式重量|warmup 40kg x15
+# seven or eight, cannot tell
+zh|b|刚才那组好像七个又好像八个，说不清|ask
+zh-Hant|b|九十公斤推了四下，原本想推六下|90kg x4
+zh-Hant|b|剛剛那組記錯了，是七十五公斤不是八十|fix 75kg
+zh-Hant|p|徒手九下，應該還能再拉一下|bw x9 @1rir
+# several sets at once
+zh-Hant|b|三組每組十下都做完了|no
+# how much heavier and how many is left open
+zh-Hant|b|比剛剛重一點，下數也差不多那樣|ask
