@@ -18,11 +18,12 @@ common release. Packages in work, each on its own local branch:
 | Branch | Package |
 |---|---|
 | `feature/big-design` | one design rule set on every page, widgets, share picture |
-| `feature/big-smooth` | smaller observable objects, animations only while visible |
 
 Merged back and reviewed on 2026-12-26: outside pull requests 185 to 188 and 190, the reconnect gaps and the charging state
 (33d1f03ff), coach instructions and models, lab ranges, help and search words and the iPhone alarm (7291d859a), the CSV layout
-of a Fitbit export and adding a fork's backup (6186ba972). Their new words are not in the catalogues yet, so
+of a Fitbit export and adding a fork's backup (6186ba972). Also
+in: fewer redraws during a strap sync and animations that rest out of sight (`feature/big-smooth`), type-checked only; the gain
+in smoothness is not measured. The new words of these packages are not in the catalogues yet, so
 `test_help_wording` and `test_i18n_audit_gate` fail until all packages are in. Nothing of it was tried on a strap or a phone.
 
 The published sleep stage network was measured and is not used (`decisions.md`, 2026-12-26). Its port and the scoring section
