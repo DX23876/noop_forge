@@ -2858,6 +2858,13 @@ extension WhoopStore {
         migrator.registerMigration("v134-sober-counter") { db in
             try SoberSchema.create(db)
         }
+
+        // v135: medications (round B, 2026-12-26). The wearer's own list with its times, and the answer to each planned
+        // dose. A reminder and a tick list only; see `MedicationStore`. No analysis reads them.
+        // Analysis migration required: no.
+        migrator.registerMigration("v135-medications") { db in
+            try MedicationSchema.create(db)
+        }
         return migrator
     }
 }

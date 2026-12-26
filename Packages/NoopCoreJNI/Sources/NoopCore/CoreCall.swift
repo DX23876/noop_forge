@@ -565,6 +565,8 @@ public enum CoreCall {
         if op.hasPrefix("fasting.") { return await CoreFasting.run(op, args, store: store) }
         // The sober counter (round B): the counters, urges, the look back and the words outside the app.
         if op.hasPrefix("sober.") { return await CoreSober.run(op, args, store: store, reader: reader) }
+        // Medications (round B): the wearer's list, the answers to planned doses and the next reminder.
+        if op.hasPrefix("medications.") { return await CoreMedications.run(op, args, store: store) }
         // The owner's hidden pattern list (memory coach package 5), read from what the weekly pass stored.
         if op.hasPrefix("coach.suggestions"),
            let handled = await CoreHiddenPatterns.suggestions(op, args: args, store: store, reader: reader) {

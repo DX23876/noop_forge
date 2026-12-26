@@ -231,6 +231,18 @@ public enum ReadableExport {
                  Urges, uses and relapses you logged. strength is 1 to 5, amount is how much of it you had. \
                  triggerName and helped are the choice you picked or your own words.
                  """),
+        FileSpec("medications.csv", table: "medication",
+                 sql: "SELECT * FROM medication ORDER BY createdTs, id",
+                 about: """
+                 Your list of medications as you entered it. times are minutes after midnight, weekdays 1 for Sunday to 7 \
+                 for Saturday. planSince is the day the current times apply from.
+                 """),
+        FileSpec("medication_doses.csv", table: "medicationDose",
+                 sql: "SELECT * FROM medicationDose ORDER BY day, minute, medicationId",
+                 about: """
+                 What you answered for each planned dose, by day and planned time (minutes after midnight). A dose you did \
+                 not answer has no row.
+                 """),
         FileSpec("journal.csv", table: "journal",
                  sql: "SELECT * FROM journal ORDER BY day, question",
                  about: """
