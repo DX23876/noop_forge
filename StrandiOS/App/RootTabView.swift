@@ -711,6 +711,8 @@ struct RootTabView: View {
         switch dest {
         // These close what they have to themselves: the chat may stay, and so may the You page.
         case .coach, .lab, .backupSync, .howItWorks, .dataSources: show(dest)
+        // The way back to a workout whose screen is up already is that screen.
+        case .activeWorkout where session.isPresented: router.presentActiveWorkout = false
         default: afterClosingCovers { show(dest) }
         }
     }
@@ -822,9 +824,12 @@ struct RootTabView: View {
 
     /// The one way past what covers the tabs: closes all of it, then opens the place. iOS cannot put a second sheet over
     /// one that is still up, and a tab changed behind a sheet looks as if nothing happened. `keepCoach` and `keepYou`
-    /// leave the chat or the You page where it is, for a place that lies in it.
+    /// leave the chat or the You page where it is, for a place that lies in it. The screen of a running workout is only
+    /// folded away, the recording goes on; a finished one keeps its screen until it is saved or dropped.
     private func afterClosingCovers(keepCoach: Bool = false, keepYou: Bool = false, _ open: @escaping () -> Void) {
-        let covered = (showAllFeatures && !keepYou) || (showCoach && !keepCoach) || showDevices || showMorningJournal
+        let recording = session.isPresented && model.workoutCompletion == nil
+        if recording { session.minimize() }
+        let covered = recording || (showAllFeatures && !keepYou) || (showCoach && !keepCoach) || showDevices || showMorningJournal
             || quickAction != nil || routedPillar != nil || poppedLetter != nil
         if !keepYou { showAllFeatures = false }
         if !keepCoach { showCoach = false }
@@ -846,6 +851,7 @@ struct RootTabView: View {
 
     /// Opens the page a tapped notification leads to (`NotificationRoute`), from wherever the app was.
     private func openTapped(_ tap: NotificationTap) {
+        guard !(tap.page == .activeWorkout && session.isPresented) else { return }
         afterClosingCovers(keepCoach: tap.page == .coach) { showTapped(tap) }
     }
 

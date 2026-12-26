@@ -20,8 +20,8 @@ def swift_function(source: str, name: str) -> str:
 
 
 class IPhoneCovers(unittest.TestCase):
-    # The sheets and covers this shell presents itself, by the state behind each. The live session is left alone on
-    # purpose: a tapped page must not end what is being recorded.
+    # The sheets and covers this shell presents itself, by the state behind each. The coach's live session is left
+    # alone on purpose: a tapped page must not end what is being recorded.
     def covers(self) -> set[str]:
         body = SHELL[SHELL.index("struct RootTabView"):SHELL.index("private func quickActionDestination")]
         found = set(re.findall(r"(?:\.sheet|\.fullScreenCover|\.coachCover)\((?:isPresented|item): \$(\w+(?:\.\w+)?)", body))
@@ -33,6 +33,10 @@ class IPhoneCovers(unittest.TestCase):
             body = swift_function(SHELL, function)
             missing = {name for name in self.covers() if name not in body}
             self.assertEqual(missing, set(), f"{function} does not know {missing}")
+
+    def test_a_running_workout_is_folded_away_and_not_reopened(self):
+        self.assertIn("session.minimize()", swift_function(SHELL, "afterClosingCovers"))
+        self.assertIn("case .activeWorkout where session.isPresented", swift_function(SHELL, "open"))
 
     def test_nothing_waits_for_a_sheet_by_itself(self):
         self.assertNotIn("0.45", SHELL, "use afterClosingCovers instead of closing one sheet and waiting")
