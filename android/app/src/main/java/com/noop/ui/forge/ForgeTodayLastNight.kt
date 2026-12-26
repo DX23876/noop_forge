@@ -78,7 +78,7 @@ internal fun TodayLastNightForge(days: List<DailyMetric>, onOpen: () -> Unit, co
         // Shrunk to its one leading figure, as iOS's `ForgeLastNightWidget(compact:)`: the hours, and over
         // two columns the span of the night and the comparison under them.
         ForgeCardTile(Icons.Rounded.Bedtime, stringResource(R.string.forge_w_last_night),
-                      if (asleep > 0) "${asleep / 60}:${"%02d".format(asleep % 60)}" else null, "h",
+                      if (asleep > 0) durationWords(asleep) else null, "",
                       if (compact == TileSize.Medium && night != null)
                           listOfNotNull("${clockOf(night.startTs)} – ${clockOf(night.endTs)}", againstUsual).joinToString(" · ")
                       else null,
@@ -297,7 +297,7 @@ private fun StageStrip(parts: List<Pair<Double, Color>>) {
 private fun StageLegend(name: String, minutes: Double, color: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(8.dp).background(color, CircleShape))
-        Text(stringResource(R.string.forge_pair_words, name, TodayTimeline.hoursMinutes(minutes)), style = Forge.type.captionNumber, color = Forge.colors.textSecondary,
+        Text(stringResource(R.string.forge_pair_words, name, durationWords(minutes)), style = Forge.type.captionNumber, color = Forge.colors.textSecondary,
              modifier = Modifier.padding(start = 4.dp))
     }
 }

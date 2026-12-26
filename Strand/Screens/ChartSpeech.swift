@@ -25,9 +25,7 @@ enum ChartSpeech {
             case .percent:
                 return UnitFormatter.percent(value)
             case .duration:
-                let total = max(0, Int(value.rounded())), h = total / 60, m = total % 60
-                if h == 0 { return String(localized: "\(m) min") }
-                return m == 0 ? String(localized: "\(h) h") : String(localized: "\(h) h \(m) min")
+                return DurationText.words(value)
             case .mass(let system):
                 return UnitFormatter.massFromKilograms(value, system: system)
             }

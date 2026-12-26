@@ -235,7 +235,7 @@ struct ScoringGuideView: View {
                             Text(section.displayName)
                                 .font(StrandFont.overline)
                                 .tracking(StrandFont.overlineTracking)
-                                .textCase(.uppercase)
+                                .labelCase()
                                 .foregroundStyle(section.accent)
                         }
                         Text(headline).font(StrandFont.headline)
@@ -252,7 +252,7 @@ struct ScoringGuideView: View {
                 HStack(alignment: .top, spacing: 8) {
                     Text("vs WHOOP").font(StrandFont.overline)
                         .tracking(StrandFont.overlineTracking)
-                        .textCase(.uppercase)
+                        .labelCase()
                         .foregroundStyle(section.accent)
                         .padding(.top, 1)
                     Text(vsWhoop)
@@ -291,7 +291,7 @@ struct ScoringGuideView: View {
             Text(section.displayName)
                 .font(StrandFont.overline)
                 .tracking(StrandFont.overlineTracking)
-                .textCase(.uppercase)
+                .labelCase()
                 .foregroundStyle(StrandPalette.textTertiary)
         }
     }

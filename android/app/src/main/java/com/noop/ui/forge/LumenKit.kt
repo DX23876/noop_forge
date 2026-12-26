@@ -54,7 +54,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -62,8 +61,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.noop.R
 import com.noop.ui.rememberPoseStill
 import com.noop.ui.rememberReduceMotion
 import java.text.NumberFormat
@@ -78,19 +75,8 @@ import kotlin.math.roundToLong
 
 // MARK: - Text
 
-/** "1h 24m", "45m", "2h" (iOS `LumenText.duration`); "—" for a length that is not a number. */
-@Composable
-internal fun lumenDuration(minutes: Double): String {
-    if (!minutes.isFinite()) return "—"
-    val total = max(0L, minutes.roundToLong()).toInt()
-    val h = total / 60
-    val m = total % 60
-    return when {
-        h == 0 -> stringResource(R.string.lumen_dur_m, m)
-        m == 0 -> stringResource(R.string.lumen_dur_h, h)
-        else -> stringResource(R.string.lumen_dur_hm, h, m)
-    }
-}
+/** "1 h 24 min" (iOS `LumenText.duration`), one spelling with every other page; "—" for a length that is not a number. */
+internal fun lumenDuration(minutes: Double): String = if (minutes.isFinite()) durationWords(minutes) else "—"
 
 /** A time of day in the wearer's clock (iOS `LumenText.clock`), from unix seconds. */
 @Composable
@@ -203,8 +189,8 @@ internal fun LumenSlotTile(icon: ImageVector, tint: Color, title: String, subtit
             else (slideInVertically(tween(450)) { it / 2 } + fadeIn(tween(450))) togetherWith
                 (slideOutVertically(tween(450)) { -it / 2 } + fadeOut(tween(300)))
         }) { text ->
-            ShrinkText(text, lumenFigure(LumenMetrics.title3, FontWeight.Light),
-                       if (dimmed) LumenPalette.faint else if (due) tint else colors.text, minScale = 0.66f)
+            ForgeFigureText(text, lumenFigure(LumenMetrics.title3, FontWeight.Light),
+                            if (dimmed) LumenPalette.faint else if (due) tint else colors.text, minScale = 0.66f)
         }
     }
 }
@@ -250,10 +236,10 @@ internal fun LumenChevron(size: Dp = 8.dp, color: Color = LumenPalette.chevronDi
     }
 }
 
-/** A small capitalised section label (iOS `LumenSectionLabel`). */
+/** A small label over a row of a card (iOS `LumenSectionLabel`). */
 @Composable
 internal fun LumenSectionLabel(text: String, color: Color = LumenPalette.faint) {
-    Text(text.uppercase(Locale.getDefault()), style = lumenSans(LumenMetrics.eyebrow, FontWeight.SemiBold).copy(letterSpacing = 1.2.sp),
+    Text(text, style = lumenSans(LumenMetrics.caption, FontWeight.SemiBold),
          color = color, maxLines = 1)
 }
 

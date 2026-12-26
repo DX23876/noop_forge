@@ -942,10 +942,10 @@ private fun MeasureTile(key: String?, keyTiles: KeyTiles, sleepMinutes: Double?,
     if (key == TodayWidget.SLEEP_KEY) {
         val sleepSummary = if (detailed) rememberTileDelta("sleep_total_min", sleepTrend.takeLast(60))?.summary else null
         // The nights' own fact first, as every other measure has it; the range line stays as the fallback.
-        val sleepFacts = if (detailed) rememberFactsLine(key, factSeries[key], today, "h") else null
+        val sleepFacts = if (detailed) rememberFactsLine(key, factSeries[key], today, "") else null
         ForgeTodayTile(Icons.Rounded.Bedtime, Forge.colors.rest, stringResource(R.string.forge_sleep),
-                       sleepMinutes?.let { TodayTimeline.hoursMinutes(it) }, "h",
-                       if (detailed) (sleepFacts ?: sleepSummary?.let { summaryLine(it, "h") }) else null, noData, dense,
+                       sleepMinutes?.let { durationWords(it) }, "",
+                       if (detailed) (sleepFacts ?: sleepSummary?.let { summaryLine(it, "") }) else null, noData, dense,
                        modifier.clickable { onOpen(CoreRead.Metric.SleepMinutes) }, trend = sleepTrend.takeLast(30))
         return
     }

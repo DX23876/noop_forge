@@ -105,13 +105,18 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
                         val number = Forge.type.bodyNumber.copy(fontSize = (if (figureOnly) (if (dense) 28.sp else 34.sp)
                                                                           else if (dense) 20.sp else 22.sp) * forgeFigureScale,
                                                                 fontWeight = FontWeight.Normal, color = colors.text)
-                        Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
-                            // An empty tile keeps the figure's line, so it stays as tall as its neighbours.
-                            ShrinkText(value ?: " ", number, colors.text, minScale = 0.58f, modifier = Modifier.weight(1f, fill = false))
-                            if (value != null && shownUnit.isNotEmpty()) {
-                                Text(" " + shownUnit, style = Forge.type.caption, color = colors.textSecondary, maxLines = 1,
-                                     modifier = Modifier.padding(bottom = 3.dp))
+                        // An empty tile keeps the figure's line, so it stays as tall as its neighbours.
+                        if (value != null && !dense && goalWithUnit != null) {
+                            Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
+                                // The goal is a figure of its own ("/ 8.000 steps"), so it is set small as a whole.
+                                ForgeFigureText(value, number, colors.text, Modifier.weight(1f, fill = false), minScale = 0.58f)
+                                Text("\u2009$shownUnit", style = forgeUnitStyle(number.fontSize), color = colors.textSecondary,
+                                     maxLines = 1, modifier = Modifier.padding(bottom = 2.dp))
                             }
+                        } else {
+                            ForgeFigureText(value ?: " ", number, colors.text, Modifier.weight(1f),
+                                            if (value == null) "" else shownUnit, 0.58f)
+                        }
                         }
                         if (delta != null && value != null && !dense) DeltaText(delta, Modifier.padding(bottom = 3.dp))
                     }

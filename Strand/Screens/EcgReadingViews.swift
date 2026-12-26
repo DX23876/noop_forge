@@ -180,7 +180,7 @@ private struct EcgStat: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
-                .textCase(.uppercase)
+                .labelCase()
                 .font(StrandFont.overline)
                 .tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textTertiary)
@@ -325,7 +325,7 @@ struct EcgReadingSheet: View {
         }
         VStack(alignment: .leading, spacing: 8) {
             Text("Wrist")
-                .textCase(.uppercase)
+                .labelCase()
                 .font(StrandFont.overline)
                 .tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textTertiary)
@@ -897,7 +897,7 @@ struct EcgMeasurementsSection: View {
                                         @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .textCase(.uppercase)
+                .labelCase()
                 .font(StrandFont.overline)
                 .tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textTertiary)

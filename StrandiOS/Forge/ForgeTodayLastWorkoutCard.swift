@@ -16,8 +16,7 @@ struct ForgeLastWorkoutCard: View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(verbatim: Self.length(minutes))
-                        .font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
+                    Text.forgeFigure(Self.length(minutes), 28).foregroundStyle(ForgeColor.text)
                         .lineLimit(1).minimumScaleFactor(0.7)
                     Spacer(minLength: 8)
                     if let strain = row.strain {
@@ -50,11 +49,6 @@ struct ForgeLastWorkoutCard: View {
     }
 
     /// "56 min", "1 h 12 min": the length with its units, so it never reads as a time of day.
-    static func length(_ minutes: Double) -> String {
-        let total = Int(minutes.rounded())
-        if total < 60 { return String(localized: "\(total) min") }
-        return total % 60 == 0 ? String(localized: "\(total / 60) h")
-            : String(localized: "\(total / 60) h \(total % 60) min")
-    }
+    static func length(_ minutes: Double) -> String { DurationText.words(minutes) }
 }
 #endif

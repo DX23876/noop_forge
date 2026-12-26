@@ -1156,10 +1156,7 @@ struct CardioView: View {
 
     private func durationText(_ seconds: Double) -> String {
         guard seconds > 0 else { return "–" }
-        let total = Int(seconds.rounded())
-        let hours = total / 3600, minutes = (total % 3600) / 60
-        if hours > 0 { return String(localized: "\(hours)h \(minutes)m") }
-        return String(localized: "\(minutes)m")
+        return DurationText.words(Int(seconds.rounded()) / 60)
     }
 
     private func grouped(_ value: Double) -> String {

@@ -92,14 +92,8 @@ internal fun ForgeSleepHead(viewModel: com.noop.ui.AppViewModel, night: CoreRead
                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(overline, style = Forge.type.subhead, color = colors.textSecondary)
                     if (asleep > 0) {
-                        Row(verticalAlignment = Alignment.Bottom) {
-                            Text(TodayTimeline.hoursMinutes(asleep), maxLines = 1, color = colors.text,
-                                 style = Forge.type.heroNumber.copy(fontSize = ForgeDisplaySize.hero * forgeFigureScale, lineHeight = 50.sp))
-                            Spacer(Modifier.width(4.dp))
-                            Text(stringResource(R.string.forge_goals_u_h), color = colors.textSecondary,
-                                 style = Forge.type.title2.copy(fontWeight = FontWeight.Medium),
-                                 modifier = Modifier.padding(bottom = 6.dp))
-                        }
+                        ForgeFigureText(durationWords(asleep), Forge.type.heroNumber.copy(
+                            fontSize = ForgeDisplaySize.hero * forgeFigureScale, lineHeight = 50.sp), colors.text)
                         if (needMin.isFinite() && needMin > 0) {
                             Text(stringResource(R.string.l10n_coupled_screen_hoursminutes_needmin_needed_7fc1eb15,
                                 durationWords(needMin.roundToInt())), style = Forge.type.subhead, color = colors.text)
@@ -116,7 +110,7 @@ internal fun ForgeSleepHead(viewModel: com.noop.ui.AppViewModel, night: CoreRead
                                      .padding(horizontal = 12.dp, vertical = 6.dp))
                         }
                         typical?.let {
-                            Text(usualText(TodayTimeline.hoursMinutes(it) + " h", facts?.typicalAsleepNights ?: 0),
+                            Text(usualText(durationWords(it), facts?.typicalAsleepNights ?: 0),
                                  style = Forge.type.caption, color = colors.textSecondary)
                         }
                     } else {

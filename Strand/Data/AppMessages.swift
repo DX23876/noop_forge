@@ -583,12 +583,8 @@ enum AppMessageText {
               body: String(localized: "It has grown night after night and is now about \(debtLabel). Going to bed a little earlier tonight helps it shrink."))
     }
 
-    /// A length the way the Sleep tab writes it: "1:45 h".
-    static func clock(_ minutes: Double) -> String {
-        let m = max(0, Int(minutes.rounded()))
-        let clock = "\(m / 60):\(String(format: "%02d", m % 60))"
-        return String(localized: "\(clock) h")
-    }
+    /// A length the way the Sleep tab writes it: "1 h 45 min".
+    static func clock(_ minutes: Double) -> String { DurationText.words(minutes) }
 
     /// Growing sleep debt as a message: one per run of growing nights, updated in place while the run goes on.
     static func message(for finding: SleepDebtRule.Finding) -> (kind: AppMessageKind, id: String, numbers: [String: Double]) {

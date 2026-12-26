@@ -682,7 +682,7 @@ struct ProtoTodayForgeList: View {
 
     private static func hm(_ minutes: Double) -> String {
         let m = Int(minutes.rounded())
-        return "\(m / 60) h \(String(format: "%02d", m % 60))"
+        return DurationText.words(m)
     }
 
     // MARK: Figures

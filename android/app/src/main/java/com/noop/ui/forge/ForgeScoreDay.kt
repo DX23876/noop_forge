@@ -268,7 +268,7 @@ private fun ForgeScoreDayPage(kind: CoreScoreDay.Kind, day: String, read: CoreSc
         CoreScoreDay.Kind.Rest -> page?.night?.let { n ->
             val clock = rememberClockFormatter()
             fun at(ts: Long) = Instant.ofEpochSecond(ts).atZone(ZoneId.systemDefault()).format(clock)
-            stringResource(R.string.forge_sp_asleep_span, TodayTimeline.hoursMinutes(n.asleepMin), at(n.onsetTs), at(n.wakeTs))
+            StudioText.t("%@ asleep, %@ to %@", durationWords(n.asleepMin), at(n.onsetTs), at(n.wakeTs))
         }
     }
     SettingsColumn {
@@ -287,7 +287,7 @@ private fun ForgeScoreDayPage(kind: CoreScoreDay.Kind, day: String, read: CoreSc
         } else {
             if (score != null || !workouts.isNullOrEmpty()) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(score?.let {
+                    ForgeSectionLabel(score?.let {
                         stringResource(R.string.forge_sp_why, if (kind == CoreScoreDay.Kind.Effort) effortText(it) else scorePercentText(it))
                     } ?: read.words.whatAddedToIt, style = Forge.type.title2, color = Forge.sceneInk.text,
                          modifier = Modifier.weight(1f))
@@ -397,7 +397,7 @@ internal fun ForgePastDayFacts(day: String, row: CoreRead.Day?, viewModel: AppVi
     fun number(v: Double, digits: Int) = String.format(java.util.Locale.getDefault(), "%,.${digits}f", v)
     val rows = listOfNotNull(
         night?.let {
-            Triple(StudioText.t("Sleep"), "${TodayTimeline.hoursMinutes(it.asleepMin)} h",
+            Triple(StudioText.t("Sleep"), durationWords(it.asleepMin),
                    StudioText.t("%@ to %@", at(it.onsetTs), at(it.wakeTs)))
         },
         row.hrv?.let { Triple(StudioText.t("Heart rate variability"), "${number(it, 0)} ms", null) },
@@ -421,7 +421,7 @@ internal fun ForgePastDayFacts(day: String, row: CoreRead.Day?, viewModel: AppVi
     var open by remember { mutableStateOf<WorkoutRow?>(null) }
     open?.let { ForgeWorkoutDetail(vm = viewModel, row = it, onDismiss = { open = null }) }
     if (workouts.isNotEmpty()) {
-        Text(StudioText.t("Workouts"), style = Forge.type.title2, color = Forge.sceneInk.text)
+        ForgeSectionLabel(StudioText.t("Workouts"), style = Forge.type.title2, color = Forge.sceneInk.text)
         ForgeDayWorkouts(workouts, rememberEffortFormat()) { open = it }
     }
     if (rows.isEmpty() && workouts.isEmpty() && row.charge == null && row.effort == null && row.rest == null) {

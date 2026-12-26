@@ -8,7 +8,7 @@ import StrandAnalytics
 // block, bold titles, coloured washes and an add row under every section; it read as
 // busy and cheap, so everything that was not a number or a picture was taken down a step.
 
-/// A section head: small, spaced capitals, the detail quiet beside it and "All" as a plain chevron.
+/// A section head: every page's section title, the detail quiet beside it and "All" as a plain chevron.
 struct BoardSectionHead<Destination: Hashable>: View {
     let title: String
     var detail: String?
@@ -16,10 +16,9 @@ struct BoardSectionHead<Destination: Hashable>: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
-            Text(title.uppercased())
-                .font(StrandFont.caption.weight(.semibold))
-                .tracking(1.4)
-                .foregroundStyle(StrandPalette.textSecondary)
+            Text(title)
+                .themedSectionLabel(otherwise: ThemeFonts.font(.section, style: .title3, defaultWeight: .bold),
+                                    color: StrandPalette.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             if let detail {
                 Text(detail).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
@@ -37,7 +36,7 @@ struct BoardSectionHead<Destination: Hashable>: View {
                 .accessibilityLabel(Text("All"))
             }
         }
-        .padding(.horizontal, NoopMetrics.space1)
+        .padding(.top, 12)
     }
 }
 
@@ -353,8 +352,8 @@ struct GoalPhotoCard: View {
             VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                 HStack(spacing: NoopMetrics.space2) {
                     Circle().fill(stateColor).frame(width: 7, height: 7)
-                    Text(stateWord.uppercased())
-                        .font(StrandFont.caption.weight(.semibold)).tracking(1.2)
+                    Text(stateWord.labelCase)
+                        .font(StrandFont.caption.weight(.semibold))
                         .foregroundStyle(StrandPalette.onDarkPrimary.opacity(0.85))
                 }
                 Text(title)

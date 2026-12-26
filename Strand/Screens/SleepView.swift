@@ -1245,7 +1245,7 @@ struct SleepView: View {
                 .fill(color)
                 .frame(width: 12, height: 12)
                 .accessibilityHidden(true)
-            Text(stage.label.uppercased())
+            Text(stage.label.labelCase)
                 .font(StrandFont.overline)
                 .tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -1444,7 +1444,7 @@ struct SleepView: View {
         let dimmed = selectedStage != nil && !isSelected
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                Text(stage.label.uppercased())
+                Text(stage.label.labelCase)
                     .font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -1786,11 +1786,7 @@ struct SleepView: View {
     /// a night from last Tuesday.
     private func efficiencyPct(_ night: Night) -> Double? { night.efficiencyPct }
 
-    private func durationText(_ minutes: Double) -> String {
-        let m = Swift.max(0, Int(minutes.rounded()))
-        if m < 60 { return String(localized: "\(m)m") }
-        return String(localized: "\(m / 60)h \(m % 60)m")
-    }
+    private func durationText(_ minutes: Double) -> String { DurationText.words(minutes) }
 
     // The metric-grid `spark(_:)` sparkline helper moved to `NightDetailCard` with the grid.
 

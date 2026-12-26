@@ -115,6 +115,11 @@ internal enum class SleepTrendMetric(val label: Int, val higherIsBetter: Boolean
         BREATHING -> d.respRateBpm
     }
 
+    /** The value outside the chart with its [unit]: a length in words, which carries its own. */
+    fun words(v: Double, unit: String): String =
+        if (this == HOURS || this == RESTORATIVE) durationWords(v * 60) else "${format(v)} $unit"
+
+    /** The value inside the chart. */
     fun format(v: Double): String = when (this) {
         HOURS, RESTORATIVE -> TodayTimeline.hoursMinutes(v * 60)
         BREATHING -> String.format(Locale.getDefault(), "%.1f", v)
@@ -229,9 +234,7 @@ private fun SleepTrendChart(metric: SleepTrendMetric, days: List<DailyMetric>, c
     // Header: the newest night, or the night held under the finger, in the measure's colour.
     Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.heightIn(min = 30.dp)) {
         val shown = selected ?: nightly.last()
-        Text(metric.format(shown.value), style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = tint)
-        Spacer(Modifier.width(6.dp))
-        Text(unit, style = Forge.type.caption, color = colors.textSecondary, modifier = Modifier.padding(bottom = 3.dp))
+        ForgeFigureText(metric.words(shown.value, unit), Forge.type.title2.copy(fontSize = ForgeDisplaySize.figureSmall), tint)
         Spacer(Modifier.weight(1f))
         val sel = selected
         if (sel != null) {
@@ -239,8 +242,8 @@ private fun SleepTrendChart(metric: SleepTrendMetric, days: List<DailyMetric>, c
                  style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
                  modifier = Modifier.padding(bottom = 3.dp))
         } else {
-            Text(if (metric == SleepTrendMetric.HOURS) stringResource(R.string.forge_tr_need, TodayTimeline.hoursMinutes(needHours * 60))
-                 else stringResource(R.string.forge_tr_usually, metric.format(usual), unit),
+            Text(if (metric == SleepTrendMetric.HOURS) com.noop.core.StudioText.t("need %@", durationWords(needHours * 60))
+                 else com.noop.core.StudioText.t("usually %@", metric.words(usual, unit)),
                  style = Forge.type.caption, color = colors.textSecondary, modifier = Modifier.padding(bottom = 3.dp))
         }
     }

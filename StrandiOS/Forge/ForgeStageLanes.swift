@@ -47,14 +47,14 @@ struct ForgeStageLanes: View {
 
     var body: some View {
         let chart = ForgeNightChart(rawValue: chartRaw) ?? .lanes
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             header(chart)
             switch chart {
             case .lanes: lanes
             case .graph: ForgeStageGraph(night: night)
             case .hypnogram:
                 StageDetailView(night: night, intervals: night.intervals.sorted { $0.start < $1.start },
-                                styleOverride: macStyle)
+                                styleOverride: macStyle, titled: false)
             }
         }
     }

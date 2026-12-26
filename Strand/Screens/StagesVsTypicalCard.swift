@@ -60,7 +60,7 @@ struct StagesVsTypicalCard: View {
                     .fill(color)
                     .frame(width: 12, height: 12)
                     .accessibilityHidden(true)
-                Text(label.uppercased())
+                Text(label.labelCase)
                     .font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -114,13 +114,7 @@ struct StagesVsTypicalCard: View {
         return String(localized: "\(label): \(durationText(last)) last night, \(sharePct) percent of the night")
     }
 
-    /// Minutes → "Xm" / "Yh Zm" (verbatim of `SleepView.durationText`). Kept local to the card so it renders
-    /// identically whether hosted in Today or shown in the Sleep tab.
-    private func durationText(_ minutes: Double) -> String {
-        let m = Swift.max(0, Int(minutes.rounded()))
-        if m < 60 { return String(localized: "\(m)m") }
-        return String(localized: "\(m / 60)h \(m % 60)m")
-    }
+    private func durationText(_ minutes: Double) -> String { DurationText.words(minutes) }
 }
 
 /// 45° diagonal-hatch fill used by the stage rows' "typical" context track (verbatim of the former

@@ -460,10 +460,7 @@ func metricDurationSpelling(unit: String, value: Double) -> String? {
 
 /// Minutes as hours and minutes, in the app's own spelling (`NightDetailCard.durationText` and its
 /// siblings). Only used past the hour, so there is no minutes-only branch here.
-func vitalReadingDurationText(_ minutes: Double) -> String {
-    let total = Swift.max(0, Int(minutes.rounded()))
-    return String(localized: "\(total / 60)h \(total % 60)m")
-}
+func vitalReadingDurationText(_ minutes: Double) -> String { DurationText.words(minutes) }
 
 /// Include the weekday so recovery readings can be matched to training days. UTC-fixed and localized;
 /// Today/Yesterday remain visible beside the date. Swift twin of Android's `vitalReadingDateLabel`.
@@ -1887,7 +1884,7 @@ struct MetricDetailView: View {
                     // Suppress the category overline when it would just repeat the title (e.g. the Charge
                     // metric in the Charge category) — that's the "CHARGE / Charge" doubling (redesign bug §1).
                     if !categoryEchoesTitle, NoopVisualStyle.skin != .forge {
-                        Text(MetricCatalog.categoryDisplayName(metric.category).uppercased()).strandOverline()
+                        Text(MetricCatalog.categoryDisplayName(metric.category).labelCase).strandOverline()
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 0) {
                         Text(metric.title)
@@ -2053,7 +2050,7 @@ struct MetricDetailView: View {
             // the fork keeps its `!categoryEchoesTitle` overline suppression and its curated `displayCases`.
             if !isStepsDetail { VStack(alignment: .leading, spacing: 2) {
                 if !categoryEchoesTitle, NoopVisualStyle.skin != .forge {
-                    Text(MetricCatalog.categoryDisplayName(metric.category).uppercased()).strandOverline()
+                    Text(MetricCatalog.categoryDisplayName(metric.category).labelCase).strandOverline()
                 }
                 Text(metric.title)
                     .font(StrandFont.title2)

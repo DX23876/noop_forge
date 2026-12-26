@@ -751,7 +751,7 @@ private fun RangeCard(title: String, subtitle: String, unit: String, points: Lis
                 else -> colors.recoveryStops.first().second
             }
             Spacer(Modifier.height(ForgeMetrics.space2))
-            Text(stringResource(R.string.forge_tr_trend).uppercase(), style = Forge.type.footnote, color = colors.textTertiary)
+            Text(stringResource(R.string.forge_tr_trend), style = Forge.type.footnote, color = colors.textTertiary)
             Text(signedValue(d, format), style = Forge.type.captionNumber, color = chip,
                  modifier = Modifier.background(chip.copy(alpha = 0.14f), RoundedCornerShape(percent = 50))
                      .padding(horizontal = 8.dp, vertical = 2.dp))
@@ -791,8 +791,7 @@ private fun signed(change: Int) = if (change > 0) "+$change%" else "$change%"
 @Composable
 private fun TrendCard(titleRes: Int, unit: String, current: List<CoreRead.Point>, average: Double?, change: Int?, days: Int,
                       tint: Color, higherIsBetter: Boolean, tall: Boolean, hours: Boolean = false, loading: Boolean = false) {
-    // A duration in minutes reads as hours and minutes ("6:53 h"), as its Today tile shows it.
-    val hoursUnit = stringResource(R.string.forge_goals_u_h)
+    // A length reads "6 h 53 min" in the headline and "6:53" on the axis.
     val axis: (Double) -> String = { v -> if (hours) TodayTimeline.hoursMinutes(v) else v.roundToInt().toString() }
     val colors = Forge.colors
     val locale = Locale.getDefault()
@@ -809,7 +808,7 @@ private fun TrendCard(titleRes: Int, unit: String, current: List<CoreRead.Point>
             Text(stringResource(R.string.forge_not_enough_days), style = Forge.type.body, color = colors.textTertiary)
             return@ForgeCard
         }
-        val avgText = if (hours) stringResource(R.string.forge_pair_words, TodayTimeline.hoursMinutes(avg), hoursUnit)
+        val avgText = if (hours) durationWords(avg)
                       else stringResource(R.string.forge_value_unit, avg.roundToInt(), unit)
         Text(stringResource(R.string.forge_average_value, avgText), style = Forge.type.title2,
              color = colors.text, maxLines = 1)

@@ -609,12 +609,8 @@ internal fun ForgeStageHypnogram(summary: SleepSummary, shares: List<Int>?, stre
     ForgeCard(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = spoken },
               contentPadding = 16.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(title.uppercase(), style = Forge.type.overline, color = colors.textSecondary, maxLines = 1)
-                Spacer(Modifier.weight(1f))
-                Text(asleep, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
-                     maxLines = 1)
-            }
+            // "Stages" stands over the card, so it opens with its figure and carries no second title.
+            ForgeFigureText(asleep, Forge.type.title2.copy(fontWeight = FontWeight.Normal), colors.text)
             Canvas(Modifier.fillMaxWidth().height(ForgeMetrics.chartHeight)) {
                 val w = size.width
                 val h = size.height

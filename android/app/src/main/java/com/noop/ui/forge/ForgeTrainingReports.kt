@@ -501,7 +501,7 @@ fun ForgeCardioPage(onClose: () -> Unit, onStartTest: ((String) -> Unit)? = null
 private fun CardioRunTimes(t: com.noop.core.CoreTrainingReports.RunTimes, units: UnitSystem) {
     val colors = Forge.colors
     Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space3), verticalAlignment = Alignment.Bottom) {
-        Text(t.title, style = Forge.type.title2, color = Forge.sceneInk.text, modifier = Modifier.weight(1f))
+        ForgeSectionLabel(t.title, style = Forge.type.title2, color = Forge.sceneInk.text, modifier = Modifier.weight(1f))
         Text(t.source, style = Forge.type.footnote, color = colors.textSecondary)
     }
     ForgeCard(Modifier.fillMaxWidth()) {

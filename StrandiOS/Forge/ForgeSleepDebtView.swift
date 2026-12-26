@@ -94,12 +94,8 @@ struct ForgeSleepDebtView: View {
         VStack(alignment: .leading, spacing: 4) {
             if let debt = s.currentDebtMin {
                 if debt > 0 {
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(verbatim: ForgeTodayView.hoursMinutes(debt))
-                            .font(ForgeFont.figure(46)).foregroundStyle(ForgeColor.text)
-                        Text("h").font(ForgeFont.unit(figure: 46, otherwise: ForgeFont.text(.title3, .medium)))
-                            .foregroundStyle(ForgeColor.secondary.forgeUnit)
-                    }
+                    Text.forgeFigure(DurationText.words(debt), 46)
+                        .lineLimit(1).minimumScaleFactor(0.6)
                     Text("of sleep debt right now").font(ForgeFont.rowLabel)
                         .foregroundStyle(ForgeColor.restInk)
                 } else {
@@ -176,7 +172,7 @@ struct ForgeSleepDebtView: View {
                         AxisGridLine().foregroundStyle(ForgeColor.separator)
                         AxisValueLabel {
                             if let h = value.as(Double.self) {
-                                Text(ForgeSleepView.durationText(h * 60))
+                                Text(verbatim: DurationText.clock(h * 60))
                                     .font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.secondary)
                             }
                         }

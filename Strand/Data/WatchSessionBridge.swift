@@ -425,15 +425,13 @@ final class WatchSessionBridge: NSObject, ObservableObject {
     }
 
     /// A one line sleep summary for the glance, formatted on the phone (the watch never recomputes it).
-    /// "7h 12m · 81%" when both are present; empty when neither is known. Same catalog keys as the Sleep
+    /// "7 h 12 min · 81%" when both are present; empty when neither is known. Same catalog keys as the Sleep
     /// screens, so the wrist shows the phone's language.
     static func sleepSummary(for day: DailyMetric?) -> String {
         guard let day else { return "" }
         var parts: [String] = []
         if let mins = day.totalSleepMin, mins > 0 {
-            let h = Int(mins) / 60
-            let m = Int(mins) % 60
-            parts.append(String(localized: "\(h)h \(m)m"))
+            parts.append(DurationText.words(Int(mins)))
         }
         if let eff = day.efficiency, eff > 0 {
             // Stored as a fraction in some paths and as a percent in others; render a whole percent.

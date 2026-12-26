@@ -196,7 +196,7 @@ struct ForgeTodayDayPage: View {
             func clock(_ ts: Int) -> String {
                 Date(timeIntervalSince1970: TimeInterval(ts)).formatted(.dateTime.hour().minute().locale(AppLanguage.activeLocale))
             }
-            rows.append(Reading(label: String(localized: "Sleep"), value: "\(ForgeTodayView.hoursMinutes(night.asleepMin)) h",
+            rows.append(Reading(label: String(localized: "Sleep"), value: DurationText.words(night.asleepMin),
                                 detail: String(localized: "\(clock(night.onsetTs)) to \(clock(night.wakeTs))")))
         }
         if let v = row?.avgHrv { rows.append(Reading(label: String(localized: "Heart rate variability"), value: "\(number(v, 0)) ms")) }

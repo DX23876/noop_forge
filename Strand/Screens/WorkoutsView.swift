@@ -1053,7 +1053,7 @@ struct WorkoutsView: View {
             HStack(spacing: NoopMetrics.gap) {
                 heroCountStat(String(localized: "Sessions"), value: Double(rows.count),
                               format: { "\(Int($0.rounded()))" }, tint: StrandPalette.effortColor)
-                heroStat(String(localized: "Active"), String(localized: "\(oneDecimal(totalTimeH))h"), tint: StrandPalette.textPrimary)
+                heroStat(String(localized: "Active"), DurationText.words(totalTimeH * 60), tint: StrandPalette.textPrimary)
                 heroStat(String(localized: "Top sport"), modal.count > 0 ? "\(modal.count)×" : "—",
                          tint: StrandPalette.effortBright)
             }
@@ -1068,7 +1068,7 @@ struct WorkoutsView: View {
 
     private func heroStat(_ title: String, _ value: String, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title.uppercased())
+            Text(title.labelCase)
                 .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textSecondary)
             Text(value).font(StrandFont.number(20))
@@ -1082,7 +1082,7 @@ struct WorkoutsView: View {
     private func heroCountStat(_ title: String, value: Double,
                                format: @escaping (Double) -> String, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title.uppercased())
+            Text(title.labelCase)
                 .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textSecondary)
             CountUpText(value: value, format: format, font: StrandFont.number(20), color: tint)
@@ -1231,7 +1231,7 @@ struct WorkoutsView: View {
                      caption: effectiveRange.caption,
                      accent: StrandPalette.effortColor)
             StatTile(label: "Total Time",
-                     value: String(localized: "\(oneDecimal(totalTimeH))h"),
+                     value: DurationText.words(totalTimeH * 60),
                      caption: String(localized: "active"),
                      accent: StrandPalette.textPrimary)
             StatTile(label: "Total Calories",
@@ -1278,7 +1278,7 @@ struct WorkoutsView: View {
                 }
                 Divider().overlay(StrandPalette.hairline)
                 HStack(alignment: .top, spacing: NoopMetrics.space3) {
-                    forgeFigure(String(localized: "\(oneDecimal(totalTimeH))h"), String(localized: "active"))
+                    forgeFigure(DurationText.words(totalTimeH * 60), String(localized: "active"))
                     forgeFigure(grouped(totalKcal), "kcal")
                     forgeFigure(distancesM.isEmpty ? "–" : UnitFormatter.distanceFromKilometers(totalKmRaw, system: distanceUnitSystem),
                                 String(localized: "covered"))
@@ -1427,9 +1427,9 @@ struct WorkoutsView: View {
                 // Identical 4-up stat strip for every card.
                 HStack(spacing: 0) {
                     miniStat(String(localized: "SESSIONS"), "\(g.count)")
-                    miniStat(String(localized: "TIME"), String(localized: "\(oneDecimal(g.totalTimeH))h"))
+                    miniStat(String(localized: "TIME"), DurationText.words(g.totalTimeH * 60))
                     miniStat(String(localized: "KCAL"), grouped(g.totalKcal), tint: StrandPalette.metricAmber)
-                    miniStat(String(localized: "AVG/SESS"), String(localized: "\(Int(g.avgTimePerSessionMin.rounded()))m"))
+                    miniStat(String(localized: "AVG/SESS"), DurationText.words(g.avgTimePerSessionMin))
                 }
             }
         }
@@ -1652,11 +1652,7 @@ struct WorkoutsView: View {
 
     func durationLabel(_ s: Double?) -> String {
         guard let s, s > 0 else { return "–" }
-        let total = Int(s.rounded())
-        let h = total / 3600
-        let m = (total % 3600) / 60
-        if h > 0 { return String(localized: "\(h)h \(m)m") }
-        return String(localized: "\(m)m")
+        return DurationText.words(Int(s.rounded()) / 60)
     }
 
     /// #64: the duration label, or nil when there's no duration to show — so the compact row's summary

@@ -423,11 +423,7 @@ enum MomentumBuilder {
 
     /// A week's sleep debt in readable units. It was first rendered as raw minutes, which produced
     /// "About 339 min behind" — arithmetically right and useless to read. Hours once it passes one.
-    static func durationText(_ minutes: Int) -> String {
-        guard minutes >= 60 else { return String(localized: "\(minutes) min") }
-        let h = minutes / 60, m = minutes % 60
-        return m == 0 ? String(localized: "\(h) h") : String(localized: "\(h) h \(m) min")
-    }
+    static func durationText(_ minutes: Int) -> String { DurationText.words(minutes) }
 
     /// Rough walking minutes for a step count — a guide, not a measurement, at a plain ~110 steps/min.
     static func walkMinutes(_ steps: Int) -> Int { max(1, Int((Double(steps) / 110).rounded())) }

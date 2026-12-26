@@ -702,7 +702,7 @@ struct WeightDetailView: View {
     // MARK: Shared pieces
 
     private func sectionTitle(_ key: LocalizedStringKey) -> some View {
-        Text(key).themedSectionLabel(otherwise: Font.title3.weight(.bold), color: StrandPalette.textPrimary)
+        Text(key).themedSectionLabel(otherwise: ThemeFonts.font(.section, style: .title3, defaultWeight: .bold), color: StrandPalette.textPrimary)
             .accessibilityAddTraits(.isHeader)
     }
 

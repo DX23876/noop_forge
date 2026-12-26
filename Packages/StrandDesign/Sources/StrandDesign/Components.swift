@@ -435,7 +435,8 @@ public struct TrendChip: View {
 // MARK: - Chart card (UNIFORM: header + fixed chart body + footer)
 
 public struct ChartCard<ChartBody: View, Footer: View>: View {
-    let title: LocalizedStringKey
+    /// Nil where the section above already names the chart, so no two titles stand under each other.
+    let title: LocalizedStringKey?
     var subtitle: String? = nil
     var trailing: String? = nil
     var height: CGFloat = NoopMetrics.chartHeight
@@ -443,7 +444,7 @@ public struct ChartCard<ChartBody: View, Footer: View>: View {
     @ViewBuilder let chart: () -> ChartBody
     @ViewBuilder let footer: () -> Footer
 
-    public init(title: LocalizedStringKey, subtitle: String? = nil, trailing: String? = nil,
+    public init(title: LocalizedStringKey?, subtitle: String? = nil, trailing: String? = nil,
                 height: CGFloat = NoopMetrics.chartHeight, tint: Color? = nil,
                 @ViewBuilder chart: @escaping () -> ChartBody,
                 @ViewBuilder footer: @escaping () -> Footer = { EmptyView() }) {
@@ -456,7 +457,14 @@ public struct ChartCard<ChartBody: View, Footer: View>: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(title).strandOverline()
+                        // The new design writes a card's own title in the text face at semibold, as `SectionHeader`.
+                        if let title {
+                            if NoopVisualStyle.skin == .forge {
+                                Text(title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                            } else {
+                                Text(title).strandOverline()
+                            }
+                        }
                         if let subtitle { Text(subtitle).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary) }
                     }
                     Spacer()

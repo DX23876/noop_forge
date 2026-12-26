@@ -916,8 +916,7 @@ fun ForgeTodayGoalsCard(output: CoreGoals.Output?, onOpen: () -> Unit, onToggle:
  */
 @Composable
 internal fun GoalSectionHeader(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = Forge.type.overline, color = Forge.sceneInk.secondary,
-         modifier = modifier.fillMaxWidth())
+    ForgeSectionLabel(text, Forge.type.title2, Forge.sceneInk.text, modifier.fillMaxWidth().padding(top = 12.dp))
 }
 
 // MARK: - Context card (`GoalsContextCard`)
@@ -1476,7 +1475,7 @@ private fun LongTermPhotoCard(goal: CoreGoals.LongTerm, onClick: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(7.dp).background(tint, CircleShape))
                 Spacer(Modifier.width(ForgeMetrics.space2))
-                Text(state.uppercase(), style = Forge.type.caption, color = ForgePhoto.ink.copy(alpha = 0.85f))
+                Text(state, style = Forge.type.caption, color = ForgePhoto.ink.copy(alpha = 0.85f))
             }
             Text(goal.title, style = Forge.type.headline, color = ForgePhoto.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
             goal.targetDate?.let { day ->

@@ -794,7 +794,7 @@ internal fun Section(title: String, overline: String?, trailing: (@Composable ()
                     content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f).padding(horizontal = ForgeMetrics.space1),
+            Column(Modifier.weight(1f).padding(top = ForgeMetrics.space3),
                    verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 // The new design heads a section with its title alone, as iOS's Training tab.
                 if (overline != null && !ForgeDesign.preview) Text(overline, style = Forge.type.overline, color = Forge.sceneInk.secondary)

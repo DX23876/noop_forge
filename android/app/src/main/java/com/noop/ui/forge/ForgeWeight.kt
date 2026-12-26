@@ -278,7 +278,7 @@ private fun weightNumber(size: Int, weight: FontWeight) = Forge.type.heroNumber.
 @Composable
 private fun SectionTitle(text: String) {
     // The column spaces its children `gap` apart; iOS sets sections `sectionGap` apart, so the title adds the rest.
-    Text(text, style = Forge.type.title2, color = Forge.colors.text,
+    ForgeSectionLabel(text, style = Forge.type.title2, color = Forge.colors.text,
          modifier = Modifier.padding(top = ForgeMetrics.sectionGap - ForgeMetrics.gap).semantics { heading() })
 }
 

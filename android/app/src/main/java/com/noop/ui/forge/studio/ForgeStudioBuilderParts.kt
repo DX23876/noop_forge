@@ -246,7 +246,7 @@ internal fun BarButton(title: String, bold: Boolean, enabled: Boolean = true, on
 internal fun BuilderFormSection(header: String?, footer: String? = null, content: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (header != null) {
-            Text(header.uppercase(), Modifier.padding(horizontal = 16.dp).semantics { heading() },
+            Text(header, Modifier.padding(horizontal = 16.dp).semantics { heading() },
                  style = Forge.type.footnote, color = Forge.colors.textSecondary)
         }
         BuilderCard(padding = 0.dp) { Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), content = content) }

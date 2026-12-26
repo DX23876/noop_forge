@@ -23,7 +23,7 @@ struct LiveWorkoutZoneSection: View {
         VStack(alignment: .leading, spacing: NoopMetrics.space3) {
             Text("Heart rate zones")
                 .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
-                .textCase(.uppercase)
+                .labelCase()
                 .foregroundStyle(StrandPalette.textSecondary)
 
             HStack(alignment: .bottom, spacing: NoopMetrics.space2) {

@@ -454,10 +454,9 @@ struct AppleHealthView: View {
             // the controls on the card, and the plain explanation as the footer under it.
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
-                    // A theme's section label where it sets one (its own case wins, being nearer the text).
                     Text("Apple Health (Live)")
-                        .themedSectionLabel(otherwise: StrandFont.footnote.weight(.semibold), color: StrandPalette.textSecondary)
-                        .textCase(.uppercase)
+                        .themedSectionLabel(otherwise: ThemeFonts.text(.subheadline, weight: .semibold), color: StrandPalette.textSecondary,
+                                            group: true)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: NoopMetrics.space2)
                     if health.auth == .authorized {
@@ -1232,11 +1231,7 @@ struct AppleHealthView: View {
         return "\(n)"
     }
 
-    private func durationString(_ minutes: Double) -> String {
-        let total = Int(minutes.rounded())
-        let h = total / 60, m = total % 60
-        return h > 0 ? "\(h)h \(m)m" : "\(m)m"
-    }
+    private func durationString(_ minutes: Double) -> String { DurationText.words(minutes) }
 }
 
 // MARK: - Preview seam

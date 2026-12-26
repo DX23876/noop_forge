@@ -86,8 +86,8 @@ private struct LumenBigHeartFace: View {
     private var header: some View {
         HStack(spacing: 8) {
             if live != nil { Circle().fill(LumenPalette.red).frame(width: 6, height: 6) }
-            Text(verbatim: String(localized: "Heart rate").uppercased(with: AppLanguage.activeLocale))
-                .font(LumenType.sans(LumenMetrics.eyebrow, weight: .semibold)).tracking(1.2)
+            Text(verbatim: String(localized: "Heart rate"))
+                .font(LumenType.sans(LumenMetrics.caption, weight: .semibold))
                 .foregroundStyle(LumenPalette.copy)
             Spacer(minLength: 6)
             Text(verbatim: chip)
@@ -320,8 +320,8 @@ struct LumenOrbCard: View {
                     .foregroundStyle(LumenPalette.orbLabel).monospacedDigit()
                     .frame(minHeight: 52)
             }
-            Text(verbatim: label.uppercased(with: AppLanguage.activeLocale))
-                .font(LumenType.sans(LumenMetrics.caption, weight: .semibold)).tracking(1.375)
+            Text(verbatim: label)
+                .font(LumenType.sans(LumenMetrics.caption, weight: .semibold))
                 .foregroundStyle(LumenPalette.orbLabel.opacity(0.86))
         }
     }

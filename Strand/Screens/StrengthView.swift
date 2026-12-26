@@ -285,7 +285,7 @@ struct StrengthView: View {
 
     private func durationText(_ seconds: Int) -> String {
         guard seconds > 0 else { return "—" }
-        return Duration.seconds(seconds).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+        return DurationText.words(Double(seconds) / 60)
     }
 
     private func genericSessionCard(_ entry: StrengthModel.GenericStrengthSession) -> some View {

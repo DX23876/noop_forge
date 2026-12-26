@@ -641,7 +641,7 @@ private fun DayNaps(night: CoreRead.Night, wakeDay: java.time.LocalDate, zone: Z
                         // The WINDOW's length, as iOS's `napRow` prints: a nap the wearer entered has no
                         // staged sleep in it until the raw lands, and "0:00" under its own clock times
                         // states a measurement nobody took (#49).
-                        Text(TodayTimeline.hoursMinutes((nap.endTs - nap.startTs) / 60.0),
+                        Text(durationWords((nap.endTs - nap.startTs) / 60.0),
                              style = Forge.type.caption, color = Forge.colors.textSecondary)
                     }
                     // A wrongly detected nap goes with the shared editor's delete and its undo (iOS `napRow`),
@@ -690,9 +690,6 @@ private fun TimeColumn(icon: androidx.compose.ui.graphics.vector.ImageVector, ti
 }
 
 @Composable
-private fun hm(minutes: Int): String = stringResource(R.string.forge_duration_hm, minutes / 60, minutes % 60)
-
-@Composable
 private fun Breakdown(night: CoreRead.Night, zone: ZoneId, days: List<com.noop.data.DailyMetric>) {
     val colors = Forge.colors
     val clockFormat = rememberClockFormatter()
@@ -703,20 +700,18 @@ private fun Breakdown(night: CoreRead.Night, zone: ZoneId, days: List<com.noop.d
     // than 0.95 read "9500 %" here while the card a tap away read "95 %".
     val efficiency = rememberNightFacts(night, days)?.efficiencyPct?.roundToInt()
     ForgeCard(Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.forge_stage_breakdown), style = Forge.type.overline,
-             color = colors.textSecondary)
-        Text(if (efficiency == null) stringResource(R.string.forge_sl_in_bed_only, hm(summary.inBedMin))
-             else stringResource(R.string.forge_in_bed, hm(summary.inBedMin), efficiency),
+        Text(if (efficiency == null) stringResource(R.string.forge_sl_in_bed_only, durationWords(summary.inBedMin))
+             else stringResource(R.string.forge_in_bed, durationWords(summary.inBedMin), efficiency),
              style = Forge.type.caption, color = colors.textTertiary)
         Spacer(Modifier.height(ForgeMetrics.space4))
         Row {
             Column(Modifier.weight(1f)) {
-                Text(hm(summary.asleepMin), style = Forge.type.title1, color = colors.text, maxLines = 1)
+                ForgeFigureText(durationWords(summary.asleepMin), Forge.type.title1, colors.text)
                 Text(stringResource(R.string.forge_hours_of_sleep), style = Forge.type.overline,
                      color = colors.textSecondary, maxLines = 2)
             }
             Column(Modifier.weight(1f)) {
-                Text(hm(summary.restorativeMin), style = Forge.type.title1, color = colors.sleepRem, maxLines = 1)
+                ForgeFigureText(durationWords(summary.restorativeMin), Forge.type.title1, colors.sleepRem)
                 Text(stringResource(R.string.forge_restorative), style = Forge.type.overline,
                      color = colors.textSecondary, maxLines = 2)
             }
@@ -766,7 +761,7 @@ private fun StageLane(night: CoreRead.Night, stage: String, minutes: Int, pct: I
             Spacer(Modifier.width(ForgeMetrics.space2))
             Text(stringResource(R.string.forge_percent, pct), style = Forge.type.captionNumber, color = color, maxLines = 1)
             Spacer(Modifier.weight(1f))
-            Text(hm(minutes), style = Forge.type.captionNumber, color = colors.text, maxLines = 1)
+            Text(durationWords(minutes), style = Forge.type.captionNumber, color = colors.text, maxLines = 1)
         }
         Spacer(Modifier.height(6.dp))
         Canvas(Modifier.fillMaxWidth().height(18.dp)) {

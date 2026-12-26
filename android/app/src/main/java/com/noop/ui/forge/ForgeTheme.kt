@@ -1069,9 +1069,16 @@ object ForgeMetrics {
     /** Button fill and menu symbol style. */
     val controls: ThemeControls get() =
         (if (ForgeDesign.preview) ForgeColorProfile.current.theme.controls else null) ?: ThemeControls.STANDARD
-    /** A section's title style. */
-    val sectionLabel: ThemeSectionLabel get() =
-        (if (ForgeDesign.preview) ForgeColorProfile.current.theme.sectionLabel else null) ?: ThemeSectionLabel.STANDARD
+    /**
+     * A section's title style. A theme that ships with the app never writes its titles in capitals (iOS
+     * `ThemeSectionLabel.active`): sentence case at 20 sp in the theme's section face. Capitals stay a choice of a
+     * wearer's own theme.
+     */
+    val sectionLabel: ThemeSectionLabel get() {
+        val theme = if (ForgeDesign.preview) ForgeColorProfile.current.theme else return ThemeSectionLabel.STANDARD
+        val label = theme.sectionLabel ?: ThemeSectionLabel.STANDARD
+        return if (label.uppercase && ThemeCatalog.all.any { it.id == theme.id }) ThemeSectionLabel.STANDARD else label
+    }
     /**
      * A hand-drawn segmented control's track, a point under [controlRadius] (9 by default), and its thumb, inset by
      * the track's 2 dp padding (7 by default), so the two stay concentric under every theme.

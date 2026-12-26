@@ -2087,7 +2087,7 @@ struct ForgeTodayView: View {
                         title: String(localized: "\(rows.count) walks"),
                         detail: rows.compactMap(\.distanceM).reduce(0, +) > 0
                             ? UnitFormatter.distanceFromMeters(rows.compactMap(\.distanceM).reduce(0, +), system: distanceSystem) : nil,
-                        time: time(entry), value: entry.value.map(Self.hoursMinutes), unit: String(localized: "h walked"))
+                        time: time(entry), value: entry.value.map { DurationText.words($0) }, unit: "")
             }
             .buttonStyle(.plain)
             .accessibilityHint(Text(open ? "Hides the walks" : "Shows each walk"))
@@ -2153,8 +2153,8 @@ struct ForgeTodayView: View {
         }
         return VStack(spacing: 10) {
             factRow(symbol: "sun.horizon.fill", tint: ForgeColor.rest, title: String(localized: "Woke up"),
-                    detail: parts.joined(separator: " · "), value: Self.hoursMinutes(night.asleepMinutes),
-                    unit: String(localized: "h asleep"))
+                    detail: parts.joined(separator: " · "), value: DurationText.words(night.asleepMinutes),
+                    unit: String(localized: "asleep"))
             if night.deep + night.rem + night.light + night.awake > 0 {
                 ForgeStageStrip(deep: night.deep, rem: night.rem, light: night.light, awake: night.awake)
             }
@@ -2264,7 +2264,7 @@ struct ForgeTodayView: View {
                     Spacer(minLength: 6)
                     if let value {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Text(value).font(ForgeFont.figure(19)).foregroundStyle(ForgeColor.text)
+                            Text.forgeFigure(value, 19).foregroundStyle(ForgeColor.text)
                             if !unit.isEmpty {
                                 Text(unit).font(ForgeFont.text(.caption)).foregroundStyle(ForgeColor.secondaryOnPicture)
                             }
@@ -2322,10 +2322,8 @@ struct ForgeTodayView: View {
         }
     }
 
-    static func hoursMinutes(_ minutes: Double) -> String {
-        let total = Int(minutes.rounded())
-        return String(format: "%d:%02d", total / 60, total % 60)
-    }
+    /// "7:21", for the inside of a chart; words everywhere else (`DurationText.words`).
+    static func hoursMinutes(_ minutes: Double) -> String { DurationText.clock(minutes) }
 
     // MARK: - Load
 

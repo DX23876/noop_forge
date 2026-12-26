@@ -34,12 +34,7 @@ enum ForgeNightNeed {
     }
 
     /// "1 h 12 min", "45 min", "2 h": a length said in words rather than on a clock face.
-    static func durationWords(_ minutes: Int) -> String {
-        let m = max(0, minutes)
-        if m < 60 { return String(localized: "\(m) min") }
-        if m % 60 == 0 { return String(localized: "\(m / 60) h") }
-        return String(localized: "\(m / 60) h \(m % 60) min")
-    }
+    static func durationWords(_ minutes: Int) -> String { DurationText.words(minutes) }
 
     /// The night against its need in one line.
     static func sentence(_ gap: SleepNeedGap) -> String {
@@ -50,7 +45,12 @@ enum ForgeNightNeed {
         }
     }
 
-    /// "+1:12", "−1:13", "0:00": the gap on the ring, in the clock form the page writes lengths in.
+    /// "+1 h 12 min", "−20 min", "0 min": the gap as a length with its sign.
+    static func signedWords(_ minutes: Int) -> String {
+        (minutes > 0 ? "+" : minutes < 0 ? "\u{2212}" : "") + DurationText.words(abs(minutes))
+    }
+
+    /// "+1:12", "−1:13", "0:00": the gap inside the ring, where words have no room.
     static func signedClock(_ minutes: Int) -> String {
         let clock = ForgeTodayView.hoursMinutes(Double(abs(minutes)))
         if minutes == 0 { return clock }
@@ -138,14 +138,9 @@ struct ForgeSleepHead: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(overline).font(ForgeFont.overDate).foregroundStyle(ForgeColor.secondary)
             if asleep > 0 {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(verbatim: ForgeTodayView.hoursMinutes(asleep))
-                        .font(ForgeFont.figure(46)).foregroundStyle(ForgeColor.text)
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                        .contentTransition(.numericText())
-                    Text("h").font(ForgeFont.unit(figure: 46, otherwise: ForgeFont.text(.title3, .medium)))
-                        .foregroundStyle(ForgeColor.secondary.forgeUnit)
-                }
+                Text.forgeFigure(DurationText.words(asleep), 46).foregroundStyle(ForgeColor.text)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .contentTransition(.numericText())
                 let needMinutes = ForgeNightNeed.needMin(night, repo: repo)
                 if needMinutes.isFinite, needMinutes > 0 {
                     Text("\(ForgeNightNeed.durationWords(Int(needMinutes.rounded()))) needed")

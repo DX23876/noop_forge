@@ -277,7 +277,7 @@ struct EcgComparisonCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Compared with the strap")
-                .textCase(.uppercase)
+                .labelCase()
                 .font(StrandFont.overline)
                 .tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textTertiary)

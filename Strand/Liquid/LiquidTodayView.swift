@@ -3303,7 +3303,7 @@ struct LiquidTodayView: View {
 
     private var sleepText: String {
         guard let m = displayDay?.totalSleepMin else { return "–" }
-        return "\(Int(m) / 60)h \(Int(m) % 60)m"
+        return DurationText.words(Int(m))
     }
 
     private var stepsText: String {

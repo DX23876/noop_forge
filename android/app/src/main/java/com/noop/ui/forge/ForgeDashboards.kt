@@ -330,9 +330,9 @@ internal fun DashboardHeroRings(day: CoreRead.Day?, effortFormat: (Double) -> St
     // On a card, as Liquid's hero is: bare numbers are unreadable over the sky photo.
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.heroRadius, glass = true) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-        HeroRing(stringResource(R.string.forge_charge).uppercase(), Icons.Rounded.Favorite, day?.charge, day?.charge?.roundToInt()?.toString(), colors.charge) { onOpen(CoreRead.Metric.Charge) }
-        HeroRing(stringResource(R.string.forge_effort).uppercase(), Icons.Rounded.DirectionsRun, day?.effort, day?.effort?.let(effortFormat), colors.effort) { onOpen(CoreRead.Metric.Effort) }
-        HeroRing(stringResource(R.string.forge_rest).uppercase(), Icons.Rounded.Bedtime, day?.rest, day?.rest?.roundToInt()?.toString(), colors.rest) { onOpen(CoreRead.Metric.Rest) }
+        HeroRing(stringResource(R.string.forge_charge), Icons.Rounded.Favorite, day?.charge, day?.charge?.roundToInt()?.toString(), colors.charge) { onOpen(CoreRead.Metric.Charge) }
+        HeroRing(stringResource(R.string.forge_effort), Icons.Rounded.DirectionsRun, day?.effort, day?.effort?.let(effortFormat), colors.effort) { onOpen(CoreRead.Metric.Effort) }
+        HeroRing(stringResource(R.string.forge_rest), Icons.Rounded.Bedtime, day?.rest, day?.rest?.roundToInt()?.toString(), colors.rest) { onOpen(CoreRead.Metric.Rest) }
     }
     }
 }
@@ -483,7 +483,7 @@ internal fun cardValue(card: DashboardCard, d: DashboardDay): String {
         DashboardCard.STEPS -> day?.steps?.let { whole.format(it.toLong()) }
         DashboardCard.BLOOD_OXYGEN -> day?.spo2?.let { "${it.roundToInt()}%" }
         DashboardCard.SKIN_TEMP -> day?.skinTempDev?.let { String.format(Locale.getDefault(), "%+.1f°", it) }
-        DashboardCard.SLEEP -> day?.sleepMinutes?.let { stringResource(R.string.forge_db_hm, it.toInt() / 60, it.toInt() % 60) }
+        DashboardCard.SLEEP -> day?.sleepMinutes?.let { durationWords(it) }
         DashboardCard.CALORIES -> d.caloriesKcal?.let { whole.format(Math.round(it)) }
         DashboardCard.WEIGHT -> d.weightKg?.let {
             val units = com.noop.ui.UnitPrefs.system(LocalContext.current)

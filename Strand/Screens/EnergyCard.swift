@@ -425,7 +425,7 @@ private extension View {
         self
             .font(StrandFont.overline)
             .tracking(StrandFont.overlineTracking)
-            .textCase(.uppercase)
+            .labelCase()
             .foregroundStyle(color)
     }
 }

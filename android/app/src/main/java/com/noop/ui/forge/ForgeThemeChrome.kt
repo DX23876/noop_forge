@@ -270,14 +270,13 @@ private fun weightOf(name: String?): FontWeight? =
         ?.let { FontWeight(it.value) }
 
 /**
- * A figure's unit (ms, bpm, h) beside a figure drawn at [figureSize] (iOS `ForgeFont.unit(figure:otherwise:)`): the
- * theme's unit (`typography.unitScale` of the figure, in the figure face, at `unitWeight`) when it sets one, else
- * exactly [own].
+ * A figure's unit (ms, bpm, h) beside a figure drawn at [figureSize] (iOS `ForgeFont.unit(figure:)`): half the figure
+ * in every theme, or the theme's `typography.unitScale`, in the figure face at `unitWeight`, never under 11 sp.
  */
-internal fun forgeUnitStyle(figureSize: TextUnit, own: TextStyle): TextStyle {
+internal fun forgeUnitStyle(figureSize: TextUnit): TextStyle {
     val typo = ForgeMetrics.typography
-    val share = typo.unitScale ?: return own
-    return Forge.type.bodyNumber.copy(fontSize = figureSize * share, fontWeight = weightOf(typo.unitWeight) ?: FontWeight.Normal)
+    return Forge.type.bodyNumber.copy(fontSize = maxOf(11f, figureSize.value * (typo.unitScale ?: 0.5f)).sp,
+                                      fontWeight = weightOf(typo.unitWeight) ?: FontWeight.Normal)
 }
 
 /** The unit's colour: the theme's `typography.unitTone` while it sets a unit, else [own]. */

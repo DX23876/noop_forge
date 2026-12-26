@@ -391,8 +391,8 @@ struct LumenSlotTile: View {
                 accessoryView
             }
             .frame(minHeight: 20)
-            Text(verbatim: shownTitle)
-                .font(LumenType.outfit(LumenMetrics.title3, weight: .light))
+            Text.figure(shownTitle, font: LumenType.outfit(LumenMetrics.title3, weight: .light),
+                        unitFont: ForgeFont.unit(figure: LumenMetrics.title3))
                 .foregroundStyle(dimmed ? LumenPalette.faint : due ? tint : ForgeColor.text)
                 .monospacedDigit()
                 .minimumScaleFactor(0.66)
@@ -471,9 +471,8 @@ struct LumenSectionLabel: View {
     var color: Color = LumenPalette.faint
 
     var body: some View {
-        Text(verbatim: text.uppercased(with: AppLanguage.activeLocale))
-            .font(LumenType.sans(LumenMetrics.eyebrow, weight: .semibold))
-            .tracking(1.2)
+        Text(verbatim: text)
+            .font(LumenType.sans(LumenMetrics.caption, weight: .semibold))
             .foregroundStyle(color)
             .lineLimit(1)
     }
@@ -568,15 +567,9 @@ struct LumenOpening<Label: View>: View {
     }
 }
 
-/// A duration as the set prints it: "1h 24m", "45m".
 enum LumenText {
-    static func duration(_ minutes: Double) -> String {
-        guard minutes.isFinite else { return "—" }
-        let total = max(0, Int(minutes.rounded()))
-        let h = total / 60, m = total % 60
-        if h == 0 { return String(localized: "\(m)m") }
-        return m == 0 ? String(localized: "\(h)h") : String(localized: "\(h)h \(m)m")
-    }
+    /// "1 h 24 min", "45 min", as every other page writes a length.
+    static func duration(_ minutes: Double) -> String { DurationText.words(minutes) }
 
     static func clock(_ date: Date) -> String {
         date.formatted(.dateTime.hour().minute().locale(AppLanguage.activeLocale))

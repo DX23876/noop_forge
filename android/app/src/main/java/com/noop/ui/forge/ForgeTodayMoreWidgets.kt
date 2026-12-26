@@ -120,9 +120,8 @@ internal fun tonightBedLine(bed: Long, now: Long, need: Int): String {
     val minutes = ((bed - now) / 60).toInt()
     return when {
         minutes <= 0 -> stringResource(R.string.forge_tn_now)
-        minutes < 60 -> stringResource(R.string.forge_tn_in_min, minutes)
-        minutes <= 4 * 60 -> stringResource(R.string.forge_tn_in_h, TodayTimeline.hoursMinutes(minutes.toDouble()))
-        else -> StudioText.t("for %@ h of sleep", TodayTimeline.hoursMinutes(need.toDouble()))
+        minutes <= 4 * 60 -> StudioText.t("In %@", durationWords(minutes))
+        else -> StudioText.t("for %@ of sleep", durationWords(need))
     }
 }
 

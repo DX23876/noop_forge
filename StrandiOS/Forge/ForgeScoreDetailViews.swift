@@ -183,7 +183,7 @@ struct ForgeRestDetailView: View {
                     ForgeScoreCaption(name: DomainTheme.rest.productName, tint: ForgeColor.restInk,
                                       detail: rest.map { ForgeToday.restWord($0).lowercased(with: AppLanguage.activeLocale) })
                     if let m = model {
-                        Text("\(ForgeTodayView.hoursMinutes(m.night.stages.asleep)) h asleep, \(m.night.onsetText) to \(m.night.wakeText)")
+                        Text("\(DurationText.words(m.night.stages.asleep)) asleep, \(m.night.onsetText) to \(m.night.wakeText)")
                             .font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text)
                             .multilineTextAlignment(.center)
                     }
@@ -508,7 +508,7 @@ struct ForgeWhyRow: View {
     }
 
     private var valueText: some View {
-        Text(value).font(ForgeFont.figure(17)).foregroundStyle(ForgeColor.text).lineLimit(1).fixedSize()
+        Text.forgeFigure(value, 17).foregroundStyle(ForgeColor.text).lineLimit(1).fixedSize()
     }
 
     var body: some View {

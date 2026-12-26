@@ -2170,7 +2170,7 @@ struct ForgeLastWorkoutWidget: View {
         Group {
             if let compact {
                 ForgeCardTile(symbol: "figure.run", label: String(localized: "Latest workout"),
-                              value: row.map { Self.length($0).value }, unit: row.map { Self.length($0).unit } ?? "",
+                              value: row.map { Self.length($0) },
                               caption: row.map { row in
                                   let name = Repository.sessionName(row, titles: repo.sessionTitles)
                                   return compact == .medium ? name + " · " + Self.when(row) : name
@@ -2207,11 +2207,8 @@ struct ForgeLastWorkoutWidget: View {
         }
     }
 
-    /// "56 min" under an hour, "1:12 h" from there.
-    private static func length(_ row: WorkoutRow) -> (value: String, unit: String) {
-        let minutes = ((row.durationS ?? Double(max(row.endTs - row.startTs, 0))) / 60).rounded()
-        return minutes < 60 ? (String(Int(minutes)), String(localized: "min"))
-            : (ForgeTodayView.hoursMinutes(minutes), String(localized: "h"))
+    private static func length(_ row: WorkoutRow) -> String {
+        DurationText.words((row.durationS ?? Double(max(row.endTs - row.startTs, 0))) / 60)
     }
 
     private static func when(_ row: WorkoutRow) -> String {

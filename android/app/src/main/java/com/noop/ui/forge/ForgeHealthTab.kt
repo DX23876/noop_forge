@@ -452,7 +452,7 @@ internal fun rememberOpenSearch(): (() -> Unit)? {
 /** A section's title above its card, as iOS's `ForgeSectionHeading`: bold, sentence case. */
 @Composable
 private fun Heading(text: String) {
-    ForgeSectionLabel(text, Forge.type.headline.copy(fontWeight = FontWeight.Bold), Forge.sceneInk.text,
+    ForgeSectionLabel(text, Forge.type.title2, Forge.sceneInk.text,
                       Modifier.padding(top = ForgeMetrics.space3))
 }
 

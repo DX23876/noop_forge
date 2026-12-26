@@ -524,11 +524,7 @@ struct ManualWorkoutSheet: View {
     }
 
     private var durationLabel: String {
-        let durationMin = durationBinding.wrappedValue
-        let h = durationMin / 60, m = durationMin % 60
-        if h > 0 && m > 0 { return "\(h)h \(m)m" }
-        if h > 0 { return "\(h)h" }
-        return "\(m)m"
+        DurationText.words(durationBinding.wrappedValue)
     }
 
     /// Parsed avg-HR — nil for blank, an out-of-band sentinel handled by buildManualRow otherwise.

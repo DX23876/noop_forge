@@ -1549,11 +1549,8 @@ enum StudioStrategyText {
         (Double(minutes) / 60).formatted(.number.precision(.fractionLength(0...1)).locale(AppLanguage.activeLocale)) + " h"
     }
 
-    /// A length as people say it: minutes up to an hour and a half ("45 min"), hours past it ("2,5 h"), so a short
-    /// session never reads as "0,3 h".
-    static func duration(_ minutes: Int) -> String {
-        minutes < 90 ? String(localized: "\(minutes) min") : hours(minutes)
-    }
+    /// A length as every page writes it: "45 min", "2 h 30 min".
+    static func duration(_ minutes: Int) -> String { DurationText.words(minutes) }
 
     /// The reason under the way's photo, where the week's time already stands as a figure: without the hours, and
     /// with the leading goal said by name.
@@ -1882,20 +1879,8 @@ enum StudioUnitText {
         #endif
     }
 
-    /// Hours and minutes, abbreviated ("7h 10m", "25m").
-    static func hoursMinutes(seconds: Double) -> String {
-        #if os(Android) || os(Linux)
-        let total = max(0, Int(seconds.rounded())) / 60
-        let h = total / 60, m = total % 60
-        if h == 0 { return String(localized: "\(m)m") }
-        return m == 0 ? String(localized: "\(h)h") : String(localized: "\(h)h \(m)m")
-        #else
-        let f = DateComponentsFormatter()
-        f.allowedUnits = [.hour, .minute]
-        f.unitsStyle = .abbreviated
-        return f.string(from: seconds) ?? ""
-        #endif
-    }
+    /// Hours and minutes ("7 h 10 min", "25 min").
+    static func hoursMinutes(seconds: Double) -> String { DurationText.words(max(0, Int(seconds.rounded())) / 60) }
 
     /// Whole days, written out ("23 days").
     static func days(_ days: Int) -> String {

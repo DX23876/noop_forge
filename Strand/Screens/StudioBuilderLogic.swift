@@ -816,14 +816,8 @@ enum StudioWeekCardLogic {
         hoursAndMinutes(availability.weeklyMinutes)
     }
 
-    /// Minutes as hours and minutes ("1 hr, 30 min"), the way the system abbreviates them.
-    static func hoursAndMinutes(_ minutes: Int) -> String {
-        #if os(Android) || os(Linux)
-        StudioUnitText.hoursMinutes(seconds: Double(minutes * 60))
-        #else
-        Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
-        #endif
-    }
+    /// Minutes as hours and minutes ("1 h 30 min").
+    static func hoursAndMinutes(_ minutes: Int) -> String { DurationText.words(minutes) }
 }
 
 /// The fixed sessions sheet (`StudioFixedSessionsSheet`).

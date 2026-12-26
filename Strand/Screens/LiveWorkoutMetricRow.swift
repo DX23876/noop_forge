@@ -21,7 +21,7 @@ struct LiveWorkoutMetricRow: View {
                     .contentTransition(.numericText())
                 Text(unit)
                     .font(StrandFont.headline)
-                    .textCase(.uppercase)
+                    .labelCase()
                     .foregroundStyle(tint)
                     .lineLimit(1)
                 Spacer(minLength: 0)

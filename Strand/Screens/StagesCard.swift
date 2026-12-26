@@ -33,7 +33,7 @@ struct StagesCard: View {
             // cross-platform feature parity: the Kotlin `SleepModel` carries no session timestamps/nap
             // blocks, so the Android host card shows the same chart + breakdown and nothing more. The
             // shared/parity data (the stage split) is identical on both platforms.
-            StageDetailView(night: model.night, intervals: model.intervals)
+            StageDetailView(night: model.night, intervals: model.intervals, titled: NoopVisualStyle.skin != .forge)
         }
     }
 }
@@ -60,8 +60,11 @@ struct StageDetailView: View {
     /// A shape that wins over the stored one: the iPhone Sleep page's Mac chart passes the stepped shape the wearer
     /// picked there, so it never falls back to the rows its other choice already draws.
     var styleOverride: SleepChartStyle? = nil
+    /// False under a section title that already says "Stages": the card then opens with its facts.
+    var titled = true
 
-    init(night: Night, intervals: [SleepInterval], styleOverride: SleepChartStyle? = nil) {
+    init(night: Night, intervals: [SleepInterval], styleOverride: SleepChartStyle? = nil, titled: Bool = true) {
+        self.titled = titled
         self.night = night
         self.intervals = intervals
         self.styleOverride = styleOverride
@@ -102,7 +105,7 @@ struct StageDetailView: View {
                 }
             } else {
                 ChartCard(
-                    title: "Stage breakdown",
+                    title: titled ? "Stage breakdown" : nil,
                     subtitle: subtitle,
                     trailing: durationText(s.asleep),
                     height: NoopMetrics.chartHeight,
@@ -171,7 +174,7 @@ struct StageDetailView: View {
         NoopCard(tint: StrandPalette.restColor) {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
-                    Text("Stage breakdown").strandOverline()
+                    if titled { Text("Stage breakdown").strandOverline() }
                     Text(subtitle)
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
@@ -189,7 +192,7 @@ struct StageDetailView: View {
     private func steppedHypnogramCard(_ s: Stages, subtitle: String, intervals: [SleepInterval],
                                       style: SleepChartStyle) -> some View {
         ChartCard(
-            title: "Stage breakdown",
+            title: titled ? "Stage breakdown" : nil,
             subtitle: subtitle,
             trailing: durationText(s.asleep),
             height: NoopMetrics.chartHeight,
@@ -441,7 +444,7 @@ struct StageDetailView: View {
                 .fill(color)
                 .frame(width: 12, height: 12)
                 .accessibilityHidden(true)
-            Text(stage.label.uppercased())
+            Text(stage.label.labelCase)
                 .font(StrandFont.overline)
                 .tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -638,7 +641,7 @@ struct StageDetailView: View {
         let dimmed = selectedStage != nil && !isSelected
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                Text(stage.label.uppercased())
+                Text(stage.label.labelCase)
                     .font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -721,10 +724,6 @@ struct StageDetailView: View {
     /// a night from last Tuesday.
     private func efficiencyPct(_ night: Night) -> Double? { night.efficiencyPct }
 
-    private func durationText(_ minutes: Double) -> String {
-        let m = Swift.max(0, Int(minutes.rounded()))
-        if m < 60 { return String(localized: "\(m)m") }
-        return String(localized: "\(m / 60)h \(m % 60)m")
-    }
+    private func durationText(_ minutes: Double) -> String { DurationText.words(minutes) }
 
 }

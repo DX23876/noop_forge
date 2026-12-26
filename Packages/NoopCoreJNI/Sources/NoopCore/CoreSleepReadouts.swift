@@ -60,8 +60,7 @@ enum CoreSleepReadouts {
         let state: String, headline: String, unit: String?, lead: String
         if let debt = s.currentDebtMin {
             if debt > 0 {
-                let m = max(0, Int(debt.rounded()))
-                state = "debt"; headline = "\(m / 60):\(String(format: "%02d", m % 60))"; unit = String(localized: "h")
+                state = "debt"; headline = duration(debt); unit = nil
                 lead = String(localized: "of sleep debt right now")
             } else {
                 state = "none"; headline = String(localized: "No sleep debt"); unit = nil

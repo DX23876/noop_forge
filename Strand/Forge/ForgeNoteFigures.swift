@@ -132,9 +132,7 @@ enum ForgeNoteFigures {
             out[.charge] = f.string(from: NSNumber(value: charge.rounded() / 100))
         }
         if let asleepMinutes, asleepMinutes > 0 {
-            let total = Int(asleepMinutes.rounded())
-            let h = total / 60, m = total % 60
-            out[.sleep] = m == 0 ? "\(h) h" : (h == 0 ? "\(m) min" : "\(h) h \(m) min")
+            out[.sleep] = DurationText.words(asleepMinutes)
         }
         func whole(_ value: Double?) -> String? { value.map { String(Int($0.rounded())) } }
         out[.hrv] = whole(hrv)

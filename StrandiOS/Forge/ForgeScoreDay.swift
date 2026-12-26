@@ -402,7 +402,7 @@ private struct ForgeScoreDayPage: View {
             func clock(_ ts: Int) -> String {
                 Date(timeIntervalSince1970: TimeInterval(ts)).formatted(.dateTime.hour().minute().locale(AppLanguage.activeLocale))
             }
-            return String(localized: "\(ForgeTodayView.hoursMinutes(night.asleepMin)) h asleep, \(clock(night.onsetTs)) to \(clock(night.wakeTs))")
+            return String(localized: "\(DurationText.words(night.asleepMin)) asleep, \(clock(night.onsetTs)) to \(clock(night.wakeTs))")
         }
     }
 

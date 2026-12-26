@@ -675,9 +675,9 @@ struct ForgeSectionHeading: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            // A theme's own section label (`ThemeSectionLabel`) where it sets one, else title2 as before.
+            // The Forge pages' own section title (`ForgeFont.section`), so a page that mixes the two reads as one.
             Text(title)
-                .themedSectionLabel(otherwise: StrandFont.title2, color: StrandPalette.textPrimary)
+                .themedSectionLabel(otherwise: ThemeFonts.font(.section, style: .title3, defaultWeight: .bold), color: StrandPalette.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: NoopMetrics.space2)
             if let note {
@@ -691,10 +691,7 @@ struct ForgeSectionHeading: View {
                     .foregroundStyle(StrandPalette.controlStyle)
             }
         }
-        // The same small inset as the Forge pages' own section titles (`ForgeSectionTitle`): a page that mixes the
-        // two, as Fitness & progress does, read with its headings at two different left edges.
-        .padding(.horizontal, 4)
-        .padding(.top, 8)
+        .padding(.top, 12)
         .legibleOnPhoto()
     }
 }

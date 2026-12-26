@@ -461,7 +461,7 @@ private fun Parts(s: CoreEnergyDetail.Summary, d: CoreEnergyDetail.Detail) {
 @Composable
 private fun EnergySection(title: String) {
     ForgeSectionLabel(title, Forge.type.title2.copy(fontWeight = FontWeight.Bold), Forge.sceneInk.text,
-                      Modifier.padding(top = ForgeMetrics.space2, start = ForgeMetrics.space1))
+                      Modifier.padding(top = ForgeMetrics.space3))
 }
 
 @Composable

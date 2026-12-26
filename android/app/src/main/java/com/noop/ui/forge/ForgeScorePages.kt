@@ -103,7 +103,7 @@ internal fun ScoreDailyChart(points: List<Pair<String, Double>>, maxValue: Doubl
     val colors = Forge.colors
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-            Text(title ?: stringResource(R.string.forge_sp_last14), style = Forge.type.title2, color = Forge.sceneInk.text,
+            ForgeSectionLabel(title ?: stringResource(R.string.forge_sp_last14), style = Forge.type.title2, color = Forge.sceneInk.text,
                  modifier = Modifier.weight(1f))
             if (onHistory != null) Text(stringResource(R.string.forge_sp_history), style = Forge.type.subhead, color = colors.accent,
                                         modifier = Modifier.clickable(role = Role.Button, onClick = onHistory).padding(4.dp))
@@ -176,7 +176,7 @@ internal fun ScoreExplainer(title: String, text: String, picture: ExplainedScore
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         picture?.let { ExplainerScoreInputs(it) }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, style = Forge.type.title2, color = Forge.sceneInk.text)
+            ForgeSectionLabel(title, style = Forge.type.title2, color = Forge.sceneInk.text)
             Text(text, style = Forge.type.body, color = Forge.sceneInk.secondary)
         }
     }
@@ -244,7 +244,7 @@ internal fun ForgeDayWorkouts(rows: List<com.noop.data.WorkoutRow>, format: (Dou
                     Text(rememberSessionName(row), style = Forge.type.body, color = colors.text)
                     Text(stringResource(R.string.forge_pair_words,
                                         java.time.Instant.ofEpochSecond(row.startTs).atZone(ZoneId.systemDefault()).format(clock),
-                                        stringResource(R.string.forge_tw_min, minutes)),
+                                        durationWords(minutes)),
                          style = Forge.type.footnote, color = colors.textSecondary)
                 }
                 row.strain?.let { s ->
@@ -305,7 +305,7 @@ internal fun ForgeEffortPage(viewModel: AppViewModel, effortStored: Double?, cha
         // A Lab switch adds rated strength sessions to Effort (decision 13): say so, with the way to it.
         ForgeEffortLabNote()
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(effortStored?.let { stringResource(R.string.forge_sp_why, format(it)) } ?: stringResource(R.string.forge_sp_added),
+            ForgeSectionLabel(effortStored?.let { stringResource(R.string.forge_sp_why, format(it)) } ?: stringResource(R.string.forge_sp_added),
                  style = Forge.type.title2, color = Forge.sceneInk.text)
             if (todays.isEmpty() && !workoutsRead) {
                 ForgeLinesLoading(lines = 1)
@@ -355,7 +355,7 @@ internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () ->
         ScorePageHead(stringResource(R.string.forge_rest), carriedCaption ?: stringResource(R.string.forge_last_night), onBack)
         val sentence = night?.let { n ->
             val zone = ZoneId.systemDefault()
-            stringResource(R.string.forge_sp_asleep_span, TodayTimeline.hoursMinutes(SleepSummary.of(n).asleepMin.toDouble()),
+            com.noop.core.StudioText.t("%@ asleep, %@ to %@", durationWords(SleepSummary.of(n).asleepMin),
                            java.time.Instant.ofEpochSecond(n.startTs).atZone(zone).format(clock),
                            java.time.Instant.ofEpochSecond(n.endTs).atZone(zone).format(clock))
         }
@@ -375,7 +375,7 @@ internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () ->
                                  stringResource(R.string.forge_sl_restorative) to m.restorative)
                 .filter { !((it.second.latest ?: 0.0) == 0.0 && (it.second.typical ?: 0.0) == 0.0) }
             if (factors.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(rest?.let { stringResource(R.string.forge_sp_why, scorePercentText(it)) } ?: stringResource(R.string.forge_sp_shaped),
+                ForgeSectionLabel(rest?.let { stringResource(R.string.forge_sp_why, scorePercentText(it)) } ?: stringResource(R.string.forge_sp_shaped),
                      style = Forge.type.title2, color = Forge.sceneInk.text)
                 ForgeCard(Modifier.fillMaxWidth()) {
                     factors.forEachIndexed { i, (label, metric) ->
@@ -518,7 +518,7 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
         }
         if (drivers.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(pct?.let { stringResource(R.string.forge_sp_why, scorePercentText(it)) } ?: stringResource(R.string.forge_sp_shaped),
+                ForgeSectionLabel(pct?.let { stringResource(R.string.forge_sp_why, scorePercentText(it)) } ?: stringResource(R.string.forge_sp_shaped),
                      style = Forge.type.title2, color = Forge.sceneInk.text, modifier = Modifier.weight(1f))
                 ForgeBadgePill(stringResource(when (tier) {
                     com.noop.analytics.ScoreConfidence.CALIBRATING -> R.string.forge_ch_calibrating

@@ -90,8 +90,8 @@ import kotlin.math.roundToInt
 /** A headline over a group of cards, as iOS's `ForgeSectionTitle`. */
 @Composable
 internal fun SleepSectionTitle(text: String) {
-    // iOS `ForgeFont.section`: 20 pt bold.
-    Text(text, style = Forge.type.title2, color = Forge.colors.text)
+    // iOS `ForgeSectionTitle`: the theme's section face at 20 sp.
+    ForgeSectionLabel(text, Forge.type.title2, Forge.colors.text)
 }
 
 /**
@@ -141,7 +141,7 @@ internal fun SleepTonightCard(viewModel: AppViewModel, need: Double, onOpen: () 
         Spacer(Modifier.height(ForgeMetrics.space3))
         // The alarm that will ring, or that none is set: never the planned wake time the bedtime counts back from.
         // One catalogue text with iOS, whose stars set the figure bold there.
-        Text(alarm?.let { StudioText.t("Need **%@ h** · %@", TodayTimeline.hoursMinutes(need), it.line).replace("**", "") } ?: " ",
+        Text(alarm?.let { StudioText.t("Need **%@** · %@", durationWords(need), it.line).replace("**", "") } ?: " ",
              style = Forge.type.subhead, color = colors.textSecondary)
         // The bedtime counts back from the setting in Alarms, so say so when the two needs part.
         if (abs(need - planned) >= 15) {
@@ -242,8 +242,7 @@ internal fun SleepNightCard(night: CoreRead.Night, zone: ZoneId,
         Row(Modifier.fillMaxWidth()) {
             parts.forEach { p ->
                 Column(Modifier.weight(1f).semantics(mergeDescendants = true) { }) {
-                    Text(TodayTimeline.hoursMinutes(p.minutes), style = Forge.type.bodyNumber.copy(fontWeight = FontWeight.SemiBold),
-                         color = colors.text, maxLines = 1)
+                    ForgeFigureText(durationWords(p.minutes), Forge.type.bodyNumber, colors.text)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(7.dp).background(p.color, CircleShape))
                         Spacer(Modifier.width(4.dp))
@@ -267,7 +266,7 @@ internal fun NightFigures(night: CoreRead.Night, days: List<DailyMetric>, isOura
     val colors = Forge.colors
     val facts = rememberNightFacts(night, days) ?: return
     val efficiency = facts.efficiencyPct?.roundToInt()
-    val inBed = hoursText(facts.inBedMin)
+    val inBed = durationWords(facts.inBedMin)
     // An Oura night's stages are the ring's own classification, not NOOP's approximation, and it is said in its
     // own words; a night stored as minutes per stage, with no stretches, gets neither line.
     val caption = if (night.stages.isEmpty()) null
@@ -328,20 +327,16 @@ internal fun NightRecordNotes(night: CoreRead.Night, sparseNote: String) {
     }
 }
 
-/** "8:13 h": a length as the Sleep page writes every one, iOS's `ForgeSleepView.durationText` (owner, 2026-11-28). */
-@Composable
-internal fun hoursText(minutes: Double): String = stringResource(R.string.forge_sl_hours, TodayTimeline.hoursMinutes(minutes))
-
 @Composable
 private fun NightFigure(label: String, minutes: Double, typical: Double?, typicalNights: Int, tint: Color,
                         modifier: Modifier) {
     val colors = Forge.colors
     Column(modifier.semantics(mergeDescendants = true) { }) {
-        Text(hoursText(minutes), style = Forge.type.title1, color = tint, maxLines = 1)
+        ForgeFigureText(durationWords(minutes), Forge.type.title1, tint)
         Text(label, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
              maxLines = 2)
         if (typical != null) {
-            Text(usualText(hoursText(typical), typicalNights),
+            Text(usualText(durationWords(typical), typicalNights),
                  style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
         }
     }
@@ -397,12 +392,6 @@ private fun StageLanes(night: CoreRead.Night) {
     }
 }
 
-/** "7:05" for minutes, as iOS's `ForgeNightBreakdown.duration`. */
-private fun clockDuration(minutes: Double): String {
-    val m = minutes.roundToInt()
-    return "%d:%02d".format(m / 60, m % 60)
-}
-
 /** The night's stages against the wearer's typical night, as iOS's `ForgeNightBreakdown.stages`. */
 @Composable
 internal fun SleepStagesVsTypical(night: CoreRead.Night, model: com.noop.ui.SleepModel?) {
@@ -436,8 +425,9 @@ internal fun SleepStagesVsTypical(night: CoreRead.Night, model: com.noop.ui.Slee
                             }
                         }
                         Spacer(Modifier.width(10.dp))
-                        Text(clockDuration(p.minutes), style = Forge.type.bodyNumber.copy(fontWeight = FontWeight.SemiBold),
-                             color = colors.text, textAlign = TextAlign.End, modifier = Modifier.width(52.dp))
+                        Box(Modifier.width(78.dp), contentAlignment = Alignment.CenterEnd) {
+                            ForgeFigureText(durationWords(p.minutes), Forge.type.bodyNumber.copy(fontSize = ForgeDisplaySize.subheadline), colors.text)
+                        }
                     }
                 }
                 Text(stringResource(R.string.forge_sl_typical_mark), style = Forge.type.caption, color = colors.textSecondary)

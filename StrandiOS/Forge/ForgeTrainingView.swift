@@ -296,11 +296,7 @@ struct ForgeTrainingView: View {
         hub.loaded && !hub.routines(on: day).isEmpty
     }
 
-    static func duration(_ minutes: Double) -> String {
-        let total = Int(minutes.rounded())
-        if total < 60 { return String(localized: "\(total) min") }
-        return String(localized: "\(total / 60) h \(String(format: "%02d", total % 60)) min")
-    }
+    static func duration(_ minutes: Double) -> String { DurationText.words(minutes) }
 
     /// "Start training" as the tab's one big button (owner 2026-12-02): it opens the shared start sheet that picks
     /// the activity. Importing workout files and logging a past session sit under it, side by side.

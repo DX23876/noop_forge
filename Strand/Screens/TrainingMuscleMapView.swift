@@ -139,10 +139,7 @@ struct TrainingActivityHeatmap: View {
         }
     }
 
-    private func durationText(_ minutes: Double) -> String {
-        Duration.seconds(Int((minutes * 60).rounded()))
-            .formatted(.units(allowed: [.hours, .minutes], width: .wide))
-    }
+    private func durationText(_ minutes: Double) -> String { DurationText.words(minutes) }
 
     private func color(minutes: Double) -> Color {
         guard minutes > 0 else { return StrandPalette.hairline.opacity(0.55) }

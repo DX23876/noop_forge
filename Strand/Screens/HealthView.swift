@@ -774,10 +774,7 @@ private struct RecoveryContributorsSection: View {
         }
     }
 
-    private func sleepText(_ minutes: Double) -> String {
-        let m = max(0, Int(minutes.rounded()))
-        return "\(m / 60)h \(m % 60)m"
-    }
+    private func sleepText(_ minutes: Double) -> String { DurationText.words(minutes) }
 }
 
 /// One contributor row in the segmented style of the AgeLess measure bars: the name, a row of ticks that fill

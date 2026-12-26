@@ -219,8 +219,7 @@ internal fun TrainingWeekHero(week: List<CoreTraining.PlannedDay>, viewModel: Ap
                  style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = colors.text)
             if (inWeek.isNotEmpty()) {
                 Spacer(Modifier.width(ForgeMetrics.space2))
-                Text(if (minutes < 60) stringResource(R.string.forge_tw_min, minutes)
-                     else stringResource(R.string.forge_tw_hmin, minutes / 60, "%02d".format(minutes % 60)),
+                Text(durationWords(minutes),
                      style = Forge.type.body.copy(fontWeight = FontWeight.Medium), color = colors.textSecondary,
                      modifier = Modifier.padding(bottom = 2.dp))
             }

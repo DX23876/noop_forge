@@ -73,6 +73,11 @@ enum SleepTrendMetric: String, CaseIterable, Identifiable {
 
     func spokenValue(_ v: Double) -> Double { figure == .duration ? v * 60 : v }
 
+    /// The value outside the chart: a length in words, which carries its own units.
+    func words(_ v: Double) -> String { figure == .duration ? DurationText.words(v * 60) : format(v) }
+    var wordsUnit: String { figure == .duration ? "" : unit }
+
+    /// The value inside the chart.
     func format(_ v: Double) -> String {
         switch self {
         case .hours, .restorative: ForgeTodayView.hoursMinutes(v * 60)
@@ -259,15 +264,14 @@ struct SleepTrendChart: View {
                      : p.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
                     .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
             } else if let last = s.nightly.last {
-                Text(metric.format(last.value))
-                    .font(ForgeFont.roundedText(.title2, .bold)).foregroundStyle(metric.tint)
-                Text(metric.unit).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                Text.forgeFigure([metric.words(last.value), metric.wordsUnit].filter { !$0.isEmpty }.joined(separator: " "), 24)
+                    .lineLimit(1).minimumScaleFactor(0.7)
                 Spacer()
                 if metric == .hours {
-                    Text("need \(ForgeTodayView.hoursMinutes(needHours * 60)) h")
+                    Text("need \(DurationText.words(needHours * 60))")
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 } else if let usual = s.usual {
-                    Text("usually \(metric.format(usual)) \(metric.unit)")
+                    Text("usually \([metric.words(usual), metric.wordsUnit].filter { !$0.isEmpty }.joined(separator: " "))")
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 }
             }

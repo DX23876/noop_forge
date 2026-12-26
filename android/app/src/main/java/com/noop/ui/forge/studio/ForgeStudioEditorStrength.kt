@@ -374,6 +374,6 @@ fun StudioSwapSheet(exercise: JSONObject, session: JSONObject, setup: JSONObject
 
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text.uppercase(), style = Forge.type.footnote, color = Forge.colors.textSecondary,
+    Text(text, style = Forge.type.footnote, color = Forge.colors.textSecondary,
          modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 20.dp, bottom = 6.dp))
 }

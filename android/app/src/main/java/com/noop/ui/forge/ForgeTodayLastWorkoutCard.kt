@@ -62,8 +62,8 @@ internal fun LatestWorkoutCard(workouts: List<WorkoutRow>, read: Boolean, onOpen
         val start = Instant.ofEpochSecond(row.startTs).atZone(ZoneId.systemDefault())
         val minutes = (row.durationS ?: (row.endTs - row.startTs).coerceAtLeast(0).toDouble()) / 60
         Row {
-            Text(sessionLength(minutes), style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.title, fontWeight = FontWeight.Normal),
-                 color = colors.text, modifier = Modifier.weight(1f).alignByBaseline())
+            ForgeFigureText(durationWords(minutes), Forge.type.title1.copy(fontSize = ForgeDisplaySize.title, fontWeight = FontWeight.Normal),
+                            colors.text, Modifier.weight(1f).alignByBaseline())
             row.strain?.let { e ->
                 Text(stringResource(R.string.forge_effort), style = Forge.type.caption, color = colors.textSecondary,
                      modifier = Modifier.alignByBaseline())
@@ -85,16 +85,6 @@ internal fun LatestWorkoutCard(workouts: List<WorkoutRow>, read: Boolean, onOpen
             Spacer(Modifier.height(ForgeMetrics.space3))
             ForgeZoneBar(zones, minutes)
         }
-    }
-}
-
-/** "56 min", "1 h 12 min": the length with its units, so it never reads as a time of day. */
-private fun sessionLength(minutes: Double): String {
-    val total = minutes.roundToInt()
-    return when {
-        total < 60 -> StudioText.t("%lld min", total)
-        total % 60 == 0 -> StudioText.t("%lld h", total / 60)
-        else -> StudioText.t("%lld h %lld min", total / 60, total % 60)
     }
 }
 

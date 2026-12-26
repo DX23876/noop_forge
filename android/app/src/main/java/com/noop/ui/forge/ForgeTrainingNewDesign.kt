@@ -111,7 +111,7 @@ internal fun ForgeCapsuleChip(title: String, icon: ImageVector? = null, prominen
 internal fun TrainingSectionHead(title: String, link: String?, onLink: () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space3),
         verticalAlignment = Alignment.Bottom) {
-        Text(title, style = Forge.type.title2, color = Forge.sceneInk.text, modifier = Modifier.weight(1f))
+        ForgeSectionLabel(title, style = Forge.type.title2, color = Forge.sceneInk.text, modifier = Modifier.weight(1f))
         if (link != null) Text(link, style = Forge.type.subhead, color = Forge.colors.effort,
                                modifier = Modifier.clickable(role = Role.Button, onClick = onLink).padding(vertical = 4.dp))
     }
@@ -266,7 +266,7 @@ internal fun TrainingRecentList(workouts: List<WorkoutRow>, viewModel: com.noop.
                          color = colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     val distance = row.distanceM?.takeIf { it > 0 }?.let { " · " + com.noop.ui.UnitFormatter.distanceFromMeters(it, distanceSystem) }.orEmpty()
                     Text(stringResource(R.string.forge_lw_when, start.format(dayFormat), start.format(clock),
-                                        stringResource(R.string.forge_tw_min, minutes)) + distance,
+                                        durationWords(minutes)) + distance,
                          style = Forge.type.caption, color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 row.strain?.let { e ->

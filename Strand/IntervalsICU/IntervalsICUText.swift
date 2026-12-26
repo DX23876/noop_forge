@@ -108,14 +108,8 @@ enum IntervalsICUText {
 
     static var guidedByHeartRate: String { String(localized: "Forge guides it by heart rate") }
 
-    /// A planned time: "45 min" or "1 h 05 min".
-    static func duration(seconds: Int) -> String {
-        let minutes = max(0, seconds) / 60
-        let hours = minutes / 60
-        guard hours > 0 else { return String(localized: "\(minutes) min") }
-        let rest = String(format: "%02d", minutes % 60)
-        return String(localized: "\(hours) h \(rest) min")
-    }
+    /// A planned time: "45 min" or "1 h 5 min".
+    static func duration(seconds: Int) -> String { DurationText.words(max(0, seconds) / 60) }
 
     // MARK: Days
 

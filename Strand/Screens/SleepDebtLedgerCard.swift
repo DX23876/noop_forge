@@ -163,23 +163,12 @@ struct SleepDebtLedgerCard: View {
         return ledger.magnitudeMin < 180 ? StrandPalette.statusWarningForeground : StrandPalette.statusCritical
     }
 
-    /// Signed "+1h 20m" / "−2h 10m" / "0m" balance string.
+    /// Signed "+1 h 20 min" / "−2 h 10 min" / "0 min" balance string.
     private func debtSigned(_ minutes: Double) -> String {
-        if abs(minutes) < 1 { return bare ? durationText(0) : String(localized: "0m") }
+        if abs(minutes) < 1 { return durationText(0) }
         let sign = minutes >= 0 ? "+" : "−"
         return "\(sign)\(durationText(abs(minutes)))"
     }
 
-    /// Minutes → "Xm" / "Yh Zm" (verbatim of `SleepView.durationText`). Kept local to the card so it
-    /// renders identically whether hosted in Today or shown in the Sleep tab.
-    private func durationText(_ minutes: Double) -> String {
-        let m = Swift.max(0, Int(minutes.rounded()))
-        // The catalogue's "%@ h", so Russian reads "ч" and Chinese "小时".
-        if bare {
-            let clock = "\(m / 60):\(String(format: "%02d", m % 60))"
-            return String(localized: "\(clock) h")
-        }
-        if m < 60 { return String(localized: "\(m)m") }
-        return String(localized: "\(m / 60)h \(m % 60)m")
-    }
+    private func durationText(_ minutes: Double) -> String { DurationText.words(minutes) }
 }

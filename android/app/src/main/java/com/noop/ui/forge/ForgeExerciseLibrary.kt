@@ -333,8 +333,8 @@ private fun LibraryChip(selected: Boolean, onClick: () -> Unit, label: String, i
 
 @Composable
 internal fun LibrarySectionTitle(title: String, trailing: String? = null) {
-    Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space2, start = 4.dp, end = 4.dp), verticalAlignment = Alignment.Bottom) {
-        Text(title, style = Forge.type.overline, color = Forge.colors.textTertiary, modifier = Modifier.weight(1f))
+    Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space3), verticalAlignment = Alignment.Bottom) {
+        ForgeSectionLabel(title, Forge.type.title2, Forge.colors.text, Modifier.weight(1f))
         trailing?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textTertiary) }
     }
 }

@@ -137,7 +137,7 @@ final class VitalReadingsTableTests: XCTestCase {
 ///
 /// "526 min" is a true figure nobody reads as eight and three quarter hours, and it was reported from the
 /// Readings table under the sleep metrics (Discord, 2026-11-17). Everywhere else in the app a duration is
-/// already "8h 46m"; this is the one table that still printed the raw minutes.
+/// already "8 h 46 min"; this is the one table that still printed the raw minutes.
 ///
 /// Whether a metric IS a duration is the descriptor's answer, not the formatted string's: the Explorer
 /// hands this function a unit-bearing formatter and an empty unit (#1942), so sniffing "… min" off the
@@ -158,13 +158,13 @@ extension VitalReadingsTableTests {
     }
 
     func testAMinuteReadingPastAnHourReadsAsHoursAndMinutes() {
-        XCTAssertEqual(rows(526, unit: "min", duration: true).first?.value, "8h 46m")
+        XCTAssertEqual(rows(526, unit: "min", duration: true).first?.value, "8 h 46 min")
     }
 
     /// The shape the screen actually uses: the formatter already says "526 min" and the unit is empty.
     func testTheExplorersOwnShapeIsConvertedToo() {
         let value = rows(526, unit: "", duration: true, format: { String(format: "%.0f min", $0) })
-        XCTAssertEqual(value.first?.value, "8h 46m")
+        XCTAssertEqual(value.first?.value, "8 h 46 min")
     }
 
     func testUnderAnHourItStaysAsTheFormatterWroteIt() {
@@ -172,8 +172,8 @@ extension VitalReadingsTableTests {
         XCTAssertEqual(value.first?.value, "47 min")
     }
 
-    func testAnExactHourSaysBothParts() {
-        XCTAssertEqual(rows(60, unit: "min", duration: true).first?.value, "1h 0m")
+    func testAnExactHourSaysTheHoursAlone() {
+        XCTAssertEqual(rows(60, unit: "min", duration: true).first?.value, "1 h")
     }
 
     /// Only a metric the descriptor calls a duration is rearranged. A percentage of 96 is not 1h 36m.
@@ -188,12 +188,12 @@ extension VitalReadingsTableTests {
 final class MetricDurationSpellingTests: XCTestCase {
 
     func testAMinuteMetricPastAnHourIsSpelledOut() {
-        XCTAssertEqual(metricDurationSpelling(unit: "min", value: 443), "7h 23m")
-        XCTAssertEqual(metricDurationSpelling(unit: "min", value: 526), "8h 46m")
+        XCTAssertEqual(metricDurationSpelling(unit: "min", value: 443), "7 h 23 min")
+        XCTAssertEqual(metricDurationSpelling(unit: "min", value: 526), "8 h 46 min")
     }
 
     func testTheHourItselfCounts() {
-        XCTAssertEqual(metricDurationSpelling(unit: "min", value: 60), "1h 0m")
+        XCTAssertEqual(metricDurationSpelling(unit: "min", value: 60), "1 h")
     }
 
     /// Under the hour the metric's own formatter keeps the value, so the rule answers nothing.

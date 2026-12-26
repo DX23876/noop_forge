@@ -203,12 +203,9 @@ struct IntelligenceView: View {
         }
     }
 
-    /// "~7h" / "~7h 30m" for the planned-sleep assumption (hours rounded to the nearest 30 min).
+    /// "7 h" / "7 h 30 min" for the planned-sleep assumption (hours rounded to the nearest 30 min).
     private func sleepHoursLabel(_ hours: Double) -> String {
-        let half = (hours * 2).rounded() / 2
-        let h = Int(half)
-        let m = Int((half - Double(h)) * 60)
-        return m == 0 ? "\(h)h" : "\(h)h \(m)m"
+        DurationText.words((hours * 2).rounded() * 30)
     }
 
     private var explainerCard: some View {
@@ -296,7 +293,7 @@ struct IntelligenceView: View {
                          d.recovery.map { StrandPalette.recoveryColor($0) } ?? StrandPalette.textSecondary)
                     stat(String(localized: "Effort"), d.strain.map { UnitFormatter.effortDisplay($0, scale: effortScale) } ?? "—",
                          d.strain.map { StrandPalette.strainColor($0) } ?? StrandPalette.textSecondary)
-                    stat(String(localized: "Rest"), d.sleepMin.map { "\(Int($0 / 60))h \(Int($0.truncatingRemainder(dividingBy: 60)))m" } ?? "—", StrandPalette.restColor)
+                    stat(String(localized: "Rest"), d.sleepMin.map { DurationText.words($0) } ?? "—", StrandPalette.restColor)
                     stat(String(localized: "HRV"), d.hrv.map { "\(Int($0.rounded()))" } ?? "—", StrandPalette.metricPurple)
                     stat(String(localized: "RHR"), d.rhr.map { "\($0)" } ?? "—", StrandPalette.metricRose)
                 }
@@ -344,7 +341,7 @@ struct IntelligenceView: View {
             // Scaled rather than truncated, matching how the value directly beneath is treated: "CHARG…"
             // reads worse than a slightly smaller "CHARGE". Larger Dynamic Type is where this bites, so
             // the floor has to leave room for the longest label at the widest text size.
-            Text(NoopVisualStyle.skin == .forge ? label : label.uppercased())
+            Text(label.labelCase)
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .lineLimit(1)

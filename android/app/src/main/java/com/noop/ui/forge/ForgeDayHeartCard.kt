@@ -201,7 +201,7 @@ private fun DayHeartStressLine(summary: CoreForgeDisplay.DaySummary, onOpen: () 
             Text(stringResource(R.string.forge_day_stress_now, word), style = Forge.type.subhead, color = tint)
         }
         if (summary.highStressMinutes > 0) {
-            Text(stringResource(R.string.forge_day_stress_high_for, forgeDurationWords(summary.highStressMinutes)),
+            Text(stringResource(R.string.forge_day_stress_high_for, durationWords(summary.highStressMinutes)),
                  style = Forge.type.subhead, color = colors.textSecondary)
         }
         Box(Modifier.weight(1f))
@@ -217,17 +217,6 @@ private fun DayHeartFigure(label: String, value: Double?, note: String, modifier
             Text(value?.roundToInt()?.toString() ?: "–", style = Forge.type.title2, color = Forge.colors.text)
             Text(note, style = Forge.type.caption, color = Forge.colors.textSecondary)
         }
-    }
-}
-
-/** "1 h 12 min", "45 min", "2 h": a length said in words rather than on a clock face (iOS `ForgeNightNeed.durationWords`). */
-@Composable
-internal fun forgeDurationWords(minutes: Int): String {
-    val m = max(0, minutes)
-    return when {
-        m < 60 -> stringResource(R.string.forge_day_min, m)
-        m % 60 == 0 -> stringResource(R.string.forge_day_h, m / 60)
-        else -> stringResource(R.string.forge_day_h_min, m / 60, m % 60)
     }
 }
 

@@ -16,17 +16,17 @@ final class MeasureTileReadingTests: XCTestCase {
 
     func testSleepReadsAsHoursAndStressHasNoSummary() {
         let sleep: [Double] = [420, 450, 400, 480, 435, 410, 445, 470, 455]
-        XCTAssertEqual(MeasureTileReading.summary(key: "sleep_total_min", values: sleep)?.low, "6:40")
+        XCTAssertEqual(MeasureTileReading.summary(key: "sleep_total_min", values: sleep)?.low, "6 h 40 min")
         XCTAssertNil(MeasureTileReading.summary(key: "stress", values: sleep))
         XCTAssertNil(MeasureTileReading.summary(key: "hrv", values: [50, 52]))
     }
 
-    /// Sleep debt and the zone minutes read as a clock everywhere, and the change beside them, which would be written in
+    /// Sleep debt and the zone minutes read in hours and minutes everywhere, and the change beside them, which would be written in
     /// minutes, is left out.
-    func testMinutesThatReadAsAClockAreNeverWrittenAsMinutes() {
+    func testLengthsAreWrittenInHoursAndMinutes() {
         let debt: [Double] = [60, 70, 55, 62, 90, 45, 80, 62, 75]
         for key in ["sleep_debt_min", "hr_zones13_min", "hr_zones45_min"] {
-            XCTAssertEqual(MeasureTileReading.figure(key: key, value: 62), "1:02", key)
+            XCTAssertEqual(MeasureTileReading.figure(key: key, value: 62), "1 h 2 min", key)
             XCTAssertNil(MeasureTileReading.delta(key: key, values: debt), key)
         }
     }

@@ -236,10 +236,17 @@ enum ForgeFont {
     /// A card's headline figure or short title in SF Rounded: headline at bold.
     static var headlineFigure: Font { roundedText(.headline, .bold) }
 
-    /// A figure's unit (ms, bpm, h) beside a figure of `size` points (as passed to `figure(_:)`): the theme's unit
-    /// (`ThemeTypography.unitScale`, in the figure face) when it sets one, else exactly `literal`.
-    static func unit(figure size: CGFloat, otherwise literal: Font) -> Font {
-        ThemeTypography.active.unitFont(figureSize: scaled(size), otherwise: literal)
+    /// A figure's unit (ms, bpm, h) beside a figure of `size` points (as passed to `figure(_:)`): half its size in
+    /// every theme (`ThemeTypography.unitSize`).
+    static func unit(figure size: CGFloat) -> Font { ThemeTypography.active.unitFont(figureSize: scaled(size)) }
+}
+
+extension Text {
+    /// A figure that carries its units ("7 h 21 min", "82 bpm"): the digits at `size`, the units at half of it and in
+    /// secondary grey. A text that does not begin with a figure is drawn whole.
+    static func forgeFigure(_ value: String, _ size: CGFloat) -> Text {
+        .figure(value, font: ForgeFont.figure(size), unitFont: ForgeFont.unit(figure: size),
+                unitColor: ForgeColor.secondary.forgeUnit)
     }
 }
 

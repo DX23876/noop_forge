@@ -227,7 +227,7 @@ struct ForgeWorkoutsView: View {
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             if loaded {
-                Text(value).font(ForgeFont.figure(22)).foregroundStyle(ForgeColor.text).lineLimit(1).minimumScaleFactor(0.5)
+                Text.forgeFigure(value, 22).foregroundStyle(ForgeColor.text).lineLimit(1).minimumScaleFactor(0.5)
             } else {
                 LoadingBar(width: 44, height: 22).padding(.vertical, 2)
                     .accessibilityElement()

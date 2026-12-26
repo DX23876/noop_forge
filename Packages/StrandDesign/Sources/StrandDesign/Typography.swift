@@ -185,7 +185,7 @@ public extension Text {
         let forge = NoopVisualStyle.skin == .forge
         // A theme with its own section label (`ThemeSectionLabel`) sets the overline the same way.
         let label = ThemeSectionLabel.active
-        if forge && !label.isStandard {
+        if forge && label.uppercase {
             return self.font(label.font).tracking(CGFloat(label.tracking))
                 .textCase(label.uppercase ? .uppercase : nil)
                 .foregroundStyle(label.color)
@@ -197,7 +197,15 @@ public extension Text {
     }
 }
 
+public extension String {
+    /// A small label's case: capitals in the shipped design, as written in the new one, which has no capitals.
+    var labelCase: String { NoopVisualStyle.skin == .forge ? self : uppercased() }
+}
+
 public extension View {
+    /// `String.labelCase` for a text that is built from a key.
+    func labelCase() -> some View { textCase(NoopVisualStyle.skin == .forge ? nil : .uppercase) }
+
     /// Convenience: an overline-styled label string.
     static func strandOverline(_ string: String) -> some View {
         Text(string).strandOverline()

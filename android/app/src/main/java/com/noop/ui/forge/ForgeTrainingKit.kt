@@ -449,7 +449,7 @@ data class ExplainerItem(val id: String, val icon: ImageVector, val title: Strin
 @Composable
 fun ExplainerRows(items: List<ExplainerItem>, onOpen: (ExplainerItem) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-        Text(stringResource(R.string.forge_tl_how_it_works), style = Forge.type.title2, color = Forge.sceneInk.text)
+        ForgeSectionLabel(stringResource(R.string.forge_tl_how_it_works), style = Forge.type.title2, color = Forge.sceneInk.text)
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
             items.forEachIndexed { i, item ->
                 if (i > 0) androidx.compose.material3.HorizontalDivider(color = Forge.colors.border.copy(alpha = 0.5f),

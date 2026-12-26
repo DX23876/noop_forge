@@ -38,8 +38,8 @@ final class ThemePaletteTests: XCTestCase {
             XCTAssertNotNil(ThemePalette.activeCharge(band), "\(band)")
         }
         XCTAssertEqual(ThemeControls.active, ThemeControls(buttons: .filledPill, icons: .plain))
-        XCTAssertTrue(ThemeSectionLabel.active.uppercase)
-        XCTAssertEqual(ThemeSectionLabel.active.tone, .tertiary)
+        // Lumen's file still asks for tracked capitals; a shipped theme's titles are drawn in sentence case.
+        XCTAssertTrue(ThemeSectionLabel.active.isStandard)
     }
 
     func testShippedDesignIgnoresTheTheme() {

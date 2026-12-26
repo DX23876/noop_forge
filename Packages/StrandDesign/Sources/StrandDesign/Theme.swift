@@ -838,8 +838,14 @@ public struct ThemeSectionLabel: Hashable, Codable, Sendable {
     public var isStandard: Bool { self == .standard }
 
     /// The section label the new design draws with now: the active theme's, the standard one in the shipped design.
+    ///
+    /// A theme that ships with the app never writes its titles in capitals (one rule for every theme, 2026-12): a
+    /// section is named in sentence case at 20 points in the theme's section face. Capitals stay a choice of a
+    /// wearer's own theme.
     public static var active: ThemeSectionLabel {
-        NoopVisualStyle.skin == .forge ? ThemeStore.current.sectionLabel : .standard
+        guard NoopVisualStyle.skin == .forge else { return .standard }
+        let theme = ThemeStore.current
+        return theme.sectionLabel.uppercase && ThemeStore.isBundled(theme.id) ? .standard : theme.sectionLabel
     }
 
     /// The label's font: under the standard label exactly `ForgeFont.section` (title3 bold), else its role at its style.

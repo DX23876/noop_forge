@@ -379,7 +379,7 @@ struct GoalsTodaySection: View {
                 if NoopVisualStyle.skin == .forge {
                     Text(String(localized: "Goals")).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                 } else {
-                    Text(String(localized: "Goals").uppercased())
+                    Text(String(localized: "Goals").labelCase)
                         .font(StrandFont.overline)
                         .tracking(StrandFont.overlineTracking)
                         .foregroundStyle(StrandPalette.textSecondary)

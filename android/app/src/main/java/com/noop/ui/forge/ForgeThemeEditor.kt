@@ -551,7 +551,7 @@ private fun PreviewSleep() {
     PreviewRingCard(R.string.forge_rest, 84.0, colors.rest, OrganicMetric.Rest, R.string.forge_last_night, R.string.tl_slept_well)
     SectionHeader(stringResource(R.string.trends_this_week))
     PreviewTiles(
-        { ForgeTodayTile(Icons.Rounded.Bedtime, colors.rest, stringResource(R.string.forge_sl_time_asleep), "7:42", "h", null,
+        { ForgeTodayTile(Icons.Rounded.Bedtime, colors.rest, stringResource(R.string.forge_sl_time_asleep), durationWords(462), "", null,
                          "", dense = false, modifier = it, trend = TREND_UP) },
         { ForgeTodayTile(Icons.Rounded.MonitorHeart, purple, stringResource(R.string.forge_hrv), "62", "ms", null,
                          "", dense = false, modifier = it, trend = TREND_DOWN) },

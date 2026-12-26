@@ -123,8 +123,8 @@ internal fun LumenBigHeartCard(viewModel: AppViewModel, nav: LumenNav) {
            verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (bpm != null) Box(Modifier.size(6.dp).background(LumenPalette.red, CircleShape))
-            Text(stringResource(R.string.lumen_t_big_heart).uppercase(Locale.getDefault()),
-                 style = lumenSans(LumenMetrics.eyebrow, FontWeight.SemiBold).copy(letterSpacing = 1.2.sp), color = LumenPalette.copy,
+            Text(stringResource(R.string.lumen_t_big_heart),
+                 style = lumenSans(LumenMetrics.caption, FontWeight.SemiBold), color = LumenPalette.copy,
                  modifier = Modifier.weight(1f))
             val chip = when {
                 bpm == null || zone == null -> stringResource(R.string.lumen_strap_off)
@@ -335,8 +335,7 @@ internal fun LumenOrbCard(viewModel: AppViewModel, nav: LumenNav) {
                          letterSpacing = (-1.56).sp),
                      color = LumenPalette.orbLabel, modifier = Modifier.heightIn(min = 52.dp))
             }
-            Text(word.uppercase(Locale.getDefault()), style = lumenSans(LumenMetrics.caption, FontWeight.SemiBold).copy(
-                     letterSpacing = 1.375.sp),
+            Text(word, style = lumenSans(LumenMetrics.caption, FontWeight.SemiBold),
                  color = LumenPalette.orbLabel.copy(alpha = 0.86f))
         }
     }
