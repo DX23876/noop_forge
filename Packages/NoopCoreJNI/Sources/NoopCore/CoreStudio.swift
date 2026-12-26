@@ -138,6 +138,12 @@ enum CoreStudio {
 
     static func error(_ code: String) -> String { CoreRead.json(["error": code]) }
 
+    /// Reads the plans again when another page changed them, if a Studio page is open.
+    static func reloadPlans() async {
+        guard let controller, let host else { return }
+        await controller.load(repo: host)
+    }
+
     static func studio(reader: StoreReader, args: [String: Any]) async -> (StudioController, Host) {
         let settings = CoreGoalEnergy.settings(args)
         let age = (args["age"] as? NSNumber)?.intValue ?? 0

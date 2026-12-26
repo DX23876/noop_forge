@@ -178,4 +178,77 @@ final class StudioRunWalkTests: XCTestCase {
         p.setup.walkBreaks = nil
         XCTAssertEqual(p.week(0), plain)
     }
+
+    // MARK: A pause (`PlanPause`) over the programme
+
+    private func dates(_ p: StudioPlan) -> [String] { (0..<p.totalWeeks).flatMap { p.datedWeek($0).map(\.day) } }
+
+    func testAPauseCarriesTheProgrammeOnAndCanBeTakenBack() throws {
+        let (before, rows) = live(plan(), until: "2026-12-07") { _ in .managed }
+        let pause = PlanPause(id: "p", reason: .ill, from: "2026-12-09", back: "2026-12-14")
+        let paused = StudioRunWalk.advanced(before.pausing(pause, now: 3), rows: rows, today: "2026-12-09", now: 3)
+        XCTAssertFalse(dates(paused).contains { pause.covers($0) })
+        // Five days ill: five easy days, a step lower and with every walking break.
+        let steps = (0..<paused.totalWeeks).flatMap { paused.datedWeek($0) }
+        let first = try XCTUnwrap(steps.first { $0.day >= "2026-12-14" })
+        XCTAssertTrue(first.session.reasons.contains(.afterPause))
+        guard case .endurance(let e) = first.session.content else { return XCTFail() }
+        XCTAssertGreaterThan(e.flattened.filter { $0.cue == StudioCue.walkBreak }.count, 3, "the walking breaks stay")
+        let usual = try XCTUnwrap(steps.first { $0.day > "2026-12-19" })
+        XCTAssertGreaterThan(runShare(usual.session), runShare(first.session))
+        // Taken back, nothing is missing.
+        let again = StudioRunWalk.advanced(paused.unpausing(id: "p", now: 4), rows: rows, today: "2026-12-09", now: 4)
+        XCTAssertEqual(dates(again), dates(StudioRunWalk.advanced(before, rows: rows, today: "2026-12-09", now: 4)))
+        XCTAssertFalse((0..<again.totalWeeks).flatMap { again.week($0) }.contains { $0.reasons.contains(.afterPause) })
+    }
+
+    func testAnOpenPauseLeavesThePlanAsLongAsItWas() {
+        let (before, rows) = live(plan(), until: "2026-12-07") { _ in .managed }
+        let open = PlanPause(id: "p", reason: .injured, from: "2026-12-08")
+        for today in ["2026-12-08", "2026-12-20", "2027-01-30"] {
+            let out = StudioRunWalk.advanced(before.pausing(open, now: 3), rows: rows, today: today, now: 3)
+            XCTAssertEqual(out.totalWeeks, before.totalWeeks, today)
+            XCTAssertFalse(dates(out).contains { open.covers($0) }, today)
+        }
+    }
+
+    func testAPauseAroundAnAreaRunningDoesNotLoadChangesNothing() {
+        let (before, rows) = live(plan(), until: "2026-12-07") { _ in .managed }
+        let arm = PlanPause(id: "p", reason: .injured, from: "2026-12-08", back: "2026-12-20", parts: [.wrist])
+        let out = StudioRunWalk.advanced(before.pausing(arm, now: 3), rows: rows, today: "2026-12-08", now: 3)
+        XCTAssertEqual(dates(out), dates(before))
+        XCTAssertFalse((0..<out.totalWeeks).flatMap { out.week($0) }.contains { $0.reasons.contains(.afterPause) })
+    }
+
+    func testWalkingBreaksSurviveTheEasyDaysOfAnyPlan() throws {
+        let run = StudioSession(id: "long", family: .running, effort: .easy, title: "Long run", weekday: .saturday, minutes: 60,
+                                content: .endurance(StudioEndurance(steps: [StudioStep(id: "main", role: .steady, length: .seconds(3_600), target: .effort(.easy))])))
+        var p = StudioPlan(id: "p", title: "x", goals: StudioGoalStack([StudioGoal(id: "g", kind: .endurance, family: .running)]),
+                           availability: StudioAvailability(days: [.init(weekday: .saturday, minutes: 60)]), setup: StudioSetup(), startDay: monday,
+                           phases: [StudioPhase(id: "a", kind: .base, weeks: 6, template: [run])], createdAt: 1)
+        p.setup.walkBreaks = WalkBreaks.Choice.fourOne.breaks
+        let back = p.pausing(PlanPause(id: "x", reason: .ill, from: "2026-12-07", back: "2026-12-17"), now: 2)
+        let first = try XCTUnwrap((0..<6).flatMap { back.datedWeek($0) }.first { $0.day >= "2026-12-17" }).session
+        XCTAssertTrue(first.reasons.contains(.afterPause))
+        guard case .endurance(let e) = first.content else { return XCTFail() }
+        XCTAssertTrue(e.flattened.contains { $0.cue == StudioCue.walkBreak })
+        XCTAssertLessThan(first.minutes, 60)
+    }
+
+    func testARouteForASessionWithWalkingBreaksCountsTheWalking() throws {
+        let s = StudioRunWalk.session(StudioRunWalk.ladder[0], id: "x", weekday: .monday)
+        let way = try XCTUnwrap(SessionWay(s, easyMetersPerSecond: 2.5))
+        let walked = Double(s.minutes * 60) - Double(runShare(s))
+        XCTAssertEqual(try XCTUnwrap(way.meters), Double(runShare(s)) * 2.5 + walked * 1_000 / 600, accuracy: 60)
+    }
+
+    func testADayTheWearerChoseStaysTheirs() throws {
+        let start = plan()
+        var moved = start
+        var week = start.week(1)
+        week[0].weekday = .tuesday; week[0].reasons.append(.dayChosen)
+        moved.overrides[1] = week
+        let out = StudioRunWalk.advanced(moved, rows: [], today: monday, now: 2)
+        XCTAssertTrue(out.week(1).contains { $0.weekday == .tuesday && $0.reasons.contains(.dayChosen) })
+    }
 }

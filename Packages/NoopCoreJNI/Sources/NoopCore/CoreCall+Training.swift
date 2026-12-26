@@ -242,6 +242,10 @@ extension CoreCall {
             return CoreRead.json(await CoreTrainingWeek.plannedWeek(args, store: store))
         case "plan.day.list":
             return CoreRead.json(await CoreTrainingWeek.list(args, store: store))
+        case "plan.pause.read", "plan.pause.preview", "plan.pause.set", "plan.pause.end", "plan.pause.undo":
+            return await CorePlanPause.run(op, args, store: store)
+        case "plan.day.movePreview", "plan.day.move":
+            return await CorePlanMove.dated(args, save: op == "plan.day.move", store: store)
         case "plan.day.save":
             guard let saved = await CoreTrainingWeek.save(args, store: store) else { return ok(false) }
             return CoreRead.json(saved)

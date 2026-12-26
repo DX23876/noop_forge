@@ -147,23 +147,37 @@ public enum Medals {
 
     // MARK: - What is earned
 
-    static func earned(_ facts: TrainingFacts) -> [Earned] {
-        var out: [Earned] = [], rises: [(id: String, day: String, ts: Int)] = []
+    /// One rise of a record: a workout that beat everything before it.
+    public struct Rise: Equatable, Sendable {
+        /// The medal it belongs to, "record.weight.<exercise>" or "record.distance.<sport>".
+        public let id: String
+        public let kind: Kind
+        public let workoutId: String
+        public let day: String
+        public let startTs: Int
+        /// The exercise or the sport as stored.
+        public let title: String
+        public let value: Double
+        public let unit: String
+        public let reps: Int?
+        public let before: Double
+    }
+
+    /// Every rise of every record, oldest first.
+    public static func rises(_ facts: TrainingFacts) -> [Rise] {
+        var out: [Rise] = []
 
         struct Point { let id: String, day: String, ts: Int, title: String, value: Double, reps: Int? }
         func record(_ points: [Point], id: String, kind: Kind, unit: String, margin: Double) {
-            var best = 0.0, seen = Set<String>(), up: [(point: Point, before: Double)] = []
+            var best = 0.0, seen = Set<String>()
             for p in points.sorted(by: { ($0.ts, $0.id) < ($1.ts, $1.id) }) where p.value > 0 {
-                if seen.count >= sessionsBeforeRecord, !seen.contains(p.id), p.value > best * margin { up.append((p, best)) }
+                if seen.count >= sessionsBeforeRecord, !seen.contains(p.id), p.value > best * margin {
+                    out.append(Rise(id: id, kind: kind, workoutId: p.id, day: p.day, startTs: p.ts, title: p.title, value: p.value,
+                                    unit: unit, reps: p.reps, before: best))
+                }
                 seen.insert(p.id)
                 best = max(best, p.value)
             }
-            guard let first = up.first?.point, let last = up.last else { return }
-            rises += up.map { ("\(id)@\($0.point.id)", $0.point.day, $0.point.ts) }
-            out.append(Earned(medal: Medal(id: id, group: .records, kind: kind, subject: last.point.title, value: last.point.value,
-                                           unit: unit, reps: last.point.reps, before: last.before, times: up.count,
-                                           earnedDay: first.day, evidenceId: first.id, latestDay: last.point.day),
-                              evidence: up.map { ($0.point.id, $0.point.day) }))
         }
         // One point per exercise and workout: an exercise can stand in a workout twice.
         for (key, lifts) in Dictionary(grouping: facts.lifts, by: \.exerciseKey) {
@@ -179,8 +193,21 @@ public enum Medals {
                 s.distanceKm.map { Point(id: s.id, day: s.day, ts: s.startTs, title: s.sport, value: $0, reps: nil) }
             }, id: "record.distance.\(key)", kind: .distance, unit: "km", margin: distanceMargin)
         }
-        rises.sort { ($0.ts, $0.id) < ($1.ts, $1.id) }
-        out += counted(rises.map { ($0.id, $0.day) }, steps: recordCounts, prefix: "records", group: .records,
+        // The key as the counts of records have always sorted it, so equal moments keep their order.
+        func key(_ r: Rise) -> (Int, String) { (r.startTs, "\(r.id)@\(r.workoutId)") }
+        return out.sorted { key($0) < key($1) }
+    }
+
+    static func earned(_ facts: TrainingFacts) -> [Earned] {
+        let rises = rises(facts)
+        var out: [Earned] = Dictionary(grouping: rises, by: \.id).values.map { up in
+            let first = up[0], last = up[up.count - 1]
+            return Earned(medal: Medal(id: first.id, group: .records, kind: first.kind, subject: last.title, value: last.value,
+                                       unit: last.unit, reps: last.reps, before: last.before, times: up.count,
+                                       earnedDay: first.day, evidenceId: first.workoutId, latestDay: last.day),
+                          evidence: up.map { ($0.workoutId, $0.day) })
+        }
+        out += counted(rises.map { ("\($0.id)@\($0.workoutId)", $0.day) }, steps: recordCounts, prefix: "records", group: .records,
                        kind: .recordCount, unit: "records")
 
         for (prefix, kind, days) in weekSeries(facts) {
@@ -205,11 +232,19 @@ public enum Medals {
     }
 
     private static func weekSeries(_ facts: TrainingFacts) -> [(String, Kind, Set<String>)] {
-        let real = facts.sessions.filter { $0.minutes >= shortestSessionMinutes }
-        // A strength session logged set by set counts whether or not it also stands among the sessions.
-        let lifted = facts.lifts.filter { $0.sets > 0 }.map(\.day)
-        return [("weeks.training", .trainingWeeks, Set(real.map(\.day) + lifted)),
-                ("weeks.strength", .strengthWeeks, Set(real.filter { $0.kind == .strength }.map(\.day) + lifted))]
+        [("weeks.training", .trainingWeeks, trainingDays(facts)), ("weeks.strength", .strengthWeeks, trainingDays(facts, strengthOnly: true))]
+    }
+
+    /// The days with training of at least ten minutes, or with a strength session logged set by set, whether or not that
+    /// also stands among the sessions.
+    public static func trainingDays(_ facts: TrainingFacts, strengthOnly: Bool = false) -> Set<String> {
+        Set(facts.sessions.filter { $0.minutes >= shortestSessionMinutes && (!strengthOnly || $0.kind == .strength) }.map(\.day)
+            + facts.lifts.filter { $0.sets > 0 }.map(\.day))
+    }
+
+    /// The Mondays of the weeks of training, each with the day that completed it, oldest first.
+    public static func weeksOfTraining(_ facts: TrainingFacts) -> [(monday: String, day: String)] {
+        trainingWeeks(trainingDays(facts)).map { (String($0.id.dropFirst("week.".count)), $0.day) }
     }
 
     /// The weeks with enough days, oldest first, each known by its Monday and dated to the day that completed it. Always
@@ -299,7 +334,10 @@ extension TrainingFacts {
         _ = try await reader.store.nativeWorkouts(from: from, to: now, limit: 1)
         let sessions = await TrainingSessionResolver.read(reader: reader, from: from, to: now,
                                                           dismissedDetectedSpans: dismissedDetectedSpans).sessions
-        let logs = await AthleteModelPass.strengthLogs(store: reader.store, from: from, to: now)
+        return make(sessions, await AthleteModelPass.strengthLogs(store: reader.store, from: from, to: now), timeZone: timeZone)
+    }
+
+    static func make(_ sessions: [UnifiedTrainingSession], _ logs: AthleteModelPass.StrengthLogs, timeZone: TimeZone) -> TrainingFacts {
         func day(_ ts: Int) -> String { WallClock.reading(ts, timeZone: timeZone).day }
         return TrainingFacts(
             sessions: sessions.map { s in

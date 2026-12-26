@@ -73,6 +73,9 @@ public enum RouteDigests {
     @discardableResult
     public static func refresh(store: WhoopStore, files: [String: String] = [:], limit: Int = 200, now: Int) async throws -> Int {
         try await store.pruneRouteDigests()
+        try await store.pruneWorkoutSpans()
+        // A shortened workout has its cut row already, and the lines here are those of the whole way.
+        let shortened = Set(try await store.raceRecordIds(.workoutSpan))
         let keys = try await store.registryWriter.read { db in
             try Row.fetchAll(db, sql: "SELECT deviceId, startTs, sport FROM workout ORDER BY startTs DESC")
                 .map { WorkoutKey(deviceId: $0["deviceId"], startTs: $0["startTs"], sport: $0["sport"]) }
@@ -84,6 +87,7 @@ public enum RouteDigests {
         for key in keys {
             guard let line = lines[key] ?? files["\(key.startTs)|\(key.sport)"], !line.isEmpty else { continue }
             if let r = known[key], r.version == version || r.source == Source.points.rawValue { continue }
+            if shortened.contains(WhoopStore.spanId(deviceId: key.deviceId, startTs: key.startTs)) { continue }
             todo.append((key, line))
         }
         var rows: [RouteDigestRow] = []
@@ -119,6 +123,9 @@ public enum RouteDigests {
                               arguments: [key.deviceId, key.startTs, key.sport]) ?? false
         }
         guard exists else { return false }
+        // The phone hands over the whole recording; of a shortened workout only its part counts.
+        let span = try await SessionSpan.inForce(key, store: store)
+        let points = span.map { s in points.filter { $0.ts >= Double(s.lowerBound) && $0.ts <= Double(s.upperBound) } } ?? points
         if let t = RouteTrack(points, family: SessionMeasures.family(sport: key.sport)), let r = row(key, .points, t, asked: true, now: now) {
             try await store.saveRouteDigests([r])
         } else if let old = try await store.routeDigest(key), old.version != version, old.source == Source.points.rawValue, let kept = packed(old),
@@ -151,6 +158,8 @@ public enum RouteDigests {
         /// nil when only the marks were asked for.
         public var track: RouteTrack?
         public var marks: [BestTimes.Mark]
+        /// Time without pauses, as the workout page shows it.
+        public var seconds: Double?
         /// "device|start|sport", stable as long as the workout is.
         public var id: String { RouteDigests.id(key) }
     }
@@ -174,7 +183,8 @@ public enum RouteDigests {
             // The marks belong to the sport they were read as; a copy under another name of the same sport shares it.
             let marks = (try? JSONDecoder().decode([BestTimes.Mark].self, from: Data(digest.marks.utf8))) ?? []
             out.append(Session(key: group[0].key, keys: group.map(\.key), day: WallClock.reading(group[0].row.startTs, timeZone: timeZone).day,
-                               startTs: group[0].row.startTs, family: family, source: source, track: track, marks: marks))
+                               startTs: group[0].row.startTs, family: family, source: source, track: track, marks: marks,
+                               seconds: group[0].row.durationS ?? Double(group[0].row.endTs - group[0].row.startTs)))
         }
         return out.sorted { $0.startTs > $1.startTs }
     }

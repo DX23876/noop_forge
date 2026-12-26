@@ -43,7 +43,8 @@ enum TrainingWeekReader {
         let entries = (try? await store.plannedDays(from: first, to: last)) ?? []
         let workouts = (try? await store.nativeWorkouts(from: from, to: now + 8 * 86_400)) ?? []
         let planned = PlannedWeek.resolve(containing: first, weekStart: weekStart, plan: plan, programKinds: kinds,
-                                          entries: entries, workouts: workouts, today: today)
+                                          entries: entries, workouts: workouts, today: today,
+                                          paused: PlanPauseBook.daysAway(await PlanPauseBook.all(store), from: first, through: last))
 
         // The lanes exactly as Training Load reads them, through this week's reading day.
         let laneHistory = await TrainingLoadLanes.history(reader: reader, days: lookback, now: now)

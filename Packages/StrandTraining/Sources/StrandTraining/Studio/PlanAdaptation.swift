@@ -514,7 +514,8 @@ public enum PlanAdaptation {
     /// date that matters, any other dated goal a date). Nil for a week before the plan or without planned days.
     public static func weekReview(plan: StudioPlan, weekIndex: Int, doneDays: Int, today: String) -> WeekReview.Review? {
         guard weekIndex >= 0, weekIndex < plan.totalWeeks else { return nil }
-        let planned = Set(plan.week(weekIndex).filter(counts).map(\.weekday)).count
+        // A day of a pause was not planned (`PlanPause`).
+        let planned = Set(plan.datedWeek(weekIndex).filter { counts($0.session) }.map(\.day)).count
         guard planned > 0 else { return nil }
         let event = plan.goals.anchorEvent(today: today)
         let urgency: PlanIntent.Urgency = event?.dueDay == nil ? .longTerm

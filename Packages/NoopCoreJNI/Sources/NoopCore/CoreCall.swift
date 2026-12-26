@@ -570,9 +570,14 @@ public enum CoreCall {
         // Medals and weekly suggestions (round B), with the arguments of `training.guidance`.
         if op.hasPrefix("medals.") || op.hasPrefix("quests.") { return await CoreMedals.run(op, args, store: store, reader: reader) }
         // Best times and stretches (endurance package), read from the cleaned routes.
+        if op == "routes.suggest" { return await CoreRouteSuggestions.run(args, store: store) }
         if op.hasPrefix("routes.") { return await CoreRoutes.run(op, args, store: store) }
         // The map of all ways and the places kept private (endurance package).
         if op.hasPrefix("ways.") { return await CoreWays.run(op, args, store: store) }
+        // A workout made shorter, and brought back.
+        if op.hasPrefix("span.") { return await CoreSpan.run(op, args, store: store, reader: reader) }
+        // The year in sport: a calendar year of training as chapters to draw, also in a version for sharing.
+        if op.hasPrefix("year.") { return await CoreYear.run(op, args, store: store, reader: reader) }
         // The heat form (endurance package) from the sessions and the weather the phone passes in.
         if op.hasPrefix("heat.") { return await CoreHeat.run(op, args, store: store) }
         // The reserve in hard intervals (endurance package), live from the power meter and for a stored ride.
@@ -645,6 +650,7 @@ public enum CoreCall {
             return await CoreSleepReadouts.run(op, args: args, reader: reader) ?? "null"
         }
         if op.hasPrefix("activity."), let handled = await CoreActivityCost.run(op, args: args, reader: reader) { return handled }
+        if op.hasPrefix("values.") { return await CoreValues.run(op, args, reader: reader) }
         if op == "scoreDay.read" { return await CoreScoreDay.run(args: args, reader: reader) }
         if op == "sleep.freeDays" { return await CoreFreeDaySleep.run(args: args, reader: reader) }
         if op == "sleep.similarNights" { return await CoreSimilarDays.run(op, args: args, store: store, reader: reader) ?? "null" }

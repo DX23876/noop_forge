@@ -189,25 +189,39 @@ public struct StudioRunWalk: Codable, Equatable, Hashable, Sendable {
         var out = plan
         var step = at.step, managed = at.managed, reached = false
         let last = ladder.count - 1
-        var week = max(0, StudioDay.days(from: plan.startDay, to: today) ?? 0) / 7
+        var week = plan.weekIndexOrNext(of: today)
         let first = week
+        // Written back is the week as the plan holds it: a pause only lies over it and can be taken back.
+        func held(_ p: StudioPlan) -> [(day: String, session: StudioSession)] { p.dated(p.plainWeek(week), week: week) }
+        var waits = false
         while week < maxWeeks || week == first {
             let known = week < plan.totalWeeks
-            var dated: [(day: String, session: StudioSession)] = known ? plan.datedWeek(week) : []
+            var dated = known ? held(plan) : []
             if !known {
                 var fresh = plan
                 fresh.phases[0].weeks = week + 1
                 fresh.overrides = [:]
-                dated = fresh.datedWeek(week)
+                dated = held(fresh)
             }
             let lighter = week > 0 && (week + 1) % 3 == 0
             for i in dated.indices {
                 let (day, s) = dated[i]
                 guard s.id.hasPrefix(idPrefix), day >= today, day >= programme.startedOn,
                       !answered.contains(StudioMaterialize.rowId(planId: plan.id, week: week, sessionId: s.id)) else { continue }
-                let shown = reached ? last - 2 : lighter && step < last ? max(0, step - 1) : step
+                if plan.withoutPauses([(day, s)]).isEmpty {
+                    // Off that day. Without an end nobody can say which step comes after it.
+                    if plan.pause(on: day)?.pause.back == nil { waits = true }
+                    continue
+                }
+                // Easier days are a step lower here, as in a lighter week: easing the session itself would join its runs to one
+                // without a break. After two weeks off the ladder goes back by itself as well (`LadderProgress.climb`).
+                let back = (plan.pauses ?? []).contains { $0.pause.rounds(on: day) > 0 && (!$0.around || $0.pause.loads(s)) }
+                let shown = reached ? last - 2 : (lighter || back) && step < last ? max(0, step - 1) : step
                 var new = session(ladder[shown], id: s.id, weekday: s.weekday, startMinute: s.startMinute, serves: s.serves)
                 new.title = s.title
+                // A day the wearer chose stays theirs, and a week that is eased already is not eased again.
+                new.reasons += s.reasons.filter { $0 == .dayChosen || $0 == .wantedByWearer }
+                if back { new.reasons.append(.afterPause) }
                 dated[i].session = new
                 if reached { continue }
                 if shown == last { reached = true; continue }
@@ -217,6 +231,7 @@ public struct StudioRunWalk: Codable, Equatable, Hashable, Sendable {
             out.overrides[week] = dated.map(\.session)
             week += 1
             if reached || (at.held && week >= first + 4) { break }
+            if waits { week = max(week, plan.totalWeeks); break }
         }
         out.phases = [StudioPhase(id: plan.phases[0].id, kind: .base, weeks: week, template: template)]
         out.overrides = out.overrides.filter { $0.key < week }

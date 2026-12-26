@@ -8,7 +8,7 @@ import StrandAnalytics
 ///
 /// Analysis migration required: no. Which tiles are placed, nothing derived.
 enum OnboardingPackage: String, CaseIterable, Codable, Sendable {
-    case sleep, stress, strength, endurance, weightLoss, healthyAging, justMeasure
+    case sleep, stress, strength, endurance, weightLoss, weightGain, healthyAging, justMeasure
 
     /// At most this many packages may be picked.
     static let maxPicked = 3
@@ -20,6 +20,7 @@ enum OnboardingPackage: String, CaseIterable, Codable, Sendable {
         case .strength: return String(localized: "Get stronger")
         case .endurance: return String(localized: "Build endurance")
         case .weightLoss: return String(localized: "Lose weight")
+        case .weightGain: return String(localized: "Gain weight")
         case .healthyAging: return String(localized: "Age healthily")
         case .justMeasure: return String(localized: "Just measure")
         }
@@ -32,6 +33,7 @@ enum OnboardingPackage: String, CaseIterable, Codable, Sendable {
         case .strength: return String(localized: "Training load, your sessions and the recovery between them.")
         case .endurance: return String(localized: "Hard minutes, VO₂max and a load that grows step by step.")
         case .weightLoss: return String(localized: "Your weight trend, energy and food in one view.")
+        case .weightGain: return String(localized: "A small surplus and plenty of protein, so the gain is mostly muscle.")
         case .healthyAging: return String(localized: "Fitness age, VO₂max and a calm resting pulse.")
         case .justMeasure: return String(localized: "The rings and your main values, nothing more.")
         }
@@ -44,6 +46,7 @@ enum OnboardingPackage: String, CaseIterable, Codable, Sendable {
         case .strength: return "dumbbell.fill"
         case .endurance: return "figure.run"
         case .weightLoss: return "scalemass.fill"
+        case .weightGain: return "fork.knife"
         case .healthyAging: return "heart.fill"
         case .justMeasure: return "waveform.path.ecg"
         }
@@ -58,6 +61,7 @@ enum OnboardingPackage: String, CaseIterable, Codable, Sendable {
         case .strength: return "orange"
         case .endurance: return "green"
         case .weightLoss: return "teal"
+        case .weightGain: return "purple"
         case .healthyAging: return "pink"
         case .justMeasure: return "blue"
         }
@@ -71,6 +75,7 @@ enum OnboardingPackage: String, CaseIterable, Codable, Sendable {
         case .strength: return [.trainingLoad, .lastWorkout, .nextSession, .rhr, .steps]
         case .endurance: return [.trainingLoad, .hardMinutes, .vo2max, .lastWorkout, .rhr]
         case .weightLoss: return [.weight, .energy, .nutrition, .steps]
+        case .weightGain: return [.weight, .nutrition, .trainingLoad, .energy, .lastWorkout]
         case .healthyAging: return [.fitnessAge, .vo2max, .rhr, .hardMinutes, .steps]
         case .justMeasure: return [.hrv, .rhr, .steps, .sleepTotal, .stress, .weight]
         }
@@ -103,6 +108,8 @@ enum OnboardingTile: String, CaseIterable, Codable, Sendable {
         switch self {
         case .momentum, .lastNight, .tonight, .trainingLoad, .lastWorkout, .nextSession, .energy, .nutrition, .breathe:
             return rawValue
+        // The fitness age stands on the AgeLess card since one age heads anything (Q32); a measure of its own would place nothing.
+        case .fitnessAge: return "ageless"
         default: return "measure"
         }
     }
@@ -166,7 +173,6 @@ enum OnboardingTile: String, CaseIterable, Codable, Sendable {
         case .vo2max: return MeasuredVO2.measuredKey
         case .hardMinutes: return "hr_zones45_min"
         case .weight: return "weight"
-        case .fitnessAge: return "fitness_age"
         default: return nil
         }
     }
@@ -198,7 +204,7 @@ enum OnboardingTile: String, CaseIterable, Codable, Sendable {
         case .vo2max: return String(localized: "VO₂max")
         case .hardMinutes: return String(localized: "Hard minutes")
         case .weight: return String(localized: "Weight")
-        case .fitnessAge: return String(localized: "Fitness age")
+        case .fitnessAge: return String(localized: "AgeLess")
         }
     }
 
@@ -224,8 +230,40 @@ enum OnboardingTile: String, CaseIterable, Codable, Sendable {
         case .vo2max: return String(localized: "Your endurance fitness, estimated from your heart.")
         case .hardMinutes: return String(localized: "Minutes in your two highest heart zones today.")
         case .weight: return String(localized: "Your weigh-ins and the trend behind them.")
-        case .fitnessAge: return String(localized: "How old your body acts, from fitness and resting pulse.")
+        case .fitnessAge: return String(localized: "How old your sleep, movement and heart make you")
         }
+    }
+}
+
+/// The order Today starts in, and the only door through which setup may lay it out. Setup can be run again years later (a new strap, a
+/// look around), and an order somebody arranged is theirs: then nothing is laid.
+///
+/// Analysis migration required: no.
+enum TodayStart {
+    /// What setup laid out last, so running it again right away may still change it.
+    static let key = "onboarding.todayLaid"
+
+    /// One tile of a layout as `mayArrange` compares it: the widget kind, a measure by its catalogue key, and whether the wearer changed its size.
+    static func token(kind: String, key: String? = nil, resized: Bool = false) -> String { (kind == "measure" ? "measure:" + (key ?? "") : kind) + (resized ? "#" : "") }
+
+    static func token(_ tile: OnboardingTile) -> String { token(kind: tile.widgetKind, key: tile.measureKey) }
+
+    /// Whether nobody has arranged `layout` yet: nothing was ever stored (nil), it is the set the app places by itself (`ForgeTodayTileSeed.firstSet`), or what setup laid
+    /// out. The cycle card is placed by the app too and does not count. An empty layout is one somebody cleared.
+    static func mayArrange(_ layout: [String]?, defaults: UserDefaults = .standard) -> Bool {
+        guard let layout = layout?.filter({ $0 != "cycle" }) else { return true }
+        return layout == OnboardingPackage.justMeasure.tiles.map(token)
+            || layout == (defaults.string(forKey: key) ?? "").split(separator: ",").map(String.init) && !layout.isEmpty
+    }
+
+    /// The tiles to lay out, in order, for the ranked picks without the ones the wearer dropped. Nil leaves Today as it is: somebody arranged it,
+    /// or nothing would be left on it.
+    static func tiles(picked: [OnboardingPackage], dropped: Set<OnboardingTile> = [], layout: [String]?, defaults: UserDefaults = .standard) -> [OnboardingTile]? {
+        guard mayArrange(layout, defaults: defaults) else { return nil }
+        let out = OnboardingPackage.tiles(for: picked).filter { !dropped.contains($0) }
+        guard !out.isEmpty else { return nil }
+        defaults.set(out.map(token).joined(separator: ","), forKey: key)
+        return out
     }
 }
 

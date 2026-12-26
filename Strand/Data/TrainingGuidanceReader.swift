@@ -305,7 +305,8 @@ enum TrainingGuidanceReader {
         let entries = (try? await store.plannedDays(from: today, to: today)) ?? []
         let workouts = (try? await store.nativeWorkouts(from: now - 2 * 86_400, to: now + 86_400)) ?? []
         let week = PlannedWeek.resolve(containing: today, weekStart: weekStart, plan: plan, programKinds: kinds,
-                                       entries: entries, workouts: workouts, today: today)
+                                       entries: entries, workouts: workouts, today: today,
+                                       paused: PlanPauseBook.daysAway(await PlanPauseBook.all(store), from: today, through: today))
         return week.days.first { $0.day == today }?.primary
     }
 

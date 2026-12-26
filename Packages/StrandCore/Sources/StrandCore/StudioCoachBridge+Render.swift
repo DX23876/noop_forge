@@ -380,8 +380,7 @@ extension StudioCoachBridge {
     }
 
     static func currentWeek(_ plan: StudioPlan, today: String) -> Int? {
-        guard let d = StudioDay.days(from: plan.startDay, to: today), d >= 0, d / 7 < plan.totalWeeks else { return nil }
-        return d / 7 + 1
+        plan.weekIndex(of: today).map { $0 + 1 }
     }
 
     static func phaseLine(_ plan: StudioPlan) -> String {

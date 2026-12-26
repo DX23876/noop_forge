@@ -73,7 +73,7 @@ public enum PlanSimulation {
                            catalog: [TrainingExercise] = [],
                            raceTimes: [String: TimeRange] = [:]) -> StudioForecast {
         let goalOutlooks = outlooks(plan: plan, profile: profile, from: from, catalog: catalog, raceTimes: raceTimes)
-        let end = StudioDay.add(plan.startDay, plan.totalWeeks * 7 - 1)
+        let end = StudioDay.add(plan.weekStart(plan.totalWeeks), -1)
         guard plan.totalWeeks > 0, let span = StudioDay.days(from: from, to: end), span >= 0 else {
             return StudioForecast(days: [], outlooks: goalOutlooks, valleys: [])
         }

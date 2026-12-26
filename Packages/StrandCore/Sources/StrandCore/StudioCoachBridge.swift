@@ -603,7 +603,8 @@ final class StudioCoachReader {
                 serves.append(g)
             }
         }
-        var reasons = picks(StudioReason.self, o["reasons"], path + ".reasons")
+        // Only the wearer can put a session on a day the validator then leaves alone.
+        var reasons = picks(StudioReason.self, o["reasons"], path + ".reasons").filter { $0 != .dayChosen && $0 != .afterPause }
         if bool(o["race"]) == true, !reasons.contains(.raceDay) { reasons.append(.raceDay) }
         if origin == .imported, !reasons.contains(.keptFromImport) { reasons.append(.keptFromImport) }
 

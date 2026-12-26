@@ -28,6 +28,13 @@ public enum RaceRecordKind: String, CaseIterable, Sendable {
     /// The wearer's answer whether an indoor session was hot, the id being `RouteDigests.id` of the workout; it is
     /// found by device and start, so it outlives a corrected sport.
     case heatAnswer
+    /// What a workout was before the wearer shortened it (`SessionSpan` in StrandCore), the id naming the workout as it
+    /// stands now. No table of its own: it is the wearer's input, belongs in a backup and is read one at a time.
+    case workoutSpan
+    /// "The end is right as it is", said by the wearer about one workout (`StopCheck` in StrandCore).
+    case stopAnswer
+    /// A time the wearer did not train and why (`PlanPauseBook` in StrandCore).
+    case planPause
 }
 
 public struct RaceRecord: Equatable, Sendable {
@@ -54,6 +61,13 @@ extension WhoopStore {
         try syncRead { db in
             try Row.fetchAll(db, sql: "SELECT id, json, updatedAt FROM raceRecord WHERE kind = ? ORDER BY updatedAt, id",
                              arguments: [kind.rawValue]).map(Self.raceRecord)
+        }
+    }
+
+    /// The ids of a kind, without reading the documents.
+    public func raceRecordIds(_ kind: RaceRecordKind) async throws -> [String] {
+        try syncRead { db in
+            try String.fetchAll(db, sql: "SELECT id FROM raceRecord WHERE kind = ? ORDER BY id", arguments: [kind.rawValue])
         }
     }
 
