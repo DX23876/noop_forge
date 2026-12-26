@@ -242,6 +242,8 @@ public struct DeviceRegistryStore: Sendable {
         // v130: what sensors measured during a workout and the lengths of a pool swim; keyed like `workout`, so they go
         // with it.
         "sessionSeries", "sessionPoolLength",
+        // v138: the cleaned route and best times worked out from a workout; keyed like `workout`, so they go with it.
+        "routeDigest",
         // Added: device-keyed tables introduced by later migrations that the list previously missed, so a
         // "delete all of this device's data" left raw captures (rawBatch), user-entered lab/blood markers
         // (labMarker), banked band sleep-state (sleepStateSample) and live coaching sessions

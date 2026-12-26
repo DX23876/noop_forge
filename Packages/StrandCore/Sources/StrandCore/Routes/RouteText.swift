@@ -1,3 +1,4 @@
+// i18n: data (catalogue phrases; English and German stand in docs/fork/handoff/core-endurance-strings.md until the catalogue has them)
 import Foundation
 import StrandTraining
 

@@ -99,6 +99,17 @@ final class RouteBookTests: XCTestCase {
         XCTAssertEqual(sessions.map(\.key), [a])
     }
 
+    func testDeletingADevicesDataTakesItsRoutesAlong() async throws {
+        let store = try await WhoopStore.inMemory()
+        try await add(t0, 6_000, 3, to: store)
+        let other = try await add(t0 + 86_400, 6_000, 3, device: "phone", to: store)
+        try await RouteDigests.refresh(store: store, now: 1)
+        try await store.deleteAllData(deviceId: "strap")
+        // Read from the table itself: a refresh would tidy up what the delete had left behind.
+        let rows = try await store.routeDigests(tracks: true)
+        XCTAssertEqual(rows.map(\.key), [other])
+    }
+
     func testACorrectedSportFollowsAndADeletedWorkoutGoes() async throws {
         let store = try await WhoopStore.inMemory()
         let a = try await add(t0, 6_000, 3, to: store)
