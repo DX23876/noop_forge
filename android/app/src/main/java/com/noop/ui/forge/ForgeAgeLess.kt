@@ -426,7 +426,7 @@ private fun OverTimeCard(weeks: List<CoreAgeLess.Week>, shown: Int, onPick: (Int
             val at = weeks.mapIndexed { i, wk -> Offset(px(i), py(wk.age)) }
             forgeTrendLine(at, tint, surface, floor = null, end = false)
             // One dot: the week whose figures stand above, the newest until another is picked.
-            forgeEndPoint(at[shown], if (shown == weeks.lastIndex) tint else selected, surface)
+            forgeDot(at[shown], if (shown == weeks.lastIndex) tint else selected, surface)
         }
         Text(stringResource(R.string.forge_al_chart_note), style = Forge.type.caption, color = Forge.colors.textSecondary)
     }

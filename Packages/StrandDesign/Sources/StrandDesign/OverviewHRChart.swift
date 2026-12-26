@@ -319,7 +319,7 @@ public struct OverviewHRChart: View {
         ForEach(displayPoints) { p in
             LineMark(x: .value("Time", p.date), y: .value("BPM", p.value))
                 .interpolationMethod(.monotone)
-                .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                .lineStyle(ChartLook.line(or: 2.5))
                 .foregroundStyle(lineStroke)
         }
 

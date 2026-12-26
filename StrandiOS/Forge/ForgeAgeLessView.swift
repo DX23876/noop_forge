@@ -198,7 +198,7 @@ struct ForgeAgeLessView: View {
                     // The dot stands on the week the page shows, which a finger on the chart moves.
                     if i == shown {
                         PointMark(x: .value("Week", i), y: .value("AgeLess age", w.result.healthspanAge))
-                            .foregroundStyle(tint).symbolSize(ChartLook.endSymbol)
+                            .foregroundStyle(tint).symbolSize(ChartLook.dotSymbol)
                     }
                 }
             }

@@ -1,34 +1,53 @@
 import SwiftUI
 
-/// The one look every chart in the new design has (Android `ForgeChart`): a 2.5 pt line that grows from light to full
-/// over time and never overshoots a reading, one dot on the newest value, hairline grid lines, and bars whose past days
-/// stand in a quieter step of the same tone.
+/// The one look every chart in the new design has (Android `ForgeChart`): a line that grows from light to full over time
+/// and never overshoots a reading, one dot on the newest value, hairline grid lines, and bars whose past days stand in a
+/// quieter step of the same tone. The active theme's `charts` group (`ThemeCharts`) sets the measures; by default a
+/// 2.5 pt line in the data colour.
 public enum ChartLook {
     /// Whether the new design draws. The shipped design keeps its own marks.
     public static var isOn: Bool { NoopVisualStyle.skin == .forge }
 
+    private static var look: ThemeCharts { .active }
+
     /// A chart's main line.
-    public static var line: StrokeStyle { StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round) }
+    public static var line: StrokeStyle { StrokeStyle(lineWidth: CGFloat(look.lineWidth), lineCap: .round, lineJoin: .round) }
     /// The same line where the shipped design draws the chart too, in the width it has there.
     public static func line(or width: CGFloat) -> StrokeStyle {
         isOn ? line : StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round)
     }
     /// A line of the grid; nil leaves the shipped design the system's own.
-    public static var grid: StrokeStyle? { isOn ? StrokeStyle(lineWidth: 0.5) : nil }
-    /// The newest reading's dot, across.
-    public static var endDot: CGFloat { 8 }
+    /// Under a theme without a grid the line is too thin to leave a trace (a width of 0 would draw the thinnest one).
+    public static var grid: StrokeStyle? { isOn ? StrokeStyle(lineWidth: max(0.001, CGFloat(look.gridWidth))) : nil }
+    /// The newest reading's dot, across. Under a theme without the dot it is as wide as the line, so the line simply
+    /// ends there and a single reading still shows.
+    public static var endDot: CGFloat { look.endPoint ? 8 : CGFloat(look.lineWidth) }
     /// The same dot as Swift Charts asks for it, by its area.
-    public static var endSymbol: CGFloat { 50 }
+    public static var endSymbol: CGFloat { look.endPoint ? dotSymbol : .pi / 4 * endDot * endDot }
+    /// A reading picked out by hand or for what it is (the night's lowest pulse), by its area; the same under every theme.
+    public static var dotSymbol: CGFloat { 50 }
     /// A past day beside today, in the same tone.
-    public static var past: Double { 0.4 }
+    public static var past: Double { look.pastOpacity }
     /// The wearer's usual range behind a line, and the same fill in its legend.
-    public static var range: Double { 0.16 }
+    public static var range: Double { look.rangeOpacity }
+    /// A bar's corners: the theme's, or the chart's own.
+    public static func barRadius(or own: CGFloat) -> CGFloat { look.barRadius.map { CGFloat($0) } ?? own }
+    /// An estimated stretch beside a measured one, `width` wide (the main line's without it): broken into dashes or
+    /// dots, so the difference shows without colour. A bar is outlined with it instead of filled.
+    public static func estimated(width: CGFloat? = nil) -> StrokeStyle {
+        let w = width ?? CGFloat(look.lineWidth)
+        // Round ends add half the width on either side of every dash.
+        return look.estimated == .dotted ? StrokeStyle(lineWidth: w, lineCap: .round, dash: [0.01, w * 2])
+                                         : StrokeStyle(lineWidth: w, lineCap: .round, dash: [w * 2, w * 2.4])
+    }
     /// The fill under a line, at its top.
     public static var floor: Double { 0.18 }
 
-    /// A line's own colour from its oldest reading, lighter, to its newest, full.
+    /// A line's own colour from its oldest reading, lighter, to its newest, full; the main text colour the same way
+    /// under a theme with neutral lines.
     public static func overTime(_ tone: Color) -> LinearGradient {
-        LinearGradient(colors: [tone.opacity(0.45), tone], startPoint: .leading, endPoint: .trailing)
+        let tone = look.line == .neutral ? StrandPalette.textPrimary : tone
+        return LinearGradient(colors: [tone.opacity(0.45), tone], startPoint: .leading, endPoint: .trailing)
     }
 
     /// `overTime` in the new design, the flat colour in the shipped one.
@@ -102,7 +121,7 @@ public struct ChartEndDot: View {
     public var body: some View {
         Circle().fill(color)
             .frame(width: ChartLook.endDot, height: ChartLook.endDot)
-            .padding(1.5)
+            .padding(ThemeCharts.active.endPoint ? 1.5 : 0)
             .background(StrandPalette.surfaceRaised, in: Circle())
             .allowsHitTesting(false)
             .accessibilityHidden(true)

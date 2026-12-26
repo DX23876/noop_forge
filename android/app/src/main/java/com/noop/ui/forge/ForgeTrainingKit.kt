@@ -587,7 +587,7 @@ fun DrawScope.chartLabel(measurer: TextMeasurer, text: String, at: Offset, style
 }
 
 /** The focused point on a line, the same dot every chart ends on (`FocusDot`). */
-fun DrawScope.focusDot(center: Offset, color: Color, rim: Color) = forgeEndPoint(center, color, rim)
+fun DrawScope.focusDot(center: Offset, color: Color, rim: Color) = forgeDot(center, color, rim)
 
 /**
  * Eight weeks of one lane's ratio against its usual, clamped to 0.4–1.8 with the usual dashed (`LoadRatioChart`).

@@ -654,7 +654,7 @@ fun LineChart(
                             if (cleanPointColors == null) {
                                 for (path in linePaths) {
                                     if (valueBrush != null) drawPath(path = path, brush = valueBrush, style = lineStroke)
-                                    else if (forge) drawPath(path = path, brush = ForgeChart.line(color, pts.first().x, pts.last().x), style = lineStroke)
+                                    else if (forge) drawPath(path = path, brush = ForgeChart.line(color, pts.first().x, pts.last().x, ground), style = lineStroke)
                                     else drawPath(path = path, color = color, style = lineStroke)
                                 }
                             } else {
