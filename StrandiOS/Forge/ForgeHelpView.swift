@@ -2,7 +2,7 @@
 import SwiftUI
 import StrandDesign
 
-/// How it works (owner 2026-11-28, onboarding round 7): short guides to every part of NOOP, read from the one help
+/// How it works (owner 2026-11-28, onboarding round 7): short guides to every part of the app, read from the one help
 /// source (`HelpCatalog`), with a search field and a "Show me" button that leads to the place itself. The first row
 /// of Settings, so someone looking for help finds it at the top of the page they open first.
 ///
@@ -11,17 +11,18 @@ struct ForgeHelpView: View {
     @EnvironmentObject private var router: NavRouter
     @State private var query = ""
     @State private var tipsOn = HelpTips.isEnabled()
+    @State private var scrolledPast = false
 
     private var found: [HelpTopic] { HelpCatalog.search(query) }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: ForgeSpacing.cardGapTab) {
+                ForgeDetailHeader(overline: nil, title: String(localized: "Quick guide"), scrolledPast: $scrolledPast)
                 Text("Short answers to where things are and how they work. Show me takes you there.")
                     .font(ForgeFont.body)
                     .foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 4)
                 searchField
                 HStack(spacing: 12) {
                     Button { HelpTour.start(); router.open(help: .today) } label: {
@@ -44,13 +45,8 @@ struct ForgeHelpView: View {
                 ForEach(HelpTopic.Section.allCases, id: \.self) { section in
                     let rows = found.filter { $0.section == section }
                     if !rows.isEmpty {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(section.title)
-                                .font(ForgeFont.overDate)
-                                .textCase(.uppercase)
-                                .foregroundStyle(ForgeColor.secondary)
-                                .padding(.leading, 16)
-                                .accessibilityAddTraits(.isHeader)
+                        VStack(alignment: .leading, spacing: 8) {
+                            ForgeSectionTitle(title: LocalizedStringKey(section.title))
                             ForgeGroup {
                                 ForEach(Array(rows.enumerated()), id: \.element) { index, topic in
                                     if index > 0 { ForgeRowDivider(inset: ForgeRowDivider.menuInset) }
@@ -63,13 +59,11 @@ struct ForgeHelpView: View {
                     }
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeColor.canvas.ignoresSafeArea())
-        .navigationTitle(Text("Quick guide"))
-        .navigationBarTitleDisplayMode(.large)
+        .forgeDetailBar(title: String(localized: "Quick guide"), showsTitle: scrolledPast)
     }
 
     private var searchField: some View {

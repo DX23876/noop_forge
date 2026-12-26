@@ -83,7 +83,7 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
     var body: String {
         switch self {
         case .editTiles:
-            return String(localized: "Hold any tile on Today until the page switches to editing. Drag tiles to move them, use the corner buttons to resize or remove one. Add more with Add a widget.")
+            return String(localized: "Tap Change tiles under the tiles on Today, or hold any tile. Drag tiles to move them, use the corner buttons to resize or remove one. Add more with Add a widget.")
         case .arrangePages:
             return String(localized: "Hold a section on Sleep, Training or Health for a moment. The page turns into cards: drag one onto another to move it, the minus hides it and Done ends. Hidden sections wait at the bottom with a plus.")
         case .rings:
@@ -93,45 +93,45 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
         case .momentum:
             return String(localized: "Momentum gathers what stands out about you right now, such as a better night or a goal coming closer. Swipe a row on the tile to put it away for today; the Momentum page keeps everything.")
         case .bell:
-            return String(localized: "The bell at the top of Today glows orange when something new is waiting. Tap it to open your Inbox.")
+            return String(localized: "A bell appears at the top of Today when something new is waiting. Tap it to open your Inbox. You also find the Inbox in the list at the end of Today.")
         case .status:
-            return String(localized: "Tap the status under the date on Today to say you are sick, injured or on a break. NOOP then stops pushing you to train and reads your values with that in mind.")
+            return String(localized: "Tap the status under the date on Today to say you are sick, injured or on a break. Forge then stops pushing you to train and reads your values with that in mind.")
         case .logEntry:
-            return String(localized: "Tap the plus at the top of a main page. Pick what you want to note, such as weight, food, a drink, sleep or your mood.")
+            return String(localized: "Tap the plus at the top of a main page. What is due stands first, then food, drinks, your journal and a workout. Everything else is under More.")
         case .logFood:
             return String(localized: "Tap the plus at the top of a main page and pick Food. There you search for a food, scan a barcode or enter only the calories.")
         case .logWeight:
-            return String(localized: "Tap the plus at the top of a main page and pick Weight. Enter what the scale shows and save it.")
+            return String(localized: "Tap the plus at the top of a main page. Type what the scale shows in the weight row and tap Save. Tap Today there to choose another day.")
         case .strapWearCharge:
-            return String(localized: "Wear the strap snug above the wrist bone, day and night. Charge it once it runs low, ideally in the morning. Keep NOOP nearby so it can collect what the strap stored.")
+            return String(localized: "Wear the strap snug above the wrist bone, day and night. Charge it once it runs low, ideally in the morning. Keep Forge nearby so it can collect what the strap stored.")
         case .strapNotConnecting:
             return String(localized: "Make sure Bluetooth is on and the strap has charge, then open Devices and tap Connect. If no other app is holding the strap, it usually connects within a minute.")
         case .whoopApp:
-            return String(localized: "Keep your strap away from the official WHOOP app. It can install new firmware that locks the strap for NOOP. That cannot be undone.")
+            return String(localized: "Keep your strap away from the official WHOOP app. It can install new firmware that locks the strap for Forge. That cannot be undone.")
         case .firstDays:
-            return String(localized: "NOOP learns your usual values from your own nights. After four nights Charge has a first baseline, after two weeks it is fully settled.")
+            return String(localized: "Forge learns what is usual for you from your own nights. Charge shows its first value after four nights and is settled after about two weeks.")
         case .fixNight:
-            return String(localized: "Open Sleep, pick the night and change when you went to bed or woke up. NOOP then scores that night again.")
+            return String(localized: "Open Sleep, pick the night and change when you went to bed or woke up. Forge then scores that night again.")
         case .setAlarm:
             return String(localized: "Open Sleep and tap Alarms in the list at the bottom. Set your wake time and turn the alarm on. Your strap then wakes you with a buzz on your wrist.")
         case .hrvRestingHR:
-            return String(localized: "HRV is how much your heartbeat varies at rest; higher than your usual means you are well recovered. Resting heart rate is your lowest calm pulse at night; lower than usual is a good sign.")
+            return String(localized: "HRV, short for heart rate variability, is how much your heartbeat varies at rest; higher than your usual means you are well recovered. Resting heart rate is your lowest calm pulse at night; lower than usual is a good sign.")
         case .startWorkout:
             return String(localized: "Tap the plus at the top of a main page and pick Start workout. Your strap records your heart rate while you train.")
         case .logSet:
             return String(localized: "Start a strength workout. Enter weight and repetitions in the row of the set, then tap its check mark.")
         case .importWorkouts:
-            return String(localized: "Tap the gear at the top of Today, then Settings, Data & Backup and Data Sources. Connect Apple Health or Hevy there. Workouts recorded there then show up in Forge by themselves.")
+            return String(localized: "Tap the person at the top of a page, then Data and Data sources. Connect Apple Health or Hevy there. Workouts recorded there then show up in Forge by themselves.")
         case .setGoal:
-            return String(localized: "Tap the gear at the top of Today, then My goals. Choose what you want to reach, such as a weight, more strength days or better sleep. Forge shows each day how close you are.")
+            return String(localized: "Tap the person at the top of a page, then My goals. Choose what you want to reach, such as a weight, more strength days or better sleep. Forge shows each day how close you are.")
         case .coach:
-            return String(localized: "The coach needs a key from an AI provider. Tap the gear at the top of Today, then Settings and AI Coach to add it. After that, tap the coach button at the top of a main page and ask what you like.")
+            return String(localized: "The coach needs a key from an AI provider. Tap the person at the top of a page, then the gear and AI Coach to add it. After that, tap the coach button at the top of a main page and ask what you like.")
         case .backup:
-            return String(localized: "Everything Forge stores stays on this phone. Tap the gear at the top of Today, then Settings, Data & Backup and Backup. Choose a folder there, so a lost or new phone does not mean lost data.")
+            return String(localized: "Everything Forge stores stays on this phone. Tap the person at the top of a page, then Data and Backup. Choose a folder there, so a lost or new phone does not mean lost data.")
         case .importHistory:
-            return String(localized: "Tap the gear at the top of Today, then Settings, Data & Backup and Data Sources. There you bring in your past from a WHOOP export, Apple Health and other apps.")
+            return String(localized: "Tap the person at the top of a page, then Data and Data sources. There you bring in your past from WHOOP, Apple Health, Fitbit, Garmin, Oura and other apps.")
         case .reportProblem:
-            return String(localized: "Tap the gear at the top of Today, then Help. There you share the strap log and report what went wrong. The log helps find the cause quickly.")
+            return String(localized: "Tap the person at the top of a page, then Help. There you share the strap log and report what went wrong. The log helps find the cause quickly.")
         }
     }
 
@@ -174,7 +174,8 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
         case .momentum: return .momentum
         case .bell: return .updates
         case .status: return .status
-        case .logEntry, .logFood, .logWeight, .startWorkout, .logSet: return .add
+        case .logEntry, .logFood, .logWeight: return .add
+        case .startWorkout, .logSet: return .startWorkout
         case .strapWearCharge, .strapNotConnecting: return .devices
         case .whoopApp: return nil
         case .fixNight, .arrangePages: return .sleep
@@ -229,7 +230,7 @@ enum HelpCatalog {
     static var coachClause: String {
         let list = HelpTopic.allCases.map { "- \($0.rawValue): \($0.title). \($0.body)" }.joined(separator: "\n")
         return """
-        APP GUIDE. When the wearer asks where something is in NOOP or how to do something in the app, answer \
+        APP GUIDE. When the wearer asks where something is in Forge or how to do something in the app, answer \
         from this guide in one or two sentences and never describe a screen or button that is not in it. If \
         one topic fits, end the reply with a line holding only [[show:TOPIC]] with that topic's id, so the app \
         can offer a button that leads there. Use at most one such line and only for questions about the app, \

@@ -75,7 +75,7 @@ struct ForgeSearchView: View {
                     results(q)
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .scrollDismissesKeyboard(.interactively)
@@ -113,9 +113,11 @@ struct ForgeSearchView: View {
         // A page called what was typed stands before one that only knows the word, as on Android.
         let screens = pages.filter { $0.title.localizedCaseInsensitiveContains(q) } + pages.filter { !$0.title.localizedCaseInsensitiveContains(q) }
         let settings = SettingsSearchCatalog.matching(q, watchActive: repo.activeDeviceIsAppleWatch).prefix(6)
-        if metrics.isEmpty && screens.isEmpty && settings.isEmpty {
-            Text("Nothing found for “\(q)”. Try a shorter word or another one.").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
-        }
+        let help = HelpCatalog.search(q).prefix(3)
+        // "Units" is a setting and no page: a setting called what was typed then stands before pages that only know the word.
+        let settingsFirst = !screens.contains { $0.title.localizedCaseInsensitiveContains(q) }
+            && settings.contains { String(localized: $0.title).localizedCaseInsensitiveContains(q) }
+        if metrics.isEmpty && screens.isEmpty && settings.isEmpty && help.isEmpty { nothingFound(q) }
         if !metrics.isEmpty {
             ForgeSectionTitle(title: "Metrics")
             ForgeGroup {
@@ -129,19 +131,7 @@ struct ForgeSearchView: View {
             }
             .buttonStyle(.plain)
         }
-        if !screens.isEmpty {
-            ForgeSectionTitle(title: "Screens")
-            ForgeGroup {
-                ForEach(Array(screens.enumerated()), id: \.element.id) { index, s in
-                    if index > 0 { ForgeRowDivider() }
-                    link(s.target) {
-                        ForgeRow(systemImage: s.symbol, tint: ForgeColor.accent, title: s.title, subtitle: s.place)
-                    }
-                    .simultaneousGesture(TapGesture().onEnded { remember(q) })
-                }
-            }
-            .buttonStyle(.plain)
-        }
+        if !settingsFirst { screenRows(screens, q) }
         if !settings.isEmpty {
             ForgeSectionTitle(title: "Settings")
             ForgeGroup {
@@ -157,6 +147,50 @@ struct ForgeSearchView: View {
             }
             .buttonStyle(.plain)
         }
+        if settingsFirst { screenRows(screens, q) }
+        if !help.isEmpty {
+            // The guide's answer is read right here; "Show me" leads to the place.
+            ForgeSectionTitle(title: "Help")
+            ForgeGroup {
+                ForEach(Array(help.enumerated()), id: \.element) { index, topic in
+                    if index > 0 { ForgeRowDivider(inset: ForgeRowDivider.menuInset) }
+                    ForgeHelpRow(topic: topic, tint: ForgeHelpView.tint(topic.section)) {
+                        remember(q)
+                        if let target = topic.target { router.open(help: target) }
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func screenRows(_ screens: [Screen], _ q: String) -> some View {
+        if !screens.isEmpty {
+            ForgeSectionTitle(title: "Screens")
+            ForgeGroup {
+                ForEach(Array(screens.enumerated()), id: \.element.id) { index, s in
+                    if index > 0 { ForgeRowDivider() }
+                    link(s.target) {
+                        ForgeRow(systemImage: s.symbol, tint: ForgeColor.accent, title: s.title, subtitle: s.place)
+                    }
+                    .simultaneousGesture(TapGesture().onEnded { remember(q) })
+                }
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    /// Three places most people look for, and the guide, so a search never ends in nothing.
+    @ViewBuilder private func nothingFound(_ q: String) -> some View {
+        Text("Nothing found for “\(q)”. Try a shorter word or another one.")
+            .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
+        let offered = Self.screens(switches).filter { [.weight, .alarms, .data, .help].contains($0.id) }
+        ForgeGroup {
+            ForEach(Array(offered.enumerated()), id: \.element.id) { index, s in
+                if index > 0 { ForgeRowDivider() }
+                link(s.target) { ForgeRow(systemImage: s.symbol, tint: ForgeColor.accent, title: s.title, subtitle: s.place) }
+            }
+        }
+        .buttonStyle(.plain)
     }
 
     @ViewBuilder private func link<L: View>(_ target: Target, @ViewBuilder label: () -> L) -> some View {
@@ -201,13 +235,7 @@ struct ForgeSearchView: View {
 struct ForgeSearchButton: View {
     var body: some View {
         NavigationLink(value: ForgeRoute.search) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(.body, weight: .semibold))
-                .foregroundStyle(ForgeColor.text)
-                .frame(width: 36, height: 36)
-                .forgeGlassCapsule()
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+            ForgeHeaderIcon(symbol: "magnifyingglass")
         }
         .accessibilityLabel(Text("Search"))
     }
