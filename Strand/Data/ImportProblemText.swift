@@ -33,7 +33,7 @@ enum ImportProblemText {
         case .heartRateLogOnly:
             return String(localized: "This file holds only Oura's single heart rate readings. Import the whole Oura export, or its file with one line per day.")
         case .ownBackup:
-            return String(localized: "This is a NOOP backup. Restore it in Settings under Backup instead.")
+            return String(localized: "This is a Forge backup. Restore it in Settings under Backup instead.")
         case .storeUnavailable:
             return String(localized: "NOOP can't open its data right now. Close NOOP, open it again and repeat the import.")
         case .unknown:

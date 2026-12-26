@@ -1,7 +1,7 @@
 import Foundation
 
 /// The facts about a fork's backup that `importForkBackup` works from: which tables it has, what each one is, and how
-/// its names map to this store's. Read from the fork's public source (github.com/gdorgian/aura, commit a39423b2):
+/// its names map to this store's. Read from the fork's public source (@gdorgian, commit a39423b2):
 /// `Packages/WhoopStore/Sources/WhoopStore/Database.swift` for the tables up to its v71, `ForkData.swift` for the ids
 /// it gives to data it took from this app, `Strand/Data/LogCatalog.swift`, `CycleLog.swift`, `DetoxLog.swift`,
 /// `SoberGoal.swift` and `SoberPack.swift` for the day log's items.

@@ -1127,7 +1127,7 @@ fun DataSourcesScreen(vm: AppViewModel, onOpenIntervalsICU: (() -> Unit)? = null
             title = StudioText.t("Aura backup"),
             icon = Icons.Filled.FileUpload,
             tint = Palette.accent,
-            subtitle = StudioText.t("Coming from Aura? Make a backup there and choose the file here. NOOP adds what it doesn't have yet: strap readings, nights, workouts, food, weight, journal and more. Nothing that is already here is changed."),
+            subtitle = StudioText.t("Coming from Aura? Make a backup there and choose the file here. Forge adds what it doesn't have yet: strap readings, nights, workouts, food, weight, journal and more. Nothing that is already here is changed."),
         ) {
             BackupButton(
                 label = StudioText.t("Choose Aura backup…"),

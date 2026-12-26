@@ -8,7 +8,7 @@ import Foundation
 //
 // What each fact rests on. Nothing here was checked against a real person's export; see docs/fork/handoff/imports.md.
 //
-//  [A] github.com/gdorgian/aura, Packages/StrandImport/.../GoogleHealthExportReader.swift and its test (public
+//  [A] the Google Health reader of a fork by @gdorgian and its test, read for facts, no code taken (public
 //      source): file names, headers and units of the time series (`timestamp,<value>,data source`, UTC with `Z`), of
 //      the `daily_*.csv` files (the date in `timestamp` is already the wearer's day) and of `UserSleeps_*`,
 //      `UserSleepStages_*`, `UserSleepScores_*`, `UserExercises_*`; exercises of a few seconds are accidental starts.

@@ -33,17 +33,17 @@ enum ImportReportText {
             lines.append(String(localized: "Added from your Aura backup:"))
             lines += ForkBackupReport.Kind.allCases.compactMap { kind in report.added[kind].map { line((name(kind), $0)) } }
         } else {
-            lines.append(here > 0 ? String(localized: "Nothing new. Everything NOOP can use from this backup is already here.")
-                                  : String(localized: "This backup holds nothing NOOP can use."))
+            lines.append(here > 0 ? String(localized: "Nothing new. Everything Forge can use from this backup is already here.")
+                                  : String(localized: "This backup holds nothing Forge can use."))
         }
         if report.scoreFrom != nil {
-            lines.append(String(localized: "NOOP now works out the days with new readings. That can take a few minutes."))
+            lines.append(String(localized: "Forge now works out the days with new readings. That can take a few minutes."))
         }
         if here > 0 { lines.append(line((String(localized: "Already here and left as they were"), here))) }
         let notTaken = ForkBackupReport.NotTaken.allCases.compactMap { kind in report.notTaken[kind].map { line((name(kind), $0)) } }
         if !notTaken.isEmpty { lines += [String(localized: "Not taken over yet:")] + notTaken }
         let unknown = report.unknownTables.values.reduce(0, +) + report.unknownSources.values.reduce(0, +) + report.unreadable
-        if unknown > 0 { lines.append(line((String(localized: "Entries NOOP doesn't know and left out"), unknown))) }
+        if unknown > 0 { lines.append(line((String(localized: "Entries Forge doesn't know and left out"), unknown))) }
         return lines.joined(separator: "\n")
     }
 

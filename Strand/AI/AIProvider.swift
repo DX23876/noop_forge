@@ -35,9 +35,9 @@ enum AIProvider: String, CaseIterable, Identifiable {
         switch self {
         case .openAI:     return ""   // Selecting a paid model requires an explicit choice.
         case .chatGPT:    return ""   // Supplied by the signed-in plan.
-        case .anthropic:  return "claude-sonnet-5-5"
+        case .anthropic:  return "claude-sonnet-5-6"
         case .gemini:     return "gemini-pro-latest"   // stable alias → current Pro, no version churn (#400)
-        case .openRouter: return "anthropic/claude-sonnet-5.5"
+        case .openRouter: return "anthropic/claude-sonnet-5.6"
         case .custom:     return ""   // the user picks the model their server serves
         }
     }
@@ -131,7 +131,7 @@ enum AIProvider: String, CaseIterable, Identifiable {
             // guessed) — a `vendor/slug` id per vendor. `refreshModels()` pulls the other 300+ from the
             // real catalogue; this list will drift over time exactly like the three above already do.
             return [
-                "anthropic/claude-sonnet-5.5",
+                "anthropic/claude-sonnet-5.6",
                 "openai/gpt-6-luna",
                 "google/gemini-3.8-flash",
                 "deepseek/deepseek-v4.1-flash",

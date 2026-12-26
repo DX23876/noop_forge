@@ -13,7 +13,7 @@ Journal answers, Progress photos, Coach messages, Importing….
 | English (key) | German |
 |---|---|
 | Aura backup | Aura-Backup |
-| Coming from Aura? Make a backup there and choose the file here. NOOP adds what it doesn't have yet: strap readings, nights, workouts, food, weight, journal and more. Nothing that is already here is changed. | Du kommst von Aura? Erstelle dort ein Backup und wähle die Datei hier aus. NOOP ergänzt, was noch fehlt: Messwerte vom Band, Nächte, Trainings, Essen, Gewicht, Tagebuch und mehr. Was schon da ist, bleibt unverändert. |
+| Coming from Aura? Make a backup there and choose the file here. Forge adds what it doesn't have yet: strap readings, nights, workouts, food, weight, journal and more. Nothing that is already here is changed. | Du kommst von Aura? Erstelle dort ein Backup und wähle die Datei hier aus. Forge ergänzt, was noch fehlt: Messwerte vom Band, Nächte, Trainings, Essen, Gewicht, Tagebuch und mehr. Was schon da ist, bleibt unverändert. |
 | Choose Aura backup… | Aura-Backup auswählen… |
 
 ## Report after an import (`ImportReportText`)
@@ -23,12 +23,12 @@ A count follows each name after a colon ("Nights: 12").
 | English (key) | German |
 |---|---|
 | Added from your Aura backup: | Aus deinem Aura-Backup ergänzt: |
-| Nothing new. Everything NOOP can use from this backup is already here. | Nichts Neues. Alles, was NOOP aus diesem Backup nutzen kann, ist schon da. |
-| This backup holds nothing NOOP can use. | In diesem Backup ist nichts, was NOOP nutzen kann. |
-| NOOP now works out the days with new readings. That can take a few minutes. | NOOP wertet jetzt die Tage mit neuen Messwerten aus. Das kann ein paar Minuten dauern. |
+| Nothing new. Everything Forge can use from this backup is already here. | Nichts Neues. Alles, was Forge aus diesem Backup nutzen kann, ist schon da. |
+| This backup holds nothing Forge can use. | In diesem Backup ist nichts, was Forge nutzen kann. |
+| Forge now works out the days with new readings. That can take a few minutes. | Forge wertet jetzt die Tage mit neuen Messwerten aus. Das kann ein paar Minuten dauern. |
 | Already here and left as they were | Schon da und unverändert gelassen |
 | Not taken over yet: | Noch nicht übernommen: |
-| Entries NOOP doesn't know and left out | Einträge, die NOOP nicht kennt und ausgelassen hat |
+| Entries Forge doesn't know and left out | Einträge, die Forge nicht kennt und ausgelassen hat |
 | Entries that could not be read | Einträge, die nicht gelesen werden konnten |
 | Minutes of heart rate | Minuten mit Herzfrequenz |
 | Strap readings | Messwerte vom Band |
@@ -54,5 +54,5 @@ A count follows each name after a colon ("Nights: 12").
 
 | English (key) | German |
 |---|---|
-| This is a NOOP backup. Restore it in Settings under Backup instead. | Das ist ein NOOP-Backup. Stelle es stattdessen in den Einstellungen unter Backup wieder her. |
+| This is a Forge backup. Restore it in Settings under Backup instead. | Das ist ein Forge-Backup. Stelle es stattdessen in den Einstellungen unter Backup wieder her. |
 | This isn't an Aura backup. Make a backup in Aura and choose that file here. | Das ist kein Aura-Backup. Erstelle in Aura ein Backup und wähle diese Datei hier aus. |
