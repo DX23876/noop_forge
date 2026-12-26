@@ -34,12 +34,12 @@ comes with the first big build.
 
 Also in: the theme technique (`feature/big-theme-technique`, dea2f1215): a theme can also decide how charts, sleep stages,
 header, night and background are drawn, one check for contrast, six vibration words with three levels, and a list of resolved
-values both phones are held to. StrandDesign (391) and the core's theme tests (50) pass. Not run when this was written: the
-Android unit tests. No page reads the header, night and background roles yet, and the levels have no setting.
+values both phones are held to. StrandDesign (391) and the core's theme tests (50) pass. No page reads the header, night and background roles yet, and the levels have no setting.
 
 Also in: the usability round (`feature/big-usability`, 463348b4d): the plus with what is due first, a setup of 11 pages with a
 list of what can be finished later, one Data page with permissions, a calm header, and the app calls itself Forge in its
-texts. Type-checked and compiled for Android, never looked at on a screen; StrandTests and the Android unit tests were not run.
+texts. Type-checked and compiled for Android, never looked at on a screen; StrandTests were not run. With both in (adcc38fac)
+all Android unit tests pass (6054, 6 skipped).
 
 The published sleep stage network was measured and is not used (`decisions.md`, 2026-12-26). Its port and the scoring section
 stay on the local branch `feature/big-sleep-net`, unmerged.
