@@ -37,8 +37,8 @@ import java.time.ZoneId
 
 /** What a tile draws: its title and line, the accessory, and a tint or a beat where the figure changes them. */
 private data class LumenFace(val title: String, val subtitle: String,
-                             val accessory: LumenAccessory = LumenAccessory.Chevron,
-                             val tint: LumenPalette.Tint? = null, val beat: Int? = null, val glow: Boolean = false)
+                             val accessory: LumenAccessory = LumenAccessory.None,
+                             val tint: Color? = null, val beat: Int? = null, val due: Boolean = false)
 
 /**
  * One half-width tile of the Lumen set (iOS `LumenTileView`), bound to the figure the page it opens reads: the rings'
@@ -72,8 +72,8 @@ internal fun LumenTile(piece: LumenPiece, viewModel: AppViewModel, nav: LumenNav
     }
     val stepsLabel = stringResource(R.string.lumen_t_steps)
     val debtLabel = stringResource(R.string.lumen_debt_label)
-    LumenSlotPill(piece.icon, face.tint ?: piece.tint, face.title, face.subtitle, face.accessory, face.beat,
-                  dimmed = face.title == "—", glow = face.glow) {
+    LumenSlotTile(piece.icon, face.tint ?: piece.tint, face.title, face.subtitle, face.accessory, face.beat,
+                  dimmed = face.title == "—", due = face.due) {
         when (piece) {
             LumenPiece.Heart -> nav.openDest(MoreDest.Live)
             LumenPiece.Effort -> score = CoreScoreDay.Kind.Effort
@@ -281,7 +281,7 @@ private fun bedtimeFace(viewModel: AppViewModel): LumenFace {
     val minutes = (bed.toEpochSecond() - now) / 60
     // Within four hours the tile says what the Tonight card says, in its words and rounding.
     if (minutes > 4 * 60) return LumenFace(title, stringResource(R.string.lumen_t_bedtime))
-    return LumenFace(title, tonightBedLine(bed.toEpochSecond(), now, need), glow = minutes <= 90)
+    return LumenFace(title, tonightBedLine(bed.toEpochSecond(), now, need), due = minutes <= 90)
 }
 
 @Composable

@@ -60,7 +60,7 @@ enum LumenPiece: String, CaseIterable, Identifiable {
     static var tiles: [LumenPiece] { allCases.filter(\.isTile) }
     static var cards: [LumenPiece] { allCases.filter { !$0.isTile } }
 
-    /// The tile's symbol and gradient.
+    /// The tile's symbol and colour.
     var symbol: String {
         switch self {
         case .heart: return "heart.fill"
@@ -91,7 +91,7 @@ enum LumenPiece: String, CaseIterable, Identifiable {
         }
     }
 
-    var tint: LumenPalette.Tint {
+    var tint: Color {
         switch self {
         case .heart, .heartRow, .bigHeart, .day: return LumenPalette.heart
         case .effort, .session: return LumenPalette.effort
@@ -299,42 +299,6 @@ extension EnvironmentValues {
 
 // MARK: - Shared pieces
 
-/// A capsule icon with a vertical gradient, a gloss and a soft coloured shadow. The shadow belongs to the plain capsule,
-/// not to the finished icon: a page holds many of these, and a beating glyph inside a shadowed group redraws the shadow
-/// on every frame.
-struct LumenGlossTile: View {
-    let symbol: String
-    let tint: LumenPalette.Tint
-    var side: CGFloat = 36
-    var beat: Int? = nil
-    var dimmed = false
-
-    var body: some View {
-        // A dimmed icon is grey: the filter is attached only then, as it draws the whole icon a second time.
-        if dimmed { icon.saturation(0).opacity(0.5) } else { icon }
-    }
-
-    private var icon: some View {
-        Capsule()
-            .fill(LinearGradient(colors: [tint.top, tint.bottom], startPoint: .top, endPoint: .bottom))
-            .shadow(color: tint.bottom.opacity(dimmed ? 0 : 0.45), radius: 7, y: 3)
-            .overlay {
-                Capsule().fill(LinearGradient(colors: [LumenPalette.white.opacity(0.28), LumenPalette.white.opacity(0)],
-                                              startPoint: .top, endPoint: .center))
-                    .padding(1.5)
-                Capsule().strokeBorder(LumenPalette.white.opacity(0.3), lineWidth: 0.75)
-            }
-            .overlay {
-                LumenBeat(bpm: dimmed ? nil : beat) {
-                    Image(systemName: symbol).font(.system(size: side * 0.44, weight: .semibold))
-                        .foregroundStyle(LumenPalette.white)
-                        .shadow(color: LumenPalette.black.opacity(0.22), radius: 1, y: 1)
-                }
-            }
-            .frame(width: side * 1.18, height: side)
-    }
-}
-
 /// A view that swells twice per beat at `bpm`, as a heart does; still when `bpm` is nil or motion is reduced.
 struct LumenBeat<Content: View>: View {
     let bpm: Int?
@@ -367,43 +331,23 @@ struct LumenBeat<Content: View>: View {
     }
 }
 
-/// A dot with a halo that grows and fades, for a live reading. The halo is there only while it can be seen: a started
-/// `repeatForever` stops when its view leaves, not when a flag turns.
+/// A plain dot for a live reading. The beating heart beside it carries the life, so the dot itself keeps still.
 struct LumenLiveDot: View {
     let color: Color
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ObservedObject private var motion = NoopMotionState.shared
-    @State private var onScreen = true
 
     var body: some View {
-        ZStack {
-            if onScreen, !motion.poseStill(reduceMotion) { Halo(color: color) }
-            Circle().fill(color).frame(width: 7, height: 7)
-        }
-        .frame(width: 16, height: 16)
-        .forgeTracksOnScreen($onScreen)
-        .accessibilityHidden(true)
-    }
-
-    private struct Halo: View {
-        let color: Color
-        @State private var breathing = false
-
-        var body: some View {
-            Circle().fill(color.opacity(0.28)).frame(width: 14, height: 14)
-                .scaleEffect(breathing ? 1 : 0.5)
-                .opacity(breathing ? 0 : 1)
-                .onAppear {
-                    withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) { breathing = true }
-                }
-        }
+        Circle().fill(color).frame(width: 7, height: 7)
+            .frame(width: 16, height: 16)
+            .accessibilityHidden(true)
     }
 }
 
-/// The 60-point capsule every tile of the set is drawn as: the gradient icon, a title and a line, an accessory.
-struct LumenSlotPill: View {
+/// The card every half-width tile of the set is drawn as: a plain symbol in the measure's colour and its name on the
+/// first line with an accessory at the end, and the figure large and light under them. The set's own surface with its
+/// hairline edge and no glow, so the score rings above stay the one glowing thing on Today (owner, 2026-12-26).
+struct LumenSlotTile: View {
     enum Accessory: Equatable {
-        case none, chevron
+        case none
         /// A ring filled to the share (0 to 1).
         case progress(Double)
         /// A ring filled to the share with the target band beside it and a tick at its middle (0 to 1).
@@ -411,56 +355,55 @@ struct LumenSlotPill: View {
         case live
     }
 
-    static let height: CGFloat = 60
+    static let height: CGFloat = 80
 
     let symbol: String
-    let tint: LumenPalette.Tint
+    let tint: Color
     let title: String
     let subtitle: String
-    var accessory: Accessory = .chevron
+    var accessory: Accessory = .none
     var beat: Int? = nil
     var dimmed = false
-    var glow = false
+    /// The figure asks for something now (bedtime within the next hour and a half): it takes the measure's colour.
+    var due = false
 
     @State private var entered = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Digits read 0 until the pill has entered, then roll to the figure.
+    /// Digits read 0 until the tile has entered, then roll to the figure.
     private var shownTitle: String { entered ? title : String(title.map { $0.isNumber ? "0" : $0 }) }
     private var fill: Double { entered ? 1 : 0 }
 
     var body: some View {
-        HStack(spacing: 8) {
-            LumenGlossTile(symbol: symbol, tint: tint, side: 36, beat: beat, dimmed: dimmed)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: shownTitle)
-                    .font(LumenType.sans(LumenMetrics.subhead, weight: .semibold))
-                    .foregroundStyle(dimmed ? LumenPalette.faint : ForgeColor.text)
-                    .monospacedDigit()
-                    .contentTransition(.numericText())
-                    .animation(.smooth(duration: 0.45), value: shownTitle)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                LumenBeat(bpm: dimmed ? nil : beat) {
+                    Image(systemName: symbol).font(.system(size: 17, weight: .regular))
+                        .foregroundStyle(dimmed ? LumenPalette.faint : tint)
+                }
+                .frame(width: 20)
                 Text(verbatim: subtitle)
                     .font(LumenType.sans(LumenMetrics.caption))
                     .foregroundStyle(LumenPalette.copy)
+                    .minimumScaleFactor(0.8)
+                    .layoutPriority(1)
+                Spacer(minLength: 0)
+                accessoryView
             }
-            .lineLimit(1)
-            .minimumScaleFactor(0.72)
-            .layoutPriority(1)
-            Spacer(minLength: 0)
-            accessoryView
+            .frame(minHeight: 20)
+            Text(verbatim: shownTitle)
+                .font(LumenType.outfit(LumenMetrics.title3, weight: .light))
+                .foregroundStyle(dimmed ? LumenPalette.faint : due ? tint : ForgeColor.text)
+                .monospacedDigit()
+                .minimumScaleFactor(0.66)
+                .contentTransition(.numericText())
+                .animation(.smooth(duration: 0.45), value: shownTitle)
         }
-        .padding(.leading, 9).padding(.trailing, 13).padding(.vertical, 4)
-        .frame(maxWidth: .infinity, minHeight: Self.height)
-        .background {
-            Capsule().fill(LinearGradient(colors: [LumenPalette.white.opacity(0.075), LumenPalette.white.opacity(0.045)],
-                                          startPoint: .top, endPoint: .bottom))
-        }
-        .overlay(Capsule().strokeBorder(glow ? tint.top.opacity(0.55) : LumenPalette.white.opacity(0.09),
-                                        lineWidth: glow ? 1 : 0.5))
-        .background {
-            if glow { Capsule().fill(tint.bottom.opacity(0.18)).blur(radius: 14) }
-        }
-        .contentShape(Capsule())
+        .lineLimit(1)
+        .padding(.horizontal, LumenMetrics.cardPadding).padding(.vertical, 12)
+        .frame(maxWidth: .infinity, minHeight: Self.height, alignment: .leading)
+        .lumenCard(radius: LumenMetrics.panelRadius)
+        .contentShape(RoundedRectangle(cornerRadius: LumenMetrics.panelRadius, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "\(subtitle), \(title)"))
         .accessibilityAddTraits(.isButton)
@@ -475,13 +418,11 @@ struct LumenSlotPill: View {
         switch accessory {
         case .none:
             EmptyView()
-        case .chevron:
-            Image(systemName: "chevron.right").font(.system(size: 11, weight: .bold)).foregroundStyle(LumenPalette.faint)
         case .progress(let value):
             ZStack {
                 Circle().inset(by: 1.5).stroke(LumenPalette.white.opacity(0.1), lineWidth: 3)
                 Circle().inset(by: 1.5).trim(from: 0, to: max(0.001, min(1, value * fill)))
-                    .stroke(tint.top, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .stroke(tint, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                     .rotationEffect(.degrees(-90))
             }
             .frame(width: 20, height: 20)
@@ -493,7 +434,7 @@ struct LumenSlotPill: View {
                     .stroke(LumenPalette.white.opacity(0.22), lineWidth: 3)
                     .rotationEffect(.degrees(-90))
                 Circle().inset(by: 1.5).trim(from: 0, to: max(0.001, min(1, value * fill)))
-                    .stroke(tint.top, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .stroke(tint, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 Capsule().fill(LumenPalette.white).frame(width: 1.6, height: 3)
                     .offset(y: -8.5)
@@ -502,7 +443,7 @@ struct LumenSlotPill: View {
             .frame(width: 20, height: 20)
             .animation(.smooth(duration: 0.6), value: value)
         case .live:
-            LumenLiveDot(color: tint.top)
+            LumenLiveDot(color: tint)
         }
     }
 }

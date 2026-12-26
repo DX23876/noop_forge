@@ -41,7 +41,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -306,7 +305,6 @@ internal fun LumenOrbCard(viewModel: AppViewModel, nav: LumenNav) {
     })
     val live by viewModel.live.collectAsState()
     val bpm = live.heartRate?.takeIf { live.connected && it > 0 }
-    val accent = colors.accent
     val p = phase.toFloat()
     val title = stringResource(R.string.lumen_t_breathe)
     val hint = stringResource(R.string.lumen_opens_breathe)
@@ -328,19 +326,17 @@ internal fun LumenOrbCard(viewModel: AppViewModel, nav: LumenNav) {
                          1.2.dp.toPx(), cap = StrokeCap.Round)
             }
         }
-        Box(Modifier.size(268.dp).scale(0.86f + 0.38f * p).alpha(0.32f + 0.48f * p)
-                .background(Brush.radialGradient(listOf(accent.copy(alpha = 0.4f), accent.copy(alpha = 0f))), CircleShape))
         Box(Modifier.size(224.dp).scale(0.8f + 0.52f * p).alpha((0.55f - 0.43f * p).coerceIn(0f, 1f))
                 .border(1.dp, LumenPalette.blueLight.copy(alpha = 0.5f), CircleShape))
         LumenOrbBall(rotation, Modifier.size(176.dp).scale(0.82f + 0.34f * p))
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (bpm != null) {
                 Text(bpm.toString(), style = lumenFigure(52f, FontWeight.Thin).copy(
-                         letterSpacing = (-1.56).sp, shadow = Shadow(LumenPalette.orbShadow.copy(alpha = 0.55f), Offset(0f, 2f), 8f)),
+                         letterSpacing = (-1.56).sp),
                      color = LumenPalette.orbLabel, modifier = Modifier.heightIn(min = 52.dp))
             }
             Text(word.uppercase(Locale.getDefault()), style = lumenSans(LumenMetrics.caption, FontWeight.SemiBold).copy(
-                     letterSpacing = 1.375.sp, shadow = Shadow(LumenPalette.orbShadow.copy(alpha = 0.5f), Offset(0f, 1f), 4f)),
+                     letterSpacing = 1.375.sp),
                  color = LumenPalette.orbLabel.copy(alpha = 0.86f))
         }
     }
@@ -353,17 +349,6 @@ internal fun LumenOrbCard(viewModel: AppViewModel, nav: LumenNav) {
 @Composable
 private fun LumenOrbBall(rotation: Float, modifier: Modifier) {
     Box(modifier) {
-        // The shadow under the ball, below and soft, drawn outside the ball's own layer so it is not cut at its edge.
-        Canvas(Modifier.matchParentSize()) {
-            val r = size.minDimension / 2
-            val scale = size.minDimension / 176.dp.toPx()
-            val at = center + Offset(0f, 18.dp.toPx() * scale)
-            val reach = r + 26.dp.toPx() * scale
-            drawCircle(Brush.radialGradient(0f to LumenPalette.orbShadow.copy(alpha = 0.55f),
-                                            (r / reach) to LumenPalette.orbShadow.copy(alpha = 0.3f),
-                                            1f to LumenPalette.orbShadow.copy(alpha = 0f), center = at, radius = reach),
-                       reach, at)
-        }
         Canvas(Modifier.matchParentSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
             val r = size.minDimension / 2
             val scale = size.minDimension / 176.dp.toPx()

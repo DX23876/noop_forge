@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
@@ -35,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -214,24 +212,15 @@ internal fun LumenLastNightLine(viewModel: AppViewModel) {
 
 // MARK: - The coach
 
-/** "Ask the coach": the coach's sphere, a title and one line, opening the conversation (iOS `LumenCoachCard`). */
+/** "Ask the coach": the coach's symbol, a title and one line, opening the conversation (iOS `LumenCoachCard`). */
 @Composable
 internal fun LumenCoachCard(nav: LumenNav) {
     val colors = Forge.colors
-    val shape = RoundedCornerShape(LumenMetrics.panelRadius)
-    val surface = forgeCardSurface()
-    Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(colors.rest.copy(alpha = 0.10f), surface)), shape)
-            .border(0.5.dp, colors.rest.copy(alpha = 0.25f), shape)
+    Row(Modifier.fillMaxWidth().lumenCard(LumenMetrics.panelRadius)
             .clickable(role = Role.Button) { nav.openDest(MoreDest.Coach) }
             .semantics(mergeDescendants = true) {}.padding(20.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        val sphereColors = listOf(LumenPalette.white.copy(alpha = 0.95f), LumenPalette.nightLight, colors.rest)
-        Box(Modifier.size(42.dp).shadow(10.dp, CircleShape, ambientColor = LumenPalette.nightLight.copy(alpha = 0.45f),
-                                         spotColor = LumenPalette.nightLight.copy(alpha = 0.45f))) {
-            Canvas(Modifier.size(42.dp)) {
-                drawCircle(Brush.radialGradient(sphereColors, Offset(size.width * 0.35f, size.height * 0.3f), 30.dp.toPx()))
-            }
-        }
+        Icon(LumenPiece.Coach.icon, contentDescription = null, tint = LumenPalette.nightLight, modifier = Modifier.size(28.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.lumen_t_coach), style = lumenSans(20f, FontWeight.SemiBold), color = colors.text)
             Text(stringResource(R.string.lumen_coach_line), style = lumenSans(LumenMetrics.footnote), color = LumenPalette.copy)

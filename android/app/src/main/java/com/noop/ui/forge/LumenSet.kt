@@ -53,7 +53,7 @@ internal fun lumenSetOffered(): Boolean = ForgeDesign.preview && ForgeColorProfi
  * One piece of the Lumen set, the `key` of a [TodayWidget.Kind.Lumen] widget (iOS `LumenPiece`, same raw keys and
  * order): fifteen half-width tiles, then the cards and rows.
  */
-internal enum class LumenPiece(val raw: String, val icon: ImageVector, val tint: LumenPalette.Tint, val gallerySub: Int) {
+internal enum class LumenPiece(val raw: String, val icon: ImageVector, val tint: Color, val gallerySub: Int) {
     Heart("tile.heart", Icons.Rounded.Favorite, LumenPalette.heart, R.string.lumen_s_heart),
     Effort("tile.effort", Icons.Rounded.Bolt, LumenPalette.effort, R.string.lumen_s_effort),
     Steps("tile.steps", Icons.Rounded.DirectionsWalk, LumenPalette.steps, R.string.lumen_s_steps),
@@ -178,7 +178,7 @@ internal object LumenMetrics {
     val barRadius: Dp = 3.dp
     val swatchRadius: Dp = 2.dp
     val cardPadding: Dp = 16.dp
-    val pillHeight: Dp = 60.dp
+    val tileHeight: Dp = 80.dp
 
     // The set's type steps, in sp: eyebrow, caption, footnote, subhead, title 3 and title 2.
     const val eyebrow = 12f

@@ -3,7 +3,6 @@ package com.noop.ui.forge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
@@ -23,15 +22,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,13 +40,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -117,34 +110,7 @@ internal fun Modifier.lumenCard(radius: Dp): Modifier {
     return background(forgeCardSurface(), shape).border(0.5.dp, LumenPalette.white.copy(alpha = 0.06f), shape)
 }
 
-// MARK: - The gradient icon
-
-/** A grey of the same lightness, for a dimmed icon (SwiftUI `saturation(0)`). */
-private fun Color.greyed(): Color {
-    val l = 0.2126f * red + 0.7152f * green + 0.0722f * blue
-    return Color(l, l, l, alpha)
-}
-
-/** A capsule icon with a vertical gradient, a gloss and a soft coloured shadow (iOS `LumenGlossTile`). */
-@Composable
-internal fun LumenGlossTile(icon: ImageVector, tint: LumenPalette.Tint, side: Dp = 36.dp, beat: Int? = null,
-                            dimmed: Boolean = false) {
-    val top = if (dimmed) tint.top.greyed() else tint.top
-    val bottom = if (dimmed) tint.bottom.greyed() else tint.bottom
-    Box(Modifier.size(width = side * 1.18f, height = side)
-            .then(if (dimmed) Modifier.alpha(0.5f)
-                  else Modifier.shadow(7.dp, CircleShape, clip = false, ambientColor = tint.bottom.copy(alpha = 0.45f),
-                                       spotColor = tint.bottom.copy(alpha = 0.45f)))
-            .background(Brush.verticalGradient(listOf(top, bottom)), CircleShape),
-        contentAlignment = Alignment.Center) {
-        Box(Modifier.fillMaxSize().padding(1.5.dp).background(
-            Brush.verticalGradient(0f to LumenPalette.white.copy(alpha = 0.28f), 0.5f to LumenPalette.white.copy(alpha = 0f),
-                                   1f to LumenPalette.white.copy(alpha = 0f)), CircleShape))
-        Box(Modifier.fillMaxSize().border(0.75.dp, LumenPalette.white.copy(alpha = 0.25f), CircleShape))
-        Icon(icon, contentDescription = null, tint = LumenPalette.white,
-             modifier = Modifier.size(side * 0.5f).lumenBeat(if (dimmed) null else beat))
-    }
-}
+// MARK: - The beat
 
 /**
  * Swells twice per beat at [bpm], as a heart does (iOS `LumenBeat`): 1.16, back, 1.08, back, then rest, over one
@@ -175,30 +141,17 @@ internal fun Modifier.lumenBeat(bpm: Int?): Modifier = composed {
 private fun Modifier.tracksOnScreen(report: (Boolean) -> Unit): Modifier =
     onGloballyPositioned { val r = it.boundsInWindow(); report(r.width > 0f && r.height > 0f) }
 
-/** A dot with a halo that grows and fades, for a live reading (iOS `LumenLiveDot`); no halo when still or out of sight. */
+/** A plain dot for a live reading (iOS `LumenLiveDot`); the beating heart beside it carries the life. */
 @Composable
 internal fun LumenLiveDot(color: Color) {
-    val still = rememberPoseStill()
-    val covered = rememberForgeCovered()
-    var onScreen by remember { mutableStateOf(false) }
-    Box(Modifier.size(16.dp).tracksOnScreen { onScreen = it }, contentAlignment = Alignment.Center) {
-        if (!still && onScreen && !covered) {
-            val transition = rememberInfiniteTransition()
-            val t by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(1400, easing = FastOutSlowInEasing),
-                                                                       RepeatMode.Restart))
-            Box(Modifier.size(14.dp).graphicsLayer { scaleX = 0.5f + 0.5f * t; scaleY = scaleX; alpha = 1f - t }
-                    .background(color.copy(alpha = 0.28f), CircleShape))
-        }
-        Box(Modifier.size(7.dp).background(color, CircleShape))
-    }
+    Box(Modifier.size(16.dp), contentAlignment = Alignment.Center) { Box(Modifier.size(7.dp).background(color, CircleShape)) }
 }
 
-// MARK: - The pill
+// MARK: - The tile
 
-/** What sits at a pill's trailing edge (iOS `LumenSlotPill.Accessory`). */
+/** What sits at the end of a tile's first line (iOS `LumenSlotTile.Accessory`). */
 internal sealed interface LumenAccessory {
     data object None : LumenAccessory
-    data object Chevron : LumenAccessory
     /** A ring filled to the share (0 to 1). */
     data class Progress(val value: Double) : LumenAccessory
     /** A ring filled to the share, with the target band beside it and a tick at its middle (0 to 1). */
@@ -207,14 +160,17 @@ internal sealed interface LumenAccessory {
 }
 
 /**
- * The 60 dp capsule every tile of the set is drawn as: the gradient icon, a title and a line, an accessory (iOS
- * `LumenSlotPill`). On its first appearance the title's digits read 0 and roll to the figure, at once under reduced
- * motion. Read by a screen reader as "subtitle, title", as one button.
+ * The card every half-width tile of the set is drawn as (iOS `LumenSlotTile`): a plain symbol in the measure's colour
+ * and its name on the first line with an accessory at the end, and the figure large and light under them. The set's own
+ * surface with its hairline edge and no glow, so the score rings stay the one glowing thing on Today (owner,
+ * 2026-12-26). On its first appearance the figure's digits read 0 and roll to it, at once under reduced motion. Read by
+ * a screen reader as "subtitle, title", as one button. [due]: the figure asks for something now, so it takes the
+ * measure's colour.
  */
 @Composable
-internal fun LumenSlotPill(icon: ImageVector, tint: LumenPalette.Tint, title: String, subtitle: String,
-                           accessory: LumenAccessory = LumenAccessory.Chevron, beat: Int? = null, dimmed: Boolean = false,
-                           glow: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun LumenSlotTile(icon: ImageVector, tint: Color, title: String, subtitle: String,
+                           accessory: LumenAccessory = LumenAccessory.None, beat: Int? = null, dimmed: Boolean = false,
+                           due: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val colors = Forge.colors
     val reduce = rememberReduceMotion()
     var entered by remember { mutableStateOf(false) }
@@ -223,49 +179,37 @@ internal fun LumenSlotPill(icon: ImageVector, tint: LumenPalette.Tint, title: St
     }
     val fill by animateFloatAsState(if (entered) 1f else 0f, if (reduce) tween(0) else tween(600))
     val shownTitle = if (entered) title else title.map { if (it.isDigit()) '0' else it }.joinToString("")
-    val shape = CircleShape
-    Row(modifier.fillMaxWidth().heightIn(min = LumenMetrics.pillHeight)
-            .then(if (glow) Modifier.drawBehind {
-                // A soft glow in the icon's colour behind the pill, a few widening layers in place of a blur.
-                for (i in 1..4) {
-                    val grow = (i * 3).dp.toPx()
-                    drawRoundRect(tint.bottom.copy(alpha = 0.18f / i), Offset(-grow, -grow),
-                                  Size(size.width + 2 * grow, size.height + 2 * grow),
-                                  CornerRadius(size.height / 2 + grow))
-                }
-            } else Modifier)
-            .background(Brush.verticalGradient(listOf(LumenPalette.white.copy(alpha = 0.075f),
-                                                      LumenPalette.white.copy(alpha = 0.045f))), shape)
-            .border(if (glow) 1.dp else 0.5.dp,
-                    if (glow) tint.top.copy(alpha = 0.55f) else LumenPalette.white.copy(alpha = 0.09f), shape)
+    Column(modifier.fillMaxWidth().heightIn(min = LumenMetrics.tileHeight)
+            .lumenCard(LumenMetrics.panelRadius)
             .clickable(role = Role.Button, onClick = onClick)
             .clearAndSetSemantics { contentDescription = listOf(subtitle, title).joinToString(", "); role = Role.Button }
-            .padding(start = 9.dp, end = 13.dp, top = 4.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        LumenGlossTile(icon, tint, 36.dp, beat, dimmed)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            AnimatedContent(shownTitle, transitionSpec = {
-                if (reduce) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-                else (slideInVertically(tween(450)) { it / 2 } + fadeIn(tween(450))) togetherWith
-                    (slideOutVertically(tween(450)) { -it / 2 } + fadeOut(tween(300)))
-            }) { text ->
-                ShrinkText(text, lumenSans(LumenMetrics.subhead, FontWeight.SemiBold),
-                           if (dimmed) LumenPalette.faint else colors.text, minScale = 0.72f)
+            .padding(horizontal = LumenMetrics.cardPadding, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 20.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(icon, contentDescription = null, tint = if (dimmed) LumenPalette.faint else tint,
+                 modifier = Modifier.size(20.dp).lumenBeat(if (dimmed) null else beat))
+            ShrinkText(subtitle, lumenSans(LumenMetrics.caption), LumenPalette.copy, minScale = 0.8f,
+                       modifier = Modifier.weight(1f))
+            when (accessory) {
+                LumenAccessory.None -> Unit
+                is LumenAccessory.Progress -> LumenRing(accessory.value * fill, null, tint)
+                is LumenAccessory.Target -> LumenRing(accessory.value * fill, accessory.low to accessory.high, tint)
+                LumenAccessory.Live -> LumenLiveDot(tint)
             }
-            ShrinkText(subtitle, lumenSans(LumenMetrics.caption), LumenPalette.copy, minScale = 0.72f)
         }
-        when (accessory) {
-            LumenAccessory.None -> Unit
-            LumenAccessory.Chevron -> Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = LumenPalette.faint,
-                                          modifier = Modifier.size(16.dp))
-            is LumenAccessory.Progress -> LumenRing(accessory.value * fill, null, tint.top)
-            is LumenAccessory.Target -> LumenRing(accessory.value * fill, accessory.low to accessory.high, tint.top)
-            LumenAccessory.Live -> LumenLiveDot(tint.top)
+        AnimatedContent(shownTitle, transitionSpec = {
+            if (reduce) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+            else (slideInVertically(tween(450)) { it / 2 } + fadeIn(tween(450))) togetherWith
+                (slideOutVertically(tween(450)) { -it / 2 } + fadeOut(tween(300)))
+        }) { text ->
+            ShrinkText(text, lumenFigure(LumenMetrics.title3, FontWeight.Light),
+                       if (dimmed) LumenPalette.faint else if (due) tint else colors.text, minScale = 0.66f)
         }
     }
 }
 
-/** The pill's 20 dp ring: a faint track, the share in [color] and, for a target, its band and a tick at its middle. */
+/** The tile's 20 dp ring: a faint track, the share in [color] and, for a target, its band and a tick at its middle. */
 @Composable
 private fun LumenRing(value: Double, band: Pair<Double, Double>?, color: Color) {
     val shown by animateFloatAsState(value.coerceIn(0.001, 1.0).toFloat(), tween(600))
