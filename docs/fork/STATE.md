@@ -19,12 +19,14 @@ common release. Packages in work, each on its own local branch:
 |---|---|
 | `feature/big-design` | one design rule set on every page, widgets, share picture |
 | `feature/big-smooth` | smaller observable objects, animations only while visible |
-| `feature/big-sleep-net` | measuring a published sleep stage network on the lab sets, no app change |
 
 Merged back and reviewed on 2026-12-26: outside pull requests 185 to 188 and 190, the reconnect gaps and the charging state
 (33d1f03ff), coach instructions and models, lab ranges, help and search words and the iPhone alarm (7291d859a), the CSV layout
 of a Fitbit export and adding a fork's backup (6186ba972). Their new words are not in the catalogues yet, so
 `test_help_wording` and `test_i18n_audit_gate` fail until all packages are in. Nothing of it was tried on a strap or a phone.
+
+The published sleep stage network was measured and is not used (`decisions.md`, 2026-12-26). Its port and the scoring section
+stay on the local branch `feature/big-sleep-net`, unmerged.
 
 The core of round two (sober counter v134, medications v135, medals v137) is finished on a cloud branch and is merged after
 the tester build of round one. Migration numbers up to v139 are reserved; ask before taking one. Still to start in round one: usability,

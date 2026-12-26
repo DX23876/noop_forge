@@ -4058,3 +4058,58 @@ Analysis migration required: no
 Unverified: the three apps were not built with it here, and nothing was seen on a phone.
 
 Analysis migration required: no
+
+## 2026-12-26 — OpenHoop's sleep-stage networks are measured and not taken
+
+Question: are the two small networks of OpenHoop (version 2 "night" and version 3 with context, Apache-2.0) clearly better than our
+own stages on lab truth? They are ported exactly (`SleepStagerOpenHoop`, pinned to OpenHoop's own fixtures within 1e-6, with and
+without beats) and scored by `Tools/SleepPSG --section network`. The guard of 2026-11-26 is unchanged and nothing was tuned.
+
+| Method | Set | Kappa (per person) | Wake err | REM err | Deep err | Guard |
+|---|---|---|---|---|---|---|
+| Standard | sleep-accel, 31 | 0.380 (0.367) | 5.5 | 7.7 | 7.7 | reference |
+| Restlessness check | sleep-accel | 0.374 (0.360) | 5.4 | 6.8 | 7.7 | passed |
+| Trained model (fitted on it) | sleep-accel | 0.476 (0.470) | 4.8 | 8.1 | 7.2 | failed, 2 nights without REM |
+| Network v2 (fitted on it) | sleep-accel | 0.565 (0.559) | 5.1 | 6.4 | 6.4 | failed, calm +1.8, 2/31 over |
+| Network v3 (fitted on it) | sleep-accel | 0.632 (0.628) | 4.2 | 4.5 | 5.6 | passed, on training data |
+| Network v2, 1 Hz motion (fitted on it) | sleep-accel | 0.469 (0.477) | 11.8 | 7.5 | 6.1 | failed, calm +11.3, 16/31 over |
+| Network v3, 1 Hz motion (fitted on it) | sleep-accel | 0.542 (0.547) | 9.5 | 6.1 | 5.8 | failed, calm +11.0, 18/31 over |
+| Standard | Wearanize+, 88 | 0.352 (0.346) | 5.2 | 8.2 | 7.1 | reference |
+| Restlessness check | Wearanize+ | 0.354 (0.348) | 5.0 | 7.4 | 7.1 | passed |
+| Trained model (fitted on it) | Wearanize+ | 0.558 (0.549) | 3.1 | 5.6 | 5.9 | failed, 6/88 over |
+| Network v2, 1 Hz motion | Wearanize+ | 0.414 (0.404) | 17.7 | 9.4 | 8.4 | failed, calm +19.2, 83/88 over, 1 night without REM |
+| Network v3, 1 Hz motion | Wearanize+ | 0.415 (0.412) | 25.3 | 10.0 | 5.2 | failed, calm +27.4, 88/88 over, 2 nights without REM |
+| Standard | Newcastle, 27 | 0.110 (0.084) | 22.1 | 14.7 | 18.4 | reference |
+| Restlessness check | Newcastle | 0.107 (0.079) | 22.1 | 12.4 | 18.4 | passed |
+| Trained model | Newcastle | 0.185 (0.167) | 20.2 | 9.7 | 11.0 | failed, calm +1.2 (one calm sleeper) |
+| Networks v2, v3 | Newcastle | not possible | | | | the set has no heart rate |
+
+Errors are the mean absolute difference from the lab's share of the night, in points, one value per person. "Over" counts people
+given more than 5 points too much wake (allowed: 1 of 31, 2 of 88).
+
+- **sleep-accel proves nothing for the networks**: both were fitted on it. OpenHoop publishes 0.53 and 0.57 for it with each person
+  left out, but not those weights, so the guard cannot be applied to them. Our loader finds the 24,498 lab epochs it publishes.
+- **Wearanize+ is the only foreign set here on which they run, and it is not a fair test of a 5.0/MG.** They were trained on the
+  movement within a second. The converted files keep one mean vector a second, so the change between seconds stood in for it, fixed
+  before scoring. On sleep-accel that substitute alone moves v3's wake bias from -3.0 to +7.3 points and kappa from 0.632 to
+  0.542. How much of the +25 points on Wearanize+ comes from it and how much from the network or the E4 is not known.
+- **The window does not explain it.** From the first to the last epoch asleep (`--window asleep`) v3 still over-calls wake for all
+  88, and its gain over Standard is no longer clear (+0.023 per person, 95 % interval -0.007 to +0.054). In that window the
+  restlessness check fails too on Wearanize+ (4/88 over); the guard was agreed on the whole labelled night.
+
+**What the straps deliver.** Both networks need heart rate and gravity-removed motion every second; beats are optional.
+
+- WHOOP 4.0: heart rate and beats, but one gravity vector a second and no gravity-removed motion. The 1 Hz rows above are its case,
+  and they fail on both sets. Not usable.
+- WHOOP 5.0/MG: heart rate and one gravity-removed motion value (`dynAccel`) a second, and beats. The value is computed on the strap
+  by an unknown formula (`RhythmAge.swift`: none of twelve candidates reproduces it), where the networks learned from about 50
+  samples a second reduced by a known one. Nights stored before the column existed have none. Wrist beats were in no training set:
+  the networks learned beats from a finger pulse and an ECG. The Apple Watch of sleep-accel gives a heart rate every few seconds,
+  interpolated; the E4 of Wearanize+ gives one a second, and enough beats on 87 of 88 nights.
+
+Decided by the rule of 2026-11-26: not the default, since that needs a win on two independent sets, one with beats, and there is none.
+Not offered in the Lab either: v2 fails the guard even on its training data, and v3 has not passed on a set it was not fitted on. The
+port stays for the tool only. What would reopen it is Wearanize+ converted again from its raw files with the movement within a second
+kept (about 35 GB to stream), then the same guard.
+
+Analysis migration required: no (measurement only; the app is unchanged)
