@@ -4,9 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import com.noop.core.CoreRead
 import com.noop.ui.AppViewModel
 import com.noop.widget.WidgetPage
@@ -48,46 +45,34 @@ internal fun widgetPlace(page: WidgetPage, tabs: List<ForgeTab>): WidgetPlace? {
 }
 
 /**
- * Takes a tapped widget's page once and shows it over the tabs, or moves to its tab. [close] shuts what covers the
- * tabs first; a weight or score widget's tap shuts it too, because Today opens those pages itself.
+ * Takes a tapped widget's page once and shows it over the tabs, or moves to its tab. What covers the tabs closes
+ * first; a weight or score widget's tap shuts it too, because Today opens those pages itself.
  */
 @Composable
-internal fun ForgeWidgetPageHost(viewModel: AppViewModel, close: () -> Unit, onOpenSettings: () -> Unit,
-                                 onOpenCoach: (() -> Unit)?) {
+internal fun ForgeWidgetPageHost(viewModel: AppViewModel, covers: ForgeCovers, onOpenCoach: (() -> Unit)?) {
     val requested by WidgetPageNavigation.open.collectAsState()
     val weight by com.noop.widget.WeightNavigation.open.collectAsState()
     val score by com.noop.widget.ScoreNavigation.open.collectAsState()
     val select = LocalForgeTabSelect.current
-    val nav = rememberMoreNavigator()
-    var shown by rememberSaveable { mutableStateOf<WidgetPage?>(null) }
-    fun clear() {
-        close()
-        shown = null
-        while (nav.stack.isNotEmpty()) nav.pop()
-    }
-    LaunchedEffect(weight, score) { if (weight || score != null) clear() }
-    // A tapped notification's page takes the place of a widget's.
-    val notified by com.noop.notif.NotificationOpen.pending.collectAsState()
-    LaunchedEffect(notified) {
-        if (notified != null) { shown = null; while (nav.stack.isNotEmpty()) nav.pop() }
-    }
+    val nav = covers.widget
+    LaunchedEffect(weight, score) { if (weight || score != null) covers.close() }
     LaunchedEffect(requested) {
         val page = requested ?: return@LaunchedEffect
         WidgetPageNavigation.open.value = null
-        clear()
+        covers.close()
         val tabs = ForgeDesign.tabs(ForgeDesign.preview, com.noop.ui.BottomBarStyleStore.coachEnabled)
         when (val place = widgetPlace(page, tabs)) {
             is WidgetPlace.Tab -> select(place.tab)
             is WidgetPlace.Dest -> nav.push(MoreRoute.Dest(place.dest))
             // Off, the coach is hidden everywhere; the tap then only opens the app.
             WidgetPlace.Coach -> onOpenCoach?.invoke()
-            is WidgetPlace.Metric, WidgetPlace.Heart, WidgetPlace.Energy -> shown = page
+            is WidgetPlace.Metric, WidgetPlace.Heart, WidgetPlace.Energy -> covers.widgetPage = page
             null -> Unit
         }
     }
-    MoreOverlay(nav, viewModel, onOpenSettings = { clear(); onOpenSettings() })
-    val back = { shown = null }
-    when (val place = shown?.let { widgetPlace(it, emptyList()) }) {
+    MoreOverlay(nav, viewModel, onOpenSettings = { covers.close(); covers.settings = true })
+    val back = { covers.widgetPage = null }
+    when (val place = covers.widgetPage?.let { widgetPlace(it, emptyList()) }) {
         is WidgetPlace.Metric -> ForgeMetricDetail(place.metric, viewModel, onDismiss = back)
         WidgetPlace.Heart -> ForgeOverlayPage(onDismiss = back) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeDayHeartRatePage(LocalDate.now(), onBack = back) }

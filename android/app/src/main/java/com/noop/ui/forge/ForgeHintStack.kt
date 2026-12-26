@@ -32,21 +32,23 @@ import androidx.compose.ui.unit.dp
 import com.noop.core.StudioText
 
 /**
- * Fork (DX23876), usability round 2026-12-26, as iOS's `ForgeHintStack`: the hints above Today's rings. The first one that
- * has something to say stands in full, the others wait behind "2 more hints", so a new wearer's first day does not open on
- * four cards. Every hint decides for itself whether it is there; this only measures which ones are.
+ * Fork (DX23876), usability round 2026-12-26, as iOS's `ForgeHintStack`: the hints above Today's rings. Every warning and
+ * the first other hint that has something to say stand in full, the rest waits behind "2 more hints" ([ForgeHintFold]), so
+ * a new wearer's first day does not open on four cards. Every hint decides for itself whether it is there; this only
+ * measures which ones are.
  */
 @Composable
-internal fun ForgeHintStack(hints: List<Pair<String, @Composable () -> Unit>>) {
+internal fun ForgeHintStack(hints: List<Pair<String, @Composable () -> Unit>>, warnings: Set<String>) {
     val there = remember { mutableStateMapOf<String, Boolean>() }
     var expanded by rememberSaveable { mutableStateOf(false) }
     val present = hints.map { it.first }.filter { there[it] == true }
-    val waiting = present.size - 1
+    val shown = ForgeHintFold.shown(present, warnings)
+    val waiting = present.size - shown.size
     // Each hint brings the page's gap itself, so with nothing to say the stack leaves no hole.
     Column(Modifier.fillMaxWidth()) {
         hints.forEach { (id, hint) ->
             key(id) {
-                val shows = expanded || id == present.firstOrNull()
+                val shows = expanded || id in shown
                 Column(Modifier.fillMaxWidth()
                            // Measured before it is folded away, so a waiting hint still says that it is there. What is not
                            // placed is neither drawn, touched nor read out.
@@ -69,4 +71,10 @@ internal fun ForgeHintStack(hints: List<Pair<String, @Composable () -> Unit>>) {
                  tint = Forge.sceneInk.secondary, modifier = Modifier.size(18.dp))
         }
     }
+}
+
+/** Which hints stand in full: a warning never waits, and of the others the first one stands (`HintFold` in the core). */
+internal object ForgeHintFold {
+    fun shown(present: List<String>, warnings: Set<String>): Set<String> =
+        present.filterTo(mutableSetOf()) { it in warnings }.also { shown -> present.firstOrNull { it !in warnings }?.let(shown::add) }
 }

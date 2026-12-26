@@ -8,9 +8,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -50,18 +48,15 @@ internal object ForgeTour {
  * sleep still goes to its tab, whose editor needs the nights there.
  */
 @Composable
-internal fun ForgeLogHost(viewModel: AppViewModel, onOpenSettings: () -> Unit) {
+internal fun ForgeLogHost(viewModel: AppViewModel, covers: ForgeCovers, onOpenSettings: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val select = LocalForgeTabSelect.current
-    val pages = rememberMoreNavigator()
-    var picking by remember { mutableStateOf(false) }
-    var addingWorkout by rememberSaveable { mutableStateOf(false) }
-    var liveWorkout by rememberSaveable { mutableStateOf(false) }
-    fun startOrReturn() { if (viewModel.activeWorkout.value != null) liveWorkout = true else picking = true }
+    val pages = covers.logged
+    fun startOrReturn() { if (viewModel.activeWorkout.value != null) covers.liveWorkout = true else covers.pickingWorkout = true }
     // The page over the tab, alone on its stack: Back leads to the tab.
     fun page(dest: MoreDest) {
-        while (pages.stack.isNotEmpty()) pages.pop()
+        pages.clear()
         pages.push(MoreRoute.Dest(dest))
     }
 
@@ -69,7 +64,7 @@ internal fun ForgeLogHost(viewModel: AppViewModel, onOpenSettings: () -> Unit) {
     LaunchedEffect(ForgeLogRequest.startWorkout) {
         if (ForgeLogRequest.startWorkout) { ForgeLogRequest.startWorkout = false; startOrReturn() }
     }
-    LaunchedEffect(picking) { if (picking) ForgeTour.mark(scope, "startWorkout") }
+    LaunchedEffect(covers.pickingWorkout) { if (covers.pickingWorkout) ForgeTour.mark(scope, "startWorkout") }
 
     // Log by photo (iOS `coachPhoto`): the picked image goes to the coach with one question, then the chat opens.
     val photoQuestion = stringResource(R.string.forge_log_photo_question)
@@ -88,7 +83,7 @@ internal fun ForgeLogHost(viewModel: AppViewModel, onOpenSettings: () -> Unit) {
                 ForgeLogChoice.CoachWrite, ForgeLogChoice.CoachSpeak -> select(ForgeTab.Coach)
                 ForgeLogChoice.CoachPhoto -> coachPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 // "Add workout" is for one that already happened; "Start workout" starts a live one, or returns to it.
-                ForgeLogChoice.AddWorkout -> addingWorkout = true
+                ForgeLogChoice.AddWorkout -> covers.addingWorkout = true
                 ForgeLogChoice.StartWorkout -> startOrReturn()
                 ForgeLogChoice.Status -> ForgeLogRequest.status = true
                 ForgeLogChoice.Journal -> page(MoreDest.Journal)
@@ -104,15 +99,15 @@ internal fun ForgeLogHost(viewModel: AppViewModel, onOpenSettings: () -> Unit) {
         }
     }
     if (ForgeLogRequest.status) ForgeActivityStatusSheetHost(onDismiss = { ForgeLogRequest.status = false })
-    if (addingWorkout) com.noop.ui.ManualWorkoutDialog(editing = null, onDismiss = { addingWorkout = false },
-        onSave = { row, replacing -> viewModel.saveManualWorkout(row, replacing); addingWorkout = false })
+    if (covers.addingWorkout) com.noop.ui.ManualWorkoutDialog(editing = null, onDismiss = { covers.addingWorkout = false },
+        onSave = { row, replacing -> viewModel.saveManualWorkout(row, replacing); covers.addingWorkout = false })
     // The workout picker, then the live workout once one runs, as the Training tab opens them.
-    if (picking) com.noop.ui.StartWorkoutSheet(vm = viewModel, onDismiss = {
-        picking = false
-        if (viewModel.activeWorkout.value != null) liveWorkout = true
+    if (covers.pickingWorkout) com.noop.ui.StartWorkoutSheet(vm = viewModel, onDismiss = {
+        covers.pickingWorkout = false
+        if (viewModel.activeWorkout.value != null) covers.liveWorkout = true
     })
-    if (liveWorkout) Dialog(onDismissRequest = { liveWorkout = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        com.noop.ui.LiveWorkoutScreen(vm = viewModel, onClose = { liveWorkout = false })
+    if (covers.liveWorkout) Dialog(onDismissRequest = { covers.liveWorkout = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        com.noop.ui.LiveWorkoutScreen(vm = viewModel, onClose = { covers.liveWorkout = false })
     }
     MoreOverlay(pages, viewModel, onOpenSettings = onOpenSettings)
 }

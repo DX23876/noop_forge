@@ -28,6 +28,8 @@ struct ForgeTodayView: View {
     var onAsk: (String) -> Void = { _ in }
 
     @EnvironmentObject private var repo: Repository
+    /// The food log's counter, which `repo` does not announce: a meal logged from the plus over this page.
+    @WatchedRepository(.data(.food)) private var foodLog: Repository
     @EnvironmentObject private var profile: ProfileStore
     @EnvironmentObject private var router: NavRouter
     @Environment(\.scenePhase) private var scenePhase
@@ -228,7 +230,7 @@ struct ForgeTodayView: View {
                             ActiveWorkoutIndicatorSection()
                             // One hint in full, the others behind "2 more hints" (usability round, 2026-12-26). The
                             // wearer's status stands under the title (`ForgeStatusChip`), not again here.
-                            ForgeHintStack(hints: todayHints)
+                            ForgeHintStack(hints: todayHints, warnings: 2)
                             // `repo.loaded`, not only the page's own snapshot: the snapshot can finish before the store's
                             // first refresh has published the days, and the card then showed "No biometric data yet"
                             // for a few seconds on every launch of a phone full of history.
@@ -406,7 +408,7 @@ struct ForgeTodayView: View {
     /// Re-read when the day list, today's stored row or the coach transcript moves, or the app comes back.
     private var reloadKey: String {
         let lastNote = coach.conversations.last?.messages.last?.id.uuidString ?? ""
-        return "\(foregroundReturns)|\(repo.days.count)|\(repo.today?.day ?? "")|\(repo.today?.strain ?? -1)|\(repo.today?.recovery ?? -1)|\(lastNote)|\(coachFeatureEnabled)|\(repo.refreshSeq)|\(repo.hydrationSeq)|\(repo.sleepPresentationRevision)|\(repo.workoutAnnotationRevision)|\(fasting.revision)"
+        return "\(foregroundReturns)|\(repo.days.count)|\(repo.today?.day ?? "")|\(repo.today?.strain ?? -1)|\(repo.today?.recovery ?? -1)|\(lastNote)|\(coachFeatureEnabled)|\(repo.refreshSeq)|\(repo.hydrationSeq)|\(repo.sleepPresentationRevision)|\(repo.workoutAnnotationRevision)|\(fasting.revision)|\(foodLog.dataRevisions.food)"
     }
 
     /// How solid every surface on this page is over the picture. The one reading of the setting here.
@@ -419,16 +421,16 @@ struct ForgeTodayView: View {
     }
 
     /// Everything that may stand above the rings, the one that matters most first. Each decides for itself whether it
-    /// has something to say.
+    /// has something to say. The first two are warnings and never wait behind the others (`ForgeHintStack`).
     private var todayHints: [AnyView] {
         [
-            // Where a thing that moved is now, for people who used the app before. First, because it is said only once.
-            AnyView(ForgeMovedNote(note: $movedNote)),
             // The illness hint as an observation with the signals that moved and "Doesn't fit"
             // (Forge round 2026-12-17, item 10), in place of the shared banner's diagnosis words.
             AnyView(ForgeIllnessHintCard()),
             // Says it where the wearer looks when the strap sends only live heart rate (2026-12-09).
             AnyView(StrapSyncWarningCard()),
+            // Where a thing that moved is now, for people who used the app before. First of the rest: it is said only once.
+            AnyView(ForgeMovedNote(note: $movedNote)),
             // The tour, while it runs: the wearer asked for it, and its next step should be easy to see.
             AnyView(Group {
                 if tourActive, let step = HelpTour.current(coachAvailable: CoachFeaturePrefs.isEnabled) {

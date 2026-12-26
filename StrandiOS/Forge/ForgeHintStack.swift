@@ -1,21 +1,23 @@
 #if os(iOS)
 import SwiftUI
+import StrandCore
 
-/// The hints above Today's rings (usability round, 2026-12-26): the first one that has something to say stands in full,
-/// the others wait behind "2 more hints", so a new wearer's first day does not open on four cards. Every hint decides for
-/// itself whether it is there; this view only measures which ones are.
+/// The hints above Today's rings (usability round, 2026-12-26): every warning and the first other hint that has something
+/// to say stand in full, the rest waits behind "2 more hints" (`HintFold`), so a new wearer's first day does not open on
+/// four cards. Every hint decides for itself whether it is there; this view only measures which ones are.
 struct ForgeHintStack: View {
-    /// In the order they matter.
+    /// In the order they matter; the first `warnings` of them never wait.
     let hints: [AnyView]
+    let warnings: Int
     @State private var present: Set<Int> = []
     @State private var expanded = false
 
     var body: some View {
-        let first = present.min()
-        let waiting = present.count - 1
+        let shown = HintFold.shown(present: present, warnings: warnings)
+        let waiting = present.count - shown.count
         VStack(alignment: .leading, spacing: 0) {
             ForEach(hints.indices, id: \.self) { i in
-                let shows = expanded || i == first || first == nil
+                let shows = expanded || shown.contains(i) || present.isEmpty
                 VStack(alignment: .leading, spacing: 0) { hints[i] }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)

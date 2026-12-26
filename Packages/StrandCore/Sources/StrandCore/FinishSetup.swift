@@ -28,6 +28,11 @@ public enum FinishSetup {
 
     public static func isStarted(_ defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: startedKey) }
 
+    /// What there is to finish. The memory model belongs to the coach, so it is a point only while the coach is on.
+    public static func offered(coachOn: Bool) -> Set<Item> {
+        Set(Item.allCases.filter { $0 != .coachMemory || coachOn })
+    }
+
     /// The points this phone offers, in their order. `done` is what is set up now; it is remembered, so a point that was
     /// done once does not come back because a setting changed later.
     public static func rows(offered: Set<Item>, done: Set<Item>, _ defaults: UserDefaults = .standard) -> [Row] {

@@ -14,7 +14,7 @@ import WhoopStore
 /// kept so the next build of the tile draws it at once (`ForgeLastValues`).
 struct LumenTileView: View {
     let piece: LumenPiece
-    @WatchedRepository(.derived, .guidance) private var repo: Repository
+    @WatchedRepository(.derived, .guidance, .data(.food)) private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @UnobservedAppModel private var model: AppModel
     @Environment(\.lumenTodayRings) private var rings
@@ -60,7 +60,7 @@ struct LumenTileView: View {
                 opening(face)
             }
         }
-        .task(id: repo.derivedReload) { await load() }
+        .task(id: [AnyHashable(repo.derivedReload), AnyHashable(piece == .food ? repo.reloadKey(.food) : nil)]) { await load() }
     }
 
     // MARK: Faces

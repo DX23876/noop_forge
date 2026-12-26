@@ -36,6 +36,8 @@ struct ForgeLogSheet: View {
     @State private var weighedIn = false
     /// What a tap in the sheet itself did, said under the entries.
     @State private var fastNote: String?
+    /// The fast was tapped among what is due or frequent, so what happened is said up there and not under "More".
+    @State private var fastNoteOnTop = false
     /// The journal's one-tap sets ("Morning": creatine, magnesium): one tap enters all of them for today, now.
     @State private var stacks: [JournalStack] = []
     @State private var appliedStack: String?
@@ -46,6 +48,7 @@ struct ForgeLogSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
+                if fastNoteOnTop { fastNoteLine }
                 // The due parts keep their full look below; a line above each says why it stands first.
                 ForEach(content.due) { due in
                     VStack(alignment: .leading, spacing: 6) {
@@ -176,12 +179,16 @@ struct ForgeLogSheet: View {
             .buttonStyle(.plain)
             .accessibilityValue(showsMore ? Text("Expanded") : Text("Collapsed"))
             if showsMore { tiles(content.more) }
-            if let fastNote {
-                Label { Text(verbatim: fastNote) } icon: {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(StrandPalette.statusPositive)
-                }
-                .font(ForgeFont.caption).foregroundStyle(ForgeColor.text)
+            if !fastNoteOnTop { fastNoteLine }
+        }
+    }
+
+    @ViewBuilder private var fastNoteLine: some View {
+        if let fastNote {
+            Label { Text(verbatim: fastNote) } icon: {
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(StrandPalette.statusPositive)
             }
+            .font(ForgeFont.caption).foregroundStyle(ForgeColor.text)
         }
     }
 
@@ -239,10 +246,12 @@ struct ForgeLogSheet: View {
     private func pick(_ entry: PlusMenu.Entry) {
         guard entry != .fasting else {
             // Starting or ending a fast is no entry to log again, and it needs no page: the sheet does it and says so.
+            let onTop = !content.more.contains { $0.id == .fasting }
             Task {
                 let ending = fasting.running != nil
                 await fasting.toggle(repo: repo)
                 withAnimation(.smooth) {
+                    fastNoteOnTop = onTop
                     fastNote = ending ? String(localized: "Fast ended") : String(localized: "Fast started. Nutrition shows the clock.")
                 }
             }
@@ -286,10 +295,7 @@ struct ForgeLogSheet: View {
                 .background(Circle().fill(StrandPalette.metricCyan.opacity(0.14)))
             VStack(alignment: .leading, spacing: 2) {
                 Text("Water today").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                Text(verbatim: Measurement(value: HydrationGoal.litres(fromML: waterML ?? 0), unit: UnitVolume.liters)
-                    .formatted(.measurement(width: .abbreviated, usage: .asProvided,
-                                            numberFormatStyle: .number.precision(.fractionLength(1)))
-                        .locale(AppLanguage.activeLocale)))
+                Text(verbatim: waterText)
                     .font(ForgeFont.text(.body, .semibold)).monospacedDigit().foregroundStyle(ForgeColor.text)
                     .contentTransition(.numericText())
             }
@@ -299,6 +305,14 @@ struct ForgeLogSheet: View {
         }
         .frame(minHeight: 52)
         .forgeCard(radius: ForgeRadius.card, padding: 12)
+    }
+
+    private var waterText: String {
+        if UnitPrefs.bodySystem == .imperial { return RaceUnits.drink(waterML ?? 0) }
+        return Measurement(value: HydrationGoal.litres(fromML: waterML ?? 0), unit: UnitVolume.liters)
+            .formatted(.measurement(width: .abbreviated, usage: .asProvided,
+                                    numberFormatStyle: .number.precision(.fractionLength(1)))
+                .locale(AppLanguage.activeLocale))
     }
 
     private func addWater(_ title: LocalizedStringKey, ml: Int) -> some View {

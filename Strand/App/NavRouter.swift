@@ -50,6 +50,21 @@ struct NotificationTapHost: ViewModifier {
     }
 }
 
+/// Mac: "Show me" in a tip leads to its place in the sidebar, as the iPhone's shell does with its tabs. Before, the
+/// request stayed unanswered there.
+struct HelpTargetHost: ViewModifier {
+    @EnvironmentObject private var router: NavRouter
+    let open: (HelpTarget) -> Void
+
+    func body(content: Content) -> some View {
+        content.onChangeCompat(of: router.requestedHelpTarget) { target in
+            guard let target else { return }
+            router.requestedHelpTarget = nil
+            open(target)
+        }
+    }
+}
+
 // MARK: - NavRouter
 //
 // A tiny shared navigation hook so a screen can ask the app shell to switch to another top-level
@@ -64,6 +79,10 @@ struct NotificationTapHost: ViewModifier {
 // roots (`StrandApp`, `StrandiOSApp`) as an `@EnvironmentObject`.
 @MainActor
 final class NavRouter: ObservableObject {
+    /// How long a sheet takes to go. A page asked for from a sheet opens after it, because iOS cannot put a second sheet
+    /// over one that is still up.
+    static let coverCloseTime: TimeInterval = 0.45
+
     /// Whether the iPhone shell shows the profile sheet. Held here, above the shell, so the sheet comes back when the
     /// shell is built again for a changed theme; its pages come back from the stored navigation paths.
     @Published var profileSheetOpen = false

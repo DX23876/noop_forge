@@ -1692,7 +1692,7 @@ private fun WidgetGallery(cycleOn: Boolean, onAdd: (TodayWidget) -> Unit, onClos
             }
             val coach = com.noop.ui.BottomBarStyleStore.coachEnabled
             val ageless = com.noop.core.CoreFeatures.healthspan(context)
-            val foodLogged = rememberNutritionReading(0)?.logged == true
+            val foodLogged = rememberNutritionReading()?.logged == true
             data class Entry(val icon: androidx.compose.ui.graphics.vector.ImageVector, val title: String, val sub: String, val widget: TodayWidget)
             fun w(kind: TodayWidget.Kind, wide: Boolean = false) = TodayWidget(kind = kind, wide = wide)
             val agelessTitle = stringResource(R.string.forge_ageless_title)

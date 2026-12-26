@@ -98,7 +98,8 @@ private suspend fun state(context: Context, id: String): String {
         "location" -> granted(context, Manifest.permission.ACCESS_FINE_LOCATION) || granted(context, Manifest.permission.ACCESS_COARSE_LOCATION)
         "health" -> {
             if (HealthConnectImporter.sdkStatus(context) != HealthConnectClient.SDK_AVAILABLE) return "unavailable"
-            runCatching { HealthConnectImporter.grantedPermissions(context).isNotEmpty() }.getOrDefault(false)
+            val granted = HealthConnectImporter.grantedPermissions(context)
+            return healthState(HealthConnectImporter.permissionsFor(HealthConnectImporter.selectedTypes(context)), granted)
         }
         "microphone" -> granted(context, Manifest.permission.RECORD_AUDIO)
         "camera" -> granted(context, Manifest.permission.CAMERA)
@@ -110,6 +111,13 @@ private suspend fun state(context: Context, id: String): String {
     }
     // Android does not tell whether a permission was refused or never asked for, so nothing here claims it.
     return if (allowed) "allowed" else "notAllowed"
+}
+
+/** Health Connect grants each kind of data by itself, so "Allowed" is said only when everything that is imported may be read. */
+internal fun healthState(wanted: Set<String>, granted: Set<String>): String = when {
+    granted.isEmpty() -> "notAllowed"
+    granted.containsAll(wanted) -> "allowed"
+    else -> "partly"
 }
 
 /** The system page the permission is changed on; the app's own page where there is none or the phone lacks it. */

@@ -16,7 +16,7 @@ enum FinishSetupFacts {
         if FolderBackup.hasFolder { done.insert(.backup) }
         if defaults.bool(forKey: "behavior.smartAlarmEnabled") || NextStrapAlarm.phoneRings { done.insert(.alarm) }
         if CoachMemoryModelDownload.modelFileExists { done.insert(.coachMemory) }
-        return FinishSetup.rows(offered: Set(FinishSetup.Item.allCases), done: done)
+        return FinishSetup.rows(offered: FinishSetup.offered(coachOn: CoachFeaturePrefs.isEnabled), done: done)
     }
 }
 

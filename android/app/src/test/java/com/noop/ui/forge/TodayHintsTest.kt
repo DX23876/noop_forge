@@ -16,6 +16,14 @@ class TodayHintsTest {
         assertEquals(listOf("alert", "care2", "care", "news", "hint.weighIn"), hints.map { it.id })
     }
 
+    @Test fun aWarningNeverWaitsBehindTheOtherHints() {
+        val warnings = setOf("illness", "strap")
+        assertEquals(setOf("strap", "moved"), ForgeHintFold.shown(listOf("strap", "moved", "firstWeek", "finishSetup"), warnings))
+        assertEquals(setOf("illness", "strap"), ForgeHintFold.shown(listOf("illness", "strap"), warnings))
+        assertEquals(setOf("firstWeek"), ForgeHintFold.shown(listOf("firstWeek", "finishSetup"), warnings))
+        assertEquals(emptySet<String>(), ForgeHintFold.shown(emptyList(), warnings))
+    }
+
     @Test fun dismissedHintsStayAwayForTheDayOnly() {
         val raw = TodayHints.dismissing("care", "2026-11-11", "2026-11-10|old")
         assertEquals("2026-11-11|care", raw)

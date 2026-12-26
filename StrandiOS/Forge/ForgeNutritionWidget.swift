@@ -17,7 +17,7 @@ import WhoopStore
 /// different goals — the one number in this app where that matters most.
 struct ForgeNutritionWidget: View {
     var compact: TileSize? = nil
-    @WatchedRepository(.derived) private var repo: Repository
+    @WatchedRepository(.derived, .data(.food)) private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     /// What the last read of this run found (`ForgeLastValues`), read again behind it.
     @State private var reading: ForgeNutritionReading? = ForgeLastValues.value(ForgeLastValues.dayKey("nutrition.reading"))
@@ -37,7 +37,7 @@ struct ForgeNutritionWidget: View {
                 full
             }
         }
-        .task(id: repo.derivedReload) {
+        .task(id: [AnyHashable(repo.derivedReload), AnyHashable(repo.reloadKey(.food))]) {
             let read = await ForgeNutritionReading.load(repo: repo, profile: profile)
             guard !Task.isCancelled else { return }
             reading = read
