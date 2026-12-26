@@ -3,9 +3,9 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-25 (release round for 13.2 on `fix/round-four`: the whole change since `origin/main` a43a820d9 is reviewed, notes and version are ready, build 338)
+Last updated: 2026-12-26 (**13.2.0 is released**: tag `v13.2.0-dx` on 04e06092c, build 338, marked latest, with iPhone, Android and Mac files)
 
-## Fourth round (2026-12-25, branch `fix/round-four`, not pushed)
+## Fourth round (2026-12-25, branch `fix/round-four`, on `origin/main` and released as 13.2.0)
 
 On top of `fix/round-three` at c0b604def, which passed `Tools/local-tests.sh` and the `Tools/` tests; that commit is the one
 offered for the push. Analysis migration required: no.
@@ -26,7 +26,11 @@ offered for the push. Analysis migration required: no.
   page too, so switching the alarm on there gives the consent it needs (`AppViewModel.strapIsFiveMg`).
 - Pushed to `origin/main` as f7bac4f05 (2026-12-25). Core Linux went red there: the later rebuild of `spo2PctSample` failed
   where SQLite checks triggers on a rename (Android and Linux; Apple's build does not). Fixed on top, the test now runs in
-  the strict setting on the Mac too. The 13.2 release waits for this fix on `main` with every check green.
+  the strict setting on the Mac too (804a74471).
+- Release run 51873897421 (2026-12-26). A first run failed on three test files the older compiler of the runners would not
+  take (fixed in 04e06092c, test code only). The arm64 Mac slice then ran into its limit of 40 minutes once and passed on
+  the restart; if that repeats, raise `timeout-minutes` of the Mac slices in `publish-ios-release.yml`. All five checks on
+  04e06092c are green, the checksum files match the uploaded files.
 - The theme branch `feature/aura-theme` is not part of 13.2.
 - Open from the same reports: why the link drops after about an hour and why the app feels slower. Neither can be told
   without a strap log; the reply asks for it.
