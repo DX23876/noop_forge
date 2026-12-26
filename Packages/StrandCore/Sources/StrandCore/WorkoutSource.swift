@@ -48,6 +48,9 @@ public enum WorkoutSource: Equatable, Sendable {
     /// activity-file namespace and classified as one; the source only records where it came from, so it is never
     /// uploaded back (`IntervalsICUWorkoutExport`).
     public static let intervalsICUSource = "intervals"
+    /// The `source` column of a workout out of a Fitbit export (`WearableImporter`). Stored in the activity-file
+    /// namespace and classified as one, like an activity from intervals.icu.
+    public static let fitbitExportSource = "fitbit-import"
     /// The namespace of workouts Android imports from Health Connect (`HealthConnectImporter.HC_DEVICE`). Apple never
     /// writes it.
     public static let healthConnectSource = "health-connect"
@@ -68,6 +71,7 @@ public enum WorkoutSource: Equatable, Sendable {
         if s == hevySource { return .hevy }
         if s == "activity-file" { return .activityFile } // imported GPX / TCX / FIT activity file
         if s == intervalsICUSource { return .activityFile } // an activity file fetched from intervals.icu
+        if s == fitbitExportSource { return .activityFile } // a workout out of a Fitbit export
         if isAppleHealth(s) { return .apple }          // both spellings → Apple Health
         if s.contains("whoop") { return .whoop }
         return .apple
@@ -81,8 +85,8 @@ public enum WorkoutSource: Equatable, Sendable {
         case healthConnectSource: return healthConnectSource
         case hevySource: return hevySource
         case "lifting": return "lifting"
-        // An activity fetched from intervals.icu is stored in the activity-file namespace.
-        case "activity-file", intervalsICUSource: return "activity-file"
+        // An activity fetched from intervals.icu or out of a Fitbit export is stored in the activity-file namespace.
+        case "activity-file", intervalsICUSource, fitbitExportSource: return "activity-file"
         default: return nil
         }
     }

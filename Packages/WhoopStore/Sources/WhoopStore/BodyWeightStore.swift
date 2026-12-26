@@ -129,6 +129,24 @@ extension WhoopStore {
         }
     }
 
+    /// Adds weigh-ins that are not here yet and projects their days, inside the caller's transaction. A row whose id
+    /// or measurement (device, instant, source) is already stored is left as it is. Returns how many were added.
+    nonisolated func addNewBodyWeights(_ rows: [BodyWeightRow], in db: Database) throws -> Int {
+        var added = 0
+        var touched: Set<DayCell> = []
+        for r in rows {
+            try db.execute(sql: """
+                INSERT OR IGNORE INTO bodyWeightEntry (id, deviceId, day, takenAt, weightKg, source, note, waterMark)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """, arguments: [r.id, r.deviceId, r.day, r.takenAt, r.weightKg, r.source, r.note, r.waterMark?.rawValue])
+            guard db.changesCount > 0 else { continue }
+            added += 1
+            touched.insert(DayCell(deviceId: r.deviceId, day: r.day))
+        }
+        try reprojectWeightCells(db, cells: touched)
+        return added
+    }
+
     // MARK: - Reads
 
     /// Full weigh-in history for a device, oldest first (by takenAt). Served index-only by
@@ -230,7 +248,7 @@ extension WhoopStore {
     /// Recompute the `metricSeries` projection (under `noop-weight`) for each touched day from the
     /// CURRENT `bodyWeightEntry` rows. Latest-per-day wins; if no measurement remains for a day,
     /// its projected cell is deleted, so a removed last weigh-in never leaves a stale value behind.
-    private func reprojectWeightCells(_ db: Database, cells: Set<DayCell>) throws {
+    private nonisolated func reprojectWeightCells(_ db: Database, cells: Set<DayCell>) throws {
         for cell in cells {
             let latest = try Double.fetchOne(db, sql: """
                 SELECT weightKg FROM bodyWeightEntry

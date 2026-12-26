@@ -35,27 +35,45 @@ enum CoreImport {
     static func run(kind: String, path: String, deviceId: String, store: WhoopStore) async -> String {
         let url = URL(fileURLWithPath: path)
         if kind == "activity" { return await activity(url: url, store: store) }
+        if kind == ImportProblemText.Source.forkBackup.rawValue { return await forkBackup(url: url, store: store) }
         do {
             let summary: ImportSummary
+            var message: String?
             switch kind {
             case "whoop": summary = try await WhoopImporter.importExport(url: url, into: store, deviceId: deviceId)
             case "appleHealth": summary = try await AppleHealthImport.importExport(url: url, into: store, deviceId: deviceId)
             case "xiaomi": summary = try await XiaomiImporter.importExport(url: url, into: store, deviceId: deviceId)
-            case "wearable": summary = try await WearableImporter.importExport(url: url, into: store).summary
+            case "wearable":
+                let result = try await WearableImporter.importExport(url: url, into: store)
+                summary = result.summary
+                message = ImportReportText.wearable(result)
             default: return #"{"error":"unknownKind"}"#
             }
             try? await store.checkpointWAL()
             return CoreRead.json(Wire(source: summary.sourceKind.rawValue, recordCount: summary.recordCount,
                                       earliest: summary.earliest.map(day), latest: summary.latest.map(day),
                                       counts: summary.countsByCategory, skippedSpans: summary.skippedSpans,
-                                      message: ImportProblemText.done(summary)))
-        } catch {
-            let failure = ImportFailure(error, file: url)
-            let source = ImportProblemText.Source(rawValue: kind) ?? .whoop
-            return CoreRead.json(Failure(error: failure.problem.rawValue,
-                                         message: ImportProblemText.message(failure.problem, source),
-                                         detail: failure.technical))
-        }
+                                      message: message ?? ImportProblemText.done(summary)))
+        } catch { return failed(error, url: url, source: ImportProblemText.Source(rawValue: kind) ?? .whoop) }
+    }
+
+    private static func failed(_ error: Error, url: URL, source: ImportProblemText.Source) -> String {
+        let failure = ImportFailure(error, file: url)
+        return CoreRead.json(Failure(error: failure.problem.rawValue, message: ImportProblemText.message(failure.problem, source),
+                                     detail: failure.technical))
+    }
+
+    /// A fork's backup, added to this store (`ForkBackupFile`). Nights and workouts the wearer deleted on Android are
+    /// in the store's own tables, so nothing about them is passed in.
+    private static func forkBackup(url: URL, store: WhoopStore) async -> String {
+        do {
+            let report = try await ForkBackupFile.add(url, to: store, scratchRoot: url.deletingLastPathComponent())
+            func date(_ ts: Int?) -> String? { ts.map { day(Date(timeIntervalSince1970: TimeInterval($0))) } }
+            let counts = Dictionary(uniqueKeysWithValues: report.added.map { ($0.key.rawValue, $0.value) })
+            return CoreRead.json(Wire(source: ImportProblemText.Source.forkBackup.rawValue, recordCount: report.addedTotal,
+                                      earliest: date(report.earliest), latest: date(report.latest), counts: counts,
+                                      skippedSpans: report.unreadable, message: ImportReportText.forkBackup(report)))
+        } catch { return failed(error, url: url, source: .forkBackup) }
     }
 
     /// One workout file (GPX, TCX or FIT) through the shared `ActivityFileImport`, the path the iPhone takes.

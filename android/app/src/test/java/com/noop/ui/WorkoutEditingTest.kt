@@ -92,6 +92,7 @@ class WorkoutEditingTest {
         assertEquals(WorkoutEditing.CrossSportSide.OTHER_IMPORT, WorkoutEditing.crossSportSide("oura-api"))
         assertEquals(WorkoutEditing.CrossSportSide.OTHER_IMPORT, WorkoutEditing.crossSportSide("lifting"))
         assertEquals(WorkoutEditing.CrossSportSide.OTHER_IMPORT, WorkoutEditing.crossSportSide("activity-file"))
+        assertEquals(WorkoutEditing.CrossSportSide.OTHER_IMPORT, WorkoutEditing.crossSportSide("fitbit-import"))
     }
 
     /**
@@ -123,6 +124,7 @@ class WorkoutEditingTest {
         assertEquals(WorkoutSource.MANUAL, WorkoutEditing.classify("manual"))
         assertEquals(WorkoutSource.LIFTING, WorkoutEditing.classify("lifting"))
         assertEquals(WorkoutSource.ACTIVITY_FILE, WorkoutEditing.classify("activity-file"))
+        assertEquals(WorkoutSource.ACTIVITY_FILE, WorkoutEditing.classify("fitbit-import"))
         assertEquals(WorkoutSource.APPLE, WorkoutEditing.classify("apple-health"))
         assertEquals(WorkoutSource.APPLE, WorkoutEditing.classify("Apple Health"))
     }
