@@ -21,7 +21,8 @@ final class CoreRoundBBackupTests: XCTestCase {
             let question = await CoreCycle.run("cycle.fertileReminder", now.merging(["enabled": true]) { $1 }, store: store)
             let medals = try await store.medals().map(\.id)
             let quests = try await store.quests(weekStart: "2026-09-14").map(\.kind)
-            return [sober, medications, question ?? ""] + medals + quests
+            let no = await CoreOffers.run("offers.read", ["offer": "runWalk"], store: store)
+            return [sober, medications, question ?? "", no] + medals + quests
         }
 
         let sourcePath = dir.appendingPathComponent("source.sqlite").path, targetPath = dir.appendingPathComponent("target.sqlite").path
@@ -34,9 +35,11 @@ final class CoreRoundBBackupTests: XCTestCase {
         _ = await CoreCycle.run("cycle.confirmFertileReminder", now.merging(["confirmed": true, "enabled": true]) { $1 }, store: source)
         try await source.saveMedals([MedalRow(id: "goal.x", groupName: "goals", earnedDay: "2026-09-15", evidenceId: "x", awardedTs: 1)])
         try await source.saveQuest(QuestRow(weekStart: "2026-09-14", kind: "strengthSets", usual: 20, target: 21, choice: "accepted", decidedTs: 1))
+        _ = await CoreOffers.run("offers.answer", now.merging(["offer": "runWalk", "answer": "no"]) { $1 }, store: source)
         let before = try await answers(source)
+        XCTAssertTrue(before[3].contains("no"), before[3])
         XCTAssertTrue(before[2].contains("allowed"), before[2])
-        XCTAssertEqual(before.count, 5)
+        XCTAssertEqual(before.count, 6)
 
         let backup = dir.appendingPathComponent("noop.noopbak").path
         let exported = await CoreBackup.export(store: source, dbPath: sourcePath, to: backup, scratch: dir.path, appVersion: "1", appBuild: "1")

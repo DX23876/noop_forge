@@ -35,6 +35,7 @@ operation. The linked handoff has the arguments, the states to draw and the deci
 | Share a workout as a picture | `share.workout.place` first, then `share.workout.picture` | `ShareBook` | [sharing, 1](core-sharing-and-voice.md) |
 | Picture beside the morning or the weekly notification | `picture.night`, `picture.week`, then `picture.shown` | `NotificationPicture` | [sharing, 2](core-sharing-and-voice.md) |
 | The figure and its sentence | `figure.read`, `figure.answer` | `Figure` | [sharing, 3](core-sharing-and-voice.md) |
+| "No, thanks" to an offer | `offers.read`, `offers.answer` | `OfferAnswers` | [gaps, 4](core-gaps.md) |
 | Say a set | `input.set` | `SpokenSet` | [input, 1](core-input.md) |
 | One line for anything | `input.line` | `QuickLine`, `QuickLineFood` | [input, 2](core-input.md) |
 | Lab reports | `input.lab` | `LabReport` | [input, 3](core-input.md) |

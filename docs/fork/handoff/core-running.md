@@ -24,7 +24,7 @@ Swift: `StudioRunWalk`, `WalkBreaks` (StrandTraining), `StudioPlanSync.recordRun
 
 | Operation | Arguments | Answer |
 |---|---|---|
-| `studio.runWalk.offer` | `runPlan`? | title, question with `answers`, `safety`, `blocked`, `clearance`, `suggested` days, `olderStep` |
+| `studio.runWalk.offer` | `runPlan`? | title, question with `answers`, `safety`, `blocked`, `clearance`, `suggested` days, `olderStep`, `declined` |
 | `studio.runWalk.start` | `now`, `days` (2 to 4), `weekStartsOn`, `runPlan`? | the state; `endOlderPlan`: clear `training.runPlan` |
 | `studio.runWalk.state` | | `standing`, `step`, `managed`, `today`, `week` |
 | `studio.runWalk.finish` | `week`, `sessionId`, `seconds`, `finished`, `answer`? | `outcome` managed, again or painful, and the state |
@@ -133,7 +133,7 @@ Swift: `StrengthTestWeek`, `Loadable` (StrandTraining), `StrengthTestBook`, `Str
 
 | Operation | Arguments | Answer |
 |---|---|---|
-| `studio.strengthTest.offer` | | words, `safety`, `beginner`, `blocked`, `suggested` days, `freeDays` (no programme has strength on them) |
+| `studio.strengthTest.offer` | | words, `safety`, `beginner`, `blocked`, `suggested` days, `freeDays` (no programme has strength on them), `declined` |
 | `studio.strengthTest.start` | `days` (2 to 4), `place`? | the state |
 | `studio.strengthTest.state` | | `standing` none, today, next, `waits`, finished; `days` with `lifts` |
 | `studio.strengthTest.set` | `exerciseId`, `weightKg`, `reps`, `left` | the state with the next set |

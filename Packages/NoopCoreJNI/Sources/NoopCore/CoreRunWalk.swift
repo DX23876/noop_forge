@@ -28,6 +28,7 @@ enum CoreRunWalk {
                 "answers": StudioRunWalk.Now.allCases.map { n in
                     ["key": n.rawValue, "text": CorePhrase.text(RunWalkText.now(n)), "first": CorePhrase.text(RunWalkText.step(StudioRunWalk.ladder[n.step]))]
                 }]
+            out["declined"] = (try? await OfferAnswers.answer(.runWalk, store: store)) == .no
             if let step {
                 out["olderPlan"] = CorePhrase.text(RunWalkText.olderPlan)
                 out["olderStep"] = step

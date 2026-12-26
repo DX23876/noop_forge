@@ -35,6 +35,8 @@ public enum RaceRecordKind: String, CaseIterable, Sendable {
     case stopAnswer
     /// A time the wearer did not train and why (`PlanPauseBook` in StrandCore).
     case planPause
+    /// Yes or no to an offer the app makes by itself, the id naming the offer (`OfferAnswers` in StrandCore).
+    case offerAnswer
     /// A place where many sessions begin or end and that the wearer called no private one (`ShareBook` in StrandCore).
     case noPrivatePlace
 }

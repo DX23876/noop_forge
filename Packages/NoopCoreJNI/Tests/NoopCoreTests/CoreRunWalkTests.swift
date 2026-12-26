@@ -25,6 +25,10 @@ final class CoreRunWalkTests: XCTestCase {
         let offer = try await call("studio.runWalk.offer", [:], r)
         XCTAssertEqual((offer["answers"] as? [[String: Any]])?.count, 5)
         XCTAssertEqual(offer["blocked"] as? Bool, false)
+        XCTAssertEqual(offer["declined"] as? Bool, false)
+        try await OfferAnswers.set(.no, for: .runWalk, store: r.store, now: 1)
+        let declined = try await call("studio.runWalk.offer", [:], r)
+        XCTAssertEqual(declined["declined"] as? Bool, true); XCTAssertNotNil(declined["answers"], "it can still be found and started")
         let none = try await call("studio.runWalk.state", [:], r)
         XCTAssertEqual(none["standing"] as? String, "none")
 

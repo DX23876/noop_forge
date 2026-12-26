@@ -29,7 +29,8 @@ enum CoreStrengthTest {
             return CoreStudio.object([
                 "title": CorePhrase.text(StrengthTestText.title), "pitch": CorePhrase.text(StrengthTestText.pitch), "safety": CorePhrase.text(StrengthTestText.safety),
                 "beginner": studio.profile.experience == .beginner ? CorePhrase.text(StrengthTestText.beginner) as Any : NSNull(),
-                "blocked": host.limits.stop || host.limits.holdWeights, "running": try await StrengthTestBook.current(store) != nil, "freeDays": free.map(\.rawValue),
+                "blocked": host.limits.stop || host.limits.holdWeights, "declined": try await OfferAnswers.answer(.strengthTest, store: store) == .no,
+                "running": try await StrengthTestBook.current(store) != nil, "freeDays": free.map(\.rawValue),
                 "suggested": StudioFirstSteps.suggestedDays(today: today, count: 3).filter(free.contains).map(\.rawValue)])
         case "studio.strengthTest.start":
             guard !host.limits.stop, !host.limits.holdWeights else { return CoreStudio.error("blocked") }
