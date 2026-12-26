@@ -64,6 +64,10 @@ struct NotificationTapHost: ViewModifier {
 // roots (`StrandApp`, `StrandiOSApp`) as an `@EnvironmentObject`.
 @MainActor
 final class NavRouter: ObservableObject {
+    /// How long a sheet takes to go. A page asked for from a sheet opens after it, because iOS cannot put a second sheet
+    /// over one that is still up.
+    static let coverCloseTime: TimeInterval = 0.45
+
     /// Whether the iPhone shell shows the profile sheet. Held here, above the shell, so the sheet comes back when the
     /// shell is built again for a changed theme; its pages come back from the stored navigation paths.
     @Published var profileSheetOpen = false

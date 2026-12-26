@@ -66,9 +66,14 @@ struct UpdatesInboxView: View {
             let letter = CoachLetter(message: current, coachName: CoachIdentityStore.shared.identity.name)
             coach.openLetter(title: letter.title, text: letter.paragraphs.joined(separator: "\n\n"))
             openLetter = nil
-            router.requestedDestination = .coach
-            onClose()
+            leave { router.requestedDestination = .coach }
         }, onClose: { openLetter = nil })
+    }
+
+    /// Closes this list and then goes where a row leads: the shell cannot open a sheet over one that is still up.
+    private func leave(_ go: @escaping () -> Void) {
+        onClose()
+        DispatchQueue.main.asyncAfter(deadline: .now() + NavRouter.coverCloseTime, execute: go)
     }
 
     // MARK: Header
@@ -246,8 +251,7 @@ struct UpdatesInboxView: View {
         let page = NotificationRoute.page(message: message.kind, lettersOn: CoachLetterMode.current() != .off)
         if page == .letter { openLetter = message; return }
         if let target = HelpTips.topic(ofMessage: message)?.target {
-            router.open(help: target)
-            onClose()
+            leave { router.open(help: target) }
             return
         }
         if message.kind.fromCoach {
@@ -256,8 +260,7 @@ struct UpdatesInboxView: View {
         }
         // `.updates` is this list itself: nowhere else to go.
         guard let dest = NavRouter.Destination(deepLinkKey: page.rawValue) else { return }
-        router.requestedDestination = dest
-        onClose()
+        leave { router.requestedDestination = dest }
     }
 
     private func section(_ label: LocalizedStringKey, items: [UpdateItem]) -> some View {
@@ -338,9 +341,7 @@ struct UpdatesInboxView: View {
         StrandHaptic.selection.play()
         withAnimation(StrandMotion.interactive) { updateStore.markRead(item.id) }
         guard let key = item.deepLink, let dest = NavRouter.Destination(deepLinkKey: key) else { return }
-        // Route via the shell, then close this sheet so the destination is visible.
-        router.requestedDestination = dest
-        onClose()
+        leave { router.requestedDestination = dest }
     }
 
     /// Restore a dismissed Today card: flip its `@AppStorage` flag back (so it reappears), drop the
