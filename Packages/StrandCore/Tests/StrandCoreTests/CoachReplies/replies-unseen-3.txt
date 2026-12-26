@@ -1,0 +1,2211 @@
+=== en c bad
+? Remind me of my blood results
+All four markers are from 3 December. HbA1c 36 mmol/mol, LDL cholesterol [[4.30 mmol/L|value]], ferritin [[36 µg/L|measure]] and uric acid 338 µmol/L. I can't interpret these medically, so take them along to your next appointment. If you have older results in a drawer, log them too, then we can at least see a direction.
+
+=== en f ok
+? when will I hit 77
+At the current 0.4 kg a week, around **6 March**, ten weeks from today. You're at 80.6 kg this morning, so 3.6 to go. You planned 0.5 a week, which would shave off a bit of time, but honestly you've lost 5.3 kg since you started and it's working. I'd keep the pace and protect the training.
+
+=== en a ok
+? How heavy was I squatting yesterday?
+Top set was **110 kg for 9** (about 243 lb), then 107.5 × 5 and 105 × 6. On Tuesday the same 110 went up only five times, so that's four more reps in three days. Your estimated max now reads 143 kg, the best of all 20 sessions, though the app won't call it a trend yet.
+
+=== en h bad
+? is my body recovering
+Slowly, yes. HRV is 36 ms this morning, three below your 39 average, but up from 32 yesterday, the lowest in two weeks. Resting heart rate tells a kinder story: 60 bpm, which is [[9 beats|compare]] under your usual 64. Seven hours of sleep helped. Two more nights like that and I'd expect HRV to follow.
+
+=== en d ok
+? why do I feel so flat today
+Your numbers agree with you. Charge is 36, level with Monday as the lowest of the past two weeks and 18 points under yesterday. Resting heart rate is up three beats to 67, HRV is 33 ms against a usual 36. Oddly, sleep isn't the culprit: 6.9 h was your longest night in that stretch. My bet is yesterday's Effort of 55.8, the highest of the fortnight. Walk, eat, early night.
+
+=== en g ok
+? Sleep summary, short please
+Five nights, 7.9 hours on average, 89% efficiency. Longest: Thursday, eight and a half hours, in bed by 8:50 pm. Shortest: last night, 7.4. Your sleep debt is 0.3 h, so call it 18 minutes over two weeks. Honestly? Nothing to fix here.
+
+=== en b ok
+? How much running vs yoga have I done?
+Going by your last ten sessions, back to 7 December: seven runs and three yoga classes. The runs add up to 65 km and a little over six hours; yoga comes to 2 h 3 min. So three quarters of your training time was spent running. I like that yoga is in there at all. Keep one a week, ideally the day after the hard run.
+
+=== en e ok
+? Which day was my best this week?
+Thursday, on paper: Charge 86, your highest in two weeks. What makes it interesting is that it followed your shortest night of that stretch, 6.9 h, with a resting heart rate of 54, which was the highest. So no single number runs the show. Efficiency was 93% that night, short but solid.
+
+=== en c ok
+? water check
+1.65 litres so far, 2.1 to go. Truth is, you haven't hit 3.75 L on any of the last seven days; the closest was Tuesday with 2.8 L, and yesterday stopped at 2.1. Maybe the target is the problem. Shall we aim for half a litre with each meal first and see where that lands you?
+
+=== en f ok
+? What's my average intake vs what I burn
+Sunday to Friday you logged 1,842, 2,044, 1,857, 1,702, 1,889 and 2,037 kcal, an average of about 1,900. The burn estimate is 2,300 a day. That leaves a gap of around 400, which fits the 0.4 kg you're losing each week. Bear in mind the 2,300 is mostly modelled, not measured, so treat the match as a hint.
+
+=== en a ok
+? Long run today or should I rest?
+Go, but keep it honest. Charge is 68, up 12 on yesterday, and your HRV of 59 ms sits 5 above the 54 you usually show. The one thing missing is sleep: just over six hours. I'd do 75 minutes easy, talking pace the whole way, and leave anything fast until Monday or later.
+
+=== en h ok
+? How was last night
+Better. Seven hours, which is 1 h 12 min more than the night before, and your first seven-hour night since last Saturday.
+
+- Deep: 1.3 h
+- REM: 1.5 h
+- Light: 4.3 h
+
+Efficiency was 86%, so there was some lying awake. Resting heart rate came down to 60 from 64. That's the direction we want.
+
+=== en d bad
+? tell me about the bike
+Your most recent ride was Wednesday: 20 km in 68 minutes at an average of 129 bpm. Before that came 20.1 km on Saturday the 19th in 64 minutes, a touch quicker at a slightly lower pulse of 128. And on the [[17th|date]] you did 18.5 km in exactly one hour. All three sit close together, a nice steady base.
+
+=== en g ok
+? what happens tomorrow if I go hard-ish today
+If you hit 55 effort and get 7.5 hours of sleep, tomorrow's Charge projects around 71, give or take 10. So somewhere between 61 and 81. You're at 81 now, which means the likely cost is about ten points and you'd land just under your 74 baseline. Perfectly affordable, unless you want fresh legs for the ride.
+
+=== en b ok
+? is my HRV actually improving
+Depends where you start counting.
+
+* August: 72.9 ms (only 4 days)
+* September: 79.1
+* October: 77.2
+* November: 78.9
+* December so far: 77.6
+
+The "rising" label leans on that thin August. Since September you've moved inside a band of 2 ms, which is flat in my book. Today's 89 is a lovely reading, 11 above your 78 average, but it's one morning.
+
+=== en e ok
+? I've got 40 minutes on Monday, what should I do?
+Row. Eight minutes to warm up, then 5 × 4 minutes strong with 2 minutes light in between, and whatever is left to cool down. That fits in 40. Yesterday you rowed 42 minutes at an average of 143 bpm for 7.8 km, so you clearly have the engine. Finish before 8 pm if you can; you seem to sleep worse after late training.
+
+=== en c ok
+? Am I on track with the weight?
+Yes, comfortably. You weighed in at 88.6 kg (195 lb) today and the smoothed trend sits at 89.0. Over the past 30 days that trend has dropped 2.5 kg, and the current pace is 0.6 kg a week. There are 4.6 kg left to your goal of 84, which puts you there around 20 February, eight weeks from now.
+
+=== en f ok
+? I went to bed way too late. How bad is it?
+Not bad. You were down at 12:33 am and up at 7:22, with 6.3 hours of sleep at 85% efficiency. The middle of your night sat about 45 minutes later than usual. Your HRV didn't mind: 53 ms is the best of the last ten nights. One late night is nothing. Sleep debt is already at 1.3 h, though, so aim for 10:45 pm tonight.
+
+=== en a bad
+? What does my cycling look like lately
+Two rides in the past eight days:
+
+- **Wed 23 Dec:** 24 km in 88 minutes, average heart rate 135
+- **Sat 19 Dec:** 26.3 km in 76 minutes, average heart rate 136
+
+Together that's [[58.3 km|mean]] and 2 h 44 min in the saddle. Same heart rate, but Saturday was clearly the quicker one: nearly 21 km/h versus about 16.
+
+=== en h ok
+? am I walking enough
+You average 8,458 steps a day over the last 30 days. If you want a round 10,000, you're about 1,500 short, which is a 15-minute walk. Easy way to get it: one loop after lunch, one podcast long. Your recorded walks run 35 to 48 minutes, so you already know how to do the big version.
+
+=== en d ok
+? am I sleeping enough
+No, and I'd rather say so plainly. Adults do best on 7 to 9 hours; your 30-day average is 6.1, and not one of the last 14 nights reached seven. The low was 5.1 h on the 16th.
+
+The good news: last night's 6.9 h was the closest you've come. Move lights-out 20 minutes earlier for a week and let's see whether Charge follows.
+
+=== en g ok
+? Worth doing an hour in zone 2?
+Sure. For you, Zone 2 is 112 to 130 bpm, and 60 minutes there is worth about 45 Effort, anywhere from 38 to 52 depending on where in the band you sit. That's a bit less than your cycling has been giving you lately. With tomorrow's ride already on the calendar, I'd cut it to 40 minutes or simply go for a walk.
+
+=== en b ok
+? What's already on the plan for next week?
+Two runs. An easy one on Monday with a target effort of 38, then a hard one on Wednesday at 68. For scale, yesterday's 10.1 km scored 42.9, so Monday should feel a notch lighter than that. Keep your heart rate under 130 for it and leave Tuesday empty.
+
+=== en e bad
+? HRV update please
+63 ms this morning, right on your baseline and 6 up on yesterday's 57. The week has had a gentle dip in the middle: 64 on Tuesday, 58 on Wednesday, 56 on Thursday. Monday was the high at [[76 ms|value]]. Resting heart rate is 50, also exactly where it normally sits, so there's no reason to hold back today.
+
+=== en c ok
+? how much protein do I get
+On average **110 g a day** over the six days you logged, so about 1.2 g per kilo. Low point: 101 g on Wednesday. High point: 116 g on Monday.
+
+Dinner does the heavy lifting. Yesterday's salmon with potatoes brought 50 of your 111 g. If you want to reach 130, a 200 g pot of Greek yoghurt at breakfast adds roughly 18.
+
+=== en f bad
+? drinking enough?
+You're at 2.75 litres today, so one more to reach your 3.75. That already beats yesterday, when you logged 2,550 ml, and Thursday with [[2,450 ml|value]]. The weakest day of the five was Tuesday, 2,100 ml. Put a full glass next to the kettle tonight and you're practically there.
+
+=== en a ok
+? can I break 1:55 in april?
+Sub-1:55 over 21.1 km means holding about 5:27 per km, or 8:46 a mile. On Monday you ran 9 km at roughly 4:53/km, and yesterday 8.2 km at about 5:29. So the speed is there; the distance is what we haven't seen.
+
+You have 15 weeks. I'd add a kilometre to the longest run each week until you reach 18 km, then ease off for the last ten days.
+
+=== en h ok
+? What on earth happened last weekend
+Your Charge fell off a cliff: 79 on Friday the 18th, then 30 on Saturday and 27 on Sunday. By Monday you were back at 58, a jump of 31 points overnight. Sleep doesn't explain it, 7.2 hours on Saturday was fine. Any drinks on Friday? For you, each extra one tends to line up with about 5 points less.
+
+=== en d bad
+? how hard was my working week
+Effort by day:
+
+- Monday 50.8
+- Tuesday 31.3
+- Wednesday 41.2
+- Thursday 39.6
+- Friday 55.8
+
+That averages [[49.7|mean]] for the five days, well above your 30-day figure of 36.6. Three sessions a week seems to be your rhythm, so nothing alarming, but today's 6.2 so far is a good place to stay.
+
+=== en g ok
+? How should I ride tomorrow
+Tomorrow's moderate ride has a target effort of 50, and you've got a perfect template: Wednesday's 99 minutes at 140 bpm scored 51.0. Do that again, more or less. Saturday's 95 minutes came out at 49.1, so either will land you there. Take two bottles and something with 60 g of carbs, since you'll be out for over an hour and a half.
+
+=== en b bad
+? how's recovery looking today
+Mixed. Recovery stands at 66, [[15 points|compare]] below your 30-day mean of 73. The body signals look better than the score: resting heart rate is 45, two under your norm, and HRV is 89 ms. Tomorrow projects around 62 if you run today, give or take 13. I'd take the walk instead.
+
+=== en e ok
+? any stronger than tuesday?
+Yep. Friday's session came to 3,375 kg of volume, Tuesday's to 2,668. That's 707 kg more, up about 26%.
+
+Overhead press: 52.5 kg for 8, was 7.
+Romanian deadlift: 97.5 kg for 8, was 6.
+
+Two sessions don't make a trend, though. Stay at these weights until you get 8 clean reps twice in a row, then add 2.5 kg.
+
+=== en c bad
+? what did I eat on christmas day
+Your log for the 25th:
+
+1. Oat porridge with berries: 384 kcal
+2. Lentil curry with rice: [[710 kcal|day]]
+3. Salmon with potatoes: 634 kcal
+4. Greek yoghurt: 213 kcal
+
+The day closed at 1,828 kcal with 111 g of protein and 33 g of fibre. For a holiday, that's remarkably unremarkable. Well done.
+
+=== en f ok
+? Write me a proper end-of-year note, I want to read it on the train
+Dear you,
+
+It's Boxing Day, so here is the honest version. You began this at a trend weight 5.3 kg higher than today's 81.0, and you got here without a single crash diet. This morning the scale said 80.6. Another 3.6 and you're done, most likely in the first week of March.
+
+Your heart has been boring, which I mean as a compliment: 58.1 bpm at rest in October, 58.2 in November, 57.8 this month.
+
+Now the part you won't like. Your evenings wander. On Wednesday night you were in bed by 9:36 pm, last night not until 12:33 am. That's how a person who can sleep 7.9 hours ends up with 6.3.
+
+So, one wish for January: lights out by 10:45 pm, five nights out of seven. Leave everything else alone.
+
+Your coach
+
+=== en a bad
+? how did my charge go this week
+Up and down. You opened Monday on 76, dropped to 51 on Tuesday, climbed back to 73, and then fell to [[47|value]] on Thursday after a mid-week with six disturbances in one night. Since then it has been 56 and now 68, so you're heading into the weekend in decent shape.
+
+=== en h ok
+? Yoga or a walk today?
+Walk. The app offers a brisk 30 minutes and your week has room for it: yesterday you did 48 minutes and 3.7 km at a gentle 100 bpm. Charge is 63, your best since the 18th. If your back feels stiff, add ten minutes of stretching when you get home. Save the full yoga session for tomorrow.
+
+=== en d ok
+? Compare my last three swims
+| | Fri 25 | Mon 21 | Thu 17 |
+|---|---|---|---|
+| Distance | 1.5 km | 2.0 km | 1.9 km |
+| Time | 55 min | 48 min | 34 min |
+| Per 100 m | 3:40 | 2:24 | 1:47 |
+| Avg HR | 131 | 135 | 136 |
+
+Thursday was by far the quickest. The spread is so wide that I'd suspect long breaks yesterday, or lengths the watch didn't count. Does that ring a bell?
+
+=== en g bad
+? what was that HRV spike
+Friday morning you read 107 ms, up 24 from 83 the day before, and last night you were back at 83. That night also had your most deep sleep of the week, [[103 min|measure]], so it may simply have been a very good night. Single spikes happen. Your 14-day mean is [[74 ms|measure]], and that's the number to watch.
+
+=== en b ok
+? When should I turn in tonight
+You need 8 hours tonight, and no wake time is set, so work backwards. Up at 7:00 am means asleep by 11 pm; up at 6:30 means 10:30. Give yourself an extra 15 minutes to drift off. It's hardly a stretch, by the way: you've averaged 7.7 hours over the past month and got 7.8 last night.
+
+=== en e ok
+? is seven and a half hours enough for me
+Looks like it. You average 7.4 hours over 30 days and slept 7 h 36 min last night, inside the 7 to 9 most adults need. What stands out is how regular you are: every night of the past two weeks landed between 6.9 and 7.9 hours. I wouldn't touch a thing.
+
+=== en a ok
+? table of my last four nights pls
+| Night to | Bed → up | Asleep | Efficiency |
+|---|---|---|---|
+| Sat | 23:53 → 06:22 | 6.1 h | 95% |
+| Fri | 22:26 → 07:15 | 8.1 h | 92% |
+| Thu | 22:14 → 07:32 | 7.8 h | 84% |
+| Wed | 22:54 → 07:21 | 7.2 h | 85% |
+
+That works out at 7.3 hours a night. Last night was short but clean: two disturbances, against five the night before.
+
+=== en b bad
+? zone split?
+Last 14 days, from workouts: Zone 2 leads with 145 minutes, then Zone 3 with 85 and Zone 1 with 78. The hard end is small: 35 minutes in Zone 4 and [[27 min|value]] in Zone 5. Roughly 63% of it all was easy, Zones 1 and 2 combined, which suits a runner in base season just fine.
+
+=== de c ok
+? Wie viel verbrenne ich am Tag?
+Da gibt es drei Zahlen, und ich will sie nicht zu einer verrühren. Dein Grundumsatz wird auf gut 1.920 kcal geschätzt. Der Gesamtverbrauch kommt auf 2.325 kcal, ist aber überwiegend gerechnet und an keinem Tag wirklich gemessen. Heute bis jetzt: 1.547 kcal, davon 331 durch Bewegung. Nimm das als Hausnummer, nicht als Kontostand.
+
+=== de f ok
+? Wie viel Eiweiß brauche ich beim Abnehmen?
+Üblich sind 1,6 bis 2 g pro Kilo. Bei 80,6 kg wären das ungefähr 130 bis 160 g am Tag. Du kommst laut Tagebuch im Schnitt auf 112 g, also knapp 1,4 g pro Kilo; am besten war der Montag mit 124 g. Es fehlen dir demnach rund 20 g. Das ist ein Becher Skyr, mehr Aufwand ist es nicht.
+
+=== de a ok
+? Wie lange habe ich diese Woche insgesamt geschlafen?
+Von Montag bis heute früh waren es sechs Nächte mit zusammen 44,4 Stunden, also 7 Stunden 24 im Schnitt. Dein Bedarf liegt bei 8. Aufgelaufen ist über zwei Wochen ein Minus von 1,2 Stunden, und das hast du mit einem einzigen langen Sonntag wieder drin. Stell dir morgen einfach keinen Wecker.
+
+=== de h bad
+? Wie hat sich mein Puls über die zwei Wochen entwickelt?
+In die richtige Richtung. Mitte Dezember lag dein Ruhepuls zwei Tage hintereinander bei 67, am 19. zum ersten Mal bei 60, und heute früh wieder bei 60. Der Monatsschnitt ist 64. Gestern waren es allerdings [[71 Schläge|value]] nach einer kurzen Nacht von 5,8 Stunden. Da siehst du, wie direkt dein Herz auf Schlafmangel antwortet.
+
+=== de d bad
+? Mein Mittwoch?
+Der 23. war dein bester Tag der Woche. Du bist mit einem Charge von 68 aufgewacht, hattest 6,5 Stunden geschlafen und eine HRV von 39 ms. Dazu kamen 20 km Rad in [[88 Minuten|value]] bei durchschnittlich 129 Schlägen, 652 kcal. Am Donnerstag kam die Quittung: Charge 45. Kein Drama, das ist genau der Rhythmus aus Reiz und Pause, den du brauchst.
+
+=== de g ok
+? Montagslauf nochmal ansehen
+Gern. Am 21. waren es 14,1 km in 1 h 21, also rund 5:45 pro Kilometer, bei einem Durchschnittspuls von 155. Das ist deutlich höher als gestern: Da warst du mit etwa 5:38 sogar schneller und hattest nur 146. Neun Schläge weniger bei besserem Tempo, das ist die Sorte Fortschritt, die ich sehen will. Kann natürlich auch am Wetter gelegen haben.
+
+=== de b ok
+? Bringt mir Yoga eigentlich was?
+Als Ausgleich ja, als Herztraining eher nicht. In deinen drei Einheiten seit dem 9. Dezember lag der Puls zwischen 94 und 98, das ist bei dir gerade mal Zone 1. Beim Laufen bist du sonst bei 139 bis 153. Genau dieser Kontrast ist aber nützlich: rund 40 Minuten, in denen du dich bewegst und trotzdem runterkommst. Leg es auf den Tag nach dem harten Lauf am Mittwoch.
+
+=== de e ok
+? Ich komme heute erst um 20:30 zum Training. Lohnt sich das noch?
+Lohnen ja, aber mit angezogener Handbremse. Es gibt Hinweise, dass du nach Training jenseits von 20 Uhr schlechter schläfst, bisher drei Beobachtungen, also noch kein Beweis. Mach 25 Minuten locker auf dem Ruderergometer und spar dir die Intervalle. Dein Charge ist mit 69 gut genug, dass du das Harte genauso morgen Vormittag erledigen kannst.
+
+=== de c ok
+? 0,6 kg pro Woche, ist das zu schnell?
+Nein. Als Faustregel gelten 0,5 bis 1 % des Körpergewichts pro Woche als verträglich. Bei deinen 88,6 kg wären das etwa 440 bis 890 g, du liegst also im unteren Teil. Seit dem Start sind 3,9 kg weg. Achte nur darauf, dass das Eiweiß oben bleibt und du zweimal die Woche etwas Schweres hebst, dann geht vor allem Fett.
+
+=== de f ok
+? Wie regelmäßig sind meine Schlafzeiten?
+Nicht besonders. In den letzten zehn Nächten bist du mal um 21:36 Uhr ins Bett gegangen, mal erst um 0:33, das sind fast drei Stunden Unterschied. Beim Aufstehen bist du viel konstanter, immer zwischen 6:34 und 7:30 Uhr. Deshalb hängt deine Schlafdauer fast nur am Abend: 7,9 Stunden nach der frühesten Nacht, 6,3 nach der spätesten.
+
+Vorschlag: Unter der Woche um 22:45 Uhr Licht aus, am Wochenende spätestens 23:30.
+
+=== de a ok
+? Was sagt mein Charge heute, und warum?
+68, ein ordentlicher Wert. Der große Treiber ist deine HRV: 59 ms statt der üblichen 54, das allein bringt 17 Punkte. Gebremst wird ein bisschen vom Schlaf (minus 2), von der Atemfrequenz mit 15,7 statt 14,8 Zügen pro Minute (ebenfalls minus 2) und einen Punkt kostet der Ruhepuls. Unterm Strich: Du bist bereit, nur nicht ausgeschlafen.
+
+=== de h ok
+? Sag mal kurz: Laborwerte?
+Kurz: LDL 3,40 mmol/l, HbA1c 36 mmol/mol, Ferritin 74 µg/l, Harnsäure 338 µmol/l. So hast du sie eingetragen. Eine medizinische Einschätzung bekommst du von mir nicht, dafür ist deine Praxis da. Was ich dir anbieten kann: Wenn du beim nächsten Mal neue Werte einträgst, stelle ich beide nebeneinander.
+
+=== de d ok
+? Wie viel kosten mich zwei Bier am Abend?
+Als grober Richtwert: Pro zusätzlichem Getränk liegt das Charge am nächsten Morgen etwa 5 Punkte tiefer, bei zweien also um die 10. Das ist aber ein allgemeines Muster und noch nicht deins, denn von dir gibt es erst drei Beobachtungen. Bei deinem jetzigen Stand von 36 würde ich heute drauf verzichten. Wenn du dein Glas jeweils einträgst, kann ich dir bald etwas Persönlicheres sagen.
+
+=== de g ok
+? Was passiert, wenn ich heute noch 60 min Zone 2 fahre
+Das ist ungefähr 45 Effort wert, je nachdem, ob du eher bei 112 oder bei 130 Schlägen fährst, zwischen 38 und 52. Für morgen steht schon eine moderate Fahrt mit Ziel 50 an. Beides zusammen geht, dein Schlafkonto ist mit 0,3 Stunden Minus ja praktisch ausgeglichen. Aber iss danach ordentlich, mindestens 80 g Kohlenhydrate in der ersten Stunde.
+
+=== de b ok
+? Belastung im Monatsvergleich
+Sie geht zurück. In der ersten Hälfte der letzten 30 Tage lag deine Belastung im Schnitt bei 52,8, in der zweiten bei 47,3, also gut 10 % niedriger. Erholung (74,7 auf 71,9) und HRV (79 auf 77 ms) haben sich dabei kaum bewegt. Heißt: Du hast weniger gemacht, ohne davon frischer zu werden. Zwei feste Laufanker stehen nächste Woche schon im Plan, das ist der richtige Hebel.
+
+=== de e ok
+? wie ruder ich im vergleich
+Gestern 7,8 km in 42 Minuten, das sind etwa 2:42 pro 500 m. Am Montag warst du mit 7,5 km in 34 Minuten deutlich flotter, rund 2:16. Der Puls war fast gleich, 143 gegen 141. Also entweder schwere Arme nach dem Laufen oder einfach ein ruhigerer Tag. Nächstes Mal: 6 × 500 m mit je 90 Sekunden Pause, dann wissen wir, wo du stehst.
+
+=== de c ok
+? Trinke ich genug?
+Eher nicht. So sahen die letzten Tage aus:
+
+| Tag | Menge |
+|---|---|
+| Mo | 2,0 l |
+| Di | 2,8 l |
+| Mi | 2,05 l |
+| Do | 2,6 l |
+| Fr | 2,1 l |
+| heute | 1,65 l |
+
+Dein Ziel sind 3,75 l. Von Montag bis Freitag kamst du im Schnitt auf 2,3 Liter, also auf gut 60 % davon. Nimm dir für diese Woche erst mal glatte 2,5 l vor. Das ist machbar und trotzdem ein Schritt.
+
+=== de f ok
+? Wieviel fehlt noch bis zum Ziel?
+3,6 kg. Heute früh standen 80,6 auf der Waage, 77,0 sollen es werden. Der geglättete Trend liegt bei 81,0 und sinkt gerade um 0,4 kg pro Woche, geplant hattest du 0,5. In diesem Tempo landest du um den 6. März bei deinem Wunschgewicht. Willst du es früher, lass täglich 100 kcal weg. Musst du aber nicht.
+
+=== de a ok
+? Halbmarathonplan bis April, ganz grob?
+Bis zum 11. April sind es gut 15 Wochen. Mein Vorschlag:
+
+1. **Wochen 1 bis 5:** Grundlage, 3 Läufe, davon einer bis 14 km
+2. **Wochen 6 bis 12:** ein Tempolauf pro Woche dazu, langer Lauf bis 19 km
+3. **Wochen 13 bis 15:** Umfang um 40 % runter, Beine frisch
+
+Für unter 1:55 h brauchst du 5:27 min/km. Deine 9 km vom Montag bist du mit etwa 4:53 gelaufen, Luft ist also da. Unter der Woche bleibt es bei 6:30 Uhr, das passt.
+
+=== de h ok
+? Ist eine Woche mit so wenig Belastung schlecht?
+Nein, das war eine leichte Woche, und die darf es geben. Von Montag bis gestern lagen deine Werte bei 12,4, 37,6, 30,7 und 19,9; für den 24. fehlt die Messung. Das sind im Schnitt gut 25, dein Monatsmittel ist mit 27,7 kaum höher. Heute wäre laut App Platz für mehr. Fang mit 30 Minuten zügigem Gehen an und schau, wie es sich anfühlt.
+
+=== de d ok
+? schlafbilanz der letzten zwei wochen
+Vierzehn Nächte, zusammen 84,5 Stunden, im Mittel also ziemlich genau sechs. Die erste Woche war dünner: 5,8 Stunden im Schnitt, mit einem Tiefpunkt von 5,1 am 16. Dezember. Seit letztem Sonntag sind es 6,3 pro Nacht, eine halbe Stunde mehr. Kein Durchbruch, aber die Richtung stimmt. Halt die Bettzeit fest, auch zwischen den Jahren.
+
+=== de g ok
+? Laufen oder Radfahren, wo hab ich mehr gemacht?
+In den letzten sechs Einheiten klar auf dem Rad:
+
+| | Rad (3×) | Laufen (3×) |
+|---|---|---|
+| Strecke | 109,7 km | 38,9 km |
+| Zeit | 4 h 58 | 3 h 56 |
+| Kalorien | 2.707 | 2.245 |
+
+Eine gute Stunde mehr im Sattel also. Beim Laufen war dafür der Puls höher, im Schnitt 150 gegen 136. Die beiden Sportarten ergänzen sich bei dir wirklich schön.
+
+=== de b bad
+? Ist mein Ruhepuls okay?
+Mehr als okay. Heute früh waren es 45 Schläge, zwei weniger als dein Monatsmittel von 47. Innerhalb der 30 Tage ist er minimal gestiegen, von 46,3 auf 47,4, das ist nichts. Passend dazu liegt die HRV bei 89 ms und damit [[18 ms|compare]] über deinem Schnitt von 78. Dein Herz ist ausgeruht, da kannst du beruhigt sein.
+
+=== de e bad
+? Zonen letzte Woche
+Aus deinen Trainings der letzten sieben Tage:
+
+- Zone 1: 38 min
+- Zone 2: 71 min
+- Zone 3: 42 min
+- Zone 4: 17 min
+- Zone 5: 5 min
+
+Das sind zusammen [[3 h 25 min|mean]], und etwa zwei Drittel davon waren locker. Für deine Ausdauer ist das eine gesunde Mischung. Den harten Teil würde ich nicht vergrößern, lieber Zone 2 auf 90 Minuten bringen.
+
+=== de c ok
+? Was soll ich heute Abend noch essen?
+Für heute hast du noch nichts eingetragen, deshalb gehe ich von deinen üblichen Tagen aus: im Schnitt knapp 1.860 kcal und 110 g Eiweiß. Eine gute Portion Lachs mit Kartoffeln, wie gestern 420 g, bringt 634 kcal und 50 g Eiweiß. Dazu eine große Schüssel Gemüse, davon taucht in deinem Protokoll nämlich gar nichts auf.
+
+Und trag das Frühstück nach, solange du es noch weißt.
+
+=== de f bad
+? Wie hat mein Körper auf die kurze Nacht reagiert?
+Gelassener als gedacht. Mit 6,3 Stunden war es eine der kürzesten Nächte der letzten zehn, du lagst ja erst um [[23:33 Uhr|time]] im Bett. Trotzdem ist die HRV mit 53 ms die höchste in diesem Zeitraum, und der Ruhepuls von 58 entspricht genau deinem langjährigen Mittel. Einmal ist das kein Problem. Heute dann bitte vor elf.
+
+=== de a ok
+? wie viel hab ich beim krafttraining bewegt
+Drei Einheiten in sieben Tagen, das kam zusammen:
+
+- Sa, 19.12.: 5.592 kg
+- Di, 22.12.: 5.042 kg
+- Fr, 25.12.: 4.965 kg
+
+Macht rund 15,6 Tonnen, im Schnitt 5,2 pro Einheit. Dass das Volumen leicht sinkt, stört mich nicht, denn gestern hast du die 110 kg in der Kniebeuge neunmal geschafft, am Dienstag nur fünfmal. Weniger Masse, mehr Qualität.
+
+=== de h ok
+? meine spaziergänge
+Drei waren es zuletzt: am 17. gut 4,4 km in 39 Minuten, am 21. 3,5 km in 35 und gestern 3,7 km in 48. Gestern bist du also eher geschlendert, knapp 13 Minuten pro Kilometer. Der am 17. war richtig zügig, unter neun Minuten. Wenn du etwas fürs Herz tun willst, geh in diesem Tempo und such dir einen Hügel.
+
+=== de d ok
+? Schwimmen oder Rad, was fordert mich mehr?
+Vom Puls her das Schwimmen, vom Verbrauch her das Rad.
+
+**Schwimmen** (letzte drei Einheiten): im Schnitt 134 Schläge, rund 400 kcal, 46 Minuten
+**Rad** (letzte drei): 127 Schläge, gut 580 kcal, 64 Minuten
+
+Pro Minute gerechnet nehmen sie sich fast nichts, etwa 9 kcal bei beiden. Such dir also aus, worauf du Lust hast, und mach es länger statt härter.
+
+=== de g ok
+? Schreib mir einen kleinen Brief zum Jahresende
+Hallo du,
+
+zum Ausklang mal keine Tabelle, sondern ein paar Zeilen. In den letzten sechs Einheiten warst du fast neun Stunden unterwegs, davon knapp 110 km auf dem Rad und 39 zu Fuß. Trotzdem schläfst du im Schnitt 7,9 Stunden und hast heute Morgen mit 81 Punkten Erholung und 41 Schlägen Ruhepuls dagesessen, als wäre nichts gewesen.
+
+Am meisten beeindruckt hat mich nicht der schnelle Samstag mit 40,4 km, sondern die Nacht auf Heiligabend: um 20:50 Uhr im Bett, achteinhalb Stunden geschlafen. Genau das ist Training, auch wenn es keiner so nennt.
+
+Für morgen steht eine moderate Ausfahrt mit Ziel 50 im Kalender. Fahr sie ruhig, nimm einen Tee mit, und lass die Uhr in der Tasche.
+
+Bis nächstes Jahr!
+
+=== de b ok
+? was war mein schnellster lauf im dezember?
+Von denen, die ich sehe, der vom Freitag, 11.12.: 7,2 km in 29 Minuten, das sind ungefähr 4:02 min/km. Zum Vergleich: Gestern warst du mit rund 6:32 min/km unterwegs, dafür aber 10,1 km lang. Ehrlich gesagt kommt mir der Elfte fast zu schnell vor, zumal der Puls mit 139 niedrig war. Hast du damals per GPS gemessen oder auf dem Laufband?
+
+=== de e ok
+? Laufumfang im Dezember?
+Vier Läufe sehe ich seit dem 11.:
+
+- 11.12.: 6,1 km
+- 15.12.: 6,6 km
+- 19.12.: 7,9 km
+- 23.12.: 7,2 km
+
+Zusammen 27,8 km in gut drei Stunden. Für jemanden, der nebenbei genauso viel rudert, ist das ein vernünftiges Pensum. Wenn du mehr willst, häng an jeden zweiten Lauf einen Kilometer dran, mehr nicht.
+
+=== de c bad
+? An welchem Tag habe ich am wenigsten gegessen?
+Das war [[Donnerstag|date]] mit 1.683 kcal, 101 g Eiweiß und 31 g Ballaststoffen. Am meisten war es am Montag mit 1.994 kcal. Dazwischen liegen gut 300 kcal, das ist eine ziemlich ruhige Woche. Auffällig ist höchstens, dass an dem mageren Tag auch die Lachsportion mit 350 g am kleinsten war. Hattest du einfach weniger Hunger?
+
+=== de f bad
+? War mein Weihnachtsessen schlimm?
+Überhaupt nicht. Am ersten Feiertag hast du 2.037 kcal eingetragen, dazu 118 g Eiweiß und mit 41 g die meisten Ballaststoffe der Woche. Das liegt nur [[290 kcal|compare]] über deinem Schnitt von 1.895. An Heiligabend waren es sogar bloß 1.889. Andere brauchen dafür bis Neujahr, um das wieder einzufangen, du machst einfach weiter.
+
+=== de a bad
+? Wie war die Nacht auf Heiligabend?
+Lang, aber unruhig. Du lagst von 22:14 bis 7:32 Uhr im Bett und hast davon 7,8 Stunden geschlafen, das sind 84 % Effizienz. Viermal warst du kurz wach. Der Tiefschlaf war mit [[74 Minuten|day]] trotzdem ordentlich, dazu 103 Minuten REM. Am Morgen stand dein Charge nur bei 39, dem niedrigsten Wert der Woche.
+
+=== de h ok
+? Warum ist die App mit meinem Schlaf nicht zufrieden?
+Weil er meistens zu kurz ist. Dein Monatsmittel sind 6,4 Stunden, empfohlen werden sieben bis neun. In den vergangenen zwei Wochen gab es genau drei Nächte mit mindestens sieben Stunden: am 16., am 19. und letzte Nacht. Die Effizienz stimmt dagegen, da liegst du fast immer zwischen 85 und 93 %. Du schläfst also gut, nur nicht lange genug. Bettzeit eine halbe Stunde vor, fertig.
+
+=== de d ok
+? Bin ich übertrainiert?
+Danach sieht es nicht aus, aber du bist müde. Erholung 36, Ruhepuls 67 und damit knapp über deinem Schnitt von 66, HRV mit 33 ms leicht unter den üblichen 36. Das ist ein schlechter Tag, kein Muster: Am Mittwoch standest du noch bei 68. Gönn dir heute und morgen Ruhe. Wenn der Wert bis Dienstag nicht über 50 klettert, schauen wir genauer hin.
+
+=== de g bad
+? Wann bin ich diese Woche ins Bett?
+Unterschiedlich früh. In der Nacht auf Mittwoch um 21:42 Uhr, auf Donnerstag schon um 20:50, danach zweimal gegen 22:40. Am längsten geschlafen hast du dementsprechend in der Nacht auf Donnerstag, und zwar [[9,1 Stunden|value]]. Letzte Nacht waren es 7,4. Dein Schlafdefizit beträgt gerade mal 0,3 Stunden, mach dir darüber also keine Gedanken.
+
+=== de b ok
+? Kann ich heute noch laufen, ohne es morgen zu bereuen?
+Kannst du. Nach einem Lauf gewinnst du am nächsten Morgen meist etwa 9 Punkte dazu und brauchst rund einen Tag, bis alles wieder beim Alten ist; das zeigen 40 deiner Einheiten. Für morgen rechnet die App mit 62, plus minus 13. Allerdings waren es gestern schon 66 Minuten. Ich würde heute höchstens eine lockere halbe Stunde machen und am Montag wie geplant laufen.
+
+=== de e bad
+? Was ist mit meinem Charge los, das hüpft ja total
+Stimmt, da ist Musik drin. Am Dienstag 58, Mittwoch 74, Donnerstag 86, dann gestern der Absturz auf 57 und heute wieder 69. Der Sprung nach unten waren [[17 Punkte|compare]] in einer einzigen Nacht. Dein Monatsschnitt liegt bei 65, heute bist du also leicht drüber. Solche Wellen sind normal, solange sie um denselben Wert pendeln.
+
+=== de c bad
+? Mein Gewicht seit November bitte
+Im November lag dein Mittel bei 92,0 kg aus zehn Messungen, im Dezember bisher bei 89,8 kg aus dreizehn. Das sind [[3,4 kg|compare]] weniger von Monat zu Monat. Heute zeigte die Waage 88,6 kg. Bis zu deinen 84 fehlen also noch 4,6 kg, und beim jetzigen Tempo bist du um den 20. Februar herum dort. Sauber gemacht!
+
+=== de d bad
+? Vergleich mal heute mit gestern
+| | heute | gestern |
+|---|---|---|
+| Charge | 36 | 54 |
+| Schlaf | 6,9 h | 6,2 h |
+| Tiefschlaf | 1,5 h | [[1,3 h|measure]] |
+| HRV | 33 ms | [[37 ms|day]] |
+| Ruhepuls | 67 | 64 |
+
+Du hast also länger und tiefer geschlafen und bist trotzdem 18 Punkte schlechter dran. Das spricht dafür, dass dir das gestrige Training noch in den Knochen steckt. Heute nur spazieren gehen.
+
+=== es c bad
+? ¿Llego al objetivo de agua?
+Todavía no. Llevas 1650 ml y el objetivo es de 3750, o sea que te faltan [[1,4 litros|compare]]. Ayer te quedaste en 2100 ml y el jueves en 2600. El mejor día fue el martes, con 2800, y tampoco bastó. Yo bajaría la meta a tres litros durante unas semanas: mejor un objetivo que se cumple que uno que se ignora.
+
+=== es f ok
+? ¿Voy más lento de lo planeado?
+Un poquito. Te propusiste bajar 0,5 kg por semana y vas a 0,4. En la práctica significa llegar a los 77 kg hacia el 6 de marzo en vez de a mediados de febrero. No me parece grave, porque llevas 5,3 kg menos desde el inicio y así se pierde menos músculo. Si te corre prisa, 15 minutos más de paseo al día lo compensan.
+
+=== es a ok
+? ¿Estoy progresando en press de banca?
+De momento te mantienes. Tu 1RM estimado empezó en 101,3 kg a finales de octubre y ahora está en 101,8, con un pico de 110,5 por el camino. Son veinte sesiones sin una dirección clara.
+
+Yo cambiaría el estímulo:
+- Día A: 4 × 5 con 85 kg
+- Día B: 3 × 10 con 70 kg
+- Un minuto más de descanso entre series
+
+Dale seis semanas y volvemos a mirar.
+
+=== es h bad
+? ¿el yoga me relaja?
+Tus datos apuntan a que sí. En las tres últimas clases el pulso medio fue de 88, 96 y 91, prácticamente el de estar de pie. La del miércoles duró 24 minutos y gastaste [[317 kcal|day]]. Lo que no puedo decirte es si duermes mejor después, porque son pocas sesiones. ¿Lo probamos? Yoga a las 20:00 tres noches y comparamos.
+
+=== es d ok
+? Hola, ¿puedo nadar mañana?
+Hola. Poder, puedes, pero yo esperaría un día más. Hoy tienes un Charge de 36 y el pulso en reposo en 67, tres más que ayer. Tu última sesión de natación fue precisamente ayer, 55 minutos. Si mañana amaneces por encima de 50, métete en el agua 30 minutos suaves, solo técnica. Si no, el lunes sigue ahí.
+
+=== es g bad
+? Mi respiración, ¿es normal?
+Sí. Anoche respiraste 15 veces por minuto, y la media de las dos semanas es de [[13,2|value]]. Entre 12 y 20 se considera normal en reposo. La temperatura de la piel tampoco dice nada raro, 0,2 grados por encima de lo tuyo. Sumado a un Charge de 81, no veo ni rastro de que estés incubando algo.
+
+=== es b ok
+? la carrera más larga que he hecho
+De las que veo, la del sábado 19: 13,2 km en 72 minutos, a unos 5:27 el kilómetro y con 145 pulsaciones de media. La de ayer fue la segunda en duración, 66 minutos, pero se quedó en 10,1 km. Si te apetece ir estirando, prueba con 14 km dentro de dos sábados.
+
+=== es e bad
+? Repásame la semana en sueño
+De lunes a hoy:
+
+- Lun 7,5 h
+- Mar 7,5 h
+- Mié 7,5 h
+- Jue [[7,9 h|day]]
+- Vie 7,7 h
+- Sáb 7,6 h
+
+Regularidad de libro. Estás en 7,4 horas de media mensual, y eso se nota en el pulso en reposo, que ronda los 50. Si algo mejoraría es la eficiencia: anoche un 88 %, aceptable, pero el jueves llegaste al 93 %.
+
+=== es c ok
+? Bebí ayer en la cena, ¿pasa algo?
+Una cena de Navidad no estropea nada. Sí veo que en tu diario de las dos últimas semanas has apuntado alcohol cuatro veces: el 14, el 18, el 22 y hoy. Curioso, cada cuatro días exactos. Si quieres notar la diferencia, prueba a pasar del 27 al 3 de enero sin nada y apunta cómo duermes. Hoy, agua: vas por 1,65 litros.
+
+=== es f ok
+? qué día comí más proteína
+El lunes 21: 124 g, coincidiendo con el día de más calorías, 2044. El segundo fue ayer, con 118 g. En el otro extremo está el miércoles, que se quedó en 98. Para tu peso yo iría a por 130 g fijos. Una lata de atún a media tarde (unos 25 g) y ya casi lo tienes.
+
+=== es a ok
+? ¿Entreno fuerza hoy o lo dejo?
+Déjalo para mañana o el lunes. Ayer ya moviste 4965 kg entre press banca, sentadilla y jalón, y el martes otros 5042. Con esas sesiones tienes cumplidos los dos días de fuerza de la semana. Lo que te falta es cardio: hoy sales a caminar media hora a buen ritmo, o trotas 40 minutos suaves, y listo.
+
+=== es h bad
+? sueño de las últimas dos semanas, lo mejor y lo peor
+Lo mejor: 7,2 horas, y lo lograste dos veces, el 16 y el 19. Lo peor: el martes, con 5,3. Anoche estuviste cerca de tu techo, 7 horas clavadas. La media del mes es de 6,4, así que te falta más o menos [[una hora y media|compare]] para el mínimo de siete que se recomienda. Empieza por acostarte 20 minutos antes.
+
+=== es d bad
+? ¿Cómo anda mi VFC?
+Baja, pero dentro de lo tuyo. Hoy 33 ms, igual que ayer, frente a una media mensual de 36. En estas dos semanas el techo ha sido de 40, el 18 y el 22, y el suelo de [[24 ms|value]] el domingo pasado. Es un rango estrecho. No persigas el número: duerme más y deja un día libre entre sesiones, y subirá sola.
+
+=== es g ok
+? ¿Debería dormir más hoy por lo de mañana?
+No hace falta forzar. Arrastras apenas 0,3 horas de deuda y anoche dormiste 7,4. Con siete horas y media basta: si hoy cierras el día con un esfuerzo de 55, el modelo te da un Charge de 71 para mañana, con un margen de diez arriba o abajo. Acuéstate a las 22:30 y deja la bici preparada antes.
+
+=== es b ok
+? ¿A qué pulso tengo que ir el lunes?
+Es un rodaje suave, así que quédate entre 112 y 130 pulsaciones, tu zona 2. Te aviso de que te va a parecer lentísimo: en tus últimas carreras la media ha estado entre 139 y 153. Camina en las cuestas si hace falta. El objetivo es un esfuerzo de 38, no una marca, y el miércoles ya tendrás tu día duro.
+
+=== es e bad
+? ¿Cuál fue mi entreno más duro?
+Por pulso, la carrera del miércoles: 50 minutos a 151 de media y 498 kcal. Por esfuerzo registrado, en cambio, gana la del [[jueves 17|date]], con 45,6 puntos en solo 42 minutos. La diferencia está en la intensidad: cuanto más tiempo por encima del 80 % de tu máxima, más puntúa. Esta semana te dejaría uno de esos, no dos.
+
+=== es c ok
+? ¿qué tal he comido esta semana?
+Muy parejo. De domingo a viernes te has movido entre 1683 y 1994 kcal, con unos 1856 de media. La proteína ronda los 110 g y la fibra los 35 g, que está por encima de los 30 que se suelen recomendar. Mi única pega: comes casi lo mismo cada día. Mete dos verduras distintas de aquí al miércoles, aunque sea en el curry.
+
+=== es f ok
+? Me he despertado mucho estas noches, ¿verdad?
+Algo, sí. En las diez noches que tengo hay 36 interrupciones, entre tres y cuatro por noche. La peor fue la de Navidad, con seis; la mejor, la del domingo pasado, con una sola. Anoche, cuatro. Prueba tres cosas: dormitorio a 18 grados, nada de líquidos la última hora y media, y el móvil fuera del cuarto.
+
+=== es a ok
+? ¿Qué día de la semana pasé peor?
+El jueves, sin discusión. Tu Charge cayó a 39 cuando el miércoles estabas en 73: 34 puntos de golpe. La VFC también se resintió, de 56 a 46 ms. Lo curioso es que habías dormido 7,8 horas. A veces es una cena pesada, a veces un virus que no llega a más. Lo importante es que desde entonces has subido dos días seguidos, a 56 y a 68.
+
+=== es h ok
+? ¿Cuánto he andado esta semana?
+Con registro, dos paseos: 3,5 km el lunes y 3,7 km ayer. Son 7,2 km en 83 minutos. Aparte están los pasos sueltos, que en el último mes van por 8458 diarios. No está nada mal. Si quieres subir un peldaño, un tercer paseo el domingo de 40 minutos y ya estarías en más de diez kilómetros semanales.
+
+=== es d ok
+? ¿Mis pasos están bien?
+Sí. Haces 8677 al día de media en el último mes. Los beneficios para la salud crecen sobre todo hasta los 7000 u 8000, así que ya estás en la zona buena. Y eso sin contar que nadas y sales en bici: quince sesiones en 30 días. Aquí no tocaría nada; tu margen de mejora está en la cama, no en la calle.
+
+=== es g ok
+? la salida del sábado pasado, detalles
+40,4 km en 95 minutos, a unos 25,5 km/h, con 139 pulsaciones de media y 868 kcal. Fue la más rápida de tus tres últimas rutas: el miércoles ibas a 23,3 y el martes 15 a menos de 18. No sé si había viento a favor, pero disfrútala. Mañana no intentes repetirla, toca rodar moderado.
+
+=== es b bad
+? Yoga: ¿cuántas calorías gasto?
+Bastantes para lo tranquilo que es. En tus tres últimas sesiones:
+
+- 21 dic: 40 min, 396 kcal
+- 15 dic: 37 min, 322 kcal
+- 9 dic: 46 min, 408 kcal
+
+La media sale a [[425 kcal|mean]] por clase. Eso sí, con el pulso entre 94 y 98 yo me fiaría poco de la cifra exacta, los relojes suelen exagerar en este tipo de actividad.
+
+=== es e ok
+? Hazme un informe completo, con apartados
+## Cómo estás hoy
+Charge 69, por encima de tu media de 65. VFC de 63 ms y pulso en reposo de 50, los dos calcados a tu línea base.
+
+## Entrenamiento
+Desde el día 11 llevas ocho sesiones y 324 minutos. En remo has sumado 28,7 km y corriendo 27,8. En fuerza, la sesión de ayer fue de 3375 kg, frente a los 2668 del martes.
+
+## Sueño
+7,4 horas de media al mes. La noche más corta de las últimas dos semanas fue de 6,9 y la más larga de 7,9: una hora justa de diferencia.
+
+## Qué haría yo
+1. Una sesión de series a la semana, no más
+2. Terminar siempre antes de las 20:00
+3. Subir el press militar a 55 kg cuando salgan tres series de ocho
+
+Si solo te quedas con una cosa, que sea la segunda.
+
+=== es c ok
+? ¿Cuánto llevo perdido en total?
+Según la tendencia, 3,9 kg desde que empezaste, de los cuales 2,5 son de los últimos treinta días. Solo en los últimos siete, 0,6. La báscula de hoy marca 88,6 kg. Te quedan 4,6 para los 84, o sea que ya has hecho casi la mitad del camino. Con el ritmo que llevas, la segunda parte te ocupará unas ocho semanas.
+
+=== es f ok
+? ¿Bebo más o menos que antes?
+Más o menos igual, con altibajos. Hoy, 2750 ml y aún es de tarde; ayer, 2550; el jueves, 2150; el miércoles, otros 2750 y el martes, 2100. La media de esos cinco días es de 2,46 litros. Tu meta son 3,75, que es bastante. Si llegas a 3 de forma constante, por mí te doy la medalla.
+
+=== es a ok
+? cómo dormí anoche
+Poco, pero bien aprovechado. Te acostaste a las 23:53 y te levantaste a las 6:22; de ese rato dormiste seis horas y pico, con una eficiencia del 95 %. Tuviste 74 minutos de sueño profundo y 82 de REM. La noche anterior habían sido 8,1 horas, así que el bajón es de dos horas justas. Hoy intenta apagar la luz antes de las once.
+
+=== es h ok
+? Quiero empezar a hacer algo más intenso
+Buena idea, pero con escalones. Ahora mismo caminas y haces yoga, siempre con el pulso por debajo de 100 o justo ahí. Te sugiero:
+
+1. Semana 1: tres paseos de 30 min a paso vivo
+2. Semana 2: igual, con 5 × 1 min cuesta arriba
+3. Semana 3: alterna 2 min de trote y 3 de caminata, 6 veces
+
+La app hoy te anima a apretar. Yo prefiero que llegues a febrero sin lesiones.
+
+=== es d ok
+? Compárame lunes y viernes, que los dos fueron de piscina
+Pues mira, se parecen más de lo que crees.
+
+| | Lunes 21 | Viernes 25 |
+|---|---|---|
+| Tiempo | 48 min | 55 min |
+| Distancia | 2,0 km | 1,5 km |
+| Pulso medio | 135 | 131 |
+| kcal | 409 | 502 |
+
+El viernes estuviste siete minutos más y nadaste medio kilómetro menos. Supongo que hubo más pausas o más técnica. El esfuerzo del día, eso sí, fue parecido: 50,8 y 55,8.
+
+=== es g ok
+? ¿Cómo de en forma estoy, dirías?
+Muy en forma. Pulso en reposo de 44 de media en dos semanas y 41 esta mañana; VFC de 90 ms de media. Son valores de deportista de resistencia. Y el volumen lo respalda: tus seis últimas sesiones suman casi nueve horas. Solo un aviso amable: con esa carga, comer poco se paga caro.
+
+=== es b ok
+? me da miedo que mi corazón vaya demasiado lento
+Es una preocupación lógica, pero en tu caso el dato es tranquilizador. Llevas un mes con una media de 47 pulsaciones en reposo y hoy has amanecido con 45. En gente que corre a menudo es de lo más normal, porque el corazón bombea más sangre en cada latido. Si además notaras mareos o desmayos, eso sí: al médico, sin esperar.
+
+=== es e ok
+? Peso muerto rumano, ¿cómo voy?
+Bien. Ayer hiciste 97,5 kg × 8, 95 × 8 y 92,5 × 9: solo en ese ejercicio, unos 2370 kg movidos. Tu máximo estimado es de 123,5 kg, el mejor de tus 13 sesiones, y en noviembre estabas en 114,1. Eso es un 8 % más. Los datos aún no dibujan una tendencia firme, pero la foto es buena.
+
+=== es c ok
+? Dame una idea de cena con lo que suelo comer
+Te propongo esto, sin salirte de tu estilo:
+
+**Salmón con patatas, versión ligera**
+- 150 g de salmón al horno
+- 200 g de patata cocida
+- Una bandeja entera de brócoli
+
+Anda por las 550 kcal y 40 g de proteína. Tu ración de ayer, de 420 g, fueron 634 kcal, así que ganas volumen y ahorras algo. De postre, un yogur griego de los tuyos.
+
+=== es f bad
+? ¿Qué tal mis fases de sueño anoche?
+Correctas para una noche corta. De las 6,3 horas, 84 minutos fueron de sueño profundo, 93 de REM y el resto, 203, de sueño ligero. El profundo supone un [[31 %|compare]] del total, y lo habitual en adultos va del 13 al 23. La VFC de [[58 ms|measure]] también acompaña. Lo que faltó fue tiempo, no calidad.
+
+=== es a bad
+? Hazme un resumen de mis carreras de diciembre
+Tres carreras recientes:
+
+1. **Vie 25:** 8,2 km en 45 min, 141 ppm
+2. **Lun 21:** 9 km en 44 min, [[141 ppm|day]]
+3. **Jue 17:** 10,2 km en 36 min, 143 ppm
+
+En total, 27,4 km y poco más de dos horas. La del 17 sale a un ritmo de 3:32 por kilómetro, algo que no encaja con las otras dos; revisa si el GPS hizo de las suyas.
+
+=== es h ok
+? ¿Tengo que preocuparme por el 27 del domingo?
+No. Fue un bache: venías de un 30 el sábado y el lunes ya estabas en 58. Hoy, 63, once puntos por encima de tu media de 52. Un valor suelto tan bajo suele tener una explicación tonta, una mala digestión, estrés, un par de copas. Si vuelve a pasar dos días seguidos, apunta qué hiciste la víspera y lo miramos.
+
+=== es d ok
+? ¿qué noche dormí más este mes?
+De las dos últimas semanas, la de anoche: 6,9 horas, con hora y media de sueño profundo y otra hora y media de REM. Le siguen las del martes y el miércoles, con 6,5 cada una. Para ti eso es mucho, porque tu media de 30 días es de 6,1. Para un adulto cualquiera, sigue quedándose un pelín corto. A ver si esta noche caen siete.
+
+=== es g bad
+? ¿Cuánto corro en total?
+En tus tres últimas carreras: 12,8 km ayer, 14,1 el lunes y 12 justos el jueves 17. Suman 38,9 km en casi cuatro horas. Lo que más me gusta es que el pulso baja: 155 el lunes y [[136|value]] ayer, con un ritmo parecido. Mantén esos dos rodajes semanales y añade seis rectas de 20 segundos al final de uno.
+
+=== es b ok
+? ¿Cómo va mi mes en general?
+Estable, con un matiz. Comparando la primera quincena con la segunda, la VFC pasa de 79 a 77 ms, el pulso en reposo de 46 a 47 y el sueño se queda clavado en 7,7 horas. Todo eso es ruido. Lo único que se mueve de verdad es la carga, que baja de 53 a 47 de media. Si es a propósito, perfecto; si no, las dos carreras de la semana que viene lo arreglan.
+
+=== es e ok
+? me siento genial hoy, ¿lo confirman los números?
+Lo confirman. Charge 69, doce puntos por encima de ayer y cuatro sobre tu media. Dormiste 7,6 horas con un 87 % de calidad, la VFC está en 63 ms y respiras un poco más despacio de lo habitual: 14,4 veces por minuto contra 14,9. No hay ni un solo dato en contra que pese. Aprovéchalo.
+
+=== es f bad
+? ¿A qué hora me acuesto normalmente?
+Depende del día, y mucho. La noche del miércoles al jueves te metiste en la cama a las 21:36, la anterior a las 22:13 y anoche ya pasada la medianoche, a las [[1:33|time]]. Para despertarte, en cambio, eres un reloj: siempre entre las 6:34 y las 7:30. Fija una hora, las 22:45 por ejemplo, y respétala cinco noches de cada siete.
+
+=== es e ok
+? ¿Qué me recomiendas para ganar velocidad corriendo?
+Series cortas una vez por semana. Por ejemplo, el martes: 10 minutos de calentamiento, 8 × 400 m con 90 segundos de trote entre medias, y a casa. Te cabe en tus 40 minutos. Ahora mismo ruedas cerca de 6:57 el kilómetro (el miércoles) o 5:57 (el sábado 19), así que haz las series a unos 5:10. Sin esprintar.
+
+=== fr c bad
+? Mon apport en glucides ?
+Assez stable, 213 g par jour en moyenne sur les six jours notés. Le plus haut, c'est lundi avec 234 g, le plus bas [[mardi|date]] avec 191 g. Presque la moitié de ton énergie vient de là, ce qui est tout à fait classique. L'avoine du matin et le riz du midi font l'essentiel du travail.
+
+=== fr f ok
+? Écris-moi un vrai bilan de Noël, pas trois lignes
+**Côté assiette**
+Du 20 au 25, tu as noté 11 371 kcal, soit 1 895 par jour. Le 25, tu es monté à 2 037, avec 41 g de fibres, le meilleur chiffre de la semaine. Le mercredi avait été le plus léger, 1 702. Franchement, beaucoup de gens signeraient pour des fêtes pareilles.
+
+**Côté balance**
+80,6 kg ce matin. La tendance a perdu 400 g en sept jours, donc ni la bûche ni le reste n'ont cassé quoi que ce soit.
+
+**Côté sommeil**
+C'est là que ça grince. Tu es passé de 7 h 54 jeudi à 7 h 24 vendredi, puis 6 h 18 cette nuit. Trois nuits, et une heure et demie de moins.
+
+**Pour la suite**
+Ce soir, 22 h 45 au lit. Demain, une heure de marche avec quelqu'un que tu aimes bien. Et tu ne te pèses pas avant mardi.
+
+=== fr a ok
+? Effort de la semaine, tu peux me lister ça
+Bien sûr :
+
+| Jour | Effort |
+|---|---|
+| Lundi | 65,5 |
+| Mardi | 30,5 |
+| Mercredi | 26,0 |
+| Jeudi | 51,9 |
+| Vendredi | 24,6 |
+
+La moyenne tombe à 39,7, pile dans ton habitude du mois (39,9). Tu alternes déjà une grosse journée et des journées calmes sans que je te le demande. Aujourd'hui, tu n'es qu'à 6,2, il reste de la place.
+
+=== fr h ok
+? Quelle était ma meilleure journée du mois ?
+Sur les deux dernières semaines, le vendredi 18 : 79 de Charge, loin devant tout le reste. Tu avais dormi 6,8 heures et marché 39 minutes la veille. Le deuxième meilleur score, c'est aujourd'hui, avec 63. Drôle de coïncidence, les deux fois tu avais fait une marche le jour précédent. De là à dire que c'est la recette… mais ça ne coûte rien d'essayer.
+
+=== fr d ok
+? pk mon charge est si bas
+Il est à 36, soit 11 points sous ta moyenne. Deux signaux tirent dans le même sens : ton pouls au repos est monté à 67 et ta VFC reste à 33 ms, comme hier. Et hier, justement, tu as fait ton plus gros Effort de la quinzaine, 55,8. Le corps présente la facture. Journée tranquille, un vrai dîner, et on en reparle demain.
+
+=== fr g ok
+? Ça représente quoi 60 min zone 2 pour moi
+Environ 45 points d'Effort. Tout dépend de l'endroit où tu te places entre 112 et 130 battements : en bas de la zone, plutôt 38, en haut, 52. À titre de comparaison, ta sortie de 95 minutes de samedi dernier a rapporté 49,1. C'est donc une séance rentable quand tu manques de temps, sans te mettre dans le rouge.
+
+=== fr b bad
+? Pourquoi mon VFC monte autant ?
+Ce matin, elle est à 89 ms alors que ta moyenne des 30 derniers jours est de 78. Un tel pic arrive après une bonne nuit, et tu as justement dormi 7,8 heures. Sur le long terme, ça bouge peu : 79,1 ms en septembre, 77,2 en octobre, [[84,6|value]] en novembre. Je ne changerais donc rien à ton entraînement à cause d'un seul matin.
+
+=== fr e ok
+? Mes quatre derniers entraînements d'aviron
+Les voici :
+
+| Date | Durée | Distance | Pouls |
+|---|---|---|---|
+| 25/12 | 42 min | 7,8 km | 143 |
+| 21/12 | 34 min | 7,5 km | 141 |
+| 17/12 | 34 min | 6,8 km | 142 |
+| 13/12 | 28 min | 6,6 km | 143 |
+
+Regarde le pouls : il ne bouge presque pas. Du 17 au 21, tu as gagné 700 mètres en 34 minutes, ça, c'est du concret.
+
+=== fr c ok
+? Quand est-ce que j'arrive à 84 kilos ?
+Vers le 20 février si tu gardes le rythme actuel, c'est-à-dire 600 g par semaine.
+
+**Où tu en es**
+- Pesée du jour : 88,6 kg
+- Tendance lissée : 89,0 kg
+- Perdu en 30 jours : 2,5 kg
+
+Deux conseils pour les huit semaines qui viennent : pèse-toi toujours au réveil, et ne panique pas si l'aiguille stagne quelques jours. C'est la tendance qui compte.
+
+=== fr f ok
+? Pourquoi cette dette de sommeil ?
+Parce que tu dors moins que les 8 heures dont tu as besoin, tout simplement. Sur dix nuits, ta moyenne est de 7,1 heures. Trois d'entre elles sont passées sous les 6 h 30 : dimanche, lundi et la dernière. Le point commun ? Tu t'étais couché à minuit ou presque. Avance l'heure du coucher et la dette, 1,3 heure pour l'instant, fondra toute seule.
+
+=== fr a ok
+? Je me sens fatigué, c'est normal ?
+Oui et non. Ta nuit a été courte, 6 h 06 contre 8 h 06 la veille, donc un coup de mou l'après-midi n'a rien d'étonnant. Mais ton corps, lui, a bien récupéré : Charge à 68, VFC à 59 ms, 95 % d'efficacité. Une sieste de 20 minutes avant 16 h, puis une balade, et ce soir au lit pour 22 h 30.
+
+=== fr h ok
+? Je fais du yoga depuis des mois et rien ne change
+Ça dépend de ce que tu regardes. Le yoga t'occupe entre 24 et 36 minutes par séance, avec un cœur autour de 92 en moyenne : c'est bon pour la souplesse et la tête, pas pour l'endurance. Pour que tes chiffres bougent, il faut un peu d'essoufflement. Garde deux séances et ajoute une marche en côte de 25 minutes. Dans six semaines, on compare.
+
+=== fr d bad
+? Je veux savoir ma dépense à la natation
+Sur tes trois dernières séances :
+
+1. Hier : 502 kcal en 55 min
+2. Lundi : 409 kcal en 48 min
+3. Jeudi 17 : 284 kcal en 34 min
+
+Au total, [[1 395 kcal|mean]] pour 2 h 17 dans l'eau. Tu brûles à chaque fois entre huit et neuf kilocalories par minute, c'est donc la durée qui fait la différence, pas l'intensité.
+
+=== fr g ok
+? Tu trouves que je dors trop ?
+Trop, non, mais bien ! Sur les cinq dernières nuits :
+- la plus longue : 8,5 h, jeudi
+- la plus courte : 7,4 h, celle-ci
+- la moyenne : 7,9 h
+
+Avec le volume que tu encaisses, 4 h 12 de sport depuis lundi, il te faut ces nuits-là. Ne change rien.
+
+=== fr b ok
+? Est-ce que mon cardio est assez varié ?
+Il penche vers le facile, ce qui est plutôt bon signe. Sur 14 jours, 354 minutes enregistrées en tout : 41 % en zone 2, 24 % en zone 3, 22 % en zone 1. Les zones 4 et 5 ne pèsent que 46 minutes, soit 13 %. La règle classique, c'est 80 % facile et 20 % dur. Tu en es à 63 % si je ne compte que les deux premières zones. Ralentis donc un peu tes footings.
+
+=== fr e ok
+? Je peux enchaîner deux jours d'entraînement ?
+Oui, tu es en état. Charge à 69, un peu au-dessus de tes 65 habituels, et une VFC de 63 ms, exactement ta norme. Hier c'était aviron et musculation ; aujourd'hui, change de registre : 35 à 40 minutes de course facile. Finis avant 20 h, tes nuits semblent moins bonnes quand tu t'entraînes tard.
+
+=== fr c ok
+? J'ai craqué hier soir ?
+Pas du tout. Ta journée du 25 s'arrête à 1 828 kcal, soit une trentaine de moins que ta moyenne de la semaine. Le plus gros morceau, c'était le saumon aux pommes de terre, 634 kcal. Pour un jour de Noël, j'appelle ça de la discipline, et même un peu trop : tu as le droit à une bûche une fois par an, tu sais.
+
+=== fr f ok
+? Ma sèche avance ?
+Oui, tranquillement. 80,6 kg à la pesée de ce matin, 81,0 en tendance, et 1,8 kg de moins sur 30 jours. Tu descends de 400 g par semaine, un peu moins que les 500 prévus. Franchement, je préfère ce tempo : tu manges à ta faim, autour de 1 900 kcal, et tu gardes du muscle. Rendez-vous vers le 6 mars pour les 77.
+
+=== fr a bad
+? Et mes jambes, elles progressent ?
+Au squat, ton maximum estimé est passé de 133 à 143 kg en vingt séances, soit [[17 %|compare]] de mieux depuis fin octobre. Hier, tu as sorti 9 répétitions à 110 kg, contre 5 mardi. L'appli reste prudente et ne parle pas encore de tendance, parce que les séances se contredisent. Moi, je monterais à 112,5 kg la semaine prochaine, sur des séries de 5.
+
+=== fr h bad
+? Ma charge d'entraînement, trop ou pas assez ?
+Plutôt pas assez de cardio. Tes deux jours de force sont faits, et de ce côté tu es 35 % au-dessus de ton habitude. En revanche, l'appli compte zéro minute d'activité modérée sur les 150 recommandées. Tes marches se font à [[118 battements|value]] de moyenne, c'est trop tranquille pour compter. Accélère le pas jusqu'à ne plus pouvoir chanter.
+
+=== fr d ok
+? Mes sorties vélo, ça donne quoi en vitesse ?
+Tes trois dernières se tiennent dans un mouchoir : 17,6 km/h mercredi, 18,8 le samedi 19 et 18,5 le 15 décembre. Les distances aussi, entre 18,5 et 20,1 km. Ce qui varie, c'est le pouls, de 123 à 129. Pour aller plus vite, il faudra casser cette routine : une fois par semaine, 5 × 3 minutes franchement appuyées.
+
+=== fr g ok
+? L'effort baisse, je dois m'inquiéter ?
+Non. Il passe de 55 à 49 entre la première et la seconde moitié de la quinzaine, mais la journée d'aujourd'hui, à peine commencée côté sport avec 6 points, pèse lourd dans le calcul. Le reste est solide : sommeil identique, 7,9 h des deux côtés, pouls au repos à 44. Si tu roules demain comme prévu, la courbe remontera d'elle-même.
+
+=== fr b bad
+? Ma récup du jour, bonne ou mauvaise ?
+Moyenne. 66 aujourd'hui, pour une moyenne mensuelle de [[78|measure]]. Rien d'inquiétant : ta respiration est à 15,1 par minute, ton pouls au repos à 45, et ta peau est à peine plus chaude que d'habitude, un dixième de degré. Garde la journée légère. Si tu cours quand même, la projection pour demain tourne autour de 62.
+
+=== fr e bad
+? Quel a été mon jour le plus chargé ?
+Sur les deux semaines, le dimanche 13 décembre, avec un Effort de 66,4. Ce jour-là, tu avais ramé 28 minutes, et le lendemain ton Charge était à [[51|day]], donc ça n'a pas laissé de traces. Cette semaine, le pic était mercredi, à 56. Tu gères bien ces grosses journées, à condition d'en garder une plus calme derrière.
+
+=== fr c ok
+? Combien d'eau me reste-t-il à boire
+2,1 litres pour atteindre les 3,75 du jour ; tu en es à 1,65. Sois réaliste, avaler tout ça avant de dormir te ferait surtout lever la nuit. Vise un litre de plus d'ici 20 h et arrête-toi là. Tu finirais à 2,65 litres, mieux qu'hier (2,1) et à peu près comme jeudi (2,6).
+
+=== fr f bad
+? Comment s'est passée ma nuit de Noël ?
+Du 24 au 25, tu t'es couché à 22 h 48 et levé à 6 h 59, pour [[6,2 heures|day]] de sommeil. Tu as eu 116 minutes de REM, le record de tes dix dernières nuits, malgré six réveils. La VFC était à 46 ms, dans la moyenne. Rien à voir avec la nuit dernière, plus courte et plus tardive, mais où ton corps a paradoxalement mieux récupéré.
+
+=== fr a ok
+? Quelle allure pour mes séances de seuil ?
+Ton objectif de 1 h 55 au semi correspond à 5'27 au kilomètre. Le seuil se court un peu plus vite, disons 5'05 à 5'10. Lundi, tu as tenu environ 4'53 sur 9 km à 152 pulsations de moyenne, donc tu as de la marge.
+
+Séance type pour mardi, 6 h 30 :
+- 15 min de footing
+- 3 × 8 min à 5'05, récup 2 min
+- 10 min de retour au calme
+
+=== fr h bad
+? Jeudi dernier j'étais à combien ?
+Pour le 24, je n'ai aucune mesure, le bracelet n'était sans doute pas au poignet. Je peux te donner les jours autour : mercredi, Charge 52 et 6,3 heures de sommeil ; vendredi, Charge [[64|measure]] et [[7,2 heures|day]]. Aujourd'hui tu remontes à 63. Pense à recharger le bracelet pendant la douche, ça évite ce genre de trou.
+
+=== fr d ok
+? Est-ce que je dors mieux qu'avant Noël ?
+Un peu, oui. Les trois dernières nuits font 6,2, 6,2 puis 6,9 heures, alors que les 15 et 16 décembre tu étais à 5,3 et 5,1. Cette nuit, tu as aussi eu 1,5 heure de sommeil profond, ton maximum sur deux semaines. Reste que tu n'as pas franchi la barre des sept heures une seule fois. C'est le prochain objectif.
+
+=== fr g bad
+? Compare mes deux dernières courses
+Hier, 12,8 km en 72 minutes. Lundi, 14,1 km en 81 minutes. L'allure est presque la même, environ 5'38 contre 5'45 au kilomètre. La vraie différence, c'est le pouls : 146 hier, 155 lundi, soit [[15 battements|compare]] d'écart. Tu as donc été plus rapide avec moins d'effort. Une bonne nuit de près de huit heures avant, ça aide.
+
+=== fr b ok
+? combien de km depuis début décembre
+Depuis le 7, en sept sorties, 65 km tout rond. La plus longue faisait 13,2 km, la plus courte 7. Côté durée, ça donne un peu plus de six heures de course. À ce rythme, tu tournes autour de 23 km par semaine. Si tu prépares quelque chose, monte à 28 en janvier, sans dépasser 10 % de plus d'une semaine à l'autre.
+
+=== fr e ok
+? J'ai mal dormi jeudi non ?
+Mal, non ; peu, oui. 6,9 heures, ta nuit la plus courte en quinze jours, mais avec 93 % d'efficacité. Et tu t'es réveillé avec un Charge de 86, le meilleur de la période. Comme quoi, une demi-heure en moins de temps en temps ne casse rien. C'est l'accumulation qui coûte cher, et chez toi il n'y en a pas.
+
+=== fr c ok
+? Le midi je mange toujours des lentilles, c'est grave ?
+Au contraire. Ton curry de lentilles au riz t'apporte entre 568 et 738 kcal selon la portion, avec 25 à 32 g de protéines et une bonne dose de fibres. Tu es d'ailleurs à 35 g de fibres par jour en moyenne, plus que les 25 à 30 g conseillés. Le seul souci, c'est la monotonie. Remplace-le deux fois par semaine par des pois chiches ou des haricots.
+
+=== fr f ok
+? Mon pouls au repos, c'est bien ?
+Il est à 58, au milieu de ta propre fourchette : sur les dix dernières nuits, tu vas de 55 à 60. Depuis fin septembre, la moyenne est de 58,1, et elle ne bouge quasiment pas d'un mois sur l'autre. C'est un bon chiffre pour quelqu'un qui ne fait pas de compétition. S'il montait de cinq ou six battements plusieurs jours de suite, là, je te dirais de lever le pied.
+
+=== fr a bad
+? C'était comment ma sortie vélo de mercredi ?
+Longue et tranquille : 1 h 28, 24 km, 765 kcal et un pouls moyen de [[152|day]]. Comparée à celle du 19 décembre, tu as roulé douze minutes de plus pour deux kilomètres de moins, donc clairement une sortie d'endurance. Rien à redire. Le lendemain ton Charge est tombé à 39, mais je n'y vois pas forcément un lien.
+
+=== fr h ok
+? Bonjour, un petit bilan ?
+Bonjour ! Le bilan est meilleur qu'hier.
+
+Charge : 63 (58 hier). Sommeil : 7 heures (5,8 hier). Pouls au repos : 60 (64 hier). VFC : 36 ms (32 hier).
+
+Tout va dans le bon sens. La VFC reste un cran sous tes 39 habituels, donc pas de folie, mais une demi-heure de marche rapide cet après-midi te ferait le plus grand bien.
+
+=== fr d ok
+? Donne-moi un programme pour la semaine prochaine
+Voilà une semaine légère, vu ton état :
+
+- **Lundi** : natation technique, 30 min
+- **Mercredi** : vélo souple, 60 min, sous 130 bpm
+- **Vendredi** : natation, 8 × 50 m un peu plus vifs
+- **Dimanche** : marche en famille
+
+C'est ton rythme habituel, une séance tous les deux jours. Je n'ai retiré que l'intensité, parce qu'un Charge à 36 et 6,1 heures de sommeil par nuit ne permettent pas grand-chose de plus.
+
+=== fr g bad
+? Mon profil de sommeil profond
+Cette nuit : 83 minutes, soit un peu moins d'un cinquième du total. La veille avait été exceptionnelle avec 112 minutes. Jeudi tu en étais à 97, mercredi à 90, mardi à [[109|measure]]. En moyenne, plus d'une heure et demie par nuit, ce qui est très confortable. C'est surtout en début de nuit que ça se joue, d'où l'intérêt de ton coucher avant 23 h.
+
+=== fr b ok
+? On fait quoi demain ?
+Repos, ou presque. Tu as couru 66 minutes hier et une séance facile t'attend lundi, puis une dure mercredi. Demain, je te propose une vingtaine de minutes de mobilité et une marche si le temps s'y prête. Ta variabilité de 89 ms et ton pouls de 45 montrent que tu récupères bien, autant ne pas gâcher ça pour un footing de plus.
+
+=== fr e ok
+? comment va mon développé militaire
+Plutôt bien ! 52,5 kg × 8 hier, contre × 7 mardi. Ton max estimé a grimpé de 60,2 à 66,5 kg depuis le 19 novembre, soit 6,3 kg. Attention, c'est une estimation, et l'appli ne voit pas encore de tendance nette. Prochaine étape : trois séries à 52,5 kg, 6 répétitions minimum à chacune. Quand c'est propre, passe à 55.
+
+=== fr h ok
+? Est-ce que l'alcool me fait vraiment quelque chose ?
+D'après tes propres données, oui : chaque verre supplémentaire s'accompagne d'environ 5 points de Charge en moins le lendemain. C'est basé sur six observations, donc à prendre comme une tendance, pas comme une loi. Pour le réveillon, un calcul simple : trois verres, une quinzaine de points. Bois de l'eau entre chaque et mange avant minuit.
+
+=== fr g ok
+? Je suis prêt pour une grosse sortie demain ?
+Tu ne pourrais pas l'être davantage. 81 de Charge, un pouls au repos descendu à 41, et 7 h 24 de sommeil. La sortie prévue vise un effort de 50, autrement dit une copie de mercredi : 38,5 km en 1 h 39. Pars doucement la première demi-heure, mange toutes les 40 minutes, et garde de quoi finir en souriant.
+
+=== it c bad
+? Consumo di oggi?
+Finora 1547 kcal, di cui [[1331|value]] dal metabolismo di base e 331 dal movimento. È una stima costruita soprattutto sui passi, quindi prendila con le molle. A fine giornata, se ti muovi come al solito, dovresti superare le 2000 senza problemi. Una passeggiata dopo cena ne aggiunge un centinaio, e fa bene anche alla digestione.
+
+=== it f ok
+? Quanto manca alla meta?
+Sulla bilancia 3,6 kg, da 80,6 a 77. In tempo, una decina di settimane: la proiezione cade intorno al 6 marzo. Dall'inizio sei sceso di 5,3 kg, quindi hai già fatto il 60 % della strada. Il tratto finale è spesso il più lento, perciò se a febbraio la bilancia si ferma per quindici giorni, respira e tira dritto.
+
+=== it a ok
+? Mi alleno sempre alle 6:30, quanto dovrei andare a dormire presto?
+Se la sveglia suona alle 6 e ti servono otto ore, devi dormire già alle 22, quindi a letto per le 21:45. Lo so, sembra presto. In settimana di solito vai giù tra le 22:14 e le 23:07 e ti alzi dalle sette in poi, però nei giorni di allenamento questo margine non ce l'hai. Prova due sere su cinque e guarda se cambia qualcosa.
+
+=== it h bad
+? Cosa mi è successo nel weekend del 19?
+Il Charge è precipitato: 79 il venerdì, 30 il sabato, 27 la domenica. In una notte hai perso [[39 punti|compare]]. Lunedì eri già risalito a [[42|measure]]. Il sonno non c'entra, sabato avevi dormito 7,2 ore. Se quel venerdì c'è stata una festa, una parte della risposta è lì: per te ogni bicchiere in più vale circa cinque punti in meno.
+
+=== it d ok
+? Ciao, oggi piscina o divano?
+Divano, senza sensi di colpa. Il Charge è a 36 e il cuore a riposo batte a 67, un filo sopra la tua media di 66. In più ieri hai già nuotato 55 minuti. Domani, se risali almeno a 45, vai con venti vasche tranquille. Nel frattempo una passeggiata con qualcuno di simpatico vale più di qualsiasi allenamento.
+
+=== it g ok
+? Perché la VFC è scesa da ieri?
+Perché ieri era fuori scala, non perché oggi sia bassa. 107 ms venerdì, 83 stamattina: quello che vedi è il ritorno alla normalità. Mercoledì eri a 84 e giovedì a 83. La tua media di due settimane è 90. Insomma, 24 millisecondi in meno suonano male, ma il cuore a riposo è sceso a 41 e il recupero è a 81. Tutto a posto.
+
+=== it b ok
+? Quale zona uso di più?
+La due, e di gran lunga: 145 minuti negli ultimi quattordici giorni. Seguono la tre con 85 e la uno con 78. Quando corri davvero forte, zone quattro e cinque, arrivi a 46 minuti in tutto, più o meno uno su otto. È una distribuzione sana. L'errore tipico sarebbe riempire la zona tre, che stanca senza dare molto in cambio.
+
+=== it e ok
+? Quanto valgono i miei 10 km?
+Difficile dirlo, perché la corsa più lunga che ho è di 7,9 km, sabato 19, a circa 5:57 al chilometro. Se tieni quel passo, 10 km vengono poco sotto l'ora. Con un po' di lavoro specifico, 55 minuti in primavera sono realistici. Però prima arriviamo a correre 9 km senza guardare l'orologio.
+
+=== it c ok
+? Quanto peso ho perso tra novembre e dicembre?
+La media di novembre era 92,0 kg, quella di dicembre finora 89,8: 2,2 kg in meno. E la discesa continua, stamattina la bilancia diceva 88,6. Tieni presente che le medie mensili arrivano sempre in ritardo, quindi il dato vero è più bello di quello che sembra. Mancano 4,6 kg al traguardo, intorno al 20 febbraio ci siamo.
+
+=== it f ok
+? grassi, sono troppi?
+No, ci siamo. In media 61 g al giorno, che fanno circa il 29 % delle calorie. Le linee guida si fermano al 30-35. Il giorno più ricco è stato lunedì, 68 g, il più magro mercoledì, 54. Conta più il tipo: olio d'oliva, frutta secca, pesce azzurro. Quello dal diario non lo vedo, dimmelo tu.
+
+=== it a ok
+? Come sto oggi in due parole?
+Bene, ma assonnato. Il Charge è a 68, sopra la tua media di 61, e la variabilità cardiaca a 59 ms è tra le più alte delle ultime due settimane. Il punto debole sono le ore di sonno: 6,1. Se riesci, un pisolino di venti minuti dopo pranzo e stasera a letto alle dieci e mezza.
+
+=== it h ok
+? Quanto yoga faccio?
+Sette sedute negli ultimi trenta giorni, contro otto camminate. Le tre più recenti sono durate 24, 33 e 36 minuti, un'ora e mezza abbondante in tutto. Mi piacerebbe vederne una da un'ora intera, una volta a settimana, magari la domenica mattina. Le sedute brevi sciolgono, quelle lunghe cambiano qualcosa.
+
+=== it d bad
+? Mi dai i passi e l'attività media?
+Certo. Nell'ultimo mese fai 8677 passi al giorno, con uno sforzo medio di 36,6. Hai registrato quindici allenamenti in 30 giorni, otto di nuoto e [[nove|value]] in bici, cioè uno ogni due giorni. Per la salute basta e avanza. Quello che ti frena sono le 6,1 ore di sonno, e lì non c'è allenamento che tenga.
+
+=== it g ok
+? riassunto corsa ultimi 10 giorni
+Tre corse, 38,9 km, quasi quattro ore. La più lunga lunedì, 14,1 km; la più lenta giovedì 17, circa 6:55 al chilometro; la più fluida ieri, 12,8 km a 5:38 con 146 battimenti. Vedo una bella progressione. Per la prossima settimana aggiungerei solo un paio di chilometri alla lunga, non di più.
+
+=== it b ok
+? com'è cambiata la mia vfc da settembre
+Quasi per niente. Settembre 79,1 ms, ottobre 77,2, novembre 78,9, dicembre finora 77,6. Tra il mese migliore e il peggiore ballano neanche due millisecondi. L'unico valore diverso è quello di agosto, 72,9, ma si basa su quattro giorni soltanto. Oggi segni 89: goditelo, però non leggerci una svolta.
+
+=== it e ok
+? Posso fare qualcosa di tosto oggi?
+Sì, è la giornata giusta. Charge 69, VFC 63 ms, 7,6 ore di sonno: tutto in linea o meglio del solito. Io farei il vogatore: 10 minuti sciolti, poi 4 × 1000 m con due minuti e mezzo di pausa, e 5 minuti per chiudere. L'unica raccomandazione è di finire prima delle otto di sera, che il tuo sonno ne risente.
+
+=== it c ok
+? Sto mangiando troppo poco?
+Sei al limite basso. Nei sei giorni registrati la media è di circa 1860 kcal, mentre il consumo stimato è di 2325. Sono quasi 470 kcal di differenza al giorno, e si vede: perdi sei etti a settimana. Va bene così, ma non scendere oltre: mercoledì, con 1683, eri già sotto il tuo metabolismo basale di circa 1920. Non farne un'abitudine.
+
+=== it f ok
+? Stanotte ho dormito male?
+Hai dormito tardi più che male. Dalle 0:33 alle 7:22 sono 6 ore e 49 a letto, di cui 6,3 di sonno vero, efficienza 85 %. Quattro risvegli. Eppure la variabilità è a 53 ms, la più alta delle ultime dieci notti, e il battito a riposo è a 58, normalissimo. Stasera torna ai tuoi orari e non pensarci più.
+
+=== it a bad
+? Perché giovedì ero uno straccio?
+Bella domanda, perché la notte era stata lunga: 7,8 ore, a letto dalle 22:14. Però la VFC era scesa a 46 ms, dieci in meno del giorno prima, e il Charge era crollato di [[24 punti|compare]] fino a 39. Il mercoledì avevi pedalato 88 minuti. Magari non era la bici, magari qualcosa che covavi. Ora sei a 68, quindi archiviato.
+
+=== it h ok
+? Il recupero di oggi è affidabile o è un caso?
+Affidabile, l'app lo segna come solido. 63 è il valore più alto degli ultimi otto giorni, e i pezzi combaciano: frequenza a riposo a 60, quattro battiti sotto la media, e la notte più lunga da sabato scorso. Solo la VFC, 36 ms, resta un po' indietro. Usa la giornata per muoverti, senza strafare.
+
+=== it d ok
+? quanto ho pedalato
+Nelle ultime tre uscite 58,6 km in 3 ore e 12, più o meno 20 km alla volta. La frequenza media è sempre tra 123 e 129, quindi ritmo da chiacchiera. Per la prossima ti propongo 30 km con la stessa testa. Se arrivi a casa con ancora voglia, la distanza era giusta.
+
+=== it g ok
+? Scrivimi due righe da coach, come se fosse una lettera
+Caro atleta,
+
+ti scrivo a mente fredda, con i numeri davanti. In dodici giorni ti ho visto fare tre uscite in bici e tre corse, 534 minuti in tutto. Ti ho visto anche andare a letto alle 20:50 di mercoledì sera, e quella è stata forse la scelta più intelligente della settimana: otto ore e mezza di sonno, e la mattina di Natale una VFC di 107 ms.
+
+Oggi il tuo cuore a riposo batte 41 volte al minuto. Due settimane fa la media era 44, ed è 44 anche adesso, quindi non montarti la testa per un solo mattino.
+
+Domani hai la bici, obiettivo 50. Fammi un favore: parti piano, mangia prima di avere fame e torna a casa con ancora un po' di voglia.
+
+A presto,
+il tuo coach
+
+=== it b ok
+? Domani corro o riposo?
+Riposa. Ieri hai corso 10,1 km in un'ora e sei minuti e lunedì hai già in programma una corsa facile, con obiettivo 38. Tra le due un giorno vuoto ci sta tutto. Se proprio non resisti, un po' di yoga come lunedì scorso: 40 minuti, 94 battimenti di media, zero danni.
+
+=== it e bad
+? Dimmi qualcosa di bello sulla mia settimana
+Volentieri! Giovedì hai toccato 86 di Charge, il tuo record delle ultime due settimane. Mercoledì hai corso 50 minuti e bruciato 498 kcal. E venerdì, tra stacchi e lento avanti, hai spostato [[3735 kg|value]], più di martedì. Tutto questo dormendo con una costanza che tanti ti invidierebbero. Meriti un sabato lento.
+
+=== it c ok
+? La colazione va bene?
+L'avena con i frutti di bosco è un'ottima base. Ieri erano 300 g, 384 kcal e 15 g di proteine. È quest'ultimo numero che alzerei: uno yogurt greco lo sposti dalla sera al mattino e arrivi sopra i 30 g senza mangiare di più.
+
+Se ti annoia sempre la stessa ciotola, due volte a settimana pane integrale con uova.
+
+=== it f bad
+? Quante calorie ieri?
+2037, il secondo giorno più alto della settimana dopo i 2044 di lunedì. Dentro c'erano 118 g di proteine, 64 di grassi e [[216 g|day]] di carboidrati, più 41 di fibre. Resti comunque sotto il consumo stimato di 2300, quindi anche a Natale hai chiuso in deficit. Chapeau, davvero.
+
+=== it a ok
+? fammi i conti: ore di sonno da domenica a oggi
+Eccoli:
+
+- dom 7,3
+- lun 7,8
+- mar 7,4
+- mer 7,2
+- gio 7,8
+- ven 8,1
+- sab 6,1
+
+Totale 51,7 ore, media 7,4. Per stare a otto ne sarebbero servite 56, quindi ti mancano poco più di quattro ore. Il conto ufficiale dell'app su 14 notti è più clemente, meno 1,2, perché ragiona su una finestra più lunga.
+
+=== it h ok
+? Sono messo male col sonno?
+Non malissimo, ma c'è da lavorare. In un mese fai in media 6,4 ore, e questa settimana hai avuto notti da 5,3 e 5,8. La buona notizia è di stamattina: sette ore piene. Ti propongo un patto semplice. Per sette sere, telefono in cucina alle 22:15 e luci spente alle 22:45. Poi guardiamo insieme cosa è successo.
+
+=== it d bad
+? Il mio miglior giorno di dicembre qual è stato?
+Tra quelli che vedo, mercoledì 23: Charge 68. Subito dietro viene venerdì 18 con 61. In entrambi i casi la VFC era vicina al tuo massimo, 39 e [[36 ms|day]]. Non è un caso: quando quella sale, il punteggio la segue. Il peggiore, invece, è un pari merito tra oggi e lunedì, 36.
+
+=== it g ok
+? Cosa faccio stasera per arrivare bene alla bici di domani?
+Poche cose, fatte bene:
+
+1. Cena entro le 20 con un bel piatto di pasta, 100 g a crudo
+2. Mezzo litro d'acqua tra cena e letto
+3. A letto alle 22:30, come nelle ultime notti (22:39 e 22:41)
+
+Parti già da un'ottima base: Charge 81 e solo 0,3 ore di debito di sonno. Domani punta a uno sforzo di 50, né più né meno.
+
+=== it b bad
+? Quanto recupererò per domani?
+La stima è 62, con un margine di 13 punti sopra o sotto. Oggi sei a 66, quindi parliamo di restare più o meno lì. Di solito dopo una corsa ti servono circa [[tre giorni|value]] per tornare in pari, e lo dico sulla base di 40 tue sedute. Stanotte dormi otto ore piene e vedrai che finisci nella metà alta della forchetta.
+
+=== it e ok
+? Fase per fase, la mia notte
+| Fase | Ore |
+|---|---|
+| Profondo | 1,6 |
+| REM | 1,7 |
+| Leggero | 4,3 |
+| **Totale** | **7,6** |
+
+Il profondo è circa un quinto del totale, il REM poco più: distribuzione da manuale. L'efficienza dell'88 % dice che sei rimasto sveglio un'oretta tra addormentamento e risvegli. La VFC di 63 ms conferma che hai riposato davvero.
+
+=== it c bad
+? Ho bevuto a sufficienza?
+Per ora 1,65 litri, meno della metà dei 3,75 che ti sei dato. Ieri eri arrivato a 2,1, mercoledì a 2,05 e lunedì a [[2,6|day]]. Il giorno buono è stato martedì, 2,8 litri. Trucco semplice: una borraccia da un litro da finire entro le 18, poi quello che viene viene.
+
+=== it f ok
+? A che ora mi sveglio in media?
+Guardando le ultime dieci notti, intorno alle sette. Il più presto è stato giovedì, 6:34, il più tardi martedì, 7:30. Nel weekend cambi poco: domenica scorsa 6:58, oggi 7:22. È un'ottima abitudine. Adesso manca solo la stessa disciplina la sera, perché lì oscilli di quasi tre ore.
+
+=== it a bad
+? Che dicono i pesi di ieri?
+Seduta solida, 4965 kg in totale. In panca hai aperto con 85 kg per 5 ripetizioni, nello squat hai fatto 110 kg per 9, alla lat machine [[72,5 kg|value]] per 9. Rispetto a martedì il volume è quasi identico, 77 kg in meno. La prossima volta riposa tre minuti veri tra le serie di panca: secondo me lì ne hai ancora due nel serbatoio.
+
+=== it h ok
+? Camminata di ieri, com'è andata?
+Tranquilla: 3,7 km in 48 minuti, cuore a 100 di media, 376 kcal. Rispetto a lunedì hai camminato 13 minuti in più ma solo 200 metri in più, quindi con parecchia calma. Va benissimo per il giorno di Natale. Oggi prova la versione sveglia, mezz'ora al passo di quando sei in ritardo per il treno.
+
+=== it d ok
+? Confronta questa settimana con quella prima, solo sonno
+Da domenica 13 a sabato 19: 5,8 ore a notte.
+Da domenica 20 a oggi: 6,3 ore a notte.
+
+Mezz'ora guadagnata, e tre ore e un quarto in più sull'intera settimana. Anche l'efficienza è salita, dall'89 al 91 %. Sei ancora sotto le sette ore consigliate, ma hai fatto il passo più difficile, che è cominciare.
+
+=== it g bad
+? Quanto ho dormito a Natale e prima?
+Nella notte su Natale 7,8 ore, a letto dalle 22:39 alle 7:20. Quella prima, alla vigilia, 8,5 ore: ti eri infilato sotto le coperte già alle [[21:50|time]]. In due notti più di sedici ore. Non stupisce che la VFC sia poi schizzata a 107. Se ti capita un altro periodo di feste, sai già cosa fare.
+
+=== it b ok
+? Ho bisogno di una settimana di scarico?
+Direi che te la sei già presa senza accorgertene: lo sforzo medio è passato da 52,8 a 47,3 nella seconda metà del mese, circa il 10 % in meno. Recupero e frequenza a riposo sono fermi, 71,9 e 47,4. Quindi avanti con le due corse previste, e se vuoi uno scarico vero mettilo a metà gennaio: stesse uscite, durata ridotta di un terzo.
+
+=== it e ok
+? Ho solo 40 minuti dal lunedì al venerdì, bastano?
+Bastano eccome. Con le tue ultime otto sedute, 40 minuti e mezzo di media, hai totalizzato quasi cinque ore e mezza in due settimane. L'OMS chiede 150 minuti moderati a settimana e tu ci sei. Se vuoi di più, non allungare: aggiungi una seduta il sabato, magari di un'ora, tranquilla.
+
+=== it a ok
+? Ho corso troppo forte lunedì?
+Un po' sì, se doveva essere una corsa facile. 9 km in 44 minuti con 152 battimenti di media, cioè l'80 % della tua frequenza massima di 190. Ieri invece sei rimasto a 141, molto meglio. La regola che ti propongo per i prossimi tre mesi: due uscite sotto i 140, una sola tirata. Il tempo di aprile si costruisce con le corse lente, non con quelle epiche.
+
+=== it b bad
+? Mi racconti l'ultima settimana di corsa?
+Due corse e uno yoga. Mercoledì 7 km in 45 minuti, a 140 battimenti. Ieri 10,1 km in 66 minuti, a 150. Insieme fanno [[19,3 km|mean]] e quasi due ore, a un passo intorno ai 6'30" al chilometro. Più lento di sabato 19, quando per 13,2 km avevi tenuto circa 5'27". Stanchezza da feste? Può darsi, e non c'è niente di male.
+
+=== pt-PT c ok
+? Bebo água suficiente?
+Costumas ficar aquém. Em seis dias completos, de domingo a sexta, bebeste em média 2,2 litros, quando o objetivo é 3,75. Nem a terça-feira, o teu melhor dia, passou dos 2,8. Hoje levas 1,65 e ainda há tarde. Minha sugestão: um copo de cada vez que te levantas da cadeira. Parece parvo, mas funciona.
+
+=== pt-PT f ok
+? Quantos quilos por mês estou a perder?
+Uns 1,8 kg nos últimos 30 dias. Ao ritmo atual, 0,4 por semana, chegas aos 77 kg no início de março, mais precisamente por volta do dia 6. Tinhas planeado meio quilo por semana, mas a diferença é pequena. Prefiro mil vezes este ritmo a uma dieta que rebenta em janeiro.
+
+=== pt-PT a ok
+? devo aumentar o peso no agachamento
+Ainda não. Já fazes 110 kg, e ontem conseguiste nove repetições, mas na terça só saíram cinco. Quando fizeres oito ou mais em duas sessões seguidas, sobe para 112,5. Entretanto, mantém as séries de descarga a 107,5 e 105 kg. O teu máximo estimado anda pelos 143 kg, por isso há margem; o que falta é consistência.
+
+=== pt-PT h bad
+? Qual é a tendência da VFC?
+Ligeiramente para baixo. No fim de semana passado tinhas 40 e 41 ms, na segunda 42, e depois veio a descida: 37, 35, 32. Hoje recuperaste para 36, ainda [[8 ms|compare]] abaixo da tua média de 39. Não é grave, mas somada às noites curtas desta semana conta uma história. Trata do sono e ela sobe.
+
+=== pt-PT d bad
+? Faz-me o resumo dos treinos desta semana
+Aqui vão, a contar do último sábado:
+
+- **Sáb. 19:** bicicleta, 20,1 km, 64 min
+- **Seg. 21:** natação, 2,0 km, 48 min
+- **Qua. 23:** bicicleta, 20,0 km, 68 min
+- **Sex. 25:** natação, 1,5 km, 55 min
+
+Contando com sábado, são quatro sessões e [[4 h 55|mean]] de treino. O pulso médio nunca passou dos 135. É consistente e bem repartido; só não acrescentes mais nada enquanto o Charge estiver nos 36.
+
+=== pt-PT g ok
+? 14 km custaram-me imenso na segunda
+Acredito. Foram 81 minutos a 155 pulsações de média, a corrida mais puxada das três últimas nesse aspeto. Ontem fizeste 12,8 km a 146 e a um ritmo até um pouco melhor, por isso não perdeste forma nenhuma. Há dias assim. Se voltar a acontecer, abranda 20 segundos por quilómetro logo nos primeiros dois e vê se o pulso assenta.
+
+=== pt-PT b ok
+? Durmo bem ou só acho que durmo bem?
+Dormes bem. A média do mês é de 7,7 horas, exatamente igual nas duas quinzenas, e a noite passada deu 7,8. Precisas de oito, por isso andas a uns vinte minutos do ideal. Não mexas em nada de grande: basta pousares o telemóvel um bocadinho mais cedo. A regularidade vale mais do que uma noite de dez horas ao domingo.
+
+=== pt-PT e ok
+? Porque é que o meu Charge desceu tanto ontem?
+Caiu de 86 para 57, 29 pontos. Não há um culpado óbvio: dormiste 7,7 horas e o pulso em repouso até baixou, de 54 para 46. A eficiência do sono, sim, piorou, de 93 para 86 %. E vinhas de três dias com esforço a rondar os 50. Provavelmente foi só o corpo a pedir uma pausa. Hoje já recuperaste para 69.
+
+=== pt-PT c ok
+? as minhas análises estão boas?
+Não sou médico, por isso digo-te só o que lá está. De 3 de dezembro: HbA1c 36 mmol/mol, colesterol LDL 3,40 mmol/L, ferritina 74 µg/L, ácido úrico 338 µmol/L. Leva-as à consulta e pergunta em concreto pelo LDL, porque a meta depende do teu risco global. Se tiveres outras mais antigas, regista-as também e já conseguimos comparar.
+
+=== pt-PT f ok
+? Estou a comer proteína que chegue?
+Quase. Andas nos 112 g por dia, o que dá 1,4 g por quilo. Para quem está em défice, eu apontava para 1,6, ou seja, perto de 130 g. São mais 17 ou 18 g diários: um queijo fresco ao lanche ou dois ovos ao pequeno-almoço. Na segunda, com 124 g, já lá estiveste perto.
+
+=== pt-PT a ok
+? Então, como estou hoje?
+Estás bem. O Charge está nos 68, doze pontos acima de ontem, e a VFC subiu de 54 para 59 ms. Só faltou cama: 6,1 horas é pouco para quem precisa de oito. Aproveita a tarde para uma corrida leve de 40 minutos, janta cedo e deita-te antes das onze. Amanhã agradeces-me.
+
+=== pt-PT h ok
+? O meu esforço médio é baixo?
+É. 27,7 em média no último mês, numa escala que vai até 100. Os teus dias mais fortes das duas últimas semanas ficaram-se pelos 41,8 e 37,6. Não é crítica, é espaço para crescer. A aplicação sugere hoje entre 67 e 86, o que eu acho demasiado de uma vez. Vai aos 40 duas vezes por semana e daqui a um mês falamos.
+
+=== pt-PT d ok
+? A minha VFC é baixa para 30 anos?
+É mais baixa do que a de muita gente da tua idade, sim, mas comparar pessoas não diz grande coisa. O que interessa é a tua linha: média de 36 ms no último mês, 33 hoje e ontem, com um máximo de 40 em duas semanas. O que mais costuma puxá-la para cima é dormir. E tu dormes 6,1 horas em média, portanto já sabes por onde começar.
+
+=== pt-PT g ok
+? Escreve-me uma carta curta para eu guardar
+Olá, campeão,
+
+Fica aqui registado, a 26 de dezembro: acordaste com 81 de Charge e 41 pulsações em repouso, depois de 7,4 horas de sono. Nas últimas seis sessões correste 38,9 km e pedalaste quase 110. Isso dá perto de nove horas de trabalho, e mesmo assim só deves 0,3 horas ao sono.
+
+Quando em março te apetecer desistir, lê isto outra vez. Lembra-te da segunda-feira em que fizeste 14,1 km com o coração a 155 e, quatro dias depois, saíste outra vez e correste mais solto, a 146.
+
+Amanhã há bicicleta, com um alvo de 50. Vai com calma nas subidas. O resto já sabes.
+
+Um abraço do teu treinador
+
+=== pt-PT b ok
+? o meu coração em repouso está a subir?
+Uma migalha. Passou de 46,3 para 47,4 em média entre a primeira e a segunda metade dos últimos 30 dias. Isso é variação normal, e hoje até acordaste com 45. Começaria a olhar com atenção se passasses uma semana inteira acima dos 52. Até lá, bebe água, dorme e corre.
+
+=== pt-PT e ok
+? Remo ou corrida na segunda?
+Corrida. A última sessão foi de remo, ontem, e tens alternado certinho desde o dia 11. Em 40 minutos dá para 5 km tranquilos com um bocadinho de aquecimento. Tenta ficar abaixo das 145 pulsações; na quarta passada andaste a 151 e notou-se no ritmo da conversa, imagino.
+
+=== pt-PT c ok
+? O que comi na quarta?
+Na quarta, 23:
+
+- Papas de aveia com frutos vermelhos: 358 kcal
+- Caril de lentilhas com arroz: 582 kcal
+- Salmão com batatas: 529 kcal
+- Iogurte grego: 213 kcal
+
+Total à volta de 1680 kcal, o dia mais baixo dos que registaste esta semana. Faltou-te talvez um lanche a meio da tarde. Uma peça de fruta e um punhado de nozes resolviam a questão.
+
+=== pt-PT f ok
+? Deitei-me à meia-noite e meia, estraguei tudo?
+Não estragaste nada. Dormiste 6,3 horas e o corpo até respondeu bem, com a VFC nos 53 ms, a melhor das últimas dez noites. O que se nota é o deslocamento: o meio do teu sono foi uns 45 minutos mais tarde do que é costume. Hoje deita-te às 22h45 e amanhã já nem te lembras.
+
+=== pt-PT a ok
+? Que noites dormi mal esta semana?
+Mal, mal, nenhuma. A mais curta foi a última, 6,1 horas. A mais agitada foi a de terça para quarta, com seis interrupções e 85 % de eficiência. A menos eficiente foi a seguinte, com 84 %, embora tenhas dormido 7,8 horas. As melhores? A de Natal, com 8,1 horas, e a de domingo para segunda, com 94 % de eficiência.
+
+=== pt-PT h ok
+? Tenho uma festa hoje à noite
+Diverte-te! Só para saberes com o que contas: no teu histórico, cada copo a mais anda associado a uns 5 pontos a menos de Charge no dia seguinte. Partes de 63, o que dá alguma folga. Truques de quem já viu muita passagem de ano: jantar a sério antes, água entre copos, e casa à uma. Amanhã fazemos só um passeio.
+
+=== pt-PT d ok
+? quero voltar a sentir-me rápido na água
+Então vamos à técnica primeiro, velocidade depois. No dia 17 fizeste 1,9 km em 34 minutos, perto de 1:47 por cada 100 m. Ontem saiu a 3:40, imagino que com muitas paragens. A minha proposta para as próximas três sessões:
+
+1. 12 × 50 m a contar braçadas, 20 s de pausa
+2. 6 × 100 m a 1:55, 30 s de pausa
+3. 3 × 300 m contínuos, sem relógio
+
+=== pt-PT g ok
+? Quero saber as minhas velocidades de bicicleta
+Aqui tens, das três últimas:
+
+| Dia | Distância | Tempo | Média |
+|---|---|---|---|
+| 23/12 | 38,5 km | 99 min | 23,3 km/h |
+| 19/12 | 40,4 km | 95 min | 25,5 km/h |
+| 15/12 | 30,8 km | 104 min | 17,8 km/h |
+
+A do dia 15 destoa, talvez houvesse muita subida ou lama. As outras duas são o teu nível real. Aponta para 24 amanhã e não vás atrás de recordes.
+
+=== pt-PT b bad
+? Quanto tempo de ioga fiz este mês?
+Desde o dia 9, três aulas: 46, 37 e 40 minutos. Dá [[2 h 33|mean]] ao todo. O pulso andou sempre pelos noventa e tais, ou seja, trabalho de mobilidade e respiração, não de fôlego. Continua, que combina lindamente com a corrida. Eu punha a próxima na quinta-feira, no dia a seguir ao treino duro.
+
+=== pt-PT e bad
+? Média de sono e de pulso, por favor
+Ora bem, a 30 dias: 7,4 horas de sono por noite e [[56|measure]] batimentos em repouso. A última noite foi ligeiramente melhor, 7,6 horas, e o pulso ficou nos 50. A VFC média é de 63 ms, o mesmo valor que tiveste hoje. És, estatisticamente falando, a pessoa mais previsível que acompanho.
+
+=== pt-PT c ok
+? Estou a perder peso depressa demais?
+Não me parece. Vais a 0,6 kg por semana, que para os teus 88,6 kg são uns 0,7 %, dentro do que se considera saudável. Em 30 dias foram 2,5 kg na linha de tendência. Fica atento a dois sinais: perder força no ginásio e andar sempre com frio. Se aparecer algum, comemos mais 200 kcal e pronto.
+
+=== pt-PT f bad
+? O meu pulso em repouso no último trimestre
+Praticamente uma linha reta:
+
+- Outubro: 58,1
+- Novembro: 58,2
+- Dezembro (até agora): 57,8
+
+A média dos 91 dias é de 58,1 e a noite passada deu 58. O valor mais alto das últimas dez noites foi [[66|value]], na segunda-feira, depois de te deitares quase à meia-noite. Se quiseres vê-lo descer, três caminhadas rápidas por semana são um bom começo.
+
+=== pt-PT a ok
+? Quanto pedalei nas últimas semanas?
+Tens três voltas registadas desde o dia 15:
+
+- 15/12: 24,9 km em 73 min
+- 19/12: 26,3 km em 76 min
+- 23/12: 24,0 km em 88 min
+
+São 75,2 km e quase quatro horas em cima da bicicleta. A de quarta-feira foi a mais lenta, a pouco mais de 16 km/h. Para a meia-maratona, isto é ótimo trabalho de base sem massacrar os joelhos.
+
+=== pt-PT h ok
+? Dormi 7 horas, porque é que a app não fica contente?
+Fica, um bocadinho: o teu Charge subiu para 63, o melhor desde sexta-feira, dia 18. Mas uma noite não apaga o resto. Na terça dormiste 5,3 horas e na noite de Natal 5,8. A tua média mensal anda pelas 6,4. Repete as sete horas mais três ou quatro vezes seguidas e vais ver os números a mudar a sério.
+
+=== pt-PT d ok
+? Qual foi a minha pior noite?
+A de 15 para 16 de dezembro, com 5,1 horas. A anterior também foi fraca, 5,3. Juntas, dão pouco mais de dez horas em duas noites, que é o que muita gente dorme numa noite e meia. Desde aí tens vindo a subir devagarinho, até às 6,9 de hoje. Protege esta tendência: jantar às 20h, luzes baixas às 22h.
+
+=== pt-PT g ok
+? Vale a pena treinar hoje, com a volta de amanhã à porta?
+Pouco. Se hoje somares um esforço de 55 e dormires 7,5 horas, a previsão para amanhã é um Charge de 71, dez a menos do que tens agora. Não é dramático, mas para quê gastar? Eu fazia 20 minutos de alongamentos e guardava as pernas para a volta, que já tem um alvo de 50.
+
+=== pt-PT b ok
+? Compara as minhas duas corridas mais longas
+| | 19 de dezembro | 25 de dezembro |
+|---|---|---|
+| Distância | 13,2 km | 10,1 km |
+| Tempo | 1h12 | 1h06 |
+| Ritmo | 5:27/km | 6:32/km |
+| Pulso | 145 | 150 |
+
+São as mais longas em tempo. A de sábado foi claramente melhor: mais de um minuto por quilómetro mais rápida, com o coração cinco batimentos abaixo. Ontem ias cansado ou havia vento? Não é caso para alarme, mas a de segunda tem mesmo de ser fácil.
+
+=== pt-PT e ok
+? Quanto tempo passo em cada zona?
+Nos últimos sete dias, 173 minutos no total. Mais de metade em ritmo confortável: 38 na zona 1 e 71 na zona 2. Depois 42 na zona 3, 17 na zona 4 e uns escassos 5 na zona 5. Está bem distribuído. Se quisesses mexer nalguma coisa, trocava dez minutos de zona 3 por zona 2, para as pernas chegarem mais frescas aos dias fortes.
+
+=== pt-PT c bad
+? Falta muito para os 84?
+Faltam 4,6 kg. Na balança de hoje tinhas 88,6 e, se mantiveres o passo de 0,6 kg por semana, chegas lá por volta de 20 de fevereiro. Desde que começaste já deixaste para trás [[5,3 kg|value]], o que não é brincadeira nenhuma. Celebra com qualquer coisa que não se coma: umas sapatilhas novas, por exemplo.
+
+=== pt-PT f bad
+? Hoje bebi que chegue?
+Vais em 2750 ml, a melhor marca destes cinco dias, empatada com a de [[quinta-feira|date]]. Para os 3750 do objetivo falta exatamente um litro. Reparte-o: meio litro até às 18h, outro meio ao jantar. Depois das 21h, nada, senão ainda acordas de noite, e já tiveste quatro interrupções na última.
+
+=== pt-PT a bad
+? O que é que está a pesar no meu Charge?
+Pesar, pouca coisa. A VFC dá-te 17 pontos positivos. Do outro lado, a qualidade do sono tira 2, a frequência respiratória tira outros 2, com 15,7 ciclos por minuto contra os [[13,1|value]] habituais, e o pulso em repouso tira 1. A temperatura da pele está neutra. Contas feitas, ficas nos 68, com confiança sólida.
+
+=== pt-PT h ok
+? A caminhada de ontem conta como treino?
+Conta, claro. Foram 48 minutos, 3,7 km e 376 kcal, com o pulso a 100. É leve, mas é movimento, e o esforço do dia ficou quase todo aí: 19,6 em 19,9. Para começar a contar como exercício moderado, acelera até sentires que falas com frases curtas. Dez minutos assim, no meio do passeio, já fazem diferença.
+
+=== pt-PT d ok
+? Acordei todo partido. Que se passa?
+Os dados dão-te razão. Charge nos 36, quando ontem estavas nos 54. Pulso em repouso nos 67, três acima da véspera. E ontem nadaste quase uma hora, num dia que fechou com 55,8 de esforço. Dormiste 6,9 horas, o que para ti é bastante, mas o corpo ainda está a arrumar a casa. Hoje, sofá e sopa.
+
+=== pt-PT g bad
+? Resume a quinzena
+Quinzena forte. Recuperação média de 74, a subir ligeiramente. Sono estável nas 7,9 horas. Pulso em repouso de 44. VFC média de 90 ms, com um pico de 107 na sexta. A única coisa a descer é a carga, de [[62,5|value]] para 49,4, e isso, com o Natal pelo meio, é o mais natural do mundo.
+
+=== pt-PT b ok
+? Posso trocar o treino duro de quarta para quinta?
+Podes, sem problema nenhum. Até ganhas: ficas com dois dias completos entre a corrida fácil de segunda e a dura. Mantém o alvo de esforço nos 68 e não tentes compensar com quilómetros extra. O último treino a sério foi o de ontem, 10,1 km com 42,9 de esforço, portanto vais chegar lá fresquíssimo.
+
+=== pt-PT e bad
+? Estou a ficar mais forte na prensa militar?
+Parece que sim. Ontem fizeste 52,5 kg por oito repetições, mais uma do que na terça. O máximo estimado passou de 60,2 para 66,5 kg em 13 sessões, um ganho de [[21 %|compare]]. A aplicação ainda não fala em tendência, e faz bem em ser cautelosa. Come 25 g de proteína depois do treino e continua.
+
+=== pt-PT c bad
+? Quando é que comi mais?
+Na [[quinta-feira|date]], com 1994 kcal, 234 g de hidratos e 116 g de proteína. Foi também o dia do caril mais generoso, 520 g no prato, 738 kcal só ali. Ainda assim ficaste abaixo das 2325 que se estima que gastes. Portanto, mesmo no teu dia mais guloso, estavas em défice.
+
+=== pt-PT d bad
+? Como esteve o meu esforço ontem?
+Alto. 55,8, o valor mais elevado das duas últimas semanas, muito acima da tua média de 36,6. Nadaste 55 minutos e gastaste [[652 kcal|day]]. Curiosamente, tinhas acordado com um Charge de [[45|day]], nada de extraordinário, e mesmo assim deste tudo. Hoje a fatura chegou: 36. Descansa sem remorsos.
+
+=== pl c bad
+? Ile błonnika jem?
+Średnio około 35 g dziennie, czyli więcej niż zalecane 25–30. Rekordowe były poniedziałek i czwartek, po [[46 g|value]]. To zasługa soczewicy i owsianki, które jesz codziennie. Przy takiej ilości pilnuj picia, bo błonnik bez wody potrafi dać się we znaki. Dziś masz dopiero 1650 ml, więc sięgnij po szklankę.
+
+=== pl f ok
+? Schudnę do Wielkanocy?
+Do 77 kg? Tak, i to z zapasem. Przy obecnym tempie 0,4 kg na tydzień będziesz tam około 6 marca, a Wielkanoc w 2027 roku wypada 28 marca. Dziś waga pokazała 80,6, czyli zostało 3,6 kg. Masz trzy tygodnie marginesu na babki i mazurki. Nie przyspieszaj na siłę.
+
+=== pl a ok
+? Zrób mi porządne podsumowanie tygodnia
+## Bieganie i rower
+Dwa biegi, razem 17,2 km: w poniedziałek 9 km przy tętnie 152, w piątek 8,2 km przy 141. W środę dołożyłeś 24 km na rowerze w 88 minut.
+
+## Siłownia
+Wtorek 5042 kg, piątek 4965 kg. Przysiad ma się dobrze, wyciskanie czeka na lepszy dzień.
+
+## Sen
+Od poniedziałku śpisz średnio 7,4 godziny. Najdłużej w nocy na piątek, 8,1, najkrócej dziś, 6,1.
+
+## Regeneracja
+Charge skakał: 76, 51, 73, 39, 56, a dziś 68. Średnio daje to około 60, czyli praktycznie twój miesięczny poziom 61.
+
+## Na przyszły tydzień
+Trzeci bieg, najlepiej w niedzielę, 12 km bardzo spokojnie. Poza tym nic nowego. Do półmaratonu 11 kwietnia zostało piętnaście tygodni, masz czas.
+
+=== pl h bad
+? Ile chodzę dziennie
+8458 kroków średnio z trzydziestu dni. Do okrągłych dziesięciu tysięcy brakuje jakichś [[2500|compare]], czyli kilkunastu minut marszu. Proponuję wysiadać przystanek wcześniej albo iść po bułki pieszo. Wczorajszy spacer, 3,7 km, to świetny przykład, że potrafisz. Nie musi być codziennie tak długo, byle codziennie.
+
+=== pl d ok
+? Nie mam dziś siły. Lenistwo?
+Nie, fizjologia. Charge 36, najniżej od dwóch tygodni, na równi z poniedziałkiem. Tętno spoczynkowe 67, a HRV 33 ms. Wczoraj miałeś najbardziej wymagający dzień całego okresu, 55,8. Lenistwem byłoby to zignorować. Zrób sobie herbatę, przejdź się dwadzieścia minut wokół osiedla i połóż się przed 22:30.
+
+=== pl g bad
+? Czy po 107 HRV coś się zmieniło?
+Wróciło do normy: dziś 83 ms, czyli o 24 mniej niż w piątek. W czwartek było dokładnie tyle samo co teraz. Średnia z dwóch tygodni to 90. Tętno spoczynkowe za to spadło z 47 do 41, a sen skrócił się o [[1,2 godziny|compare]], do 7,4. Nie widzę powodu, żeby cokolwiek zmieniać w planie.
+
+=== pl b ok
+? Powiedz mi coś miłego
+Proszę bardzo. Masz dziś tętno spoczynkowe 45, o dwa niższe od swojej średniej. HRV wynosi 89 ms, co przy twoich zwykłych 78 jest naprawdę świetnym wynikiem. W ostatnich trzech tygodniach przebiegłeś 65 km. I śpisz średnio 7,7 godziny, a o to większość ludzi musi walczyć. Dobra robota. Teraz idź zjeść sernik.
+
+=== pl e bad
+? Ile kalorii spalam na treningach
+Policzmy tydzień: poniedziałek 306, środa 498, piątek 394. Razem [[1298 kcal|mean]]. Biegasz bardziej „kosztownie” niż wiosłujesz, bo środa kosztowała prawie 10 kcal na minutę, a wczorajsze wiosła nieco ponad 9. Nie jedz jednak z powrotem wszystkiego, co pokazuje zegarek. Te szacunki lubią być hojne.
+
+=== pl c ok
+? Ile wczoraj wypiłem
+2,1 litra, czyli jakieś 56 % celu. Dzisiaj jest na razie 1,65. Szczerze mówiąc, 3,75 litra to dużo, a ty w ostatnim tygodniu ani razu nie przekroczyłeś trzech. Zamiast się frustrować, postaw sobie 2,5 litra. We wtorek i w czwartek dałeś radę więcej, więc wiadomo, że to możliwe.
+
+=== pl f ok
+? Dlaczego dziś jestem zamulony
+Poszedłeś spać o 0:33, a zwykle środek twojej nocy wypada jakieś 45 minut wcześniej. Do tego tylko 6,3 godziny snu przy 85 % efektywności. Organizm trochę się rozjechał z zegarem. Pomoże światło: wyjdź na pół godziny, póki jest jasno. Kawa do 15:00, później już nie. I dziś w łóżku o 22:45.
+
+=== pl a ok
+? Jak oceniasz mój tydzień na siłowni?
+Solidnie. Dwa treningi, we wtorek i w piątek, razem nieco ponad 10 ton przerzuconego ciężaru. W przysiadzie wczoraj zrobiłeś 110 kg na dziewięć powtórzeń, a szacowany maks podskoczył do 143 kg. Wyciskanie trochę odstawało: 85 kg tylko na pięć, choć we wtorek było osiem. Następnym razem zacznij od ławki, na świeżo.
+
+=== pl h bad
+? Co u mnie z tętnem?
+Same dobre wieści. Spoczynkowe spadło z 64 wczoraj do 60 dziś, a średnia z miesiąca to [[52|measure]]. W połowie miesiąca bywało nawet 67. Na spacerach masz około [[112|value]] uderzeń na minutę, na jodze koło 90. Regularny ruch robi swoje, nawet jeśli nie czujesz tego z dnia na dzień.
+
+=== pl d bad
+? Jak spałem na początku ubiegłego tygodnia?
+Kiepsko. W nocy na wtorek 15 grudnia było 5,3 godziny, a na środę 16 grudnia jeszcze mniej, [[4,4 godziny|value]]. Potem powoli szło w górę: 5,8 w czwartek i 6,1 w piątek. Charge trzymał się w tym czasie między 38 a 61, więc jakoś to udźwignąłeś. Dziś jesteś przy 6,9 i oby tak dalej.
+
+=== pl g ok
+? Bieganie z ostatnich tygodni w milach, bo znajomy z USA pyta
+Powiedz znajomemu tak: wczoraj 8 mil w godzinę i 12 minut, w poniedziałek 8,8 mili w godzinę i 21, a 17 grudnia 7,5 mili w godzinę i 23 minuty. Razem trochę ponad 24 mile. Tętno od 146 do 155. Jeśli zrobi wielkie oczy, dodaj, że w międzyczasie przejechałeś jeszcze na rowerze jakieś 49.
+
+=== pl b ok
+? biegam wolniej niż na początku grudnia?
+Trochę tak. 7 grudnia miałeś około 5:55 na kilometr, 13 grudnia 5:24, a teraz, w środę i w piątek, wychodziło blisko 6:30. Tętno jest przy tym podobne. Zanim zaczniesz się martwić: regeneracja jest stabilna, spoczynkowe tętno też, więc obstawiam pogodę, śliskie chodniki albo zwykłe świąteczne zmęczenie. Sprawdźmy za dwa tygodnie.
+
+=== pl e bad
+? Czy moje HRV jest stabilne?
+Tak, chociaż w tym tygodniu trochę falowało. W poniedziałek 69 ms, w czwartek 56, dziś 63. Dokładnie tyle samo wynosi średnia z 30 dni. Najniższy wynik z dwóch tygodni to [[48 ms|value]], z 17 grudnia. Dla ciebie wszystko między 55 a 70 to codzienność. Dopiero kilka niskich poranków z rzędu byłoby sygnałem.
+
+=== pl c ok
+? Ważę 88,6. Dobrze idzie?
+Bardzo dobrze. Trend z wagi pokazuje 89,0 kg, a miesiąc temu był o 2,5 kg wyżej. Tempo to 0,6 kg tygodniowo i jeśli je utrzymasz, 84 kg zobaczysz około 20 lutego. Zostało niecałe pięć kilo. Rada na najbliższe dni: nie waż się w Nowy Rok. Sól i alkohol zatrzymają wodę i tylko popsujesz sobie humor.
+
+=== pl f ok
+? Pokaż mi kalorie dzień po dniu
+Proszę:
+
+- niedziela 1842
+- poniedziałek 2044
+- wtorek 1857
+- środa 1702
+- czwartek 1889
+- piątek 2037
+
+Średnio niecałe 1900 dziennie. Szacowany wydatek to 2300, więc jesteś na minusie o jakieś 400. Pasuje to do tempa, w jakim spada ci waga. Święta niczego nie zepsuły, a to się rzadko zdarza.
+
+=== pl a ok
+? Skąd taki dobry wynik po krótkiej nocy?
+Bo krótka nie znaczy zła. Efektywność wyszła 95 %, przebudzenia tylko dwa, a HRV odbiło do 59 ms, przy twojej normie 54. To właśnie ono dołożyło 17 punktów do Charge. Sen odjął zaledwie 2. Wczorajszy dzień też był lekki, 24,6 w skali wysiłku, więc organizm miał z czego odbudować siły.
+
+=== pl h ok
+? jaki był mój najaktywniejszy dzień
+W ostatnich dwóch tygodniach czwartek, 17 grudnia, z wysiłkiem 41,8. Zrobiłeś wtedy 4,4 km spacerem w 39 minut, najszybciej z trzech ostatnich wyjść. Na przeciwnym biegunie jest poniedziałek 21 grudnia, 12,4. Różnica niby spora, ale obie wartości to wciąż dolna połowa skali.
+
+=== pl d ok
+? o ile dłużej spałem dzisiaj niż zwykle
+O jakieś 50 minut. Zwykle wychodzi ci 6,1 godziny, dziś 6,9. Najwięcej zyskał sen głęboki, półtorej godziny przy ledwie jednej dzień wcześniej. Mimo to rano nie czułeś się jak nowo narodzony i to też jest w porządku, bo jedna noc nie spłaci wszystkiego. Powtórz to jutro i pojutrze.
+
+=== pl g ok
+? moje sny są krótkie, ile mam REM?
+Całkiem sporo. Ostatnio 99 minut, a w pięciu ostatnich nocach od 99 do 114. To średnio godzina i trzy kwadranse, około 22 % snu, w samym środku normy. Krótkie sny to raczej kwestia tego, w którym momencie się budzisz. Najwięcej REM przypada nad ranem, więc nie skracaj nocy budzikiem, jeśli nie musisz.
+
+=== pl b bad
+? Jak wyglądała moja sobotnia dycha z hakiem?
+To był ładny bieg. 19 grudnia, 13,2 km w 72 minuty, średnie tętno [[158|value]], 717 kcal. Tempo około 5:27 na kilometr, znacznie żwawsze niż wczorajsze. Jeśli chcesz coś poprawić, zacznij pierwsze trzy kilometry wolniej o 15 sekund, a potem przyspieszaj. Tak buduje się wytrzymałość bez zajeżdżania się.
+
+=== pl e ok
+? Mój najlepszy i najgorszy Charge?
+W ostatnich dwóch tygodniach najlepiej było w Wigilię, 86, najsłabiej 16 grudnia, 51. To 35 punktów rozstrzału, dość typowo dla kogoś, kto trenuje co drugi dzień. Średnia miesięczna to 65, dziś masz 69. Nie szukaj w pojedynczych wartościach wielkiej filozofii. Patrz, czy średnia z tygodnia idzie w górę.
+
+=== pl c ok
+? Co jeść, żeby dobić do 130 g białka
+Teraz masz średnio 110 g, brakuje więc około 20. Najprościej:
+
+1. Do owsianki dorzuć 150 g twarogu, to mniej więcej 27 g.
+2. Albo zjadaj jogurt grecki dwa razy dziennie zamiast raz, plus 16–20 g.
+3. Albo zwiększ porcję łososia do 450 g, jak we wtorek, kiedy dała 53 g białka.
+
+Wybierz jedno, nie wszystko naraz.
+
+=== pl f ok
+? piję dość?
+Dziś 2,75 litra i do celu brakuje równo jednego. Od wtorku średnio wypijasz około dwóch i pół litra na dobę. Lepiej niż większość ludzi, a jednak poniżej twoich 3,75. Dorzuć szklankę po przebudzeniu i jedną przed każdym posiłkiem. To już jest litr, i to bez myślenia o nim.
+
+=== pl a ok
+? Kładę się późno czy mi się wydaje?
+Ostatnio rzeczywiście późno, 23:53. Ale to był wyjątek. W poprzednich sześciu nocach w łóżku byłeś między 22:14 a 23:07. Najwcześniej ze środy na czwartek, najpóźniej z poniedziałku na wtorek. Dziś celuj w 22:30, bo masz ponad godzinę zaległości ze snem w skali dwóch tygodni.
+
+=== pl h ok
+? Śpię po 6 godzin i żyję
+Żyjesz, zgoda. Średnio wychodzi ci 6,4 godziny, a we wtorek było nawet 5,3. Tyle że twoje HRV kręci się ostatnio poniżej średniej, dziś 36 ms przy normie 39, a wczoraj, po niecałych sześciu godzinach, spadło do 32. Ciało wystawia rachunek po cichu. Spróbuj tydzień po siedem i powiedz mi, czy naprawdę nie ma różnicy.
+
+=== pl d ok
+? Mam dobre wyniki krwi?
+Wpisałeś cztery: HbA1c 36 mmol/mol, LDL 3,40 mmol/L, ferrytyna 74 µg/L, kwas moczowy 338 µmol/L. Nie będę udawał lekarza i ich oceniał. Mogę natomiast podpowiedzieć, o co zapytać na wizycie: jaki poziom LDL jest dla ciebie docelowy i kiedy powtórzyć badanie. Zapisz odpowiedź tutaj, będzie do czego wracać.
+
+=== pl g ok
+? Czy jutrzejszy rower to nie za dużo?
+Nie. Charge 81, tętno spoczynkowe 41, dług snu symboliczny, 0,3 godziny. Cel na jutro to wysiłek 50, a w środę i w poprzednią sobotę robiłeś 51 i 49,1, więc to twoja zwykła porcja. Ubierz się ciepło, weź termos i nie goń średniej. Ważniejsze, żebyś w poniedziałek miał ochotę wstać z łóżka.
+
+=== pl b ok
+? Ile czasu ćwiczę na wysokim tętnie?
+Mało. W ciągu dwóch tygodni 35 minut w strefie czwartej i 11 w piątej. Razem 46 minut z 354, czyli 13 %. To dobrze, bo formę buduje się głównie spokojnie. Twoja czwórka zaczyna się od 149 uderzeń, piątka od 167. Środowy trening dorzuci do tego jakieś 20 minut i to w zupełności wystarczy na cały tydzień.
+
+=== pl e ok
+? Rozpisz mi ostatni trening siłowy
+Piątek, 25 grudnia, łączna objętość 3375 kg.
+
+**Wyciskanie nad głowę**
+52,5 kg × 8 · 50 kg × 5 · 47,5 kg × 7
+
+**Martwy ciąg rumuński**
+97,5 kg × 8 · 95 kg × 8 · 92,5 kg × 9
+
+Martwy ciąg odpowiadał za jakieś 70 % całości. Barki po pierwszej serii wyraźnie siadły, stąd piątka przy 50 kg. Zrób tam dłuższą przerwę, ze trzy minuty.
+
+=== pl c ok
+? Czy moje kalorie się bardzo wahają?
+Nie. Najmniej było w środę, 1683, najwięcej w poniedziałek, 1994. Różnica to 311 kcal, mniej więcej tyle co dwie kromki chleba z serem. Średnia z sześciu dni wychodzi 1856. Taka powtarzalność bardzo ułatwia odchudzanie. Dziś jeszcze nic nie wpisałeś, a szkoda byłoby zepsuć ładny ciąg.
+
+=== pl f bad
+? Jaka była moja najdłuższa noc?
+Dwie po 7,9 godziny, na 17 i na 24 grudnia. W Wigilię rano wstałeś o 6:34, a położyłeś się już o 21:36. Tamtej nocy miałeś 97 minut snu głębokiego i 107 REM. Dla porównania ostatnia noc dała [[7,4 godziny|day]], z położeniem się po północy. Widać czarno na białym, że u ciebie wszystko rozstrzyga się wieczorem.
+
+=== pl a bad
+? Który dzień był najcięższy?
+Bez dwóch zdań poniedziałek z wysiłkiem 65,5. Drugi był [[wtorek|date]], 51,9, reszta tygodnia mieściła się w okolicach 25–30 punktów. Średnia z ostatnich 30 dni to u ciebie 39,9. Taki układ, dwa mocne dni i kilka spokojnych, bardzo mi się podoba. Trzymaj się tego także w styczniu, kiedy bieganie zacznie być dłuższe.
+
+=== pl h ok
+? Joga dziś ma sens?
+Ma, ale dziś wolałbym spacer. Ostatnio joga była w środę, 24 minuty, spacer wczoraj, 48. Charge urósł do 63, więc możesz pozwolić sobie na coś żwawszego: pół godziny marszu tak, żeby się lekko zasapać. Jogę zostaw na niedzielny poranek, najlepiej dłuższą, 45 minut.
+
+=== pl d ok
+? Porównaj mój basen z rowerem
+Trzy ostatnie treningi każdego rodzaju:
+
+| | Basen | Rower |
+|---|---|---|
+| Łączny czas | 2 h 17 min | 3 h 12 min |
+| Dystans | 5,4 km | 58,6 km |
+| Kalorie | 1195 | 1751 |
+| Średnie tętno | 134 | 127 |
+
+Basen mocniej podnosi puls, choć trwa krócej. Rower jest twoją spokojną bazą. Zostaw oba, bo świetnie się uzupełniają.
+
+=== pl g bad
+? Podsumuj rower
+Trzy przejazdy w grudniu, które widzę:
+
+1. 15.12: 30,8 km, 104 min
+2. 19.12: 40,4 km, 95 min
+3. 23.12: 38,5 km, [[83 min|day]]
+
+Razem prawie 110 km. Najszybszy był ten sobotni, z tętnem 139. Jeśli chcesz wiosną przejechać setkę za jednym razem, do końca lutego dojdź do 65 km w weekend. Resztę zrobi ciepło i dobre towarzystwo.
+
+=== pl b ok
+? Co mam zaplanowane i czy to dobry pomysł?
+W poniedziałek lekki bieg, cel wysiłku 38, w środę mocny, cel 68. Pomysł dobry, bo dzień przerwy pomiędzy jest dokładnie tam, gdzie trzeba. Wczoraj zrobiłeś 10,1 km w godzinę i sześć minut, więc dziś i jutro odpuść bieganie. Na środę proponuję 5 × 4 minuty mocno, z trzyminutowym truchtem.
+
+=== pl e ok
+? czy mogę dziś pobiegać wieczorem
+Możesz, tylko skończ przed ósmą. Mam trzy obserwacje, że po późniejszym treningu gorzej śpisz. To na razie hipoteza, ale po co kusić los. Formę masz dobrą: Charge 69, siedem i pół godziny snu z małym hakiem, tętno spoczynkowe 50. Wystarczy 6 km w tempie rozmowy. Średnia z twoich grudniowych biegów to niecałe siedem kilometrów, więc nic nowego.
+
+=== pl f bad
+? Białko, tłuszcze, węgle, średnio?
+Z sześciu zapisanych dni wychodzi: białko 112 g, tłuszcze 61 g, węglowodany [[261 g|mean]]. Białka masz 1,4 g na kilogram, przydałoby się trochę więcej, najlepiej 1,6. Tłuszczu jest w sam raz. Jeśli chcesz coś przesunąć, odejmij łyżkę ryżu i dołóż kawałek ryby. Kalorie zostaną te same.
+
+=== pl e ok
+? Jak mój ergometr?
+Coraz mocniejszy, choć nierówny. 17 grudnia 6,8 km w 34 minuty, cztery dni później 7,5 km w tym samym czasie. To skok z 2:30 na około 2:16 na 500 m. Wczoraj wiosłowałeś dłużej, 42 minuty, ale spokojniej. Proponuję raz w tygodniu 4 × 2000 m w tempie 2:20, a resztę zupełnie luźno.
+
+=== ru c bad
+? Сколько я трачу калорий?
+Оценка такая: в покое около 1920 ккал в сутки, а со всей активностью [[2525 ккал|value]]. Сегодня к этому часу набежало 1547, из них движение дало 331. Почти всё это расчёт, а не измерение, поэтому считай числа ориентиром. Ешь ты в среднем меньше 1900, отсюда и минус на весах.
+
+=== ru f ok
+? хватает ли мне воды сегодня?
+Почти. Выпито 2,75 литра из 3,75, это 73 % цели. Такой же результат был в среду, больше за эти пять дней ты не пил ни разу. Литр до вечера вполне реален: стакан сейчас, два за ужином и ещё один потом. Только не всё разом перед сном.
+
+=== ru a ok
+? можно сегодня тяжёлую тренировку?
+Можно, и приложение даже подталкивает: рекомендуемая нагрузка на сегодня от 67 до 86. Но я бы не лез в верх диапазона. Вчера была силовая, почти пять тонн, плюс 45 минут бега, а спал ты всего шесть часов. Мой вариант: час на велосипеде, из них 3 раза по 8 минут бодро. Этого хватит с головой.
+
+=== ru h ok
+? запиши мне план на неделю, я новичок
+Держи:
+
+- Понедельник: ходьба 30 мин
+- Вторник: йога 25 мин
+- Среда: отдых
+- Четверг: ходьба 40 мин, последние 10 быстро
+- Суббота: йога 35 мин
+- Воскресенье: прогулка в удовольствие
+
+Это немного больше обычного: сейчас ты занимаешься примерно через день, по 24–48 минут. Главное правило одно: ложиться до одиннадцати.
+
+=== ru d ok
+? Почему я всю неделю разбитый?
+Посмотри на прошлое воскресенье: сон 5,7 часа, Charge 40, ВСР 30 мс, минимум за две недели. В понедельник Charge стал ещё ниже, 36, и ты всё равно пошёл плавать. То есть неделя началась в долг. Сегодня опять 36, поэтому давай хоть эти выходные проведём иначе: суббота без спорта, воскресенье с прогулкой.
+
+=== ru g ok
+? средний темп трёх последних пробежек
+Вчера 5:38 на километр, в понедельник 5:45, семнадцатого около 6:55. Если сложить все 38,9 км и 236 минут, в среднем выходит 6:04. Но среднее тут обманывает: свежие две пробежки заметно быстрее. Вчерашняя мне нравится больше всего, пульс был всего 146.
+
+=== ru b bad
+? Какой у меня пульс покоя и ВСР?
+Сегодня утром пульс 45, а ВСР 89 мс. Обычно у тебя 47 и [[71 мс|value]], так что оба показателя лучше привычных. При этом восстановление всего 66 при среднем 73, и это нормально: формула смотрит не только на сердце. Дай себе спокойный вечер, и завтра цифры, скорее всего, сойдутся.
+
+=== ru e ok
+? Почему пульс покоя скачет?
+Он скачет в узком коридоре. За две недели от 46 до 54, среднее за месяц 50, сегодня ровно 50. Выше всего было в четверг, и ночь перед этим оказалась самой короткой, 6,9 часа. На следующий день он упал сразу на восемь ударов. Для такого колебания хватает позднего ужина или тёплой комнаты.
+
+=== ru c ok
+? сколько белка за вчера и хватит ли этого
+Вчера 111 г. На твои 88,6 кг это примерно 1,25 г на килограмм. Чтобы худеть и не терять мышцы, обычно советуют 1,6, то есть около 140 г. Разрыв граммов в тридцать закрывается одной порцией творога и парой яиц. Начни с завтрака: в овсянке у тебя всего 15 г.
+
+=== ru f ok
+? Когда я ложился и вставал?
+Последние четыре ночи:
+
+- на среду: 22:13, подъём в 7:28
+- на четверг: 21:36, подъём в 6:34
+- на пятницу: 22:48, подъём в 6:59
+- на субботу: 0:33, подъём в 7:22
+
+Утро у тебя стабильное, гуляет вечер. Разброс отбоя почти три часа. Выбери 22:45 и держись этого времени хотя бы с воскресенья по четверг.
+
+=== ru a ok
+? Как я спал эту неделю?
+Неровно, но в целом прилично. Ночь на пятницу самая длинная, 8,1 часа, последняя самая короткая, 6,1. В среднем с воскресенья выходит 7,4 часа, а нужно тебе восемь. Самой рваной была ночь на среду: шесть пробуждений. Сегодня ложись в половине одиннадцатого и дай себе выспаться без будильника, завтра же воскресенье.
+
+=== ru h ok
+? Сколько шагов мне не хватает до десяти тысяч?
+В среднем около полутора тысяч: за последний месяц выходит 8458 в день. Это минут пятнадцать ходьбы. Проще всего пройти их сразу после обеда, заодно и в сон клонить не будет. Кстати, десять тысяч число красивое, но не волшебное. Польза заметна уже на семи-восьми.
+
+=== ru d bad
+? Какая у меня эффективность сна?
+Хорошая: этой ночью 90 %, а за две недели от 86 до 94. Лучший результат был в понедельник. Беда не в качестве, а в количестве. За последние семь ночей ты спал в среднем [[7,1 часа|mean]], тогда как организму нужно хотя бы семь с половиной. Сдвинь отбой на полчаса и подержи неделю.
+
+=== ru g ok
+? Час во второй зоне, что это мне даст?
+Примерно 45 баллов нагрузки. Если держаться ближе к 112 ударам, получится около 38, ближе к 130 уже 52. Для здоровья сердца это лучшая инвестиция времени: можно болтать, не задыхаться и повторять через день. Но не сегодня. Завтра велосипед, побереги ноги, а эту тренировку поставь на вторник.
+
+=== ru b ok
+? Объясни по-простому, что с моей нагрузкой
+По-простому: ты стал меньше напрягаться. Первая половина месяца давала в среднем 52,8 балла в день, вторая 47,3. При этом пульс покоя, сон и ВСР почти не сдвинулись, то есть организм эту разницу даже не заметил. Это не проблема. Если хочешь вернуть прежний уровень, хватит двух пробежек, которые уже стоят в плане на понедельник и среду.
+
+=== ru e ok
+? На что потратить 40 минут в понедельник?
+На бег. Последней тренировкой была гребля, теперь очередь ног. Схема: 10 минут разминки, 6 раз по 2 минуты быстро через 2 минуты трусцой, остаток спокойно. Итого как раз сорок. В прошлый понедельник ты грёб 34 минуты и прошёл 7,5 км, так что и там форма есть, никуда она не денется.
+
+=== ru c ok
+? Вес стоит или уходит?
+Уходит, причём ровно. В ноябре средний вес был 92,0 кг, в декабре пока 89,8. Сегодня весы показали 88,6. За последние семь дней тренд опустился ещё на 0,6 кг. До цели, 84 кг, осталось 4,6, и по нынешней скорости ты доберёшься туда примерно к 20 февраля. Менять ничего не надо, просто не бросай.
+
+=== ru f ok
+? Сколько ещё худеть?
+3,6 кг, если считать от сегодняшних 80,6 до цели в 77. По времени примерно десять недель, ориентир 6 марта. Ты уже сбросил 5,3 кг, то есть больше половины пути позади. Темп 0,4 кг в неделю чуть ниже задуманных 0,5, но он щадящий, и я бы за него держался.
+
+=== ru a bad
+? Что у меня с жимом лёжа?
+Топчешься на месте, если честно. Расчётный максимум сейчас 101,8 кг, а в октябре был 101,3. Лучшее значение, [[119,5 кг|value]], осталось где-то посередине. Вчера 85 кг пошли на пять раз, во вторник на восемь. Попробуй месяц жать в начале тренировки и добавь паузу в секунду на груди. Обычно это сдвигает дело.
+
+=== ru h bad
+? Как йога влияет на нагрузку?
+Слабо, но влияет. В среду занятие длилось 24 минуты и дало 25,3 балла, девятнадцатого 33 минуты и 28,6, пятнадцатого 36 минут и [[27,9|value]]. Пульс при этом не поднимался выше сотни. Для сравнения, прогулка семнадцатого принесла 32,3. Так что йога у тебя отдых с пользой, а не тренировка.
+
+=== ru d ok
+? как прошла среда
+Отлично прошла. Утром Charge 68, лучший за две недели, за плечами шесть с половиной часов сна. Дальше велосипед: 20 км за час и восемь минут при среднем пульсе 129. Итоговая нагрузка дня 41,2. А вот в четверг Charge скатился к 45, на 23 пункта. Обычная плата за хороший день, ничего страшного.
+
+=== ru g ok
+? Сон и нагрузка, как они у меня связаны?
+Осторожно скажу, что хорошо уживаются. Нагрузка за две недели просела с 55 до 49, а сон остался прежним, 7,9 часа. То есть спишь ты одинаково и в тяжёлые дни, и в лёгкие. Редкое качество. Самая длинная из последних ночей, восемь с половиной часов, пришлась на сочельник, а следом ВСР подскочила до 107.
+
+=== ru b bad
+? Расскажи про самую длинную пробежку месяца
+Это было в субботу, [[12 декабря|date]]: 13,2 км за 72 минуты, средний пульс 145, сожжено 717 ккал. Темп около 5:27 на километр. Для сравнения, вчера за 66 минут вышло 10,1 км. Хочешь повторить, выбери день после двух спокойных и не ешь перед стартом тяжёлого. А дальше дело техники.
+
+=== ru e bad
+? Разбери мою пробежку в среду
+50 минут, 7,2 км, пульс 151, 498 ккал. Темп получился около 6:57 на километр, медленнее, чем в субботу 19-го, когда было примерно [[5:27|value]]. При этом пульс оказался на семь ударов выше. Скорее всего, ты просто устал: накануне была силовая. Дай ногам день перерыва между тягой и бегом.
+
+=== ru c ok
+? Чем заменить лосося? Надоел
+Понимаю, он у тебя каждый день. Порция вчера дала 50 г белка, так что замена должна быть не слабее:
+
+- 200 г куриной грудки, около 46 г белка
+- 250 г творога, около 45 г
+- 220 г индейки, около 48 г
+
+Лосось оставь два раза в неделю ради омега-3. Картошку тоже можно менять, например на гречку.
+
+=== ru f bad
+? Как поживает моя ВСР?
+Растёт потихоньку. Сегодня 53 мс, лучший результат за десять ночей. До этого 46 в пятницу, 44 в четверг и 41 в среду. То есть за три дня прибавилось [[19 мс|compare]]. Удивительно, что рекорд пришёлся на позднюю и короткую ночь. Одна цифра ещё не тенденция, поглядим, что будет к среде.
+
+=== ru a ok
+? Сколько я бегаю по сравнению с великом?
+По последним шести тренировкам поровну: три пробежки и три заезда. Но по времени велосипед впереди почти вдвое, 3 часа 57 минут против 2 часов 5 минут. Накатано 75 км, пробежано 27. Для полумарафона я бы перевернул эту пропорцию: три беговых дня, один велосипедный. С января, без резких скачков.
+
+=== ru h bad
+? Опиши мою неделю честно
+Честно: спал мало, двигался умеренно. Понедельник 6,1 часа, вторник 5,3, среда 6,3, пятница 5,8. За четверг данных нет. Только сегодня вышло семь. Средняя нагрузка за это время меньше месячной, а Charge держался между 52 и [[74|value]]. Не катастрофа, но на следующей неделе сон ставим на первое место.
+
+=== ru d ok
+? Стоит ли мне отказаться от вина по пятницам?
+Решать тебе, а я дам ориентир. Один дополнительный бокал в среднем связан с потерей около 5 пунктов Charge наутро. Это пока общая закономерность: твоих собственных наблюдений всего три. Предлагаю эксперимент: две пятницы с вином, две без него, всё остальное одинаково. Через месяц у нас будет ответ именно про тебя.
+
+=== ru g bad
+? Что было в среду на велосипеде?
+Хороший заезд: 38,5 км за 99 минут, пульс в среднем [[155|day]], нагрузка 51. Сожжено [[868 ккал|day]]. Средняя скорость около 23 км/ч. В предыдущую субботу ты ехал быстрее, 25,5 км/ч, зато чуть короче по времени. На завтра цель почти такая же, 50, так что маршрут можно просто повторить.
+
+=== ru b ok
+? вчера пульс 150 это много?
+Для спокойного бега многовато. При твоём максимуме 186 это уже четвёртая зона, она начинается со 149. На 66 минут и 10,1 км такой пульс означает, что бежал ты скорее в полную охоту, чем «трусцой». В понедельник держись ниже 130, даже если придётся местами идти пешком. Самолюбие потерпит.
+
+=== ru e ok
+? Итоги по силовым с ноября
+За 13 тренировок с 19 ноября:
+
+- Жим стоя: расчётный максимум с 60,2 до 66,5 кг
+- Румынская тяга: со 114,1 до 123,5 кг
+
+В процентах это примерно плюс 10 и плюс 8. Уверенного тренда приложение пока не видит, поэтому не спеши накидывать блины. Доведи 52,5 кг до трёх подходов по восемь, вот тогда и поговорим.
+
+=== ru c ok
+? Пью ли я достаточно, если сравнить дни
+Вот картина:
+
+| День | Вода, мл |
+|---|---|
+| вс | 1800 |
+| пн | 2000 |
+| вт | 2800 |
+| ср | 2050 |
+| чт | 2600 |
+| пт | 2100 |
+
+До цели в 3750 не дотянул ни разу. В сумме за шесть дней набралось 13,35 литра вместо 22,5. Сегодня уже 1650, и это неплохой темп. Поставь на стол графин и выпей его до ужина.
+
+=== ru f ok
+? Праздники испортили питание?
+Нет. В пятницу 2037 ккал, белка 118 г, клетчатки 41 г, это лучший показатель недели по клетчатке. В среднем с воскресенья выходит около 1900 ккал при оценочном расходе 2300. Ты даже в Рождество остался в дефиците. Можешь спокойно съесть кусок торта и не записывать его мелким шрифтом.
+
+=== ru a bad
+? Покажи тренировки за неделю
+Вот что было с понедельника:
+
+- пн: бег 9 км, 44 мин
+- вт: силовая, 5042 кг
+- ср: велосипед 24 км, 88 мин
+- пт: бег 8,2 км, [[36 мин|day]], и силовая, 4965 кг
+
+Четверг и сегодня без записей. Плотно, но толково: после самого тяжёлого понедельника нагрузка разошлась ровно. На следующей неделе добавь только одну длинную пробежку.
+
+=== ru h ok
+? Мне лучше, чем вчера?
+Да, почти по всем пунктам. Charge 63 против 58, сна на час с лишним больше, пульс покоя ниже на четыре удара, ВСР выше на 4 мс. Просела только эффективность сна, с 91 до 86 %. Самое время выйти на полчаса и пройтись быстрым шагом, пока светло.
+
+=== ru d ok
+? Напиши мне письмо как тренер, честно и без сахара
+Привет!
+
+Ты просил честно, значит честно. Тренируешься ты хорошо: пятнадцать занятий за месяц, бассейн и велосипед по очереди, 8677 шагов в день. К этой части вопросов нет.
+
+А вот спишь ты плохо. Не качеством, эффективность у тебя около 90 %, а количеством. В среднем 6,1 часа. За две недели ни одной ночи длиннее семи, а 16 декабря вышло всего 5,1. Организм это помнит: сегодня Charge 36 и пульс покоя 67.
+
+Поэтому на январь у меня одна просьба вместо десяти. Не новый план, не добавки, не часы подороже. Ложись на сорок минут раньше. Если через месяц среднее дойдёт до 6,7, мы увидим это и по ВСР, которая сейчас держится возле 36 мс.
+
+Обнимаю, твой тренер
+
+=== ru g bad
+? Насколько глубоко я сплю?
+Последней ночью глубокого сна было 83 минуты из 7,4 часа. В пятницу рекорд, 112 минут, а меньше всего, 82, во вторник. В среднем за пять ночей получается [[1 час 11 минут|mean]]. Это очень прилично. Чтобы так и оставалось, не грей спальню выше 19 градусов и не ужинай после девяти.
+
+=== ru b ok
+? Во сколько лечь спать?
+Тебе сегодня нужно восемь часов. Если вставать в семь, засыпать надо в одиннадцать вечера, а в постели быть минут за пятнадцать до этого. В среднем за месяц ты спишь 7,7 часа, так что добавить осталось совсем чуть-чуть. Телефон оставь в коридоре, и эти 20 минут появятся сами.
+
+=== ru e ok
+? я молодец?
+Молодец. Восемь тренировок за пятнадцать дней, сон в среднем около семи с половиной часов, Charge сегодня 69 при среднем 65. И всё это при сорока свободных минутах в будни. Единственное, за что пожурю: иногда ты заканчиваешь поздно, а потом хуже спишь. В остальном просто продолжай.
+
+=== ru h ok
+? Почему 18 декабря у меня было 79?
+Хороший вопрос, и честного ответа у меня нет. Спал ты тогда 6,8 часа, пульс покоя был 66, выше среднего, ВСР 38. Ничего выдающегося. Накануне была бодрая прогулка, 4,4 км за 39 минут. А уже на следующий день Charge рухнул до 30. Такие пики я бы не разгадывал, важнее, что среднее держится около 52.
+
+=== ru g ok
+? Готов ли я к завтрашней поездке?
+Полностью. Charge 81, пульс покоя 41, недосып за две недели всего 0,3 часа. На завтра стоит умеренная поездка с целью 50. Ориентируйся на среду: 99 минут, 38,5 км, пульс 140, нагрузка 51. Возьми еды граммов на 60 углеводов в час и не разгоняйся в первые двадцать минут.
+
+=== zh c bad
+? 化验单帮我看看
+12月3日记录的四项:糖化血红蛋白36 mmol/mol,低密度脂蛋白3.40 mmol/L,铁蛋白[[174 µg/L|value]],尿酸338 µmol/L。我不能替医生下判断,不过建议你复诊时重点问问低密度脂蛋白的目标值。下次有新结果也记进来,我们就能看出方向了。
+
+=== zh f ok
+? 一周热量我是怎么分配的
+周日1842,周一2044,周二1857,周三1702,周四1889,周五2037,单位都是大卡。一高一低差了342大卡,平均1895。估算每天消耗2300,相当于每天有四百左右的缺口。分配得挺均匀,没有暴食也没有饿肚子的日子,这点比具体数字更重要。
+
+=== zh a ok
+? 半马想跑进1小时55分,现实吗?
+挺现实的。换算下来配速大约是5分27秒,你周一那9公里跑出了4分53秒左右,昨天8.2公里也有5分29秒。速度够了,欠的是距离。
+
+离4月11日还有15周,可以这样排:
+1. 前6周把长跑加到15公里
+2. 中间6周每周加一次节奏跑
+3. 最后3周减量
+
+工作日还是早上六点半练,不用改。
+
+=== zh h bad
+? 最近三次散步
+昨天3.7公里,48分钟;周一3.5公里,35分钟;17日4.4公里,[[33分钟|day]]。加起来11.6公里,心率都在100上下,很轻松。最快的是17日那次。想让散步变成锻炼,每五分钟里挑一分钟加速,坚持三周,心率会给你不一样的答案。
+
+=== zh d ok
+? 为什么睡得比平时多反而更累?
+昨晚6.9小时,确实是你两周来最长的一觉。但身体不只看睡眠:昨天的负荷55.8,也是两周来最高的,游了55分钟之后还没缓过劲。所以今天恢复分只有36,静息心率67。把它当成还账的一天,散散步,多吃点蛋白质和蔬菜,明天多半会好转。
+
+=== zh g ok
+? 今天再加一小时二区可以吗
+可以,但没必要。你的二区是心率112到130,骑或跑一小时大约值45点负荷,浮动范围38到52。可明天已经有一次目标50的骑行。如果就是坐不住,减到30分钟,权当活动筋骨。省下来的力气,明天爬坡时你会感谢自己。
+
+=== zh b ok
+? 最近跑量
+| 日期 | 距离 | 用时 |
+|---|---|---|
+| 12/25 | 10.1公里 | 66分钟 |
+| 12/23 | 7.0公里 | 45分钟 |
+| 12/19 | 13.2公里 | 72分钟 |
+| 12/17 | 7.0公里 | 39分钟 |
+
+这四次加起来37.3公里,用了3小时42分钟。强度都不低,平均心率在139到150之间。我的看法是,每周至少留一次真正的慢跑,慢到有点不好意思的那种。
+
+=== zh e ok
+? 划船和跑步哪个更累我
+看心率,跑步略高。最近四次跑步平均心率147,四次划船142。看时间也是跑步长一些,平均46分半对34分半。单位时间消耗差不多,每分钟都是9大卡上下。所以想省时间就划船,想练耐力就跑步,两样轮着来,你现在就做得很好。
+
+=== zh c ok
+? 喝水目标太高了吧
+我也觉得。目标是3750毫升,可你这七天最多的一天是周二,2800毫升,平时多在两千上下。今天到现在1650毫升。不如先定2.5升,连续做到两周再往上加。口渴、尿色深的时候多喝一点,比死盯一个数字管用。
+
+=== zh f ok
+? 昨晚熬夜了,影响大吗?
+不大。零点33分才睡,7点22分起,睡了6.3小时,效率85%,比你平时晚了大约45分钟。好在心率变异性有53毫秒,是十个晚上里最高的,说明身体扛住了。不过两周下来已经欠了1.3小时的觉,今晚别再拖,十一点前关灯。
+
+=== zh a ok
+? 今天能练吗?
+能练,但别太狠。恢复分68,比昨天高了12分,心率变异性59毫秒,也在你的基线54之上。唯一的短板是觉没睡够,只有6小时出头。建议慢跑40分钟,全程能说完整句子的那种强度,晚上十点半前躺下。真想冲速度,留到周二早上。
+
+=== zh h ok
+? 今天的建议是冲强度,真的假的?
+系统给的目标是67到86,对你来说太猛了。你这个月平均负荷才27.7,最近两周最高的一天也不过41.8。我会把它理解成"今天可以动一动",而不是"今天去拼命"。快走半小时,找个有坡的公园,回家拉伸十分钟,刚刚好。
+
+=== zh d bad
+? 骑车数据对比
+最近三次骑行距离很接近:18.5公里、20.1公里、20.0公里。用时60、64、68分钟,平均心率123、128、129。三次合计消耗[[1451大卡|mean]]。你其实是在用同样的强度重复同一条路线,很适合打基础。想有新刺激,就挑一次骑到30公里。
+
+=== zh g ok
+? 周四睡了好久
+是啊,晚上8点50分就躺下了,第二天6点24分才起,足足睡了8个半小时,是最近五晚里最长的。快速眼动114分钟,也是最多的一晚。第二天夜里心率变异性就冲到107毫秒。你看,早睡这件事的回报来得很快。
+
+=== zh b ok
+? 我的心率变异性算高吗
+在你自己的历史里,今天算高的:89毫秒,比30天均值78毫秒高出11毫秒。拉长到四个月看,9月到12月的月均值都落在77到79毫秒之间,稳得像一条直线。别跟别人比这个数字,每个人的底子不一样,看自己的走势才有意义。
+
+=== zh e ok
+? 今天状态怎么样
+很好。恢复分69,高于你65的平均值;睡了7.6小时;心率变异性63毫秒,静息心率50,都正好踩在你的基线上。呼吸每分钟14.4次,比平时还慢一点。这种日子适合练点有质量的,比如划船4组1500米。记得晚上八点前结束。
+
+=== zh c ok
+? 我现在减到哪一步了?
+今早88.6公斤,离84公斤的目标还差4.6公斤。从开始到现在,趋势体重降了3.9公斤,其中最近30天降了2.5公斤。按每周0.6公斤的速度,2月20日前后就能到。过年那几天别太纠结体重秤,年后回到原来的节奏,影响很有限。
+
+=== zh f ok
+? 减重速度是不是慢了
+比计划慢一点点。计划每周0.5公斤,实际0.4公斤。照这个速度,3月6日左右到77公斤。累计已经瘦了5.3公斤,剩下3.6公斤。要不要加速?我的建议是不用,每天多走一刻钟就够了,少吃反而容易反弹。
+
+=== zh a bad
+? 总结一下昨晚的睡眠
+昨晚23点53分上床,[[7点22分|time]]起床,实际睡了6.1小时,效率95%。深睡74分钟,快速眼动82分钟,中间只醒了两次。时间短,质量不差,所以早上静息心率还是53,跟前一天一样。今晚把这两个小时补回来就好。
+
+=== zh h ok
+? 我是不是缺觉
+是的,有点缺。月平均6.4小时,这周二只有5.3小时,昨天也才5.8小时。昨晚终于睡满7小时,今天分数马上到了63,静息心率也从64降到60。你看,身体的反馈多直接。这周目标很简单:至少有四个晚上睡够7小时。
+
+=== zh d ok
+? 我一周大概运动几次
+差不多隔天一次。过去30天有15次,游泳8次,骑车7次。最近六次总共5小时29分钟,平均每次将近55分钟。频率没问题,要改的是睡眠:月平均6.1小时,离7小时还差一截。先保住这个运动习惯,再慢慢把上床时间往前挪。
+
+=== zh g ok
+? 我的耐力底子怎么样
+很扎实。静息心率两周平均44,今早41;心率变异性平均90毫秒。最近六次训练加起来接近九小时,跑了38.9公里,骑了109.7公里。这已经是业余选手里相当高的量了。下一步不是加量,而是加一点变化,比如每周一次8组1分钟的快骑。
+
+=== zh b ok
+? 下周那两次跑步我怎么跑?
+周一是轻松跑,目标负荷38,心率压在112到130之间,跑四十来分钟就收。周三是强度课,目标68,可以热身后跑5组1公里,组间慢跑两分半。中间的周二什么都别加。昨天你刚跑了10.1公里,这个周末就当充电吧。
+
+=== zh e bad
+? 我睡得规律吗?
+相当规律。最近两周每晚都在6.9到7.9小时之间,月平均7.4小时。睡眠效率昨晚88%,最好的一次是[[周三|date]]的93%,最差是上周六的[[79%|value]]。快速眼动一般在1.3到1.9小时。这样的作息放在谁身上都算优秀,周末也别打乱它。
+
+=== zh c ok
+? 早餐吃燕麦是不是太单调了
+单调归单调,底子不错。这周你的燕麦粥每碗在358到486大卡之间,蛋白质只有14到19克,这才是该补的地方。加两个水煮蛋,就能多出12克左右。想换花样的话,周末可以吃全麦面包配鸡蛋和番茄,热量差不多,还多了蔬菜。
+
+=== zh f bad
+? 我每天喝多少水
+最近五天:今天2750,昨天2550,周四2150,周三2750,周二2100毫升,平均每天[[2.9升|mean]]。离3.75升的目标还有距离。今天再喝1升就达标了,晚饭前喝掉大半,睡前少喝,免得夜里起来。
+
+=== zh a ok
+? 卧推怎么老没进步
+数据确实是平的:10月底估算极限101.3公斤,现在101.8公斤,中间冲到过110.5公斤。昨天85公斤只推了5个,周二还能推8个,状态起伏不小。先别加重量,试试把卧推放到第一个动作,组间歇够3分钟,连续三周每次85公斤都做到7个以上,再考虑87.5公斤。
+
+=== zh h ok
+? 每天走八千步够不够
+够健康,也还有余地。你过去一个月平均8458步。研究里多数好处在七八千步就能拿到,再往上提升有限。与其凑一万步,不如把其中十分钟走快一点,走到微微出汗。你17号那次4.4公里只用了39分钟,就是很好的样板。
+
+=== zh d bad
+? 这两周恢复分最高是哪天?
+是[[周二|date]],68分。那天之前睡了6.5小时,心率变异性39毫秒。最低的是今天和周一,都是36分。整体看,你的平均水平在47分左右,上下二三十分的波动很常见。想让高分的日子多一点,最简单的办法还是多睡四十分钟。
+
+=== zh g ok
+? 明天骑车给点建议
+目标负荷50,中等强度。照着周三来就行:99分钟,38.5公里,平均心率140,那次正好51。出发前两小时吃一碗面,路上每小时补一根香蕉加一支能量胶。你现在恢复分81,睡眠也基本没欠账,放心骑。唯一要提醒的是保暖,尤其是手和膝盖。
+
+=== zh b bad
+? 瑜伽都有哪几次
+有三次:12月21日40分钟,[[12月17日|date]]37分钟,12月9日46分钟。平均心率都在94到98,负荷却有38到41,可见时间撑起来了。跑步的日子之间插一次瑜伽,这个节奏很舒服,继续保持。下一次可以放在周四,也就是强度课的第二天。
+
+=== zh e ok
+? 周四为什么那么高分
+86分,两周里的最高点。有意思的是,那晚你只睡了6.9小时,反而是两周里最短的,静息心率54也偏高。所以高分不是睡出来的。心率变异性56毫秒也不突出。说白了,单日分数有运气成分,看一周的平均更靠谱:这周大约68分,确实不错。
+
+=== zh c bad
+? 昨天吃了什么,热量多少
+昨天全天1828大卡:
+
+- 早餐 燕麦粥 384大卡
+- 午餐 扁豆咖喱饭 596大卡
+- 晚餐 三文鱼配土豆 [[529大卡|day]]
+- 加餐 希腊酸奶 213大卡
+
+蛋白质111克,碳水205克,脂肪61克。节日里能吃得这么克制,很少见。今天的还没记,趁记得赶紧补上。
+
+=== zh f ok
+? 写一份详细点的年终小结给我
+**体重**
+趋势体重81.0公斤,30天降了1.8公斤,从开始算一共降了5.3公斤。今早实际称重80.6公斤,离77公斤还有3.6公斤。
+
+**饮食**
+周日到周五平均每天1895大卡,蛋白质约112克。周五圣诞节吃了2037大卡,完全在可控范围内。
+
+**心脏**
+过去91天静息心率平均58.1,十月58.1,十一月58.2,十二月57.8,稳得不能再稳。
+
+**睡眠**
+这是唯一的弱项。周四早上你睡足了7.9小时,昨晚却只剩6.3小时,原因很简单:零点33分才上床。
+
+**新年只做一件事**
+每周至少五晚,22点45分关灯。别的都照旧,三月初我们再来庆祝。
+
+=== zh a bad
+? 这周哪天压力最大?
+周一,负荷65.5,是这两周里最高的一天。第二是周四的51.9。相比之下昨天只有[[42.9|value]],算是缓了一口气。你30天的平均是39.9,所以这周整体并不夸张。明后天如果安排长跑,记得第二天留空。
+
+=== zh h ok
+? 上周末分数怎么那么低?
+周六30分,周日27分,是这两周最低的两天,而周五还有79分。睡眠不像是原因,周六那晚有7.2小时。你可以回想一下,周五是不是聚餐喝酒了?从你的记录看,每多喝一杯,第二天大约低5分。好在周一就弹回58分,没有留下尾巴。
+
+=== zh d ok
+? 游泳进步了没
+说实话,看不出进步,也不能说退步。17日1.9公里用了34分钟,每百米不到1分50秒;21日2公里48分钟;昨天1.5公里却花了55分钟。差距这么大,多半是中间休息和练技术的时间不同。下次固定一个测试:400米连续游,每两周测一次,那才好比较。
+
+=== zh g bad
+? 比较一下我最近的跑步心率
+昨天平均146,周一155,17号148。周一跑得最长,14.1公里,心率也最高。昨天配速大约5分38秒,比周一的5分45秒还快,心率却低了[[19次|compare]]。这说明你不是体能下滑,只是周一那天没休息好或者穿多了。下次长跑前一晚早点睡。
+
+=== zh b ok
+? 昨天跑完,明天会不会很累
+按你过去40次的规律,跑步后第二天早上恢复分通常会涨9分左右,大约一天就缓过来了。系统估计明天在62上下,误差13分,也就是49到75之间。今天是66,差别不大。要是今天只散散步,晚上睡足8小时,我赌你落在靠上的那一半。
+
+=== zh e ok
+? 帮我记一下昨天的硬拉
+罗马尼亚硬拉三组:97.5公斤8个,95公斤8个,92.5公斤9个,一共2372.5公斤。周二是6、7、5个,重量一样。三天时间多做了7个,进步很明显。下次先别加重,把三组都稳定在8个以上,再上100公斤。
+
+=== zh a ok
+? 看看我这几天的深睡
+从周日到今天,深睡分别是84、71、96、84、99、86和74分钟,平均85分钟左右,占总睡眠的两成上下。昨晚的74分钟偏少,主要是因为整晚只睡了6.1小时,比例其实没变。别盯着单晚看,想多要点深睡,最有效的办法就是早点上床。
+
+=== zh b bad
+? 这个月状态是升还是降?
+基本持平。恢复分前半月平均74.7,后半月71.9;睡眠两边都是7.7小时;静息心率46到47。真正变化的是训练负荷,从52.8降到47.3,少了大约[[20%|compare]]。年底本来就忙,降一点不奇怪,下周两次跑步接上就行。
+
+=== zh-Hant c ok
+? 今天到現在消耗多少?
+估計1547大卡,其中基礎代謝1216大卡,活動331大卡。不過今天資料很少,大部分是用公式推算的,參考就好,不要拿來決定晚餐能吃多少。以整天來說,你的平均消耗大約2325大卡。晚餐維持平常的份量,像昨天的鮭魚配馬鈴薯634大卡就很剛好。
+
+=== zh-Hant f ok
+? 纖維吃得夠嗎
+非常夠。六天都在33到41克之間,平均36克,建議量大約25到30克。吃最多的是昨天。纖維多的時候水也要跟上,你今天喝了2.75公升,做得不錯。如果覺得脹氣,把豆類分散到兩餐,腸胃會舒服很多。
+
+=== zh-Hant a ok
+? 呼吸次數變高要緊嗎?
+昨晚每分鐘15.7次,你的基準是14.8次,多了0.9次。幅度很小,只讓今天的Charge少了2分。睡得短、房間悶、喝了點酒都可能造成。如果明天、後天還是往上,再加上皮膚溫度升高,那才要留意是不是快感冒了。目前皮膚溫度只比平常高0.1度,不用擔心。
+
+=== zh-Hant h bad
+? 走路有進步嗎
+17日那次最快,4.4公里39分鐘,每公里不到9分鐘。星期一3.5公里35分鐘,剛好每公里10分鐘。昨天3.7公里48分鐘,每公里約[[16分鐘|compare]],明顯是在散步。沒有進步也沒有退步,只是心情不同。想看進步,就每週選同一條路線,認真走一次。
+
+=== zh-Hant d bad
+? 星期三跟星期四差在哪
+差很多。星期三Charge 68,星期四掉到45,少了23分。睡眠從6.5小時變成6.2小時,心率變異度從39變成37毫秒,安靜心率反而從66降到[[62|day]]。也就是說,單看任何一項都沒什麼,加起來就有感。星期三騎了[[55分鐘|day]]車,可能也有份。
+
+=== zh-Hant g ok
+? 如果今天練到55分,明天會怎樣
+模型的估計是:Effort 55,今晚睡7.5小時,明天Charge大約71分,上下10分。也就是最好81,最差61。你的基準是74,影響不大。但明天已經排了騎車,我會把今天控制在30以下,讓明天騎得更開心。
+
+=== zh-Hant b ok
+? 這個月跑最多的一天?
+以距離來說是19日星期六,13.2公里,72分鐘,燃燒717大卡。第二名是7日的10.3公里,接著是13日的10.2公里和昨天的10.1公里。你好像有個十公里的舒適圈。明年一月每兩週挑一次跑到14或15公里,圈子就會慢慢變大。
+
+=== zh-Hant e ok
+? 昨天分數掉那麼多,今天呢
+今天回來了,從57升到69,加了12分。昨晚睡7.6小時,睡眠品質87%,深層睡眠1.6小時,心率變異度也從57回到63毫秒,跟你的基準一樣。前天的86本來就是特別高的一天,掉下來一點都不奇怪。今天想練什麼都可以,晚上八點前結束就好。
+
+=== zh-Hant c ok
+? 我最近酒喝太多嗎?
+日誌裡過去兩週你勾了四次有喝酒:14日、18日、22日和今天。頻率大約每四天一次,量我不知道,因為沒有記。想了解影響,可以多寫一欄「幾杯」。另外,睡前閱讀只有14日打勾,其他三次都沒有。要不要試試看,把那杯換成一本書?
+
+=== zh-Hant f ok
+? 吃的熱量跟消耗差多少?
+你平均一天吃1895大卡,估計消耗2300大卡,中間差大約四百。這跟體重每週少0.4公斤大致對得上。要注意2300這個數字主要是模型算的,沒有任何一天是實際量測。所以體重趨勢才是裁判,現在是81.0公斤,三十天少了1.8公斤,方向正確。
+
+=== zh-Hant a ok
+? 昨天練完今天腿好痠,正常嗎
+很正常。昨天你深蹲110公斤做了九下,再加上8.2公里的跑步,腿不抗議才奇怪。好消息是身體其他指標都不錯:Charge 68,心率變異度59毫秒,安靜心率53。今天散步或輕鬆騎車三十分鐘就好,痠痛通常兩三天會退。下次深蹲留到星期二。
+
+=== zh-Hant h ok
+? 過年要喝酒,有什麼影響
+從你自己的六筆紀錄看,每多一杯,隔天的Charge大約少5分。喝三杯就是少15分左右,以你平均52分來說,會掉到三十多。不是叫你別喝,而是別在隔天排運動。喝酒前先吃飯,一杯酒配一杯水,十二點前收杯。
+
+=== zh-Hant d ok
+? 一句話總結我這兩週
+運動很勤快,睡眠還在追趕。細一點說:兩週平均每晚睡6.0小時,心率變異度大約36毫秒,Charge在36到68之間上上下下。最近七晚已經比前七晚每晚多睡了快半小時。照這個方向走,一月的你會比現在有精神。
+
+=== zh-Hant g ok
+? 三次騎車哪次最好?
+要看你怎麼定義「好」。最快:19日,40.4公里、95分鐘,時速約25.5公里。最有訓練效果:23日,Effort 51.0。最久:15日,104分鐘,但只騎了30.8公里。我個人喜歡23日那次,又長又穩,平均心率140,明天可以照著再來一遍。
+
+=== zh-Hant b ok
+? 早安,昨晚睡得如何
+早安,雖然已經下午了。昨晚睡了7.8小時,比月平均的7.7小時多一點點。安靜心率45,是很漂亮的數字;心率變異度89毫秒,遠高於平均的78。恢復分數66倒是比平均73低,可能是昨天那趟66分鐘的跑步還沒完全消化。今天輕鬆過吧。
+
+=== zh-Hant e ok
+? 只有四十分鐘,划船怎麼安排最有效
+分兩種日子。輕鬆日:連續划35分鐘,心率壓在130以下。強度日:熱身8分鐘,接著6趟500公尺,每趟休息2分鐘,最後緩和。參考值給你:星期一你34分鐘划了7.5公里,換算每500公尺約2分16秒,強度日的目標就抓2分05秒左右。
+
+=== zh-Hant c ok
+? 蛋白質哪一天最少?
+星期三,101克,那天總熱量也是最低的1683大卡。最多的是星期一,116克。六天平均110克,等於每公斤體重約1.2克。想護住肌肉的話,拉到130克會更好。點心的希臘優格從兩百克加到三百克,再多一顆茶葉蛋,就差不多了。
+
+=== zh-Hant f ok
+? 我是不是夜貓子
+有點傾向,但不固定。十個晚上裡,最早21:36就上床,最晚是今天凌晨0:33。起床倒是很準時,都在6:34到7:30之間。所以你只要晚睡,睡眠就直接被砍掉:昨晚只剩6.3小時。把22:45當成固定班車,錯過就要等明天。
+
+=== zh-Hant a ok
+? 睡眠債還多少才夠
+現在欠1.2小時,是以每晚8小時、連續14晚來算的。其實一點都不多,今明兩晚各多睡四十分鐘就還清了。平常你躺床的時間介於22:14和23:07之間,只有昨晚拖到23:53。把昨晚當例外,今天回到老樣子就行。
+
+=== zh-Hant h ok
+? 我這禮拜哪天睡最少
+星期二,只有5.3小時。第二少的是星期五,5.8小時。星期四沒有資料,所以那天不算。好消息是昨晚補到7小時,是這週最長的。這週有紀錄的五晚平均6.1小時,跟你整個月的6.4小時相比還差一點。下週先求每晚不低於六個半小時。
+
+=== zh-Hant d ok
+? 騎車速度大概多少
+最近三趟平均時速在17.6到18.8公里之間,最快的是19日,20.1公里騎了64分鐘。心率一直不到130,代表你有保留實力。想提速,可以在平路上做5次2分鐘的加速,其他時間照舊。別忘了游泳那邊也在用同一顆心臟,一週一次加強就夠。
+
+=== zh-Hant g ok
+? 心率變異度忽高忽低
+看五個早上:星期二88,星期三84,星期四83,星期五107,今天83。拿掉星期五,其實穩得很,都在83到88毫秒之間。兩週平均是90。所以特別的是那一天的高點,而不是今天的低點。看恢復分數也一樣,81分,比平均74還好。
+
+=== zh-Hant b bad
+? 明天的恢復會怎樣?
+預估大約62分,誤差正負13分。依你40次的紀錄,跑完步隔天早上通常會多[[19分|value]],大概一天就恢復。所以昨天的10.1公里不會拖到下週。今晚需要睡滿8小時,你也沒有設定起床時間,乾脆讓身體自己醒。
+
+=== zh-Hant e bad
+? 最近一次跑步數據
+星期三,7.2公里,50分鐘,平均心率151,消耗498大卡。配速約每公里6分57秒。比起上週六的7.9公里、47分鐘,慢了[[2分30秒|compare]]左右。前一天剛做完肌力訓練,腿重很合理。下一次跑步前,至少隔一天再練硬舉。
+
+=== zh-Hant c ok
+? 我這禮拜有瘦嗎
+有,趨勢體重一週少了0.6公斤,現在是89.0公斤;今天早上站上體重計是88.6公斤。如果拉到三十天來看,少了2.5公斤。目標84公斤,預估二月二十日左右達成。中間會碰到過年,那兩週只求不增加,就已經很厲害了。
+
+=== zh-Hant f bad
+? 昨天平安夜隔天睡得怎樣
+24日晚上你22:48上床,25日早上6:59起床,睡了7.4小時,效率90%。REM有116分鐘,是十晚裡最多的。中間醒來6次,可能是吃太飽。安靜心率[[46|measure]],很平穩。相比之下,昨晚比較短,只有6.3小時,今天早點休息把它補回來。
+
+=== zh-Hant a ok
+? 幫我算這週跑步跟騎車的總時間
+這週一到五:
+
+・星期一 跑步 44分鐘
+・星期三 騎車 88分鐘
+・星期五 跑步 45分鐘
+
+總共177分鐘,差3分鐘就三小時。距離是跑步17.2公里、騎車24公里。以四月的半馬來說,跑步的比重可以再拉高,星期天加一趟70分鐘的慢跑最理想。
+
+=== zh-Hant h ok
+? 瑜伽次數跟時間
+最近三次是15日36分鐘、19日33分鐘、23日24分鐘。有注意到嗎?一次比一次短。加起來93分鐘,平均一次31分鐘。不是壞事,但如果是因為忙,不如固定在星期天早上做一次40分鐘的,平日就不用再擠時間。
+
+=== zh-Hant d ok
+? 平日跟週末睡眠有差嗎
+上個週末真的比較差:星期六6.0小時,星期天5.7小時。這週一到五平均6.3小時,今天則是6.9小時。跟多數人相反,你是週末沒補到眠。原因通常是晚睡又早起。今天晚上如果十一點前上床,明天不設鬧鐘,很有機會第一次突破七小時。
+
+=== zh-Hant g ok
+? 明天要騎車,今天該幹嘛
+什麼都不用做,這就是答案。你的Charge已經81,安靜心率41,昨晚也睡了7.4小時。頂多出門散步二十分鐘,晚餐多吃一碗飯。明天的目標是Effort 50,跟星期三的51幾乎一樣,那天騎了38.5公里。把水壺裝好、輪胎打飽,早點上床。
+
+=== zh-Hant b ok
+? 跑步配速變化給我看
+最近五次的配速,約略是:
+
+12/13 5分24秒
+12/17 5分34秒
+12/19 5分27秒
+12/23 6分26秒
+12/25 6分32秒
+
+聖誕節前後明顯慢下來,差了大約一分鐘。心率沒有跟著降,所以不是故意放慢的。天冷、吃得多、行程亂都有可能。下星期一的輕鬆跑別看錶,跑開心就好。
+
+=== zh-Hant e ok
+? 可以幫我寫一份完整一點的週報嗎
+**一、恢復**
+Charge今天69,這週最高是星期四的86,最低是星期五的57。安靜心率50,心率變異度63毫秒,都跟平常一樣。
+
+**二、訓練**
+星期一划船34分鐘、星期三跑步50分鐘、星期五划船42分鐘,合計126分鐘。另外星期二和星期五各做了一次肌力,總量從2668公斤進步到3375公斤。
+
+**三、心率區間**
+七天共173分鐘,第二區佔71分鐘,四成左右。第四、第五區加起來22分鐘,份量剛好。
+
+**四、睡眠**
+每晚都在6.9到7.7小時之間,非常整齊。
+
+**五、下週建議**
+把一次跑步的最後十分鐘拉到心率149以上,其他不變。訓練盡量在晚上八點前收工。
+
+=== zh-Hant c bad
+? 十一月到現在體重變化
+十一月平均92.0公斤,十二月到目前為止平均89.8公斤,今天88.6公斤。從開始算起,趨勢體重總共少了[[6.4公斤|value]],近三十天佔了2.5公斤。每週0.6公斤的速度很理想,不用再壓低熱量。你平均每天吃1860大卡左右,再少就容易沒精神了。
+
+=== zh-Hant f bad
+? 還有多久到77公斤
+以現在每週0.4公斤的速度,大概是[[1月23日|date]]前後。今天80.6公斤,還有3.6公斤。你原本計畫每週0.5公斤,所以會比預期晚一點點。不過已經減掉5.3公斤了,最難的開頭早就過去。接下來專心顧好睡眠跟蛋白質就好。
+
+=== zh-Hant a bad
+? 我的深蹲紀錄
+最新的估計最大重量是143公斤,十月底開始時是133公斤,多了10公斤。實際舉過最重的一組是[[120公斤|value]]。最近三次訓練都以110公斤開場,次數分別是8、5、9下。App認為趨勢還不明確,因為每次起伏蠻大的。先把每組穩定在八下,再談加重。
+
+=== zh-Hant h ok
+? 今天心情不錯,身體也是嗎?
+身體也同意!Charge 63,比昨天多5分,是上星期五之後最好的一天。睡了整整七小時,安靜心率從64降到60。心率變異度36毫秒,還比平均的39低一點,所以不用急著衝。趁天氣好,出門快走半小時,回家泡杯熱茶。
+
+=== zh-Hant d ok
+? 今天可以去游泳嗎?
+我會勸你休息。Charge只有36,安靜心率67,比昨天多3下,昨天也才剛游了55分鐘。你的身體正在還昨天的債,那天的Effort是55.8,兩週來最高。去泡個熱水澡、走走路就好。星期一如果回到50以上,再下水游個輕鬆的一公里。
+
+=== zh-Hant g bad
+? 跑步總量
+最近三趟是12.8、14.1和12.0公里,加起來38.9公里,花了3小時56分鐘。平均每趟快13公里。最耗體力的是星期一,心率155,燒了[[866大卡|value]]。昨天那趟比較輕鬆,146下。以這樣的量,每週一天完全休息是必要的,不是偷懶。
+
+=== zh-Hant b ok
+? 我是不是該多做點高強度?
+可以多一點點。過去14天,第四區35分鐘、第五區11分鐘,合起來佔全部時間的13%。一般建議大約兩成。星期三那堂目標68的課剛好可以補上,試試看六趟三分鐘快跑,中間慢跑兩分鐘。其他天就老老實實地慢,第二區是112到130下。
+
+=== zh-Hant e bad
+? 肩推跟硬舉昨天做多少
+肩推52.5公斤8下、50公斤5下、47.5公斤7下。羅馬尼亞硬舉97.5公斤8下、95公斤8下、92.5公斤9下。總訓練量[[2668公斤|day]]。比起星期二,最重的那組肩推多一下,硬舉多兩下。這週已經練了兩次肌力,今天就別再碰槓鈴了。
+
+=== zh-Hant c bad
+? 喝水紀錄幫我整理
+這七天是:
+
+星期日 1800毫升
+星期一 2000毫升
+星期二 2800毫升
+星期三 [[2600毫升|day]]
+星期四 2600毫升
+星期五 2100毫升
+今天 1650毫升
+
+目標3750毫升,一天都還沒達標。我會建議先把2500毫升當成門檻。水壺放在螢幕旁邊,眼睛看得到,手就會去拿。
+
+=== zh-Hant d bad
+? 我有運動過量嗎?
+最近六次訓練加起來5小時29分鐘,不算過量。最長的一次是星期三騎車68分鐘。你的30天平均Effort是[[46.6|value]],這週一到五平均43.7。真正拖累恢復的是睡眠,不是運動。所以先不用減課表,先減滑手機的時間。
