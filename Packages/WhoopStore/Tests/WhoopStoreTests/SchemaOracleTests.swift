@@ -196,7 +196,7 @@ final class SchemaOracleTests: XCTestCase {
 
     /// Numbers handed to work on another branch while a later one already landed (round B, 2026-12-26: v136). The entry
     /// goes when that migration lands; the test below fails until it does.
-    private static let reservedMigrations: Set<Int> = [136]
+    private static let reservedMigrations: Set<Int> = []
 
     /// GRDB keys migrations by NAME and applies them in registration order; Room keys by integer
     /// version. Two migrations that both claim `vN` (PRs #369 and #475 each proposed a `v31`) are

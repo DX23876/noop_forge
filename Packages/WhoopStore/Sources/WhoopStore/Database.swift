@@ -2866,7 +2866,15 @@ extension WhoopStore {
             try MedicationSchema.create(db)
         }
 
-        // v137: medals and quests (round B, 2026-12-26; v136 is reserved for other work). The day a medal was awarded
+        // v136: the meal plan (everyday package, 2026-12-26): planned meals, what the wearer does not eat and the ticks of
+        // the shopping list. See `MealPlanStore`. Added after v137 and v138 were written, which GRDB allows: a store
+        // that already ran those runs this one on its next opening.
+        // Analysis migration required: no.
+        migrator.registerMigration("v136-meal-plan") { db in
+            try MealPlanSchema.create(db)
+        }
+
+        // v137: medals and quests (round B, 2026-12-26). The day a medal was awarded
         // for and the wearer's answers to weekly suggestions; the rest is computed at every read. See `MedalStore`.
         // Analysis migration required: no.
         migrator.registerMigration("v137-medals") { db in

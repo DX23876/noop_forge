@@ -243,6 +243,22 @@ public enum ReadableExport {
                  What you answered for each planned dose, by day and planned time (minutes after midnight). A dose you did \
                  not answer has no row.
                  """),
+        FileSpec("meal_plan.csv", table: "mealPlanItem",
+                 sql: "SELECT id, day, slot, source, sourceId, name, servings, plannedTs, entryIds <> '' AS eaten FROM mealPlanItem ORDER BY day, plannedTs, id",
+                 about: """
+                 Meals you had planned, for the last weeks. source says whether it is a recipe of the app, a pot, a kept \
+                 meal or a favourite food. eaten is 1 when you marked it as eaten; what you ate is in the food log.
+                 """),
+        FileSpec("meal_plan_exclusions.csv", table: "mealPlanExclusion",
+                 sql: "SELECT kind, value, createdTs FROM mealPlanExclusion ORDER BY kind, value",
+                 about: """
+                 What the meal plan leaves out for you: ways of eating (kind diet) and single foods (kind food).
+                 """),
+        FileSpec("shopping_ticks.csv", table: "mealPlanTick",
+                 sql: "SELECT foodId, grams, throughDay, tickedTs FROM mealPlanTick ORDER BY foodId",
+                 about: """
+                 What you ticked on the shopping list, with the amount and the last day the list was for.
+                 """),
         FileSpec("medals.csv", table: "medal",
                  sql: "SELECT * FROM medal ORDER BY earnedDay, id",
                  about: """

@@ -137,6 +137,7 @@
   "v133-spo2-pct-durable",
   "v134-sober-counter",
   "v135-medications",
+  "v136-meal-plan",
   "v137-medals",
   "v138-route-digests"
  ],
@@ -8652,6 +8653,153 @@
     "deviceId",
     "startTs",
     "sport"
+   ],
+   "indices": []
+  },
+  "mealPlanItem": {
+   "platform": "ios_only",
+   "reason": "The meal plan lives in the shared core database; Room left the Android app (2026-11-01).",
+   "columns": [
+    {
+     "name": "id",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "day",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "slot",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "source",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "sourceId",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "name",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "servings",
+     "affinity": "REAL",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "plannedTs",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "entryIds",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": "''"
+    },
+    {
+     "name": "createdTs",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "updatedTs",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "id"
+   ],
+   "indices": [
+    {
+     "name": "mealPlanItem_day",
+     "unique": false,
+     "columns": [
+      "day"
+     ]
+    }
+   ]
+  },
+  "mealPlanExclusion": {
+   "platform": "ios_only",
+   "reason": "The meal plan lives in the shared core database; Room left the Android app (2026-11-01).",
+   "columns": [
+    {
+     "name": "kind",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "value",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "createdTs",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "kind",
+    "value"
+   ],
+   "indices": []
+  },
+  "mealPlanTick": {
+   "platform": "ios_only",
+   "reason": "The meal plan lives in the shared core database; Room left the Android app (2026-11-01).",
+   "columns": [
+    {
+     "name": "foodId",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "grams",
+     "affinity": "REAL",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "throughDay",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "tickedTs",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "foodId"
    ],
    "indices": []
   }

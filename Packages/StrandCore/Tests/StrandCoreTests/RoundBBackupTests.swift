@@ -3,7 +3,7 @@ import GRDB
 import StrandCore
 import WhoopStore
 
-/// The tables of round B (sober counter, medications, medals) and of the endurance package (routes) travel in a backup and come back with the same rows, and
+/// The tables of round B (sober counter, medications, medals), of the endurance package (routes) and of the everyday package (meal plan) travel in a backup and come back with the same rows, and
 /// a backup from before them restores: the tables are there afterwards, empty, and the old rows are kept.
 final class RoundBBackupTests: XCTestCase {
     private var dir: URL!
@@ -19,6 +19,7 @@ final class RoundBBackupTests: XCTestCase {
     static let added: [(migration: String, tables: [String])] = [
         ("v138-route-digests", ["routeDigest"]),
         ("v137-medals", ["quest", "medal"]),
+        ("v136-meal-plan", ["mealPlanTick", "mealPlanExclusion", "mealPlanItem"]),
         ("v135-medications", ["medicationDose", "medication"]),
         ("v134-sober-counter", ["soberEntry", "soberStretch", "soberHabit"]),
     ]
@@ -35,6 +36,10 @@ final class RoundBBackupTests: XCTestCase {
                                            choice: "accepted", decidedTs: 5))
         try await store.saveRouteDigests([RouteDigestRow(key: WorkoutKey(deviceId: "d", startTs: 6, sport: "Läufe"), source: "points", version: 1,
                                                          pointsAsked: true, track: "{}", marks: "[]", updatedTs: 7)])
+        try await store.saveMealPlan([MealPlanRow(id: "p", day: "2026-01-06", slot: "lunch", source: "recipe", sourceId: "lentilSoup", name: "Süppchen", servings: 1.25,
+                                                  plannedTs: 8, entryIds: ["a", "b"], createdTs: 8, updatedTs: 8)])
+        try await store.setMealPlanExclusions([("diet", "vegan"), ("food", "Möhren")], at: 9)
+        try await store.setMealPlanTick(MealPlanTick(foodId: "bls:G620100", grams: 300, throughDay: "2026-01-08", tickedTs: 9))
     }
 
     private func digest(_ path: String) async throws -> [String: StoreContentDigest.Table] {

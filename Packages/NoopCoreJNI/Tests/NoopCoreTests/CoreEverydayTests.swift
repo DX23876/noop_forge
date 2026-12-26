@@ -45,4 +45,44 @@ final class CoreEverydayTests: XCTestCase {
         print("energy battery read: \(first) s")
         XCTAssertLessThan(first, 5)
     }
+
+    func testTheMealPlanFromTheQuestionToTheFoodLog() async throws {
+        let store = try await WhoopStore.inMemory()
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("meal-plan-\(UUID().uuidString)")
+        addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
+        let catalog = FoodCatalog(directory: dir), calendar = Calendar.current
+        let now = Int(calendar.date(from: DateComponents(year: 2026, month: 6, day: 17, hour: 9))!.timeIntervalSince1970)
+        func run(_ op: String, _ more: [String: Any] = [:]) async throws -> [String: Any] {
+            let args: [String: Any] = ["now": now, "timeZone": calendar.timeZone.identifier, "goals": [["day": "2026-06-17", "kcal": 2_100, "proteinG": 110]]]
+            return try object(await CoreMealPlan.run("mealPlan." + op, args.merging(more) { $1 }, store: store, catalog: catalog))
+        }
+        func day(_ out: [String: Any]) throws -> [String: Any] { try XCTUnwrap((out["days"] as? [[String: Any]])?.first) }
+        func items(_ out: [String: Any]) throws -> [[String: Any]] { try XCTUnwrap(try day(out)["items"] as? [[String: Any]]) }
+        let empty = try await run("read")
+        XCTAssertEqual(try day(empty)["state"] as? String, "empty")
+        _ = try await run("setExclusions", ["diets": ["vegetarian"], "foods": ["mushrooms"]])
+        let made = try await run("make")
+        XCTAssertEqual(try day(made)["state"] as? String, "fits"); XCTAssertNotNil(made["citation"])
+        let meals = try items(made), first = try XCTUnwrap(meals.first?["id"] as? String), dish = try XCTUnwrap(meals.first?["dish"] as? [String: Any])
+        XCTAssertEqual(meals.count, 4); XCTAssertFalse((dish["steps"] as? [String] ?? []).isEmpty)
+        XCTAssertTrue((dish["ingredients"] as? [[String: Any]] ?? []).allSatisfy { $0["amount"] is String })
+
+        let others = try await run("alternatives", ["id": first]), pick = try XCTUnwrap((others["dishes"] as? [[String: Any]])?.last)
+        let swapped = try await run("swap", ["id": first, "source": pick["source"]!, "sourceId": pick["sourceId"]!])
+        XCTAssertEqual((try items(swapped).first?["dish"] as? [String: Any])?["sourceId"] as? String, pick["sourceId"] as? String)
+        let logged = try await run("eat", ["id": first])
+        XCTAssertFalse((logged["entries"] as? [[String: Any]] ?? []).isEmpty)
+        let twice = try await run("eat", ["id": first])
+        XCTAssertEqual(twice["error"] as? String, "eaten"); XCTAssertNotNil(twice["text"])
+        let after = try await run("read")
+        XCTAssertEqual(try items(after).first?["eaten"] as? Bool, true)
+
+        let list = try await run("shopping", ["imperial": true]), need = try XCTUnwrap((list["items"] as? [[String: Any]])?.first)
+        let ticked = try await run("tick", ["id": need["id"]!, "on": true])
+        XCTAssertEqual((ticked["items"] as? [[String: Any]])?.first { $0["id"] as? String == need["id"] as? String }?["ticked"] as? Bool, true)
+        let bad = try await run("setExclusions", ["diets": ["paleo"], "foods": []])
+        XCTAssertEqual(bad["error"] as? String, "args")
+        let removed = try await run("remove", ["id": try XCTUnwrap(meals.last?["id"] as? String)])
+        XCTAssertEqual(try items(removed).count, 3); XCTAssertEqual(try day(removed)["state"] as? String, "short")
+    }
 }

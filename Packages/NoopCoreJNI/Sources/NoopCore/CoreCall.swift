@@ -580,6 +580,8 @@ public enum CoreCall {
         if op.hasPrefix("reserve.") { return await CoreReserve.run(op, args, reader: reader) }
         // The energy battery (everyday package).
         if op == "energyBattery.read" { return await CoreEnergyBattery.read(args, reader: reader) }
+        // The meals planned for the rest of the day (everyday package).
+        if op.hasPrefix("mealPlan.") { return await CoreMealPlan.run(op, args, store: store) }
         // The owner's hidden pattern list (memory coach package 5), read from what the weekly pass stored.
         if op.hasPrefix("coach.suggestions"),
            let handled = await CoreHiddenPatterns.suggestions(op, args: args, store: store, reader: reader) {
