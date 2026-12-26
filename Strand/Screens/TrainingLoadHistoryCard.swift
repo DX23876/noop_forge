@@ -16,7 +16,7 @@ struct ForgeLoadHistoryCard: View {
     let history: [TrainingStatusModel.WeeklyLoadBands]
 
     @State private var lane: TrainingLane = .strength
-    @State private var selection: Date?
+    @StateObject private var reader = ChartReader()
 
     private static let floor = 0.4
     private static let ceiling = 1.8
@@ -44,13 +44,14 @@ struct ForgeLoadHistoryCard: View {
 
     var body: some View {
         let shown = samples(lane)
-        let focus = focusSample(in: shown)
+        let spots = spots(shown)
         return VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             ForgeSectionHeading("Last 8 weeks")
             NoopCard {
                 VStack(alignment: .leading, spacing: NoopMetrics.space4) {
                     Picker(selection: Binding(get: { lane }, set: { next in
-                        withAnimation(NoopMotion.card) { lane = next; selection = nil }
+                        withAnimation(NoopMotion.card) { lane = next }
+                        reader.end()
                     })) {
                         Text(TrainingLane.strength.title).tag(TrainingLane.strength)
                         Text(TrainingLane.cardio.title).tag(TrainingLane.cardio)
@@ -59,64 +60,74 @@ struct ForgeLoadHistoryCard: View {
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
-                    header(focus)
+                    LoadHistoryHeader(reader: reader, spots: spots, header: { header(spots, at: $0) })
                     if shown.isEmpty {
                         Text("No comparison yet")
                             .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .frame(maxWidth: .infinity, minHeight: 120)
                     } else {
-                        chart(shown, focus: focus)
+                        chart(shown, spots: spots)
                     }
                 }
             }
         }
     }
 
-    private func focusSample(in samples: [Sample]) -> Sample? {
-        guard let selection else { return samples.last }
-        return samples.min { abs($0.date.timeIntervalSince(selection)) < abs($1.date.timeIntervalSince(selection)) }
+    private func spots(_ samples: [Sample]) -> [ChartSpot] {
+        let gaps = ChartGaps.marks(times: samples.map { Int($0.date.timeIntervalSince1970) }, kind: .daily)
+        return ChartReadingMath.spots(samples.map { ($0.date.timeIntervalSince1970, $0.value) }, gaps: gaps)
     }
 
-    /// The band the focused day's week was judged in: the first week ending on or after that day.
-    private func band(for focus: Sample) -> RelativeLoadBand? {
-        guard let week = history.first(where: { $0.day >= focus.day }) else { return nil }
+    /// The band the day's week was judged in: the first week ending on or after that day.
+    private func band(for spot: ChartSpot) -> RelativeLoadBand? {
+        let day = Self.parser.string(from: Date(timeIntervalSince1970: spot.at))
+        guard spot.point != nil, let week = history.first(where: { $0.day >= day }) else { return nil }
         return lane == .strength ? week.strength : week.cardio
     }
 
     // MARK: Header
 
-    private func header(_ focus: Sample?) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            if let focus {
-                Text(focus.date, format: .dateTime.day().month(.wide))
+    /// The day read, or the newest one: its date, its ratio and its band, always three lines high.
+    private func header(_ spots: [ChartSpot], at index: Int?) -> some View {
+        let spot = index.flatMap { spots.indices.contains($0) ? spots[$0] : nil } ?? spots.last { $0.point != nil }
+        return VStack(alignment: .leading, spacing: 2) {
+            if let spot {
+                Text(verbatim: ChartMoment.day(spot.at))
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textSecondary)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(verbatim: focus.value.formatted(.number.precision(.fractionLength(2))))
-                        .font(StrandFont.number(34))
-                        .foregroundStyle(StrandPalette.textPrimary)
-                        .contentTransition(.numericText())
-                    Text("× usual (after a ratio)")
-                        .font(StrandFont.subhead)
-                        .foregroundStyle(StrandPalette.textSecondary)
+                    if let value = spot.value {
+                        Text(verbatim: value.formatted(.number.precision(.fractionLength(2))))
+                            .font(StrandFont.number(34))
+                            .foregroundStyle(StrandPalette.textPrimary)
+                        Text("× usual (after a ratio)")
+                            .font(StrandFont.subhead)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                    } else {
+                        Text(verbatim: spot.note ?? "").font(StrandFont.number(34)).foregroundStyle(StrandPalette.textSecondary)
+                    }
                 }
-                if let band = band(for: focus) {
-                    Text(band.label)
-                        .font(StrandFont.subhead.weight(.semibold))
-                        .foregroundStyle(band.color)
-                }
+                let band = band(for: spot)
+                Text(verbatim: band?.label ?? (spot.value == nil ? " " : spot.note ?? " "))
+                    .font(StrandFont.subhead.weight(.semibold))
+                    .foregroundStyle(band?.color ?? StrandPalette.textSecondary)
             }
         }
-        .animation(NoopMotion.value, value: focus?.date)
         .accessibilityElement(children: .combine)
+    }
+
+    private func reading(_ spots: [ChartSpot], at index: Int) -> ChartReading? {
+        guard spots.indices.contains(index) else { return nil }
+        return ChartReading(value: spots[index].value.map(LoadScale.ratioText) ?? "", when: ChartMoment.day(spots[index].at),
+                            note: spots[index].note ?? band(for: spots[index])?.label)
     }
 
     // MARK: Chart
 
     private func clamped(_ value: Double) -> Double { min(max(value, Self.floor), Self.ceiling) }
 
-    private func chart(_ samples: [Sample], focus: Sample?) -> some View {
+    private func chart(_ samples: [Sample], spots: [ChartSpot]) -> some View {
         let tint = lane.color
         return Chart {
             ForEach(Array(samples.enumerated()), id: \.offset) { _, sample in
@@ -125,17 +136,9 @@ struct ForgeLoadHistoryCard: View {
                     .lineStyle(ChartLook.line(or: 2))
                     .interpolationMethod(ChartLook.isOn ? .monotone : .linear)
             }
-            if ChartLook.isOn, selection == nil, let last = samples.last {
+            if ChartLook.isOn, let last = samples.last {
                 PointMark(x: .value("Day", last.date), y: .value("Ratio", clamped(last.value)))
                     .foregroundStyle(tint).symbolSize(ChartLook.endSymbol)
-            }
-            if let focus, selection != nil {
-                RuleMark(x: .value("Day", focus.date))
-                    .foregroundStyle(StrandPalette.textTertiary.opacity(0.6))
-                    .lineStyle(StrokeStyle(lineWidth: 1))
-                PointMark(x: .value("Day", focus.date), y: .value("Ratio", clamped(focus.value)))
-                    .foregroundStyle(tint)
-                    .symbolSize(50)
             }
         }
         .chartYScale(domain: Self.floor...Self.ceiling)
@@ -161,11 +164,20 @@ struct ForgeLoadHistoryCard: View {
             }
         }
         .chartLegend(.hidden)
-        .trainingChartSelection($selection)
-        .liquidSelectionHaptic(trigger: focus?.date)
+        .chartOverlay { ChartReadingLayer($0, reader: reader, spots: spots) { _ in tint } }
         .animation(NoopMotion.card, value: lane)
         .frame(height: 180)
         .spokenChart(String(localized: "Load against your usual"),
-                     .dated(samples.map { (date: $0.date, value: $0.value) }), as: .number(decimals: 2), reference: .usual(1))
+                     .dated(samples.map { (date: $0.date, value: $0.value) }), as: .number(decimals: 2), reference: .usual(1),
+                     steps: ChartStepSource(reader: reader, count: spots.count) { reading(spots, at: $0) })
     }
+}
+
+/// Only this follows the finger; the card and its chart stand still.
+private struct LoadHistoryHeader<Header: View>: View {
+    @ObservedObject var reader: ChartReader
+    let spots: [ChartSpot]
+    @ViewBuilder let header: (Int?) -> Header
+
+    var body: some View { header(reader.index) }
 }

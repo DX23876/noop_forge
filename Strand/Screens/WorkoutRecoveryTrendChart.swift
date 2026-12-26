@@ -23,15 +23,9 @@ struct WorkoutRecoveryTrendPoint: Identifiable, Equatable {
 /// put several hundred points on this chart — up to 3 (1/2/5-min) per workout. `displayPlots` downsamples
 /// EACH interval's line independently with StrandDesign's `ChartDownsample.minMaxBucketed` (the same
 /// helper TrendChart/OverviewHRChart use, generalized to a date/value key-path form so it can be called
-/// from here); hover still reads the full-resolution `points`, never the downsampled draw set.
-///
-/// Hover/tooltip (previously missing): reuses the same `CrosshairRule`/`HighlightDot`/`PositionedTooltip`/
-/// `ChartTooltip` components `TrendChart`'s `chartOverlay` uses — no new mechanism.
+/// from here); a touch still reads the full-resolution `points`, never the downsampled draw set.
 struct WorkoutRecoveryTrendChart: View {
     let points: [WorkoutRecoveryTrendPoint]
-
-    /// The x-position the cursor is hovering, in chart-local coordinates.
-    @State private var hoverX: CGFloat? = nil
 
     private struct Plot: Identifiable {
         let startTs: Int
@@ -73,32 +67,6 @@ struct WorkoutRecoveryTrendChart: View {
                                                    targetCount: ChartDownsample.targetVertices,
                                                    date: { $0.date }, value: { Double($0.value) })
         }
-    }
-
-    /// The full-resolution workout nearest a given chart-local x (not per-interval — one workout can carry
-    /// up to 3 values at the SAME x, so the tooltip names whichever are available together).
-    private func nearestPoint(toX x: CGFloat, proxy: ChartProxy, plot: CGRect) -> WorkoutRecoveryTrendPoint? {
-        guard !points.isEmpty else { return nil }
-        let relX = x - plot.minX
-        guard let date: Date = proxy.value(atX: relX) else { return nil }
-        return points.min(by: {
-            abs(TimeInterval($0.startTs) - date.timeIntervalSince1970)
-                < abs(TimeInterval($1.startTs) - date.timeIntervalSince1970)
-        })
-    }
-
-    private static let tooltipDateFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "d MMM yyyy"
-        return f
-    }()
-
-    private func tooltipValue(for point: WorkoutRecoveryTrendPoint) -> String {
-        var parts: [String] = []
-        if let v = point.result.after1Minute { parts.append(String(localized: "1m \(v)")) }
-        if let v = point.result.after2Minutes { parts.append(String(localized: "2m \(v)")) }
-        if let v = point.result.after5Minutes { parts.append(String(localized: "5m \(v)")) }
-        return parts.joined(separator: " · ")
     }
 
     var body: some View {
@@ -154,44 +122,7 @@ struct WorkoutRecoveryTrendChart: View {
                 .foregroundStyle(StrandPalette.textTertiary)
             }
         }
-        .chartOverlay { proxy in
-            GeometryReader { geo in
-                let plot = proxy.plotRectCompat(in: geo)
-                ZStack(alignment: .topLeading) {
-                    if let hx = hoverX,
-                       let p = nearestPoint(toX: hx, proxy: proxy, plot: plot),
-                       let px = proxy.position(forX: Date(timeIntervalSince1970: TimeInterval(p.startTs))) {
-                        let cx = px + plot.minX
-                        CrosshairRule(x: cx, height: geo.size.height)
-                        PositionedTooltip(
-                            anchor: CGPoint(x: cx, y: plot.minY + 8),
-                            container: geo.size,
-                            tooltip: ChartTooltip(
-                                value: tooltipValue(for: p),
-                                label: Self.tooltipDateFormatter.string(
-                                    from: Date(timeIntervalSince1970: TimeInterval(p.startTs)))
-                            )
-                        )
-                    }
-                }
-                .animation(StrandMotion.fade, value: hoverX)
-                .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
-                .contentShape(Rectangle())
-                .onContinuousHover(coordinateSpace: .local) { phase in
-                    // Non-animating transaction: otherwise crossing the plot edge re-runs the line's
-                    // draw-on animation and flickers the curve (mirrors TrendChart #104).
-                    var tx = Transaction()
-                    tx.disablesAnimations = true
-                    withTransaction(tx) {
-                        switch phase {
-                        case .active(let location): hoverX = location.x
-                        case .ended: hoverX = nil
-                        }
-                    }
-                }
-            }
-        }
-        .spokenChart(String(localized: "Heart-rate recovery trend in beats per minute"),
+        .readableChart(String(localized: "Heart-rate recovery trend in beats per minute"),
                      [Self.oneLabel, Self.twoLabel, Self.fiveLabel].map { interval in
                          SpokenSeries.dated(plots.filter { $0.interval == interval }.sorted { $0.startTs < $1.startTs }
                                     .map { (date: $0.date, value: Double($0.value)) }, name: interval)

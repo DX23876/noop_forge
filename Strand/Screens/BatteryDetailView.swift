@@ -517,9 +517,9 @@ private struct BatteryHistoryCard: View {
                     }
                 }
                 .frame(height: 140)
-                .spokenChart(String(localized: "Battery history"), .dated(samples.map {
+                .readableChart(String(localized: "Battery history"), .dated(samples.map {
                     (date: Date(timeIntervalSince1970: TimeInterval($0.ts)), value: $0.soc)
-                }, as: .time), as: .percent)
+                }, as: .time), as: .percent, style: ReadableChartStyle(color: tint))
             }
         }
     }

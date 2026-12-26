@@ -1278,7 +1278,7 @@ struct TodayView: View {
                 // grace window covers the release, where the scrub has just cleared the flag but this
                 // gesture's own onEnded is still in flight. (Ported from LiquidTodayView.daySwipeGesture,
                 // which guards the same shared card.)
-                guard !hrScrubbing, Date().timeIntervalSince(hrScrubEndedAt) > 0.4 else { return }
+                guard !hrScrubbing, !ChartReader.isHeld, Date().timeIntervalSince(hrScrubEndedAt) > 0.4 else { return }
                 let dx = value.translation.width
                 let dy = value.translation.height
                 // Horizontal-dominant and far enough to count as a deliberate day flip.

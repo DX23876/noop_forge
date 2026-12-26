@@ -196,7 +196,7 @@ struct StudioAuditView: View {
                 BarMark(x: .value("Week", "\(index + 1)"), y: .value("Load", load), width: .ratio(0.7))
                     .foregroundStyle(index == week ? ForgeColor.effort
                                      : ForgeColor.effort.opacity(plan.isLighterWeek(index) ? 0.18 : 0.4))
-                    .cornerRadius(3)
+                    .cornerRadius(ChartLook.barRadius(or: 3))
             }
         }
         .chartYAxis(.hidden)
@@ -207,10 +207,10 @@ struct StudioAuditView: View {
             }
         }
         .frame(height: 120)
-        .forgeCard()
-        .spokenChart(String(localized: "Planned load per week"), .placed(audit.weeklyLoad.enumerated().map { i, load in
+        .readableChart(String(localized: "Planned load per week"), .placed(audit.weeklyLoad.enumerated().map { i, load in
             (at: Double(i + 1), when: String(localized: "Week \(i + 1)"), value: load)
-        }), as: .number())
+        }), as: .number(), style: ReadableChartStyle(axis: .category, color: ForgeColor.effort))
+        .forgeCard()
     }
 
     // MARK: Spacing

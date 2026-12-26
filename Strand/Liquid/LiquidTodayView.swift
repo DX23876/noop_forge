@@ -617,7 +617,7 @@ struct LiquidTodayView: View {
     private var daySwipeGesture: some Gesture {
         DragGesture(minimumDistance: 24)
             .onEnded { value in
-                guard !hrScrubbing, Date().timeIntervalSince(hrScrubEndedAt) > 0.4,
+                guard !hrScrubbing, !ChartReader.isHeld, Date().timeIntervalSince(hrScrubEndedAt) > 0.4,
                       !momentumSwiping, Date().timeIntervalSince(momentumSwipeEndedAt) > 0.4 else { return }
                 let dx = value.translation.width, dy = value.translation.height
                 guard abs(dx) > abs(dy) * 1.5, abs(dx) > 50 else { return }

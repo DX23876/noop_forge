@@ -131,7 +131,7 @@ struct EnergyBurnRateCard: View {
                              y: .value("kcal/min", point.kcalPerMinute),
                              series: .value("Series", "reference-\(index)"))
                         .foregroundStyle(StrandPalette.energyReference)
-                        .lineStyle(.init(lineWidth: 2, dash: [2, 4]))
+                        .lineStyle(ChartLook.isOn ? ChartLook.estimated(width: 2) : .init(lineWidth: 2, dash: [2, 4]))
                 }
             }
 
@@ -175,9 +175,10 @@ struct EnergyBurnRateCard: View {
         // comparison selector. The padding is the space they are drawn in, not decoration.
         .padding(.top, raisedBands.isEmpty ? 26 : 52)
         // The chart is one element, so the sessions marked over it are named with it.
-        .spokenChart(([String(localized: "Burn rate through the day, in kilocalories per minute")] + bands.map(spokenBand))
+        .readableChart(([String(localized: "Burn rate through the day, in kilocalories per minute")] + bands.map(spokenBand))
                          .joined(separator: ". "),
-                     .dated(points.map { (date: date($0), value: $0.kcalPerMinute) }, as: .time), as: .number(decimals: 1))
+                     .dated(points.map { (date: date($0), value: $0.kcalPerMinute) }, as: .time), as: .number(decimals: 1, unit: "kcal/min"),
+                     style: ReadableChartStyle(color: lineTint))
     }
 
     /// The day's line and the session bands: the Liquid design's green, the new design's fire.

@@ -472,7 +472,8 @@ public struct ChartCard<ChartBody: View, Footer: View>: View {
                     Spacer()
                     if let trailing { Text(trailing).font(StrandFont.bodyNumber).foregroundStyle(StrandPalette.textPrimary) }
                 }
-                chart().frame(height: height)
+                // At least `height`: a chart that keeps its reading above the plot is taller by that line.
+                chart().frame(minHeight: height, idealHeight: height).fixedSize(horizontal: false, vertical: true)
                 let f = footer()
                 if !(f is EmptyView) {
                     Divider().overlay(StrandPalette.hairline)

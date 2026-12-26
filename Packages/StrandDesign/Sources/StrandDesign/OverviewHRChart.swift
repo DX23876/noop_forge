@@ -69,10 +69,15 @@ public struct OverviewHRChart: View {
     public var xRange: ClosedRange<Date>?
     public var height: CGFloat
     public var showsHover: Bool
-    /// iPhone touch scrub (#979 spin-off): when true, touch-and-hold pins the hover crosshair under the
-    /// finger and dragging scrubs it — driving the SAME readout layer the Mac pointer hover uses. Off by
-    /// default so every existing call site keeps its exact touch behaviour; the Deep Timeline opts in.
-    public var touchScrub: Bool
+    /// The silences of the curve (`ChartGapRule` in the core): it breaks at each, a short one is bridged in dashes.
+    public var gaps: [ChartGapMark]
+    /// One more curve over this one, on its own scale at the trailing edge.
+    public var companion: ChartCompanion?
+    /// Whose place the reading takes: a caller that shows it itself hands its own in. Without one the chart keeps a
+    /// figure of its own above the plot.
+    private let sharedReader: ChartReader?
+    @StateObject private var ownReader = ChartReader()
+    private var reader: ChartReader { sharedReader ?? ownReader }
     public var valueFormat: (Double) -> String
     public var dateFormat: (Date) -> String
 
@@ -102,12 +107,14 @@ public struct OverviewHRChart: View {
         xRange: ClosedRange<Date>? = nil,
         height: CGFloat = 220,
         showsHover: Bool = true,
-        touchScrub: Bool = false,
         workoutTint: Color = StrandPalette.strain033,
         zoomDomain: Binding<ClosedRange<Date>?> = .constant(nil),
         zoomBounds: ClosedRange<Date>? = nil,
         valueFormat: @escaping (Double) -> String = { String(Int($0.rounded())) },
-        dateFormat: @escaping (Date) -> String = { TrendChart.defaultDateString($0) }
+        dateFormat: @escaping (Date) -> String = { TrendChart.defaultDateString($0) },
+        gaps: [ChartGapMark] = [],
+        companion: ChartCompanion? = nil,
+        reader: ChartReader? = nil
     ) {
         let sorted = points.sorted { $0.date < $1.date }
         self.points = sorted
@@ -123,7 +130,9 @@ public struct OverviewHRChart: View {
         self.xRange = xRange
         self.height = height
         self.showsHover = showsHover
-        self.touchScrub = touchScrub
+        self.gaps = gaps
+        self.companion = companion
+        self.sharedReader = reader
         self.workoutTint = workoutTint
         self._zoomDomain = zoomDomain
         self.zoomBounds = zoomBounds
@@ -136,22 +145,19 @@ public struct OverviewHRChart: View {
         // into sub-windows stays crisp. The default-binding case here is `zoomBounds == nil`, so the
         // static Today chart downsamples. `zoomBounds` is the stable discriminator (set once, never
         // toggles) — unlike the live `zoomDomain`, which is nil until the user first zooms.
-        self.displayPoints = (zoomBounds != nil)
+        self.displayPoints = TrendChart.broken((zoomBounds != nil)
             ? sorted
             : ChartDownsample.minMaxBucketed(sorted, threshold: ChartDownsample.markThreshold,
-                                             targetCount: ChartDownsample.targetVertices)
+                                             targetCount: ChartDownsample.targetVertices), at: gaps)
+        self.bridges = TrendChart.bridges(sorted, over: gaps)
+        self.spots = showsHover ? ChartReadingMath.spots(sorted.map { ($0.date.timeIntervalSince1970, $0.value) }, gaps: gaps) : []
     }
 
-    @State private var hoverX: CGFloat? = nil
+    private let spots: [ChartSpot]
+    private let bridges: [(id: String, ends: [TrendPoint])]
     /// The zoom window captured at the start of a magnify/drag gesture, so the gesture is applied
     /// against a stable anchor instead of compounding each frame.
     @State private var gestureAnchorDomain: ClosedRange<Date>? = nil
-    #if os(iOS)
-    /// True while a touch scrub is engaged (the hold completed). Only used to fire the engage haptic
-    /// exactly once per scrub — the sequenced gesture can report `.second(true, nil)` more than once.
-    @State private var scrubEngaged = false
-    #endif
-
     /// PERF: the 24h HR line can carry hundreds of samples — more than the ~360pt plot has pixels, so most
     /// are sub-pixel pure draw cost. This is the point set actually handed to the line/area marks:
     /// full resolution in the Deep Timeline (where the user pinches into sub-windows), else
@@ -281,11 +287,22 @@ public struct OverviewHRChart: View {
             .max(by: { $0.value < $1.value })
     }
 
-    private func nearestPoint(toX x: CGFloat, proxy: ChartProxy, plot: CGRect) -> TrendPoint? {
-        guard !points.isEmpty else { return nil }
-        let relX = x - plot.minX
-        guard let date: Date = proxy.value(atX: relX) else { return nil }
-        return nearestTrendPoint(to: date, in: points)
+    private func place(toX x: CGFloat, proxy: ChartProxy, plot: CGRect) -> Int? {
+        guard let date: Date = proxy.value(atX: min(max(x - plot.minX, 0), plot.width)) else { return nil }
+        return ChartReadingMath.spot(at: date.timeIntervalSince1970, in: spots)
+    }
+
+    private func reading(at index: Int) -> ChartReading? {
+        guard spots.indices.contains(index) else { return nil }
+        let spot = spots[index], date = Date(timeIntervalSince1970: spot.at)
+        let note = [spot.note, companion?.said(at: date)].compactMap { $0 }.joined(separator: " · ")
+        guard let value = spot.value else { return ChartReading(value: "", when: dateFormat(date), note: note) }
+        return ChartReading(value: valueFormat(value), when: dateFormat(date), note: note.isEmpty ? nil : note)
+    }
+
+    private func color(of value: Double) -> Color {
+        pulseLevel.map { StrandPalette.pulseColor(level: $0(value)) }
+            ?? StrandPalette.sample(stops: gradient.toStops(), at: unit(value))
     }
 
     // MARK: Mark layers
@@ -312,15 +329,23 @@ public struct OverviewHRChart: View {
         }
 
         ForEach(displayPoints) { p in
-            AreaMark(x: .value("Time", p.date), y: .value("BPM", p.value))
+            AreaMark(x: .value("Time", p.date), y: .value("BPM", p.value), series: .value("Segment", p.segment))
                 .interpolationMethod(.monotone)
                 .foregroundStyle(areaFill)
         }
         ForEach(displayPoints) { p in
-            LineMark(x: .value("Time", p.date), y: .value("BPM", p.value))
+            LineMark(x: .value("Time", p.date), y: .value("BPM", p.value), series: .value("Segment", p.segment))
                 .interpolationMethod(.monotone)
                 .lineStyle(ChartLook.line(or: 2.5))
                 .foregroundStyle(lineStroke)
+        }
+
+        ForEach(bridges, id: \.id) { bridge in
+            ForEach(bridge.ends) { p in
+                LineMark(x: .value("Time", p.date), y: .value("BPM", p.value), series: .value("Segment", bridge.id))
+                    .lineStyle(ChartLook.isOn ? ChartLook.estimated() : StrokeStyle(lineWidth: 2, lineCap: .round, dash: [4, 5]))
+                    .foregroundStyle(color(of: p.value).opacity(0.7))
+            }
         }
 
         if let restingLine {
@@ -409,58 +434,6 @@ public struct OverviewHRChart: View {
         }
     }
 
-    @ViewBuilder
-    private func hoverLayer(proxy: ChartProxy, plot: CGRect, container: CGSize) -> some View {
-        if showsHover, let hx = hoverX,
-           let p = nearestPoint(toX: hx, proxy: proxy, plot: plot),
-           let pxRel = proxy.position(forX: p.date),
-           let pyRel = proxy.position(forY: p.value) {
-            let cx = pxRel + plot.minX
-            let cy = pyRel + plot.minY
-            let color = pulseLevel.map { StrandPalette.pulseColor(level: $0(p.value)) }
-                ?? StrandPalette.sample(stops: gradient.toStops(), at: unit(p.value))
-            CrosshairRule(x: cx, height: container.height)
-            HighlightDot(color: color).position(x: cx, y: cy)
-            PositionedTooltip(
-                anchor: CGPoint(x: cx, y: cy),
-                container: container,
-                tooltip: ChartTooltip(value: valueFormat(p.value), label: dateFormat(p.date), accent: color)
-            )
-        }
-    }
-
-    #if os(iOS)
-    /// Touch-and-hold-then-drag scrub (#979 spin-off). The stationary hold (0.25 s within 8 pt) is the
-    /// gate that separates scrubbing from the pan drag (min 6 pt) and pinch that own immediate movement.
-    /// LongPressGesture reports no location, so the crosshair appears from the drag phase's coordinates —
-    /// in practice the first micro-movement of a held finger, which is immediate; the engage haptic marks
-    /// the mode switch the instant the hold lands. Drives the SAME `hoverX` the Mac pointer hover drives,
-    /// so the readout (crosshair + dot + tooltip) is byte-identical across input methods.
-    private var touchScrubGesture: some Gesture {
-        LongPressGesture(minimumDuration: 0.25, maximumDistance: 8)
-            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .local))
-            .onChanged { value in
-                guard case .second(true, let drag) = value else { return }
-                if !scrubEngaged {
-                    scrubEngaged = true
-                    StrandHaptic.selection.play()
-                }
-                if let drag {
-                    // Non-animating transaction, same reason as hover (TrendChart #104 flicker).
-                    var tx = Transaction()
-                    tx.disablesAnimations = true
-                    withTransaction(tx) { hoverX = drag.location.x }
-                }
-            }
-            .onEnded { _ in
-                scrubEngaged = false
-                var tx = Transaction()
-                tx.disablesAnimations = true
-                withTransaction(tx) { hoverX = nil }
-            }
-    }
-    #endif
-
     // MARK: Body
 
     /// Round wall-clock x-axis ticks for the visible domain, chosen by span.
@@ -475,6 +448,15 @@ public struct OverviewHRChart: View {
     }
 
     public var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if showsHover, sharedReader == nil {
+                ChartReadout(reader, rest: spots.lastIndex { $0.point != nil }, reading: reading(at:))
+            }
+            chart
+        }
+    }
+
+    private var chart: some View {
         Chart { marks }
         .chartXScale(domain: xDomain)
         .chartYScale(domain: valueRange)
@@ -502,34 +484,33 @@ public struct OverviewHRChart: View {
             GeometryReader { geo in
                 let plot = proxy.plotRectCompat(in: geo)
                 ZStack(alignment: .topLeading) {
+                    if let companion {
+                        Canvas { context, size in
+                            companion.draw(in: &context, plot: CGRect(origin: .zero, size: size),
+                                           from: xDomain.lowerBound, to: xDomain.upperBound)
+                        }
+                        .clipped()
+                        .overlay(ChartCompanionScale(companion))
+                        .frame(width: plot.width, height: plot.height)
+                        .position(x: plot.midX, y: plot.midY)
+                        .allowsHitTesting(false)
+                    }
                     markerLabels(proxy: proxy, plot: plot)
-                    hoverLayer(proxy: proxy, plot: plot, container: geo.size)
-                }
-                .animation(StrandMotion.fade, value: hoverX)
-                .contentShape(Rectangle())
-                .onContinuousHover(coordinateSpace: .local) { phase in
-                    guard showsHover else { return }
-                    // Non-animating transaction: otherwise crossing the plot edge re-runs the
-                    // line's draw-on animation and flickers the curve (mirrors TrendChart #104).
-                    var tx = Transaction()
-                    tx.disablesAnimations = true
-                    withTransaction(tx) {
-                        switch phase {
-                        case .active(let location): hoverX = location.x
-                        case .ended: hoverX = nil
+                    if showsHover {
+                        ChartReadMark(reader, height: plot.maxY) { index in
+                            guard spots.indices.contains(index),
+                                  let px = proxy.position(forX: Date(timeIntervalSince1970: spots[index].at)) else { return nil }
+                            let value = spots[index].value
+                            return (px + plot.minX, value.flatMap { proxy.position(forY: $0) }.map { $0 + plot.minY },
+                                    value.map(color(of:)) ?? .clear)
                         }
                     }
                 }
-                #if os(iOS)
-                // #979 spin-off — touch scrub. onContinuousHover above is pointer-only, so on iPhone the
-                // crosshair readout was unreachable (the collapsed a11y summary was the only datum
-                // affordance; cf. CompareView's touch-scrub note). Touch-and-hold claims the touch for
-                // scrubbing, then dragging moves the crosshair; lift clears it. Gating behind the hold is
-                // what keeps zoom/pan untouched: an immediate drag exceeds the hold's max distance and
-                // still pans (ZoomPanModifier), pinch still zooms, double-tap still resets. `.subviews`
-                // masks the gesture entirely on the call sites that don't opt in.
-                .gesture(touchScrubGesture, including: (touchScrub && showsHover) ? .all : .subviews)
-                #endif
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+                // Hold and move reads; an immediate drag still pans a zoomed window and a pinch still zooms.
+                .modifier(ReadableIf(on: showsHover, reader: reader, count: spots.count) {
+                    place(toX: $0.x, proxy: proxy, plot: plot)
+                })
             }
         }
         .frame(height: height)
@@ -544,13 +525,7 @@ public struct OverviewHRChart: View {
         // itself) never flips the hint/Reset row into its "Zoomed in" state.
         .modifier(ZoomPanModifier(
             isActive: zoomBounds != nil,
-            scrubActive: {
-                #if os(iOS)
-                scrubEngaged
-                #else
-                false
-                #endif
-            },
+            scrubActive: { ChartReader.isHeld },
             isZoomed: { zoomDomain != nil },
             current: { xDomain },
             bounds: zoomClampBounds,
@@ -572,9 +547,8 @@ public struct OverviewHRChart: View {
         // letting VoiceOver walk every line/area/rule/rect mark as a separate, contextless axis value
         // (matches the sibling TrendChart). The only datum affordance otherwise is hover, which is
         // dead on touch — so on iPhone this chart spoke no heart rate at all.
-        .accessibilityElement(children: .ignore)
+        .chartSteps(reader, count: spots.count, summary: accessibilitySummary, reading: reading(at:))
         .accessibilityLabel(Text("Heart rate, 24 hours", bundle: .module))
-        .accessibilityValue(Text(accessibilitySummary))
         // The day as a sequence of tones as well, from the full-resolution points (see TrendChart).
         .audioGraph(audioGraphPlan)
     }

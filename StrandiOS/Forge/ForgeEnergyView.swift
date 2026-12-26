@@ -59,7 +59,7 @@ struct ForgeEnergyView: View {
     @State private var comparisonCaption: String?
     @State private var comparisonUnavailable: LocalizedStringKey?
     @State private var series: Series = .burned
-    @State private var chartSelection: Date?
+    @StateObject private var reader = ChartReader()
     @State private var scrolledPast = false
     @State private var showDayPicker = false
     @State private var pickerDate = Date()
@@ -149,11 +149,6 @@ struct ForgeEnergyView: View {
         .task { await loadIfNeeded() }
         .task(id: selectedDay) { await loadDay() }
         .task(id: "\(selectedDay)|\(comparison.rawValue)") { await loadComparison() }
-        .onChange(of: chartSelection) { _, date in
-            guard let date else { return }
-            let key = Repository.localDayKey(date)
-            if summaries.contains(where: { $0.day == key }) { withAnimation(.snappy) { selectedDay = key } }
-        }
         .sheet(isPresented: $showDayPicker) { dayPicker }
         .sensoryFeedback(.selection, trigger: selectedDay)
     }
@@ -503,8 +498,29 @@ struct ForgeEnergyView: View {
         return 0...max(top * 1.12, 100)
     }
 
+    private func open(_ spot: ChartSpot) {
+        let key = Repository.localDayKey(Date(timeIntervalSince1970: spot.at))
+        if summaries.contains(where: { $0.day == key }) { withAnimation(.snappy) { selectedDay = key } }
+    }
+
+    /// One place per day: what the day's bars add up to. A day without a bar is a gap, never an estimate.
+    private func spots(_ shown: [Bar]) -> [ChartSpot] {
+        var byDay: [Date: Double] = [:]
+        for bar in shown { byDay[bar.date, default: 0] += bar.value }
+        let days = byDay.sorted { $0.key < $1.key }
+        return ChartReadingMath.spots(days.map { ($0.key.timeIntervalSince1970, $0.value) },
+                                      gaps: ChartGaps.marks(times: days.map { Int($0.key.timeIntervalSince1970) }, kind: .dailyTotal))
+    }
+
+    private func reading(_ spots: [ChartSpot], at index: Int) -> ChartReading? {
+        guard spots.indices.contains(index) else { return nil }
+        return ChartReading(value: spots[index].value.map { kcal($0) + " kcal" } ?? "", when: ChartMoment.day(spots[index].at),
+                            note: spots[index].note)
+    }
+
     private var history: some View {
         let shown = bars
+        let spots = spots(shown)
         let selected = WeightSeries.date(forDay: selectedDay).map { Calendar.current.startOfDay(for: $0) }
         return VStack(alignment: .leading, spacing: 10) {
             ForgeSectionTitle(title: "Last 30 days")
@@ -522,12 +538,13 @@ struct ForgeEnergyView: View {
                     Text("Nothing logged in these days.").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         .frame(maxWidth: .infinity, minHeight: 120)
                 } else {
+                    ChartReadout(reader, rest: spots.lastIndex { $0.point != nil }) { reading(spots, at: $0) }
                     Chart {
                         ForEach(shown) { bar in
                             let isSelected = selected.map { Calendar.current.isDate($0, inSameDayAs: bar.date) } ?? false
                             BarMark(x: .value("Day", bar.date, unit: .day), y: .value("kcal", bar.value), width: .ratio(0.7))
                                 .foregroundStyle(bar.color.opacity(isSelected || (selected == nil && bar.id == shown.last?.id) ? 1 : ChartLook.past))
-                                .cornerRadius(3)
+                                .cornerRadius(ChartLook.barRadius(or: 3))
                         }
                         if series == .burned, let usualTotal {
                             RuleMark(y: .value("Usual", usualTotal))
@@ -539,10 +556,11 @@ struct ForgeEnergyView: View {
                         }
                     }
                     .chartYScale(domain: yDomain(shown))
-                    // A tap on a bar opens that day; the default selection only answers a held drag.
-                    .chartXSelection(value: $chartSelection)
-                    .chartGesture { proxy in
-                        SpatialTapGesture().onEnded { proxy.selectXValue(at: $0.location.x) }
+                    // A tap opens the day, holding reads it. A bar stands on its whole day, so its line does at noon.
+                    .chartOverlay { proxy in
+                        ChartReadingLayer(proxy, reader: reader, spots: spots.map(\.atNoon), tapped: { open(spots[$0]) }) { _ in
+                            shown.last?.color ?? ForgeColor.text
+                        }
                     }
                     .chartXAxis {
                         AxisMarks(values: .stride(by: .day, count: 7)) { _ in
@@ -561,7 +579,8 @@ struct ForgeEnergyView: View {
                     .spokenChart(series == .burned ? String(localized: "Daily energy burn")
                                  : series == .eaten ? String(localized: "Eaten") : String(localized: "Balance"),
                                  .dated(shown.map { (date: $0.date, value: $0.value) }), as: .number(unit: "kcal"),
-                                 reference: series == .burned ? usualTotal.map { .usual($0) } : nil)
+                                 reference: series == .burned ? usualTotal.map { .usual($0) } : nil,
+                                 steps: ChartStepSource(reader: reader, count: spots.count) { reading(spots, at: $0) })
                     // The dashed line's key sits under the chart: a word inside the plot lands on a bar.
                     if series == .burned, let usualTotal {
                         HStack(spacing: 6) {
@@ -575,7 +594,7 @@ struct ForgeEnergyView: View {
                         }
                         .accessibilityElement(children: .combine)
                     }
-                    Text("Tap a day to open it.").font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
+                    Text("Tap a day to open it. Hold to read.").font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
                 }
             }
             .forgeCard(radius: ForgeRadius.card, padding: 16)

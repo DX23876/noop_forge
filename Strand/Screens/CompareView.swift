@@ -1030,8 +1030,8 @@ private struct FlowChips: View {
 // MARK: - Overlay chart (custom multi-line Swift Chart, normalized 0–1)
 
 /// Draws each series as its own colored line on a shared 0…1 normalized y-axis.
-/// Hovering reveals a crosshair plus a tooltip listing every series' REAL value on
-/// the nearest day.
+/// Reading a day (hold and move, the pointer on the Mac) names every series' REAL value
+/// on it at a fixed place above the chart.
 private struct OverlayChart: View {
     let series: [CompareSeries]
     /// Effort display scale (#268) — passed through to the hover tooltip's real-value read-outs. The
@@ -1039,11 +1039,10 @@ private struct OverlayChart: View {
     var effortScale: EffortScale = .hundred
     var height: CGFloat = 260
 
-    @State private var hoverX: CGFloat? = nil
+    @StateObject private var reader = ChartReader()
 
     /// Cache of the derived chart model + the series fingerprint it was built for.
-    /// `hoverX` is `@State` here, so every pointer move re-evaluates `body`; before
-    /// this cache each hover frame re-ran the full flatten + normalize + date-parse
+    /// Without it every render re-ran the full flatten + normalize + date-parse
     /// + sort work over every row of every series. Mirrors the `pairCache` idiom
     /// CompareView already uses for its correlation scan.
     @State private var modelCache: Model = .empty
@@ -1051,7 +1050,7 @@ private struct OverlayChart: View {
 
     // A flat, plottable point: the series title (drives the categorical color
     // scale), the date, and the min–max normalized y.
-    private struct Plot: Identifiable {
+    fileprivate struct Plot: Identifiable {
         // Stable identity (one value per metric per day) so Chart can diff across renders instead
         // of treating every point as new on each hover tick — was `UUID()`, which forced full rebuilds.
         var id: String { title + "@" + String(date.timeIntervalSince1970) }
@@ -1070,7 +1069,7 @@ private struct OverlayChart: View {
     /// Everything `body` derives from `series`, computed ONCE per data change instead
     /// of on every hover frame. Drawing (`plots`) is downsampled; every read-out path
     /// (hover index, tooltip values, end-caps) is built from the FULL-resolution rows.
-    private struct Model {
+    fileprivate struct Model {
         /// The plot points actually handed to the marks, per series: full resolution
         /// up to `markThreshold`, else min/max-bucketed toward `targetVertices`.
         /// DRAWING ONLY. The correlation cards never read this (they run on
@@ -1085,6 +1084,8 @@ private struct OverlayChart: View {
         /// day -> (series id -> real value): O(1) crosshair-dot and tooltip lookups,
         /// replacing a per-frame linear `rows` scan per series.
         let valuesByDay: [String: [String: Double]]
+        /// The days as places to read.
+        let spots: [ChartSpot]
         /// True when every series is sparse enough for its per-point marks to read as
         /// discrete readings. Dense series draw line-only.
         let showsPointMarks: Bool
@@ -1139,7 +1140,9 @@ private struct OverlayChart: View {
             plots = drawn
             endCaps = caps
             valuesByDay = byDay
-            dayIndex = dateCache.map { (day: $0.key, date: $0.value) }.sorted { $0.date < $1.date }
+            let index = dateCache.map { (day: $0.key, date: $0.value) }.sorted { $0.date < $1.date }
+            dayIndex = index
+            spots = ChartReadingMath.spots(index.map { ($0.date.timeIntervalSince1970, 0) })
             showsPointMarks = densest <= Model.pointMarkGate
         }
 
@@ -1275,6 +1278,8 @@ private struct OverlayChart: View {
         let model = currentModel
         // Computed once so the marks and their label format agree about which days are shown.
         let axisDays = ChartAxisDays.spanning(model.plots.map(\.date))
+        VStack(alignment: .leading, spacing: 12) {
+        CompareReadout(reader: reader, model: model, series: series, effortScale: effortScale)
         Chart(model.plots) { p in
             // One Charts series per unbroken run, so the line stops at a gap of more than two days.
             LineMark(
@@ -1359,160 +1364,90 @@ private struct OverlayChart: View {
         }
         .chartLegend(.hidden) // legend rendered separately with real min/max
         .chartOverlay { proxy in
+            // The places carry no value of their own: each series marks its own dot on the day.
+            ChartReadingLayer(proxy, reader: reader, spots: model.spots.map(\.unvalued)) { _ in .clear }
             GeometryReader { geo in
-                let plot = proxy.plotRectCompat(in: geo)
-                ZStack(alignment: .topLeading) {
-                    if let hx = hoverX,
-                       let snap = nearestEntry(toX: hx, proxy: proxy, plot: plot, index: model.dayIndex),
-                       let px = proxy.position(forX: snap.date) {
-                        let cx = px + plot.minX
-                        let dayValues = model.valuesByDay[snap.day] ?? [:]
-                        // Vertical crosshair at the hovered day.
-                        Rectangle()
-                            .fill(StrandPalette.hairlineStrong)
-                            .frame(width: 1, height: geo.size.height)
-                            .position(x: cx, y: geo.size.height / 2)
-
-                        // Dot on each series at this day (where it has a value).
-                        ForEach(series) { s in
-                            if let v = dayValues[s.id],
-                               let py = proxy.position(forY: s.normalized(v)) {
-                                Circle()
-                                    .fill(s.color)
-                                    .frame(width: 9, height: 9)
-                                    .overlay(Circle().stroke(StrandPalette.surfaceBase, lineWidth: 2))
-                                    .position(x: cx, y: py + plot.minY)
-                            }
-                        }
-
-                        MultiTooltip(
-                            date: snap.date,
-                            series: series,
-                            values: dayValues,
-                            effortScale: effortScale,
-                            anchorX: cx,
-                            container: geo.size
-                        )
-                    }
-                }
-                .animation(StrandMotion.fade, value: hoverX)
-                .contentShape(Rectangle())
-                .onContinuousHover(coordinateSpace: .local) { phase in
-                    switch phase {
-                    case .active(let location): hoverX = location.x
-                    case .ended: hoverX = nil
-                    }
-                }
-                #if os(iOS)
-                // Touch input never fires onContinuousHover (pointer-only), so on iPhone /
-                // iPad-without-pointer the crosshair + value tooltip would be unreachable.
-                // Drive the same hoverX via tap (single touch-down) and drag-to-scrub across
-                // days. minimumDistance:0 keeps the first touch responsive; a clearly vertical
-                // pan is still claimed by the parent ScrollView.
-                .gesture(
-                    SpatialTapGesture(coordinateSpace: .local)
-                        .onEnded { hoverX = $0.location.x }
-                        .exclusively(before:
-                            DragGesture(minimumDistance: 0, coordinateSpace: .local)
-                                .onChanged { hoverX = $0.location.x }
-                                .onEnded { _ in hoverX = nil }
-                        )
-                )
-                #endif
+                CompareReadDots(reader: reader, model: model, series: series, proxy: proxy, plot: proxy.plotRectCompat(in: geo))
             }
         }
         // Persist the model into @State so hover-frame body evals hit the cache
         // (currentModel already served THIS render the fresh value when the key missed).
         .onAppear { refreshModel() }
-        .onChangeCompat(of: modelKey) { _ in refreshModel() }
+        .onChangeCompat(of: modelKey) { _ in reader.end(); refreshModel() }
         .frame(height: height)
-    }
-
-    /// Map a cursor x back to the nearest day present in the data: binary search over
-    /// the model's pre-parsed, date-sorted index, then pick the closer neighbour.
-    /// O(log days) per mouse move; ties snap to the earlier day, as the old scan did.
-    private func nearestEntry(toX x: CGFloat, proxy: ChartProxy, plot: CGRect,
-                              index: [(day: String, date: Date)]) -> (day: String, date: Date)? {
-        guard !index.isEmpty else { return nil }
-        let relX = x - plot.minX
-        guard let date: Date = proxy.value(atX: relX) else { return nil }
-
-        // Lower bound: first entry whose date is >= the cursor date.
-        var lo = 0, hi = index.count
-        while lo < hi {
-            let mid = (lo + hi) / 2
-            if index[mid].date < date { lo = mid + 1 } else { hi = mid }
+        .chartSteps(reader, count: model.spots.count, summary: "") { CompareReadout.reading($0, model: model, series: series, effortScale: effortScale) }
         }
-        if lo == 0 { return index[0] }
-        if lo == index.count { return index[index.count - 1] }
-        let before = index[lo - 1], after = index[lo]
-        return date.timeIntervalSince(before.date) <= after.date.timeIntervalSince(date) ? before : after
     }
 }
 
-// MARK: - Multi-series tooltip
+// MARK: - Reading a day
 
-/// A floating tooltip listing each series' REAL value on the hovered day, kept
-/// inside the chart bounds.
-private struct MultiTooltip: View {
-    /// The hovered day, pre-parsed once by the chart's model (no per-frame parse).
-    let date: Date
+/// Every series' REAL value on the day that is read, at one place above the chart; at rest the newest value of each.
+private struct CompareReadout: View {
+    @ObservedObject var reader: ChartReader
+    let model: OverlayChart.Model
     let series: [CompareSeries]
-    /// Real values on the hovered day keyed by series id, precomputed in the chart's
-    /// model. Replaces a per-frame linear `rows` scan per series.
-    let values: [String: Double]
     /// Effort display scale (#268) — the per-series real value converts onto WHOOP's 0–21 axis when set.
-    var effortScale: EffortScale = .hundred
-    let anchorX: CGFloat
-    let container: CGSize
-
-    /// Shared formatter; was rebuilt from scratch on every hover frame.
-    private static let dateLabelFormatter: DateFormatter = {
-        let f = DateFormatter()
-        // Device locale (not en_US_POSIX) so the DISPLAYED weekday/month names translate — the crosshair
-        // parser above still uses en_US_POSIX for stable yyyy-MM-dd parsing. Same pattern + device locale
-        // as the Android twin so both localize consistently.
-        f.locale = Locale.autoupdatingCurrent
-        f.dateFormat = "EEE d MMM yyyy"
-        return f
-    }()
-
-    private var dateLabel: String { Self.dateLabelFormatter.string(from: date) }
+    let effortScale: EffortScale
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(dateLabel)
-                .font(StrandFont.footnote)
-                .foregroundStyle(StrandPalette.textTertiary)
-            ForEach(series) { s in
-                HStack(spacing: 7) {
-                    Circle().fill(s.color).frame(width: 7, height: 7)
-                    Text(s.metric.title)
-                        .font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textSecondary)
-                    Spacer(minLength: 12)
-                    Text(values[s.id].map { s.metric.format($0, effortScale: effortScale) } ?? "—")
-                        .font(StrandFont.captionNumber)
-                        .foregroundStyle(StrandPalette.textPrimary)
+        let day = reader.index.flatMap { model.dayIndex.indices.contains($0) ? model.dayIndex[$0] : nil }
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: day.map { ChartMoment.day($0.date) } ?? String(localized: "Newest values"))
+                .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+            LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)],
+                      alignment: .leading, spacing: 6) {
+                ForEach(series) { s in
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack(spacing: 6) {
+                            Circle().fill(s.color).frame(width: 7, height: 7)
+                            Text(s.metric.title).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary).lineLimit(1)
+                        }
+                        Text(verbatim: Self.value(s, on: day?.day, model: model, effortScale: effortScale))
+                            .font(StrandFont.rounded(20, weight: .semibold)).monospacedDigit()
+                            .foregroundStyle(StrandPalette.textPrimary).lineLimit(1).minimumScaleFactor(0.7)
+                    }
                 }
             }
         }
-        .padding(10)
-        .background(NoopPanelSurface(cornerRadius: 10, elevated: true))
-        .frame(width: tooltipWidth, alignment: .leading)
-        .position(x: clampedX, y: tooltipHeight / 2 + 8)
-        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
-    private var tooltipWidth: CGFloat { 220 }
-    private var tooltipHeight: CGFloat { CGFloat(24 + series.count * 18) }
+    private static func value(_ s: CompareSeries, on day: String?, model: OverlayChart.Model, effortScale: EffortScale) -> String {
+        let value = day.map { model.valuesByDay[$0]?[s.id] } ?? s.rows.last?.value
+        return value.map { s.metric.format($0, effortScale: effortScale) } ?? ChartWords.reason(nil)
+    }
 
-    /// Keep the tooltip on the side of the crosshair with more room, clamped.
-    private var clampedX: CGFloat {
-        let half = tooltipWidth / 2
-        let preferRight = anchorX < container.width / 2
-        let target = preferRight ? anchorX + half + 14 : anchorX - half - 14
-        return min(max(target, half + 4), container.width - half - 4)
+    static func reading(_ index: Int, model: OverlayChart.Model, series: [CompareSeries], effortScale: EffortScale) -> ChartReading? {
+        guard model.dayIndex.indices.contains(index) else { return nil }
+        let day = model.dayIndex[index]
+        return ChartReading(value: series.map { "\($0.metric.title) \(value($0, on: day.day, model: model, effortScale: effortScale))" }
+            .joined(separator: ", "), when: ChartMoment.day(day.date))
+    }
+}
+
+/// A dot on every series at the day that is read.
+private struct CompareReadDots: View {
+    @ObservedObject var reader: ChartReader
+    let model: OverlayChart.Model
+    let series: [CompareSeries]
+    let proxy: ChartProxy
+    let plot: CGRect
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            if let index = reader.index, model.dayIndex.indices.contains(index),
+               let x = proxy.position(forX: model.dayIndex[index].date) {
+                let values = model.valuesByDay[model.dayIndex[index].day] ?? [:]
+                ForEach(series) { s in
+                    if let v = values[s.id], let y = proxy.position(forY: s.normalized(v)) {
+                        HighlightDot(color: s.color).position(x: x + plot.minX, y: y + plot.minY)
+                    }
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

@@ -334,7 +334,7 @@ struct RootTabView: View {
             .onEnded { v in
                 // Defensive guard for a selection change during an in-flight gesture. The GestureMask at
                 // the attachment site keeps this recognizer out of Today hit testing in the steady state.
-                guard selectedTab != 0 else { return }
+                guard selectedTab != 0, !ChartReader.isHeld else { return }
                 let dx = v.translation.width, dy = v.translation.height
                 guard abs(dx) > 60, abs(dx) > abs(dy) * 1.6 else { return }
                 let order = tabOrder

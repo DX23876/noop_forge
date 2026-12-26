@@ -477,10 +477,12 @@ private struct LoadBaselineTrend: View {
             .chartYAxis(.hidden)
             .chartLegend(.hidden)
             .frame(height: 56)
+            // The scale is a share of the wearer's usual, so that is what a touched place reads.
+            .readableChart(String(localized: "Load over the last eight weeks"), .placed(ratios.enumerated().map { i, ratio in
+                (at: Double(i), when: String(localized: "of your usual"), value: ratio * 100)
+            }), as: .percent, reference: .usual(100), style: ReadableChartStyle(axis: .place, plotted: { $0 / 100 }, color: lane.color,
+                                                                               showsRest: false))
         }
-        .spokenChart(String(localized: "Load over the last eight weeks"), .placed(ratios.enumerated().map { i, ratio in
-            (at: Double(i), when: "\(i + 1)", value: ratio)
-        }), as: .number(decimals: 2), reference: .usual(1))
     }
 }
 
@@ -677,7 +679,7 @@ struct LoadHistoryChart: View {
                                                                             startPoint: .top, endPoint: .bottom))
                                          : AnyShapeStyle(lane.color.opacity(bar.containsUnknown ? (ChartLook.isOn ? 0.2 : 0.35)
                                                                             : ChartLook.isOn ? ChartLook.past : 0.7)))
-                        .cornerRadius(5)
+                        .cornerRadius(ChartLook.barRadius(or: 5))
                 }
             }
         }
@@ -703,9 +705,17 @@ struct LoadHistoryChart: View {
         }
         // Without a scale on screen the unit is not said here either: it would be the one word the page took care
         // never to put in front of anybody.
-        .spokenChart(title, .placed(bars.enumerated().compactMap { i, bar in
+        .readableChart(title, .placed(bars.enumerated().compactMap { i, bar in
             bar.value.map { (at: Double(i), when: axisLabel(bar.start), value: $0) }
-        }), as: .number(unit: showsScale ? unit : ""))
+        }), as: .number(unit: showsScale ? unit : ""), style: ReadableChartStyle(axis: .names(bars.map(\.start)), color: lane.color,
+                                                                                 gaps: gaps(bars)))
+    }
+
+    /// The columns without a load, which say so when touched.
+    private func gaps(_ bars: [LoadHistoryBuckets.Bar]) -> [ChartGapMark] {
+        bars.indices.filter { bars[$0].value == nil }.map { i in
+            ChartGapMark(from: Double(i) - 0.45, to: Double(i) + 0.45, isEstimated: false, note: ChartWords.reason(nil))
+        }
     }
 
     @ViewBuilder private func legend(_ bars: [LoadHistoryBuckets.Bar]) -> some View {

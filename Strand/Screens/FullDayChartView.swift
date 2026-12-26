@@ -18,7 +18,7 @@ import WhoopStore
 // #979 spin-offs: (1) annotation parity with the classic Today whole-day chart — the main night's sleep
 // band + a sport glyph at each workout, fed through the SAME OverviewHRChart layers Today uses (this
 // screen previously drew a bare line, despite being sold as "the whole-day trend with bands"); (2) an
-// iPhone touch-and-hold scrub (`touchScrub: true`) so the crosshair readout the Mac pointer hover gets
+// iPhone's hold-and-move reading (`ChartReader`) so the readout the Mac pointer hover gets
 // is reachable on touch too.
 
 struct FullDayChartView: View {
@@ -79,6 +79,25 @@ struct FullDayChartView: View {
     /// The visible window the chart's gestures mutate. nil → full day (the chart falls back to `dayBounds`).
     @State private var zoomDomain: ClosedRange<Date>? = nil
     @State private var loading = true
+    /// The silences of the drawn series, with their reasons.
+    @State private var gaps: [ChartGapMark] = []
+    @StateObject private var companions = ChartCompanions(page: "day")
+
+    /// The companion that would repeat the curve itself.
+    private static func kind(of metric: Repository.TimelineMetric) -> ChartCompanionKind? {
+        switch metric {
+        case .hr: return .pulse
+        case .hrv: return .hrv
+        case .respiration: return .breathing
+        case .motion, .ouraMovement: return .movement
+        case .spo2, .skinTemp, .bandSleepState: return nil
+        }
+    }
+
+    private func loadCompanions() async {
+        let shown = Self.kind(of: metric)
+        await companions.load(ChartCompanionKind.allCases.filter { $0 != shown }, repo: repo, from: dayBounds.lowerBound, to: min(dayBounds.upperBound, max(Date(), dayBounds.lowerBound)))
+    }
     /// The whole day's heart rate for the lane view, independent of the chart's zoom and chosen signal.
     @State private var dayHeart: [TrendPoint] = []
     /// Every sleep touching the shown day, the night and any nap, for the lane view.
@@ -127,6 +146,7 @@ struct FullDayChartView: View {
         }
         .task(id: taskKey) { await reload() }
         .task(id: annotationKey) { await reloadAnnotations() }
+        .task(id: "\(annotationKey)|\(metric.rawValue)") { await loadCompanions() }
         .task { await landOnLatestDayIfNeeded() }
         .task(id: "\(metric.rawValue)|\(repo.deviceId)") { await resolveMetricUnsupported() }   // #623
         // Again once the store has loaded: opened by a cold launch, the page is here before the device registry is.
@@ -304,7 +324,10 @@ struct FullDayChartView: View {
                 chart
             }
         } footer: {
-            if !series.points.isEmpty { statsFooter }
+            if !series.points.isEmpty {
+                ChartCompanionButtons(companions: companions)
+                statsFooter
+            }
         }
     }
 
@@ -352,13 +375,12 @@ struct FullDayChartView: View {
             valueRange: valueRange(display),
             xRange: dayBounds,
             height: 280,
-            // #979 spin-off — iPhone touch scrub: hold to pin the crosshair, drag to read values under
-            // the finger (the Mac pointer hover's readout, made reachable on touch). Opt-in here only.
-            touchScrub: true,
             zoomDomain: $zoomDomain,
             zoomBounds: panBounds,   // #986: pan/scroll clamp is the rolling 3-day window, not one day
-            valueFormat: { format($0) },
-            dateFormat: { Self.timeFmt.string(from: $0) }
+            valueFormat: { "\(format($0))\(unitSuffix)" },
+            dateFormat: { Self.timeFmt.string(from: $0) },
+            gaps: gaps,
+            companion: companions.chosen == Self.kind(of: metric) ? nil : companions.shown
         )
         #if os(macOS)
         // macOS has no pinch here, so wheel/trackpad scroll zooms about the cursor-agnostic centre.
@@ -481,6 +503,12 @@ struct FullDayChartView: View {
         )
         // Guard against a stale task landing after the user moved on.
         guard !Task.isCancelled else { return }
+        let end = min(window.upperBound, max(Date(), window.lowerBound))
+        let facts = await repo.chartGapFacts(from: window.lowerBound, to: end)
+        guard !Task.isCancelled else { return }
+        // Readings a strap takes far apart (skin temperature, HRV) are not silent between two of them.
+        let spacing = metric == .hr ? max(result.bucketSeconds, 60) : max(result.bucketSeconds, 900)
+        gaps = ChartGaps.marks(result.points, kind: .dayPulse, window: window.lowerBound...max(end, window.lowerBound), spacing: spacing, facts: facts)
         series = result
         readFor = wanted
         loading = false

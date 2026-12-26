@@ -346,9 +346,9 @@ struct ForgeCycleView: View {
                 }
             }
             .frame(height: 120)
-            .spokenChart(String(localized: "Skin temperature over this cycle"), .placed(snap.temps.map {
+            .readableChart(String(localized: "Skin temperature over this cycle"), .placed(snap.temps.map {
                 (at: Double($0.day), when: String(localized: "Day \($0.day)"), value: $0.value)
-            }), as: .number(decimals: 1, unit: "°C"))
+            }), as: .number(decimals: 1, unit: "°C"), style: ReadableChartStyle(axis: .place, color: ForgeColor.rest))
             Text(snap.shiftDay.map { String(localized: "The rise around day \($0) is the shift Forge reads from your nights.") }
                  ?? String(localized: "No rise in temperature yet this cycle."))
                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)

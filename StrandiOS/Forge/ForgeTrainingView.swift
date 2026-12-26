@@ -213,7 +213,7 @@ struct ForgeTrainingView: View {
     private var pageSwipe: some Gesture {
         DragGesture(minimumDistance: 24, coordinateSpace: .global)
             .onEnded { value in
-                guard !ForgeSideSwipeKeepers.keep(value.startLocation), let next = PageSwipe.target(page: Self.index(of: page), count: Page.allCases.count,
+                guard !ChartReader.isHeld, !ForgeSideSwipeKeepers.keep(value.startLocation), let next = PageSwipe.target(page: Self.index(of: page), count: Page.allCases.count,
                                                   dx: value.translation.width, dy: value.translation.height) else { return }
                 ForgePagerScroll.turned()
                 turn(to: Page.allCases[next])

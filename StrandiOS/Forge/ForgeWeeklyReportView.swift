@@ -25,9 +25,16 @@ struct ForgeWeeklyReportView: View {
         ?? ForgeTodayMemory.snapshot(day: Repository.logicalDayKey(Date()))?.restByDay ?? [:]
     /// Rest has been read once; until then its ring would show a week without nights.
     @State private var restKnown = false
+    /// The day a tap on one of the week's charts opens.
+    @State private var openedDay: OpenedDay?
     @State private var workouts: [WorkoutRow] = ForgeLastValues.value(ForgeLastValues.dayKey("weekly.workouts")) ?? []
     /// The weight page's own snapshot, for the week's change on the trend (owner, 2026-11-26).
     @State private var weight: WeightTracker.Snapshot? = ForgeLastValues.value(ForgeLastValues.dayKey("weekly.weight"))
+
+    private struct OpenedDay: Hashable {
+        let kind: ScoreDay.Kind
+        let day: String
+    }
 
     private var calendar: Calendar {
         var cal = Calendar.current
@@ -81,6 +88,9 @@ struct ForgeWeeklyReportView: View {
         }
         .background(ForgeBackground(tab: .today))
         .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(item: $openedDay) { opened in
+            ForgeScoreDayHost(kind: opened.kind, day: opened.day) { ForgeScoreToday(kind: opened.kind, onAsk: onAsk) }
+        }
         .task {
             // The three reads side by side; none depends on another.
             let repo = repo
@@ -300,7 +310,7 @@ struct ForgeWeeklyReportView: View {
                     if let v = w.this.values[i].charge {
                         BarMark(x: .value("Day", i), y: .value("Charge", v))
                             .foregroundStyle(ForgeColor.charge.opacity(i == w.this.bestIndex(\.charge) ? 1 : 0.55))
-                            .cornerRadius(ForgeRadius.s)
+                            .cornerRadius(ChartLook.barRadius(or: ForgeRadius.s))
                     }
                     if let v = w.last.values[i].charge {
                         PointMark(x: .value("Day", i), y: .value("Charge", v))
@@ -311,11 +321,10 @@ struct ForgeWeeklyReportView: View {
             .chartYScale(domain: 0...100)
             .chartYAxis(.hidden)
             .chartXAxis { weekdayAxis(w.this) }
-            .forgeOpensScoreDay(.charge, days: w.this.days)
             .frame(height: 150)
-            .spokenChart(DomainTheme.charge.productName,
+            .readableChart(DomainTheme.charge.productName,
                          [spoken(w.this, name: String(localized: "This week")) { $0.charge },
-                          spoken(w.last, name: String(localized: "Last week")) { $0.charge }], as: .number())
+                          spoken(w.last, name: String(localized: "Last week")) { $0.charge }], as: .number(), style: style(.charge, w.this, ForgeColor.charge))
             legend([(String(localized: "This week"), ForgeColor.charge, false), (String(localized: "Last week"), ForgeColor.tertiary, true)])
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16)
@@ -333,7 +342,7 @@ struct ForgeWeeklyReportView: View {
                 ForEach(0..<7, id: \.self) { i in
                     BarMark(x: .value("Day", i), y: .value("Hours", (week.values[i].asleepMin ?? 0) / 60))
                         .foregroundStyle(ForgeColor.rest.opacity(i == week.bestIndex(\.asleepMin) ? 1 : 0.55))
-                        .cornerRadius(ForgeRadius.s)
+                        .cornerRadius(ChartLook.barRadius(or: ForgeRadius.s))
                 }
                 RuleMark(y: .value("Need", need))
                     .foregroundStyle(ForgeColor.secondary)
@@ -341,9 +350,9 @@ struct ForgeWeeklyReportView: View {
             }
             .chartYAxis(.hidden)
             .chartXAxis { weekdayAxis(week) }
-            .forgeOpensScoreDay(.rest, days: week.days)
             .frame(height: 140)
-            .spokenChart(String(localized: "Sleep"), spoken(week) { $0.asleepMin }, as: .duration, reference: .need(need * 60))
+            .readableChart(String(localized: "Sleep"), spoken(week) { $0.asleepMin }, as: .duration, reference: .need(need * 60),
+                           style: style(.rest, week, ForgeColor.rest) { $0 / 60 })
             legend([(String(localized: "Asleep"), ForgeColor.rest, false),
                     (String(localized: "Need \(DurationText.words(need * 60))"), ForgeColor.secondary, true)])
         }
@@ -358,27 +367,49 @@ struct ForgeWeeklyReportView: View {
                     BarMark(x: .value("Day", i),
                             y: .value("Effort", UnitFormatter.effortValue(week.values[i].effort ?? 0, scale: effortScale)))
                         .foregroundStyle(ForgeColor.effort.opacity(i == week.bestIndex(\.effort) ? 1 : 0.55))
-                        .cornerRadius(ForgeRadius.s)
+                        .cornerRadius(ChartLook.barRadius(or: ForgeRadius.s))
                 }
             }
             .chartYAxis(.hidden)
             .chartXAxis { weekdayAxis(week) }
-            .forgeOpensScoreDay(.effort, days: week.days)
             .frame(height: 140)
-            .spokenChart(String(localized: "Training load"),
+            .readableChart(String(localized: "Training load"),
                          spoken(week) { $0.effort.map { UnitFormatter.effortValue($0, scale: effortScale) } },
-                         as: .number(decimals: effortScale == .whoop ? 1 : 0))
+                         as: .number(decimals: effortScale == .whoop ? 1 : 0), style: style(.effort, week, ForgeColor.effort))
             ForgeScoreDayHint()
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16)
     }
 
-    /// A week's days that hold a value, for the ear.
+    /// How the week's three charts are read: hold a day to read it, tap it to open it. Days without a value say so.
+    private func style(_ kind: ScoreDay.Kind, _ week: ForgeWeekly.Week, _ color: Color,
+                       plotted: @escaping (Double) -> Double = { $0 }) -> ReadableChartStyle {
+        let today = Repository.logicalDayKey(Date())
+        let empty = week.days.indices.filter { i in
+            let day = week.values[i]
+            let value: Double? = switch kind {
+            case .charge: day.charge
+            case .effort: day.effort
+            case .rest: day.asleepMin
+            }
+            return value == nil && week.days[i] <= today
+        }
+        let gaps = empty.map { i in
+            ChartGapMark(from: Double(i) - 0.45, to: Double(i) + 0.45, isEstimated: false,
+                         note: Self.parse(week.days[i]).map { "\(ChartWords.reason(nil)), \(ChartMoment.day($0))" } ?? ChartWords.reason(nil))
+        }
+        return ReadableChartStyle(axis: .place, plotted: plotted, color: color, gaps: gaps, tapped: { place in
+            let i = Int(place.rounded())
+            if week.days.indices.contains(i), week.days[i] <= today { openedDay = OpenedDay(kind: kind, day: week.days[i]) }
+        })
+    }
+
+    /// A week's days that hold a value, for the eye and the ear, by their place in the week.
     private func spoken(_ week: ForgeWeekly.Week, name: String = "",
                         _ value: (ForgeWeekly.DayValues) -> Double?) -> SpokenSeries {
-        SpokenSeries.dated(week.days.indices.compactMap { i in
+        SpokenSeries.placed(week.days.indices.compactMap { i in
             guard let date = Self.parse(week.days[i]), let v = value(week.values[i]) else { return nil }
-            return (date: date, value: v)
+            return (at: Double(i), when: ChartMoment.day(date), value: v)
         }, name: name)
     }
 

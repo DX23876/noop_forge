@@ -123,11 +123,11 @@ struct StudioForecastChart: View {
             }
         }
         .frame(height: height)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(String(localized: "Form curve"))
-        .accessibilityValue(model.summary)
-        .chartAudio(String(localized: "Form curve"), [.dated((drawn.filter { !$0.planned } + trend).map { (date: $0.date, value: $0.form) })],
-                    as: .number())
+        // The scale has no everyday numbers, so a touched day reads as the zone it lies in, a planned one as planned.
+        .readableChart(String(localized: "Form curve") + ". " + model.summary, [
+            .dated(drawn.filter { !$0.planned }.map { (date: $0.date, value: $0.form) }),
+            .dated(trend.map { (date: $0.date, value: $0.form) }, name: String(localized: "planned")),
+        ], as: .number(), style: ReadableChartStyle(figure: { StudioForecastChartModel.zoneName($0 > 5 ? 1 : $0 < -5 ? -1 : 0) }, color: ForgeColor.charge, showsRest: false))
     }
 
     static func date(_ day: String) -> Date? {

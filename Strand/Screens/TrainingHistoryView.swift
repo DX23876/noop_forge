@@ -397,9 +397,9 @@ struct TrainingHistoryBars: View {
             }
         }
         .frame(height: NoopMetrics.chartHeight * 0.8)
-        .spokenChart(String(localized: "Load per period"), .dated(bars.compactMap { bar in
+        .readableChart(String(localized: "Load per period"), .dated(bars.compactMap { bar in
             bar.total.map { (date: bar.mid, value: $0) }
-        }, as: .month), as: .number())
+        }, as: .month), as: .number(), style: ReadableChartStyle(color: color))
     }
 
     static func plotRect(_ proxy: ChartProxy, _ geo: GeometryProxy) -> CGRect {
@@ -493,7 +493,7 @@ struct TrainingHistoryLiftChart: View {
                 .chartYScale(domain: .automatic(includesZero: false))
                 .chartLegend(position: .bottom, alignment: .leading)
                 .frame(height: 130)
-                .spokenChart(String(localized: "e1RM of your lifts (\(trainingWeightUnit.symbol))"), lifts.map { lift in
+                .readableChart(String(localized: "e1RM of your lifts (\(trainingWeightUnit.symbol))"), lifts.map { lift in
                     SpokenSeries.dated(points.filter { $0.lift == lift.title }.map { (date: $0.date, value: $0.value) },
                                        as: .month, name: lift.title)
                 }, as: .number(decimals: 1, unit: trainingWeightUnit.symbol))
@@ -549,7 +549,7 @@ struct TrainingHistoryVO2Chart: View {
                 .chartXScale(domain: TrainingHistoryDates.domain(range))
                 .chartYScale(domain: .automatic(includesZero: false))
                 .frame(height: 110)
-                .spokenChart(String(localized: "VO₂max"), [
+                .readableChart(String(localized: "VO₂max"), [
                     .dated(noop.map { (date: $0.date, value: $0.value) }, as: .month, name: "Forge"),
                     .dated(watch.map { (date: $0.date, value: $0.value) }, as: .month, name: "Apple Watch"),
                 ], as: .number(decimals: 1))
