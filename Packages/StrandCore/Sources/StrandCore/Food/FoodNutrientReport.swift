@@ -123,6 +123,9 @@ public enum FoodNutrientReport {
         public var to: String
         public var loggedDays: Int
         public var rows: [Row]
+        /// Nutrients against each other, and carbohydrate with and without fibre, over the same entries.
+        public var ratios: [FoodNutrientRatio.Row]
+        public var netCarbs: FoodNetCarbs?
 
         public var fineCount: Int { rows.filter { $0.status == .fine }.count }
         public var judgedCount: Int { rows.filter { $0.status == .fine || $0.status == .attention }.count }
@@ -188,7 +191,8 @@ public enum FoodNutrientReport {
                        estimatedShare: total > 0 ? estimated / total : 0, modelShare: total > 0 ? modelled / total : 0,
                        topFoods: top, status: status)
         }
-        return Report(from: from, to: to, loggedDays: days.count, rows: rows)
+        return Report(from: from, to: to, loggedDays: days.count, rows: rows,
+                      ratios: FoodNutrientRatio.rows(entries: entries), netCarbs: FoodNetCarbs(entries: entries))
     }
 
     /// The groups the nutrient page shows, in this order.

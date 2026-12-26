@@ -32,6 +32,11 @@ public enum FoodPhrase {
         public var lines: [Line]
         /// Parts no food was found for, as typed.
         public var unmatched: [String]
+
+        public init(lines: [Line], unmatched: [String]) {
+            self.lines = lines
+            self.unmatched = unmatched
+        }
     }
 
     /// The most foods one line is read for; anything longer is not a meal.

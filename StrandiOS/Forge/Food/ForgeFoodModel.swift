@@ -103,7 +103,16 @@ final class ForgeFoodModel {
     private(set) var otherIntake: (kcal: Double, source: NutritionDay.Source)?
 
     @ObservationIgnored private var catalogReady = false
-    @ObservationIgnored private var references: [FoodNutrient: FoodReference.Value] = [:]
+    /// What each nutrient is judged against: the recommendation, or the wearer's own target in its place.
+    @ObservationIgnored private(set) var references: [FoodNutrient: FoodReference.Value] = [:]
+    /// The recommendations alone, which a target can be taken back to.
+    @ObservationIgnored private(set) var recommendations: [FoodNutrient: FoodReference.Value] = [:]
+    /// Bumped on a target change so views reading `nutrientTargets` refresh.
+    private(set) var targetRevision = 0
+    func applyTargets() {
+        targetRevision += 1
+        references = nutrientTargets.over(recommendations)
+    }
     @ObservationIgnored private let energy = EnergyPlanModel()
 
     var isToday: Bool { day == Repository.logicalDayKey(.now) }
@@ -419,8 +428,9 @@ final class ForgeFoodModel {
         burnRevision += 1
         male = profile.sex.lowercased() == "male" ? true : profile.sex.lowercased() == "female" ? false : nil
         basalKcal = Calories.bmrKcalPerDay(profile: profile)
-        references = FoodReference.values(profileSex: profile.sex, age: Int(profile.age), weightKg: profile.weightKg,
-                                          heightCm: profile.heightCm, energyKcal: calories?.kcal)
+        recommendations = FoodReference.values(profileSex: profile.sex, age: Int(profile.age), weightKg: profile.weightKg,
+                                               heightCm: profile.heightCm, energyKcal: calories?.kcal)
+        applyTargets()
         await dayParts
         await catalog
         await readGoalParts(store: store)

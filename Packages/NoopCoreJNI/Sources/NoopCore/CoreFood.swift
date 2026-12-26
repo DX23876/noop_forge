@@ -76,6 +76,7 @@ enum CoreFood {
         }
         func entries(_ list: [FoodLogEntry]) -> String { CoreRead.json(["entries": list.map(EntryWire.init)]) }
         let catalog = FoodCatalog.shared
+        if let handled = await CoreFoodMore.run(op, args: args, store: store) { return handled }
         if let handled = await CoreFoodNotes.run(op, args: args, store: store) { return handled }
         if let handled = await CoreFoodBlock.run(op, args: args, store: store) { return handled }
 
@@ -189,9 +190,7 @@ enum CoreFood {
         case "food.sentence":
             // The evening sentence's observations, against the same goals the plate and the nutrient card use.
             let entries = (try? await store.foodLogEntries(from: string("day"), to: string("day"))) ?? []
-            let references = FoodReference.values(profileSex: string("sex"), age: (args["age"] as? Int) ?? 40,
-                                                  weightKg: double("weightKg"), heightCm: double("heightCm"),
-                                                  energyKcal: double("energyKcal"))
+            let references = CoreFoodMore.references(args)
             let points = FoodDaySentence.points(totals: .sum(entries.map { NutrientAmounts(stored: $0.totals) }),
                                                 proteinGoalG: double("proteinGoalG"), references: references)
             return CoreRead.json(["points": points.map { PointWire(nutrient: $0.nutrient.rawValue, plenty: $0.plenty, watch: $0.watch) }])
@@ -346,9 +345,7 @@ enum CoreFood {
             return CoreRead.json(ImportWire(ok: true, unresolvedDays: unresolved.sorted()))
         case "food.nutrients":
             // The nutrient card and page: seven days against the EFSA references for this person.
-            let references = FoodReference.values(profileSex: string("sex"), age: (args["age"] as? Int) ?? 40,
-                                                  weightKg: double("weightKg"), heightCm: double("heightCm"),
-                                                  energyKcal: double("energyKcal"))
+            let references = CoreFoodMore.references(args)
             if string("span") == "day" {
                 // One day as a nutrition label: the same rows, over that day's entries only.
                 let entries = (try? await store.foodLogEntries(from: string("day"), to: string("day"))) ?? []

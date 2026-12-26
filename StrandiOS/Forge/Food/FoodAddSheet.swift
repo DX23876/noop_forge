@@ -35,6 +35,11 @@ struct FoodAddSheet: View {
     @State private var pastedBlock: PastedText?
     @State private var copiedTemplate = 0
     @State private var editingPot: FoodRecipe?
+    @State private var weighingPot: FoodRecipe?
+    @State private var plateGrams = ""
+    @State private var showRecipeText = false
+    /// What usually comes with the foods in the cart (`FoodCompanions`).
+    @State private var companions: [FoodCompanions.Suggestion] = []
     /// Asked when the sheet is closed with foods still in the cart, so a filled cart is never lost by one tap.
     @State private var confirmingDiscard = false
 
@@ -49,7 +54,9 @@ struct FoodAddSheet: View {
                         .listRowInsets(EdgeInsets())
                 }
                 if search.query.isEmpty {
+                    FoodCompanionSection(offers: companions, add: addCompanion)
                     chatSection
+                    recipeTextSection
                     if !model.pots.isEmpty { potsSection }
                     favouritesSection
                     FoodListSection(title: String(localized: "Recent"), items: search.recents.filter { !model.favouriteIds.contains($0.id) },
@@ -146,6 +153,17 @@ struct FoodAddSheet: View {
                 FoodBlockPreviewSheet(model: model, text: pasted.text).environmentObject(repo)
             }
             .sensoryFeedback(.success, trigger: copiedTemplate)
+            .sheet(isPresented: $showRecipeText) { FoodRecipeTextSheet(model: model).environmentObject(repo) }
+            .task(id: cart.map(\.item.id)) { await findCompanions() }
+            .alert("Log by weight", isPresented: Binding(get: { weighingPot != nil }, set: { if !$0 { weighingPot = nil } }), presenting: weighingPot) { pot in
+                TextField("Grams", text: $plateGrams).keyboardType(.decimalPad)
+                Button("Cancel", role: .cancel) {}
+                Button("Log it") { logPlate(of: pot) }
+            } message: { pot in
+                Text(pot.cookedGrams == nil
+                     ? "The whole pot counts as \(FoodText.grams(FoodPot.weight(of: pot))) g, the weight of its raw ingredients. Enter the weight after cooking under Change pot for an exact portion."
+                     : "The whole pot weighs \(FoodText.grams(FoodPot.weight(of: pot))) g.")
+            }
             .sheet(item: $editingPot) { FoodPotEditSheet(pot: $0, model: model).environmentObject(repo) }
             .confirmationDialog(Text(discardTitle), isPresented: $confirmingDiscard, titleVisibility: .visible) {
                 Button("Discard", role: .destructive, action: discard)
@@ -191,12 +209,22 @@ struct FoodAddSheet: View {
         }
     }
 
+    /// A recipe from anywhere, pasted as its ingredient list.
+    private var recipeTextSection: some View {
+        Section {
+            Button("Recipe from a pasted ingredient list", systemImage: "list.clipboard") { showRecipeText = true }
+                .font(ForgeFont.body)
+                .foregroundStyle(ForgeColor.food)
+        }
+    }
+
     /// Pots of meal prep: one tap logs a portion (or half of one) as its share of every ingredient.
     @ViewBuilder private var potsSection: some View {
         Section {
             ForEach(model.pots, id: \.id) { pot in
                 FoodPotRow(pot: pot,
                            log: { servings in logPortion(pot, servings) },
+                           weigh: { plateGrams = ""; weighingPot = pot },
                            refill: { Task { await model.refill(pot, repo: repo) } },
                            edit: { editingPot = pot },
                            remove: { Task { await model.deletePot(pot, repo: repo) } })
@@ -254,6 +282,18 @@ struct FoodAddSheet: View {
             guard await model.logPortion(of: pot, servings: servings, at: loggedAt, meal: meal ?? slot?.mark, repo: repo) else { return }
             if cart.isEmpty { dismiss() }
         }
+    }
+    private func logPlate(of pot: FoodRecipe) {
+        guard let grams = FoodPortionText.amount(plateGrams), let servings = FoodPot.servings(forGrams: grams, in: pot) else { return }
+        logPortion(pot, servings)
+    }
+    private func findCompanions() async {
+        guard !cart.isEmpty, let store = await repo.storeHandle() else { companions = []; return }
+        let found = await FoodCompanions.suggest(store: store, cart: cart.map(\.item.id), day: LogicalDay.key(loggedAt), meal: meal ?? slot?.kind)
+        if !Task.isCancelled { companions = found }
+    }
+    private func addCompanion(_ offer: FoodCompanions.Suggestion) {
+        quickAdd(offer.item, offer.grams)
     }
     private func close() {
         if cart.isEmpty { dismiss() } else { confirmingDiscard = true }
@@ -354,6 +394,8 @@ struct PastedText: Identifiable {
 struct FoodPotRow: View {
     let pot: FoodRecipe
     let log: (Double) -> Void
+    /// Asks for the plate's weight and logs that share.
+    let weigh: () -> Void
     let refill: () -> Void
     let edit: () -> Void
     let remove: () -> Void
@@ -366,6 +408,7 @@ struct FoodPotRow: View {
             Menu {
                 Button("Log one portion", systemImage: "plus") { log(1) }
                 Button("Log half a portion", systemImage: "circle.lefthalf.filled") { log(0.5) }
+                Button("Log by weight", systemImage: "scalemass", action: weigh)
                 Button("Cooked again", systemImage: "arrow.counterclockwise", action: refill)
                 Button("Change pot", systemImage: "pencil", action: edit)
                 Button("Delete pot", systemImage: "trash", role: .destructive, action: remove)

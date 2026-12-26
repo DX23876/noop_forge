@@ -39,13 +39,17 @@ enum CoreFoodBlock {
     struct PotWire: Codable {
         var id: String, name: String, servings: Double, left: Double, items: [PotItemWire]
         var createdAt: Int, updatedAt: Int
+        /// What the finished dish weighed, when the wearer weighed it.
+        var cookedGrams: Double?
+        /// What the whole dish counts as in grams (`FoodPot.weight`).
+        var weight: Double
         /// Energy of one portion.
         var kcalPerPortion: Double
 
         init(_ r: FoodRecipe) {
             id = r.id; name = r.name; servings = r.servings; left = FoodPot.left(in: r)
             items = r.items.map { PotItemWire(foodId: $0.foodId, name: $0.name, grams: $0.grams, per100g: $0.per100g) }
-            createdAt = r.createdAt; updatedAt = r.updatedAt
+            createdAt = r.createdAt; updatedAt = r.updatedAt; cookedGrams = r.cookedGrams; weight = FoodPot.weight(of: r)
             let kcal = r.items.reduce(0) { $0 + ($1.per100g["energy_kcal"] ?? 0) * $1.grams / 100 }
             kcalPerPortion = r.servings > 0 ? kcal / r.servings : 0
         }
@@ -53,7 +57,7 @@ enum CoreFoodBlock {
         var recipe: FoodRecipe {
             FoodRecipe(id: id, name: name, servings: servings,
                        items: items.map { FoodRecipe.Item(foodId: $0.foodId, name: $0.name, grams: $0.grams, per100g: $0.per100g) },
-                       createdAt: createdAt, updatedAt: updatedAt, servingsLeft: left)
+                       createdAt: createdAt, updatedAt: updatedAt, servingsLeft: left, cookedGrams: cookedGrams)
         }
     }
 
@@ -128,8 +132,10 @@ enum CoreFoodBlock {
             else { return #"{"error":"invalid"}"# }
             return CoreRead.json(["pot": PotWire(kept)])
         case "food.potLog":
+            // `grams` instead of `servings` for a plate that was weighed (`FoodPot.servings(forGrams:in:)`).
             guard let recipe = await pot(string("id")),
-                  let logged = await FoodPot.log(store: store, recipe: recipe, servings: double("servings") ?? 1,
+                  let portions = double("grams").map({ FoodPot.servings(forGrams: $0, in: recipe) }) ?? (double("servings") ?? 1),
+                  let logged = await FoodPot.log(store: store, recipe: recipe, servings: portions,
                                                  at: date("at"), meal: meal("meal"))
             else { return #"{"error":"invalid"}"# }
             return CoreRead.json(["entries": entries(logged)])

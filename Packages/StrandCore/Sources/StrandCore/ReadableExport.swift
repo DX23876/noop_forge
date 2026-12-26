@@ -190,7 +190,7 @@ public enum ReadableExport {
                  sql: "SELECT * FROM foodRecipe ORDER BY name",
                  about: """
                  Your recipes. servings is how many portions one batch makes, servingsLeft how many are still \
-                 there. The ingredients are in food_recipe_items.csv.
+                 there, cookedGrams what the finished dish weighed if you entered it. The ingredients are in food_recipe_items.csv.
                  """),
         FileSpec("food_recipe_items.csv", table: "foodRecipeItem",
                  sql: """

@@ -313,11 +313,13 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
         val dishesRead = async(Dispatchers.IO) { com.noop.core.CoreFoodBlock.hiddenDishIds() }
         val nutrientsRead = async(Dispatchers.IO) {
             val profile = com.noop.ui.ProfileStore.from(context)
-            CoreFood.nutrients(day.toString(), profile.sex, profile.age, profile.weightKg, profile.heightCm, goal)
+            CoreFood.nutrients(day.toString(), profile.sex, profile.age, profile.weightKg, profile.heightCm, goal,
+                               targets = foodNutrientTargets(context))
         }
         val dayNutrientsRead = async(Dispatchers.IO) {
             val profile = com.noop.ui.ProfileStore.from(context)
-            CoreFood.nutrients(day.toString(), profile.sex, profile.age, profile.weightKg, profile.heightCm, goal, span = "day")
+            CoreFood.nutrients(day.toString(), profile.sex, profile.age, profile.weightKg, profile.heightCm, goal, span = "day",
+                               targets = foodNutrientTargets(context))
         }
         potNames = namesRead.await()
         hiddenDishes = dishesRead.await()
@@ -345,7 +347,8 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
             habit = if (day == today && !foodHabitDismissed(context, today.toString())) CoreFood.habit(today.toString(), System.currentTimeMillis() / 1000) else null
             // The evening sentence from 18:00 on today, any time for a past day (iOS `FoodDaySentence.fromHour`).
             sentence = if (day != today || java.time.LocalTime.now().hour >= 18)
-                CoreFood.sentence(day.toString(), goals?.proteinG, profile.sex, profile.age, profile.weightKg, profile.heightCm, goal)
+                CoreFood.sentence(day.toString(), goals?.proteinG, profile.sex, profile.age, profile.weightKg, profile.heightCm, goal,
+                                  targets = foodNutrientTargets(context))
             else emptyList()
         }
     }
@@ -534,7 +537,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     if (showNutrients && nutrients != null && dayNutrients != null) {
         BackHandler { showNutrients = false }
         ForgeFoodNutrientsPage(nutrients!!, dayNutrients!!, pinned, onPin = { key -> pinned = toggleFoodPin(context, key) },
-                               onBack = { showNutrients = false })
+                               onTargets = { revision++ }, onBack = { showNutrients = false })
         return
     }
     // A changed setting (the fixed goal, the split) changes the day's goal, which the core resolves: the
@@ -1263,6 +1266,16 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
     var pots by remember { mutableStateOf<List<com.noop.core.CoreFoodBlock.Pot>>(emptyList()) }
     var blockText by remember { mutableStateOf<String?>(null) }
     var editingPot by remember { mutableStateOf<com.noop.core.CoreFoodBlock.Pot?>(null) }
+    var weighingPot by remember { mutableStateOf<com.noop.core.CoreFoodBlock.Pot?>(null) }
+    var recipeText by remember { mutableStateOf(false) }
+    // What usually comes with the foods in the cart (core `FoodCompanions`).
+    var companions by remember { mutableStateOf<List<com.noop.core.CoreFoodMore.Companion>>(emptyList()) }
+    val cartIds = cart.map { it.item.id }
+    LaunchedEffect(cartIds, meal) {
+        companions = if (cartIds.isEmpty()) emptyList() else withContext(Dispatchers.IO) {
+            com.noop.core.CoreFoodMore.companions(cartIds, day.toString(), meal ?: slot?.kind)
+        }
+    }
 
     LaunchedEffect(listRevision) {
         withContext(Dispatchers.IO) {
@@ -1324,6 +1337,12 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
         ForgeFoodBlockPage(text, onBack = close)
         return
     }
+    if (recipeText) {
+        val close: () -> Unit = { recipeText = false; listRevision++ }
+        BackHandler(onBack = close)
+        ForgeFoodRecipeTextPage(onBack = close)
+        return
+    }
     editingPot?.let { pot ->
         val close: () -> Unit = { editingPot = null; listRevision++ }
         BackHandler(onBack = close)
@@ -1370,6 +1389,18 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
             dismissButton = { TextButton(onClick = { confirmingDiscard = false }) { Text(stringResource(R.string.forge_b_keep_adding)) } })
     }
 
+    weighingPot?.let { pot ->
+        FoodPotWeightDialog(pot, onDismiss = { weighingPot = null }) { grams ->
+            weighingPot = null
+            scope.launch {
+                withContext(Dispatchers.IO) {
+                    FoodHealthConnect.wrote(context, com.noop.core.CoreFoodBlock.logWeighed(pot.id, grams, atEpoch, meal ?: slot?.mark))
+                }
+                if (cart.isEmpty()) onBack() else listRevision++
+            }
+        }
+    }
+
     Box(Modifier.fillMaxSize()) {
     SettingsColumn {
         PageTitle(slot?.let { mealName(it.kind) } ?: stringResource(R.string.food_add), leave)
@@ -1383,8 +1414,10 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
             }
         }
         if (query.isBlank()) {
+            FoodCompanionsCard(companions) { offer -> cart.add(CoreFood.CartLine.quick(offer.item, offer.grams, portionName)) }
             FoodChatCard(onPaste = { blockText = it })
-            FoodPotsCard(pots, onLog = { pot, servings ->
+            FoodRecipeTextCard { recipeText = true }
+            FoodPotsCard(pots, onWeigh = { weighingPot = it }, onLog = { pot, servings ->
                 scope.launch {
                     withContext(Dispatchers.IO) {
                         FoodHealthConnect.wrote(context, com.noop.core.CoreFoodBlock.logPortion(pot.id, servings, atEpoch, meal ?: slot?.mark))

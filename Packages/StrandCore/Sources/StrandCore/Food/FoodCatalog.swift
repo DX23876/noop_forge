@@ -294,6 +294,9 @@ public actor FoodCatalog {
         return blsMaxima?[nutrient]
     }
 
+    /// Every BLS food, for a list sorted by one of its numbers (`richest`).
+    func allBLS() -> [FoodItem] { loadBLSRows() }
+
     /// The BLS rows, read once and held for composition matching.
     private func loadBLSRows() -> [FoodItem] {
         let language = Self.nameLanguage

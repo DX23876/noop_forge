@@ -4072,3 +4072,19 @@ and what could follow: [`food-data/LOGGING_SPEED_PLAN.md`](food-data/LOGGING_SPE
 Unverified: the apps were not built with it, and nothing was seen on a phone.
 
 Analysis migration required: no
+
+### 2026-12-26 — Nine food additions after the comparison with Cronometer
+
+The owner asked for all nine: foods by nutrient, own nutrient targets, ratios, net carbs, a recipe from pasted text, pots
+weighed after cooking, "Had this too?", own charts, and a report as PDF. Rules, places and checks:
+[`food-data/NINE_ADDITIONS.md`](food-data/NINE_ADDITIONS.md).
+
+- "Foods by nutrient" is a sorted table and stays one. It does not look at what the day lacks, so the earlier decision
+  against advice on what to eat stands.
+- Ratios and net carbs are shown without a verdict: no agreed reference exists.
+- A glucose sensor and ketones were left out: they need a device NOOP does not read.
+- Only ideas for functions came from the comparison. No code, data, wording or picture was taken.
+
+Unverified: the iPhone app was not built with it, and nothing was seen on a phone.
+
+Analysis migration required: no

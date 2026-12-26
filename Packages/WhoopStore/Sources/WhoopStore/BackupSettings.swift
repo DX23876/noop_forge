@@ -127,6 +127,10 @@ public enum BackupSettings {
         "food.goal.proteinPercent": .double,
         "food.goal.carbsPercent": .double,
         "food.goal.fatPercent": .double,
+        // The wearer's own nutrient targets and their saved food charts (2026-12-26), one string each
+        // (`FoodNutrientTargets`, `FoodChart` in StrandCore); the same keys on both platforms.
+        "food.goal.nutrients": .string,
+        "food.charts": .string,
         // #1846: Android has carried it since then; the iPhone stores it under the same key.
         "units.skinTempDisplay": .string,
         // Training plan phase 3 (2026-11-30): how many training notifications the wearer chose ("essentials",
@@ -214,6 +218,8 @@ public enum BackupSettings {
         "food.goal.proteinPercent": "food.goal.proteinPercent",
         "food.goal.carbsPercent": "food.goal.carbsPercent",
         "food.goal.fatPercent": "food.goal.fatPercent",
+        "food.goal.nutrients": "food.goal.nutrients",
+        "food.charts": "food.charts",
         "units.skinTempDisplay": "units.skinTempDisplay",
         "notif.training.mode": "notif.training.mode",
         "notif.quietTimes": "notif.quietTimes",

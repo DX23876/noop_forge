@@ -386,9 +386,10 @@ public enum FoodLog {
         meal.items.reduce(0) { $0 + ($1.per100g["energy_kcal"] ?? 0) * $1.grams / 100 }
     }
 
-    /// A recipe as a food: per 100 g of the whole pot, one serving as its portion.
+    /// A recipe as a food: per 100 g of the whole pot, one serving as its portion. With a cooked weight both are
+    /// about the finished dish: the nutrients of what went in, over what came out.
     public static func item(for recipe: FoodRecipe) -> FoodItem? {
-        let grams = recipe.items.reduce(0) { $0 + $1.grams }
+        let grams = FoodPot.weight(of: recipe)
         guard grams > 0 else { return nil }
         let total = NutrientAmounts.sum(recipe.items.map { NutrientAmounts(stored: $0.per100g).scaled(toGrams: $0.grams) })
         return FoodItem(id: "recipe:\(recipe.id)", source: .recipe, name: recipe.name,

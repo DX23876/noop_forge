@@ -161,6 +161,27 @@ final class FoodLogStoreTests: XCTestCase {
         XCTAssertFalse(refused, "a negative rest is not stored")
     }
 
+    /// The cooked weight (v134) is one nullable column: a recipe without one reads nil, and a weight that is none is
+    /// not stored.
+    func testARecipeKeepsItsCookedWeight() async throws {
+        let store = try await WhoopStore.inMemory()
+        var pot = FoodRecipe(id: "pot1", name: "Chili", servings: 4, items: [
+            .init(foodId: "bls:U010100", name: "Rind Hackfleisch, roh", grams: 500, per100g: ["energy_kcal": 200]),
+        ], createdAt: 1, updatedAt: 1)
+        let savedRaw = try await store.saveFoodRecipe(pot)
+        XCTAssertTrue(savedRaw)
+        let raw = try await store.foodRecipes()
+        XCTAssertNil(raw.first?.cookedGrams)
+        pot.cookedGrams = 420
+        let savedCooked = try await store.saveFoodRecipe(pot)
+        XCTAssertTrue(savedCooked)
+        let read = try await store.foodRecipes()
+        XCTAssertEqual(read, [pot])
+        pot.cookedGrams = 0
+        let refused = try await store.saveFoodRecipe(pot)
+        XCTAssertFalse(refused)
+    }
+
     /// Every entry of one logged portion carries the portion's own id (v122, N1), so two portions of one pot on
     /// one day stay apart and a portion can be found and removed as a whole.
     func testEntriesKeepTheirPortionId() async throws {

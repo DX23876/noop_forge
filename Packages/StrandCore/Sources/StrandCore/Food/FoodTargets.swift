@@ -48,6 +48,10 @@ extension FoodTargets {
         public static let pinned = "food.pinnedNutrients"
         /// Whether each meal on the Food page carries its picture (its own photo or a still life); on by default.
         public static let mealPictures = "food.mealPictures"
+        /// The wearer's own targets for single nutrients, as `FoodNutrientTargets` writes them; absent is none.
+        public static let nutrients = "food.goal.nutrients"
+        /// The saved charts, as `FoodChart` writes them.
+        public static let charts = "food.charts"
     }
 
     /// Default split: inside the acceptable ranges of the Institute of Medicine (protein 10 to 35, carbohydrate

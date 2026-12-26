@@ -302,7 +302,13 @@ object CoreFood {
                            val atMost: Boolean, val source: String?, val coverage: Double, val estimatedShare: Double,
                            val modelShare: Double, val status: String,
                            val topFoods: List<Pair<String, Double>>)
-    data class NutrientReport(val loggedDays: Int, val rows: List<NutrientRow>) {
+    /** One nutrient against another (core `FoodNutrientRatio`); [enough] is false when too few foods state both. */
+    data class Ratio(val kind: String, val value: Double, val enough: Boolean)
+    /** Carbohydrate without and with fibre (core `FoodNetCarbs`); [fiberKnown] is false when too few foods state it. */
+    data class NetCarbs(val net: Double, val withFiber: Double, val fiberKnown: Boolean)
+
+    data class NutrientReport(val loggedDays: Int, val rows: List<NutrientRow>, val ratios: List<Ratio> = emptyList(),
+                              val netCarbs: NetCarbs? = null) {
         val fine get() = rows.count { it.status == "fine" }
         val judged get() = rows.count { it.status == "fine" || it.status == "attention" }
     }
@@ -312,11 +318,17 @@ object CoreFood {
                      val proteinG: Double?, val carbsG: Double?, val fatG: Double?)
 
     fun nutrients(day: String, sex: String, age: Int, weightKg: Double?, heightCm: Double?, energyKcal: Double?,
-                  span: String = "week"): NutrientReport? {
+                  span: String = "week", targets: String? = null): NutrientReport? {
         val args = JSONObject().put("day", day).put("sex", sex).put("age", age).put("span", span)
         weightKg?.let { args.put("weightKg", it) }; heightCm?.let { args.put("heightCm", it) }; energyKcal?.let { args.put("energyKcal", it) }
-        val json = call("food.nutrients", args) ?: return null
-        val rows = json.optJSONArray("rows") ?: return null
+        targets?.let { args.put("targets", it) }
+        return report(call("food.nutrients", args))
+    }
+
+    /** A nutrient report as the core sends it, alone or inside the printable report (`CoreFoodMore.report`). */
+    internal fun report(json: JSONObject?): NutrientReport? {
+        val rows = json?.optJSONArray("rows") ?: return null
+        val ratios = json.optJSONArray("ratios") ?: JSONArray()
         return NutrientReport(json.optInt("loggedDays"), (0 until rows.length()).mapNotNull { i ->
             val r = rows.optJSONObject(i) ?: return@mapNotNull null
             val ref = r.optJSONObject("reference")
@@ -325,7 +337,9 @@ object CoreFood {
                 ref?.optDouble("amount"), ref?.optString("kind") == "atMost", ref?.optString("source"),
                 r.optDouble("coverage"), r.optDouble("estimatedShare", 0.0), r.optDouble("modelShare", 0.0), r.optString("status"),
                 (0 until top.length()).mapNotNull { j -> top.optJSONObject(j)?.let { it.optString("name") to it.optDouble("amount") } })
-        })
+        }, (0 until ratios.length()).mapNotNull { i ->
+            ratios.optJSONObject(i)?.let { Ratio(it.optString("kind"), it.optDouble("value"), it.optBoolean("enough")) }
+        }, json.optJSONObject("netCarbs")?.let { NetCarbs(it.optDouble("net"), it.optDouble("withFiber"), it.optBoolean("fiberKnown")) })
     }
 
     fun removePack(country: String) { call("food.removePack", JSONObject().put("country", country)) }
@@ -401,8 +415,10 @@ object CoreFood {
     }
 
     /** The evening sentence's observations for [day], read against the same goals as the plate and the card. */
-    fun sentence(day: String, proteinGoalG: Double?, sex: String, age: Int, weightKg: Double?, heightCm: Double?, energyKcal: Double?): List<SentencePoint> {
+    fun sentence(day: String, proteinGoalG: Double?, sex: String, age: Int, weightKg: Double?, heightCm: Double?, energyKcal: Double?,
+                 targets: String? = null): List<SentencePoint> {
         val args = JSONObject().put("day", day).put("sex", sex).put("age", age)
+        targets?.let { args.put("targets", it) }
         proteinGoalG?.let { args.put("proteinGoalG", it) }; weightKg?.let { args.put("weightKg", it) }
         heightCm?.let { args.put("heightCm", it) }; energyKcal?.let { args.put("energyKcal", it) }
         val array = call("food.sentence", args)?.optJSONArray("points") ?: return emptyList()

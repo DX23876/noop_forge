@@ -52,6 +52,10 @@ enum FoodText {
     /// behind the page's info button).
     static func recommendation(_ reference: FoodReference.Value, _ n: FoodNutrient) -> String {
         let value = amount(reference.amount, n)
+        if reference.source == FoodNutrientTargets.ownSource {
+            return reference.kind == .atLeast ? String(localized: "Your target: at least \(value) a day")
+                                              : String(localized: "Your target: under \(value) a day")
+        }
         return reference.kind == .atLeast ? String(localized: "Recommended: at least \(value) a day")
                                           : String(localized: "Recommended: under \(value) a day")
     }

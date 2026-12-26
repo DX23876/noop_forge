@@ -186,7 +186,7 @@ internal fun FoodChatCard(onPaste: (String) -> Unit) {
 
 /** The pots in the add page: one tap logs a portion (or half of one) as its share of every ingredient. */
 @Composable
-internal fun FoodPotsCard(pots: List<CoreFoodBlock.Pot>, onLog: (CoreFoodBlock.Pot, Double) -> Unit,
+internal fun FoodPotsCard(pots: List<CoreFoodBlock.Pot>, onWeigh: (CoreFoodBlock.Pot) -> Unit, onLog: (CoreFoodBlock.Pot, Double) -> Unit,
                           onRefill: (CoreFoodBlock.Pot) -> Unit, onEdit: (CoreFoodBlock.Pot) -> Unit,
                           onDelete: (CoreFoodBlock.Pot) -> Unit) {
     if (pots.isEmpty()) return
@@ -206,6 +206,7 @@ internal fun FoodPotsCard(pots: List<CoreFoodBlock.Pot>, onLog: (CoreFoodBlock.P
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.food_pot_log_one)) }, onClick = { menu = false; onLog(pot, 1.0) })
                         DropdownMenuItem(text = { Text(stringResource(R.string.food_pot_log_half)) }, onClick = { menu = false; onLog(pot, 0.5) })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.food_more_by_weight)) }, onClick = { menu = false; onWeigh(pot) })
                         DropdownMenuItem(text = { Text(stringResource(R.string.food_pot_refill)) }, onClick = { menu = false; onRefill(pot) })
                         DropdownMenuItem(text = { Text(stringResource(R.string.food_pot_change)) }, onClick = { menu = false; onEdit(pot) })
                         DropdownMenuItem(text = { Text(stringResource(R.string.food_pot_delete)) }, onClick = { menu = false; onDelete(pot) })
@@ -485,6 +486,7 @@ internal fun ForgeFoodPotEditPage(pot: CoreFoodBlock.Pot, onBack: () -> Unit) {
     var name by remember { mutableStateOf(pot.name) }
     var servings by remember { mutableStateOf(pot.servings) }
     val grams = remember { mutableStateListOf(*pot.items.map { gramsText(it.grams) }.toTypedArray()) }
+    var cooked by remember { mutableStateOf(pot.cookedGrams?.let { gramsText(it) } ?: "") }
     val removed = remember { mutableStateListOf<Int>() }
     var logged by remember { mutableIntStateOf(0) }
     var asking by remember { mutableStateOf(false) }
@@ -497,7 +499,10 @@ internal fun ForgeFoodPotEditPage(pot: CoreFoodBlock.Pot, onBack: () -> Unit) {
             if (index in removed) continue
             amounts[index] = grams.getOrNull(index)?.replace(',', '.')?.toDoubleOrNull()?.takeIf { it > 0 } ?: return@run null
         }
-        if (amounts.isEmpty()) null else CoreFoodBlock.edited(pot, name.trim(), servings, amounts)
+        val weighed = foodAmount(cooked)
+        // Text that is no weight is a slip to correct, not a pot without one.
+        if (amounts.isEmpty() || (weighed == null && cooked.isNotBlank())) null
+        else CoreFoodBlock.edited(pot, name.trim(), servings, amounts, weighed)
     }
     val save: (Boolean) -> Unit = { restate ->
         val next = edited
@@ -551,6 +556,7 @@ internal fun ForgeFoodPotEditPage(pot: CoreFoodBlock.Pot, onBack: () -> Unit) {
                 }
             }
         }
+        FoodCookedWeightCard(cooked) { cooked = it }
     }
 }
 

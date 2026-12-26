@@ -18,8 +18,10 @@ extension AICoachEngine {
         let male: Bool? = profile.sex.lowercased() == "male" ? true : profile.sex.lowercased() == "female" ? false : nil
         let plan = DietPlan.decode(UserDefaults.standard.string(forKey: DietPlan.storageKey))
         let dietLine = plan.map { "goal \($0.goal.rawValue) at \(String(format: "%.1f", $0.pacePercent)) % of body weight a week, way of eating \($0.form.rawValue)" }
-        let references = FoodReference.values(profileSex: profile.sex, age: profile.age, weightKg: profile.weightKg,
-                                              heightCm: profile.heightCm, energyKcal: nil)
+        // The wearer's own nutrient targets stand where the nutrient page shows them, so the coach judges the same line.
+        let references = FoodNutrientTargets(stored: UserDefaults.standard.string(forKey: FoodTargets.Keys.nutrients))
+            .over(FoodReference.values(profileSex: profile.sex, age: profile.age, weightKg: profile.weightKg,
+                                       heightCm: profile.heightCm, energyKcal: nil))
         // A pot portion is listed as one dish under its pot's name (plan "Topf aus Zutaten", N4).
         var pots: [FoodRecipe] = []
         if let store = await repo.storeHandle() { pots = (try? await store.foodRecipes()) ?? [] }

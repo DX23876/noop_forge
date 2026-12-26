@@ -25,6 +25,19 @@ public enum FoodPot {
         max(0, min(recipe.servings, recipe.servingsLeft ?? recipe.servings))
     }
 
+    /// What the whole dish weighs in grams: as it came out of the pot when the wearer weighed it, otherwise the
+    /// sum of what went in.
+    public static func weight(of recipe: FoodRecipe) -> Double {
+        recipe.cookedGrams ?? recipe.items.reduce(0) { $0 + $1.grams }
+    }
+
+    /// How many portions `grams` of the finished dish are, for a plate that was weighed.
+    public static func servings(forGrams grams: Double, in recipe: FoodRecipe) -> Double? {
+        let whole = weight(of: recipe)
+        guard grams.isFinite, grams > 0, whole > 0, recipe.servings > 0 else { return nil }
+        return grams / whole * recipe.servings
+    }
+
     /// The portions left once `servings` more are eaten, never below none.
     public static func left(after servings: Double, in recipe: FoodRecipe) -> Double {
         let next = left(in: recipe) - servings
@@ -148,13 +161,13 @@ public enum FoodPot {
     /// Saves a pot made from a block or the builder, full.
     @discardableResult
     public static func save(store: WhoopStore, name: String, servings: Double, items: [FoodRecipe.Item],
-                            id: String = UUID().uuidString, now: Date = Date()) async -> FoodRecipe? {
+                            cookedGrams: Double? = nil, id: String = UUID().uuidString, now: Date = Date()) async -> FoodRecipe? {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let kept = items.filter { $0.grams.isFinite && $0.grams > 0 }
         guard !trimmed.isEmpty, !kept.isEmpty, servings > 0, servings.isFinite else { return nil }
         let stamp = Int(now.timeIntervalSince1970)
         let recipe = FoodRecipe(id: id, name: trimmed, servings: servings, items: kept, createdAt: stamp,
-                                updatedAt: stamp, servingsLeft: servings)
+                                updatedAt: stamp, servingsLeft: servings, cookedGrams: cookedGrams)
         guard (try? await store.saveFoodRecipe(recipe)) == true else { return nil }
         return recipe
     }
@@ -282,6 +295,7 @@ public enum FoodPot {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.isEmpty { recipe.name = trimmed }
         recipe.items = recipe.items.map { var item = $0; item.grams *= scale; return item }
+        recipe.cookedGrams = recipe.cookedGrams.map { $0 * scale }
         recipe.servings = servings
         recipe.servingsLeft = max(0, servings - eatenPlates)
         recipe.hidden = false

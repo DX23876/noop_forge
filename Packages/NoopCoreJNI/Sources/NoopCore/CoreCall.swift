@@ -626,6 +626,7 @@ public enum CoreCall {
         if op == "sleep.freeDays" { return await CoreFreeDaySleep.run(args: args, reader: reader) }
         if op == "sleep.similarNights" { return await CoreSimilarDays.run(op, args: args, store: store, reader: reader) ?? "null" }
         if op.hasPrefix("food.plan") { return await CoreDietPlan.run(op, args: args, store: store, reader: reader) }
+        if op == "food.chart" || op == "food.report" { return await CoreFoodMore.read(op, args: args, reader: reader) ?? "null" }
         if op.hasPrefix("food.") { return await CoreFood.run(op, args: args, store: store) }
         // The store-backed operations, one group per file (`CoreCall+<Group>.swift`); each answers nil for an
         // operation that is not its own.

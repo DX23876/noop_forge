@@ -42,7 +42,7 @@ German or English, as the BLS names are.
 
 1. `xcodegen generate` (one new iOS file), build iOS and macOS, `./gradlew compileFullDebugKotlin`, then
    `Tools/local-tests.sh`. **No screen of this change was compiled or seen**: it was written on Linux without Xcode or
-   the Android SDK.
+   the Android SDK. Since then the Android app compiled with it; what holds now: [`NINE_ADDITIONS.md`](NINE_ADDITIONS.md).
 2. Photo round, both phones: search "ei", "milch", "brokkoli gekocht"; portion choices of an egg and of toast; type
    "2 Eier, 150 g Reis und Butter", add it to the cart, change an amount, log it.
 3. Look at the length of the household choices on a small phone and with large text.
@@ -58,11 +58,11 @@ In order of use for the effort. Each needs the owner's yes; none is started.
 3. **Repeats on weekdays.** A shake every training day, offered for one tap and never logged unasked, because an
    entry nobody ate would spoil the burn from food and weight. "As usual" covers the daily case today.
 4. **Turn a day's entries into a recipe, and a recipe entry back into its foods.**
-5. **Foods by nutrient.** "What has much magnesium", from the BLS table alone. It borders on advice what to eat, which
-   the owner has ruled out, so ask first; a plain sorted table may be fine.
-6. **Dictation.** The keyboard's microphone already types into the search field and `FoodPhrase` reads it. An own button
+5. **Dictation.** The keyboard's microphone already types into the search field and `FoodPhrase` reads it. An own button
    would only be shorter.
-7. **More everyday foods.** A line in `FoodEveryday.table`; `testEveryListedFoodIsInTheBundledTable` checks the code.
+6. **More everyday foods.** A line in `FoodEveryday.table`; `testEveryListedFoodIsInTheBundledTable` checks the code.
+
+Foods by nutrient stood here too; the owner asked for it on 2026-12-26, see [`NINE_ADDITIONS.md`](NINE_ADDITIONS.md).
 
 ## Where the comparison comes from
 

@@ -104,6 +104,10 @@ object BackupSettingsCodec {
         "food.goal.proteinPercent" to Kind.DOUBLE,
         "food.goal.carbsPercent" to Kind.DOUBLE,
         "food.goal.fatPercent" to Kind.DOUBLE,
+        // The wearer's own nutrient targets and their saved food charts (2026-12-26), one string each
+        // (`FoodNutrientTargets`, `FoodChart` in the core); the same keys on both platforms.
+        "food.goal.nutrients" to Kind.STRING,
+        "food.charts" to Kind.STRING,
         // Training plan phase 3 (2026-11-30): the training notification mode, whether quiet hours follow the
         // sleep window, and the cycle context that switches phase readings off. Strings in `noop_prefs` under
         // their canonical names, as on the iPhone.
@@ -213,7 +217,8 @@ object BackupSettingsBridge {
                                             "training.bodyCare", "fitness.fieldTests", "training.jointPainReports",
                                             "fitness.selfTests", "training.equipmentProfiles",
                                             "trainingLoad.ownWeeklyGoal", "studio.agelessAnswers",
-                                            "sleep.freeDays", "training.favoriteExerciseIds")
+                                            "sleep.freeDays", "training.favoriteExerciseIds",
+                                            "food.goal.nutrients", "food.charts")
     /** The activity-detection levels the core knows (`ActivityCandidates.Level`); anything else is not restored. */
     internal val ACTIVITY_LEVELS = setOf("more", "balanced", "onlyClear")
     /** Whether a food block whose every line is sure skips its preview; read by the food block screen. */

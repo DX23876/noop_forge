@@ -2850,6 +2850,12 @@ extension WhoopStore {
         migrator.registerMigration("v133-spo2-pct-durable") { db in
             try Spo2PctArchive.migrate(db)
         }
+        // What a pot weighed once cooked, in grams (2026-12-26): water leaves or joins while cooking, so a portion
+        // weighed on the plate needs the finished weight. Wearer input, one nullable column; every recipe saved
+        // before reads nil and keeps counting by its raw ingredients. Analysis migration required: no.
+        migrator.registerMigration("v134-food-recipe-cooked-weight") { db in
+            try db.execute(sql: "ALTER TABLE foodRecipe ADD COLUMN cookedGrams REAL")
+        }
         return migrator
     }
 }

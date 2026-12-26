@@ -7,8 +7,11 @@ Last updated: 2026-12-25 (release round for 13.2 on `fix/round-four`: the whole 
 
 ## Faster food logging (2026-12-26, branch `claude/funny-turing-f5xx0f`, not on `main`)
 
-Better food search, household amounts and typed meals, core and both screens. The core is tested on Linux; no app was built
-and no screen seen. What to check before it ships: [`food-data/LOGGING_SPEED_PLAN.md`](food-data/LOGGING_SPEED_PLAN.md).
+Better food search, household amounts and typed meals, core and both screens. The core is tested on Linux; Android's Kotlin compiles, the
+iPhone app was not built, and no screen was seen. What to check before it ships: [`food-data/LOGGING_SPEED_PLAN.md`](food-data/LOGGING_SPEED_PLAN.md).
+
+On top of it nine more functions (foods by nutrient, own targets, ratios, net carbs, recipe from text, weighed pots,
+companions, own charts, PDF report), with migration v134: [`food-data/NINE_ADDITIONS.md`](food-data/NINE_ADDITIONS.md).
 Analysis migration required: no.
 
 ## Fourth round (2026-12-25, branch `fix/round-four`, not pushed)

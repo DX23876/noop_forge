@@ -69,9 +69,13 @@ struct FoodNutrientRow: View {
         }
     }
 
+    /// The amount beside it is the wearer's own target, not a recommendation.
+    private var own: Bool { row.reference?.source == FoodNutrientTargets.ownSource }
+
     private var statusWord: String {
         switch row.status {
         case .fine: String(localized: "In range")
+        case .attention where own: row.reference?.kind == .atMost ? String(localized: "Above your target") : String(localized: "Below your target")
         case .attention: row.reference?.kind == .atMost ? String(localized: "Above the recommendation") : String(localized: "Below the recommendation")
         case .incomplete: String(localized: "Not enough data")
         case .mostlyModel: String(localized: "Estimated")
@@ -86,7 +90,9 @@ struct FoodNutrientRow: View {
         case .mostlyModel: return String(localized: "Mostly estimated by your coach.")
         default:
             let estimated = row.estimatedShare + row.modelShare
-            return estimated >= 0.25 ? String(localized: "\(FoodText.percent(estimated)) estimated") : nil
+            let notes = [own ? String(localized: "Your target") : nil,
+                         estimated >= 0.25 ? String(localized: "\(FoodText.percent(estimated)) estimated") : nil].compactMap { $0 }
+            return notes.isEmpty ? nil : notes.joined(separator: " · ")
         }
     }
 

@@ -7,6 +7,9 @@ struct FoodNutrientsView: View {
     let week: FoodNutrientReport.Report
     let day: FoodNutrientReport.Report
     let model: ForgeFoodModel
+    @EnvironmentObject private var repo: Repository
+    @State private var targetFor: FoodNutrient?
+    @State private var richestIn: FoodNutrient?
     @State private var scrolledPast = false
     @State private var span: Span = .week
     @State private var showRecommendations = false
@@ -36,11 +39,24 @@ struct FoodNutrientsView: View {
                                            systemImage: model.pinned.contains(row.nutrient) ? "pin.slash" : "pin") {
                                         model.togglePin(row.nutrient)
                                     }
+                                    Button("Foods with the most of it", systemImage: "list.number") { richestIn = row.nutrient }
+                                    if FoodNutrientTargets.settable.contains(row.nutrient) {
+                                        Button("Set your own target", systemImage: "target") { targetFor = row.nutrient }
+                                    }
                                 }
                         }
                     }
                     .forgeCard()
                 }
+                FoodRatiosCard(report: report)
+                VStack(alignment: .leading, spacing: 0) {
+                    link("Foods by nutrient", "list.number") { FoodRichestView(nutrient: .fiberG) }
+                    Divider()
+                    link("My food charts", "chart.xyaxis.line") { FoodChartsView().environmentObject(repo) }
+                    Divider()
+                    link("Food report as PDF", "doc.richtext") { FoodReportView(model: model).environmentObject(repo) }
+                }
+                .forgeCard()
             }
             .padding(.horizontal, 16).padding(.bottom, 32)
         }
@@ -52,7 +68,23 @@ struct FoodNutrientsView: View {
                     .labelStyle(.iconOnly)
             }
         }
+        .sheet(item: $targetFor) { FoodTargetSheet(nutrient: $0, model: model).environmentObject(repo) }
+        .navigationDestination(item: $richestIn) { FoodRichestView(nutrient: $0) }
         .sheet(isPresented: $showRecommendations) { FoodRecommendationsSheet(report: week) }
+    }
+
+    private func link<Page: View>(_ title: LocalizedStringKey, _ symbol: String, @ViewBuilder page: @escaping () -> Page) -> some View {
+        NavigationLink(destination: page) {
+            HStack(spacing: 12) {
+                Image(systemName: symbol).foregroundStyle(ForgeColor.food).frame(width: 24).accessibilityHidden(true)
+                Text(title).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+                Spacer()
+                Image(systemName: "chevron.right").font(.footnote).foregroundStyle(ForgeColor.tertiary).accessibilityHidden(true)
+            }
+            .frame(minHeight: 44)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
 
     private func openRecommendations() { showRecommendations = true }
@@ -60,5 +92,9 @@ struct FoodNutrientsView: View {
     private func rows(_ nutrients: [FoodNutrient]) -> [FoodNutrientReport.Row] {
         nutrients.compactMap { n in report.rows.first { $0.nutrient == n } }
     }
+}
+
+extension FoodNutrient: @retroactive Identifiable {
+    public var id: String { rawValue }
 }
 #endif

@@ -169,6 +169,8 @@ final class BackupSettingsTests: XCTestCase {
         source.set(#"{"form":"mediterranean","goalWeightKg":95}"#, forKey: "food.plan")
         source.set(2_300.0, forKey: "food.goal.kcal")
         source.set(30.0, forKey: "food.goal.proteinPercent")
+        source.set("salt_g:max:3.0", forKey: "food.goal.nutrients")
+        source.set("salt_g|weight|90", forKey: "food.charts")
         source.set("score", forKey: "units.skinTempDisplay")
         let encoded = try XCTUnwrap(BackupSettings.encode(BackupSettings.snapshot(from: source)))
         let destination = try freshDefaults()
@@ -176,6 +178,8 @@ final class BackupSettingsTests: XCTestCase {
         XCTAssertEqual(destination.string(forKey: "food.plan"), #"{"form":"mediterranean","goalWeightKg":95}"#)
         XCTAssertEqual(destination.double(forKey: "food.goal.kcal"), 2_300)
         XCTAssertEqual(destination.double(forKey: "food.goal.proteinPercent"), 30)
+        XCTAssertEqual(destination.string(forKey: "food.goal.nutrients"), "salt_g:max:3.0")
+        XCTAssertEqual(destination.string(forKey: "food.charts"), "salt_g|weight|90")
         XCTAssertNil(destination.object(forKey: "food.goal.fatPercent"), "a goal never set stays unset")
         XCTAssertEqual(destination.string(forKey: "units.skinTempDisplay"), "score")
     }
