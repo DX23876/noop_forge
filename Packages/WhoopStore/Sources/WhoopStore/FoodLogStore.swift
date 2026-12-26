@@ -271,28 +271,31 @@ extension WhoopStore {
     @discardableResult
     public func saveFoodLogEntries(_ entries: [FoodLogEntry]) async throws -> Bool {
         guard !entries.isEmpty, entries.allSatisfy(Self.isValid) else { return false }
-        try syncWrite { db in
-            var days = Set(entries.map(\.day))
-            let ids = entries.map(\.id)
-            let placeholders = Array(repeating: "?", count: ids.count).joined(separator: ",")
-            days.formUnion(try String.fetchAll(db, sql: "SELECT day FROM foodLogEntry WHERE id IN (\(placeholders))",
-                                               arguments: StatementArguments(ids)))
-            for entry in entries {
-                try db.execute(sql: """
-                    INSERT OR REPLACE INTO foodLogEntry
-                      (id, loggedAt, day, meal, foodId, name, brand, grams, portionLabel, per100g, totals, origin,
-                       recipeId, healthId, createdAt, updatedAt, estimatedKeys, photoId, portionId)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """, arguments: [
-                        entry.id, entry.loggedAt, entry.day, entry.meal, entry.foodId, entry.name, entry.brand,
-                        entry.grams, entry.portionLabel, entry.per100g.map(Self.encodeNutrients),
-                        Self.encodeNutrients(entry.totals), entry.origin.rawValue, entry.recipeId, entry.healthId,
-                        entry.createdAt, entry.updatedAt, Self.encodeKeys(entry.estimatedKeys), entry.photoId,
-                        entry.portionId])
-            }
-            for day in days { try Self.rebankFoodLogDay(day, in: db) }
-        }
+        try syncWrite { db in try Self.writeFoodLogEntries(entries, in: db) }
         return true
+    }
+
+    /// Writes entries and re-banks the days they touch, inside the caller's transaction.
+    static func writeFoodLogEntries(_ entries: [FoodLogEntry], in db: Database) throws {
+        var days = Set(entries.map(\.day))
+        let ids = entries.map(\.id)
+        let placeholders = Array(repeating: "?", count: ids.count).joined(separator: ",")
+        days.formUnion(try String.fetchAll(db, sql: "SELECT day FROM foodLogEntry WHERE id IN (\(placeholders))",
+                                           arguments: StatementArguments(ids)))
+        for entry in entries {
+            try db.execute(sql: """
+                INSERT OR REPLACE INTO foodLogEntry
+                  (id, loggedAt, day, meal, foodId, name, brand, grams, portionLabel, per100g, totals, origin,
+                   recipeId, healthId, createdAt, updatedAt, estimatedKeys, photoId, portionId)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, arguments: [
+                    entry.id, entry.loggedAt, entry.day, entry.meal, entry.foodId, entry.name, entry.brand,
+                    entry.grams, entry.portionLabel, entry.per100g.map(Self.encodeNutrients),
+                    Self.encodeNutrients(entry.totals), entry.origin.rawValue, entry.recipeId, entry.healthId,
+                    entry.createdAt, entry.updatedAt, Self.encodeKeys(entry.estimatedKeys), entry.photoId,
+                    entry.portionId])
+        }
+        for day in days { try Self.rebankFoodLogDay(day, in: db) }
     }
 
     /// Removes entries and re-banks their days. Returns the removed entries, so the caller can delete the
@@ -452,19 +455,22 @@ extension WhoopStore {
               food.servingG.map({ $0.isFinite && $0 > 0 }) ?? true,
               food.packageAmount.map({ $0.isFinite && $0 > 0 }) ?? true,
               food.packageCount.map({ $0 > 0 }) ?? true else { return false }
-        try syncWrite { db in
-            try db.execute(sql: """
-                INSERT OR REPLACE INTO foodCustom
-                  (id, name, brand, barcode, foodGroup, nova, servingG, servingLabel, per100g, origin, sourceId,
-                   createdAt, updatedAt, estimatedFrom, estimatedKeys, liquid, packageAmount, packageCount, classification)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """, arguments: [
-                    food.id, food.name, food.brand, food.barcode, food.group, food.nova, food.servingG,
-                    food.servingLabel, Self.encodeNutrients(food.per100g), food.origin.rawValue, food.sourceId,
-                    food.createdAt, food.updatedAt, food.estimatedFrom, Self.encodeKeys(food.estimatedKeys),
-                    food.liquid ? 1 : 0, food.packageAmount, food.packageCount, food.classification])
-        }
+        try syncWrite { db in try Self.writeCustomFood(food, in: db) }
         return true
+    }
+
+    /// Writes one food inside the caller's transaction.
+    static func writeCustomFood(_ food: CustomFood, in db: Database) throws {
+        try db.execute(sql: """
+            INSERT OR REPLACE INTO foodCustom
+              (id, name, brand, barcode, foodGroup, nova, servingG, servingLabel, per100g, origin, sourceId,
+               createdAt, updatedAt, estimatedFrom, estimatedKeys, liquid, packageAmount, packageCount, classification)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, arguments: [
+                food.id, food.name, food.brand, food.barcode, food.group, food.nova, food.servingG,
+                food.servingLabel, Self.encodeNutrients(food.per100g), food.origin.rawValue, food.sourceId,
+                food.createdAt, food.updatedAt, food.estimatedFrom, Self.encodeKeys(food.estimatedKeys),
+                food.liquid ? 1 : 0, food.packageAmount, food.packageCount, food.classification])
     }
 
     @discardableResult

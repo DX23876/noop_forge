@@ -280,9 +280,6 @@
       "Required entry not found: \\(…)",
       "XML parse failed: \\(…)"
     ],
-    "Packages/StrandImport/Sources/StrandImport/LabReportTextImport.swift": [
-      "C reactive protein"
-    ],
     "Packages/StrandImport/Sources/StrandImport/LiftProgramSheetImporter.swift": [
       "The sheet is larger than a program can be, so only the first "
     ],

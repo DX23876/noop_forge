@@ -63,7 +63,7 @@ final class WhoopBiomarkerExportParserTests: XCTestCase {
     func testUnknownMarkerBecomesCustomWithItsUnit() {
         let baso = WhoopBiomarkerExportParser.parse(text: fixture).rows.first { $0.markerKey == "custom_basophils" }!
         XCTAssertTrue(baso.isCustomMarker)
-        XCTAssertEqual(baso.category, .other)
+        XCTAssertEqual(baso.category, .bloodPanel)
         XCTAssertEqual(baso.value, 70.0)
         XCTAssertEqual(baso.unit, "cells/uL")
         XCTAssertEqual(baso.note, "WHOOP: Optimal")

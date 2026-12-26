@@ -49,7 +49,7 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
     SettingsSearchEntry(ForgeSettingsPage.Training, R.string.forge_st_guided,
         listOf("live session", "guarded workout", "heart-rate band", "auto-detect workouts", "workout suggestions")),
     SettingsSearchEntry(ForgeSettingsPage.TodayTrends, R.string.fsp6_ss_today_cards,
-        listOf("water", "hydration", "journal", "journal card", "optional trackers")),
+        listOf("water", "hydration", "journal", "journal card", "optional trackers", "tiles", "widgets")),
     SettingsSearchEntry(ForgeSettingsPage.Notifications, R.string.nav_notifications,
         listOf("illness", "battery alerts", "daily reports", "morning recap", "report replies", "support", "answers to my reports",
                "cycle awareness", "reminders", "alerts")),
@@ -105,7 +105,7 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
                "reanalysis", "scores stuck")),
     SettingsSearchEntry(ForgeSettingsPage.DataBackup, R.string.forge_backup_section,
         listOf("export", "import", "backup file", "noopbak", "restore", "move to another phone", "sync to a folder",
-               "auto-backup")),
+               "auto-backup", "your data", "privacy", "delete data")),
     SettingsSearchEntry(ForgeSettingsPage.DataBackup, R.string.fsp6_ss_imports,
         listOf("Health Connect", "data sources", "WHOOP export", "CSV", "Mi Band", "storage", "clean up")),
     // The intervals.icu page opens from the card in Data sources, on this page.

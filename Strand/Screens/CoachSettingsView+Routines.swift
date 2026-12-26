@@ -750,8 +750,8 @@ extension CoachSettingsView {
                             Text("Coach instructions")
                                 .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                             Text(coach.hasCustomSystemPrompt
-                                 ? "Customised. Your edited instructions frame every reply."
-                                 : "Edit how the coach thinks and talks. Takes effect on your next message.")
+                                 ? "Your own instructions go along with every message."
+                                 : "Add your own wishes for how the coach talks and what it looks at.")
                                 .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -766,6 +766,9 @@ extension CoachSettingsView {
                 .accessibilityLabel(promptExpanded ? "Collapse coach instructions" : "Edit coach instructions")
 
                 if promptExpanded {
+                    Text("They come on top of the built-in instructions. The rules for your safety and your data always apply.")
+                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                     TextEditor(text: $promptDraft)
                         .font(SettingsRowFont.title)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -778,6 +781,14 @@ extension CoachSettingsView {
                         .onChangeCompat(of: promptDraft) { newValue in
                             coach.customSystemPrompt = newValue
                         }
+                        .overlay(alignment: .topLeading) {
+                            if promptDraft.isEmpty {
+                                Text("For example: Keep it short. I am training for a half marathon.")
+                                    .font(SettingsRowFont.title).foregroundStyle(StrandPalette.textTertiary)
+                                    .padding(.horizontal, 13).padding(.vertical, 16)
+                                    .allowsHitTesting(false).accessibilityHidden(true)
+                            }
+                        }
                         .accessibilityLabel("Coach instructions editor")
 
                     HStack {
@@ -786,14 +797,13 @@ extension CoachSettingsView {
                             coach.resetSystemPrompt()
                             promptDraft = coach.customSystemPrompt
                         } label: {
-                            Label("Reset to default", systemImage: "arrow.uturn.backward")
+                            Label("Remove my instructions", systemImage: "trash")
                                 .font(StrandFont.footnote)
                                 .labelStyle(.titleAndIcon)
                         }
                         .buttonStyle(.plain)
                         .foregroundStyle(StrandPalette.accent)
                         .disabled(!coach.hasCustomSystemPrompt)
-                        .accessibilityLabel("Reset coach instructions to default")
                     }
                 }
             }

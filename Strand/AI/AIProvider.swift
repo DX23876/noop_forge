@@ -35,11 +35,33 @@ enum AIProvider: String, CaseIterable, Identifiable {
         switch self {
         case .openAI:     return ""   // Selecting a paid model requires an explicit choice.
         case .chatGPT:    return ""   // Supplied by the signed-in plan.
-        case .anthropic:  return "claude-sonnet-4-6"
+        case .anthropic:  return "claude-sonnet-5-5"
         case .gemini:     return "gemini-pro-latest"   // stable alias → current Pro, no version churn (#400)
-        case .openRouter: return "anthropic/claude-sonnet-4.6"
+        case .openRouter: return "anthropic/claude-sonnet-5.5"
         case .custom:     return ""   // the user picks the model their server serves
         }
+    }
+
+    /// What `defaultModel` was in earlier versions. Selecting a provider writes its default into the stored
+    /// selection, so one of these ids there usually means that nobody chose anything.
+    private var retiredDefaultModels: Set<String> {
+        switch self {
+        case .anthropic:  return ["claude-sonnet-4-6"]
+        case .openRouter: return ["anthropic/claude-sonnet-4.6"]
+        default:          return []
+        }
+    }
+
+    /// The model id the wearer picked themselves for this provider, written by `AICoachEngine.setCustomModel`.
+    var pickedModelKey: String { "ai.pickedModel." + rawValue }
+
+    /// A STORED selection as the coach uses it: an earlier version's default becomes today's, unless the wearer
+    /// picked that very id. Picks were not recorded before 13.3, so an old default in the store counts as unpicked
+    /// once; picking it again keeps it for good. Every other id stays exactly as it is.
+    func storedModel(_ id: String?, defaults: UserDefaults = .standard) -> String? {
+        guard let id = restoredModel(id) else { return nil }
+        guard retiredDefaultModels.contains(id), defaults.string(forKey: pickedModelKey) != id else { return id }
+        return defaultModel
     }
 
     var requiresModelChoice: Bool { self == .openAI }
@@ -63,9 +85,9 @@ enum AIProvider: String, CaseIterable, Identifiable {
         switch self {
         case .openAI:     return "gpt-6-luna"
         case .chatGPT:    return ""   // Supplied by the signed-in plan.
-        case .anthropic:  return "claude-haiku-4-5-20251001"
+        case .anthropic:  return "claude-haiku-5-5"
         case .gemini:     return "gemini-flash-lite-latest"
-        case .openRouter: return "openai/gpt-4o-mini"
+        case .openRouter: return "openai/gpt-6-luna"
         case .custom:     return ""
         }
     }
@@ -96,7 +118,7 @@ enum AIProvider: String, CaseIterable, Identifiable {
             return ["gpt-6.3-astra", "gpt-6.1-terra", cheapModel]
         case .chatGPT: return []
         case .anthropic:
-            return [defaultModel, "claude-opus-4-8", cheapModel]
+            return [defaultModel, "claude-opus-5-6", cheapModel]
         case .gemini:
             // Rolling aliases remain available even if the catalogue lists only concrete versions.
             return [
@@ -105,14 +127,14 @@ enum AIProvider: String, CaseIterable, Identifiable {
                 "gemini-flash-lite-latest"
             ]
         case .openRouter:
-            // A small, currently-valid starting handful (verified against the live catalogue, not
+            // A small starting handful (checked against the public catalogue on 2026-12-26, not
             // guessed) — a `vendor/slug` id per vendor. `refreshModels()` pulls the other 300+ from the
             // real catalogue; this list will drift over time exactly like the three above already do.
             return [
-                "anthropic/claude-sonnet-4.6",
-                "openai/gpt-4o-mini",
-                "google/gemini-2.5-flash",
-                "deepseek/deepseek-chat",
+                "anthropic/claude-sonnet-5.5",
+                "openai/gpt-6-luna",
+                "google/gemini-3.8-flash",
+                "deepseek/deepseek-v4.1-flash",
                 "meta-llama/llama-3.3-70b-instruct"
             ]
         case .custom:

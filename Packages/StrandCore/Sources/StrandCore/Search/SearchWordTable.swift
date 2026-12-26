@@ -122,7 +122,7 @@ public enum SearchWordTable {
               zh: "昼夜节律|晝夜節律|生物钟|生理時鐘"),
 
         // MARK: Sleep
-        .init("sleep|deep sleep", de: "Schlaf|schlafen|Tiefschlaf|Schlafphasen", es: "sueño|dormir|sueño profundo", fr: "sommeil|dormir|sommeil profond",
+        .init("sleep|deep sleep", de: "Schlaf|schlafen|Tiefschlaf|Schlafphasen|Schlafzeit|Schlafdauer", es: "sueño|dormir|sueño profundo", fr: "sommeil|dormir|sommeil profond",
               it: "sonno|dormire|sonno profondo", pl: "sen|spanie|głęboki sen", pt: "sono|dormir|sono profundo", ru: "сон|спать|глубокий сон", zh: "睡眠|睡觉|睡覺|深睡"),
         .init("jet lag|time zone|travel|trip|flight", de: "Jetlag|Zeitzone|Zeitverschiebung|Zeitumstellung|Reise|Flug|Urlaub",
               es: "desfase horario|zona horaria|viaje|vuelo", fr: "décalage horaire|fuseau horaire|voyage|vol",
@@ -154,6 +154,8 @@ public enum SearchWordTable {
         .init("diet|deficit|maintenance", de: "Diät|abnehmen|zunehmen|Kaloriendefizit|Defizit", es: "dieta|adelgazar|perder peso|déficit", fr: "régime|maigrir|perdre du poids|déficit",
               it: "dieta|dimagrire|perdere peso|deficit", pl: "dieta|odchudzanie|schudnąć|deficyt", pt: "dieta|emagrecer|perder peso|défice", ru: "диета|похудеть|похудение|дефицит",
               zh: "减肥|減肥|减重|減重|热量缺口|熱量缺口"),
+        .init("fasting", de: "Fasten|Intervallfasten|Fastenuhr", es: "ayuno|ayuno intermitente", fr: "jeûne|jeûne intermittent", it: "digiuno|digiuno intermittente",
+              pl: "post|post przerywany", pt: "jejum|jejum intermitente", ru: "голодание|интервальное голодание", zh: "断食|斷食|禁食|轻断食|輕斷食"),
         .init("water|hydration|drink", de: "Wasser|trinken|Getränk|Flüssigkeit", es: "agua|beber|hidratación|bebida", fr: "eau|boire|hydratation|boisson", it: "acqua|bere|idratazione|bevanda",
               pl: "woda|pić|nawodnienie|napój", pt: "água|beber|hidratação|bebida", ru: "вода|пить|напиток", zh: "喝水|饮水|飲水|水分|补水|補水"),
         .init("caffeine", de: "Koffein|Kaffee", es: "cafeína|café", fr: "caféine|café", it: "caffeina|caffè", pl: "kofeina|kawa", pt: "cafeína|café", ru: "кофеин|кофе", zh: "咖啡因|咖啡"),
@@ -161,7 +163,7 @@ public enum SearchWordTable {
               ru: "алкоголь|пиво|вино", zh: "酒精|饮酒|飲酒|喝酒"),
 
         // MARK: Training
-        .init("workouts|sessions|exercise|workout", de: "Trainingseinheiten|Workout|Sport|Übung|Aktivität|Einheiten", es: "entrenamientos|ejercicio|actividad|deporte",
+        .init("workouts|sessions|exercise|workout", de: "Trainingseinheiten|Workout|Sport|Übung|Aktivität", es: "entrenamientos|ejercicio|actividad|deporte",
               fr: "entraînements|séances|exercice|activité|sport", it: "allenamenti|esercizio|attività|sport", pl: "treningi|ćwiczenia|aktywność|sport", pt: "treinos|exercício|atividade|desporto",
               ru: "тренировки|упражнения|активность|спорт", zh: "锻炼|鍛鍊|运动|運動|训练记录|訓練紀錄"),
         .init("strength|lifting", de: "Krafttraining|Kraft|Hanteln|Fitnessstudio|Gewichte heben", es: "fuerza|pesas|gimnasio|musculación", fr: "musculation|force|haltères|salle de sport",
@@ -189,7 +191,13 @@ public enum SearchWordTable {
               pt: "objetivos|metas|objetivo", ru: "цели|цель", zh: "目标|目標"),
         .init("steps|step count|daily steps", de: "Schritte|Schrittzähler|Schrittziel", es: "pasos|podómetro", fr: "podomètre|nombre de pas", it: "passi|contapassi", pl: "kroki|krokomierz",
               pt: "passos|podómetro", ru: "шаги|шагомер", zh: "步数|步數|计步|計步"),
-        .init("charge|recovery", de: "Erholung|Regeneration", es: "recuperación", fr: "récupération", it: "recupero", pl: "regeneracja", pt: "recuperação", ru: "восстановление", zh: "恢复|恢復"),
+        .init("charge|recovery|readiness", de: "Erholung|Regeneration|Bereitschaft|Tagesform", es: "recuperación|preparación", fr: "récupération|état de forme", it: "recupero|prontezza",
+              pl: "regeneracja|gotowość", pt: "recuperação|prontidão", ru: "восстановление|готовность", zh: "恢复|恢復|准备度|準備度"),
+        .init("start workout", de: "Training starten|Workout starten|Training beginnen", es: "empezar entrenamiento|iniciar entrenamiento",
+              fr: "démarrer une séance|commencer l'entraînement", it: "inizia allenamento|avviare allenamento", pl: "rozpocznij trening|zacznij trening",
+              pt: "iniciar treino|começar treino", ru: "начать тренировку", zh: "开始训练|開始訓練|开始锻炼|開始鍛鍊"),
+        .init("sets|reps", de: "Sätze|Satz|Wiederholungen", es: "series|repeticiones", fr: "séries|répétitions", it: "serie|ripetizioni", pl: "serie|powtórzenia",
+              pt: "séries|repetições", ru: "подходы|повторения", zh: "组数|組數|次数|次數"),
         .init("effort", de: "Belastung|Anstrengung", es: "esfuerzo", fr: "effort", it: "sforzo", pl: "wysiłek", pt: "esforço", ru: "нагрузка|усилие", zh: "强度|強度|消耗"),
 
         // MARK: Notes, coach and looking back
@@ -210,6 +218,17 @@ public enum SearchWordTable {
 
         // MARK: Strap, data and settings
         .init("strap", de: "Armband|Strap|Band", es: "pulsera|correa", fr: "bracelet", it: "bracciale|cinturino", pl: "opaska|pasek", pt: "pulseira|bracelete", ru: "браслет|ремешок", zh: "手环|手環|腕带|腕帶"),
+        .init("add device|training sensors", de: "Gerät hinzufügen|Gerät|Geräte|neuer Strap", es: "añadir dispositivo|dispositivo|dispositivos",
+              fr: "ajouter un appareil|appareil|appareils", it: "aggiungi dispositivo|dispositivo|dispositivi", pl: "dodaj urządzenie|urządzenie|urządzenia",
+              pt: "adicionar dispositivo|dispositivo|dispositivos", ru: "добавить устройство|устройство|устройства", zh: "添加设备|新增裝置|设备|裝置"),
+        .init("calibration|recalibrate|reset baseline", de: "Kalibrierung|kalibrieren|neu lernen", es: "calibración|calibrar", fr: "calibrage|calibrer|étalonnage", it: "calibrazione|calibrare",
+              pl: "kalibracja|kalibrować", pt: "calibração|calibrar", ru: "калибровка|откалибровать", zh: "校准|校準"),
+        .init("tiles|widgets", de: "Kachel|Kacheln|Widget", es: "tarjetas|mosaicos", fr: "tuiles|cartes", it: "riquadri|schede", pl: "kafelki|karty", pt: "mosaicos|cartões",
+              ru: "плитки|карточки", zh: "卡片|磁贴|小工具"),
+        .init("privacy|your data", de: "Datenschutz|Privatsphäre|deine Daten|meine Daten", es: "privacidad|tus datos|mis datos", fr: "confidentialité|vie privée|mes données", it: "privacy|i tuoi dati|i miei dati",
+              pl: "prywatność|twoje dane|moje dane", pt: "privacidade|os teus dados|os meus dados", ru: "конфиденциальность|приватность|мои данные", zh: "隐私|隱私|我的数据|我的資料"),
+        .init("delete data", de: "Daten löschen|alles löschen|löschen", es: "borrar datos|eliminar datos|borrar todo", fr: "supprimer les données|tout supprimer|effacer", it: "elimina dati|cancellare dati|cancella tutto",
+              pl: "usuń dane|usunąć dane|usuń wszystko", pt: "apagar dados|eliminar dados|apagar tudo", ru: "удалить данные|стереть данные|удалить всё", zh: "删除数据|刪除資料|清除数据|清除資料"),
         .init("bluetooth|pair|pairing|connection", de: "verbinden|Verbindung|koppeln|Kopplung", es: "conectar|conexión|emparejar", fr: "connecter|connexion|jumeler|appairer", it: "collegare|connessione|associare",
               pl: "połączyć|połączenie|parowanie", pt: "ligar|ligação|emparelhar", ru: "подключить|подключение|сопряжение|блютуз", zh: "蓝牙|藍牙|连接|連接|配对|配對"),
         .init("sync|sync now", de: "synchronisieren|Synchronisation|abgleichen", es: "sincronizar|sincronización", fr: "synchroniser|synchronisation", it: "sincronizzare|sincronizzazione",

@@ -17,6 +17,32 @@ object CoreLabMarkers {
         return parse(json)
     }
 
+    /** How a marker's newest reading is judged: "low", "inRange" or "high" (null without a number) and against which range. */
+    data class Rating(val status: String?, val caption: String?)
+
+    /** Every marker's rating and the sentence that says how it is made (core `lab.ratings`, the iPhone's own rule). */
+    data class Ratings(val byKey: Map<String, Rating> = emptyMap(), val note: String? = null)
+
+    /** Blocking; call off the main thread. Empty without the core, so nothing is judged rather than guessed. */
+    fun ratings(rows: List<LabMarkerRow>): Ratings {
+        if (!SwiftCore.available) return Ratings()
+        val readings = JSONArray(rows.map { row ->
+            JSONObject().put("key", row.markerKey).put("takenAt", row.takenAt).put("unit", row.unit).apply {
+                row.value?.let { put("value", it) }
+                row.referenceText?.let { put("referenceText", it) }
+            }
+        })
+        return SwiftCore.call("lab.ratings", JSONObject().put("readings", readings).toString())?.let(::parseRatings) ?: Ratings()
+    }
+
+    internal fun parseRatings(json: String): Ratings? = runCatching {
+        val o = JSONObject(json)
+        val all = o.getJSONObject("ratings")
+        fun JSONObject.text(k: String) = if (has(k) && !isNull(k)) getString(k) else null
+        Ratings(all.keys().asSequence().associateWith { k -> all.getJSONObject(k).let { Rating(it.text("status"), it.text("caption")) } },
+            o.text("note"))
+    }.getOrNull()
+
     /** Null for anything but the expected shape (a missing field included), so the caller reads Room instead. */
     internal fun parse(json: String): List<LabMarkerRow>? = runCatching { parseOrThrow(json) }.getOrNull()
 

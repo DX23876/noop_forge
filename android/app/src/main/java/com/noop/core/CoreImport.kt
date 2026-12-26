@@ -18,7 +18,7 @@ object ImportFailures {
     /** The core's `ImportProblemText.Source`. */
     enum class Source(val wire: String) {
         WHOOP("whoop"), APPLE_HEALTH("appleHealth"), XIAOMI("xiaomi"), WEARABLE("wearable"),
-        NUTRITION("nutrition"), ACTIVITY("activity"), MARKERS("markers"),
+        NUTRITION("nutrition"), ACTIVITY("activity"), MARKERS("markers"), FORK_BACKUP("forkBackup"),
     }
 
     /** The core's `ImportProblem`, as far as Kotlin can tell it. */
@@ -69,9 +69,15 @@ object ImportFailures {
 object CoreImport {
     enum class Kind(internal val source: ImportFailures.Source) {
         WHOOP(ImportFailures.Source.WHOOP), APPLE_HEALTH(ImportFailures.Source.APPLE_HEALTH),
-        XIAOMI(ImportFailures.Source.XIAOMI), WEARABLE(ImportFailures.Source.WEARABLE);
+        XIAOMI(ImportFailures.Source.XIAOMI), WEARABLE(ImportFailures.Source.WEARABLE),
+
+        /** A fork's backup: the core adds what this store lacks and changes nothing that is here (`ForkBackupFile`). */
+        FORK_BACKUP(ImportFailures.Source.FORK_BACKUP);
 
         val wire: String get() = source.wire
+
+        /** The core answers with a whole report, one line per kind, which stands on its own card (`ImportReportText`). */
+        val reports: Boolean get() = this == WEARABLE || this == FORK_BACKUP
     }
 
     /**
@@ -95,7 +101,7 @@ object CoreImport {
                     return@withContext failure(answer, label, kind)
                 }
                 CoreShadow.noteDataChanged()
-                summary(answer, label)
+                summary(answer, label, kind.reports)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -148,13 +154,21 @@ object CoreImport {
         return ImportFailures.of(label, kind.source, problem, code)
     }
 
-    internal fun summary(answer: JSONObject, label: String): ImportSummary {
+    /** Adds a picked backup of a fork to the store. Without the core there is no way to read one. */
+    suspend fun importForkBackup(context: Context, uri: Uri): ImportSummary =
+        importFile(context, uri, Kind.FORK_BACKUP, "", FORK_BACKUP_LABEL)
+            ?: ImportFailures.of(FORK_BACKUP_LABEL, ImportFailures.Source.FORK_BACKUP, ImportFailures.Problem.STORE_UNAVAILABLE)
+
+    /** Names the import in the log; the screen's words are the core's. */
+    private const val FORK_BACKUP_LABEL = "Fork backup"
+
+    internal fun summary(answer: JSONObject, label: String, reports: Boolean = false): ImportSummary {
         val countsJson = answer.optJSONObject("counts")
         val counts = countsJson?.keys()?.asSequence()?.associateWith { countsJson.optInt(it) }.orEmpty()
         val first = answer.optString("earliest").takeIf { it.isNotEmpty() && it != "null" }
         val last = answer.optString("latest").takeIf { it.isNotEmpty() && it != "null" }
         return ImportSummary(source = label, counts = counts, firstDay = first, lastDay = last,
-                             message = "$label: ${answer.optString("message")}")
+                             message = if (reports) answer.optString("message") else "$label: ${answer.optString("message")}")
     }
 
     private fun displayName(context: Context, uri: Uri): String? = runCatching {

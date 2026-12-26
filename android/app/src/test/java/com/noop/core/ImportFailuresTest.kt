@@ -31,4 +31,14 @@ class ImportFailuresTest {
         assertEquals("Not a WHOOP export.", s.message)
         assertEquals("wrongFile (no zip)", s.logDetail)
     }
+
+    @Test fun aReportStandsAsTheCoreWroteIt() {
+        val answer = JSONObject().put("message", "Added:\nNights: 2").put("counts", JSONObject().put("nights", 2))
+        assertEquals("Added:\nNights: 2", CoreImport.summary(answer, "Fork backup", reports = true).message)
+        assertEquals("WHOOP: Added:\nNights: 2", CoreImport.summary(answer, "WHOOP").message)
+        assertEquals(2, CoreImport.summary(answer, "Fork backup", reports = true).totalRows)
+        assertEquals("forkBackup", CoreImport.Kind.FORK_BACKUP.wire)
+        assertTrue(CoreImport.Kind.WEARABLE.reports)
+        assertFalse(CoreImport.Kind.WHOOP.reports)
+    }
 }

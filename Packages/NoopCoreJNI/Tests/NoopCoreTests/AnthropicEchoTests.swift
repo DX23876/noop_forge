@@ -27,4 +27,13 @@ final class AnthropicEchoTests: XCTestCase {
         XCTAssertEqual(echo.compactMap { $0["type"] as? String }, ["text", "tool_use", "tool_use"])
         XCTAssertEqual(echo.first?["text"] as? String, "Let me look.")
     }
+
+    /// Current models answer with a thinking block first; the reply is the text after it, not an empty one.
+    func testTheReplyIsReadBehindAThinkingBlock() {
+        let content: [[String: Any]] = [
+            ["type": "thinking", "thinking": "", "signature": "x"],
+            ["type": "text", "text": "Rest today."],
+        ]
+        XCTAssertEqual(AnthropicClient.joinedText(from: content), "Rest today.")
+    }
 }

@@ -1,0 +1,263 @@
+# Written without sight of the reader by somebody who only knew the answers' form (see spoken-sets.txt). 176 of 260
+# were right at the first run; the reader was widened afterwards, so today's result says nothing about new phrases.
+en|b|got 8 at 82.5|82.5kg x8
+en|b|ok that was 85 kilos for five reps|85kg x5
+en|b|8 more|~80kg x8
+en|b|same again|~80kg ~x8
+en|b|same weight but only six this time|~80kg x6
+en|b|went up five kilos, got 6|^85kg x6
+en|b|oh the last one was actually seven|fix x7
+en|b|that felt like an RPE 9|fix @9rpe
+en|b|warmup set 40 kilos ten reps|warmup 40kg x10
+en|b|82 and a half for 7 with 2 left in the tank|82.5kg x7 @2rir
+en|l|um 190 for five|190lb x5
+en|l|ten pounds more for three reps|^195lb x3
+en|l|just did two hundred and five pounds for 2|205lb x2
+en|0|deadlift 140 kilos 5 reps|ex=noop:deadlift 140kg x5
+en|0|front squats, 60 kg, eight reps|ex=noop:front-squat 60kg x8
+en|0|squat 100 for 5|ex? 100kg x5
+en|0|leg press twelve reps|ex=noop:leg-press x12 ?weight
+en|p|plus 10 kilos, six reps|10kg x6
+en|p|bodyweight for 9 rpe 8|bw x9 @8rpe
+en|k|held it for a minute|60s
+en|b|three sets of eight at 80|no
+en|b|80 or maybe 85, got 8|no
+en|b|don't log that one|no
+en|b|how much did I bench last week, was it 90|no
+en|k|remind me to call mum at 5|no
+en|0|my locker number is 42|no
+de|b|82,5 mal 6|82.5kg x6
+de|b|so, das waren jetzt acht Wiederholungen mit 85 Kilo|85kg x8
+de|b|noch mal 7|~80kg x7
+de|b|nochmal genau das gleiche|~80kg ~x8
+de|b|gleiches Gewicht, fünf Stück|~80kg x5
+de|b|zweieinhalb Kilo mehr und sechs geschafft|^82.5kg x6
+de|b|beim letzten waren es nur 6|fix x6
+de|b|das war RPE neun|fix @9rpe
+de|b|Aufwärmsatz 50 Kilo 12 mal|warmup 50kg x12
+de|b|80 Kilo 9 Stück, einer wäre noch gegangen|80kg x9 @1rir
+de|l|190 Pfund für 4|190lb x4
+de|0|Kreuzheben 120 Kilo fünf Wiederholungen|ex=noop:deadlift 120kg x5
+de|0|hab grad Klimmzüge gemacht, 7 Stück|ex=noop:pull-up x7
+de|0|zwanzig Liegestütze|ex=noop:push-up x20
+de|0|Latzug 55 kg 12 wdh|ex=noop:lat-pulldown 55kg x12
+de|0|Seitheben mit 10 Kilo|ex=noop:lateral-raise 10kg ?reps
+de|p|mit 5 Kilo Zusatzgewicht 8 Wiederholungen|5kg x8
+de|p|ohne Gewicht sechs Stück|bw x6
+de|k|75 Sekunden gehalten|75s
+de|b|3 mal 10 mit 60 Kilo|no
+de|b|das bitte nicht eintragen, waren eh nur 4|no
+de|b|wie viele hatte ich letztes Mal bei 80 Kilo|no
+de|b|80 Kilo oder waren es 85, acht Stück|no
+de|k|ich muss um 18 Uhr los|no
+de|b|erster Satz 8 und zweiter Satz 6|no
+de|l|gleiches Gewicht wie eben, sieben|~185lb x7
+es|b|85 kilos, 6 repeticiones|85kg x6
+es|b|vale, he sacado ocho con ochenta y dos y medio|82.5kg x8
+es|b|otras 7|~80kg x7
+es|b|lo mismo otra vez|~80kg ~x8
+es|b|con el mismo peso pero cinco|~80kg x5
+es|b|le he subido 5 kilos y han salido 4|^85kg x4
+es|b|perdona, la última fueron 9|fix x9
+es|b|esa ha sido un RPE 8|fix @8rpe
+es|b|serie de calentamiento, 40 kilos por 12|warmup 40kg x12
+es|b|80 por 8, me quedaban dos en la recámara|80kg x8 @2rir
+es|l|195 libras, tres repes|195lb x3
+es|0|peso muerto rumano 90 kilos 10 reps|ex=noop:romanian-deadlift 90kg x10
+es|0|dominadas, me han salido 6|ex=noop:pull-up x6
+es|0|sentadilla trasera con barra 100 kilos por 5|ex=noop:back-squat 100kg x5
+es|0|hip thrust 120 kg doce repeticiones|ex=noop:hip-thrust 120kg x12
+es|0|press militar 45 kilos|ex=noop:overhead-press 45kg ?reps
+es|p|con 10 kilos de lastre cinco|10kg x5
+es|p|sin lastre, 11 repeticiones|bw x11
+es|k|he aguantado 50 segundos|50s
+es|b|cuatro series de diez con 60|no
+es|b|esta no la apuntes|no
+es|b|cuánto levanté el lunes, 85?|no
+es|b|80 o 82,5, no me acuerdo, hice 8|no
+es|k|quedamos a las 7 y media|no
+es|b|he dormido 6 horas|no
+es|l|diez libras más, 4 reps|^195lb x4
+fr|b|82,5 kilos 7 répétitions|82.5kg x7
+fr|b|alors là j'ai fait huit à quatre-vingt-cinq|85kg x8
+fr|b|encore 6|~80kg x6
+fr|b|pareil que la dernière fois, même chose|~80kg ~x8
+fr|b|même poids, 10 reps|~80kg x10
+fr|b|j'ai rajouté cinq kilos, 5 reps|^85kg x5
+fr|b|en fait la dernière c'était 7|fix x7
+fr|b|RPE 9 sur celle-là|fix @9rpe
+fr|b|échauffement 40 kilos 10 fois|warmup 40kg x10
+fr|b|80 kilos 6 reps, il m'en restait deux sous le pied|80kg x6 @2rir
+fr|l|190 livres 4 reps|190lb x4
+fr|0|développé couché 70 kilos huit fois|ex=noop:barbell-bench-press 70kg x8
+fr|0|soulevé de terre 150 kg 3 reps|ex=noop:deadlift 150kg x3
+fr|0|j'ai fait quinze pompes|ex=noop:push-up x15
+fr|0|rowing barre 60 kilos 10 répétitions|ex=noop:barbell-row 60kg x10
+fr|0|presse à cuisses 12 reps|ex=noop:leg-press x12 ?weight
+fr|p|avec 7,5 kilos à la ceinture, 6|7.5kg x6
+fr|p|au poids du corps neuf répétitions|bw x9
+fr|k|j'ai tenu une minute trente|90s
+fr|b|trois séries de 8 à 80|no
+fr|b|non note pas ça|no
+fr|b|c'était combien la semaine dernière, 75 ?|no
+fr|b|80 ou 85 je sais plus, 6 reps|no
+fr|b|il est déjà 19 heures|no
+fr|k|j'ai 2 messages de Julie|no
+fr|l|pareil en poids, six répétitions|~185lb x6
+it|b|85 chili per 6|85kg x6
+it|b|allora, ho fatto otto ripetizioni con ottantadue e mezzo|82.5kg x8
+it|b|altre 5|~80kg x5
+it|b|uguale a prima, identica|~80kg ~x8
+it|b|stesso peso, sette ripetizioni|~80kg x7
+it|b|ho tolto 5 chili e ne ho fatte 12|^75kg x12
+it|b|no scusa, l'ultima erano 6|fix x6
+it|b|quella era un RPE 7|fix @7rpe
+it|b|riscaldamento 40 kg 15 reps|warmup 40kg x15
+it|b|80 per 8, ne avevo ancora una|80kg x8 @1rir
+it|l|185 libbre 6 ripetizioni|185lb x6
+it|0|stacco da terra 130 chili 4 ripetizioni|ex=noop:deadlift 130kg x4
+it|0|trazioni, fatte 8|ex=noop:pull-up x8
+it|0|squat frontale 70 kg per 6|ex=noop:front-squat 70kg x6
+it|0|lat machine 50 chili dodici colpi|ex=noop:lat-pulldown 50kg x12
+it|0|alzate laterali 15 ripetizioni|ex=noop:lateral-raise x15 ?weight
+it|p|con dieci chili di zavorra ne ho fatte 4|10kg x4
+it|p|a corpo libero 12 ripetizioni|bw x12
+it|k|tenuto 40 secondi|40s
+it|b|tre serie da dieci con 60 chili|no
+it|b|questa non segnarla|no
+it|b|quanto avevo fatto giovedì, 90?|no
+it|b|80 chili oppure 85, boh, 8 ripetizioni|no
+it|k|devo richiamare Marco alle 6|no
+it|b|oggi peso 78 chili|no
+it|l|10 libbre in più, 3 ripetizioni|^195lb x3
+pt-PT|b|85 quilos, 6 repetições|85kg x6
+pt-PT|b|pronto, fiz oito com oitenta e dois e meio|82.5kg x8
+pt-PT|b|mais 7|~80kg x7
+pt-PT|b|igualzinho outra vez|~80kg ~x8
+pt-PT|b|com o mesmo peso fiz cinco|~80kg x5
+pt-PT|b|meti mais 10 quilos, saíram 3|^90kg x3
+pt-PT|b|afinal a última foram 7|fix x7
+pt-PT|b|essa foi um RPE 9|fix @9rpe
+pt-PT|b|série de aquecimento com 40 quilos, 12 vezes|warmup 40kg x12
+pt-PT|b|80 quilos 8 reps, ainda me sobravam duas|80kg x8 @2rir
+pt-PT|l|200 libras 3 repetições|200lb x3
+pt-PT|0|peso morto 110 quilos cinco reps|ex=noop:deadlift 110kg x5
+pt-PT|0|fiz 14 flexões|ex=noop:push-up x14
+pt-PT|0|supino com barra 65 kg 10 repetições|ex=noop:barbell-bench-press 65kg x10
+pt-PT|0|remada com barra 50 quilos por 12|ex=noop:barbell-row 50kg x12
+pt-PT|0|prensa de pernas com 160 quilos|ex=noop:leg-press 160kg ?reps
+pt-PT|p|com 5 quilos à cintura, seis|5kg x6
+# Expected without the exercise at first, but it is named.
+pt-PT|p|só com o peso do corpo, 8 elevações|ex=noop:pull-up bw x8
+pt-PT|k|aguentei 55 segundos|55s
+pt-PT|b|três séries de 8 com 70|no
+pt-PT|b|olha, não registes essa|no
+pt-PT|b|quanto é que fiz na terça, foram 75?|no
+pt-PT|b|80 ou 85 quilos, já nem sei, 6 reps|no
+pt-PT|k|o autocarro passa daqui a 10 minutos|no
+pt-PT|b|tenho 2 reuniões amanhã|no
+pt-PT|l|o mesmo peso, quatro reps|~185lb x4
+pl|b|85 kilo 6 powtórzeń|85kg x6
+pl|b|dobra, weszło osiem na osiemdziesiąt dwa i pół|82.5kg x8
+pl|b|jeszcze 7|~80kg x7
+pl|b|to samo co przed chwilą|~80kg ~x8
+pl|b|ten sam ciężar, pięć powtórzeń|~80kg x5
+pl|b|dołożyłam 5 kilo i zrobiłam 4|^85kg x4
+pl|b|poprawka, w ostatniej było 7|fix x7
+pl|b|to było RPE 8|fix @8rpe
+pl|b|rozgrzewka 40 kg 10 razy|warmup 40kg x10
+pl|b|80 na 8, jeszcze dwa miałem w zapasie|80kg x8 @2rir
+pl|l|195 funtów 3 powtórzenia|195lb x3
+pl|0|martwy ciąg 140 kilo trzy razy|ex=noop:deadlift 140kg x3
+pl|0|zrobiłam 9 podciągnięć|ex=noop:pull-up x9
+pl|0|przysiad przedni 60 kg 8 powtórzeń|ex=noop:front-squat 60kg x8
+pl|0|wyciskanie żołnierskie 40 kilo na 6|ex=noop:overhead-press 40kg x6
+pl|0|hip thrust dziesięć powtórzeń|ex=noop:hip-thrust x10 ?weight
+pl|p|z obciążeniem 10 kilo pięć razy|10kg x5
+pl|p|bez obciążenia 11 powtórzeń|bw x11
+pl|k|wytrzymałem 70 sekund|70s
+pl|b|trzy serie po 10 na 60|no
+pl|b|tego nie zapisuj|no
+pl|b|ile ja robiłem w zeszłym tygodniu, 90?|no
+pl|b|80 albo 85, nie pamiętam, 6 powtórzeń|no
+pl|k|muszę wyjść za 15 minut|no
+pl|b|spałam tylko 5 godzin|no
+pl|l|10 funtów więcej, 4 powtórzenia|^195lb x4
+ru|b|85 на 6|85kg x6
+ru|b|так, сделал восемь раз с весом восемьдесят два с половиной|82.5kg x8
+ru|b|ещё 7|~80kg x7
+ru|b|то же самое ещё раз|~80kg ~x8
+ru|b|тот же вес, пять повторов|~80kg x5
+ru|b|накинула 5 кило и сделала 4|^85kg x4
+ru|b|ой, в прошлом было 7|fix x7
+ru|b|это было рпе 9|fix @9rpe
+ru|b|разминка сорок килограмм на двенадцать|warmup 40kg x12
+ru|b|80 кг 8 повторений, ещё два мог бы|80kg x8 @2rir
+ru|l|190 фунтов на 4|190lb x4
+ru|0|становая тяга 150 кг на 3|ex=noop:deadlift 150kg x3
+ru|0|подтянулся 12 раз|ex=noop:pull-up x12
+ru|0|отжалась двадцать раз|ex=noop:push-up x20
+ru|0|жим ногами 180 килограмм 10 повторов|ex=noop:leg-press 180kg x10
+ru|0|тяга верхнего блока 55 кило|ex=noop:lat-pulldown 55kg ?reps
+ru|p|с блином 10 кг шесть раз|10kg x6
+ru|p|без веса 9 повторений|bw x9
+ru|k|простоял полторы минуты|90s
+ru|b|три подхода по восемь с 70|no
+ru|b|это не записывай|no
+ru|b|сколько я жал в прошлый раз, 90 что ли?|no
+ru|b|80 или 85, не помню, на 6|no
+ru|k|через 10 минут созвон|no
+ru|b|мне сегодня 30 лет исполнилось|no
+ru|l|на 10 фунтов больше, три раза|^195lb x3
+zh|b|85公斤做了6个|85kg x6
+zh|b|刚才八十二点五做了八下|82.5kg x8
+zh|b|又做了7个|~80kg x7
+zh|b|跟刚才一模一样|~80kg ~x8
+zh|b|重量不变 这次5个|~80kg x5
+zh|b|加了5公斤做了4个|^85kg x4
+zh|b|不对 上一组是7个|fix x7
+zh|b|这组RPE 9|fix @9rpe
+zh|b|热身组40公斤12个|warmup 40kg x12
+zh|b|80公斤8个 还能再做两个|80kg x8 @2rir
+zh|l|190磅5次|190lb x5
+zh|0|硬拉一百四十公斤三个|ex=noop:deadlift 140kg x3
+zh|0|引体向上做了8个|ex=noop:pull-up x8
+zh|0|俯卧撑25个|ex=noop:push-up x25
+zh|0|高位下拉55公斤12次|ex=noop:lat-pulldown 55kg x12
+zh|0|杠铃划船60公斤|ex=noop:barbell-row 60kg ?reps
+zh|p|负重10公斤做了6个|10kg x6
+zh|p|自重9个|bw x9
+zh|k|撑了一分钟|60s
+zh|b|80公斤做三组每组8个|no
+zh|b|这组别记|no
+zh|b|上周我卧推多少来着 90吗|no
+zh|b|80还是85公斤忘了 做了6个|no
+zh|k|10分钟后要开会|no
+zh|b|昨晚只睡了5个小时|no
+zh|l|重量一样 做了7个|~185lb x7
+zh-Hant|b|85公斤推了6下|85kg x6
+zh-Hant|b|欸剛剛八十二點五公斤做八下|82.5kg x8
+zh-Hant|b|再來7下|~80kg x7
+zh-Hant|b|跟上一組完全一樣|~80kg ~x8
+zh-Hant|b|一樣的重量 做了5下|~80kg x5
+zh-Hant|b|多加10公斤推3下|^90kg x3
+zh-Hant|b|更正一下 上一組是7下|fix x7
+zh-Hant|b|剛那組大概RPE 8|fix @8rpe
+zh-Hant|b|暖身組40公斤10下|warmup 40kg x10
+zh-Hant|b|80公斤8下 還剩兩下的力氣|80kg x8 @2rir
+zh-Hant|l|200磅3下|200lb x3
+zh-Hant|0|羅馬尼亞硬舉90公斤10下|ex=noop:romanian-deadlift 90kg x10
+zh-Hant|0|引體向上拉了7下|ex=noop:pull-up x7
+zh-Hant|0|伏地挺身做30下|ex=noop:push-up x30
+zh-Hant|0|槓鈴臀推100公斤12下|ex=noop:hip-thrust 100kg x12
+zh-Hant|0|腿推舉做了15下|ex=noop:leg-press x15 ?weight
+zh-Hant|p|腰上掛5公斤拉6下|5kg x6
+zh-Hant|p|徒手10下|bw x10
+zh-Hant|k|撐了50秒|50s
+zh-Hant|b|60公斤3組10下|no
+zh-Hant|b|這組不要記|no
+zh-Hant|b|我上次臥推幾公斤啊 是75嗎|no
+zh-Hant|b|80或85公斤我忘了 推6下|no
+zh-Hant|k|等下6點要去接小孩|no
+zh-Hant|b|今天走了8000步|no
+zh-Hant|l|比剛剛多10磅 做4下|^195lb x4

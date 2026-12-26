@@ -1,0 +1,56 @@
+CENTRUM LABORATORYJNE WIERZBOWA Sp. z o.o.        Nr w ewidencji KIDL: 0000
+ul. Wierzbowa 14/3, 00-417 Stare Olszyny        tel. 00 417 00 00        www.example.invalid
+SPRAWOZDANIE Z BADAŃ LABORATORYJNYCH nr 26/0119/00342
+Pacjent: ZALEWNY GNIEWOMIR      ur. 1988-03-05      PESEL: 00000000000      Płeć: M
+Lekarz zlecający: lek. Bogna Tarnogórska
+Pobranie materiału: 2026-01-19 07:10        Data wydania wyniku: 2026-01-20 12:44
+Kod  Nazwa badania                  Wynik       Jedn.           Wartości referencyjne
+MORFOLOGIA KRWI (krew żylna EDTA)
+101  Leukocyty (WBC)                6,71        10^3/µl         4,20–9,10
+102  Erytrocyty (RBC)               5,34        10^6/µl         4,63–6,08
+103  Hemoglobina (HGB)              16,0        g/dl            13,7–17,5
+109  Płytki krwi (PLT)              204         10^3/µl         163–337
+112  Limfocyty (LYM#)               2,18        10^3/µl         1,32–3,57
+113  Limfocyty (LYM%)               32,5        %               21,8–53,1
+BIOCHEMIA (surowica)
+214  Glukoza                        101 H       mg/dl           70–99
+220  Kreatynina                     1,02        mg/dl           0,70–1,20
+221  eGFR wg CKD-EPI                >90         ml/min/1,73m2   >60
+231  Bilirubina całkowita           1,41 H      mg/dl           0,20–1,20
+232  Bilirubina bezpośrednia        0,38 H      mg/dl           <0,30
+240  Wapń całkowity                 2,41        mmol/l          2,15–2,50
+242  Wapń zjonizowany               1,19        mmol/l          1,15–1,29
+245  CRP, ilościowo                 0,9         mg/l            <5,0
+IMMUNOCHEMIA (surowica)
+302  TSH, III generacja             1,98        µIU/ml          0,27–4,20
+303  FT4 (wolna tyroksyna)          1,21        ng/dl           0,93–1,70
+304  FT3 (wolna trójjodotyronina)   3,4         pg/ml           2,0–4,4
+310  Witamina B12                   388         pg/ml           197–771
+318  Przeciwciała anty-TG           14,2        IU/ml           <115
+BADANIE MOCZU
+401  Glukoza w moczu                <15         mg/dl           <30
+Metoda 214–245: spektrofotometria, analizator Alfa 6000. Metoda 302–318: ECLIA.
+Uwaga: podwyższona bilirubina do 2,5 mg/dl na czczo może odpowiadać zespołowi Gilberta.
+Autoryzował: mgr D. Korzeniowska, diagnosta laboratoryjny nr 00417          Strona 1 z 1
+=== expected
+dates: collected 2026-01-19, reported 2026-01-20
+leukocytes 6.71 10⁹/L ; ref 4,20–9,10
+erythrocytes 5.34 10¹²/L ; ref 4,63–6,08
+haemoglobin 160 g/L ; printed 16,0 g/dl ; ref 13,7–17,5 g/dl
+platelets 204 10⁹/L ; ref 163–337
+lymphocytes 2.18 10⁹/L ; ref 1,32–3,57
+lymphocytes_pct 32.5 % ; ref 21,8–53,1
+fasting_glucose 5.611 mmol/L ; printed 101 mg/dl ; ref 70–99 mg/dl ; flag H ; ?fasting
+creatinine 90.19 µmol/L ; printed 1,02 mg/dl ; ref 0,70–1,20 mg/dl
+egfr >90 mL/min/1.73m² ; ref >60
+bilirubin_total 24.11 µmol/L ; printed 1,41 mg/dl ; ref 0,20–1,20 mg/dl ; flag H
+bilirubin_direct 6.498 µmol/L ; printed 0,38 mg/dl ; ref <0,30 mg/dl ; flag H
+calcium 2.41 mmol/L ; ref 2,15–2,50
+crp 0.9 mg/L ; ref <5,0
+tsh 1.98 mIU/L ; ref 0,27–4,20
+free_t4 15.57 pmol/L ; printed 1,21 ng/dl ; ref 0,93–1,70 ng/dl
+free_t3 5.222 pmol/L ; printed 3,4 pg/ml ; ref 2,0–4,4 pg/ml
+vitamin_b12 388 ng/L ; ref 197–771
+- kind: 242 Wapń zjonizowany 1,19 mmol/l 1,15–1,29
+- unknown: 318 Przeciwciała anty-TG 14,2 IU/ml <115
+- specimen: 401 Glukoza w moczu <15 mg/dl <30

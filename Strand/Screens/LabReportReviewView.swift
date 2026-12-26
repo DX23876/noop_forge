@@ -19,7 +19,8 @@ struct LabReportReviewView: View {
          onSave: @escaping (Date, [LabReportTextCandidate]) async -> Void) {
         self.candidates = candidates
         self.onSave = onSave
-        _selectedIDs = State(initialValue: Set(candidates.map(\.id)))
+        // A reading with a doubt (glucose without a word on fasting) is offered, not chosen.
+        _selectedIDs = State(initialValue: Set(candidates.filter { $0.doubts.isEmpty }.map(\.id)))
     }
 
     private var selected: [LabReportTextCandidate] {
@@ -51,6 +52,12 @@ struct LabReportReviewView: View {
                             Text("\(LabBookFormat.value(candidate.value, key: candidate.markerKey)) \(candidate.unit)")
                                 .font(StrandFont.footnote)
                                 .foregroundStyle(StrandPalette.textSecondary)
+                            // The printed line, wherever the value was converted or is in doubt.
+                            if !candidate.line.isEmpty, candidate.printed != nil || !candidate.doubts.isEmpty {
+                                Text(verbatim: candidate.line)
+                                    .font(StrandFont.footnote)
+                                    .foregroundStyle(StrandPalette.textTertiary)
+                            }
                         }
                     }
                     .toggleStyle(.switch)

@@ -1,0 +1,120 @@
+en|b|eighty five for six|85kg x6
+en|b|82.5 kilos, seven reps|82.5kg x7
+en|b|ninety by five, RPE nine|90kg x5 @9rpe
+en|b|8 reps at 80|80kg x8
+en|b|okay so that was a hundred for a single|100kg x1
+en|b|got five with eighty seven and a half|87.5kg x5
+en|p|bodyweight for twelve|bw x12
+en|p|plus ten kilos, six reps|10kg x6
+en|p|nine reps, just bodyweight, RPE eight|bw x9 @8rpe
+en|b|hang on, someone's calling me|no
+en|b|how long should I rest|no
+en|p|man, this song is great|no
+de|b|fünfundachtzig mal sechs|85kg x6
+de|b|82,5 Kilo, sieben Wiederholungen|82.5kg x7
+de|b|neunzig Kilo fünf Mal, RPE neun|90kg x5 @9rpe
+de|b|acht Stück mit achtzig|80kg x8
+de|b|hundert Kilo, aber nur zwei geschafft|100kg x2
+de|b|siebenundsiebzigeinhalb Kilo, zehn Wiederholungen|77.5kg x10
+de|p|mit Körpergewicht elf Stück|bw x11
+de|p|zehn Kilo Zusatzgewicht, fünf Wiederholungen|10kg x5
+de|p|ohne Zusatzgewicht zwölf Wiederholungen|bw x12
+de|b|wo hab ich denn meine Flasche hingestellt|no
+de|b|wie lange soll ich Pause machen|no
+de|p|Mann, bin ich heute platt|no
+es|b|ochenta y cinco por seis|85kg x6
+es|b|ochenta kilos, ocho repes|80kg x8
+es|b|he hecho cinco con noventa|90kg x5
+es|b|82,5 kilos por siete, RPE ocho|82.5kg x7 @8rpe
+es|b|setenta kilos a doce repeticiones|70kg x12
+es|b|cien kilos, solo una|100kg x1
+es|p|doce con peso corporal|bw x12
+es|p|sin lastre, nueve repeticiones|bw x9
+es|p|diez kilos de lastre, seis repes|10kg x6
+es|b|cuánto descanso entre series|no
+es|b|espera, que me ato las zapatillas|no
+es|p|madre mía, qué calor hace aquí|no
+fr|b|quatre-vingt-cinq kilos, six reps|85kg x6
+fr|b|huit répétitions à quatre-vingts|80kg x8
+fr|b|82,5 fois sept|82.5kg x7
+fr|b|quatre-vingt-dix kilos cinq fois, RPE neuf|90kg x5 @9rpe
+fr|b|soixante-dix kilos, douze reps|70kg x12
+fr|b|j'en ai fait trois à cent kilos|100kg x3
+fr|p|onze au poids du corps|bw x11
+fr|p|poids du corps, huit reps, RPE neuf|bw x8 @9rpe
+fr|p|lesté de dix kilos, cinq reps|10kg x5
+fr|b|attends, je réponds au téléphone|no
+fr|b|combien de temps de repos|no
+fr|p|la musique est nulle ici|no
+it|b|ottantacinque per sei|85kg x6
+it|b|80 chili, otto ripetizioni|80kg x8
+it|b|cinque colpi con novanta chili|90kg x5
+it|b|ottantadue e mezzo per sette|82.5kg x7
+it|b|settanta chili, dodici ripetizioni, RPE sette|70kg x12 @7rpe
+it|b|cento chili, ne ho fatte due|100kg x2
+it|p|dieci a corpo libero|bw x10
+it|p|corpo libero, tredici ripetizioni|bw x13
+it|p|zavorra da dieci chili, sei ripetizioni|10kg x6
+it|b|quanto devo recuperare|no
+it|b|aspetta che cambio canzone|no
+it|p|oggi c'è un sacco di gente|no
+pt-PT|b|oitenta e cinco quilos, seis repetições|85kg x6
+pt-PT|b|oito repetições com oitenta|80kg x8
+pt-PT|b|82,5 vezes sete|82.5kg x7
+pt-PT|b|noventa quilos, cinco reps, RPE nove|90kg x5 @9rpe
+pt-PT|b|fiz três com cem quilos|100kg x3
+pt-PT|b|setenta quilos, doze repetições|70kg x12
+pt-PT|p|peso do corpo, onze repetições|bw x11
+pt-PT|p|doze só com o peso do corpo|bw x12
+pt-PT|p|dez quilos de lastro, cinco repetições|10kg x5
+pt-PT|b|quanto tempo é que descanso|no
+pt-PT|b|espera, vou buscar a toalha|no
+pt-PT|p|este ginásio está cheio|no
+pl|b|osiemdziesiąt pięć na sześć|85kg x6
+pl|b|80 kilo, osiem powtórzeń|80kg x8
+pl|b|pięć razy dziewięćdziesiąt kilo|90kg x5
+pl|b|82,5 kg, siedem powtórzeń, RPE osiem|82.5kg x7 @8rpe
+pl|b|setka na dwa|100kg x2
+pl|b|siedemdziesiąt kilo, dwanaście powtórek|70kg x12
+pl|p|z masą ciała dziesięć powtórzeń|bw x10
+pl|p|jedenaście bez obciążenia|bw x11
+pl|p|dziesięć kilo dociążenia, pięć powtórzeń|10kg x5
+pl|b|ile mam odpoczywać|no
+pl|b|poczekaj, ktoś dzwoni|no
+pl|p|ale dzisiaj tłok na siłowni|no
+ru|b|восемьдесят пять на шесть|85kg x6
+ru|b|80 кг, восемь повторений|80kg x8
+ru|b|девяносто килограмм на пять раз, RPE девять|90kg x5 @9rpe
+ru|b|сделал семь раз по восемьдесят два с половиной|82.5kg x7
+ru|b|сотка на два|100kg x2
+ru|b|семьдесят кило двенадцать раз|70kg x12
+ru|p|с собственным весом одиннадцать раз|bw x11
+ru|p|без отягощения девять повторений|bw x9
+ru|p|плюс десять кило, шесть раз|10kg x6
+ru|b|сколько отдыхать между подходами|no
+ru|b|подожди, телефон звонит|no
+ru|p|что-то я сегодня вялый|no
+zh|b|八十五公斤六个|85kg x6
+zh|b|80公斤做了8次|80kg x8
+zh|b|九十公斤五次，RPE九|90kg x5 @9rpe
+zh|b|八十二点五公斤，七下|82.5kg x7
+zh|b|一百公斤只推起来两个|100kg x2
+zh|b|七十公斤十二个|70kg x12
+zh|p|自重十一个|bw x11
+zh|p|徒手做了九个|bw x9
+zh|p|负重十公斤，六个|10kg x6
+zh|b|组间休息多久|no
+zh|b|等一下我接个电话|no
+zh|p|今天健身房人好多|no
+zh-Hant|b|八十五公斤六下|85kg x6
+zh-Hant|b|80公斤8下|80kg x8
+zh-Hant|b|九十公斤推五下，RPE九|90kg x5 @9rpe
+zh-Hant|b|八十二點五公斤做七下|82.5kg x7
+zh-Hant|b|一百公斤，兩下而已|100kg x2
+zh-Hant|b|七十公斤十二下|70kg x12
+zh-Hant|p|徒手十下|bw x10
+zh-Hant|p|自體重量做了十二下|bw x12
+zh-Hant|p|負重十公斤五下|10kg x5
+zh-Hant|b|要休息多久|no
+zh-Hant|b|等等，我去裝水|no
+zh-Hant|p|今天的音樂好吵|no

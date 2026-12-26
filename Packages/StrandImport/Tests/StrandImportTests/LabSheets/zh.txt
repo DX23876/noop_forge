@@ -1,0 +1,66 @@
+滨江示例医院检验报告单
+出生日期：1984-11-04
+采样时间：2026-03-12 08:20    报告时间：2026-03-12 15:02
+序号 项目名称 结果 提示 单位 参考区间
+1 白细胞计数(WBC) 6.35 10^9/L 3.5-9.5
+2 红细胞计数(RBC) 4.88 10^12/L 4.3-5.8
+3 血红蛋白(HGB) 148 g/L 130-175
+4 红细胞压积(HCT) 44.6 % 40-50
+5 平均红细胞体积(MCV) 91.4 fL 82-100
+6 血小板计数(PLT) 226 10^9/L 125-350
+7 中性粒细胞百分比 58.3 % 40-75
+8 中性粒细胞绝对值 3.70 10^9/L 1.8-6.3
+9 空腹血糖(GLU) 5.8 mmol/L 3.9-6.1
+10 尿素(UREA) 5.4 mmol/L 3.1-8.0
+11 肌酐(CREA) 82 μmol/L 57-97
+12 尿酸(UA) 456 ↑ μmol/L 208-428
+13 总胆固醇(TC) 5.62 ↑ mmol/L <5.18
+14 甘油三酯(TG) 1.95 ↑ mmol/L <1.70
+15 高密度脂蛋白胆固醇(HDL-C) 1.12 mmol/L >1.04
+16 低密度脂蛋白胆固醇(LDL-C) 3.61 ↑ mmol/L <3.37
+17 丙氨酸氨基转移酶(ALT) 38 U/L 9-50
+18 天门冬氨酸氨基转移酶(AST) 27 U/L 15-40
+19 γ-谷氨酰转移酶(GGT) 41 U/L 10-60
+20 总胆红素(TBIL) 13.2 μmol/L 0-26
+21 白蛋白(ALB) 46.1 g/L 40-55
+22 钾(K) 4.31 mmol/L 3.5-5.3
+23 钠(Na) 141 mmol/L 137-147
+24 铁蛋白 188 ng/mL 30-400
+25 促甲状腺激素(TSH) 1.92 μIU/mL 0.27-4.20
+26 游离甲状腺素(FT4) 16.4 pmol/L 12.0-22.0
+27 25-羟基维生素D 18.7 ↓ ng/mL 30-100
+28 糖化血红蛋白(HbA1c) 5.5 % 4.0-6.0
+29 甲胎蛋白(AFP) 2.1 ng/mL 0-7
+30 尿蛋白 0.05 g/L 0-0.15
+=== expected
+dates: collected 2026-03-12, reported 2026-03-12
+leukocytes 6.35 10⁹/L ; ref 3.5-9.5
+erythrocytes 4.88 10¹²/L ; ref 4.3-5.8
+haemoglobin 148 g/L ; ref 130-175
+haematocrit 44.6 % ; ref 40-50
+mcv 91.4 fL ; ref 82-100
+platelets 226 10⁹/L ; ref 125-350
+neutrophils_pct 58.3 % ; ref 40-75
+neutrophils 3.7 10⁹/L ; ref 1.8-6.3
+fasting_glucose 5.8 mmol/L ; ref 3.9-6.1
+urea 5.4 mmol/L ; ref 3.1-8.0
+creatinine 82 µmol/L ; ref 57-97
+uric_acid 456 µmol/L ; ref 208-428 ; flag H
+total_cholesterol 5.62 mmol/L ; ref <5.18 ; flag H
+triglycerides 1.95 mmol/L ; ref <1.70 ; flag H
+hdl 1.12 mmol/L ; ref >1.04
+ldl 3.61 mmol/L ; ref <3.37 ; flag H
+alt 38 U/L ; ref 9-50
+ast 27 U/L ; ref 15-40
+ggt 41 U/L ; ref 10-60
+bilirubin_total 13.2 µmol/L ; ref 0-26
+albumin 46.1 g/L ; ref 40-55
+potassium 4.31 mmol/L ; ref 3.5-5.3
+sodium 141 mmol/L ; ref 137-147
+ferritin 188 µg/L ; ref 30-400
+tsh 1.92 mIU/L ; ref 0.27-4.20
+free_t4 16.4 pmol/L ; ref 12.0-22.0
+vitamin_d 46.68 nmol/L ; printed 18.7 ng/mL ; ref 30-100 ng/mL ; flag L
+hba1c 36.61 mmol/mol ; printed 5.5 % ; ref 4.0-6.0 %
+- unknown: 29 甲胎蛋白(AFP) 2.1 ng/mL 0-7
+- specimen: 30 尿蛋白 0.05 g/L 0-0.15

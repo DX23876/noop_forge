@@ -1,0 +1,66 @@
+LABORATORIO ANALISI SAN MARCO
+Data di nascita 04/11/1984
+Data prelievo 12/03/2026   Data referto 13/03/2026
+Esame   Esito   U.M.   Valori di riferimento
+EMOCROMO
+Globuli rossi 5,02 milioni/µL 4,50 - 5,90
+Globuli bianchi 6,30 migliaia/µL 4,00 - 10,00
+Emoglobina 15,1 g/dL 13,0 - 17,5
+Ematocrito 45,0 % 40,0 - 52,0
+Volume corpuscolare medio 89,6 fL 80,0 - 99,0
+Piastrine 212 migliaia/µL 150 - 450
+Neutrofili 55,1 % 40,0 - 74,0
+Eosinofili 0,21 10^3/µL 0,00 - 0,50
+CHIMICA CLINICA
+Glicemia 91 mg/dL 70 - 100
+Azotemia 34 mg/dL 17 - 48
+Creatininemia 1,02 mg/dL 0,70 - 1,20
+Colesterolo totale 224 * mg/dL < 200
+Colesterolo HDL 49 mg/dL > 40
+Trigliceridi 98 mg/dL < 150
+Transaminasi GOT 25 U/L < 40
+Transaminasi GPT 33 U/L < 41
+Gamma GT 29 U/L < 60
+Sideremia 95 µg/dL 65 - 175
+Ferritina 121 ng/mL 30 - 400
+Transferrina 255 mg/dL 200 - 360
+Sodio 141 mmol/L 136 - 145
+Potassio 4,2 mmol/L 3,5 - 5,1
+Calcio 9,3 mg/dL 8,6 - 10,2
+Magnesio 2,05 mg/dL 1,60 - 2,60
+VES 6 mm/h < 15
+Vitamina B12 402 pg/mL 197 - 771
+FT3 3,1 pg/mL 2,0 - 4,4
+PSA totale 0,84 ng/mL < 4,00
+PSA libero 0,21 ng/mL
+=== expected
+dates: collected 2026-03-12, reported 2026-03-13
+erythrocytes 5.02 10¹²/L ; ref 4,50 - 5,90
+leukocytes 6.3 10⁹/L ; ref 4,00 - 10,00
+haemoglobin 151 g/L ; printed 15,1 g/dL ; ref 13,0 - 17,5 g/dL
+haematocrit 45 % ; ref 40,0 - 52,0
+mcv 89.6 fL ; ref 80,0 - 99,0
+platelets 212 10⁹/L ; ref 150 - 450
+neutrophils_pct 55.1 % ; ref 40,0 - 74,0
+eosinophils 0.21 10⁹/L ; ref 0,00 - 0,50
+fasting_glucose 5.056 mmol/L ; printed 91 mg/dL ; ref 70 - 100 mg/dL ; ?fasting
+urea 5.661 mmol/L ; printed 34 mg/dL ; ref 17 - 48 mg/dL
+creatinine 90.19 µmol/L ; printed 1,02 mg/dL ; ref 0,70 - 1,20 mg/dL
+total_cholesterol 5.793 mmol/L ; printed 224 mg/dL ; ref < 200 mg/dL ; flag *
+hdl 1.267 mmol/L ; printed 49 mg/dL ; ref > 40 mg/dL
+triglycerides 1.106 mmol/L ; printed 98 mg/dL ; ref < 150 mg/dL
+ast 25 U/L ; ref < 40
+alt 33 U/L ; ref < 41
+ggt 29 U/L ; ref < 60
+iron 17.01 µmol/L ; printed 95 µg/dL ; ref 65 - 175 µg/dL
+ferritin 121 µg/L ; ref 30 - 400
+transferrin 2.55 g/L ; printed 255 mg/dL ; ref 200 - 360 mg/dL
+sodium 141 mmol/L ; ref 136 - 145
+potassium 4.2 mmol/L ; ref 3,5 - 5,1
+calcium 2.32 mmol/L ; printed 9,3 mg/dL ; ref 8,6 - 10,2 mg/dL
+magnesium 0.8434 mmol/L ; printed 2,05 mg/dL ; ref 1,60 - 2,60 mg/dL
+esr 6 mm/h ; ref < 15
+vitamin_b12 402 ng/L ; ref 197 - 771
+free_t3 4.762 pmol/L ; printed 3,1 pg/mL ; ref 2,0 - 4,4 pg/mL
+psa 0.84 µg/L ; ref < 4,00
+- kind: PSA libero 0,21 ng/mL

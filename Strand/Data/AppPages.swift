@@ -163,7 +163,7 @@ enum AppPages {
     /// The English words a page is found by beside its title; `SearchWordTable` carries them into the other languages.
     static func keywords(_ id: ID) -> [String] {
         switch id {
-        case .charge: return ["recovery", "charge", "readiness"]
+        case .charge: return ["recovery", "charge", "readiness", "calibration"]
         case .momentum: return ["priority", "what matters", "levers", "today"]
         case .messages: return ["inbox", "letters", "coach letter", "updates", "notifications", "news", "messages"]
         case .trainingStudio: return ["studio", "plan builder", "training plan", "new plan", "hybrid"]
@@ -171,7 +171,7 @@ enum AppPages {
                             "fuelling", "running shoes", "sweat test"]
         case .weekPlan: return ["plan", "schedule", "week"]
         case .exercises: return ["exercise library", "exercises", "technique", "instructions", "how to", "muscle"]
-        case .routines: return ["routine", "import", "hevy", "training plan"]
+        case .routines: return ["routine", "import", "hevy", "training plan", "start workout"]
         case .goals: return ["target", "milestone", "weekly goal", "monthly goal", "journey", "progress"]
         case .workouts: return ["sessions", "history", "activity", "activities", "exercise", "training"]
         case .strength: return ["lifting", "gym", "volume", "routine", "records", "sessions", "muscle load", "strength analysis",
@@ -186,7 +186,7 @@ enum AppPages {
         case .alarms: return ["alarm", "smart alarm", "wake", "wake-up window", "nap"]
         case .jetLag: return ["jet lag", "time zone", "travel", "trip", "flight"]
         case .vitals: return ["heart and vitals", "usual range", "hrv", "resting heart rate", "blood oxygen", "skin temperature"]
-        case .live: return ["live heart rate", "live", "zones", "bpm", "now"]
+        case .live: return ["live heart rate", "live", "zones", "bpm", "now", "start workout"]
         case .heartDay: return ["the whole day", "day chart", "timeline"]
         case .ecg: return ["ekg", "electrocardiogram", "rhythm", "heart", "atrial fibrillation", "WHOOP MG"]
         case .heartRhythm: return ["beat rhythm", "beat-to-beat", "irregular", "beta", "R-R", "regularity", "experimental"]
@@ -204,12 +204,12 @@ enum AppPages {
         case .whatWorks: return ["insights", "habits", "alcohol", "patterns", "effects", "correlations", "weekly review"]
         case .allMetrics: return ["explore", "metrics", "every signal", "history", "trends"]
         case .compare: return ["correlation", "two metrics", "overlay"]
-        case .food: return ["food", "nutrition", "meal", "diary", "protein", "barcode", "calories"]
+        case .food: return ["food", "nutrition", "meal", "diary", "protein", "barcode", "calories", "fasting"]
         case .journal: return ["log", "behaviour", "experiment", "caffeine", "alcohol", "supplement", "medication", "mood", "habit"]
         case .coach: return ["chat", "ask", "ai", "svea"]
         case .scoringModel: return ["how scoring works", "intelligence", "forecast", "tomorrow", "scoring", "on-device"]
         case .valuesBySource: return ["your data, fused", "fused", "merged record", "all sources", "sources", "one timeline"]
-        case .devices: return ["strap", "pair", "battery", "bluetooth", "strap health", "training sensors", "power meter",
+        case .devices: return ["strap", "pair", "add device", "battery", "bluetooth", "strap health", "training sensors", "power meter",
                                "smart trainer", "chest strap"]
         case .dataSources: return ["import", "apple health", "conflict"]
         case .strap: return ["sync now", "sync", "connection", "strap actions", "heart rate sharing"]
@@ -244,7 +244,7 @@ enum AppPages {
         switch tab {
         case .today:
             return [Group(title: nil, rows: [
-                Row(id: .charge, subtitle: String(localized: "Why it is where it is"), topic: .heart),
+                Row(id: .charge, subtitle: String(localized: "What moved it today"), topic: .heart),
                 Row(id: .momentum, subtitle: String(localized: "What is next"), topic: .goals),
                 Row(id: .messages, subtitle: String(localized: "Letters from the coach and app messages"), topic: .coach),
                 Row(id: .arrangeToday, subtitle: String(localized: "Choose and order the tiles"), topic: .device),
@@ -262,7 +262,7 @@ enum AppPages {
                 Row(id: .strength, subtitle: String(localized: "Volume, sessions and muscles"), topic: .training, hue: .indigo),
                 Row(id: .muscles, subtitle: String(localized: "Balance, fatigue and strength on a body map"), topic: .body),
                 Row(id: .endurance, subtitle: String(localized: "Load, pace and bests"), topic: .heart),
-                Row(id: .trainingLoad, subtitle: String(localized: "Both lanes against your usual"), topic: .training, hue: .teal),
+                Row(id: .trainingLoad, subtitle: String(localized: "Strength and cardio against your usual week"), topic: .training, hue: .teal),
                 Row(id: .fitness, subtitle: String(localized: "What your training builds"), topic: .training, hue: .purple),
             ]), Group(title: String(localized: "Settings"), rows: [
                 Row(id: .trainingSettings, subtitle: String(localized: "Sets, rest timers and weights"), topic: .device),

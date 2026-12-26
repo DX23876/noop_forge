@@ -9,7 +9,7 @@ import StrandImport
 enum ImportProblemText {
     /// Which import was asked for, since "the wrong file" means another right one for each.
     enum Source: String, CaseIterable {
-        case whoop, appleHealth, xiaomi, wearable, nutrition, lifting, activity, markers, healthShortcut
+        case whoop, appleHealth, xiaomi, wearable, nutrition, lifting, activity, markers, healthShortcut, forkBackup
     }
 
     static func message(_ problem: ImportProblem, _ source: Source) -> String {
@@ -32,6 +32,8 @@ enum ImportProblemText {
             return nothingUsable(source)
         case .heartRateLogOnly:
             return String(localized: "This file holds only Oura's single heart rate readings. Import the whole Oura export, or its file with one line per day.")
+        case .ownBackup:
+            return String(localized: "This is a NOOP backup. Restore it in Settings under Backup instead.")
         case .storeUnavailable:
             return String(localized: "NOOP can't open its data right now. Close NOOP, open it again and repeat the import.")
         case .unknown:
@@ -56,6 +58,8 @@ enum ImportProblemText {
             return String(localized: "This isn't a Mi Fitness export. Compress the whole Mi Fitness folder and choose that .zip.")
         case .wearable:
             return String(localized: "This isn't an Oura, Fitbit or Garmin export. Choose the file as you downloaded it there.")
+        case .forkBackup:
+            return String(localized: "This isn't an Aura backup. Make a backup in Aura and choose that file here.")
         case .healthShortcut:
             return String(localized: "The Shortcut sent nothing NOOP can read. Run the Shortcut again.")
         case .nutrition, .lifting, .activity, .markers:
@@ -73,7 +77,7 @@ enum ImportProblemText {
             return String(localized: "No usable activity found. Point at a .gpx, .tcx or .fit workout file.")
         case .lifting:
             return String(localized: "No workouts found. Point at a Hevy CSV export or a Liftosaur JSON export.")
-        case .whoop, .appleHealth, .xiaomi, .wearable, .healthShortcut:
+        case .whoop, .appleHealth, .xiaomi, .wearable, .healthShortcut, .forkBackup:
             return String(localized: "This export holds nothing NOOP can use. Make a new export that covers the days you want.")
         }
     }

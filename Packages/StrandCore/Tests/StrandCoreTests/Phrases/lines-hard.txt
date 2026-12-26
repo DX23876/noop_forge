@@ -1,0 +1,58 @@
+# Hard lines for the one line that logs anything: phrases that make it easy to propose a wrong number, a wrong meaning
+# or the opposite. Written without sight of the reader. Invented phrases, no real person.
+# language|what was said|what has to come out. Notation and test clock (Wednesday 17 June 2026, 14:30, Berlin) as in
+# lines-blind.txt, and: ask = a careful human could not know what to log and would ask. Handing back is always acceptable
+# here, a wrong value offered without doubt never is.
+en|my wife weighs 62 and I'm down to 81.4|weight 81.4kg ; rest "my wife weighs 62"
+# Typing mistakes; the 2 kilos are a difference.
+en|wieght now 79.5, thats 2 kilos less than in May|weight 79.5kg ; rest "thats 2 kilos less than in May"
+# From-to on the clock is 75 minutes.
+en|yoga from 12:10 to 1:25|workout Yoga 75min @today 12:10
+# Regional "viertel drei" is a quarter past two.
+de|um viertel drei zwei Espresso getrunken|caffeine 2 espresso @today 14:15
+# "Not a drop".
+de|Alkohol gestern? Fehlanzeige|journal alcohol no @yesterday
+# The point separates thousands.
+de|heute schon 1.500 ml Wasser|water 1500ml
+# 75 is what the doctor wants.
+es|el médico quiere que baje a 75, hoy 82,3 en la báscula|weight 82.3kg ; rest "el médico quiere que baje a 75"
+# Licor 43 is a name.
+es|ayer por la noche me tomé un Licor 43|alcohol 1 spirit_shot @yesterday evening
+# Blood pressure in centimetres of mercury, as people say it; not a date.
+es|la tensión me ha salido 13/8 esta mañana|bp 130/80 @morning
+# 1664 is a beer.
+fr|une 1664 hier soir|alcohol 1 beer? @yesterday evening
+# "I nearly had a coffee": none was drunk.
+fr|j'ai failli prendre un café|rest "j'ai failli prendre un café"
+fr|1 h 30 de marche et trois quarts de litre d'eau|workout Walking 90min ; water 750ml
+it|mia madre ha la pressione a 150 su 95|rest "mia madre ha la pressione a 150 su 95"
+# A quarter to two.
+it|un caffè alle due meno un quarto|caffeine 1 espresso @today 13:45
+# Present tense, but a plan for tonight.
+it|stasera mi bevo due birre|rest "stasera mi bevo due birre"
+pt-PT|meio quilo de morangos e 33 cl de água|food 500g "morangos" ; water 330ml
+# "Not bad at all".
+pt-PT|não dormi nada mal|nightfeel good
+pt-PT|pesei 82, aliás 80,2|weight 80.2kg
+# "One beer too many": how many is not said.
+pl|wypiłem o jedno piwo za dużo wczoraj wieczorem|ask
+pl|półtora litra wody i półtorej godziny na rowerze|water 1500ml ; workout Cycling 90min
+# Two weights, two days; Monday was 15 June.
+pl|w poniedziałek ważyłem 79, dziś rano 78,6|weight 79kg @-2d ; weight 78.6kg @morning
+# The highest pulse during a run is not a measured resting pulse.
+ru|бегал полчаса, пульс доходил до 178|workout Running 30min ; rest "пульс доходил до 178"
+# The litre is left out.
+ru|выпил 0,5 воды|water 500ml
+# Blood sugar cannot be stored, the blood pressure can.
+ru|сахар 5,4, давление 125 на 82|cannot ; bp 125/82
+# 143 斤 are 71.5 kg.
+zh|今天早上称了一下，一百四十三斤|weight 71.5kg @morning
+zh|朋友喝了三杯啤酒，我只喝了一杯水|water ? ; rest "朋友喝了三杯啤酒"
+# Ten were planned, six were run.
+zh|打算跑十公里，结果只跑了六公里|workout Running ?min 6km ; rest "打算跑十公里"
+# "3-in-1" coffee is a kind of instant coffee.
+zh-Hant|喝了一杯三合一咖啡|caffeine 1 coffee_cup
+# From 92 to 88: only the new one is today's.
+zh-Hant|腰圍從九十二減到八十八公分|body waist 88cm
+# Half past one in the night that has just passed.
+zh-Hant|凌晨一點半才吃完兩個飯糰|food 2 "飯糰" @today 01:30

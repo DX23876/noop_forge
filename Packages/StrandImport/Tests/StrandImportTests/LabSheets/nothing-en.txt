@@ -1,0 +1,7 @@
+Dear Example Person,
+thank you for your visit on 12 March 2026. Please take 1 tablet twice a day for 14 days.
+Your next appointment is on 02 April 2026 at 09:30, room 214, 3rd floor.
+Invoice no. 2026-0451   Amount due 38.50 EUR
+Phone 01632 960 144   Opening hours 8 - 12
+=== expected
+dates: unknown 2026-03-12, unknown 2026-04-02

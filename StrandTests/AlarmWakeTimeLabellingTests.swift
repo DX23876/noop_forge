@@ -148,8 +148,21 @@ final class AlarmWakeTimeLabellingTests: XCTestCase {
                       "nextStrapAlarm reads the one resolved alarm, not a second resolver")
         let resolved = try Self.body(of: "private func resolvedStrapAlarm(from now: Date) -> NextStrapAlarm.Resolved {",
                                      in: src)
-        XCTAssertTrue(resolved.contains("NextStrapAlarm.resolve(enabled: behavior.smartAlarmEnabled, willArm: strapAlarmWillArm,"),
+        XCTAssertTrue(resolved.contains("NextStrapAlarm.resolve(enabled: behavior.smartAlarmEnabled, willArm: alarmWillWake,"),
                       "the funnel hands the gate to the shared resolver, so no readout can skip it")
+    }
+
+    /// The phone's own alarm is set from the schedule the strap is armed with, in one place, and asked for only at the
+    /// wearer's switch: a second time of its own, or a permission question at launch, must not come back.
+    func testThePhoneAlarmFollowsTheOneScheduleAndAsksAtTheSwitchOnly() throws {
+        let app = try Self.source("Strand/App/AppModel.swift")
+        XCTAssertTrue(app.contains("WakeSchedule(minutes: minutes, weekdays: weekdays, overrides: overrides).next("),
+                      "the strap's next fire comes from the core's schedule")
+        XCTAssertEqual(app.components(separatedBy: "PhoneWakeAlarm.shared.hold(").count - 1, 1)
+        XCTAssertEqual(app.components(separatedBy: "PhoneWakeAlarm.shared.askPermission()").count - 1, 1)
+        XCTAssertTrue(try Self.body(of: "func setPhoneRing(_ on: Bool) async {", in: app).contains("askPermission()"))
+        let view = try Self.alarmViewSource()
+        XCTAssertFalse(view.contains("askPermission()"), "the page asks through the model's switch")
     }
 
     /// The hero is the first figure on the screen and it must not call the reminder's input "Wake".

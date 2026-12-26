@@ -1,27 +1,33 @@
 import Foundation
 
-// MARK: - Local lab-report text extraction (review required)
-//
-// This is deliberately a narrow helper, not a clinical document interpreter. It recognises only a
-// known marker label immediately followed by a finite numeric token. It does not infer a diagnosis,
-// convert units, read reference ranges, or persist anything. The app must show every candidate to the
-// user and obtain confirmation before it creates a Lab Book row.
-
-/// One non-diagnostic, locally extracted candidate. The value and unit are copied exactly from the
-/// report text (apart from numeric punctuation normalisation needed to parse a `Double`).
+/// One reading of a report that the existing review page can show and save as it is: a plain number in the unit the Lab Book
+/// stores. `LabReport.read` returns the whole sheet, with what is left out here.
 public struct LabReportTextCandidate: Sendable, Equatable, Identifiable {
     public let markerKey: String
     public let category: LabMarkerCategory
     public let value: Double
     public let unit: String
+    /// The range the laboratory printed, to be stored as the reading's `referenceText`.
+    public let referenceText: String?
+    /// The value as printed where it was converted ("0,92 mg/dl"), to be stored as `valueText`.
+    public let printed: String?
+    /// Why this reading should be looked at twice; a page shows the printed `line` with it and does not choose it by itself.
+    public let doubts: [LabReport.Doubt]
+    /// The line it was read from.
+    public let line: String
 
     public var id: String { markerKey + "\u{1}" + unit + "\u{1}" + String(value) }
 
-    public init(markerKey: String, category: LabMarkerCategory, value: Double, unit: String) {
+    public init(markerKey: String, category: LabMarkerCategory, value: Double, unit: String, referenceText: String? = nil, printed: String? = nil,
+                doubts: [LabReport.Doubt] = [], line: String = "") {
         self.markerKey = markerKey
         self.category = category
         self.value = value
         self.unit = unit
+        self.referenceText = referenceText
+        self.printed = printed
+        self.doubts = doubts
+        self.line = line
     }
 }
 
@@ -31,11 +37,14 @@ public struct LabReportTextImportResult: Sendable, Equatable {
     public let candidates: [LabReportTextCandidate]
     public let skippedLines: Int
     public let textTooLarge: Bool
+    /// See `LabReport.Answer.severalPeople`.
+    public let severalPeople: Bool
 
-    public init(candidates: [LabReportTextCandidate], skippedLines: Int, textTooLarge: Bool) {
+    public init(candidates: [LabReportTextCandidate], skippedLines: Int, textTooLarge: Bool, severalPeople: Bool = false) {
         self.candidates = candidates
         self.skippedLines = skippedLines
         self.textTooLarge = textTooLarge
+        self.severalPeople = severalPeople
     }
 }
 
@@ -47,96 +56,22 @@ public enum LabReportTextImport {
     /// Provenance written by the app only after the user accepts the review sheet.
     public static let sourceId = "lab-document"
 
+    /// What a page can save that asks for one date and stores plain numbers: no "<0.5", nothing paired from torn columns, and
+    /// from a sheet with several dates only the newest one's values.
     public static func parse(text: String) -> LabReportTextImportResult {
-        guard text.count <= maxCharacters else {
-            return LabReportTextImportResult(candidates: [], skippedLines: 0, textTooLarge: true)
+        let answer = LabReport.read(text)
+        guard !answer.textTooLarge else { return LabReportTextImportResult(candidates: [], skippedLines: 0, textTooLarge: true) }
+        // A value without a day of its own is of the day of the sheet, which no column of earlier results can be newer than.
+        let sheet = answer.suggestedDay
+        func day(_ finding: LabReport.Finding) -> String { finding.day ?? sheet ?? "9999" }
+        let newest = answer.findings.map(day).max()
+        let usable = answer.findings.filter { $0.bound == nil && !$0.doubts.contains(.columns) && day($0) == newest }
+        let candidates = usable.map { finding in
+            LabReportTextCandidate(markerKey: finding.markerKey, category: finding.category, value: finding.value, unit: finding.unit, referenceText: finding.referenceText,
+                                   printed: finding.converted ? finding.printedValue + " " + finding.printedUnit : nil, doubts: finding.doubts, line: finding.line)
         }
-
-        var byMarker: [String: LabReportTextCandidate] = [:]
-        var skipped = 0
-        for line in text.components(separatedBy: .newlines) {
-            let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty else { continue }
-            let extracted = candidates(in: trimmed)
-            if extracted.isEmpty { skipped += 1 }
-            for candidate in extracted { byMarker[candidate.markerKey] = candidate }
-        }
-        return LabReportTextImportResult(
-            candidates: byMarker.values.sorted { $0.markerKey < $1.markerKey },
-            skippedLines: skipped,
-            textTooLarge: false
-        )
-    }
-
-    private static func candidates(in line: String) -> [LabReportTextCandidate] {
-        var found: [LabReportTextCandidate] = []
-
-        // Blood pressure is the one legitimate compound value. Preserve both values, never discard the
-        // diastolic half. A user still sees and confirms both before either is stored.
-        if matchesLabel(line, labels: ["blood pressure", "bp"]),
-           let pair = firstNumberPair(afterKnownLabelIn: line) {
-            found.append(.init(markerKey: "bp_systolic", category: .bloodPressure,
-                               value: pair.systolic, unit: "mmHg"))
-            found.append(.init(markerKey: "bp_diastolic", category: .bloodPressure,
-                               value: pair.diastolic, unit: "mmHg"))
-        }
-
-        for definition in MarkerCatalog.builtIn {
-            guard let suffix = suffixAfterKnownLabel(in: line, labels: labels(for: definition)) else { continue }
-            guard let match = firstValueAndUnit(in: suffix),
-                  let value = LabMarkerCsvImport.parseValue(match.value) else { continue }
-            found.append(.init(markerKey: definition.key, category: definition.category, value: value,
-                               unit: match.unit.isEmpty ? definition.canonicalUnit : match.unit))
-        }
-        return found
-    }
-
-    private static func labels(for definition: MarkerDefinition) -> [String] {
-        var labels = [definition.displayName, definition.key.replacingOccurrences(of: "_", with: " ")]
-        switch definition.key {
-        case "hba1c": labels += ["A1c", "Hb A1c"]
-        case "vitamin_d": labels += ["Vitamin D3", "25-OH Vitamin D", "Vit D"]
-        case "vitamin_b12": labels += ["B12", "Vit B12"]
-        case "haemoglobin": labels += ["Hemoglobin", "Hb"]
-        case "crp": labels += ["hs-CRP", "C reactive protein"]
-        case "free_t4": labels += ["FT4"]
-        case "bp_systolic": labels += ["Systolic", "SBP"]
-        case "bp_diastolic": labels += ["Diastolic", "DBP"]
-        default: break
-        }
-        return labels.sorted { $0.count > $1.count }
-    }
-
-    private static func matchesLabel(_ line: String, labels: [String]) -> Bool {
-        suffixAfterKnownLabel(in: line, labels: labels) != nil
-    }
-
-    /// Returns only text after a standalone label. Requiring a delimiter around the label prevents e.g.
-    /// `AST` from matching inside an unrelated word.
-    private static func suffixAfterKnownLabel(in line: String, labels: [String]) -> String? {
-        for label in labels {
-            let escaped = NSRegularExpression.escapedPattern(for: label)
-            let pattern = "(?i)(?:^|[\\s|])\(escaped)(?=$|[\\s:=|])"
-            guard let range = line.range(of: pattern, options: .regularExpression) else { continue }
-            return String(line[range.upperBound...]).trimmingCharacters(in: .whitespacesAndNewlines)
-        }
-        return nil
-    }
-
-    private static func firstNumberPair(afterKnownLabelIn line: String) -> (systolic: Double, diastolic: Double)? {
-        guard let suffix = suffixAfterKnownLabel(in: line, labels: ["blood pressure", "bp"]) else { return nil }
-        let valueStart = suffix.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: ":=")))
-        let token = valueStart.split(whereSeparator: { $0.isWhitespace || $0 == "(" }).first.map(String.init) ?? ""
-        return LabMarkerCsvImport.bloodPressurePair(token)
-    }
-
-    private static func firstValueAndUnit(in suffix: String) -> (value: String, unit: String)? {
-        let pattern = "^[\\s:=]*([+-]?[0-9][0-9.,]*)(?:[\\s]*([^\\s()\\[\\],;]+))?"
-        guard let regex = try? NSRegularExpression(pattern: pattern),
-              let match = regex.firstMatch(in: suffix, range: NSRange(suffix.startIndex..., in: suffix)),
-              let valueRange = Range(match.range(at: 1), in: suffix) else { return nil }
-        let unit = match.range(at: 2).location == NSNotFound
-            ? "" : Range(match.range(at: 2), in: suffix).map { String(suffix[$0]) } ?? ""
-        return (String(suffix[valueRange]), unit)
+        let lines = text.components(separatedBy: .newlines).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.count
+        return LabReportTextImportResult(candidates: candidates.sorted { $0.markerKey < $1.markerKey }, skippedLines: max(0, lines - Set(usable.map(\.line)).count),
+                                         textTooLarge: false, severalPeople: answer.severalPeople)
     }
 }
