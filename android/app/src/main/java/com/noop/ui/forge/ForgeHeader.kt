@@ -54,6 +54,7 @@ import com.noop.R
 import com.noop.core.CoreCoach
 import com.noop.core.StudioText
 import com.noop.ui.AppViewModel
+import com.noop.ui.CoachIdentityAvatar
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale

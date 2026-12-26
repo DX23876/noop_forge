@@ -862,7 +862,11 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
             MoreDest.Health, MoreDest.Vitals, MoreDest.Settings, MoreDest.Goals, MoreDest.Momentum, MoreDest.AgeLess, MoreDest.RhythmAge, MoreDest.Energy, MoreDest.Food, MoreDest.Body, MoreDest.Weight, MoreDest.Coach, MoreDest.Ecg, MoreDest.Training,
             MoreDest.Strength, MoreDest.Cardio, MoreDest.TrainingLoad, MoreDest.Inbox,
             MoreDest.Charge, MoreDest.WeekPlan, MoreDest.Routines, MoreDest.Exercises, MoreDest.Muscles, MoreDest.Fitness, MoreDest.EnergyDay,
-            MoreDest.HeartDay, MoreDest.Cycle, MoreDest.Trends, MoreDest.WeeklyReport, MoreDest.JetLag, MoreDest.TrainingStudio, MoreDest.Race, MoreDest.Devices -> Unit
+            MoreDest.HeartDay, MoreDest.Cycle, MoreDest.Trends, MoreDest.WeeklyReport, MoreDest.JetLag, MoreDest.TrainingStudio, MoreDest.Race, MoreDest.Devices,
+            MoreDest.History, MoreDest.Data, MoreDest.Achievements, MoreDest.Strap, MoreDest.Learned, MoreDest.Help, MoreDest.DataSources,
+            MoreDest.AppleHealth, MoreDest.SourceChoice, MoreDest.Backup, MoreDest.ExportAll, MoreDest.Storage, MoreDest.DeleteAll,
+            MoreDest.YourData, MoreDest.PowerSaving, MoreDest.IntervalsICU, MoreDest.SelfHostedPush, MoreDest.TestCentre, MoreDest.WhatIsRead,
+            MoreDest.ArrangeToday, MoreDest.AddSleep, MoreDest.StartWorkout, MoreDest.Status, MoreDest.AddDevice -> Unit
         }
     }
 }

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.res.Resources
 import android.util.SparseIntArray
+import com.noop.R
 
 /**
  * How the three daily scores are named (owner, 2026-12-07), the Android side of `ScoreNaming` (StrandDesign).
