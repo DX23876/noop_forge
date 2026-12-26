@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.core.CoreLabMarkers
 import com.noop.core.StudioText
 import com.noop.R
 import androidx.compose.ui.res.pluralStringResource
@@ -80,8 +81,7 @@ import kotlin.math.sqrt
 //
 // "Your own logbook." A private place to KEEP the numbers you already get from your
 // doctor or pharmacy — bloods, BP, body measurements — and SEE them next to your
-// wearable signals, entirely on this phone. NOOP never tests you, never reads a result,
-// and never tells you what a number means medically.
+// wearable signals, entirely on this phone. NOOP never tests you and never diagnoses.
 // (Spec: docs/superpowers/specs/2026-06-19-v5-health-records-design.md.)
 //
 // SELF-CONTAINED: reads/writes markers through `vm.repo` (the Lab Book DAO methods +
@@ -90,9 +90,10 @@ import kotlin.math.sqrt
 // Coach see markers unchanged. The "Compare with a signal" surface reuses the same
 // Pearson idiom + restrained copy as the Compare screen.
 //
-// NON-CLINICAL (load-bearing): no word here asserts a clinical judgement; any reference
-// range shown is exactly what the user typed from their own report; correlation copy says
-// "association, not a medical finding".
+// HOW A VALUE IS JUDGED (owner's decision): low, in range or high against the range on the
+// wearer's own report when one is stored, otherwise against a general range the screen calls
+// general, never as a diagnosis. Rating and note come from the core (`CoreLabMarkers.ratings`).
+// Correlation copy says "association, not a medical finding".
 
 /** The strap device id the markers are stored under (matches the rest of the app + Swift test). */
 private const val LAB_STRAP_DEVICE_ID = "my-whoop"
@@ -106,6 +107,7 @@ fun LabBookScreen(vm: AppViewModel) {
     val context = LocalContext.current
 
     var markers by remember { mutableStateOf<List<LabMarkerRow>>(emptyList()) }
+    var ratings by remember { mutableStateOf(CoreLabMarkers.Ratings()) }
     var loaded by remember { mutableStateOf(false) }
     var reloadSeq by remember { mutableStateOf(0) }
 
@@ -124,6 +126,7 @@ fun LabBookScreen(vm: AppViewModel) {
         for (category in LabMarkerCategory.entries) {
             all += vm.repo.labMarkersByCategory(LAB_STRAP_DEVICE_ID, category.raw)
         }
+        ratings = withContext(Dispatchers.IO) { CoreLabMarkers.ratings(all) }
         markers = all.sortedBy { it.takenAt }
         loaded = true
     }
@@ -201,7 +204,7 @@ fun LabBookScreen(vm: AppViewModel) {
                     }
                 }
                 Text(
-                    uiString(R.string.l10n_lab_book_screen_it_s_a_notebook_not_a_45835e98),
+                    StudioText.t("It's a notebook, not a lab. Forge compares the numbers you enter with a range, but it doesn't test you or diagnose anything. Not medical advice."),
                     style = NoopType.subhead,
                     color = Palette.textSecondary,
                 )
@@ -276,7 +279,7 @@ fun LabBookScreen(vm: AppViewModel) {
                         overline = pluralStringResource(R.plurals.forge_lb_n_markers, keys.size, keys.size),
                     )
                     for (key in keys) {
-                        MarkerRow(key = key, readings = readingsFor(markers, key)) { detailKey = key }
+                        MarkerRow(key = key, readings = readingsFor(markers, key), rating = ratings.byKey[key]) { detailKey = key }
                     }
                 }
             }
@@ -287,7 +290,7 @@ fun LabBookScreen(vm: AppViewModel) {
         item {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                uiString(R.string.l10n_lab_book_screen_lab_book_is_a_private_notebook_d07380ca),
+                StudioText.t("Your health records are a private notebook, not a medical service. Forge stores the numbers you enter and compares them with a range, but it doesn't test, diagnose, or advise. Your records never leave this phone. There is no account and no cloud, so it isn't \"HIPAA-covered.\" Always rely on your doctor or pharmacist to interpret results."),
                 style = NoopType.footnote,
                 color = Palette.textTertiary,
             )
@@ -318,7 +321,7 @@ fun LabBookScreen(vm: AppViewModel) {
     }
 
     if (showDisclaimer) {
-        LabBookDisclaimerSheet(onDismiss = { showDisclaimer = false })
+        LabBookDisclaimerSheet(ratings.note, onDismiss = { showDisclaimer = false })
     }
 
     detailKey?.let { key ->
@@ -326,6 +329,8 @@ fun LabBookScreen(vm: AppViewModel) {
             vm = vm,
             markerKey = key,
             readings = readingsFor(markers, key),
+            rating = ratings.byKey[key],
+            ratingNote = ratings.note,
             onDelete = { id ->
                 scope.launch {
                     vm.repo.deleteLabMarker(id)
@@ -340,22 +345,40 @@ fun LabBookScreen(vm: AppViewModel) {
 // MARK: - Marker list row
 
 @Composable
-private fun MarkerRow(key: String, readings: List<LabMarkerRow>, onClick: () -> Unit) {
+private fun MarkerRow(key: String, readings: List<LabMarkerRow>, rating: CoreLabMarkers.Rating?, onClick: () -> Unit) {
     val numeric = readings.mapNotNull { it.value }
     val latest = readings.lastOrNull()
     NoopCard(modifier = Modifier.clickable(onClick = onClick)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(displayName(key), style = NoopType.headline, color = Palette.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(lastTakenCaption(latest), style = NoopType.footnote, color = Palette.textTertiary)
+                Text(rating?.caption ?: lastTakenCaption(latest), style = NoopType.footnote, color = Palette.textTertiary)
             }
             if (numeric.size > 1) {
                 MiniSpark(values = numeric, color = Palette.metricCyan, modifier = Modifier.width(64.dp).height(28.dp))
             }
-            Text(latestLabel(latest, key), style = NoopType.number(18f), color = Palette.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(latestLabel(latest, key), style = NoopType.number(18f), color = Palette.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                rating?.status?.let { LabStatusChip(it) }
+            }
             Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(16.dp))
         }
     }
+}
+
+/** "low", "in range" or "high" as a small word in a colour that means it (iOS `ForgeLabStatusChip`). */
+@Composable
+private fun LabStatusChip(status: String) {
+    val color = if (status == "inRange") Palette.statusPositive else Palette.statusWarningForeground
+    Text(
+        when (status) { "low" -> StudioText.t("low"); "high" -> StudioText.t("high"); else -> StudioText.t("in range") },
+        style = NoopType.footnote,
+        color = color,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(color.copy(alpha = 0.14f))
+            .padding(horizontal = 7.dp, vertical = 2.dp),
+    )
 }
 
 // MARK: - Marker detail sheet (history + trend + compare with a signal)
@@ -365,6 +388,8 @@ private fun MarkerDetailSheet(
     vm: AppViewModel,
     markerKey: String,
     readings: List<LabMarkerRow>,
+    rating: CoreLabMarkers.Rating?,
+    ratingNote: String?,
     onDelete: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -420,6 +445,12 @@ private fun MarkerDetailSheet(
                         MiniSpark(values = nums, color = Palette.metricCyan, modifier = Modifier.fillMaxWidth().height(64.dp))
                     }
                     Text(trendSentence(markerKey, numeric, unit), style = NoopType.subhead, color = Palette.textSecondary)
+                    rating?.caption?.let { caption ->
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            rating.status?.let { LabStatusChip(it) }
+                            Text(caption, style = NoopType.footnote, color = Palette.textSecondary)
+                        }
+                    }
                     latestReferenceText(readings)?.let { ref ->
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             SourceBadge(StudioText.t("from your report"), tint = Palette.textTertiary)
@@ -470,11 +501,7 @@ private fun MarkerDetailSheet(
                 }
             }
 
-            Text(
-                uiString(R.string.l10n_lab_book_screen_these_are_your_own_numbers_shown_7667508d),
-                style = NoopType.footnote,
-                color = Palette.textTertiary,
-            )
+            ratingNote?.let { Text(it, style = NoopType.footnote, color = Palette.textTertiary) }
         }
     }
 }
@@ -598,14 +625,14 @@ private fun HistoryRow(markerKey: String, row: LabMarkerRow, onDelete: (String) 
 // MARK: - Disclaimer sheet
 
 @Composable
-private fun LabBookDisclaimerSheet(onDismiss: () -> Unit) {
+private fun LabBookDisclaimerSheet(ratingNote: String?, onDismiss: () -> Unit) {
     NoopBottomSheet(onDismiss = onDismiss) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(uiString(R.string.l10n_lab_book_screen_about_lab_book_37bf2691), style = NoopType.title2, color = Palette.textPrimary)
             Text(uiString(R.string.l10n_lab_book_screen_a_private_notebook_not_a_medical_f63242cb), style = NoopType.subhead, color = Palette.textSecondary)
-            DisclaimerBullet(StudioText.t("NOOP stores and lines up the numbers you enter yourself. It does not test you, read your results, give medical advice, or diagnose anything."))
+            DisclaimerBullet(StudioText.t("NOOP stores and lines up the numbers you enter yourself. It does not test you, give medical advice, or diagnose anything."))
             DisclaimerBullet(StudioText.t("Anything you see here (including any side-by-side trend) is your own information shown back to you. It's an association, never a cause, and never a medical finding."))
-            DisclaimerBullet("NOOP never decides whether a value is \"normal,\" \"high,\" or \"low.\" Any reference range shown is exactly what you typed from your own report.")
+            ratingNote?.let { DisclaimerBullet(it) }
             DisclaimerBullet("Your records never leave this phone. There's no account, no cloud, no NOOP server. Because NOOP is an independent app you run yourself (not a healthcare provider), it isn't \"HIPAA-covered,\" and that protection doesn't apply here; the safety comes from the data being local-only and yours.")
             DisclaimerBullet(StudioText.t("Always rely on your doctor, pharmacist, or a qualified professional to interpret results and make decisions. If a number worries you, talk to them, not to an app."))
             PrimaryActionButton("Got it", Icons.Filled.Check, onClick = onDismiss)

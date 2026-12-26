@@ -2771,9 +2771,8 @@ internal suspend fun buildSeriesVitalDetail(vm: AppViewModel, key: String): Vita
 @Composable
 private fun HealthEmptyState() {
     DataPendingNote(
-        title = uiString(R.string.l10n_health_screen_no_biometrics_yet_7c594a6c),
-        body = "No biometrics yet. Import your WHOOP export (and Apple Health if you " +
-            "have it) in Data Sources to fill this in.",
+        title = com.noop.core.StudioText.t("No readings yet"),
+        body = com.noop.core.StudioText.t("Connect your strap or bring in old data from Data Sources. Your first values then appear here."),
     )
 }
 

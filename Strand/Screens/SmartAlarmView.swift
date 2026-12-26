@@ -7,14 +7,12 @@ import UIKit
 import AppKit
 #endif
 
-/// Smart alarm (#207) — the iOS/macOS surface.
+/// The Alarms page (#207) on iPhone and Mac: the strap's silent buzz, the wake schedule both alarms and the reminder
+/// read, and the evening reminder.
 ///
-/// HONEST by design: a sideloaded, backgrounded app on iOS can't fire a dependable LOUD wake alarm
-/// (that needs the critical-alert entitlement, which a non-App-Store build doesn't have), so this
-/// platform deliberately does NOT offer a wake alarm. The dependable phone wake lives on Android,
-/// which has the exact-alarm primitive. Here we offer the cross-platform WIND-DOWN nudge — a gentle
-/// evening reminder — and we say plainly why there's no wake alarm, rather than promising one we
-/// can't keep.
+/// From iOS 26 the iPhone can ring too (`PhoneWakeAlarm`), through silent mode and a Focus, at the strap alarm's times
+/// and on its days. Older systems give an app no dependable loud alarm, only a notification that silent mode can mute,
+/// and the page says so instead of promising one. Neither alarm looks for light sleep; that is Android's.
 struct SmartAlarmView: View {
     // #766: this is now the ONE alarm surface. The strap's silent firmware wake-alarm used to live in a
     // separate card over in Automations, which let users conflate it with the wind-down reminder; it's
@@ -25,6 +23,11 @@ struct SmartAlarmView: View {
     /// The Apple Watch is the active device: the alarm then rings on the watch, not on a strap.
     @EnvironmentObject private var repo: Repository
     private var watchActive: Bool { repo.activeDeviceIsAppleWatch }
+
+    #if os(iOS)
+    /// The alarm this iPhone rings itself, for what the system last answered.
+    @ObservedObject private var phoneAlarm = PhoneWakeAlarm.shared
+    #endif
 
     @State private var windDownOn = WindDownNudge.isEnabled
     /// Shown when the user flips the nudge on but notifications are denied at the OS level — the reminder
@@ -340,9 +343,8 @@ struct SmartAlarmView: View {
         .accessibilityElement(children: .combine)
     }
 
-    // The up-front, honest note about the difference between the strap's silent buzz (above) and a loud
-    // phone wake. The strap alarm is real, but it's a gentle wrist buzz, not a sound, so we say plainly
-    // to keep a backup, and that the louder smart wake lives on Android.
+    // What the strap's silent buzz cannot do, and what this device does about it. Closes the page, below the alarm it
+    // describes.
     @ViewBuilder private var honestyCard: some View {
         if watchActive {
             Text("Your Apple Watch rings at the time you set, as a plain alarm. It does not look for light sleep first. It needs the NOOP app on your watch, opened at least once. Keep your phone's built-in Clock alarm as your real backup.")
@@ -351,7 +353,7 @@ struct SmartAlarmView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, NoopMetrics.space2)
         } else if Self.forge {
-            Text("The wake-alarm above buzzes your wrist from the strap's own firmware. It can't sound a loud alarm. We also schedule a backup notification at your wake time, but a sideloaded app can't sound a guaranteed wake on this device (that needs a critical-alert permission this build doesn't have), so Focus or silent mode can still mute it. Keep your phone's built-in Clock alarm as your real backup. NOOP's phone-based smart wake (light-sleep detection) is available on the Android app.")
+            Text(strapBuzzExplanation)
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -366,7 +368,7 @@ struct SmartAlarmView: View {
                     Text("The strap alarm is a silent buzz, not a sound")
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
-                    Text("The wake-alarm above buzzes your wrist from the strap's own firmware. It can't sound a loud alarm. We also schedule a backup notification at your wake time, but a sideloaded app can't sound a guaranteed wake on this device (that needs a critical-alert permission this build doesn't have), so Focus or silent mode can still mute it. Keep your phone's built-in Clock alarm as your real backup. NOOP's phone-based smart wake (light-sleep detection) is available on the Android app.")
+                    Text(strapBuzzExplanation)
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -374,6 +376,20 @@ struct SmartAlarmView: View {
             }
         }
         }
+    }
+
+    private var strapBuzzExplanation: LocalizedStringKey {
+        #if os(iOS)
+        if phoneAlarm.status == .set {
+            return "The strap buzzes on your wrist and makes no sound. Your iPhone rings at the same time, even in silent mode. Both go off at the time you set and do not look for light sleep first."
+        }
+        if PhoneWakeAlarm.isSupported && PhoneWakeAlarm.isBuiltIn && !followsPhoneAlarm {
+            return "The strap buzzes on your wrist and makes no sound. Switch on “Ring on this iPhone too” for an alarm you can hear. Without it you only get a notification at your wake time, and silent mode or a Focus can mute that."
+        }
+        return "The strap buzzes on your wrist and makes no sound. A notification at your wake time can be muted by silent mode or a Focus. Set an alarm in the Clock app too for anything you cannot miss."
+        #else
+        return "The strap buzzes on your wrist and makes no sound. Your Mac does not ring. Set an alarm on your phone too for anything you cannot miss."
+        #endif
     }
 
     // MARK: - Strap silent wake-alarm (#766, moved here from Automations)
@@ -425,6 +441,9 @@ struct SmartAlarmView: View {
                     if !followsPhoneAlarm {
                         Divider().overlay(StrandPalette.hairline)
                         alarmWeekdayPicker
+                        #if os(iOS)
+                        phoneRingSection
+                        #endif
                     }
                     // #864: a WHOOP 5/MG only arms its firmware alarm when Protocol probes is on (see
                     // BLEManager.armStrapAlarm, which logs "not armed" and returns otherwise). Without this
@@ -490,6 +509,59 @@ struct SmartAlarmView: View {
     }
 
     #if os(iOS)
+    /// "Ring on this iPhone too": a real alarm on the phone at the strap alarm's times and days (`PhoneWakeAlarm`).
+    ///
+    /// The switch reads on only while the phone may ring. After a no it goes back to off with the reason under it, so
+    /// it never claims an alarm that does not exist. It names no time of its own: the page has one, and this is it.
+    @ViewBuilder private var phoneRingSection: some View {
+        if !PhoneWakeAlarm.isSupported {
+            Divider().overlay(StrandPalette.hairline)
+            Text("From iOS 26 your iPhone can ring too, even in silent mode. This iPhone runs an older version, so set an alarm in the Clock app as well.")
+                .font(StrandFont.footnote)
+                .foregroundStyle(StrandPalette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else if PhoneWakeAlarm.isBuiltIn {
+            Divider().overlay(StrandPalette.hairline)
+            HStack(alignment: .center, spacing: 16) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Ring on this iPhone too")
+                        .font(StrandFont.body)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                    Text("Your iPhone rings at the same time on the same days, even in silent mode or with a Focus on.")
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer()
+                Toggle("", isOn: phoneRingSwitch)
+                    .labelsHidden().toggleStyle(.switch).appleInspiredTint("alarms")
+                    .accessibilityLabel("Ring on this iPhone too")
+            }
+            .frame(minHeight: 42)
+            if phoneAlarm.status == .notAllowed {
+                Text("Your iPhone does not let Forge set alarms, so it will not ring. Allow alarms for Forge in Settings, then switch this on.")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.statusWarningForeground)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button { NotificationAccess.openSettings() } label: { Text("Open Settings") }
+                    .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
+            } else if behavior.smartAlarmRingsPhone, phoneAlarm.status == .refused {
+                Text("Your iPhone did not take the alarm, so it will not ring. Set one in the Clock app for now.")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.statusWarningForeground)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    private var phoneRingSwitch: Binding<Bool> {
+        Binding(get: { behavior.smartAlarmRingsPhone && phoneAlarm.status != .notAllowed },
+                set: { on in Task { await model.setPhoneRing(on) } })
+    }
+
     /// "Use the phone's alarm": the strap buzzes at the phone's next alarm instead of the schedule, so the wearer
     /// sets one alarm. An iPhone does not let apps read its alarms, so a personal Shortcuts automation hands the time
     /// over through `SetStrapAlarmIntent`; the steps to build it sit right here. When it is on, the hero's date line
@@ -654,7 +726,9 @@ struct SmartAlarmView: View {
                     // Answers "so what actually wakes me?" where a reminder could be mistaken for it.
                     // Only shown when there IS a strap alarm to name.
                     if let next = nextStrapAlarmLabel {
-                        Text(watchActive ? "Your watch alarm is what wakes you, next on \(next)." : "Your strap alarm is what wakes you, next on \(next).")
+                        Text(watchActive ? "Your watch alarm is what wakes you, next on \(next)."
+                             : strapAlarmWillArm ? "Your strap alarm is what wakes you, next on \(next)."
+                             : "Your iPhone alarm is what wakes you, next on \(next).")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -731,7 +805,8 @@ struct SmartAlarmView: View {
     /// "not armed" and returns otherwise. That is the #864 case, reported by a 5/MG owner whose strap
     /// never buzzed while this card told them it was armed; `strapNotSwitchedOnCard` says so at the top of the page.
     ///
-    /// A countdown is a promise, so it must not be made for an alarm that will not exist. On macOS there
+    /// A countdown is a promise, so it must not be made for an alarm that will not exist (`alarmWillWake`: this
+    /// iPhone's own alarm keeps the promise too). On macOS there
     /// is not even a fallback to fall back to: `scheduleSmartAlarmBackupNotification` is `#if os(iOS)`
     /// with no `#else`, so in that state nothing whatsoever happens at the chosen time. Saying "Alarm in
     /// 18 hours" directly above the line admitting the strap is NOT armed would reintroduce the exact
@@ -741,6 +816,15 @@ struct SmartAlarmView: View {
     /// reconnect, so the alarm is real and the countdown to it is true.
     private var strapAlarmWillArm: Bool {
         NextStrapAlarm.willArm(whoop5Detected: model.whoop5Detected)
+    }
+
+    /// Whether anything goes off at the wake time: the strap, or this iPhone where the strap cannot.
+    private var alarmWillWake: Bool {
+        #if os(iOS)
+        strapAlarmWillArm || phoneAlarm.status == .set
+        #else
+        strapAlarmWillArm
+        #endif
     }
 
     /// The one moment every alarm readout on this screen is derived from, or nil when nothing will fire.
@@ -758,7 +842,7 @@ struct SmartAlarmView: View {
 
     /// The next fire with where its time came from ("Use the phone's alarm"), from the same resolver.
     private func resolvedStrapAlarm(from now: Date) -> NextStrapAlarm.Resolved {
-        NextStrapAlarm.resolve(enabled: behavior.smartAlarmEnabled, willArm: strapAlarmWillArm,
+        NextStrapAlarm.resolve(enabled: behavior.smartAlarmEnabled, willArm: alarmWillWake,
                                minutes: behavior.smartAlarmMinutes, weekdays: behavior.smartAlarmWeekdays,
                                overrides: overrides, followsPhone: followsPhoneAlarm,
                                phoneAlarmEpoch: behavior.phoneAlarmEpoch, from: now)

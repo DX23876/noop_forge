@@ -4,6 +4,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material3.Switch
 import com.noop.R
 import com.noop.ai.AiProvider
+import com.noop.core.StudioText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -458,9 +459,9 @@ private fun MorningBriefCard(vm: CoachViewModel) {
 }
 
 /**
- * Editable system prompt, the instructions that frame the coach. Collapsed by default; expanding
- * reveals a multi-line field bound to the view model (edits persist to [NoopPrefs] and take effect on
- * the next message) plus a Reset-to-default control.
+ * The wearer's own instructions, added to the shared coach's built-in ones (`CoachOwnInstructions` in the core).
+ * Collapsed by default; expanding reveals a multi-line field bound to the view model (edits are stored by the core
+ * and take effect on the next message) plus a control that removes them.
  */
 @Composable
 private fun CoachInstructions(vm: CoachViewModel) {
@@ -493,8 +494,8 @@ private fun CoachInstructions(vm: CoachViewModel) {
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(uiString(R.string.l10n_coach_screen_coach_instructions_28a07975), style = NoopType.subhead, color = Palette.textPrimary)
                     Text(
-                        if (hasCustom) uiString(R.string.l10n_coach_settings_screen_customised_your_edited_instructions_frame_every_reply_bab91200)
-                        else uiString(R.string.l10n_coach_settings_screen_edit_how_the_coach_thinks_and_talks_takes_5104835d),
+                        if (hasCustom) StudioText.t("Your own instructions go along with every message.")
+                        else StudioText.t("Add your own wishes for how the coach talks and what it looks at."),
                         style = NoopType.footnote, color = Palette.textTertiary,
                     )
                 }
@@ -507,8 +508,16 @@ private fun CoachInstructions(vm: CoachViewModel) {
             }
 
             if (expanded) {
+                Text(
+                    StudioText.t("They come on top of the built-in instructions. The rules for your safety and your data always apply."),
+                    style = NoopType.footnote, color = Palette.textSecondary,
+                )
                 OutlinedTextField(
                     value = prompt,
+                    placeholder = {
+                        Text(StudioText.t("For example: Keep it short. I am training for a half marathon."),
+                             style = NoopType.body, color = Palette.textTertiary)
+                    },
                     onValueChange = { vm.setSystemPrompt(context, it) },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -525,7 +534,7 @@ private fun CoachInstructions(vm: CoachViewModel) {
                         enabled = hasCustom,
                     ) {
                         Text(
-                            uiString(R.string.l10n_coach_screen_reset_to_default_39c90eb7),
+                            StudioText.t("Remove my instructions"),
                             style = NoopType.footnote,
                             color = if (hasCustom) Palette.accent else Palette.textTertiary,
                         )
