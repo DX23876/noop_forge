@@ -17,7 +17,7 @@ common release. Packages in work, each on its own local branch:
 
 | Branch | Package |
 |---|---|
-| `feature/big-usability` | the plus menu, a shorter setup, one page for data, a calm header, the app calls itself Forge |
+| `feature/big-charts` | one way of reading every chart, honest gaps, landscape, metric pages built alike |
 | `feature/big-theme-lab` | an own theme with a drawn landscape, still a prototype outside the app |
 | `feature/big-design-kit` | paused until the designs are settled: a folder with which people and AI agents write a theme file |
 
@@ -37,13 +37,17 @@ header, night and background are drawn, one check for contrast, six vibration wo
 values both phones are held to. StrandDesign (391) and the core's theme tests (50) pass. Not run when this was written: the
 Android unit tests. No page reads the header, night and background roles yet, and the levels have no setting.
 
+Also in: the usability round (`feature/big-usability`, 463348b4d): the plus with what is due first, a setup of 11 pages with a
+list of what can be finished later, one Data page with permissions, a calm header, and the app calls itself Forge in its
+texts. Type-checked and compiled for Android, never looked at on a screen; StrandTests and the Android unit tests were not run.
+
 The published sleep stage network was measured and is not used (`decisions.md`, 2026-12-26). Its port and the scoring section
 stay on the local branch `feature/big-sleep-net`, unmerged.
 
 The core of round two (sober counter v134, medications v135, medals v137, meal plan, endurance, spoken and typed entry, lab
 reports) is written on cloud branches. Two read-only reviews on 2026-12-26 found 16 defects that must be fixed before it is
 merged; the fixes are in work there. Migration numbers up to v139 are reserved; ask before taking one. Still to start in round one:
-one way of reading every chart and metric page, and customising.
+customising.
 
 ## Fourth round (2026-12-25, branch `fix/round-four`, on `origin/main` and released as 13.2.0)
 
