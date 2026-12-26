@@ -4278,6 +4278,7 @@ final class AppModel: ObservableObject {
 
     /// Stores the completed import summary (and typed failure flag) on the matching source card.
     private func finishImport(_ source: DataSourceImportKind, summary: String, failed: Bool = false) {
+        if !failed { FinishSetup.markDone(.importData) }
         switch source {
         case .whoop:
             whoopImportSummary = summary

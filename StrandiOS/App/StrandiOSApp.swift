@@ -75,6 +75,9 @@ struct StrandiOSApp: App {
         UserThemeStore.registerAll()
         // The scores' translated names, when the wearer chose them, before anything reads a string (`ScoreNaming`).
         ScoreNamesBundle.installIfChosen()
+        // Whoever set the app up before this release is told once where moved things are (`MovedNotes`); the first answer
+        // counts, so a setup that ends today has already said no.
+        if UserDefaults.standard.bool(forKey: "noop.onboarded") { MovedNotes.begin(usedBefore: true) }
         #if os(iOS)
         // The widgets read the switch from the App Group, so they name the scores as the app does.
         UserDefaults(suiteName: WidgetSnapshot.suiteName)?.set(ScoreNaming.inAppLanguage(), forKey: ScoreNaming.inAppLanguageKey)

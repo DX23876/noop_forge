@@ -707,6 +707,7 @@ struct DataSourcesView: View {
                 }
                 if result.skipped > 0 { msg += " · " + String(localized: "\(result.skipped) skipped") }
                 liftingSummary = msg
+                FinishSetup.markDone(.importData)
                 liftingFailed = false
                 logImport("Lifting log: \(result.sessionCount) workouts, \(result.skipped) rejected")
             } catch {
@@ -873,6 +874,7 @@ struct DataSourcesView: View {
                 }
                 await repo.refresh()
                 wearableSummary = ImportReportText.wearable(result)
+                FinishSetup.markDone(.importData)
                 wearableFailed = false
                 logImport("\(result.brand.displayName) export: \(result.days.count) days, \(result.sleeps.count) sleeps, \(result.summary.skippedSpans) rejected")
             } catch {
@@ -903,6 +905,7 @@ struct DataSourcesView: View {
                     deletedWorkouts: defaults.stringArray(forKey: WorkoutSource.dismissedDefaultsKey) ?? [])
                 await repo.refresh()
                 forkBackupSummary = ImportReportText.forkBackup(report)
+                FinishSetup.markDone(.importData)
                 logImport(ImportReportText.log(report))
             } catch {
                 forkBackupSummary = said(ImportFailure(error, file: url), .forkBackup)
