@@ -71,7 +71,7 @@ enum StrapRadioText {
         case .iPhone:
             return String(localized: "Forge can't find your strap without it. Allow Bluetooth for NOOP Forge in Settings. If it is already on there, switch it off and on again, then quit and reopen Forge.")
         case .mac:
-            return String(localized: "Forge can't find your strap without it. Allow Forge in System Settings under Privacy & Security, Bluetooth. If it is already on there, switch it off and on again, then quit and reopen Forge.")
+            return String(localized: "Forge can't find your strap without it. Allow NOOP Forge in System Settings under Privacy & Security, Bluetooth. If it is already on there, switch it off and on again, then quit and reopen Forge.")
         case .android:
             return String(localized: "Forge can't find your strap without it. Allow Forge to find devices nearby.")
         case .androidLocation:

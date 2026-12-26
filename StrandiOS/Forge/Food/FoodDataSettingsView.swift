@@ -114,7 +114,7 @@ struct FoodDataSettingsView: View {
             .alert("Notifications are off", isPresented: $remindersDenied) {
                 Button("OK", role: .cancel) {}
             } message: {
-                Text("Allow notifications for Forge in the iPhone's Settings to get the reminders.")
+                Text("Allow notifications for NOOP Forge in the iPhone's Settings to get the reminders.")
             }
             .navigationTitle("Food data")
             .navigationBarTitleDisplayMode(.inline)

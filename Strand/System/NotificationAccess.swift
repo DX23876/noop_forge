@@ -41,7 +41,7 @@ struct NotificationsOffRow: View {
         SettingsList {
             HStack(alignment: .center, spacing: NoopMetrics.space3) {
                 Label {
-                    Text("Notifications for Forge are off in your system settings, so these alerts cannot appear.")
+                    Text("Notifications for NOOP Forge are off in your system settings, so these alerts cannot appear.")
                         .settingsCaption()
                 } icon: {
                     Image(systemName: "bell.slash.fill").foregroundStyle(StrandPalette.statusWarning)

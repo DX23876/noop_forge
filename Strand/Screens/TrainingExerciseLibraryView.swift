@@ -884,7 +884,7 @@ struct ExerciseMediaManagementView: View {
                     VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                         Text(media.provider.attribution)
                         Text(media.provider.rightsStatus)
-                        Text("A user-initiated download does not create any additional licence through Forge.")
+                        Text("A user-initiated download does not create any additional licence through NOOP.")
                     }
                 }
             } else {
@@ -902,7 +902,7 @@ struct ExerciseMediaManagementView: View {
                 }
                 Text(media.provider.attribution).font(StrandFont.caption)
                 Text(media.provider.rightsStatus).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
-                Text("A user-initiated download does not create any additional licence through Forge.")
+                Text("A user-initiated download does not create any additional licence through NOOP.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
             }
             }
@@ -1049,7 +1049,7 @@ private struct ExerciseMediaDisclosureView: View {
                                value: ByteCountFormatter.string(fromByteCount: provider.approximateBytes,
                                                                 countStyle: .file))
                 Text("The files are downloaded directly from this external source into private storage on this device and are excluded from backups. A network connection is required.")
-                Text("Forge does not bundle, host, mirror or proxy these files. A download you start does not create any additional licence through Forge.")
+                Text("NOOP does not bundle, host, mirror or proxy these files. A download you start does not create any additional licence through NOOP.")
                 Text("Training, routines, workout logging and analytics work fully without media. You can delete the downloaded files at any time.")
             }
             .font(StrandFont.caption)

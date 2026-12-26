@@ -25,7 +25,7 @@ public enum ExerciseMediaPack {
             version: "7455efae41b330c265e7cd4b78dfa848e7ce5ebd",
             source: URL(string: "https://github.com/hasaneyldrm/exercises-dataset/archive/7455efae41b330c265e7cd4b78dfa848e7ce5ebd.zip")!,
             attribution: "© Gym visual — gymvisual.com. Distributed by hasaneyldrm/exercises-dataset (ExerciseDB).",
-            rightsStatus: "The images and animations belong to Gym visual. Keep this attribution and use them only for personal, non-commercial purposes. Forge does not grant any licence for these files.",
+            rightsStatus: "The images and animations belong to Gym visual. Keep this attribution and use them only for personal, non-commercial purposes. NOOP does not grant any licence for these files.",
             approximateBytes: 130_000_000, rightsHolder: "Gym visual (gymvisual.com)")
         public static let displayCredit = "© Gym visual"
     }

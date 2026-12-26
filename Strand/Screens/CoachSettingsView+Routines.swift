@@ -346,7 +346,7 @@ extension CoachSettingsView {
                     }
                 }
                 if checkInDenied {
-                    Text("Notifications are off. Enable them for Forge in Settings to use check-ins.")
+                    Text("Notifications are off. Enable them for NOOP Forge in Settings to use check-ins.")
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.recovery000)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -401,7 +401,7 @@ extension CoachSettingsView {
                         }
                 }
                 if planReminderDenied {
-                    Text("Notifications are off. Enable them for Forge in Settings to use reminders.")
+                    Text("Notifications are off. Enable them for NOOP Forge in Settings to use reminders.")
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.recovery000)
                         .fixedSize(horizontal: false, vertical: true)
                 }

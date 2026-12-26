@@ -1474,11 +1474,11 @@ struct CheckInState: Encodable {
         let words: [String: String] = [
             "title": "Daily check-in", "on": "On: a daily reminder to open your coaching brief.",
             "off": "Off: the coach only responds when you ask.", "fixed": "Fixed time", "wake": "When I wake up",
-            "time": "Time", "denied": "Notifications are off. Enable them for Forge in Settings to use check-ins.",
+            "time": "Time", "denied": "Notifications are off. Enable them for NOOP Forge in Settings to use check-ins.",
             "notifTitle": "Your coach has today's brief", "notifBody": "Open Forge for your readiness and today's plan.",
             "planTitle": "Plan reminders", "planOn": "On: a reminder at the time you set for a planned session.",
             "planOff": "Off: sessions with a time don't remind you.",
-            "planDenied": "Notifications are off. Enable them for Forge in Settings to use reminders.",
+            "planDenied": "Notifications are off. Enable them for NOOP Forge in Settings to use reminders.",
         ]
         labels = words.mapValues { $0.localizedCatalogValue }
         if let wake = wakeMinutes {

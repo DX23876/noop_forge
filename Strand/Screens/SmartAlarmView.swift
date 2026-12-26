@@ -97,7 +97,7 @@ struct SmartAlarmView: View {
             Button(String(localized: "Open Settings")) { NotificationAccess.openSettings() }
             Button(String(localized: "Not now"), role: .cancel) {}
         } message: {
-            Text("Turn on notifications for Forge in Settings to get your wind-down reminder.")
+            Text("Turn on notifications for NOOP Forge in Settings to get your wind-down reminder.")
         }
     }
 
@@ -540,7 +540,7 @@ struct SmartAlarmView: View {
             }
             .frame(minHeight: 42)
             if phoneAlarm.status == .notAllowed {
-                Text("Your iPhone does not let Forge set alarms, so it will not ring. Allow alarms for Forge in Settings, then switch this on.")
+                Text("Your iPhone does not let Forge set alarms, so it will not ring. Allow alarms for NOOP Forge in Settings, then switch this on.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.statusWarningForeground)
                     .fixedSize(horizontal: false, vertical: true)
