@@ -268,7 +268,7 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
     Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space3, bottom = ForgeMetrics.space3),
             verticalAlignment = Alignment.Bottom) {
-            Text(stringResource(R.string.forge_timeline_title), style = Forge.type.title2.copy(fontWeight = FontWeight.Bold),
+            ForgeSectionLabel(stringResource(R.string.forge_timeline_title), style = Forge.type.title2,
                  // The canvas text colour, as iOS's `ForgeSectionTitle`: the rail sits below the scene, where scene ink
                  // (white over the picture) all but vanished on the light canvas.
                  color = Forge.colors.text, modifier = Modifier.weight(1f))

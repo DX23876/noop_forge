@@ -289,6 +289,7 @@ FIRST_SET_ANDROID = {
     "KeyMetric.STEPS.raw": "steps",
     "KeyMetric.WEIGHT.raw": "weight",
     "TodayWidget.SLEEP_KEY": "sleep_total_min",
+    "KeyMetric.RESPIRATORY.raw": "resp_rate",
     "TodayWidget.STRESS_KEY": "stress",
 }
 

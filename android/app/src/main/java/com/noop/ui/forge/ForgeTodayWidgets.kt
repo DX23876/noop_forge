@@ -237,9 +237,9 @@ internal object TodayWidgets {
     const val KEY = "forge.today.widgets"
     private const val SEEDED_KEY = "forge.today.widgetsSeeded"
 
-    /** iOS's first set, in iOS's order (`ForgeTodayWidgets`): hrv, rhr, steps, sleep, stress, weight. */
+    /** iOS's first set, in iOS's order (`ForgeTodayWidgets`): hrv, rhr, steps, breathing rate, stress, weight. */
     val firstSet: List<TodayWidget> = listOf(KeyMetric.HRV.raw, KeyMetric.RESTING_HR.raw, KeyMetric.STEPS.raw,
-                                             TodayWidget.SLEEP_KEY, TodayWidget.STRESS_KEY, KeyMetric.WEIGHT.raw)
+                                             KeyMetric.RESPIRATORY.raw, TodayWidget.STRESS_KEY, KeyMetric.WEIGHT.raw)
         .map { TodayWidget(kind = TodayWidget.Kind.Measure, key = it) }
 
     /**
@@ -660,7 +660,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                     }
                     drop()
                 }
-            }), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.todayTileGap)) {
+            }), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.cardGap)) {
         if (editing) {
             // iOS's editor: one card with the title and Done, tiles per row, whether the timeline shows and where the
             // tiles start.
@@ -723,7 +723,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
             val tileRow = row.all { it.isTile }
             Row(Modifier.fillMaxWidth().then(if (tileRow) Modifier.height(IntrinsicSize.Max) else Modifier)
                     .zIndex(if (row.any { it.id == dragging }) 1f else 0f),
-                horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.todayTileGap)) {
+                horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.cardGap)) {
                 row.forEach { w -> androidx.compose.runtime.key(w.id) {
                     val span = TodayWidgets.columnsOf(w, columns)
                     val lifted = dragging == w.id

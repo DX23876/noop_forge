@@ -261,9 +261,9 @@ enum ForgeSpacing {
     /// Today's side margin: the page margin of every other page (owner, 2026-12-26: one margin everywhere). The theme's
     /// own `gutterToday` step (22 in Colorful) moved the cards sideways between Today and the page behind a card.
     static var gutterToday: CGFloat { gutter }
-    /// Where a page's header controls end: the 32 pt circle sits in a 44 pt target, so the target reaches 6 pt past the
-    /// margin and the circle ends on the cards' edge.
-    static var headerTrailing: CGFloat { max(0, gutter - 6) }
+    /// Where a page's header controls end: the circle sits in a 44 pt target, so the target reaches past the margin and
+    /// the circle ends on the cards' edge.
+    static var headerTrailing: CGFloat { max(0, gutter - (44 - ForgeHeaderIcon.circle) / 2) }
     /// A pushed page's side margin; a shared screen takes the same one (`NoopMetrics.screenHPadding`).
     static var gutterDetail: CGFloat { CGFloat(ThemeStore.current.spacing.gutterDetail) }
     /// The gap between the cards of a page's stack where it was 14 (the tabs, Trends).
@@ -712,7 +712,7 @@ struct ForgeHeaderBattery: View {
 
     var body: some View {
         if DashboardBatteryButton.state(live).needsAttention(hoursRemaining: live.batteryEstimate?.hoursRemaining) {
-            DashboardBatteryButton(size: 36, plainGround: true, showsPercent: false, percentInside: true)
+            DashboardBatteryButton(size: ForgeHeaderIcon.circle, plainGround: true, showsPercent: false, percentInside: true)
                 .forgeGlassCapsule()
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
@@ -721,10 +721,14 @@ struct ForgeHeaderBattery: View {
 }
 
 /// The round control of a page header (owner 2026-11-28: one style for all of them): a symbol on the glass circle the
-/// other controls use, or on the accent for the one control that leads (the coach). 36 points inside a 44-point target.
+/// other controls use, or on the accent for the one control that leads (the coach).
+/// 34 points with a 15-point symbol, inside a 44-point target.
 /// Something new behind it (the bell with unread notifications) shows as a small dot on the circle: the calm-chrome round
 /// (owner 2026-12-14) took away the amber fill, the glow and the pulse it had before.
 struct ForgeHeaderIcon: View {
+    /// Every round control of a header is this wide, the strap's ring too.
+    static let circle: CGFloat = 34
+
     let symbol: String
     var prominent = false
     /// Marks the control while there is something new behind it.
@@ -736,7 +740,7 @@ struct ForgeHeaderIcon: View {
         Image(systemName: symbol)
             .font(.system(size: 15, weight: .semibold))
             .foregroundStyle(prominent ? ForgeColor.accent : ForgeColor.text)
-            .frame(width: 32, height: 32)
+            .frame(width: Self.circle, height: Self.circle)
             .modifier(ForgeHeaderGlass(enabled: true))
             .overlay(alignment: .topTrailing) {
                 if glowing {

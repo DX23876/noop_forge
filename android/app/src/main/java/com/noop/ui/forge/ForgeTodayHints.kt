@@ -108,15 +108,17 @@ internal fun ForgeTodayGoalsLine(onOpen: () -> Unit) {
     }
     val text = line ?: return
     val opens = stringResource(R.string.forge_a_opens_goals)
+    // On a card like everything else that can be opened; it floated on the picture before (iOS `goalsLine`).
+    ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = opens, onClick = onOpen)
+                  .semantics(mergeDescendants = true) { contentDescription = text }, contentPadding = 0.dp) {
     Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
-            .clickable(role = Role.Button, onClickLabel = opens, onClick = onOpen)
-            .semantics(mergeDescendants = true) { contentDescription = text }
-            .padding(horizontal = ForgeMetrics.space1),
+            .padding(horizontal = ForgeMetrics.themeCardPadding, vertical = ForgeMetrics.space1),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.Flag, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(ForgeMetrics.space2))
-        Text(text, style = Forge.type.caption, color = colors.textSecondary,
+        Text(text, style = Forge.type.subhead, color = colors.text,
              modifier = Modifier.weight(1f).padding(vertical = ForgeMetrics.space2).clearAndSetSemantics {})
         Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(16.dp))
+    }
     }
 }
