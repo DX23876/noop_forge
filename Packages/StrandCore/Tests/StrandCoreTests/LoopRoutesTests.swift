@@ -170,6 +170,20 @@ final class LoopRoutesTests: XCTestCase {
         XCTAssertEqual(text(60), "About 60 m of climb"); XCTAssertEqual(text(0), "Hardly any climb")
     }
 
+    /// What the tool wrote (`Tools/RouteRegions/example`), read by the app from the list to a loop.
+    func testTheExampleOfTheToolGoesAllTheWay() throws {
+        let example = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../Tools/RouteRegions/example").standardizedFileURL
+        let entry = try XCTUnwrap(try RouteRegions.list(Data(contentsOf: example.appendingPathComponent("regions.json"))).regions.first)
+        XCTAssertEqual(entry.name("de"), "Erfundene Stadt"); XCTAssertEqual(entry.attribution, RouteCredits.sources, "the names in the list are those the app shows")
+        let done = try RouteRegions.install(example.appendingPathComponent(entry.file), as: entry, folder: folder)
+        XCTAssertNil(done.problem); XCTAssertEqual(done.box, entry.box); XCTAssertEqual(done.date, entry.date)
+        let here = RouteFix(lat: 1.127, lon: 1.127), loops = LoopRoutes.find(LoopWish(.running, meters: 5_000), from: here, folder: folder, metersPerSecond: nil).loops
+        XCTAssertFalse(loops.isEmpty); for l in loops { XCTAssertEqual(l.meters, 5_000, accuracy: 500) }
+        // Three kilometres to the street that is closed at night: some way over it is found and says so.
+        let night = LoopRoutes.find(LoopWish(.running, meters: 3_000), from: RouteFix(lat: 1.1 + 2_700 / 111_195, lon: 1.127), folder: folder, metersPerSecond: nil).loops
+        XCTAssertTrue(night.contains { $0.notes.contains(.closedAtTimes) })
+    }
+
     func testCopiesLeftBehindAreSweptAway() throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data("half".utf8).write(to: folder.appendingPathComponent(".new-1"))

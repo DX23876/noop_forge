@@ -4,25 +4,34 @@
 Map data: (c) OpenStreetMap contributors, Overture Maps Foundation, Open Database License (ODbL 1.0). The data itself is
 never committed to this repository.
 
-    python3 -I region_from_overture.py fetch  <west> <south> <east> <north> <out.parquet>
-    python3 -I region_from_overture.py raw    <in.parquet> <out.raw>
+    python3 -I region_from_overture.py latest
+    python3 -I region_from_overture.py fetch   <release> <west> <south> <east> <north> <out.parquet>
+    python3 -I region_from_overture.py heights <west> <south> <east> <north> <folder>
+    python3 -I region_from_overture.py raw     <in.parquet or in.json> <out.raw>
 
-Needs pyarrow, numpy and requests. `fetch` reads only the row groups that touch the box, over plain range requests.
+`make_regions.py` calls these one after another. `fetch` reads only the row groups that touch the box, over plain range requests. `fetch` and reading a
+.parquet need pyarrow, numpy and requests; the rest needs nothing but Python. A .json holds the same segments with the geometry in hex.
 
 The raw file, little endian: per way piece between two junctions
     u64 node a, u64 node b, u8 kind, u8 surface, u8 access, u8 bridge or tunnel, u16 points, points * (i32 lat, i32 lon) in 1e-5 degrees
 """
+import bisect
 import collections
+import gzip
 import io
+import json
+import math
+import os
 import re
 import struct
 import sys
 import time
-
-import numpy as np
+import urllib.request
 
 BASE = "https://overturemaps-us-west-2.s3.amazonaws.com/"
-RELEASE = "release/2026-12-16.0/theme=transportation/type=segment/"
+SEGMENTS = "release/%s/theme=transportation/type=segment/"
+HEIGHTS = "https://elevation-tiles-prod.s3.amazonaws.com/skadi/%s/%s.hgt.gz"
+TILE_BYTES = 3601 * 3601 * 2
 COLUMNS = ["subtype", "class", "subclass", "road_surface", "road_flags", "access_restrictions", "connectors", "geometry", "bbox"]
 
 # The order is the file format's (`WayKind`, `WaySurface` in Swift).
@@ -32,7 +41,40 @@ SURFACES = {"paved": 1, "metal": 1, "paving_stones": 2, "gravel": 3, "unpaved": 
 FOOT, RIDE_THERE, RIDE_BACK, CLOSED_AT_TIMES = 1, 2, 4, 8
 
 
-def fetch(west, south, east, north, out):
+def latest():
+    """The newest release. One stays online for about 60 days."""
+    with urllib.request.urlopen(BASE + "?list-type=2&delimiter=/&prefix=release/", timeout=60) as answer:
+        found = re.findall(r"<Prefix>release/(\d{4}-\d\d-\d\d\.\d+)/</Prefix>", answer.read().decode())
+    if not found:
+        raise OSError("no release found")
+    return max(found, key=lambda r: (r[:10], int(r[11:])))
+
+
+def tiles(west, south, east, north):
+    """The names of the height tiles a box touches. A little is added: heights are averaged over 25 metres."""
+    edge = 0.001
+    return ["%s%02d%s%03d" % ("S" if y < 0 else "N", abs(y), "W" if x < 0 else "E", abs(x))
+            for y in range(math.floor(south - edge), math.floor(north + edge) + 1) for x in range(math.floor(west - edge), math.floor(east + edge) + 1)]
+
+
+def heights(west, south, east, north, folder):
+    """Loads the tiles that are not there yet. One that cannot be had stops everything: without it the land would be flat."""
+    os.makedirs(folder, exist_ok=True)
+    for name in tiles(west, south, east, north):
+        path = os.path.join(folder, name + ".hgt")
+        if os.path.exists(path) and os.path.getsize(path) == TILE_BYTES:
+            continue
+        with urllib.request.urlopen(HEIGHTS % (name[:3], name), timeout=120) as answer:
+            data = gzip.decompress(answer.read())
+        if len(data) != TILE_BYTES:
+            raise ValueError("%s has another size than expected" % name)
+        with open(path + ".part", "wb") as f:
+            f.write(data)
+        os.replace(path + ".part", path)
+        print("heights", name)
+
+
+def fetch(release, west, south, east, north, out):
     import concurrent.futures as cf
     import pyarrow as pa
     import pyarrow.compute as pc
@@ -77,7 +119,7 @@ def fetch(west, south, east, north, out):
                 time.sleep(1)
             raise OSError(f"{self.key}: range not read")
 
-    listing = session.get(BASE + "?list-type=2&prefix=" + RELEASE, timeout=60).text
+    listing = session.get(BASE + "?list-type=2&prefix=" + SEGMENTS % release, timeout=60).text
     files = [(k, int(z)) for k, z in re.findall(r"<Key>([^<]+)</Key>.*?<Size>(\d+)</Size>", listing, re.S)]
 
     def hits(item):
@@ -100,7 +142,10 @@ def fetch(west, south, east, north, out):
         groups = [h for found in pool.map(hits, files) for h in found]
     with cf.ThreadPoolExecutor(6) as pool:
         table = pa.concat_tables(pool.map(rows, groups))
-    pq.write_table(table, out)
+    if table.num_rows == 0:
+        raise ValueError("no way in this box, or no such release")
+    pq.write_table(table, out + ".part")
+    os.replace(out + ".part", out)
     print(table.num_rows, "segments")
     empty = gaps(table["bbox"].combine_chunks().field("xmin").to_numpy(), table["bbox"].combine_chunks().field("ymin").to_numpy(), west, south, east, north)
     if empty:
@@ -109,8 +154,8 @@ def fetch(west, south, east, north, out):
 
 def gaps(x, y, west, south, east, north):
     """The tenths of the box in which no way begins."""
-    seen, _, _ = np.histogram2d(y, x, bins=10, range=[[south, north], [west, east]])
-    return [(int(row), int(column)) for row, column in np.argwhere(seen == 0)]
+    seen = {(int((b - south) / (north - south) * 10), int((a - west) / (east - west) * 10)) for a, b in zip(x, y)}
+    return [(row, column) for row in range(10) for column in range(10) if (row, column) not in seen]
 
 
 def holds(rule, at):
@@ -169,64 +214,97 @@ def flags_at(rules, at):
     return {v for r in rules or [] if holds(r, at) for v in r["values"]}
 
 
-def raw(source, out):
+def segments(source):
+    if source.endswith(".json"):
+        with open(source, encoding="utf-8") as f:
+            for s in json.load(f):
+                yield dict(s, geometry=bytes.fromhex(s["geometry"]))
+        return
     import pyarrow.parquet as pq
-    table = pq.read_table(source, columns=COLUMNS)
+    for batch in pq.read_table(source, columns=COLUMNS).to_batches(20_000):
+        yield from batch.to_pylist()
+
+
+def points_of(geometry):
+    """The longitudes and latitudes of a line in well-known binary."""
+    order = "<" if geometry[0] == 1 else ">"
+    n = struct.unpack_from(order + "I", geometry, 5)[0]
+    flat = struct.unpack_from("%s%dd" % (order, 2 * n), geometry, 9)
+    return flat[::2], flat[1::2]
+
+
+def raw(source, out):
     nodes, place, written, dropped = {}, {}, 0, collections.Counter()
     pack_head, pack_point = struct.Struct("<QQBBBBH").pack, struct.Struct("<ii").pack
+
+    def unit(degrees):
+        return int(round(degrees * 1e5))
+
     with open(out, "wb") as f:
-        for batch in table.to_batches(20_000):
-            for s in batch.to_pylist():
-                kind = s["class"] or "unknown"
-                if s["subtype"] != "road" or kind not in KINDS:
-                    dropped[kind] += 1
+        for s in segments(source):
+            kind = s["class"] or "unknown"
+            if s["subtype"] != "road" or kind not in KINDS:
+                dropped[kind] += 1
+                continue
+            if s["subclass"] in ("driveway", "parking_aisle"):
+                dropped[s["subclass"]] += 1
+                continue
+            xs, ys = points_of(s["geometry"])
+            scale, along = math.cos(math.radians(ys[0])), [0.0]
+            for i in range(1, len(xs)):
+                along.append(along[-1] + math.hypot((xs[i] - xs[i - 1]) * scale, ys[i] - ys[i - 1]))
+            whole = along[-1]
+            if whole <= 0:
+                continue
+            along = [v / whole for v in along]
+
+            def between(at):
+                """The place at a share of the way."""
+                i = bisect.bisect_right(along, at)
+                if i == 0 or i == len(along):
+                    i = min(i, len(along) - 1)
+                    return (unit(ys[i]), unit(xs[i]))
+                part = (at - along[i - 1]) / (along[i] - along[i - 1])
+                return (unit(ys[i - 1] + (ys[i] - ys[i - 1]) * part), unit(xs[i - 1] + (xs[i] - xs[i - 1]) * part))
+
+            joints = sorted((c["at"], c["connector_id"]) for c in s["connectors"])
+            for (a, ida), (b, idb) in zip(joints, joints[1:]):
+                if b - a <= 1e-9:
                     continue
-                if s["subclass"] in ("driveway", "parking_aisle"):
-                    dropped[s["subclass"]] += 1
+                mid = (a + b) / 2
+                flags = flags_at(s["road_flags"], mid)
+                if flags & {"is_under_construction", "is_abandoned", "is_indoor"}:
+                    dropped["flags"] += 1
                     continue
-                g = s["geometry"]
-                order = "<" if g[0] == 1 else ">"
-                n = struct.unpack_from(order + "I", g, 5)[0]
-                xy = np.frombuffer(g, dtype=order + "f8", count=2 * n, offset=9).reshape(-1, 2)
-                step = np.hypot(np.diff(xy[:, 0]) * np.cos(np.radians(xy[0, 1])), np.diff(xy[:, 1]))
-                along = np.concatenate([[0], np.cumsum(step)])
-                if along[-1] <= 0:
+                who = access(kind, s["access_restrictions"], mid)
+                if who == 0:
+                    dropped["closed"] += 1
                     continue
-                along /= along[-1]
-                joints = sorted((c["at"], c["connector_id"]) for c in s["connectors"])
-                for (a, ida), (b, idb) in zip(joints, joints[1:]):
-                    if b - a <= 1e-9:
-                        continue
-                    mid = (a + b) / 2
-                    flags = flags_at(s["road_flags"], mid)
-                    if flags & {"is_under_construction", "is_abandoned", "is_indoor"}:
-                        dropped["flags"] += 1
-                        continue
-                    who = access(kind, s["access_restrictions"], mid)
-                    if who == 0:
-                        dropped["closed"] += 1
-                        continue
-                    ends = []
-                    for at, name in ((a, ida), (b, idb)):
-                        node = nodes.setdefault(name, len(nodes))
-                        if node not in place:
-                            place[node] = (int(round(float(np.interp(at, along, xy[:, 1])) * 1e5)), int(round(float(np.interp(at, along, xy[:, 0])) * 1e5)))
-                        ends.append(node)
-                    inner = (along > a + 1e-9) & (along < b - 1e-9)
-                    points = [place[ends[0]]] + [(int(round(y * 1e5)), int(round(x * 1e5))) for x, y in xy[inner]] + [place[ends[1]]]
-                    if len(points) > 65_535:
-                        raise ValueError("a way with too many points")
-                    f.write(pack_head(ends[0], ends[1], KINDS[kind], SURFACES.get(value_at(s["road_surface"], mid), 0), who,
-                                      1 if flags & {"is_bridge", "is_tunnel"} else 0, len(points)))
-                    f.write(b"".join(pack_point(*p) for p in points))
-                    written += 1
+                ends = []
+                for at, name in ((a, ida), (b, idb)):
+                    node = nodes.setdefault(name, len(nodes))
+                    if node not in place:
+                        place[node] = between(at)
+                    ends.append(node)
+                points = [place[ends[0]]] + [(unit(y), unit(x)) for x, y, at in zip(xs, ys, along) if a + 1e-9 < at < b - 1e-9] + [place[ends[1]]]
+                if len(points) > 65_535:
+                    raise ValueError("a way with too many points")
+                f.write(pack_head(ends[0], ends[1], KINDS[kind], SURFACES.get(value_at(s["road_surface"], mid), 0), who,
+                                  1 if flags & {"is_bridge", "is_tunnel"} else 0, len(points)))
+                f.write(b"".join(pack_point(*p) for p in points))
+                written += 1
     print(written, "pieces,", len(nodes), "junctions, left out:", dropped.most_common(12))
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 7 and sys.argv[1] == "fetch":
-        fetch(*map(float, sys.argv[2:6]), sys.argv[6])
-    elif len(sys.argv) == 4 and sys.argv[1] == "raw":
-        raw(sys.argv[2], sys.argv[3])
+    what, rest = (sys.argv[1], sys.argv[2:]) if len(sys.argv) > 1 else (None, [])
+    if what == "latest" and not rest:
+        print(latest())
+    elif what == "fetch" and len(rest) == 6:
+        fetch(rest[0], *map(float, rest[1:5]), rest[5])
+    elif what == "heights" and len(rest) == 5:
+        heights(*map(float, rest[:4]), rest[4])
+    elif what == "raw" and len(rest) == 2:
+        raw(*rest)
     else:
         sys.exit(__doc__)

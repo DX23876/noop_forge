@@ -7,8 +7,8 @@ import StrandTraining
 // Nothing here goes online. The host loads the list and a file, and only after a tap and a yes to `RouteRegionText.ask`. Which region holds a place is worked
 // out here, so that nobody is asked for it. The files are kept outside the database and outside backups: they can be loaded again.
 //
-// The rule for a file, in this order: its size is that of the list; its SHA-256 is that of the list; its version is one the app reads; the checksums of its header and
-// of every block fit; its own id is the one that was asked for. Only then it takes the place of an older one. When a loop is looked for, the header and each block that is
+// The rule for a file, in this order: the version named in the list is one the app reads; its size is that of the list; its SHA-256 is that of the list; the checksums of
+// its header and of every block fit; its own id is the one that was asked for. Only then it takes the place of an older one. When a loop is looked for, the header and each block that is
 // read are checked again.
 //
 // Analysis migration required: no.

@@ -1,0 +1,5 @@
+{
+  "heidelberg": {"country": "DE", "names": {"en": "Heidelberg", "de": "Heidelberg"}, "box": [8.30, 49.10, 9.10, 49.65]},
+  "bremen": {"country": "DE", "names": {"en": "Bremen", "de": "Bremen"}, "box": [8.35, 52.80, 9.35, 53.35]},
+  "flensburg": {"country": "DE", "names": {"en": "Flensburg", "de": "Flensburg"}, "box": [8.90, 54.55, 10.05, 55.10]}
+}
