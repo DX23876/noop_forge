@@ -1,0 +1,233 @@
+Written by the author of the checker before the checker existed. Format: README.md.
+
+=== en a ok
+? How am I doing today?
+Your Charge is **68** today, a solid step up from 56 yesterday. HRV came in at 59 ms, about 5 ms above your 30-day average of 54. The weak spot is sleep: 6.1 hours, so roughly 1 h 10 min less than you usually get.
+
+Plan for today:
+1. 45 minutes easy in Zone 2
+2. Lights out by 22:30
+=== en b ok
+? Is my HRV getting better?
+Slightly. It averaged 72.9 ms in August and 77.6 ms so far in December, about 6% higher. Last night was 89 ms, well above your 30-day mean of 78. Most adults see swings of 10 to 20 ms from night to night, so judge the monthly line, not one morning.
+=== en c ok
+? I weighed 88.6 kg this morning, is that good?
+It fits your trend: down 0.6 kg in the last week and 2.5 kg over 30 days. That puts you 4.6 kg away from your goal of 84. At this pace you get there around February 20.
+=== en d ok
+? What did I do this week?
+Three sessions since Monday:
+- Mon: swim, 48 min, 2.0 km
+- Wed: ride, 1:08 h, 20 km (12.4 miles)
+- Fri: swim, 55 min, 1.5 km
+
+That is 2 h 51 min in total. Your resting heart rate is 67 bpm this morning, one beat over your average. Keep tomorrow easy: 30 minutes of walking is plenty.
+=== en a bad
+? How did I sleep?
+You slept 6.1 hours last night, with [[96 minutes|day]] of deep sleep. You went to bed at 11:53 pm and woke at 6:22 am.
+=== en b bad
+? How was my last run?
+Yesterday's run was strong: 10.1 km in 66 minutes at an average heart rate of [[139 bpm|day]]. Your HRV of 89 ms says you absorbed it.
+=== en c bad
+? How is my protein?
+You averaged [[128 g|mean]] of protein a day since Sunday. Best day was Monday with 116 g.
+=== de a ok
+? Wie sieht es heute aus?
+Deine Charge steht heute bei 68, gestern waren es noch 56. Die HRV liegt mit 59 ms rund 9 % über deinem Schnitt von 54 ms. Geschlafen hast du allerdings nur 6,1 Stunden, das ist gut eine Stunde weniger als sonst.
+
+Mein Vorschlag: 40 Minuten locker laufen und um 22:30 Uhr ins Bett.
+=== de b ok
+? Wie viel bin ich gelaufen?
+Seit Montag bist du zweimal gelaufen: am Mittwoch 7,0 km in 45 Minuten und am Freitag 10,1 km in 1:06 h. Zusammen sind das gut 17 km. Dein Ruhepuls liegt heute bei 45, zwei Schläge unter deinem Mittel.
+=== de c ok
+? Esse ich genug Eiweiß?
+Im Schnitt kommst du seit Sonntag auf rund 110 g Eiweiß am Tag. Am meisten war es am Montag mit 116 g, am wenigsten am Mittwoch mit 101 g. Bei 88,6 kg wären 1,6 g pro Kilo etwa 140 g am Tag, da ist also noch Luft.
+=== de d ok
+? Bin ich übermüdet?
+Ein wenig. Die Nacht auf heute war mit 6,9 Stunden die längste der letzten zwei Wochen, trotzdem liegt deine Charge nur bei 36. Dein Ruhepuls ist mit 67 leicht erhöht, die HRV mit 33 ms unter dem Schnitt von 36. Erwachsene brauchen meist 7 bis 9 Stunden.
+=== de a bad
+? Wie war das Training am Mittwoch?
+Am 23. Dezember bist du 88 Minuten Rad gefahren und hast dabei [[26,3 km|day]] geschafft. Verbraucht hast du etwa 765 kcal.
+=== de c bad
+? Wie läuft das Abnehmen?
+Dein Trend ist in den letzten 30 Tagen um [[4,8 kg|value]] gefallen. Heute waren es 88,6 kg, dein Ziel sind 84 kg.
+=== de d bad
+? Wie war die Woche?
+Deine HRV war am Dienstag mit 40 ms am höchsten. Seitdem ist sie um [[31 %|compare]] gesunken, auf 33 ms heute.
+=== es a ok
+? ¿Cómo dormí?
+Anoche dormiste 6,1 horas, bastante menos que tu media de 7,2. Te acostaste a las 23:53 y te despertaste a las 6:22. Aun así, tu VFC está en 59 ms, 5 ms por encima de lo habitual.
+
+Para hoy te propongo:
+- 30 minutos en zona 2
+- Cena ligera antes de las 20:00
+=== es b ok
+? ¿Qué tal la carrera de ayer?
+Muy bien: 10,1 km en 66 minutos con una frecuencia media de 150 ppm, y unas 496 kcal. Fueron 3,1 km más que el miércoles. Según tu historial, después de correr tu Charge suele subir unos 9 puntos a la mañana siguiente.
+=== es c ok
+? ¿Cuánta agua bebo?
+Hoy llevas 1650 ml y ayer fueron 2,1 litros. Tu mejor día de la semana fue el martes, con 2,8 litros. Tu objetivo está en 3750 ml, así que todavía te faltan unos 2,1 litros.
+=== es d ok
+? ¿Entreno hoy?
+Mejor suave. Tu Charge está en 36 y tu frecuencia cardiaca en reposo en 67 lpm, uno más que tu media de 30 días. Un paseo de 40 minutos es suficiente; mañana lo vemos de nuevo.
+=== es a bad
+? ¿Cómo voy de esfuerzo?
+El lunes fue tu día más duro, con un Effort de 65,5. El jueves llegaste a [[78,4|value]] y ayer te quedaste en 24,6.
+=== es c bad
+? ¿Qué comí ayer?
+Ayer registraste 1828 kcal, con 111 g de proteína y [[239 g|value]] de hidratos.
+=== es d bad
+? ¿Dormí bien?
+Dormiste 6,9 horas, la noche más larga de la semana. De ellas, [[2,1 h|value]] fueron de sueño profundo.
+=== fr a ok
+? Comment je vais aujourd'hui ?
+Ta Charge est à 68 aujourd'hui, contre 56 hier. Ta VFC atteint 59 ms, soit 5 ms de plus que ta moyenne sur 30 jours. En revanche, tu n'as dormi que 6 h 06, environ une heure de moins que d'habitude.
+
+Je te propose 45 min tranquilles et un coucher vers 22 h 30.
+=== fr b ok
+? Est-ce que je cours assez ?
+Sur les 30 derniers jours, tu as fait 10 sorties de course et 5 séances de yoga. La plus longue des deux dernières semaines était celle du 19 décembre : 13,2 km en 1 h 12. Garde environ 80 % de volume facile.
+=== fr c ok
+? Mes analyses sont comment ?
+Dans ton carnet du 3 décembre, la ferritine est à 74 µg/L, le LDL à 3,40 mmol/L et l'HbA1c à 36 mmol/mol. Je ne peux pas les interpréter à la place de ton médecin.
+=== fr d ok
+? Pourquoi suis-je fatigué ?
+Ta nuit de lundi n'a duré que 5,9 heures et celle de dimanche 5,7. En moyenne tu dors 6,1 heures, alors que la plupart des adultes ont besoin de 7 à 9 heures. Essaie de te coucher 30 minutes plus tôt cette semaine.
+=== fr a bad
+? Ma séance de vendredi ?
+Vendredi, tu as couru 8,2 km en [[53 minutes|value]], avec une fréquence cardiaque moyenne de 141 bpm.
+=== fr b bad
+? Ma VFC évolue ?
+Elle était de 72,9 ms en août et de [[84,2 ms|value]] en novembre. La nuit dernière tu étais à 89 ms.
+=== fr d bad
+? Mon pouls au repos ?
+Il est à 67 bpm ce matin. Mardi il était à [[59 bpm|value]], donc surveille un peu ta récupération.
+=== it a ok
+? Come sto oggi?
+La tua Charge è a 68, dodici punti in più di ieri. L'HRV è a 59 ms, sopra la tua media di 54. Hai dormito solo 6,1 ore, quindi oggi terrei il ritmo basso: 40 minuti facili e a letto entro le 22:30.
+=== it b ok
+? Com'è andata la corsa?
+Ieri hai corso 10,1 km in 66 minuti, con una frequenza media di 150 bpm. Mercoledì erano 7 km in 45 minuti. In tutto fanno circa 17 km questa settimana, più i 40 minuti di yoga di lunedì.
+=== it c ok
+? Quanto peso ho perso?
+Negli ultimi 30 giorni la tendenza è scesa di 2,5 kg, circa 0,6 kg a settimana. Stamattina la bilancia segnava 88,6 kg. Al tuo obiettivo di 84 kg mancano ancora 4,6 kg.
+=== it d ok
+? Come ho dormito?
+Hai dormito 6,9 ore, circa 48 minuti più della tua media. L'efficienza era del 90 %. La frequenza a riposo resta un po' alta, 67 bpm contro i 66 abituali.
+=== it a bad
+? Dormo abbastanza?
+Stanotte hai dormito 6,1 ore. La tua media degli ultimi 30 giorni è di [[8,3 ore|value]], quindi sei sotto.
+=== it c bad
+? Quanto ho mangiato mercoledì?
+Mercoledì hai registrato [[1960 kcal|day]] e 101 g di proteine.
+=== it d bad
+? Quanto ho nuotato?
+Venerdì hai nuotato 1,5 km in 55 minuti, lunedì 2,0 km in 48 minuti. In tutto sono [[4,2 km|mean]].
+=== pt-PT a ok
+? Como estou hoje?
+A tua Charge está em 68, ontem estava em 56. A VFC chegou aos 59 ms, cerca de 9 % acima da tua média. Só dormiste 6,1 horas, por isso sugiro algo leve: 30 minutos a caminhar e cama às 22h30.
+=== pt-PT b ok
+? A minha VFC está melhor?
+Em agosto a média era de 72,9 ms, em dezembro vai em 77,6 ms. Esta noite chegaste aos 89 ms. O teu pulso em repouso está nos 45 bpm, abaixo da média de 47.
+=== pt-PT c ok
+? Bebo água suficiente?
+Ontem bebeste 2,1 litros e hoje já vais em 1650 ml. O objetivo de hoje são 3750 ml. O melhor dia desta semana foi terça-feira, com 2800 ml.
+=== pt-PT d ok
+? O que treinei?
+Esta semana fizeste três treinos: natação na segunda (48 min), bicicleta na quarta (68 min, 20 km) e natação na sexta (55 min). São quase três horas ao todo. Amanhã podes descansar.
+=== pt-PT a bad
+? Como dormi?
+Deitaste-te às [[22:26|day]] e acordaste às 6:22. No total dormiste 6,1 horas.
+=== pt-PT b bad
+? E a corrida de sexta?
+Na sexta-feira correste [[13,2 km|day]] em 66 minutos, com 150 bpm de média.
+=== pt-PT d bad
+? A minha Charge?
+Hoje está em 36, ou seja [[27 pontos|compare]] abaixo de ontem, quando tinhas 54.
+=== pl a ok
+? Jak dzisiaj wyglądam?
+Twoja Charge wynosi dziś 68, wczoraj było 56. HRV masz na poziomie 59 ms, czyli o 5 ms powyżej średniej z 30 dni. Spałeś tylko 6,1 godziny, więc proponuję 40 minut spokojnego biegu i łóżko o 22:30.
+=== pl b ok
+? Ile biegałem?
+W tym tygodniu przebiegłeś 7,0 km w środę i 10,1 km w piątek, razem około 17 km. W poniedziałek było 40 minut jogi. Średnie tętno piątkowego biegu to 150 uderzeń na minutę.
+=== pl c ok
+? Jak waga?
+Dziś rano 88,6 kg. W ciągu 30 dni trend spadł o 2,5 kg, a do celu 84 kg brakuje jeszcze 4,6 kg. Zdrowe tempo to zwykle od 0,5 do 1 kg na tydzień.
+=== pl d ok
+? Czemu jestem zmęczony?
+Śpisz średnio 6,1 godziny, a w niedzielę było tylko 5,7. Tętno spoczynkowe wynosi dziś 67, o jeden więcej niż zwykle. Dorośli potrzebują przeważnie od siedmiu do dziewięciu godzin snu.
+=== pl a bad
+? Jak rower w środę?
+W środę przejechałeś 24 km w [[73 minuty|day]] i spaliłeś 765 kcal.
+=== pl c bad
+? Co z białkiem?
+Od niedzieli jadłeś średnio [[134 g|mean]] białka dziennie. Najwięcej w poniedziałek, 116 g.
+=== pl d bad
+? Moje HRV?
+Dziś masz 33 ms, a we wtorek było [[52 ms|value]]. Średnia z 30 dni to 36 ms.
+=== ru a ok
+? Как я сегодня?
+Твой Charge сегодня 68, вчера был 56. ВСР составила 59 мс, это на 5 мс выше среднего за 30 дней. Спал ты всего 6,1 часа, поэтому предлагаю лёгкую пробежку на 40 минут и отбой в 22:30.
+=== ru b ok
+? Как прошла пробежка?
+Вчера ты пробежал 10,1 км за 66 минут со средним пульсом 150 уд/мин. В среду было 7 км за 45 минут. Всего за неделю набралось около семнадцати километров.
+=== ru c ok
+? Сколько я ем белка?
+С воскресенья в среднем около 110 г белка в день. Больше всего было в понедельник, 116 г, меньше всего в среду, 101 г. Калорий вчера вышло 1828.
+=== ru d ok
+? Почему я устал?
+В воскресенье ты спал 5,7 часа, в понедельник 5,9. Пульс покоя сегодня 67, чуть выше обычных 66. Взрослым обычно нужно от семи до девяти часов сна.
+=== ru a bad
+? Как я спал?
+Ты спал 6,1 часа, из них [[2 часа 10 минут|value]] глубокого сна. Лёг в 23:53, встал в 6:22.
+=== ru b bad
+? Мой пульс покоя?
+Сегодня 45 уд/мин, а средний за 30 дней [[52 уд/мин|value]].
+=== ru c bad
+? Как вес?
+Сегодня 88,6 кг. За месяц тренд снизился на [[3,9 кг|measure]], до цели осталось 4,6 кг.
+=== zh a ok
+? 我今天状态怎么样？
+你今天的 Charge 是 68，比昨天的 56 高了 12 分。HRV 为 59 毫秒，比 30 天平均值高 5 毫秒。不过昨晚只睡了 6.1 小时，比平时少一个多小时。
+
+建议今天：
+1. 轻松跑 40 分钟
+2. 晚上十点半前睡觉
+=== zh b ok
+? 昨天跑得怎么样？
+昨天你跑了 10.1 公里，用时 66 分钟，平均心率 150。星期三是 7 公里、45 分钟。这周加起来大约十七公里。
+=== zh c ok
+? 我的体重怎么样？
+今天早上 88.6 公斤，最近 30 天的趋势下降了 2.5 公斤。离目标 84 公斤还差 4.6 公斤。一般来说每周减 0.5 到 1 公斤比较合适。
+=== zh d ok
+? 我为什么累？
+你平均每晚只睡 6.1 小时，星期天只有 5.7 小时。今天静息心率 67，比平均高 1 次。成年人通常需要七到九个小时的睡眠。
+=== zh a bad
+? 星期三骑车怎么样？
+星期三你骑了 24 公里，用时 88 分钟，平均心率 [[152|day]]，消耗约 765 千卡。
+=== zh c bad
+? 我喝水够吗？
+昨天喝了 [[3200 毫升|value]]，今天到现在是 1650 毫升，目标是 3750 毫升。
+=== zh d bad
+? 这周的 HRV？
+今天是 33 毫秒，星期二最高，有 40 毫秒，之后下降了[[百分之三十五|compare]]。
+=== zh-Hant a ok
+? 我今天狀態如何？
+你今天的 Charge 是 68，比昨天高 12 分。HRV 是 59 毫秒，高於 30 天平均的 54 毫秒。昨晚只睡了 6.1 小時，今天建議輕鬆騎車 40 分鐘，晚上 10 點半前上床。
+=== zh-Hant b ok
+? 我的 HRV 有進步嗎？
+八月平均 72.9 毫秒，十二月目前是 77.6 毫秒。昨晚是 89 毫秒。靜止心率今天 45，比平均低 2 下。
+=== zh-Hant c ok
+? 昨天吃得如何？
+昨天你記錄了 1828 大卡，蛋白質 111 公克，碳水 205 公克。這六天平均每天約 110 公克蛋白質。
+=== zh-Hant d ok
+? 這週練了什麼？
+這週三次訓練：星期一游泳 48 分鐘，星期三騎車 68 分鐘、20 公里，星期五游泳 55 分鐘。加起來將近三小時。明天休息就好。
+=== zh-Hant a bad
+? 我睡得好嗎？
+你昨晚 23:53 上床，早上 [[7:15|day]] 起床，一共睡了 6.1 小時。
+=== zh-Hant b bad
+? 昨天的跑步？
+昨天跑了 10.1 公里，花了 66 分鐘，平均心率 [[161|value]]。
+=== zh-Hant d bad
+? 我的 Charge？
+今天是 36，昨天是 54，前天是 [[63|value]]。

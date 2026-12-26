@@ -1,0 +1,85 @@
+## context
+Right now: Saturday, 2026-12-26, afternoon.
+
+THE USER HAS COMMITTED TO (do NOT propose any of these again — comment on them, adjust them if asked, but they're already on the table):
+  2026-12-28: easy Running, target effort 38 — the user's own session
+  2026-12-30: hard Running, target effort 68
+## tool get_range_report
+RANGE REPORT 2026-11-27 → 2026-12-26 (30 days):
+Headlines:
+  • Strain is trending down (avg 52.8 → 47.3) - worth a look.
+  • Resting HR is holding steady (avg 46.3 bpm → 47.4 bpm).
+  • Recovery is holding steady (avg 74.7 → 71.9).
+  • HRV is holding steady (avg 79.0 ms → 77.0 ms).
+  • Respiratory rate is holding steady (avg 15.0 br/min → 14.7 br/min).
+  • Skin temp is holding steady (avg -0.0 Δ°C → 0.1 Δ°C).
+  • Sleep is holding steady (avg 7.7 h → 7.7 h).
+  • Workouts is holding steady (avg 0.0 /day → 0.0 /day).
+Per metric — mean, first→second half, trend, latest:
+  Workouts: mean 0.0 /day, 0.0→0.0 (flat), latest 0.0 on 2026-12-26 (n=30)
+  Recovery: mean 73, 75→72 (flat), latest 66 on 2026-12-26 (n=30)
+  Sleep: mean 7.7 h, 7.7→7.7 (flat), latest 7.8 on 2026-12-26 (n=30)
+  HRV: mean 78 ms, 79→77 (flat), latest 89 on 2026-12-26 (n=30)
+  Resting HR: mean 47 bpm, 46→47 (flat), latest 45 on 2026-12-26 (n=30)
+  Strain: mean 50, 53→47 (falling), latest 6 on 2026-12-26 (n=30)
+  Respiratory rate: mean 14.8 br/min, 15.0→14.7 (flat), latest 15.1 on 2026-12-26 (n=30)
+  Skin temp: mean 0.0 °C, -0.0→0.1 (flat), latest 0.1 on 2026-12-26 (n=30)
+## tool get_metric_history
+LOCAL METRIC HISTORY — Hrv (WHOOP / NOOP (2026-08-28 → 2026-12-26; 121 days))
+Coverage: 2026-08-28 → 2026-12-26; 121 recorded days.
+Summary: mean 78.0 ms across the selected local history.
+Trend: rising.
+Aggregated timeline (not raw readings):
+  • 2026-08: mean 72.9 ms (n=4)
+  • 2026-09: mean 79.1 ms (n=30)
+  • 2026-10: mean 77.2 ms (n=31)
+  • 2026-11: mean 78.9 ms (n=30)
+  • 2026-12: mean 77.6 ms (n=26)
+## tool get_recent_workouts
+Last trained: 1 day ago (Running).
+WORKOUT HISTORY: 15 sessions, 2026-11-27 → 2026-12-25, searched 30 days.
+Sports: Running 10, Yoga 5
+Local sources: Apple Health 15
+Newest sessions:
+  2026-12-25 Running, 66 min, effort 42.9, avg HR 150, 496 kcal, 10.1 km
+  2026-12-23 Running, 45 min, effort 32.9, avg HR 140, 374 kcal, 7.0 km
+  2026-12-21 Yoga, 40 min, effort 40.1, avg HR 94, 396 kcal
+  2026-12-19 Running, 72 min, effort 45.8, avg HR 145, 717 kcal, 13.2 km
+  2026-12-17 Running, 39 min, effort 46.1, avg HR 139, 367 kcal, 7.0 km
+  2026-12-15 Yoga, 37 min, effort 38.2, avg HR 98, 322 kcal
+  2026-12-13 Running, 55 min, effort 36.0, avg HR 153, 394 kcal, 10.2 km
+  2026-12-11 Running, 29 min, effort 41.1, avg HR 139, 278 kcal, 7.2 km
+  2026-12-09 Yoga, 46 min, effort 40.9, avg HR 94, 408 kcal
+  2026-12-07 Running, 61 min, effort 40.4, avg HR 148, 595 kcal, 10.3 km
+## tool get_training_load
+TRAINING LOAD (the app's Training Load screen; three lanes, each in its own unit — never add or convert them)
+Statement: not enough history for either lane yet
+
+Strength (weighted working sets): last 7 days 0.0
+  no comparison yet (not enough history)
+  performance evidence (e1RM of the main lifts): none
+Cardio (heart-rate load (TRIMP)): last 7 days 0.0 (lower bound: some days could not be measured)
+  no comparison yet (not enough history)
+  coverage: 0 of 4 sessions priced from heart rate
+  performance evidence (heart-rate efficiency of the main sport): unclear
+Session load (RPE × minutes): last 7 days 0.0 (lower bound: some days could not be measured)
+  coverage: 0 of 4 rated sessions
+
+Recovery over the last 7 nights: strained
+Week-end bands, oldest first:
+  strength: -, -, -, -, -, -, -, -
+  cardio: -, -, -, -, -, -, -, -
+
+How to read this: bands compare with the wearer's own usual, not with anyone else. A verdict (productive, overreaching, …) exists only where performance evidence supports it; where a lane says 'load only', describe the load and do not claim it is working or harmful. A lane without a band has too little history — say so instead of guessing.
+## tool get_zone_minutes
+HR ZONES (the standard %HRmax bands, HRmax 186 bpm): Z1 50–60% (93–112 bpm), Z2 60–70% (112–130 bpm), Z3 70–80% (130–149 bpm), Z4 80–90% (149–167 bpm), Z5 90–100% (167–186 bpm)
+TIME IN ZONE (minutes, last 14 days — from workout HR):
+  Zone 1: 78 min
+  Zone 2: 145 min
+  Zone 3: 85 min
+  Zone 4: 35 min
+  Zone 5: 11 min
+## tool get_session_outlook
+Running usually lifts about 9 Charge points the next morning and takes about 1 day to bounce back (from 40 of your sessions); tomorrow projects around 62 ± 13.
+## tool get_tonight_sleep
+Sleep need tonight: 8 h 0 min. No wake time is set.

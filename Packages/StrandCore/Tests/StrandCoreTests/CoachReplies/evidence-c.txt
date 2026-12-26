@@ -1,0 +1,97 @@
+## context
+Right now: Saturday, 2026-12-26, afternoon.
+## tool get_body_metrics
+Body & energy:
+Body: weight 88.6 (manual, 0d ago)
+Weight trend 89.0 kg; latest weigh-in 88.6 kg, 0d ago.
+Trend change: 7d -0.6, 30d -2.5, since start -3.9 kg.
+Rates: current -0.6 kg/week; overall -0.6 kg/week.
+Weight goal 84.0 kg: reaches it around 2027-02-20 at the current rate.
+Measured burn: 2325 kcal/day (mostlyModelled, 0/27 days measured)
+Basal rate: 1921 kcal/day by revisedHarrisBenedict.
+These are separate estimates, never averaged. Report the spread, not a single figure.
+## tool get_food_log
+FOOD LOG 2026-12-20 to 2026-12-26 (today 2026-12-26). Logged by the user in NOOP; amounts as logged.
+NOTES are 0 to 10 from the nutrition quality score (the Alternate Healthy Eating Index's parts, weighed the owner's way): points earned for vegetables, fruit, whole grains, nuts and pulses and omega 3, points lost for free sugar, saturated fat, salt, red meat, processed meat and alcohol, around a neutral middle, so food the log cannot place costs nothing. A day scores its own food, but fish, nuts and pulses and meat over the 7 days ending on it; week and month add the amounts up first and score once, so they can differ from the day notes. A day counts from a third of the usual intake; PROVISIONAL means today is still being eaten. Describe links between food and other data as observations, never as causes.
+2026-12-20: · kcal 1763 · protein 106 g · carbs 199 g · fat 58 g · fibre 33 g · note 5.0 UNCERTAIN (100 % of energy without a food group)
+2026-12-21: · kcal 1994 · protein 116 g · carbs 234 g · fat 63 g · fibre 39 g · note 5.0 UNCERTAIN (100 % of energy without a food group)
+2026-12-22: · kcal 1907 · protein 114 g · carbs 218 g · fat 62 g · fibre 36 g · note 5.0 UNCERTAIN (100 % of energy without a food group)
+2026-12-23: · kcal 1683 · protein 101 g · carbs 191 g · fat 55 g · fibre 31 g · note 5.0 UNCERTAIN (100 % of energy without a food group)
+2026-12-24: · kcal 1960 · protein 113 g · carbs 233 g · fat 61 g · fibre 39 g · note 5.0 UNCERTAIN (100 % of energy without a food group)
+2026-12-25: · kcal 1828 · protein 111 g · carbs 205 g · fat 61 g · fibre 33 g · note 5.0 UNCERTAIN (100 % of energy without a food group)
+ENTRIES: (a pot portion is one dish, its ingredients in brackets)
+- 2026-12-20 7:00 AM breakfast Oat porridge with berries (310 g): 397 kcal, P 16 g, C 60 g, F 10 g
+- 2026-12-20 11:00 AM lunch Lentil curry with rice (400 g): 568 kcal, P 25 g, C 90 g, F 12 g
+- 2026-12-20 3:00 PM dinner Salmon with potatoes (400 g): 604 kcal, P 47 g, C 42 g, F 27 g
+- 2026-12-20 7:00 PM snack Greek yoghurt (200 g): 194 kcal, P 18 g, C 8 g, F 10 g
+- 2026-12-21 7:00 AM breakfast Oat porridge with berries (350 g): 448 kcal, P 18 g, C 67 g, F 11 g
+- 2026-12-21 11:00 AM lunch Lentil curry with rice (520 g): 738 kcal, P 32 g, C 116 g, F 15 g
+- 2026-12-21 3:00 PM dinner Salmon with potatoes (400 g): 604 kcal, P 47 g, C 42 g, F 27 g
+- 2026-12-21 7:00 PM snack Greek yoghurt (210 g): 204 kcal, P 19 g, C 8 g, F 11 g
+- 2026-12-22 7:00 AM breakfast Oat porridge with berries (290 g): 371 kcal, P 15 g, C 56 g, F 9 g
+- 2026-12-22 11:00 AM lunch Lentil curry with rice (480 g): 682 kcal, P 30 g, C 108 g, F 14 g
+- 2026-12-22 3:00 PM dinner Salmon with potatoes (450 g): 680 kcal, P 53 g, C 48 g, F 30 g
+- 2026-12-22 7:00 PM snack Greek yoghurt (180 g): 175 kcal, P 16 g, C 7 g, F 9 g
+- 2026-12-23 7:00 AM breakfast Oat porridge with berries (280 g): 358 kcal, P 14 g, C 54 g, F 9 g
+- 2026-12-23 11:00 AM lunch Lentil curry with rice (410 g): 582 kcal, P 25 g, C 92 g, F 12 g
+- 2026-12-23 3:00 PM dinner Salmon with potatoes (350 g): 529 kcal, P 41 g, C 37 g, F 23 g
+- 2026-12-23 7:00 PM snack Greek yoghurt (220 g): 213 kcal, P 20 g, C 9 g, F 11 g
+- 2026-12-24 7:00 AM breakfast Oat porridge with berries (380 g): 486 kcal, P 19 g, C 73 g, F 12 g
+- 2026-12-24 11:00 AM lunch Lentil curry with rice (500 g): 710 kcal, P 31 g, C 112 g, F 15 g
+- 2026-12-24 3:00 PM dinner Salmon with potatoes (390 g): 589 kcal, P 46 g, C 41 g, F 26 g
+- 2026-12-24 7:00 PM snack Greek yoghurt (180 g): 175 kcal, P 16 g, C 7 g, F 9 g
+- 2026-12-25 7:00 AM breakfast Oat porridge with berries (300 g): 384 kcal, P 15 g, C 58 g, F 9 g
+- 2026-12-25 11:00 AM lunch Lentil curry with rice (420 g): 596 kcal, P 26 g, C 94 g, F 12 g
+- 2026-12-25 3:00 PM dinner Salmon with potatoes (420 g): 634 kcal, P 50 g, C 45 g, F 28 g
+- 2026-12-25 7:00 PM snack Greek yoghurt (220 g): 213 kcal, P 20 g, C 9 g, F 11 g
+NOTE_7_DAYS ending 2026-12-26: 5.0/10 from 6 logged days. Parts: vegetables 0.0/10 (0.0 a day), fruit 0.0/10 (0.0 a day), wholeGrains 0.0/10 (0.0 a day), nutsLegumes 0.0/10 (0.0 a day), fishOmega3 0.0/10 (0.0 a day), freeSugar -0.0/10 (0.0 a day), satFat -0.0/10 (0.0 a day), sodium -0.0/10 (0.0 a day), redMeat -0.0/10 (0.0 a day), processedMeat -0.0/10 (0.0 a day), alcohol -0.0/10 (0.0 a day)
+NOTE_28_DAYS ending 2026-12-26: 5.0/10 from 19 logged days. Parts: vegetables 0.0/10 (0.0 a day), fruit 0.0/10 (0.0 a day), wholeGrains 0.0/10 (0.0 a day), nutsLegumes 0.0/10 (0.0 a day), fishOmega3 0.0/10 (0.0 a day), freeSugar -0.0/10 (0.0 a day), satFat -0.0/10 (0.0 a day), sodium -0.0/10 (0.0 a day), redMeat -0.0/10 (0.0 a day), processedMeat -0.0/10 (0.0 a day), alcohol -0.0/10 (0.0 a day)
+NUTRIENTS_28_DAYS (average per logged day against EFSA/WHO, only nutrients most foods state): no gaps
+STREAK: 0 days logged in a row. BADGES: none yet
+## tool get_energy_balance
+ENERGY (today, 2026-12-26):
+BMR_ESTIMATE_24H: 1928 kcal (modelled from profile, whole day)
+BASAL_SO_FAR: 1216 kcal
+ACTIVE_SO_FAR: 331 kcal
+TOTAL_SO_FAR: 1547 kcal
+SOURCE: steps-based estimate
+CALIBRATION: off
+ENERGY_COVERAGE: unavailable for this source
+MOVEMENT_COVERAGE: unavailable
+CONFIDENCE: calibrating
+NOTE: very little of today was recorded — most of this total is the modelled basal rate. Do NOT present it as a measurement.
+ADAPTIVE_EXPENDITURE_COMPARISON: unavailable — insufficient complete intake and weight history.
+This is expenditure only. For what the user ATE, call get_food_log; never infer intake from these estimates.
+## tool get_my_logs
+LAB BOOK (latest per marker — the user's own logged health numbers, not medical advice):
+  • HbA1c: 36 mmol/mol (2026-12-03)
+  • LDL cholesterol: 3.40 mmol/L (2026-12-03)
+  • Ferritin: 74 µg/L (2026-12-03)
+  • Uric acid: 338 µmol/L (2026-12-03)
+## tool get_my_logs
+HYDRATION LOG (ml per day, today's goal 3750 ml, last 7 days):
+  • 2026-12-26: 1650 ml
+  • 2026-12-25: 2100 ml
+  • 2026-12-24: 2600 ml
+  • 2026-12-23: 2050 ml
+  • 2026-12-22: 2800 ml
+  • 2026-12-21: 2000 ml
+  • 2026-12-20: 1800 ml
+## tool get_my_logs
+JOURNAL LOG (newest first, last 14 days):
+  • 2026-12-26 — Read before bed: no
+  • 2026-12-26 — Alcohol: yes
+  • 2026-12-22 — Read before bed: no
+  • 2026-12-22 — Alcohol: yes
+  • 2026-12-18 — Read before bed: no
+  • 2026-12-18 — Alcohol: yes
+  • 2026-12-14 — Read before bed: yes
+  • 2026-12-14 — Alcohol: yes
+## tool get_metric_history
+LOCAL METRIC HISTORY — Weight (Weigh-ins logged in NOOP)
+Coverage: 2026-11-12 → 2026-12-26; 23 recorded days.
+Summary: mean 90.7 kg across the selected local history.
+Trend: falling.
+Aggregated timeline (not raw readings):
+  • 2026-11: mean 92.0 kg (n=10)
+  • 2026-12: mean 89.8 kg (n=13)
