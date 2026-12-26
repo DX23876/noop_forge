@@ -106,4 +106,41 @@ final class WakeScheduleTests: XCTestCase {
         let changes = PhoneRing.changes(wanted: week.weekly, held: ids.map { .init(id: $0, ring: week.weekly[0]) })
         XCTAssertEqual(changes, .init(cancel: [ids[1]], schedule: []))
     }
+
+    /// Switched off is only said when the phone's own list says so too.
+    func testSwitchedOffIsCheckedAgainstWhatThePhoneHolds() {
+        let left = PhoneRing.Held(id: UUID(), ring: week.weekly[0])
+        XCTAssertTrue(PhoneRing.mayStillRing(held: [left], wasSet: false))
+        XCTAssertFalse(PhoneRing.mayStillRing(held: [], wasSet: true))
+        XCTAssertTrue(PhoneRing.mayStillRing(held: nil, wasSet: true))
+        XCTAssertFalse(PhoneRing.mayStillRing(held: nil, wasSet: false), "nobody who never set one is warned")
+    }
+
+    // MARK: zone and clock
+
+    /// The strap holds a moment, the wearer means a time of day: another zone, another moment.
+    func testTheNextWakeIsAnotherMomentInAnotherZone() throws {
+        let now = Date(timeIntervalSince1970: 1_782_000_000)   // 2026-06-21 00:00 UTC
+        func next(_ zone: String) throws -> Date {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = try XCTUnwrap(TimeZone(identifier: zone))
+            return try XCTUnwrap(WakeSchedule(minutes: 420, weekdays: []).next(from: now, calendar: calendar))
+        }
+        XCTAssertEqual(try next("America/New_York").timeIntervalSince(try next("Europe/Berlin")), 6 * 3600)
+    }
+
+    func testOnlyAVisibleClockJumpCounts() {
+        XCTAssertFalse(WakeReplan.clockJumped(wall: 10_000.4, counter: 5_000, sinceWall: 9_000, sinceCounter: 4_000))
+        XCTAssertTrue(WakeReplan.clockJumped(wall: 13_600, counter: 5_000, sinceWall: 9_000, sinceCounter: 4_000))
+        XCTAssertTrue(WakeReplan.clockJumped(wall: 6_400, counter: 5_000, sinceWall: 9_000, sinceCounter: 4_000))
+    }
+
+    /// The phone's alarm at 07:00 is at 07:00 wherever the phone is.
+    func testAPhoneAlarmKeepsItsTimeOfDay() throws {
+        let berlin = try XCTUnwrap(TimeZone(identifier: "Europe/Berlin"))
+        let newYork = try XCTUnwrap(TimeZone(identifier: "America/New_York"))
+        let seven = 1_782_018_000                              // 2026-06-21 07:00 in Berlin
+        XCTAssertEqual(WakeReplan.sameClockTime(epoch: seven, from: berlin, to: newYork), seven + 6 * 3600)
+        XCTAssertEqual(WakeReplan.sameClockTime(epoch: seven, from: berlin, to: berlin), seven)
+    }
 }
