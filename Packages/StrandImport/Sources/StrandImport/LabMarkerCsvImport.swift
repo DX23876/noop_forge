@@ -193,7 +193,14 @@ public enum LabMarkerCsvImport {
 
             let category: LabMarkerCategory
             let unit: String
-            if let def = MarkerCatalog.definition(for: key) {
+            let isCustom = MarkerCatalog.isCustomKey(key)
+            if isCustom { customKeys.insert(key) }
+            if isCustom {
+                // A name the catalogue has since learned keeps its key and gets its group, but never a unit the file did
+                // not state: the reading may be in another one.
+                category = MarkerCatalog.definition(for: key)?.category ?? .other
+                unit = rawUnit ?? ""
+            } else if let def = MarkerCatalog.definition(for: key) {
                 category = def.category
                 // Unit VERBATIM when the file has one; the catalog's canonical unit is
                 // only a label fallback, never a conversion.
@@ -201,11 +208,10 @@ public enum LabMarkerCsvImport {
             } else {
                 category = .other
                 unit = rawUnit ?? ""
-                customKeys.insert(key)
             }
             store(&byCell, LabMarkerCsvRow(markerKey: key, category: category, day: day,
                                            value: value, unit: unit,
-                                           isCustomMarker: MarkerCatalog.definition(for: key) == nil))
+                                           isCustomMarker: isCustom))
         }
 
         let rows = byCell.values.sorted {
@@ -281,7 +287,7 @@ public enum LabMarkerCsvImport {
     /// Built once. Alias keys are in `matchNorm` form.
     private static let aliasTable: [String: String] = {
         var t: [String: String] = [:]
-        for def in MarkerCatalog.builtIn {
+        for def in MarkerCatalog.builtIn where !MarkerCatalog.isCustomKey(def.key) {
             t[matchNorm(def.key)] = def.key
             t[matchNorm(def.displayName)] = def.key
         }

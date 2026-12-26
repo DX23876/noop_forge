@@ -49,7 +49,8 @@ triglycerides 1.016 mmol/L ; printed 90 mg/dl ; ref < 150 mg/dl
 ast 18 U/L ; ref < 32
 alt 15 U/L ; ref < 33
 ggt 12 U/L ; ref < 40
-iron 6.804 µmol/L ; printed 38 µg/dl ; ref 37 - 145 µg/dl
+# 38 / 5.5845 = 6.8045; was written as 6.804 first, a rounding mistake of the sheet
+iron 6.805 µmol/L ; printed 38 µg/dl ; ref 37 - 145 µg/dl
 ferritin 7.5 µg/L ; ref 13,0 - 150,0 ; flag L
 potassium 4 mmol/L ; ref 3,5 - 5,1
 sodium 139 mmol/L ; ref 136 - 145
