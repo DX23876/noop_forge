@@ -8,7 +8,6 @@ import com.noop.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import android.content.Intent
-import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -27,15 +26,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Alarm
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,8 +45,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.noop.ble.AlarmRefusals
-import com.noop.ble.PuffinExperiment
 
 /**
  * Smart alarm (#207) — Android phone-based wake, with a guaranteed hard-deadline fallback.
@@ -81,8 +77,9 @@ fun SmartAlarmScreen(vm: AppViewModel) {
     val strapName = if (liveState.whoop5Detected) "WHOOP 5/MG" else "WHOOP 4.0"
     // A Health Connect watch is the active device: there is no strap to arm, so what needs one stays out.
     val watch = vm.watchActive()
-    val strapAlarm by vm.smartAlarmEnabled.collectAsStateWithLifecycle()
-    val alarmRefused = rememberAlarmRefused()
+
+    val strapAlarmOn by vm.smartAlarmEnabled.collectAsStateWithLifecycle()
+    val strapRefusesAlarm = rememberAlarmRejectStreak() >= 2 && (strapAlarmOn || buzzWhoop4)
 
     // True when exact alarms are permitted. Re-read on each (re)composition because the user can grant
     // it in Settings and come back — there's no result callback for this special-access permission.
@@ -101,8 +98,11 @@ fun SmartAlarmScreen(vm: AppViewModel) {
         // evening nudge under it.
         item { NextWakeHero(vm) }
 
-        // Either switch arms the strap's one alarm, so either one can be let down by a strap that refuses it.
-        if (alarmRefused && (strapAlarm || buzzWhoop4) && !watch) item { StrapAlarmRefusedCard() }
+        // iOS `strapNotSwitchedOnCard`: right under the time the strap will not keep yet.
+        if (!watch) item { StrapNotSwitchedOnCard(vm) }
+
+        // iOS `strapRejectedCard`: only when the strap has refused the alarm twice in a row.
+        if (!watch && strapRefusesAlarm) item { StrapRefusesAlarmCard() }
 
         // The guaranteed-wake card always shows so the safety promise is the first thing read.
         item {
@@ -285,9 +285,10 @@ private fun NextWakeHero(vm: AppViewModel) {
     val alarmDayOverrides by vm.smartAlarmDayOverrides.collectAsStateWithLifecycle()
     val usualWake by vm.phoneAlarmTargetMinutes.collectAsStateWithLifecycle()
     val windDownOn by vm.windDownEnabled.collectAsStateWithLifecycle()
-    val live = vm.live.collectAsStateWithLifecycle().value
     // A 5/MG arms the strap alarm only with Experimental probes on (#111); otherwise there is nothing to count to.
-    val willArm = smartAlarm && (!live.whoop5Detected || PuffinExperiment.from(context).isEnabled)
+    val whoop5AlarmAllowed by vm.whoop5StrapAlarmAllowed.collectAsStateWithLifecycle()
+    val whoop5 by vm.strapIsFiveMg.collectAsStateWithLifecycle()
+    val willArm = smartAlarm && (!whoop5 || whoop5AlarmAllowed)
     val nowMs by produceState(initialValue = System.currentTimeMillis()) {
         while (true) {
             value = System.currentTimeMillis()
@@ -370,7 +371,8 @@ private fun StrapAlarmCard(vm: AppViewModel) {
     androidx.compose.runtime.LaunchedEffect(followsPhone) { if (followsPhone) vm.refreshFollowedPhoneAlarm() }
     // The firmware alarm is EXPERIMENTAL on a WHOOP 5/MG: it only arms when Experimental probes are on,
     // otherwise enabling it silently arms nothing (#111), so the UI says so instead of promising a wake.
-    var whoop5AlarmAllowed by remember { mutableStateOf(PuffinExperiment.from(context).isEnabled) }
+    val whoop5AlarmAllowed by vm.whoop5StrapAlarmAllowed.collectAsStateWithLifecycle()
+    val whoop5 by vm.strapIsFiveMg.collectAsStateWithLifecycle()
 
     NoopCard(padding = 20.dp, tint = if (smartAlarm) Palette.accent else null) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -445,19 +447,9 @@ private fun StrapAlarmCard(vm: AppViewModel) {
                 )
                 }
                 RowDividerLocal()
-                if (live.whoop5Detected && !whoop5AlarmAllowed) {
-                    // The opt-in stood in the Test Centre under a developer's name, so wearers set a time and slept
-                    // through it. The consent is the same one, asked for where the alarm is set (iOS `SmartAlarmView`).
-                    Text(
-                        StudioText.t("Your strap will not buzz yet. On a WHOOP 5.0 or MG the strap alarm is still being tested, so it has to be switched on once. Keep a second alarm for anything you cannot miss."),
-                        style = NoopType.footnote, color = Palette.statusWarningForeground,
-                    )
-                    NoopButton(
-                        text = StudioText.t("Switch on the strap alarm"),
-                        fullWidth = true,
-                        onClick = { whoop5AlarmAllowed = true; vm.allowWhoop5StrapAlarm() },
-                    )
-                } else if (live.whoop5Detected) {
+                if (whoop5 && !whoop5AlarmAllowed) {
+                    // Said once, at the top of the page (`StrapNotSwitchedOnCard`).
+                } else if (whoop5) {
                     // 5/MG with Protocol probes ON: the rev-4 command arms the strap. One wake was
                     // captured on an MG (#864) and one reported on a 5.0 without a log (#2464);
                     // neither repeated, so the copy simplifies both to "reported" and promises none.
@@ -501,28 +493,56 @@ private fun StrapAlarmCard(vm: AppViewModel) {
 
 // MARK: - Cards
 
-/** Whether the strap keeps refusing the alarm, live: the answer can arrive while the page is open. */
+/** Refused strap alarms in a row, following the preference while the page is open. */
 @Composable
-private fun rememberAlarmRefused(): Boolean {
-    val prefs = NoopPrefs.of(LocalContext.current)
-    var refused by remember { mutableStateOf(AlarmRefusals.shouldWarn(prefs)) }
-    DisposableEffect(prefs) {
-        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == null || key == AlarmRefusals.KEY) refused = AlarmRefusals.shouldWarn(prefs)
+private fun rememberAlarmRejectStreak(): Int {
+    val context = LocalContext.current
+    val key = com.noop.ble.WhoopBleClient.ALARM_REJECT_STREAK
+    val prefs = remember { NoopPrefs.of(context) }
+    var streak by remember { mutableStateOf(prefs.getInt(key, 0)) }
+    androidx.compose.runtime.DisposableEffect(prefs) {
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { p, changed ->
+            if (changed == key) streak = p.getInt(key, 0)
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
         onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
-    return refused
+    return streak
 }
 
-/** The strap keeps another alarm than the one sent (iOS `strapRejectedCard`, same words). */
+/**
+ * A 5.0/MG alarm that reads "on" and never reaches the strap, because the one-time consent is missing (iOS
+ * `strapNotSwitchedOnCard`). It stood below the weekday picker, under a switch that already read "on", so wearers set
+ * a time and slept through it.
+ */
 @Composable
-private fun StrapAlarmRefusedCard() {
+private fun StrapNotSwitchedOnCard(vm: AppViewModel) {
+    val smartAlarm by vm.smartAlarmEnabled.collectAsStateWithLifecycle()
+    val allowed by vm.whoop5StrapAlarmAllowed.collectAsStateWithLifecycle()
+    val whoop5 by vm.strapIsFiveMg.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(Unit) { vm.refreshWhoop5StrapAlarmAllowed() }
+    if (!smartAlarm || !whoop5 || allowed) return
+    NoopCard(padding = 20.dp) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(Icons.Filled.Warning, contentDescription = null, tint = Palette.statusWarningForeground)
+                Text(
+                    StudioText.t("Your strap will not buzz yet. On a WHOOP 5.0 or MG the strap alarm is still being tested, so it has to be switched on once. Keep a second alarm for anything you cannot miss."),
+                    style = NoopType.subhead, color = Palette.textPrimary,
+                )
+            }
+            NoopButton(text = StudioText.t("Switch on the strap alarm"), fullWidth = true,
+                       onClick = { vm.allowWhoop5StrapAlarm() })
+        }
+    }
+}
+
+/** iOS `strapRejectedCard`: the strap keeps another time than the one sent, so it will not wake anyone. */
+@Composable
+private fun StrapRefusesAlarmCard() {
     NoopCard(padding = 20.dp) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Icon(Icons.Filled.Warning, contentDescription = null, tint = Palette.statusWarningForeground,
-                 modifier = Modifier.size(20.dp))
+            Icon(Icons.Filled.Warning, contentDescription = null, tint = Palette.statusWarningForeground)
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(StudioText.t("Your strap isn't accepting the alarm"), style = NoopType.headline, color = Palette.textPrimary)
                 Text(

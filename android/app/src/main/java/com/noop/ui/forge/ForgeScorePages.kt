@@ -272,7 +272,7 @@ internal fun ForgeEffortPage(viewModel: AppViewModel, effortStored: Double?, cha
     val target = todayEffortTarget(charge)
     val workouts by viewModel.workouts.collectAsState()
     var openWorkout by remember { mutableStateOf<com.noop.data.WorkoutRow?>(null) }
-    openWorkout?.let { row -> com.noop.ui.WorkoutDetailSheet(vm = viewModel, row = row, onDismiss = { openWorkout = null }) }
+    openWorkout?.let { row -> ForgeWorkoutDetail(vm = viewModel, row = row, onDismiss = { openWorkout = null }) }
     val today = LocalDate.now(ZoneId.systemDefault())
     val todays = workouts.filter { java.time.Instant.ofEpochSecond(it.startTs).atZone(ZoneId.systemDefault()).toLocalDate() == today }
         .sortedByDescending { it.startTs }

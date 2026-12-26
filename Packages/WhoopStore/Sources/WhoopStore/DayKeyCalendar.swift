@@ -17,6 +17,19 @@ public extension Calendar {
         gregorian.minimumDaysInFirstWeek = minimumDaysInFirstWeek
         return gregorian
     }
+
+    /// The local day holding `date` in this calendar's time zone: its `yyyy-MM-dd` key and its [start, end) span, both
+    /// from ONE Gregorian calendar, so the two cannot name neighbouring days. A calendar day: 23 or 25 h across a
+    /// daylight-saving change.
+    func dayKeySpan(containing date: Date) -> (key: String, start: Date, end: Date) {
+        let gregorian = gregorianForDayKeys
+        let start = gregorian.startOfDay(for: date)
+        // The day's own end, not `start` plus a day: where a clock change skips midnight the day starts at 01:00,
+        // and a day later is 01:00 of the next one.
+        let end = gregorian.dateInterval(of: .day, for: date)?.end ?? start.addingTimeInterval(86_400)
+        let parts = gregorian.dateComponents([.year, .month, .day], from: start)
+        return (String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0), start, end)
+    }
 }
 
 /// The one reading of a `yyyy-MM-dd` day key into its numbers.

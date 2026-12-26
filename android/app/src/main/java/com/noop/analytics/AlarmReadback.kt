@@ -10,7 +10,7 @@ package com.noop.analytics
  * path, so a 5.0-active install could only ever be comparing across straps.
  *
  * That verdict is not cosmetic: it also drives `alarm.rejectStreak`, which raises a warning on the Alarms
- * screen at two (Apple's SmartAlarmView, here `AlarmRefusals`). A cross-strap comparison could climb that
+ * screen at two (Apple's SmartAlarmView, here `SmartAlarmScreen`). A cross-strap comparison could climb that
  * streak forever.
  *
  * So attribution is required, not assumed: unless both halves are known to come from the same strap,

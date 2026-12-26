@@ -66,7 +66,7 @@ final class ForgeVitalsReadout: ObservableObject {
 
         /// Count personal verdicts when there are any. Population ranges still have their own tile caption.
         var headline: VitalReadout.Headline {
-            let scored = readings.filter { $0.key != "spo2raw" && $0.value != nil }.map(\.banding)
+            let scored = readings.filter { $0.value != nil }.map(\.banding)
             let personal = scored.filter { $0.basis == .personal && $0.band != .noData }
             return VitalReadout.headline(personal.isEmpty ? scored : personal)
         }

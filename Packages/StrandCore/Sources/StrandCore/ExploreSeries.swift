@@ -75,6 +75,14 @@ extension StoreReader {
         for id in computedReadIds.reversed() {
             for p in (try? await store.metricSeries(deviceId: id, key: key, from: from, to: to)) ?? [] { byDay[p.day] = p.value }
         }
+        // Rest as Today's ring builds it (`TodaySnapshot.restValue`): the day's row stands over the stored point, which
+        // follows a corrected night only with the next pass. A night without traits of its own keeps the point it was
+        // scored with. Only an imported figure goes above both.
+        if key == "sleep_performance" {
+            for d in dailyRows where d.day >= from && d.day <= to && traits.hasOwnTraits(d.day) {
+                if let v = MetricResolver.dailyColumn(key: key, day: d, restInputs: traits.inputs(forDay: d.day)) { byDay[d.day] = v }
+            }
+        }
         // Layer 1 (highest): the imported export's metricSeries. UNION active strap + canonical (canonical
         // first so the active strap's value wins per day).
         for id in importedReadIds.reversed() {

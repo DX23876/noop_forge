@@ -140,7 +140,8 @@ enum WatchTrainingPackBuilder {
                                         workouts: workouts, definitions: catalog, exerciseIds: used, now: now,
                                         oneRepMax: LiftMetrics.estimatedOneRepMaxKg),
                                      studioDay: studioDay, studioSessions: studioSessions,
-                                     athleteProfile: athleteProfile).stamped()
+                                     athleteProfile: athleteProfile,
+                                     plannedDay: openIds.isEmpty ? nil : Repository.localDayKey(now)).stamped()
         return Output(pack: pack, openToday: openToday, mediaOrder: mediaOrder)
     }
 

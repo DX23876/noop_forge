@@ -79,12 +79,6 @@ struct BodyVitalReading: Identifiable {
     /// Which yardstick judged the value: your own baseline vs the typical adult range. String(localized:)
     /// — StatTile's caption is a plain String rendered via Text(String), which never consults the catalog.
     var stateText: String {
-        // Raw SpO₂ is a device-dependent ADC, not a clinical value — never claim an in/out-of-range
-        // judgment. Show a plain "uncalibrated" note when a value decoded, "No data" otherwise. (#93)
-        if key == "spo2raw" {
-            return banding.band == .noData ? String(localized: "No data")
-                                           : String(localized: "Uncalibrated")
-        }
         switch (banding.band, banding.basis) {
         case (.noData, _):               return String(localized: "No data")
         case (.inRange, .personal):      return String(localized: "In your range")
@@ -213,12 +207,8 @@ enum BodyVitalSigns {
                 VitalPoint(day: day, value: value, source: .noopComputed)
             }.sorted { $0.day < $1.day }
             : []
-        // WHOOP 4.0 raw SpO₂: the (red + IR) / 2 ADC mean per night, present only when both channels
-        // decoded for the day. On-device only, so this resolves to the NOOP-computed row. (#93)
-        let spo2rawPoints = points(key: "spo2raw") { m in
-            guard let r = m.spo2Red, let i = m.spo2Ir else { return nil }
-            return (Double(r) + Double(i)) / 2.0
-        }
+        // No raw SpO₂ reading: `spo2Red` / `spo2Ir` are the v24 words @68 / @70, the long-term averages of the
+        // strap's capacitive wear sensor (docs/BLE_REVERSE_ENGINEERING.md), not red and infrared light.
         let rhrPoints = points(key: "rhr") { $0.restingHr.map(Double.init) }
         let hrvPoints = points(key: "hrv", \.avgHrv)
         let skinPoints = points(key: "skin", \.skinTempDevC)
@@ -233,7 +223,6 @@ enum BodyVitalSigns {
         // a calibrated blood-oxygen percentage.
         let spo2Row = latest(spo2Points) ?? latest(spo2CandidatePoints)
         let spo2IsCandidate = spo2Row != nil && latest(spo2Points) == nil
-        let spo2rawRow = latest(spo2rawPoints)
         let rhrRow = latest(rhrPoints)
         let hrvRow = latest(hrvPoints)
         let skinRowDeviation = latest(skinPoints)
@@ -358,48 +347,12 @@ enum BodyVitalSigns {
                 metricColor: StrandPalette.metricCyan,
                 day: spo2Row?.day,
                 source: spo2Row?.source,
-                // Two different empty states, and conflating them is what sends people to the forums. When
-                // the night HAS raw red/IR counts, the strap's Blood-O₂ sensor plainly worked — only the
-                // calibrated % is missing, because WHOOP derives it in their cloud and NOOP will not
-                // fabricate one (spo2Pct is import-only; see Spo2ReTrace). Saying "No SpO₂ import or Health
-                // value" there reads as "your sensor recorded nothing", next to a Raw SpO₂ tile showing a
-                // live number.
-                // The condition is EXACTLY the Raw SpO₂ tile's own value expression (`spo2rawRow`, below)
-                // and must stay that way: the caption's claim is "the tile beside this one is showing a
-                // number", so if the two drift, this says the sensor recorded on a night where the
-                // neighbouring tile is blank. Note `latest()` here resolves `logicalDay ?? most recent`,
-                // where Android resolves the selected day — so the ROW differs across platforms by design
-                // and the parity contract is the relationship between the two tiles, not the row.
                 missingCaption: spo2IsCandidate
                     ? PuffinExperiment.spo2CandidateCaption
                     : (PuffinExperiment.spo2CandidateDisplayEnabled && spo2Row == nil
                        ? String(localized: "toggle ON · no estimate yet")
-                       : (spo2rawRow != nil
-                          ? String(localized: "Raw counts only — needs an import")
-                          : String(localized: "No SpO₂ import or Health value"))),
+                       : String(localized: "No SpO₂ import or Health value")),
                 sparkline: spo2IsCandidate ? trail(spo2CandidatePoints) : trail(spo2Points)
-            ),
-            BodyVitalReading(
-                key: "spo2raw",
-                label: String(localized: "Raw SpO₂"),
-                unit: "ADC",
-                value: spo2rawRow?.value,
-                format: { String(format: "%.0f", $0) },
-                // Unbanded on purpose: this is the WHOOP 4.0 raw PPG ADC mean, device/placement-dependent
-                // with no clinical range — NOT a calibrated blood-oxygen %. Banding over the full u16 span
-                // just keeps the tile cyan (never "off range") while `stateText` labels it uncalibrated, so
-                // we never fabricate an in-range / out-of-range clinical judgment on raw sensor data. (#93)
-                banding: VitalBands.band(
-                    value: spo2rawRow?.value,
-                    history: [],
-                    populationRange: 0...65535,
-                    cfg: nil
-                ),
-                metricColor: StrandPalette.metricCyan,
-                day: spo2rawRow?.day,
-                source: spo2rawRow?.source,
-                missingCaption: String(localized: "No raw SpO₂ decode for the night"),
-                sparkline: trail(spo2rawPoints)
             ),
             BodyVitalReading(
                 key: "rhr",

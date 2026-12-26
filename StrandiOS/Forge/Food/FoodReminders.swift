@@ -31,8 +31,7 @@ enum FoodReminders {
     static func set(_ key: String, on: Bool) async -> Bool {
         guard on else {
             UserDefaults.standard.set(false, forKey: key)
-            UNUserNotificationCenter.current().removePendingNotificationRequests(
-                withIdentifiers: [key == morningKey ? morningId : eveningId])
+            NotificationQueue.removePending([key == morningKey ? morningId : eveningId])
             return true
         }
         let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
@@ -54,13 +53,12 @@ enum FoodReminders {
 
     /// Plans tomorrow morning's look back and tonight's reminder from the model's current log.
     static func refresh(model: ForgeFoodModel, now: Date = .now) {
-        let center = UNUserNotificationCenter.current()
         let calendar = Calendar.current
         // The logical day (04:00 roll), the day the food log counts to: at 01:00 the look back that is planned is
         // the evening before's, for the morning ahead, and that evening's reminder is past.
         let logicalNow = Repository.logicalDay(now)
         let today = Repository.logicalDayKey(now)
-        center.removePendingNotificationRequests(withIdentifiers: [morningId, eveningId])
+        NotificationQueue.removePending([morningId, eveningId])
 
         // The one sleep window (`SleepWindow`: measured nights, else the alarm's wake time minus the need).
         let window = SleepWindowProvider.current
@@ -75,8 +73,8 @@ enum FoodReminders {
             let fire = calendar.date(from: when) ?? tomorrow
             VoiceGate.dress(content, .food, id: "food.morning.\(Repository.localDayKey(fire))", planned: true)
             if VoiceGate.mayPlan(.food, at: fire) {
-                center.add(UNNotificationRequest(identifier: morningId, content: content,
-                                                 trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
+                NotificationQueue.add(UNNotificationRequest(identifier: morningId, content: content,
+                                                            trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
             }
         }
 
@@ -93,8 +91,8 @@ enum FoodReminders {
                VoiceGate.mayPlan(.food, at: fire) {
                 let content = eveningContent(gap)
                 VoiceGate.dress(content, .food, id: "food.evening.\(today)", planned: true)
-                center.add(UNNotificationRequest(identifier: eveningId, content: content,
-                                                 trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
+                NotificationQueue.add(UNNotificationRequest(identifier: eveningId, content: content,
+                                                            trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
             }
         }
     }

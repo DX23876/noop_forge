@@ -18,7 +18,6 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
     }
     @Published var sessionRPE: Double?
     @Published var errorMessage: String?
-    @Published var watchFinishRequested = false
     /// Why the last strap double-tap or Watch "complete set" was not acted on, shown on the phone and the
     /// Lock Screen: the missing buzz alone does not say why. Cleared by the next completed set, or dismissed.
     @Published private(set) var strapNotice: String?
@@ -334,8 +333,18 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
 
     /// Replacing an unlogged entry is safe in place. Once a set was recorded, preserve it as the
     /// historical exercise and insert the replacement beside it instead.
-    func replaceExercise(_ id: UUID, with replacement: TrainingExercise) {
-        NativeWorkoutEngine.replaceExercise(id, with: replacement, in: &draft)
+    /// `standIn`: only because the machine was taken. `movesOn`: the guided page goes on with the replacement.
+    func replaceExercise(_ id: UUID, with replacement: TrainingExercise, standIn: Bool = false, movesOn: Bool = false) {
+        NativeWorkoutEngine.replaceExercise(id, with: replacement,
+                                            lastWeightKg: controller.context.performance.lastWeightKg(for: replacement.id),
+                                            standIn: standIn, movesOn: movesOn,
+                                            incrementKg: TrainingPreferences.weightStep(for: replacement.equipmentIds), in: &draft)
+        touchAndPersist()
+    }
+
+    /// "Do it at the end": the machine is taken, so the session goes on with the next exercise.
+    func postponeExercise(_ id: UUID) {
+        NativeWorkoutEngine.postponeExercise(id, in: &draft)
         touchAndPersist()
     }
 
@@ -593,7 +602,7 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
         draft.exercises[exerciseIndex].equipmentSnapshot = EquipmentSnapshot(
             equipmentIds: existing?.equipmentIds ?? [],
             loadSemantics: on ? .addedBodyweight : .bodyweightOnly,
-            implementCount: existing?.implementCount, barWeightKg: existing?.barWeightKg)
+            implementCount: existing?.implementCount, barWeightKg: existing?.barWeightKg, standIn: existing?.standIn)
         touchAndPersist()
     }
 
@@ -789,8 +798,10 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
     }
 
     func handleWatchCommand(_ command: StrengthWorkoutCompanionCommand) {
-        guard command.sessionId == draft.trainingSessionId,
-              command.expectedRevision == draft.updatedAt else { return }
+        guard command.sessionId == draft.trainingSessionId else { return }
+        // Pausing twice changes nothing, so a set done a moment before does not turn a pause down. A set is only
+        // completed on the draft the Watch saw.
+        guard command.kind != .completeSet || command.expectedRevision == draft.updatedAt else { return }
         draft.lastConfirmedWatchRevision = max(draft.lastConfirmedWatchRevision ?? 0,
                                                command.expectedRevision)
         switch command.kind {
@@ -807,7 +818,6 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
                 return
             }
             toggleSet(exerciseIndex: next.exercise, setIndex: next.set)
-        case .finish: watchFinishRequested = true
         default: break
         }
     }

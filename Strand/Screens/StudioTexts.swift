@@ -967,7 +967,13 @@ enum StudioOfferText {
         switch offer.kind {
         case .lighterToday: return String(localized: "A lighter session today?")
         case .swap: return String(localized: "Swap today with a later day?")
-        case .replanMissed: return String(localized: "Move the key session?")
+        case .replanMissed:
+            // Named by the session and the day it would move to; an offer without them keeps the short question.
+            guard let to = offer.values["to"], let moved = offer.changes[to]?.first(where: { $0.id == offer.values["session"] })
+            else { return String(localized: "Move the key session?") }
+            let name = StudioSessionText.title(moved)
+            return to == offer.day ? String(localized: "Do \(name) today?")
+                                   : String(localized: "Move \(name) to \(StudioDateText.weekday(to))?")
         case .compress: return String(localized: "A shorter version?")
         case .lighterWeek:
             return offer.because.contains(PlanAdaptation.Because.planB.rawValue) ? String(localized: "The smallest week that works?")
@@ -1013,6 +1019,12 @@ enum StudioOfferText {
         }
         if codes.contains(.adviceEasy) || codes.contains(.laneLimited) {
             return String(localized: "Your morning advice says take it easy. Same kind of session, gentler and shorter.")
+        }
+        if codes.contains(.missedSession), let from = offer.values["from"] {
+            let open = String(localized: "\(StudioDateText.weekday(from)) did not work out. That is fine, it still fits.")
+            let room = codes.contains(.easyDropped) ? String(localized: "An easy session makes room for it.")
+                : codes.contains(.easyShortened) ? String(localized: "An easy session gets a little shorter for it.") : nil
+            return [open, room].compactMap { $0 }.joined(separator: " ")
         }
         if codes.contains(.keyKept) || codes.contains(.missedSession) {
             return String(localized: "This week's key session is still open. It fits on a later day; an easy one makes room.")
@@ -1615,6 +1627,9 @@ enum StudioAgeLessText {
 /// A title the wearer or the coach gave stays as written.
 enum StudioPlanText {
     static func title(_ plan: StudioPlan) -> String {
+        if let first = plan.firstSteps {
+            return first.stage == .workout ? StudioFirstText.planWorkout : StudioFirstText.planWeeks
+        }
         guard plan.title == PlanSolver.title(plan.goals) else { return plan.title }
         let names = plan.goals.goals.prefix(2).map(name)
         return names.isEmpty ? String(localized: "Training plan") : names.formatted(.list(type: .and))

@@ -185,6 +185,65 @@ final class CorePostOffloadPassTests: XCTestCase {
         XCTAssertEqual(bothAfterOffload, [true], "two post-offload requests stay a post-offload pass")
     }
 
+    /// A pass told of changed workouts keeps the other days, so a joined pass must neither forget the workouts nor
+    /// keep days a full one asked for.
+    func testChangedWorkoutsSurviveAJoinedPass() async {
+        final class Held: @unchecked Sendable { var value = true }
+        let holding = Held()
+        var ran: [CoreAnalysis.Settings] = []
+        let runs = AnalysisRuns(hold: { holding.value }, pollStep: .milliseconds(5)) { ran.append($0.settings) }
+        func make(edited: [String] = [], afterOffload: Bool = false, history: Bool = false) -> CoreAnalysis.Settings {
+            var made = settings(afterOffload: afterOffload)
+            made.editedWorkoutSpans = edited; made.historyRescore = history
+            return made
+        }
+        func joined(_ all: CoreAnalysis.Settings...) async -> CoreAnalysis.Settings? {
+            ran = []; holding.value = true
+            for one in all { runs.request(.init(profile: profile, settings: one, deviceId: "a")) }
+            holding.value = false
+            await runs.settled()
+            return ran.count == 1 ? ran[0] : nil
+        }
+        let two = await joined(make(edited: ["10:20"]), make(edited: ["30:40"]))
+        XCTAssertEqual(two?.editedSpans, [10..<20, 30..<40])
+        for order in [[make(edited: ["10:20"]), make(afterOffload: true)], [make(afterOffload: true), make(edited: ["10:20"])]] {
+            let offload = await joined(order[0], order[1])
+            XCTAssertEqual(offload?.editedSpans, [10..<20])
+            XCTAssertEqual(offload?.afterOffload, false, "it must not be skipped for want of new readings")
+            XCTAssertEqual(offload?.derivesEveryDay, false)
+        }
+        for order in [[make(edited: ["10:20"]), make()], [make(), make(edited: ["10:20"])]] {
+            let full = await joined(order[0], order[1])
+            XCTAssertEqual(full?.derivesEveryDay, true, "a full pass stays full")
+        }
+        let history = await joined(make(edited: ["10:20"]), make(history: true))
+        XCTAssertEqual(history?.historyRescore, true)
+        XCTAssertEqual(history?.editedSpans, [10..<20], "the whole-history pass reuses days too")
+
+        // A night older than the window is reached even when a full pass swallowed the edit's own one.
+        var night = make(); night.editedSleepDays = ["2026-11-01"]
+        XCTAssertFalse(night.derivesEveryDay)
+        for order in [[night, make()], [make(), night], [night, make(afterOffload: true)]] {
+            let both = await joined(order[0], order[1])
+            XCTAssertEqual(both?.window(21, today: "2026-12-25"), 56)
+            XCTAssertEqual(both?.derivesEveryDay, !order.contains { $0.afterOffload })
+        }
+        XCTAssertEqual(make().window(21, today: "2026-12-25"), 21)
+        night.editedSleepDays = ["2026-12-20"]
+        XCTAssertEqual(night.window(21, today: "2026-12-25"), 21)
+    }
+
+    func testChangedWorkoutsArriveWithTheExtras() throws {
+        var settings = CoreAnalysis.Settings.standard
+        var profile = profile
+        CoreAnalysis.applyExtras(#"{"editedWorkouts":["100:200","300:300","nonsense"]}"#, to: &settings, profile: &profile)
+        XCTAssertEqual(settings.editedSpans, [100..<200, 300..<301])
+        let args: [String: Any] = ["age": 40, "sex": "male", "weightKg": 80.0, "heightCm": 180.0, "hrMaxOverride": 0,
+                                   "extras": #"{"editedWorkouts":["100:200"]}"#]
+        let (_, repair) = try XCTUnwrap(CoreAnalysisMaintenance.request(args))
+        XCTAssertTrue(repair.derivesEveryDay, "a repair derives every day of the window again")
+    }
+
     func testTheCostLineReadsLikeTheApplesOne() {
         XCTAssertEqual(CoreAnalysis.passCostLine(cpuSeconds: 12.34, elapsedSeconds: 20),
                        "re-score: cost cpu=12.3s elapsed=20.0s cpuShare=62%")

@@ -38,7 +38,7 @@ struct ForgeSleepView: View {
     @State private var shownNight: Night?
     /// Rest by wake day as the stored series gives it. A night it has not reached yet reads the figure memory
     /// already holds (`restValue`), so the head never waits on this read.
-    @State private var restByDay: [String: Double] = [:]
+    @State private var restSeries: [(day: String, value: Double)] = []
     @State private var historyRange: HistoryRange = .month
     @ObservedObject private var layoutStore = ForgePageLayoutStore.sleep
     @State private var historyMetric: SleepTrendMetric = .hours
@@ -97,12 +97,16 @@ struct ForgeSleepView: View {
                             nightNavigator(night, isLastNight: isLastNight, now: now)
                             ForgeSleepHead(night: night,
                                            overline: isLastNight ? String(localized: "Asleep last night") : String(localized: "Sleep duration"),
-                                           rest: restValue(model), gap: ForgeNightNeed.gap(night, repo: repo),
+                                           rest: restValue(), gap: ForgeNightNeed.gap(night, repo: repo),
                                            typicalAsleepMin: summaryFacts(night).typicalAsleepMin,
                                            typicalNights: summaryFacts(night).typicalAsleepNights,
                                            latestWakeTs: model.night.session.endTs, showsStatus: loaded)
                             // The week strip and the night in lanes are sections of their own below, arranged
                             // like the others (owner, 2026-12-18).
+                            if let saved = editor.saved, saved.isMissing(from: night) {
+                                Text(saved.line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondaryOnPicture)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                             if let note = correctionNote, note.day == wakeKey {
                                 Text(note.line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondaryOnPicture)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -150,11 +154,11 @@ struct ForgeSleepView: View {
                                     }
                                 }
                             }
-                            ForgeArrangeHint()
                             ForEach(layoutStore.layout.visible, id: \.self) { section in
                                 sleepSection(section).forgeArrangeHold(layoutStore)
                                     .id(section)
                             }
+                            ForgeArrangeHint()
                             ForgeArrangeFoot(store: layoutStore)
                         }
                         // Upkeep sits at the foot behind one quiet link, only while there is something to look after.
@@ -215,7 +219,7 @@ struct ForgeSleepView: View {
             readDone = true
             let read = await series
             guard !Task.isCancelled else { return }
-            restByDay = Self.byDay(read["sleep_performance"] ?? [])
+            restSeries = read["sleep_performance"] ?? []
             consistencyByDay = memoryConsistencyByDay.merging(Self.byDay(read["sleep_consistency"] ?? [])) { _, series in series }
         }
         .task(id: "\(wakeKey ?? "")|\(repo.refreshSeq)") {
@@ -283,15 +287,23 @@ struct ForgeSleepView: View {
         HStack {
             Button { nightOffset += 1 } label: {
                 Image(systemName: "chevron.left").font(.system(.body, weight: .semibold))
-                    .frame(width: 44, height: 36)
+                    .frame(width: 44, height: 44)
             }
             .accessibilityLabel(Text("Previous night"))
             Spacer()
             VStack(spacing: NoopMetrics.space1) {
                 if isLastNight {
-                    Text("\(nightDays(night)) · \(night.onsetText) to \(night.wakeText)")
-                        .font(.system(.callout, weight: .semibold))
-                        .lineLimit(1).minimumScaleFactor(0.8)
+                    ViewThatFits(in: .horizontal) {
+                        Text("\(nightDays(night)) · \(night.onsetText) to \(night.wakeText)")
+                            .fixedSize(horizontal: true, vertical: false)
+                        VStack(spacing: NoopMetrics.space1) {
+                            Text(nightDays(night))
+                            Text("\(night.onsetText) to \(night.wakeText)")
+                                .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .font(StrandFont.subhead.weight(.semibold))
                 } else {
                     Text(verbatim: nightDate(night, now: now))
                         .font(.system(.callout, weight: .semibold))
@@ -310,7 +322,7 @@ struct ForgeSleepView: View {
             Spacer()
             Button { if nightOffset > 0 { nightOffset -= 1 } } label: {
                 Image(systemName: "chevron.right").font(.system(.body, weight: .semibold))
-                    .frame(width: 44, height: 36)
+                    .frame(width: 44, height: 44)
             }
             .disabled(nightOffset == 0)
             .accessibilityLabel(Text("Next night"))
@@ -327,16 +339,15 @@ struct ForgeSleepView: View {
 
     // MARK: Head
 
-    /// Rest for the night on screen: its stored score, else the model's latest for last night.
-    private func restValue(_ m: SleepModel) -> Double? {
-        // The stored series first; before it has reached the night, last night's figure from the model and an
-        // older night's from memory (`DashboardRestScore`, the one Today's ring draws), so the head draws at once.
-        if let stored = wakeKey.flatMap({ restByDay[$0] }) { return stored }
-        if nightOffset == 0, let latest = m.performance.latest { return latest }
-        return wakeKey.flatMap {
-            DashboardRestScore.value(day: $0, days: repo.days, importedSleep: repo.importedSleep,
-                                     restTraits: repo.restTraits)
-        }
+    /// Use the same dated calculation as Today's ring. A series point can lag a correction,
+    /// and a carried score for a different wake date belongs only on Today.
+    private func restValue() -> Double? {
+        guard let day = wakeKey else { return nil }
+        let current = TodaySnapshot.make(repo: repo, now: Date(), restSeries: restSeries)
+        if current.restDay == day { return current.rest }
+        return TodaySnapshot.restValue(day: day, days: repo.days,
+                                       importedPct: repo.importedSleep[day]?.performancePct,
+                                       restTraits: repo.restTraits) ?? restSeries.last(where: { $0.day == day })?.value
     }
 
     /// The wake date of a historical night, including the year when browsing across New Year.

@@ -22,6 +22,7 @@ enum CoreStudioEntry {
                 await studio.loadLighterWeek(plan, repo: host)
                 await studio.loadFeedback(repo: host)
                 await studio.loadAppSignals(repo: host)
+                await studio.loadMissed(plan, repo: host)
             }
             // Today's routines are read on every call: a session logged or skipped since takes its start away.
             await studio.loadTodayRoutines(repo: host)
@@ -80,8 +81,10 @@ enum CoreStudioEntry {
         out["weekLine"] = current.map { index -> String in
             let phase = plan.phase(ofWeek: index).map { StudioPhaseText.name($0.phase) }
             let week = String(localized: "Week \(index + 1) of \(plan.totalWeeks)")
-            return phase.map { "\(week) · \($0)" } ?? week
+            // The first four weeks name no training phase: a newcomer reads the week and what counts in it.
+            return plan.firstSteps == nil ? phase.map { "\(week) · \($0)" } ?? week : week
         } ?? String(localized: "Starts \(StudioDateText.dayOfMonth(plan.startDay))")
+        if plan.firstSteps != nil, let current { out["firstLine"] = StudioFirstText.week(current + 1) }
         let seasonWeeks = StudioSeasonWeek.weeks(of: plan)
         out["seasonWeeks"] = CoreStudioKit.seasonWeeks(seasonWeeks)
         out["eventWeek"] = plan.goals.anchorEvent(today: studio.today)?.dueDay.flatMap(plan.weekIndex(of:))
@@ -130,6 +133,9 @@ enum CoreStudioEntry {
         }
         if let offer = studio.morningOffer(for: plan, advice: advice, illness: TrainingGuidancePrefs.illnessRaised) {
             offers.append(["kind": "morning", "offer": CoreStudio.encode(offer) as Any, "before": before(offer)])
+        }
+        if let offer = studio.missedOffer(for: plan, advice: advice, illness: TrainingGuidancePrefs.illnessRaised) {
+            offers.append(["kind": "missed", "offer": CoreStudio.encode(offer) as Any, "before": NSNull()])
         }
         for offer in studio.answerOffers(for: plan) {
             offers.append(["kind": "answer", "offer": CoreStudio.encode(offer) as Any,

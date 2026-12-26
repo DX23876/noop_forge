@@ -55,7 +55,12 @@ struct ActivitySuggestionCard: View {
 
     private var center: ActivitySuggestionCenter { .shared }
     /// Effort's colour: detected movement belongs to that domain. The only accent on the card.
-    private var tint: Color { StrandPalette.effortColor }
+    private var tint: Color {
+        #if os(iOS)
+        if compact { return ForgeColor.effortInk }
+        #endif
+        return StrandPalette.effortColor
+    }
 
     var body: some View {
         NoopCard(padding: 16, tint: tint, kind: .state) {
@@ -116,7 +121,7 @@ struct ActivitySuggestionCard: View {
                 Image(systemName: "xmark")
                     .font(StrandFont.caption.weight(.semibold))
                     .foregroundStyle(StrandPalette.textTertiary)
-                    .frame(width: 28, height: 28)
+                    .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -184,61 +189,63 @@ struct ActivitySuggestionCard: View {
         return when + " · " + String(localized: "avg \(avg) bpm")
     }
 
-    /// One row of three compact answers: save as the most likely kind; the next kinds, housework and the
-    /// logging sheet behind one menu; "Not training" to discard it for good.
+    private var logTitle: String {
+        let kind = suggestion.likelyKind
+        let name = kind == .other ? String(localized: "Workout") : ActivitySuggestionCenter.kindName(kind)
+        return String(localized: "Log \(name)")
+    }
+
+    private var otherKinds: [ActivityDetectionScore.Kind] {
+        (suggestion.track == .walk ? [.run, .strength] : Array(suggestion.kinds.dropFirst().prefix(2)))
+            .filter { $0 != suggestion.likelyKind }
+    }
+
+    /// The button styles pad the label, so the whole button comes to the 44 points a finger needs.
+    private static let labelHeight: CGFloat = 30
+
     private var answers: some View {
-        let likely = suggestion.likelyKind
-        let others = (suggestion.track == .walk ? [ActivityDetectionScore.Kind.run, .strength]
-                                                : Array(suggestion.kinds.dropFirst().prefix(2)))
-            .filter { $0 != likely }
-        return HStack(spacing: 8) {
-            Button {
-                confirm(likely)
-            } label: {
-                Label(ActivitySuggestionCenter.kindName(likely), systemImage: "checkmark")
-                    .lineLimit(1)
-            }
-            .buttonStyle(.noopProminent)
-            .accessibilityLabel(ActivitySuggestionNotifier.saveTitle(likely))
-            Menu {
-                ForEach(others, id: \.self) { kind in
-                    Button {
-                        confirm(kind)
-                    } label: {
-                        Label(ActivitySuggestionCenter.kindName(kind), systemImage: Self.symbol(kind))
-                    }
-                }
-                Button {
-                    answer(.housework)
-                } label: {
-                    Label("Housework", systemImage: "house")
-                }
-                Divider()
-                Button {
-                    center.openRequest = .init(suggestion: suggestion, origin: .today)
-                } label: {
-                    Label("Adjust", systemImage: "slider.horizontal.3")
-                }
-            } label: {
-                Text("Other kind…").lineLimit(1)
-            }
-            .buttonStyle(.bordered)
-            // The side answers in text colour on a neutral fill: Effort's orange on its own pale wash fell
-            // well under readable contrast in light appearance and made them look switched off.
-            .tint(StrandPalette.textSecondary)
-            Button {
-                answer(.everyday)
-            } label: {
-                Text("Not training").lineLimit(1)
-            }
-            .buttonStyle(.bordered)
-            .tint(StrandPalette.textSecondary)
-            Spacer(minLength: 0)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: NoopMetrics.space2) { actions }.fixedSize(horizontal: true, vertical: false)
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) { actions }
         }
         .font(StrandFont.subhead.weight(.semibold))
-        .controlSize(.small)
         .tint(tint)
         .disabled(busy)
+    }
+
+    @ViewBuilder private var actions: some View {
+        Button { confirm(suggestion.likelyKind) } label: {
+            Text(logTitle).frame(minHeight: Self.labelHeight)
+        }
+        .buttonStyle(.noopProminent)
+        Menu {
+            // The next likely kinds save in one tap; the sheet is for the time and everything else.
+            ForEach(otherKinds, id: \.self) { kind in
+                Button { confirm(kind) } label: {
+                    Label(ActivitySuggestionCenter.kindName(kind), systemImage: Self.symbol(kind))
+                }
+            }
+            Divider()
+            Button {
+                center.openRequest = .init(suggestion: suggestion, origin: .today)
+            } label: {
+                Label("Adjust", systemImage: "slider.horizontal.3")
+            }
+            .accessibilityHint("Change workout type, start time or duration before saving.")
+        } label: {
+            Text("Other kind…").frame(minHeight: Self.labelHeight)
+        }
+        .buttonStyle(.bordered)
+        .tint(StrandPalette.textPrimary)
+        Menu {
+            Button("Not training") { answer(.everyday) }
+            Button("Housework") { answer(.housework) }
+        } label: {
+            Text("Dismiss").frame(minHeight: Self.labelHeight)
+        }
+        .buttonStyle(.bordered)
+        .tint(StrandPalette.textPrimary)
+        .accessibilityHint("Choose why this activity was not a workout.")
     }
 
     private func confirm(_ kind: ActivityDetectionScore.Kind) {
@@ -417,7 +424,7 @@ struct ActivitySuggestionListSheet: View {
 
 // MARK: - Sheet host
 
-/// Presents the logging sheet for a suggestion from anywhere: a notification tap, "Other kind…" on the
+/// Presents the logging sheet for a suggestion from anywhere: a notification tap, "Adjust" on the
 /// prompt, "Answer" in the inbox. Saving confirms the suggestion under its own source.
 struct ActivitySuggestionSheetHost: ViewModifier {
     @ObservedObject private var center = ActivitySuggestionCenter.shared

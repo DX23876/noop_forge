@@ -43,6 +43,13 @@ class CoreGoalsTest {
         assertEquals(1, output.spotlight.weekTotal)
     }
 
+    @Test fun theTodayLineIsOptionalAndKeepsTheCoreWording() {
+        val sample = org.json.JSONObject(javaClass.getResource("/goals/snapshot.json")!!.readText())
+        assertEquals(sample.getString("todayLine"), CoreGoals.parse(sample.toString())!!.todayLine)
+        sample.remove("todayLine")
+        assertNull(CoreGoals.parse(sample.toString())!!.todayLine)
+    }
+
     @Test fun anErrorAnswerReadsAsNoSnapshot() {
         assertNull(CoreGoals.parse("""{"error":"goalState"}"""))
         assertNull(CoreGoals.parse("null"))

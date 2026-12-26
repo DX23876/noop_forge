@@ -752,23 +752,17 @@ struct DataSourcesView: View {
                 // #1058: the row and the day's activity-file step total (the sum over all that day's sessions)
                 // land in one transaction (`ActivityFileImport.upsertKeepingDaySteps`, shared with Android): a
                 // corrected file without steps takes its old steps out of the day instead of leaving them there.
-                try await ActivityFileImport.upsertKeepingDaySteps(row, start: activity.start, store: store)
+                // #137 (A): the ride's real per-sample HR goes in with them, under the activity-file source, in
+                // place of what an earlier import of the same session left. A file without timestamped HR (a pure
+                // GPS track) stores none, so day Effort stays honestly dark.
+                try await ActivityFileImport.upsertKeepingDaySteps(row, start: activity.start,
+                                                                   heartRate: activity.hrSamples, store: store)
                 // v78: the file's climb sits beside the row, where every reader of elevation looks for it.
                 if let ascent = activity.ascentM {
                     try await store.upsertWorkoutElevations([WorkoutElevationRow(
                         key: WorkoutKey(deviceId: ActivityFileImporter.sourceId, startTs: row.startTs, sport: row.sport),
                         ascentM: ascent, descentM: nil, source: WorkoutElevationSource.file,
                         updatedAtTs: Int(Date().timeIntervalSince1970))])
-                }
-
-                // #137 (A): persist the ride's real per-sample HR under the activity-file source. The
-                // insert is keyed on (deviceId, ts), so re-importing the same file is idempotent (an
-                // identical ts keeps the reading already stored, never duplicates). Skipped when the file
-                // carried no timestamped HR (a pure GPS track) — nothing to store, so day Effort stays
-                // honestly dark.
-                if !activity.hrSamples.isEmpty {
-                    let hr = activity.hrSamples.map { HRSample(ts: $0.ts, bpm: $0.bpm) }
-                    _ = try? await store.insert(Streams(hr: hr), deviceId: ActivityFileImporter.sourceId)
                 }
 
                 // #137 (B1): register `activity-file` as an `.activityFile` device so the per-day owner

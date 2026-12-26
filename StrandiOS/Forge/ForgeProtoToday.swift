@@ -70,7 +70,6 @@ struct ForgeProtoMeasures: View {
 
     private var readings: [BodyVitalReading] {
         (vitals.snapshot?.readings ?? [])
-            .filter { $0.key != "spo2raw" }
             .sorted { Self.order($0.key) < Self.order($1.key) }
     }
 

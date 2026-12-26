@@ -202,7 +202,9 @@ enum PeriodGoalTracker {
             id: goal.id, goal: goal, periodStart: start, periodDays: currentDays, todayIndex: todayIndex,
             result: result, dayValues: values, restDays: rest, history: history,
             currentStreak: streak.current, bestStreak: streak.best,
-            counted: counted, notCounted: notCounted,
+            // In its first period a goal counts from the day it was made, so what came before is in neither list.
+            counted: counted.filter { $0.day >= createdDay },
+            notCounted: notCounted.filter { $0.day >= createdDay },
             suggestedDays: suggestedDays(goal: goal, result: result, days: currentDays, values: values,
                                          todayIndex: paceToday, rest: rest),
             rampSuggestion: rampSuggestion(goal: goal, parent: parent, periodStart: start, now: now),

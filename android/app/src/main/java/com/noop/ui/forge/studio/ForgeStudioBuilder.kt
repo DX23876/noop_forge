@@ -95,7 +95,7 @@ import org.json.JSONObject
 
 
 /** Android's own settings the core's builder reads (iOS reads them from UserDefaults). */
-private fun hostArgs(context: android.content.Context, args: JSONObject): JSONObject {
+internal fun studioHostArgs(context: android.content.Context, args: JSONObject): JSONObject {
     val prefs = NoopPrefs.of(context)
     prefs.getString("training.weekStartsOn", null)?.let { args.put("weekStartsOn", it) }
     prefs.getString(CoreDietPlan.KEY, null)?.let { args.put("dietPlan", it) }
@@ -112,12 +112,13 @@ private fun busyJson(busy: Map<String, List<IntRange>>): JSONObject = JSONObject
 /**
  * iOS `StudioBuilderView`. [system] is a proven system's id to start from (its goals, week and model fill the cards
  * and the path opens on the week); [quick] the quick path (goals, time and place on one card, then the plan);
- * [fromAgeLess] opens the goal card with a health goal and the AgeLess reason picked, [fromRace] with a race. [onFinished] runs once the plan
+ * [fromAgeLess] opens the goal card with a health goal and the AgeLess reason picked, [fromRace] with a race;
+ * [afterFirst] opens the quick path on what the first four weeks were. [onFinished] runs once the plan
  * was started or kept as a draft; the caller closes the builder. [onClose] is Cancel.
  */
 @Composable
 fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: String? = null, quick: Boolean = false,
-                      fromAgeLess: Boolean = false, fromRace: Boolean = false) {
+                      fromAgeLess: Boolean = false, fromRace: Boolean = false, afterFirst: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
@@ -140,8 +141,9 @@ fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: Strin
     LaunchedEffect(Unit) {
         page = withContext(Dispatchers.IO) {
             val args = JSONObject().put("quick", quick).put("fromAgeLess", fromAgeLess).put("fromRace", fromRace)
+                .put("afterFirst", afterFirst)
             system?.let { args.put("system", it) }
-            CoreStudio.call(context, "studio.builder.open", hostArgs(context, args))
+            CoreStudio.call(context, "studio.builder.open", studioHostArgs(context, args))
         }
         // The race's own questions open at once (`StudioBuilderState.raceGoalId`).
         if (fromRace && page != null) editingGoal = "race"
@@ -162,7 +164,7 @@ fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: Strin
         val open = id ?: return
         working = op
         scope.launch {
-            val answer = withContext(Dispatchers.IO) { CoreStudio.call(context, op, hostArgs(context, extra.put("id", open))) }
+            val answer = withContext(Dispatchers.IO) { CoreStudio.call(context, op, studioHostArgs(context, extra.put("id", open))) }
             working = null
             if (answer != null) {
                 if (answer.has("card")) page = answer
@@ -224,11 +226,11 @@ fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: Strin
             Spacer(Modifier.weight(1f))
             if (card == "review") BarButton(StudioText.t("Save draft"), bold = true, enabled = !saving) { finish(activate = false) }
         }
-        val index = p?.optInt("cardIndex") ?: 0
-        val count = p?.optInt("cardCount", 6) ?: 6
-        LinearProgressIndicator(progress = { (index + 1f) / count }, color = builderAccent(), trackColor = studioFill(),
+        val step = p?.optInt("step", 1) ?: 1
+        val steps = p?.optInt("steps", 6) ?: 6
+        LinearProgressIndicator(progress = { step.toFloat() / steps }, color = builderAccent(), trackColor = studioFill(),
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
-                                    .semantics { contentDescription = StudioText.t("Step %lld of %lld", index + 1, count) })
+                                    .semantics { contentDescription = StudioText.t("Step %lld of %lld", step, steps) })
         // What the answers so far add up to, in view on every card before the plan itself (G38).
         p?.optJSONObject("preview")?.let { RacePreviewStrip(it) }
         Box(Modifier.weight(1f)) {
@@ -268,11 +270,16 @@ fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: Strin
                                 onPick = { call("studio.builder.pick", JSONObject().put("strategy", it)) })
                             "review" -> ReviewCard(p.optJSONObject("review") ?: JSONObject(), quick = p.optBoolean("isQuick"),
                                                    onAdjust = { call("studio.builder.adjust") }, onAudit = { auditOpen = true },
-                                                   onOpen = { reviewing = it })
+                                                   onOpen = { reviewing = it }, onBegin = { set("begins", it) })
                         }
                     }
                 }
             }
+        }
+        // Why Next is still grey when the reason is out of sight.
+        p?.str("nextHint")?.let {
+            Text(it, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp), style = Forge.type.caption,
+                 color = Forge.colors.textSecondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
         Footer(card = card, canAdvance = p?.optBoolean("canAdvance") == true && working == null, saving = saving,
                onBack = ::back, onNext = ::next, onStart = { finish(activate = true) })
@@ -349,13 +356,18 @@ private fun Solving() {
 @Composable
 private fun GoalsCard(goals: JSONObject, onTap: (Int) -> Unit, onMove: (Int, Int) -> Unit, onRemove: (String) -> Unit,
                       onDetails: (String) -> Unit, set: (String, Any?) -> Unit) {
+    // Time and place stand before the picture tiles: below them they were out of sight, with Next in view.
+    goals.optJSONObject("quick")?.let {
+        QuickTime(it, set)
+        BuilderSection(StudioText.t("What do you train for?"))
+    }
     Text(StudioText.t("Pick what matters, then drag to put the most important first. The first goal leads; the others are kept going."),
          style = Forge.type.body, color = Forge.colors.textSecondary)
     StudioGoalStackView(goals.optJSONObject("stack") ?: JSONObject(), onTap, onMove, onRemove, onDetails)
     goals.optJSONObject("strengthOffer")?.takeIf { it.optBoolean("shown") }?.let { offer ->
         // The one offer of strength work when no goal asks for it (S23): two answers, no default.
-        OfferCard("dumbbell.fill", studioTint(offer.str("tint")), StudioText.t("Two short strength sessions as well?"),
-                  listOf(StudioText.t("Twice a week keeps muscles and bones strong and helps your endurance too. Without it, the plan stays endurance only.")),
+        OfferCard("dumbbell.fill", studioTint(offer.str("tint")), StudioText.t("Add short strength sessions?"),
+                  listOf(StudioText.t("Strength work keeps muscles and bones strong and helps your endurance too. Without it, the plan stays endurance only.")),
                   null, offer.answer(), StudioText.t("Yes, add them"), StudioText.t("No, endurance only")) { set("addsStrength", it) }
     }
     goals.optJSONObject("balanceOffer")?.takeIf { it.optBoolean("shown") }?.let { offer ->
@@ -366,7 +378,6 @@ private fun GoalsCard(goals: JSONObject, onTap: (Int) -> Unit, onMove: (Int, Int
             set("addsBalance", it)
         }
     }
-    goals.optJSONObject("quick")?.let { QuickTime(it, set) }
 }
 
 private fun JSONObject.answer(): Boolean? = if (has("answer") && !isNull("answer")) optBoolean("answer") else null
@@ -615,7 +626,7 @@ private fun StrategyCard(s: JSONObject, onCompare: (Boolean) -> Unit, onPick: (S
 
 @Composable
 private fun ReviewCard(r: JSONObject, quick: Boolean, onAdjust: () -> Unit, onAudit: () -> Unit,
-                       onOpen: (JSONObject) -> Unit) {
+                       onOpen: (JSONObject) -> Unit, onBegin: (String) -> Unit) {
     val hero = r.optJSONObject("hero") ?: return
     // The reveal: the plan as it will stand on its own page, its photo, name and figures first.
     StudioPlanHero(hero, Modifier.clip(RoundedCornerShape(studioCardRadius)).semantics { heading() },
@@ -634,6 +645,7 @@ private fun ReviewCard(r: JSONObject, quick: Boolean, onAdjust: () -> Unit, onAu
             Text(StudioText.t("Adjust"), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = builderAccent())
         }
     }
+    r.optJSONObject("begin")?.let { StudioBeginPicker(it, onBegin) }
     BuilderSection(StudioText.t("Your first week"))
     StudioWeekBoard(r.optJSONArray("days").objects(), canMove = { _, _ -> false }, onOpen = onOpen, today = r.str("today"))
     if (r.optBoolean("hasStrength")) {
@@ -653,6 +665,23 @@ private fun ReviewCard(r: JSONObject, quick: Boolean, onAdjust: () -> Unit, onAu
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Icon(Icons.Rounded.Checklist, null, tint = builderAccent(), modifier = Modifier.size(18.dp))
         Text(StudioText.t("Check the whole plan"), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = builderAccent())
+    }
+}
+
+/** "When do you start?" (iOS `StudioBeginPicker`): today with the rest of this week, or the plan's own first day. */
+@Composable
+internal fun StudioBeginPicker(begin: JSONObject, onBegin: (String) -> Unit) {
+    BuilderCard {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            BuilderSection(begin.optString("title"))
+            val options = begin.optJSONArray("options").objects()
+            ForgeSegmented(options.map { it.optString("label") },
+                           options.indexOfFirst { it.optString("key") == begin.optString("chosen") }.coerceAtLeast(0),
+                           Modifier.fillMaxWidth().semantics { contentDescription = begin.optString("title") }) {
+                onBegin(options[it].optString("key"))
+            }
+            begin.str("line")?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textSecondary) }
+        }
     }
 }
 

@@ -1171,6 +1171,7 @@ struct RootTabView: View {
 
     private var forgeSleepRoot: some View {
         ForgeSleepView(onProfile: { showAllFeatures = true })
+            .safeAreaInset(edge: .bottom, spacing: 0) { AnalysisUpdateBanner() }
     }
 
     private var forgeNutritionRoot: some View {
@@ -1370,6 +1371,7 @@ struct RootTabView: View {
             .tabRouteDestinations()
         }
         .environment(\.scrollToTopSignal, scrollSignal)
+        .environment(\.forgeOpen) { path.wrappedValue.append($0) }
     }
 
     private func tab<V: View>(_ view: V, _ title: LocalizedStringKey, _ icon: String,
