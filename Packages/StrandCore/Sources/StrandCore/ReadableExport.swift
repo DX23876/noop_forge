@@ -243,6 +243,17 @@ public enum ReadableExport {
                  What you answered for each planned dose, by day and planned time (minutes after midnight). A dose you did \
                  not answer has no row.
                  """),
+        FileSpec("medals.csv", table: "medal",
+                 sql: "SELECT * FROM medal ORDER BY earnedDay, id",
+                 about: """
+                 Your medals and the day each is for. evidenceId is the workout, goal or week that earned it.
+                 """),
+        FileSpec("quests.csv", table: "quest",
+                 sql: "SELECT * FROM quest ORDER BY weekStart, kind",
+                 about: """
+                 Weekly suggestions you took or left, with your usual week and the target. Minutes, kilometres or sets, \
+                 by kind.
+                 """),
         FileSpec("journal.csv", table: "journal",
                  sql: "SELECT * FROM journal ORDER BY day, question",
                  about: """

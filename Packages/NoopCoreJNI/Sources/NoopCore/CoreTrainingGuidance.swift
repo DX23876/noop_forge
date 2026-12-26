@@ -156,14 +156,21 @@ enum CoreTrainingGuidance {
         return o
     }
 
-    static func read(_ args: [String: Any], store: WhoopStore, reader: StoreReader,
-                     now: Int = Int(Date().timeIntervalSince1970)) async -> Output {
+    /// The one guidance read: today's advice, the safety layer and the comeback, for the pages and for medals and
+    /// suggestions (`CoreMedals`).
+    static func snapshot(_ args: [String: Any], store: WhoopStore, reader: StoreReader,
+                         now: Int) async -> TrainingGuidanceReader.Snapshot {
         let options = await options(args, store: store)
         let today = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(now)))
         let from = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(now - 30 * 86_400)))
         let days = await CoreRead.dailyRows(from: from, to: today, reader: reader)
-        let snapshot = await TrainingGuidanceReader.read(reader: reader, days: days, options: options, now: now,
-                                                         cache: cache)
+        return await TrainingGuidanceReader.read(reader: reader, days: days, options: options, now: now, cache: cache)
+    }
+
+    static func read(_ args: [String: Any], store: WhoopStore, reader: StoreReader,
+                     now: Int = Int(Date().timeIntervalSince1970)) async -> Output {
+        let snapshot = await snapshot(args, store: store, reader: reader, now: now)
+        let today = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(now)))
         // The walking and running plans' coming days, from the settings Android passed, as the iPhone syncs them.
         await LadderPlanSync.syncAll(store: store, today: today, holdProgression: snapshot.safety.noProgression,
                                      lightWeek: snapshot.comeback.lightWeek,

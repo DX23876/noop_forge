@@ -17,6 +17,7 @@ final class RoundBBackupTests: XCTestCase {
 
     /// Migration name and the tables it made, newest first (a table goes before the one it refers to).
     static let added: [(migration: String, tables: [String])] = [
+        ("v137-medals", ["quest", "medal"]),
         ("v135-medications", ["medicationDose", "medication"]),
         ("v134-sober-counter", ["soberEntry", "soberStretch", "soberHabit"]),
     ]
@@ -28,6 +29,9 @@ final class RoundBBackupTests: XCTestCase {
         try await store.saveMedication(Medication(id: "m", name: "Ä", note: "n", times: [480, 1200], weekdays: [1, 7],
                                                   startDay: "2026-01-01", createdTs: 1))
         try await store.saveMedicationDoses([MedicationDose(medicationId: "m", day: "2026-01-03", minute: 480, state: "taken", answeredTs: 3)])
+        try await store.saveMedals([MedalRow(id: "goal.x", groupName: "goals", earnedDay: "2026-01-04", evidenceId: "x", awardedTs: 4)])
+        try await store.saveQuest(QuestRow(weekStart: "2026-01-05", kind: "distance", subject: "Running", usual: 20, target: 21,
+                                           choice: "accepted", decidedTs: 5))
     }
 
     private func digest(_ path: String) async throws -> [String: StoreContentDigest.Table] {

@@ -2865,6 +2865,13 @@ extension WhoopStore {
         migrator.registerMigration("v135-medications") { db in
             try MedicationSchema.create(db)
         }
+
+        // v137: medals and quests (round B, 2026-12-26; v136 is reserved for other work). The day a medal was awarded
+        // for and the wearer's answers to weekly suggestions; the rest is computed at every read. See `MedalStore`.
+        // Analysis migration required: no.
+        migrator.registerMigration("v137-medals") { db in
+            try MedalSchema.create(db)
+        }
         return migrator
     }
 }
