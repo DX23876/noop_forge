@@ -1759,31 +1759,20 @@ struct StudioSwapChoice {
 
 /// Day strings of the Studio ("yyyy-MM-dd", UTC Gregorian like `StudioDay`) as the board shows them.
 enum StudioDateText {
+    private static let utc = TimeZone(secondsFromGMT: 0)!
+
     private static func date(_ day: String) -> Date? {
-        let f = DateFormatter()
-        f.calendar = Calendar(identifier: .gregorian)
-        f.timeZone = TimeZone(identifier: "UTC")
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "yyyy-MM-dd"
-        return f.date(from: day)
+        CachedDateText.day(day, timeZone: utc)
     }
 
     private static func format(_ day: String, _ template: String) -> String {
         guard let date = date(day) else { return day }
-        let f = DateFormatter()
-        f.timeZone = TimeZone(identifier: "UTC")
-        f.locale = AppLanguage.activeLocale
-        f.setLocalizedDateFormatFromTemplate(template)
-        return f.string(from: date)
+        return CachedDateText.string(date, template: template, locale: AppLanguage.activeLocale, timeZone: utc)
     }
 
     /// A day key as a local date (midnight where the wearer is), for date pickers.
     static func localDate(_ day: String) -> Date? {
-        let f = DateFormatter()
-        f.calendar = Calendar(identifier: .gregorian)
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "yyyy-MM-dd"
-        return f.date(from: day)
+        CachedDateText.day(day)
     }
 
     static func weekday(_ day: String) -> String { format(day, "EEE") }
