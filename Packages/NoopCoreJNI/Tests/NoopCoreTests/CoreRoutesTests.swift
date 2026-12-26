@@ -52,4 +52,26 @@ final class CoreRoutesTests: XCTestCase {
         let bad = try await json("routes.best", ["family": "chess"], store) as? [String: Any]
         XCTAssertEqual(bad?["error"] as? String, "args")
     }
+
+    func testAPrivatePlaceNeverGivesItsShiftAway() async throws {
+        let store = try await WhoopStore.inMemory()
+        func run(_ op: String, _ args: [String: Any]) async throws -> [String: Any] {
+            let out = await CoreWays.run(op, args, store: store)
+            XCTAssertFalse(out.contains("shift") || out.contains("bearing"), out)
+            return try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(out.utf8)) as? [String: Any])
+        }
+        let map = try await run("ways.map", [:])
+        XCTAssertNotNil(map["emptyText"])
+        let saved = try await run("ways.savePlace", ["name": "Home", "lat": 48.0, "lon": 11.0])
+        XCTAssertEqual(saved["radiusM"] as? Double, 500)
+        let list = try await run("ways.places", [:])
+        XCTAssertEqual((list["places"] as? [Any])?.count, 1)
+        // Two points around the door, 100 m apart.
+        let near = try await run("ways.shareLine", ["polyline": "_ocsBgfgbA_@_@"])
+        XCTAssertEqual((near["polylines"] as? [String])?.count, 1, "far away from the place")
+        let bad = try await run("ways.savePlace", ["name": "x", "lat": 148.0, "lon": 11.0])
+        XCTAssertEqual(bad["error"] as? String, "position")
+        let gone = try await run("ways.deletePlace", ["id": try XCTUnwrap(saved["id"])])
+        XCTAssertEqual(gone["ok"] as? Bool, true)
+    }
 }

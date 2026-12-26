@@ -181,4 +181,51 @@ final class RouteBookTests: XCTestCase {
         let names = try await RouteBook.named(store: store).map(\.name)
         XCTAssertEqual(names, ["Along the river"])
     }
+
+    func testTheMapAndThePrivatePlaces() async throws {
+        let store = try await WhoopStore.inMemory()
+        for i in 0..<3 { try await add(t0 + i * 86_400, 4_000, 3, to: store) }
+        try await add(t0 + 400 * 86_400, 12_000, 8, sport: "Cycling", shift: 3_000, to: store)
+        try await RouteDigests.refresh(store: store, now: 1)
+        var page = try await WayBook.page(store: store, timeZone: utc)
+        XCTAssertEqual(page.map.sessions, 4)
+        XCTAssertEqual(page.map.maxUses, 3)
+        XCTAssertEqual(page.years, [2027, 2026])
+        page = try await WayBook.page(store: store, families: [.cycling], year: 2026, timeZone: utc)
+        XCTAssertEqual(page.map.lines, [])
+        XCTAssertEqual(page.years, [2027, 2026], "the filters stay when a choice is empty")
+
+        let start = RouteFix(lat: 48, lon: 11)
+        let home = try await WayBook.savePlace(name: " Home ", lat: 48, lon: 11, store: store, now: 5)
+        XCTAssertEqual(home.name, "Home")
+        func nearest(_ lines: [[RouteFix]]) -> Double { lines.joined().map { RouteMatch.length([start, $0]) }.min() ?? .infinity }
+        let own = try await WayBook.page(store: store, timeZone: utc)
+        XCTAssertLessThan(nearest(own.map.lines.compactMap { RouteMatch.decode($0.polyline) }), 30, "the wearer sees everything")
+        let out = try await WayBook.page(store: store, forSharing: true, timeZone: utc)
+        XCTAssertGreaterThan(nearest(out.map.lines.compactMap { RouteMatch.decode($0.polyline) }), 245)
+        let line = points(3_000, 3, start: t0).map { RouteFix(lat: $0.lat, lon: $0.lon) }
+        var shown = try await WayBook.shared(line, store: store)
+        XCTAssertGreaterThan(nearest(shown), 245)
+        shown = try await WayBook.shared(Array(line.prefix(60)), store: store)
+        XCTAssertEqual(shown, [])
+
+        // A new name or size keeps the hidden shift; another position is drawn anew.
+        let bigger = try await WayBook.savePlace(id: home.id, name: "Home", lat: 48, lon: 11, radiusM: 1_000, store: store, now: 6)
+        var expected = home
+        expected.resize(1_000)
+        XCTAssertEqual(bigger, expected)
+        let moved = try await WayBook.savePlace(id: home.id, name: "Home", lat: 48.1, lon: 11, store: store, now: 7)
+        XCTAssertEqual(moved.lat, 48.1)
+        let places = try await WayBook.places(store: store)
+        XCTAssertEqual(places, [moved])
+
+        // A place that cannot be read stops sharing instead of showing the door.
+        try await store.upsertRaceRecord(.privacyPlace, RaceRecord(id: "broken", json: "{}", updatedAt: 8))
+        do { _ = try await WayBook.shared(line, store: store); XCTFail("shared without the places") }
+        catch { XCTAssertEqual(error as? WayBook.PlaceRefusal, .unreadable) }
+        try await WayBook.deletePlace("broken", store: store)
+        try await WayBook.deletePlace(home.id, store: store)
+        let none = try await WayBook.places(store: store)
+        XCTAssertEqual(none, [])
+    }
 }
