@@ -105,6 +105,25 @@ final class ChartReadingTests: XCTestCase {
         XCTAssertTrue(ChartReader.isHeld)
     }
 
+    @MainActor
+    func testStepsGoOnFromTheLastOne() {
+        let reader = ChartReader()
+        reader.step(-1, count: 7)
+        reader.step(-1, count: 7)
+        XCTAssertEqual(reader.index, 4)
+        XCTAssertEqual(reader.place, 4)
+        // A finger, or letting go, forgets where VoiceOver stood.
+        reader.end()
+        XCTAssertNil(reader.place)
+        reader.step(-1, count: 7)
+        XCTAssertEqual(reader.index, 5)
+    }
+
+    func testAStretchIsTheNumberOfGapsBeforeIt() {
+        let gap = ChartGapMark(from: 100, to: 500, isEstimated: false, note: "")
+        XCTAssertEqual([0.0, 100, 500, 600].map { TrendChart.stretch(Date(timeIntervalSince1970: $0), over: [gap]) }, ["0", "0", "1", "1"])
+    }
+
     func testALineBreaksAtAGapAndKeepsItsColourName() {
         let day = 86_400.0
         let points = [0.0, 1, 5, 6].map { TrendPoint(date: Date(timeIntervalSince1970: $0 * day), value: $0, segment: "a") }

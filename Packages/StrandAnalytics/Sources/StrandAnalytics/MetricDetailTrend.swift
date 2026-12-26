@@ -18,20 +18,15 @@ public enum MetricDetailTrend {
     /// Where the latest reading sits against the wearer's own spread over the shown window.
     public enum RangeVerdict: Equatable, Sendable { case above, below, inRange }
 
-    /// Inside one standard deviation of the window's mean is "in your range". Needs a week of readings and some
-    /// spread; nil otherwise. The detail page's verdict word on both platforms reads this.
-    public static func rangeVerdict(latest: Double, window: [Double]) -> RangeVerdict? {
-        guard let usual = usualSpread(window) else { return nil }
-        if latest > usual.upperBound { return .above }
-        if latest < usual.lowerBound { return .below }
-        return .inRange
+    public static func verdict(_ latest: Double, against usual: ClosedRange<Double>) -> RangeVerdict {
+        latest > usual.upperBound ? .above : latest < usual.lowerBound ? .below : .inRange
     }
 
     /// The readings a window needs before it says what is usual.
     public static let verdictDays = 7
 
-    /// The range `rangeVerdict` judges by, one standard deviation to each side of the window's mean, for a page that
-    /// names it. Nil as there.
+    /// What is usual: one standard deviation to each side of the window's mean. Needs a week of readings and some
+    /// spread; nil otherwise. Which readings make the window is `UsualRange`'s (StrandCore).
     public static func usualSpread(_ window: [Double]) -> ClosedRange<Double>? {
         guard window.count >= verdictDays else { return nil }
         let mean = window.reduce(0, +) / Double(window.count)

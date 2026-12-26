@@ -303,7 +303,10 @@ struct ForgeCycleView: View {
     }
 
     private func temperatureCard(_ snap: ForgeCycleSnapshot) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        // A difference in the wearer's unit, as the sentence on this page has it.
+        let unit = ForgeToday.readerTemperatureUnit
+        let perDegree = unit == .fahrenheit ? UnitFormatter.celsiusDeltaToFahrenheit(1) : 1
+        return VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Your nights this cycle").font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                 Spacer(minLength: 8)
@@ -336,7 +339,7 @@ struct ForgeCycleView: View {
                 AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { v in
                     AxisGridLine(stroke: ChartLook.grid).foregroundStyle(ForgeColor.separator)
                     AxisValueLabel {
-                        if let d = v.as(Double.self) { Text(d.formatted(.number.precision(.fractionLength(1)).sign(strategy: .always(includingZero: false)))) }
+                        if let d = v.as(Double.self) { Text((d * perDegree).formatted(.number.precision(.fractionLength(1)).sign(strategy: .always(includingZero: false)))) }
                     }
                 }
             }
@@ -347,8 +350,11 @@ struct ForgeCycleView: View {
             }
             .frame(height: 120)
             .readableChart(String(localized: "Skin temperature over this cycle"), .placed(snap.temps.map {
-                (at: Double($0.day), when: String(localized: "Day \($0.day)"), value: $0.value)
-            }), as: .number(decimals: 1, unit: "°C"), style: ReadableChartStyle(axis: .place, color: ForgeColor.rest))
+                (at: Double($0.day), when: String(localized: "Day \($0.day)"), value: $0.value * perDegree)
+            }), as: .number(decimals: 1, unit: UnitFormatter.temperatureUnit(unit)),
+                         style: ReadableChartStyle(axis: .place, plotted: { $0 / perDegree },
+                                                   figure: { ChargeBreakdownFormat.skinTempDeviationFigure($0 / perDegree, unit: unit) },
+                                                   color: ForgeColor.rest))
             Text(snap.shiftDay.map { String(localized: "The rise around day \($0) is the shift Forge reads from your nights.") }
                  ?? String(localized: "No rise in temperature yet this cycle."))
                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)

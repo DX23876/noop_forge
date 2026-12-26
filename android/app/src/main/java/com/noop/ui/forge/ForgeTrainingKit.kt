@@ -614,20 +614,28 @@ fun LoadRatioChart(days: List<String>, strength: List<Double?>, cardio: List<Dou
                        lane, Modifier.fillMaxWidth()) { lane = it }
         val reader = rememberChartReader(samples)
         val usual = stringResource(R.string.forge_tl_ratio_usual, "%s")
-        val spots = remember(samples) { ForgeChartReadingMath.spots(samples.map { it.first.toDouble() to it.second }) }
-        val read = { i: Int -> samples.getOrNull(i)?.let { (day, v) ->
-            ChartReading(usual.replace("%s", String.format(Locale.getDefault(), "%.2f", v)), shortDate(days[day]))
+        // The places count in days of the row, the core's gaps in seconds.
+        val gaps = remember(samples) {
+            com.noop.core.CoreCharts.gaps(com.noop.core.CoreCharts.Kind.DAILY, samples.map { it.first * 86_400L }).map { it.mark() }
+                .map { ChartGapMark(it.from / 86_400, it.to / 86_400, it.isEstimated, it.note, it.step?.div(86_400)) }
+        }
+        val places = remember(samples) { samples.map { it.first.toDouble() } }
+        val spots = remember(samples, gaps) { ForgeChartReadingMath.spots(samples.map { it.first.toDouble() to it.second }, gaps) }
+        val stretches = remember(places, gaps) { ForgeChartReadingMath.stretches(places, gaps) }
+        val read = { i: Int -> spots.getOrNull(i)?.let { spot ->
+            ChartReading(spot.value?.let { usual.replace("%s", String.format(Locale.getDefault(), "%.2f", it)) }.orEmpty(),
+                         days.getOrNull(spot.at.toInt())?.let(::shortDate).orEmpty(), spot.note)
         } }
-        ForgeChartReadout(reader, samples.lastIndex.takeIf { it >= 0 }, reading = read)
+        ForgeChartReadout(reader, spots.indexOfLast { it.point != null }.takeIf { it >= 0 }, reading = read)
         Canvas(Modifier.fillMaxWidth().height(190.dp)
                    .forgeChartReading(reader, spots.size) { at, size ->
                        val left = size.width * 0.09f
                        ForgeChartReadingMath.spot(((at.x - left) / (size.width * 0.95f - left)).toDouble() * (days.size - 1).coerceAtLeast(1), spots)
                    }
-                   .forgeChartMark(reader) { i -> samples.getOrNull(i)?.let { (day, v) ->
+                   .forgeChartMark(reader) { i -> spots.getOrNull(i)?.let { spot ->
                        val left = 32.dp.toPx()
-                       ChartMark(left + (size.width - left - 18.dp.toPx()) * day / maxOf(days.size - 1, 1),
-                                 ((size.height - 18.dp.toPx()) * (1 - (v.coerceIn(0.4, 1.8) - 0.4) / 1.4)).toFloat(), tint)
+                       ChartMark((left + (size.width - left - 18.dp.toPx()) * spot.at / maxOf(days.size - 1, 1)).toFloat(),
+                                 spot.value?.let { ((size.height - 18.dp.toPx()) * (1 - (it.coerceIn(0.4, 1.8) - 0.4) / 1.4)).toFloat() }, tint)
                    } }
                    .forgeChartSteps(reader, spots.size, read)
                    .spokenChart(stringResource(R.string.forge_tl_load_vs_usual), samples.map { it.second }, ChartFigure.Number(2),
@@ -643,7 +651,11 @@ fun LoadRatioChart(days: List<String>, strength: List<Double?>, cardio: List<Dou
             drawLine(rule, Offset(left, y(1.0)), Offset(size.width, y(1.0)), 1.dp.toPx(),
                      pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())))
             if (samples.size >= 2) {
-                forgeTrendLine(samples.map { Offset(x(it.first), y(it.second)) }, tint, rim, floor = y(floor), end = false)
+                val at = samples.map { Offset(x(it.first), y(it.second)) }
+                at.indices.groupBy { stretches[it] }.values.forEach { run ->
+                    forgeTrendLine(run.map { at[it] }, tint, rim, floor = y(floor), end = false)
+                }
+                forgeEstimated(gaps, places, at, tint)
             }
             focus?.let { focusDot(Offset(x(it.first), y(it.second)), tint, rim) }
             val paint = android.graphics.Paint().apply {

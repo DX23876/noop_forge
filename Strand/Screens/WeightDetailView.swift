@@ -533,9 +533,10 @@ struct WeightDetailView: View {
     private func curve(_ s: WeightTracker.Snapshot, trend: [TrendPoint], raw: [WeightTracker.Point], height: CGFloat,
                        looked: ClosedRange<Date>?) -> some View {
         let inside = { (date: Date) in looked?.contains(date) ?? true }
-        let raw = raw.filter { inside($0.date) }, trend = trend.filter { inside($0.date) }
+        // The scale and the time stay while a closer look moves along, also over a stretch without a weigh-in.
         let values = raw.map(\.kg) + (s.goal.map { [$0.target] } ?? [])
         let lo = (values.min() ?? 50) - 1, hi = (values.max() ?? 100) + 1
+        let raw = raw.filter { inside($0.date) }, trend = trend.filter { inside($0.date) }
         let gaps = ChartGaps.marks(trend, kind: .measure)
         // The line breaks where weeks passed without a weigh-in: its stretch is the number of gaps before it.
         let stretch = { (date: Date) in gaps.reduce(0) { $0 + ($1.to <= date.timeIntervalSince1970 ? 1 : 0) } }
@@ -570,6 +571,7 @@ struct WeightDetailView: View {
                     }
             }
         }
+        .chartLooked(at: looked)
         .chartYScale(domain: lo...hi)
         .chartYAxis { AxisMarks(position: .leading, values: .automatic(desiredCount: ChartLook.isOn ? 3 : 5)) { v in
             AxisGridLine(stroke: ChartLook.grid)
@@ -584,8 +586,7 @@ struct WeightDetailView: View {
 
     /// Where the newest weigh-in lies against the last four weeks.
     private func usual(_ s: WeightTracker.Snapshot) -> String? {
-        let from = s.latest.date.addingTimeInterval(-28 * 86_400)
-        return MetricUsual.sentence(latest: s.latest.kg, band: nil, window: s.readings.filter { $0.date >= from }.map(\.kg)) { mass($0) }
+        MetricUsual.sentence(latest: s.latest.kg, readings: s.readings.map { (Repository.localDayKey($0.date), $0.kg) }, key: "weight") { mass($0) }
     }
 
     private func logbook(_ s: WeightTracker.Snapshot) -> some View {

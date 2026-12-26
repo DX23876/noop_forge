@@ -29,24 +29,27 @@ enum CoreCharts {
                                       hasEarlier: span.hasEarlier(oldest: string("oldest").flatMap(day), endingOn: last, back: back,
                                                                   calendar: calendar)))
         case "chart.usual":
-            // Where a value lies against the trusted band, else against the spread of the readings; the caller writes
-            // both ends in its unit and asks `chart.usualText`. `text` instead where there are too few readings.
+            // Where a value lies against the wearer's usual (`UsualRange`). The caller writes both ends in its unit and
+            // asks `chart.usualText`; `text` instead where there is nothing to write.
             struct Wire: Encodable { var verdict: String?, low: Double?, high: Double?, text: String? }
-            guard let latest = double("latest") else { return nil }
-            let window = (args["window"] as? [NSNumber] ?? []).map(\.doubleValue)
-            let range: ClosedRange<Double>
-            if let low = double("low"), let high = double("high"), low <= high {
-                range = low...high
-            } else if let missing = MissingValue.resolve(.days(have: window.count, need: MetricDetailTrend.verdictDays)) {
-                return CoreRead.json(Wire(text: ChartWords.usualMissing(missing)))
-            } else if let spread = MetricDetailTrend.usualSpread(window) {
-                range = spread
-            } else {
-                return CoreRead.json(Wire())
+            guard let latest = double("latest"), let today = string("today") else { return nil }
+            let values = (args["values"] as? [NSNumber] ?? []).map(\.doubleValue)
+            var band: ClosedRange<Double>?
+            if let low = double("low"), let high = double("high"), low <= high { band = low...high }
+            switch UsualRange.place(latest: latest, on: string("day"), readings: Array(zip(args["days"] as? [String] ?? [], values)).map { ($0, $1) },
+                                    key: string("key") ?? "", today: today, band: band) {
+            case .judged(let verdict, let range)?:
+                let word = switch verdict { case .above: "above"; case .below: "below"; case .inRange: "in" }
+                return CoreRead.json(Wire(verdict: word, low: range.lowerBound, high: range.upperBound))
+            case .running(let range?)?: return CoreRead.json(Wire(verdict: "running", low: range.lowerBound, high: range.upperBound))
+            case .running(nil)?: return CoreRead.json(Wire(text: ChartWords.soFar))
+            case .missing(let missing)?: return CoreRead.json(Wire(text: ChartWords.usualMissing(missing)))
+            case nil: return CoreRead.json(Wire())
             }
-            let verdict = latest > range.upperBound ? "above" : latest < range.lowerBound ? "below" : "in"
-            return CoreRead.json(Wire(verdict: verdict, low: range.lowerBound, high: range.upperBound))
         case "chart.usualText":
+            if string("verdict") == "running" {
+                return CoreRead.json(["text": ChartWords.usualSoFar(low: string("low") ?? "", high: string("high") ?? "")])
+            }
             let verdict: MetricDetailTrend.RangeVerdict = switch string("verdict") {
             case "above": .above
             case "below": .below

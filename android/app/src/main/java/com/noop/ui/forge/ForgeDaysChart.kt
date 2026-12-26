@@ -54,10 +54,10 @@ private const val DAY_S = 86_400.0
 
 /**
  * A stretch of days with its readings and silences, ready to draw and to read. Past four months [weekly] draws one mean
- * per week, since single nights over a year only make noise. [spacing] is the readings' own distance in days.
+ * per week, since single nights over a year only make noise.
  */
 internal class DaysCurve(points: List<Pair<String, Double>>, window: CoreCharts.Window, kind: CoreCharts.Kind,
-                         weekly: Boolean = false, spacing: Int? = null) {
+                         weekly: Boolean = false) {
     private val dated = points.mapNotNull { (day, v) -> if (v.isFinite()) epoch(day)?.let { it to v } else null }.sortedBy { it.first }
     val first: Long = window.from?.let(::epoch) ?: dated.firstOrNull()?.first ?: 0
     val last: Long = max(window.to?.let(::epoch) ?: dated.lastOrNull()?.first ?: 0, first)
@@ -68,7 +68,7 @@ internal class DaysCurve(points: List<Pair<String, Double>>, window: CoreCharts.
             .map { (week, of) -> week * 7 to of.sumOf { it.second } / of.size }
     }
     /** How many days one mark stands for. */
-    val width: Int = if (isWeekly) 7 else spacing ?: 1
+    val width: Int = if (isWeekly) 7 else 1
     val gaps: List<ChartGapMark> = CoreCharts.gaps(kind, shown.map { it.first * DAY_S.toLong() }, if (shown.isEmpty()) null else first * DAY_S.toLong(),
                                                    last * DAY_S.toLong(), (width * DAY_S).toLong().takeIf { width > 1 }).map { it.mark() }
     val spots: List<ChartSpot> = ForgeChartReadingMath.spots(shown.map { it.first * DAY_S to it.second }, gaps)
@@ -93,8 +93,8 @@ internal class DaysCurve(points: List<Pair<String, Double>>, window: CoreCharts.
 
 @Composable
 internal fun rememberDaysCurve(points: List<Pair<String, Double>>, window: CoreCharts.Window, kind: CoreCharts.Kind,
-                               weekly: Boolean = false, spacing: Int? = null): DaysCurve =
-    remember(points, window, kind, weekly, spacing) { DaysCurve(points, window, kind, weekly, spacing) }
+                               weekly: Boolean = false): DaysCurve =
+    remember(points, window, kind, weekly) { DaysCurve(points, window, kind, weekly) }
 
 /**
  * One chart of days: every day has its place whether it has a value or not, a short silence is dashed, a longer one
@@ -173,12 +173,7 @@ internal fun ForgeDaysChart(curve: DaysCurve, look: DaysLook, tint: Color, title
                     else drawCircle(ramp, 2.dp.toPx(), run[0])
                     from = to + 1
                 }
-                for (gap in curve.gaps) if (gap.isEstimated) {
-                    val a = curve.shown.indexOfLast { it.first * DAY_S <= gap.from }
-                    val b = curve.shown.indexOfFirst { it.first * DAY_S >= gap.to }
-                    if (a >= 0 && b > a) drawPath(Path().apply { moveTo(at[a].x, at[a].y); lineTo(at[b].x, at[b].y) }, tint.copy(alpha = 0.7f),
-                                                  style = with(ForgeChart) { estimated() })
-                }
+                forgeEstimated(curve.gaps, curve.shown.map { it.first * DAY_S }, at, tint)
                 at.lastOrNull()?.let { forgeEndPoint(it, tint, colors.surface) }
             }
             usual?.takeIf { it in look.low..look.high }?.let {

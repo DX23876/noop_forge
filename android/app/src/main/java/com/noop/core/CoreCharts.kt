@@ -90,12 +90,17 @@ object CoreCharts {
     }
 
     /**
-     * Where [latest] lies against the wearer's usual: the trusted [band] where the page has one, else the spread of
-     * [window]. [format] writes a value with its unit. Null where nothing can be said.
+     * Where [latest], from [day], lies against the wearer's usual (core `UsualRange`): the trusted [band] where the page
+     * has one, else the spread of the last four weeks of [readings]. [key] is the value's name in the core, which knows
+     * what still grows while [today] runs and is not judged then. [format] writes a value with its unit. Null where
+     * nothing can be said.
      */
-    fun usual(latest: Double, band: ClosedFloatingPointRange<Double>?, window: List<Double>, format: (Double) -> String): String? {
+    fun usual(latest: Double, day: String, readings: List<Pair<String, Double>>, key: String, today: String,
+              band: ClosedFloatingPointRange<Double>? = null, format: (Double) -> String): String? {
         if (!SwiftCore.available) return null
-        val args = JSONObject().put("latest", latest).put("window", JSONArray(window.filter { it.isFinite() }))
+        val finite = readings.filter { it.second.isFinite() }
+        val args = JSONObject().put("latest", latest).put("day", day).put("key", key).put("today", today)
+            .put("days", JSONArray(finite.map { it.first })).put("values", JSONArray(finite.map { it.second }))
         band?.let { args.put("low", it.start).put("high", it.endInclusive) }
         return runCatching {
             val o = JSONObject(SwiftCore.call("chart.usual", args.toString())!!)

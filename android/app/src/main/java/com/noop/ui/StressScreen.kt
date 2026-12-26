@@ -1707,11 +1707,7 @@ private fun ForgeStressTrend(model: StressModel) {
     val window = com.noop.ui.forge.rememberMetricWindow(state, points)
     val shown = remember(points, window) { points.filter { it.first in window } }
     val said = { v: Double -> forgeLevel(v) }
-    val lately = remember(points) {
-        val from = points.lastOrNull()?.first?.let { runCatching { LocalDate.parse(it).minusDays(27).toString() }.getOrNull() }.orEmpty()
-        points.filter { it.first >= from }.map { it.second }
-    }
-    val sentence = com.noop.ui.forge.rememberUsual(points.lastOrNull()?.second, null, lately, said)
+    val sentence = com.noop.ui.forge.rememberUsual(points, "stress", format = said)
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         SectionHeader(StudioText.t("Your days"), overline = StudioText.t("History"))
         if (points.size < 2) {

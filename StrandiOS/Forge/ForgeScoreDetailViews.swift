@@ -148,8 +148,9 @@ struct ForgeEffortDetailView: View {
 
     /// Where today lies against the last four weeks, in the wearer's own scale.
     private var usual: String? {
-        MetricUsual.sentence(latest: shown, band: nil,
-                             window: repo.days.suffix(28).compactMap { $0.strain.map { UnitFormatter.effortValue($0, scale: effortScale) } }) {
+        MetricUsual.sentence(latest: shown, on: Repository.logicalDayKey(Date()),
+                             readings: repo.days.compactMap { d in d.strain.map { (d.day, UnitFormatter.effortValue($0, scale: effortScale)) } },
+                             key: "strain") {
             ChartSpeech.Figure.number(decimals: effortScale == .whoop ? 1 : 0).text($0)
         }
     }
@@ -196,7 +197,7 @@ struct ForgeRestDetailView: View {
                             .font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text)
                             .multilineTextAlignment(.center)
                     }
-                    MetricUsualLine(text: MetricUsual.sentence(latest: rest, band: nil, window: restDays.suffix(28).map(\.1)) {
+                    MetricUsualLine(text: MetricUsual.sentence(latest: rest, readings: restDays.map { (day: $0.0, value: $0.1) }, key: "sleep_performance") {
                         "\(Int($0.rounded())) %"
                     })
                 }

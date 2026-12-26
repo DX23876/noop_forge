@@ -354,8 +354,7 @@ struct StressView: View {
                     }
                 }
                 .accessibilityElement(children: .combine)
-                if let usual = MetricUsual.sentence(latest: model.score, band: nil, window: model.fullTrend.suffix(28).map(\.value),
-                                                    format: { stressLevelText($0) }) {
+                if let usual = MetricUsual.sentence(latest: model.score, readings: model.readings, key: "stress", format: { stressLevelText($0) }) {
                     Text(verbatim: usual).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1126,6 +1125,8 @@ struct StressModel {
     let hrvToday: Double?
     let rhrDelta: Double?        // today − baseline mean (bpm)
     let hrvDelta: Double?        // today − baseline mean (ms)
+    /// The same history by day key, which is what "usual" counts in.
+    let readings: [(day: String, value: Double)]
     let fullTrend: [TrendPoint]  // entire daily proxy history, oldest→newest
     let calmTimeValue: String    // e.g. "58%"
     let calmTimeCaption: String  // e.g. "of last 30 days"
@@ -1190,6 +1191,7 @@ struct StressModel {
             Self.dayParser.date(from: p.day).map { TrendPoint(date: $0, value: p.value) }
         }
         self.fullTrend = pts
+        self.readings = reading.trend.map { ($0.day, $0.value) }
 
         // "Calm time": share of the last 30 charted days that sat in the LOW band.
         let recent = Array(pts.suffix(30))

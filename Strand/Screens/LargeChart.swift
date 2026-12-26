@@ -1,3 +1,4 @@
+import Charts
 import SwiftUI
 import StrandDesign
 
@@ -110,6 +111,13 @@ private struct LargeChartPage<Chart: View>: View {
         }
         .buttonStyle(.plain).disabled(!enabled)
         .accessibilityLabel(Text(label))
+    }
+}
+
+extension View {
+    /// The time axis of a chart in the large view: the stretch looked at, however few readings lie in it.
+    @ViewBuilder func chartLooked(at window: ClosedRange<Date>?) -> some View {
+        if let window { chartXScale(domain: window) } else { self }
     }
 }
 

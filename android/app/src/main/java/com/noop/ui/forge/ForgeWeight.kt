@@ -572,11 +572,12 @@ private fun WeightLines(readings: List<CoreWeight.Point>, trend: List<CoreWeight
     val left = if (labels) (ticks.maxOfOrNull { gutter.measureText(tickText(it)) } ?: 0f) + pad else 0f
     val bottom = if (labels || dateTicks != null) labelPx + pad else 0f
     val held = if (reader == null || reading == null) Modifier else {
-        val spots = remember(readings) { ForgeChartReadingMath.spots(readings.map { it.at.toDouble() to it.kg }) }
+        val spots = remember(readings, gaps) { ForgeChartReadingMath.spots(readings.map { it.at.toDouble() to it.kg }, gaps) }
         Modifier
             .forgeChartReading(reader, spots.size) { at, size -> ForgeChartReadingMath.spot(t0 + ((at.x - left) / (size.width - left)).toDouble() * (t1 - t0), spots) }
-            .forgeChartMark(reader) { i -> readings.getOrNull(i)?.let { p ->
-                ChartMark((left + (p.at - t0) / (t1 - t0) * (size.width - left)).toFloat(), ((hi - p.kg) / (hi - lo) * (size.height - bottom)).toFloat(), tint)
+            .forgeChartMark(reader) { i -> spots.getOrNull(i)?.let { p ->
+                ChartMark((left + (p.at - t0) / (t1 - t0) * (size.width - left)).toFloat(),
+                          p.value?.let { ((hi - it) / (hi - lo) * (size.height - bottom)).toFloat() }, tint)
             } }
             .forgeChartSteps(reader, spots.size, reading)
     }
@@ -630,8 +631,10 @@ private fun WeightLines(readings: List<CoreWeight.Point>, trend: List<CoreWeight
             drawPath(path, faint, style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round))
         }
         if (trend.size > 1) {
-            // A long silence stays open; the trend says nothing about weeks without a weigh-in.
-            val stretch = ForgeChartReadingMath.stretches(trend.map { it.at.toDouble() }, gaps.filter { !it.isEstimated })
+            // A few weeks without a weigh-in are dashed; a longer silence stays open, the trend says nothing about it.
+            val times = trend.map { it.at.toDouble() }
+            val stretch = ForgeChartReadingMath.stretches(times, gaps)
+            forgeEstimated(gaps, times, trend.map { Offset(x(it.at), y(it.kg)) }, tint)
             trend.indices.groupBy { stretch[it] }.toSortedMap().values.let { runs ->
                 runs.forEachIndexed { r, run ->
                     if (run.size > 1) forgeTrendLine(run.map { Offset(x(trend[it].at), y(trend[it].kg)) }, tint, surface, floor = null, end = r == runs.size - 1)
@@ -655,11 +658,7 @@ private fun WeightTrend(s: CoreWeight.Snapshot, fmt: WeightFormat) {
     val window = rememberMetricWindow(state, points)
     val readings = remember(s, window) { s.readings.filter { day(it).toString() in window }.sortedBy { it.at } }
     val trend = remember(s, window) { s.trend.filter { day(it).toString() in window }.sortedBy { it.at } }
-    val lately = remember(points) {
-        val from = points.lastOrNull()?.first?.let { LocalDate.parse(it).minusDays(27).toString() }.orEmpty()
-        points.filter { it.first >= from }.map { it.second }
-    }
-    rememberUsual(points.lastOrNull()?.second, null, lately, fmt::mass)?.let {
+    rememberUsual(points, "weight", format = fmt::mass)?.let {
         Text(it, style = Forge.type.body, color = Forge.colors.text)
     }
     MetricSpanSwitch(state.span) { state.choose(it) }
@@ -685,11 +684,14 @@ private fun WeightReadable(readings: List<CoreWeight.Point>, trend: List<CoreWei
     val gaps = remember(readings) {
         com.noop.core.CoreCharts.gaps(com.noop.core.CoreCharts.Kind.MEASURE, readings.map { it.at }).map { it.mark() }
     }
-    val read = { i: Int -> readings.getOrNull(i)?.let { p ->
-        ChartReading(fmt.mass(p.kg), fmt.day(p.at, fmt.dayMonthYear), trend.lastOrNull { it.at <= p.at }?.let { "$trendWord ${fmt.mass(it.kg)}" })
+    val spots = remember(readings, gaps) { ForgeChartReadingMath.spots(readings.map { it.at.toDouble() to it.kg }, gaps) }
+    val read = { i: Int -> spots.getOrNull(i)?.let { spot ->
+        val at = spot.at.toLong()
+        val beside = if (spot.point == null) spot.note else trend.lastOrNull { it.at <= at }?.let { "$trendWord ${fmt.mass(it.kg)}" }
+        ChartReading(spot.value?.let(fmt::mass).orEmpty(), fmt.day(at, fmt.dayMonthYear), beside)
     } }
     Column {
-        ForgeChartReadout(reader, readings.lastIndex.takeIf { it >= 0 }, reading = read)
+        ForgeChartReadout(reader, spots.indexOfLast { it.point != null }.takeIf { it >= 0 }, reading = read)
         WeightLines(readings, trend, s.goal?.target, s.goal?.band,
                     Modifier.fillMaxWidth().height(height).spokenChart(stringResource(R.string.wt_title), listOf(
                         ChartLine(trendWord, trend.map { it.kg }),

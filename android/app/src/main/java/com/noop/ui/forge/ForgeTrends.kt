@@ -707,13 +707,9 @@ private fun RangeCard(title: String, subtitle: String, unit: String, points: Lis
         Spacer(Modifier.height(ForgeMetrics.space4))
         val values = points.map { it.value }
         val first = range.days?.let { today.minusDays(it - 1L) } ?: LocalDate.parse(points.first().day)
-        // The long ranges come as weekly means already; their own distance says so.
-        val spacing = remember(points) {
-            points.zipWithNext { a, b -> (LocalDate.parse(b.day).toEpochDay() - LocalDate.parse(a.day).toEpochDay()).toInt() }.min().coerceAtLeast(1)
-        }
         val curve = rememberDaysCurve(remember(points) { points.map { it.day to it.value } },
                                       remember(first, today) { CoreCharts.Window(first.toString(), today.toString(), false) },
-                                      CoreCharts.Kind.DAILY, spacing = spacing)
+                                      CoreCharts.Kind.DAILY)
         val (low, high, ticks) = fixedRange?.let { Triple(it.start, it.endInclusive, listOf(it.start, (it.start + it.endInclusive) / 2, it.endInclusive)) }
             ?: daysScale(values)
         ForgeDaysChart(curve, DaysLook(low, high, ticks, axis = format, said = { withUnit(format(it), unit) },
@@ -812,11 +808,7 @@ internal fun ForgeMetricTrendPage(metric: CoreRead.Metric, titleRes: Int, unit: 
     val curve = rememberDaysCurve(points, window, if (total) CoreCharts.Kind.DAILY_TOTAL else CoreCharts.Kind.DAILY)
     val reader = rememberChartReader(curve)
     val newest = points.lastOrNull()
-    val lately = remember(points) {
-        val from = newest?.first?.let { LocalDate.parse(it).minusDays(27).toString() }.orEmpty()
-        points.filter { it.first >= from }.map { it.second }
-    }
-    val sentence = rememberUsual(newest?.second, null, lately, said)
+    val sentence = rememberUsual(points, metricMeaningKey(metric).orEmpty(), format = said)
     val title = stringResource(titleRes)
     SettingsColumn {
         PageTitle(title, onBack)
@@ -846,7 +838,9 @@ internal fun ForgeMetricTrendPage(metric: CoreRead.Metric, titleRes: Int, unit: 
                 }
                 // "Ask coach" (`TodayView`'s card context): what the page shows, as the line the coach reads.
                 if (onAskCoach != null) {
-                    val summary = "$title: ${newest.second.roundToInt()} $unit (${newest.first})." +
+                    // A chart turned back says which days it shows, so the coach does not take them for the newest ones.
+                    val shownDays = if (state.back > 0 && window.from != null) " From ${window.from} to ${window.to}:" else ""
+                    val summary = "$title: ${newest.second.roundToInt()} $unit (${newest.first})." + shownDays +
                         (average?.let { " ${days ?: current.size}d average: ${it.roundToInt()} $unit." } ?: "") +
                         (change?.let { " Change against the ${days ?: 0} days before: $it %." } ?: "")
                     androidx.compose.material3.TextButton(onClick = { onAskCoach(title, summary) }) {

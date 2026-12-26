@@ -53,6 +53,13 @@ enum ChartWords {
         }
     }
 
+    /// The place of a value whose day is not over: no judgement, only what a whole day usually has.
+    static func usualSoFar(low: String, high: String) -> String {
+        String(localized: "So far today. A whole day is usually \(low) to \(high).")
+    }
+
+    static var soFar: String { String(localized: "So far today") }
+
     /// The same place while there are too few readings for a range of one's own.
     static func usualMissing(_ missing: MissingValue) -> String {
         switch missing {

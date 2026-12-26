@@ -237,19 +237,20 @@ struct MetricStateMissing: View {
     }
 }
 
-/// Where a value lies against the wearer's own usual range, in one sentence.
+/// Where a value lies against the wearer's own usual range, in one sentence. The days it is judged by, and that a running
+/// day is not judged, are the core's (`UsualRange`).
 enum MetricUsual {
-    /// `band` is the trusted range the page draws where it has one; otherwise the spread of the shown readings decides,
-    /// the rule the pages always used (`MetricDetailTrend.rangeVerdict`). Too few readings say how many more it takes.
-    static func sentence(latest: Double?, band: ClosedRange<Double>?, window: [Double], format: (Double) -> String) -> String? {
-        guard let latest else { return nil }
-        if let band {
-            let verdict: MetricDetailTrend.RangeVerdict = latest > band.upperBound ? .above : latest < band.lowerBound ? .below : .inRange
-            return ChartWords.usual(verdict, low: format(band.lowerBound), high: format(band.upperBound))
+    /// `day` is the day `latest` is from, the newest reading's where it is nil; `key` is the value's catalogue name.
+    static func sentence(latest: Double?, on day: String? = nil, readings: [(day: String, value: Double)], key: String,
+                         band: ClosedRange<Double>? = nil, today: String = Repository.logicalDayKey(Date()),
+                         format: (Double) -> String) -> String? {
+        guard let latest, let place = UsualRange.place(latest: latest, on: day, readings: readings, key: key, today: today, band: band)
+        else { return nil }
+        switch place {
+        case .judged(let verdict, let range): return ChartWords.usual(verdict, low: format(range.lowerBound), high: format(range.upperBound))
+        case .running(let range?): return ChartWords.usualSoFar(low: format(range.lowerBound), high: format(range.upperBound))
+        case .running(nil): return ChartWords.soFar
+        case .missing(let missing): return ChartWords.usualMissing(missing)
         }
-        if let missing = MissingValue.resolve(.days(have: window.count, need: MetricDetailTrend.verdictDays)) { return ChartWords.usualMissing(missing) }
-        guard let verdict = MetricDetailTrend.rangeVerdict(latest: latest, window: window),
-              let spread = MetricDetailTrend.usualSpread(window) else { return nil }
-        return ChartWords.usual(verdict, low: format(spread.lowerBound), high: format(spread.upperBound))
     }
 }

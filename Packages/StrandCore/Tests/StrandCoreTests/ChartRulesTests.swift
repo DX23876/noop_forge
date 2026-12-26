@@ -194,6 +194,54 @@ final class ChartRulesTests: XCTestCase {
         XCTAssertEqual(MissingValue.resolve(.reading, hasSource: false), .source)
     }
 
+    // MARK: Against the usual
+
+    private func days(_ count: Int, endingOn last: String, _ value: (Int) -> Double = { 100 + Double($0 % 3) }) -> [(day: String, value: Double)] {
+        (0..<count).reversed().map { (JournalDayProgress.shift(last, by: -$0)!, value($0)) }
+    }
+
+    func testARunningDayIsNotJudgedAndNotPartOfTheRange() {
+        // Ten finished days around 8,000 steps and 600 of them this morning.
+        let readings = days(10, endingOn: "2026-05-19") { 8_000 + Double($0) * 100 } + [(day: "2026-05-20", value: 600)]
+        let finished = MetricDetailTrend.usualSpread(readings.dropLast().map(\.value))
+        XCTAssertEqual(UsualRange.place(latest: 600, readings: readings, key: "steps", today: "2026-05-20"), .running(finished))
+        // The same row once its day is over, still without today in the range of the next one.
+        XCTAssertEqual(UsualRange.place(latest: 600, readings: readings, key: "steps", today: "2026-05-21"),
+                       .judged(.below, MetricDetailTrend.usualSpread(readings.map(\.value))!))
+        // Yesterday shown while today already has a row: a finished day, judged against finished days.
+        XCTAssertEqual(UsualRange.place(latest: 8_000, on: "2026-05-19", readings: readings, key: "steps", today: "2026-05-20"),
+                       .judged(.below, finished!))
+    }
+
+    func testWhatTheNightDecidesIsJudgedAtOnce() {
+        let readings = days(9, endingOn: "2026-05-19") + [(day: "2026-05-20", value: 60)]
+        for key in ["recovery", "sleep_total_min", "sleep_performance", "hrv", "stress", "weight"] {
+            guard case .judged(.below, _) = UsualRange.place(latest: 60, readings: readings, key: key, today: "2026-05-20") else {
+                return XCTFail(key)
+            }
+        }
+        for key in ["strain", "active_kcal", "steps_est"] {
+            guard case .running = UsualRange.place(latest: 60, readings: readings, key: key, today: "2026-05-20") else { return XCTFail(key) }
+        }
+    }
+
+    func testUsualCountsCalendarDays() {
+        // A long pause: six readings before it are too old, three after it are too few.
+        let readings = days(6, endingOn: "2026-03-10") + days(3, endingOn: "2026-05-20")
+        XCTAssertEqual(UsualRange.place(latest: 100, readings: readings, key: "recovery", today: "2026-05-20"), .missing(.days(4)))
+        // The first of the four weeks counts, the day before it does not.
+        let month = days(29, endingOn: "2026-05-20") { $0 == 28 ? 1_000 : Double($0) }
+        XCTAssertEqual(UsualRange.place(latest: 5, readings: month, key: "recovery", today: "2026-05-20"),
+                       .judged(.below, MetricDetailTrend.usualSpread((0..<28).map(Double.init))!))
+    }
+
+    func testUsualWithoutSpreadOrWithABand() {
+        let flat = days(10, endingOn: "2026-05-20") { _ in 50 }
+        XCTAssertNil(UsualRange.place(latest: 50, readings: flat, key: "recovery", today: "2026-05-20"))
+        XCTAssertEqual(UsualRange.place(latest: 50, readings: flat, key: "strain", today: "2026-05-20"), .running(nil))
+        XCTAssertEqual(UsualRange.place(latest: 50, readings: [], key: "hrv", today: "2026-05-20", band: 55...60), .judged(.below, 55...60))
+    }
+
     func testAStateBringsItsOwnWordsAndStep() {
         XCTAssertEqual(MissingValue.sync.action, .sync)
         XCTAssertEqual(MissingValue.wearing.action, .wear)

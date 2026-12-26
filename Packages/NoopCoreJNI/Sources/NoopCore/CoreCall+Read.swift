@@ -69,11 +69,6 @@ extension CoreCall {
                 return StageRunSmoothing.Run(stage: stage, start: a, end: b)
             }
             return CoreRead.json(CoreForgeDisplay.smoothStages(runs, minDuration: (args["minDuration"] as? NSNumber)?.doubleValue ?? 90))
-        case "forge.rangeVerdict":
-            // The detail page's verdict word: the latest reading against the shown window's spread.
-            return CoreRead.json(CoreForgeDisplay.rangeVerdict(
-                latest: (args["latest"] as? NSNumber)?.doubleValue ?? 0,
-                window: ((args["window"] as? [NSNumber]) ?? []).map(\.doubleValue)))
         case "forge.needGap":
             // The Sleep head's verdict against the need (`SleepNeedGap`).
             return CoreRead.json(CoreForgeDisplay.needGap(asleepMin: (args["asleepMin"] as? NSNumber)?.doubleValue ?? 0,

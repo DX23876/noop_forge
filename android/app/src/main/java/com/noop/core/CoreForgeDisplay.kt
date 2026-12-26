@@ -83,14 +83,6 @@ object CoreForgeDisplay {
         }.getOrNull()
     }
 
-    /** The detail page's verdict word (`MetricDetailTrend.rangeVerdict`): "above", "below", "in", or null. */
-    fun rangeVerdict(latest: Double, window: List<Double>): String? {
-        if (!SwiftCore.available) return null
-        val args = JSONObject().put("latest", latest).put("window", JSONArray(window))
-        val json = SwiftCore.call("forge.rangeVerdict", args.toString()) ?: return null
-        return runCatching { JSONObject(json).let { if (it.isNull("verdict")) null else it.getString("verdict") } }.getOrNull()
-    }
-
     /** A nightly vital on the wearer's usual band and the heart page's track (`VitalReadout.usualBand(key:)`). */
     data class UsualBand(val inside: Boolean, val personal: Boolean, val low: Double, val high: Double, val usual: Double?,
                          val position: Double, val bandLow: Double, val bandHigh: Double, val usualPosition: Double?)

@@ -345,6 +345,11 @@ public struct TrendChart: View {
         }
     }
 
+    /// The unbroken run of readings a moment belongs to, as a line's series: how many gaps lie before it.
+    public static func stretch(_ date: Date, over gaps: [ChartGapMark]) -> String {
+        "\(gaps.reduce(0) { $0 + ($1.to <= date.timeIntervalSince1970 ? 1 : 0) })"
+    }
+
     /// What is said about a place: every line's value where several share the plot.
     private func reading(at index: Int) -> ChartReading? {
         guard spots.indices.contains(index) else { return nil }

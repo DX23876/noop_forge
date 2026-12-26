@@ -209,7 +209,7 @@ struct ForgeChargeDetailView: View {
                     ForgeScoreCaption(name: DomainTheme.charge.productName,
                                       tint: ForgeScoreTint.shown(.charge, score: pct, style: ScoreRingStyle.resolve(ringStyleRaw)),
                                       detail: pct.map { ChargeBand.of(score: $0).word.lowercased(with: AppLanguage.activeLocale) })
-                    MetricUsualLine(text: MetricUsual.sentence(latest: pct, band: nil, window: repo.days.suffix(28).compactMap(\.recovery)) {
+                    MetricUsualLine(text: MetricUsual.sentence(latest: pct, readings: repo.days.compactMap { d in d.recovery.map { (d.day, $0) } }, key: "recovery") {
                         "\(Int($0.rounded())) %"
                     })
                     // Only today's own Charge sets today's target; a carried one names its night in the overline.

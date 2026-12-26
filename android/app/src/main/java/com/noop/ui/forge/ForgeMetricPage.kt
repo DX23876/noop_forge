@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.noop.core.CoreCharts
 import com.noop.core.StudioText
+import com.noop.ui.logicalDayKeyNow
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -71,25 +72,36 @@ internal fun MetricHeadline(reader: ForgeChartReader, rest: Int?, sentence: Stri
     }
 }
 
-/** The sentence for [latest] (`CoreCharts.usual`), asked off the main thread and again when its values change. */
+/**
+ * The sentence for the newest of [readings] (oldest first; `CoreCharts.usual`), asked off the main thread and again when
+ * its values change. [key] is the value's name in the core.
+ */
 @Composable
-internal fun rememberUsual(latest: Double?, band: ClosedFloatingPointRange<Double>?, window: List<Double>, format: (Double) -> String): String? {
+internal fun rememberUsual(readings: List<Pair<String, Double>>, key: String, band: ClosedFloatingPointRange<Double>? = null,
+                           format: (Double) -> String): String? {
     val written by rememberUpdatedState(format)
-    val sentence by produceState<String?>(null, latest, band, window) {
-        value = latest?.let { withContext(Dispatchers.Default) { CoreCharts.usual(it, band, window, written) } }
+    val today = logicalDayKeyNow()
+    val sentence by produceState<String?>(null, readings, key, band, today) {
+        val (day, latest) = readings.lastOrNull() ?: return@produceState
+        value = withContext(Dispatchers.Default) { CoreCharts.usual(latest, day, readings, key, today, band, written) }
     }
     return sentence
 }
 
-/** Day, week, four weeks and year, at one place and under one name on every page; the longer spans lie behind the year. */
+/**
+ * Day, week, four weeks and year, at one place and under one name on every page; the longer spans lie behind the year.
+ * A span that [isEnabled] refuses, because there is no history for it yet, stands there dimmed.
+ */
 @Composable
-internal fun MetricSpanSwitch(span: String, modifier: Modifier = Modifier, hasDay: Boolean = false, onSelect: (String) -> Unit) {
+internal fun MetricSpanSwitch(span: String, modifier: Modifier = Modifier, hasDay: Boolean = false, isEnabled: (String) -> Boolean = { true },
+                              onSelect: (String) -> Unit) {
     val spans = remember { CoreCharts.spans() }
     val main = remember(hasDay) { if (hasDay) listOf(spans.day) + spans.main else spans.main }
     val chosen = spans.of(span)
     var open by remember { mutableStateOf(false) }
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        ForgeSegmented(main.map { it.name }, main.indexOfFirst { it.id == chosen.lit }, Modifier.weight(1f)) { onSelect(main[it].id) }
+        ForgeSegmented(main.map { it.name }, main.indexOfFirst { it.id == chosen.lit }, Modifier.weight(1f),
+                       isEnabled = { isEnabled(main[it].id) }) { onSelect(main[it].id) }
         Box {
             Row(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClickLabel = StudioText.t("More spans")) { open = true }
                     .padding(horizontal = 8.dp),
@@ -99,7 +111,7 @@ internal fun MetricSpanSwitch(span: String, modifier: Modifier = Modifier, hasDa
             }
             DropdownMenu(open, { open = false }) {
                 for (one in spans.more) {
-                    DropdownMenuItem(text = { Text(one.name) }, onClick = { open = false; onSelect(one.id) },
+                    DropdownMenuItem(text = { Text(one.name) }, enabled = isEnabled(one.id), onClick = { open = false; onSelect(one.id) },
                                      trailingIcon = { if (one.id == chosen.id) Icon(Icons.Rounded.Check, contentDescription = null) })
                 }
             }

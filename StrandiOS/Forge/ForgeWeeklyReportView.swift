@@ -401,7 +401,7 @@ struct ForgeWeeklyReportView: View {
         return ReadableChartStyle(axis: .place, plotted: plotted, color: color, gaps: gaps, tapped: { place in
             let i = Int(place.rounded())
             if week.days.indices.contains(i), week.days[i] <= today { openedDay = OpenedDay(kind: kind, day: week.days[i]) }
-        })
+        }, tapName: String(localized: "Open this day"))
     }
 
     /// A week's days that hold a value, for the eye and the ear, by their place in the week.

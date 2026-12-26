@@ -162,12 +162,8 @@ internal fun ForgeScoreTrend(title: String, points: List<Pair<String, Double>>, 
 
 /** The score against its usual, in one sentence under the ring. */
 @Composable
-internal fun ScoreUsual(points: List<Pair<String, Double>>, format: (Double) -> String) {
-    val window = remember(points) {
-        val from = points.lastOrNull()?.first?.let { runCatching { LocalDate.parse(it).minusDays(27).toString() }.getOrNull() }.orEmpty()
-        points.filter { it.first >= from }.map { it.second }
-    }
-    rememberUsual(points.lastOrNull()?.second, null, window, format)?.let {
+internal fun ScoreUsual(points: List<Pair<String, Double>>, key: String, format: (Double) -> String) {
+    rememberUsual(points, key, format = format)?.let {
         Text(it, style = Forge.type.body, color = Forge.sceneInk.secondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
 }
@@ -317,7 +313,8 @@ internal fun ForgeEffortPage(viewModel: AppViewModel, effortStored: Double?, cha
             } else ForgeDayWorkouts(todays, format) { openWorkout = it }
         }
         val trend = remember(days, scale) { days.map { it.first to shown(it.second) } }
-        ScoreUsual(trend) { String.format(Locale.getDefault(), if (max <= 21) "%.1f" else "%.0f", it) }
+        // The ring is today's; without an Effort yet nothing is said about yesterday's.
+        if (days.lastOrNull()?.first == today.toString()) ScoreUsual(trend, "strain") { String.format(Locale.getDefault(), if (max <= 21) "%.1f" else "%.0f", it) }
         ForgeScoreTrend(com.noop.core.StudioText.t("Your days"), trend, max, colors.effort, bars = true,
                         bands = remember(days, scale) { days.mapNotNull { d -> effortTargetStored(d.third)?.let { d.first to shown(it.start)..shown(it.endInclusive) } }.toMap() },
                         caption = stringResource(R.string.forge_sp_band), loading = !ForgeTabCache.isRead(daysKey), onHistory = onHistory)
@@ -396,7 +393,7 @@ internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () ->
                 }
             }
         }
-        ScoreUsual(days) { it.roundToInt().toString() }
+        ScoreUsual(days, "sleep_performance") { it.roundToInt().toString() }
         ForgeScoreTrend(com.noop.core.StudioText.t("Your nights"), days, 100.0, colors.rest, bars = false, loading = !ForgeTabCache.isRead(daysKey), onHistory = onHistory)
         MetricMeaning("sleep_performance") { ScoreExplainer(stringResource(R.string.forge_sp_rest_how), stringResource(R.string.forge_sp_rest_how_text), ExplainedScore.Rest, onCard = true) }
         Spacer(Modifier.height(ForgeMetrics.space6))
@@ -544,7 +541,7 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
                          com.noop.ui.CoachHandoff.pendingPrompt = prompt; onBack(); select(ForgeTab.Coach)
                      }.padding(horizontal = 14.dp, vertical = 10.dp))
         }
-        ScoreUsual(days) { it.roundToInt().toString() }
+        ScoreUsual(days, "recovery") { it.roundToInt().toString() }
         ForgeScoreTrend(com.noop.core.StudioText.t("Your days"), days, 100.0, colors.charge, bars = false, loading = !ForgeTabCache.isRead(daysKey), onHistory = onHistory)
         MetricMeaning("recovery") { ScoreExplainer(stringResource(R.string.forge_ch_how), stringResource(R.string.forge_ch_how_text), ExplainedScore.Charge, onCard = true) }
         Spacer(Modifier.height(ForgeMetrics.space6))

@@ -12,12 +12,14 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -65,17 +67,29 @@ internal class ForgeChartReader {
         if (new == null || count <= 0) return
         ForgeChartReadingMath.felt(if (holding) index else null, new, count)?.let { felt -> view?.let(felt::play) }
         holding = true
+        stepped = null
         index = new
     }
 
     /** Let go: every reader falls back to the newest reading. */
     fun end() {
         holding = false
+        stepped = null
         index = null
     }
 
+    /** Where TalkBack stands: the next step goes on from there, also after [settle]. */
+    var stepped by mutableStateOf<Int?>(null)
+        private set
+
     /** One reading on or back, for TalkBack. */
-    fun step(to: Int, count: Int) { index = to.coerceIn(0, max0(count - 1)) }
+    fun step(to: Int, count: Int) {
+        stepped = to.coerceIn(0, max0(count - 1))
+        index = stepped
+    }
+
+    /** A while after the last step the figure of the page is the newest reading again. */
+    fun settle() { if (!holding) index = null }
 
     private fun max0(v: Int) = if (v < 0) 0 else v
 }
@@ -85,6 +99,9 @@ internal fun rememberChartReader(vararg keys: Any?): ForgeChartReader = remember
 
 /** How long a finger rests before it reads, as on the iPhone: shorter than any hold a card or a page waits for. */
 private const val HOLD_MS = 200L
+
+/** How long a stepped reading stands before the newest one comes back, as on the iPhone. */
+private const val STEP_REST_MS = 8_000L
 
 /**
  * Makes a chart readable by touch: hold, then move. The hold tells reading from everything else a finger does here: an
@@ -182,9 +199,17 @@ internal fun ForgeChartReadout(reader: ForgeChartReader, rest: Int?, modifier: M
 @Composable
 internal fun Modifier.forgeChartSteps(reader: ForgeChartReader, count: Int, reading: (Int) -> ChartReading?): Modifier {
     if (count <= 1 || !rememberScreenReaderOn()) return this
-    val said = reader.index?.let(reading)?.spoken
+    val at = reader.index ?: reader.stepped?.coerceAtMost(count - 1)
+    val said = at?.let(reading)?.spoken
+    // Nothing says when somebody is done stepping.
+    LaunchedEffect(reader, reader.stepped) {
+        if (reader.stepped != null) {
+            delay(STEP_REST_MS)
+            reader.settle()
+        }
+    }
     return semantics {
-        progressBarRangeInfo = ProgressBarRangeInfo((reader.index ?: (count - 1)).toFloat(), 0f..(count - 1).toFloat(), (count - 2).coerceAtLeast(0))
+        progressBarRangeInfo = ProgressBarRangeInfo((at ?: (count - 1)).toFloat(), 0f..(count - 1).toFloat(), (count - 2).coerceAtLeast(0))
         said?.let { stateDescription = it }
         setProgress { to ->
             reader.step(to.roundToInt(), count)

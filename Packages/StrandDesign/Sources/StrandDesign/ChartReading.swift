@@ -39,6 +39,7 @@ public final class ChartReader: ObservableObject {
             Self.active += 1
         }
         guard index != self.index || (felt && !hasFelt) else { return }
+        forgetStep()
         if felt { ChartReadingMath.felt(from: hasFelt ? self.index : nil, to: index, count: count)?.play() }
         hasFelt = felt
         set(index)
@@ -52,11 +53,36 @@ public final class ChartReader: ObservableObject {
             Self.ended = Date()
         }
         hasFelt = false
+        forgetStep()
         set(nil)
     }
 
-    /// One reading on or back, for VoiceOver.
-    public func step(_ by: Int, count: Int) { set(ChartReadingMath.stepped(from: index, by: by, count: count)) }
+    /// One reading on or back, for VoiceOver. Nothing says when somebody is done stepping, so a while after the last step
+    /// the figure of the page falls back to the newest reading; the next step goes on from where the last one stood.
+    public func step(_ by: Int, count: Int) {
+        let new = ChartReadingMath.stepped(from: index ?? stepped, by: by, count: count)
+        stepped = new
+        set(new)
+        fallBack?.cancel()
+        fallBack = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(Self.stepRest * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            self?.set(nil)
+        }
+    }
+
+    /// The place read now, or the one last stepped to.
+    public var place: Int? { index ?? stepped }
+
+    static let stepRest = 8.0
+    private var stepped: Int?
+    private var fallBack: Task<Void, Never>?
+
+    private func forgetStep() {
+        fallBack?.cancel()
+        fallBack = nil
+        stepped = nil
+    }
 
     private var hasFelt = false
 

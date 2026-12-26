@@ -81,7 +81,8 @@ private fun VitalDetailModel.written(v: Double): String = metricDurationSpelling
  */
 @Composable
 internal fun ForgeVitalTrend(detail: VitalDetailModel, key: String, shown: List<VitalReading>, steps: StepsDetailUiSeries?,
-                             range: VitalDetailRange, turned: MetricSpanState, window: CoreCharts.Window) {
+                             range: VitalDetailRange, turned: MetricSpanState, window: CoreCharts.Window,
+                             unlocked: List<VitalDetailRange>) {
     val context = LocalContext.current
     // The normal range (HRV and resting pulse only), the 7-day mean and the 30-day direction, from the shared core.
     val trend by produceState<CoreForgeDisplay.DetailTrend?>(null, detail.readings, key) {
@@ -96,18 +97,19 @@ internal fun ForgeVitalTrend(detail: VitalDetailModel, key: String, shown: List<
     }
     val band = trend?.let { t -> t.normalLow?.let { lo -> t.normalHigh?.let { hi -> lo..hi } } }
     val newest = detail.readings.lastOrNull { it.value.isFinite() } ?: return
-    val usual = remember(detail.readings, newest) {
-        val from = runCatching { LocalDate.parse(newest.day).minusDays(27).toString() }.getOrDefault("")
-        detail.readings.filter { it.day >= from && it.value.isFinite() }.map { it.value }
-    }
-    val sentence = rememberUsual(newest.value, band, usual, detail::written)
+    val readings = remember(detail.readings) { detail.readings.filter { it.value.isFinite() }.map { it.day to it.value } }
+    val sentence = rememberUsual(readings, vitalMeaningKey(key), band, detail::written)
     val curve = rememberVitalCurve(detail, key, shown, steps, trend, band)
     val reader = rememberChartReader(shown, range)
     MetricHeadline(reader, -1, sentence) { i ->
         if (i < 0) ChartReading(detail.written(newest.value), vitalReadingDateLabel(newest.day)) else curve.reading(i)
     }
     detail.fallbackNote?.let { Text(it, style = Forge.type.footnote, color = Palette.textSecondary) }
-    MetricSpanSwitch(turned.span) { turned.choose(it) }
+    MetricSpanSwitch(turned.span, isEnabled = { vitalRangeOf(it) in unlocked }) { turned.choose(it) }
+    if (unlocked.size < VitalDetailRange.entries.size) {
+        Text(uiString(com.noop.R.string.l10n_health_screen_longer_ranges_unlock_as_more_history_d7da5fee), style = Forge.type.footnote,
+             color = Palette.textTertiary)
+    }
     NoopCard {
         Column(Modifier.metricTurns(turned.back, window.hasEarlier) { turned.back = it }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             MetricTimeBar(window, turned.back, { turned.back = it }) {

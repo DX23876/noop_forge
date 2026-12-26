@@ -35,15 +35,19 @@ final class MetricDetailTrendTests: XCTestCase {
 }
 
 final class MetricDetailRangeVerdictTests: XCTestCase {
+    private func verdict(_ latest: Double, _ window: [Double]) -> MetricDetailTrend.RangeVerdict? {
+        MetricDetailTrend.usualSpread(window).map { MetricDetailTrend.verdict(latest, against: $0) }
+    }
+
     func testVerdictAgainstTheWindowSpread() {
         let window: [Double] = [40, 42, 44, 46, 48, 50, 52]   // mean 46, sd about 4.3
-        XCTAssertEqual(MetricDetailTrend.rangeVerdict(latest: 52, window: window), .above)
-        XCTAssertEqual(MetricDetailTrend.rangeVerdict(latest: 40, window: window), .below)
-        XCTAssertEqual(MetricDetailTrend.rangeVerdict(latest: 47, window: window), .inRange)
+        XCTAssertEqual(verdict(52, window), .above)
+        XCTAssertEqual(verdict(40, window), .below)
+        XCTAssertEqual(verdict(47, window), .inRange)
     }
 
     func testNeedsAWeekAndSomeSpread() {
-        XCTAssertNil(MetricDetailTrend.rangeVerdict(latest: 50, window: [40, 42, 44, 46, 48, 50]))
-        XCTAssertNil(MetricDetailTrend.rangeVerdict(latest: 50, window: Array(repeating: 45, count: 7)))
+        XCTAssertNil(verdict(50, [40, 42, 44, 46, 48, 50]))
+        XCTAssertNil(verdict(50, Array(repeating: 45, count: 7)))
     }
 }

@@ -315,14 +315,17 @@ struct LoadRatioChart: View {
             .pickerStyle(.segmented)
             .labelsHidden()
             ChartReadout(reader, rest: spots.lastIndex { $0.point != nil }) { reading(spots, at: $0) }
-            chart(samples: samples, spots: spots)
+            chart(samples: samples, gaps: gaps(samples), spots: spots)
         }
         .onChangeCompat(of: lane) { _ in reader.end() }
     }
 
+    private func gaps(_ samples: [Sample]) -> [ChartGapMark] {
+        ChartGaps.marks(times: samples.map { Int($0.date.timeIntervalSince1970) }, kind: .daily)
+    }
+
     private func spots(_ samples: [Sample]) -> [ChartSpot] {
-        let gaps = ChartGaps.marks(times: samples.map { Int($0.date.timeIntervalSince1970) }, kind: .daily)
-        return ChartReadingMath.spots(samples.map { ($0.date.timeIntervalSince1970, $0.value) }, gaps: gaps)
+        ChartReadingMath.spots(samples.map { ($0.date.timeIntervalSince1970, $0.value) }, gaps: gaps(samples))
     }
 
     private func reading(_ spots: [ChartSpot], at index: Int) -> ChartReading? {
@@ -333,21 +336,32 @@ struct LoadRatioChart: View {
 
     private func clamped(_ value: Double) -> Double { min(max(value, Self.floor), Self.ceiling) }
 
-    private func chart(samples: [Sample], spots: [ChartSpot]) -> some View {
+    private func chart(samples: [Sample], gaps: [ChartGapMark], spots: [ChartSpot]) -> some View {
         let tint = lane == .strength ? StrandPalette.effortColor : StrandPalette.metricCyan
+        let bridges = TrendChart.bridges(samples.map { TrendPoint(date: $0.date, value: clamped($0.value)) }, over: gaps)
         return Chart {
             RuleMark(y: .value("Usual", 1.0))
                 .foregroundStyle(StrandPalette.textSecondary.opacity(0.7))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
             ForEach(Array(samples.enumerated()), id: \.offset) { _, sample in
                 AreaMark(x: .value("Day", sample.date), yStart: .value("Floor", Self.floor),
-                         yEnd: .value("Ratio", clamped(sample.value)))
+                         yEnd: .value("Ratio", clamped(sample.value)),
+                         series: .value("Stretch", TrendChart.stretch(sample.date, over: gaps)))
                     .foregroundStyle(LinearGradient(colors: [tint.opacity(ChartLook.isOn ? ChartLook.floor : 0.26), tint.opacity(0)],
                                                     startPoint: .top, endPoint: .bottom))
                     .interpolationMethod(.monotone)
             }
+            // Days without a comparison: a day or two in dashes, longer ones empty.
+            ForEach(bridges, id: \.id) { bridge in
+                ForEach(bridge.ends) { end in
+                    LineMark(x: .value("Day", end.date), y: .value("Ratio", end.value), series: .value("Stretch", bridge.id))
+                        .foregroundStyle(tint.opacity(0.7))
+                        .lineStyle(ChartLook.estimated())
+                }
+            }
             ForEach(Array(samples.enumerated()), id: \.offset) { _, sample in
-                LineMark(x: .value("Day", sample.date), y: .value("Ratio", clamped(sample.value)))
+                LineMark(x: .value("Day", sample.date), y: .value("Ratio", clamped(sample.value)),
+                         series: .value("Stretch", TrendChart.stretch(sample.date, over: gaps)))
                     .foregroundStyle(ChartLook.ink(tint))
                     .lineStyle(ChartLook.line(or: 3))
                     .interpolationMethod(.monotone)

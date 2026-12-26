@@ -1660,6 +1660,7 @@ struct MetricDetailView: View {
         // Range changes the window, hence the correlation inputs — recompute the
         // cached scan rather than letting `correlationCard` run it inside body.
         .onChangeCompat(of: range) { _ in recomputeCorrelations() }
+        .onChangeCompat(of: back) { _ in recomputeCorrelations() }
     }
 
     private var metricBackdrop: some View {
@@ -1903,18 +1904,6 @@ struct MetricDetailView: View {
         recomputeCorrelations()
     }
 
-    /// Where the latest reading sits against the person's own spread over the shown window: inside one
-    /// standard deviation of the mean is "in your range". Needs a week of readings and some spread.
-    static func rangeVerdict(latest: Double, window: [Double]) -> (text: String, inRange: Bool)? {
-        // The rule itself is the core's (`MetricDetailTrend.rangeVerdict`), shared with Android.
-        switch MetricDetailTrend.rangeVerdict(latest: latest, window: window) {
-        case .above: return (String(localized: "Above your range"), false)
-        case .below: return (String(localized: "Below your range"), false)
-        case .inRange: return (String(localized: "In your range"), true)
-        case nil: return nil
-        }
-    }
-
     // MARK: Headline (the frame of every metric page)
 
     /// The latest value, or the touched one, with the sentence that places it against the wearer's own usual.
@@ -1930,18 +1919,11 @@ struct MetricDetailView: View {
         let chart = chartSpots(windowed, effectiveRange: effectiveRange)
         return MetricHeadline(
             value: point.map { fmt($0.value) } ?? "–", when: when,
-            sentence: MetricUsual.sentence(latest: point?.value, band: normalBand, window: usualWindow, format: fmt),
+            sentence: MetricUsual.sentence(latest: point?.value, on: point?.day, readings: series, key: metric.key, band: normalBand, format: fmt),
             reader: reader) { index in
                 guard chart.indices.contains(index) else { return nil }
                 return chartReading(chart[index], effectiveRange: effectiveRange)
             }
-    }
-
-    /// The readings "usual" is judged by: the last four weeks, whatever stretch the chart shows.
-    private var usualWindow: [Double] {
-        guard let last = series.last.flatMap({ parseDay($0.day) }) else { return [] }
-        let from = strandDayParser.string(from: last.addingTimeInterval(-27 * 86_400))
-        return series.filter { $0.day >= from }.map(\.value)
     }
 
     private func dayWords(_ date: Date, effectiveRange: ExploreRange) -> String {
@@ -2458,7 +2440,13 @@ struct MetricDetailView: View {
             lines.append("\(metric.title): \(fmt(latestPoint.value)).")
         }
         if s.n > 0 {
-            let window = effectiveRange == .all ? "all history" : "the last \(effectiveRange.name)"
+            let window: String
+            if back > 0, let days = self.window(for: effectiveRange) {
+                // A chart turned back in time: without its dates the coach took them for the newest days.
+                window = "the days from \(strandDayParser.string(from: days.lowerBound)) to \(strandDayParser.string(from: days.upperBound))"
+            } else {
+                window = effectiveRange == .all ? "all history" : "the last \(effectiveRange.name)"
+            }
             lines.append("Over \(window) (\(s.n) \(s.n == 1 ? "reading" : "readings")): "
                          + "average \(fmt(s.mean)), lowest \(fmt(s.min)), highest \(fmt(s.max)).")
         }
@@ -2665,14 +2653,14 @@ struct MetricDetailView: View {
     }
 
     /// Rebuild the cached correlation scan for the CURRENT effective window, but only
-    /// when its key (metric id + selected range) actually changed — so re-evals that
+    /// when its key (metric id + selected range + how far back) actually changed — so re-evals that
     /// don't alter the inputs (hover / HR ticks) are no-ops.
     private func recomputeCorrelations() {
         // `others.count` belongs in the key, not just the metric and range. The catalog scan now lands
         // AFTER the screen (see `load()`), so a range change during the scan would otherwise compute
         // against a still-empty `others`, cache that empty result under this key, and then skip the
         // recompute the scan itself triggers — leaving the card permanently blank.
-        let key = "\(metric.id)|\(range.rawValue)|\(others.count)"
+        let key = "\(metric.id)|\(range.rawValue)|\(back)|\(others.count)"
         guard correlationKey != key else { return }
         correlationKey = key
         correlationCache = computeCorrelationRows(windowed: slice(for: effectiveRange))

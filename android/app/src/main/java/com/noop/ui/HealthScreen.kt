@@ -1958,7 +1958,17 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
         // byte-identical charts. A locked selection (e.g. the MONTH default during the first week)
         // coerces DOWN to the largest unlocked range so a calibrating user always has a live chart.
         val unlockedRanges = remember(detail) { unlockedVitalRanges(vitalHistorySpanDays(detail.points)) }
+        // The new design's switch falls back to the longest span there is history for, as the iPhone's does.
+        LaunchedEffect(unlockedRanges, forgeDesign) {
+            val now = vitalRangeOf(turned.span)
+            if (forgeDesign && now !in unlockedRanges) {
+                val spans = com.noop.core.CoreCharts.spans()
+                (spans.main + spans.more).firstOrNull { vitalRangeOf(it.id) == coercedVitalRange(now, unlockedRanges) }?.let { turned.choose(it.id) }
+            }
+        }
         val window = com.noop.ui.forge.rememberMetricWindow(turned, detail.points)
+        // The days a chart turned back in time shows; null while it ends on the newest reading.
+        val turnedTo = window.takeIf { forgeDesign && turned.back > 0 && it.from != null }
         val effectiveRange = if (forgeDesign) vitalRangeOf(turned.span) else coercedVitalRange(range, unlockedRanges)
         // The trend chart, the "N readings" header, AND the readings table all derive from this ONE
         // windowed list, so the count and the rows can never disagree (task #8). filteredPoints is just
@@ -1976,7 +1986,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
         }
         val filteredPoints = stepsSeries?.points ?: filteredReadings.map { it.day to it.value }
         if (forgeDesign) {
-            ForgeVitalTrend(detail, key, filteredReadings, stepsSeries, effectiveRange, turned, window)
+            ForgeVitalTrend(detail, key, filteredReadings, stepsSeries, effectiveRange, turned, window, unlockedRanges)
             if (filteredPoints.isEmpty()) return@ScreenScaffold
         }
         if (filteredPoints.isEmpty() || (!forgeDesign && !isStepsDetail && filteredPoints.size < 2)) {
@@ -2242,7 +2252,8 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                 if (onAskCoach != null && ins.n > 0) {
                     val summary = buildString {
                         append("${detail.title}: ${withUnit(latest.second)} as of ${latest.first}.")
-                        val window = if (effectiveRange == VitalDetailRange.ALL) "all history" else "the last ${effectiveRange.name.lowercase()}"
+                        val window = if (effectiveRange == VitalDetailRange.ALL) "all history" else if (turnedTo != null) "the days from ${turnedTo.from} to ${turnedTo.to}"
+                                     else "the last ${effectiveRange.name.lowercase()}"
                         append(" Over $window (${ins.n} ${if (ins.n == 1) "reading" else "readings"}): average ${ins.mean?.let(withUnit)}, ")
                         append("lowest ${ins.min?.let(withUnit)}, highest ${ins.max?.let(withUnit)}.")
                         ins.delta?.let { d ->

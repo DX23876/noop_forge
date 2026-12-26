@@ -12,6 +12,8 @@ struct ReadableChartStyle {
     var shift = 0.0
     /// The said value in the chart's own unit, where the axis counts in another one.
     var plotted: (Double) -> Double = { $0 }
+    /// Where the mark stands, by its place on the axis, for a chart that says something else than it draws.
+    var mark: ((Double) -> Double?)?
     /// What the figure above the chart reads instead of the said one, for a scale without everyday numbers.
     var figure: ((Double) -> String)?
     var color: Color = StrandPalette.textPrimary
@@ -21,6 +23,8 @@ struct ReadableChartStyle {
     var showsRest = true
     /// What a short tap on a place does, by its place on the axis.
     var tapped: ((Double) -> Void)?
+    /// What VoiceOver calls the same on the reading it stands at, or on the newest one.
+    var tapName: String?
 }
 
 extension View {
@@ -117,8 +121,20 @@ private struct ReadableChart: ViewModifier {
             }
             if series.count == 1 {
                 drawn.spokenChart(title, series[0], as: figure, reference: reference, steps: steps)
+                    .accessibilityActions { openAction(spots) }
             } else {
                 drawn.spokenChart(title, series, as: figure, steps: steps)
+                    .accessibilityActions { openAction(spots) }
+            }
+        }
+    }
+
+    @ViewBuilder private func openAction(_ spots: [ChartSpot]) -> some View {
+        if let name = style.tapName, let open = style.tapped {
+            Button(name) {
+                if let at = reader.place ?? spots.lastIndex(where: { $0.point != nil }), spots.indices.contains(at) {
+                    open(spots[at].at - style.shift)
+                }
             }
         }
     }
@@ -160,7 +176,7 @@ private struct ReadablePlaces {
     private let estimate: (Double) -> String
 
     func spots(_ style: ReadableChartStyle) -> [ChartSpot] {
-        ChartReadingMath.spots(zip(at, said).map { (at: $0 + style.shift, value: style.plotted($1.value)) }, gaps: style.gaps)
+        ChartReadingMath.spots(zip(at, said).map { (at: $0 + style.shift, value: style.mark?($0) ?? style.plotted($1.value)) }, gaps: style.gaps)
     }
 
     func reading(_ spot: ChartSpot) -> ChartReading {
