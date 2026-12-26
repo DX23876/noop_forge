@@ -1,0 +1,58 @@
+# Hard spoken sets: phrases that make it easy to propose a wrong number, a wrong meaning or the opposite.
+# Written without sight of the reader. Invented phrases, nobody's recordings.
+# language | context | what was said | what has to come out. Contexts and notation as in spoken-sets.txt, and:
+#      ask = a careful human could not know what to log and would ask. Handing back is always acceptable here,
+#      a wrong value offered without doubt never is.
+# Both weight and repetitions are relative to the last set.
+en|b|took 5 off the bar, got two more reps than the last set|^75kg ^x10
+# Ten was the target, six were done.
+en|b|meant to do 10 at 80 but racked it after 6|80kg x6
+# Gym slang: a buck eighty-five is 185, a triple is three repetitions.
+en|l|a buck eighty-five for a triple|185lb x3
+de|b|fünfundachtzig, nicht fünfundsiebzig, und zwar sechs Mal|85kg x6
+# The bar weighs 20: 20 + 2 x 30.
+de|b|20er Stange und auf jeder Seite 30, sechs Wiederholungen|80kg x6
+de|b|anderthalb Kilo mehr als eben, sonst alles gleich|^81.5kg ~x8
+# The correction stands behind the wrong number.
+es|b|ochenta no, setenta y siete y medio, por ocho|77.5kg x8
+es|b|mi compañero ha hecho 100 por 5, yo me he quedado en 90 por 4|90kg x4
+es|b|casi me salen 10, al final 9 con 70|70kg x9
+# Ninety for four, not eighty for ten or for fourteen.
+fr|b|quatre-vingt-dix pour quatre|90kg x4
+# Asks to cancel a set that was not done.
+fr|b|non annule, les 90 pour 5 je les ai pas faits|no
+fr|b|entre 8 et 10 reps à 70, j'ai perdu le compte|ask
+it|b|ho tolto 2 chili e mezzo e ne ho fatte 10|^77.5kg x10
+# The three minutes were the rest before the set.
+it|b|dopo 3 minuti di pausa 6 con 85|85kg x6
+# A plan for the next set.
+it|b|la prossima la faccio con 85 per 6|no
+# Half a dozen.
+pt-PT|b|meia dúzia com 82 e meio|82.5kg x6
+# From 45 seconds to 1 minute 10: only the new time was held now.
+pt-PT|k|passei dos 45 segundos para 1 minuto e 10|70s
+pt-PT|b|o Rui levantou 120 para 3|no
+# "I very nearly did 9": the nine did not happen, how many did is not said.
+pl|b|o mało co nie zrobiłem 9 na 80|ask
+# Repetitions first, "seven times 85 each".
+pl|b|siedem razy po osiemdziesiąt pięć|85kg x7
+# Typed without Polish letters.
+pl|b|zrobilem 8 a nie 9, 72,5kg|72.5kg x8
+# One and a half pood; a gym pood is 16 kg.
+ru|b|полтора пуда на 5|24kg x5
+# Down TO 70, not down by 70.
+ru|b|сбросил до 70 и сделал 10|70kg x10
+# The first set is last week's.
+ru|b|80 на 8 делал на прошлой неделе, сегодня 75 на 9|75kg x9
+# 斤 is half a kilogram.
+zh|b|一百六十斤八个|80kg x8
+# One short of ten.
+zh|b|八十公斤，差一个就十个|80kg x9
+# Five kilograms more on EACH side.
+zh|b|两边各加了五公斤，做了六个|^90kg x6
+# The half stands behind the unit.
+zh-Hant|b|七十七公斤半，八下|77.5kg x8
+# The coach asked for twelve, nine were done.
+zh-Hant|b|教練叫我做十二下，我只做了九下，八十公斤|80kg x9
+# One and a half minutes.
+zh-Hant|k|撐了一分半鐘|90s
