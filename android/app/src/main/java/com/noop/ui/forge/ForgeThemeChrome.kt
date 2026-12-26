@@ -190,8 +190,19 @@ internal fun forgeLaneTone(strength: Boolean, deeper: Boolean): Color? {
 @Composable
 internal fun forgeChartRange(or: Color): Color = ForgeMetrics.palette?.chartRange?.resolve() ?: or
 
-/** Whether a screen's main buttons and the chosen segment are filled with the accent (`controls.buttons` `filledPill`). */
+/** Whether a screen's main buttons are filled with the accent (`controls.buttons` `filledPill`). */
 internal val forgeFilledControls: Boolean get() = ForgeMetrics.controls.buttons == ThemeButtonFill.FILLED_PILL
+
+/**
+ * How a chosen segment looks, as iOS's `ThemeSelection`: a tinted area with its words in the accent under a theme with
+ * filled controls, null under every other theme, which keeps the neutral raised thumb. A segment is a state and a button
+ * an action, so the two must not read alike.
+ */
+internal data class ForgeSelection(val fill: Color, val ink: Color)
+
+internal val forgeSelection: ForgeSelection?
+    @Composable get() = Forge.colors.accent.takeIf { ForgeDesign.preview && forgeFilledControls }
+        ?.let { ForgeSelection(it.copy(alpha = 0.16f), it) }
 
 /** Whether menu symbols are plain line symbols in the accent (`controls.icons` `plain`). */
 internal val forgePlainIcons: Boolean get() = ForgeMetrics.controls.icons == ThemeIconStyle.PLAIN

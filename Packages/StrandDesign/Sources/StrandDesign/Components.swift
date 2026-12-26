@@ -592,9 +592,9 @@ public struct SegmentedPillControl<T: Hashable>: View {
         }
     }
 
-    /// The chosen segment fills with the accent only when the active theme asks for filled controls; every other
-    /// theme keeps the neutral raised capsule.
-    private var filledThumb: Bool { NoopVisualStyle.skin == .forge && ThemeControls.active.buttons == .filledPill }
+    /// The chosen segment is a tinted area under a theme with filled controls (`ThemeSelection`); every other theme
+    /// keeps the neutral raised capsule.
+    private var filledThumb: Bool { ThemeSelection.isTinted }
 
     private func track(equalWidth: Bool) -> some View {
         HStack(spacing: 4) {
@@ -614,8 +614,8 @@ public struct SegmentedPillControl<T: Hashable>: View {
                         // Range selection stays deliberately neutral so the control works above charts
                         // from every metric colour world without borrowing their green/blue/amber tint.
                         // Disabled segments drop to a fainter tertiary so the lock reads at a glance.
-                        // A theme with filled controls (Lumen) writes the chosen label in `onAccent` on its accent.
-                        .foregroundStyle(sel ? (filledThumb ? StrandPalette.forgeOnAccent : StrandPalette.textPrimary)
+                        // A theme with filled controls (Lumen) writes the chosen label in its accent.
+                        .foregroundStyle(sel ? (filledThumb ? ThemeSelection.ink : StrandPalette.textPrimary)
                                              : StrandPalette.textTertiary.opacity(enabled ? 1 : 0.35))
                         // Fill the segment height so the selected pill has EQUAL margins to the track
                         // on every side. (The old compact pill inside a taller 44pt touch frame left
@@ -626,9 +626,8 @@ public struct SegmentedPillControl<T: Hashable>: View {
                         .padding(.horizontal, equalWidth ? NoopMetrics.space1 : 9)
                         .background {
                             if sel, filledThumb {
-                                // A theme with filled controls: the chosen segment on an accent capsule, as its
-                                // system segmented controls (`ThemeControlChrome`) and main buttons draw it.
-                                Capsule(style: .continuous).fill(StrandPalette.forgeAccent)
+                                // The tinted area its system segmented controls draw too (`ThemeControlChrome`).
+                                Capsule(style: .continuous).fill(ThemeSelection.fill)
                             } else if sel, NoopVisualStyle.skin == .forge {
                                 // The new design: a plain raised capsule on a quiet track, as iOS draws it.
                                 // In the dark the surface is nearly the track's own black, so the choice was

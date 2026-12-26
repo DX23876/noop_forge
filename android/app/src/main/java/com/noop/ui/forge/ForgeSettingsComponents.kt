@@ -529,16 +529,15 @@ private fun StepButton(icon: androidx.compose.ui.graphics.vector.ImageVector, de
 @Composable
 internal fun <T> Segmented(options: List<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit) {
     val colors = Forge.colors
-    // A theme with filled controls (`controls.buttons` `filledPill`) fills the chosen segment with the accent.
-    val filled = forgeFilledControls
+    val tinted = forgeSelection
     Row(Modifier.background(colors.inset, RoundedCornerShape(ForgeMetrics.controlRadius)).padding(2.dp)) {
         options.forEach { option ->
             val chosen = option == selected
             Text(label(option), style = Forge.type.footnote,
-                 color = if (chosen && filled) colors.onAccent else if (chosen) colors.text else colors.textSecondary,
+                 color = if (chosen && tinted != null) tinted.ink else if (chosen) colors.text else colors.textSecondary,
                  maxLines = 1,
                  modifier = Modifier
-                     .background(if (chosen && filled) colors.accent else if (chosen) colors.surface else colors.inset,
+                     .background(if (chosen && tinted != null) tinted.fill else if (chosen) colors.surface else colors.inset,
                                  RoundedCornerShape(ForgeMetrics.mRadius))
                      .clickable(role = Role.RadioButton) { onSelect(option) }
                      .padding(horizontal = 10.dp, vertical = 7.dp))
