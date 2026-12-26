@@ -644,9 +644,8 @@ private fun RestColumn(day: Int, run: Boolean, key: Boolean, t: Map<String, Stri
     Column(Modifier.width(112.dp).heightIn(min = 160.dp).clip(RoundedCornerShape(ForgeMetrics.featureRadius))
                .background(Forge.colors.surface.copy(alpha = 0.35f)).padding(ForgeMetrics.space4),
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-        Text(boardDayName(day, java.time.format.TextStyle.SHORT).uppercase(java.util.Locale.getDefault()),
-             style = Forge.type.caption.merge(rounded), fontWeight = FontWeight.Bold, color = Forge.colors.textSecondary,
-             letterSpacing = 1.2.sp)
+        Text(boardDayName(day, java.time.format.TextStyle.SHORT),
+             style = Forge.type.caption.merge(rounded), fontWeight = FontWeight.Bold, color = Forge.colors.textSecondary)
         Icon(if (run) Icons.Rounded.DirectionsRun else Icons.Rounded.Bedtime, contentDescription = null,
              tint = Forge.colors.textTertiary, modifier = Modifier.padding(vertical = ForgeMetrics.space2).size(24.dp))
         Text(if (run) (if (key) t["key_run"] else t["run"]) ?: "" else t["rest_day"] ?: "",
@@ -853,8 +852,8 @@ private fun CardHead(card: String, step: String, title: String, line: String) {
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
             PlanOrb(cardIcon(card), tint, 44.dp)
-            Text(step.uppercase(java.util.Locale.getDefault()), style = Forge.type.caption.merge(rounded),
-                 fontWeight = FontWeight.Bold, color = tint, letterSpacing = 1.2.sp)
+            Text(step, style = Forge.type.caption.merge(rounded),
+                 fontWeight = FontWeight.Bold, color = tint)
         }
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             Text(title, style = Forge.type.title1.merge(rounded).copy(fontSize = ForgeDisplaySize.largeTitle, lineHeight = 39.sp),
@@ -1284,8 +1283,8 @@ private fun BoardHero(a: BoardAnswers, t: Map<String, String>, shown: CorePlans.
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space5)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                Text(tx("board_title").uppercase(java.util.Locale.getDefault()), style = Forge.type.caption.merge(rounded),
-                     fontWeight = FontWeight.Bold, color = tint, letterSpacing = 1.2.sp)
+                Text(tx("board_title"), style = Forge.type.caption.merge(rounded),
+                     fontWeight = FontWeight.Bold, color = tint)
                 Text(goalTitle, style = Forge.type.title2.merge(rounded).copy(fontSize = ForgeDisplaySize.title2), fontWeight = FontWeight.Bold,
                      color = Forge.colors.text)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
@@ -1448,10 +1447,8 @@ private fun DayColumn(routine: CorePlans.PreviewRoutine, weekday: Int, endurance
             verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                    Text((if (weekday == 0) t["no_day"] ?: "" else boardDayName(weekday, java.time.format.TextStyle.FULL))
-                             .uppercase(java.util.Locale.getDefault()),
+                    Text((if (weekday == 0) t["no_day"] ?: "" else boardDayName(weekday, java.time.format.TextStyle.FULL)),
                          style = Forge.type.caption.merge(rounded), fontWeight = FontWeight.Bold, color = Forge.colors.onAccent,
-                         letterSpacing = 1.5.sp,
                          modifier = Modifier.background(tint.gradient(), CircleShape).padding(horizontal = 10.dp, vertical = 4.dp))
                     endurance?.let { key ->
                         Icon(Icons.Rounded.DirectionsRun, contentDescription = if (key) t["key_run"] else t["run"],

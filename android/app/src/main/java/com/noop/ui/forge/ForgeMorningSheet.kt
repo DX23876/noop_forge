@@ -71,7 +71,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Date
-import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -184,7 +183,7 @@ private fun MorningSpan(night: ForgeMorningSheet.Night) {
                     Icon(Icons.Rounded.Bedtime, contentDescription = null, tint = colors.sleepLight, modifier = Modifier.size(16.dp))
                     Text(clock(night.start), style = Forge.type.headline, color = colors.sleepLight)
                 }
-                Text(forgeDurationWords(night.asleepMinutes.roundToInt()), style = Forge.type.title2, color = colors.text)
+                ForgeFigureText(durationWords(night.asleepMinutes.toDouble()), Forge.type.title2, colors.text)
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
                     Text(clock(night.end), style = Forge.type.headline, color = amber)

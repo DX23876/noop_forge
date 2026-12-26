@@ -34,7 +34,7 @@ struct ForgeAgeLessMethodView: View {
                     }
                 }
                 Text("\(reading.count) of \(all.count) measures are reading. A missing one is left out, never guessed.")
-                    .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
+                    .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                 VStack(alignment: .leading, spacing: 10) {
                     Text("What it is not").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.secondary)
                     bullet(String(localized: "Not a prediction about you. It compares your recent weeks with people of your age and sex."))
@@ -44,9 +44,9 @@ struct ForgeAgeLessMethodView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .forgeCard(radius: ForgeRadius.card, padding: 16)
                 Text("Everything on this page was computed on this phone. Nothing was sent anywhere to produce it.")
-                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary).padding(.horizontal, 4)
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
             }
-            .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 32)
+            .padding(.horizontal, ForgeSpacing.gutterDetail).padding(.top, 8).padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .health))
         .forgeDetailBar(title: String(localized: "How this is figured"), showsTitle: true)

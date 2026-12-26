@@ -88,7 +88,7 @@ private fun hrTextSecondary(dark: Boolean) = ColorProvider(WidgetTheme.palette(d
 
 /** Card padding, both sides. The chart and the axis under it must subtract the SAME figure or the
  *  labels drift out of line with the trace they annotate. */
-private const val HR_CARD_PADDING_DP = 28f
+private const val HR_CARD_PADDING_DP = 32f
 
 /** The bpm scale column plus its gap. Same reasoning: one number, read by both. Two copies of a layout
  *  constant is how a chart and its axis end up a few pixels out of step. */
@@ -126,7 +126,7 @@ private fun HrWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
             .fillMaxSize()
             .background(hrSurface(dark))
             .cornerRadius(WidgetTheme.palette(dark).panelRadius)
-            .padding(14.dp)
+            .padding(16.dp)
             .clickable(openPageAction(LocalContext.current, WidgetPage.Heart)),
     ) {
         Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
@@ -170,7 +170,7 @@ private fun HrWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                 style = TextStyle(
                     color = if (snap.heartRateStale) hrTextSecondary(dark) else hrTextPrimary(dark),
                     fontSize = 30.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = WidgetTheme.palette(dark).figureWeight(30f),
                 ),
                 modifier = GlanceModifier.semantics { contentDescription = hrSpoken },
             )
@@ -271,7 +271,7 @@ private fun HrTraceImage(
             lineColor = hrAccent(dark).toArgb(),
             fillTopColor = hrAccent(dark).copy(alpha = 0.35f).toArgb(),
             backgroundColor = hrSurfaceColor(dark).toArgb(),
-            strokePx = 2f * density,
+            strokePx = 2.5f * density,
         )
     }.getOrNull()
     if (bmp != null) {

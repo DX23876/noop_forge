@@ -471,14 +471,8 @@ enum FusionFormat {
         integerFormatter.string(from: NSNumber(value: v.rounded())) ?? "\(Int(v.rounded()))"
     }
 
-    /// "7h 12m" from a minutes value; "52m" under an hour; "0m" for nothing.
-    private static func duration(minutes: Double) -> String {
-        let total = max(0, Int(minutes.rounded()))
-        let h = total / 60
-        let m = total % 60
-        if h == 0 { return "\(m)m" }
-        return "\(h)h \(m)m"
-    }
+    /// "7 h 12 min" from a minutes value; "52 min" under an hour; "0 min" for nothing.
+    private static func duration(minutes: Double) -> String { DurationText.words(minutes) }
 }
 
 // MARK: - Preview

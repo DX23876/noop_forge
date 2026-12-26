@@ -24,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
@@ -133,7 +132,7 @@ internal fun ForgeKeyMetrics(model: TodayModel?, revision: Int, onEdit: () -> Un
     val noData = stringResource(R.string.forge_no_data)
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
         val editLabel = stringResource(R.string.forge_lay_edit_key_metrics)
-        Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.forge_key_metrics), style = Forge.type.overline, color = colors.textSecondary,
                  modifier = Modifier.weight(1f))
             // The window label only while detailed tiles draw a trend; otherwise nothing here shows one.
@@ -455,9 +454,7 @@ internal fun KeyTileSpark(raw: List<Double>, tint: Color, height: androidx.compo
         val w = size.width - 2 * pad; val h = size.height - 2 * pad
         val step = w / (values.size - 1)
         fun at(i: Int, v: Double) = androidx.compose.ui.geometry.Offset(pad + i * step, pad + h - ((v - lo) / span).toFloat() * h)
-        val path = Path()
-        values.forEachIndexed { i, v -> val p = at(i, v); if (i == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y) }
-        drawPath(path, androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(tint.copy(alpha = 0.3f), tint)), style = Stroke(width = lineWidth.toPx(), cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        drawPath(monotonePath(values.mapIndexed { i, v -> at(i, v) }), androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(tint.copy(alpha = 0.3f), tint)), style = Stroke(width = lineWidth.toPx(), cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
         drawCircle(tint, radius = 2.5.dp.toPx(), center = at(values.lastIndex, values.last()))
     }
 }

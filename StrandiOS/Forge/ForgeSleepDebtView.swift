@@ -59,12 +59,11 @@ struct ForgeSleepDebtView: View {
                     Text("A short night adds to the debt and a longer one pays it back. Only your last 14 nights with sleep count, the recent ones most.")
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 4)
                 } else {
                     ForgePageLoading(cards: 2)
                 }
             }
-            .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 32)
+            .padding(.horizontal, ForgeSpacing.gutterDetail).padding(.top, 8).padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .sleep))
         .forgeDetailBar(title: String(localized: "Sleep debt"), showsTitle: true)
@@ -95,12 +94,8 @@ struct ForgeSleepDebtView: View {
         VStack(alignment: .leading, spacing: 4) {
             if let debt = s.currentDebtMin {
                 if debt > 0 {
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(verbatim: ForgeTodayView.hoursMinutes(debt))
-                            .font(ForgeFont.figure(46)).foregroundStyle(ForgeColor.text)
-                        Text("h").font(ForgeFont.unit(figure: 46, otherwise: ForgeFont.text(.title3, .medium)))
-                            .foregroundStyle(ForgeColor.secondary.forgeUnit)
-                    }
+                    Text.forgeFigure(DurationText.words(debt), 46)
+                        .lineLimit(1).minimumScaleFactor(0.6)
                     Text("of sleep debt right now").font(ForgeFont.rowLabel)
                         .foregroundStyle(ForgeColor.restInk)
                 } else {
@@ -114,7 +109,6 @@ struct ForgeSleepDebtView: View {
                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
             }
         }
-        .padding(.horizontal, 4)
         .accessibilityElement(children: .combine)
     }
 
@@ -163,11 +157,11 @@ struct ForgeSleepDebtView: View {
                         LineMark(x: .value("Night", p.date, unit: .day), y: .value("Debt", p.hours),
                                  series: .value("Stretch", p.segment))
                             .interpolationMethod(.monotone)
-                            .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-                            .foregroundStyle(ForgeColor.rest)
+                            .lineStyle(ChartLook.line)
+                            .foregroundStyle(ChartLook.overTime(ForgeColor.rest))
                         if p.isNewest || p.standsAlone {
                             PointMark(x: .value("Night", p.date, unit: .day), y: .value("Debt", p.hours))
-                                .symbolSize(p.isNewest ? 60 : 24)
+                                .symbolSize(p.isNewest ? ChartLook.endSymbol : 24)
                                 .foregroundStyle(ForgeColor.rest)
                         }
                     }
@@ -175,11 +169,11 @@ struct ForgeSleepDebtView: View {
                 .chartYScale(domain: 0...(top * 1.15))
                 .chartYAxis {
                     AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
-                        AxisGridLine().foregroundStyle(ForgeColor.separator)
+                        AxisGridLine(stroke: ChartLook.grid).foregroundStyle(ForgeColor.separator)
                         AxisValueLabel {
                             if let h = value.as(Double.self) {
-                                Text(ForgeSleepView.durationText(h * 60))
-                                    .font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.secondary)
+                                Text(verbatim: DurationText.clock(h * 60))
+                                    .font(ForgeFont.text(.caption)).foregroundStyle(ForgeColor.secondary)
                             }
                         }
                     }

@@ -804,7 +804,7 @@ struct LiquidTodayView: View {
                     .padding(.top, NoopMetrics.space2)
                     #endif
                 }
-                .padding(.horizontal, NoopMetrics.screenHPadding)
+                .padding(.horizontal, NoopMetrics.pageMargin)
                 // Restrained surfaces (2026-10 redesign): below the hero, opaque cards rest on their fill
                 // alone instead of each carrying the slate-blue hairline. Liquid only; Classic keeps its edges.
                 .environment(\.noopQuietCardRims, true)
@@ -3305,7 +3305,7 @@ struct LiquidTodayView: View {
 
     private var sleepText: String {
         guard let m = displayDay?.totalSleepMin else { return "–" }
-        return "\(Int(m) / 60)h \(Int(m) % 60)m"
+        return DurationText.words(Int(m))
     }
 
     private var stepsText: String {

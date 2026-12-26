@@ -133,10 +133,10 @@ private fun PinnedRow(key: String, row: CoreFood.NutrientRow?) {
     val eaten = row?.today ?: 0.0
     val ref = row?.reference
     NutrientLine(key, eaten, ref, row?.atMost == true,
-                 tint = if (ref != null && row.atMost && eaten > ref) Forge.colors.effort else nutrientTint(key, Forge.colors.dark))
+                 tint = if (ref != null && row.atMost && eaten > ref) Forge.colors.effort else Forge.colors.food)
 }
 
-/** Badge, name, the amount against its recommendation, and a thin bar in the nutrient's colour. */
+/** Badge, name, the amount against its recommendation, and a thin bar in the page's one tone. */
 @Composable
 private fun NutrientLine(key: String, value: Double, reference: Double?, atMost: Boolean, tint: androidx.compose.ui.graphics.Color,
                          pinned: Boolean = false, attention: Boolean = false, note: String? = null) {
@@ -197,7 +197,7 @@ internal fun ForgeFoodNutrientsPage(week: CoreFood.NutrientReport, day: CoreFood
             }
         }
         foodNutrientGroups.forEach { (title, keys) ->
-            Text(stringResource(title), style = Forge.type.title2, color = Forge.sceneInk.text,
+            ForgeSectionLabel(stringResource(title), style = Forge.type.title2, color = Forge.sceneInk.text,
                  modifier = Modifier.padding(top = ForgeMetrics.space3))
             ForgeCard(Modifier.fillMaxWidth()) {
                 keys.mapNotNull { key -> report.rows.firstOrNull { it.nutrient == key } }.forEachIndexed { index, row ->
@@ -206,7 +206,7 @@ internal fun ForgeFoodNutrientsPage(week: CoreFood.NutrientReport, day: CoreFood
                     val tint = when (row.status) {
                         "attention" -> Forge.colors.effort
                         "incomplete", "mostlyModel" -> Forge.colors.textTertiary
-                        else -> nutrientTint(row.nutrient, Forge.colors.dark)
+                        else -> Forge.colors.food
                     }
                     Column(Modifier.fillMaxWidth().combinedClickable(onClick = { open = if (open == row.nutrient) null else row.nutrient },
                                                                      onLongClick = { onPin(row.nutrient) })
@@ -280,16 +280,16 @@ private fun FoodRecommendationsDialog(report: CoreFood.NutrientReport, onDismiss
 
 /**
  * A nutrient's own small mark, as iOS `FoodNutrientBadge`: a symbol for fats, fibre and sugar, the element for
- * minerals (Fe, Ca), the letter for vitamins (D, B12), each in its own colour (`nutrientTint`).
+ * minerals (Fe, Ca), the letter for vitamins (D, B12), in a neutral grey so the bar beside it carries the colour.
  */
 @Composable
 internal fun NutrientBadge(key: String) {
-    val tint = nutrientTint(key, Forge.colors.dark)
-    Box(Modifier.size(32.dp).background(tint.copy(alpha = 0.16f), RoundedCornerShape(ForgeMetrics.innerRadius)), contentAlignment = Alignment.Center) {
+    val tint = Forge.colors.textSecondary
+    Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) {
         when (val mark = nutrientMark(key)) {
             is androidx.compose.ui.graphics.vector.ImageVector ->
-                androidx.compose.material3.Icon(mark, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
-            else -> Text(mark.toString(), style = Forge.type.caption.copy(fontWeight = FontWeight.Bold), color = tint)
+                androidx.compose.material3.Icon(mark, contentDescription = null, tint = tint, modifier = Modifier.size(17.dp))
+            else -> Text(mark.toString(), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint, maxLines = 1, softWrap = false)
         }
     }
 }

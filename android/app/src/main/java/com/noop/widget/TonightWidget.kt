@@ -210,8 +210,9 @@ class TonightWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceApp
 private fun TonightContent(facts: TonightWidget.Facts, dark: Boolean) {
     val context = LocalContext.current
     val ink = WidgetInk(dark)
-    val wide = LocalSize.current.width >= 250.dp
-    val heroSp = (LocalSize.current.height.value * 0.17f).coerceIn(28f, 48f)
+    val size = LocalSize.current
+    val wide = size.width >= 250.dp
+    val dims = Dims(size, context.resources.displayMetrics.density)
     val alarm = facts.alarm?.let { context.getString(R.string.fw_tonight_alarm, TonightWidget.alarmTime(context, it, facts.now)) }
     val charge = if (facts.chargeFirst) context.getString(R.string.fw_tonight_charge) else null
 
@@ -221,13 +222,13 @@ private fun TonightContent(facts: TonightWidget.Facts, dark: Boolean) {
 
     Column(
         modifier = GlanceModifier.fillMaxSize().background(ColorProvider(ink.surface)).cornerRadius(ink.panelRadius)
-            .clickable(openPageAction(context, WidgetPage.Sleep)).padding(12.dp),
+            .clickable(openPageAction(context, WidgetPage.Sleep)).padding(widgetPadding(size)),
     ) {
-        line(context.getString(R.string.fw_tonight), ink.sleep, 13, FontWeight.Bold, lines = 1)
+        line(context.getString(R.string.fw_tonight), ink.sleep, 13, FontWeight.Medium, lines = 1)
         val bedtime = context.getString(if (facts.bedtime <= facts.now) R.string.fw_tonight_now else R.string.fw_tonight_full)
         @Composable
-        fun hero() = Text(TonightWidget.clock(context, facts.bedtime), maxLines = 1, style = TextStyle(
-            color = ColorProvider(ink.text), fontSize = heroSp.sp, fontWeight = FontWeight.Bold))
+        fun hero() = WidgetFigure(TonightWidget.clock(context, facts.bedtime), dims.figure,
+                                  if (wide) dims.inner / 2 else dims.inner, ink.palette)
         if (wide) {
             Row(GlanceModifier.fillMaxWidth()) {
                 Column(GlanceModifier.defaultWeight()) {

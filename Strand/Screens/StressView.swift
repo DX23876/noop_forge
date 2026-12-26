@@ -313,7 +313,7 @@ struct StressView: View {
         if repo.activeDeviceIsAppleWatch { watchHourlyNote() }
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Markers").themedSectionLabel(otherwise: Font.title3.weight(.bold), color: StrandPalette.textPrimary)
+                Text("Markers").themedSectionLabel(otherwise: ThemeFonts.font(.section, style: .title3, defaultWeight: .bold), color: StrandPalette.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Text("vs your 30 days").font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
@@ -619,8 +619,8 @@ struct StressView: View {
     /// "avg 1.4 · 9h" summary for the timeline header, from the scored hours.
     private func timelineTrailing(_ day: DaytimeStress.Result) -> String {
         let n = day.scored.count
-        guard let mean = day.dayMean else { return String(localized: "\(n)h") }
-        return String(localized: "avg \(stressLevelText(mean)) · \(n)h")
+        guard let mean = day.dayMean else { return DurationText.words(n * 60) }
+        return String(localized: "avg \(stressLevelText(mean))") + " · " + DurationText.words(n * 60)
     }
 
     /// The timeline's explanatory line, honest about WHICH reference each hour was scored against —
@@ -1515,7 +1515,7 @@ struct StressTotalsBar: View {
 
     /// "—" when a band had no scored hours, else "Nh" (each scored bucket is one hour).
     private func durationLabel(_ hours: Int) -> String {
-        hours <= 0 ? "—" : String(localized: "\(hours)h")
+        hours <= 0 ? "—" : DurationText.words(hours * 60)
     }
 }
 

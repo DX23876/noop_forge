@@ -2699,7 +2699,7 @@ struct TodayView: View {
                     Button {
                         customizationDestination = .yourCards
                     } label: {
-                        Label(String(localized: "Edit").uppercased(), systemImage: "slider.horizontal.3")   // #492/#563: unified "EDIT"
+                        Label(String(localized: "Edit").labelCase, systemImage: "slider.horizontal.3")   // #492/#563: unified "EDIT"
                             .font(StrandFont.overline)
                             .tracking(StrandFont.overlineTracking)
                     }
@@ -3067,7 +3067,7 @@ struct TodayView: View {
                         .frame(width: 34, height: 34)
                         .overlay(Image(systemName: icon).font(.system(size: 15, weight: .semibold)).foregroundStyle(tint))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(title.uppercased())
+                        Text(title.labelCase)
                             .font(StrandFont.overline)
                             .tracking(StrandFont.overlineTracking)
                             .foregroundStyle(StrandPalette.textPrimary)
@@ -3120,7 +3120,7 @@ struct TodayView: View {
                 .frame(width: 34, height: 34)
                 .overlay(Image(systemName: icon).font(.system(size: 15, weight: .semibold)).foregroundStyle(tint))
             VStack(alignment: .leading, spacing: 2) {
-                Text(title.uppercased())
+                Text(title.labelCase)
                     .font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -3336,7 +3336,7 @@ struct TodayView: View {
             // translated word in the current locale rather than baking an English "HRV"/"RESTING HR" in.
             Text(label)
                 .font(StrandFont.footnote.weight(.semibold))
-                .textCase(.uppercase)
+                .labelCase()
                 .tracking(0.6)
                 .foregroundStyle(StrandPalette.textSecondary)
             Spacer(minLength: 8)
@@ -3554,7 +3554,7 @@ struct TodayView: View {
                     // product name, not a description, so `verbatim` keeps it out of the catalog;
                     // `.textCase(.uppercase)` still does the uppercasing in the current locale.
                     Text(verbatim: domain.productName)
-                        .textCase(.uppercase)
+                        .labelCase()
                         .font(StrandFont.overline)
                         .tracking(StrandFont.overlineTracking)
                     Image(systemName: "chevron.right")
@@ -3915,7 +3915,7 @@ struct TodayView: View {
                 Button {
                     customizationDestination = .keyMetrics
                 } label: {
-                    Label(String(localized: "Edit").uppercased(), systemImage: "slider.horizontal.3")   // #492/#563: uppercase to match
+                    Label(String(localized: "Edit").labelCase, systemImage: "slider.horizontal.3")   // #492/#563: uppercase to match
                         .font(StrandFont.footnote)
                 }
                 .buttonStyle(.plain)
@@ -5419,8 +5419,7 @@ struct TodayView: View {
 
     private func sleepValue(_ d: DailyMetric?) -> String {
         guard let m = d?.totalSleepMin else { return "—" }
-        let h = Int(m) / 60, mm = Int(m) % 60
-        return String(localized: "\(h)h \(mm)m")
+        return DurationText.words(Int(m))
     }
 
     /// #110: the Home sleep row's value is `totalSleepMin` — WHOOP's imported TST for the day, which can
@@ -5508,9 +5507,7 @@ struct TodayView: View {
 
     private func workoutDuration(_ w: WorkoutRow) -> String {
         let secs = w.durationS ?? Double(max(w.endTs - w.startTs, 0))
-        let mins = Int((secs / 60).rounded())
-        if mins >= 60 { return String(localized: "\(mins / 60)h \(mins % 60)m") }
-        return String(localized: "\(mins)m")
+        return DurationText.words(secs / 60)
     }
 
     /// "d MMM · HH:mm" — the date and the START time, never a range.

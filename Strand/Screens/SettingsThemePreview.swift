@@ -152,8 +152,7 @@ struct ThemePreviewPage: View {
             Spacer(minLength: 8)
             ForgeHeaderIcon(symbol: "gearshape")
         }
-        .padding(.leading, 20 - (kind == .today ? ForgeSpacing.gutterToday : ForgeSpacing.gutter))
-        .padding(.trailing, 12 - (kind == .today ? ForgeSpacing.gutterToday : ForgeSpacing.gutter))
+        .padding(.trailing, ForgeSpacing.headerTrailing - ForgeSpacing.gutter)
     }
 
     @ViewBuilder private var content: some View {

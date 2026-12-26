@@ -292,25 +292,9 @@ struct ForgeSleepView: View {
             .accessibilityLabel(Text("Previous night"))
             Spacer()
             VStack(spacing: NoopMetrics.space1) {
-                if isLastNight {
-                    ViewThatFits(in: .horizontal) {
-                        Text("\(nightDays(night)) · \(night.onsetText) to \(night.wakeText)")
-                            .fixedSize(horizontal: true, vertical: false)
-                        VStack(spacing: NoopMetrics.space1) {
-                            Text(nightDays(night))
-                            Text("\(night.onsetText) to \(night.wakeText)")
-                                .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                        }
-                        .fixedSize(horizontal: false, vertical: true)
-                    }
+                // The night's times stand under its band in the head, so the navigator names the night alone.
+                Text(verbatim: isLastNight ? nightDays(night) : nightDate(night, now: now))
                     .font(ForgeFont.calloutStrong)
-                } else {
-                    Text(verbatim: nightDate(night, now: now))
-                        .font(ForgeFont.calloutStrong)
-                    Text("\(night.onsetText) to \(night.wakeText)")
-                        .font(ForgeFont.caption)
-                        .foregroundStyle(ForgeColor.secondary)
-                }
             }
             .multilineTextAlignment(.center)
             .foregroundStyle(ForgeColor.text)
@@ -398,7 +382,7 @@ struct ForgeSleepView: View {
                 }
                 Rectangle().fill(ForgeColor.separator).frame(height: 0.5)
                 NextAlarmStatement { alarm in
-                    Text("Need **\(ForgeTodayView.hoursMinutes(need)) h** · \(alarm)")
+                    Text("Need **\(DurationText.words(need))** · \(alarm)")
                         .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                 }
             }
@@ -556,7 +540,7 @@ struct ForgeSleepView: View {
     private func figure(_ label: String, minutes: Double, typical: Double?, typicalNights: Int,
                         tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(Self.durationText(minutes)).font(ForgeFont.figure(26)).foregroundStyle(tint)
+            Text.forgeFigure(Self.durationText(minutes), 26).foregroundStyle(tint)
                 .lineLimit(1).minimumScaleFactor(0.7)
             Text(label).font(ForgeFont.captionStrong).foregroundStyle(ForgeColor.text)
             if let typical {
@@ -568,14 +552,10 @@ struct ForgeSleepView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// "8:13 h": every length on the page in one form, as the summary tiles and the stage rows write it
-    /// (owner, 2026-11-28; "8h 13m" beside "8:00 h" read as two different measures).
-    static func durationText(_ minutes: Double) -> String {
-        // Through the catalogue's "%@ h", so Russian reads "ч" and Chinese "小时", as the old "7ч 47м" did.
-        String(localized: "\(ForgeTodayView.hoursMinutes(minutes)) h")
-    }
+    /// "8 h 13 min": every length on the page in one form (`DurationText`).
+    static func durationText(_ minutes: Double) -> String { DurationText.words(minutes) }
 
-    /// "usually 7:40 h, from 12 nights": a usual says how many nights it stands on, so one of five nights is not
+    /// "usually 7 h 40 min, from 12 nights": a usual says how many nights it stands on, so one of five nights is not
     /// stated as firmly as one of thirty (`NightSummaryFacts` counts them with the same floor as the mean).
     static func usualText(_ minutes: Double, nights: Int) -> String {
         guard nights > 0 else { return String(localized: "usually \(durationText(minutes))") }
@@ -640,7 +620,7 @@ struct ForgeSleepView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: "\(Night.clockString(nap.effectiveStartTs)) – \(Night.clockString(nap.endTs))")
                     .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
-                Text(ForgeTodayView.hoursMinutes(Double(nap.endTs - nap.effectiveStartTs) / 60))
+                Text(DurationText.words(Double(nap.endTs - nap.effectiveStartTs) / 60))
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }
             Spacer(minLength: 8)

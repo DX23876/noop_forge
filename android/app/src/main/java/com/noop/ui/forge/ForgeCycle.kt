@@ -1,7 +1,5 @@
 package com.noop.ui.forge
 
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.noop.core.ChartFigure
 import com.noop.ui.WristChannelShortcut
@@ -63,7 +61,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -322,7 +319,7 @@ private fun CycleOptIn(onTurnOn: () -> Unit, showFertile: Boolean) {
 @Composable
 private fun CycleFooter(showFertile: Boolean) {
     Text(stringResource(if (showFertile) R.string.forge_cy_awareness_only_fertile_days_are else R.string.forge_cy_awareness_only_not_contraception_not),
-         style = Forge.type.caption, color = Forge.colors.textTertiary, modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+         style = Forge.type.caption, color = Forge.colors.textTertiary)
 }
 
 /** iOS `ForgeFertileReminderToggles`; Android 13 and later ask for the notification permission when it is turned on. */
@@ -605,15 +602,8 @@ private fun CycleTemperatureCard(snap: CycleSnapshot) {
                        .spokenChart(a11y, snap.temps.map { it.second }, ChartFigure.Number(1, "°C"))) {
                 fun x(d: Int) = if (maxDay <= 1) 0f else (d - 1f) / (maxDay - 1f) * size.width
                 fun y(v: Double) = ((hi - v) / (hi - lo) * size.height).toFloat()
-                listOf(hi, (hi + lo) / 2, lo).forEach { drawLine(colors.divider, Offset(0f, y(it)), Offset(size.width, y(it)), 1f) }
-                val line = Path(); val area = Path()
-                snap.temps.forEachIndexed { i, (d, v) ->
-                    if (i == 0) { line.moveTo(x(d), y(v)); area.moveTo(x(d), size.height); area.lineTo(x(d), y(v)) }
-                    else { line.lineTo(x(d), y(v)); area.lineTo(x(d), y(v)) }
-                }
-                snap.temps.lastOrNull()?.let { area.lineTo(x(it.first), size.height); area.close() }
-                drawPath(area, colors.rest.copy(alpha = 0.14f))
-                drawPath(line, colors.rest, style = Stroke(2.4.dp.toPx(), cap = StrokeCap.Round))
+                listOf(hi, (hi + lo) / 2, lo).forEach { forgeGridLine(colors.divider, y(it)) }
+                forgeTrendLine(snap.temps.map { (d, v) -> Offset(x(d), y(v)) }, colors.rest, colors.surface)
                 snap.shiftDay?.let { s ->
                     drawLine(colors.cycleShift.copy(alpha = 0.7f), Offset(x(s), 0f), Offset(x(s), size.height), 1.dp.toPx(),
                              pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())))
@@ -754,8 +744,7 @@ private fun CycleLogPage(viewModel: AppViewModel, loaded: CycleLoaded, onDone: (
                 draft = draft.copy(ovulationTest = !draft.ovulationTest)
             }
         }
-        Text(stringResource(R.string.forge_cy_log_note), style = Forge.type.caption, color = colors.textSecondary,
-             modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        Text(stringResource(R.string.forge_cy_log_note), style = Forge.type.caption, color = colors.textSecondary)
         Spacer(Modifier.height(ForgeMetrics.space6))
     }
 }
@@ -775,8 +764,7 @@ private fun CycleFertilePage(snap: CycleSnapshot, onBack: () -> Unit, onLog: () 
     val colors = Forge.colors
     val f = snap.fertile
     SettingsColumn {
-        PageTitle(stringResource(R.string.forge_cy_fertile_days), onBack,
-                  picture = PagePicture(Icons.Rounded.AutoAwesome, Icons.Rounded.Favorite, ForgeTokens.Color.systemPink.resolve()))
+        PageTitle(stringResource(R.string.forge_cy_fertile_days), onBack)
         ForgeCard(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.Top) {
                 Icon(Icons.Rounded.Warning, contentDescription = null, tint = colors.effort, modifier = Modifier.size(20.dp))
@@ -815,8 +803,7 @@ private fun CycleFertilePage(snap: CycleSnapshot, onBack: () -> Unit, onLog: () 
             TrainingGroupRow(Icons.Rounded.Science, colors.cycleFertile, stringResource(R.string.forge_cy_log_an_ovulation_test),
                              stringResource(R.string.forge_cy_a_positive_test_narrows_the), false, onLog)
         }
-        Text(stringResource(R.string.forge_cy_shown_only_after_3_cycles), style = Forge.type.caption, color = colors.textTertiary,
-             modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        Text(stringResource(R.string.forge_cy_shown_only_after_3_cycles), style = Forge.type.caption, color = colors.textTertiary)
         Spacer(Modifier.height(ForgeMetrics.space6))
     }
 }

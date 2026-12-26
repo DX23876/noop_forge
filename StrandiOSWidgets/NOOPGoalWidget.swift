@@ -220,11 +220,11 @@ struct GoalWidgetView: View {
                 Spacer(minLength: 0)
                 // A long figure ("1,012,989") takes the next size down instead of being squeezed.
                 ViewThatFits(in: .horizontal) {
-                    Text(goal.headline).font(.title2.weight(.bold))
-                    Text(goal.headline).font(.title3.weight(.bold))
-                    Text(goal.headline).font(.headline)
+                    WidgetTheme.figureText(goal.headline, WidgetTheme.smallFigure)
+                    WidgetTheme.figureText(goal.headline, 24)
+                    WidgetTheme.figureText(goal.headline, 18)
                 }
-                .fontDesign(.rounded).monospacedDigit().lineLimit(1)
+                .lineLimit(1)
                 shape(goal)
                 Label(goal.stateWord, systemImage: goal.stateSymbol)
                     .font(.caption2.weight(.semibold)).foregroundStyle(tint(goal.tone))

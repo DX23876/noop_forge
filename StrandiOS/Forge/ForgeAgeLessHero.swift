@@ -155,7 +155,7 @@ struct ForgeAgeLessDriverView: View {
                 history
                 helpCard(lever: lever, years: years)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
@@ -273,10 +273,11 @@ struct ForgeAgeLessDriverView: View {
                     RuleMark(y: .value("None", 0)).foregroundStyle(ForgeColor.separator)
                     ForEach(points, id: \.index) { p in
                         LineMark(x: .value("Week", p.index), y: .value("Years", p.years))
-                            .foregroundStyle(tint).interpolationMethod(.monotone)
-                        PointMark(x: .value("Week", p.index), y: .value("Years", p.years))
-                            .foregroundStyle(p.index == last.index ? ForgeColor.text : tint)
-                            .symbolSize(p.index == last.index ? 70 : 20)
+                            .foregroundStyle(ChartLook.overTime(tint)).lineStyle(ChartLook.line).interpolationMethod(.monotone)
+                        if p.index == last.index {
+                            PointMark(x: .value("Week", p.index), y: .value("Years", p.years))
+                                .foregroundStyle(tint).symbolSize(ChartLook.endSymbol)
+                        }
                     }
                 }
                 .chartYScale(domain: min(-0.3, points.map(\.years).min() ?? 0)...max(0.3, points.map(\.years).max() ?? 0))

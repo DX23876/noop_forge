@@ -178,7 +178,7 @@ struct ForgeHealthView: View {
     private var vitalsHead: some View {
         let head = ForgeVitalsReadout.head(vitals.snapshot, recalculating: ForgeVitalsReadout.isRecalculating(engine))
         return VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-            Text("Your vitals").themedSectionLabel(otherwise: .headline, color: ForgeColor.text)
+            Text("Your vitals").themedSectionLabel(otherwise: ForgeFont.section, color: ForgeColor.text)
                 .accessibilityAddTraits(.isHeader)
             Text(head.title)
                 .font(ForgeFont.text(.subheadline)).foregroundStyle(ForgeColor.secondary)

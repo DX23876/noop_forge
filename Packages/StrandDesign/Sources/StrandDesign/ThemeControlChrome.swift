@@ -35,13 +35,13 @@ public enum ThemeControlChrome {
         let font = labelFont()
         let normal: [NSAttributedString.Key: Any]? = font.map { [.font: $0] }
         proxy.setTitleTextAttributes(normal, for: .normal)
-        guard ThemeControls.active.buttons == .filledPill else {
+        guard ThemeSelection.isTinted else {
             proxy.selectedSegmentTintColor = nil
             proxy.setTitleTextAttributes(normal, for: .selected)
             return
         }
-        proxy.selectedSegmentTintColor = UIColor(StrandPalette.forgeAccent)
-        var selected: [NSAttributedString.Key: Any] = [.foregroundColor: UIColor(StrandPalette.forgeOnAccent)]
+        proxy.selectedSegmentTintColor = UIColor(ThemeSelection.fill)
+        var selected: [NSAttributedString.Key: Any] = [.foregroundColor: UIColor(ThemeSelection.ink)]
         if let font { selected[.font] = font }
         proxy.setTitleTextAttributes(selected, for: .selected)
         #endif
@@ -97,4 +97,18 @@ public extension View {
             self
         }
     }
+}
+
+/// How a chosen segment looks, apart from how the theme fills its buttons: a segment is a state and a button is an
+/// action, so the two must not read alike. Under a theme with filled controls the choice is a tinted area with its words
+/// in the accent; every other theme keeps the neutral raised thumb.
+public enum ThemeSelection {
+    /// The accent's share in the tinted area.
+    public static let opacity: Double = 0.16
+
+    public static var isTinted: Bool {
+        NoopVisualStyle.skin == .forge && ThemeControls.active.buttons == .filledPill
+    }
+    public static var fill: Color { StrandPalette.forgeAccent.opacity(opacity) }
+    public static var ink: Color { StrandPalette.forgeAccent }
 }

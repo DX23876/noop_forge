@@ -2,7 +2,8 @@ import SwiftUI
 import WidgetKit
 import StrandDesign
 
-/// A short trend as a line: the wearer's usual range as a soft band behind it, today's value as a dot.
+/// A short trend as the app draws its lines: light to full over time, the wearer's usual range as a soft band behind it,
+/// today's value as a dot.
 /// Days without a value leave a gap rather than a made-up line.
 struct WidgetLineChart: View {
     let values: [Double?]
@@ -29,18 +30,25 @@ struct WidgetLineChart: View {
             if let usual {
                 let rect = CGRect(x: 0, y: y(usual.high), width: size.width, height: y(usual.low) - y(usual.high))
                 context.fill(Path(roundedRect: rect, cornerRadius: 4),
-                             with: .color(fullColor ? tint.opacity(0.15) : Color.primary.opacity(0.15)))
-            }
-            var line = Path()
-            var open = false
-            for (i, value) in values.enumerated() {
-                guard let value else { open = false; continue }
-                let point = CGPoint(x: x(i), y: y(value))
-                if open { line.addLine(to: point) } else { line.move(to: point) }
-                open = true
+                             with: .color(fullColor ? tint.opacity(ChartLook.range) : Color.primary.opacity(ChartLook.range)))
             }
             let stroke = fullColor ? tint : Color.primary
-            context.stroke(line, with: .color(stroke), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+            let shading = GraphicsContext.Shading.linearGradient(
+                Gradient(colors: [stroke.opacity(0.45), stroke]),
+                startPoint: CGPoint(x: inset, y: 0), endPoint: CGPoint(x: max(inset + 1, size.width - inset), y: 0))
+            var run: [CGPoint] = []
+            func flush() {
+                if run.count > 1 {
+                    context.stroke(ChartLook.monotone(run), with: shading, style: ChartLook.line)
+                } else if let p = run.first {
+                    context.fill(Path(ellipseIn: CGRect(x: p.x - 1.5, y: p.y - 1.5, width: 3, height: 3)), with: .color(stroke))
+                }
+                run = []
+            }
+            for (i, value) in values.enumerated() {
+                if let value { run.append(CGPoint(x: x(i), y: y(value))) } else { flush() }
+            }
+            flush()
             if let lastIndex = values.lastIndex(where: { $0 != nil }), let last = values[lastIndex] {
                 let p = CGPoint(x: x(lastIndex), y: y(last))
                 context.fill(Path(ellipseIn: CGRect(x: p.x - 4, y: p.y - 4, width: 8, height: 8)), with: .color(stroke))

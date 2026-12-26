@@ -210,6 +210,9 @@ struct ForgeTodayView: View {
         .task(id: reloadKey) { await load() }
     }
 
+    /// Between two groups of the page; two cards inside one stand `ForgeSpacing.cardGap` apart.
+    private static let groupGap: CGFloat = 24
+
     private var shippedBody: some View {
         ScrollViewReader { proxy in
             ScrollView {
@@ -235,7 +238,9 @@ struct ForgeTodayView: View {
                             }
                         }
                             .id("forge-today-top")
-                        VStack(alignment: .leading, spacing: ForgeSpacing.cardGapTab) {
+                        // One rhythm down the page: 12 between two cards, 24 between two groups (the rings, what today
+                        // asks, the tiles, the day, the list).
+                        VStack(alignment: .leading, spacing: ForgeSpacing.cardGap) {
                             // The illness hint as an observation with the signals that moved and "Doesn't fit"
                             // (Forge round 2026-12-17, item 10), in place of the shared banner's diagnosis words.
                             ForgeIllnessHintCard()
@@ -314,7 +319,7 @@ struct ForgeTodayView: View {
                             .onGeometryChange(for: Bool.self) { $0.frame(in: .named("forge-today")).minY < 8 } action: { under in
                                 withAnimation(.easeOut(duration: 0.15)) { ringsPassed.underClock = under }
                             }
-                            .padding(.bottom, NoopMetrics.gap)
+                            .padding(.bottom, Self.groupGap - ForgeSpacing.cardGap)
                             // One card for today (owner 2026-11-28): the advice and why, the week against the
                             // goal, the suggestion waiting for an answer and every hint of the day, open. It
                             // replaces the advice card and the hint card that stood here and said the same day
@@ -328,7 +333,7 @@ struct ForgeTodayView: View {
                         }
                         .padding(.horizontal, ForgeSpacing.gutterToday)
                     }
-                    VStack(alignment: .leading, spacing: ForgeSpacing.cardGapDetail) {
+                    VStack(alignment: .leading, spacing: ForgeSpacing.cardGap) {
                         if ForgeProto.today {
                             ForgeProtoMeasures()
                         } else if ForgeProto.variant == "d" || ForgeProto.variant == "f" {
@@ -340,15 +345,15 @@ struct ForgeTodayView: View {
                         }
                     }
                     .padding(.horizontal, ForgeSpacing.gutterToday)
-                    .padding(.top, NoopMetrics.gap)
-                    .padding(.bottom, 16)
+                    .padding(.top, Self.groupGap)
+                    // The timeline's title brings the other half of the group's distance.
+                    .padding(.bottom, 12)
                     dayList
                     // "All in Today" (package F): everything the tab holds, one tap each, at the foot of the page.
                     // The room for the tab bar's fade (`ForgeTodayEdges`) ends the page here, under the list, not
                     // between the day and the list, where an empty day left a third of a screen blank.
                     ForgeTodayAllIn().padding(.horizontal, ForgeSpacing.gutterToday).padding(.bottom, 130)
                 }
-                .padding(.top, 6)
                 .environment(\.forgeSurfaceOpacity, surfaceOpacity)
                 .background(alignment: .top) { ForgeScrollingMotif() }
             }
@@ -673,7 +678,7 @@ struct ForgeTodayView: View {
 
     /// The day directly on the picture: only what carries text has a surface, each entry its own.
     private var dayList: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: ForgeSpacing.cardGap) {
             if showsTimeline {
                 ForgeSectionTitle(title: "Timeline", action: (label: dayOpen ? "Show less" : "Show all", run: {
                     withAnimation(.snappy) { dayOpen.toggle() }
@@ -2087,7 +2092,7 @@ struct ForgeTodayView: View {
                         title: String(localized: "\(rows.count) walks"),
                         detail: rows.compactMap(\.distanceM).reduce(0, +) > 0
                             ? UnitFormatter.distanceFromMeters(rows.compactMap(\.distanceM).reduce(0, +), system: distanceSystem) : nil,
-                        time: time(entry), value: entry.value.map(Self.hoursMinutes), unit: String(localized: "h walked"))
+                        time: time(entry), value: entry.value.map { DurationText.words($0) }, unit: "")
             }
             .buttonStyle(.plain)
             .accessibilityHint(Text(open ? "Hides the walks" : "Shows each walk"))
@@ -2153,8 +2158,8 @@ struct ForgeTodayView: View {
         }
         return VStack(spacing: 10) {
             factRow(symbol: "sun.horizon.fill", tint: ForgeColor.rest, title: String(localized: "Woke up"),
-                    detail: parts.joined(separator: " · "), value: Self.hoursMinutes(night.asleepMinutes),
-                    unit: String(localized: "h asleep"))
+                    detail: parts.joined(separator: " · "), value: DurationText.words(night.asleepMinutes),
+                    unit: String(localized: "asleep"))
             if night.deep + night.rem + night.light + night.awake > 0 {
                 ForgeStageStrip(deep: night.deep, rem: night.rem, light: night.light, awake: night.awake)
             }
@@ -2264,7 +2269,7 @@ struct ForgeTodayView: View {
                     Spacer(minLength: 6)
                     if let value {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Text(value).font(ForgeFont.figure(19)).foregroundStyle(ForgeColor.text)
+                            Text.forgeFigure(value, 19).foregroundStyle(ForgeColor.text)
                             if !unit.isEmpty {
                                 Text(unit).font(ForgeFont.text(.caption)).foregroundStyle(ForgeColor.secondaryOnPicture)
                             }
@@ -2322,10 +2327,8 @@ struct ForgeTodayView: View {
         }
     }
 
-    static func hoursMinutes(_ minutes: Double) -> String {
-        let total = Int(minutes.rounded())
-        return String(format: "%d:%02d", total / 60, total % 60)
-    }
+    /// "7:21", for the inside of a chart; words everywhere else (`DurationText.words`).
+    static func hoursMinutes(_ minutes: Double) -> String { DurationText.clock(minutes) }
 
     // MARK: - Load
 
@@ -2713,7 +2716,7 @@ struct ForgeTodayView: View {
                     Image(systemName: "flag.checkered").font(.system(.footnote, weight: .semibold))
                         .foregroundStyle(ForgeColor.secondary)
                         .accessibilityHidden(true)
-                    Text(verbatim: line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondaryOnPicture)
+                    Text(verbatim: line).font(ForgeFont.text(.subheadline)).foregroundStyle(ForgeColor.text)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.vertical, NoopMetrics.space2)
                     Spacer(minLength: 0)
@@ -2721,8 +2724,10 @@ struct ForgeTodayView: View {
                         .foregroundStyle(ForgeColor.tertiary)
                         .accessibilityHidden(true)
                 }
-                .padding(.horizontal, 4)
                 .frame(minHeight: NoopButtonMetrics.minHitTarget)
+                // On a card like everything else that can be opened; it floated on the picture before.
+                .padding(.horizontal, ForgeSpacing.cardPadding).padding(.vertical, 4)
+                .forgeCard(padding: 0)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

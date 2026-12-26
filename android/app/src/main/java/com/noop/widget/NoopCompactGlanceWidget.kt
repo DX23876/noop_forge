@@ -29,7 +29,6 @@ import androidx.glance.layout.padding
 import androidx.glance.layout.width
 import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
-import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
@@ -109,6 +108,8 @@ private fun CompactWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
             verticalAlignment = Alignment.Bottom,
         ) {
             CompactScoreCell(
+                dark = dark,
+                widthDp = (LocalSize.current.width.value - 20f) / 3,
                 label = uiString(R.string.fw_rest),
                 iconRes = R.drawable.ic_widget_rest,
                 pct = snap.restPct,
@@ -116,6 +117,8 @@ private fun CompactWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                 modifier = GlanceModifier.defaultWeight().clickable(openScoreAction(context, "rest")),
             )
             CompactScoreCell(
+                dark = dark,
+                widthDp = (LocalSize.current.width.value - 20f) / 3,
                 label = uiString(R.string.fw_charge),
                 iconRes = R.drawable.ic_widget_charge,
                 pct = snap.recoveryPct,
@@ -123,6 +126,8 @@ private fun CompactWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                 modifier = GlanceModifier.defaultWeight().clickable(openScoreAction(context, "charge")),
             )
             CompactScoreCell(
+                dark = dark,
+                widthDp = (LocalSize.current.width.value - 20f) / 3,
                 label = uiString(R.string.fw_effort),
                 iconRes = R.drawable.ic_widget_effort,
                 pct = snap.effortPct,
@@ -182,6 +187,8 @@ private fun CompactWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
 
 @Composable
 private fun CompactScoreCell(
+    dark: Boolean,
+    widthDp: Float,
     label: String,
     iconRes: Int,
     pct: Int?,
@@ -199,9 +206,6 @@ private fun CompactScoreCell(
             modifier = GlanceModifier.width(18.dp).height(18.dp),
             colorFilter = ColorFilter.tint(color),
         )
-        Text(
-            text = shown ?: pct?.let { "$it%" } ?: "—",
-            style = TextStyle(color = color, fontSize = 21.sp, fontWeight = FontWeight.Bold),
-        )
+        WidgetFigure(shown ?: pct?.let { "$it%" } ?: "—", 21f, widthDp, WidgetTheme.palette(dark), color)
     }
 }

@@ -96,6 +96,7 @@ import com.noop.ui.forge.Forge
 import com.noop.ui.forge.ForgeMetrics
 import com.noop.ui.forge.ForgeTokens
 import com.noop.ui.forge.forgeSportTint
+import com.noop.ui.forge.monotonePath
 import com.noop.ui.forge.resolve
 import org.json.JSONObject
 
@@ -576,24 +577,8 @@ fun StudioDeepSymbol(symbol: String, tint: Color, modifier: Modifier = Modifier,
 
 // MARK: The season curve
 
-/** Catmull-Rom through the points as cubic curves, control points kept inside the points' own height (iOS `StudioSmoothPath`). */
-internal fun smoothLine(points: List<Offset>): Path {
-    val path = Path()
-    val first = points.firstOrNull() ?: return path
-    path.moveTo(first.x, first.y)
-    if (points.size < 2) return path
-    val minY = points.minOf { it.y }
-    val maxY = points.maxOf { it.y }
-    fun clamp(p: Offset) = Offset(p.x, p.y.coerceIn(minY, maxY))
-    for (i in 0 until points.size - 1) {
-        val p0 = points[maxOf(i - 1, 0)]; val p1 = points[i]; val p2 = points[i + 1]
-        val p3 = points[minOf(i + 2, points.size - 1)]
-        val c1 = clamp(Offset(p1.x + (p2.x - p0.x) / 6, p1.y + (p2.y - p0.y) / 6))
-        val c2 = clamp(Offset(p2.x - (p3.x - p1.x) / 6, p2.y - (p3.y - p1.y) / 6))
-        path.cubicTo(c1.x, c1.y, c2.x, c2.y, p2.x, p2.y)
-    }
-    return path
-}
+/** The line every chart draws, never past a week's own value (iOS `StudioSmoothPath`). */
+internal fun smoothLine(points: List<Offset>): Path = monotonePath(points)
 
 internal fun smoothArea(points: List<Offset>, baseline: Float): Path {
     val path = smoothLine(points)

@@ -196,7 +196,7 @@ private fun DoubleTapCard(viewModel: AppViewModel) {
         if (moments.isNotEmpty()) {
             RowDivider()
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.fsp3_dt_moments).uppercase(), style = Forge.type.footnote, color = Forge.colors.textSecondary,
+                Text(stringResource(R.string.fsp3_dt_moments), style = Forge.type.footnote, color = Forge.colors.textSecondary,
                      modifier = Modifier.weight(1f))
                 TextButton(onClick = { MomentsStore.clear(context); moments = emptyList() }) {
                     Text(stringResource(R.string.l10n_workouts_screen_clear_719ea396), color = Forge.colors.accent)

@@ -434,8 +434,8 @@ struct PlanIntakeCard: View {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 HStack(spacing: NoopMetrics.space3) {
                     PlanOrb(symbol: PlanBoardText.symbol(card), tint: tint, size: 44)
-                    Text(PlanBoardText.stepOf(index + 1, count).uppercased())
-                        .font(StrandFont.caption.weight(.bold)).tracking(1.2)
+                    Text(PlanBoardText.stepOf(index + 1, count).labelCase)
+                        .font(StrandFont.caption.weight(.bold))
                         .foregroundStyle(tint)
                 }
                 VStack(alignment: .leading, spacing: NoopMetrics.space2) {
@@ -1187,8 +1187,8 @@ struct PlanBoardView: View {
             HStack(alignment: .center, spacing: NoopMetrics.space4) {
                 VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                     // The days are the strip below and the lever above; the head names what the plan is for.
-                    Text(PlanBoardText.boardTitle.uppercased())
-                        .font(StrandFont.caption.weight(.bold)).tracking(1.2)
+                    Text(PlanBoardText.boardTitle.labelCase)
+                        .font(StrandFont.caption.weight(.bold))
                         .foregroundStyle(tint)
                     // A saved plan without a name (an older or imported one) shows its goal instead of nothing.
                     Text(state.template.map { PlanBoardText.session($0.title) }
@@ -1328,8 +1328,8 @@ struct PlanBoardView: View {
     private func restColumn(_ day: TrainingWeekday, run: Bool, key: Bool) -> some View {
         let targeted = dropTarget == day
         return VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-            Text(TrainingFlagshipText.weekdayName(day).uppercased())
-                .font(StrandFont.caption.weight(.bold)).tracking(1.2)
+            Text(TrainingFlagshipText.weekdayName(day).labelCase)
+                .font(StrandFont.caption.weight(.bold))
                 .foregroundStyle(StrandPalette.textSecondary)
             Image(systemName: run ? "figure.run" : "moon.zzz.fill")
                 .font(.system(size: 22, weight: .semibold))
@@ -1360,8 +1360,8 @@ struct PlanBoardView: View {
             HStack(alignment: .center, spacing: NoopMetrics.space3) {
                 VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                     HStack(spacing: NoopMetrics.space2) {
-                        Text((day.map(TrainingFlagshipText.weekdayName) ?? String(localized: "No day")).uppercased())
-                            .font(StrandFont.caption.weight(.bold)).tracking(1.2)
+                        Text((day.map(TrainingFlagshipText.weekdayName) ?? String(localized: "No day")).labelCase)
+                            .font(StrandFont.caption.weight(.bold))
                             .foregroundStyle(StrandPalette.onDarkPrimary)
                             .padding(.horizontal, NoopMetrics.space2).padding(.vertical, NoopMetrics.space1)
                             .background(Capsule().fill(tint.gradient))

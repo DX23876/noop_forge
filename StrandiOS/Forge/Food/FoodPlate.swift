@@ -3,68 +3,73 @@ import SwiftUI
 import StrandCore
 import StrandDesign
 
-/// The Food page's centrepiece, standing free in the scene like the score rings: calories eaten as the outer ring,
-/// protein, carbohydrate and fat as three finer rings inside it, and what is left of the day's goal in the middle.
+/// The Food page's one figure: a ring for the calories eaten against the day's goal, with what is left of it in the
+/// middle. Protein, carbohydrate and fat stand under it as bars (`FoodMacroBars`), so one ring means one thing.
 struct FoodPlate: View {
     let eaten: Double
     let goal: Double?
     let totals: NutrientAmounts
     let macroGoals: FoodTargets.Macros?
-    /// The plate's size against its full 254 pt.
-    var scale: Double = 1
 
-    /// Outer ring and the three inner ones, each 4 pt apart.
-    private static let outer = (diameter: 236.0, line: 18.0)
-    private static let inner: [Double] = [199, 169, 139]
-    private static let innerLine = 11.0
+    private static let diameter: CGFloat = 200, line: CGFloat = 10
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        let share = goal.map { eaten / max(1, $0) } ?? 0
         ZStack {
-            GlowRing(fraction: goal.map { eaten / max(1, $0) } ?? 0, value: 0, format: Self.blank,
-                     color: ForgeColor.food, diameter: Self.outer.diameter * scale, lineWidth: Self.outer.line * scale, overflow: true)
-            ForEach(Array(macros.enumerated()), id: \.offset) { index, macro in
-                GlowRing(fraction: macro.share, value: 0, format: Self.blank, color: macro.tint,
-                         diameter: Self.inner[index] * scale, lineWidth: Self.innerLine * scale, overflow: true)
+            Circle().strokeBorder(ForgeColor.food.opacity(0.2), lineWidth: Self.line)
+            arc(share, ForgeColor.food)
+            // Past a full turn a second lap in a deeper shade, so an overshoot is seen as one.
+            if share > 1 {
+                arc(share - 1, ForgeColor.food)
+                arc(share - 1, .black.opacity(0.28))
             }
             centre
         }
-        .frame(width: (Self.outer.diameter + Self.outer.line) * scale, height: (Self.outer.diameter + Self.outer.line) * scale)
+        .frame(width: Self.diameter, height: Self.diameter)
+        .animation(reduceMotion ? nil : .smooth, value: share)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(accessibilityText))
+    }
+
+    private func arc(_ share: Double, _ color: Color) -> some View {
+        Circle().inset(by: Self.line / 2)
+            .trim(from: 0, to: min(1, max(0, share)))
+            .stroke(color, style: StrokeStyle(lineWidth: Self.line, lineCap: share > 0 ? .round : .butt))
+            .rotationEffect(.degrees(-90))
     }
 
     @ViewBuilder private var centre: some View {
         VStack(spacing: 0) {
             if let goal {
                 let left = goal - eaten
-                Text(FoodText.kcal(abs(left))).font(ForgeFont.rounded(scale < 1 ? 24 : 38, .bold))
+                Text(FoodText.kcal(abs(left))).font(ForgeFont.figure(48))
                     .foregroundStyle(left >= 0 ? ForgeColor.text : ForgeColor.effortInk)
                     .contentTransition(.numericText())
-                Text(left >= 0 ? "kcal left" : "kcal over").font(scale < 1 ? ForgeFont.caption : ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                Text(left >= 0 ? "kcal left" : "kcal over").font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
             } else {
-                Text(FoodText.kcal(eaten)).font(ForgeFont.rounded(scale < 1 ? 24 : 38, .bold)).foregroundStyle(ForgeColor.text)
+                Text(FoodText.kcal(eaten)).font(ForgeFont.figure(48)).foregroundStyle(ForgeColor.text)
                     .contentTransition(.numericText())
-                Text("kcal eaten").font(scale < 1 ? ForgeFont.caption : ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                Text("kcal eaten").font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
             }
         }
         .monospacedDigit()
         .lineLimit(1)
-        .minimumScaleFactor(0.7)
-        .frame(maxWidth: (Self.inner[2] - Self.innerLine * 2) * scale)
-        .animation(.smooth, value: eaten)
+        .minimumScaleFactor(0.6)
+        .frame(maxWidth: Self.diameter - Self.line * 2 - 24)
     }
 
-    struct Macro { let name: String; let grams: Double; let goal: Double?; let tint: Color; let share: Double }
+    struct Macro { let name: String; let grams: Double; let goal: Double?; let share: Double }
 
     /// The three macronutrients, each filled against its gram goal.
     var macros: [Macro] {
-        func make(_ name: String, _ n: FoodNutrient, _ goal: Double?, _ tint: Color) -> Macro {
+        func make(_ name: String, _ n: FoodNutrient, _ goal: Double?) -> Macro {
             let grams = totals[n] ?? 0
-            return Macro(name: name, grams: grams, goal: goal, tint: tint, share: goal.map { grams / max(1, $0) } ?? 0)
+            return Macro(name: name, grams: grams, goal: goal, share: goal.map { grams / max(1, $0) } ?? 0)
         }
-        return [make(String(localized: "Protein"), .proteinG, macroGoals?.proteinG, ForgeColor.protein),
-                make(String(localized: "Carbs"), .carbsG, macroGoals?.carbsG, ForgeColor.carbs),
-                make(String(localized: "Fat"), .fatG, macroGoals?.fatG, ForgeColor.fat)]
+        return [make(String(localized: "Protein"), .proteinG, macroGoals?.proteinG),
+                make(String(localized: "Carbs"), .carbsG, macroGoals?.carbsG),
+                make(String(localized: "Fat"), .fatG, macroGoals?.fatG)]
     }
 
     private var accessibilityText: String {
@@ -73,7 +78,5 @@ struct FoodPlate: View {
         for m in macros { parts.append("\(m.name) \(FoodText.grams(m.grams)) g") }
         return parts.joined(separator: ", ")
     }
-
-    private static func blank(_: Double) -> String { "" }
 }
 #endif

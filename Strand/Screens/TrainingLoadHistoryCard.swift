@@ -121,9 +121,13 @@ struct ForgeLoadHistoryCard: View {
         return Chart {
             ForEach(Array(samples.enumerated()), id: \.offset) { _, sample in
                 LineMark(x: .value("Day", sample.date), y: .value("Ratio", clamped(sample.value)))
-                    .foregroundStyle(tint)
-                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                    .interpolationMethod(.linear)
+                    .foregroundStyle(ChartLook.ink(tint))
+                    .lineStyle(ChartLook.line(or: 2))
+                    .interpolationMethod(ChartLook.isOn ? .monotone : .linear)
+            }
+            if ChartLook.isOn, selection == nil, let last = samples.last {
+                PointMark(x: .value("Day", last.date), y: .value("Ratio", clamped(last.value)))
+                    .foregroundStyle(tint).symbolSize(ChartLook.endSymbol)
             }
             if let focus, selection != nil {
                 RuleMark(x: .value("Day", focus.date))

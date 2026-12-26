@@ -100,7 +100,7 @@ struct TrendsMetricStrip: View {
         } ?? "—"
         case .sleep:
             guard let m = day?.totalSleepMin else { return "—" }
-            return String(localized: "\(Int(m) / 60)h \(Int(m) % 60)m")
+            return DurationText.words(Int(m))
         // The calorie figure is the energy model's (`resolvedValue`, as the Energy screen shows it). The row's
         // `activeKcalEst` is the retired Keytel whole-day estimate, so without a resolved value: no figure.
         case .calories:    return "—"

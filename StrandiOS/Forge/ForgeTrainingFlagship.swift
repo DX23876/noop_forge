@@ -100,7 +100,7 @@ struct ForgeTrainingFlagship: View {
                 NavigationLink(value: ForgeRoute.weekPlan) {
                     Text("Week").font(ForgeFont.body).foregroundStyle(ForgeColor.trainingAccent)
                 }
-                .padding(.horizontal, 4).padding(.top, 12)
+                .padding(.top, 12)
             }
             if let plan = studio.active, let first = studio.firstSteps, StudioFirstCard.stands(first, for: plan) {
                 StudioFirstCard(studio: studio, plan: plan, state: first, limits: limits,
@@ -338,7 +338,7 @@ struct ForgeTrainingFlagship: View {
     private func sectionTitle(_ title: String) -> some View {
         Text(title).themedSectionLabel(otherwise: ForgeFont.section, color: ForgeColor.text).legibleOnPhoto()
             .accessibilityAddTraits(.isHeader)
-            .padding(.horizontal, 4).padding(.top, 12)
+            .padding(.top, 12)
     }
 }
 
@@ -359,7 +359,7 @@ struct ForgeTrainingBodySection: View {
             if !onlyUrgent {
                 Text(TrainingFlagshipText.yourBody).themedSectionLabel(otherwise: ForgeFont.section, color: ForgeColor.text).legibleOnPhoto()
                     .accessibilityAddTraits(.isHeader)
-                    .padding(.horizontal, 4).padding(.top, 12)
+                    .padding(.top, 12)
             }
             bodyGroup
         }
@@ -608,7 +608,6 @@ struct ForgeLadderPlanPage: View {
         let shown = s.week.filter { $0.day >= today && LadderProgress.step(of: $0) != nil }
         return VStack(alignment: .leading, spacing: 8) {
             Text(TrainingFlagshipText.comingDays).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
-                .padding(.horizontal, 4)
             ForgeGroup {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { index, entry in
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -668,7 +667,7 @@ struct ForgeModeOfferLine: View {
             .font(ForgeFont.rowLabel)
             .frame(minHeight: 44)
         }
-        .padding(.horizontal, 4).padding(.top, 8)
+        .padding(.top, 8)
     }
 }
 
@@ -850,7 +849,6 @@ struct ForgeNewPlanSheet: View {
         VStack(alignment: .leading, spacing: 16) {
             Text(TrainingFlagshipText.newPlanQuestion).font(ForgeFont.section)
                 .foregroundStyle(ForgeColor.text)
-                .padding(.horizontal, 4)
                 .accessibilityAddTraits(.isHeader)
             ForgeGroup {
                 if offerStudio {
@@ -874,7 +872,7 @@ struct ForgeNewPlanSheet: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 16).padding(.top, 24)
+        .padding(.horizontal, ForgeSpacing.gutterDetail).padding(.top, 24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(ForgeBackground(tab: .training))
         .presentationDragIndicator(.visible)
@@ -915,7 +913,7 @@ struct ForgeFitnessProfileCard: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(FitnessProfileText.title).font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
                 .accessibilityAddTraits(.isHeader)
-                .padding(.horizontal, 4).padding(.top, 12)
+                .padding(.top, 12)
             if let profile {
                 VStack(alignment: .leading, spacing: 12) {
                     // The headline as a plain sentence (critique 2026-12-02): a filled direction disc beside it was the

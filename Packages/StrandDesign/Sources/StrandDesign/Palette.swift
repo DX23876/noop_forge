@@ -543,6 +543,8 @@ public enum StrandPalette {
         }
     }
     public static var sleepLight: Color {
+        // The new design draws the night in blues and violets only: teal beside them read as a fourth subject.
+        if chartStyle == .health, NoopVisualStyle.skin == .forge { return cSleepLight }
         switch chartStyle {
         case .classic: return cSleepLight
         case .health:  return hSleepLight

@@ -17,7 +17,6 @@ struct FoodOtherIntakeNote: View {
         } icon: {
             Image(systemName: "info.circle").foregroundStyle(ForgeColor.secondary)
         }
-        .padding(.horizontal, 4)
     }
 
     private var sourceName: String {

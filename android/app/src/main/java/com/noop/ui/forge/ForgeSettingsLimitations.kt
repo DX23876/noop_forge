@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -59,8 +58,7 @@ internal fun LimitationsSettingsPage(title: String, onBack: () -> Unit) {
     val colors = Forge.colors
     SettingsColumn {
         PageTitle(title, onBack)
-        Text(stringResource(R.string.fsw2_lim_blurb), style = Forge.type.subhead, color = Forge.sceneInk.secondary,
-             modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        Text(stringResource(R.string.fsw2_lim_blurb), style = Forge.type.subhead, color = Forge.sceneInk.secondary)
         SettingsCard(title = stringResource(R.string.fsw2_lim_title), blurb = null) {
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

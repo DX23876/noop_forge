@@ -2,6 +2,7 @@
 import SwiftUI
 import Charts
 import StrandCore
+import StrandDesign
 
 /// Where the plan's weight is heading: a band, not a promise. The middle line runs through it, the goal is a quiet
 /// rule, the weeks after reaching it read as holding.
@@ -29,7 +30,7 @@ struct DietForecastChart: View {
                     .interpolationMethod(.monotone)
                 LineMark(x: .value("Week", w.week), y: .value("Weight", w.midKg * perKg))
                     .foregroundStyle(ForgeColor.food)
-                    .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                    .lineStyle(ChartLook.line)
                     .interpolationMethod(.monotone)
             }
             if let goalKg {
@@ -44,13 +45,12 @@ struct DietForecastChart: View {
         .chartYScale(domain: yDomain)
         .chartXAxis {
             AxisMarks(values: .stride(by: weeks > 30 ? 8 : 4)) { value in
-                AxisGridLine().foregroundStyle(ForgeColor.fill)
                 AxisValueLabel { if let w = value.as(Int.self) { Text("Wk \(w)") } }
             }
         }
         .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { value in
-                AxisGridLine().foregroundStyle(ForgeColor.fill)
+            AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { value in
+                AxisGridLine(stroke: ChartLook.grid).foregroundStyle(ForgeColor.separator)
                 AxisValueLabel { if let plotted = value.as(Double.self) { Text(DietText.weight(plotted / perKg)) } }
             }
         }

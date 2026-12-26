@@ -10,8 +10,9 @@ import Foundation
 enum ForgeTodayTileSeed {
 
     /// The fixed set for an install that never arranged its Key Metrics, as Today has placed since the
-    /// tiles were introduced.
-    static let firstSet = ["hrv", "rhr", "steps", "sleep_total_min", "stress", "weight"]
+    /// tiles were introduced. None of them repeats a ring above it: the night's hours left the set for the breathing
+    /// rate in 2026-12, since the Sleep ring and its page already say how the night was.
+    static let firstSet = ["hrv", "rhr", "steps", "resp_rate", "stress", "weight"]
 
     /// Measures that exist only across the whole row (2026-11-18): Charge, Effort and Rest.
     ///

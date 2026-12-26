@@ -602,6 +602,12 @@ object ForgeAccent {
 }
 
 /** One appearance's data colours under the chosen chart style: the sleep stages and the Charge bands. */
+/** Light sleep: blue instead of teal in the new design's standard ramp, so a night is blues and violets (iOS `StrandPalette.sleepLight`). */
+private fun forgeSleepLight(dark: Boolean, newDesign: Boolean): Color =
+    if (newDesign && com.noop.ui.ChartStylePrefs.style == com.noop.ui.ChartStyle.HEALTH)
+        ForgeTokens.StrandPalette.cSleepLight.pick(dark)
+    else styleRamp(dark).sleepLight
+
 private fun styleRamp(dark: Boolean) = com.noop.ui.ChartStyleTable.of(com.noop.ui.ChartStylePrefs.style, light = !dark)
 
 /**
@@ -650,7 +656,7 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
             .mapIndexed { i, own -> own?.pick(dark) ?: ramp[i] }
     },
     // The sleep stages follow the chart style, as iOS's Forge pages read `StrandPalette.sleepStageColor`.
-    sleepDeep = styleRamp(dark).sleepDeep, sleepLight = styleRamp(dark).sleepLight, sleepRem = styleRamp(dark).sleepREM,
+    sleepDeep = styleRamp(dark).sleepDeep, sleepLight = forgeSleepLight(dark, newDesign), sleepRem = styleRamp(dark).sleepREM,
     sleepAwake = styleRamp(dark).sleepAwake,
     heart = P.liquidHeart.pick(dark),
     food = FoodInk.food.pick(dark), protein = FoodInk.protein.pick(dark), carbs = FoodInk.carbs.pick(dark),
@@ -919,7 +925,7 @@ private fun TextStyle.inRole(theme: Theme, language: String, role: ThemeFontRole
  * A figure's weight at [size]: the theme's from 40 sp up, [step] weights heavier from 24, twice that below (as iOS;
  * [step] is `ThemeTypography.figureWeightStep`, 1 unless the theme sets it).
  */
-private fun figureWeight(role: ThemeFontRole, size: Float, step: Int = 1): ThemeFontWeight =
+internal fun figureWeight(role: ThemeFontRole, size: Float, step: Int = 1): ThemeFontWeight =
     if (size >= 40f) role.weight else if (size >= 24f) role.weight.stepped(step) else role.weight.stepped(2 * step)
 
 /** A theme's figure size against the call site's: 1 unless it names a figure face of its own (iOS scales themed figures only). */
@@ -928,6 +934,14 @@ private fun figureScaleOf(theme: Theme): Float =
 
 /** The active theme's figure size, for a figure drawn at a size of its own (`Forge.type.bodyNumber.copy(fontSize = x * forgeFigureScale)`). */
 internal val forgeFigureScale: Float get() = if (ForgeDesign.preview) figureScaleOf(ForgeColorProfile.current.theme) else 1f
+
+/** A figure at a size of its own: the theme's face and the weight it draws that size in, light from 40 up (iOS `ForgeFont.figure`). */
+@Composable
+internal fun forgeFigureStyle(size: Float): TextStyle {
+    val theme = ForgeColorProfile.current.theme
+    val weight = figureWeight(theme.fonts.figure, size, (theme.typography ?: ThemeTypography.STANDARD).figureWeightStep)
+    return Forge.type.heroNumber.copy(fontSize = size.sp * forgeFigureScale, lineHeight = (size * 1.15f).sp, fontWeight = FontWeight(weight.value))
+}
 
 private fun TextStyle.grown(scale: Float): TextStyle =
     if (scale == 1f) this else copy(fontSize = if (fontSize.isSp) fontSize * scale else fontSize,
@@ -1014,7 +1028,12 @@ internal fun activeForgeType(): ForgeType {
 
 /** Spacing and shapes in dp, from the same tokens; the radii and the three spacing tokens from the active theme. */
 object ForgeMetrics {
-    val screenPadding = ForgeTokens.NoopMetrics.screenPadding.dp
+    /**
+     * The side margin of a page and of a sheet: the theme's own page margin in the new design (owner, 2026-12-26: one
+     * margin everywhere), so a hosted screen, a sheet and a Forge page end on the same edge. Android's 16 otherwise.
+     */
+    val screenPadding: Dp get() =
+        if (ForgeDesign.preview) ForgeColorProfile.current.theme.spacing.gutterDetail.dp else ForgeTokens.NoopMetrics.screenPadding.dp
     val cardPadding = ForgeTokens.NoopMetrics.cardPadding.dp
     // The new design (preview) uses Apple's tight grouped corners, as iOS's `ForgeRadius.card` (14): 22 and 17 read
     // as soft and bubbly beside it. The shipped Forge keeps its tokens.
@@ -1064,9 +1083,16 @@ object ForgeMetrics {
     /** Button fill and menu symbol style. */
     val controls: ThemeControls get() =
         (if (ForgeDesign.preview) ForgeColorProfile.current.theme.controls else null) ?: ThemeControls.STANDARD
-    /** A section's title style. */
-    val sectionLabel: ThemeSectionLabel get() =
-        (if (ForgeDesign.preview) ForgeColorProfile.current.theme.sectionLabel else null) ?: ThemeSectionLabel.STANDARD
+    /**
+     * A section's title style. A theme that ships with the app never writes its titles in capitals (iOS
+     * `ThemeSectionLabel.active`): sentence case at 20 sp in the theme's section face. Capitals stay a choice of a
+     * wearer's own theme.
+     */
+    val sectionLabel: ThemeSectionLabel get() {
+        val theme = if (ForgeDesign.preview) ForgeColorProfile.current.theme else return ThemeSectionLabel.STANDARD
+        val label = theme.sectionLabel ?: ThemeSectionLabel.STANDARD
+        return if (label.uppercase && ThemeCatalog.all.any { it.id == theme.id }) ThemeSectionLabel.STANDARD else label
+    }
     /**
      * A hand-drawn segmented control's track, a point under [controlRadius] (9 by default), and its thumb, inset by
      * the track's 2 dp padding (7 by default), so the two stay concentric under every theme.
@@ -1081,11 +1107,11 @@ object ForgeMetrics {
     val themeCardPadding: Dp get() = if (ForgeDesign.preview) ForgeColorProfile.current.theme.spacing.cardPadding.dp else cardPadding
     val cardGap: Dp get() = if (ForgeDesign.preview) ForgeColorProfile.current.theme.spacing.cardGap.dp else 12.dp
     /**
-     * The per-page steps (iOS `ForgeSpacing`): Today's margin, a pushed page's. Android's own margin (22 on Today,
-     * 16 elsewhere) in the shipped design; the theme's in the new design, which is the same number for every theme
-     * that keeps the defaults.
+     * The per-page steps (iOS `ForgeSpacing`): Today's margin, a pushed page's. In the new design Today takes the
+     * page margin of every other page (iOS `ForgeSpacing.gutterToday`); Android's own margin (22 on Today, 16
+     * elsewhere) stays in the shipped design.
      */
-    val gutterToday: Dp get() = if (ForgeDesign.preview) ForgeColorProfile.current.theme.spacing.gutterToday.dp else todayMargin
+    val gutterToday: Dp get() = if (ForgeDesign.preview) gutter else todayMargin
     val gutterDetail: Dp get() = if (ForgeDesign.preview) ForgeColorProfile.current.theme.spacing.gutterDetail.dp else screenPadding
     /**
      * The gap between a tab's stack of cards (iOS `ForgeSpacing.cardGapTab`). The Android pages never drew iOS's 14, so

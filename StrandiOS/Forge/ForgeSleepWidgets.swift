@@ -33,7 +33,7 @@ struct ForgeLastNightWidget: View {
     var body: some View {
         if let compact {
             ForgeCardTile(symbol: "moon.fill", label: String(localized: "Last night"),
-                          value: asleep.map { "\($0 / 60):\(String(format: "%02d", $0 % 60))" }, unit: "h",
+                          value: asleep.map { DurationText.words($0) },
                           caption: compact == .medium ? night.flatMap { n in
                               ForgeMeasureWidget.joined(["\(Self.time(n.start)) – \(Self.time(n.end))", againstUsual])
                           } : nil,
@@ -110,7 +110,7 @@ struct ForgeLastNightWidget: View {
     private func stage(_ name: String, _ minutes: Double, _ color: Color) -> some View {
         HStack(spacing: 4) {
             Circle().fill(color).frame(width: 8, height: 8)
-            Text(verbatim: "\(name) \(ForgeTodayView.hoursMinutes(minutes))")
+            Text(verbatim: "\(name) \(DurationText.words(minutes))")
                 .font(ForgeFont.caption.monospacedDigit()).foregroundStyle(ForgeColor.secondary)
         }
     }
@@ -125,21 +125,13 @@ enum ForgeSleepGlance {
     }
 }
 
-/// A length as Apple writes one: the figures large, their units small beside them.
+/// A card's leading length: "7 h 21 min", the figures large and their units half their size.
 struct ForgeDurationFigure: View {
     let minutes: Int
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Text(verbatim: "\(minutes / 60)").font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
-            Text("h").font(ForgeFont.unit(figure: 28, otherwise: ForgeFont.text(.footnote, .medium)))
-                .foregroundStyle(ForgeColor.secondary.forgeUnit)
-            Text(verbatim: String(minutes % 60)).font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
-                .padding(.leading, 4)
-            Text("min").font(ForgeFont.unit(figure: 28, otherwise: ForgeFont.text(.footnote, .medium)))
-                .foregroundStyle(ForgeColor.secondary.forgeUnit)
-        }
-        .accessibilityElement(children: .combine)
+        Text.forgeFigure(DurationText.words(minutes), 28).foregroundStyle(ForgeColor.text)
+            .lineLimit(1).minimumScaleFactor(0.7)
     }
 }
 

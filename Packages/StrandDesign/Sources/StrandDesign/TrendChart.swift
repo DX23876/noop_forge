@@ -83,14 +83,14 @@ private struct WorkoutTimeAxisModifier: ViewModifier {
                 .chartXScale(domain: range)
                 .chartXAxis {
                 AxisMarks(values: .automatic(desiredCount: 5)) { value in
-                    AxisGridLine().foregroundStyle(StrandPalette.hairline.opacity(0.4))
+                    if !ChartLook.isOn { AxisGridLine().foregroundStyle(StrandPalette.hairline.opacity(0.4)) }
                     AxisValueLabel {
                         if let date = value.as(Date.self) {
                             Text(elapsedLabel(date, start: range.lowerBound))
                         }
                     }
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .font(StrandFont.footnote)
+                    .foregroundStyle(ChartLook.isOn ? StrandPalette.textSecondary : StrandPalette.textTertiary)
+                    .font(TrendChart.axisFont)
                 }
             }
         } else {
@@ -323,6 +323,10 @@ public struct TrendChart: View {
         sharedDateFormatter.string(from: date)
     }
 
+    /// Axis text: 12 points in the new design, so four values stay legible beside a plot.
+    static var axisFont: Font { ChartLook.isOn ? StrandFont.caption : StrandFont.footnote }
+    private static var axisInk: Color { ChartLook.isOn ? StrandPalette.textSecondary : StrandPalette.textTertiary }
+
     private static func axisNumberLabel(_ value: Double) -> String {
         value.formatted(.number.precision(.fractionLength(0)))
     }
@@ -356,7 +360,41 @@ public struct TrendChart: View {
     /// Returning `AnyShapeStyle` keeps both branches assignable to one `foregroundStyle`.
     private func color(for segment: String) -> AnyShapeStyle {
         if let color = segmentColors?[segment] { return AnyShapeStyle(color) }
+        // One tone carries no value, so in the new design it tells the time instead: light then, full now.
+        if let singleTone { return AnyShapeStyle(ChartLook.overTime(singleTone)) }
         return AnyShapeStyle(valueGradient)
+    }
+
+    private var singleTone: Color? { ChartLook.isOn ? ChartLook.singleTone(gradient) : nil }
+
+    /// The colour of a reading: its place on the value scale, or the series' one tone.
+    private func ink(at value: Double) -> Color {
+        singleTone ?? StrandPalette.sample(stops: gradient.toStops(), at: unit(value))
+    }
+
+    /// The readings a line cannot show because no neighbour joins them. The new design marks only these and the newest.
+    private var loneReadings: [TrendPoint] {
+        hrGapRuns(segments: displayPoints.map(\.segment)).filter { $0.count == 1 }.map { displayPoints[$0.lowerBound] }
+    }
+
+    /// The newest reading of the chart, or of each measurement where several share the plot.
+    private var newestReadings: [TrendPoint] {
+        guard let segmentColors else { return points.last.map { [$0] } ?? [] }
+        return segmentColors.keys.sorted().compactMap { key in points.last { $0.segment == key } }
+    }
+
+    /// The figure beside the newest dot. A chart that names a reading elsewhere, runs over minutes, or draws several
+    /// measurements at once has no one newest value to name.
+    private var showsEndValue: Bool {
+        showsHover && !largeSelection && !showsBars && workoutTimeAxis == nil && segmentColors == nil
+            && points.count > 1 && height >= 120
+    }
+
+    /// A bar's strength: the newest day, or the one being read, in full, the days before it quieter.
+    private func barOpacity(_ p: TrendPoint, selected: TrendPoint?) -> Double {
+        if holdingBar, let selected { return selected.date == p.date ? 1 : (ChartLook.isOn ? ChartLook.past : 0.3) }
+        guard ChartLook.isOn else { return 1 }
+        return p.date == (selected ?? displayPoints.last)?.date ? 1 : ChartLook.past
     }
 
     private var valueGradient: LinearGradient {
@@ -403,7 +441,7 @@ public struct TrendChart: View {
                 RectangleMark(yStart: .value("Normal low", normalBand.lowerBound),
                               yEnd: .value("Normal high", normalBand.upperBound))
                     // Chrome behind the line: the theme's chart range tint (`palette.chartRange`) where it has one.
-                    .foregroundStyle(ThemePalette.chartRange(or: StrandPalette.statusPositive).opacity(0.12))
+                    .foregroundStyle(ThemePalette.chartRange(or: StrandPalette.statusPositive).opacity(ChartLook.isOn ? ChartLook.range : 0.12))
             } else if let baselineValue {
                 RuleMark(y: .value("Baseline", baselineValue))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
@@ -428,9 +466,9 @@ public struct TrendChart: View {
                         y: .value("Value", p.value)
                     )
                     // Colour ENCODES the value, sampled at the bar's own height — see the comment above.
-                    .foregroundStyle(StrandPalette.sample(stops: gradient.toStops(), at: unit(p.value)))
+                    .foregroundStyle(ink(at: p.value))
                     .cornerRadius(min(2, max(0, CGFloat(p.value / max(1, plotYDomain.upperBound)) * height * 0.2)))
-                    .opacity(holdingBar && currentSelection != nil && currentSelection?.date != p.date ? 0.3 : 1)
+                    .opacity(barOpacity(p, selected: currentSelection))
                     .annotation(position: .top, spacing: 3) {
                         if showsBarValues {
                             Text(p.value.formatted(.number.precision(.fractionLength(0))))
@@ -456,9 +494,8 @@ public struct TrendChart: View {
                         .foregroundStyle(
                             LinearGradient(
                                 colors: [
-                                    (segmentColors?[p.segment]
-                                     ?? StrandPalette.sample(stops: gradient.toStops(),
-                                                             at: unit(averageValue))).opacity(0.28),
+                                    (segmentColors?[p.segment] ?? ink(at: averageValue))
+                                        .opacity(ChartLook.isOn ? ChartLook.floor : 0.28),
                                     Color.clear
                                 ],
                                 startPoint: .top, endPoint: .bottom
@@ -475,6 +512,7 @@ public struct TrendChart: View {
                     .interpolationMethod(.monotone)
                     .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                     .foregroundStyle(color(for: p.segment))
+                    .alignsMarkStylesWithPlotArea(singleTone != nil)
                 }
                 // The overlay line. `series:` is LOAD-BEARING: Swift Charts groups marks by their
                 // series identity, and without a distinct one it would join the last primary point to
@@ -493,7 +531,13 @@ public struct TrendChart: View {
                 // 18pt dots are invisible on dense series (e.g. a 365-day year) but still cost the
                 // GPU a mark each — hide them past a threshold; the line carries the data there. The gate
                 // stays on the full `points.count` (≤60 is never downsampled, so displayPoints == points).
-                if points.count <= 60 {
+                if ChartLook.isOn {
+                    ForEach(loneReadings) { p in
+                        PointMark(x: .value("Date", p.date), y: .value("Value", p.value))
+                            .symbolSize(18)
+                            .foregroundStyle(segmentColors?[p.segment] ?? ink(at: p.value))
+                    }
+                } else if points.count <= 60 {
                     ForEach(displayPoints) { p in
                         PointMark(
                             x: .value("Date", p.date),
@@ -552,10 +596,10 @@ public struct TrendChart: View {
         // day-only format keeps a mark from ever printing a time as well.
         .chartXAxis {
             AxisMarks(values: axisDays) { _ in
-                AxisGridLine().foregroundStyle(StrandPalette.hairline.opacity(0.4))
+                if !ChartLook.isOn { AxisGridLine().foregroundStyle(StrandPalette.hairline.opacity(0.4)) }
                 AxisValueLabel(format: ChartAxisDays.labelFormat(for: axisDays))
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .font(StrandFont.footnote)
+                    .foregroundStyle(Self.axisInk)
+                    .font(Self.axisFont)
             }
         }
         .modifier(WorkoutTimeAxisModifier(workoutTimeAxis))
@@ -563,28 +607,29 @@ public struct TrendChart: View {
             if let step = yAxisStep, step > 0 {
                 AxisMarks(position: .leading, values: Array(stride(from: 0.0, through: plotYDomain.upperBound, by: step))) { value in
                     if let number = value.as(Double.self), number > 0, number < plotYDomain.upperBound {
-                        AxisGridLine(stroke: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
-                            .foregroundStyle(StrandPalette.textSecondary.opacity(0.45))
+                        AxisGridLine(stroke: ChartLook.isOn ? ChartLook.grid : StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
+                            .foregroundStyle(ChartLook.isOn ? StrandPalette.hairline : StrandPalette.textSecondary.opacity(0.45))
                     }
                     AxisValueLabel {
                         if let number = value.as(Double.self) {
                             Text(TrendChart.axisNumberLabel(number))
-                                .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                                .font(Self.axisFont).foregroundStyle(Self.axisInk)
                         }
                     }
                 }
             } else {
-            AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { value in
-                AxisGridLine().foregroundStyle(StrandPalette.hairline.opacity(0.4))
+            AxisMarks(position: .leading, values: .automatic(desiredCount: ChartLook.isOn ? 3 : 4)) { value in
+                AxisGridLine(stroke: ChartLook.grid)
+                    .foregroundStyle(StrandPalette.hairline.opacity(ChartLook.isOn ? 1 : 0.4))
                 if let yAxisLabel, let raw = value.as(Double.self) {
                     AxisValueLabel {
                         Text(verbatim: yAxisLabel(raw))
                     }
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .font(StrandFont.footnote)
+                    .foregroundStyle(Self.axisInk)
+                    .font(Self.axisFont)
                 } else {
-                    AxisValueLabel().foregroundStyle(StrandPalette.textTertiary)
-                        .font(StrandFont.footnote)
+                    AxisValueLabel().foregroundStyle(Self.axisInk)
+                        .font(Self.axisFont)
                 }
             }
             }
@@ -600,7 +645,7 @@ public struct TrendChart: View {
                        let py = proxy.position(forY: p.value) {
                         let cx = px + plot.minX
                         let cy = py + plot.minY
-                        let color = StrandPalette.sample(stops: gradient.toStops(), at: unit(p.value))
+                        let color = ink(at: p.value)
 
                         // Vertical crosshair at the nearest x.
                         CrosshairRule(x: cx, height: geo.size.height)
@@ -624,7 +669,25 @@ public struct TrendChart: View {
                     // "Now" end-cap on the latest point (#458). Positioned with the SAME proxy mapping the
                     // line uses (position(forX:/forY:) + plot origin), so it lands exactly on the curve —
                     // not via a sibling overlay guessing the axis insets, which floated it left/below.
-                    if !showsBars, let capColor = nowCapColor, let last = points.last,
+                    if ChartLook.isOn {
+                        if !showsBars {
+                            ForEach(newestReadings, id: \.segment) { last in
+                                if let px = proxy.position(forX: last.date), let py = proxy.position(forY: last.value),
+                                   py >= 0, py <= plot.height {
+                                    let at = CGPoint(x: px + plot.minX, y: py + plot.minY)
+                                    ChartEndDot(color: segmentColors?[last.segment] ?? nowCapColor ?? ink(at: last.value))
+                                        .position(at)
+                                    if showsEndValue, hoverX == nil {
+                                        ChartEndValue(text: valueFormat(last.value), at: at,
+                                                      previousY: points.dropLast().last
+                                                          .flatMap { proxy.position(forY: $0.value) }.map { $0 + plot.minY },
+                                                      container: geo.size)
+                                    }
+                                }
+                            }
+                            .opacity(revealed)
+                        }
+                    } else if !showsBars, let capColor = nowCapColor, let last = points.last,
                        let px = proxy.position(forX: last.date),
                        let py = proxy.position(forY: last.value) {
                         NowCapDot(color: capColor)

@@ -99,11 +99,11 @@ struct TrendsThreadChart: View {
             return resolved
         }
 
-        for tick in [0.0, 25, 50, 75, 100] {
+        for tick in ChartLook.isOn ? [0.0, 50, 100] : [0.0, 25, 50, 75, 100] {
             var rule = Path()
             rule.move(to: CGPoint(x: plot.minX, y: y(tick)))
             rule.addLine(to: CGPoint(x: plot.maxX, y: y(tick)))
-            context.stroke(rule, with: .color(StrandPalette.hairline), lineWidth: tick == 0 ? 1 : 0.5)
+            context.stroke(rule, with: .color(StrandPalette.hairline), lineWidth: tick == 0 && !ChartLook.isOn ? 1 : 0.5)
             context.draw(text("\(Int(tick))", StrandPalette.textTertiary), at: CGPoint(x: plot.minX - 6, y: y(tick)), anchor: .trailing)
         }
 
@@ -138,7 +138,7 @@ struct TrendsThreadChart: View {
                     context.fill(Path(ellipseIn: CGRect(x: run[0].x - 2, y: run[0].y - 2, width: 4, height: 4)), with: .color(line.color))
                 } else if run.count > 1 {
                     context.stroke(TrendsLinePath.monotone(run), with: .color(line.color),
-                                   style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round, dash: dash))
+                                   style: StrokeStyle(lineWidth: ChartLook.isOn ? ChartLook.line.lineWidth : 2, lineCap: .round, lineJoin: .round, dash: dash))
                 }
                 run.removeAll()
             }
@@ -146,6 +146,18 @@ struct TrendsThreadChart: View {
                 if let value = point[keyPath: line.key] { run.append(CGPoint(x: x(index), y: y(value))) } else { flush() }
             }
             flush()
+        }
+
+        // The newest reading of each line as its one dot, unless a day is being read.
+        if ChartLook.isOn, selection == nil {
+            for line in Self.lines {
+                guard let last = page.points.lastIndex(where: { $0[keyPath: line.key] != nil }),
+                      let value = page.points[last][keyPath: line.key] else { continue }
+                let at = CGPoint(x: x(last), y: y(value)), reach = ChartLook.endDot / 2
+                context.fill(Path(ellipseIn: CGRect(origin: at, size: .zero).insetBy(dx: -reach - 1.5, dy: -reach - 1.5)),
+                             with: .color(StrandPalette.surfaceRaised))
+                context.fill(Path(ellipseIn: CGRect(origin: at, size: .zero).insetBy(dx: -reach, dy: -reach)), with: .color(line.color))
+            }
         }
 
         if let selection, page.points.indices.contains(selection) {
@@ -202,7 +214,7 @@ struct TrendsBalanceChart: View {
                 let top = min(y(week.gap), y(0)), bottom = max(y(week.gap), y(0))
                 let bar = CGRect(x: slot * (CGFloat(index) + 0.5) - width / 2, y: top, width: width, height: max(2, bottom - top))
                 context.fill(Path(roundedRect: bar, cornerRadius: min(3, width / 2)),
-                             with: .color(Self.color(week.zone).opacity(selection == nil || selection == index ? 1 : 0.4)))
+                             with: .color(Self.color(week.zone).opacity(selection == nil || selection == index ? 1 : ChartLook.past)))
             }
         }
         .frame(height: Self.height)
@@ -293,36 +305,5 @@ struct TrendsWeekdayBars: View {
 /// A monotone cubic (Fritsch and Carlson) through points ordered by x. Between two neighbours the curve never leaves the
 /// range they span, so a rounded line cannot show a peak nobody measured.
 enum TrendsLinePath {
-    static func monotone(_ points: [CGPoint]) -> Path {
-        var path = Path()
-        guard let first = points.first else { return path }
-        path.move(to: first)
-        guard points.count > 2 else {
-            points.dropFirst().forEach { path.addLine(to: $0) }
-            return path
-        }
-        let n = points.count
-        let slopes = (0..<(n - 1)).map { k -> CGFloat in
-            let dx = points[k + 1].x - points[k].x
-            return dx == 0 ? 0 : (points[k + 1].y - points[k].y) / dx
-        }
-        var tangents = [CGFloat](repeating: 0, count: n)
-        tangents[0] = slopes[0]
-        tangents[n - 1] = slopes[n - 2]
-        for k in 1..<(n - 1) where slopes[k - 1] * slopes[k] > 0 { tangents[k] = (slopes[k - 1] + slopes[k]) / 2 }
-        for k in 0..<(n - 1) {
-            guard slopes[k] != 0 else { tangents[k] = 0; tangents[k + 1] = 0; continue }
-            let a = tangents[k] / slopes[k], b = tangents[k + 1] / slopes[k], h = a * a + b * b
-            guard h > 9 else { continue }
-            let t = 3 / h.squareRoot()
-            tangents[k] = t * a * slopes[k]
-            tangents[k + 1] = t * b * slopes[k]
-        }
-        for k in 0..<(n - 1) {
-            let from = points[k], to = points[k + 1], dx = (to.x - from.x) / 3
-            path.addCurve(to: to, control1: CGPoint(x: from.x + dx, y: from.y + tangents[k] * dx),
-                          control2: CGPoint(x: to.x - dx, y: to.y - tangents[k + 1] * dx))
-        }
-        return path
-    }
+    static func monotone(_ points: [CGPoint]) -> Path { ChartLook.monotone(points) }
 }

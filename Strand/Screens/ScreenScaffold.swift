@@ -44,8 +44,6 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
     @ObservedObject private var backgroundStore = BackgroundImageStore.shared
     @AppStorage(SceneBackgroundPrefs.enabledKey) private var showDayCycleBackground = SceneBackgroundPrefs.defaultEnabled
     @AppStorage(SkyBehindCardsPrefs.enabledKey) private var skyBehindCards = false
-    /// The page's picture beside its title in the new design, set with `.pagePicture(_:tint:)`.
-    @Environment(\.pagePicture) private var pagePicture
     @Environment(\.settingsInlineTitle) private var settingsInlineTitle
 
     var body: some View {
@@ -57,7 +55,7 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
             column
             #if os(iOS)
             // One shared page gutter keeps every screen aligned with Today and the grouped lists.
-            .padding(.horizontal, NoopMetrics.screenHPadding)
+            .padding(.horizontal, NoopMetrics.pageMargin)
             // The new design's large title sits where its own pages put it, right under the back button.
             .padding(.top, NoopVisualStyle.skin == .forge ? 6 : 24)
             // No tab-bar reserve here any more. The iOS shell uses the PLATFORM tab bar, which is part
@@ -190,13 +188,6 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
             .legibleOnPhoto()
             Spacer(minLength: 0)
             trailing()
-            #if os(iOS)
-            if NoopVisualStyle.skin == .forge, let pagePicture, !pagePicture.forgeUsesBanner {
-                CoachPicture(main: pagePicture.symbol, accentA: pagePicture.accent, accentB: "sparkle",
-                             tint: pagePicture.tint)
-                    .frame(width: CoachPictureSize.medium, height: CoachPictureSize.medium)
-            }
-            #endif
         }
     }
 }
@@ -225,7 +216,8 @@ extension EnvironmentValues {
     }
 }
 
-/// A page's picture: its subject drawn as a coach picture beside the title in the new design.
+/// What a page is about, as a symbol and a colour. No title draws it any more (owner, 2026-12-26: a coloured disc
+/// beside a title carried no information and was louder than the page's own figure); the pages still name it.
 struct PagePicture {
     let symbol: String
     let accent: String
@@ -246,8 +238,7 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// Gives the `ScreenScaffold` page inside this view its picture beside the title (new design only):
-    /// every page carries a picture of what it is about, not only a title over text.
+    /// Names what the page inside this view is about. Not drawn beside the title since 2026-12-26, see `PagePicture`.
     func pagePicture(_ symbol: String, accent: String = "sparkle", tint: Color, forgeUsesBanner: Bool = false) -> some View {
         environment(\.pagePicture, PagePicture(symbol: symbol, accent: accent, tint: tint, forgeUsesBanner: forgeUsesBanner))
     }
@@ -684,9 +675,9 @@ struct ForgeSectionHeading: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            // A theme's own section label (`ThemeSectionLabel`) where it sets one, else title2 as before.
+            // The Forge pages' own section title (`ForgeFont.section`), so a page that mixes the two reads as one.
             Text(title)
-                .themedSectionLabel(otherwise: StrandFont.title2, color: StrandPalette.textPrimary)
+                .themedSectionLabel(otherwise: ThemeFonts.font(.section, style: .title3, defaultWeight: .bold), color: StrandPalette.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: NoopMetrics.space2)
             if let note {
@@ -700,10 +691,7 @@ struct ForgeSectionHeading: View {
                     .foregroundStyle(StrandPalette.controlStyle)
             }
         }
-        // The same small inset as the Forge pages' own section titles (`ForgeSectionTitle`): a page that mixes the
-        // two, as Fitness & progress does, read with its headings at two different left edges.
-        .padding(.horizontal, 4)
-        .padding(.top, 8)
+        .padding(.top, 12)
         .legibleOnPhoto()
     }
 }

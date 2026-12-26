@@ -355,14 +355,14 @@ struct LoadRatioChart: View {
             ForEach(Array(samples.enumerated()), id: \.offset) { _, sample in
                 AreaMark(x: .value("Day", sample.date), yStart: .value("Floor", Self.floor),
                          yEnd: .value("Ratio", clamped(sample.value)))
-                    .foregroundStyle(LinearGradient(colors: [tint.opacity(0.26), tint.opacity(0)],
+                    .foregroundStyle(LinearGradient(colors: [tint.opacity(ChartLook.isOn ? ChartLook.floor : 0.26), tint.opacity(0)],
                                                     startPoint: .top, endPoint: .bottom))
                     .interpolationMethod(.monotone)
             }
             ForEach(Array(samples.enumerated()), id: \.offset) { _, sample in
                 LineMark(x: .value("Day", sample.date), y: .value("Ratio", clamped(sample.value)))
-                    .foregroundStyle(tint)
-                    .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                    .foregroundStyle(ChartLook.ink(tint))
+                    .lineStyle(ChartLook.line(or: 3))
                     .interpolationMethod(.monotone)
             }
             if let focus {
@@ -382,7 +382,7 @@ struct LoadRatioChart: View {
         .chartXScale(range: .plotDimension(startPadding: 4, endPadding: 18))
         .chartYAxis {
             AxisMarks(position: .leading, values: [0.5, 1.0, 1.5]) { value in
-                AxisGridLine().foregroundStyle(StrandPalette.hairline)
+                AxisGridLine(stroke: ChartLook.grid).foregroundStyle(StrandPalette.hairline)
                 AxisValueLabel {
                     if let number = value.as(Double.self) {
                         Text(number, format: .number.precision(.fractionLength(1)))
@@ -542,13 +542,13 @@ struct VO2maxSparkline: View {
             ForEach(points) { point in
                 AreaMark(x: .value("Day", point.date), yStart: .value("Low", low),
                          yEnd: .value("VO2max", point.value))
-                    .foregroundStyle(LinearGradient(colors: [color.opacity(0.34), color.opacity(0)],
+                    .foregroundStyle(LinearGradient(colors: [color.opacity(ChartLook.isOn ? ChartLook.floor : 0.34), color.opacity(0)],
                                                     startPoint: .top, endPoint: .bottom))
                     .interpolationMethod(.monotone)
                 LineMark(x: .value("Day", point.date), y: .value("VO2max", point.value))
                     .foregroundStyle(LinearGradient(colors: [color.opacity(0.5), color],
                                                     startPoint: .leading, endPoint: .trailing))
-                    .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                    .lineStyle(ChartLook.line(or: 3))
                     .interpolationMethod(.monotone)
             }
             if let last = points.last {

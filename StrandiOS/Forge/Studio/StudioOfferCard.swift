@@ -46,25 +46,31 @@ struct StudioOfferCard: View {
                 }
                 .accessibilityElement(children: .combine)
             }
-            HStack(spacing: 10) {
-                Button(action: onTake) {
-                    Text(String(localized: "Take it"))
-                        .font(ForgeFont.text(.callout, .semibold))
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(ForgeColor.trainingAccent)
-                .modifier(StudioProminentText())
-                Button(action: onKeep) {
-                    Text(String(localized: "Keep my plan"))
-                        .font(ForgeFont.text(.callout))
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.bordered)
+            // Side by side while both fit on one line each, else one under the other, so no words are cut.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { buttons }
+                VStack(spacing: 8) { buttons }
             }
         }
         .forgeCard()
         .sensoryFeedback(.success, trigger: offer.id)
+    }
+
+    @ViewBuilder private var buttons: some View {
+        Button(action: onTake) {
+            Text(String(localized: "Take it"))
+                .font(ForgeFont.text(.callout, .semibold))
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(ForgeColor.trainingAccent)
+        .modifier(StudioProminentText())
+        Button(action: onKeep) {
+            Text(String(localized: "Keep my plan"))
+                .font(ForgeFont.text(.callout))
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(.bordered)
     }
 }
 

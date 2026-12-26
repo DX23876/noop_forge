@@ -100,7 +100,7 @@ private fun stressTense(dark: Boolean) = if (dark) Color(0xFFE0A62F) else Color(
 
 /** Card padding, both sides. The chart and the axis under it must subtract the SAME figure or the
  *  labels drift out of line with the curve they annotate. */
-private const val STRESS_CARD_PADDING_DP = 28f
+private const val STRESS_CARD_PADDING_DP = 32f
 
 /** The level scale column plus its gap. One number, read by both the chart and its axis. */
 private const val STRESS_SCALE_WIDTH_DP = 14f
@@ -125,7 +125,7 @@ private fun StressWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
             .fillMaxSize()
             .background(stressSurface(dark))
             .cornerRadius(WidgetTheme.palette(dark).panelRadius)
-            .padding(14.dp)
+            .padding(16.dp)
             .clickable(openPageAction(LocalContext.current, WidgetPage.Stress)),
     ) {
         Text(
@@ -162,7 +162,7 @@ private fun StressWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
             Text(
                 text = latest?.let { StressTrace.formatLevel(it) } ?: "—",
                 style = TextStyle(
-                    color = stressTextPrimary(dark), fontSize = 30.sp, fontWeight = FontWeight.Bold,
+                    color = stressTextPrimary(dark), fontSize = 30.sp, fontWeight = WidgetTheme.palette(dark).figureWeight(30f),
                 ),
                 modifier = GlanceModifier.semantics { contentDescription = spoken },
             )
@@ -273,7 +273,7 @@ private fun StressTraceImage(
             // RGB_565 and has no alpha to fade into, so an alpha here would have drawn solid.
             markColor = stressTextSecondary(dark).getColor(context)
                 .copy(alpha = 0.5f).compositeOver(stressSurfaceColor(dark)).toArgb(),
-            strokePx = 2f * density,
+            strokePx = 2.5f * density,
         )
     }.getOrNull()
     if (bmp != null) {

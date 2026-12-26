@@ -375,9 +375,12 @@ struct TrainingProgressDetailView: View {
             Chart(points, id: \.startTs) { point in
                 let date = Date(timeIntervalSince1970: TimeInterval(point.startTs))
                 LineMark(x: .value("Day", date), y: .value("Value", text.display(point.value)))
-                    .foregroundStyle(text.color)
+                    .foregroundStyle(ChartLook.ink(text.color))
+                    .lineStyle(ChartLook.line(or: 2)).interpolationMethod(ChartLook.isOn ? .monotone : .linear)
+                // Sessions lie weeks apart, so each keeps a small dot; the newest is the large one.
                 PointMark(x: .value("Day", date), y: .value("Value", text.display(point.value)))
-                    .foregroundStyle(text.color).symbolSize(16)
+                    .foregroundStyle(text.color)
+                    .symbolSize(ChartLook.isOn && point.startTs == points.last?.startTs ? ChartLook.endSymbol : 16)
             }
             .chartYScale(domain: .automatic(includesZero: false, reversed: track.measure.lowerIsBetter))
             .frame(height: 200)

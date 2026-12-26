@@ -253,24 +253,9 @@ struct StudioDeepSymbol: View {
     }
 }
 
-/// Catmull-Rom through the points as cubic curves, the control points kept inside the points' own height so a curve
-/// never dips below its baseline or rises past its peak.
+/// A smooth curve through the points that never rises above or falls below two neighbours, as every line chart draws.
 enum StudioSmoothPath {
-    static func line(_ points: [CGPoint]) -> Path {
-        var path = Path()
-        guard let first = points.first else { return path }
-        path.move(to: first)
-        guard points.count > 1 else { return path }
-        let minY = points.map(\.y).min() ?? 0, maxY = points.map(\.y).max() ?? 0
-        func clamp(_ p: CGPoint) -> CGPoint { CGPoint(x: p.x, y: min(max(p.y, minY), maxY)) }
-        for i in 0..<(points.count - 1) {
-            let p0 = points[max(i - 1, 0)], p1 = points[i], p2 = points[i + 1], p3 = points[min(i + 2, points.count - 1)]
-            let c1 = clamp(CGPoint(x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6))
-            let c2 = clamp(CGPoint(x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6))
-            path.addCurve(to: p2, control1: c1, control2: c2)
-        }
-        return path
-    }
+    static func line(_ points: [CGPoint]) -> Path { TrendsLinePath.monotone(points) }
 
     static func area(_ points: [CGPoint], baseline: CGFloat) -> Path {
         var path = line(points)
@@ -358,8 +343,7 @@ struct StudioSeasonCurve: View {
                 ctx.fill(StudioSmoothPath.area(points, baseline: baseline),
                          with: .linearGradient(Gradient(colors: [tint.opacity(0.85), tint.opacity(0.35)]),
                                                startPoint: CGPoint(x: 0, y: top), endPoint: CGPoint(x: 0, y: baseline)))
-                ctx.stroke(StudioSmoothPath.line(points), with: .color(tint),
-                           style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                ctx.stroke(StudioSmoothPath.line(points), with: .color(tint), style: ChartLook.line)
             }
 
             if let index = weeks.firstIndex(where: { $0.id == selected }), let topLayer = layers.last {

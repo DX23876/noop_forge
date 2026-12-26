@@ -65,8 +65,8 @@ struct StudioForecastChart: View {
             ForEach(trend) { point in
                 AreaMark(x: .value("Day", point.date), yStart: .value("Usual", 0), yEnd: .value("Form", point.form),
                          series: .value("Part", "trend"))
-                    .foregroundStyle(LinearGradient(colors: [ForgeColor.charge.opacity(0.38),
-                                                             ForgeColor.charge.opacity(0.02)],
+                    .foregroundStyle(LinearGradient(colors: [ForgeColor.charge.opacity(ChartLook.floor),
+                                                             ForgeColor.charge.opacity(0)],
                                                     startPoint: .top, endPoint: .bottom))
                     .interpolationMethod(.monotone)
             }
@@ -80,7 +80,7 @@ struct StudioForecastChart: View {
             ForEach(trend) { point in
                 LineMark(x: .value("Day", point.date), y: .value("Form", point.form), series: .value("Part", "trend"))
                     .foregroundStyle(ForgeColor.charge)
-                    .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                    .lineStyle(ChartLook.line)
                     .interpolationMethod(.monotone)
             }
             if let eventDay, let date = Self.date(eventDay) {
@@ -111,7 +111,7 @@ struct StudioForecastChart: View {
                 AxisValueLabel {
                     if let y = value.as(Double.self) {
                         Text(StudioForecastChartModel.zoneName(y))
-                            .font(ForgeFont.roundedText(.caption2))
+                            .font(ForgeFont.roundedText(.caption))
                             .foregroundStyle(ForgeColor.secondary)
                     }
                 }
@@ -119,7 +119,6 @@ struct StudioForecastChart: View {
         }
         .chartXAxis {
             AxisMarks(values: .stride(by: .month)) { _ in
-                AxisGridLine().foregroundStyle(ForgeColor.separator.opacity(0.5))
                 AxisValueLabel(format: .dateTime.month(.abbreviated))
             }
         }

@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
@@ -35,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -214,24 +212,15 @@ internal fun LumenLastNightLine(viewModel: AppViewModel) {
 
 // MARK: - The coach
 
-/** "Ask the coach": the coach's sphere, a title and one line, opening the conversation (iOS `LumenCoachCard`). */
+/** "Ask the coach": the coach's symbol, a title and one line, opening the conversation (iOS `LumenCoachCard`). */
 @Composable
 internal fun LumenCoachCard(nav: LumenNav) {
     val colors = Forge.colors
-    val shape = RoundedCornerShape(LumenMetrics.panelRadius)
-    val surface = forgeCardSurface()
-    Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(colors.rest.copy(alpha = 0.10f), surface)), shape)
-            .border(0.5.dp, colors.rest.copy(alpha = 0.25f), shape)
+    Row(Modifier.fillMaxWidth().lumenCard(LumenMetrics.panelRadius)
             .clickable(role = Role.Button) { nav.openDest(MoreDest.Coach) }
             .semantics(mergeDescendants = true) {}.padding(20.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        val sphereColors = listOf(LumenPalette.white.copy(alpha = 0.95f), LumenPalette.nightLight, colors.rest)
-        Box(Modifier.size(42.dp).shadow(10.dp, CircleShape, ambientColor = LumenPalette.nightLight.copy(alpha = 0.45f),
-                                         spotColor = LumenPalette.nightLight.copy(alpha = 0.45f))) {
-            Canvas(Modifier.size(42.dp)) {
-                drawCircle(Brush.radialGradient(sphereColors, Offset(size.width * 0.35f, size.height * 0.3f), 30.dp.toPx()))
-            }
-        }
+        Icon(LumenPiece.Coach.icon, contentDescription = null, tint = LumenPalette.nightLight, modifier = Modifier.size(28.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.lumen_t_coach), style = lumenSans(20f, FontWeight.SemiBold), color = colors.text)
             Text(stringResource(R.string.lumen_coach_line), style = lumenSans(LumenMetrics.footnote), color = LumenPalette.copy)
@@ -502,7 +491,7 @@ private fun LumenDayChart(d: DayHeartData, spans: List<TimelineWorkoutSpan>, mod
             }
             val points = d.heart.filter { it.bpm.isFinite() }.map { Offset(px(it.ts.toDouble()), py(it.bpm)) }
             if (points.size >= 2) {
-                val line = lumenMonotonePath(points)
+                val line = monotonePath(points)
                 val area = Path().apply {
                     addPath(line)
                     lineTo(points.last().x, top + ph); lineTo(points.first().x, top + ph); close()
@@ -510,8 +499,8 @@ private fun LumenDayChart(d: DayHeartData, spans: List<TimelineWorkoutSpan>, mod
                 drawPath(area, Brush.verticalGradient(listOf(LumenPalette.dayArea.copy(alpha = 0.16f), LumenPalette.dayArea.copy(alpha = 0f)),
                                                       top, top + ph))
                 drawPath(line, Brush.verticalGradient(LumenPalette.dayLine, top, top + ph),
-                         style = Stroke(1.8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-                drawCircle(LumenPalette.dayArea, 3.5.dp.toPx(), points.last())
+                         style = Stroke(ForgeChart.line.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                forgeEndPoint(points.last(), LumenPalette.dayArea, colors.surface)
             }
             peak?.let { (ts, bpm) -> drawCircle(effortTone, 2.6.dp.toPx(), Offset(px(ts.toDouble()), py(bpm))) }
         }
@@ -550,31 +539,6 @@ internal fun lumenNiceStep(raw: Double): Double {
     val p = Math.pow(10.0, floor(Math.log10(raw)))
     val step = listOf(1.0, 2.0, 2.5, 5.0, 10.0).map { it * p }.first { it >= raw }
     return max(5.0, step)
-}
-
-/** A monotone cubic through [points] (Fritsch–Carlson), the curve SwiftUI Charts' `.monotone` draws: never overshoots. */
-internal fun lumenMonotonePath(points: List<Offset>): Path {
-    val path = Path()
-    if (points.isEmpty()) return path
-    path.moveTo(points[0].x, points[0].y)
-    if (points.size == 1) return path
-    val n = points.size
-    val dx = FloatArray(n - 1) { points[it + 1].x - points[it].x }
-    val slope = FloatArray(n - 1) { if (dx[it] == 0f) 0f else (points[it + 1].y - points[it].y) / dx[it] }
-    val m = FloatArray(n)
-    m[0] = slope[0]; m[n - 1] = slope[n - 2]
-    for (i in 1 until n - 1) {
-        m[i] = if (slope[i - 1] * slope[i] <= 0f) 0f else {
-            val w1 = 2 * dx[i] + dx[i - 1]; val w2 = dx[i] + 2 * dx[i - 1]
-            (w1 + w2) / (w1 / slope[i - 1] + w2 / slope[i])
-        }
-    }
-    for (i in 0 until n - 1) {
-        val h = dx[i] / 3f
-        path.cubicTo(points[i].x + h, points[i].y + m[i] * h, points[i + 1].x - h, points[i + 1].y - m[i + 1] * h,
-                     points[i + 1].x, points[i + 1].y)
-    }
-    return path
 }
 
 /** Resting, the lowest asleep and the peak with its time, under the day chart. */

@@ -46,32 +46,31 @@ struct StrengthWorkoutPictureCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(content.title).font(.system(size: 26, weight: .bold)).lineLimit(2).minimumScaleFactor(0.7)
+                    Text(content.title).font(ThemeFonts.font(.headline, size: 22, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.7)
                     Text(content.day).font(.system(size: 14)).opacity(0.8)
                 }
                 Spacer(minLength: 8)
                 if !content.muscles.isEmpty { TrainingMiniMusclePreview(values: content.muscles) }
             }
             Spacer(minLength: 0)
-            HStack(alignment: .firstTextBaseline, spacing: 18) {
-                ForEach(content.facts) { fact in
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(fact.value).font(.system(size: 22, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6)
-                        Text(fact.label).font(.system(size: 12)).opacity(0.8)
-                    }
+            // One figure large, the others small beside each other: the picture says one thing first.
+            if let first = content.facts.first { fact(first, size: 96, label: 14) }
+            if content.facts.count > 1 {
+                HStack(alignment: .firstTextBaseline, spacing: 20) {
+                    ForEach(content.facts.dropFirst()) { fact($0, size: 22, label: 12) }
                 }
             }
             VStack(alignment: .leading, spacing: 5) {
                 ForEach(content.lines) { line in
                     HStack(alignment: .firstTextBaseline) {
-                        Text(line.title).font(.system(size: 13, weight: .semibold)).lineLimit(1)
+                        Text(line.title).font(.system(size: 13, weight: .medium)).lineLimit(1)
                         Spacer(minLength: 8)
                         Text(line.detail).font(.system(size: 13).monospacedDigit()).opacity(0.85).lineLimit(1).layoutPriority(1)
                     }
                 }
                 if let more = content.more { Text(more).font(.system(size: 12)).opacity(0.8) }
             }
-            Text(verbatim: "NOOP Forge").font(.system(size: 12, weight: .semibold)).opacity(0.7)
+            Text(verbatim: "NOOP Forge").font(.system(size: 12, weight: .medium)).opacity(0.7)
         }
         .foregroundStyle(.white)
         .padding(20)
@@ -85,5 +84,18 @@ struct StrengthWorkoutPictureCard: View {
         .dynamicTypeSize(.large)
         .environment(\.colorScheme, .dark)
         .accessibilityElement(children: .combine)
+    }
+
+    /// A figure in the theme's figure face with its unit at half the size, its name under it.
+    private func fact(_ fact: StrengthWorkoutPicture.Fact, size: CGFloat, label: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text.figure(fact.value,
+                        font: ThemeFonts.font(.figure, size: size, weight: ThemeFonts.figureWeight(size: size).fontWeight,
+                                              defaultDesign: .rounded).monospacedDigit(),
+                        unitFont: ThemeFonts.font(.figure, size: max(11, size / 2), weight: .regular, defaultDesign: .rounded),
+                        unitColor: .white.opacity(0.8))
+                .lineLimit(1).minimumScaleFactor(0.5)
+            Text(fact.label).font(.system(size: label)).opacity(0.8)
+        }
     }
 }

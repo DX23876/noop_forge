@@ -154,7 +154,7 @@ struct StressWidgetView: View {
 
             HStack(alignment: .lastTextBaseline, spacing: 4) {
                 Text(latest.map { StressTrace.formatLevel($0) } ?? "—")
-                    .font(WidgetTheme.font(.figure, size: 30, weight: .bold, design: .rounded))
+                    .font(WidgetTheme.figure(30))
                     .foregroundStyle(StrandPalette.textPrimary)
                 if latest != nil {
                     Text("of 3")
@@ -271,7 +271,7 @@ private struct StressCurveChart: View {
                         startPoint: .top, endPoint: .bottom,
                     ))
                 StressCurveShape(series: series, filled: false)
-                    .stroke(ramp, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    .stroke(ramp, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                 StressHighDotsShape(series: series)
                     .fill(dotTint)
             }

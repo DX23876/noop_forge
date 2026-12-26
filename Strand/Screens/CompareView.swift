@@ -1282,8 +1282,8 @@ private struct OverlayChart: View {
                 y: .value("Normalized", p.norm),
                 series: .value("Run", p.runKey)
             )
-            .interpolationMethod(.catmullRom)
-            .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round,
+            .interpolationMethod(.monotone)
+            .lineStyle(StrokeStyle(lineWidth: ChartLook.isOn ? ChartLook.line.lineWidth : 2.2, lineCap: .round, lineJoin: .round,
                                    dash: differentiateWithoutColor
                                        ? ChartDifferentiation.dashPattern(seriesIndex: seriesIndex(p.title))
                                        : []))
@@ -1292,7 +1292,7 @@ private struct OverlayChart: View {
             // Per-point dots are only legible on sparse series; on a dense window they
             // overlap into the line while still costing a mark each (same gate as
             // TrendChart). The line carries the data past the gate.
-            if model.showsPointMarks || p.isolated {
+            if (model.showsPointMarks && !ChartLook.isOn) || p.isolated {
                 PointMark(
                     x: .value("Date", p.date),
                     y: .value("Normalized", p.norm)
@@ -1313,10 +1313,14 @@ private struct OverlayChart: View {
                     if let px = proxy.position(forX: cap.date),
                        let py = proxy.position(forY: cap.norm),
                        let color = colorFor(cap.title) {
-                        ZStack {
-                            Circle().fill(color.opacity(0.30)).frame(width: 16, height: 16)
-                            Circle().fill(color.opacity(0.65)).frame(width: 10, height: 10)
-                            Circle().fill(Color.white).frame(width: 4, height: 4)
+                        Group {
+                            if ChartLook.isOn { ChartEndDot(color: color) } else {
+                                ZStack {
+                                    Circle().fill(color.opacity(0.30)).frame(width: 16, height: 16)
+                                    Circle().fill(color.opacity(0.65)).frame(width: 10, height: 10)
+                                    Circle().fill(Color.white).frame(width: 4, height: 4)
+                                }
+                            }
                         }
                         .position(x: px + plot.minX, y: py + plot.minY)
                         .allowsHitTesting(false)
@@ -1332,7 +1336,7 @@ private struct OverlayChart: View {
         .chartYAxis {
             // Normalized axis — label endpoints as low/high rather than raw numbers.
             AxisMarks(position: .leading, values: [0.0, 0.5, 1.0]) { value in
-                AxisGridLine().foregroundStyle(StrandPalette.hairline.opacity(0.4))
+                AxisGridLine(stroke: ChartLook.grid).foregroundStyle(StrandPalette.hairline.opacity(ChartLook.isOn ? 1 : 0.4))
                 AxisValueLabel {
                     if let d = value.as(Double.self) {
                         Text(d == 0 ? "low" : d == 1 ? "high" : "mid")
@@ -1347,7 +1351,7 @@ private struct OverlayChart: View {
         // two marks land in one calendar day and print the same date on top of itself.
         .chartXAxis {
             AxisMarks(values: axisDays) { _ in
-                AxisGridLine().foregroundStyle(StrandPalette.hairline.opacity(0.4))
+                if !ChartLook.isOn { AxisGridLine().foregroundStyle(StrandPalette.hairline.opacity(0.4)) }
                 AxisValueLabel(format: ChartAxisDays.labelFormat(for: axisDays))
                     .foregroundStyle(StrandPalette.textTertiary)
                     .font(StrandFont.footnote)

@@ -88,18 +88,16 @@ struct ForgeNightBreakdown: View {
                 }
             }
             .frame(height: 12)
-            Text(Self.duration(r.minutes)).font(ForgeFont.figure(15)).foregroundStyle(ForgeColor.text)
-                .frame(width: 52, alignment: .trailing)
+            Text.forgeFigure(Self.duration(r.minutes), 15).foregroundStyle(ForgeColor.text)
+                .lineLimit(1).minimumScaleFactor(0.8)
+                .frame(width: 78, alignment: .trailing)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(r.name))
         .accessibilityValue(Text(spoken))
     }
 
-    static func duration(_ minutes: Double) -> String {
-        let m = Int(minutes.rounded())
-        return "\(m / 60):\(String(format: "%02d", m % 60))"
-    }
+    static func duration(_ minutes: Double) -> String { DurationText.words(minutes) }
 
     // MARK: What shaped the night
 
@@ -144,7 +142,7 @@ struct ForgeNightBreakdown: View {
                                                center: (ForgeNightNeed.signedClock(needGap.signedMinutes),
                                                         String(localized: "h")),
                                                caption: r.2.map { usual in
-                                                   String(localized: "usual \(ForgeNightNeed.signedClock(Int(((usual / 100 - 1) * need).rounded()))) h")
+                                                   String(localized: "usually \(ForgeNightNeed.signedWords(Int(((usual / 100 - 1) * need).rounded())))")
                                                },
                                                spoken: ForgeNightNeed.sentence(needGap))
                                     .frame(maxWidth: .infinity)

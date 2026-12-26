@@ -12,8 +12,7 @@ enum ForgeMeasureFormat {
     static func format(_ v: Double?, _ m: MetricDescriptor) -> String? {
         guard let v else { return nil }
         if m.unit == "min" {
-            let total = Int(v.rounded())
-            return "\(total / 60):\(String(format: "%02d", total % 60))"
+            return DurationText.words(v)
         }
         let decimals = m.unit == "/100" ? 0 : m.decimals
         let text = (v * massFactor(m)).formatted(.number.precision(.fractionLength(decimals)).locale(AppLanguage.activeLocale))
@@ -31,7 +30,8 @@ enum ForgeMeasureFormat {
 
     static func unit(_ m: MetricDescriptor) -> String {
         switch m.unit {
-        case "min": return "h"
+        // A length carries its own units ("7 h 21 min").
+        case "min": return ""
         // A score out of 100 reads by itself; "0.7" on a 0 to 3 scale needs its ceiling beside it.
         case "/100": return ""
         case "/3", "/5": return m.unit

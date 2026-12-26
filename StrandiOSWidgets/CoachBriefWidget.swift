@@ -100,10 +100,10 @@ struct CoachBriefWidgetView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 Image(systemName: "sparkles")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(StrandPalette.accent)
                 Text("Coach Brief")
-                    .font(WidgetTheme.font(.headline, size: 13, weight: .bold))
+                    .font(WidgetTheme.font(.headline, size: 13, weight: .semibold))
                     .foregroundStyle(StrandPalette.textSecondary)
                 Spacer()
             }
@@ -131,7 +131,6 @@ struct CoachBriefWidgetView: View {
                     .foregroundStyle(StrandPalette.textTertiary)
             }
         }
-        .padding(12)
     }
 
     // MARK: - Text helpers

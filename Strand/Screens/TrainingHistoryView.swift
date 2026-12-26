@@ -359,7 +359,7 @@ struct TrainingHistoryBars: View {
                 if let total = bar.total {
                     RectangleMark(xStart: .value("Start", bar.start), xEnd: .value("End", bar.end),
                                   yStart: .value("Zero", 0), yEnd: .value("Load", total))
-                        .foregroundStyle(color.gradient)
+                        .foregroundStyle(ChartLook.isOn ? AnyShapeStyle(color) : AnyShapeStyle(color.gradient))
                         .opacity(bar.gapShare > 0 ? 0.55 : 1)
                 }
                 if let estimated = bar.estimated, estimated > 0 {
@@ -481,6 +481,7 @@ struct TrainingHistoryLiftChart: View {
                     LineMark(x: .value("Period", point.date), y: .value("e1RM", point.value),
                              series: .value("Lift", point.lift))
                         .foregroundStyle(by: .value("Lift", point.lift))
+                        .lineStyle(ChartLook.line(or: 2))
                         .interpolationMethod(.monotone)
                     PointMark(x: .value("Period", point.date), y: .value("e1RM", point.value))
                         .foregroundStyle(by: .value("Lift", point.lift))
@@ -535,7 +536,8 @@ struct TrainingHistoryVO2Chart: View {
                     ForEach(noop) { point in
                         LineMark(x: .value("Period", point.date), y: .value("VO₂max", point.value),
                                  series: .value("Source", "NOOP"))
-                            .foregroundStyle(StrandPalette.cardioColor)
+                            .foregroundStyle(ChartLook.ink(StrandPalette.cardioColor))
+                            .lineStyle(ChartLook.line(or: 2))
                             .interpolationMethod(.monotone)
                     }
                     ForEach(watch) { point in

@@ -49,6 +49,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.noop.ui.forge.ForgeChart
 import com.noop.core.CoreStudio.dbl
 import com.noop.core.CoreStudio.objects
 import com.noop.core.CoreStudio.str
@@ -233,7 +234,7 @@ private fun RaceProfile(chart: JSONObject) {
                     drawPath(area, accent.copy(alpha = 0.55f))
                 }
             }
-            drawPath(smoothLine(places), ink, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+            drawPath(smoothLine(places), ink, style = Stroke(ForgeChart.line.toPx(), cap = StrokeCap.Round))
             for (at in stations) {
                 drawLine(ink, Offset(at * size.width, size.height - 12.dp.toPx()), Offset(at * size.width, size.height), 2.dp.toPx(), StrokeCap.Round)
             }

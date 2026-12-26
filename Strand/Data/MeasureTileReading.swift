@@ -55,16 +55,15 @@ enum MeasureTileReading {
                        low: figure(key: key, value: low), high: figure(key: key, value: high))
     }
 
-    /// Stored in minutes and read as hours and minutes, so their unit is "h" (the catalogue's "min" is the stored one).
-    /// Sleep debt and the zone minutes were written "1:02 h" as the figure and "62 h" in the line under it.
+    /// Stored in minutes and read as hours and minutes ("1 h 2 min"), so the figure carries its units and no unit
+    /// stands beside it (the catalogue's "min" is the stored one).
     static let clockKeys: Set<String> = ["sleep_total_min", "sleep_debt_min", "hr_zones13_min", "hr_zones45_min"]
 
     /// A value as Today's tile writes it, with the catalog's decimals: sleep as hours and minutes, a skin temperature
     /// stored as a change with its sign.
     static func figure(key: String, value: Double) -> String {
         if clockKeys.contains(key) {
-            let total = Int(value.rounded())
-            return "\(total / 60):\(String(format: "%02d", total % 60))"
+            return DurationText.words(value)
         }
         let decimals = ["vo2max", "vo2max_est", "resp_rate", "skin_temp", "weight"].contains(key) ? 1 : 0
         let text = value.formatted(.number.precision(.fractionLength(decimals)).locale(AppLanguage.activeLocale))

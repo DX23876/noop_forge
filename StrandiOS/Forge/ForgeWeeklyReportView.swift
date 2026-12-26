@@ -76,7 +76,7 @@ struct ForgeWeeklyReportView: View {
                 GoalsContextCard(context: .training)
                 GoalsContextCard(context: .sleep)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .today))
@@ -122,7 +122,6 @@ struct ForgeWeeklyReportView: View {
                     .font(ForgeFont.largeTitle).foregroundStyle(ForgeColor.text)
             }
         }
-        .padding(.horizontal, 4)
     }
 
     /// The prototype's top card: the coach's weekly review when there is one, the week's three averages as
@@ -240,7 +239,7 @@ struct ForgeWeeklyReportView: View {
                 }
                 if let asleep = week.mean(\.asleepMin) {
                     highlightTile(String(localized: "Sleep"), "moon.fill", ForgeColor.restInk,
-                                  value: ForgeTodayView.hoursMinutes(asleep), unit: String(localized: "h avg"),
+                                  value: DurationText.words(asleep), unit: String(localized: "avg"),
                                   detail: w.last.mean(\.asleepMin).map {
                                       let d = Int((asleep - $0).rounded())
                                       return String(localized: "\(d >= 0 ? "+" : "−")\(abs(d)) min vs last week")
@@ -273,8 +272,8 @@ struct ForgeWeeklyReportView: View {
         VStack(alignment: .leading, spacing: 4) {
             Label(label, systemImage: icon).font(ForgeFont.footnoteStrong).foregroundStyle(tint)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(value).font(ForgeFont.figure(24)).foregroundStyle(ForgeColor.text)
-                if let unit { Text(unit).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary) }
+                Text.forgeFigure(value, 24).foregroundStyle(ForgeColor.text)
+                if let unit { Text(unit).font(ForgeFont.unit(figure: 24)).foregroundStyle(ForgeColor.secondary) }
             }
             .lineLimit(1).minimumScaleFactor(0.7)
             if let detail {
@@ -346,7 +345,7 @@ struct ForgeWeeklyReportView: View {
             .frame(height: 140)
             .spokenChart(String(localized: "Sleep"), spoken(week) { $0.asleepMin }, as: .duration, reference: .need(need * 60))
             legend([(String(localized: "Asleep"), ForgeColor.rest, false),
-                    (String(localized: "Need \(ForgeTodayView.hoursMinutes(need * 60)) h"), ForgeColor.secondary, true)])
+                    (String(localized: "Need \(DurationText.words(need * 60))"), ForgeColor.secondary, true)])
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16)
     }

@@ -457,18 +457,18 @@ private struct LoadBaselineTrend: View {
                 ForEach(Array(ratios.enumerated()), id: \.offset) { index, ratio in
                     AreaMark(x: .value("Reading", index), yStart: .value("Floor", domain.lowerBound),
                              yEnd: .value("Load", ratio))
-                        .foregroundStyle(LinearGradient(colors: [lane.color.opacity(0.26), .clear],
+                        .foregroundStyle(LinearGradient(colors: [lane.color.opacity(ChartLook.isOn ? ChartLook.floor : 0.26), .clear],
                                                         startPoint: .top, endPoint: .bottom))
                         .interpolationMethod(.monotone)
                     LineMark(x: .value("Reading", index), y: .value("Load", ratio))
-                        .foregroundStyle(lane.color)
-                        .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                        .foregroundStyle(ChartLook.ink(lane.color))
+                        .lineStyle(ChartLook.line(or: 2.5))
                         .interpolationMethod(.monotone)
                 }
                 if let latest = ratios.last {
                     PointMark(x: .value("Reading", ratios.count - 1), y: .value("Load", latest))
-                        .foregroundStyle(lane.bright)
-                        .symbolSize(42)
+                        .foregroundStyle(ChartLook.isOn ? lane.color : lane.bright)
+                        .symbolSize(ChartLook.isOn ? ChartLook.endSymbol : 42)
                 }
             }
             .chartXScale(domain: 0...max(ratios.count - 1, 1))
@@ -666,23 +666,25 @@ struct LoadHistoryChart: View {
             if let band {
                 RectangleMark(yStart: .value("Usual low", band.lowerBound),
                               yEnd: .value("Usual high", band.upperBound))
-                    .foregroundStyle(lane.color.opacity(0.14))
+                    .foregroundStyle(lane.color.opacity(ChartLook.isOn ? ChartLook.range : 0.14))
             }
             ForEach(bars) { bar in
                 if let value = bar.value {
                     BarMark(x: .value("Period", bar.start), y: .value(unit, value), width: .ratio(0.62))
                         .foregroundStyle(bar.isSelected
-                                         ? AnyShapeStyle(LinearGradient(colors: [lane.bright, lane.deep],
-                                                                        startPoint: .top, endPoint: .bottom))
-                                         : AnyShapeStyle(lane.color.opacity(bar.containsUnknown ? 0.35 : 0.7)))
+                                         ? ChartLook.isOn ? AnyShapeStyle(lane.color)
+                                             : AnyShapeStyle(LinearGradient(colors: [lane.bright, lane.deep],
+                                                                            startPoint: .top, endPoint: .bottom))
+                                         : AnyShapeStyle(lane.color.opacity(bar.containsUnknown ? (ChartLook.isOn ? 0.2 : 0.35)
+                                                                            : ChartLook.isOn ? ChartLook.past : 0.7)))
                         .cornerRadius(5)
                 }
             }
         }
         .chartXScale(domain: bars.map(\.start))
         .chartYAxis {
-            AxisMarks(position: .leading) { _ in
-                AxisGridLine().foregroundStyle(StrandPalette.hairline)
+            AxisMarks(position: .leading, values: .automatic(desiredCount: ChartLook.isOn ? 3 : 5)) { _ in
+                AxisGridLine(stroke: ChartLook.grid).foregroundStyle(StrandPalette.hairline)
                 if showsScale {
                     AxisValueLabel().font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                 }

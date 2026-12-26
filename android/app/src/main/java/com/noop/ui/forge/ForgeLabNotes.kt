@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -39,8 +38,7 @@ internal fun ForgeLabNote(feature: String, modifier: Modifier = Modifier) {
     var open by rememberSaveable { mutableStateOf(false) }
     val hint = stringResource(R.string.w2_lab_note_hint)
     Row(modifier.fillMaxWidth().heightIn(min = 32.dp)
-            .clickable(onClickLabel = hint, role = Role.Button) { open = true }
-            .padding(horizontal = 4.dp),
+            .clickable(onClickLabel = hint, role = Role.Button) { open = true },
         horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.Science, contentDescription = null, tint = Forge.colors.textSecondary, modifier = Modifier.size(14.dp))
         Text(stringResource(R.string.w2_lab_note, feature), style = Forge.type.caption, color = Forge.colors.textSecondary,

@@ -110,7 +110,7 @@ private fun CoachBriefWidgetContent(briefText: String?, stamp: String?, dark: Bo
             .background(surface)
             .cornerRadius(palette.panelRadius)
             .clickable(openPageAction(context, WidgetPage.Coach))
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.Start,
         verticalAlignment = Alignment.Top,
     ) {
@@ -122,7 +122,7 @@ private fun CoachBriefWidgetContent(briefText: String?, stamp: String?, dark: Bo
         ) {
             Text(
                 text = context.getString(R.string.coach_brief_widget_title),
-                style = TextStyle(color = accent, fontSize = 13.sp, fontWeight = FontWeight.Bold),
+                style = TextStyle(color = accent, fontSize = 13.sp, fontWeight = FontWeight.Medium),
             )
             Spacer(modifier = GlanceModifier.defaultWeight())
             if (stamp != null) {

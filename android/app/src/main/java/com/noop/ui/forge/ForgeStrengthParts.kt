@@ -113,7 +113,7 @@ internal fun StrengthNotSaved() {
 @Composable
 internal fun StrengthSheet(title: String, onDismiss: () -> Unit, confirm: String = StudioText.t("Save"), canConfirm: Boolean = true,
                            onConfirm: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Forge.colors.surface,
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Forge.colors.canvas,
                      sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
                    .padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space4),

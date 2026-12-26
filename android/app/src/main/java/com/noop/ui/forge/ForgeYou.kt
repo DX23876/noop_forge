@@ -174,7 +174,7 @@ private fun YouGroundFacts(viewModel: AppViewModel, onAlarms: () -> Unit) {
     val clock = rememberClockFormatter()
     Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         YouFact(Icons.Rounded.Bedtime, stringResource(R.string.forge_you_sleep_need),
-                stringResource(R.string.forge_sl_hours, TodayTimeline.hoursMinutes(need.toDouble())),
+                durationWords(need),
                 stringResource(if (wind.hasLearnedSleepNeed) R.string.forge_you_learned else R.string.forge_you_starting_value),
                 colors.rest, Modifier.weight(1f), onClick = null)
         YouFact(Icons.Rounded.Hotel, stringResource(R.string.forge_you_bedtime), bed.format(clock),

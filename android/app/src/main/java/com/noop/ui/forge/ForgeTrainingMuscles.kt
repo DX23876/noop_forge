@@ -69,20 +69,22 @@ private const val FIGURE_KEY = "training.bodyFigure"
 @Composable
 fun ForgeSegmented(options: List<String>, selected: Int, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
     val colors = Forge.colors
-    // A theme with filled controls (`controls.buttons` `filledPill`) fills the chosen segment with the accent.
-    val filled = forgeFilledControls
+    val tinted = forgeSelection
     Row(modifier.selectableGroup().height(32.dp).background(colors.inset, RoundedCornerShape(ForgeMetrics.segmentRadius)).padding(2.dp)) {
         options.forEachIndexed { i, label ->
             val chosen = i == selected
             Box(Modifier.weight(1f).fillMaxWidthHeight()
-                    .then(if (chosen) Modifier.shadow(2.dp, RoundedCornerShape(ForgeMetrics.segmentThumbRadius))
-                              .background(if (filled) colors.accent else colors.segmentThumb, RoundedCornerShape(ForgeMetrics.segmentThumbRadius))
-                          else Modifier)
+                    .then(when {
+                        !chosen -> Modifier
+                        tinted != null -> Modifier.background(tinted.fill, RoundedCornerShape(ForgeMetrics.segmentThumbRadius))
+                        else -> Modifier.shadow(2.dp, RoundedCornerShape(ForgeMetrics.segmentThumbRadius))
+                            .background(colors.segmentThumb, RoundedCornerShape(ForgeMetrics.segmentThumbRadius))
+                    })
                     // Which one is chosen is said, not only shown.
                     .selectable(chosen, role = Role.Tab) { onSelect(i) },
                 contentAlignment = Alignment.Center) {
                 Text(label, style = Forge.type.subhead.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal),
-                     color = if (chosen && filled) colors.onAccent else colors.text, maxLines = 1)
+                     color = if (chosen && tinted != null) tinted.ink else colors.text, maxLines = 1)
             }
         }
     }
@@ -302,8 +304,7 @@ fun MuscleAnalyticsPage(muscles: CoreTraining.MuscleAnalytics, onClose: () -> Un
         ForgeCard(Modifier.fillMaxWidth()) {
             MuscleAnalyticsSurface(muscles, compact = false) { mode, id -> open = mode to id }
         }
-        Text(stringResource(R.string.forge_th_musclemap_license), style = Forge.type.caption, color = Forge.colors.charge,
-             modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        Text(stringResource(R.string.forge_th_musclemap_license), style = Forge.type.caption, color = Forge.colors.charge)
     }
 }
 

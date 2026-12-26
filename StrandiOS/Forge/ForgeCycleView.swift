@@ -272,7 +272,7 @@ struct ForgeCycleView: View {
             rebuild()
             FertileReminder.reschedule(windowStart: self.snap?.fertileStartAhead)
         }
-        footer.padding(.horizontal, 4)
+        footer
     }
 
     private var todayCharge: Double? {
@@ -316,9 +316,13 @@ struct ForgeCycleView: View {
                         .foregroundStyle(ForgeColor.rest.opacity(0.14))
                         .interpolationMethod(.monotone)
                     LineMark(x: .value("Day", t.day), y: .value("°C", t.value))
-                        .foregroundStyle(ForgeColor.rest)
-                        .lineStyle(StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
+                        .foregroundStyle(ChartLook.overTime(ForgeColor.rest))
+                        .lineStyle(ChartLook.line)
                         .interpolationMethod(.monotone)
+                }
+                if let last = snap.temps.last {
+                    PointMark(x: .value("Day", last.day), y: .value("°C", last.value))
+                        .foregroundStyle(ForgeColor.rest).symbolSize(ChartLook.endSymbol)
                 }
                 if let shift = snap.shiftDay {
                     RuleMark(x: .value("Shift", shift))
@@ -330,7 +334,7 @@ struct ForgeCycleView: View {
             .chartXScale(domain: 1...max(snap.wheelDays, snap.temps.last?.day ?? 1))
             .chartYAxis {
                 AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { v in
-                    AxisGridLine().foregroundStyle(ForgeColor.separator)
+                    AxisGridLine(stroke: ChartLook.grid).foregroundStyle(ForgeColor.separator)
                     AxisValueLabel {
                         if let d = v.as(Double.self) { Text(d.formatted(.number.precision(.fractionLength(1)).sign(strategy: .always(includingZero: false)))) }
                     }
@@ -642,9 +646,8 @@ struct ForgeCycleTopicView: View {
                     .forgeCard(radius: ForgeRadius.card, padding: 16)
                 Text("Awareness only. Not contraception, not a fertility predictor and not a diagnosis.")
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
-                    .padding(.horizontal, 4)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .health))

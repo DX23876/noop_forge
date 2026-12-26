@@ -6,7 +6,7 @@ import StrandAnalytics
 import StrandTraining
 import WhoopStore
 
-/// One half-width tile of the Lumen set: the 60-point capsule with its gradient icon, bound to this app's figures.
+/// One half-width tile of the Lumen set (`LumenSlotTile`), bound to this app's figures.
 ///
 /// Every figure comes from the resolver the page it opens reads: the rings' own values for Charge, Effort and Rest
 /// (`LumenTodayRings`), `StoreReader.tileHistory` for steps, weight and sleep debt (as the measure tiles), the energy,
@@ -68,16 +68,16 @@ struct LumenTileView: View {
     private struct Face {
         var title: String
         var subtitle: String
-        var accessory: LumenSlotPill.Accessory = .chevron
-        var tint: LumenPalette.Tint? = nil
+        var accessory: LumenSlotTile.Accessory = .none
+        var tint: Color? = nil
         var beat: Int? = nil
-        var glow = false
+        var due = false
     }
 
     private func opening(_ face: Face) -> some View {
         LumenOpening(open: open) {
-            LumenSlotPill(symbol: piece.symbol, tint: face.tint ?? piece.tint, title: face.title, subtitle: face.subtitle,
-                          accessory: face.accessory, beat: face.beat, dimmed: face.title == "—", glow: face.glow)
+            LumenSlotTile(symbol: piece.symbol, tint: face.tint ?? piece.tint, title: face.title, subtitle: face.subtitle,
+                          accessory: face.accessory, beat: face.beat, dimmed: face.title == "—", due: face.due)
         }
     }
 
@@ -173,7 +173,7 @@ struct LumenTileView: View {
         let minutes = Int(bed.timeIntervalSince(now) / 60)
         guard minutes <= 4 * 60 else { return Face(title: title, subtitle: String(localized: "Bedtime")) }
         return Face(title: title, subtitle: ForgeTonightWidget.bedLine(bed: bed, wake: ForgeToday.plannedWake(now: now), now: now),
-                    glow: minutes <= 90)
+                    due: minutes <= 90)
     }
 
     private var debtFace: Face {
@@ -304,7 +304,7 @@ struct LumenCycleTile: View {
                               repo: repo, model: appModel, enabled: cycleEnabled)
         let face = self.face
         LumenOpening(open: .forge(.cycle)) {
-            LumenSlotPill(symbol: LumenPiece.cycle.symbol, tint: LumenPiece.cycle.tint, title: face.title,
+            LumenSlotTile(symbol: LumenPiece.cycle.symbol, tint: LumenPiece.cycle.tint, title: face.title,
                           subtitle: face.subtitle)
         }
     }

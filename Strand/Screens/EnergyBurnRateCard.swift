@@ -141,29 +141,31 @@ struct EnergyBurnRateCard: View {
                              y: .value("kcal/min", point.kcalPerMinute),
                              series: .value("Series", "today-\(index)"))
                         .foregroundStyle(LinearGradient(
-                            colors: [lineTint.opacity(0.42),
-                                     lineTint.opacity(0.04)],
+                            colors: [lineTint.opacity(ChartLook.isOn ? ChartLook.floor : 0.42),
+                                     lineTint.opacity(ChartLook.isOn ? 0 : 0.04)],
                             startPoint: .top, endPoint: .bottom))
+                        .interpolationMethod(ChartLook.isOn ? .monotone : .linear)
                     LineMark(x: .value("Time", date(point)),
                              y: .value("kcal/min", point.kcalPerMinute),
                              series: .value("Series", "today-\(index)"))
                         .foregroundStyle(lineTint)
-                        .lineStyle(.init(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                        .lineStyle(ChartLook.line(or: 3))
+                        .interpolationMethod(ChartLook.isOn ? .monotone : .linear)
                 }
             }
         }
         .chartXScale(domain: dayStart...dayEnd)
         .chartXAxis {
             AxisMarks(values: .stride(by: .hour, count: 4)) { value in
-                AxisGridLine().foregroundStyle(StrandPalette.hairline)
+                if !ChartLook.isOn { AxisGridLine().foregroundStyle(StrandPalette.hairline) }
                 AxisValueLabel(format: .dateTime.hour().minute())
             }
         }
         // Leading, against the platform default: the scale belongs beside the "kcal/min" caption
         // that names it, and a reader following the curve left to right meets the numbers first.
         .chartYAxis {
-            AxisMarks(position: .leading) { _ in
-                AxisGridLine().foregroundStyle(StrandPalette.hairline)
+            AxisMarks(position: .leading, values: .automatic(desiredCount: ChartLook.isOn ? 3 : 5)) { _ in
+                AxisGridLine(stroke: ChartLook.grid).foregroundStyle(StrandPalette.hairline)
                 AxisValueLabel()
             }
         }

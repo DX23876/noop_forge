@@ -33,14 +33,14 @@ private struct RingGauge: View {
                     .stroke(tint, style: StrokeStyle(lineWidth: 6, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 Text(shown ?? value.map(String.init) ?? "–")
-                    .font(WidgetTheme.font(.figure, size: 18, weight: .bold, design: .rounded))
+                    .font(WidgetTheme.figure(18))
                     .foregroundStyle(value == nil ? StrandPalette.textTertiary : StrandPalette.textPrimary)
                     .minimumScaleFactor(0.7)
             }
             .frame(width: 52, height: 52)
             Text(label)
-                .font(WidgetTheme.font(.label, size: 9, weight: .semibold))
-                .textCase(.uppercase)
+                .font(WidgetTheme.font(.label, size: 11, weight: .medium))
+                .lineLimit(1).minimumScaleFactor(0.8)
                 .foregroundStyle(StrandPalette.textTertiary)
         }
     }
@@ -82,7 +82,6 @@ struct NOOPRingsWidgetView: View {
                 }
                 WidgetScoreAge(snapshot: snap, now: entry.date, font: .system(size: 10, weight: .semibold))
             }
-            .padding(12)
         default:
             // .systemSmall: Charge alone — the one score that matters most at a glance (matches the
             // lock-screen accessory's headline choice in NOOPWidget). A tap opens Charge.
@@ -92,7 +91,6 @@ struct NOOPRingsWidgetView: View {
                     Text(age).font(WidgetTheme.font(.label, size: 9, weight: .semibold)).foregroundStyle(StrandPalette.textTertiary)
                 }
             }
-            .padding(12)
             .widgetURL(WidgetScoreLink.charge)
         }
     }

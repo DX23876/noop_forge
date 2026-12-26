@@ -16,7 +16,7 @@ struct LiveWorkoutStatusPill: View {
                  // Its own key: the bare Recording key is translated as a noun in several languages.
                  : String(localized: "workout.status.recording", defaultValue: "Recording"))
                 .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
-                .textCase(.uppercase)
+                .labelCase()
                 .foregroundStyle(tint)
         }
         .padding(.horizontal, NoopMetrics.space3)

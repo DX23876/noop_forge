@@ -116,13 +116,12 @@ struct ForgeTodayDayPage: View {
                     if !shown.workouts.isEmpty { workouts(shown.workouts) }
                     if rows.isEmpty, shown.workouts.isEmpty, shown.scores.values.allSatisfy({ $0.score == nil }) {
                         Text("Nothing was recorded on this day.").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-                            .padding(.horizontal, 4)
                     }
                 } else {
-                    LoadingBar(width: 240, height: 12).padding(.horizontal, 4)
+                    LoadingBar(width: 240, height: 12)
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .today))
@@ -197,7 +196,7 @@ struct ForgeTodayDayPage: View {
             func clock(_ ts: Int) -> String {
                 Date(timeIntervalSince1970: TimeInterval(ts)).formatted(.dateTime.hour().minute().locale(AppLanguage.activeLocale))
             }
-            rows.append(Reading(label: String(localized: "Sleep"), value: "\(ForgeTodayView.hoursMinutes(night.asleepMin)) h",
+            rows.append(Reading(label: String(localized: "Sleep"), value: DurationText.words(night.asleepMin),
                                 detail: String(localized: "\(clock(night.onsetTs)) to \(clock(night.wakeTs))")))
         }
         if let v = row?.avgHrv { rows.append(Reading(label: String(localized: "Heart rate variability"), value: "\(number(v, 0)) ms")) }
@@ -236,7 +235,6 @@ struct ForgeTodayDayPage: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Workouts").font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
                 .accessibilityAddTraits(.isHeader)
-                .padding(.horizontal, 4)
             VStack(spacing: 0) {
                 ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
                     if index > 0 { hairline }

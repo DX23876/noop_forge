@@ -125,10 +125,10 @@ struct ForgeTonightWidget: View {
         let minutes = Int(bed.timeIntervalSince(now) / 60)
         if minutes <= 0 { return String(localized: "Time for bed") }
         if minutes < 60 { return String(localized: "In \(minutes) min") }
-        if minutes <= 4 * 60 { return String(localized: "In \(ForgeTodayView.hoursMinutes(Double(minutes))) h") }
+        if minutes <= 4 * 60 { return String(localized: "In \(DurationText.words(minutes))") }
         guard let wake else { return String(localized: "Bedtime for a full night") }
-        let sleep = ForgeTodayView.hoursMinutes(max(0, wake.timeIntervalSince(bed)) / 60)
-        return String(localized: "for \(sleep) h of sleep")
+        let sleep = DurationText.words(max(0, wake.timeIntervalSince(bed)) / 60)
+        return String(localized: "for \(sleep) of sleep")
     }
 
     /// The day it rings: a time alone would read as tomorrow's when the next alarm is days away.

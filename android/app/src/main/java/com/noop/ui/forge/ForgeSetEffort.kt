@@ -124,7 +124,7 @@ internal fun EffortPickerSheet(scale: String, current: Double?, onPick: (Double?
     var exact by remember { mutableDoubleStateOf(current ?: if (scale == "rir") 2.0 else 8.0) }
     fun pick(value: Double?) { onPick(value); onDismiss() }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                     containerColor = Forge.colors.surface) {
+                     containerColor = Forge.colors.canvas) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
                    .padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space4),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {

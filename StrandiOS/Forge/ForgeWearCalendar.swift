@@ -65,6 +65,7 @@ struct ForgeWearStrip: View {
             }
         }
         if started { out.append(current) }
+        for i in ChartLook.crowdedMonths(out.map { $0.monthLabel != nil }) { out[i].monthLabel = nil }
         return out
     }
 

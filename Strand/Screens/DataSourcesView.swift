@@ -1074,7 +1074,7 @@ struct DataSourcesView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 Text(title)
                     .font(StrandFont.footnote.weight(.semibold))
-                    .textCase(.uppercase)
+                    .labelCase()
                     .foregroundStyle(StrandPalette.textSecondary)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.horizontal, NoopMetrics.space4)

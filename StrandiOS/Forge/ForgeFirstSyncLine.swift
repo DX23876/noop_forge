@@ -26,7 +26,6 @@ struct ForgeFirstSyncLine: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .monospacedDigit()
             }
-            .padding(.horizontal, 4)
             .accessibilityElement(children: .combine)
         }
     }

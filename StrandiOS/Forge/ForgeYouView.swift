@@ -57,7 +57,7 @@ struct ForgeYouView: View {
                         subtitle: String(localized: "Guides, tips and reporting a problem"))
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.top, NoopMetrics.space2)
             .padding(.bottom, NoopMetrics.space6)
         }

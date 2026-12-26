@@ -153,13 +153,7 @@ struct NightDetailCard: View {
         return tail.count > 1 ? tail : nil
     }
 
-    /// Minutes → "Xm" / "Yh Zm" (verbatim of `SleepView.durationText`). Kept local to the card so it
-    /// renders identically whether hosted in Today or shown in the Sleep tab.
-    private func durationText(_ minutes: Double) -> String {
-        let m = Swift.max(0, Int(minutes.rounded()))
-        if m < 60 { return String(localized: "\(m)m") }
-        return String(localized: "\(m / 60)h \(m % 60)m")
-    }
+    private func durationText(_ minutes: Double) -> String { DurationText.words(minutes) }
 }
 
 func nightDetailDebtCaption(_ debt: Double?) -> String {

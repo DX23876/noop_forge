@@ -35,7 +35,7 @@ struct DashboardCoachCard: View {
                 HStack(alignment: .top, spacing: compact ? 10 : 12) {
                     CoachEntryAvatar(size: compact ? 40 : 52)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("\(String(localized: "Your coach")) \(identityStore.identity.name)".uppercased())
+                        Text("\(String(localized: "Your coach")) \(identityStore.identity.name)".labelCase)
                             .font(StrandFont.overline)
                             .tracking(StrandFont.overlineTracking)
                             .foregroundStyle(StrandPalette.statusPositive.legibleText)

@@ -52,6 +52,7 @@ struct FoodLabelForm: View {
                 Button("Save food", action: save).disabled(!complete)
             }
         }
+        .forgeListBackground()
         .sheet(isPresented: $showCamera) { FoodCamera(onImage: read).ignoresSafeArea() }
     }
 

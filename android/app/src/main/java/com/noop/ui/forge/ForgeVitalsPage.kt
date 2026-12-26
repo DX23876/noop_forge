@@ -4,10 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.MonitorHeart
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,11 +44,7 @@ internal fun ForgeVitalsPage(viewModel: AppViewModel, onBack: () -> Unit) {
                      hrvOverCountByDay = hrvOverCountByDay)
     }
     SettingsColumn {
-        PageTitle(stringResource(R.string.forge_hh_your_vitals), onBack, trailing = {
-            ForgeCoachPicture(Icons.Rounded.Favorite, Icons.Rounded.MonitorHeart,
-                              ForgeArea.HEALTH.accent(or = ForgeTokens.StrandPalette.liquidHeart.resolve()),
-                              Modifier.size(CoachPictureSize.medium))
-        })
+        PageTitle(stringResource(R.string.forge_hh_your_vitals), onBack)
         // Loading is not empty (W2-7): "No readings yet" only once the days were read.
         val lastDay = remember(days, vitals) {
             if (vitals.any { it.value != null }) null

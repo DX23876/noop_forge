@@ -385,13 +385,14 @@ struct GoalsOverviewView: View {
         HStack(alignment: .firstTextBaseline) {
             if NoopVisualStyle.skin == .forge {
                 // The new design: a sentence-case section title, the detail as a quiet note beside it.
-                Text(title).font(Font.title3.weight(.bold)).foregroundStyle(StrandPalette.textPrimary)
+                Text(title).themedSectionLabel(otherwise: ThemeFonts.font(.section, style: .title3, defaultWeight: .bold),
+                                               color: StrandPalette.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 if let detail {
                     Text(detail).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                 }
             } else {
-                Text(title.uppercased())
+                Text(title.labelCase)
                     .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
                 if let detail {
@@ -816,7 +817,7 @@ struct GoalsOverviewView: View {
         VStack(alignment: .leading, spacing: 8) {
             Button { withAnimation(StrandMotion.fade) { showPaused.toggle() } } label: {
                 HStack {
-                    Text(String(localized: "Paused").uppercased())
+                    Text(String(localized: "Paused").labelCase)
                         .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                         .foregroundStyle(StrandPalette.textSecondary)
                     Text("\(paused.count)").font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
@@ -1034,6 +1035,6 @@ struct GoalsFilterBar: View {
     private var band: some View {
         Rectangle().fill(.ultraThinMaterial)
             .mask(LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom))
-            .padding(.horizontal, -NoopMetrics.screenHPadding)
+            .padding(.horizontal, -NoopMetrics.pageMargin)
     }
 }

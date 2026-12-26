@@ -60,6 +60,7 @@ struct FoodCopySheet: View {
                     Text("Selects every ticked weekday after this day up to the date. Untick single days in the calendar.")
                 }
             }
+            .forgeListBackground()
             .navigationTitle("Copy to")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -3,17 +3,14 @@ package com.noop.ui.forge
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.background
-import kotlin.math.roundToInt
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.material3.Icon
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.R
 import com.noop.core.CoreRead
@@ -127,8 +125,7 @@ internal fun TrainingKeyMetrics(week: List<CoreTraining.PlannedDay>, viewModel: 
     val mean = weekEffort.filterNotNull().takeIf { it.isNotEmpty() }?.average()
 
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-        Text(stringResource(R.string.forge_th_key_metrics), style = Forge.type.title2, color = Forge.colors.text,
-             modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        Text(stringResource(R.string.forge_th_key_metrics), style = Forge.type.title2, color = Forge.colors.text)
         // In iOS's order: Effort this week, the pace (when there is one), VO₂max, the last 30 days, two to a row.
         val tiles = buildList<@Composable (Modifier) -> Unit> {
             add { m -> LoadingTile(!effortRead) { MetricTile(Icons.Rounded.Speed, Forge.colors.effort, stringResource(R.string.forge_th_effort_week),
@@ -186,83 +183,91 @@ private fun MiniBars(values: List<Double>, tint: Color) {
 }
 
 /**
- * The new design's head of Training, as iOS's `weekHero`: this training week's workouts (how many, how long) and a
- * circle per day carrying the first workout's sport, today ringed in the accent. The days are the core's training
- * week ([CoreTraining.PlannedDay]), so the week starts where the schedule's does.
+ * The head of Training in the new design, as iOS's `weekHead`: how long the wearer trained this week, large, and a bar
+ * per day. Only today wears the tab's full colour, the days before it a quiet step of the same tone; a day the plan names
+ * and nobody trained yet is a dashed stub. The days are the core's training week ([CoreTraining.PlannedDay]), so the week
+ * starts where the schedule's does.
  */
 @Composable
-internal fun TrainingWeekHero(week: List<CoreTraining.PlannedDay>, viewModel: AppViewModel) {
+internal fun TrainingWeekHead(week: List<CoreTraining.PlannedDay>, viewModel: AppViewModel) {
     val colors = Forge.colors
     val zone = java.time.ZoneId.systemDefault()
     val workouts by viewModel.workouts.collectAsState()
     val days = remember(week) { week.map { LocalDate.parse(it.day) } }
     val read by viewModel.workoutsRead.collectAsState()
-    val inWeek = remember(workouts, days) {
-        if (days.isEmpty()) emptyList() else workouts.filter { w ->
-            val d = java.time.Instant.ofEpochSecond(w.startTs).atZone(zone).toLocalDate()
-            d >= days.first() && d <= days.last()
-        }
+    val byDay = remember(workouts, days) {
+        val all = workouts.groupBy { java.time.Instant.ofEpochSecond(it.startTs).atZone(zone).toLocalDate() }
+        days.map { day -> all[day].orEmpty().sortedBy { it.startTs } }
     }
-    val minutes = inWeek.sumOf { (it.durationS ?: (it.endTs - it.startTs).coerceAtLeast(0).toDouble()) / 60 }.roundToInt()
+    val minutes = byDay.map { rows -> rows.sumOf { (it.durationS ?: (it.endTs - it.startTs).coerceAtLeast(0).toDouble()) / 60 } }
+    val count = byDay.sumOf { it.size }
+    val top = (minutes.maxOrNull() ?: 0.0).coerceAtLeast(1.0)
     val trained = stringResource(R.string.forge_tw_trained)
     val rest = stringResource(R.string.forge_tw_no_workout)
-    // As iOS's `weekHero`: no "This week" line (the section heading says it), the plan's open days as a dashed ring,
-    // how many planned sessions are left, all in the tab's own colour.
-    val tint = Forge.colors.trainingAccent
-    val planned = remember(week) { week.filter { it.routineIds.isNotEmpty() }.map { LocalDate.parse(it.day) }.toSet() }
-    fun trainedOn(day: LocalDate) = inWeek.any { java.time.Instant.ofEpochSecond(it.startTs).atZone(zone).toLocalDate() == day }
     val plannedLabel = stringResource(R.string.forge_roadmap_status_planned)
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            if (inWeek.isEmpty() && !read) ForgeLinesLoading(lines = 1, modifier = Modifier.padding(vertical = 6.dp))
-            else Text(if (inWeek.isEmpty()) stringResource(R.string.forge_tw_none)
-                 else pluralStringResource(R.plurals.forge_tw_count, inWeek.size, inWeek.size),
-                 style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = colors.text)
-            if (inWeek.isNotEmpty()) {
-                Spacer(Modifier.width(ForgeMetrics.space2))
-                Text(if (minutes < 60) stringResource(R.string.forge_tw_min, minutes)
-                     else stringResource(R.string.forge_tw_hmin, minutes / 60, "%02d".format(minutes % 60)),
-                     style = Forge.type.body.copy(fontWeight = FontWeight.Medium), color = colors.textSecondary,
-                     modifier = Modifier.padding(bottom = 2.dp))
+    val tint = colors.trainingAccent
+    val planned = remember(week) { week.filter { it.routineIds.isNotEmpty() }.map { LocalDate.parse(it.day) }.toSet() }
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(R.string.forge_th_this_week), style = Forge.type.subhead, color = colors.textSecondary)
+            when {
+                count == 0 && !read -> ForgeLinesLoading(lines = 1, modifier = Modifier.padding(vertical = 6.dp))
+                count == 0 -> Text(stringResource(R.string.forge_tw_none), style = Forge.type.title2, color = colors.text)
+                else -> {
+                    ForgeFigureText(durationWords(minutes.sum()), Forge.type.heroNumber.copy(
+                        fontSize = WEEK_FIGURE * forgeFigureScale, lineHeight = 52.sp), colors.text, minScale = 0.6f)
+                    Text(pluralStringResource(R.plurals.forge_tw_count, count, count), style = Forge.type.caption, color = colors.textSecondary)
+                }
             }
-        }
-        // How many are left is counted against the sessions, so it waits for them.
-        if (planned.isNotEmpty() && read) {
-            val open = planned.count { !trainedOn(it) }
-            Text(if (open == 0) stringResource(R.string.forge_tw_all_planned_done)
-                 else stringResource(R.string.forge_tw_planned_left, open, planned.size),
-                 style = Forge.type.caption, color = colors.textSecondary)
-        }
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-            days.forEach { day ->
-                val first = inWeek.filter {
-                    java.time.Instant.ofEpochSecond(it.startTs).atZone(zone).toLocalDate() == day
-                }.minByOrNull { it.startTs }
-                val isToday = day == com.noop.ui.logicalDayNow()
-                val name = day.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())
-                Column(Modifier.weight(1f).clearAndSetSemantics {
-                           contentDescription = name
-                       stateDescription = if (first != null) trained else if (day in planned) plannedLabel else rest
-                       },
-                       horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    val plannedOpen = first == null && day in planned && !isToday
-                    Box(Modifier.size(36.dp)
-                            .background(if (first != null) tint.copy(alpha = 0.22f) else colors.inset, CircleShape)
-                            .border(if (isToday) 1.5.dp else 1.dp, if (isToday) tint else if (plannedOpen) Color.Transparent else colors.divider, CircleShape)
-                            .drawBehind {
-                                if (plannedOpen) drawCircle(tint.copy(alpha = 0.6f), radius = size.minDimension / 2 - 1.dp.toPx(),
-                                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx(),
-                                        pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))))
-                            },
-                        contentAlignment = Alignment.Center) {
-                        if (first != null) Icon(com.noop.ui.sportIcon(first.sport), contentDescription = null,
-                                                tint = tint, modifier = Modifier.size(16.dp))
+            // How many are left is counted against the sessions, so it waits for them.
+            if (planned.isNotEmpty() && read) {
+                val open = days.indices.count { days[it] in planned && byDay[it].isEmpty() }
+                Text(if (open == 0) stringResource(R.string.forge_tw_all_planned_done)
+                     else stringResource(R.string.forge_tw_planned_left, open, planned.size),
+                     style = Forge.type.caption, color = colors.textSecondary)
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.Bottom) {
+                days.forEachIndexed { i, day ->
+                    val rows = byDay[i]
+                    val isToday = day == com.noop.ui.logicalDayNow()
+                    val plannedOpen = rows.isEmpty() && day in planned
+                    val name = day.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())
+                    Column(Modifier.weight(1f).clearAndSetSemantics {
+                               contentDescription = name
+                               stateDescription = if (rows.isNotEmpty()) trained else if (day in planned) plannedLabel else rest
+                           },
+                           horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        // The day's sport over its bar, as the calendar shows it.
+                        rows.firstOrNull()?.let {
+                            Icon(com.noop.ui.sportIcon(it.sport), contentDescription = null,
+                                 tint = if (isToday) tint else colors.textSecondary, modifier = Modifier.size(15.dp))
+                        }
+                        val height = when {
+                            rows.isNotEmpty() -> (56 * minutes[i] / top).coerceAtLeast(8.0).dp
+                            plannedOpen -> 16.dp
+                            else -> 4.dp
+                        }
+                        Box(Modifier.fillMaxWidth().height(height).drawBehind {
+                            val round = androidx.compose.ui.geometry.CornerRadius(4.dp.toPx(), 4.dp.toPx())
+                            if (plannedOpen) {
+                                val stroke = 1.5.dp.toPx()
+                                drawRoundRect(tint.copy(alpha = 0.7f), topLeft = androidx.compose.ui.geometry.Offset(stroke / 2, stroke / 2),
+                                    size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke), cornerRadius = round,
+                                    style = androidx.compose.ui.graphics.drawscope.Stroke(stroke,
+                                        pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx()))))
+                            } else drawRoundRect(if (rows.isEmpty()) colors.text.copy(alpha = 0.1f) else if (isToday) tint else tint.copy(alpha = 0.35f),
+                                                 cornerRadius = round)
+                        })
+                        Text(day.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, java.util.Locale.getDefault()),
+                             style = Forge.type.caption.copy(fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal),
+                             color = if (isToday) colors.text else colors.textSecondary)
                     }
-                    Text(day.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, java.util.Locale.getDefault()),
-                         style = Forge.type.caption.copy(fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal),
-                         color = if (isToday) colors.text else colors.textSecondary)
                 }
             }
         }
     }
 }
+
+/** The week's hours, the Training tab's one large figure (iOS `weekHead`, 48 points). */
+private val WEEK_FIGURE = 48.sp

@@ -86,7 +86,7 @@ private fun Caption(text: String) = Text(text, style = Forge.type.caption, color
 
 @Composable
 private fun TrendsAnswer(page: CoreTrendsPage.Page) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1),
+    Column(Modifier.fillMaxWidth(),
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         Text(page.headline, style = Forge.type.title2, color = Forge.sceneInk.text, modifier = Modifier.semantics { heading() })
         if (page.headlineNote.isNotEmpty()) {

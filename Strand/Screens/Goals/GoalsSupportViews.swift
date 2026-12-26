@@ -262,7 +262,7 @@ struct PeriodGoalsListView: View {
     private func group(_ title: String, _ items: [PeriodGoalSnapshot]) -> some View {
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Text(title.uppercased()).font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+                Text(title.labelCase).font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary).padding(.horizontal, 2)
                 ForEach(items) { snapshot in
                     NavigationLink(value: GoalsRoute.detail(snapshot.id)) {

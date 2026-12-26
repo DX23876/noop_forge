@@ -32,6 +32,7 @@ struct FoodPickSheet: View {
                                     favouriteIds: model.favouriteIds, onPick: pick, onFavourite: favourite, onQuickAdd: quickAdd)
                 }
             }
+            .forgeListBackground()
             .overlay {
                 if !search.query.isEmpty && search.searched && search.local.isEmpty && search.online.isEmpty {
                     ContentUnavailableView.search

@@ -224,7 +224,8 @@ struct SettingsGroupHeader: View {
                 if let title {
                     // The theme's section label when the theme sets one, as `SettingsListTitle` draws it.
                     Text(title)
-                        .themedSectionLabel(otherwise: .system(.subheadline, weight: .semibold), color: StrandPalette.textSecondary)
+                        .themedSectionLabel(otherwise: ThemeFonts.text(.subheadline, weight: .semibold), color: StrandPalette.textSecondary,
+                                            group: true)
                         .accessibilityAddTraits(.isHeader)
                 }
                 if let info {

@@ -167,7 +167,7 @@ struct NOOPWidgetView: View {
                                  ? AnyShapeStyle(StrandPalette.textTertiary)
                                  : AnyShapeStyle(HierarchicalShapeStyle.secondary))
             Text(text ?? "–")
-                .font(WidgetTheme.font(.figure, size: 15, weight: .semibold, design: .rounded))
+                .font(WidgetTheme.figure(15))
                 .foregroundStyle(scoreStyle(hasValue: text != nil, tint: tint))
                 .minimumScaleFactor(0.7)
         }
@@ -196,16 +196,15 @@ struct NOOPWidgetView: View {
     // MARK: - Home Screen: systemSmall
 
     /// Compact three-ring hero. Diameter is capped so three hard-framed circles fit the narrowest
-    /// systemSmall content width (SE ~128pt after padding) without overlapping — see review on #1022.
+    /// systemSmall content width (SE 116pt inside the margins) without overlapping — see review on #1022.
     private var small: some View {
         VStack(spacing: 6) {
             headerRow
-            // 40pt × 3 = 120 ≤ 128 (SE) / 138 (15 Pro) content widths after 10pt padding.
-            scoreRings(diameter: 40, lineWidth: 4, labelFont: .system(size: 9, weight: .medium))
+            // 38pt × 3 = 114 fits the 116 (SE) and 126 (15 Pro) wide content inside the system margins.
+            scoreRings(diameter: 38, lineWidth: 4, labelFont: .system(size: 9, weight: .medium))
             Spacer(minLength: 0)
             vitalsFooter(compact: true)
         }
-        .padding(10)
     }
 
     // MARK: - Home Screen: systemMedium
@@ -218,7 +217,6 @@ struct NOOPWidgetView: View {
             Spacer(minLength: 0)
             vitalsFooter(compact: false)
         }
-        .padding(12)
     }
 
     // MARK: - Home Screen: systemLarge
@@ -245,7 +243,6 @@ struct NOOPWidgetView: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(16)
     }
 
     // MARK: - Shared pieces
@@ -253,7 +250,7 @@ struct NOOPWidgetView: View {
     private var headerRow: some View {
         HStack {
             Text("NOOP")
-                .font(WidgetTheme.font(.headline, size: 13, weight: .bold))
+                .font(WidgetTheme.font(.headline, size: 13, weight: .semibold))
                 .foregroundStyle(StrandPalette.textSecondary)
             Spacer()
             WidgetScoreAge(snapshot: snap, now: entry.date)
@@ -367,7 +364,7 @@ struct NOOPWidgetView: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text(value ?? "–")
-                    .font(WidgetTheme.font(.figure, size: 20, weight: .semibold, design: .rounded))
+                    .font(WidgetTheme.figure(20))
                     .foregroundStyle(value == nil ? StrandPalette.textTertiary : tint)
                 if let unit, value != nil {
                     Text(unit).font(.caption2).foregroundStyle(StrandPalette.textTertiary)
@@ -420,7 +417,7 @@ private struct WidgetScoreRing: View {
                         .rotationEffect(.degrees(-90))
                 }
                 Text(text ?? "–")
-                    .font(StrandFont.rounded(diameter * 0.34, weight: .bold))
+                    .font(WidgetTheme.figure(diameter * 0.34))
                     .foregroundStyle(text == nil ? StrandPalette.textTertiary : StrandPalette.textPrimary)
                     .monospacedDigit()
                     .lineLimit(1)

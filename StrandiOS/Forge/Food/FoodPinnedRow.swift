@@ -32,9 +32,9 @@ struct FoodPinnedRow: View {
 
     private var eaten: Double { row?.today ?? 0 }
 
-    /// The nutrient's own colour while it is fine; amber when a limit is passed.
+    /// The page's one tone while it is fine; amber when a limit is passed.
     private func tint(_ reference: FoodReference.Value) -> Color {
-        reference.kind == .atMost && eaten > reference.amount ? ForgeColor.effort : FoodNutrientBadge.tint(nutrient)
+        reference.kind == .atMost && eaten > reference.amount ? ForgeColor.effort : ForgeColor.food
     }
 }
 #endif

@@ -190,8 +190,19 @@ internal fun forgeLaneTone(strength: Boolean, deeper: Boolean): Color? {
 @Composable
 internal fun forgeChartRange(or: Color): Color = ForgeMetrics.palette?.chartRange?.resolve() ?: or
 
-/** Whether a screen's main buttons and the chosen segment are filled with the accent (`controls.buttons` `filledPill`). */
+/** Whether a screen's main buttons are filled with the accent (`controls.buttons` `filledPill`). */
 internal val forgeFilledControls: Boolean get() = ForgeMetrics.controls.buttons == ThemeButtonFill.FILLED_PILL
+
+/**
+ * How a chosen segment looks, as iOS's `ThemeSelection`: a tinted area with its words in the accent under a theme with
+ * filled controls, null under every other theme, which keeps the neutral raised thumb. A segment is a state and a button
+ * an action, so the two must not read alike.
+ */
+internal data class ForgeSelection(val fill: Color, val ink: Color)
+
+internal val forgeSelection: ForgeSelection?
+    @Composable get() = Forge.colors.accent.takeIf { ForgeDesign.preview && forgeFilledControls }
+        ?.let { ForgeSelection(it.copy(alpha = 0.16f), it) }
 
 /** Whether menu symbols are plain line symbols in the accent (`controls.icons` `plain`). */
 internal val forgePlainIcons: Boolean get() = ForgeMetrics.controls.icons == ThemeIconStyle.PLAIN
@@ -270,14 +281,13 @@ private fun weightOf(name: String?): FontWeight? =
         ?.let { FontWeight(it.value) }
 
 /**
- * A figure's unit (ms, bpm, h) beside a figure drawn at [figureSize] (iOS `ForgeFont.unit(figure:otherwise:)`): the
- * theme's unit (`typography.unitScale` of the figure, in the figure face, at `unitWeight`) when it sets one, else
- * exactly [own].
+ * A figure's unit (ms, bpm, h) beside a figure drawn at [figureSize] (iOS `ForgeFont.unit(figure:)`): half the figure
+ * in every theme, or the theme's `typography.unitScale`, in the figure face at `unitWeight`, never under 11 sp.
  */
-internal fun forgeUnitStyle(figureSize: TextUnit, own: TextStyle): TextStyle {
+internal fun forgeUnitStyle(figureSize: TextUnit): TextStyle {
     val typo = ForgeMetrics.typography
-    val share = typo.unitScale ?: return own
-    return Forge.type.bodyNumber.copy(fontSize = figureSize * share, fontWeight = weightOf(typo.unitWeight) ?: FontWeight.Normal)
+    return Forge.type.bodyNumber.copy(fontSize = maxOf(11f, figureSize.value * (typo.unitScale ?: 0.5f)).sp,
+                                      fontWeight = weightOf(typo.unitWeight) ?: FontWeight.Normal)
 }
 
 /** The unit's colour: the theme's `typography.unitTone` while it sets a unit, else [own]. */

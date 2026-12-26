@@ -29,9 +29,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -102,8 +99,8 @@ internal fun ScoreDailyChart(points: List<Pair<String, Double>>, maxValue: Doubl
                              onHistory: (() -> Unit)? = null) {
     val colors = Forge.colors
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1), verticalAlignment = Alignment.Bottom) {
-            Text(title ?: stringResource(R.string.forge_sp_last14), style = Forge.type.title2, color = Forge.sceneInk.text,
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+            ForgeSectionLabel(title ?: stringResource(R.string.forge_sp_last14), style = Forge.type.title2, color = Forge.sceneInk.text,
                  modifier = Modifier.weight(1f))
             if (onHistory != null) Text(stringResource(R.string.forge_sp_history), style = Forge.type.subhead, color = colors.accent,
                                         modifier = Modifier.clickable(role = Role.Button, onClick = onHistory).padding(4.dp))
@@ -118,6 +115,8 @@ internal fun ScoreDailyChart(points: List<Pair<String, Double>>, maxValue: Doubl
                 return@ForgeCard
             }
             val ticks = if (maxValue <= 21) listOf(0.0, 7.0, 14.0, 21.0) else listOf(0.0, 50.0, 100.0)
+            val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+            val endStyle = Forge.type.caption.copy(color = colors.text, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
             Row {
                 Canvas(Modifier.weight(1f).height(150.dp)
                            .spokenChart(stringResource(R.string.forge_sp_last14), points.map { it.second },
@@ -125,27 +124,23 @@ internal fun ScoreDailyChart(points: List<Pair<String, Double>>, maxValue: Doubl
                     val n = points.size
                     val slot = size.width / n
                     fun y(v: Double) = (size.height - v / maxValue * size.height).toFloat()
-                    ticks.forEach { t -> drawLine(colors.divider, Offset(0f, y(t)), Offset(size.width, y(t)), strokeWidth = 0.5.dp.toPx()) }
+                    ticks.forEach { t -> forgeGridLine(colors.divider, y(t)) }
                     bands.forEachIndexed { i, b ->
-                        if (b != null) drawRect(tint.copy(alpha = 0.18f), Offset(i * slot, y(b.endInclusive)),
+                        if (b != null) drawRect(tint.copy(alpha = ForgeChart.RANGE), Offset(i * slot, y(b.endInclusive)),
                                                 Size(slot, y(b.start) - y(b.endInclusive)))
                     }
                     if (bars) {
                         val w = slot * 0.62f
                         points.forEachIndexed { i, (_, v) ->
                             val top = y(v.coerceIn(0.0, maxValue))
-                            drawRoundRect(tint.copy(alpha = if (i == n - 1) 1f else 0.6f), Offset(i * slot + (slot - w) / 2, top),
+                            drawRoundRect(tint.copy(alpha = if (i == n - 1) 1f else ForgeChart.PAST), Offset(i * slot + (slot - w) / 2, top),
                                           Size(w, size.height - top), CornerRadius(4.dp.toPx(), 4.dp.toPx()))
                         }
                     } else {
-                        val path = Path()
-                        points.forEachIndexed { i, (_, v) ->
-                            val x = i * slot + slot / 2; val yy = y(v.coerceIn(0.0, maxValue))
-                            if (i == 0) path.moveTo(x, yy) else path.lineTo(x, yy)
-                        }
-                        drawPath(path, tint, style = Stroke(2.2.dp.toPx(), cap = StrokeCap.Round))
-                        val last = points.last().second.coerceIn(0.0, maxValue)
-                        drawCircle(tint, 4.dp.toPx(), Offset((n - 1) * slot + slot / 2, y(last)))
+                        val at = points.mapIndexed { i, (_, v) -> Offset(i * slot + slot / 2, y(v.coerceIn(0.0, maxValue))) }
+                        forgeTrendLine(at, tint, colors.surface)
+                        forgeEndValue(measurer, String.format(Locale.getDefault(), if (maxValue <= 21) "%.1f" else "%.0f", points.last().second),
+                                      endStyle, at)
                     }
                 }
                 Column(Modifier.width(26.dp).height(150.dp), verticalArrangement = Arrangement.SpaceBetween,
@@ -175,8 +170,8 @@ internal fun ScoreExplainer(title: String, text: String, picture: ExplainedScore
     // iOS `ForgeExplainer`: the score's inputs drawn above its title and text.
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         picture?.let { ExplainerScoreInputs(it) }
-        Column(Modifier.padding(horizontal = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, style = Forge.type.title2, color = Forge.sceneInk.text)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            ForgeSectionLabel(title, style = Forge.type.title2, color = Forge.sceneInk.text)
             Text(text, style = Forge.type.body, color = Forge.sceneInk.secondary)
         }
     }
@@ -244,7 +239,7 @@ internal fun ForgeDayWorkouts(rows: List<com.noop.data.WorkoutRow>, format: (Dou
                     Text(rememberSessionName(row), style = Forge.type.body, color = colors.text)
                     Text(stringResource(R.string.forge_pair_words,
                                         java.time.Instant.ofEpochSecond(row.startTs).atZone(ZoneId.systemDefault()).format(clock),
-                                        stringResource(R.string.forge_tw_min, minutes)),
+                                        durationWords(minutes)),
                          style = Forge.type.footnote, color = colors.textSecondary)
                 }
                 row.strain?.let { s ->
@@ -305,13 +300,12 @@ internal fun ForgeEffortPage(viewModel: AppViewModel, effortStored: Double?, cha
         // A Lab switch adds rated strength sessions to Effort (decision 13): say so, with the way to it.
         ForgeEffortLabNote()
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(effortStored?.let { stringResource(R.string.forge_sp_why, format(it)) } ?: stringResource(R.string.forge_sp_added),
-                 style = Forge.type.title2, color = Forge.sceneInk.text, modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+            ForgeSectionLabel(effortStored?.let { stringResource(R.string.forge_sp_why, format(it)) } ?: stringResource(R.string.forge_sp_added),
+                 style = Forge.type.title2, color = Forge.sceneInk.text)
             if (todays.isEmpty() && !workoutsRead) {
-                ForgeLinesLoading(lines = 1, modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+                ForgeLinesLoading(lines = 1)
             } else if (todays.isEmpty()) {
-                Text(stringResource(R.string.forge_sp_no_workout), style = Forge.type.body, color = Forge.sceneInk.secondary,
-                     modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+                Text(stringResource(R.string.forge_sp_no_workout), style = Forge.type.body, color = Forge.sceneInk.secondary)
             } else ForgeDayWorkouts(todays, format) { openWorkout = it }
         }
         ScoreDailyChart(days.map { it.first to shown(it.second) }, max, colors.effort, bars = true,
@@ -356,7 +350,7 @@ internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () ->
         ScorePageHead(stringResource(R.string.forge_rest), carriedCaption ?: stringResource(R.string.forge_last_night), onBack)
         val sentence = night?.let { n ->
             val zone = ZoneId.systemDefault()
-            stringResource(R.string.forge_sp_asleep_span, TodayTimeline.hoursMinutes(SleepSummary.of(n).asleepMin.toDouble()),
+            com.noop.core.StudioText.t("%@ asleep, %@ to %@", durationWords(SleepSummary.of(n).asleepMin),
                            java.time.Instant.ofEpochSecond(n.startTs).atZone(zone).format(clock),
                            java.time.Instant.ofEpochSecond(n.endTs).atZone(zone).format(clock))
         }
@@ -376,8 +370,8 @@ internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () ->
                                  stringResource(R.string.forge_sl_restorative) to m.restorative)
                 .filter { !((it.second.latest ?: 0.0) == 0.0 && (it.second.typical ?: 0.0) == 0.0) }
             if (factors.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(rest?.let { stringResource(R.string.forge_sp_why, scorePercentText(it)) } ?: stringResource(R.string.forge_sp_shaped),
-                     style = Forge.type.title2, color = Forge.sceneInk.text, modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+                ForgeSectionLabel(rest?.let { stringResource(R.string.forge_sp_why, scorePercentText(it)) } ?: stringResource(R.string.forge_sp_shaped),
+                     style = Forge.type.title2, color = Forge.sceneInk.text)
                 ForgeCard(Modifier.fillMaxWidth()) {
                     factors.forEachIndexed { i, (label, metric) ->
                         if (i > 0) Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
@@ -518,8 +512,8 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
                  textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         }
         if (drivers.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(Modifier.padding(horizontal = ForgeMetrics.space1), verticalAlignment = Alignment.CenterVertically) {
-                Text(pct?.let { stringResource(R.string.forge_sp_why, scorePercentText(it)) } ?: stringResource(R.string.forge_sp_shaped),
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ForgeSectionLabel(pct?.let { stringResource(R.string.forge_sp_why, scorePercentText(it)) } ?: stringResource(R.string.forge_sp_shaped),
                      style = Forge.type.title2, color = Forge.sceneInk.text, modifier = Modifier.weight(1f))
                 ForgeBadgePill(stringResource(when (tier) {
                     com.noop.analytics.ScoreConfidence.CALIBRATING -> R.string.forge_ch_calibrating

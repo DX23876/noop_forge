@@ -169,8 +169,7 @@ internal fun ForgeWorkoutsPage(viewModel: AppViewModel, onBack: () -> Unit) {
         if (rows.isEmpty() && read) item(key = "empty") {
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
                 ForgePagePhoto(R.drawable.empty_workouts)
-                Text(stringResource(R.string.forge_wk_empty), style = Forge.type.body, color = Forge.sceneInk.secondary,
-                     modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+                Text(stringResource(R.string.forge_wk_empty), style = Forge.type.body, color = Forge.sceneInk.secondary)
             }
         }
     }
@@ -242,7 +241,8 @@ private fun CalendarCard(quarter: WorkoutQuarter, today: LocalDate) {
     val colors = Forge.colors
     val load = quarter.load
     val top = (load.values.maxOrNull() ?: 1.0).coerceAtLeast(1.0)
-    val steps = if (colors.dark) HEAT_DARK else HEAT_LIGHT
+    // One tone in five steps, the calories' amber as on the iPhone.
+    val tone = ForgeTokens.StrandPalette.metricAmber.resolve()
     val label = stringResource(R.string.forge_wk_cal_label)
     val value = pluralStringResource(R.plurals.forge_wk_cal_value, load.size, load.size)
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = ForgeMetrics.space4) {
@@ -270,7 +270,7 @@ private fun CalendarCard(quarter: WorkoutQuarter, today: LocalDate) {
                     val day = quarter.first.plusDays((w * 7 + d).toLong())
                     val v = load[day] ?: 0.0
                     if (!day.isAfter(today)) {
-                        drawRoundRect(if (v > 0) steps[minOf(3, (v / top * 4).toInt())] else colors.inset,
+                        drawRoundRect(if (v > 0) ForgeChart.step(tone, (v / top * 5).toInt()) else colors.inset,
                                       Offset(x, d * (cell + gap)), Size(cell, cell), corner)
                     }
                 }
@@ -279,16 +279,12 @@ private fun CalendarCard(quarter: WorkoutQuarter, today: LocalDate) {
     }
 }
 
-private val HEAT_DARK = listOf(Color(0xFF6E2412), Color(0xFFA83A16), Color(0xFFE0601E), Color(0xFFFF9447))  // theme-ok: data colour
-private val HEAT_LIGHT = listOf(Color(0xFFFFD8BF), Color(0xFFFFB07A), Color(0xFFF5803A), Color(0xFFD4560F))  // theme-ok: data colour
-
 /** This week's count, time and Effort total, as iOS's `weekNumbers`. */
 @Composable
 private fun WeekNumbers(week: List<WorkoutRow>, loading: Boolean) {
     val effortFormat = rememberEffortFormat()
     val minutes = week.sumOf { (it.durationS ?: (it.endTs - it.startTs).coerceAtLeast(0).toDouble()) / 60 }.let { Math.round(it).toInt() }
-    val time = if (minutes < 60) stringResource(R.string.forge_wk_min, minutes)
-               else stringResource(R.string.forge_wk_h_min, minutes / 60, "%02d".format(minutes % 60))
+    val time = durationWords(minutes)
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = ForgeMetrics.space4) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Stat(week.size.toString().takeUnless { loading }, stringResource(R.string.forge_wk_this_week_n), Modifier.weight(1f))
@@ -323,7 +319,7 @@ private fun SessionRow(viewModel: AppViewModel, row: WorkoutRow, name: String, o
     val start = Instant.ofEpochSecond(row.startTs).atZone(zone)
     val minutes = ((row.durationS ?: (row.endTs - row.startTs).coerceAtLeast(0).toDouble()) / 60).toInt()
     val parts = listOfNotNull(start.format(DateTimeFormatter.ofPattern("EEE", locale)) + " " + start.format(clock),
-                              stringResource(R.string.forge_wk_min, minutes),
+                              durationWords(minutes),
                               row.distanceM?.takeIf { it > 0 }?.let { UnitFormatter.distanceFromMeters(it, UnitPrefs.distanceSystem(context)) })
     var menu by remember { mutableStateOf(false) }
     Box {

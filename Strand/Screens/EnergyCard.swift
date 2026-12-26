@@ -319,10 +319,13 @@ struct EnergyCompositionMark: View {
         ZStack {
             Circle().stroke(StrandPalette.energyTrack, style: .init(lineWidth: 11, lineCap: .round))
             if hasTotal, let fractions {
-                arcs(fractions)
-                    .blur(radius: 7)
-                    .opacity(0.55)
-                    .accessibilityHidden(true)
+                // Only the score rings glow in the new design.
+                if !ChartLook.isOn {
+                    arcs(fractions)
+                        .blur(radius: 7)
+                        .opacity(0.55)
+                        .accessibilityHidden(true)
+                }
                 arcs(fractions)
             }
             Circle()
@@ -425,7 +428,7 @@ private extension View {
         self
             .font(StrandFont.overline)
             .tracking(StrandFont.overlineTracking)
-            .textCase(.uppercase)
+            .labelCase()
             .foregroundStyle(color)
     }
 }

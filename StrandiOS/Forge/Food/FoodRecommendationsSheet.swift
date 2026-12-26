@@ -40,6 +40,7 @@ struct FoodRecommendationsSheet: View {
                         .foregroundStyle(ForgeColor.secondary)
                 }
             }
+            .forgeListBackground()
             .font(ForgeFont.body)
             .navigationTitle("Recommendations")
             .navigationBarTitleDisplayMode(.inline)

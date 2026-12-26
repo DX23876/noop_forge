@@ -86,8 +86,8 @@ private struct LumenBigHeartFace: View {
     private var header: some View {
         HStack(spacing: 8) {
             if live != nil { Circle().fill(LumenPalette.red).frame(width: 6, height: 6) }
-            Text(verbatim: String(localized: "Heart rate").uppercased(with: AppLanguage.activeLocale))
-                .font(LumenType.sans(LumenMetrics.eyebrow, weight: .semibold)).tracking(1.2)
+            Text(verbatim: String(localized: "Heart rate"))
+                .font(LumenType.sans(LumenMetrics.caption, weight: .semibold))
                 .foregroundStyle(LumenPalette.copy)
             Spacer(minLength: 6)
             Text(verbatim: chip)
@@ -292,12 +292,6 @@ struct LumenOrbCard: View {
 
     private func frame(phase: Double, rotation: Double, label: String, bpm: Int?) -> some View {
         ZStack {
-            Circle()
-                .fill(RadialGradient(colors: [ForgeColor.accent.opacity(0.4), ForgeColor.accent.opacity(0)],
-                                     center: .center, startRadius: 0, endRadius: 134))
-                .frame(width: 268, height: 268)
-                .scaleEffect(0.86 + 0.38 * phase)
-                .opacity(0.32 + 0.48 * phase)
             Circle().stroke(LumenPalette.blueLight.opacity(0.5), lineWidth: 1)
                 .frame(width: 224, height: 224)
                 .scaleEffect(0.8 + 0.52 * phase)
@@ -317,13 +311,11 @@ struct LumenOrbCard: View {
                 Text(verbatim: "\(bpm)")
                     .font(LumenType.outfit(52, weight: .thin)).tracking(-1.56)
                     .foregroundStyle(LumenPalette.orbLabel).monospacedDigit()
-                    .shadow(color: LumenPalette.orbShadow.opacity(0.55), radius: 8, y: 2)
                     .frame(minHeight: 52)
             }
-            Text(verbatim: label.uppercased(with: AppLanguage.activeLocale))
-                .font(LumenType.sans(LumenMetrics.caption, weight: .semibold)).tracking(1.375)
+            Text(verbatim: label)
+                .font(LumenType.sans(LumenMetrics.caption, weight: .semibold))
                 .foregroundStyle(LumenPalette.orbLabel.opacity(0.86))
-                .shadow(color: LumenPalette.orbShadow.opacity(0.5), radius: 4, y: 1)
         }
     }
 
@@ -382,7 +374,6 @@ struct LumenOrbCard: View {
                 .rotationEffect(.degrees(rotation))
                 .blendMode(.plusLighter))
             .frame(width: 176, height: 176)
-            .shadow(color: LumenPalette.orbShadow.opacity(0.55), radius: 26, y: 18)
     }
 }
 #endif

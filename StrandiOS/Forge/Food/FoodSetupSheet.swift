@@ -124,13 +124,13 @@ private struct FoodSetupExtras: View {
 }
 
 private extension View {
-    /// The sheet's backdrop under a theme with a page glow (`ForgeSheetBackdrop`, the nutrition area's colour);
-    /// without one the form keeps its system background exactly as before.
+    /// The sheet's backdrop under a theme with a page glow (`ForgeSheetBackdrop`, the nutrition area's colour); the
+    /// theme's page ground without one.
     @ViewBuilder func foodSetupBackdrop(glow: Bool) -> some View {
         if glow {
             scrollContentBackground(.hidden).background { ForgeSheetBackdrop(tab: .nutrition) }
         } else {
-            self
+            forgeListBackground()
         }
     }
 }

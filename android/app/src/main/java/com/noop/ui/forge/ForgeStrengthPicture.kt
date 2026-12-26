@@ -103,25 +103,35 @@ private fun StrengthPictureCard(content: CoreStrengthRound.Picture, modifier: Mo
             Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        PictureText(content.title, 26, FontWeight.Bold, lines = 2)
+                        PictureText(content.title, 22, FontWeight.SemiBold, lines = 2)
                         PictureText(content.day, 14, alpha = 0.8f)
                     }
                     if (content.muscles.isNotEmpty()) ForgeTheme(dark = true) { MiniMusclePreview(content.muscles) }
                 }
                 Spacer(Modifier.weight(1f))
-                Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                    content.facts.forEach { (value, label) ->
-                        Column { PictureText(value, 22, FontWeight.Bold); PictureText(label, 12, alpha = 0.8f) }
+                // One figure large, the others small beside each other: the picture says one thing first.
+                content.facts.firstOrNull()?.let { (value, label) ->
+                    Column {
+                        ForgeFigureText(value, forgeFigureStyle(96f), ForgePhoto.ink, unitColor = ForgePhoto.ink.copy(alpha = 0.8f))
+                        PictureText(label, 14, alpha = 0.8f)
+                    }
+                }
+                if (content.facts.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    content.facts.drop(1).forEach { (value, label) ->
+                        Column {
+                            ForgeFigureText(value, forgeFigureStyle(22f), ForgePhoto.ink, unitColor = ForgePhoto.ink.copy(alpha = 0.8f))
+                            PictureText(label, 12, alpha = 0.8f)
+                        }
                     }
                 }
                 content.lines.forEach { line ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PictureText(line.title, 13, FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        PictureText(line.title, 13, FontWeight.Medium, modifier = Modifier.weight(1f))
                         PictureText(line.detail, 13, alpha = 0.85f)
                     }
                 }
                 content.more?.let { PictureText(it, 12, alpha = 0.8f) }
-                PictureText("NOOP Forge", 12, FontWeight.SemiBold, alpha = 0.7f)
+                PictureText("NOOP Forge", 12, FontWeight.Medium, alpha = 0.7f)
             }
         }
     }

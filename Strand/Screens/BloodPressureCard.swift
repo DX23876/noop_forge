@@ -127,12 +127,14 @@ struct BloodPressureCard: View {
             ForEach(Array(shown.readings.enumerated()), id: \.offset) { _, reading in
                 LineMark(x: .value("Date", date(reading)), y: .value("mmHg", reading.systolic), series: .value("Kind", "systolic"))
                     .foregroundStyle(Self.systolic)
+                    .lineStyle(ChartLook.line(or: 2)).interpolationMethod(ChartLook.isOn ? .monotone : .linear)
                     .accessibilityHidden(true)
                 PointMark(x: .value("Date", date(reading)), y: .value("mmHg", reading.systolic))
                     .foregroundStyle(Self.systolic).symbolSize(28)
                     .accessibilityLabel(Text(verbatim: [systolicName, LabBookView.localDay(key: reading.day)].joined(separator: ", ")))
                 LineMark(x: .value("Date", date(reading)), y: .value("mmHg", reading.diastolic), series: .value("Kind", "diastolic"))
                     .foregroundStyle(Self.diastolic)
+                    .lineStyle(ChartLook.line(or: 2)).interpolationMethod(ChartLook.isOn ? .monotone : .linear)
                     .accessibilityHidden(true)
                 PointMark(x: .value("Date", date(reading)), y: .value("mmHg", reading.diastolic))
                     .foregroundStyle(Self.diastolic).symbolSize(28)
@@ -145,14 +147,14 @@ struct BloodPressureCard: View {
         .chartYScale(domain: Double(ticks.first ?? 40)...Double(ticks.last ?? 180))
         .chartYAxis {
             AxisMarks(position: .trailing, values: ticks) { value in
-                AxisGridLine().foregroundStyle(StrandPalette.hairline)
+                AxisGridLine(stroke: ChartLook.grid).foregroundStyle(StrandPalette.hairline)
                 AxisValueLabel { if let v = value.as(Int.self) { Text(verbatim: "\(v)") } }
             }
         }
         .chartYAxisLabel(position: .top, alignment: .trailing) { Text(verbatim: Self.unit).font(StrandFont.caption) }
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { value in
-                AxisGridLine().foregroundStyle(StrandPalette.hairline)
+                if !ChartLook.isOn { AxisGridLine().foregroundStyle(StrandPalette.hairline) }
                 AxisValueLabel {
                     if let day = value.as(Date.self) {
                         Text(verbatim: day.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale)))

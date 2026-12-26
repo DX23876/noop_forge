@@ -144,32 +144,25 @@ struct TrendIllustration: View {
     }
 }
 
-/// The coach cards' picture: a symbol large on a glowing disc in a given colour, with two small motifs
-/// around it, breathing gently. Drawn, not a file, so it follows light and dark and every size.
+/// The coach cards' and empty pages' picture: a symbol large on a disc in a given colour with one small motif on a
+/// badge. No halo, no coloured shadow and no floating (owner, 2026-12-26: only the score rings glow). Drawn, not a
+/// file, so it follows light and dark and every size.
 struct CoachPicture: View {
     let main: String
     let accentA: String
     let accentB: String
     let tint: Color
-    @State private var lift = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ObservedObject private var motion = NoopMotionState.shared
 
     var body: some View {
         GeometryReader { geo in
             let side = min(geo.size.width, geo.size.height)
             ZStack {
-                // A faint halo, not a glow: Apple's symbols sit on colour, they do not shine.
-                Circle().fill(tint.opacity(0.14)).blur(radius: side * 0.12).scaleEffect(0.95)
                 Circle()
                     .fill(tint)
                     .frame(width: side * 0.78, height: side * 0.78)
-                    .shadow(color: tint.opacity(0.22), radius: side * 0.05, y: side * 0.03)
                 Image(systemName: main)
                     .font(.system(size: side * 0.34, weight: .semibold))
                     .foregroundStyle(.white)
-                    .shadow(color: .black.opacity(0.15), radius: 2, y: 1)
-                    .offset(y: lift ? -2 : 1)
                 Image(systemName: accentA)
                     // One icon style per level: every badge glyph filled, never a mix of outline and filled.
                     .symbolVariant(.fill)
@@ -177,19 +170,11 @@ struct CoachPicture: View {
                     .foregroundStyle(tint)
                     .padding(side * 0.06)
                     .background(Circle().fill(StrandPalette.surfaceBase))
-                    .shadow(color: tint.opacity(0.3), radius: 4, y: 2)
                     .offset(x: side * 0.33, y: -side * 0.30)
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
         .accessibilityHidden(true)
-        .onAppear {
-            guard !motion.poseStill(reduceMotion) else { return }
-            // A short float as the page opens, then still. Endless, it redrew for as long as the page was open, also
-            // scrolled out of sight: Today idled at 18 to 20 % of a core for a symbol moving three points
-            // (2026-12-22). An odd count, so the last pass ends where the state says.
-            withAnimation(.easeInOut(duration: 2.4).repeatCount(3, autoreverses: true)) { lift = true }
-        }
     }
 }
 

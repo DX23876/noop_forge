@@ -79,7 +79,7 @@ struct ForgeWorkoutsView: View {
                 ForEach(weeks, id: \.start) { week in
                     Text(Self.weekTitle(week.start, calendar: calendar))
                         .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.secondary)
-                        .padding(.horizontal, 4).padding(.top, 4)
+                        .padding(.top, 4)
                     ForgeGroup {
                         ForEach(Array(week.rows.enumerated()), id: \.offset) { index, row in
                             if index > 0 { ForgeRowDivider() }
@@ -101,14 +101,14 @@ struct ForgeWorkoutsView: View {
                             .frame(height: 200)
                             .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
                         Text("Workouts you record or import appear here.")
-                            .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
+                            .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                     } else {
                         // Still reading: a week's rows held by quiet bars, never "appear here" before it knows (W2-7).
                         ForgePageLoading(cards: 2)
                     }
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .training))
@@ -227,7 +227,7 @@ struct ForgeWorkoutsView: View {
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             if loaded {
-                Text(value).font(ForgeFont.figure(22)).foregroundStyle(ForgeColor.text).lineLimit(1).minimumScaleFactor(0.5)
+                Text.forgeFigure(value, 22).foregroundStyle(ForgeColor.text).lineLimit(1).minimumScaleFactor(0.5)
             } else {
                 LoadingBar(width: 44, height: 22).padding(.vertical, 2)
                     .accessibilityElement()
@@ -385,13 +385,9 @@ struct ForgeWorkoutDetailHost: View {
 
 #if os(iOS)
 extension ForgeWorkoutsView {
-    /// Four fire steps for a day's active energy. A transparent orange turns brown on a dark card, so each
-    /// step is its own colour: deep ember to bright flame in the dark, pale to full orange in the light.
+    /// A day's active energy in five steps of one tone, the calories' amber as in the workout history.
     static func heat(_ share: Double) -> Color {
-        let step = min(3, Int((min(1, max(0, share)) * 4).rounded(.down)))
-        let light: [UInt32] = [0xFFD8BF, 0xFFB07A, 0xF5803A, 0xD4560F]
-        let dark: [UInt32] = [0x6E2412, 0xA83A16, 0xE0601E, 0xFF9447]
-        return ForgeColor.dyn(light[step], dark[step])
+        ChartLook.step(ChartLook.step(share: share), of: StrandPalette.metricAmber)
     }
 }
 #endif

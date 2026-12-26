@@ -489,7 +489,9 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             }
             .verticalScroll(scrollState).padding(padding)
             .padding(horizontal = ForgeMetrics.gutterToday),
-        verticalArrangement = Arrangement.spacedBy(ForgeMetrics.cardGapTab(ForgeMetrics.sectionGap)),
+        // One rhythm down the new design's page: 12 between two cards, 24 between two groups (`TodayGroupGap`).
+        verticalArrangement = Arrangement.spacedBy(if (ForgeDesign.preview) ForgeMetrics.cardGap
+                                                   else ForgeMetrics.cardGapTab(ForgeMetrics.sectionGap)),
     ) {
         val style = remember(layoutRevision) { DashboardStylePrefs.style(context) }
         if (ForgeDesign.preview) {
@@ -628,6 +630,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             Hero(heroDay, width, onHold = { editingWidgets = true }, viewModel = viewModel, scores = scores,
                  loading = scores == null && !scoresRead, stateLine = stateLine,
                  pastDay = if (shown < today) shown.toString() else null)
+            TodayGroupGap()
             if (shown < today) ForgePastDayFacts(shown.toString(), heroDay.takeIf { model != null }, viewModel)
             if (shown == today) ForgeActivityPrompt()
             // One card for today under the rings, as iOS's `todayCard` (owner 2026-11-28): the advice and why, the week
@@ -654,6 +657,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 ForgeTodayTimeline(viewModel, onSleep = { selectTab(ForgeTab.Sleep) },
                                    onOpen = { more.push(MoreRoute.Dest(it)) })
             }
+            if (shown == today && !timelineFirst) TodayGroupGap()
             // The rings' own figures for the theme's set, so a tile says what the ring above it says (iOS `LumenTodayRings`).
             // A past day has its own figures above; the tiles are today's page (iOS's past day has none either).
             if (shown == today) androidx.compose.runtime.CompositionLocalProvider(LocalLumenRings provides LumenRings(
@@ -830,6 +834,10 @@ private fun NewDesignHeader(date: LocalDate, isToday: Boolean, backfilling: Bool
     }
 }
 
+/** The other half of the distance between two groups: a zero-height child, so the column's own gap counts twice. */
+@Composable
+private fun TodayGroupGap() { Spacer(Modifier.height(0.dp)) }
+
 @Composable
 private fun DayArrow(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
     Box(Modifier.size(40.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
@@ -1001,7 +1009,7 @@ internal fun ScoreSlot(labelRes: Int, score: Double?, tint: Color, diameter: and
         if (score != null && band != null) {
             Text(band, style = Forge.type.caption, color = Forge.secondaryOnPicture,
                  textAlign = TextAlign.Center,
-                 modifier = Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1)
+                 modifier = Modifier.fillMaxWidth()
                      .clearAndSetSemantics {})
         }
     }

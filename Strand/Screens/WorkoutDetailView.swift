@@ -526,7 +526,7 @@ struct WorkoutDetailView: View {
 
     private func routeStat(_ title: String, _ value: String, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(title.uppercased()).strandOverline()
+            Text(title.labelCase).strandOverline()
             Text(value)
                 .font(StrandFont.number(15))
                 .foregroundStyle(tint)
@@ -812,10 +812,7 @@ struct WorkoutDetailView: View {
     }
     private func durationLabel(_ s: Double?) -> String {
         guard let s, s > 0 else { return "–" }
-        let total = Int(s.rounded())
-        let h = total / 3600, m = (total % 3600) / 60
-        if h > 0 { return String(localized: "\(h)h \(m)m") }
-        return String(localized: "\(m)m")
+        return DurationText.words(Int(s.rounded()) / 60)
     }
     private func distanceLabel(_ m: Double?) -> String {
         guard let m, m > 0 else { return "–" }

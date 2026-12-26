@@ -236,10 +236,17 @@ enum ForgeFont {
     /// A card's headline figure or short title in SF Rounded: headline at bold.
     static var headlineFigure: Font { roundedText(.headline, .bold) }
 
-    /// A figure's unit (ms, bpm, h) beside a figure of `size` points (as passed to `figure(_:)`): the theme's unit
-    /// (`ThemeTypography.unitScale`, in the figure face) when it sets one, else exactly `literal`.
-    static func unit(figure size: CGFloat, otherwise literal: Font) -> Font {
-        ThemeTypography.active.unitFont(figureSize: scaled(size), otherwise: literal)
+    /// A figure's unit (ms, bpm, h) beside a figure of `size` points (as passed to `figure(_:)`): half its size in
+    /// every theme (`ThemeTypography.unitSize`).
+    static func unit(figure size: CGFloat) -> Font { ThemeTypography.active.unitFont(figureSize: scaled(size)) }
+}
+
+extension Text {
+    /// A figure that carries its units ("7 h 21 min", "82 bpm"): the digits at `size`, the units at half of it and in
+    /// secondary grey. A text that does not begin with a figure is drawn whole.
+    static func forgeFigure(_ value: String, _ size: CGFloat) -> Text {
+        .figure(value, font: ForgeFont.figure(size), unitFont: ForgeFont.unit(figure: size),
+                unitColor: ForgeColor.secondary.forgeUnit)
     }
 }
 
@@ -251,11 +258,13 @@ enum ForgeSpacing {
     static var cardPadding: CGFloat { CGFloat(ThemeStore.current.spacing.cardPadding) }
     /// Between two cards.
     static var cardGap: CGFloat { CGFloat(ThemeStore.current.spacing.cardGap) }
-    // The pages did not share one margin before themes, so each class of page has its own step, defaulting to its
-    // own number: `gutter` (16) on Training, Sleep, Health and Nutrition, 22 on Today, 16 on a pushed page.
-    /// Today's side margin (22 before themes).
-    static var gutterToday: CGFloat { CGFloat(ThemeStore.current.spacing.gutterToday) }
-    /// A pushed page's side margin (Trends, Energy, AgeLess, Cycle; 16 before themes).
+    /// Today's side margin: the page margin of every other page (owner, 2026-12-26: one margin everywhere). The theme's
+    /// own `gutterToday` step (22 in Colorful) moved the cards sideways between Today and the page behind a card.
+    static var gutterToday: CGFloat { gutter }
+    /// Where a page's header controls end: the circle sits in a 44 pt target, so the target reaches past the margin and
+    /// the circle ends on the cards' edge.
+    static var headerTrailing: CGFloat { max(0, gutter - (44 - ForgeHeaderIcon.circle) / 2) }
+    /// A pushed page's side margin; a shared screen takes the same one (`NoopMetrics.pageMargin`).
     static var gutterDetail: CGFloat { CGFloat(ThemeStore.current.spacing.gutterDetail) }
     /// The gap between the cards of a page's stack where it was 14 (the tabs, Trends).
     static var cardGapTab: CGFloat { CGFloat(ThemeStore.current.spacing.cardGapTab) }
@@ -703,7 +712,7 @@ struct ForgeHeaderBattery: View {
 
     var body: some View {
         if DashboardBatteryButton.state(live).needsAttention(hoursRemaining: live.batteryEstimate?.hoursRemaining) {
-            DashboardBatteryButton(size: 36, plainGround: true, showsPercent: false, percentInside: true)
+            DashboardBatteryButton(size: ForgeHeaderIcon.circle, plainGround: true, showsPercent: false, percentInside: true)
                 .forgeGlassCapsule()
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
@@ -712,10 +721,14 @@ struct ForgeHeaderBattery: View {
 }
 
 /// The round control of a page header (owner 2026-11-28: one style for all of them): a symbol on the glass circle the
-/// other controls use, or on the accent for the one control that leads (the coach). 36 points inside a 44-point target.
+/// other controls use, or on the accent for the one control that leads (the coach).
+/// 34 points with a 15-point symbol, inside a 44-point target.
 /// Something new behind it (the bell with unread notifications) shows as a small dot on the circle: the calm-chrome round
 /// (owner 2026-12-14) took away the amber fill, the glow and the pulse it had before.
 struct ForgeHeaderIcon: View {
+    /// Every round control of a header is this wide, the strap's ring too.
+    static let circle: CGFloat = 34
+
     let symbol: String
     var prominent = false
     /// Marks the control while there is something new behind it.
@@ -727,7 +740,7 @@ struct ForgeHeaderIcon: View {
         Image(systemName: symbol)
             .font(.system(size: 15, weight: .semibold))
             .foregroundStyle(prominent ? ForgeColor.accent : ForgeColor.text)
-            .frame(width: 32, height: 32)
+            .frame(width: Self.circle, height: Self.circle)
             .modifier(ForgeHeaderGlass(enabled: true))
             .overlay(alignment: .topTrailing) {
                 if glowing {
@@ -800,8 +813,8 @@ struct ForgeLargeHeader<Trailing: View>: View {
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Profile and settings"))
         }
-        .padding(.leading, 20)
-        .padding(.trailing, 12)
+        .padding(.leading, ForgeSpacing.gutter)
+        .padding(.trailing, ForgeSpacing.headerTrailing)
     }
 
     private var statusRow: some View {
@@ -810,8 +823,8 @@ struct ForgeLargeHeader<Trailing: View>: View {
             ForgeStatusChip()
             Spacer(minLength: 0)
         }
-        .padding(.leading, 20)
-        .padding(.trailing, 12)
+        .padding(.leading, ForgeSpacing.gutter)
+        .padding(.trailing, ForgeSpacing.headerTrailing)
         .padding(.top, -6)
     }
 
@@ -868,7 +881,6 @@ struct ForgeSectionTitle: View {
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 4)
         .padding(.top, 12)
         .legibleOnPhoto()
     }

@@ -23,7 +23,6 @@ struct FoodSectionHeader: View {
             }
             Spacer()
         }
-        .padding(.horizontal, 4)
         .accessibilityAddTraits(.isHeader)
     }
 }

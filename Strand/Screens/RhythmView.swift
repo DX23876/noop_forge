@@ -455,7 +455,7 @@ struct RhythmView: View {
                 Text(label)
                     .font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
-                    .textCase(.uppercase)
+                    .labelCase()
                     .foregroundStyle(StrandPalette.textTertiary)
                 Spacer()
                 Text(percent(frac))

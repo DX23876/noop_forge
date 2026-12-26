@@ -463,7 +463,7 @@ internal fun AboutSection(onOpen: (ForgeSettingsSub) -> Unit) {
                  style = Forge.type.footnote, color = colors.textSecondary)
         }
         RowDivider()
-        Text(stringResource(R.string.fsp6_about_built_on).uppercase(), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold),
+        Text(stringResource(R.string.fsp6_about_built_on), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold),
              color = colors.textSecondary)
         Text(stringResource(R.string.fsp6_about_proto4),
              style = Forge.type.footnote, color = colors.text)

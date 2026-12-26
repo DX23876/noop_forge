@@ -24,7 +24,7 @@ struct ForgeStrengthView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 ForgeDetailHeader(overline: nil, title: String(localized: "Strength"),
-                                  scrolledPast: $scrolledPast, picture: PagePicture(symbol: "dumbbell.fill", accent: "flame.fill", tint: ForgeColor.trainingData))
+                                  scrolledPast: $scrolledPast)
                 nextUp
                 StrengthOffersCard(model: round)
                 if let week = round.cards?.week, !week.rows.isEmpty { StrengthWeekCard(week: week) }
@@ -36,7 +36,7 @@ struct ForgeStrengthView: View {
                 }
                 library
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .training))
@@ -229,8 +229,7 @@ struct ForgeMusclesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 ForgeDetailHeader(overline: nil, title: String(localized: "Muscles"),
-                                  scrolledPast: $scrolledPast,
-                                  picture: PagePicture(symbol: "figure.strengthtraining.traditional", accent: "bolt.fill", tint: ForgeColor.trainingData))
+                                  scrolledPast: $scrolledPast)
                 if model.loaded {
                     MuscleAnalyticsSurface(history: model.resolvedHistory, compact: false)
                         .forgeCard(radius: ForgeRadius.card, padding: 16)
@@ -243,9 +242,8 @@ struct ForgeMusclesView: View {
                      destination: URL(string: "https://github.com/melihcolpan/MuscleMap")!)
                     .font(ForgeFont.caption)
                     .tint(ForgeColor.tertiary)
-                    .padding(.horizontal, 4)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .training))

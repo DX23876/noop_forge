@@ -67,17 +67,6 @@ private fun clockHours(hours: Double): String {
     return "%d:%02d".format(minutes / 60, minutes % 60)
 }
 
-/** "1 h 12 min", "45 min", "2 h": a length said in words, as iOS `ForgeNightNeed.durationWords`. */
-@Composable
-internal fun durationWords(minutes: Int): String {
-    val m = max(0, minutes)
-    return when {
-        m < 60 -> stringResource(R.string.notif_duration_minutes, m)
-        m % 60 == 0 -> stringResource(R.string.notif_duration_hours, m / 60)
-        else -> stringResource(R.string.notif_duration_hours_minutes, m / 60, m % 60)
-    }
-}
-
 /**
  * The week under the night: the seven nights up to the shown wake day as bars of time asleep, the need as a line,
  * the shown night in full colour. Read from the same stored nightly totals the History chart draws.
@@ -96,7 +85,7 @@ internal fun ForgeSleepWeekStrip(wakeDay: String, days: List<DailyMetric>, needM
     val top = max(needH, rows.mapNotNull { it.third }.maxOrNull() ?: needH) * 1.1
     val spoken = rows.joinToString(", ") { (_, date, hours) ->
         date.dayOfWeek.getDisplayName(DayTextStyle.FULL, locale) + " " +
-            (hours?.let { clockHours(it) } ?: "–")
+            (hours?.let { durationWords(it * 60) } ?: "–")
     }
     ForgeCard(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = spoken }, contentPadding = 14.dp) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
@@ -130,7 +119,7 @@ internal fun ForgeSleepWeekStrip(wakeDay: String, days: List<DailyMetric>, needM
         }
         Spacer(Modifier.height(10.dp))
         // What the line across the bars is, once, in words.
-        Text(stringResource(R.string.forge_sl_week_line, clockHours(needH)), style = Forge.type.caption,
+        Text(stringResource(R.string.forge_sl_week_line, durationWords(needH * 60)), style = Forge.type.caption,
              color = colors.textSecondary)
     }
 }
@@ -263,14 +252,7 @@ private fun NightPulseChart(buckets: List<HrBucket>, low: HrBucket?, start: Long
             ticks.forEach { t -> drawLine(axis, Offset(xOf(t), 0f), Offset(xOf(t), h), strokeWidth = 1.dp.toPx()) }
             if (buckets.isEmpty()) return@Canvas
             val pts = buckets.sortedBy { it.bucket }.map { Offset(xOf(it.bucket), yOf(it.avgBpm)) }
-            val line = Path().apply {
-                moveTo(pts.first().x, pts.first().y)
-                for (i in 1 until pts.size) {
-                    val a = pts[i - 1]; val b = pts[i]
-                    val mx = (a.x + b.x) / 2
-                    cubicTo(mx, a.y, mx, b.y, b.x, b.y)
-                }
-            }
+            val line = monotonePath(pts)
             val area = Path().apply {
                 addPath(line)
                 lineTo(pts.last().x, yOf(lo - 4))
@@ -280,7 +262,7 @@ private fun NightPulseChart(buckets: List<HrBucket>, low: HrBucket?, start: Long
             val levels = (0..7).map { level(lo + (hi - lo) * it / 7.0) }
             val brush = ForgePulseColors.verticalBrush(levels, steps, yOf(lo), yOf(hi))
             drawPath(area, brush, alpha = 0.18f)
-            drawPath(line, brush, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(line, brush, style = Stroke(ForgeChart.line.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
             if (low != null) {
                 drawCircle(ForgePulseColors.color(0.0, steps), 4.dp.toPx(), Offset(xOf(low.bucket), yOf(low.avgBpm)))
             }

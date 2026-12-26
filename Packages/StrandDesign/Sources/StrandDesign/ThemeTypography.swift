@@ -6,9 +6,9 @@ import SwiftUI
 public struct ThemeTypography: Hashable, Codable, Sendable {
     /// The tab header's title against its own text style (title3): 1 draws it as before.
     public let headerTitleScale: Double
-    /// A figure's unit (ms, bpm, h) as a share of the figure's size; nil keeps each call site's own unit font.
+    /// A figure's unit (ms, bpm, h) as a share of the figure's size; nil is half of it.
     public let unitScale: Double?
-    /// The unit's weight while `unitScale` is set; nil is regular.
+    /// The unit's weight; nil is regular.
     public let unitWeight: ThemeFontWeight?
     /// The unit's colour while `unitScale` is set; nil keeps the call site's.
     public let unitTone: ThemeTextTone?
@@ -65,12 +65,16 @@ public struct ThemeTypography: Hashable, Codable, Sendable {
                                figureScale: c(figureScale, ThemeLimits.figureScale))
     }
 
-    /// A figure's unit beside a figure drawn at `figureSize` points (already scaled for the text size): the theme's
-    /// figure face at `unitScale` of it, else exactly `literal`.
-    public func unitFont(figureSize: CGFloat, otherwise literal: Font) -> Font {
-        guard let unitScale else { return literal }
-        return ThemeFonts.font(.figure, size: figureSize * CGFloat(unitScale),
-                               weight: (unitWeight ?? .regular).fontWeight, defaultDesign: .rounded)
+    /// The size of a unit beside a figure of `figureSize` points: the theme's share of it, half where the theme names
+    /// none, and never under 11 points, below which a unit cannot be read.
+    public func unitSize(figureSize: CGFloat) -> CGFloat { max(11, figureSize * CGFloat(unitScale ?? 0.5)) }
+
+    /// A figure's unit beside a figure drawn at `figureSize` points (already scaled for the text size), in the figure
+    /// face. One rule for every theme since 2026-12: before, only a theme with `unitScale` had it and each page chose
+    /// its own size elsewhere.
+    public func unitFont(figureSize: CGFloat) -> Font {
+        ThemeFonts.font(.figure, size: unitSize(figureSize: figureSize),
+                        weight: (unitWeight ?? .regular).fontWeight, defaultDesign: .rounded)
     }
 
     /// The unit's colour: the theme's tone, else exactly `literal`.
@@ -83,9 +87,10 @@ public struct ThemeTypography: Hashable, Codable, Sendable {
 public extension Text {
     /// A real section header over a group of cards (not a card's own title): the theme's section label
     /// (`ThemeSectionLabel`) when the theme sets one, else exactly `font` in `color`, as the call site drew it.
-    @ViewBuilder func themedSectionLabel(otherwise font: Font, color: Color) -> some View {
+    /// `group` names a small heading over a list of settings: only a theme's own capitals change it, never a size.
+    @ViewBuilder func themedSectionLabel(otherwise font: Font, color: Color, group: Bool = false) -> some View {
         let label = ThemeSectionLabel.active
-        if label.isStandard {
+        if label.isStandard || (group && !label.uppercase) {
             self.font(font).foregroundStyle(color)
         } else {
             self.font(label.font).tracking(CGFloat(label.tracking))

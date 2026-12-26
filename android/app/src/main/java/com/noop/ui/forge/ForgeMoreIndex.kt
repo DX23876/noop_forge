@@ -1,12 +1,6 @@
 package com.noop.ui.forge
 
-import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.SportsGymnastics
-import androidx.compose.material.icons.rounded.Verified
-import androidx.compose.material.icons.rounded.Eco
-import androidx.compose.material.icons.rounded.Bedtime
-import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Accessibility
 import androidx.compose.material.icons.rounded.MonitorWeight
 import androidx.compose.material.icons.rounded.LocalFireDepartment
@@ -704,7 +698,7 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
         ForgeWorkoutsPage(viewModel, onBack)
         return
     }
-    Hosted(title, onBack, picture = dest.picture()) {
+    Hosted(title, onBack) {
         when (dest) {
             MoreDest.Insights -> InsightsHubScreen(viewModel)
             MoreDest.Scoring -> IntelligenceScreen(viewModel)
@@ -780,28 +774,6 @@ internal object SearchRecents {
         prefs(context).edit().putString(KEY, list.joinToString("|")).apply()
     }
     fun clear(context: android.content.Context) { prefs(context).edit().remove(KEY).apply() }
-}
-
-/** Each hosted page's picture beside its title, the symbol, badge and colour its iOS page names (`.pagePicture`). */
-@Composable
-private fun MoreDest.picture(): PagePicture? {
-    val c = Forge.colors
-    return when (this) {
-        MoreDest.Insights -> PagePicture(Icons.Rounded.Lightbulb, Icons.Rounded.AutoAwesome,
-                                         ForgeArea.INSIGHTS.accent(or = ForgeTokens.Color.systemYellow.resolve()))
-        MoreDest.Scoring -> PagePicture(Icons.Rounded.Psychology, Icons.Rounded.AutoAwesome, ForgeTokens.StrandPalette.metricPurple.resolve())
-        MoreDest.Explore -> PagePicture(Icons.Rounded.GridView, Icons.Rounded.Search, ForgeTokens.Color.systemBlue.resolve())
-        MoreDest.Compare -> PagePicture(Icons.Rounded.CompareArrows, Icons.Rounded.ShowChart, ForgeTokens.Color.systemBlue.resolve())
-        MoreDest.Fused -> PagePicture(Icons.Rounded.Layers, Icons.Rounded.Verified, ForgeTokens.Color.systemIndigo.resolve())
-        MoreDest.Stress -> PagePicture(Icons.Rounded.Eco, Icons.Rounded.Air,
-                                       ForgeArea.STRESS.accent(or = ForgeTokens.StrandPalette.metricCyan.resolve()))
-        MoreDest.Live -> PagePicture(Icons.Rounded.Favorite, Icons.Rounded.MonitorHeart,
-                                     ForgeArea.HEALTH.accent(or = ForgeTokens.StrandPalette.metricRose.resolve()))
-        MoreDest.Alarms -> PagePicture(Icons.Rounded.Alarm, Icons.Rounded.Bedtime, c.rest)
-        // Workouts has none: its orange disc with a runner and a badge was decoration only (unslop round 2026-12-18, as iOS).
-        MoreDest.Goals -> PagePicture(Icons.Rounded.EmojiEvents, Icons.Rounded.Star, ForgeTokens.Color.systemYellow.resolve())
-        else -> null
-    }
 }
 
 @Composable

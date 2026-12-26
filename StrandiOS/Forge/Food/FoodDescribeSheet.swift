@@ -60,6 +60,7 @@ struct FoodDescribeSheet: View {
                     } header: { Text("Not found") } footer: { Text("Add these yourself with the search.") }
                 }
             }
+            .forgeListBackground()
             .navigationTitle("Describe a meal")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

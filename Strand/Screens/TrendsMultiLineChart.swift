@@ -89,7 +89,7 @@ struct TrendsMultiLineChart: View {
                 .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
                 .interpolationMethod(.monotone)
             PointMark(x: .value("Date", p.date), y: .value("Value", p.value))
-                .symbolSize(8)
+                .symbolSize(ChartLook.isOn ? 5 : 8)
                 .foregroundStyle(by: .value("Series", p.series))
         }
         if let last = points.last {

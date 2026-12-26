@@ -3,28 +3,26 @@ import SwiftUI
 import StrandCore
 
 /// A nutrient's own small mark: a symbol for fats, fibre and sugar, the element for minerals (Fe, Ca), the letter
-/// for vitamins (D, B12), each in its own colour, so a long list can be scanned by eye.
+/// for vitamins (D, B12), in a neutral grey so the bar beside it carries the colour.
 struct FoodNutrientBadge: View {
     let nutrient: FoodNutrient
-    @ScaledMetric(relativeTo: .footnote) private var size = 32.0
+    @ScaledMetric(relativeTo: .footnote) private var width = 24.0
 
     var body: some View {
-        let tint = Self.tint(nutrient)
         Group {
             switch Self.mark(nutrient) {
-            case .symbol(let name): Image(systemName: name).font(.footnote).bold()
-            case .letters(let text): Text(text).font(ForgeFont.roundedText(.caption)).bold()
+            case .symbol(let name): Image(systemName: name).font(.body)
+            case .letters(let text): Text(text).font(ForgeFont.roundedText(.footnote, .semibold)).lineLimit(1).fixedSize()
             }
         }
-        .foregroundStyle(tint)
-        .frame(width: size, height: size)
-        .background(tint.opacity(ForgeOpacity.wash), in: .rect(cornerRadius: size * 0.3))
+        .foregroundStyle(ForgeColor.secondary)
+        .frame(width: width)
         .accessibilityHidden(true)
     }
 
     enum Mark { case symbol(String), letters(String) }
 
-    /// The nutrient's colour, by what it is found in or known for. Only related nutrients share one (salt and
+    /// The nutrient's colour where a chart tells several apart (a product's parts), by what it is found in or known for. Only related nutrients share one (salt and
     /// sodium, the B vitamins).
     static func tint(_ n: FoodNutrient) -> Color {
         switch n {

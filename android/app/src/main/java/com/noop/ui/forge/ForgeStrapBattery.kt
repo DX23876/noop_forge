@@ -44,9 +44,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -303,6 +301,7 @@ private fun BatteryGlyph(pct: Double, charging: Boolean, tint: Color) {
 @Composable
 private fun BatteryHistory(samples: List<Pair<Long, Double>>, tint: Color) {
     val grid = Forge.colors.divider
+    val surface = Forge.colors.surface
     val label = Forge.colors.textTertiary
     ForgeCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -315,15 +314,10 @@ private fun BatteryHistory(samples: List<Pair<Long, Double>>, tint: Color) {
                     fun point(s: Pair<Long, Double>) = Offset(((s.first - first) / span * size.width).toFloat(),
                                                               (size.height * (1 - s.second / 100.0)).toFloat())
                     listOf(0f, 0.5f, 1f).forEach { y ->
-                        drawLine(grid, Offset(0f, size.height * y), Offset(size.width, size.height * y), 1.dp.toPx())
+                        forgeGridLine(grid, size.height * y)
                     }
                     val points = samples.map(::point)
-                    val line = smoothPath(points)
-                    val area = Path().apply {
-                        addPath(line); lineTo(points.last().x, size.height); lineTo(points.first().x, size.height); close()
-                    }
-                    drawPath(area, Brush.verticalGradient(listOf(tint.copy(alpha = 0.35f), tint.copy(alpha = 0.02f))))
-                    drawPath(line, tint, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round))
+                    forgeTrendLine(points, tint, surface)
                 }
                 Column(Modifier.fillMaxHeight().padding(start = 6.dp).clearAndSetSemantics { }, verticalArrangement = Arrangement.SpaceBetween) {
                     listOf(100, 50, 0).forEach { Text(stringResource(R.string.forge_ed_pct, it), style = Forge.type.caption, color = label) }

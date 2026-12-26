@@ -80,10 +80,7 @@ struct SleepWidgetView: View {
                 Text("Last 7 nights").font(.caption2).foregroundStyle(StrandPalette.textSecondary)
                 WidgetBarChart(values: FitnessWidgetSnapshot.tail(entry.snapshot?.sleepHours ?? [], 7),
                                goal: sleep.needMin.map { $0 / 60 },
-                               color: { _, hours in
-                                   // A night short of the need reads lighter, as a step day under goal does.
-                                   (sleep.needMin.map { hours * 60 >= $0 } ?? true) ? tint : tint.opacity(0.5)
-                               }, fullColor: fullColor)
+                               color: { _, _ in tint }, fullColor: fullColor)
                 FitnessFootnote(entry: entry)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

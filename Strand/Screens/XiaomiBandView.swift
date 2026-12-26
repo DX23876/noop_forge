@@ -658,9 +658,5 @@ struct XiaomiBandView: View {
         return "\(n)"
     }
 
-    private func durationString(_ minutes: Double) -> String {
-        let total = Int(minutes.rounded())
-        let h = total / 60, m = total % 60
-        return h > 0 ? String(localized: "\(h)h \(m)m") : String(localized: "\(m)m")
-    }
+    private func durationString(_ minutes: Double) -> String { DurationText.words(minutes) }
 }

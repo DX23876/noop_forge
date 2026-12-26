@@ -300,8 +300,8 @@ private fun ForecastChart(weeks: List<CoreDietPlan.Week>, goalKg: Double?) {
             shown.indices.reversed().forEach { i -> lineTo(x(i), y(shown[i].lowKg)) }; close()
         }
         drawPath(band, colors.food.copy(alpha = 0.24f))
-        val line = Path().apply { moveTo(x(0), y(shown[0].midKg)); shown.forEachIndexed { i, w -> lineTo(x(i), y(w.midKg)) } }
-        drawPath(line, colors.food, style = Stroke(width = 2.5.dp.toPx()))
+        // A forecast, not readings: no newest dot, and the same weight along its whole length.
+        drawPath(monotonePath(shown.mapIndexed { i, w -> Offset(x(i), y(w.midKg)) }), colors.food, style = Stroke(ForgeChart.line.toPx()))
         goalKg?.let { g -> drawLine(colors.textSecondary, Offset(0f, y(g)), Offset(size.width, y(g)), strokeWidth = 1.dp.toPx(),
                                     pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f, 10f))) }
     }
@@ -675,7 +675,7 @@ internal fun ForgeDietPlanPage(plan: CoreDietPlan.Plan, resolved: CoreDietPlan.R
                               dietArt(context, "diet_goal_$goal", dietFormArt(context, plan.form)))
         Image(painterResource(goalArt), null, contentScale = ContentScale.Crop,
               modifier = Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(ForgeMetrics.cardRadius)))
-        Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(goalName(goal), style = Forge.type.title1, color = colors.text)
             Text(listOfNotNull(formName(plan.form), plan.addon?.let { addonName(it) },
                                resolved?.takeIf { goal != "maintain" && goal != "recomp" && !plan.hideNumbers }
@@ -748,8 +748,7 @@ internal fun ForgeDietPlanPage(plan: CoreDietPlan.Plan, resolved: CoreDietPlan.R
             CheckRow(stringResource(R.string.diet_active_days), plan.activeDays == true) {
                 onPlanChange(plan.copy(activeDays = plan.activeDays != true))
             }
-            Text(stringResource(R.string.diet_active_days_note), style = Forge.type.footnote, color = colors.textSecondary,
-                 modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+            Text(stringResource(R.string.diet_active_days_note), style = Forge.type.footnote, color = colors.textSecondary)
         }
         CheckRow(stringResource(R.string.diet_hide_numbers), plan.hideNumbers) { onPlanChange(plan.copy(hideNumbers = !plan.hideNumbers)) }
         Box(Modifier.fillMaxWidth().clip(CircleShape).background(colors.accent).clickable(role = Role.Button, onClick = onEdit).padding(14.dp),

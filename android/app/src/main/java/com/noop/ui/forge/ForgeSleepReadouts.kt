@@ -36,11 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -152,14 +148,13 @@ internal fun ForgeSleepDebtPage(onBack: () -> Unit) {
         ForgeSegmented(h.spans, spanIndex, Modifier.fillMaxWidth()) { spanIndex = it }
         DebtChartCard(h)
         DebtFigures(h)
-        Text(h.footnote, style = Forge.type.caption, color = Forge.colors.textSecondary,
-             modifier = Modifier.padding(horizontal = 4.dp))
+        Text(h.footnote, style = Forge.type.caption, color = Forge.colors.textSecondary)
     }
 }
 
 @Composable
 private fun DebtHeadline(h: CoreSleepReadouts.DebtHistory) {
-    Column(Modifier.padding(horizontal = 4.dp).semantics(mergeDescendants = true) {},
+    Column(Modifier.semantics(mergeDescendants = true) {},
            verticalArrangement = Arrangement.spacedBy(4.dp)) {
         when (h.state) {
             "debt" -> {
@@ -208,6 +203,7 @@ private fun DebtChartCard(h: CoreSleepReadouts.DebtHistory) {
             val stepMin = listOf(15, 30, 60, 90, 120, 180, 240, 360, 480, 720).firstOrNull { top * 60 / it <= 3.5 } ?: 1440
             val ticks = generateSequence(0) { it + stepMin }.takeWhile { it <= top * 60 }.toList()
             val segmentSizes = h.points.groupingBy { it.segment }.eachCount()
+            val surface = Forge.colors.surface
             Row {
                 // Round hour marks on the left, each at its own height, worded as iOS's ("1:30 h").
                 Box(Modifier.height(180.dp).width(44.dp)) {
@@ -225,26 +221,16 @@ private fun DebtChartCard(h: CoreSleepReadouts.DebtHistory) {
                     fun y(min: Double) = size.height - (min / 60.0 / top).toFloat() * size.height
                     ticks.forEach { m ->
                         val gy = y(m.toDouble())
-                        drawLine(grid, Offset(0f, gy), Offset(size.width, gy), 1f)
+                        forgeGridLine(grid, gy)
                     }
                     // One line and wash per run of consecutive nights: a gap is never bridged.
                     h.points.indices.groupBy { h.points[it].segment }.values.forEach { idx ->
-                        val line = monotonePath(idx.map { Offset(x(dates[it]), y(h.points[it].debtMin)) })
-                        if (idx.size > 1) {
-                            val wash = Path().apply {
-                                addPath(line)
-                                lineTo(x(dates[idx.last()]), size.height); lineTo(x(dates[idx.first()]), size.height); close()
-                            }
-                            drawPath(wash, Brush.verticalGradient(listOf(rest.copy(alpha = 0.22f), rest.copy(alpha = 0f))))
-                            drawPath(line, rest, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-                        }
+                        if (idx.size > 1) forgeTrendLine(idx.map { Offset(x(dates[it]), y(h.points[it].debtMin)) }, rest, surface, end = false)
                     }
                     h.points.forEachIndexed { i, p ->
-                        val newest = i == h.points.lastIndex
-                        if (newest || segmentSizes[p.segment] == 1) {
-                            drawCircle(rest, radius = if (newest) 4.5.dp.toPx() else 2.8.dp.toPx(),
-                                       center = Offset(x(dates[i]), y(p.debtMin)))
-                        }
+                        if (i == h.points.lastIndex) forgeEndPoint(Offset(x(dates[i]), y(p.debtMin)), rest, surface)
+                        // A night between two gaps has no line of its own, so it keeps a small dot.
+                        else if (segmentSizes[p.segment] == 1) drawCircle(rest, 2.8.dp.toPx(), Offset(x(dates[i]), y(p.debtMin)))
                     }
                 }
             }

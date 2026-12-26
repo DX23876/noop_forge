@@ -3,10 +3,6 @@ package com.noop.widget
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Path
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -283,7 +279,7 @@ private fun WeightWidgetFrame(tint: Color, dark: Boolean, body: @Composable () -
         blue = surface.blue + (tint.blue - surface.blue) * (if (dark) 0.28f else 0.20f),
     )
     Column(GlanceModifier.fillMaxSize().background(wash).cornerRadius(WidgetTheme.palette(dark).panelRadius)
-               .clickable(actionStartActivity(openWeightIntent())).padding(horizontal = 14.dp, vertical = 12.dp),
+               .clickable(actionStartActivity(openWeightIntent())).padding(horizontal = 16.dp, vertical = 12.dp),
            horizontalAlignment = Alignment.Start, verticalAlignment = Alignment.Top) { body() }
 }
 
@@ -291,7 +287,7 @@ private fun WeightWidgetFrame(tint: Color, dark: Boolean, body: @Composable () -
 private fun Pill(text: String, tint: Color) {
     Text(text, maxLines = 1, modifier = GlanceModifier.background(tint.copy(alpha = 0.22f)).cornerRadius(10.dp)
         .padding(horizontal = 8.dp, vertical = 2.dp),
-        style = TextStyle(color = ColorProvider(tint), fontSize = 11.sp, fontWeight = FontWeight.Bold))
+        style = TextStyle(color = ColorProvider(tint), fontSize = 11.sp, fontWeight = FontWeight.Medium))
 }
 
 @Composable
@@ -315,18 +311,16 @@ class WeightTrendWidget : WeightGlanceWidget(WeightWidgets.Tint.Pink) {
         val context = LocalContext.current
         Pill(context.getString(R.string.wt_trend_label), tint)
         Spacer(GlanceModifier.height(6.dp))
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(p.trend, style = TextStyle(color = ink(dark), fontSize = 30.sp, fontWeight = FontWeight.Bold))
-            Spacer(GlanceModifier.width(3.dp))
-            Text(p.unit, style = TextStyle(color = inkSecondary(dark), fontSize = 13.sp, fontWeight = FontWeight.Medium))
-        }
-        p.rateLine?.let { Text(it, maxLines = 1, style = TextStyle(color = ColorProvider(tint), fontSize = 12.sp, fontWeight = FontWeight.Bold)) }
+        WidgetFigure(p.trend, 30f, LocalSize.current.width.value - 32f, WidgetTheme.palette(dark), unit = p.unit)
+        p.rateLine?.let { Text(it, maxLines = 1, style = TextStyle(color = ColorProvider(tint), fontSize = 12.sp, fontWeight = FontWeight.Medium)) }
         Spacer(GlanceModifier.height(6.dp))
         // The last 30 days of the trend as a line, as iOS's `WidgetLineChart`; the latest weigh-in when there is
         // too little to draw.
         val density = context.resources.displayMetrics.density
-        val widthDp = (LocalSize.current.width.value - 28f).coerceAtLeast(60f)  // less the frame's padding
-        val line = trendLine(p.line, (widthDp * density).toInt(), (34 * density).toInt(), tint, 2.2f * density)
+        val widthDp = (LocalSize.current.width.value - 32f).coerceAtLeast(60f)  // less the frame's padding
+        val line = p.line.takeIf { it.size > 1 }?.let {
+            WidgetCharts.line(it, null, null, tint.toArgb(), (widthDp * density).toInt(), (34 * density).toInt(), density)
+        }
         if (line != null) {
             Image(ImageProvider(line), contentDescription = null, contentScale = ContentScale.FillBounds,
                   modifier = GlanceModifier.fillMaxWidth().height(34.dp))
@@ -349,7 +343,7 @@ class WeightMonthWidget : WeightGlanceWidget(WeightWidgets.Tint.Orange) {
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(f.label, maxLines = 1, modifier = GlanceModifier.defaultWeight(),
                      style = TextStyle(color = inkSecondary(dark), fontSize = 11.sp, fontWeight = FontWeight.Medium))
-                Text(f.value, style = TextStyle(color = ink(dark), fontSize = 14.sp, fontWeight = FontWeight.Bold))
+                Text(f.value, style = TextStyle(color = ink(dark), fontSize = 14.sp, fontWeight = FontWeight.Medium))
             }
             Spacer(GlanceModifier.height(4.dp))
         }
@@ -367,7 +361,7 @@ class WeightFiguresWidget : WeightGlanceWidget(WeightWidgets.Tint.Indigo) {
                 row.forEach { f ->
                     Column(GlanceModifier.defaultWeight()) {
                         Text(f.label, maxLines = 1, style = TextStyle(color = inkSecondary(dark), fontSize = 11.sp, fontWeight = FontWeight.Medium))
-                        Text(f.value, maxLines = 1, style = TextStyle(color = ink(dark), fontSize = 18.sp, fontWeight = FontWeight.Bold))
+                        Text(f.value, maxLines = 1, style = TextStyle(color = ink(dark), fontSize = 18.sp, fontWeight = WidgetTheme.palette(dark).figureWeight(18f)))
                     }
                 }
             }
@@ -390,13 +384,9 @@ class WeightEventWidget : WeightGlanceWidget(WeightWidgets.Tint.Teal) {
         val days = ChronoUnit.DAYS.between(today, LocalDate.parse(e.day)).toInt()
         Pill(e.name, tint)
         Spacer(GlanceModifier.height(10.dp))
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(e.expected ?: "—", style = TextStyle(color = ink(dark), fontSize = 30.sp, fontWeight = FontWeight.Bold))
-            Spacer(GlanceModifier.width(3.dp))
-            Text(p.unit, style = TextStyle(color = inkSecondary(dark), fontSize = 13.sp, fontWeight = FontWeight.Medium))
-        }
+        WidgetFigure(e.expected ?: "—", 30f, LocalSize.current.width.value - 32f, WidgetTheme.palette(dark), unit = p.unit)
         Text(if (days == 0) context.getString(R.string.wt_today) else context.resources.getQuantityString(R.plurals.wt_in_days, days, days),
-             style = TextStyle(color = ColorProvider(tint), fontSize = 12.sp, fontWeight = FontWeight.Bold))
+             style = TextStyle(color = ColorProvider(tint), fontSize = 12.sp, fontWeight = FontWeight.Medium))
         e.rateLine?.let { Text(it, maxLines = 1, style = TextStyle(color = inkSecondary(dark), fontSize = 11.sp)) }
     }
 }
@@ -405,36 +395,6 @@ class WeightTrendWidgetReceiver : GlanceAppWidgetReceiver() { override val glanc
 class WeightMonthWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = WeightMonthWidget() }
 class WeightFiguresWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = WeightFiguresWidget() }
 class WeightEventWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = WeightEventWidget() }
-
-/**
- * The trend line for the trend widget, drawn to a transparent bitmap because Glance cannot draw: the values scaled into
- * the box with a little headroom, a round-capped stroke in the widget's colour and a dot on the newest point. Null
- * when there are fewer than two values or the bitmap cannot be made, so the widget shows the latest weigh-in instead.
- */
-private fun trendLine(values: List<Double>, widthPx: Int, heightPx: Int, tint: Color, strokePx: Float): Bitmap? {
-    if (values.size < 2 || widthPx < 4 || heightPx < 4) return null
-    val bmp = runCatching { Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888) }.getOrNull() ?: return null
-    val lo = values.min()
-    val hi = values.max()
-    val span = (hi - lo).takeIf { it > 1e-6 } ?: 1.0
-    val inset = strokePx * 1.6f
-    val w = widthPx - 2 * inset
-    val h = heightPx - 2 * inset
-    fun x(i: Int) = inset + w * i / (values.size - 1)
-    fun y(v: Double) = inset + h * (1 - ((v - lo) / span)).toFloat()
-    val path = Path().apply {
-        moveTo(x(0), y(values[0]))
-        for (i in 1 until values.size) lineTo(x(i), y(values[i]))
-    }
-    val argb = tint.toArgb()
-    val canvas = Canvas(bmp)
-    canvas.drawPath(path, Paint().apply {
-        isAntiAlias = true; style = Paint.Style.STROKE; strokeWidth = strokePx
-        strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND; color = argb
-    })
-    canvas.drawCircle(x(values.size - 1), y(values.last()), strokePx * 1.5f, Paint().apply { isAntiAlias = true; color = argb })
-    return bmp
-}
 
 /**
  * A weight widget opens the weight page, as iOS's `noop://weight` does: the tap carries [EXTRA], MainActivity hands it

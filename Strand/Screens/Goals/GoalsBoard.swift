@@ -2,13 +2,13 @@ import SwiftUI
 import StrandDesign
 import StrandAnalytics
 
-// The Forge "All" board of My Goals (design round 2026-12-05). Restraint is the point: one lit centrepiece
-// (the week's rings on an ember glow), small spaced section heads, quiet neutral tiles where colour is only
+// The Forge "All" board of My Goals (design round 2026-12-05). Restraint is the point: one centrepiece
+// (the week's goals on a card), small spaced section heads, quiet neutral tiles where colour is only
 // the goal's mark and its progress, and the long-term goals as photographs. The first pass had a card per
 // block, bold titles, coloured washes and an add row under every section; it read as
 // busy and cheap, so everything that was not a number or a picture was taken down a step.
 
-/// A section head: small, spaced capitals, the detail quiet beside it and "All" as a plain chevron.
+/// A section head: every page's section title, the detail quiet beside it and "All" as a plain chevron.
 struct BoardSectionHead<Destination: Hashable>: View {
     let title: String
     var detail: String?
@@ -16,10 +16,9 @@ struct BoardSectionHead<Destination: Hashable>: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
-            Text(title.uppercased())
-                .font(StrandFont.caption.weight(.semibold))
-                .tracking(1.4)
-                .foregroundStyle(StrandPalette.textSecondary)
+            Text(title)
+                .themedSectionLabel(otherwise: ThemeFonts.font(.section, style: .title3, defaultWeight: .bold),
+                                    color: StrandPalette.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             if let detail {
                 Text(detail).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
@@ -37,12 +36,11 @@ struct BoardSectionHead<Destination: Hashable>: View {
                 .accessibilityLabel(Text("All"))
             }
         }
-        .padding(.horizontal, NoopMetrics.space1)
+        .padding(.top, 12)
     }
 }
 
-/// The week's goals as nested rings on a warm glow, the count of reached goals large in their centre and a
-/// quiet key beneath. No card: the light is the frame.
+/// The week's goals: how many are reached as the page's figure, then one line per goal, all in one tone.
 struct GoalsWeekHero: View {
     let snapshots: [PeriodGoalSnapshot]
     /// Calendar days left in the week, today included.
@@ -50,73 +48,69 @@ struct GoalsWeekHero: View {
 
     private var shown: [PeriodGoalSnapshot] { Array(snapshots.prefix(4)) }
     private var reached: Int { snapshots.filter { $0.state == .achieved }.count }
+    private var tone: Color { ThemeArea.training.accent(or: StrandPalette.forgeEmber) }
 
     var body: some View {
-        VStack(spacing: NoopMetrics.space4) {
-            ZStack {
-                // A soft bloom behind the rings, the page's one glow: the forge's ember, or the theme's training colour.
-                let bloom = ThemeArea.training.accent(or: StrandPalette.forgeEmber)
-                RadialGradient(colors: [bloom.opacity(0.22), bloom.opacity(0.0)],
-                               center: .center, startRadius: 20, endRadius: 170)
-                    .frame(width: 340, height: 300)
-                    .blur(radius: 8)
-                GoalRingStack(rings: shown.map { .init(id: $0.id.uuidString, fraction: $0.result.fraction,
-                                                       tint: $0.identityColor, glows: $0.state == .achieved) },
-                              maxWidth: 15, core: 46)
-                    .frame(width: 236, height: 236)
-                VStack(spacing: 0) {
+        NoopCard {
+            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
                     Text(reached.formatted())
-                        .font(StrandFont.rounded(46, weight: .ultraLight)).monospacedDigit()
+                        .font(StrandFont.rounded(48, weight: .light)).monospacedDigit()
                         .foregroundStyle(StrandPalette.textPrimary)
                     Text("of \(snapshots.count)")
-                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                        .font(StrandFont.rounded(24, weight: .light)).foregroundStyle(StrandPalette.textSecondary)
+                    Spacer(minLength: NoopMetrics.space3)
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text("Weekly goals reached").foregroundStyle(StrandPalette.textPrimary)
+                        Text(daysLeft == 1 ? String(localized: "ends today") : String(localized: "\(daysLeft) days left"))
+                            .foregroundStyle(StrandPalette.textSecondary)
+                    }
+                    .font(StrandFont.footnote)
+                    .multilineTextAlignment(.trailing)
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(String(localized: "\(reached) of \(snapshots.count) reached")))
+                .accessibilityValue(Text(daysLeft == 1 ? String(localized: "ends today") : String(localized: "\(daysLeft) days left")))
+                ForEach(shown) { row($0) }
             }
-            .frame(height: 230)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(String(localized: "\(reached) of \(snapshots.count) reached")))
-
-            VStack(spacing: NoopMetrics.space1) {
-                Text("Weekly goals reached")
-                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                Text(daysLeft == 1 ? String(localized: "ends today") : String(localized: "\(daysLeft) days left"))
-                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-            }
-
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: NoopMetrics.space4),
-                                GridItem(.flexible(), spacing: NoopMetrics.space4)],
-                      alignment: .leading, spacing: NoopMetrics.space2) {
-                ForEach(shown) { s in keyItem(s) }
-            }
-            .padding(.horizontal, NoopMetrics.space2)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.top, NoopMetrics.space2)
     }
 
-    private func keyItem(_ s: PeriodGoalSnapshot) -> some View {
-        HStack(spacing: NoopMetrics.space2) {
-            Circle().fill(s.identityColor).frame(width: 7, height: 7)
-            Text(GoalFormat.shortName(s.goal))
-                .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
-                .lineLimit(1)
-            Spacer(minLength: 2)
-            Text(GoalFormat.progress(s))
-                .font(StrandFont.caption).monospacedDigit()
-                .foregroundStyle(StrandPalette.textPrimary)
-                .lineLimit(1)
+    private func row(_ s: PeriodGoalSnapshot) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: NoopMetrics.space2) {
+                Text(GoalFormat.shortName(s.goal))
+                    .foregroundStyle(StrandPalette.textPrimary).lineLimit(1)
+                Spacer(minLength: NoopMetrics.space2)
+                Text(GoalFormat.progress(s)).monospacedDigit()
+                    .foregroundStyle(StrandPalette.textSecondary).lineLimit(1)
+                if s.state == .achieved {
+                    Image(systemName: "checkmark").font(StrandFont.footnote.weight(.semibold)).foregroundStyle(tone)
+                        .accessibilityHidden(true)
+                }
+            }
+            .font(StrandFont.subhead)
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(tone.opacity(0.2))
+                    if s.result.fraction >= 0.01 {
+                        Capsule().fill(tone).frame(width: proxy.size.width * min(1, s.result.fraction))
+                    }
+                }
+            }
+            .frame(height: 4)
         }
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Concentric progress rings, outermost first. A reached ring closes and glows in its colour.
+/// Concentric progress rings, outermost first. A reached ring closes.
 struct GoalRingStack: View {
     struct Ring: Identifiable {
         let id: String
         let fraction: Double
         let tint: Color
-        var glows = false
     }
 
     let rings: [Ring]
@@ -141,7 +135,6 @@ struct GoalRingStack: View {
                             .trim(from: 0, to: ring.fraction < 0.01 ? 0 : min(1, ring.fraction))
                             .stroke(ring.tint, style: StrokeStyle(lineWidth: width, lineCap: .round))
                             .rotationEffect(.degrees(-90))
-                            .shadow(color: ring.glows ? ring.tint.opacity(0.5) : .clear, radius: 7)
                     }
                     .padding(inset)
                 }
@@ -193,7 +186,7 @@ struct DailyGoalRingStrip: View {
         let fraction = done ? 1 : (occurrence.fraction ?? 0)
         return VStack(spacing: NoopMetrics.space2) {
             ZStack {
-                GoalRingStack(rings: [.init(id: occurrence.id, fraction: fraction, tint: tint, glows: done)], maxWidth: 6)
+                GoalRingStack(rings: [.init(id: occurrence.id, fraction: fraction, tint: tint)], maxWidth: 6)
                 Image(systemName: done ? "checkmark" : (isTick(occurrence) ? "circle.dashed" : occurrence.ringSymbol))
                     .font(.system(size: 17, weight: done ? .bold : .regular))
                     .foregroundStyle(done ? tint : StrandPalette.textSecondary)
@@ -353,8 +346,8 @@ struct GoalPhotoCard: View {
             VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                 HStack(spacing: NoopMetrics.space2) {
                     Circle().fill(stateColor).frame(width: 7, height: 7)
-                    Text(stateWord.uppercased())
-                        .font(StrandFont.caption.weight(.semibold)).tracking(1.2)
+                    Text(stateWord.labelCase)
+                        .font(StrandFont.caption.weight(.semibold))
                         .foregroundStyle(StrandPalette.onDarkPrimary.opacity(0.85))
                 }
                 Text(title)

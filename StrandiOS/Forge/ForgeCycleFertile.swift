@@ -14,7 +14,7 @@ struct ForgeCycleFertileInfo: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                ForgeDetailHeader(overline: nil, title: String(localized: "Fertile days"), scrolledPast: $scrolledPast, picture: PagePicture(symbol: "sparkles", accent: "heart.fill", tint: .pink))
+                ForgeDetailHeader(overline: nil, title: String(localized: "Fertile days"), scrolledPast: $scrolledPast)
                 warning
                 steps
                 if let f = snap.fertile, !f.pastRiseDays.isEmpty {
@@ -43,9 +43,8 @@ struct ForgeCycleFertileInfo: View {
                 Text("Shown only after 3 cycles with a clear temperature rise, or once you log a positive test. You can hide fertile days in the cycle settings.")
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 4)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .health))

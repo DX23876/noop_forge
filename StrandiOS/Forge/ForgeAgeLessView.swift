@@ -25,7 +25,7 @@ struct ForgeAgeLessView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: ForgeSpacing.cardGapDetail) {
-                ForgeDetailHeader(overline: nil, title: "AgeLess", scrolledPast: $scrolledPast, picture: PagePicture(symbol: "hourglass", accent: "heart.fill", tint: ForgeColor.charge))
+                ForgeDetailHeader(overline: nil, title: "AgeLess", scrolledPast: $scrolledPast)
                 if let snapshot, !snapshot.weeks.isEmpty {
                     let shown = min(max(index ?? snapshot.weeks.count - 1, 0), snapshot.weeks.count - 1)
                     let week = snapshot.weeks[shown]
@@ -192,11 +192,14 @@ struct ForgeAgeLessView: View {
                     .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                 ForEach(weeks, id: \.offset) { i, w in
                     LineMark(x: .value("Week", i), y: .value("AgeLess age", w.result.healthspanAge))
-                        .foregroundStyle(tint)
+                        .foregroundStyle(ChartLook.overTime(tint))
+                        .lineStyle(ChartLook.line)
                         .interpolationMethod(.monotone)
-                    PointMark(x: .value("Week", i), y: .value("AgeLess age", w.result.healthspanAge))
-                        .foregroundStyle(i == shown ? ForgeColor.text : tint)
-                        .symbolSize(i == shown ? 80 : 24)
+                    // The dot stands on the week the page shows, which a finger on the chart moves.
+                    if i == shown {
+                        PointMark(x: .value("Week", i), y: .value("AgeLess age", w.result.healthspanAge))
+                            .foregroundStyle(tint).symbolSize(ChartLook.endSymbol)
+                    }
                 }
             }
             .chartYScale(domain: lo...hi)
@@ -253,7 +256,7 @@ struct ForgeAgeLessView: View {
                     .buttonStyle(.plain)
                 }
             }
-            Text("Beta. Not a medical value.").font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary).padding(.horizontal, 4)
+            Text("Beta. Not a medical value.").font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
         }
     }
 }

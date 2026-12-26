@@ -39,8 +39,6 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -123,8 +121,8 @@ internal fun LumenBigHeartCard(viewModel: AppViewModel, nav: LumenNav) {
            verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (bpm != null) Box(Modifier.size(6.dp).background(LumenPalette.red, CircleShape))
-            Text(stringResource(R.string.lumen_t_big_heart).uppercase(Locale.getDefault()),
-                 style = lumenSans(LumenMetrics.eyebrow, FontWeight.SemiBold).copy(letterSpacing = 1.2.sp), color = LumenPalette.copy,
+            Text(stringResource(R.string.lumen_t_big_heart),
+                 style = lumenSans(LumenMetrics.caption, FontWeight.SemiBold), color = LumenPalette.copy,
                  modifier = Modifier.weight(1f))
             val chip = when {
                 bpm == null || zone == null -> stringResource(R.string.lumen_strap_off)
@@ -153,6 +151,7 @@ internal fun LumenBigHeartCard(viewModel: AppViewModel, nav: LumenNav) {
 /** The half hour as a line in the zones' colours from its lowest to its highest beat, with its range under it. */
 @Composable
 private fun LumenHalfHourLine(points: List<CoreRead.HeartPoint>, zones: com.noop.analytics.HrZoneSet, tone: Color) {
+    val colors = Forge.colors
     val values = points.map { it.bpm }
     val lo = values.minOrNull() ?: 0.0
     val hi = values.maxOrNull() ?: 1.0
@@ -172,10 +171,9 @@ private fun LumenHalfHourLine(points: List<CoreRead.HeartPoint>, zones: com.noop
                 Offset(if (last > first) ((p.ts - first) / (last - first) * w).toFloat() else w,
                        (h - inset - (p.bpm - lo) / span * (h - 2 * inset)).toFloat())
             }
-            val path = Path().apply { moveTo(xy[0].x, xy[0].y); xy.drop(1).forEach { lineTo(it.x, it.y) } }
-            drawPath(path, Brush.verticalGradient(stops.reversed(), 0f, h),
-                     style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-            drawCircle(tone, 3.5.dp.toPx(), xy.last())
+            drawPath(monotonePath(xy), Brush.verticalGradient(stops.reversed(), 0f, h),
+                     style = Stroke(ForgeChart.line.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            forgeEndPoint(xy.last(), tone, colors.surface)
         }
         Row(Modifier.fillMaxWidth()) {
             val style = lumenSans(LumenMetrics.eyebrow)
@@ -307,7 +305,6 @@ internal fun LumenOrbCard(viewModel: AppViewModel, nav: LumenNav) {
         else -> R.string.lumen_breath_hold
     })
     val bpm = rememberLive(viewModel) { live -> live.heartRate?.takeIf { live.connected && it > 0 } }
-    val accent = colors.accent
     val title = stringResource(R.string.lumen_t_breathe)
     val hint = stringResource(R.string.lumen_opens_breathe)
     Box(Modifier.fillMaxWidth().height(318.dp)
@@ -328,8 +325,6 @@ internal fun LumenOrbCard(viewModel: AppViewModel, nav: LumenNav) {
                          1.2.dp.toPx(), cap = StrokeCap.Round)
             }
         }
-        Box(Modifier.size(268.dp).graphicsLayer { scaleX = 0.86f + 0.38f * p(); scaleY = scaleX; alpha = 0.32f + 0.48f * p() }
-                .background(Brush.radialGradient(listOf(accent.copy(alpha = 0.4f), accent.copy(alpha = 0f))), CircleShape))
         Box(Modifier.size(224.dp).graphicsLayer {
                     scaleX = 0.8f + 0.52f * p(); scaleY = scaleX; alpha = (0.55f - 0.43f * p()).coerceIn(0f, 1f)
                 }
@@ -339,11 +334,10 @@ internal fun LumenOrbCard(viewModel: AppViewModel, nav: LumenNav) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (bpm != null) {
                 Text(bpm.toString(), style = lumenFigure(52f, FontWeight.Thin).copy(
-                         letterSpacing = (-1.56).sp, shadow = Shadow(LumenPalette.orbShadow.copy(alpha = 0.55f), Offset(0f, 2f), 8f)),
+                         letterSpacing = (-1.56).sp),
                      color = LumenPalette.orbLabel, modifier = Modifier.heightIn(min = 52.dp))
             }
-            Text(word.uppercase(Locale.getDefault()), style = lumenSans(LumenMetrics.caption, FontWeight.SemiBold).copy(
-                     letterSpacing = 1.375.sp, shadow = Shadow(LumenPalette.orbShadow.copy(alpha = 0.5f), Offset(0f, 1f), 4f)),
+            Text(word, style = lumenSans(LumenMetrics.caption, FontWeight.SemiBold),
                  color = LumenPalette.orbLabel.copy(alpha = 0.86f))
         }
     }
@@ -356,17 +350,6 @@ internal fun LumenOrbCard(viewModel: AppViewModel, nav: LumenNav) {
 @Composable
 private fun LumenOrbBall(rotation: () -> Float, modifier: Modifier) {
     Box(modifier) {
-        // The shadow under the ball, below and soft, drawn outside the ball's own layer so it is not cut at its edge.
-        Canvas(Modifier.matchParentSize()) {
-            val r = size.minDimension / 2
-            val scale = size.minDimension / 176.dp.toPx()
-            val at = center + Offset(0f, 18.dp.toPx() * scale)
-            val reach = r + 26.dp.toPx() * scale
-            drawCircle(Brush.radialGradient(0f to LumenPalette.orbShadow.copy(alpha = 0.55f),
-                                            (r / reach) to LumenPalette.orbShadow.copy(alpha = 0.3f),
-                                            1f to LumenPalette.orbShadow.copy(alpha = 0f), center = at, radius = reach),
-                       reach, at)
-        }
         Canvas(Modifier.matchParentSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
             val r = size.minDimension / 2
             val scale = size.minDimension / 176.dp.toPx()

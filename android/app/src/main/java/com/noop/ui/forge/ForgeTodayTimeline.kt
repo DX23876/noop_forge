@@ -47,12 +47,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.noop.core.StudioText
 import com.noop.R
 import com.noop.core.CoreRead
 import com.noop.data.WorkoutRow
@@ -271,7 +269,7 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
     Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space3, bottom = ForgeMetrics.space3),
             verticalAlignment = Alignment.Bottom) {
-            Text(stringResource(R.string.forge_timeline_title), style = Forge.type.title2.copy(fontWeight = FontWeight.Bold),
+            ForgeSectionLabel(stringResource(R.string.forge_timeline_title), style = Forge.type.title2,
                  // The canvas text colour, as iOS's `ForgeSectionTitle`: the rail sits below the scene, where scene ink
                  // (white over the picture) all but vanished on the light canvas.
                  color = Forge.colors.text, modifier = Modifier.weight(1f))
@@ -311,7 +309,7 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
                     Column {
                         Box(Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { shown = !shown }) {
                             FactRow(Icons.Rounded.DirectionsWalk, Forge.colors.charge, stringResource(R.string.forge_tl_walks, e.rows.size), "",
-                                    TodayTimeline.hoursMinutes(e.minutes), stringResource(R.string.forge_tl_h_walked))
+                                    durationWords(e.minutes), "")
                         }
                         if (shown) e.rows.forEach { row ->
                             Row(Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button) { openWorkout(row) }
@@ -470,7 +468,7 @@ private fun WakeEntry(e: TodayTimeline.Entry.Wake) {
         FactRow(if (e.nap) Icons.Rounded.Bedtime else Icons.Rounded.WbTwilight, colors.rest,
                 stringResource(if (e.nap) R.string.forge_timeline_nap else R.string.forge_timeline_woke_up),
                 "${time(context, e.startTs)} – ${time(context, e.endTs)}",
-                TodayTimeline.hoursMinutes(e.asleepMinutes), stringResource(R.string.forge_timeline_h_asleep))
+                durationWords(e.asleepMinutes), StudioText.t("asleep"))
         val total = e.deep + e.rem + e.light + e.awake
         if (total > 0 && !e.nap) {
             Row(Modifier.fillMaxWidth().height(8.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -499,10 +497,7 @@ private fun FactRow(icon: ImageVector, tint: Color, title: String, detail: Strin
         }
         if (value != null) {
             Spacer(Modifier.width(ForgeMetrics.space2))
-            Text(buildAnnotatedString {
-                append(value)
-                withStyle(SpanStyle(fontSize = Forge.type.caption.fontSize, color = colors.textSecondary)) { append(" $unit") }
-            }, style = Forge.type.bodyNumber.copy(fontSize = Forge.type.title2.fontSize * forgeFigureScale), color = colors.text, maxLines = 1)
+            ForgeFigureText(value, Forge.type.bodyNumber.copy(fontSize = Forge.type.title2.fontSize * forgeFigureScale), colors.text, unit = unit)
         }
     }
 }

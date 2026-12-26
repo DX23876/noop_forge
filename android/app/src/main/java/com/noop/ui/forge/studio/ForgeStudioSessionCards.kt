@@ -105,11 +105,7 @@ fun StudioOfferCard(offer: JSONObject, before: JSONObject?, onTake: () -> Unit, 
                     StudioSessionCard(a, compact = true)
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                SessionCapsuleButton(StudioText.t("Take it"), prominent = true, modifier = Modifier.weight(1f), onClick = onTake)
-                SessionCapsuleButton(StudioText.t("Keep my plan"), prominent = false, modifier = Modifier.weight(1f),
-                                     onClick = onKeep)
-            }
+            WeekButtons(StudioText.t("Take it"), onTake, StudioText.t("Keep my plan"), onKeep)
         }
     }
 }

@@ -139,7 +139,7 @@ struct StorageView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 Text("Why does this grow?")
                     .font(StrandFont.footnote.weight(.semibold))
-                    .textCase(.uppercase)
+                    .labelCase()
                     .foregroundStyle(StrandPalette.textSecondary)
                     .accessibilityAddTraits(.isHeader)
                 Text("When you import an Apple Health or WHOOP export, iOS hands NOOP a private copy of the file. NOOP reads it, saves your data into the health database, then deletes the copy. Older builds didn't delete every copy. This screen reclaims any that were left behind.")

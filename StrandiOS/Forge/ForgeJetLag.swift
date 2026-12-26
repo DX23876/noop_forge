@@ -212,13 +212,12 @@ struct ForgeJetLagView: View {
                             .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding(.horizontal, 4)
                     actions(trip)
                 } else {
                     empty
                 }
             }
-            .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 32)
+            .padding(.horizontal, ForgeSpacing.gutterDetail).padding(.top, 8).padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .sleep))
         .forgeDetailBar(title: String(localized: "Time zone change"), showsTitle: true)
@@ -282,7 +281,6 @@ struct ForgeJetLagView: View {
             .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.restInk)
             .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 4)
         .accessibilityElement(children: .combine)
     }
 
@@ -368,11 +366,9 @@ struct ForgeJetLagView: View {
                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, 4)
             ForgeChip(title: String(localized: "Plan a trip"), systemImage: "airplane", prominent: true) { entering = true }
             Text(JetLagText.guidance).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 4)
         }
     }
 }
@@ -409,7 +405,6 @@ struct ForgeJetLagEntrySheet: View {
                     }
                     Text("Only the time difference is kept, never where you are going.")
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                        .padding(.horizontal, 4)
                 }
                 .padding(16)
             }

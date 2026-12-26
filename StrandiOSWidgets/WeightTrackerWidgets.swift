@@ -158,8 +158,8 @@ struct WeightTrendWidgetView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         WeightWidgetPill(text: String(localized: "Trend"), tint: entry.tint, fullColor: mode == .fullColor)
                         HStack(alignment: .firstTextBaseline, spacing: 3) {
-                            Text(s.trend).font(WidgetTheme.font(.figure, size: 34, weight: .bold, design: .rounded)).minimumScaleFactor(0.6)
-                            Text(s.unit).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                            Text(s.trend).font(WidgetTheme.figure(WidgetTheme.smallFigure)).minimumScaleFactor(0.6)
+                            Text(s.unit).font(.subheadline).foregroundStyle(.secondary)
                         }
                         .lineLimit(1)
                         if let rate = s.rateLine {
@@ -208,7 +208,7 @@ struct WeightMonthWidgetView: View {
                             HStack(alignment: .firstTextBaseline) {
                                 Text(f.label).font(.caption2.weight(.semibold)).foregroundStyle(.secondary).lineLimit(1)
                                 Spacer(minLength: 4)
-                                Text(f.value).font(.subheadline.weight(.bold)).monospacedDigit().lineLimit(1)
+                                Text(f.value).font(WidgetTheme.figure(15)).lineLimit(1)
                             }
                         }
                         Spacer(minLength: 0)
@@ -267,7 +267,7 @@ struct WeightFiguresWidgetView: View {
     private func figure(_ f: WeightWidgetSnapshot.Figure) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(f.label).font(.caption2.weight(.semibold)).foregroundStyle(.secondary).lineLimit(1)
-            Text(f.value).font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit().lineLimit(1)
+            Text(f.value).font(WidgetTheme.figure(20)).lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -346,8 +346,8 @@ struct WeightEventWidgetView: View {
                     WeightWidgetPill(text: e.name, tint: entry.tint, fullColor: mode == .fullColor)
                     Spacer(minLength: 0)
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
-                        Text(e.expected ?? "—").font(WidgetTheme.font(.figure, size: 32, weight: .bold, design: .rounded)).minimumScaleFactor(0.6)
-                        Text(s.unit).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                        Text(e.expected ?? "—").font(WidgetTheme.figure(WidgetTheme.smallFigure)).minimumScaleFactor(0.6)
+                        Text(s.unit).font(.subheadline).foregroundStyle(.secondary)
                     }
                     .lineLimit(1)
                     Text(days == 0 ? String(localized: "today") : String(localized: "in \(days) days"))

@@ -107,7 +107,7 @@ internal fun ForgeVitalBandsSection(vitals: List<Vital>) {
     }
     val title = vitalRangeHeadline(shown)
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Column(Modifier.padding(horizontal = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.forge_vb_title), style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium),
                  color = Forge.sceneInk.secondary)
             ForgeSectionLabel(title, Forge.type.title2.copy(fontWeight = FontWeight.Bold), Forge.sceneInk.text,
@@ -130,8 +130,7 @@ internal fun ForgeVitalBandsSection(vitals: List<Vital>) {
             // How to read the bands, once, under them. Where any band is still the typical adult range, it says so.
             val typical = shown.any { bands[it.key]?.personal == false }
             Text(stringResource(if (typical) R.string.forge_vb_foot_typical else R.string.forge_vb_foot_personal),
-                 style = Forge.type.caption, color = Forge.sceneInk.secondary,
-                 modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+                 style = Forge.type.caption, color = Forge.sceneInk.secondary)
         }
     }
 }

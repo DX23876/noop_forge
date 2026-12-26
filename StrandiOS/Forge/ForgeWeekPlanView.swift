@@ -90,7 +90,7 @@ struct ForgeWeekPlanView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 ForgeDetailHeader(overline: nil, title: String(localized: "This week's plan"),
-                                  scrolledPast: $scrolledPast, picture: PagePicture(symbol: "calendar", accent: "checkmark", tint: .blue))
+                                  scrolledPast: $scrolledPast)
                 if !conflicts.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
                         ForEach(Array(conflicts.enumerated()), id: \.offset) { _, c in
@@ -125,7 +125,7 @@ struct ForgeWeekPlanView: View {
                     }
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .training))

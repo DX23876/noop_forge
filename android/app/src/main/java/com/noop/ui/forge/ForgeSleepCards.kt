@@ -44,17 +44,6 @@ internal fun typicalStageMin(days: List<DailyMetric>, pick: (DailyMetric) -> Dou
     days.mapNotNull(pick).filter { it > 0 }.takeIf { it.isNotEmpty() }?.average()
 
 /**
- * "8h 37m", as every sleep card on this screen says a length of sleep, and as the iPhone says it. The
- * colon form belongs to the clock, and these cards are full of clock times. Shared across the package
- * since the night figures need the same words (2026-11-19).
- */
-@Composable
-internal fun durationText(minutes: Double): String {
-    val m = maxOf(0, minutes.roundToInt())
-    return if (m < 60) "${m}m" else stringResource(R.string.forge_duration_hm, m / 60, m % 60)
-}
-
-/**
  * Fork (DX23876), Android parity plan 2.3: the Sleep tab's "Stages vs typical" as iOS draws it (`StagesVsTypicalCard`):
  * deep, REM and light of the shown night, each with its share of the night, its minutes against the typical night
  * (the mean over the stored days), a bar for the night and a marker at the typical value.
@@ -91,11 +80,11 @@ private fun StageRow(label: String, last: Double, typical: Double?, nightTotal: 
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.forge_percent, share), style = Forge.type.captionNumber, color = color)
             Spacer(Modifier.weight(1f))
-            Text(durationText(last), style = Forge.type.captionNumber, color = colors.text)
+            Text(durationWords(last), style = Forge.type.captionNumber, color = colors.text)
             if (typical != null && typical > 0) {
                 Spacer(Modifier.width(8.dp))
                 val diff = last - typical
-                Text(stringResource(R.string.forge_sl_delta_typ, if (diff >= 0) "+" else "−", durationText(abs(diff))),
+                Text(stringResource(R.string.forge_sl_delta_typ, if (diff >= 0) "+" else "−", durationWords(abs(diff))),
                      style = Forge.type.footnote,
                      color = if (last >= typical) colors.recoveryStops.last().second else colors.effort)
             }
@@ -172,7 +161,7 @@ internal fun AsleepDurationCard(days: List<DailyMetric>) {
                            stringResource(R.string.forge_sl_max) to h(points.max()),
                            stringResource(R.string.forge_sl_nights) to "${points.size}").forEach { (label, value) ->
                         Column(Modifier.weight(1f)) {
-                            Text(label.uppercase(Locale.getDefault()), style = Forge.type.footnote, color = colors.textTertiary)
+                            Text(label, style = Forge.type.footnote, color = colors.textTertiary)
                             Text(value, style = Forge.type.captionNumber, color = colors.text)
                         }
                     }
@@ -207,8 +196,7 @@ internal fun ForgeSleepMarkCard(viewModel: com.noop.ui.AppViewModel) {
                 if (!ForgeDesign.preview) {
                     Text(stringResource(R.string.forge_sl_tap_to_log), style = Forge.type.overline, color = colors.textSecondary)
                 }
-                Text(stringResource(R.string.l10n_sleep_screen_sleep_marks_8e9b86f0), style = Forge.type.title2, color = colors.text,
-                     modifier = if (ForgeDesign.preview) Modifier.padding(horizontal = ForgeMetrics.space1) else Modifier)
+                Text(stringResource(R.string.l10n_sleep_screen_sleep_marks_8e9b86f0), style = Forge.type.title2, color = colors.text)
             }
             androidx.compose.material3.IconButton(onClick = { showsHow = !showsHow }) {
                 androidx.compose.material3.Icon(

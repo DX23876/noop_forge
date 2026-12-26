@@ -38,6 +38,9 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.PermissionController
+import com.noop.ui.forge.monotonePath
+import com.noop.ui.forge.ForgeDesign
+import com.noop.ui.forge.ForgeChart
 import com.noop.R
 import com.noop.core.CoreBloodPressure
 import com.noop.core.StudioText
@@ -226,7 +229,8 @@ private fun BloodPressureChart(course: CoreBloodPressure.Course, picked: Int?, o
         val unit = measurer.measure(MMHG, style)
         drawText(unit, topLeft = Offset(size.width - unit.size.width, -2.dp.toPx()))
         course.ticks.forEach { tick ->
-            drawLine(grid, Offset(0f, y(tick.toDouble())), Offset(right, y(tick.toDouble())), 1f)
+            drawLine(grid, Offset(0f, y(tick.toDouble())), Offset(right, y(tick.toDouble())),
+                     if (ForgeDesign.preview) ForgeChart.grid.toPx() else 1f)
             val mark = measurer.measure(tick.toString(), style)
             drawText(mark, topLeft = Offset(right + 4.dp.toPx(), y(tick.toDouble()) - mark.size.height / 2f))
         }
@@ -234,9 +238,10 @@ private fun BloodPressureChart(course: CoreBloodPressure.Course, picked: Int?, o
             drawLine(grid, Offset(x(r), top), Offset(x(r), top + plot), 1.dp.toPx())
         }
         fun line(color: Color, value: (CoreBloodPressure.Reading) -> Double) {
-            val path = Path()
-            course.readings.forEachIndexed { i, r -> if (i == 0) path.moveTo(x(r), y(value(r))) else path.lineTo(x(r), y(value(r))) }
-            drawPath(path, color, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            val path = if (ForgeDesign.preview) monotonePath(course.readings.map { Offset(x(it), y(value(it))) }) else Path().apply {
+                course.readings.forEachIndexed { i, r -> if (i == 0) moveTo(x(r), y(value(r))) else lineTo(x(r), y(value(r))) }
+            }
+            drawPath(path, color, style = Stroke((if (ForgeDesign.preview) ForgeChart.line else 2.dp).toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
             course.readings.forEachIndexed { i, r ->
                 drawCircle(color, (if (i == picked) 4.5.dp else 3.dp).toPx(), Offset(x(r), y(value(r))))
             }

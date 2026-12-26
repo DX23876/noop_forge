@@ -42,7 +42,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -70,10 +69,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -312,23 +309,7 @@ fun MetricTile(icon: ImageVector, tint: Color, label: String, value: String?, un
                 // The value and unit give way first, shrinking together until they fit (a narrow phone, a large
                 // font); the change chip always shows whole.
                 val title = metricTileFigure()
-                // The unit in the theme's unit face when it sets one (iOS `ForgeFont.unit(figure: 22, …)`).
-                val small = forgeUnitStyle(title.fontSize, Forge.type.subhead)
-                val unitInk = forgeUnitColor(colors.textSecondary)
-                var scale by remember(value, unit) { mutableFloatStateOf(1f) }
-                Text(
-                    buildAnnotatedString {
-                        withStyle(title.toSpanStyle().copy(fontSize = title.fontSize * scale, color = colors.text)) {
-                            append(value)
-                        }
-                        if (unit != null) {
-                            withStyle(small.toSpanStyle().copy(fontSize = small.fontSize * scale,
-                                                               color = unitInk)) { append("\u2009" + unit) }
-                        }
-                    },
-                    style = title, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f),
-                    onTextLayout = { if (it.hasVisualOverflow && scale > MIN_TILE_SCALE) scale *= 0.92f },
-                )
+                ForgeFigureText(value, title, colors.text, Modifier.weight(1f), unit.orEmpty(), MIN_TILE_SCALE)
                 if (delta != null && !newDesignTile) {
                     Text(delta, style = Forge.type.captionNumber, color = colors.textSecondary, maxLines = 1,
                          softWrap = false,
@@ -366,9 +347,9 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier) {
     // The new design heads its sections as iOS's ForgeSectionTitle (`ForgeFont.section`, 20 pt bold), in sentence case.
     // A theme's section label (iOS `themedSectionLabel`, Lumen's tracked capitals) replaces it; the others keep it.
     if (ForgeDesign.preview) ForgeSectionLabel(text, Forge.type.title2, Forge.colors.text,
-                                               modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1))
+                                               modifier.fillMaxWidth().padding(top = 12.dp))
     else Text(text, style = Forge.type.overline, color = Forge.colors.textSecondary,
-              modifier = modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1))
+              modifier = modifier.fillMaxWidth())
 }
 
 /**

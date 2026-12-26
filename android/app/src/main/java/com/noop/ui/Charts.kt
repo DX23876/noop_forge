@@ -2,6 +2,10 @@ package com.noop.ui
 
 import com.noop.core.StudioText
 import com.noop.analytics.StagePercentages
+import com.noop.ui.forge.ForgeChart
+import com.noop.ui.forge.ForgeDesign
+import com.noop.ui.forge.forgeEndPoint
+import com.noop.ui.forge.monotonePath
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
@@ -459,6 +463,8 @@ fun LineChart(
     // keying them on `cleanValues` alone would let a timestamp change leave them hit-testing against
     // stale positions, highlighting one day while labelling another.
     val xFracs = remember(cleanValues, cleanTimestamps) { xFractions(cleanValues.size, cleanTimestamps) }
+    val forge = ForgeDesign.preview
+    val ground = Palette.surfaceRaised
     val interactiveModifier = if (selectionEnabled) {
         Modifier
             .pointerInput(cleanValues, xFracs) {
@@ -549,7 +555,7 @@ fun LineChart(
             modifier = Modifier
                 .fillMaxSize()
                 .drawWithCache {
-                    val strokePx = 2.5f
+                    val strokePx = if (forge) ForgeChart.line.toPx() else 2.5f
                     val topPad = strokePx + 4f
                     val bottomPad = strokePx + 4f
                     val pts = pointsFor(cleanValues, size.width, size.height, topPad, bottomPad, yDomain, cleanTimestamps)
@@ -566,10 +572,15 @@ fun LineChart(
                             Path().apply {
                                 val first = pts[range.first]
                                 val last = pts[range.last]
-                                moveTo(first.x, size.height)
-                                lineTo(first.x, first.y)
-                                for (i in (range.first + 1)..range.last) lineTo(pts[i].x, pts[i].y)
+                                if (forge) {
+                                    addPath(monotonePath(pts.slice(range)))
+                                } else {
+                                    moveTo(first.x, size.height)
+                                    lineTo(first.x, first.y)
+                                    for (i in (range.first + 1)..range.last) lineTo(pts[i].x, pts[i].y)
+                                }
                                 lineTo(last.x, size.height)
+                                if (forge) lineTo(first.x, size.height)
                                 close()
                             }
                         } else emptyList()
@@ -622,7 +633,7 @@ fun LineChart(
                             null
                         }
                         val linePaths = if (cleanPointColors == null) segments.map { range ->
-                            Path().apply {
+                            if (forge) monotonePath(pts.slice(range)) else Path().apply {
                                 moveTo(pts[range.first].x, pts[range.first].y)
                                 for (i in (range.first + 1)..range.last) lineTo(pts[i].x, pts[i].y)
                             }
@@ -643,6 +654,7 @@ fun LineChart(
                             if (cleanPointColors == null) {
                                 for (path in linePaths) {
                                     if (valueBrush != null) drawPath(path = path, brush = valueBrush, style = lineStroke)
+                                    else if (forge) drawPath(path = path, brush = ForgeChart.line(color, pts.first().x, pts.last().x), style = lineStroke)
                                     else drawPath(path = path, color = color, style = lineStroke)
                                 }
                             } else {
@@ -663,12 +675,17 @@ fun LineChart(
                             // thick smear that hides the line it was meant to annotate.
                             val markerRadius = strokePx * 1.2f
                             val spacing = if (pts.size > 1) size.width / (pts.size - 1) else size.width
-                            if (showsPoints && spacing >= markerRadius * 3f) {
+                            if (forge) {
+                                // The new design marks the newest reading alone. A reading between two gaps has no line
+                                // of its own, so it keeps a small dot.
+                                for (range in segments) if (range.first == range.last) drawCircle(color, markerRadius, pts[range.first])
+                                if (showsPoints) forgeEndPoint(pts.last(), cleanPointColors?.last() ?: color, ground)
+                            } else if (showsPoints && spacing >= markerRadius * 3f) {
                                 for (p in pts) drawCircle(color = color, radius = markerRadius, center = p)
                             }
                             // A one-reading segment has no visible stroke. Method-segmented trends retain
                             // a small point so neither side of a method transition disappears.
-                            if (cleanSegmentIds != null) {
+                            if (cleanSegmentIds != null && !forge) {
                                 for (point in pts) drawCircle(color = color, radius = 2.5f, center = point)
                             }
                         }
@@ -679,7 +696,7 @@ fun LineChart(
                 .drawWithContent {
                     drawContent()
                     if (selectionEnabled && selectedIndex >= 0) {
-                        val strokePx = 2.5f
+                        val strokePx = if (forge) ForgeChart.line.toPx() else 2.5f
                         val topPad = strokePx + 4f
                         val bottomPad = strokePx + 4f
                         val pts = pointsFor(cleanValues, size.width, size.height, topPad, bottomPad, yDomain, cleanTimestamps)
@@ -853,6 +870,7 @@ fun BarChart(
             )
         }
     }
+    val forge = ForgeDesign.preview
     val unselectedColor = remember(color) { color.copy(alpha = StrandAlpha.unselectedBar) }
     val axisPaint = remember(density) { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
         this.color = Palette.textSecondary.toArgb()
@@ -954,8 +972,8 @@ fun BarChart(
                                 val v = tick * axisStep
                                 val y = h - (v / maxV).toFloat() * usableH
                                 if (v > 0 && v < maxV) drawLine(
-                                    Palette.textSecondary.copy(alpha = 0.45f), Offset(axisWidth, y), Offset(size.width, y),
-                                    strokeWidth = 1.5.dp.toPx(), pathEffect = gridDash,
+                                    if (forge) Palette.hairline else Palette.textSecondary.copy(alpha = 0.45f), Offset(axisWidth, y), Offset(size.width, y),
+                                    strokeWidth = if (forge) ForgeChart.grid.toPx() else 1.5.dp.toPx(), pathEffect = if (forge) null else gridDash,
                                 )
                                 drawContext.canvas.nativeCanvas.drawText(numberFormat.format(v), 0f, y + 3.dp.toPx(), axisPaint)
                             }
@@ -965,6 +983,9 @@ fun BarChart(
                             if (clean[i] > 0) drawRoundRect(
                                 color = when {
                                     holding && i != selectedIndex -> color.copy(alpha = 0.22f)
+                                    // The new design lights the newest bar, or the one being read; the rest stand quieter.
+                                    forge -> if (i == (if (selectedIndex >= 0) selectedIndex else clean.indexOfLast { it > 0 })) color
+                                        else color.copy(alpha = color.alpha * ForgeChart.PAST)
                                     selectionEnabled && (i == selectedIndex || largeSelectionReadout) -> color
                                     else -> unselectedColor
                                 },

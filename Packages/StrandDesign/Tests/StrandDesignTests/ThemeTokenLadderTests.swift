@@ -51,7 +51,8 @@ final class ThemeTokenLadderTests: XCTestCase {
     func testTypographyDefaultsAndFigureWeightStep() throws {
         let standard = try JSONDecoder().decode(ThemeTypography.self, from: Data("{}".utf8))
         XCTAssertEqual(standard, .standard)
-        XCTAssertEqual(standard.unitFont(figureSize: 22, otherwise: .footnote), .footnote)
+        XCTAssertNil(standard.unitScale)
+        XCTAssertEqual(standard.unitSize(figureSize: 22), 11)
         XCTAssertEqual(ThemeTypography(headerTitleScale: 5, unitScale: 0.1, figureWeightStep: 9).clamped(),
                        ThemeTypography(headerTitleScale: 2, unitScale: 0.3, figureWeightStep: 2))
         let lumen = Profile.lumen.theme

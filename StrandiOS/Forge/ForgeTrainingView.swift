@@ -118,7 +118,8 @@ struct ForgeTrainingView: View {
                     VStack(alignment: .leading, spacing: ForgeSpacing.cardGapTab) {
                         switch page {
                         case .workouts:
-                            // Start (with the plans and their library), the body's state, the week.
+                            // The week, then the one action, then the rest. A wearer who hid "Your week" keeps it hidden.
+                            if layoutStore.layout.isVisible("week") { weekHead }
                             startHero
                             exercisesRow
                             if let morning { morningRow(morning) }
@@ -217,78 +218,86 @@ struct ForgeTrainingView: View {
 
     // MARK: Week
 
-    private var weekHero: some View {
+    /// The page's head: how long the wearer trained this week, large, and a bar per day. Only today wears the tab's
+    /// full colour; the days before it are a quiet step of the same tone.
+    private var weekHead: some View {
         let workouts = weekWorkouts
-        let minutes = workouts.reduce(0.0) { $0 + ($1.durationS ?? Double(max($1.endTs - $1.startTs, 0))) / 60 }
+        func minutes(_ rows: [WorkoutRow]) -> Double {
+            rows.reduce(0.0) { $0 + ($1.durationS ?? Double(max($1.endTs - $1.startTs, 0))) / 60 }
+        }
         let cal = Calendar.current
+        let byDay = weekDays.map { day in
+            workouts.filter { cal.isDate(Date(timeIntervalSince1970: TimeInterval($0.startTs)), inSameDayAs: day) }
+        }
+        let top = max(byDay.map(minutes).max() ?? 0, 1)
         return VStack(alignment: .leading, spacing: 4) {
-            // No "This week" line: the section heading above already says it (design check 2026-12-02).
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                if !recentLoaded {
-                    // Still reading: the count's place, never "No workouts yet" before the week is known (W2-7).
-                    LoadingBar(width: 150, height: 24)
-                        .accessibilityElement()
-                        .accessibilityLabel(Text("loading"))
-                } else {
-                    Text(workouts.isEmpty ? String(localized: "No workouts yet")
-                                          : String(localized: "\(workouts.count) workouts"))
-                        .font(ForgeFont.text(.title2, .bold)).foregroundStyle(ForgeColor.text)
-                }
-                if !workouts.isEmpty {
-                    Text(Self.duration(minutes)).font(ForgeFont.text(.body, .medium))
-                        .foregroundStyle(ForgeColor.secondary)
-                }
+            Text("This week").font(ForgeFont.overDate).foregroundStyle(ForgeColor.secondary)
+            if !recentLoaded {
+                // Still reading: the figure's place, never "No workouts yet" before the week is known (W2-7).
+                LoadingBar(width: 170, height: 40).padding(.vertical, 8)
+                    .accessibilityElement()
+                    .accessibilityLabel(Text("loading"))
+            } else if workouts.isEmpty {
+                Text("No workouts yet").font(ForgeFont.section).foregroundStyle(ForgeColor.text)
+            } else {
+                Text.forgeFigure(Self.duration(minutes(workouts)), 48).foregroundStyle(ForgeColor.text)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .contentTransition(.numericText())
+                Text("\(workouts.count) workouts").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }
             // How much of the plan's week is still open, counted on the days the plan names (openGym review
             // 2026-12-05): "2 workouts" says what happened, not whether the week is on track.
-            let planned = weekDays.filter(isPlanned)
+            let planned = zip(weekDays, byDay).filter { isPlanned($0.0) }
             if !planned.isEmpty {
-                let open = planned.filter { day in
-                    !workouts.contains { cal.isDate(Date(timeIntervalSince1970: TimeInterval($0.startTs)), inSameDayAs: day) }
-                }.count
+                let open = planned.filter { $0.1.isEmpty }.count
                 Text(open == 0 ? String(localized: "Every planned session done")
                                : String(localized: "\(open) of \(planned.count) planned sessions left"))
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }
-            HStack(spacing: 0) {
-                ForEach(weekDays, id: \.self) { day in
-                    let first = workouts.first { cal.isDate(Date(timeIntervalSince1970: TimeInterval($0.startTs)), inSameDayAs: day) }
-                    let done = first != nil
-                    let isToday = cal.isDateInToday(day)
-                    let plannedOpen = !done && isPlanned(day)
-                    VStack(spacing: 4) {
-                        // A trained day shows that day's sport, as in the prototype; an open day stays light.
-                        Circle()
-                            .fill(done ? ForgeColor.trainingAccent.opacity(ForgeOpacity.band) : ForgeColor.fill)
-                            .overlay(Circle().strokeBorder(isToday ? ForgeColor.trainingAccent : ForgeColor.hairline,
-                                                           lineWidth: isToday ? 1.5 : 1))
-                            // A day the plan names and nobody trained yet: a dashed ring in the tab's colour.
-                            .overlay {
-                                if plannedOpen, !isToday {
-                                    Circle().strokeBorder(ForgeColor.trainingAccent.opacity(0.6),
-                                                          style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
-                                }
-                            }
-                            .frame(width: 36, height: 36)
-                            .overlay {
-                                if let first {
-                                    WorkoutTypeIcon(workoutType: first.sport, size: 14, weight: .semibold, color: ForgeColor.trainingAccent)
-                                }
-                            }
-                        Text(day, format: .dateTime.weekday(.narrow).locale(AppLanguage.activeLocale))
-                            .font(ForgeFont.text(.caption, isToday ? .bold : .regular))
-                            .foregroundStyle(isToday ? ForgeColor.text : ForgeColor.secondary)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text(day.formatted(.dateTime.weekday(.wide).locale(AppLanguage.activeLocale))))
-                    .accessibilityValue(Text(done ? String(localized: "Trained")
-                                             : plannedOpen ? String(localized: "Planned")
-                                             : recentLoaded ? String(localized: "No workout") : String(localized: "loading")))
+            HStack(alignment: .bottom, spacing: 8) {
+                ForEach(Array(zip(weekDays, byDay)), id: \.0) { day, rows in
+                    weekBar(day, rows: rows, share: minutes(rows) / top)
                 }
             }
-            .padding(.top, 8)
+            .padding(.top, 12)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .forgeCard(radius: ForgeRadius.card, padding: 16)
+    }
+
+    private func weekBar(_ day: Date, rows: [WorkoutRow], share: Double) -> some View {
+        let isToday = Calendar.current.isDateInToday(day)
+        let plannedOpen = rows.isEmpty && isPlanned(day)
+        let bar = Capsule(style: .continuous)
+        return VStack(spacing: 6) {
+            // The day's sport over its bar, as the calendar shows it.
+            if let first = rows.first {
+                WorkoutTypeIcon(workoutType: first.sport, size: 13, weight: .semibold,
+                                color: isToday ? ForgeColor.trainingAccent : ForgeColor.secondary)
+            }
+            if rows.isEmpty {
+                // Nothing trained: a stub, dashed in the tab's colour where the plan still names a session.
+                bar.fill(plannedOpen ? Color.clear : ForgeColor.text.opacity(0.1))
+                    .overlay {
+                        if plannedOpen {
+                            bar.strokeBorder(ForgeColor.trainingAccent.opacity(0.7), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
+                        }
+                    }
+                    .frame(height: plannedOpen ? 16 : 4)
+            } else {
+                bar.fill(isToday ? ForgeColor.trainingAccent : ForgeColor.trainingAccent.opacity(0.35))
+                    .frame(height: max(8, 56 * CGFloat(share)))
+            }
+            Text(day, format: .dateTime.weekday(.narrow).locale(AppLanguage.activeLocale))
+                .font(ForgeFont.text(.caption, isToday ? .bold : .regular))
+                .foregroundStyle(isToday ? ForgeColor.text : ForgeColor.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(day.formatted(.dateTime.weekday(.wide).locale(AppLanguage.activeLocale))))
+        .accessibilityValue(Text(!rows.isEmpty ? String(localized: "Trained")
+                                 : plannedOpen ? String(localized: "Planned")
+                                 : recentLoaded ? String(localized: "No workout") : String(localized: "loading")))
     }
 
     /// Whether the strength plan names a session on this day.
@@ -296,11 +305,7 @@ struct ForgeTrainingView: View {
         hub.loaded && !hub.routines(on: day).isEmpty
     }
 
-    static func duration(_ minutes: Double) -> String {
-        let total = Int(minutes.rounded())
-        if total < 60 { return String(localized: "\(total) min") }
-        return String(localized: "\(total / 60) h \(String(format: "%02d", total % 60)) min")
-    }
+    static func duration(_ minutes: Double) -> String { DurationText.words(minutes) }
 
     /// "Start training" as the tab's one big button (owner 2026-12-02): it opens the shared start sheet that picks
     /// the activity. Importing workout files and logging a past session sit under it, side by side.
@@ -308,8 +313,8 @@ struct ForgeTrainingView: View {
         VStack(alignment: .leading, spacing: 12) {
             Button(action: onStartWorkout) {
                 HStack(spacing: 12) {
-                    Image(systemName: "play.fill").font(.system(size: 16, weight: .bold))
-                        .frame(width: 36, height: 36)
+                    Image(systemName: "play.fill").font(.system(size: 14, weight: .bold))
+                        .frame(width: 32, height: 32)
                         .background(Circle().fill(ForgeColor.onTrainingAccent.opacity(0.18)))
                         .accessibilityHidden(true)
                     Text(TrainingFlagshipText.startTraining).font(ForgeFont.section)
@@ -318,8 +323,8 @@ struct ForgeTrainingView: View {
                         .opacity(0.7).accessibilityHidden(true)
                 }
                 .foregroundStyle(ForgeColor.onTrainingAccent)
-                .padding(.leading, 12).padding(.trailing, 20)
-                .frame(maxWidth: .infinity, minHeight: 60)
+                .padding(.leading, 10).padding(.trailing, 20)
+                .frame(maxWidth: .infinity, minHeight: 52)
                 // A flat fill without a glow beneath it (design round 2026-12-02): the button is the tab's one
                 // action and needs no halo to say so.
                 .background(Capsule().fill(ForgeColor.trainingAccent))
@@ -403,21 +408,23 @@ struct ForgeTrainingView: View {
 
     // MARK: The week
 
-    /// "Your week" is one subject read together, so it is one card: the days, then the two measures of "enough",
-    /// divided by a hairline and not by a second card (design round 2026-12-05). The week's single goals live on
-    /// the Goals page, one tap away from the heading.
-    private var yourWeek: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            sectionHeader("Your week", link: "Goals", route: TabRoute.goals)
-            VStack(alignment: .leading, spacing: 16) {
-                weekHero
-                if let guidance = repo.trainingGuidance, guidance.thisWeek != nil {
-                    Rectangle().fill(ForgeColor.separator).frame(height: 0.5).accessibilityHidden(true)
-                    ForgeEnoughWeekCard(guidance: guidance, embedded: true)
+    /// The two measures of "enough" for the week; its days and hours lead the page (`weekHead`). The week's single goals
+    /// live on the Goals page, one tap away from the heading, or on a row of its own while nothing can be measured yet.
+    @ViewBuilder private var yourWeek: some View {
+        if let guidance = repo.trainingGuidance, guidance.thisWeek != nil {
+            VStack(alignment: .leading, spacing: 8) {
+                sectionHeader("Your week", link: "Goals", route: TabRoute.goals)
+                ForgeEnoughWeekCard(guidance: guidance, embedded: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .forgeCard(radius: ForgeRadius.card, padding: 16)
+            }
+        } else {
+            ForgeGroup {
+                NavigationLink(value: TabRoute.goals) {
+                    ForgeRow(systemImage: "target", tint: ForgeColor.trainingData, title: String(localized: "Goals"), plainMark: true)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .forgeCard(radius: ForgeRadius.card, padding: 16)
+            .buttonStyle(.plain)
         }
     }
 
@@ -429,7 +436,7 @@ struct ForgeTrainingView: View {
                 Text(link).font(ForgeFont.body).foregroundStyle(ForgeColor.trainingAccent)
             }
         }
-        .padding(.horizontal, 4).padding(.top, 12)
+        .padding(.top, 12)
     }
 
     // MARK: Sections
@@ -462,7 +469,7 @@ struct ForgeTrainingView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Muscles").themedSectionLabel(otherwise: ForgeFont.section, color: ForgeColor.text).legibleOnPhoto()
                     .accessibilityAddTraits(.isHeader)
-                    .padding(.horizontal, 4).padding(.top, 12)
+                    .padding(.top, 12)
                 MuscleAnalyticsSurface(history: history, compact: true, mode: .balance)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .forgeCard(radius: ForgeRadius.card, padding: 16)
@@ -499,10 +506,10 @@ struct ForgeTrainingView: View {
                     Text("All").font(ForgeFont.body).foregroundStyle(ForgeColor.trainingAccent)
                 }
             }
-            .padding(.horizontal, 4).padding(.top, 12)
+            .padding(.top, 12)
             if recent.isEmpty, recentLoaded {
                 Text("Workouts you record or import appear here.")
-                    .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
+                    .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
             }
             if recent.isEmpty, !recentLoaded { ForgePageLoading(cards: 2) }
             ForEach(historyWeeks, id: \.start) { week in

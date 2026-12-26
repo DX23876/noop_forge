@@ -145,7 +145,7 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
     SettingsColumn {
         PageTitle(null, onBack)
         val first = LocalDate.parse(thisWeek.days.first()); val last = LocalDate.parse(thisWeek.days.last())
-        Column(Modifier.padding(horizontal = ForgeMetrics.space1)) {
+        Column {
             Text(stringResource(R.string.forge_wr_range, first.format(dayMonth), last.format(dayMonth)),
                  style = Forge.type.overline, color = Forge.sceneInk.secondary)
             Text(stringResource(R.string.forge_wr_week, first.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)),
@@ -219,8 +219,8 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
             }
         thisWeek.mean { it.asleepMin }?.let { asleep ->
             val detail = lastWeek.mean { it.asleepMin }?.let { (asleep - it).roundToInt() }
-            tiles += { m -> Highlight(m, Icons.Rounded.Bedtime, stringResource(R.string.forge_wr_sleep), colors.rest, TodayTimeline.hoursMinutes(asleep),
-                stringResource(R.string.forge_wr_h_avg), detail?.let { d -> stringResource(R.string.forge_wr_min_vs, if (d >= 0) "+" else "−", abs(d)) }) }
+            tiles += { m -> Highlight(m, Icons.Rounded.Bedtime, stringResource(R.string.forge_wr_sleep), colors.rest, durationWords(asleep),
+                com.noop.core.StudioText.t("avg"), detail?.let { d -> stringResource(R.string.forge_wr_min_vs, if (d >= 0) "+" else "−", abs(d)) }) }
         }
         // The week's change on the weight trend, from the weight page's own snapshot (owner, 2026-11-26).
         val weightPage by produceCachedState<com.noop.core.CoreWeight.Page?>("weeklyReport.weight", null, coreRevision) {
@@ -295,7 +295,7 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
             }
             WeekAxis(thisWeek.days.map(::narrow))
             Legend(listOf(Triple(stringResource(R.string.forge_wr_asleep), colors.rest, false),
-                          Triple(stringResource(R.string.forge_sl_need, TodayTimeline.hoursMinutes(loaded.needMin)), colors.textSecondary, true)))
+                          Triple(com.noop.core.StudioText.t("Need %@", durationWords(loaded.needMin)), colors.textSecondary, true)))
         }
         ForgeCard(Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.forge_wr_load), style = Forge.type.headline, color = colors.text)
@@ -353,8 +353,7 @@ private fun Highlight(modifier: Modifier, icon: ImageVector, label: String, tint
             Text(label, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint)
         }
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(value, style = Forge.type.title2.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
-            unit?.let { Text(it, style = Forge.type.subhead, color = colors.textSecondary, modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)) }
+            ForgeFigureText(value, Forge.type.title2.copy(fontSize = ForgeDisplaySize.figureSmall), colors.text, unit = unit.orEmpty())
         }
         detail?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) }
     }

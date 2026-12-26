@@ -104,11 +104,11 @@ private fun GoalsWidgetContent(goals: List<GoalsGlanceWidget.Goal>, summary: Str
     val track = palette.inset
     Column(
         modifier = GlanceModifier.fillMaxSize().background(surface).cornerRadius(palette.panelRadius)
-            .clickable(openPageAction(context, WidgetPage.Goals)).padding(horizontal = 14.dp, vertical = 12.dp),
+            .clickable(openPageAction(context, WidgetPage.Goals)).padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.Start, verticalAlignment = Alignment.Top,
     ) {
         Text(context.getString(R.string.forge_goals_more_title),
-             style = TextStyle(color = ColorProvider(accent), fontSize = 13.sp, fontWeight = FontWeight.Bold))
+             style = TextStyle(color = ColorProvider(accent), fontSize = 13.sp, fontWeight = FontWeight.Medium))
         if (summary.isNotEmpty()) Text(summary, style = TextStyle(color = textSecondary, fontSize = 11.sp))
         Spacer(GlanceModifier.height(8.dp))
         if (goals.isEmpty()) {

@@ -27,8 +27,6 @@ enum ReportSummaryText {
     /// "42 min", "1 h", "1 h 8 min"; a session with no length to speak of never reads "0 min".
     static func duration(minutes: Int) -> String {
         if minutes <= 0 { return String(localized: "under a minute") }
-        if minutes < 60 { return String(localized: "\(minutes) min") }
-        if minutes % 60 == 0 { return String(localized: "\(minutes / 60) h") }
-        return String(localized: "\(minutes / 60) h \(minutes % 60) min")
+        return DurationText.words(minutes)
     }
 }

@@ -123,7 +123,7 @@ internal fun ForgeBodyPage(onBack: () -> Unit, onOpenWeight: () -> Unit = {}, sh
         BodyTodayCard(b)
         // Weight has its own page now (trend, forecast, dates, reports); the Body page links to it.
         TextButton(onClick = onOpenWeight) {
-            Text(stringResource(R.string.wt_open_page), color = WEIGHT_TINT.resolve(), style = Forge.type.subhead)
+            Text(stringResource(R.string.wt_open_page), color = Forge.colors.accent, style = Forge.type.subhead)
         }
         BodyMeasureButton { measuring = true }
         BodyDevelopmentCard(b, window) { window = it }

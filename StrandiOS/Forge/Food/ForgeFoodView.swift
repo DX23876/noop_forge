@@ -254,7 +254,7 @@ struct ForgeFoodView: View {
         if let summary = model.summary {
             if summary.entries.isEmpty {
                 Text("Search for a food, scan a barcode or just enter the calories.")
-                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }
             ForEach(summary.meals) { meal in
                 FoodMealCard(meal: meal, picture: mealPictures ? model.picture(for: meal) : nil, onEdit: { editing = $0 }, onCopy: { copying = FoodEntryBatch(entries: $0) },
@@ -270,7 +270,7 @@ struct ForgeFoodView: View {
         }
         if model.catalogFailed {
             Text("The food list could not be prepared. Your own foods and quick entries still work.")
-                .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
+                .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
         }
     }
 
@@ -280,8 +280,7 @@ struct ForgeFoodView: View {
             // The strip shows the seven days up to the one shown, not the calendar week Training's
             // "This week" means; one word for both read as one thing (design critique 2026-11-28).
             FoodSectionHeader(title: String(localized: "Last 7 days"))
-            FoodWeekStrip(week: model.week, shownDay: model.day, calorieGoal: { model.calories(for: $0)?.kcal },
-                          macroGoals: { model.macroGoals(for: $0) }, select: openDay)
+            FoodWeekStrip(week: model.week, shownDay: model.day, calorieGoal: { model.calories(for: $0)?.kcal }, select: openDay)
         }
         if model.dayNote != nil {
             FoodNoteCard(day: model.dayNote, week: model.weekNote, month: model.monthNote, goal: model.goalDay,
@@ -306,27 +305,26 @@ struct ForgeFoodView: View {
         }
     }
 
-    /// The plate standing free in the scene with the three macronutrients beside it and the day's energy under it;
-    /// compact, so the meals start on the first screen.
+    /// The calorie ring standing free in the scene, the three macronutrients as bars and the day's energy under it.
     private var hero: some View {
         let plate = FoodPlate(eaten: model.eatenKcal, goal: model.calories?.kcal,
-                              totals: model.summary?.totals ?? NutrientAmounts(), macroGoals: model.macroGoals, scale: 0.64)
+                              totals: model.summary?.totals ?? NutrientAmounts(), macroGoals: model.macroGoals)
         return VStack(spacing: 16) {
             // The day row above already pages the days; arrows here too made two pagers on one screen
             // (design critique 2026-11-28). A swipe over the plate still turns the day.
-            HStack(spacing: 24) {
+            Group {
                 if model.summary == nil {
                     // The day is still being read: an empty plate with "0 kcal" would say nothing was eaten.
-                    ForgeLinesLoading(lines: 4).padding(.horizontal, 16).frame(minHeight: 140)
+                    ForgeLinesLoading(lines: 4).padding(.horizontal, 16).frame(minHeight: 200)
                 } else {
                     plate
-                    FoodPlateLegend(macros: plate.macros)
                 }
             }
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 30).onEnded(swipeDay))
             if model.summary != nil {
+                FoodMacroBars(macros: plate.macros)
                 FoodDayFigures(eaten: model.eatenKcal, calories: model.calories, burned: model.burned, isToday: model.isToday)
             }
             if model.plan != nil, model.phase(for: model.day) != .main {

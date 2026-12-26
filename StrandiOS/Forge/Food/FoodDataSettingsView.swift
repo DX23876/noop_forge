@@ -110,6 +110,7 @@ struct FoodDataSettingsView: View {
                 }
                 .font(ForgeFont.text(.footnote))
             }
+            .forgeListBackground()
             .alert("Notifications are off", isPresented: $remindersDenied) {
                 Button("OK", role: .cancel) {}
             } message: {

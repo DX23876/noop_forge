@@ -105,9 +105,9 @@ struct ForgeRow: View {
             Spacer(minLength: 8)
             if let value {
                 VStack(alignment: .trailing, spacing: 0) {
-                    Text(value).font(ForgeFont.figure(19)).foregroundStyle(ForgeColor.text)
+                    Text.forgeFigure(value, 19).foregroundStyle(ForgeColor.text)
                     if let unit {
-                        Text(unit).font(ForgeFont.unit(figure: 19, otherwise: ForgeFont.text(.caption2)))
+                        Text(unit).font(ForgeFont.unit(figure: 19))
                             .foregroundStyle(ForgeColor.secondary.forgeUnit)
                     }
                 }
@@ -198,10 +198,10 @@ struct ForgeMetricTile: View {
                     .accessibilityLabel(Text("loading"))
             } else {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(value ?? "–").font(ForgeFont.figure(22)).foregroundStyle(ForgeColor.text)
+                    Text.forgeFigure(value ?? "–", 22).foregroundStyle(ForgeColor.text)
                         .lineLimit(1).minimumScaleFactor(0.6)
-                    if value != nil {
-                        Text(unit).font(ForgeFont.unit(figure: 22, otherwise: ForgeFont.text(.footnote, .medium)))
+                    if value != nil, !unit.isEmpty {
+                        Text(unit).font(ForgeFont.unit(figure: 22))
                             .foregroundStyle(ForgeColor.secondary.forgeUnit)
                     }
                 }
@@ -263,7 +263,6 @@ struct ForgeTabHero<Accessory: View>: View {
                 .fixedSize(horizontal: false, vertical: true)
             accessory()
         }
-        .padding(.horizontal, 4)
     }
 }
 

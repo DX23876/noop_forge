@@ -74,7 +74,7 @@ final class AppMessageInboxTests: XCTestCase {
         XCTAssertEqual(m.kind.destination, "sleep")
         XCTAssertEqual(m.kind.priority.notificationKind, .appMessage)
         let words = AppMessageText.words(m.kind, numbers: m.numbers)
-        XCTAssertTrue(words?.body.contains("1:45") == true)
+        XCTAssertTrue(words?.body.contains("1 h 45 min") == true)
     }
 
     func testGoodNewsStaysOnThePage() {

@@ -116,19 +116,19 @@ struct WorkoutRecoveryTrendChart: View {
             // Three curves told apart by hue alone. When the reader has asked for a second encoding,
             // each interval also takes its own dash (`ChartDifferentiation`); the legend below shows
             // the same pattern so the two still match.
-            .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round,
+            .lineStyle(StrokeStyle(lineWidth: ChartLook.isOn ? ChartLook.line.lineWidth : 2, lineCap: .round, lineJoin: .round,
                                    dash: differentiateWithoutColor
                                        ? ChartDifferentiation.dashPattern(
                                            seriesIndex: [Self.oneLabel, Self.twoLabel, Self.fiveLabel].firstIndex(of: point.interval) ?? 0)
                                        : []))
-            .interpolationMethod(.catmullRom)
+            .interpolationMethod(.monotone)
             PointMark(
                 x: .value("Workout", point.date),
                 y: .value("Recovery", point.value)
             )
             .foregroundStyle(by: .value("Recovery interval", point.interval))
             .symbol(by: .value("Recovery interval", differentiateWithoutColor ? point.interval : ""))
-            .symbolSize(28)
+            .symbolSize(ChartLook.isOn ? 18 : 28)
         }
         .chartForegroundStyleScale(
             domain: [Self.oneLabel, Self.twoLabel, Self.fiveLabel],
@@ -140,14 +140,14 @@ struct WorkoutRecoveryTrendChart: View {
         // over the other. Four labels kept, matching what the count asked for.
         .chartXAxis {
             AxisMarks(values: axisDays) { value in
-                AxisGridLine().foregroundStyle(StrandPalette.hairline)
+                if !ChartLook.isOn { AxisGridLine().foregroundStyle(StrandPalette.hairline) }
                 AxisValueLabel(format: ChartAxisDays.labelFormat(for: axisDays))
                     .foregroundStyle(StrandPalette.textTertiary)
             }
         }
         .chartYAxis {
-            AxisMarks(position: .leading, values: .automatic(desiredCount: 5)) { value in
-                AxisGridLine().foregroundStyle(StrandPalette.hairline)
+            AxisMarks(position: .leading, values: .automatic(desiredCount: ChartLook.isOn ? 3 : 5)) { value in
+                AxisGridLine(stroke: ChartLook.grid).foregroundStyle(StrandPalette.hairline)
                 AxisValueLabel {
                     if let bpm = value.as(Int.self) { Text("\(bpm)") }
                 }

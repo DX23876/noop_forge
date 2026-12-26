@@ -117,6 +117,7 @@ public struct YearHeatStrip: View {
             filledThisWeek += 1
         }
         if filledThisWeek > 0 { weeks.append(current) }
+        for i in ChartLook.crowdedMonths(weeks.map { $0.monthLabel != nil }) { weeks[i].monthLabel = nil }
         return weeks
     }
 

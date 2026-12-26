@@ -340,6 +340,8 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         val showA = ForgeDesign.preview && tab == 1
         val showH = ForgeDesign.preview && tab == 2
         // The tab opens on its one action, as iOS's `startHero` (design round 2026-12-02); a session in progress resumes below.
+        // The week leads the page; a wearer who hid "Your week" keeps it hidden (iOS `weekHead`).
+        if (showW && ForgeDesign.preview && com.noop.core.CorePageLayout.WEEK in arrange.layout.visible) TrainingWeekHead(s.week, viewModel)
         if (showW && ForgeDesign.preview && !s.hasDraft && runningSport == null) {
             TrainingStartHero(onStart = { showAll = true }, onAdd = { addingWorkout = true },
                               onImported = { viewModel.loadWorkouts() })
@@ -357,7 +359,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         if (showW && ForgeDesign.preview) morning?.let { m ->
             SessionEchoMorningRow(m) { workouts.firstOrNull { it.startTs == m.startTs }?.let { recentOpen = it } }
         }
-        // The new design opens on the week's workouts, then starting, as iOS's `weekHero` over `startRow`.
+        // The new design opens on the week's workouts, then starting, as iOS's `weekHead` over `startRow`.
         // Training Load plan, phase 2: today's advice with its offers (Q5, Q26); "enough?" sits under the week's
         // goals (Q33), as iOS, so the week is told in one section, not three.
         val guidance = rememberTrainingGuidance(flagshipKey)
@@ -446,20 +448,20 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                         }
                     }
                     com.noop.core.CorePageLayout.BODY -> flagship(false, true, plansHidden)
-                    com.noop.core.CorePageLayout.WEEK -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-                        TrainingSectionHead(stringResource(R.string.forge_tr_your_week), stringResource(R.string.forge_tr_goals)) {
-                            more.push(MoreRoute.Dest(MoreDest.Goals))
-                        }
-                        // One card, as iOS's `yourWeek`: the days, a hairline, then "enough this week?". The week's
-                        // single goals live on the Goals page behind the heading's link.
-                        ForgeCard(Modifier.fillMaxWidth()) {
-                            Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
-                                TrainingWeekHero(s.week, viewModel)
-                                if (guidance?.thisWeek != null) {
-                                    Box(Modifier.fillMaxWidth().height(0.5.dp).background(Forge.colors.divider))
-                                    ForgeEnoughCard(guidance, embedded = true, onChanged = { flagshipKey++ })
-                                }
+                    // "Enough this week?" alone, as iOS's `yourWeek`: the days and hours lead the page. The week's
+                    // single goals live on the Goals page behind the heading's link.
+                    com.noop.core.CorePageLayout.WEEK -> if (guidance?.thisWeek != null) {
+                        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                            TrainingSectionHead(stringResource(R.string.forge_tr_your_week), stringResource(R.string.forge_tr_goals)) {
+                                more.push(MoreRoute.Dest(MoreDest.Goals))
                             }
+                            ForgeCard(Modifier.fillMaxWidth()) {
+                                ForgeEnoughCard(guidance, embedded = true, onChanged = { flagshipKey++ })
+                            }
+                        }
+                    } else ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+                        TrainingGroupRow(Icons.Rounded.TrackChanges, Forge.colors.effort, stringResource(R.string.forge_tr_goals), "", false) {
+                            more.push(MoreRoute.Dest(MoreDest.Goals))
                         }
                     }
                 }
@@ -794,7 +796,7 @@ internal fun Section(title: String, overline: String?, trailing: (@Composable ()
                     content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f).padding(horizontal = ForgeMetrics.space1),
+            Column(Modifier.weight(1f).padding(top = ForgeMetrics.space3),
                    verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 // The new design heads a section with its title alone, as iOS's Training tab.
                 if (overline != null && !ForgeDesign.preview) Text(overline, style = Forge.type.overline, color = Forge.sceneInk.secondary)
@@ -814,20 +816,22 @@ private const val TRAINING_PAGES = 3
 private fun TrainingPagePicker(selected: Int, onPick: (Int) -> Unit) {
     val colors = Forge.colors
     val names = listOf(R.string.forge_more_workouts, R.string.forge_more_analysis, R.string.forge_goals_history)
-    // A theme with filled controls (Lumen) fills the chosen page with the accent, as iOS and [ForgeSegmented] do.
-    val filled = forgeFilledControls
+    val tinted = forgeSelection
     Row(Modifier.fillMaxWidth().background(colors.inset, CircleShape).padding(3.dp).selectableGroup()) {
         names.forEachIndexed { i, res ->
             val sel = i == selected
             // At least as tall as drawn, so a large text size is not cut; Compose widens the touch to 48 dp.
             Box(Modifier.weight(1f).heightIn(min = 36.dp)
                     // A white thumb on a grey track, as iOS's segmented control: white on white said nothing.
-                    .then(if (sel) Modifier.shadow(2.dp, CircleShape)
-                              .background(if (filled) colors.accent else colors.segmentThumb, CircleShape) else Modifier)
+                    .then(when {
+                        !sel -> Modifier
+                        tinted != null -> Modifier.background(tinted.fill, CircleShape)
+                        else -> Modifier.shadow(2.dp, CircleShape).background(colors.segmentThumb, CircleShape)
+                    })
                     .selectable(sel, role = androidx.compose.ui.semantics.Role.Tab) { onPick(i) },
                 contentAlignment = Alignment.Center) {
                 Text(stringResource(res), style = Forge.type.subhead,
-                     color = when { sel && filled -> colors.onAccent; sel -> colors.text; else -> colors.textSecondary }, maxLines = 1)
+                     color = when { sel && tinted != null -> tinted.ink; sel -> colors.text; else -> colors.textSecondary }, maxLines = 1)
             }
         }
     }
@@ -869,15 +873,15 @@ private fun TrainingStartHero(onStart: () -> Unit, onAdd: () -> Unit, onImported
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).background(fill, CircleShape)
+        Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).background(fill, CircleShape)
                 .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onStart)
-                .padding(start = 12.dp, end = 20.dp),
+                .padding(start = 10.dp, end = 20.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(36.dp).background(ink.copy(alpha = 0.18f), CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(32.dp).background(ink.copy(alpha = 0.18f), CircleShape), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = ink, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.width(12.dp))
-            Text(stringResource(R.string.forge_tr_start_training), style = Forge.type.title2.copy(fontWeight = FontWeight.Bold),
+            Text(stringResource(R.string.forge_tr_start_training), style = Forge.type.title2,
                  color = ink, modifier = Modifier.weight(1f))
             Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = ink.copy(alpha = 0.7f), modifier = Modifier.size(20.dp))
         }
@@ -2106,7 +2110,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         }
         ModalBottomSheet(onDismissRequest = { finishing = false },
                          sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                         containerColor = Forge.colors.surface) {
+                         containerColor = Forge.colors.canvas) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
                        .padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space4),
                    verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {

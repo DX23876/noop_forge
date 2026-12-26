@@ -222,7 +222,7 @@ struct RaceProfileView: View {
                         Rectangle().frame(width: max(2, (c.to - c.from) * size.width)).offset(x: c.from * size.width)
                     }
             }
-            StudioSmoothPath.line(points).stroke(ForgeColor.text, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+            StudioSmoothPath.line(points).stroke(ForgeColor.text, style: ChartLook.line)
             ForEach(Array(chart.stations.enumerated()), id: \.offset) { _, at in
                 Capsule().fill(ForgeColor.text).frame(width: 2, height: 12).offset(x: at * size.width - 1, y: size.height - 12)
             }

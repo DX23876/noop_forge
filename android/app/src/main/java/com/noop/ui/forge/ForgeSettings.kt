@@ -557,10 +557,12 @@ private fun StrapHubRow(viewModel: AppViewModel, onClick: () -> Unit) {
     }
 }
 
-/** A page title with its back arrow, as the pages and the hosted screens open, and the page's [picture] at its end. */
+/**
+ * A page title with its back arrow, as the pages and the hosted screens open. No picture stands beside it (owner,
+ * 2026-12-26): a coloured symbol there carried no information and was louder than the page's own figure.
+ */
 @Composable
-internal fun PageTitle(title: String?, onBack: () -> Unit,
-                       picture: PagePicture? = null, trailing: (@Composable () -> Unit)? = null) {
+internal fun PageTitle(title: String?, onBack: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack) {
             Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.forge_settings_back),
@@ -574,7 +576,6 @@ internal fun PageTitle(title: String?, onBack: () -> Unit,
             Spacer(Modifier.weight(1f))
         }
         if (trailing != null) trailing()
-        if (picture != null) ForgeCoachPicture(picture.main, picture.accent, picture.tint, Modifier.size(CoachPictureSize.medium))
     }
 }
 
@@ -635,7 +636,7 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
 
 /** A classic screen under a Forge back bar. Screens that carry their own title get the bar without one. */
 @Composable
-internal fun Hosted(title: String?, onBack: () -> Unit, head: ForgeSettingsPage? = null, picture: PagePicture? = null,
+internal fun Hosted(title: String?, onBack: () -> Unit, head: ForgeSettingsPage? = null,
                     content: @Composable () -> Unit) {
     // Every Settings page has one look, as on iOS: the classic screen takes the Forge colours (no beige canvas),
     // draws nothing behind itself so the backdrop runs through, and puts the Forge title at the top of its own
@@ -644,7 +645,7 @@ internal fun Hosted(title: String?, onBack: () -> Unit, head: ForgeSettingsPage?
     val ink = Forge.sceneInk
     val tokens = remember(colors) { hostedTokens(colors) }
     val cardStyle = ForgeColorProfile.current.theme.card
-    val chrome = remember(title, onBack, ink, head, picture, colors, cardStyle) {
+    val chrome = remember(title, onBack, ink, head, colors, cardStyle) {
         HostedChrome(
             horizontalPadding = ForgeMetrics.screenPadding, maxContentWidth = ForgeMetrics.maxContentWidth,
             rowSpacing = ForgeMetrics.gap, cardRadius = ForgeMetrics.groupedRadius,
@@ -653,20 +654,12 @@ internal fun Hosted(title: String?, onBack: () -> Unit, head: ForgeSettingsPage?
             },
         ) { pageTitle, subtitle, trailing ->
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-                // The page's picture at the end of its title row, after any action, as iOS's scaffold draws it.
-                val end: (@Composable () -> Unit)? = if (picture == null) trailing else {
-                    {
-                        trailing?.invoke()
-                        ForgeCoachPicture(picture.main, picture.accent, picture.tint, Modifier.size(CoachPictureSize.medium))
-                    }
-                }
-                PageTitle(title ?: pageTitle, onBack, trailing = end)
+                PageTitle(title ?: pageTitle, onBack, trailing = trailing)
                 // A Settings page says what it is for in its head, which replaces the classic subtitle.
                 if (head != null) {
                     SettingsPageHead(head)
                 } else if (subtitle != null) {
-                    Text(subtitle, style = Forge.type.subhead, color = ink.secondary,
-                         modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+                    Text(subtitle, style = Forge.type.subhead, color = ink.secondary)
                 }
             }
         }

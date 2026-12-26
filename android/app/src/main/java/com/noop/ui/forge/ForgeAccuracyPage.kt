@@ -59,8 +59,7 @@ internal fun ForgeAccuracyPage(onBack: () -> Unit) {
         // The page's picture under its title. Decorative only.
         ForgePagePhoto(R.drawable.accuracy_hero)
         val p = page ?: run { if (!read) ForgePageLoading(); return@SettingsColumn }
-        Text(p.intro, style = Forge.type.subhead, color = colors.textSecondary,
-             modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        Text(p.intro, style = Forge.type.subhead, color = colors.textSecondary)
         p.sections.forEach { section ->
             SectionHeader(section.title)
             ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
@@ -70,19 +69,17 @@ internal fun ForgeAccuracyPage(onBack: () -> Unit) {
                 }
             }
             section.note?.let {
-                Text(it, style = Forge.type.footnote, color = colors.textSecondary,
-                     modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+                Text(it, style = Forge.type.footnote, color = colors.textSecondary)
             }
             // The lab sets once per section, each naming the rows it stands behind, instead of under every row (iOS).
             if (section.sources.isNotEmpty()) {
-                Column(Modifier.padding(horizontal = ForgeMetrics.space1),
+                Column(Modifier,
                        verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
                     section.sources.forEach { Text(it, style = Forge.type.footnote, color = colors.textTertiary) }
                 }
             }
         }
-        Text(p.footer, style = Forge.type.footnote, color = colors.textSecondary,
-             modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        Text(p.footer, style = Forge.type.footnote, color = colors.textSecondary)
     }
 }
 

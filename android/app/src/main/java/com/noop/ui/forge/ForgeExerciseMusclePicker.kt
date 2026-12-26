@@ -117,15 +117,14 @@ internal fun ForgeExerciseMusclePicker(catalog: CoreTrainingLibrary.Catalog, onC
                 }
             }
             section {
-                Text(stringResource(R.string.forge_library_choose_muscle), style = Forge.type.caption, color = colors.textTertiary,
-                     modifier = Modifier.padding(horizontal = 4.dp))
+                Text(stringResource(R.string.forge_library_choose_muscle), style = Forge.type.caption, color = colors.textTertiary)
             }
             if (group != null) {
                 section {
-                    Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space2, start = 4.dp, end = 4.dp),
+                    Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space3),
                         verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.forge_library_exercises_for, group.title), style = Forge.type.overline,
-                             color = colors.textTertiary, modifier = Modifier.weight(1f))
+                        ForgeSectionLabel(stringResource(R.string.forge_library_exercises_for, group.title), Forge.type.title2,
+                                          colors.text, Modifier.weight(1f))
                         Text(stringResource(R.string.forge_provider_clear_selection),
                              style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.accent,
                              modifier = Modifier.clickable(role = Role.Button) { selection = null })

@@ -27,7 +27,7 @@ struct ForgeStrapSettingsView<DeviceRow: View>: View {
                 }
                 SettingsView(embedded: [.heartRateSharing])
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
@@ -70,7 +70,7 @@ struct ForgeDevicesSourcesView: View {
                 stepsSourcePicker
                 SettingsView(embedded: [.steps])
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
@@ -158,7 +158,7 @@ struct ForgeHowScoresView: View {
                 Text("Your model").tag(1)
             }
             .pickerStyle(.segmented)
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.vertical, 8)
             if part == 0 {
                 ScoringGuideView(onClose: onClose)

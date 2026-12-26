@@ -56,6 +56,7 @@ import com.noop.core.StudioText
 import com.noop.ui.forge.Forge
 import com.noop.ui.forge.ForgeCard
 import com.noop.ui.forge.ForgeOverlayPage
+import com.noop.ui.forge.ForgeSectionLabel
 import com.noop.ui.forge.rememberDataKey
 import com.noop.ui.forge.ForgeSegmented
 import kotlinx.coroutines.Dispatchers
@@ -97,7 +98,7 @@ private fun QuietButton(title: String, onClick: () -> Unit) {
 
 @Composable
 private fun Heading(text: String) {
-    Text(text, Modifier.semantics { heading() }, style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = Forge.colors.text)
+    ForgeSectionLabel(text, Forge.type.title2, Forge.colors.text, Modifier.semantics { heading() })
 }
 
 // MARK: the way in

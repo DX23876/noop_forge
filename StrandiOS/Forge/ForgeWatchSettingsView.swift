@@ -64,7 +64,7 @@ struct ForgeWatchSettingsView: View {
                         .padding(14)
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeColor.canvas.ignoresSafeArea())
@@ -139,7 +139,6 @@ struct ForgeWatchSettingsView: View {
         return VStack(alignment: .leading, spacing: 6) {
             Text(title)
                 .font(ForgeFont.overDate)
-                .textCase(.uppercase)
                 .foregroundStyle(ForgeColor.secondary)
                 .padding(.leading, 16)
                 .padding(.top, 8)

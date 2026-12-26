@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -51,6 +52,8 @@ import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.TextSnippet
 import androidx.compose.material3.AlertDialog
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import com.noop.core.CoreUndoDelete
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -603,6 +606,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     val pageScroll = if (history) historyScroll else dayScroll
     val addTo: (CoreFood.Slot?) -> Unit = { slot -> addSlot = slot; adding = true }
     val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val ground = Forge.colors.canvas
     Box(Modifier.fillMaxSize()) {
         // drawable-night holds the night photo, drawable the daylight one, so it never sits as a dark block on light.
         // Picked by the theme's appearance, not the system's (iOS resolves `foodHero` by the forced scheme): a dark
@@ -627,6 +631,9 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                 }
                 .drawWithContent {
                     drawContent()
+                    // The page's own ground laid over the top, so the title and the buttons stand on it, not on the food.
+                    drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(0f to ground.copy(alpha = 0.62f), 0.55f to ground.copy(alpha = 0.3f),
+                                                                                 1f to ground.copy(alpha = 0.3f)))
                     drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(
                         0f to androidx.compose.ui.graphics.Color.Black, 0.4f to androidx.compose.ui.graphics.Color.Black,  // theme-ok: alpha mask, not a drawn colour
                         0.7f to androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.35f), 0.92f to androidx.compose.ui.graphics.Color.Transparent),  // theme-ok: alpha mask, not a drawn colour
@@ -915,9 +922,8 @@ private fun FoodDayJump(day: LocalDate, onDay: (LocalDate) -> Unit) {
 }
 
 /**
- * The plate standing free in the scene, as iOS `FoodPlate`: calories eaten as the outer ring, protein, carbohydrate
- * and fat as three finer rings inside it, what is left of the goal in the middle, the three macronutrients beside it
- * and the day's energy under it.
+ * The day's food standing free in the scene, as iOS `FoodPlate`: one ring for the calories with what is left of the
+ * goal in the middle, protein, carbohydrate and fat as three bars in the same tone, and the day's energy under them.
  */
 @Composable
 private fun FoodHero(day: LocalDate, totals: Map<String, Double>, goals: CoreFood.Goals?, burned: Double?,
@@ -926,76 +932,57 @@ private fun FoodHero(day: LocalDate, totals: Map<String, Double>, goals: CoreFoo
     val eaten = totals["energy_kcal"] ?: 0.0
     val goal = goals?.kcal
     val macros = listOf(
-        PlateMacro(stringResource(R.string.food_protein), totals["protein_g"] ?: 0.0, goals?.proteinG, colors.protein),
-        PlateMacro(stringResource(R.string.food_carbs), totals["carbs_g"] ?: 0.0, goals?.carbsG, colors.carbs),
-        PlateMacro(stringResource(R.string.food_fat), totals["fat_g"] ?: 0.0, goals?.fatG, colors.fat),
+        PlateMacro(stringResource(R.string.food_protein), totals["protein_g"] ?: 0.0, goals?.proteinG),
+        PlateMacro(stringResource(R.string.food_carbs), totals["carbs_g"] ?: 0.0, goals?.carbsG),
+        PlateMacro(stringResource(R.string.food_fat), totals["fat_g"] ?: 0.0, goals?.fatG),
     )
     var showReason by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space2), horizontalAlignment = Alignment.CenterHorizontally,
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space5)) {
-        Row(Modifier.fillMaxWidth().pointerInput(day) {
+        // The day row above pages the days, as iOS: arrows here too made two pagers on one screen (critique
+        // 2026-11-28). A swipe over the ring still turns the day.
+        Box(Modifier.fillMaxWidth().pointerInput(day) {
                 var dx = 0f
                 detectHorizontalDragGestures(onDragEnd = {
                     if (abs(dx) > 60) onDay(if (dx < 0) day.plusDays(1) else day.minusDays(1))
                     dx = 0f
                 }) { _, d -> dx += d }
-            }, verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space5, Alignment.CenterHorizontally)) {
-            // The day row above pages the days, as iOS: arrows here too made two pagers on one screen (critique
-            // 2026-11-28). A swipe over the plate still turns the day.
-            Box(contentAlignment = Alignment.Center) {
-                Box(Modifier.size(168.dp), contentAlignment = Alignment.Center) {
-                    Canvas(Modifier.size(168.dp)) {
-                        // Outer ring 236 dp at 18 dp, inner rings 199, 169 and 139 dp at 11 dp, each 4 dp apart.
-                        fun ring(diameter: Float, line: Float, share: Double, tint: androidx.compose.ui.graphics.Color) {
-                            val d = (diameter * PLATE_SCALE).dp.toPx(); val w = (line * PLATE_SCALE).dp.toPx()
-                            val topLeft = Offset((size.width - d) / 2, (size.height - d) / 2)
-                            val box = androidx.compose.ui.geometry.Size(d, d)
-                            drawArc(tint.copy(alpha = 0.2f), 0f, 360f, false, topLeft, box, style = Stroke(w))
-                            val sweep = (360 * min(1.0, max(0.0, share))).toFloat()
-                            if (sweep > 0) {
-                                // The arc alone: the glow under it went in the calm-chrome round (2026-12-14, as iOS).
-                                drawArc(tint, -90f, sweep, false, topLeft, box, style = Stroke(w, cap = StrokeCap.Round))
-                            }
-                            // Past a full turn a second lap in a deeper shade, as iOS `GlowRing(overflow:)` draws it.
-                            val lap = (360 * min(1.0, max(0.0, share - 1))).toFloat()
-                            if (lap > 0) {
-                                val deep = androidx.compose.ui.graphics.lerp(tint, androidx.compose.ui.graphics.Color.Black, 0.28f)  // theme-ok: data colour
-                                drawArc(deep, -90f, lap, false, topLeft, box, style = Stroke(w, cap = StrokeCap.Round))
-                            }
-                        }
-                        ring(236f, 18f, goal?.let { eaten / max(1.0, it) } ?: 0.0, colors.food)
-                        listOf(199f, 169f, 139f).zip(macros).forEach { (d, m) ->
-                            ring(d, 11f, m.goal?.let { m.grams / max(1.0, it) } ?: 0.0, m.tint)
-                        }
-                    }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        val left = goal?.let { it - eaten }
-                        Text(kcalText(abs(left ?: eaten)), style = Forge.type.heroNumber.copy(fontSize = ForgeDisplaySize.figureSmall * forgeFigureScale),
-                             color = if ((left ?: 0.0) < 0) colors.effort else colors.text)
-                        Text(stringResource(when {
-                            left == null -> R.string.food_kcal_eaten_short
-                            left >= 0 -> R.string.food_kcal_left_short
-                            else -> R.string.food_kcal_over_short
-                        }), style = Forge.type.caption, color = colors.textSecondary)
-                    }
+            }, contentAlignment = Alignment.Center) {
+            Canvas(Modifier.size(200.dp)) {
+                val w = 10.dp.toPx()
+                val topLeft = Offset(w / 2, w / 2)
+                val box = androidx.compose.ui.geometry.Size(size.width - w, size.height - w)
+                val share = goal?.let { eaten / max(1.0, it) } ?: 0.0
+                drawArc(colors.food.copy(alpha = 0.2f), 0f, 360f, false, topLeft, box, style = Stroke(w))
+                val sweep = (360 * min(1.0, max(0.0, share))).toFloat()
+                if (sweep > 0) drawArc(colors.food, -90f, sweep, false, topLeft, box, style = Stroke(w, cap = StrokeCap.Round))
+                // Past a full turn a second lap in a deeper shade, as iOS `GlowRing(overflow:)` draws it.
+                val lap = (360 * min(1.0, max(0.0, share - 1))).toFloat()
+                if (lap > 0) {
+                    val deep = androidx.compose.ui.graphics.lerp(colors.food, androidx.compose.ui.graphics.Color.Black, 0.28f)  // theme-ok: data colour
+                    drawArc(deep, -90f, lap, false, topLeft, box, style = Stroke(w, cap = StrokeCap.Round))
                 }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                macros.forEach { m ->
-                    Column {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(8.dp).background(m.tint, CircleShape))
-                            Spacer(Modifier.width(8.dp))
-                            Text(m.name, style = Forge.type.footnote, color = colors.textSecondary)
-                        }
-                        Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.Bottom) {
-                            Text(gramsText(m.grams), style = Forge.type.title2, color = colors.text)
-                            Text(m.goal?.let { " " + stringResource(R.string.food_slash_grams, gramsText(it)) } ?: " " + stringResource(R.string.food_grams_unit),
-                                 style = Forge.type.footnote, color = colors.textSecondary, modifier = Modifier.padding(bottom = 2.dp))
-                        }
-                    }
-                }
+            Column(Modifier.widthIn(max = 156.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                val left = goal?.let { it - eaten }
+                ForgeFigureText(kcalText(abs(left ?: eaten)),
+                                forgeFigureStyle(48f),
+                                if ((left ?: 0.0) < 0) colors.effort else colors.text)
+                Text(stringResource(when {
+                    left == null -> R.string.food_kcal_eaten_short
+                    left >= 0 -> R.string.food_kcal_left_short
+                    else -> R.string.food_kcal_over_short
+                }), style = Forge.type.footnote, color = colors.textSecondary)
+            }
+        }
+        // Three quiet bars in the calories' own tone. Large type gives each its own line instead of a cut word.
+        if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                macros.forEach { MacroBar(it, Modifier.fillMaxWidth()) }
+            }
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
+                macros.forEach { MacroBar(it, Modifier.weight(1f)) }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) {
@@ -1024,10 +1011,26 @@ private fun FoodHero(day: LocalDate, totals: Map<String, Double>, goals: CoreFoo
     }
 }
 
-/** The plate's size against its full 236 dp ring, so the meals start on the first screen (iOS `FoodPlate.scale`). */
-private const val PLATE_SCALE = 0.64f
+private data class PlateMacro(val name: String, val grams: Double, val goal: Double?)
 
-private data class PlateMacro(val name: String, val grams: Double, val goal: Double?, val tint: androidx.compose.ui.graphics.Color)
+/** One macronutrient: its name, "91 of 139 g" and how far that is, as a 6 dp bar (iOS `FoodMacroBar`). */
+@Composable
+private fun MacroBar(macro: PlateMacro, modifier: Modifier) {
+    val colors = Forge.colors
+    Column(modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(macro.name, style = Forge.type.caption, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(gramsText(macro.grams), style = Forge.type.bodyNumber, color = colors.text, maxLines = 1, modifier = Modifier.alignByBaseline())
+            Text(macro.goal?.let { stringResource(R.string.food_of_amount, gramsText(it) + " " + stringResource(R.string.food_grams_unit)) }
+                     ?: stringResource(R.string.food_grams_unit),
+                 style = Forge.type.caption, color = colors.textSecondary, maxLines = 1, softWrap = false, modifier = Modifier.alignByBaseline())
+        }
+        Box(Modifier.fillMaxWidth().height(6.dp).background(colors.food.copy(alpha = 0.2f), CircleShape)) {
+            val share = macro.goal?.let { min(1.0, macro.grams / max(1.0, it)) } ?: 0.0
+            if (share > 0) Box(Modifier.fillMaxWidth(share.toFloat()).fillMaxHeight().background(colors.food, CircleShape))
+        }
+    }
+}
 
 @Composable
 private fun EnergyFigure(title: String, value: String, info: Boolean = false, modifier: Modifier = Modifier) {

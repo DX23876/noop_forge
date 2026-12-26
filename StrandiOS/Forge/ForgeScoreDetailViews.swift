@@ -92,14 +92,13 @@ struct ForgeEffortDetailView: View {
                         return "Why \(figure)?"
                     } ?? "What added to it today")
                         .font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
-                        .padding(.horizontal, 4)
                     if todayWorkouts == nil {
                         // Still reading today's sessions: the calm stand-in in the shape of the line, never the
                         // "no workout" sentence for a day that may have one (`LoadPhase`).
-                        ForgeLinesLoading().padding(.horizontal, 4)
+                        ForgeLinesLoading()
                     } else if let todayWorkouts, todayWorkouts.isEmpty {
                         Text("No workout yet today. Effort also counts everyday movement and heart rate through the day.")
-                            .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
+                            .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                     } else {
                         VStack(spacing: 0) {
                             ForEach(Array((todayWorkouts ?? []).enumerated()), id: \.offset) { index, row in
@@ -131,7 +130,7 @@ struct ForgeEffortDetailView: View {
                 ForgeExplainer(title: "How Effort is made",
                                text: "Effort adds up how hard your heart worked through the day against your own resting and maximum heart rate, workouts included. The target comes from this morning's Charge: more Charge, more room. Everything is calculated on this iPhone.") { ExplainerScoreInputs.effort }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .training))
@@ -184,7 +183,7 @@ struct ForgeRestDetailView: View {
                     ForgeScoreCaption(name: DomainTheme.rest.productName, tint: ForgeColor.restInk,
                                       detail: rest.map { ForgeToday.restWord($0).lowercased(with: AppLanguage.activeLocale) })
                     if let m = model {
-                        Text("\(ForgeTodayView.hoursMinutes(m.night.stages.asleep)) h asleep, \(m.night.onsetText) to \(m.night.wakeText)")
+                        Text("\(DurationText.words(m.night.stages.asleep)) asleep, \(m.night.onsetText) to \(m.night.wakeText)")
                             .font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text)
                             .multilineTextAlignment(.center)
                     }
@@ -198,7 +197,6 @@ struct ForgeRestDetailView: View {
                             return "Why \(figure)?"
                         } ?? "What shaped it")
                             .font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
-                            .padding(.horizontal, 4)
                         // A factor that has never left zero (last night 0, usually 0) has no nights behind it
                         // yet; it is left out rather than shown as a result.
                         // Typed and filtered in two steps: as one untyped literal with the filter chained on, Xcode
@@ -241,7 +239,7 @@ struct ForgeRestDetailView: View {
                 ForgeExplainer(title: "How Rest is made",
                                text: "Rest weighs how long you slept against what you needed, how well you slept, how regular your times were and how much deep and REM sleep you got. Everything is calculated on this iPhone.") { ExplainerScoreInputs.rest }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.bottom, 32)
         }
         .background(ForgeBackground(tab: .sleep))
@@ -358,7 +356,6 @@ struct ForgeDailyChart: View {
                     }
                 }
             }
-            .padding(.horizontal, 4)
             VStack(alignment: .leading, spacing: 8) {
                 if points.count > 1 {
                     // Days as categories: relative bar and band widths need a categorical axis.
@@ -372,20 +369,20 @@ struct ForgeDailyChart: View {
                             }
                             if bars {
                                 BarMark(x: .value("Day", "\(index)"), y: .value("Value", p.1), width: .ratio(0.62))
-                                    .foregroundStyle(tint.opacity(index == points.count - 1 ? 1 : 0.6))
+                                    .foregroundStyle(tint.opacity(index == points.count - 1 ? 1 : ChartLook.past))
                                     .cornerRadius(ForgeRadius.xs)
                             } else {
                                 AreaMark(x: .value("Day", "\(index)"), y: .value("Value", p.1))
-                                    .interpolationMethod(.linear)
-                                    .foregroundStyle(LinearGradient(colors: [tint.opacity(0.22), tint.opacity(0.02)],
+                                    .interpolationMethod(.monotone)
+                                    .foregroundStyle(LinearGradient(colors: [tint.opacity(ChartLook.floor), tint.opacity(0)],
                                                                     startPoint: .top, endPoint: .bottom))
                                 LineMark(x: .value("Day", "\(index)"), y: .value("Value", p.1))
-                                    .interpolationMethod(.linear)
-                                    .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
-                                    .foregroundStyle(tint)
+                                    .interpolationMethod(.monotone)
+                                    .lineStyle(ChartLook.line)
+                                    .foregroundStyle(ChartLook.overTime(tint))
                                 if index == points.count - 1 {
                                     PointMark(x: .value("Day", "\(index)"), y: .value("Value", p.1))
-                                        .symbolSize(40).foregroundStyle(tint)
+                                        .symbolSize(ChartLook.endSymbol).foregroundStyle(tint)
                                 }
                             }
                         }
@@ -395,7 +392,7 @@ struct ForgeDailyChart: View {
                     .chartYAxis {
                         AxisMarks(position: .trailing, values: Self.ticks(maxValue)) { _ in
                             AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5)).foregroundStyle(ForgeColor.separator)
-                            AxisValueLabel().font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.tertiary)
+                            AxisValueLabel().font(ForgeFont.text(.caption)).foregroundStyle(ForgeColor.secondary)
                         }
                     }
                     .chartXAxis {
@@ -403,8 +400,8 @@ struct ForgeDailyChart: View {
                             if let raw = value.as(String.self), let index = Int(raw),
                                let label = axisLabel(index) {
                                 AxisValueLabel {
-                                    Text(label).font(ForgeFont.text(.caption2))
-                                        .foregroundStyle(index == points.count - 1 ? ForgeColor.text : ForgeColor.tertiary)
+                                    Text(label).font(ForgeFont.text(.caption))
+                                        .foregroundStyle(index == points.count - 1 ? ForgeColor.text : ForgeColor.secondary)
                                 }
                             }
                         }
@@ -442,19 +439,17 @@ struct ForgeExplainer<Picture: View>: View {
                 Text(text).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, 4)
         }
     }
 }
 
 /// A pushed score page's header as the prototype draws it: an optional overline above the large title.
-/// The bar shows the title once the header has scrolled away (`forgeDetailBar`).
+/// The bar shows the title once the header has scrolled away (`forgeDetailBar`). Nothing stands beside the title
+/// (owner, 2026-12-26): a coloured symbol there carried no information and was louder than the page's own figure.
 struct ForgeDetailHeader: View {
     let overline: String?
     let title: String
     @Binding var scrolledPast: Bool
-    /// The page's picture beside the title; nil on the score pages, whose ring is their picture.
-    var picture: PagePicture? = nil
     /// Set on a score page that can be turned to another day (`ForgeScoreDayHost`).
     @Environment(\.forgeScoreDay) private var scoreDay
 
@@ -472,19 +467,8 @@ struct ForgeDetailHeader: View {
             }
             .legibleOnPhoto()
             Spacer(minLength: 0)
-            if let picture {
-                // A picture without an accent is the plain mark the Health focus areas use (owner, 2026-11-25).
-                if picture.accent.isEmpty {
-                    // Ink on a bright colour (Mind's cyan), where a white glyph fell under 3:1 (design review 2026-11-28).
-                    ForgeSymbolTile(symbol: picture.symbol, tint: picture.tint, size: 52)
-                } else {
-                    CoachPicture(main: picture.symbol, accentA: picture.accent, accentB: "sparkle", tint: picture.tint)
-                        .frame(width: CoachPictureSize.medium, height: CoachPictureSize.medium)
-                }
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 4)
         .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).maxY < 0 } action: { scrolledPast = $0 }
     }
 }
@@ -524,7 +508,7 @@ struct ForgeWhyRow: View {
     }
 
     private var valueText: some View {
-        Text(value).font(ForgeFont.figure(17)).foregroundStyle(ForgeColor.text).lineLimit(1).fixedSize()
+        Text.forgeFigure(value, 17).foregroundStyle(ForgeColor.text).lineLimit(1).fixedSize()
     }
 
     var body: some View {

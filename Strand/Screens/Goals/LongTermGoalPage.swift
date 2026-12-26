@@ -462,6 +462,7 @@ private struct MilestoneListSheet: View {
                     }
                     .id(point.id)
                 }
+                .forgeListBackground()
                 .onAppear {
                     if let next = points.first(where: { $0.state == .next }) { proxy.scrollTo(next.id, anchor: .center) }
                 }

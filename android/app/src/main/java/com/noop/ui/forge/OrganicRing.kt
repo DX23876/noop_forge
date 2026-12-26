@@ -237,9 +237,12 @@ fun OrganicRing(score: Double?, tint: Color, diameter: Dp, metric: OrganicMetric
                 val alpha = min(1.0, ((if (onLight) 0.18 else 0.22) + glow * 0.3) * breathe(f)).toFloat() * soft
                 drawPath(f.primary, color.copy(alpha = alpha), style = Stroke(band * 2))
             }
-            // The band itself, the particle field and the core line, crisp. On dark the light adds up, as iOS
-            // draws it with plusLighter; on the light card it blends normally so it does not wash out to white.
-            Canvas(Modifier.requiredSize(diameter * OVERSCAN)) {
+            // The band itself, crisp. On dark the light adds up, as iOS draws it with plusLighter; on the light card it
+            // blends normally so it does not wash out to white. The strands add up among themselves only, on a layer of
+            // their own as iOS's `drawLayer`: added to the bloom beneath them they burned the core out to white.
+            val ownLayer = Modifier.requiredSize(diameter * OVERSCAN)
+                .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+            Canvas(ownLayer) {
                 val f = cache.at(clock.doubleValue, size, motion())
                 val blend = if (onLight) BlendMode.SrcOver else BlendMode.Plus
                 f.strands.forEach { (path, middle) ->
@@ -249,7 +252,14 @@ fun OrganicRing(score: Double?, tint: Color, diameter: Dp, metric: OrganicMetric
                              style = Stroke(if (model.missing) 1.15f.pt() else ((0.7f + middle.toFloat() * 0.8f) * (if (onLight) 1.25f else 1f)).pt()),
                              blendMode = blend)
                 }
-                drawParticles(f, color, onLight, blend, density.density)
+            }
+            // The particle field on its own layer too, then the thin core line over everything.
+            Canvas(ownLayer) {
+                drawParticles(cache.at(clock.doubleValue, size, motion()), color, onLight,
+                              if (onLight) BlendMode.SrcOver else BlendMode.Plus, density.density)
+            }
+            Canvas(Modifier.requiredSize(diameter * OVERSCAN)) {
+                val f = cache.at(clock.doubleValue, size, motion())
                 if (!model.missing && !onLight) {
                     drawPath(f.primary, colors.ringHighlight.let { it.copy(alpha = it.alpha * (0.18 + glow * 0.35).toFloat()) },
                              style = Stroke(0.6f.pt()))

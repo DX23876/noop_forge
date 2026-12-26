@@ -172,7 +172,7 @@ struct EnergyHeroCard: View {
                     }
                         .font(StrandFont.overline)
                         .tracking(StrandFont.overlineTracking)
-                        .textCase(.uppercase)
+                        .labelCase()
                         // Neutral words, coloured glyph: the hero's label rule.
                         .foregroundStyle(StrandPalette.textSecondary)
                     Spacer(minLength: 8)

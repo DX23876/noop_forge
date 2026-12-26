@@ -268,7 +268,7 @@ private fun ForgeScoreDayPage(kind: CoreScoreDay.Kind, day: String, read: CoreSc
         CoreScoreDay.Kind.Rest -> page?.night?.let { n ->
             val clock = rememberClockFormatter()
             fun at(ts: Long) = Instant.ofEpochSecond(ts).atZone(ZoneId.systemDefault()).format(clock)
-            stringResource(R.string.forge_sp_asleep_span, TodayTimeline.hoursMinutes(n.asleepMin), at(n.onsetTs), at(n.wakeTs))
+            StudioText.t("%@ asleep, %@ to %@", durationWords(n.asleepMin), at(n.onsetTs), at(n.wakeTs))
         }
     }
     SettingsColumn {
@@ -283,11 +283,11 @@ private fun ForgeScoreDayPage(kind: CoreScoreDay.Kind, day: String, read: CoreSc
                 score?.let { stringResource(RestWord.of(it)) }, name, sentence)
         }
         if (read == null || page == null) {
-            ForgeLinesLoading(modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+            ForgeLinesLoading()
         } else {
             if (score != null || !workouts.isNullOrEmpty()) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(Modifier.padding(horizontal = ForgeMetrics.space1), verticalAlignment = Alignment.CenterVertically) {
-                    Text(score?.let {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ForgeSectionLabel(score?.let {
                         stringResource(R.string.forge_sp_why, if (kind == CoreScoreDay.Kind.Effort) effortText(it) else scorePercentText(it))
                     } ?: read.words.whatAddedToIt, style = Forge.type.title2, color = Forge.sceneInk.text,
                          modifier = Modifier.weight(1f))
@@ -353,8 +353,7 @@ private fun ForgeScoreDayPage(kind: CoreScoreDay.Kind, day: String, read: CoreSc
 
 @Composable
 private fun DayNote(text: String) {
-    Text(text, style = Forge.type.body, color = Forge.sceneInk.secondary,
-         modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+    Text(text, style = Forge.type.body, color = Forge.sceneInk.secondary)
 }
 
 /** The core's driver names with the label and unit the shared row draws them by. */
@@ -389,7 +388,7 @@ internal fun ForgePastDayFacts(day: String, row: CoreRead.Day?, viewModel: AppVi
     // The last day's figures never stand under the new date.
     val facts = read?.takeIf { it.first == day && row?.day == day }
     if (facts == null || row == null) {
-        ForgeLinesLoading(modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        ForgeLinesLoading()
         return
     }
     val (_, night, workouts) = facts
@@ -398,7 +397,7 @@ internal fun ForgePastDayFacts(day: String, row: CoreRead.Day?, viewModel: AppVi
     fun number(v: Double, digits: Int) = String.format(java.util.Locale.getDefault(), "%,.${digits}f", v)
     val rows = listOfNotNull(
         night?.let {
-            Triple(StudioText.t("Sleep"), "${TodayTimeline.hoursMinutes(it.asleepMin)} h",
+            Triple(StudioText.t("Sleep"), durationWords(it.asleepMin),
                    StudioText.t("%@ to %@", at(it.onsetTs), at(it.wakeTs)))
         },
         row.hrv?.let { Triple(StudioText.t("Heart rate variability"), "${number(it, 0)} ms", null) },
@@ -422,8 +421,7 @@ internal fun ForgePastDayFacts(day: String, row: CoreRead.Day?, viewModel: AppVi
     var open by remember { mutableStateOf<WorkoutRow?>(null) }
     open?.let { ForgeWorkoutDetail(vm = viewModel, row = it, onDismiss = { open = null }) }
     if (workouts.isNotEmpty()) {
-        Text(StudioText.t("Workouts"), style = Forge.type.title2, color = Forge.sceneInk.text,
-             modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        ForgeSectionLabel(StudioText.t("Workouts"), style = Forge.type.title2, color = Forge.sceneInk.text)
         ForgeDayWorkouts(workouts, rememberEffortFormat()) { open = it }
     }
     if (rows.isEmpty() && workouts.isEmpty() && row.charge == null && row.effort == null && row.rest == null) {

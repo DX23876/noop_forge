@@ -84,6 +84,7 @@ struct FoodEntrySheet: View {
                     Button("Delete", role: .destructive, action: delete)
                 }
             }
+            .forgeListBackground()
             .navigationTitle("Edit")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

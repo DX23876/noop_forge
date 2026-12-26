@@ -89,6 +89,15 @@ public enum CoreForgeDisplay {
         NeedGap(signedMinutes: SleepNeedGap.resolve(asleepMin: asleepMin, needMin: needMin)?.signedMinutes)
     }
 
+    public struct NeedMark: Encodable { public let night: Double?; public let need: Double? }
+
+    /// Where the need falls on the night's band (`SleepNeedMark`); both nil when there is nothing to mark.
+    public static func needMark(start: Double, end: Double, asleep: [(start: Double, end: Double)], asleepMin: Double,
+                                needMin: Double) -> NeedMark {
+        let mark = SleepNeedMark.resolve(start: start, end: end, asleep: asleep, asleepMin: asleepMin, needMin: needMin)
+        return NeedMark(night: mark?.night, need: mark?.need)
+    }
+
     public struct UsualBand: Encodable {
         public let band: String
         public let basis: String

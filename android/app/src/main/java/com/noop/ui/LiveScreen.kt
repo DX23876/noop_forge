@@ -1,5 +1,12 @@
 package com.noop.ui
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import com.noop.core.StudioText
 import com.noop.R
 import androidx.compose.ui.res.stringResource
@@ -42,6 +49,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.noop.ui.forge.ForgeDesign
+import com.noop.ui.forge.forgeFigureStyle
 import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -1193,7 +1202,17 @@ private fun HeartReadout(
             // The live HR GAUGE as a liquid VESSEL — fills to bpm/hrMax in the zone tint, sloshing live once
             // a real HR is streaming (animated only when bpm != null, so an idle console poses static and
             // doesn't churn an empty canvas). Mirrors the liquid Today HeroScoreVessel idiom.
-            LiquidVessel(
+            if (ForgeDesign.preview) {
+                // The new design draws the same share as a flat ring in the zone's tint, so the figure stands on the card.
+                val shown by animateFloatAsState(fraction.toFloat().coerceIn(0f, 1f), if (rememberReduceMotion()) snap() else tween(400))
+                Canvas(Modifier.fillMaxSize()) {
+                    val stroke = Stroke(10.dp.toPx(), cap = StrokeCap.Round)
+                    val inset = stroke.width / 2
+                    val arc = Size(size.width - stroke.width, size.height - stroke.width)
+                    drawArc(tint.copy(alpha = 0.2f), 0f, 360f, false, Offset(inset, inset), arc, style = stroke)
+                    if (shown > 0f) drawArc(tint, -90f, 360f * shown, false, Offset(inset, inset), arc, style = stroke)
+                }
+            } else LiquidVessel(
                 value = fraction,
                 tint = tint,
                 animated = bpm != null,
@@ -1207,15 +1226,15 @@ private fun HeartReadout(
                     CountUpText(
                         value = bpm.toDouble(),
                         format = { it.roundToInt().toString() },
-                        style = NoopType.number(64f, weight = FontWeight.Bold)
+                        style = if (ForgeDesign.preview) forgeFigureStyle(64f) else NoopType.number(64f, weight = FontWeight.Bold)
                             .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 1f), blurRadius = 6f)),
-                        color = Color.White,
+                        color = if (ForgeDesign.preview) Palette.textPrimary else Color.White,
                         modifier = Modifier.clearAndSetSemantics {},
                     )
                 } else {
                     Text(
                         text = "—",
-                        style = NoopType.number(64f, weight = FontWeight.Bold),
+                        style = if (ForgeDesign.preview) forgeFigureStyle(64f) else NoopType.number(64f, weight = FontWeight.Bold),
                         color = Palette.textSecondary,
                     )
                 }

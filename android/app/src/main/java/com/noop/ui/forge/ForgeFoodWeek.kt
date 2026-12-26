@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddCircle
@@ -124,8 +123,8 @@ internal fun FoodSentence(points: List<CoreFood.SentencePoint>) {
 }
 
 /**
- * Seven small plates for the week; a tap shows that day. Each plate is measured against its own day's goal
- * ([goalFor], iOS's `calorieGoal`/`macroGoals` per day): a fasting day or an active day has its own, so no plate is
+ * Seven small rings for the week, the day's calories against its goal; a tap shows that day. Each ring is measured against its own day's goal
+ * ([goalFor], iOS's `calorieGoal`/`macroGoals` per day): a fasting day or an active day has its own, so no ring is
  * measured against another day's. [fallback] stands in while the days' goals are still being read.
  */
 @Composable
@@ -143,14 +142,10 @@ internal fun FoodWeekStrip(days: List<CoreFood.WeekDay>, shownDay: String, fallb
                     .semantics { contentDescription = label; selected = shown }
                     .padding(vertical = ForgeMetrics.space1),
                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                FoodMiniPlate(share(d.totals["energy_kcal"], goals?.kcal),
-                              listOf(share(d.totals["protein_g"], goals?.proteinG), share(d.totals["carbs_g"], goals?.carbsG),
-                                     share(d.totals["fat_g"], goals?.fatG)),
-                              Modifier.alpha(if (d.logged) 1f else 0.45f))
+                FoodDayRing(share(d.totals["energy_kcal"], goals?.kcal), lit = shown, Modifier.alpha(if (d.logged) 1f else 0.45f))
                 Text(date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()), style = Forge.type.caption,
                      color = if (shown) colors.text else colors.textSecondary,
                      fontWeight = if (shown) FontWeight.Bold else FontWeight.Normal)
-                Box(Modifier.size(4.dp).background(if (shown) colors.food else Color.Transparent, CircleShape))
             }
         }
     }
@@ -158,22 +153,18 @@ internal fun FoodWeekStrip(days: List<CoreFood.WeekDay>, shownDay: String, fallb
 
 private fun share(value: Double?, goal: Double?): Double = if (value == null || goal == null || goal <= 0) 0.0 else value / goal
 
-/** Four thin rings without glow: seven side by side stay calm. */
+/** One day's calories against its goal: the shown day in full colour, the others in a quieter step of the same tone. */
 @Composable
-private fun FoodMiniPlate(kcal: Double, macros: List<Double>, modifier: Modifier = Modifier) {
-    val colors = Forge.colors
-    val tints = listOf(colors.protein, colors.carbs, colors.fat)
-    Canvas(modifier.size(40.dp)) {
-        fun ring(diameter: Float, line: Float, s: Double, tint: Color) {
-            val d = diameter.dp.toPx() - line.dp.toPx(); val w = line.dp.toPx()
-            val topLeft = Offset((size.width - d) / 2, (size.height - d) / 2)
-            val box = androidx.compose.ui.geometry.Size(d, d)
-            drawArc(tint.copy(alpha = 0.16f), 0f, 360f, false, topLeft, box, style = Stroke(w))
-            val sweep = (360 * min(1.0, max(0.0, s))).toFloat()
-            if (sweep > 0) drawArc(tint, -90f, sweep, false, topLeft, box, style = Stroke(w, cap = StrokeCap.Round))
-        }
-        ring(40f, 4.5f, kcal, colors.food)
-        macros.take(3).forEachIndexed { i, s -> ring(30f - i * 8f, 3f, s, tints[i]) }
+private fun FoodDayRing(kcal: Double, lit: Boolean, modifier: Modifier = Modifier) {
+    val tint = Forge.colors.food
+    Canvas(modifier.size(36.dp)) {
+        val w = 4.dp.toPx()
+        val topLeft = Offset(w / 2, w / 2)
+        val box = androidx.compose.ui.geometry.Size(size.width - w, size.height - w)
+        drawArc(tint.copy(alpha = 0.16f), 0f, 360f, false, topLeft, box, style = Stroke(w))
+        val sweep = (360 * min(1.0, max(0.0, kcal))).toFloat()
+        if (sweep > 0) drawArc(if (lit) tint else tint.copy(alpha = ForgeChart.PAST), -90f, sweep, false, topLeft, box,
+                               style = Stroke(w, cap = StrokeCap.Round))
     }
 }
 

@@ -58,7 +58,7 @@ struct ForgeJournalView: View {
                 InsightsView(hostJournal: model, hostRevision: model.revision)
                     .padding(.top, 8)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, ForgeSpacing.gutterDetail)
             .padding(.top, 8)
             .padding(.bottom, 48)
         }

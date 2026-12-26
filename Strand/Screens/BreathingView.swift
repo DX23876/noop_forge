@@ -414,7 +414,7 @@ private struct BreathingContent: View {
         StrandCard(padding: 24, tint: StrandPalette.restColor) {
             VStack(spacing: 18) {
                 HStack {
-                    Text(NoopVisualStyle.skin == .forge ? pace.label : pace.label.uppercased()).strandOverline()
+                    Text(pace.label.labelCase).strandOverline()
                     Spacer()
                     Button {
                         showEdu = true
@@ -753,7 +753,7 @@ private struct BreathingContent: View {
                              accent: Color, caption: String) -> some View {
         StrandCard(padding: 14, tint: StrandPalette.restColor) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(NoopVisualStyle.skin == .forge ? label : label.uppercased()).strandOverline()
+                Text(label.labelCase).strandOverline()
                 Spacer(minLength: 6)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(value)

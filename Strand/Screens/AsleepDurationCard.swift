@@ -124,7 +124,7 @@ struct AsleepDurationCard: View {
         }
         VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
             Text("Trend")
-                .textCase(.uppercase)
+                .labelCase()
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
             if let deltaText {

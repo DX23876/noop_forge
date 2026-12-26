@@ -189,6 +189,19 @@ public struct TodayMetricTile<Accessory: View>: View {
         self.accessory = accessory
     }
 
+    private var forge: Bool { NoopVisualStyle.skin == .forge }
+    private var figureSize: CGFloat {
+        largeFigure ? (dense ? largeDenseValueSize : largeValueSize) : (dense ? denseValueSize : regularValueSize)
+    }
+    /// The figure; in the new design one that carries its units ("7 h 21 min") draws them at half its size.
+    private var figureText: Text {
+        // The new design writes figures at medium weight: large, not loud.
+        let font = StrandFont.number(figureSize, weight: forge ? .regular : .semibold)
+        guard forge else { return Text(value).font(font) }
+        return .figure(value, font: font, unitFont: ThemeTypography.active.unitFont(figureSize: figureSize),
+                       unitColor: ThemeTypography.active.unitColor(otherwise: StrandPalette.textSecondary))
+    }
+
     private func captionText(_ caption: String) -> some View {
         // The new design reads the line in secondary grey: tertiary sank into a photo behind the card.
         Text(caption)
@@ -245,23 +258,21 @@ public struct TodayMetricTile<Accessory: View>: View {
             if placeholder {
                 // The figure's slot at the figure's height, then the line's, so the tile keeps its shape and its
                 // neighbours' height while it reads.
-                let figure = largeFigure ? (dense ? largeDenseValueSize : largeValueSize) : (dense ? denseValueSize : regularValueSize)
+                let figure = figureSize
                 LoadingBar(width: figure * 2.2, height: figure * 0.78)
                     .padding(.vertical, figure * 0.11)
                 if !largeFigure { LoadingBar(width: dense ? 56 : 72, height: dense ? 9 : 10).padding(.vertical, 2) }
             } else {
-                HStack(alignment: .firstTextBaseline, spacing: 5) {
-                    Text(value)
-                        // The new design writes figures at medium weight: large, not loud.
-                        .font(StrandFont.number(largeFigure ? (dense ? largeDenseValueSize : largeValueSize) : (dense ? denseValueSize : regularValueSize),
-                                                weight: NoopVisualStyle.skin == .forge ? .regular : .semibold))
+                HStack(alignment: .firstTextBaseline, spacing: forge ? 3 : 5) {
+                    figureText
                         .foregroundStyle(StrandPalette.textPrimary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.58)
                     if !unit.isEmpty {
                         Text(unit)
-                            .font(StrandFont.caption)
-                            .foregroundStyle(StrandPalette.textSecondary)
+                            .font(forge ? ThemeTypography.active.unitFont(figureSize: figureSize) : StrandFont.caption)
+                            .foregroundStyle(forge ? ThemeTypography.active.unitColor(otherwise: StrandPalette.textSecondary)
+                                                   : StrandPalette.textSecondary)
                             .lineLimit(1)
                     }
                     Spacer(minLength: 0)
@@ -435,7 +446,7 @@ public struct TodayDashboardRow: View {
             .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(title.uppercased())
+                Text(title.labelCase)
                     .font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textPrimary)
