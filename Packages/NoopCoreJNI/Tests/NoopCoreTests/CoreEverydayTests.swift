@@ -71,7 +71,8 @@ final class CoreEverydayTests: XCTestCase {
         func items(_ out: [String: Any]) throws -> [[String: Any]] { try XCTUnwrap(try day(out)["items"] as? [[String: Any]]) }
         let empty = try await run("read")
         XCTAssertEqual(try day(empty)["state"] as? String, "empty")
-        _ = try await run("setExclusions", ["diets": ["vegetarian"], "foods": ["mushrooms"]])
+        let left = try await run("setExclusions", ["diets": ["vegetarian"], "foods": ["mushrooms", "xyzzy"]])
+        XCTAssertEqual((left["unmatched"] as? [[String: Any]])?.map { $0["word"] as? String }, ["xyzzy"])
         let made = try await run("make")
         XCTAssertEqual(try day(made)["state"] as? String, "fits"); XCTAssertNotNil(made["citation"])
         let meals = try items(made), first = try XCTUnwrap(meals.first?["id"] as? String), dish = try XCTUnwrap(meals.first?["dish"] as? [String: Any])
@@ -102,7 +103,7 @@ final class CoreEverydayTests: XCTestCase {
         let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
         let now = Date(), day = StoreReader.localDayKey(now.addingTimeInterval(-2 * 86_400))
         func run(_ op: String, _ more: [String: Any] = [:]) async throws -> [String: Any] {
-            let args: [String: Any] = ["now": Int(now.timeIntervalSince1970), "age": 44.4, "sex": "male", "weightKg": 82]
+            let args: [String: Any] = ["now": Int(now.timeIntervalSince1970), "age": 44.4, "sex": "male", "weightKg": 82, "heightCm": 176]
             return try object(await CoreAgeSliders.run("ageSliders." + op, args.merging(more) { $1 }, reader: reader))
         }
         let none = try await run("read")
@@ -128,5 +129,13 @@ final class CoreEverydayTests: XCTestCase {
         for s in steps where s["studied"] as? Bool == true { XCTAssertNotNil(s["url"]) }
         let fat = try await run("way", ["wished": page - 0.2, "using": ["leanMass"], "imperial": true])
         XCTAssertTrue(((fat["steps"] as? [[String: Any]])?.first?["text"] as? String ?? "").contains(" lb "))
+        for body in [["heightCm": 0], ["weightKg": 52]] {
+            let light = try await run("way", ["wished": page - 0.2, "using": ["leanMass"]].merging(body) { $1 })
+            XCTAssertEqual(light["state"] as? String, "nothingToGain")
+            let slid = try await run("outcome", ["values": ["leanMass": 78]].merging(body) { $1 }), change = (slid["changes"] as? [[String: Any]])?.first
+            XCTAssertNotNil(change); XCTAssertNil(change?["goal"]); XCTAssertNil(change?["weightKg"])
+        }
+        let unknown = try await run("nothing")
+        XCTAssertEqual(unknown["error"] as? String, "unknownOp")
     }
 }

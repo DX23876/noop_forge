@@ -99,9 +99,11 @@ public enum HealthspanSliders {
     }
 
     /// A moved measure as the lever the goal setup already takes (`AgeLessGoalLink.prefill`). Nil when it would make
-    /// the wearer no younger: that is nothing to set a goal for.
-    public static func lever(_ c: Component, to value: Double, from inputs: Inputs) -> HealthspanEngine.Lever? {
+    /// the wearer no younger: that is nothing to set a goal for. Lean mass needs `body`, and none is handed over whose
+    /// weight would lie under `lowestBMI`.
+    public static func lever(_ c: Component, to value: Double, from inputs: Inputs, body: Body? = nil) -> HealthspanEngine.Lever? {
         guard let today = inputs.value(c), let moved = outcome(inputs, moved: [c: value]), let held = moved.values[c], moved.change < 0 else { return nil }
+        if c == .leanMass, held > leanestShare(today, body) ?? 0 { return nil }
         return HealthspanEngine.Lever(component: c, currentValue: today, newValue: held, years: moved.change)
     }
 
@@ -213,12 +215,17 @@ public enum HealthspanSliders {
 
     /// The fewest weeks to `wished`, moving the measures in `using` (all of them without a choice) side by side. Among
     /// the ways that take that long, the one with the fewest measures, and no further than the wish asks for.
-    public static func way(to wished: Double, from inputs: Inputs, using chosen: Set<Component>? = nil) -> Answer {
+    /// Losing fat is a step only with `body`, and never below `lowestBMI` at the end of the way.
+    public static func way(to wished: Double, from inputs: Inputs, using chosen: Set<Component>? = nil, body: Body? = nil) -> Answer {
         guard wished.isFinite, let now = HealthspanEngine.compute(inputs) else { return .nothingToGain }
         if wished >= now.healthspanAge { return .alreadyThere(today: now.healthspanAge) }
         struct Reach { let c: Component; let from: Double; let by: Double; let pace: Pace }
         let reaches = Component.allCases.filter { chosen?.contains($0) ?? true }.compactMap { c -> Reach? in
-            guard let v = inputs.value(c), let end = best(c, from: inputs) else { return nil }
+            guard let v = inputs.value(c), var end = best(c, from: inputs) else { return nil }
+            if c == .leanMass {
+                guard let leanest = leanestShare(v, body), leanest > v else { return nil }
+                end = min(end, leanest)
+            }
             let p = pace(c, value: v), by = min(abs(end - v), p.most)
             return Reach(c: c, from: v, by: end > v ? by : -by, pace: p)
         }
@@ -258,6 +265,26 @@ public enum HealthspanSliders {
     }
 
     // MARK: Weight
+
+    public struct Body: Equatable, Sendable {
+        public let weightKg: Double
+        public let heightCm: Double
+        /// Nil for a weight or a height no adult has: then nothing is known.
+        public init?(weightKg: Double?, heightCm: Double?) {
+            guard let weightKg, let heightCm, (25...400).contains(weightKg), (120...250).contains(heightCm) else { return nil }
+            self.weightKg = weightKg; self.heightCm = heightCm
+        }
+    }
+
+    /// Below a body mass index of 18.5 adults count as underweight (WHO), and nothing here leads there. Lean mass rises
+    /// in this model by losing fat, so somebody light would otherwise be told to lose more.
+    public static let lowestBMI = 18.5
+
+    /// The highest share of lean mass a way may lead to: the one at the lowest weight that is not underweight. It can lie
+    /// under today's. Nil without a body.
+    static func leanestShare(_ today: Double, _ body: Body?) -> Double? {
+        body.map { b in today * b.weightKg / (lowestBMI * (b.heightCm / 100) * (b.heightCm / 100)) }
+    }
 
     /// The body weight that goes with a share of lean mass when the muscle stays: what changes is the fat.
     public static func weightKg(atLeanMass share: Double, from today: Double, weightKg: Double) -> Double? {

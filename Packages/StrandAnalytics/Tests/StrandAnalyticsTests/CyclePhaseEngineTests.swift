@@ -123,6 +123,13 @@ final class CyclePhaseEngineTests: XCTestCase {
         }
     }
 
+    func testCyclesOfYearsAgoDoNotMoveTheNextOne() throws {
+        let gaps = Array(repeating: 35, count: 10) + Array(repeating: 27, count: 8), s = starts(gaps)
+        guard case .expected(let w) = forecast(gaps, dayOfCycle: 10) else { return XCTFail() }
+        XCTAssertEqual(CyclePhaseEngine.daysBetween(s.last!, w.earliestDay), 27)
+        XCTAssertEqual(CyclePhaseEngine.loggedCycleLength(s), 35, "the other analyses keep their length")
+    }
+
     func testAPassedWindowIsLateByDaysAndStaysUntilAStartIsLogged() {
         // Window on days 29 and 30 of the cycle (28 and 29 days after the start).
         guard case .expected = forecast([28, 28, 28], dayOfCycle: 30) else { return XCTFail("its last day is not late") }

@@ -5,7 +5,8 @@ import WhoopStore
 
 /// The sliders of the AgeLess page on Android: `ageSliders.read`, `ageSliders.outcome` and `ageSliders.way` over the
 /// shared `HealthspanSliders`, priced on the page's own newest week (`HealthspanSnapshot.latestWeek`). Args every
-/// operation takes: `age` or `dobMillis` and `sex`, as `ageless.latest` does, and optionally `weightKg` and `imperial`.
+/// operation takes: `age` or `dobMillis` and `sex`, as `ageless.latest` does, and optionally `weightKg`,
+/// `heightCm` and `imperial`. Without weight and height no step loses fat (`HealthspanSliders.lowestBMI`).
 @MainActor
 enum CoreAgeSliders {
     struct SliderWire: Encodable {
@@ -37,7 +38,7 @@ enum CoreAgeSliders {
         guard age > 0, let week = await HealthspanSnapshot.latestWeek(repo: CoreAgeLess.Reader(reader: reader, now: now), age: age, sex: sex) else {
             return CoreRead.json(["error": "noAge", "text": CorePhrase.text(AgeSlidersText.notReady)] as [String: String])
         }
-        let x = week.inputs, weight = number("weightKg").flatMap { $0 > 0 ? $0 : nil }
+        let x = week.inputs, body = HealthspanSliders.Body(weightKg: number("weightKg"), heightCm: number("heightCm")), weight = body?.weightKg
         switch op {
         case "ageSliders.read":
             return CoreRead.json(ReadWire(title: CorePhrase.text(AgeSlidersText.title), day: week.day, today: week.result.healthspanAge,
@@ -54,14 +55,14 @@ enum CoreAgeSliders {
             return CoreRead.json(OutcomeWire(age: o.age, today: o.today, change: o.change, text: CorePhrase.text(AgeSlidersText.outcome(o)),
                                              changes: HealthspanEngine.Component.allCases.compactMap { c in
                 o.values[c].map { v in
-                    ChangeWire(component: c.rawValue, value: v, years: o.changes[c] ?? 0, goal: GoalWire(HealthspanSliders.lever(c, to: v, from: x)),
-                               weightKg: c == .leanMass ? weight.flatMap { HealthspanSliders.weightKg(atLeanMass: v, from: x.leanMassPct ?? 0, weightKg: $0) } : nil)
+                    ChangeWire(component: c.rawValue, value: v, years: o.changes[c] ?? 0, goal: GoalWire(HealthspanSliders.lever(c, to: v, from: x, body: body)),
+                               weightKg: c == .leanMass && HealthspanSliders.lever(c, to: v, from: x, body: body) != nil ? weight.flatMap { HealthspanSliders.weightKg(atLeanMass: v, from: x.leanMassPct ?? 0, weightKg: $0) } : nil)
                 }
             }))
         case "ageSliders.way":
             // {wished, using: [component]}; all measures without `using`.
             guard let wished = number("wished") else { return #"{"error":"args"}"# }
-            let answer = HealthspanSliders.way(to: wished, from: x, using: (args["using"] as? [String]).map { Set($0.compactMap(HealthspanEngine.Component.init(rawValue:))) })
+            let answer = HealthspanSliders.way(to: wished, from: x, using: (args["using"] as? [String]).map { Set($0.compactMap(HealthspanEngine.Component.init(rawValue:))) }, body: body)
             var out = WayWire(state: "", text: CorePhrase.text(AgeSlidersText.answer(answer, wished: wished)), steps: [])
             switch answer {
             case .alreadyThere: out.state = "alreadyThere"
@@ -73,12 +74,12 @@ enum CoreAgeSliders {
                     StepWire(component: s.component.rawValue, from: s.from, to: s.to, perWeek: s.perWeek, years: s.years,
                              text: CorePhrase.text(AgeSlidersText.step(s, weightKg: weight, imperial: args["imperial"] as? Bool ?? false)),
                              studied: s.pace.isStudied, paceText: CorePhrase.text(AgeSlidersText.pace(s.pace)), citation: s.pace.source?.citation, url: s.pace.source?.url,
-                             goal: GoalWire(HealthspanSliders.lever(s.component, to: s.to, from: x)))
+                             goal: GoalWire(HealthspanSliders.lever(s.component, to: s.to, from: x, body: body)))
                 }
             }
             return CoreRead.json(out)
         default:
-            return #"{"error":"unknown op"}"#
+            return #"{"error":"unknownOp"}"#
         }
     }
 }

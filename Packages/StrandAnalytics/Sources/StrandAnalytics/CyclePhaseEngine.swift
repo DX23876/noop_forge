@@ -304,8 +304,15 @@ public enum CyclePhaseEngine {
             .filter(spreadGapDays.contains).reversed().prefix(forecastCycles))
     }
 
+    /// The typical length among the latest cycles. Those of years ago say little about the next one; `loggedCycleLength`
+    /// goes on taking all of them, since other analyses use it.
+    private static func median(of gaps: [Int]) -> Int? {
+        let typical = gaps.filter { (minCycleDays...maxCycleDays).contains($0) }.sorted()
+        return typical.isEmpty ? nil : typical[typical.count / 2]
+    }
+
     /// The next period on `today`, from the logged starts alone: no temperature is needed and none moves it. One cycle
-    /// length (`loggedCycleLength`) on from the last start, as a window of 2 to 4 days: 2 days when the last six cycles
+    /// length on from the last start, the middle one of the last six cycles that `loggedCycleLength` would count, as a window of 2 to 4 days: 2 days when the last six cycles
     /// lay within 2 days of each other, 3 days up to a spread of 5, 4 days up to 8, and a pause from 9 on. With fewer
     /// than three cycles their spread says little, and the window is 4 days wide.
     public static func forecast(loggedPeriodStarts: [String], today: String) -> Forecast {
@@ -313,7 +320,7 @@ public enum CyclePhaseEngine {
         let gaps = recentCycleGaps(past, today: today)
         let spread = (gaps.max() ?? 0) - (gaps.min() ?? 0)
         guard spread < pausingSpreadDays else { return .paused(spreadDays: spread) }
-        guard let last = past.max(), let length = loggedCycleLength(past) else { return .learning }
+        guard let last = past.max(), let length = median(of: gaps) else { return .learning }
         let width: Int
         switch spread {
         case _ where gaps.count < 3: width = 4

@@ -53,7 +53,7 @@ final class HealthspanSlidersTests: XCTestCase {
             let today = try XCTUnwrap(E.compute(x)).healthspanAge
             var last = 0
             for younger in [0.2, 0.5, 1, 2, 3, 5, 8] {
-                switch S.way(to: today - younger, from: x) {
+                switch S.way(to: today - younger, from: x, body: S.Body(weightKg: 90, heightCm: 175)) {
                 case .way(let w):
                     XCTAssertEqual(w.age, today - younger, accuracy: 0.001)
                     XCTAssertGreaterThanOrEqual(w.weeks, last, "a further wish never takes less time"); last = w.weeks
@@ -100,6 +100,34 @@ final class HealthspanSlidersTests: XCTestCase {
         guard case .tooFar(let steps) = S.way(to: today - 20, from: full, using: [.dailySteps]) else { return XCTFail() }
         XCTAssertFalse(steps.isStudied)
         XCTAssertEqual(steps.weeks, 10, "5,000 steps at 500 a week")
+    }
+
+    func testNobodyIsToldToLoseWeightWhoIsOrWouldBeUnderweight() throws {
+        func fat(_ sex: E.Sex, _ kg: Double?, _ cm: Double?, lean: Double) -> S.Step? {
+            let x = E.Inputs(age: 40, sex: sex, sleepHours: 6, dailySteps: 4_000, restingHR: 70, leanMassPct: lean)
+            let body = S.Body(weightKg: kg, heightCm: cm)
+            switch S.way(to: 1, from: x, using: [.leanMass], body: body) {
+            case .way(let w), .tooFar(let w):
+                let step = w.steps.first { $0.component == .leanMass }
+                if let step, let kg, let cm {
+                    let end = kg * step.from / step.to / (cm / 100) / (cm / 100)
+                    XCTAssertGreaterThanOrEqual(end, 18.5 - 1e-9, "\(sex) \(kg) \(cm)")
+                    XCTAssertNotNil(S.lever(.leanMass, to: step.to, from: x, body: body))
+                    XCTAssertNil(S.lever(.leanMass, to: step.to, from: x), "no goal without a body")
+                }
+                return step
+            default:
+                XCTAssertNil(S.lever(.leanMass, to: lean + 2, from: x, body: body))
+                return nil
+            }
+        }
+        XCTAssertNil(fat(.male, 52, 180, lean: 78), "BMI 16")
+        XCTAssertNil(fat(.female, 45, 170, lean: 62), "BMI 15.6")
+        XCTAssertNil(fat(.male, nil, 180, lean: 70)); XCTAssertNil(fat(.male, 90, nil, lean: 70)); XCTAssertNil(fat(.male, 90, 0, lean: 70))
+        for kg in stride(from: 50.0, through: 120, by: 5) { _ = fat(.male, kg, 178, lean: 72); _ = fat(.female, kg, 165, lean: 60) }
+        let heavy = try XCTUnwrap(fat(.male, 100, 180, lean: 68)), light = try XCTUnwrap(fat(.male, 62, 180, lean: 68))
+        XCTAssertEqual(light.to, 68 * 62 / (18.5 * 1.8 * 1.8), accuracy: 0.05, "it ends where underweight begins")
+        XCTAssertGreaterThan(heavy.to, light.to)
     }
 
     func testAGoalAndTheSliderNameTheSameYears() throws {
