@@ -42,6 +42,10 @@ offered for the push. Analysis migration required: no.
 - Not checked: the hand-over on a screen; the alarm and the link on a real strap; the watch on a screen. The full local test
   runs on the commit that carries this line; its stamp lives in the git directory.
 - After 13.2: magnetarQ's pull requests 185 to 188 are not read yet; 185 touches the same 4.0 alarm repair as ours.
+- Issues on 2026-12-26: 125, 126, 128, 129, 131, 132 and 133 closed with a note on 13.2 (132 confirmed by its reporter).
+  Open: 189 (the iPhone shows no charging state while a 4.0 charges, not started), 165 (clock and alarm, waits for a real
+  4.0), 119 and 140 (partly done), 87, 141 and 142 (proposals), 127 (left as it is).
+- Small, not fixed: on the iPhone's nutrition setup the first letter of "barcodes can come on top." is clipped.
 
 ## Third review round (2026-12-25, branch `fix/round-three`, not pushed)
 
