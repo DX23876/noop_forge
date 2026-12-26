@@ -708,8 +708,11 @@ public enum PlanAdaptation {
     }
 
     static func fitWeights(_ week: [StudioSession], _ suggestions: [TestWeekCheck.Suggestion]) -> [StudioSession] {
-        let kg = Dictionary(suggestions.map { ($0.exerciseId, $0.suggestedKg) }, uniquingKeysWith: { a, _ in a })
-        return week.map { s in
+        fitWeights(week, kg: Dictionary(suggestions.map { ($0.exerciseId, $0.suggestedKg) }, uniquingKeysWith: { a, _ in a }))
+    }
+
+    static func fitWeights(_ week: [StudioSession], kg: [String: Double]) -> [StudioSession] {
+        week.map { s in
             guard case .strength(var st) = s.content else { return s }
             st.exercises = st.exercises.map { ex in
                 guard let w = kg[ex.exerciseId] else { return ex }

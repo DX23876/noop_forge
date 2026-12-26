@@ -52,8 +52,7 @@ public enum TestWeekCheck {
                           $0.exerciseId == entry.exerciseId && ($0.routineId.map(routineIds.contains) ?? false)
                       }),
                       let best = best(logged.sets) else { continue }
-                let e1rm = best.weight * (1 + Double(min(estimateCeiling, best.reps + best.reserve)) / 30)
-                let raw = e1rm / (1 + Double(top + targetReserve) / 30)
+                let raw = working(weightKg: best.weight, reps: best.reps, reserve: best.reserve, target: top)
                 let suggested = (raw / step).rounded(.down) * step
                 let gap = abs(suggested - best.weight)
                 guard suggested > 0, gap >= minimumSteps * step, gap >= minimumShare * best.weight else { continue }
@@ -62,6 +61,11 @@ public enum TestWeekCheck {
             }
         }
         return out
+    }
+
+    /// The weight for `target` repetitions with `spare` more left, from one set and what was left after it.
+    static func working(weightKg: Double, reps: Int, reserve: Int, target: Int, spare: Int = targetReserve) -> Double {
+        weightKg * (1 + Double(min(estimateCeiling, reps + reserve)) / 30) / (1 + Double(target + spare) / 30)
     }
 
     /// The best completed working set by estimate, with the reps left in reserve.
