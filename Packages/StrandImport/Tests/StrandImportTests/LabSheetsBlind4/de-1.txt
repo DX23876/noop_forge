@@ -1,0 +1,58 @@
+Labormedizinisches Institut Föhrenau          Dr. med. H. Quandtner und Kollegen
+Birkenring 7   ·   05999 Ostermühl   ·   Telefon 0999 555-0219
+
+Befundbericht - Endbefund                                                Seite 1 von 1
+
+Patient: Wiesenthal, Torben          geb. 02.09.1968          Geschlecht: M
+Auftragsnr.: 2611-08853              Einsender: Hausarztpraxis Dr. F. Immergrün
+Abnahme: 17.11.2026 08:05            Eingang: 17.11.2026 11:40
+Druckdatum: 18.11.2026
+
+Analyse                         Ergebnis        Einheit    Referenzbereich
+
+Kleines Blutbild
+Leukozyten                      7,4             Tsd/µl     3,9 - 10,5
+Erythrozyten                    5,02            Mio/µl     4,30 - 5,75
+Hämoglobin                      15,1            g/dl       13,5 - 17,5
+Hämatokrit                      44,8            %          40,0 - 52,0
+Thrombozyten                    238             Tsd/µl     150 - 370
+
+Fettstoffwechsel / Kohlenhydrate
+Cholesterin gesamt              236        ↑    mg/dl      < 200
+HDL-Cholesterin                 43              mg/dl      > 40
+LDL-Cholesterin (direkt)        161        ↑    mg/dl      < 116
+Triglyceride                    187        ↑    mg/dl      < 150
+Glucose nüchtern (NaF)          104        ↑    mg/dl      70 - 99
+HbA1c (IFCC)                    37              mmol/mol   < 39
+
+Leber / Niere / Schilddrüse
+GOT (ASAT)                      31              U/l        < 50
+GPT (ALAT)                      47              U/l        < 50
+Gamma-GT                        78         ↑    U/l        < 60
+Harnsäure                       7,6        ↑    mg/dl      3,4 - 7,0
+eGFR (CKD-EPI)                  88              ml/min     > 60
+TSH basal                       1,83            mU/l       0,27 - 4,20
+LDL/HDL-Quotient                3,7        ↑               < 3,0
+
+Kommentar: Erhöhte Blutfette und grenzwertige Nüchternglucose. Kontrolle in 3 Monaten empfohlen.
+Medizinisch validiert: Dr. med. H. Quandtner. Dieser Befund ist ohne Unterschrift gültig.
+=== expected
+dates: collected 2026-11-17, received 2026-11-17, reported 2026-11-18
+custom_leukocytes 7.4 10⁹/L ; ref 3,9 - 10,5
+custom_erythrocytes 5.02 10¹²/L ; ref 4,30 - 5,75
+haemoglobin 151 g/L ; printed 15,1 g/dl ; ref 13,5 - 17,5 g/dl
+custom_haematocrit 44.8 % ; ref 40,0 - 52,0
+custom_platelets 238 10⁹/L ; ref 150 - 370
+total_cholesterol 6.1 mmol/L ; printed 236 mg/dl ; ref < 200 mg/dl ; flag H
+hdl 1.11 mmol/L ; printed 43 mg/dl ; ref > 40 mg/dl
+ldl 4.16 mmol/L ; printed 161 mg/dl ; ref < 116 mg/dl ; flag H
+triglycerides 2.11 mmol/L ; printed 187 mg/dl ; ref < 150 mg/dl ; flag H
+fasting_glucose 5.77 mmol/L ; printed 104 mg/dl ; ref 70 - 99 mg/dl ; flag H
+hba1c 37 mmol/mol ; ref < 39
+ast 31 U/L ; ref < 50
+alt 47 U/L ; ref < 50
+ggt 78 U/L ; ref < 60 ; flag H
+custom_uric_acid 452.05 µmol/L ; printed 7,6 mg/dl ; ref 3,4 - 7,0 mg/dl ; flag H
+egfr 88 mL/min/1.73m² ; ref > 60
+tsh 1.83 mIU/L ; ref 0,27 - 4,20
+- kind: LDL/HDL-Quotient 3,7 ↑ < 3,0

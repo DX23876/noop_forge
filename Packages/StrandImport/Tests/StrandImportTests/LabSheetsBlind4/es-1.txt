@@ -1,0 +1,53 @@
+LABORATORIO DE ANÁLISIS CLÍNICOS SIERRA CLARA
+C/ del Almendro Viejo, 23  ·  28999 Valdeorenzo (Madrid)  ·  Tel. 910 555 083
+
+INFORME DE RESULTADOS
+
+Paciente: Ezquerra Montalbán, Rocío          F. nacimiento: 19/01/1985          Sexo: Mujer
+Nº petición: 260914-0377                     Médico: Dr. A. Berrocal Ibáñez
+Fecha de extracción: 14/09/2026              Fecha del informe: 15/09/2026
+
+DETERMINACIÓN                     VALORES DE REFERENCIA   RESULTADO        UNIDADES
+
+BIOQUÍMICA
+Glucosa basal                     70 - 110                92               mg/dL
+Urea                              17 - 49                 33               mg/dL
+Creatinina                        0,50 - 0,95             0,71             mg/dL
+Ácido úrico                       2,4 - 5,7               4,1              mg/dL
+Colesterol total                  < 200                   214         A    mg/dL
+Colesterol HDL                    > 45                    68               mg/dL
+Colesterol LDL (calculado)        < 130                   131         A    mg/dL
+Triglicéridos                     < 150                   74               mg/dL
+GOT (AST)                         < 32                    21               U/L
+GPT (ALT)                         < 33                    18               U/L
+Sodio                             136 - 145               140              mmol/L
+Potasio                           3,5 - 5,1               5,3         A    mmol/L
+Calcio total                      8,6 - 10,0              9,4              mg/dL
+
+HORMONAS
+TSH (tirotropina)                 0,27 - 4,20             5,86        A    µUI/mL
+T4 libre                          0,93 - 1,70             1,02             ng/dL
+Anticuerpos anti-TPO              < 34                    212         A    UI/mL
+
+A: por encima del intervalo    B: por debajo del intervalo
+
+Observaciones: TSH elevada con T4 libre normal. Se sugiere repetir el perfil tiroideo en 8 semanas.
+Validado por: Lcda. N. Sotomayor Prieto, Facultativo especialista en Análisis Clínicos
+=== expected
+dates: collected 2026-09-14, reported 2026-09-15
+fasting_glucose 5.11 mmol/L ; printed 92 mg/dL ; ref 70 - 110 mg/dL
+custom_urea 5.49 mmol/L ; printed 33 mg/dL ; ref 17 - 49 mg/dL
+creatinine 62.78 µmol/L ; printed 0,71 mg/dL ; ref 0,50 - 0,95 mg/dL
+custom_uric_acid 243.87 µmol/L ; printed 4,1 mg/dL ; ref 2,4 - 5,7 mg/dL
+total_cholesterol 5.53 mmol/L ; printed 214 mg/dL ; ref < 200 mg/dL ; flag H
+hdl 1.76 mmol/L ; printed 68 mg/dL ; ref > 45 mg/dL
+ldl 3.39 mmol/L ; printed 131 mg/dL ; ref < 130 mg/dL ; flag H
+triglycerides 0.84 mmol/L ; printed 74 mg/dL ; ref < 150 mg/dL
+ast 21 U/L ; ref < 32
+alt 18 U/L ; ref < 33
+sodium 140 mmol/L ; ref 136 - 145
+potassium 5.3 mmol/L ; ref 3,5 - 5,1 ; flag H
+custom_calcium 2.35 mmol/L ; printed 9,4 mg/dL ; ref 8,6 - 10,0 mg/dL
+tsh 5.86 mIU/L ; ref 0,27 - 4,20 ; flag H
+free_t4 13.13 pmol/L ; printed 1,02 ng/dL ; ref 0,93 - 1,70 ng/dL
+- unknown: Anticuerpos anti-TPO < 34 212 A UI/mL

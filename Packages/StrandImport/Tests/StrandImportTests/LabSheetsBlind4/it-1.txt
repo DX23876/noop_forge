@@ -1,0 +1,56 @@
+CENTRO ANALISI BIOMEDICHE VALLE SERENA S.r.l.
+Via dei Tigli, 41  -  06999 Borgo Ferraldo (PG)  -  Tel. 075 555 0192
+Direttore sanitario: Dott.ssa C. Marangoni
+
+REFERTO DI LABORATORIO
+
+Paziente: BELLOTTI SERGIO                         Data di nascita: 30/03/1974
+Codice accettazione: 2026/05/11842                Medico curante: Dott. G. Ansaldi
+Data prelievo: 21/05/2026                         Data referto: 22/05/2026
+
+ESAME  (unità di misura)                    ESITO           VALORI DI RIFERIMENTO
+
+CHIMICA CLINICA
+GLICEMIA  (mg/dL)                           96              70 - 100
+AZOTEMIA (Urea)  (mg/dL)                    44              15 - 50
+CREATININA  (mg/dL)                         1,05            0,70 - 1,20
+BILIRUBINA TOTALE  (mg/dL)                  1,62       *    0,20 - 1,20
+BILIRUBINA DIRETTA  (mg/dL)                 0,38       *    0,00 - 0,30
+AST (GOT)  (U/L)                            52         *    10 - 40
+ALT (GPT)  (U/L)                            83         *    10 - 41
+GAMMA GT  (U/L)                             94         *    8 - 61
+FOSFATASI ALCALINA  (U/L)                   88              40 - 130
+LDH  (U/L)                                  197             135 - 225
+AMILASI  (U/L)                              64              28 - 100
+PROTEINE TOTALI  (g/dL)                     7,1             6,4 - 8,3
+ALBUMINA  (g/dL)                            4,3             3,5 - 5,2
+PROTEINA C REATTIVA  (mg/L)                 3,1             < 5,0
+
+COAGULAZIONE
+FIBRINOGENO  (mg/dL)                        312             200 - 400
+PT - INR                                    1,04            0,80 - 1,20
+Rapporto AST/ALT                            0,63
+
+* = valore al di fuori dei limiti di riferimento
+
+Nota: si consiglia valutazione ecografica epatica e controllo degli enzimi tra 60 giorni.
+Referto firmato digitalmente.
+=== expected
+dates: collected 2026-05-21, reported 2026-05-22
+fasting_glucose 5.33 mmol/L ; printed 96 mg/dL ; ref 70 - 100 mg/dL
+custom_urea 7.33 mmol/L ; printed 44 mg/dL ; ref 15 - 50 mg/dL
+creatinine 92.84 µmol/L ; printed 1,05 mg/dL ; ref 0,70 - 1,20 mg/dL
+custom_total_bilirubin 27.7 µmol/L ; printed 1,62 mg/dL ; ref 0,20 - 1,20 mg/dL ; flag H
+custom_direct_bilirubin 6.5 µmol/L ; printed 0,38 mg/dL ; ref 0,00 - 0,30 mg/dL ; flag H
+ast 52 U/L ; ref 10 - 40 ; flag H
+alt 83 U/L ; ref 10 - 41 ; flag H
+ggt 94 U/L ; ref 8 - 61 ; flag H
+custom_alkaline_phosphatase 88 U/L ; ref 40 - 130
+custom_ldh 197 U/L ; ref 135 - 225
+custom_amylase 64 U/L ; ref 28 - 100
+custom_total_protein 71 g/L ; printed 7,1 g/dL ; ref 6,4 - 8,3 g/dL
+custom_albumin 43 g/L ; printed 4,3 g/dL ; ref 3,5 - 5,2 g/dL
+crp 3.1 mg/L ; ref < 5,0
+custom_fibrinogen 3.12 g/L ; printed 312 mg/dL ; ref 200 - 400 mg/dL
+custom_inr 1.04 ; ref 0,80 - 1,20
+- kind: Rapporto AST/ALT 0,63

@@ -1,0 +1,62 @@
+Laboratorium Diagnostyczne JARZĘBINA sp. z o.o.
+ul. Lipowa Polana 9, 62-999 Borowiec Dolny, tel. 61 555 01 36
+
+SPRAWOZDANIE Z BADAŃ LABORATORYJNYCH
+
+Pacjent: Grabowiecka Marzena                      Data urodzenia: 12.12.1990
+Numer zlecenia: 7/04/2026/1532                    Lekarz kierujący: lek. Paweł Ostrowski
+Data pobrania: 07.04.2026 08:20                   Data wydania wyniku: 07.04.2026
+
+Badanie                       Wynik            Poprzedni    Jednostka   Zakres ref.
+                              07.04.2026       13.10.2025
+
+MORFOLOGIA KRWI
+Leukocyty (WBC)               11,8         H   6,9          tys/µl      4,0 - 10,0
+Erytrocyty (RBC)              4,41             4,52         mln/µl      3,80 - 5,20
+MCH                           29,1             29,4         pg          27,0 - 34,0
+Płytki krwi (PLT)             318              287          tys/µl      140 - 440
+Neutrofile %                  76,3         H   58,0         %           45,0 - 70,0
+Limfocyty %                   16,2         L   31,5         %           20,0 - 45,0
+Monocyty %                    6,1              7,4          %           3,0 - 8,0
+Eozynofile %                  1,0              2,4          %           1,0 - 5,0
+Bazofile %                    0,4              0,7          %           0,0 - 1,0
+
+BIOCHEMIA I IMMUNOCHEMIA
+CRP ilościowo                 24,6         H   1,4          mg/l        0,0 - 5,0
+Sód                           139              141          mmol/l      136 - 145
+Magnez                        0,71             0,82         mmol/l      0,66 - 1,07
+TSH                           1,27                          µIU/ml      0,27 - 4,20
+FT3                           4,6                           pmol/l      3,1 - 6,8
+Prokalcytonina                0,08         H                ng/ml       < 0,05
+
+Uwagi: obraz może odpowiadać ostremu stanowi zapalnemu. Wyniki należy skonsultować z lekarzem.
+Autoryzował: mgr Katarzyna Wilczek, diagnosta laboratoryjny                      Strona 1 z 1
+=== expected
+dates: collected 2026-04-07, reported 2026-04-07, collected 2025-10-13
+custom_leukocytes 11.8 10⁹/L ; ref 4,0 - 10,0 ; flag H ; day 2026-04-07
+custom_leukocytes 6.9 10⁹/L ; ref 4,0 - 10,0 ; day 2025-10-13
+custom_erythrocytes 4.41 10¹²/L ; ref 3,80 - 5,20 ; day 2026-04-07
+custom_erythrocytes 4.52 10¹²/L ; ref 3,80 - 5,20 ; day 2025-10-13
+custom_mch 29.1 pg ; ref 27,0 - 34,0 ; day 2026-04-07
+custom_mch 29.4 pg ; ref 27,0 - 34,0 ; day 2025-10-13
+custom_platelets 318 10⁹/L ; ref 140 - 440 ; day 2026-04-07
+custom_platelets 287 10⁹/L ; ref 140 - 440 ; day 2025-10-13
+custom_neutrophils_pct 76.3 % ; ref 45,0 - 70,0 ; flag H ; day 2026-04-07
+custom_neutrophils_pct 58 % ; ref 45,0 - 70,0 ; day 2025-10-13
+custom_lymphocytes_pct 16.2 % ; ref 20,0 - 45,0 ; flag L ; day 2026-04-07
+custom_lymphocytes_pct 31.5 % ; ref 20,0 - 45,0 ; day 2025-10-13
+custom_monocytes_pct 6.1 % ; ref 3,0 - 8,0 ; day 2026-04-07
+custom_monocytes_pct 7.4 % ; ref 3,0 - 8,0 ; day 2025-10-13
+custom_eosinophils_pct 1 % ; ref 1,0 - 5,0 ; day 2026-04-07
+custom_eosinophils_pct 2.4 % ; ref 1,0 - 5,0 ; day 2025-10-13
+custom_basophils_pct 0.4 % ; ref 0,0 - 1,0 ; day 2026-04-07
+custom_basophils_pct 0.7 % ; ref 0,0 - 1,0 ; day 2025-10-13
+crp 24.6 mg/L ; ref 0,0 - 5,0 ; flag H ; day 2026-04-07
+crp 1.4 mg/L ; ref 0,0 - 5,0 ; day 2025-10-13
+sodium 139 mmol/L ; ref 136 - 145 ; day 2026-04-07
+sodium 141 mmol/L ; ref 136 - 145 ; day 2025-10-13
+custom_magnesium 0.71 mmol/L ; ref 0,66 - 1,07 ; day 2026-04-07
+custom_magnesium 0.82 mmol/L ; ref 0,66 - 1,07 ; day 2025-10-13
+tsh 1.27 mIU/L ; ref 0,27 - 4,20 ; day 2026-04-07
+custom_free_t3 4.6 pmol/L ; ref 3,1 - 6,8 ; day 2026-04-07
+- unknown: Prokalcytonina 0,08 H ng/ml < 0,05
