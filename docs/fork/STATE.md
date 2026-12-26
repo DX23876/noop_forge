@@ -13,18 +13,21 @@ StrandDesign, WhoopStore and NoopCoreJNI, and the Kotlin compile. **Not compiled
 apps.** Nothing of it is on `origin/main`.
 
 Order agreed with the owner: two large rounds, each with two big builds, one full test and one tester build; then one
-common release. Packages in work, each on its own local branch cut from 738b42ef9 and not merged back yet:
+common release. Packages in work, each on its own local branch:
 
 | Branch | Package |
 |---|---|
-| `feature/big-connection` | outside pull requests 185 to 188 and 190, reconnect gaps, charging state |
-| `feature/big-small-fixes` | coach instructions and models, lab book wording, help and search words, iPhone alarm |
 | `feature/big-design` | one design rule set on every page, widgets, share picture |
 | `feature/big-smooth` | smaller observable objects, animations only while visible |
 | `feature/big-sleep-net` | measuring a published sleep stage network on the lab sets, no app change |
 
-Imports and the core of round two (sober counter v134, medications v135, medals v137) are built in cloud sessions and come
-back as branches. Migration numbers up to v139 are reserved; ask before taking one. Still to start in round one: usability,
+Merged back and reviewed on 2026-12-26: outside pull requests 185 to 188 and 190, the reconnect gaps and the charging state
+(33d1f03ff), coach instructions and models, lab ranges, help and search words and the iPhone alarm (7291d859a), the CSV layout
+of a Fitbit export and adding a fork's backup (6186ba972). Their new words are not in the catalogues yet, so
+`test_help_wording` and `test_i18n_audit_gate` fail until all packages are in. Nothing of it was tried on a strap or a phone.
+
+The core of round two (sober counter v134, medications v135, medals v137) is finished on a cloud branch and is merged after
+the tester build of round one. Migration numbers up to v139 are reserved; ask before taking one. Still to start in round one: usability,
 themes that also decide header, night, bars and figures, customising, the guide for theme authors.
 
 ## Fourth round (2026-12-25, branch `fix/round-four`, on `origin/main` and released as 13.2.0)
