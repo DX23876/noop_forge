@@ -255,6 +255,9 @@ extension CoreCall {
                                                     context: CycleContext.stored(args["context"] as? String))
             else { return "null" }
             return CoreRead.json(phase)
+        case "cycle.forecast", "cycle.fertileReminder", "cycle.confirmFertileReminder":
+            // The next period (window, late, paused) and the gate before a reminder of fertile days.
+            return await CoreCycle.run(op, args, store: store) ?? #"{"error":"unknownOp"}"#
         case "cycle.coachGate":
             // The inputs of the one cycle gate the shared coach reads from its own defaults
             // (`CycleAwarenessPrefs.coachMayReadPhase`, phase 3 Q55): sex, body formulas, tracking, the profile

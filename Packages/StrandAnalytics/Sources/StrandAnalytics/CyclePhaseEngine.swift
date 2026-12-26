@@ -112,7 +112,8 @@ public enum CyclePhaseEngine {
         /// logged starts lie a plausible cycle apart. Never from the temperature edges, which wrist noise sets off
         /// almost every night, so their gaps never reach a cycle.
         public let cycleLengthDays: Int?
-        /// Probabilistic next-period window (nil unless a usable cadence + recent elevation exist).
+        /// Probabilistic next-period window; nil without a logged cycle length, once it has passed and while the
+        /// prediction pauses. `forecast` tells these apart.
         public let nextPeriodWindow: NextPeriodWindow?
         /// Elevation-gate crossings across the window (oldest→newest), for drawing only; not the shift.
         public let shiftMarkers: [ShiftMarker]
@@ -240,15 +241,12 @@ public enum CyclePhaseEngine {
             phase = daysSinceOnset <= periOvulatoryHalfWidth ? .periOvulatory : .follicular
         }
 
-        // Probabilistic next-period WINDOW: one logged cycle length on from the logged start (cycle day len + 1),
-        // ±2 days, surfaced only while it still lies ahead. Always a RANGE, never a date. Without a logged start
-        // there is no window: the anchor would be an elevation edge, which wrist noise moves almost nightly.
+        // Probabilistic next-period WINDOW from the logged starts alone (`forecast`), surfaced only while it still lies
+        // ahead of the latest night. Always a RANGE, never a date. Once it has passed the period is late, and with a
+        // wide spread the prediction pauses: both are `forecast`'s to say, with the day the caller passes.
         var window: NextPeriodWindow? = nil
-        if anchoredByLog, let len = cycleLength,
-           let earliest = shiftDay(anchorDay, by: len - 2),
-           let latest = shiftDay(anchorDay, by: len + 2),
-           latest >= lastNightDay {
-            window = NextPeriodWindow(earliestDay: max(lastNightDay, earliest), latestDay: latest)
+        if case .expected(let w) = forecast(loggedPeriodStarts: loggedPeriodStarts, today: lastNightDay) {
+            window = NextPeriodWindow(earliestDay: max(lastNightDay, w.earliestDay), latestDay: w.latestDay)
         }
 
         if note.isEmpty {
@@ -271,6 +269,63 @@ public enum CyclePhaseEngine {
         let gaps = zip(sorted, sorted.dropFirst()).compactMap { daysBetween($0, $1) }
             .filter { (minCycleDays...maxCycleDays).contains($0) }.sorted()
         return gaps.isEmpty ? nil : gaps[gaps.count / 2]
+    }
+
+    // MARK: - The next period
+
+    /// How many of the latest cycles the spread is taken from.
+    public static let forecastCycles = 6
+    /// A spread of this many days or more between the shortest and the longest of them pauses the prediction.
+    public static let pausingSpreadDays = 9
+    /// Gaps between logged starts that count for the spread. Wider than the range of `loggedCycleLength`: a cycle of 18
+    /// or 44 days is no typical one, but it says that the next one is hard to tell. Below 15 days it is a second entry
+    /// in one period, above 45 most likely a period that was not logged.
+    static let spreadGapDays = 15...45
+    /// From this many days after the last logged start on, a late period is more likely one that was not logged.
+    public static let forgottenAfterDays = 45
+
+    /// What can be said about the next period on a day.
+    public enum Forecast: Equatable, Sendable {
+        /// No cycle length yet: two logged starts a plausible cycle apart are needed.
+        case learning
+        /// The window, ahead or running.
+        case expected(NextPeriodWindow)
+        /// The window passed without a logged start: `days` since its last day, 1 on the day after it. It stays until a
+        /// start is logged. `maybeNotLogged` once the last start is so long ago that an entry is probably missing.
+        case late(days: Int, window: NextPeriodWindow, maybeNotLogged: Bool)
+        /// The last cycles differed too much for a window; `spreadDays` between the shortest and the longest.
+        case paused(spreadDays: Int)
+    }
+
+    /// The gaps of the latest cycles that count for the spread, newest first.
+    static func recentCycleGaps(_ starts: [String], today: String) -> [Int] {
+        let sorted = Array(Set(starts.filter { $0 <= today })).sorted()
+        return Array(zip(sorted, sorted.dropFirst()).compactMap { daysBetween($0, $1) }
+            .filter(spreadGapDays.contains).reversed().prefix(forecastCycles))
+    }
+
+    /// The next period on `today`, from the logged starts alone: no temperature is needed and none moves it. One cycle
+    /// length (`loggedCycleLength`) on from the last start, as a window of 2 to 4 days: 2 days when the last six cycles
+    /// lay within 2 days of each other, 3 days up to a spread of 5, 4 days up to 8, and a pause from 9 on. With fewer
+    /// than three cycles their spread says little, and the window is 4 days wide.
+    public static func forecast(loggedPeriodStarts: [String], today: String) -> Forecast {
+        let past = loggedPeriodStarts.filter { $0 <= today }
+        let gaps = recentCycleGaps(past, today: today)
+        let spread = (gaps.max() ?? 0) - (gaps.min() ?? 0)
+        guard spread < pausingSpreadDays else { return .paused(spreadDays: spread) }
+        guard let last = past.max(), let length = loggedCycleLength(past) else { return .learning }
+        let width: Int
+        switch spread {
+        case _ where gaps.count < 3: width = 4
+        case ...2: width = 2
+        case ...5: width = 3
+        default: width = 4
+        }
+        guard let earliest = shiftDay(last, by: length - (width - 1) / 2),
+              let latest = shiftDay(earliest, by: width - 1) else { return .learning }
+        let window = NextPeriodWindow(earliestDay: earliest, latestDay: latest)
+        guard today > latest, let days = daysBetween(latest, today) else { return .expected(window) }
+        return .late(days: days, window: window, maybeNotLogged: (daysBetween(last, today) ?? 0) > forgottenAfterDays)
     }
 
     // MARK: - Fusion

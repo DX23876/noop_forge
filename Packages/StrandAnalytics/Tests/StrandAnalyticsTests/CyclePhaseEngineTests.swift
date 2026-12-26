@@ -95,9 +95,64 @@ final class CyclePhaseEngineTests: XCTestCase {
         let r = CyclePhaseEngine.classify(nights, baselineUsable: true, loggedPeriodStarts: starts)
         let w = try XCTUnwrap(r.nextPeriodWindow)
         XCTAssertLessThan(w.earliestDay, w.latestDay)       // a range, not a hard date
+        // Three cycles of the same length: the narrowest window, 2 days (2026-12-26; it was always 5 before).
         let trueNextStart = try XCTUnwrap(CyclePhaseEngine.shiftDay(starts.last!, by: 28))
-        XCTAssertEqual(CyclePhaseEngine.daysBetween(trueNextStart, w.earliestDay), -2)
-        XCTAssertEqual(CyclePhaseEngine.daysBetween(trueNextStart, w.latestDay), 2)
+        XCTAssertEqual(CyclePhaseEngine.daysBetween(trueNextStart, w.earliestDay), 0)
+        XCTAssertEqual(CyclePhaseEngine.daysBetween(trueNextStart, w.latestDay), 1)
+    }
+
+    /// Logged starts from the gaps between them, the first on 2026-01-01.
+    private func starts(_ gaps: [Int]) -> [String] {
+        gaps.reduce(into: ["2026-01-01"]) { $0.append(CyclePhaseEngine.shiftDay($0.last!, by: $1)!) }
+    }
+    private func forecast(_ gaps: [Int], dayOfCycle: Int) -> CyclePhaseEngine.Forecast {
+        let s = starts(gaps)
+        return CyclePhaseEngine.forecast(loggedPeriodStarts: s, today: CyclePhaseEngine.shiftDay(s.last!, by: dayOfCycle - 1)!)
+    }
+
+    func testTheWindowIsTwoToFourDaysWideByTheSpreadOfTheLastSixCycles() throws {
+        for (gaps, width, first) in [([28, 28, 28], 2, 28), ([27, 29, 28], 2, 28), ([27, 30, 28], 3, 27), ([26, 31, 28], 3, 27),
+                                     ([25, 31, 28], 4, 27), ([24, 32, 28], 4, 27),
+                                     // Too few cycles to know how much they vary.
+                                     ([28], 4, 27), ([28, 28], 4, 27),
+                                     // The seventh cycle back no longer counts.
+                                     ([40, 28, 28, 28, 28, 28, 28], 2, 28)] {
+            guard case .expected(let w) = forecast(gaps, dayOfCycle: 10) else { return XCTFail("\(gaps)") }
+            XCTAssertEqual(try XCTUnwrap(CyclePhaseEngine.daysBetween(w.earliestDay, w.latestDay)) + 1, width, "\(gaps)")
+            XCTAssertEqual(CyclePhaseEngine.daysBetween(starts(gaps).last!, w.earliestDay), first, "\(gaps)")
+        }
+    }
+
+    func testAPassedWindowIsLateByDaysAndStaysUntilAStartIsLogged() {
+        // Window on days 29 and 30 of the cycle (28 and 29 days after the start).
+        guard case .expected = forecast([28, 28, 28], dayOfCycle: 30) else { return XCTFail("its last day is not late") }
+        for (day, late, forgotten) in [(31, 1, false), (35, 5, false), (46, 16, false), (47, 17, true), (200, 170, true)] {
+            guard case .late(let days, _, let maybe) = forecast([28, 28, 28], dayOfCycle: day) else { return XCTFail("day \(day)") }
+            XCTAssertEqual(days, late)
+            XCTAssertEqual(maybe, forgotten, "day \(day)")
+        }
+        // The entry ends it; an entry for a later day than today does not count yet.
+        guard case .expected = forecast([28, 28, 28, 33], dayOfCycle: 1) else { return XCTFail("logged") }
+        let s = starts([28, 28, 28, 33])
+        guard case .late = CyclePhaseEngine.forecast(loggedPeriodStarts: s, today: CyclePhaseEngine.shiftDay(s[3], by: 31)!)
+        else { return XCTFail("future entry") }
+    }
+
+    func testASpreadOfNineDaysPausesAndSaysBy() {
+        guard case .expected = forecast([24, 32, 28], dayOfCycle: 5) else { return XCTFail("8 days still predict") }
+        XCTAssertEqual(forecast([24, 33, 28], dayOfCycle: 5), .paused(spreadDays: 9))
+        XCTAssertEqual(forecast([24, 33, 28], dayOfCycle: 60), .paused(spreadDays: 9), "paused is not late")
+        // A 44-day cycle is outside the typical length and still counts as variation; 60 days is a missed entry.
+        XCTAssertEqual(forecast([28, 44, 28], dayOfCycle: 5), .paused(spreadDays: 16))
+        guard case .expected = forecast([28, 60, 28, 28], dayOfCycle: 5) else { return XCTFail("a missed entry is no spread") }
+        XCTAssertEqual(forecast([], dayOfCycle: 5), .learning)
+        XCTAssertEqual(CyclePhaseEngine.forecast(loggedPeriodStarts: [], today: "2026-01-01"), .learning)
+    }
+
+    func testAPausedPredictionLeavesNoWindowInThePhaseResult() {
+        let nights = biphasic(cycles: 4)
+        let s = [0, 24, 57, 85].map { CyclePhaseEngine.shiftDay(nights[0].day, by: $0)! }
+        XCTAssertNil(CyclePhaseEngine.classify(nights, baselineUsable: true, loggedPeriodStarts: s).nextPeriodWindow)
     }
 
     /// Without a logged start there is no cycle day and no next-period window (decision 2026-12-10). The old
