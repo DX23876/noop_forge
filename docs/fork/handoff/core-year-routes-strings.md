@@ -56,7 +56,7 @@ The other languages of the app are open.
 | `year.empty` | Not enough training in %@ yet. This page begins with %lld sessions. | Noch zu wenig Training in %@. Diese Seite beginnt ab %lld Einheiten. | the year, 10 |
 | `year.undecided.one` | One session may be stored twice. Answer the question in Training and it counts once. | Eine Einheit ist vielleicht doppelt gespeichert. Beantworte die Frage im Training, dann zählt sie einmal. |  |
 | `year.undecided` | %lld sessions may be stored twice. Answer the questions in Training and they count once. | %lld Einheiten sind vielleicht doppelt gespeichert. Beantworte die Fragen im Training, dann zählen sie einmal. |  |
-| `year.share.note` | A shared picture leaves out names you wrote yourself, the hours you train at and every way near your private places. | Ein geteiltes Bild zeigt keine selbst geschriebenen Namen, keine Uhrzeiten deiner Einheiten und keinen Weg nahe deinen privaten Orten. |  |
+| `year.share.note` | A shared picture leaves out names you wrote yourself, the hours you train at, where your ways begin and end, and every way near your private places. | Ein geteiltes Bild zeigt keine selbst geschriebenen Namen und keine Uhrzeiten deiner Einheiten. Es zeigt auch nicht, wo deine Wege beginnen und enden, und keinen Weg nahe deinen privaten Orten. |  |
 | `year.share.health` | Show heart values on shared pictures | Herzwerte auf geteilten Bildern zeigen |  |
 
 Numbers with a unit are not in the texts. The page writes them in the wearer's units. The names of distances and medals come from

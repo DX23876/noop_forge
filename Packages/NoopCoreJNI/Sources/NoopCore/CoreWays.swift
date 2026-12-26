@@ -35,7 +35,7 @@ enum CoreWays {
             case "ways.map":
                 let families = (args["families"] as? [String]).map { Set($0.compactMap(PlannedDay.Family.init(rawValue:))) }
                 let page = try await WayBook.page(store: store, families: families, year: (args["year"] as? NSNumber)?.intValue,
-                                                  detailM: number("detailM") ?? 5, forSharing: args["forSharing"] as? Bool ?? false, timeZone: clock.timeZone)
+                                                  detailM: number("detailM") ?? 5, forSharing: args["forSharing"] as? Bool ?? false, now: clock.now, timeZone: clock.timeZone)
                 let empty = page.map.lines.isEmpty ? (page.years.isEmpty ? WayText.empty : WayText.emptyFilter) : nil
                 return CoreRead.json(PageWire(page: page, emptyText: empty.map(CorePhrase.text)))
             case "ways.places":
@@ -52,7 +52,8 @@ enum CoreWays {
                 return #"{"ok":true}"#
             case "ways.shareLine":
                 guard let line = (args["polyline"] as? String).flatMap(RouteMatch.decode) else { return badArgs }
-                let shown = try await WayBook.shared(line, store: store, toleranceM: number("toleranceM") ?? 5)
+                let shown = try await WayBook.shared(line, showsEnds: args["showEnds"] as? Bool ?? false, store: store, now: clock.now, timeZone: clock.timeZone,
+                                                       toleranceM: number("toleranceM") ?? 5)
                 return CoreRead.json(SharedWire(polylines: shown.map(RouteMatch.encode), shownMeters: WayBook.shownMeters(shown), emptyText: shown.isEmpty ? CorePhrase.text(WayText.nothingToShare) : nil))
             default:
                 return #"{"error":"unknownOp"}"#

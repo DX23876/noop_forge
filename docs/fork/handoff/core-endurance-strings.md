@@ -34,7 +34,7 @@ The other languages of the app are open.
 | `ways.uses` | Used %lld times | %lld-mal genutzt |  |
 | `ways.privacy` | Around these places no route is shown in pictures you share. The hidden circle is moved a little, so its middle is not the place itself. | Rund um diese Orte zeigt ein geteiltes Bild keine Strecke. Der verborgene Kreis ist etwas verschoben, seine Mitte ist also nicht der Ort selbst. |  |
 | `ways.privacy.limit` | If a picture also shows the distance of the whole session, others can estimate how much of the route is hidden. Files you export hold the whole route. | Zeigt ein Bild auch die Distanz der ganzen Einheit, können andere abschätzen, wie viel von der Strecke verborgen ist. Dateien, die du exportierst, enthalten die ganze Strecke. |  |
-| `ways.privacy.nothing` | This route lies near a place you keep private. There is no line to share. | Diese Strecke liegt nahe an einem privaten Ort. Es gibt keine Linie zum Teilen. |  |
+| `ways.privacy.nothing` | All of this route lies near its start, its end, a stop or a place you keep private. There is no line to share. | Diese ganze Strecke liegt nahe am Start, am Ende, an einem Stopp oder an einem privaten Ort. Es gibt keine Linie zum Teilen. |  |
 | `ways.refusal.position` | This place has no usable position. | Dieser Ort hat keine brauchbare Position. |  |
 | `ways.refusal.unreadable` | A private place could not be read. Remove it and mark it again before you share a route. | Ein privater Ort war nicht lesbar. Entferne ihn und markiere ihn neu, bevor du eine Strecke teilst. |  |
 

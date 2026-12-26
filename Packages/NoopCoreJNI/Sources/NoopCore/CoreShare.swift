@@ -34,12 +34,16 @@ enum CoreShare {
                 try await ShareBook.notPrivate(lat: lat, lon: lon, store: store, now: clock.now)
                 return #"{"ok":true}"#
             }
-            guard let key = CoreMeasures.key(args) else { return #"{"error":"args"}"# }
-            switch op {
-            case "share.workout.place":
-                guard let q = try await ShareBook.placeQuestion(for: key, store: store, now: clock.now, timeZone: clock.timeZone) else { return CoreRead.json(PlaceWire(ask: false)) }
+            if op == "share.workout.place" {
+                // A workout, any other line as `polyline`, or `map`: true for the map of all ways.
+                let subject: ShareBook.Subject
+                if let key = CoreMeasures.key(args) { subject = .workout(key) } else if let line = (args["polyline"] as? String).flatMap(RouteMatch.decode) { subject = .line(line) } else if args["map"] as? Bool == true { subject = .map } else { return #"{"error":"args"}"# }
+                guard let q = try await ShareBook.placeQuestion(for: subject, store: store, now: clock.now, timeZone: clock.timeZone) else { return CoreRead.json(PlaceWire(ask: false)) }
                 return CoreRead.json(PlaceWire(ask: true, lat: q.spot.lat, lon: q.spot.lon, radiusM: q.radiusM, sessions: q.spot.sessions, text: CorePhrase.text(q.text),
                                                whatText: CorePhrase.text(ShareText.what), yesText: CorePhrase.text(ShareText.yes), noText: CorePhrase.text(ShareText.no)))
+            }
+            guard let key = CoreMeasures.key(args) else { return #"{"error":"args"}"# }
+            switch op {
             case "share.workout.picture":
                 var o = ShareBook.Options()
                 if let f = args["fields"] as? [String] { o.fields = Set(f.compactMap(ShareBook.Field.init(rawValue:))) }

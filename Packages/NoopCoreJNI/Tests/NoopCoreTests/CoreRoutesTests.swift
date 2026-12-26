@@ -1,5 +1,6 @@
 import XCTest
 import StrandCore
+import StrandTraining
 import WhoopStore
 @testable import NoopCore
 
@@ -68,8 +69,17 @@ final class CoreRoutesTests: XCTestCase {
         XCTAssertEqual((list["places"] as? [Any])?.count, 1)
         // Two points around the door, 100 m apart.
         let near = try await run("ways.shareLine", ["polyline": "_ocsBgfgbA_@_@"])
-        XCTAssertEqual((near["polylines"] as? [String])?.count, 1, "far away from the place")
-        XCTAssertNotNil(near["shownMeters"])
+        XCTAssertEqual((near["polylines"] as? [String])?.count, 0, "start and end are hidden without any mark"); XCTAssertNotNil(near["emptyText"])
+        let long = (0...100).map { RouteFix(lat: 40 + Double($0) * 0.0003, lon: 9) }, far = try await run("ways.shareLine", ["polyline": RouteMatch.encode(long)])
+        XCTAssertEqual((far["polylines"] as? [String])?.count, 1); XCTAssertLessThan(try XCTUnwrap(far["shownMeters"] as? Double), RouteMatch.length(long) - 250)
+        let open = try await run("ways.shareLine", ["polyline": RouteMatch.encode(long), "showEnds": true])
+        XCTAssertEqual(try XCTUnwrap(open["shownMeters"] as? Double), RouteMatch.length(long), accuracy: 20)
+        // Nothing usual is known, so there is nothing to ask.
+        for what: [String: Any] in [["polyline": RouteMatch.encode(long)], ["map": true]] {
+            let out = await CoreShare.run("share.workout.place", what, store: store)
+            let ask = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(out.utf8)) as? [String: Any])
+            XCTAssertEqual(ask["ask"] as? Bool, false)
+        }
         // One that cannot be read is named, so that it can be removed.
         try await store.upsertRaceRecord(.privacyPlace, RaceRecord(id: "torn", json: "{", updatedAt: 1))
         let torn = try await run("ways.places", [:])

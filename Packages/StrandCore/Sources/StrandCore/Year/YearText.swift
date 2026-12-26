@@ -90,6 +90,6 @@ public enum YearText {
         default: return CatalogPhrase("year.undecided", "%lld sessions may be stored twice. Answer the questions in Training and they count once.", [.int(n)])
         }
     }
-    public static let shareNote = CatalogPhrase("year.share.note", "A shared picture leaves out names you wrote yourself, the hours you train at and every way near your private places.")
+    public static let shareNote = CatalogPhrase("year.share.note", "A shared picture leaves out names you wrote yourself, the hours you train at, where your ways begin and end, and every way near your private places.")
     public static let shareHealth = CatalogPhrase("year.share.health", "Show heart values on shared pictures")
 }

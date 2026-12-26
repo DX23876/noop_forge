@@ -67,10 +67,11 @@ Swift: `WayBook`, `WayText` (StrandCore); `WayMap`, `PrivacyPlace`, `RoutePrivac
 | `ways.places` | | `places`, the smallest, largest and usual radius, `text`, `limitText`; `unreadableIds` with `unreadableText` |
 | `ways.savePlace` | `id` (to change one), `name`, `lat`, `lon`, `radiusM` | the place |
 | `ways.deletePlace` | `id` | `ok` |
-| `ways.shareLine` | `polyline`, `toleranceM` | `polylines`, none to several, or `emptyText`; `shownMeters` |
+| `ways.shareLine` | `polyline`, `toleranceM`, `showEnds`? | `polylines`, none to several, or `emptyText`; `shownMeters` |
 
-**The rule for every shared picture** is `RoutePrivacy.forSharing`, reached through `WayBook.shared` or `ways.shareLine`. The
-existing share picture has to use it too and does not yet. It can return several pieces: never join them with a line. If a
+**The rule for every shared picture** is one for the whole app (`SharedGround`, described in
+[sharing, 1](core-sharing-and-voice.md)): `ways.map` with `forSharing` and `ways.shareLine` also hide the start and the end of every way when no
+place is marked. Ask `share.workout.place` with `map: true` or the `polyline` first. The existing share picture on the iPhone has to use it too and does not yet. It can return several pieces: never join them with a line. If a
 stored place cannot be read, sharing is refused (`unreadable`) and nothing is drawn.
 
 **States to draw:** no ways, no ways for this choice, the map; private places empty or listed; nothing left to share.

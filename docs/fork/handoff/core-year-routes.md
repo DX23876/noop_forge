@@ -88,7 +88,8 @@ exercise or a goal has no name, see `YearText.hidden`), the hours, ids of sessio
 heart values unless `includeHealth`. Dates of days, best times and records stay.
 
 **No route is in a year at all.** For a map picture take `ways.map` with `year` and `forSharing: true`. It applies the
-existing rule for private places. Never draw a shared picture from the page's own data.
+one rule for shared lines ([sharing, 1](core-sharing-and-voice.md)): private places, and the start and the end of every way also without any mark. Ask
+`share.workout.place` with `map: true` before. Never draw a shared picture from the page's own data.
 
 ### States to draw
 

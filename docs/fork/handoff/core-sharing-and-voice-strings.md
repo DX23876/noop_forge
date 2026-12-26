@@ -10,9 +10,9 @@ German text shown, so nothing is to add. No text uses a dash as punctuation. The
 |---|---|---|---|
 | `share.place.question` | %lld of your sessions begin or end at this spot. Is it your home, or another place nobody needs to see? | %lld deiner Einheiten beginnen oder enden an dieser Stelle. Ist das dein Zuhause oder ein anderer Ort, den niemand sehen muss? |  |
 | `share.place.yes` | Keep it private | Privat halten |  |
-| `share.place.no` | No, show it | Nein, zeigen |  |
+| `share.place.no` | No, it is not | Nein, ist es nicht |  |
 | `share.place.what` | Around a private place no picture shows your route. You can change this at any time. | Rund um einen privaten Ort zeigt kein Bild deine Route. Du kannst das jederzeit ändern. |  |
-| `share.drawnOnly` | The start and the end are hidden. Distance, time and pace are those of the line you see. | Start und Ende sind verborgen. Strecke, Zeit und Tempo gehören zur sichtbaren Linie. |  |
+| `share.drawnOnly` | The start, the end and longer stops are hidden. Distance, time and pace are those of the line you see. | Start, Ende und längere Stopps sind verborgen. Strecke, Zeit und Tempo gehören zur sichtbaren Linie. |  |
 | `share.showEnds` | Show the start and the end | Start und Ende zeigen |  |
 | `share.wholeDistance` | Use the whole distance | Ganze Strecke angeben |  |
 | `share.field.sport` | Sport | Sportart | in catalogue |
@@ -38,7 +38,7 @@ German text shown, so nothing is to add. No text uses a dash as punctuation. The
 |---|---|---|---|
 | `figure.race.14` | Two weeks until your race. | Noch zwei Wochen bis zu deinem Rennen. |  |
 | `figure.race.7` | One week until your race. | Noch eine Woche bis zu deinem Rennen. |  |
-| `figure.race.3` | Three days until your race. The training is in your legs. | Noch drei Tage bis zu deinem Rennen. Das Training steckt in deinen Beinen. |  |
+| `figure.race.3` | Three days until your race. | Noch drei Tage bis zu deinem Rennen. |  |
 | `figure.race.1` | Your race is tomorrow. Enjoy it. | Morgen ist dein Rennen. Genieß es. |  |
 | `figure.race.0` | Today is your race. Have a good one. | Heute ist dein Rennen. Hab einen guten Lauf. |  |
 | `figure.workout.farthest` | That was the farthest you have gone in three months. | So weit warst du in den letzten drei Monaten nicht unterwegs. |  |
@@ -52,7 +52,7 @@ German text shown, so nothing is to add. No text uses a dash as punctuation. The
 | `figure.medal.2` | A new medal came in. Have a look. | Eine neue Medaille ist da. Schau sie dir an. |  |
 | `figure.medal.3` | Your collection has grown by one medal. | Deine Sammlung ist um eine Medaille gewachsen. |  |
 | `figure.shortNight.1` | That was a short night. Today may go more slowly. | Das war eine kurze Nacht. Heute darf es langsamer gehen. |  |
-| `figure.shortNight.2` | Short nights happen. The next one comes tonight. | Kurze Nächte kommen vor. Heute Abend kommt die nächste. |  |
+| `figure.shortNight.2` | Short nights happen. Tonight is a new one. | Kurze Nächte kommen vor. Heute Nacht gibt es eine neue Chance. |  |
 | `figure.shortNight.3` | A short night. A quiet moment in the afternoon can help. | Eine kurze Nacht. Ein ruhiger Moment am Nachmittag kann helfen. |  |
 | `figure.longNight.1` | You slept longer than usual. Lovely. | Du hast länger geschlafen als sonst. Schön. |  |
 | `figure.longNight.2` | A long night is behind you. | Eine lange Nacht liegt hinter dir. |  |

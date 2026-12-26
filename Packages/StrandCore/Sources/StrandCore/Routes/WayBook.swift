@@ -15,15 +15,17 @@ public enum WayBook {
         public var families: [PlannedDay.Family]
     }
 
-    /// `forSharing` hides the marked places; the wearer's own screen shows everything.
+    /// `forSharing` hides what `SharedGround` says, also around every start and end nobody marked, whatever the filters are; the wearer's own
+    /// screen shows everything. `now` is written beside a circle that is new.
     public static func page(store: WhoopStore, families: Set<PlannedDay.Family>? = nil, year: Int? = nil, detailM: Double = 5,
-                            forSharing: Bool = false, timeZone: TimeZone) async throws -> Page {
-        let ways = try await RouteDigests.sessions(store: store, tracks: true, timeZone: timeZone).compactMap { s in
+                            forSharing: Bool = false, now: Int, timeZone: TimeZone) async throws -> Page {
+        let sessions = try await RouteDigests.sessions(store: store, tracks: true, timeZone: timeZone)
+        let ways = sessions.compactMap { s in
             s.track.map { WayMap.Way(family: s.family, day: s.day, track: $0) }
         }
         let filters = WayMap.filters(ways)
         // Without the places nothing may leave, so a failed read is an error here and not an empty list.
-        let hidden = forSharing ? try await places(store: store) : []
+        let hidden = forSharing ? try await SharedGround.hiding(sessions.compactMap(\.track), usual: [], store: store, now: now) : []
         return Page(map: WayMap.build(ways, families: families, year: year, detailM: detailM, hiding: hidden),
                     years: filters.years, families: filters.families)
     }
@@ -86,9 +88,14 @@ public enum WayBook {
     /// distance beside a cut line tells how much is hidden, and with it about how far the door is.
     public static func shownMeters(_ lines: [[RouteFix]]) -> Double { lines.reduce(0) { $0 + RouteMatch.length($1) } }
 
-    /// What a picture of one line may show. Empty: all of it lies near a marked place, and there is nothing to draw.
-    public static func shared(_ line: [RouteFix], store: WhoopStore, toleranceM: Double = 5) async throws -> [[RouteFix]] {
-        RoutePrivacy.forSharing(line, places: try await places(store: store), toleranceM: toleranceM)
+    /// What a picture of one line may show: a route of the wearer, a round the app found. Its start and its end are hidden like those of a
+    /// workout unless `showsEnds`. Empty: all of it lies near something hidden, and there is nothing to draw.
+    public static func shared(_ line: [RouteFix], showsEnds: Bool = false, store: WhoopStore, now: Int, timeZone: TimeZone, toleranceM: Double = 5) async throws -> [[RouteFix]] {
+        let line = line.filter(RouteTrack.isValid)
+        guard line.count >= 2 else { return [] }
+        let usual = try await SharedGround.habits(before: now, store: store, timeZone: timeZone)
+        let hiding = try await SharedGround.hiding([RouteTrack(fixes: line, times: [], breaks: [])], usual: usual, showsEnds: showsEnds, store: store, now: now)
+        return RoutePrivacy.forSharing(line, places: hiding, toleranceM: toleranceM)
     }
 }
 
@@ -101,7 +108,7 @@ public enum WayText {
     }
     public static let privacy = CatalogPhrase("ways.privacy", "Around these places no route is shown in pictures you share. The hidden circle is moved a little, so its middle is not the place itself.")
     public static let privacyLimit = CatalogPhrase("ways.privacy.limit", "If a picture also shows the distance of the whole session, others can estimate how much of the route is hidden. Files you export hold the whole route.")
-    public static let nothingToShare = CatalogPhrase("ways.privacy.nothing", "This route lies near a place you keep private. There is no line to share.")
+    public static let nothingToShare = CatalogPhrase("ways.privacy.nothing", "All of this route lies near its start, its end, a stop or a place you keep private. There is no line to share.")
 
     public static func refusal(_ r: WayBook.PlaceRefusal) -> CatalogPhrase {
         switch r {

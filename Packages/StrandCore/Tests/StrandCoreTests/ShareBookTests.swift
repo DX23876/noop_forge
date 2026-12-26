@@ -63,12 +63,123 @@ final class ShareBookTests: XCTestCase {
         let store = try await WhoopStore.inMemory()
         let key = try await run(store)
         for d in 1...3 { _ = try await run(store, daysAgo: d) }
-        let early = try await ShareBook.placeQuestion(for: key, store: store, now: t0 + 9_000, timeZone: utc); XCTAssertNil(early)
+        let early = try await ShareBook.placeQuestion(for: .workout(key), store: store, now: t0 + 9_000, timeZone: utc); XCTAssertNil(early)
         for d in 4...6 { _ = try await run(store, daysAgo: d) }
-        let asked = try await ShareBook.placeQuestion(for: key, store: store, now: t0 + 9_000, timeZone: utc), q = try XCTUnwrap(asked)
+        let asked = try await ShareBook.placeQuestion(for: .workout(key), store: store, now: t0 + 9_000, timeZone: utc), q = try XCTUnwrap(asked)
         XCTAssertEqual(q.spot.lat, 48, accuracy: 0.001); XCTAssertEqual(q.spot.sessions, 7)
         try await ShareBook.notPrivate(lat: q.spot.lat, lon: q.spot.lon, store: store, now: 20)
         let other = WorkoutKey(deviceId: key.deviceId, startTs: t0 - 86_400, sport: key.sport)
-        let after = try await ShareBook.placeQuestion(for: other, store: store, now: t0 + 9_000, timeZone: utc); XCTAssertNil(after)
+        let after = try await ShareBook.placeQuestion(for: .workout(other), store: store, now: t0 + 9_000, timeZone: utc); XCTAssertNil(after)
+    }
+
+    // MARK: One rule for every line that leaves the app
+
+    private func metersNorth(_ f: RouteFix) -> Double { (f.lat - 48) * 111_195 }
+    private func far(_ a: RouteFix, _ b: RouteFix) -> Double { RouteMatch.length([a, b]) }
+
+    /// Every function that hands out a line for a picture. A new one belongs in here.
+    private func everyLine(_ key: WorkoutKey, _ line: [RouteFix], _ store: WhoopStore) async throws -> [(String, [[RouteFix]])] {
+        let picture = try await ShareBook.picture(of: key, store: store, now: t0, timeZone: utc)
+        let other = try await WayBook.shared(line, store: store, now: t0, timeZone: utc)
+        let map = try await WayBook.page(store: store, forSharing: true, now: t0, timeZone: utc)
+        let closer = try await WayBook.page(store: store, families: [.running], year: 2026, detailM: 1, forSharing: true, now: t0, timeZone: utc)
+        return [("picture", picture?.lines ?? []), ("line", other), ("map", map.map.lines.compactMap { RouteMatch.decode($0.polyline) }),
+                ("map in detail", closer.map.lines.compactMap { RouteMatch.decode($0.polyline) })]
+    }
+
+    func testNoFunctionShowsAnUnmarkedDoor() async throws {
+        // Whichever is asked first, the others hide the same ground.
+        for first in 0..<3 {
+            let store = try await WhoopStore.inMemory(), key = try await run(store)
+            for d in 1...3 { _ = try await run(store, daysAgo: d) }
+            let line = (0...200).map { i in RouteFix(lat: 48 + Double(min(i, 200 - i) * 30) / 111_195, lon: 11) }, door = line[0]
+            switch first {
+            case 0: _ = try await WayBook.page(store: store, forSharing: true, now: t0, timeZone: utc)
+            case 1: _ = try await WayBook.shared(line, store: store, now: t0, timeZone: utc)
+            default: break
+            }
+            for (name, lines) in try await everyLine(key, line, store) {
+                XCTAssertFalse(lines.isEmpty, name)
+                for f in lines.joined() { XCTAssertGreaterThan(far(f, door), 120, name) }
+            }
+            let middles = try await store.raceRecordIds(.formerPrivacyMiddle); XCTAssertEqual(middles.count, 1, "one door, one middle for all of them")
+            // The wearer's own screen shows everything.
+            let own = try await WayBook.page(store: store, now: t0, timeZone: utc)
+            XCTAssertLessThan(own.map.lines.compactMap { RouteMatch.decode($0.polyline) }.joined().map { far($0, door) }.min()!, 30)
+            // A place that cannot be read stops all of them.
+            try await store.upsertRaceRecord(.privacyPlace, RaceRecord(id: "broken", json: "{}", updatedAt: 8))
+            func refused(_ work: () async throws -> Void) async { do { try await work(); XCTFail("shared without the places") } catch { XCTAssertEqual(error as? WayBook.PlaceRefusal, .unreadable) } }
+            await refused { _ = try await ShareBook.picture(of: key, store: store, now: t0, timeZone: utc) }
+            await refused { _ = try await WayBook.shared(line, store: store, now: t0, timeZone: utc) }
+            await refused { _ = try await WayBook.page(store: store, forSharing: true, now: t0, timeZone: utc) }
+        }
+    }
+
+    func testTwoPicturesAtOnceDrawOneCircle() async throws {
+        let store = try await WhoopStore.inMemory(), key = try await run(store), utc = utc, t0 = t0
+        try await withThrowingTaskGroup(of: Void.self) { g in
+            for _ in 0..<12 { g.addTask { _ = try await ShareBook.picture(of: key, store: store, now: t0, timeZone: utc) } }
+            try await g.waitForAll()
+        }
+        let middles = try await store.raceRecordIds(.formerPrivacyMiddle); XCTAssertEqual(middles.count, 1)
+    }
+
+    /// From work (3 km north) past home, where the wearer stops, to a lake (3 km south).
+    private func ride(_ store: WhoopStore, stop: Double, broken: Bool) async throws -> WorkoutKey {
+        let start = t0 + 20_000, key = WorkoutKey(deviceId: "strap", startTs: start, sport: "Cycling")
+        try await store.upsertWorkouts([WorkoutRow(startTs: start, endTs: start + 1_200 + Int(stop), sport: "Cycling", source: "manual", durationS: 1_200, energyKcal: 1, avgHr: 120, maxHr: 150,
+                                                   strain: 5, distanceM: 6_000, zonesJSON: nil, notes: nil, steps: nil)], deviceId: "strap")
+        try await RouteDigests.put((0...200).map { i in
+            TimedFix(lat: 48 + Double(3_000 - i * 30) / 111_195, lon: 11, ts: Double(start + i * 6) + (i > 100 ? stop : 0), segment: broken && i > 100 ? 1 : 0)
+        }, for: key, store: store, now: 1)
+        return key
+    }
+
+    func testAStopAtHomeOnTheWayIsHidden() async throws {
+        for broken in [false, true] {
+            let store = try await WhoopStore.inMemory(), key = try await ride(store, stop: 600, broken: broken)
+            let shown = try await ShareBook.picture(of: key, store: store, now: t0, timeZone: utc), p = try XCTUnwrap(shown)
+            XCTAssertEqual(p.lines.count, 2)
+            for f in p.lines.joined() { XCTAssertGreaterThan(abs(metersNorth(f)), 95) }
+            // Also when start and end may be seen.
+            var o = ShareBook.Options(); o.showsEnds = true
+            let race = try await ShareBook.picture(of: key, options: o, store: store, now: t0, timeZone: utc)
+            XCTAssertEqual(race?.lines.count, 2)
+            for f in try XCTUnwrap(race).lines.joined() { XCTAssertGreaterThan(abs(metersNorth(f)), 95) }
+            XCTAssertGreaterThan(try XCTUnwrap(race?.lines.joined().map(metersNorth).max()), 2_900)
+        }
+        // Rides past without stopping: a home known from six other runs is hidden and asked about, also here.
+        let store = try await WhoopStore.inMemory(), key = try await ride(store, stop: 0, broken: false)
+        let plain = try await ShareBook.picture(of: key, store: store, now: t0 + 90_000, timeZone: utc)
+        XCTAssertEqual(plain?.lines.count, 1, "nothing is known about this spot")
+        for d in 0...6 { _ = try await run(store, daysAgo: d) }
+        let asked = try await ShareBook.placeQuestion(for: .workout(key), store: store, now: t0 + 90_000, timeZone: utc)
+        XCTAssertEqual(try XCTUnwrap(asked).spot.lat, 48, accuracy: 0.001)
+        let onMap = try await ShareBook.placeQuestion(for: .map, store: store, now: t0 + 90_000, timeZone: utc); XCTAssertEqual(onMap?.spot, asked?.spot)
+        let far = try await ShareBook.placeQuestion(for: .line([RouteFix(lat: 49, lon: 11), RouteFix(lat: 49.01, lon: 11)]), store: store, now: t0 + 90_000, timeZone: utc); XCTAssertNil(far)
+        let now = try await ShareBook.picture(of: key, store: store, now: t0 + 90_000, timeZone: utc)
+        XCTAssertEqual(now?.lines.count, 2)
+        for f in try XCTUnwrap(now).lines.joined() { XCTAssertGreaterThan(abs(metersNorth(f)), 95) }
+        // "No, it is not" for the lake: not asked again, and start and end stay hidden all the same.
+        try await ShareBook.notPrivate(lat: 48, lon: 11, store: store, now: t0)
+        let after = try await ShareBook.placeQuestion(for: .map, store: store, now: t0 + 90_000, timeZone: utc); XCTAssertNil(after)
+    }
+
+    func testATypedSportAndTheDistanceLeftOut() async throws {
+        func picture(_ sport: String, _ o: ShareBook.Options = .init(), _ track: RouteTrack? = nil) -> ShareBook.Picture {
+            ShareBook.picture(row: WorkoutRow(startTs: t0, endTs: t0 + 2_000, sport: sport, source: "manual", durationS: 2_000, energyKcal: nil, avgHr: nil, maxHr: nil, strain: nil,
+                                              distanceM: 6_100, zonesJSON: nil, notes: nil, steps: nil),
+                              day: "2026-08-20", family: .running, climbM: 40, track: track, hiding: [], options: o)
+        }
+        XCTAssertEqual(picture("Running").sport, "Running")
+        XCTAssertEqual(picture("Morning run Seaside").sport, "Running")
+        let own = picture("Anna and me"); XCTAssertNil(own.sport); XCTAssertTrue(own.leftOut.contains(.sport))
+
+        // The whole distance was chosen, then switched off: time and pace must not tell it.
+        let store = try await WhoopStore.inMemory(), key = try await run(store)
+        var o = ShareBook.Options(); o.distance = .whole; o.fields = [.time, .pace, .climb]
+        let p = try await ShareBook.picture(of: key, options: o, store: store, now: t0, timeZone: utc), q = try XCTUnwrap(p)
+        XCTAssertNil(q.distanceM); XCTAssertNil(q.climbM); XCTAssertEqual(q.note, ShareText.drawnOnly)
+        XCTAssertLessThan(try XCTUnwrap(q.seconds) / XCTUnwrap(q.secondsPerKm), 5.9)
     }
 }

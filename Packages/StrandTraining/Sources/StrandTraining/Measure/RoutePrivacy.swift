@@ -38,9 +38,9 @@ public struct PrivacyPlace: Codable, Equatable, Hashable, Sendable, Identifiable
     /// How far from the door a new middle is drawn, evenly over that ring. Assumption: nearer it would point at the
     /// house, and at the smallest size the door has to lie at least half the radius inside.
     static let drawnM = 35.0...75.0
-    /// A middle in use before is taken again up to this distance, a little more than it was drawn at: marking the same door
-    /// twice misses by some metres.
-    static let reuseM = 100.0
+    /// A middle in use before is taken again up to this distance: marking the same door twice misses by some metres, and the circle around an
+    /// unmarked start (`HiddenGround`) was drawn where the watch began. Farther away is another house.
+    static let reuseM = 200.0
 
     /// `earlier`: the middles of the wearer's other places and of the ones deleted or moved away. nil for a position that
     /// is none.
@@ -49,7 +49,6 @@ public struct PrivacyPlace: Codable, Equatable, Hashable, Sendable, Identifiable
         let door = RouteFix(lat: lat, lon: lon)
         guard RouteTrack.isValid(door), radiusM.isFinite else { return nil }
         self.id = id; self.name = name; self.lat = lat; self.lon = lon
-        self.radiusM = Self.clamp(radiusM)
         func away(_ m: HiddenMiddle) -> Double { RouteMatch.length([door, RouteFix(lat: m.lat, lon: m.lon)]) }
         if let known = earlier.filter({ away($0) <= Self.reuseM }).min(by: { (away($0), $0.lat, $0.lon) < (away($1), $1.lat, $1.lon) }) {
             middle = known
@@ -59,12 +58,19 @@ public struct PrivacyPlace: Codable, Equatable, Hashable, Sendable, Identifiable
             middle = HiddenMiddle(lat: lat + d * cos(a) / RouteMatch.metersPerDegree,
                                   lon: lon + d * sin(a) / (RouteMatch.metersPerDegree * max(0.01, cos(lat * .pi / 180))))
         }
+        self.radiusM = 0
+        resize(radiusM)
     }
 
-    /// Another size leaves the middle where it is.
-    public mutating func resize(_ meters: Double) { if meters.isFinite { radiusM = Self.clamp(meters) } }
+    /// A hidden circle nobody marked (`HiddenGround`): what stands where the door would be is its middle.
+    init(hidden: HiddenMiddle, radiusM: Double) { id = ""; name = ""; lat = hidden.lat; lon = hidden.lon; self.radiusM = radiusM; middle = hidden }
 
-    private static func clamp(_ m: Double) -> Double { min(radii.upperBound, max(radii.lowerBound, m)) }
+    /// Another size leaves the middle where it is. Around a middle that was in use before, a small circle is made large enough for the door to lie
+    /// well inside, so the size can be more than asked for.
+    public mutating func resize(_ meters: Double) {
+        guard meters.isFinite else { return }
+        radiusM = min(Self.radii.upperBound, max(HiddenGround.radius(away: RouteMatch.length([RouteFix(lat: lat, lon: lon), center])), meters))
+    }
 
     /// The middle of what is hidden.
     var center: RouteFix { RouteFix(lat: middle.lat, lon: middle.lon) }
@@ -77,7 +83,12 @@ public enum RoutePrivacy {
     public static func visible(_ line: [RouteFix], places: [PrivacyPlace]) -> [[RouteFix]] {
         let line = line.filter(RouteTrack.isValid)
         guard line.count >= 2 else { return [] }
-        let circles = places.map { (center: $0.center, radius: $0.radiusM) }
+        // Of hundreds of circles a line touches a few: the others are left out by a box, a little too large.
+        let lats = line.map(\.lat), lons = line.map(\.lon), south = lats.min()!, north = lats.max()!, west = lons.min()!, east = lons.max()!
+        let circles = places.filter { p in
+            let reach = 1.01 * p.radiusM / RouteMatch.metersPerDegree, wide = reach / max(0.01, cos(min(89, max(abs(south), abs(north)) + reach) * .pi / 180))
+            return p.middle.lat >= south - reach && p.middle.lat <= north + reach && p.middle.lon >= west - wide && p.middle.lon <= east + wide
+        }.map { (center: $0.center, radius: $0.radiusM) }
         guard !circles.isEmpty else { return [line] }
         var out: [[RouteFix]] = [], open: [RouteFix] = []
         func close() { if open.count >= 2, RouteMatch.length(open) >= 1 { out.append(open) }; open = [] }

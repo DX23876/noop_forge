@@ -39,7 +39,7 @@ final class RouteSuggestionsTests: XCTestCase {
 
         // What leaves the app keeps the marked places out.
         _ = try await WayBook.savePlace(name: "Home", lat: 48, lon: 11, store: store, now: 1)
-        let shown = try await WayBook.shared(known.line, store: store)
+        let shown = try await WayBook.shared(known.line, store: store, now: t0 + 86_400, timeZone: utc)
         XCTAssertFalse(shown.isEmpty)
         XCTAssertFalse(shown.joined().contains { RouteMatch.length([$0, RouteFix(lat: 48, lon: 11)]) < 200 })
     }

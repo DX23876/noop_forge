@@ -20,8 +20,8 @@ final class SharedRouteTests: XCTestCase {
     func testNothingNearTheDoorIsDrawn() {
         for seed in UInt64(1)...40 {
             var r = Fixed(x: seed)
-            let track = loop(1_500), ends = SharedRoute.ends(of: track, earlier: [], using: &r), s = SharedRoute(track, hiding: ends)
-            XCTAssertEqual(ends.count, 2); XCTAssertEqual(ends[0].middle, ends[1].middle, "one door, one circle")
+            let track = loop(1_500), plan = HiddenGround.plan(around: track.ends, marked: [], known: [], using: &r), s = SharedRoute(track, hiding: plan.circles)
+            XCTAssertEqual(plan.circles.count, 1, "one door, one circle"); XCTAssertEqual(plan.drawn.count, 1)
             XCTAssertFalse(s.lines.isEmpty); XCTAssertTrue(s.isCut)
             for p in s.lines.joined() { XCTAssertGreaterThan(far(p, door), 120) }
             // Length and time are of the same part, so they give the pace and not the hidden rest.
@@ -33,13 +33,16 @@ final class SharedRouteTests: XCTestCase {
 
     func testTheSameDoorKeepsItsCircle() {
         var r = Fixed(x: 7)
-        let first = SharedRoute.ends(of: loop(1_500), earlier: [], using: &r)
-        for side in [800.0, 1_000, 2_000] { XCTAssertEqual(SharedRoute.ends(of: loop(side), earlier: first.map(\.middle), using: &r).map(\.middle), first.map(\.middle)) }
+        let first = HiddenGround.plan(around: loop(1_500).ends, marked: [], known: [], using: &r)
+        for side in [800.0, 1_000, 2_000] {
+            let next = HiddenGround.plan(around: loop(side).ends, marked: [], known: first.drawn, using: &r)
+            XCTAssertEqual(next.circles, first.circles); XCTAssertTrue(next.drawn.isEmpty)
+        }
     }
 
     func testALapAroundTheHouseLeavesNothing() {
         var r = Fixed(x: 3)
-        let t = loop(60), s = SharedRoute(t, hiding: SharedRoute.ends(of: t, earlier: [], using: &r))
+        let t = loop(60), s = SharedRoute(t, hiding: HiddenGround.plan(around: t.ends, marked: [], known: [], using: &r).circles)
         XCTAssertTrue(s.lines.isEmpty); XCTAssertNil(s.drawnS)
     }
 
@@ -53,16 +56,20 @@ final class SharedRouteTests: XCTestCase {
         func session(_ n: Int, _ start: RouteFix, _ end: RouteFix) -> UsualSpot.Session { .init(id: "\(n)", day: StudioDay.add("2026-11-01", n), start: start, end: end) }
         let lake = fix(north: 8_000, east: 0)
         let home = (0..<6).map { session($0, fix(north: Double($0 % 3) * 30, east: 20), fix(north: 0, east: Double($0) * 10)) }
-        let spot = UsualSpot.suggest(about: home[0], among: home, marked: [], declined: [])
-        XCTAssertEqual(spot?.sessions, 6); XCTAssertEqual(spot?.days, 6)
-        XCTAssertLessThan(far(RouteFix(lat: spot!.lat, lon: spot!.lon), door), 60)
-        XCTAssertNil(UsualSpot.suggest(about: home[0], among: Array(home.prefix(4)), marked: [], declined: []), "four sessions are no habit")
-        XCTAssertNil(UsualSpot.suggest(about: session(9, lake, lake), among: home, marked: [], declined: []), "this one began elsewhere")
-        XCTAssertNil(UsualSpot.suggest(about: home[0], among: home, marked: [], declined: [door]), "asked and answered")
+        let spots = UsualSpot.all(home), spot = UsualSpot.suggest(on: [home[0].start, lake], among: spots, marked: [])
+        XCTAssertEqual(spots.count, 1); XCTAssertEqual(spot?.sessions, 6); XCTAssertEqual(spot?.days, 6)
+        XCTAssertLessThan(far(spot!.fix, door), 60)
+        XCTAssertTrue(UsualSpot.all(Array(home.prefix(4))).isEmpty, "four sessions are no habit")
+        XCTAssertNil(UsualSpot.suggest(on: [lake, fix(north: 9_000, east: 0)], among: spots, marked: []), "this one never comes near")
+        XCTAssertNotNil(UsualSpot.suggest(on: [lake, fix(north: -4_000, east: 60)], among: spots, marked: []), "this one passes the door halfway")
+        XCTAssertTrue(UsualSpot.all(home, declined: [door]).isEmpty, "asked and answered")
         let far = (10..<40).map { session($0, fix(north: Double($0) * 1_000, east: 0), fix(north: Double($0) * 1_000, east: 900)) }
-        XCTAssertNil(UsualSpot.suggest(about: home[0], among: home + far, marked: [], declined: []), "six of thirty six")
+        XCTAssertTrue(UsualSpot.all(home + far).isEmpty, "six of thirty six")
+        // Home and work, both on every day.
+        let both = (0..<10).map { session($0, door, lake) }
+        XCTAssertEqual(UsualSpot.all(both).count, 2)
         var r = Fixed(x: 1)
         let marked = PrivacyPlace(id: "h", name: "Home", lat: door.lat, lon: door.lon, using: &r)!
-        XCTAssertNil(UsualSpot.suggest(about: home[0], among: home, marked: [marked], declined: []))
+        XCTAssertNil(UsualSpot.suggest(on: [door, lake], among: spots, marked: [marked]))
     }
 }

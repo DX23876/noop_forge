@@ -139,7 +139,7 @@ public struct RouteTrack: Codable, Equatable, Sendable {
         return RouteTrack(fixes: out.map(\.fix), times: out.map(\.ts), breaks: cuts)
     }
 
-    static func isValid(_ f: RouteFix) -> Bool {
+    public static func isValid(_ f: RouteFix) -> Bool {
         f.lat.isFinite && f.lon.isFinite && abs(f.lat) <= 90 && abs(f.lon) <= 180
     }
 
