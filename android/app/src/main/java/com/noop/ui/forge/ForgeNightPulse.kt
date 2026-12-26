@@ -61,7 +61,7 @@ internal fun rememberNightPulse(viewModel: AppViewModel, buckets: List<HrBucket>
                                 clock: DateTimeFormatter): NightPulse {
     val gaps by produceState(emptyList<ChartGapMark>(), buckets, from, to) {
         value = if (buckets.size < 2) emptyList() else withContext(Dispatchers.IO) {
-            CoreCharts.gapsWithReasons(CoreCharts.Kind.NIGHT_PULSE, buckets.map { it.bucket }, from, to).map { it.mark() }
+            CoreCharts.gapsWithReasons(CoreCharts.Kind.PULSE, buckets.map { it.bucket }, from, to).map { it.mark() }
         }
     }
     val reader = rememberChartReader(from, to)

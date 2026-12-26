@@ -155,7 +155,7 @@ struct ForgeStageLanes: View {
     private func pulse(smoothed: [SleepInterval], origin: TimeInterval, span: TimeInterval) -> some View {
         let beats = nightHR.filter { $0.bpm > 0 }
         let low = beats.min { $0.bpm < $1.bpm || ($0.bpm == $1.bpm && $0.ts > $1.ts) }
-        let gaps = ChartGaps.marks(times: beats.map(\.ts), kind: .nightPulse, spacing: 180, facts: facts)
+        let gaps = ChartGaps.marks(times: beats.map(\.ts), kind: .pulse, spacing: 180, facts: facts)
         let spots = ChartReadingMath.spots(beats.map { (Double($0.ts), $0.bpm) }, gaps: gaps)
         let end = night.onsetDate.addingTimeInterval(span)
         VStack(alignment: .leading, spacing: 6) {

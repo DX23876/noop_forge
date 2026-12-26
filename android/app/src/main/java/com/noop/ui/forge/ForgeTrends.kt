@@ -696,7 +696,8 @@ private fun RangeCard(title: String, subtitle: String, unit: String, points: Lis
         if (points.size < 2) {
             Spacer(Modifier.height(ForgeMetrics.space2))
             // Nothing stored at all says what is missing and when it fills (iOS `DataBasisWording.emptyState`).
-            Text(if (points.isEmpty() && basis != null) basis.emptyState else stringResource(R.string.forge_not_enough_days),
+            val missing = remember(points.size) { com.noop.core.CoreCharts.missing(com.noop.core.CoreCharts.Need.DAYS, points.size, 2)?.text }
+            Text(if (points.isEmpty() && basis != null) basis.emptyState else missing ?: stringResource(R.string.forge_not_enough_days),
                  style = Forge.type.body, color = colors.textTertiary)
             if (points.isNotEmpty()) basis?.line?.let {
                 Text(it, style = Forge.type.caption, color = colors.textTertiary)

@@ -191,8 +191,17 @@ internal fun ForgeWeekPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onSc
                     Text(stringResource(R.string.forge_wp_legend), style = Forge.type.caption, color = colors.textSecondary)
                 }
                 Spacer(Modifier.height(ForgeMetrics.space2))
+                val effortOf = { d: LocalDate -> l?.effort?.get(d.toString())?.takeIf { it > 0 && !d.isAfter(today) } }
+                val targetOf = { d: LocalDate -> plans[d].orEmpty().mapNotNull { it.effort }.maxOrNull() }
+                val scale = com.noop.ui.UnitPrefs.effortScale(LocalContext.current)
+                val planned = com.noop.core.StudioText.t("planned")
+                ReadableChart(days.size, { i -> days.getOrNull(i)?.let { d ->
+                    ChartReading((effortOf(d) ?: targetOf(d))?.let { com.noop.ui.UnitFormatter.effortDisplay(it, scale) }.orEmpty(),
+                                 com.noop.ui.vitalReadingDateLabel(d.toString()),
+                                 if (effortOf(d) != null) null else if (targetOf(d) != null) planned else com.noop.core.StudioText.t("No data"))
+                } }, colors.effort, days, rest = days.indexOf(today).takeIf { it >= 0 }, inset = (-3).dp, end = (-3).dp) { held ->
                 // The seven bars are one element: the days done so far, as they were measured.
-                Row(Modifier.spokenChart(stringResource(R.string.forge_wp_effort), days.filter { !it.isAfter(today) }
+                Row(held.spokenChart(stringResource(R.string.forge_wp_effort), days.filter { !it.isAfter(today) }
                         .mapNotNull { l?.effort?.get(it.toString()) }), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     days.forEach { d ->
                         val future = d.isAfter(today)
@@ -200,7 +209,7 @@ internal fun ForgeWeekPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onSc
                         val p = plans[d].orEmpty().mapNotNull { it.effort }.maxOrNull()
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                             Canvas(Modifier.fillMaxWidth().height(96.dp)) {
-                                val r = CornerRadius(10.dp.toPx(), 10.dp.toPx())
+                                val r = CornerRadius(ForgeChart.barRadius(10.dp).toPx())
                                 drawRoundRect(colors.inset, size = size, cornerRadius = r)
                                 if (e != null && !future && e > 0) {
                                     val h = (size.height * (e / 100).coerceAtMost(1.0)).toFloat()
@@ -217,6 +226,7 @@ internal fun ForgeWeekPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onSc
                                  color = if (d == today) colors.effort else colors.textSecondary, modifier = Modifier.padding(top = 6.dp))
                         }
                     }
+                }
                 }
             }
         }

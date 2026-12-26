@@ -134,7 +134,8 @@ internal fun AsleepDurationCard(days: List<DailyMetric>) {
             }
             Spacer(Modifier.height(ForgeMetrics.space3))
             if (points.size < 2) {
-                Text(stringResource(R.string.forge_sl_not_enough), style = Forge.type.subhead, color = colors.textTertiary)
+                com.noop.core.CoreCharts.missing(com.noop.core.CoreCharts.Need.NIGHTS, points.size, 2)?.let { MetricMissing(it) }
+                    ?: Text(stringResource(R.string.forge_sl_not_enough), style = Forge.type.subhead, color = colors.textTertiary)
             } else {
                 val lo = maxOf(0.0, points.min() - 1)
                 val hi = maxOf(points.max() + 1, lo + 1)

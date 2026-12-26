@@ -1566,7 +1566,7 @@ struct ForgeMeasureWidget: View {
                 } else {
                     // Short on purpose: a measure with nothing stored must not stand on Today as a tall
                     // empty card, which reads as broken rather than as empty.
-                    Text("Not enough days yet").font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
+                    Text(verbatim: ChartWords.missing(MissingValue.resolve(.days(have: series.count, need: 2)) ?? .wearing).text).font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 // The kit's floor for this size (owner, 2026-11-19): a chart and two more blocks, never

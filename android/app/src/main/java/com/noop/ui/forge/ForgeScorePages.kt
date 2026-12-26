@@ -111,7 +111,8 @@ internal fun ScoreDailyChart(points: List<Pair<String, Double>>, maxValue: Doubl
                 return@ForgeCard
             }
             if (points.size < 2) {
-                Text(stringResource(R.string.forge_sp_not_enough), style = Forge.type.body, color = colors.textSecondary)
+                com.noop.core.CoreCharts.missing(com.noop.core.CoreCharts.Need.DAYS, points.size, 2)?.let { MetricMissing(it) }
+                    ?: Text(stringResource(R.string.forge_sp_not_enough), style = Forge.type.body, color = colors.textSecondary)
                 return@ForgeCard
             }
             val curve = rememberDaysCurve(points, com.noop.core.CoreCharts.Window(points.first().first, points.last().first, false),

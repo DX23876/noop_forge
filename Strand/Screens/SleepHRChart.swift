@@ -53,7 +53,7 @@ struct SleepHRChart: View {
             let bpms = buckets.map(\.bpm)
             let lo = (bpms.min() ?? 40) - 5
             let hi = (bpms.max() ?? 90) + 5
-            let gaps = ChartGaps.marks(times: buckets.map(\.ts), kind: .nightPulse, facts: facts)
+            let gaps = ChartGaps.marks(times: buckets.map(\.ts), kind: .pulse, facts: facts)
             let spots = ChartReadingMath.spots(buckets.map { (Double($0.ts), $0.bpm) }, gaps: gaps)
             let reading: (Int) -> ChartReading? = { reading(spots, at: $0) }
             ChartReadout(reader, rest: spots.lastIndex { $0.point != nil }, reading: reading)

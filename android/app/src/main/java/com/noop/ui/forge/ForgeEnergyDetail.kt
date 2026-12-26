@@ -148,6 +148,7 @@ internal fun ForgeEnergyDetailPage(onBack: () -> Unit, fromPlan: Boolean = false
         }
         if (d.summaries.isNotEmpty()) History(d, series, onSeries = { series = it }, onDay = { day = it })
         if (s != null) QualityRow(s) { quality = true }
+        MetricMeaning("energy")
         if (!fromPlan) ForgeTitledCard(title = null, blurb = null) {
             ForgeLinkRow(stringResource(R.string.f_energy_plan), null) { planOpen = true }
         }

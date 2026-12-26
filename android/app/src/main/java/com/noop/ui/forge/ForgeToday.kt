@@ -1189,7 +1189,7 @@ internal fun ForgeDayHeartRatePage(date: LocalDate, onBack: () -> Unit) {
             val grid = colors.divider
             val lo = p.minOf { it.bpm } - 5; val hi = p.maxOf { it.bpm } + 5
             val reader = rememberChartReader(p)
-            val gaps = remember(p) { com.noop.core.CoreCharts.gaps(com.noop.core.CoreCharts.Kind.DAY_PULSE, p.map { it.ts }).map { it.mark() } }
+            val gaps = remember(p) { com.noop.core.CoreCharts.gaps(com.noop.core.CoreCharts.Kind.PULSE, p.map { it.ts }).map { it.mark() } }
             val spots = remember(p, gaps) { ForgeChartReadingMath.spots(p.map { it.ts.toDouble() to it.bpm }, gaps) }
             val unit = stringResource(R.string.forge_unit_bpm)
             val moment = rememberClockFormatter()

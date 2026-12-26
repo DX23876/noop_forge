@@ -11,7 +11,8 @@ import org.json.JSONObject
 object CoreCharts {
     /** What a chart shows, as far as its gaps go (core `ChartGapKind`). */
     enum class Kind(internal val wire: String) {
-        DAY_PULSE("dayPulse"), NIGHT_PULSE("nightPulse"), DAILY("daily"), DAILY_TOTAL("dailyTotal"), MEASURE("measure"), SLOW("slow")
+        PULSE("pulse"), HRV("hrv"), STRESS("stress"), SKIN_TEMPERATURE("skinTemperature"), BREATHING("breathing"),
+        BLOOD_OXYGEN("bloodOxygen"), MOVEMENT("movement"), DAILY("daily"), DAILY_TOTAL("dailyTotal"), MEASURE("measure"), SLOW("slow")
     }
 
     /** A silence between two readings. [estimated]: short, drawn across in dashes. [note] is what touching it says. */
@@ -100,9 +101,9 @@ object CoreCharts {
     }
 
     /** What a value waits for (core `MissingValue.Need`). */
-    enum class Need(internal val wire: String) { NIGHTS("nights"), DAYS("days"), WEAR("wear"), ENTRIES("entries"), READING("reading") }
+    enum class Need(internal val wire: String) { NIGHTS("nights"), DAYS("days"), ENTRIES("entries"), READING("reading") }
 
-    /** What is missing and what one can do; [action] is "wear", "sync", "connect" or "enter". */
+    /** What is missing and what one can do; [action] is "wear", "sync", "connect", "enter" or "none". */
     data class Missing(val text: String, val hint: String?, val action: String)
 
     /** Null when nothing is missing. */
@@ -114,6 +115,33 @@ object CoreCharts {
             Missing(o.getString("text"), if (o.has("hint") && !o.isNull("hint")) o.getString("hint") else null, o.optString("action"))
         }.getOrNull()
     }
+
+    /**
+     * Why today has no value of [metric] (a core `MetricStates.Metric`: "charge", "sleep", "hrv", "stress" and so on), with
+     * what to do about it, from what is stored. Null when there is a value. Blocking: never on the main thread.
+     */
+    fun state(context: android.content.Context, metric: String): Missing? {
+        if (!SwiftCore.available) return null
+        CoreRead.open(context)
+        val prefs = com.noop.ui.NoopPrefs.of(context)
+        val args = JSONObject().put("metrics", JSONArray(listOf(metric)))
+            .put("hrvEpoch", prefs.getLong(com.noop.analytics.Baselines.hrvBaselineEpochKey, 0L).toDouble())
+            .put("recoveryEpoch", prefs.getLong(com.noop.analytics.Baselines.recoveryBaselineEpochKey, 0L).toDouble())
+            .put("personalBaseline", com.noop.ui.NoopPrefs.stressPersonalBaseline(context))
+        val window = CoreRhythm.notificationArgs(context)
+        for (key in listOf("alarmWakeMinute", "sleepNeedMinutes")) window.opt(key)?.let { args.put(key, it) }
+        return runCatching {
+            val o = JSONObject(SwiftCore.call("values.states", args.toString())!!).getJSONObject(metric)
+            val id = o.getJSONObject("state").getString("id")
+            if (id == "measured" || id == "estimated" || o.isNull("text")) return null
+            Missing(o.getString("text"), if (o.has("nextText") && !o.isNull("nextText")) o.getString("nextText") else null, "wear")
+        }.getOrNull()
+    }
+
+    /** How far apart two readings of a curve laid over another one may lie and still be joined, in seconds. */
+    fun joins(kind: Kind, times: List<Long>): Long = runCatching {
+        JSONObject(SwiftCore.call("chart.joins", JSONObject().put("kind", kind.wire).put("times", JSONArray(times)).toString())!!).getLong("joins")
+    }.getOrDefault(0L)
 
     /** What the value [key] means and how it is made; null for a value that only has a number to say. */
     fun meaning(key: String): Pair<String, String>? = runCatching {

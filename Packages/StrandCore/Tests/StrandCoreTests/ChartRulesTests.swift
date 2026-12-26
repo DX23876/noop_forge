@@ -9,18 +9,38 @@ final class ChartRulesTests: XCTestCase {
     // MARK: Gaps
 
     func testNoGapWhereReadingsFollowEachOther() {
-        XCTAssertEqual(ChartGapRule.gaps(times: [0, 300, 600], kind: .dayPulse), [])
+        XCTAssertEqual(ChartGapRule.gaps(times: [0, 300, 600], kind: .pulse), [])
         XCTAssertEqual(ChartGapRule.gaps(times: [0], kind: .daily), [])
         // A day of 25 hours and a night that began later are no gap.
         XCTAssertEqual(ChartGapRule.gaps(times: [0, 25 * 3_600, 51 * 3_600], kind: .daily), [])
     }
 
+    /// A curve asks `CurveGaps` and nothing else: the same stretches, whatever the signal.
+    func testACurveFollowsTheSharedRule() {
+        let times = [0, 60, 120, 180, 360, 420, 480, 540, 1_500, 1_560]
+        for kind in ChartGapKind.allCases {
+            guard let signal = kind.signal else { continue }
+            let laid = CurveGaps.lay(times.map { .init(ts: $0, value: 60) }, signal: signal, from: 0, to: 3_000).filter { $0.kind != .measured }
+            let gaps = ChartGapRule.gaps(times: times, kind: kind, window: 0...3_000)
+            XCTAssertEqual(gaps.map(\.start), laid.map(\.from), kind.rawValue)
+            XCTAssertEqual(gaps.map(\.end), laid.map(\.to), kind.rawValue)
+            XCTAssertEqual(gaps.map(\.isEstimated), laid.map { $0.kind == .estimated }, kind.rawValue)
+        }
+        // Every signal of the rule has its kind here.
+        XCTAssertEqual(Set(ChartGapKind.allCases.compactMap(\.signal)), Set(CurveGaps.Signal.allCases))
+    }
+
     func testAShortGapIsEstimatedAndALongerOneIsNot() {
-        let pulse = ChartGapRule.gaps(times: [0, 300, 1_200, 1_500, 6_000], kind: .dayPulse)
-        XCTAssertEqual(pulse, [ChartGap(start: 300, end: 1_200, isEstimated: true, reason: nil),
-                               ChartGap(start: 1_500, end: 6_000, isEstimated: false, reason: nil)])
+        let pulse = ChartGapRule.gaps(times: [0, 60, 120, 300, 360, 6_000], kind: .pulse)
+        XCTAssertEqual(pulse, [ChartGap(start: 120, end: 300, isEstimated: true, reason: nil),
+                               ChartGap(start: 360, end: 6_000, isEstimated: false, reason: nil)])
         let nights = ChartGapRule.gaps(times: [0, 3 * day, 8 * day], kind: .daily)
         XCTAssertEqual(nights.map(\.isEstimated), [true, false])
+    }
+
+    func testAFewReadingsInADayAreNotJoinedByTheirOwnRhythm() {
+        XCTAssertEqual(ChartGapRule.gaps(times: [0, 4 * 3_600, 8 * 3_600], kind: .pulse, window: 0...(12 * 3_600)).map(\.start),
+                       [0, 4 * 3_600, 8 * 3_600])
     }
 
     func testWhatADayAddsUpToIsNeverEstimated() {
@@ -32,25 +52,37 @@ final class ChartRulesTests: XCTestCase {
     }
 
     func testTheEndsOfAChartAreNeverEstimated() {
-        let gaps = ChartGapRule.gaps(times: [1_000], kind: .dayPulse, window: 0...2_000)
+        let gaps = ChartGapRule.gaps(times: [1_000], kind: .pulse, window: 0...2_000)
         XCTAssertEqual(gaps, [ChartGap(start: 0, end: 1_000, isEstimated: false, reason: nil),
                               ChartGap(start: 1_000, end: 2_000, isEstimated: false, reason: nil)])
-        XCTAssertEqual(ChartGapRule.gaps(times: [], kind: .dayPulse, window: 0...2_000).count, 1)
-        XCTAssertEqual(ChartGapRule.gaps(times: [], kind: .dayPulse), [])
+        XCTAssertEqual(ChartGapRule.gaps(times: [], kind: .pulse, window: 0...2_000).count, 1)
+        XCTAssertEqual(ChartGapRule.gaps(times: [], kind: .pulse), [])
     }
 
     func testThinnedReadingsAreNotFullOfGaps() {
-        XCTAssertEqual(ChartGapRule.gaps(times: [0, 600, 1_200], kind: .dayPulse, spacing: 600), [])
-        XCTAssertEqual(ChartGapRule.gaps(times: [0, 600, 2_400], kind: .dayPulse, spacing: 600).count, 1)
+        XCTAssertEqual(ChartGapRule.gaps(times: [0, 600, 1_200], kind: .pulse, spacing: 600), [])
+        XCTAssertEqual(ChartGapRule.gaps(times: [0, 600, 1_200, 3_000], kind: .pulse, spacing: 600).count, 1)
+        XCTAssertEqual(ChartGapRule.joins(times: [0, 600, 1_200, 3_000], kind: .pulse), 600)
+        XCTAssertEqual(ChartGapRule.joins(times: [0], kind: .pulse), 0)
     }
 
-    func testTheReasonIsTheFirstThatCoversHalfOfIt() {
-        XCTAssertEqual(ChartGapRule.reason(from: 0, to: 100, facts: .init(offWrist: [10..<70])), .notWorn)
-        XCTAssertEqual(ChartGapRule.reason(from: 0, to: 100, facts: .init(offWrist: [10..<20], emptyBattery: [0..<100])), .batteryEmpty)
-        XCTAssertEqual(ChartGapRule.reason(from: 0, to: 100, facts: .init(arrivedUntil: 0)), .notSyncedYet)
-        XCTAssertNil(ChartGapRule.reason(from: 0, to: 100, facts: .init(arrivedUntil: 200)))
-        XCTAssertNil(ChartGapRule.reason(from: 0, to: 100, facts: .init(offWrist: [0..<20])))
-        XCTAssertEqual(ChartGapRule.reason(from: 0, to: 100, facts: .init(offWrist: [0..<100], hasSource: false)), .noSource)
+    func testAKnownReasonIsNamedAndNeverDrawnAcross() {
+        let times = [0, 60, 120, 300, 360]
+        let off = ChartGapFacts(known: [.init(from: 130, to: 290, why: .notWorn)])
+        XCTAssertEqual(ChartGapRule.gaps(times: times, kind: .pulse, facts: off), [ChartGap(start: 120, end: 300, isEstimated: false, reason: .notWorn)])
+        let empty = ChartGapFacts(emptyBattery: [120..<300])
+        XCTAssertEqual(ChartGapRule.gaps(times: times, kind: .pulse, facts: empty), [ChartGap(start: 120, end: 300, isEstimated: false, reason: .batteryEmpty)])
+        XCTAssertEqual(ChartGapRule.reason(from: 0, to: 100, facts: .init(known: [.init(from: 0, to: 100, why: .notLoaded)])), .notSyncedYet)
+        XCTAssertNil(ChartGapRule.reason(from: 0, to: 100, facts: .init(known: [.init(from: 0, to: 20, why: .notWorn)])))
+        XCTAssertEqual(ChartGapRule.reason(from: 0, to: 100, facts: .init(known: [.init(from: 0, to: 100, why: .notWorn)], hasSource: false)), .noSource)
+    }
+
+    func testAnEveningIsOnlyOnTheStrapWhileNothingLaterArrived() {
+        let known: [CurveGaps.Known] = [.init(from: 0, to: 50, why: .notWorn), .init(from: 100, to: 200, why: .notLoaded)]
+        XCTAssertEqual(ChartGapRead.stillThere(known, arrivedUntil: nil), known)
+        XCTAssertEqual(ChartGapRead.stillThere(known, arrivedUntil: 90), known)
+        XCTAssertEqual(ChartGapRead.stillThere(known, arrivedUntil: 150), [known[0], .init(from: 150, to: 200, why: .notLoaded)])
+        XCTAssertEqual(ChartGapRead.stillThere(known, arrivedUntil: 5_000), [known[0]])
     }
 
     func testAnEstimateStaysBetweenItsReadings() {
@@ -135,7 +167,7 @@ final class ChartRulesTests: XCTestCase {
     // MARK: What is missing
 
     func testWhatIsMissingIsCounted() {
-        XCTAssertEqual(MissingValue.resolve(.ownNights(have: 1, need: 4)), .nights(3))
+        XCTAssertEqual(MissingValue.resolve(.ownNights(have: 1, need: 4)), .state(.learning(daysLeft: 3), .sleep))
         XCTAssertNil(MissingValue.resolve(.ownNights(have: 4, need: 4)))
         XCTAssertEqual(MissingValue.resolve(.days(have: 0, need: 2)), .days(2))
         XCTAssertEqual(MissingValue.resolve(.entries(have: 0, need: 1)), .entry)
@@ -154,10 +186,14 @@ final class ChartRulesTests: XCTestCase {
         XCTAssertEqual(MissingValue.resolve(.reading, hasSource: false), .source)
     }
 
-    func testWearIsRoundedToWhatOneCanPlanWith() {
-        XCTAssertEqual(MissingValue.resolve(.wear(minutes: 7, need: 30)), .wear(minutes: 30))
-        XCTAssertEqual(MissingValue.resolve(.wear(minutes: 0, need: 100)), .wear(minutes: 120))
-        XCTAssertEqual(MissingValue.resolve(.wear(minutes: 29, need: 30)), .wear(minutes: 10))
-        XCTAssertNil(MissingValue.resolve(.wear(minutes: 30, need: 30)))
+    func testAStateBringsItsOwnWordsAndStep() {
+        XCTAssertEqual(MissingValue.sync.action, .sync)
+        XCTAssertEqual(MissingValue.wearing.action, .wear)
+        XCTAssertEqual(MissingValue.state(.notSupported, .bloodOxygen).action, .connect)
+        XCTAssertEqual(MissingValue.state(.unclear).action, .none)
+        // Whatever says that something is missing has a sentence for it.
+        for state in [ValueState.learning(daysLeft: 2), .notLoaded, .neverRecorded, .notWorn, .afterNight, .unclear] {
+            XCTAssertNotNil(ValueStateText.sentence(state, metric: .hrv))
+        }
     }
 }

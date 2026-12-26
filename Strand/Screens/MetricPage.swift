@@ -219,6 +219,24 @@ struct MetricMissing: View {
     }
 }
 
+/// `MetricMissing` for a value of today, with the reason the store knows. Until it is read, and for a metric the core has
+/// no answer for, `fallback` stands there.
+struct MetricStateMissing: View {
+    @EnvironmentObject private var repo: Repository
+    let metric: MetricStates.Metric?
+    var stress: DaytimeStress.Result?
+    var fallback: MissingValue = .wearing
+    @State private var state: ValueState?
+
+    var body: some View {
+        MetricMissing(missing: state.map { .state($0, metric) } ?? fallback)
+            .task(id: metric) {
+                guard let metric else { return }
+                state = await repo.missingState(metric, stress: stress)
+            }
+    }
+}
+
 /// Where a value lies against the wearer's own usual range, in one sentence.
 enum MetricUsual {
     /// `band` is the trusted range the page draws where it has one; otherwise the spread of the shown readings decides,

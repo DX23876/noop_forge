@@ -44,7 +44,7 @@ final class CoreChartsTests: XCTestCase {
     }
 
     func testMissingAndMeaning() throws {
-        XCTAssertEqual(try object("chart.missing", ["kind": "nights", "have": 1, "need": 4])["text"] as? String, "3 more nights.")
+        XCTAssertEqual(try object("chart.missing", ["kind": "nights", "have": 1, "need": 4])["text"] as? String, "Still learning. 3 more nights.")
         XCTAssertEqual(CoreCharts.run("chart.missing", ["kind": "nights", "have": 4, "need": 4]), "null")
         XCTAssertNotNil(try object("chart.meaning", ["key": "hrv"])["means"] as? String)
         XCTAssertEqual(CoreCharts.run("chart.meaning", ["key": "nothing"]), "null")

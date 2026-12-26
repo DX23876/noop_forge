@@ -429,7 +429,7 @@ internal fun AsleepDurationHostCard(hours: List<Double>, dates: List<String>) {
                     DateAxisRow(dates)
                 }
             } else {
-                TrendPlaceholder()
+                TrendPlaceholder(dates.size)
             }
         }
     }
@@ -437,12 +437,13 @@ internal fun AsleepDurationHostCard(hours: List<Double>, dates: List<String>) {
 
 @Composable
 // internal (not private) so the Today hosted-cards duration card (#today-hosted-cards) can reuse it.
-internal fun TrendPlaceholder() {
+internal fun TrendPlaceholder(nights: Int = 0) {
     Box(
         modifier = Modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center,
     ) {
-        InsetChartPlaceholder(message = uiString(R.string.forge_sl_not_enough))
+        val missing = androidx.compose.runtime.remember(nights) { com.noop.core.CoreCharts.missing(com.noop.core.CoreCharts.Need.NIGHTS, nights, 2) }
+        InsetChartPlaceholder(message = missing?.let { listOfNotNull(it.text, it.hint).joinToString(" ") } ?: uiString(R.string.forge_sl_not_enough))
     }
 }
 

@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.noop.core.CoreCharts
 import com.noop.core.CoreStress
 import com.noop.core.StudioText
 import com.noop.ui.AppViewModel
@@ -67,6 +68,14 @@ internal enum class ChartCompanionKind(private val key: String) {
         STRESS -> Palette.effortColor
     }
 
+    private val gapKind: CoreCharts.Kind get() = when (this) {
+        PULSE -> CoreCharts.Kind.PULSE
+        HRV -> CoreCharts.Kind.HRV
+        BREATHING -> CoreCharts.Kind.BREATHING
+        MOVEMENT -> CoreCharts.Kind.MOVEMENT
+        STRESS -> CoreCharts.Kind.STRESS
+    }
+
     fun format(v: Double): String = when (this) {
         PULSE, HRV -> v.roundToInt().toString()
         BREATHING, STRESS -> String.format(Locale.getDefault(), "%.1f", v)
@@ -89,7 +98,8 @@ internal enum class ChartCompanionKind(private val key: String) {
             }.filter { it.ts in from..to }
         }.filter { it.value.isFinite() }.sortedBy { it.ts }
         if (points.size < 2) return null
-        val joins = if (this == STRESS) 5_400L else max((to - from) / 160 * 3, 900L)
+        // Joined as far as the shared rule goes across a silence, and no farther.
+        val joins = withContext(Dispatchers.IO) { CoreCharts.joins(gapKind, points.map { it.ts }) }
         return ChartCompanion(label, points, color, joins, ::format)
     }
 }

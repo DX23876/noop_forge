@@ -20,6 +20,7 @@ enum ChartWords {
         case .batteryEmpty: return String(localized: "Battery empty")
         case .notSyncedYet: return String(localized: "Not synced yet")
         case .noSource: return String(localized: "Nothing measures this")
+        case .moved: return String(localized: "Too much movement")
         case nil: return String(localized: "No data")
         }
     }
@@ -55,8 +56,8 @@ enum ChartWords {
     /// The same place while there are too few readings for a range of one's own.
     static func usualMissing(_ missing: MissingValue) -> String {
         switch missing {
-        case .nights(1), .days(1): return String(localized: "One more day with a value and this says what is usual for you.")
-        case .nights(let n), .days(let n): return String(localized: "\(n) more days with a value and this says what is usual for you.")
+        case .days(1): return String(localized: "One more day with a value and this says what is usual for you.")
+        case .days(let n): return String(localized: "\(n) more days with a value and this says what is usual for you.")
         default: return Self.missing(missing).text
         }
     }
@@ -73,24 +74,16 @@ enum ChartWords {
 
     static func missing(_ missing: MissingValue) -> Missing {
         switch missing {
-        case .nights(1): return Missing(text: String(localized: "One more night."), hint: wear)
-        case .nights(let n): return Missing(text: String(localized: "\(n) more nights."), hint: wear)
+        case .state(let state, let metric):
+            // Why a metric has no value has its words in the core, one sentence for every page and curve.
+            return Missing(text: ValueStateText.sentence(state, metric: metric)?.words ?? reason(nil), hint: ValueStateText.next(state, metric: metric)?.words)
         case .days(1): return Missing(text: String(localized: "One more day with a value."), hint: nil)
         case .days(let n): return Missing(text: String(localized: "\(n) more days with a value."), hint: nil)
-        case .wear(let minutes):
-            return Missing(text: String(localized: "About \(DurationText.words(Double(minutes))) more of wear."), hint: nil)
         case .entries(1): return Missing(text: String(localized: "One more entry."), hint: nil)
         case .entries(let n): return Missing(text: String(localized: "\(n) more entries."), hint: nil)
-        case .sync: return Missing(text: String(localized: "Your strap has not handed this over yet."),
-                                   hint: String(localized: "Keep it near this phone."))
         case .source: return Missing(text: String(localized: "Nothing you connected measures this."),
                                      hint: String(localized: "You can connect a source under You, Data."))
-        case .signal: return Missing(text: String(localized: "Too few clean readings."),
-                                     hint: String(localized: "A strap that sits a little tighter helps."))
-        case .wearing: return Missing(text: String(localized: "Appears after you have worn your strap."), hint: nil)
         case .entry: return Missing(text: String(localized: "Nothing entered yet."), hint: nil)
         }
     }
-
-    private static var wear: String { String(localized: "Sleep with your strap on.") }
 }

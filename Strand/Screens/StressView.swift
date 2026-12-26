@@ -885,8 +885,7 @@ struct StressView: View {
             daytimeSection(daytime)
         } else {
             NoopCard {
-                MetricMissing(missing: MissingValue.resolve(.reading, hasSource: true,
-                                                            syncPending: false) ?? .wearing)
+                MetricStateMissing(metric: .stress, stress: daytime)
             }
         }
         if repo.activeDeviceIsAppleWatch { watchHourlyNote() }
@@ -935,7 +934,8 @@ struct StressView: View {
             return AnyView(ComingSoon(what: "No stress history yet. The daily stress score appears after a few nights of heart rate from your wearable (\(HealthWearableSourceSettings.displayName())).",
                                       symbol: "heart.text.square", action: nil))
         }
-        return AnyView(ComingSoon(what: "No stress history yet. Import your WHOOP export in Data Sources to see it.",
+        // The strap fills it by itself; an import is the shorter way there, not the only one.
+        return AnyView(ComingSoon(what: "\(ChartWords.missing(.wearing).line)",
                    action: ("Open Data Sources", { router.openDataSources() })))
     }
 

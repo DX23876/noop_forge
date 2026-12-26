@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -404,7 +405,27 @@ internal fun LumenDayCard(viewModel: AppViewModel, nav: LumenNav) {
                                                 d.windowStart..d.now)
                     }
                     val label = stringResource(R.string.lumen_day_chart)
-                    LumenDayChart(d, spans, Modifier.fillMaxWidth().height(176.dp).clearAndSetSemantics { contentDescription = label })
+                    val beats = remember(d) { d.heart.filter { it.bpm.isFinite() } }
+                    val spots = remember(beats) { ForgeChartReadingMath.spots(beats.map { it.ts.toDouble() to it.bpm }) }
+                    val reader = rememberChartReader(beats)
+                    val clock = rememberClockFormatter()
+                    val read = { i: Int -> beats.getOrNull(i)?.let {
+                        ChartReading("${it.bpm.roundToInt()} bpm", java.time.Instant.ofEpochSecond(it.ts).atZone(java.time.ZoneId.systemDefault()).format(clock))
+                    } }
+                    val axis = with(LocalDensity.current) { 30.dp.toPx() }
+                    val x0 = d.windowStart.toDouble()
+                    val length = max(d.now.toDouble(), x0 + 3_600) - x0
+                    val (lo, hi) = remember(d) { lumenDayDomain(d.heart.map { it.bpm } + listOfNotNull(d.summary?.restingBpm)) }
+                    ForgeChartReadout(reader, beats.lastIndex, ink = colors.text, quiet = LumenPalette.copy, reading = read)
+                    LumenDayChart(d, spans, Modifier.fillMaxWidth().height(176.dp)
+                        .forgeChartReading(reader, spots.size) { at, size -> ForgeChartReadingMath.spot(x0 + at.x / (size.width - axis) * length, spots) }
+                        .forgeChartMark(reader) { i -> beats.getOrNull(i)?.let { b ->
+                            val top = 22.dp.toPx()
+                            ChartMark(((size.width - axis) * (b.ts - x0) / length).toFloat(),
+                                      (top + (size.height - top - 18.dp.toPx()) * (1 - (b.bpm - lo) / (hi - lo))).toFloat(), LumenPalette.dayArea)
+                        } }
+                        .forgeChartSteps(reader, spots.size, read)
+                        .clearAndSetSemantics { contentDescription = label })
                     LumenDayStats(summary)
                 }
                 d != null -> Text(stringResource(R.string.lumen_day_empty), style = lumenSans(LumenMetrics.subhead), color = LumenPalette.copy)

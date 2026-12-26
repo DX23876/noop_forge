@@ -244,7 +244,7 @@ struct ForgeDayHeartWidget: View {
         window = day.window
         summary = day.summary
         let facts = await repo.chartGapFacts(from: day.window.lowerBound, to: day.window.upperBound)
-        gaps = ChartGaps.marks(points, kind: .dayPulse, window: day.window, spacing: 300, facts: facts)
+        gaps = ChartGaps.marks(points, kind: .pulse, window: day.window, spacing: 300, facts: facts)
         await companions.load([.hrv, .breathing, .movement, .stress], repo: repo, from: day.window.lowerBound, to: day.window.upperBound)
     }
 

@@ -2833,7 +2833,7 @@ struct TodayView: View {
     private func hostedSleepPlaceholder(title: LocalizedStringKey, overline: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader(title, overline: overline)
-            Text("Not enough nights yet.")
+            Text(verbatim: ChartWords.missing(.wearing).text)
                 .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .frame(maxWidth: .infinity, minHeight: 60, alignment: .center)

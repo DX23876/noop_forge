@@ -74,6 +74,17 @@ import com.noop.ui.forge.mark
 // per-second rows (WhoopDao.hrSamples, same COALESCE). The chart's pinch/pan reports the new window and
 // we re-read at the new resolution. Mirrors macOS FullDayChartView + OverviewHRChart's zoom binding.
 
+/** Which rule its gaps follow (iOS `TimelineMetric.gapKind`). */
+private val TimelineMetric.gapKind: com.noop.core.CoreCharts.Kind
+    get() = when (this) {
+        TimelineMetric.Hr -> com.noop.core.CoreCharts.Kind.PULSE
+        TimelineMetric.Hrv -> com.noop.core.CoreCharts.Kind.HRV
+        TimelineMetric.Spo2 -> com.noop.core.CoreCharts.Kind.BLOOD_OXYGEN
+        TimelineMetric.SkinTemp -> com.noop.core.CoreCharts.Kind.SKIN_TEMPERATURE
+        TimelineMetric.Respiration -> com.noop.core.CoreCharts.Kind.BREATHING
+        else -> com.noop.core.CoreCharts.Kind.MOVEMENT
+    }
+
 private val TimelineMetric.companions: List<com.noop.ui.forge.ChartCompanionKind>
     get() = com.noop.ui.forge.ChartCompanionKind.entries - when (this) {
         TimelineMetric.Hr -> setOf(com.noop.ui.forge.ChartCompanionKind.PULSE)
@@ -247,7 +258,7 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
     // Where nothing was measured, and why as far as the store knows.
     val gaps by androidx.compose.runtime.produceState<List<com.noop.ui.forge.ChartGapMark>>(emptyList(), points, visible) {
         value = if (points.size < 2) emptyList() else withContext(Dispatchers.IO) {
-            com.noop.core.CoreCharts.gapsWithReasons(com.noop.core.CoreCharts.Kind.DAY_PULSE, points.map { it.ts }, points.first().ts,
+            com.noop.core.CoreCharts.gapsWithReasons(metric.gapKind, points.map { it.ts }, points.first().ts,
                                                      points.last().ts, bucketSeconds.coerceAtLeast(1L)).map { it.mark() }
         }
     }

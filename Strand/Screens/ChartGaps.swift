@@ -1,4 +1,5 @@
 import Foundation
+import StrandAnalytics
 import StrandCore
 import StrandDesign
 
@@ -50,5 +51,65 @@ extension Repository {
         guard to > from, let store = await storeHandle() else { return .none }
         return await ChartGapRead.facts(reader: storeReader(store), from: Int(from.timeIntervalSince1970),
                                         to: Int(to.timeIntervalSince1970), hasSource: hasSource)
+    }
+}
+
+extension Repository.TimelineMetric {
+    /// Which rule its gaps follow.
+    var gapKind: ChartGapKind {
+        switch self {
+        case .hr: return .pulse
+        case .hrv: return .hrv
+        case .spo2: return .bloodOxygen
+        case .skinTemp: return .skinTemperature
+        case .respiration: return .breathing
+        case .motion, .bandSleepState, .ouraMovement: return .movement
+        }
+    }
+}
+
+extension Repository {
+    /// Why today has no value of `metric`, from what is stored (`MetricStates`); nil when there is one, or no store.
+    func missingState(_ metric: MetricStates.Metric, stress: DaytimeStress.Result? = nil) async -> ValueState? {
+        guard let store = await storeHandle() else { return nil }
+        let now = Date(), reader = storeReader(store)
+        var facts = await MetricStates.facts(reader: reader, snapshot: await TodaySnapshot.read(repo: self, now: now), days: days,
+                                             window: SleepWindowProvider.current, now: now)
+        if let stress { facts = await MetricStates.adding(stress: stress, to: facts, reader: reader, now: now) }
+        let state = MetricStates.resolve(metric, facts)
+        return state.hasValue ? nil : state
+    }
+}
+
+extension MetricStates.Metric {
+    /// The metric a page of the catalogue shows, where the core can say why it has no value.
+    init?(catalogKey key: String) {
+        switch key {
+        case "recovery": self = .charge
+        case "strain": self = .effort
+        case "sleep_performance", "sleep_total_min": self = .sleep
+        case "stress": self = .stress
+        case "hrv": self = .hrv
+        case "rhr": self = .restingHeartRate
+        case "resp_rate": self = .breathing
+        case "skin_temp": self = .skinTemperature
+        case "spo2": self = .bloodOxygen
+        default: return nil
+        }
+    }
+}
+
+extension CatalogPhrase {
+    /// The phrase in the app's language, filled the way the catalogue's own formats are.
+    var words: String {
+        let format = key.localizedCatalogValue
+        guard !args.isEmpty else { return format }
+        return String(format: format, locale: AppLanguage.activeLocale, arguments: args.map { arg -> CVarArg in
+            switch arg {
+            case .int(let v): return v
+            case .double(let v): return v
+            case .text(let v): return v
+            }
+        })
     }
 }

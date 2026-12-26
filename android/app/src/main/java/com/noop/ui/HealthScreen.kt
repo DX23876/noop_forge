@@ -1937,9 +1937,19 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                 family = strapFamily,
                 candidateDisplayOn = NoopPrefs.spo2CandidateDisplay(context),
             )
+            // Where only wear is missing, the words every page uses for it say how much.
+            val counted = emptyState.titleRes == R.string.l10n_health_screen_not_enough_history_yet_0e2f93b6
+            val missing by androidx.compose.runtime.produceState(
+                remember(key) { if (counted) com.noop.core.CoreCharts.missing(com.noop.core.CoreCharts.Need.READING) else null }, key, counted,
+            ) {
+                val metric = vitalStateMetric(key)
+                if (counted && metric != null) {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.noop.core.CoreCharts.state(context, metric) }?.let { value = it }
+                }
+            }
             DataPendingNote(
-                title = uiString(emptyState.titleRes),
-                body = uiString(emptyState.bodyRes),
+                title = missing?.text ?: uiString(emptyState.titleRes),
+                body = missing?.hint ?: uiString(emptyState.bodyRes),
             )
             return@ScreenScaffold
         }
@@ -2687,3 +2697,15 @@ private fun HealthEmptyState() {
     )
 }
 
+/** The core's name for the metric of a vital page, where it can say why there is no value (iOS `Metric(catalogKey:)`). */
+private fun vitalStateMetric(key: String): String? = when (key) {
+    "hrv" -> "hrv"
+    "rhr" -> "restingHeartRate"
+    "resp" -> "breathing"
+    "skin" -> "skinTemperature"
+    "spo2" -> "bloodOxygen"
+    "sleep", "rest" -> "sleep"
+    "strain" -> "effort"
+    "recovery" -> "charge"
+    else -> null
+}

@@ -308,7 +308,7 @@ private suspend fun loadDayHeart(context: Context, vm: AppViewModel, strapId: St
     val summary = CoreForgeDisplay.daySummary(heart.map { it.ts to it.bpm }, night?.first, night?.last, resting, stress, now)
     val (lo, hi) = valueRange(heart.map { it.bpm } + listOfNotNull(summary?.restingBpm))
     val gaps = if (heart.size < 2) emptyList()
-               else com.noop.core.CoreCharts.gapsWithReasons(com.noop.core.CoreCharts.Kind.DAY_PULSE, heart.map { it.ts }, start, now).map { it.mark() }
+               else com.noop.core.CoreCharts.gapsWithReasons(com.noop.core.CoreCharts.Kind.PULSE, heart.map { it.ts }, start, now).map { it.mark() }
     return DayHeartData(start, now, heart, night, summary, lo, hi, pulseBrushLevels(context, lo, hi, scaleResting), gaps)
 }
 

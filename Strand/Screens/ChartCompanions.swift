@@ -41,6 +41,16 @@ enum ChartCompanionKind: String, CaseIterable, Identifiable {
         }
     }
 
+    private var gapKind: ChartGapKind {
+        switch self {
+        case .pulse: return .pulse
+        case .hrv: return .hrv
+        case .breathing: return .breathing
+        case .movement: return .movement
+        case .stress: return .stress
+        }
+    }
+
     func format(_ v: Double) -> String {
         switch self {
         case .pulse, .hrv: return "\(Int(v.rounded()))"
@@ -65,10 +75,9 @@ enum ChartCompanionKind: String, CaseIterable, Identifiable {
             }
         }
         guard points.count >= 2 else { return nil }
-        // Thinned to about 160 readings, and never joined across a pause the readings do not have themselves.
-        let spacing = to.timeIntervalSince(from) / 160
-        let joins = self == .stress ? 5_400 : max(spacing * 3, 900)
-        return ChartCompanion(name: label, points: points, color: color, joins: joins, format: format)
+        // Joined as far as the shared rule goes across a silence, and no farther.
+        let joins = ChartGapRule.joins(times: points.map { Int($0.date.timeIntervalSince1970) }, kind: gapKind)
+        return ChartCompanion(name: label, points: points, color: color, joins: TimeInterval(joins), format: format)
     }
 }
 

@@ -181,12 +181,12 @@ struct ForgeWeekPlanView: View {
                     let future = cal.startOfDay(for: day.date) > cal.startOfDay(for: Date())
                     VStack(spacing: 6) {
                         ZStack(alignment: .bottom) {
-                            RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(ForgeColor.fill)
+                            RoundedRectangle(cornerRadius: ChartLook.barRadius(or: ForgeRadius.inner), style: .continuous).fill(ForgeColor.fill)
                             if let e = day.effort, !future, e > 0 {
-                                RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(ForgeColor.effort)
+                                RoundedRectangle(cornerRadius: ChartLook.barRadius(or: ForgeRadius.inner), style: .continuous).fill(ForgeColor.effort)
                                     .frame(height: 96 * min(1, e / 100))
                             } else if let p = day.plannedEffort {
-                                RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous)
+                                RoundedRectangle(cornerRadius: ChartLook.barRadius(or: ForgeRadius.inner), style: .continuous)
                                     .strokeBorder(ForgeColor.effort, style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
                                     .frame(height: 96 * min(1, p / 100))
                             }
@@ -201,6 +201,14 @@ struct ForgeWeekPlanView: View {
                     .accessibilityLabel(Text(day.date.formatted(.dateTime.weekday(.wide).locale(AppLanguage.activeLocale))))
                     .accessibilityValue(Text(day.effort.map { ForgeToday.effortText($0, scale: effortScale) } ?? String(localized: "No Effort yet")))
                 }
+            }
+            .readableSlots(ReadableSlots(count: week.count, rest: week.firstIndex { cal.isDateInToday($0.date) }, gap: 6, height: 96)) { i in
+                guard week.indices.contains(i) else { return nil }
+                let day = week[i], past = cal.startOfDay(for: day.date) <= cal.startOfDay(for: Date())
+                let done = past ? day.effort.flatMap { $0 > 0 ? $0 : nil } : nil
+                return ChartReading(value: (done ?? day.plannedEffort).map { ForgeToday.effortText($0, scale: effortScale) } ?? "",
+                                    when: ChartMoment.day(day.date),
+                                    note: done != nil ? nil : day.plannedEffort != nil ? String(localized: "planned") : ChartWords.reason(nil))
             }
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16)

@@ -260,7 +260,7 @@ private fun SessionHeartChart(s: CoreTrainingSession.Output) {
     val lower = low - padding; val upper = high + padding
     val tint = ForgeTokens.StrandPalette.metricRose.resolve()
     val length = (s.endTs - s.startTs).coerceAtLeast(1)
-    val gaps = remember(s) { com.noop.core.CoreCharts.gaps(com.noop.core.CoreCharts.Kind.DAY_PULSE, points.map { it.ts }, spacing = s.bucketSeconds.toLong()).map { it.mark() } }
+    val gaps = remember(s) { com.noop.core.CoreCharts.gaps(com.noop.core.CoreCharts.Kind.PULSE, points.map { it.ts }, spacing = s.bucketSeconds.toLong()).map { it.mark() } }
     val reader = rememberChartReader(s)
     val spots = remember(s, gaps) { ForgeChartReadingMath.spots(points.map { it.ts.toDouble() to it.bpm }, gaps) }
     val read = { i: Int -> spots.getOrNull(i)?.let { ChartReading(it.value?.let { v -> sessionNumber(v, 0) + " bpm" }.orEmpty(), sessionTime(it.at.toLong()), it.note) } }

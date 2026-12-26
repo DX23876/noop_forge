@@ -1554,6 +1554,12 @@ struct MetricDetailView: View {
                             }
                             .buttonStyle(NoopButtonStyle(.secondary))
                         }
+                    } else if NoopVisualStyle.skin == .forge {
+                        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                            MetricStateMissing(metric: metric.source == "my-whoop" ? MetricStates.Metric(catalogKey: metric.key) : nil,
+                                               fallback: metric.source == "my-whoop" ? .wearing : .source)
+                            Button("Open Data Sources") { router.openDataSources() }.buttonStyle(NoopButtonStyle(.secondary))
+                        }
                     } else {
                         ComingSoon(what: "Import your history first. A WHOOP export in Data Sources fills every metric you can explore here in about a minute.",
                                    action: ("Open Data Sources", { router.openDataSources() }))

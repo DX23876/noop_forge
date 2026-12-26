@@ -1205,7 +1205,7 @@ internal fun DaytimeStressLine(hours: List<DaytimeStress.HourPoint>) {
     val reader = com.noop.ui.forge.rememberChartReader(hours)
     val read = { i: Int -> hours.getOrNull(i)?.let { h ->
         com.noop.ui.forge.ChartReading(h.level?.let { String.format(Locale.getDefault(), "%.1f", it) }.orEmpty(), pointTimeLabel(h.startTs),
-                                       if (h.level == null) StudioText.t("No data") else null)
+                                       if (h.level == null) StudioText.t(if (h.maskedForActivity) "Too much movement" else "No data") else null)
     } }
 
     // Capture Compose colors at composition time — DrawScope lambdas run on the render thread.
@@ -1844,7 +1844,8 @@ private fun StressEmpty(watch: Boolean = false) {
     DataPendingNote(
         title = uiString(R.string.l10n_stress_screen_no_stress_history_yet_ec962e3c),
         body = if (watch) uiString(R.string.watch_stress_empty)
-               else StudioText.t("No stress history yet. Import your WHOOP export in Data Sources to see it."),
+               else com.noop.core.CoreCharts.missing(com.noop.core.CoreCharts.Need.READING)?.text
+                   ?: StudioText.t("No stress history yet. Import your WHOOP export in Data Sources to see it."),
     )
 }
 

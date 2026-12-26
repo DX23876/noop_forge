@@ -60,7 +60,6 @@ enum CoreCharts {
             switch string("kind") {
             case "nights": asked = .ownNights(have: have, need: need)
             case "days": asked = .days(have: have, need: need)
-            case "wear": asked = .wear(minutes: have, need: need)
             case "entries": asked = .entries(have: have, need: need)
             default: asked = .reading
             }
@@ -68,6 +67,10 @@ enum CoreCharts {
                                                      syncPending: (args["syncPending"] as? NSNumber)?.boolValue ?? false) else { return "null" }
             let words = ChartWords.missing(missing)
             return CoreRead.json(Wire(text: words.text, hint: words.hint, action: missing.action.rawValue))
+        case "chart.joins":
+            // How far apart two readings of a curve laid over another one may lie and still be joined.
+            guard let kind = string("kind").flatMap(ChartGapKind.init(rawValue:)) else { return nil }
+            return CoreRead.json(["joins": ChartGapRule.joins(times: (args["times"] as? [NSNumber] ?? []).map(\.intValue).sorted(), kind: kind)])
         case "chart.meaning":
             guard let text = string("key").flatMap(MetricMeaningText.text) else { return "null" }
             return CoreRead.json(["means": text.means, "made": text.made])
@@ -113,4 +116,9 @@ enum CoreCharts {
         let c = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
+}
+
+extension CatalogPhrase {
+    /// What `ChartWords` asks for on the iPhone too (`ChartGaps.swift`).
+    var words: String { CorePhrase.text(self) }
 }

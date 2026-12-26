@@ -161,7 +161,7 @@ struct RhythmDayCard: View {
                     RectangleMark(xStart: .value("Hour", Double(h) + 0.12), xEnd: .value("Hour", Double(h) + 0.88),
                                   yStart: .value("Movement", 0), yEnd: .value("Movement", v))
                         .foregroundStyle(StrandPalette.agelessYoung)
-                        .clipShape(RoundedRectangle(cornerRadius: 2))
+                        .cornerRadius(ChartLook.barRadius(or: 2))
                 }
             }
             ForEach(0..<24, id: \.self) { h in

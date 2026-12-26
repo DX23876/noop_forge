@@ -367,6 +367,7 @@ struct LumenDayCard: View {
     @State private var sessions: [(start: Date, end: Date, symbol: String)] = []
     @State private var summary: DayHeartSummary?
     @State private var window: ClosedRange<Date>?
+    @StateObject private var reader = ChartReader()
 
     private var domain: ClosedRange<Double> {
         let values = points.map(\.bpm) + [summary?.restingBpm].compactMap { $0 }
@@ -389,6 +390,7 @@ struct LumenDayCard: View {
                         }
                     }
                     if points.count >= 2, let window {
+                        ChartReadout(reader, rest: points.count - 1, reading: reading)
                         chart(window).frame(height: 176)
                         stats
                     } else if window != nil {
@@ -472,8 +474,18 @@ struct LumenDayCard: View {
                 AxisValueLabel(format: .dateTime.hour()).font(LumenType.sans(LumenMetrics.eyebrow)).foregroundStyle(LumenPalette.faint)
             }
         }
-        .accessibilityElement(children: .ignore)
+        .chartOverlay { proxy in
+            ChartReadingLayer(proxy, reader: reader, spots: spots) { _ in LumenPalette.dayArea }
+        }
+        .chartSteps(reader, count: points.count, summary: "", reading: reading)
         .accessibilityLabel(Text("Heart rate since last night"))
+    }
+
+    private var spots: [ChartSpot] { ChartReadingMath.spots(points.map { (at: $0.time.timeIntervalSince1970, value: $0.bpm) }) }
+
+    private func reading(_ index: Int) -> ChartReading? {
+        guard points.indices.contains(index) else { return nil }
+        return ChartReading(value: String(localized: "\(Int(points[index].bpm.rounded())) bpm"), when: LumenText.clock(points[index].time))
     }
 
     @ChartContentBuilder

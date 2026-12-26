@@ -37,6 +37,56 @@ extension View {
     }
 }
 
+/// How a chart drawn by hand spreads its readings: equal slots, or points from edge to edge.
+struct ReadableSlots {
+    let count: Int
+    /// The place read while nobody touches; nil where the page says it already.
+    var rest: Int?
+    var edges = false
+    /// The space between two bars, so the line stands in the middle of each.
+    var gap: CGFloat = 0
+    /// The plot's height where names stand under it.
+    var height: CGFloat?
+    var color: Color = StrandPalette.textPrimary
+    /// Where a value lies, as a share of the height from the top; nil for a mark without a dot.
+    var share: (Int) -> Double? = { _ in nil }
+}
+
+extension View {
+    /// `readableChart` for bars and lines drawn by hand: the figure above them, the line at the touched one.
+    func readableSlots(_ slots: ReadableSlots, reading: @escaping (Int) -> ChartReading?) -> some View {
+        modifier(ReadableSlotsChart(slots: slots, reading: reading))
+    }
+}
+
+private struct ReadableSlotsChart: ViewModifier {
+    let slots: ReadableSlots
+    let reading: (Int) -> ChartReading?
+    @StateObject private var reader = ChartReader()
+
+    func body(content: Content) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ChartReadout(reader, rest: slots.rest, reading: reading)
+            content.overlay {
+                GeometryReader { geo in
+                    let width = geo.size.width, height = slots.height ?? geo.size.height
+                    ChartReadMark(reader, height: height) { index in
+                        guard (0..<slots.count).contains(index) else { return nil }
+                        let x = slots.edges ? width * CGFloat(index) / CGFloat(max(slots.count - 1, 1))
+                            : (width + slots.gap) * (CGFloat(index) + 0.5) / CGFloat(slots.count) - slots.gap / 2
+                        return (x, slots.share(index).map { height * CGFloat($0) }, slots.color)
+                    }
+                    .frame(width: width, height: geo.size.height, alignment: .topLeading)
+                    .chartReadable(reader, count: slots.count) { point in
+                        slots.edges ? ChartReadingMath.edgePoint(at: point.x, width: width, count: slots.count)
+                            : ChartReadingMath.slot(at: point.x + slots.gap / 2, width: width + slots.gap, count: slots.count)
+                    }
+                }
+            }
+        }
+    }
+}
+
 private struct ReadableChart: ViewModifier {
     let title: String
     let series: [SpokenSeries]

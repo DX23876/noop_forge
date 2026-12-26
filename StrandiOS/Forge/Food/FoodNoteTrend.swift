@@ -2,6 +2,7 @@
 import SwiftUI
 import Charts
 import StrandCore
+import StrandDesign
 import WhoopStore
 
 /// The last weeks' notes as bars on a labelled 0 to 10 axis, each bar the seven days ending on its date.

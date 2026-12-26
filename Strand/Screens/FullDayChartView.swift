@@ -506,9 +506,8 @@ struct FullDayChartView: View {
         let end = min(window.upperBound, max(Date(), window.lowerBound))
         let facts = await repo.chartGapFacts(from: window.lowerBound, to: end)
         guard !Task.isCancelled else { return }
-        // Readings a strap takes far apart (skin temperature, HRV) are not silent between two of them.
-        let spacing = metric == .hr ? max(result.bucketSeconds, 60) : max(result.bucketSeconds, 900)
-        gaps = ChartGaps.marks(result.points, kind: .dayPulse, window: window.lowerBound...max(end, window.lowerBound), spacing: spacing, facts: facts)
+        gaps = ChartGaps.marks(result.points, kind: metric.gapKind, window: window.lowerBound...max(end, window.lowerBound),
+                               spacing: max(result.bucketSeconds, 60), facts: facts)
         series = result
         readFor = wanted
         loading = false

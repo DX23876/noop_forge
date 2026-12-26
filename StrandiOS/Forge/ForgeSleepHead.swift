@@ -191,7 +191,7 @@ struct ForgeNightBand: View {
                         Capsule().fill(ForgeColor.text.opacity(0.1))
                         ZStack(alignment: .topLeading) {
                             ForEach(runs) { run in
-                                Rectangle().fill(StrandPalette.sleepStageColor(run.stage))
+                                ThemeStageBlock(run.stage, radius: 0)
                                     .frame(width: max(1, CGFloat((run.end - run.start) / span) * width), height: Self.height)
                                     .offset(x: CGFloat((run.start - origin) / span) * width)
                             }

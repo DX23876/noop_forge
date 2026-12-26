@@ -393,16 +393,14 @@ struct StageDetailView: View {
     @ViewBuilder
     private func segment(_ stage: SleepStage, _ minutes: Double, _ total: Double, _ width: CGFloat) -> some View {
         let w = CGFloat(minutes / total) * width
-        Rectangle()
-            .fill(StrandPalette.sleepStageColor(stage))
+        ThemeStageBlock(stage, radius: 0)
             .frame(width: max(0, w))
     }
 
     @ViewBuilder
     private func legend(_ stage: SleepStage, _ label: String) -> some View {
         HStack(spacing: 5) {
-            RoundedRectangle(cornerRadius: 2, style: .continuous)
-                .fill(StrandPalette.sleepStageColor(stage))
+            ThemeStageBlock(stage, radius: 2)
                 .frame(width: 9, height: 9)
             Text(label).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
         }
