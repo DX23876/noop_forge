@@ -124502,7 +124502,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld Min."
+            "value" : "%lld min"
           }
         },
         "en" : {
@@ -1003719,6 +1003719,876 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "該起床了"
+          }
+        }
+      }
+    },
+    "Set up" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einrichten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skonfiguruj"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настроить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定"
+          }
+        }
+      }
+    },
+    "Add a note" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiz hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir una nota"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une note"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi una nota"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj notatkę"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar uma nota"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить заметку"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加备注"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入備註"
+          }
+        }
+      }
+    },
+    "Open Backup to see why." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne „Backup“, um zu sehen, warum."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Copia de seguridad para ver por qué."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre Sauvegarde pour voir pourquoi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Backup per vedere perché."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Kopię zapasową, aby zobaczyć dlaczego."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Cópia de segurança para ver porquê."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открой «Резервную копию», чтобы увидеть причину."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开“备份”查看原因。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開「備份」查看原因。"
+          }
+        }
+      }
+    },
+    "Your age sets your heart rate zones. Height, weight and sex set your calories and your energy need." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Alter bestimmt deine Pulszonen. Größe, Gewicht und Geschlecht bestimmen deine Kalorien und deinen Energiebedarf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu edad fija tus zonas de frecuencia cardíaca. Altura, peso y sexo fijan tus calorías y tu necesidad de energía."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton âge définit tes zones de fréquence cardiaque. La taille, le poids et le sexe définissent tes calories et ton besoin en énergie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua età determina le tue zone di frequenza cardiaca. Altezza, peso e sesso determinano le tue calorie e il tuo fabbisogno di energia."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiek ustala Twoje strefy tętna. Wzrost, waga i płeć ustalają Twoje kalorie i zapotrzebowanie na energię."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua idade define as tuas zonas de frequência cardíaca. A altura, o peso e o sexo definem as tuas calorias e a tua necessidade de energia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возраст задаёт твои пульсовые зоны. Рост, вес и пол задают твои калории и потребность в энергии."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年龄决定你的心率区间。身高、体重和性别决定你的热量和能量需求。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年齡決定你的心率區間。身高、體重和性別決定你的熱量和能量需求。"
+          }
+        }
+      }
+    },
+    "Your numbers stay on this phone. Forge compares them with a range, but it doesn't test you or diagnose anything. Not medical advice." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Zahlen bleiben auf diesem Handy. Forge vergleicht sie mit einem Bereich, testet dich aber nicht und stellt keine Diagnose. Kein medizinischer Rat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus números se quedan en este teléfono. Forge los compara con un rango, pero no te hace pruebas ni diagnostica nada. No es consejo médico."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes chiffres restent sur ce téléphone. Forge les compare à une plage, mais il ne te teste pas et ne pose aucun diagnostic. Ce n'est pas un avis médical."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi numeri restano su questo telefono. Forge li confronta con un intervallo, ma non ti esamina né fa diagnosi. Non è un consiglio medico."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje liczby zostają na tym telefonie. Forge porównuje je z zakresem, ale nie bada Cię ani niczego nie diagnozuje. To nie jest porada lekarska."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus números ficam neste telemóvel. O Forge compara-os com um intervalo, mas não te faz testes nem diagnostica nada. Não é aconselhamento médico."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твои числа остаются на этом телефоне. Forge сравнивает их с диапазоном, но не обследует тебя и ничего не диагностирует. Это не медицинский совет."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的数字留在这部手机上。Forge 会把它们与范围作比较，但不会给你做检测，也不做诊断。这不是医疗建议。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的數字留在這支手機上。Forge 會把它們與範圍作比較，但不會替你做檢測，也不做診斷。這不是醫療建議。"
+          }
+        }
+      }
+    },
+    "It's a notebook, not a lab. Forge compares the numbers you enter with a range, but it doesn't test you or diagnose anything. Not medical advice." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist ein Notizbuch, kein Labor. Forge vergleicht die Zahlen, die du einträgst, mit einem Bereich, testet dich aber nicht und stellt keine Diagnose. Kein medizinischer Rat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es un cuaderno, no un laboratorio. Forge compara los números que anotas con un rango, pero no te hace pruebas ni diagnostica nada. No es consejo médico."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est un carnet, pas un laboratoire. Forge compare les chiffres que tu saisis à une plage, mais il ne te teste pas et ne pose aucun diagnostic. Ce n'est pas un avis médical."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È un quaderno, non un laboratorio. Forge confronta i numeri che inserisci con un intervallo, ma non ti esamina né fa diagnosi. Non è un consiglio medico."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To notes, a nie laboratorium. Forge porównuje wpisane przez Ciebie liczby z zakresem, ale nie bada Cię ani niczego nie diagnozuje. To nie jest porada lekarska."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É um caderno, não um laboratório. O Forge compara os números que introduzes com um intervalo, mas não te faz testes nem diagnostica nada. Não é aconselhamento médico."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это блокнот, а не лаборатория. Forge сравнивает числа, которые ты вводишь, с диапазоном, но не обследует тебя и ничего не диагностирует. Это не медицинский совет."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这是一本笔记本，不是化验室。Forge 会把你输入的数字与范围作比较，但不会给你做检测，也不做诊断。这不是医疗建议。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這是一本筆記本，不是檢驗室。Forge 會把你輸入的數字與範圍作比較，但不會替你做檢測，也不做診斷。這不是醫療建議。"
+          }
+        }
+      }
+    },
+    "Your health records are a private notebook, not a medical service. Forge stores the numbers you enter and compares them with a range, but it doesn't test, diagnose, or advise. Your records never leave this phone. There is no account and no cloud, so it isn't \"HIPAA-covered.\" Always rely on your doctor or pharmacist to interpret results." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Gesundheitswerte sind ein privates Notizbuch, kein medizinischer Dienst. Forge speichert die Zahlen, die du einträgst. Es vergleicht sie mit einem Bereich. Es testet nichts, stellt keine Diagnose und gibt keine Ratschläge. Deine Einträge verlassen dieses Handy nie. Es gibt kein Konto und keine Cloud, darum gilt es nicht als „HIPAA-geschützt“. Lass dir Ergebnisse immer von deinem Arzt oder deiner Apotheke erklären."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus datos de salud son un cuaderno privado, no un servicio médico. Forge guarda los números que anotas y los compara con un rango, pero no hace pruebas, ni diagnostica ni aconseja. Tus registros nunca salen de este teléfono. No hay cuenta ni nube, así que no está «cubierto por HIPAA». Confía siempre en tu médico o farmacéutico para interpretar los resultados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes données de santé sont un carnet privé, pas un service médical. Forge enregistre les chiffres que tu saisis et les compare à une plage, mais il ne teste, ne diagnostique ni ne conseille. Tes enregistrements ne quittent jamais ce téléphone. Il n'y a ni compte ni cloud, donc il n'est pas « couvert par la HIPAA ». Fie-toi toujours à ton médecin ou à ton pharmacien pour interpréter les résultats."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi dati di salute sono un quaderno privato, non un servizio medico. Forge salva i numeri che inserisci e li confronta con un intervallo, ma non esamina, non diagnostica e non consiglia. I tuoi dati non lasciano mai questo telefono. Non c'è un account né il cloud, quindi non è «coperto da HIPAA». Affidati sempre al tuo medico o farmacista per interpretare i risultati."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje dane zdrowotne to prywatny notes, a nie usługa medyczna. Forge zapisuje liczby, które wpisujesz, i porównuje je z zakresem, ale nie bada, nie diagnozuje i nie doradza. Twoje zapisy nigdy nie opuszczają tego telefonu. Nie ma konta ani chmury, więc nie jest to usługa „objęta HIPAA”. Wyniki zawsze omawiaj z lekarzem lub farmaceutą."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus dados de saúde são um caderno privado, não um serviço médico. O Forge guarda os números que introduzes e compara-os com um intervalo, mas não faz testes, não diagnostica nem aconselha. Os teus registos nunca saem deste telemóvel. Não há conta nem nuvem, por isso não está «abrangido pela HIPAA». Confia sempre no teu médico ou farmacêutico para interpretar os resultados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твои данные о здоровье это личный блокнот, а не медицинская служба. Forge сохраняет числа, которые ты вводишь, и сравнивает их с диапазоном, но не обследует, не ставит диагнозов и не даёт советов. Твои записи никогда не покидают этот телефон. Нет ни аккаунта, ни облака, поэтому это не «служба под защитой HIPAA». Результаты всегда обсуждай с врачом или фармацевтом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的健康记录是一本私人笔记本，不是医疗服务。Forge 保存你输入的数字，并把它们与范围作比较，但不做检测、不做诊断，也不提供建议。你的记录不会离开这部手机。没有账号，也没有云端，所以它不属于“受 HIPAA 保护”的服务。请始终向你的医生或药师咨询结果的含义。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的健康記錄是一本私人筆記本，不是醫療服務。Forge 儲存你輸入的數字，並把它們與範圍作比較，但不做檢測、不做診斷，也不提供建議。你的記錄不會離開這支手機。沒有帳號，也沒有雲端，所以它不屬於「受 HIPAA 保護」的服務。請始終向你的醫生或藥師諮詢結果的含義。"
+          }
+        }
+      }
+    },
+    "Connect your strap or bring in old data from Data Sources. Your first values then appear here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinde deinen Strap oder hol alte Daten über Datenquellen herein. Deine ersten Werte erscheinen dann hier."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conecta tu pulsera o trae datos antiguos desde Fuentes de datos. Tus primeros valores aparecerán aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecte ton bracelet ou importe d'anciennes données depuis Sources de données. Tes premières valeurs apparaîtront alors ici."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collega la tua fascia o porta i dati vecchi da Sorgenti dati. I tuoi primi valori compariranno qui."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połącz swój pasek lub wczytaj stare dane ze Źródeł danych. Twoje pierwsze wartości pojawią się tutaj."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liga a tua pulseira ou traz dados antigos a partir de Fontes de dados. Os teus primeiros valores aparecem então aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключи браслет или загрузи старые данные в разделе «Источники данных». Тогда здесь появятся твои первые значения."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接你的手环，或从“数据来源”导入旧数据。之后你的第一批数值会出现在这里。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連接你的手環，或從「資料來源」匯入舊資料。之後你的第一批數值會出現在這裡。"
+          }
+        }
+      }
+    },
+    "The strap buzzes on your wrist and makes no sound. Your iPhone rings at the same time, even in silent mode. Both go off at the time you set and do not look for light sleep first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Strap vibriert am Handgelenk und macht keinen Ton. Dein iPhone klingelt zur selben Zeit, auch im Lautlos-Modus. Beide gehen zur eingestellten Zeit los und suchen nicht erst nach leichtem Schlaf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pulsera vibra en tu muñeca y no hace ruido. Tu iPhone suena a la vez, incluso en silencio. Ambos se activan a la hora que fijaste y no buscan antes un sueño ligero."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet vibre à ton poignet et ne fait aucun bruit. Ton iPhone sonne en même temps, même en mode silencieux. Les deux se déclenchent à l'heure que tu as fixée et ne cherchent pas d'abord un sommeil léger."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia vibra al polso e non fa rumore. Il tuo iPhone suona nello stesso momento, anche in silenzioso. Entrambi partono all'ora che hai impostato e non cercano prima il sonno leggero."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasek wibruje na nadgarstku i nie wydaje dźwięku. Twój iPhone dzwoni w tym samym czasie, nawet w trybie cichym. Oba włączają się o ustawionej godzinie i nie szukają wcześniej lekkiego snu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira vibra no teu pulso e não faz barulho. O teu iPhone toca ao mesmo tempo, mesmo em silêncio. Ambos disparam à hora que definiste e não procuram antes o sono leve."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет вибрирует на запястье и не издаёт звука. Твой iPhone звонит в то же время, даже в беззвучном режиме. Оба срабатывают в заданное время и не ищут сначала лёгкий сон."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环在你手腕上震动，不发出声音。你的 iPhone 会同时响铃，即使在静音模式下。两者都在你设定的时间响起，不会先去寻找浅睡阶段。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環在你手腕上震動，不發出聲音。你的 iPhone 會同時響鈴，即使在靜音模式下。兩者都在你設定的時間響起，不會先去尋找淺睡階段。"
+          }
+        }
+      }
+    },
+    "The strap buzzes on your wrist and makes no sound. Switch on “Ring on this iPhone too” for an alarm you can hear. Without it you only get a notification at your wake time, and silent mode or a Focus can mute that." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Strap vibriert am Handgelenk und macht keinen Ton. Schalte „Auch auf diesem iPhone klingeln“ an, wenn du einen Wecker hören willst. Sonst bekommst du zur Weckzeit nur eine Mitteilung. Der Lautlos-Modus oder ein Fokus kann sie stumm schalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pulsera vibra en tu muñeca y no hace ruido. Activa «Que suene también en este iPhone» para una alarma que puedas oír. Sin ello solo recibes una notificación a la hora de despertar, y el modo silencio o un Modo de concentración puede silenciarla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet vibre à ton poignet et ne fait aucun bruit. Active « Sonner aussi sur cet iPhone » pour un réveil que tu peux entendre. Sans cela, tu ne reçois qu'une notification à l'heure du réveil, et le mode silencieux ou un Concentration peut la couper."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia vibra al polso e non fa rumore. Attiva «Suona anche su questo iPhone» per una sveglia che puoi sentire. Senza, ricevi solo una notifica all'ora della sveglia, e il silenzioso o una Modalità Focus può disattivarla."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasek wibruje na nadgarstku i nie wydaje dźwięku. Włącz „Dzwoń też na tym iPhonie”, aby mieć budzik, który słychać. Bez tego dostaniesz tylko powiadomienie o godzinie pobudki, a tryb cichy lub Skupienie może je wyciszyć."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira vibra no teu pulso e não faz barulho. Liga «Tocar também neste iPhone» para um alarme que consigas ouvir. Sem isso só recebes uma notificação à hora de acordar, e o modo silêncio ou um Foco pode silenciá-la."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет вибрирует на запястье и не издаёт звука. Включи «Звонить и на этом iPhone», чтобы будильник был слышен. Без этого ты получишь только уведомление ко времени подъёма, а беззвучный режим или «Фокусирование» может его заглушить."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环在你手腕上震动，不发出声音。打开“也在这部 iPhone 上响铃”，就有一个能听见的闹钟。不打开的话，起床时间只会收到一条通知，静音模式或专注模式可能把它静音。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環在你手腕上震動，不發出聲音。打開「也在這支 iPhone 上響鈴」，就有一個聽得見的鬧鐘。不打開的話，起床時間只會收到一則通知，靜音模式或專注模式可能把它靜音。"
+          }
+        }
+      }
+    },
+    "The strap buzzes on your wrist and makes no sound. A notification at your wake time can be muted by silent mode or a Focus. Set an alarm in the Clock app too for anything you cannot miss." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Strap vibriert am Handgelenk und macht keinen Ton. Eine Mitteilung zur Weckzeit kann der Lautlos-Modus oder ein Fokus stumm schalten. Stell für alles Wichtige zusätzlich einen Wecker in der Uhr-App."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pulsera vibra en tu muñeca y no hace ruido. El modo silencio o un Modo de concentración puede silenciar la notificación de la hora de despertar. Pon también una alarma en la app Reloj para lo que no puedes perderte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet vibre à ton poignet et ne fait aucun bruit. Le mode silencieux ou un Concentration peut couper la notification de l'heure du réveil. Règle aussi un réveil dans l'app Horloge pour ce que tu ne peux pas rater."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia vibra al polso e non fa rumore. Il silenzioso o una Modalità Focus può disattivare la notifica all'ora della sveglia. Imposta anche una sveglia nell'app Orologio per ciò che non puoi perdere."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasek wibruje na nadgarstku i nie wydaje dźwięku. Tryb cichy lub Skupienie może wyciszyć powiadomienie o godzinie pobudki. Ustaw też budzik w aplikacji Zegar, gdy nie możesz zaspać."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira vibra no teu pulso e não faz barulho. O modo silêncio ou um Foco pode silenciar a notificação da hora de acordar. Define também um alarme na app Relógio para o que não podes falhar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет вибрирует на запястье и не издаёт звука. Беззвучный режим или «Фокусирование» может заглушить уведомление ко времени подъёма. Поставь будильник ещё и в приложении «Часы» для того, что нельзя пропустить."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环在你手腕上震动，不发出声音。起床时间的通知可能被静音模式或专注模式静音。对不能错过的事，请再在“时钟”App 里设一个闹钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環在你手腕上震動，不發出聲音。起床時間的通知可能被靜音模式或專注模式靜音。對不能錯過的事，請再在「時鐘」App 裡設一個鬧鐘。"
+          }
+        }
+      }
+    },
+    "The strap buzzes on your wrist and makes no sound. Your Mac does not ring. Set an alarm on your phone too for anything you cannot miss." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Strap vibriert am Handgelenk und macht keinen Ton. Dein Mac klingelt nicht. Stell für alles Wichtige zusätzlich einen Wecker auf dem Handy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pulsera vibra en tu muñeca y no hace ruido. Tu Mac no suena. Pon también una alarma en tu teléfono para lo que no puedes perderte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet vibre à ton poignet et ne fait aucun bruit. Ton Mac ne sonne pas. Règle aussi un réveil sur ton téléphone pour ce que tu ne peux pas rater."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia vibra al polso e non fa rumore. Il tuo Mac non suona. Imposta anche una sveglia sul telefono per ciò che non puoi perdere."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasek wibruje na nadgarstku i nie wydaje dźwięku. Twój Mac nie dzwoni. Ustaw też budzik na telefonie, gdy nie możesz zaspać."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira vibra no teu pulso e não faz barulho. O teu Mac não toca. Define também um alarme no telemóvel para o que não podes falhar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет вибрирует на запястье и не издаёт звука. Твой Mac не звонит. Поставь будильник ещё и на телефоне для того, что нельзя пропустить."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环在你手腕上震动，不发出声音。你的 Mac 不会响铃。对不能错过的事，请再在手机上设一个闹钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環在你手腕上震動，不發出聲音。你的 Mac 不會響鈴。對不能錯過的事，請再在手機上設一個鬧鐘。"
+          }
+        }
+      }
+    },
+    "Experiments · WHOOP 5 / MG" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausprobieren · WHOOP 5 / MG"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentos · WHOOP 5 / MG"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expériences · WHOOP 5 / MG"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperimenti · WHOOP 5 / MG"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksperymenty · WHOOP 5 / MG"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experiências · WHOOP 5 / MG"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эксперименты · WHOOP 5 / MG"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实验 · WHOOP 5 / MG"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "實驗 · WHOOP 5 / MG"
+          }
+        }
+      }
+    },
+    "Bluetooth" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth"
+          }
+        }
+      }
+    },
+    "Health Connect" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health Connect"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health Connect"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health Connect"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health Connect"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health Connect"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health Connect"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health Connect"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health Connect"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health Connect"
           }
         }
       }

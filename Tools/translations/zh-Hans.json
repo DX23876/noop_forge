@@ -8654,5 +8654,20 @@
   "Wrist temperature needs Series 8 or later, and the newest US units dropped the blood-oxygen sensor. Where a sensor isn't there, Forge reads “not available” instead of zero.": "腕部温度需要 Series 8 或更新机型，且最新的美版设备去掉了血氧传感器。传感器不存在时，Forge 会显示「不可用」而不是零。",
   "Sends the official app’s SetNotification mask (1c 01 ff) instead of Forge’s 3f at the next connect. The ring packs ~10 packets per notification for the official app and one for Forge (9× slower drains); this is the first candidate switch. Off by default; the next connect after turning it off is back on 3f. Watch the strap log for “-> notify_all(ff)” and compare notification sizes in the raw capture.": "下次连接时发送官方应用的 SetNotification 掩码（1c 01 ff），而不是 Forge 的 3f。戒指为官方应用把约 10 个数据包打包进一条通知，为 Forge 只发一个（读取慢 9 倍）；这是第一个候选开关。默认关闭；关闭后的下一次连接恢复为 3f。请在腕带日志中查看“-> notify_all(ff)”，并在原始捕获中比较通知大小。",
   "Enables or disables SpO2, real-steps, exercise HR, or the CVA PPG sampler directly via SetFeatureMode, then re-reads the feature's status. Unvalidated on Forge's own hardware (OURA_PROTOCOL.md §7.5) — a third-party report is what these buttons exist to test. Daytime HR and resting HR are deliberately not offered here: daytime HR has its own dedicated live-HR path, and resting HR has no app-level toggle at all.": "通过 SetFeatureMode 直接启用或停用血氧（SpO2）、真实步数、运动心率或 CVA PPG 采样器，然后重新读取该功能的状态。尚未在 Forge 自己的硬件上验证（OURA_PROTOCOL.md §7.5）——这些按钮的作用就是测试第三方的报告。此处特意不提供日间心率和静息心率：日间心率有自己专用的实时心率通路，而静息心率完全没有应用层开关。",
-  "Sends %@ to the ring. Unvalidated on Forge's own hardware (OURA_PROTOCOL.md §7.5). Watch the strap log for the follow-up feature-status read.": "向戒指发送 %@。尚未在 Forge 自己的硬件上验证（OURA_PROTOCOL.md §7.5）。请查看表带日志中随后的功能状态读取记录。"
+  "Sends %@ to the ring. Unvalidated on Forge's own hardware (OURA_PROTOCOL.md §7.5). Watch the strap log for the follow-up feature-status read.": "向戒指发送 %@。尚未在 Forge 自己的硬件上验证（OURA_PROTOCOL.md §7.5）。请查看表带日志中随后的功能状态读取记录。",
+  "Set up": "设置",
+  "Add a note": "添加备注",
+  "Open Backup to see why.": "打开“备份”查看原因。",
+  "Your age sets your heart rate zones. Height, weight and sex set your calories and your energy need.": "年龄决定你的心率区间。身高、体重和性别决定你的热量和能量需求。",
+  "Your numbers stay on this phone. Forge compares them with a range, but it doesn't test you or diagnose anything. Not medical advice.": "你的数字留在这部手机上。Forge 会把它们与范围作比较，但不会给你做检测，也不做诊断。这不是医疗建议。",
+  "It's a notebook, not a lab. Forge compares the numbers you enter with a range, but it doesn't test you or diagnose anything. Not medical advice.": "这是一本笔记本，不是化验室。Forge 会把你输入的数字与范围作比较，但不会给你做检测，也不做诊断。这不是医疗建议。",
+  "Your health records are a private notebook, not a medical service. Forge stores the numbers you enter and compares them with a range, but it doesn't test, diagnose, or advise. Your records never leave this phone. There is no account and no cloud, so it isn't \"HIPAA-covered.\" Always rely on your doctor or pharmacist to interpret results.": "你的健康记录是一本私人笔记本，不是医疗服务。Forge 保存你输入的数字，并把它们与范围作比较，但不做检测、不做诊断，也不提供建议。你的记录不会离开这部手机。没有账号，也没有云端，所以它不属于“受 HIPAA 保护”的服务。请始终向你的医生或药师咨询结果的含义。",
+  "Connect your strap or bring in old data from Data Sources. Your first values then appear here.": "连接你的手环，或从“数据来源”导入旧数据。之后你的第一批数值会出现在这里。",
+  "The strap buzzes on your wrist and makes no sound. Your iPhone rings at the same time, even in silent mode. Both go off at the time you set and do not look for light sleep first.": "手环在你手腕上震动，不发出声音。你的 iPhone 会同时响铃，即使在静音模式下。两者都在你设定的时间响起，不会先去寻找浅睡阶段。",
+  "The strap buzzes on your wrist and makes no sound. Switch on “Ring on this iPhone too” for an alarm you can hear. Without it you only get a notification at your wake time, and silent mode or a Focus can mute that.": "手环在你手腕上震动，不发出声音。打开“也在这部 iPhone 上响铃”，就有一个能听见的闹钟。不打开的话，起床时间只会收到一条通知，静音模式或专注模式可能把它静音。",
+  "The strap buzzes on your wrist and makes no sound. A notification at your wake time can be muted by silent mode or a Focus. Set an alarm in the Clock app too for anything you cannot miss.": "手环在你手腕上震动，不发出声音。起床时间的通知可能被静音模式或专注模式静音。对不能错过的事，请再在“时钟”App 里设一个闹钟。",
+  "The strap buzzes on your wrist and makes no sound. Your Mac does not ring. Set an alarm on your phone too for anything you cannot miss.": "手环在你手腕上震动，不发出声音。你的 Mac 不会响铃。对不能错过的事，请再在手机上设一个闹钟。",
+  "Experiments · WHOOP 5 / MG": "实验 · WHOOP 5 / MG",
+  "Bluetooth": "Bluetooth",
+  "Health Connect": "Health Connect"
 }
