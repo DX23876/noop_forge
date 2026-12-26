@@ -3,6 +3,32 @@ import WhoopProtocol
 import StrandAnalytics
 
 final class ReviewGuardTests: XCTestCase {
+    func testMotionReviewCoverageAndScope() {
+        let end = 20 * 60
+        func candidate(_ kind: ActivityDetectionScore.Kind, cadence: Int? = 100) -> ActivityCandidates.Candidate {
+            .init(track: .walk, start: 0, end: end, avgBpm: nil, peakBpm: nil, load: 0,
+                  cadence: cadence, locomotionShare: nil, kinds: [kind])
+        }
+        let walk = candidate(.walk)
+        func retained(_ samples: [GravitySample], row: ActivityCandidates.Candidate? = nil,
+                      answers: [Range<Int>] = []) -> Bool {
+            ActivityCandidates.reviewed([row ?? walk], bouts: [], answered: answers,
+                                        gravity: samples) == [row ?? walk]
+        }
+        let rotating = (0..<end).map { GravitySample(ts: $0, x: $0 % 2 == 0 ? 1 : -1, y: 0, z: 0) }
+        XCTAssertFalse(retained(rotating))
+        XCTAssertFalse(retained(Array(rotating.prefix(15 * 60))))
+        XCTAssertTrue(retained(Array(rotating.prefix(15 * 60 - 30))))
+        XCTAssertTrue(retained(rotating.filter { $0.ts % 3 != 0 }))
+        XCTAssertTrue(retained(rotating, answers: [60..<120]))
+        XCTAssertTrue(retained(rotating, row: candidate(.run)))
+        XCTAssertTrue(retained(rotating, row: candidate(.walk, cadence: nil)))
+        XCTAssertTrue(retained([]))
+        XCTAssertTrue(retained(rotating.map { .init(ts: $0.ts, x: .nan, y: 0, z: 0) }))
+        XCTAssertTrue(retained(rotating.map { .init(ts: $0.ts, x: $0.x * 0.5, y: 0, z: 0.866) }))
+        XCTAssertTrue(retained(rotating.map { .init(ts: $0.ts, x: $0.ts % 60 < 30 ? 1 : -1, y: 0, z: 0) }))
+    }
+
     func testPhone() {
         let events = [PhoneUseEvent(ts: 100, unlocked: true), PhoneUseEvent(ts: 9000, unlocked: false)]
         let series = (100..<3700).map { (ts:$0,state:2) }
@@ -70,7 +96,7 @@ final class ReviewGuardTests: XCTestCase {
         #if FORGE_INTERVAL_REPLAY
         XCTAssertEqual(ActivityDetectionScore.Kind.of(sport: "HIIT"), .hiit)
         XCTAssertEqual(ActivityDetectionScore.Kind.of(sport: "High Intensity Interval Training"), .hiit)
-        XCTAssertEqual(ActivityCandidates.ruleVersion, "activity-v3-replay")
+        XCTAssertEqual(ActivityCandidates.ruleVersion, "activity-v3-replay-2")
         #else
         XCTAssertEqual(ActivityDetectionScore.Kind.of(sport: "HIIT"), .other)
         XCTAssertEqual(ActivityCandidates.ruleVersion, "activity-v3")

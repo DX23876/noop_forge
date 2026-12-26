@@ -274,16 +274,28 @@ public enum ActivitySuggestions {
                                from: Int, to: Int, rest: Int, maxHR: Int) async throws -> [ActivityCandidates.Candidate] {
         guard IntervalReplay.enabled else { return original }
         let rows = original.sorted { $0.start < $1.start }
-        guard maxHR > rest, zip(rows, rows.dropFirst()).contains(where: { ActivityCandidates.vigorousPair($0.0,$0.1) })
-        else { return original }
+        let paired = maxHR > rest && zip(rows, rows.dropFirst()).contains {
+            ActivityCandidates.vigorousPair($0.0, $0.1)
+        }
+        let walks = rows.filter(ActivityCandidates.needsMotionReview)
+        guard paired || !walks.isEmpty else { return original }
         let answers = try await store.activitySuggestionAnswers(from: from, to: to)
+        let answered = answers.compactMap { answer -> Range<Int>? in
+            guard answer.candidateStartTs < answer.candidateEndTs else { return nil }
+            return answer.candidateStartTs..<answer.candidateEndTs
+        }
+        if !paired {
+            let pending = walks.filter { row in !answered.contains { $0.overlaps(row.start..<row.end) } }
+            guard let start = pending.first?.start, let end = pending.map(\.end).max() else { return original }
+            let gravity = try await store.gravitySamples(deviceId: deviceId, from: start, to: end - 1, limit: end - start)
+            return ActivityCandidates.reviewed(rows, bouts: [], answered: answered, gravity: gravity)
+        }
         let hr = try await store.hrSamples(deviceId: deviceId, from: from, to: to-1, limit: 100_000)
         let gravity = try await store.gravitySamples(deviceId: deviceId, from: from, to: to-1, limit: 100_000)
         let bouts = AnalyticsEngine.detectDayBouts(hr: hr, gravity: gravity, restingHR: Double(rest),
                                                  maxHR: Double(maxHR), profile: .init(maxHR: Double(maxHR)))
         return ActivityCandidates.reviewed(rows, bouts: bouts.map { $0.start..<$0.end },
-            answered: answers.compactMap { $0.candidateStartTs < $0.candidateEndTs
-                ? $0.candidateStartTs..<$0.candidateEndTs : nil }, hr: hr, maxHR: maxHR)
+            answered: answered, hr: hr, maxHR: maxHR, gravity: gravity)
     }
 
     /// The PHONE's own hourly steps over the window, for the walks the strap never delivered. Read from both
