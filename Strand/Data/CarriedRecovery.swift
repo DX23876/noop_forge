@@ -35,9 +35,6 @@ enum CarriedRecovery {
     /// "d MMM" for a stored day key, in the app's language.
     static func shortDate(_ dayKey: String) -> String {
         guard let date = dayKeyParser.date(from: dayKey) else { return dayKey }
-        let f = DateFormatter()
-        f.locale = AppLanguage.activeLocale
-        f.setLocalizedDateFormatFromTemplate("dMMM")
-        return f.string(from: date)
+        return CachedDateText.string(date, template: "dMMM", locale: AppLanguage.activeLocale)
     }
 }

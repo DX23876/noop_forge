@@ -55,7 +55,7 @@ extension View {
 /// The heart, vitals, stress and Rest rows.
 struct LumenRowWidget: View {
     let piece: LumenPiece
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.derived) private var repo: Repository
     @Environment(\.lumenTodayRings) private var rings
     @ObservedObject private var vitals = ForgeVitalsReadout.shared
     @State private var stressNow: Double? = ForgeLastValues.value(ForgeLastValues.dayKey("lumen.row.stress"))
@@ -110,7 +110,7 @@ struct LumenRowWidget: View {
 /// "Last night · 7h 12m, 7m over your need", with the deep and REM time under it. The night comes from the resolver
 /// the Last night card and the Rest page read (`ForgeRecentSleep`), the need from the one the bedtime plan reads.
 struct LumenLastNightLine: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh, .data(.sleep), .data(.daily)) private var repo: Repository
     @Environment(\.lumenTodayRings) private var rings
     @State private var night: ForgeRecentSleep.Night? = ForgeLastNightWidget.knownNight()
     @State private var loaded = ForgeLastNightWidget.knownNight() != nil
@@ -204,7 +204,7 @@ struct LumenCoachCard: View {
 /// "TODAY'S SESSION": the session recorded today, else today's planned routine, else a way to choose one. The
 /// session is the one the workouts page lists, the routine the one the week plan names for today.
 struct LumenSessionCard: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.titles, .data(.workouts), .data(.strength)) private var repo: Repository
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = ""
     @State private var read: Read? = ForgeLastValues.value(ForgeLastValues.dayKey("lumen.session"))
 
@@ -278,7 +278,7 @@ struct LumenSessionCard: View {
 /// "WHAT TODAY HAS COST": the day's burn so far, its resting and active parts as one bar, where the day is heading
 /// and how much of it was measured. The figures are the Energy page's (`Repository.energySummaries`).
 struct LumenEnergyCard: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.derived) private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @State private var summary: DailyEnergySummary? = ForgeLastValues.value(ForgeLastValues.dayKey("lumen.energy"))
     @State private var loaded = false
@@ -365,7 +365,7 @@ struct LumenEnergyCard: View {
 /// resting pulse as a dashed rule and the peak marked; under it resting, the lowest asleep and the peak, then one line
 /// on stress. The reads and the figures are the day-heart card's (`DayHeartSummary`), over one clock.
 struct LumenDayCard: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh) private var repo: Repository
     @State private var points: [(time: Date, bpm: Double)] = []
     @State private var sleep: (start: Date, end: Date)?
     @State private var sessions: [(start: Date, end: Date, symbol: String)] = []

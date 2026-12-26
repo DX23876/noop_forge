@@ -76,7 +76,7 @@ struct ForgeDayHeartReading {
 /// with its age when it is a watch wearer's newest Apple Health reading. A banked average from hours ago is never
 /// shown there, since it would read as the current pulse.
 struct ForgeDayHeartWidget: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh) private var repo: Repository
     /// Only hands its live pulse to the small observer in the header; the curve does not redraw with every beat.
     @UnobservedAppModel private var model: AppModel
     @EnvironmentObject private var profile: ProfileStore

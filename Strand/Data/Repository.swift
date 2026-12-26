@@ -193,10 +193,15 @@ final class Repository: ObservableObject {
     var activeDeviceIsAppleWatch: Bool { deviceId == HealthPlatformDevice.appleWatch }
     private var store: WhoopStore?
 
+    /// The counters that move many times during a strap sync, in an object of their own, so that they redraw only
+    /// the views that name them (`@WatchedRepository`). Written here and nowhere else.
+    let revisions = RepositoryRevisions()
+
     /// The store's change counters per kind of data (`DataRevisions`), published at most every 300 ms. A view
     /// or a cached derivation keys on the kinds it reads (`dataRevisions.key(.strength, .soreness)`), so a
     /// strap sync that wrote no workout leaves a muscle page alone. Replaces `refreshSeq` step by step.
-    @Published private(set) var dataRevisions = DataRevisions()
+    /// Reading it does not redraw a view: `revisions` publishes it, `@WatchedRepository` follows it.
+    var dataRevisions: DataRevisions { revisions.data }
     private let revisionPublishGate = RevisionPublishGate()
 
     /// Coalesces the writer's per-commit callbacks into one main-actor publish per window.
@@ -215,7 +220,7 @@ final class Repository: ObservableObject {
     struct DataReloadKey: Hashable { let counters: [Int]; let day: String; let device: String; let caches: Int }
     /// The day part of every reload key: the calendar day and the logical day (which rolls at 04:00), so a view
     /// reading either reloads when its own day turns over.
-    private static func reloadDay(_ now: Date = Date()) -> String {
+    static func reloadDay(_ now: Date = Date()) -> String {
         localDayKey(now) + "|" + logicalDayKey(now)
     }
     func reloadKey(_ kinds: DataRevisions.Kind...) -> DataReloadKey {
@@ -231,7 +236,7 @@ final class Repository: ObservableObject {
     }
 
     private func watchRevisions(of store: WhoopStore) {
-        dataRevisions = store.dataRevisions
+        revisions.publish(store.dataRevisions)
         let gate = revisionPublishGate
         store.onDataRevisionsChange { [weak self] _ in
             guard gate.claim() else { return }
@@ -252,8 +257,17 @@ final class Repository: ObservableObject {
     private func publishRevisions() {
         if let started = passStartedAt, Date().timeIntervalSince(started) < 600 { return }
         guard let store else { return }
-        let now = store.dataRevisions
-        if now != dataRevisions { dataRevisions = now }
+        revisions.publish(store.dataRevisions)
+        announceNewDay()
+    }
+
+    private var announcedDay = Repository.reloadDay()
+    /// The first counter to move on a new day still redraws every view: the counters themselves no longer do, and a
+    /// page left open over midnight or over 04:00 moved on with the next stored write.
+    func announceNewDay(_ day: String = Repository.reloadDay()) {
+        guard day != announcedDay else { return }
+        objectWillChange.send()
+        announcedDay = day
     }
 
     /// Daily metrics (recovery/strain/sleep/HRV/RHR…) over the recent window, oldest→newest.
@@ -328,7 +342,10 @@ final class Repository: ObservableObject {
     /// The names the wearer gave their strength sessions, keyed by `NativeTrainingProjection.titleKey`, re-read
     /// after every refresh (`scheduleSessionTitlesRefresh`). Every screen that names a workout reads it through
     /// `Repository.sessionName`, so the list, Today and the reports never call one session two things.
-    @Published var sessionTitles: [String: String] = [:]
+    @Published var sessionTitles: [String: String] = [:] { didSet { sessionTitlesSeq &+= 1 } }
+    /// Counts the changes of the names, of the advice and of the training load behind Readiness, so that a view
+    /// following one (`RepositorySignal`) compares a number, not the whole value.
+    private(set) var sessionTitlesSeq = 0, trainingGuidanceSeq = 0, readinessLoadSeq = 0
     /// Explicit sleep edits can be older than the recent-row refresh window.
     @Published private(set) var sleepPresentationRevision = 0
 
@@ -342,9 +359,10 @@ final class Repository: ObservableObject {
     /// what works, the diet plan's inputs) that none of the merged caches hold, so when it scored no new day
     /// `refresh()` finds nothing changed and `refreshSeq` stays put: the Today widgets that read those series
     /// sat empty until the next launch. Widgets over derived data reload on `derivedReload` instead.
-    @Published private(set) var analysisRevision = 0
+    /// Published by `revisions`.
+    var analysisRevision: Int { revisions.analysis }
     func noteAnalysisPassFinished() {
-        analysisRevision &+= 1
+        revisions.bumpAnalysis()
         passStartedAt = nil
         publishRevisions()
     }
@@ -358,7 +376,8 @@ final class Repository: ObservableObject {
 
     /// Bumped after an energy-model window commits. Energy is stored outside the merged daily caches,
     /// so `refreshSeq` cannot describe this change; dashboards use this narrow signal to refresh calories.
-    @Published private(set) var energyPresentationRevision = 0
+    /// Published by `revisions`.
+    var energyPresentationRevision: Int { revisions.energy }
 
     /// Bumped when NOOP's own additions to stored workouts change (the heart rate filled into Apple
     /// Health rows, `WorkoutHeartRateFillSeries`). The rows themselves are unchanged, so `refreshSeq`
@@ -369,7 +388,8 @@ final class Repository: ObservableObject {
         // outlive every refresh, so a past day kept the training share of its first read — before a
         // late offload, a model-version bump or a workout saved afterwards — for the whole session.
         energyDayRateCache.removeAll()
-        energyPresentationRevision &+= 1
+        revisions.bumpEnergy()
+        announceNewDay()
     }
 
     /// Re-prices the strap energy model over the days a workout change can have moved.
@@ -516,10 +536,10 @@ final class Repository: ObservableObject {
     var cardioLoadBackfillTask: Task<Void, Never>?
     /// The Strength and Cardio lanes as Readiness reads them (`scheduleReadinessLoadContextRefresh`). Nil
     /// until the first read has finished; Readiness then shows no load signal rather than a guessed one.
-    @Published var readinessLoadContext: ReadinessLoadContext?
+    @Published var readinessLoadContext: ReadinessLoadContext? { didSet { readinessLoadSeq &+= 1 } }
     /// Training Load phase 2: the morning advice, "enough?", the offers and the rating to ask for, read with the
     /// lanes (`refreshTrainingGuidance`). Today, the Effort target, the Training tab and the coach show only this.
-    @Published var trainingGuidance: TrainingGuidanceReader.Snapshot?
+    @Published var trainingGuidance: TrainingGuidanceReader.Snapshot? { didSet { trainingGuidanceSeq &+= 1 } }
     /// The in-flight lane read behind `readinessLoadContext`, and whether another was asked for meanwhile.
     var readinessLoadContextTask: Task<Void, Never>?
     var readinessLoadContextStale = false
@@ -547,6 +567,8 @@ final class Repository: ObservableObject {
     func adoptActiveDeviceId(_ id: String) -> Bool {
         let trimmed = id.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty, trimmed != deviceId else { return false }
+        // Not a published value, yet every read follows it: told here, not left to the next write.
+        objectWillChange.send()
         deviceId = trimmed
         return true
     }

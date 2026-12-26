@@ -17,7 +17,7 @@ struct ForgeFoodView: View {
     /// coach, search and profile, the shown day beside the title. Pushed from elsewhere it keeps its back bar.
     var onProfile: (() -> Void)? = nil
 
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository() private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @EnvironmentObject private var coach: AICoachEngine
     /// The tab's page keeps one model for the app's life (`ForgeFoodModel.tabModel`), so built again it draws the

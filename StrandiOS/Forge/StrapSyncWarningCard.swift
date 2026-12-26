@@ -85,9 +85,9 @@ struct StrapSyncWarningCard: View {
 /// draws nothing until there is a reading, and SwiftUI never runs a task on nothing, so from 2026-12-09 to 2026-12-22
 /// the warning could not appear.
 struct ForgeStrapClockTicker: View {
-    @EnvironmentObject private var model: AppModel
-    @EnvironmentObject private var repo: Repository
-    @EnvironmentObject private var live: LiveState
+    @UnobservedAppModel private var model: AppModel
+    @WatchedRepository() private var repo: Repository
+    @WatchedStrap(.link) private var live: LiveState
 
     /// What a new reading is due for at once.
     private struct LinkState: Equatable {

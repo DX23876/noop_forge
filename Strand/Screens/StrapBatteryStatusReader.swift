@@ -18,7 +18,7 @@ struct StrapBatteryStatusReader<Content: View>: View {
     var tick: TimeInterval = 60
     @ViewBuilder let content: (StrapBatteryStatus, Date) -> Content
 
-    @EnvironmentObject private var live: LiveState
+    @WatchedStrap(.battery, .link, .wrist) private var live: LiveState
     @EnvironmentObject private var repo: Repository
     @State private var stored: StrapBatteryStatus.Reading?
 

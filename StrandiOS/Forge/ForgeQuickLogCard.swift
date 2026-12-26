@@ -8,7 +8,7 @@ import WhoopStore
 /// enters it for now, and the line below takes it back. The rules are the core's (`QuickLog`), shared with the Log
 /// widget and the Shortcuts. A medication nobody uses yet is not shown; the grid's Medication entry opens the journal.
 struct ForgeQuickLogCard: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository() private var repo: Repository
     @State private var items: [QuickLog.Item] = []
     /// Each entry's token for its next tap; a new one once it is stored.
     @State private var tokens: [String: String] = [:]

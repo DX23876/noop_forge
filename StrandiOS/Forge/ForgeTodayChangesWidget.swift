@@ -6,7 +6,7 @@ import StrandAnalytics
 /// The last seven days against the seven before: the word for it and the measures that moved most with their before and
 /// now. How many measures got better or worse is counted on Trends, which the card opens (review 2026-12-23).
 struct ForgeChangesWidget: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh, .data(.daily), .data(.series), .data(.sleep)) private var repo: Repository
     /// The comparison as the last read found it, kept for the next build of the card (`ForgeLastValues`).
     @State private var rows: [TrendsChangeSummary.Row] = ForgeLastValues.value(ForgeLastValues.dayKey("changes.rows")) ?? []
     @State private var loaded = (ForgeLastValues.value(ForgeLastValues.dayKey("changes.rows")) as [TrendsChangeSummary.Row]?) != nil

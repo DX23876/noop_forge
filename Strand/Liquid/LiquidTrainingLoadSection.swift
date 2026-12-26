@@ -10,7 +10,7 @@ import StrandAnalytics
 /// number. Colour comes from the band and verdict tokens the Training Load screen already uses, and only
 /// the current band segment carries it.
 struct LiquidTrainingLoadSection: View {
-    @EnvironmentObject var repo: Repository
+    @WatchedRepository(.derived) var repo: Repository
     let surfaceOpacity: Double
     /// True draws the card as the iOS Today board's tiles are drawn (owner 2026-12-07): its name inside, with its
     /// symbol, on the board's card, instead of a heading above it.

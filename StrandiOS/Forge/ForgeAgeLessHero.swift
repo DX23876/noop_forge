@@ -61,7 +61,7 @@ struct ForgeAgeLessHero: View {
 /// What AgeLess still needs before it can say an age: the nights read so far against the nights it wants, and
 /// each measure it cannot do without, ticked once there is something behind it. Read from the last pass's gap.
 struct ForgeAgeLessBuilding: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh) private var repo: Repository
     @State private var gap: HealthspanWindow.Gap?
     /// The gap has been read once; nil after that means no pass has stored one, which is a real "0 of N nights".
     @State private var read = false

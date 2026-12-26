@@ -13,6 +13,8 @@ import StrandCore
 /// same note; it applies here too.
 struct OverviewDashboardView: View {
     @EnvironmentObject private var repo: Repository
+    /// The fast counters this view reads through `repo`, which no longer redraw it by themselves.
+    @WatchedRepository(.energy, .sleepPages) private var counters: Repository
     @EnvironmentObject private var profile: ProfileStore
     @EnvironmentObject private var updateStore: UpdateStore
     @EnvironmentObject private var router: NavRouter

@@ -7,7 +7,7 @@ import StrandDesign
 struct ForgeSimilarNightsCard: View {
     /// The day the night ended on.
     let day: String
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh) private var repo: Repository
     @State private var words: SimilarNightsText.Words?
 
     var body: some View {

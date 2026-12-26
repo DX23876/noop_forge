@@ -11,7 +11,7 @@ import StrandCore
 /// clock axis, and the wearer's own free days to choose for a week that is not Monday to Friday. Not there until both
 /// kinds have a usual time.
 struct ForgeFreeDaySleepCard: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh) private var repo: Repository
     @AppStorage(FreeDaySleep.settingsKey) private var stored: String?
     @State private var editing = false
 

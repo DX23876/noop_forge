@@ -427,7 +427,7 @@ struct ForgeTodayWidgetArea: View {
     private var healthspanEnabled: Bool { HealthspanFeature.isEnabled }
     @AppStorage(AppModel.cycleAwarenessKey) private var cycleEnabled = false
     @EnvironmentObject private var profile: ProfileStore
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh) private var repo: Repository
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// At the accessibility text sizes three tiles to a row cut their figures off ("51 bp…"); two fit.
     private var columns: Int {
@@ -675,7 +675,7 @@ struct ForgeWidgetDropDelegate: DropDelegate {
 /// One widget's content.
 struct ForgeTodayWidgetView: View {
     let widget: ForgeTodayWidget
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository() private var repo: Repository
     @AppStorage(CardAppearancePrefs.opacityKey) private var opacityPercent = ForgeCardModifier.defaultGlassPercent
     @Environment(\.forgeSurfaceOpacity) private var surfaceOpacity
 
@@ -815,7 +815,7 @@ struct ForgeTodayTile: View {
 struct ForgeWaterWidget: View {
     /// Over two columns: the seven days against the goal instead of today's bar.
     var detailed = false
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh, .hydration, .data(.series)) private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     /// nil until the day's first read: the tile then has its loading look, never a "0.0 L" that reads as a real day.
     /// Kept while a later read runs, and from the last build of the tile (`ForgeLastValues`).
@@ -875,9 +875,9 @@ struct ForgeBeatingHeart: View {
 
     @ViewBuilder private var beating: some View {
         if let bpm, bpm > 0, onScreen, !motion.poseStill(reduceMotion) {
-            TimelineView(.animation(minimumInterval: 1.0 / 30)) { context in
+            ForgeLoopClock { seconds in
                 heart(tint: StrandPalette.metricRose)
-                    .scaleEffect(Self.scale(at: context.date.timeIntervalSinceReferenceDate, bpm: bpm))
+                    .scaleEffect(Self.scale(at: seconds ?? 0, bpm: bpm))
             }
         } else {
             heart(tint: bpm == nil ? ForgeColor.tertiary : StrandPalette.metricRose)
@@ -911,8 +911,8 @@ struct ForgeBeatingHeart: View {
 struct ForgeLiveHeartWidget: View {
     var showsCurve = false
     @UnobservedAppModel private var model: AppModel
-    @EnvironmentObject private var live: LiveState
-    @EnvironmentObject private var repo: Repository
+    @WatchedStrap(.link) private var live: LiveState
+    @WatchedRepository(.refresh) private var repo: Repository
     @State private var samples: [Double] = []
     /// The source the line above was drawn from, so a switch from the strap to the watch starts a new line.
     @State private var sampleSource: LiveHeartRateSource?
@@ -986,7 +986,7 @@ struct ForgeLiveHeartWidget: View {
 /// The heart rate right now across the whole width, with its curve: the Live card itself, falling back to
 /// today's banked trace while no strap streams.
 struct ForgeLiveHeartWideWidget: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.derived) private var repo: Repository
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Today's banked trace, kept while a later read runs and from the last build of the card.
     @State private var banked: [HRBucket] = ForgeLastValues.value(ForgeLastValues.dayKey("liveHeart.bankedBuckets")) ?? []
@@ -1022,7 +1022,7 @@ struct ForgeLiveHeartWideWidget: View {
 /// little; the shape of today says most of what there is to say, and the app already draws it
 /// (`DaytimeLoadLine`), so this is a choice of card rather than a second way of drawing one thing.
 struct ForgeStressDayWidget: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.derived) private var repo: Repository
     /// nil until today's first read: the card then holds the line's place, never "Calibrating" before it knows.
     @State private var hours: [DaytimeStress.HourPoint]? = ForgeLastValues.value(ForgeLastValues.dayKey("stress.dayHours"))
 
@@ -1110,7 +1110,7 @@ struct ForgeCardTile: View {
 /// same plan, goal weight (`DietTargets.plannedGoalWeight`) and weight trend, so the two cannot disagree. Without a
 /// plan it offers to make one.
 struct ForgeDietGoalWidget: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.derived) private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @AppStorage(DietPlan.storageKey) private var planRaw = ""
     /// Kept while a later read runs and from the last build of the card (`ForgeLastValues`).
@@ -1176,7 +1176,7 @@ struct ForgeDietGoalWidget: View {
 
 /// The week at a glance: one dot per day, filled where a workout happened, ringed where one is planned.
 struct ForgeWeekPlanWidget: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.data(.workouts), .data(.strength), .data(.profile)) private var repo: Repository
     @ObservedObject private var plan = CoachPlanStore.shared
     @AppStorage("training.weekStartsOn") private var weekStartRaw = TrainingWeekStart.monday.rawValue
     /// nil until the week's first read: the card then holds its figures' places, never "0 of 7" before it knows.
@@ -1362,7 +1362,7 @@ struct ForgeMeasureWidget: View {
     var wide = false
     /// The figure alone, without the thirty-day line, and larger (owner, 2026-12-04).
     var numbersOnly = false
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.derived) private var repo: Repository
     /// As stored, so a mass in kilograms. Only `leadFigure` reads these; everything else reads the scaled two below.
     /// Empty until the first read, or the last read of this measure in this run (`ForgeLastValues`, set in `init`).
     @State private var storedValues: [Double]
@@ -2090,7 +2090,7 @@ struct ForgeWeekBars: View {
 struct ForgeAgeLessWidget: View {
     /// Over two columns: the years against the calendar age as the change beside the figure.
     var detailed = false
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.data(.series), .data(.daily), .data(.body), .data(.profile)) private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     /// The week the last read found, shared with the wide card and kept for the next build of either.
     @State private var week: HealthspanWeek? = ForgeLastValues.value(ForgeAgeLessWidget.memoryKey)
@@ -2137,7 +2137,7 @@ struct ForgeAgeLessWidget: View {
 
 /// AgeLess as a full-width card: the top of the AgeLess page on its age line.
 struct ForgeAgeLessWideWidget: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.data(.series), .data(.daily), .data(.body), .data(.profile)) private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @State private var week: HealthspanWeek? = ForgeLastValues.value(ForgeAgeLessWidget.memoryKey)
     /// The week has been read once; before that the card has its loading look.
@@ -2157,7 +2157,7 @@ struct ForgeAgeLessWideWidget: View {
 
 /// The latest session: sport, when and how long, and its Effort. Opens the workout.
 struct ForgeLastWorkoutWidget: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.titles, .data(.workouts), .data(.strength)) private var repo: Repository
     /// The latest session as the last read found it, kept for the next build of the card (`ForgeLastValues`).
     @State private var row: WorkoutRow? = ForgeLastValues.value(ForgeLastWorkoutWidget.memoryKey)
     @State private var loaded = ForgeLastValues.value(ForgeLastWorkoutWidget.memoryKey) as WorkoutRow? != nil
@@ -2224,7 +2224,7 @@ struct ForgeLastWorkoutWidget: View {
 /// Today's burn against a usual day: the total, one bar of its parts and each part with its figure. What was eaten is
 /// the Nutrition tile's to say. Opens the Energy page.
 struct ForgeEnergyWidget: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.derived) private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     /// The day's figures as the last read found them, kept while a later read runs and for the next build of the
     /// card (`ForgeLastValues`), so the ring and the small tile draw on the first frame.
@@ -2358,7 +2358,7 @@ struct ForgeWidgetGallery: View {
     @AppStorage(AppModel.cycleAwarenessKey) private var cycleEnabled = false
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachFeatureEnabled = false
     private var healthspanEnabled: Bool { HealthspanFeature.isEnabled }
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository() private var repo: Repository
     /// Whether anything has been eaten at all, which decides if the Nutrition tile is offered.
     @State private var foodLogged = false
 

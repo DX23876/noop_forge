@@ -11,7 +11,7 @@ import WhoopStore
 /// development cards (strength, VO₂max and the performance evidence) follow on the same page
 /// (`TrainingLoadView(page: .fitness)`), so each fact is shown in one place.
 struct ForgeFitnessProgressCards: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.refresh) private var repo: Repository
     @EnvironmentObject private var session: ActiveSessionController
     @StateObject private var hub = TrainingHubModel()
     @AppStorage("training.weekStartsOn") private var weekStartRaw = TrainingWeekStart.monday.rawValue

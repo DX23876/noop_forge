@@ -10,8 +10,8 @@ import StrandDesign
 /// banked so far (`FirstWeekLine.historyPercent`); without that window the line says it is loading without a number.
 /// It owns its `LiveState` observation, so Today does not re-render for every chunk.
 struct ForgeFirstSyncLine: View {
-    @EnvironmentObject private var live: LiveState
-    @EnvironmentObject private var repo: Repository
+    @WatchedStrap(.history) private var live: LiveState
+    @WatchedRepository(.refresh) private var repo: Repository
 
     var body: some View {
         if live.backfilling, let text = line {

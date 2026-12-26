@@ -22,7 +22,7 @@ struct StudioPlanView: View {
     var todayRoutines: [TrainingRoutine] = []
     var onStartRoutine: ((TrainingRoutine) -> Void)? = nil
     @EnvironmentObject private var repo: Repository
-    @EnvironmentObject private var appModel: AppModel
+    @UnobservedAppModel private var appModel: AppModel
     @Environment(\.dismiss) private var dismiss
 
     @State private var selected = 0

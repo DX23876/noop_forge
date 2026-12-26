@@ -11,7 +11,7 @@ import WhoopStore
 struct FoodFastingCard: View {
     @ObservedObject var fasting: ForgeFastingModel
     let undo: ForgeUndoQueue
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository() private var repo: Repository
     /// The length picked for the next fast; nil until the wearer picks one, then the last one is offered.
     @State private var nextTarget: Int??
 
@@ -154,7 +154,7 @@ struct FoodFastingCard: View {
 struct ForgeFastingQuestion: ViewModifier {
     @ObservedObject var fasting: ForgeFastingModel
     let trigger: String
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository() private var repo: Repository
     @State private var showing = false
 
     func body(content: Content) -> some View {

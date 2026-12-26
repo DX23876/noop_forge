@@ -17,7 +17,7 @@ import WhoopStore
 /// different goals — the one number in this app where that matters most.
 struct ForgeNutritionWidget: View {
     var compact: TileSize? = nil
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.derived) private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     /// What the last read of this run found (`ForgeLastValues`), read again behind it.
     @State private var reading: ForgeNutritionReading? = ForgeLastValues.value(ForgeLastValues.dayKey("nutrition.reading"))

@@ -10,7 +10,7 @@ import WhoopStore
 /// Every number comes from the same `StrengthModel` the shipped Strength screen reads; that screen stays
 /// one row away, so nothing it shows is lost.
 struct ForgeStrengthView: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.data(.strength), .data(.workouts), .data(.soreness), .data(.body), .data(.profile), .data(.daily)) private var repo: Repository
     @EnvironmentObject private var session: ActiveSessionController
     @StateObject private var model = StrengthModel()
     @StateObject private var hub = TrainingHubModel()
@@ -221,7 +221,7 @@ struct ForgeStrengthView: View {
 /// The redesign's Muscles page (boards "MuscleBalance" and "MuscleFatigue"): the shipped body-map
 /// analysis on a Forge page. The analysis, its modes and its wording are `MuscleAnalyticsSurface`'s own.
 struct ForgeMusclesView: View {
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository(.data(.strength), .data(.workouts), .data(.soreness), .data(.body), .data(.profile), .data(.daily)) private var repo: Repository
     @StateObject private var model = StrengthModel()
     @State private var scrolledPast = false
 

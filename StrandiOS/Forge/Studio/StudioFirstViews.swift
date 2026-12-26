@@ -197,7 +197,7 @@ struct StudioFirstCard: View {
     var onStart: () -> Void
     /// The quick builder, filled with what the four weeks were.
     var onGoOn: () -> Void
-    @EnvironmentObject private var repo: Repository
+    @WatchedRepository() private var repo: Repository
     @State private var days: Set<TrainingWeekday> = []
     @State private var working = false
     @State private var nothing = false
