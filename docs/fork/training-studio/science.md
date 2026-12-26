@@ -1715,3 +1715,82 @@ Code: `HealthspanSliders`. The age itself is the model of the AgeLess page.
 - Reimers AK et al. 2018. *J Clin Med* 7:503. PMID 30513777.
 - Stanley J, Peake JM, Buchheit M 2013. *Sports Med* 43:1259-1277.
 - Tasali E et al. 2022. *JAMA Intern Med* 182:365-374. PMID 35129580.
+
+## 49. Running with walking breaks
+
+Code: `StudioRunWalk`, `WalkBreaks`, `LadderPlan`.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Steps from one minute of running to 30 minutes | the shape of the public 9 week plan for beginners | belegt (page read) | NHS Couch to 5K |
+| Slower build up prevents injuries | not shown: 13 weeks and 8 weeks had as many | belegt (abstract) | Buist 2008 |
+| Marathon with 1 min of walking every 2.5 km | 4:14 h against 4:08 h, p = 0.377; less muscle pain, p = 0.006; the heart was strained as much | belegt (abstract, 42 runners) | Hottenrott 2016 |
+| Two managed runs a step, 80 % of a run counts, a lighter week every third, 5 km planned as 40 min | | Annahme | |
+| Rhythm suggested by the longest run | | Annahme | |
+
+## 50. What you could run
+
+Code: `RunBasis`, `RunOutlook`. The times are those of the race planner (topics 33 to 36), on a flat course without weather.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Order of what counts | a result the wearer named, then speed from training or a stated pace, then stretches of recent runs | Annahme | |
+| Window | that of critical speed (`csWindowWeeks`) | as there | |
+| No time from a distance beyond the longest run times | 2.2 | Annahme | |
+| A stretch was hard from | 85 % of the maximum pulse | Annahme | |
+| Range of a hard stretch | 5 % | Annahme | |
+| A run that was not hard | a race taken as 6 % faster, range 7 % | Annahme | |
+
+## 51. Speed at the same pulse
+
+Code: `RunFitness`.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Pulse at one speed moves from day to day | by a few beats, so 2.5 % of speed is the smallest change named | Annahme | |
+| Steady stretch | from minute 8 to 65, 60 to 86 % of the maximum, within 10 % of the run's pace, climb and descent up to 3 % | Annahme | |
+| Speed grows in a line with the pulse above rest | over 15 beats at most | Annahme (the usual reading of heart rate reserve) | |
+| Heat | the loss of topic 46's model, up to a load of 24; hotter runs are left out; cold is not corrected | Annahme | |
+| A month's point from | 3 runs, a direction from 3 months, larger than twice its own doubt | Annahme | |
+
+## 52. Following a route
+
+Code: `RouteFollower`. Off from 35 m (or twice the accuracy the phone states, 90 m at most) for 12 s and 4 positions, back within
+22 m for 4 s, wrong way after 60 m and 15 s, no signal after 25 s, finish within 35 m. All Annahme, set on made up tracks with
+5 m of jitter, 10 m of slow drift and jumps of 150 m. No real run was tried.
+
+## 53. A test week for strength
+
+Code: `StrengthTestWeek`, `TestWeekCheck.working`.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Weight for other repetitions | the estimate the app uses already (topic of the working weights) | as there | Epley |
+| Sets of 8, up to 5 a lift, 4 lifts a day, 30 and 20 % up while it is very easy, 10 and 5 % later | | Annahme | |
+| "Two or three left" is read as 2, "four or five" as 4, "many more" as 6 | too light costs nothing | Annahme | |
+
+## 54. A beat for the steps
+
+Code: `StepBeat`.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| 5 to 10 % more steps at the same speed take load off knee and hip | direction only | UNVERIFIED (known, not looked up again) | Heiderscheit 2011 |
+| Target | 3 % above the usual, never above 180 | Annahme, on the small side of it | |
+| That it prevents injuries | not claimed | | |
+| Usual rate | the middle of at least 3 runs of 42 days | Annahme | |
+| One minute of beats, three of quiet | | Annahme | |
+
+## 55. Running track
+
+Code: `TrackLane`, `TrackLaps`. Lap of lane 1: 400 m, measured 30 cm outside the kerb, other lanes 20 cm outside their line, a lane
+1.22 m wide. This gives 407.04 m, 414.70 m up to 453.03 m, the lengths World Athletics publishes in its marking plan (UNVERIFIED, from
+memory; the arithmetic is tested). How near the line must be passed (25 m), what counts as one lap (80 to 130 % by satellite) and as
+two (170 to 245 %): Annahme.
+
+**Sources of topics 49 to 55**
+
+- Buist I et al. 2008. *Am J Sports Med* 36:33-39; protocol *BMC Musculoskelet Disord* 2007, 8:24.
+- Heiderscheit BC et al. 2011. *Med Sci Sports Exerc* 43:296-302.
+- Hottenrott K et al. 2016. *J Sci Med Sport*. PMID 25467199.
+- NHS. Couch to 5K running plan. <https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan>
