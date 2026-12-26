@@ -77,7 +77,7 @@ extension SpokenSet {
             }
             try readNumbers()
             // "It was 7" corrects; "that was 85 kilos for 5" reports the set just done.
-            if has(.was), !has(.same), !((load != nil || change != nil) && reps != nil) { corrects = true }
+            if has(.was), !has(.same), !((load != nil || change != nil) && (reps != nil || bare.count == 1)) { corrects = true }
             return try build(named: named, corrects: corrects, same: has(.same), sameWeight: has(.sameWeight),
                              more: has(.more), bodyweight: has(.bodyweight), warmup: has(.warmup))
         }
@@ -111,6 +111,7 @@ extension SpokenSet {
             var i = 0
             while i < items.count {
                 if word(i) == .aMinute, number(i - 1) == nil { try putSeconds(60); i += 1; continue }
+                if word(i) == .single, number(i - 1) == nil || word(i - 1) != .reps { try putReps(1); i += 1; continue }
                 guard let value = number(i), !used.contains(i) else { i += 1; continue }
                 used.insert(i)
                 let next = word(i + 1), before = word(i - 1)

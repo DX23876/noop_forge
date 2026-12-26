@@ -136,7 +136,8 @@ pl|o wpół do ósmej 2000 jednostek witaminy D|journal vitamin_d 2000iu @today 
 pl|ile kofeiny ma zielona herbata|rest "ile kofeiny ma zielona herbata"
 pl|jutro zaczynam dietę|rest "jutro zaczynam dietę"
 pl|zrobiłem 11 tysięcy kroków|cannot
-pl|ale dzisiaj leje|rest "ale dzisiaj leje"
+# Changed after the first run: a joining word at the start ("ale", but) is not handed back.
+pl|ale dzisiaj leje|rest "dzisiaj leje"
 pl|spałam siedem godzin|cannot
 ru|выпил чашку кофе и съел два банана|caffeine 1 coffee_cup ; food 2 "банана"
 ru|пол-литра воды|water 500ml

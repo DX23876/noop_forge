@@ -29,6 +29,8 @@ enum SpokenSetWord: Sendable, Equatable {
     case seconds, minutes, metres
     /// "a minute" said without a number.
     case aMinute
+    /// "Just the one": one repetition, said without a number.
+    case single
     case left, right
     case sets
     case or
@@ -48,6 +50,8 @@ enum SpokenSetWord: Sendable, Equatable {
 
     private static let tables: [String: SpokenText.Phrases<SpokenSetWord>] = [
         "en": [
+            (.single, "a single|for a single|single|just one|only one|just the one"),
+            (.filler, "that was|okay so"),
             (.kg, "kilo|kilos|kilogram|kilograms|kilogramme|kilogrammes|kay gee"), (.lb, "pound|pounds"),
             (.reps, "rep|reps|repetition|repetitions"), (.times, "times|by"), (.before, "for"), (.with, "at|with|using"),
             (.same, "same again|same thing again|same thing|same as before|same as last time|same set again|same|again|repeat|ditto|one more like that|another one like that|another one the same"),
@@ -79,6 +83,7 @@ enum SpokenSetWord: Sendable, Equatable {
             (.aMinute, "a minute|for a minute|a full minute"),
         ],
         "de": [
+            (.single, "nur eine|nur einer|nur einen|eine einzige|ein einziger|einen einzigen|einzelne|einzelner"),
             (.kg, "kilo|kilos|kilogramm|kilogram"), (.unclearPound, "pfund"),
             (.reps, "wiederholung|wiederholungen|wdh|wdhs|wh|reps|rep|stück|stücke"), (.times, "mal|male"),
             (.before, "für|zu"), (.with, "mit|bei|auf|a|je"),
@@ -111,6 +116,7 @@ enum SpokenSetWord: Sendable, Equatable {
             (.aMinute, "minutenlang"),
         ],
         "es": [
+            (.single, "solo una|sólo una|una sola|solamente una"),
             (.kg, "kilo|kilos|kilogramo|kilogramos"), (.lb, "libra|libras"),
             (.reps, "repetición|repeticiones|rep|reps|repes"), (.times, "veces|vez"), (.before, "por|para"), (.with, "con|a"),
             (.same, "lo mismo|lo mismo otra vez|otra vez lo mismo|otra vez|igual|igual que antes|igual que la última|repite|repetir|otra igual|una más igual|de nuevo|lo mismo de antes"),
@@ -140,6 +146,7 @@ enum SpokenSetWord: Sendable, Equatable {
             (.aMinute, "un minuto entero"),
         ],
         "fr": [
+            (.single, "une seule|juste une|seulement une"),
             (.kg, "kilo|kilos|kilogramme|kilogrammes"), (.unclearPound, "livre|livres"),
             (.reps, "répétition|répétitions|rep|reps|répets"), (.times, "fois"), (.before, "pour|sur"), (.with, "à|avec"),
             (.same, "pareil|la même chose|la même|même chose|idem|encore pareil|encore la même chose|encore une fois|comme avant|comme la dernière|on refait|je refais|le même|identique|même série"),
@@ -169,6 +176,7 @@ enum SpokenSetWord: Sendable, Equatable {
             (.aMinute, "une bonne minute"),
         ],
         "it": [
+            (.single, "solo una|una sola|soltanto una|una soltanto"),
             (.kg, "chilo|chili|kilo|kili|chilogrammo|chilogrammi"), (.lb, "libbra|libbre"),
             (.reps, "ripetizione|ripetizioni|rep|reps"), (.times, "volte|volta"), (.before, "per|da"), (.with, "con|a"),
             (.same, "uguale|lo stesso|lo stesso di prima|come prima|di nuovo|ancora uguale|stessa cosa|la stessa cosa|ancora lo stesso|un altra uguale|ripeti|idem|come l ultima|uguale a prima"),
@@ -197,6 +205,7 @@ enum SpokenSetWord: Sendable, Equatable {
             (.stop, "oggi peso|peso oggi|mi peso"),
         ],
         "pt": [
+            (.single, "só uma|uma só|apenas uma|somente uma"),
             (.kg, "quilo|quilos|kilo|kilos|quilograma|quilogramas"), (.lb, "libra|libras"),
             (.reps, "repetição|repetições|rep|reps"), (.times, "vezes|vez"), (.before, "por|para"), (.with, "com|a"),
             (.same, "igual|o mesmo|o mesmo outra vez|outra vez o mesmo|outra vez|a mesma coisa|igual à última|como antes|de novo|outra igual|repete|mais uma igual|igual à anterior"),
@@ -225,6 +234,9 @@ enum SpokenSetWord: Sendable, Equatable {
             (.aMinute, "um minuto inteiro"),
         ],
         "pl": [
+            (.single, "tylko jedno|tylko raz|jeden raz|jedno powtórzenie|tylko jeden raz"),
+            (.reps, "powtórka|powtórki|powtórek|powtórkami"),
+            (.added, "dociążenia|dociążenie|z dociążeniem|dociążeniem|doczepione"),
             (.kg, "kilo|kila|kilogram|kilogramy|kilogramów|kilogramów|kilogramach|kilogramami|kilosy"), (.lb, "funt|funty|funtów"),
             (.reps, "powtórzenie|powtórzenia|powtórzeń|powt|reps"), (.times, "raz|razy"), (.before, "na|po"), (.with, "z|ze|przy"),
             (.same, "to samo|jeszcze raz to samo|jeszcze raz|tak samo|to samo co wcześniej|jak poprzednio|jak wcześniej|powtórz|znowu to samo|znowu|bez zmian|identycznie"),
@@ -254,6 +266,7 @@ enum SpokenSetWord: Sendable, Equatable {
             (.aMinute, "przez minutę|całą minutę"),
         ],
         "ru": [
+            (.single, "только один|один раз|всего один|только один раз"),
             (.kg, "кг|кило|килограмм|килограмма|килограммов|килограммах|кила"), (.lb, "фунт|фунта|фунтов"),
             (.reps, "повторение|повторения|повторений|повтор|повтора|повторов|повт"), (.times, "раз|раза"), (.before, "на"), (.with, "с|со|по|при"),
             (.same, "то же самое|тоже самое|ещё раз то же самое|ещё раз|так же|также|как в прошлый раз|как раньше|повтори|снова то же|снова|опять то же самое|без изменений|столько же"),
@@ -285,6 +298,8 @@ enum SpokenSetWord: Sendable, Equatable {
             (.aMinute, "целую минуту"),
         ],
         "zh": [
+            (.filler, "只|推起来|推起來|而已|只有|就|只做了|舉起來|举起来"),
+            (.bodyweight, "自體重量|自体重量|徒手重量"),
             (.kg, "公斤|千克|公斤重"), (.lb, "磅|英镑|英磅"), (.unclearPound, "斤"),
             (.reps, "次|下|个|個|回"), (.times, "乘|乘以"), (.before, "做了|做|打"), (.with, "用|以|拿"),
             (.same, "一样|一樣|一样的|一樣的|再来一组一样的|再來一組一樣的|再来一组|再來一組|跟刚才一样|跟剛才一樣|跟上一组一样|跟上一組一樣|和上一组一样|和上一組一樣|同样|同樣|重复|重複|照旧|照舊|同上"),

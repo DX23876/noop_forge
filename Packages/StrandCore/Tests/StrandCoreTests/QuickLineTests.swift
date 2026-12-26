@@ -169,6 +169,42 @@ final class QuickLineTests: XCTestCase {
         XCTAssertEqual(read("magnesium").entries[0].missing, [.amount])
     }
 
+    /// "A few" is not one, in any language.
+    func testACountThatWasNotSaidIsAskedFor() {
+        for (line, language) in [("a few coffees", "en"), ("ein paar Kaffee", "de"), ("unos cafés", "es"), ("quelques cafés", "fr"), ("qualche caffè", "it"),
+                                 ("alguns cafés", "pt-PT"), ("kilka kaw", "pl"), ("несколько кофе", "ru"), ("几杯咖啡", "zh"), ("幾杯咖啡", "zh-Hant")] {
+            let answer = read(line, language)
+            XCTAssertEqual(answer.entries.map(\.kind), [.caffeine], line)
+            XCTAssertNil(answer.entries.first?.count, line)
+            XCTAssertEqual(answer.entries.first?.missing, [.amount], line)
+        }
+        XCTAssertEqual(read("a few beers").entries.first?.missing, [.size, .amount])
+        XCTAssertEqual(shown("3 coffees"), "caffeine 3 coffee_cup")
+    }
+
+    func testQuartersAndHalvesOfAnHour() {
+        for (line, language) in [("an hour and a quarter of yoga", "en"), ("una hora y cuarto de yoga", "es"), ("une heure et quart de yoga", "fr"),
+                                 ("un'ora e un quarto di yoga", "it"), ("uma hora e um quarto de ioga", "pt-PT")] {
+            XCTAssertEqual(read(line, language).entries.first?.minutes, 75, line)
+        }
+        XCTAssertEqual(read("eine Dreiviertelstunde Yoga", "de").entries.first?.minutes, 45)
+        XCTAssertEqual(read("一个半小时瑜伽", "zh").entries.first?.minutes, 90)
+        XCTAssertEqual(read("兩個半小時瑜伽", "zh-Hant").entries.first?.minutes, 150)
+    }
+
+    /// 斤 is half a kilogram only on the mainland.
+    func testAUnitWithTwoMeaningsIsNotConverted() {
+        XCTAssertEqual(shown("体重130斤", "zh"), "weight 65kg")
+        XCTAssertNil(read("體重130斤", "zh-Hant").entries.first?.amount)
+    }
+
+    func testTheWordThatIsBothMorningAndTomorrow() {
+        XCTAssertEqual(read("morgen laufen", "de").entries, [])
+        XCTAssertEqual(read("mañana correr", "es").entries, [])
+        XCTAssertEqual(read("gestern Morgen Kaffee", "de").entries.first?.when.part, .morning)
+        XCTAssertEqual(read("café esta mañana", "es").entries.first?.when.part, .morning)
+    }
+
     func testUnits() {
         XCTAssertEqual(shown("weighed 181"), "weight 181kg")
         XCTAssertEqual(shown("weighed 181", pounds: true), "weight 181lb")

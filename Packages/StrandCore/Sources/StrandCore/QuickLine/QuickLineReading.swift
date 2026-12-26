@@ -19,7 +19,7 @@ extension QuickLine {
             case minutes(Double)
             case time(Said)
             case effort(Effort)
-            case large, small, double
+            case large, small, double, few
             case quality(Int)
             case eat(strong: Bool)
             case no, with, stop, filler, unknown, edible
@@ -241,7 +241,8 @@ extension QuickLine {
                 }
                 if tag(index + used) == .oclock {
                     used += 1; certain = true
-                    if let minute = number(index + used), minute < 60, minute >= 1, minute == minute.rounded(), used == 2 {
+                    if chinese, tag(index + used) == .halfOf, !isUnit(tag(index + used + 1)) { said.minute = 30; used += 1 }
+                    else if let minute = number(index + used), minute < 60, minute >= 1, minute == minute.rounded(), used == 2 {
                         let after = tag(index + used + 1)
                         if after == .minute && chinese { said.minute = Int(minute); used += 2 }
                         else if !isUnit(after) { said.minute = Int(minute); used += 1 }
@@ -283,6 +284,8 @@ extension QuickLine {
                     if let unit = tag(next), isUnit(unit) { measure(0.5, unit, next + 1 - i) } else { add(.filler, 1) }
                 case .word: add(.unknown, 1)
                 case .number(let value, let weak, _):
+                    // "一个半小时": the measure word stands between the one and the half.
+                    if chinese, i + 2 < pieces.count, ["个", "個"].contains(written(i + 1)), tag(i + 2) == .halfHour { add(.minutes(value * 60 + 30), 3); continue }
                     if let (said, used) = clock(from: i, sure: false) { add(.time(said), used); continue }
                     if mark(i + 1) == "/", let other = number(i + 2) { add(.pair(value, other), 3); continue }
                     if tag(i + 1) == .over || tag(i + 1) == .outOf, let other = number(i + 2), !isUnit(tag(i + 3)) || chinese, [5, 10, 100].contains(other) || (value >= 60 && other >= 30) {
@@ -295,6 +298,11 @@ extension QuickLine {
                     if let unit = tag(i + 1), isUnit(unit) { measure(value, unit, 2); continue }
                     if value == 0 { add(.no, 1); continue }
                     if chinese, tag(i + 1) == .outOfFirst, let other = number(i + 2) { add(.pair(other, value), tag(i + 3) == .minute ? 4 : 3); continue }
+                    // A 斤 is half a kilogram on the mainland and 600 g or more elsewhere; only the first is certain.
+                    if chinese, i + 1 < pieces.count, written(i + 1) == "斤" {
+                        if Self.simplified(language) { add(.quantity(value / 2, .kilogram), 2) } else { add(.unknown, 2) }
+                        continue
+                    }
                     if weak { add(.filler, 1) } else { add(.quantity(value, nil), 1) }
                 case .tag(let word):
                     switch word {
@@ -329,6 +337,12 @@ extension QuickLine {
                             add(.time(said), used + 1)
                         } else { add(.filler, 1) }
                     case .halfHour: measure(1, .halfHour, 1)
+                    case .quarterHour(let minutes): add(.minutes(minutes), 1)
+                    case .few: add(.few, 1)
+                    // "litro y medio": one is not said, only the half.
+                    case .litre where isHalf(i + 1), .kilogram where isHalf(i + 1): add(.quantity(1.5, word), 2)
+                    // "Gestern morgen" is yesterday's morning; alone the word is tomorrow.
+                    case .stop where ["morgen", "domani mattina"].contains(written(i)) && i > 0 && isDay(tag(i - 1)): time { $0.part = .morning }
                     case .aHour: measure(1, .hour, 1)
                     case .hour where number(i + 1) != nil && tag(i + 2) != .hour && !isUnit(tag(i + 2)) || (tag(i) == .hour && isHalf(i + 1)):
                         // "hour and a half" without its "an".
@@ -382,6 +396,10 @@ extension QuickLine {
             }
             return out
 
+            func isDay(_ word: QuickWord?) -> Bool {
+                switch word { case .yesterday?, .beforeYesterday?, .weekday?, .today?: return true; default: return false }
+            }
+
             func time(_ set: (inout Said) -> Void) { var said = Said(); set(&said); add(.time(said), 1) }
 
             /// Minutes said from an index on: "1 hour 20 minutes", "half an hour", "3 days".
@@ -401,6 +419,9 @@ extension QuickLine {
                     var after = next
                     if tag(after) == .and { after += 1 }
                     if isHalf(after) { return (minutes + 30, after + 1 - index) }
+                    // "una hora y cuarto", "an hour and a quarter".
+                    if tag(next) == .quarterPast { return (minutes + 15, next + 1 - index) }
+                    if case .quarterHour(let more)? = tag(after) { return (minutes + more, after + 1 - index) }
                     if let more = number(after), more < 60, more == more.rounded() {
                         if tag(after + 1) == .minute { minutes += more; next = after + 2 }
                         else if after == next, !isUnit(tag(after + 1)), mark(after + 1) != "/", more >= 5 { minutes += more; next = after + 1 }
@@ -424,6 +445,11 @@ extension QuickLine {
                 default: add(.quantity(value, unit), count)
                 }
             }
+        }
+
+        private static func simplified(_ language: String) -> Bool {
+            let tag = language.lowercased()
+            return !["hant", "tw", "hk", "mo"].contains { tag.contains($0) }
         }
 
         private func isUnit(_ word: QuickWord?) -> Bool {
@@ -466,7 +492,7 @@ extension QuickLine {
                 while scan < work.count {
                     if isWord(scan) { end = scan; if case .edible = work[scan].item { known = true } }
                     else {
-                        switch work[scan].item { case .filler, .with, .large, .small, .quality, .effort: break; default: scan = work.count; continue }
+                        switch work[scan].item { case .filler, .with, .large, .small, .quality, .effort, .few: break; default: scan = work.count; continue }
                     }
                     scan += 1
                 }
@@ -519,6 +545,8 @@ extension QuickLine {
                 if words.contains(.cannot("steps")) { drop { $0 == .sport("Walking") || $0 == .sport("Running") } }
                 if words.contains(.journal("pain")) { drop { if case .site = $0 { return true } else { return false } } }
                 if words.contains(where: { if case .site = $0 { return true } else { return $0 == .bodyFat } }) { drop { $0 == .weigh && !work.contains { if case .quantity(_, .kilogram?) = $0.item { return true } else { return false } } } }
+                // "Flu jab" in any language is the jab, not the flu.
+                if words.contains(.journal("vaccination")) { drop { $0 == .journal("sick") } }
                 if words.contains(.bloodPressure) { drop { $0 == .scale("tension") } }
                 if words.contains(where: { if case .night = $0 { return true } else { return false } }) { drop { $0 == .slept } }
                 var seen: [QuickWord] = []
@@ -559,7 +587,7 @@ extension QuickLine {
                         if items.isEmpty { work[index].used = true; continue }
                     }
                 }
-                let sizes = around.filter { switch work[$0].item { case .large, .small, .double: return true; default: return false } }
+                let sizes = around.filter { switch work[$0].item { case .large, .small, .double, .few: return true; default: return false } }
                 let words = slice(work[start].start, work[end].end)
                 guard let entry = entry(for: word(index), items: items, sizes: sizes.map { work[$0].item }, denied: denied,
                                         name: slice(work[index].start, work[index].end), text: words) else {
@@ -573,7 +601,7 @@ extension QuickLine {
             }
             // A size, a mood word or "easy" next to something understood says nothing that is missing.
             for k in work.indices {
-                switch work[k].item { case .large, .small, .double, .quality, .effort: if !found.isEmpty { work[k].used = true }; default: break }
+                switch work[k].item { case .large, .small, .double, .few, .quality, .effort: if !found.isEmpty { work[k].used = true }; default: break }
             }
             return slept
         }
@@ -672,8 +700,8 @@ extension QuickLine {
                 default: break
                 }
             }
-            var large = false, small = false, double = false
-            for size in sizes { switch size { case .large: large = true; case .small: small = true; case .double: double = true; default: break } }
+            var large = false, small = false, double = false, few = false
+            for size in sizes { switch size { case .large: large = true; case .small: small = true; case .double: double = true; case .few: few = true; default: break } }
 
             if denied {
                 switch word {
@@ -685,6 +713,8 @@ extension QuickLine {
                 }
             }
             func howMany() -> Double? { count ?? bare.first }
+            // "A few coffees" is not one coffee: the number is asked for.
+            let uncounted = few && howMany() == nil && volume == nil && mass == nil
 
             switch word {
             case .water:
@@ -702,6 +732,7 @@ extension QuickLine {
                 if let (value, unit) = mass, unit == .milligram {
                     return (1...1000).contains(value) ? entry(.journal, id: "caffeine", amount: value, unit: "mg", text: text) : nil
                 }
+                if uncounted { return entry(.caffeine, id: preset, likely: word != .caffeine(preset), missing: [.amount], text: text) }
                 let many = (howMany() ?? 1) * (double ? 2 : 1)
                 guard many > 0, many <= 20 else { return nil }
                 return entry(.caffeine, id: preset, count: many, likely: word != .caffeine(preset) || volume != nil || double, text: text)
@@ -717,7 +748,8 @@ extension QuickLine {
                 default: break
                 }
                 guard many > 0, many <= 30 else { return nil }
-                var out = entry(.alcohol, id: id, name: name, count: many, missing: id == nil ? [.size] : [], text: text)
+                var out = entry(.alcohol, id: id, name: name, count: uncounted ? nil : many,
+                                missing: (id == nil ? [.size] : []) + (uncounted ? [.amount] : []), text: text)
                 if let volume { out.amount = volume; out.unit = "ml" }
                 return out
 

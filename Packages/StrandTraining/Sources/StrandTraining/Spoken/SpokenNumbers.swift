@@ -204,14 +204,14 @@ struct SpokenNumberWords: Sendable {
         tens: "dwadzieścia/dwudziestu trzydzieści/trzydziestu czterdzieści/czterdziestu pięćdziesiąt/pięćdziesięciu sześćdziesiąt/sześćdziesięciu siedemdziesiąt/siedemdziesięciu osiemdziesiąt/osiemdziesięciu dziewięćdziesiąt/dziewięćdziesięciu",
         between: [" "], hundreds: "sto/stu dwieście/dwustu trzysta/trzystu czterysta/czterystu pięćset/pięciuset sześćset/sześciuset siedemset/siedmiuset osiemset/ośmiuset dziewięćset/dziewięciuset",
         joiners: []).finished(thousands: "tysiąc tysiące tysięcy", weak: "", decimals: "przecinek kropka", halves: ["i pół"],
-                              extra: ["półtora": 1.5, "półtorej": 1.5])
+                              extra: ["półtora": 1.5, "półtorej": 1.5, "setka": 100, "setkę": 100, "setki": 100])
 
     private static let russian: SpokenNumberWords = spaced(
         low: "ноль/нуль один/одна/одну/одно/одного/одной два/две/двух три/трёх четыре/четырёх пять/пяти шесть/шести семь/семи восемь/восьми девять/девяти десять/десяти одиннадцать/одиннадцати двенадцать/двенадцати тринадцать/тринадцати четырнадцать/четырнадцати пятнадцать/пятнадцати шестнадцать/шестнадцати семнадцать/семнадцати восемнадцать/восемнадцати девятнадцать/девятнадцати",
         tens: "двадцать/двадцати тридцать/тридцати сорок/сорока пятьдесят/пятидесяти шестьдесят/шестидесяти семьдесят/семидесяти восемьдесят/восьмидесяти девяносто/девяноста",
         between: [" "], hundreds: "сто/ста двести/двухсот триста/трёхсот четыреста/четырёхсот пятьсот/пятисот шестьсот/шестисот семьсот/семисот восемьсот/восьмисот девятьсот/девятисот",
         joiners: []).finished(thousands: "тысяча тысячу тысячи тысяч", weak: "", decimals: "запятая точка", halves: ["с половиной"],
-                              extra: ["полтора": 1.5, "полторы": 1.5])
+                              extra: ["полтора": 1.5, "полторы": 1.5, "сотка": 100, "сотку": 100, "сотки": 100])
 
     // MARK: - Chinese numerals
 
