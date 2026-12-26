@@ -43,7 +43,7 @@ internal fun HealthMeasuresSetting() {
     LaunchedEffect(Unit) { if (on) read() }
     SettingsCard(title = null, blurb = null) {
         ToggleRow(StudioText.t("Power and speed from Health Connect"),
-                  StudioText.t("NOOP asks for power, speed, cadence and pool lengths, because the workout page shows them and thresholds are learned from them. NOOP only reads them."),
+                  StudioText.t("Forge asks for power, speed, cadence and pool lengths, because the workout page shows them and thresholds are learned from them. Forge only reads them."),
                   on, enabled = !busy) { wanted ->
             outcome = null
             if (wanted) permission.launch(TrainingHealthConnect.REQUEST) else { TrainingHealthConnect.setOn(context, false); on = false }
@@ -53,7 +53,7 @@ internal fun HealthMeasuresSetting() {
         !on -> Unit
         busy -> MarkedNote(StudioText.t("Reading your workouts…"), warning = false)
         outcome == TrainingHealthConnect.Outcome.NO_ACCESS ->
-            MarkedNote(StudioText.t("Health Connect lets NOOP read none of this. Allow it in the Health Connect settings."), warning = true)
+            MarkedNote(StudioText.t("Health Connect lets Forge read none of this. Allow it in the Health Connect settings."), warning = true)
         outcome == TrainingHealthConnect.Outcome.FAILED -> MarkedNote(StudioText.t("Health Connect did not answer. Try again later."), warning = true)
     }
 }

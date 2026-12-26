@@ -45,7 +45,7 @@ struct RawDonationView: View {
 
     var body: some View {
         ScreenScaffold(title: "Help teach the app",
-                       subtitle: "Short recordings of how you move, so NOOP can learn to spot a workout") {
+                       subtitle: "Short recordings of how you move, so Forge can learn to spot a workout") {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
                 ProjectScene(name: "scene_helping")
                 ProjectSharingOffCard()
@@ -77,7 +77,7 @@ struct RawDonationView: View {
 
     private var explainer: some View {
         ForgeListGroup("What this is") {
-            Text("A hundred times a second, the strap measures how your arm moves in six directions. During a workout you ticked, NOOP records three stretches of two minutes of that, and nothing else.")
+            Text("A hundred times a second, the strap measures how your arm moves in six directions. During a workout you ticked, Forge records three stretches of two minutes of that, and nothing else.")
                 .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -127,7 +127,7 @@ struct RawDonationView: View {
             }
             ForgeListGroup {
                 ForgeToggleRow(title: "Keep my own copy after sending",
-                               subtitle: "Raw motion is the heaviest thing NOOP can store",
+                               subtitle: "Raw motion is the heaviest thing Forge can store",
                                isOn: Binding(get: { _ = revision; return settings.keepsLocalCopy },
                                              set: { settings.keepsLocalCopy = $0; revision += 1 }))
             }

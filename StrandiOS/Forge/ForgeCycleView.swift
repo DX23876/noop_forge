@@ -110,7 +110,7 @@ struct ForgeCycleView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Track your cycle privately")
                 .font(ForgeFont.text(.title3, .semibold)).foregroundStyle(ForgeColor.text)
-            Text("Log your period and NOOP reads the rest from your nights: the phase you are in, the rise in temperature after the middle of the cycle and when the next period is likely. Nothing leaves this iPhone.")
+            Text("Log your period and Forge reads the rest from your nights: the phase you are in, the rise in temperature after the middle of the cycle and when the next period is likely. Nothing leaves this iPhone.")
                 .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
@@ -349,7 +349,7 @@ struct ForgeCycleView: View {
             .spokenChart(String(localized: "Skin temperature over this cycle"), .placed(snap.temps.map {
                 (at: Double($0.day), when: String(localized: "Day \($0.day)"), value: $0.value)
             }), as: .number(decimals: 1, unit: "°C"))
-            Text(snap.shiftDay.map { String(localized: "The rise around day \($0) is the shift NOOP reads from your nights.") }
+            Text(snap.shiftDay.map { String(localized: "The rise around day \($0) is the shift Forge reads from your nights.") }
                  ?? String(localized: "No rise in temperature yet this cycle."))
                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)

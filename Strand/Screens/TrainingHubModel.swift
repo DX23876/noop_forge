@@ -438,7 +438,7 @@ final class TrainingHubModel: ObservableObject {
                                                        defaultRestSeconds: defaultRestSeconds)
             showRoutineImport(result, source: .openGym)
         } catch TrainingRoutineImportError.noRoutines {
-            errorMessage = String(localized: "None of the plan's exercises could be found in NOOP.")
+            errorMessage = String(localized: "None of the plan's exercises could be found in Forge.")
         } catch {
             errorMessage = String(localized: "This file is not an OpenGym plan. Export it in OpenGym under Plan, Export plan file.")
         }

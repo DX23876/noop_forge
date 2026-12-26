@@ -26,7 +26,7 @@ object BackupFailures {
             SwiftCore.call("backup.problemText", args.toString())?.let { JSONObject(it).optString("message") }
         }.getOrNull() else null
         return answer?.takeIf { it.isNotEmpty() } ?: StudioText.t(
-            if (restoring) "The backup could not be restored. Close NOOP, open it again and try once more."
+            if (restoring) "The backup could not be restored. Close Forge, open it again and try once more."
             else "The file could not be saved. Check the free space and the place you chose, then try again.")
     }
 

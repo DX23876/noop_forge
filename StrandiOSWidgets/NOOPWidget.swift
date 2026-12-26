@@ -99,7 +99,7 @@ struct NOOPWidgetView: View {
             parts.append(wait)
         }
         if let b = snap.bpm { parts.append("\(b) bpm") }
-        return parts.isEmpty ? "NOOP" : parts.joined(separator: " · ")
+        return parts.isEmpty ? "Forge" : parts.joined(separator: " · ")
     }
 
     // MARK: - Lock Screen accessories
@@ -249,7 +249,7 @@ struct NOOPWidgetView: View {
 
     private var headerRow: some View {
         HStack {
-            Text("NOOP")
+            Text("Forge")
                 .font(WidgetTheme.font(.headline, size: 13, weight: .semibold))
                 .foregroundStyle(StrandPalette.textSecondary)
             Spacer()
@@ -452,7 +452,7 @@ struct NOOPWidget: Widget {
                     .background(StrandPalette.surfaceBase)
             }
         }
-        .configurationDisplayName("NOOP")
+        .configurationDisplayName("Forge")
         .description("Charge, Effort and Rest as score rings, plus your last heart rate and strap battery at a glance.")
         .supportedFamilies([
             .systemSmall, .systemMedium, .systemLarge,

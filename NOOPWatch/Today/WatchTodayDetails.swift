@@ -463,7 +463,7 @@ struct TodayGoalsDetail: View {
                     }
                 }
             }
-            if !ctx.showsGoals { TodayNoData(String(localized: "Set a goal in NOOP on your iPhone.")) }
+            if !ctx.showsGoals { TodayNoData(String(localized: "Set a goal in Forge on your iPhone.")) }
         }
     }
 }

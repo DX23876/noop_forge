@@ -121,7 +121,7 @@ object RhythmConsent {
         StudioText.t("Variation is normal and often benign") to
             StudioText.t("Beat-to-beat timing varies for many ordinary reasons: breathing, movement, an imperfect optical reading, or the occasional extra or skipped beat that most healthy people have."),
         StudioText.t("It is not a substitute for a professional") to
-            StudioText.t("If you feel unwell or are worried about your heart, contact a qualified professional; in an emergency, your local emergency service. Do not rely on NOOP."),
+            StudioText.t("If you feel unwell or are worried about your heart, contact a qualified professional; in an emergency, your local emergency service. Do not rely on Forge."),
         StudioText.t("Everything stays on your device") to
             StudioText.t("All of this is computed on your own device from data you already have. No heartbeat data leaves it."),
     )

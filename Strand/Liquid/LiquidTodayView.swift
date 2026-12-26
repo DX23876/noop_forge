@@ -3484,7 +3484,7 @@ private struct LiquidWordmark: View {
         // "NOOP Forge". The easter egg below moves both together.
         HStack(spacing: 15) {
             HStack(spacing: 13) {
-                ForEach(Array("NOOP".enumerated()), id: \.offset) { _, ch in
+                ForEach(Array("Forge".enumerated()), id: \.offset) { _, ch in
                     Text(String(ch))
                         .font(StrandFont.rounded(17, weight: .bold))
                         .foregroundStyle(StrandPalette.textPrimary.opacity(0.9))

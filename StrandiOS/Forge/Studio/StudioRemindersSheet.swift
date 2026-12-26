@@ -35,7 +35,7 @@ struct StudioRemindersSheet: View {
                             .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                         if denied {
-                            Label(String(localized: "Notifications are off for NOOP. Turn them on in the iPhone settings to get these reminders."),
+                            Label(String(localized: "Notifications are off for NOOP Forge. Turn them on in the iPhone settings to get these reminders."),
                                   systemImage: "bell.slash")
                                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                                 .fixedSize(horizontal: false, vertical: true)

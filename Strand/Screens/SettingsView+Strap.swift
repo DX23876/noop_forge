@@ -107,9 +107,9 @@ extension SettingsPageContent {
         SettingsListGroup(title: "Steps",
                           info: Text("Only needed when your step count looks wrong.")
                           + Text.paragraphBreak
-                          + Text("Leave this at 1.0 if your step count looks right. If NOOP shows 10,000 steps after a counted 1,000-step walk, set it to 10.0.")
+                          + Text("Leave this at 1.0 if your step count looks right. If Forge shows 10,000 steps after a counted 1,000-step walk, set it to 10.0.")
                           + Text.paragraphBreak
-                          + Text("WHOOP 4.0 only. It sends no step count, so NOOP estimates steps from motion and calibrates them to your phone.")) {
+                          + Text("WHOOP 4.0 only. It sends no step count, so Forge estimates steps from motion and calibrates them to your phone.")) {
             stepCorrectionRow
             stepEstimateButton
         }
@@ -124,13 +124,13 @@ extension SettingsPageContent {
         ) {
             SettingsRowStack {
                 stepCorrectionRow
-                Text("Leave this at 1.0 if your step count looks right. If NOOP shows 10,000 steps after a counted 1,000-step walk, set it to 10.0.")
+                Text("Leave this at 1.0 if your step count looks right. If Forge shows 10,000 steps after a counted 1,000-step walk, set it to 10.0.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 rowDivider
                 stepEstimateButton
-                Text("WHOOP 4.0 only. It sends no step count, so NOOP estimates steps from motion and calibrates them to your phone.")
+                Text("WHOOP 4.0 only. It sends no step count, so Forge estimates steps from motion and calibrates them to your phone.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

@@ -46,22 +46,22 @@ enum CoreYourData {
         ])
         let kept = Group(title: String(localized: "Where it is kept"), note: nil, rows: [
             // The host words this title for its own device.
-            Row(id: "device", title: "", detail: String(localized: "Everything is stored in NOOP's own database on this device."),
+            Row(id: "device", title: "", detail: String(localized: "Everything is stored in Forge's own database on this device."),
                 state: nil, stateText: nil),
-            fact("server", "No NOOP server", "There is none. Nothing is uploaded to NOOP, because there is nowhere to upload it."),
-            fact("delete", "Deleting NOOP deletes it", "Keep a backup if you want your history to outlast the app."),
+            fact("server", "No Forge server", "There is none. Nothing is uploaded to Forge, because there is nowhere to upload it."),
+            fact("delete", "Deleting Forge deletes it", "Keep a backup if you want your history to outlast the app."),
         ])
         let exits = Group(title: String(localized: "Every way data can leave"),
                           note: String(localized: "Each one is a choice you made. Nothing here is on because of an account, because there is none."),
                           rows: DataExits.all(given).map { exitRow($0.exit, $0.state, coach: coach) })
-        let not = Group(title: String(localized: "What NOOP does not do"), note: nil, rows: [
+        let not = Group(title: String(localized: "What Forge does not do"), note: nil, rows: [
             fact("account", "No account", "No sign-in, no email, no profile anywhere but here."),
             fact("others", "No comparison with others", "No rankings and no feeds. Your numbers are measured against your own."),
-            fact("diagnosis", "No diagnosis", "NOOP describes your numbers. It does not judge them medically."),
+            fact("diagnosis", "No diagnosis", "Forge describes your numbers. It does not judge them medically."),
             fact("tracking", "No ads and no tracking", "No analytics and no crash reports that call home."),
         ])
         return Output(title: String(localized: "Your data"),
-                      subtitle: String(localized: "What NOOP records, where it is kept and every way it can leave."),
+                      subtitle: String(localized: "What Forge records, where it is kept and every way it can leave."),
                       groups: [records, kept, exits, not])
     }
 
@@ -104,7 +104,7 @@ enum CoreYourData {
             detail = String(localized: "Thumbs, wishes, problem reports and motion recordings, each only when you send it.")
         case .updateCheck:
             title = String(localized: "Update check")
-            detail = String(localized: "Once a day NOOP reads the newest version number. Nothing about you is sent.")
+            detail = String(localized: "Once a day Forge reads the newest version number. Nothing about you is sent.")
         case .weather:
             title = String(localized: "Weather")
             detail = String(localized: "A place rounded to about 10 km and dates go to Open-Meteo. Nothing about you is sent.")

@@ -83,7 +83,7 @@ struct ForgeDevicesSourcesView: View {
         let found = HealthWearableSourceSettings.candidates().filter { $0.kind != .phone }
         if found.count > 1 {
             SettingsListGroup(title: "Wearable",
-                              info: Text("NOOP reads one wearable from Apple Health so two never mix. Automatic keeps the one that measured the most nights. A change reads that wearable's history again.")) {
+                              info: Text("Forge reads one wearable from Apple Health so two never mix. Automatic keeps the one that measured the most nights. A change reads that wearable's history again.")) {
                 Picker(selection: $wearableRaw) {
                     Text("Automatic").tag(HealthWearableSource.automatic)
                     ForEach(found, id: \.key) { source in Text(verbatim: source.name).tag(source.key) }
@@ -156,7 +156,7 @@ struct ForgeHowScoresView: View {
             }
         }
         .background(ForgeColor.canvas.ignoresSafeArea())
-        .navigationTitle(Text("How NOOP scores"))
+        .navigationTitle(Text("How Forge scores"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }

@@ -180,7 +180,7 @@ struct BodyPhotosView: View {
 
     private var privacyCard: some View {
         NoopCard {
-            Text("These stay on this device. They are not written to your photo library, not included in a NOOP backup, and excluded from iCloud device backup. Camera metadata, including location, is stripped when the photo is saved.")
+            Text("These stay on this device. They are not written to your photo library, not included in a Forge backup, and excluded from iCloud device backup. Camera metadata, including location, is stripped when the photo is saved.")
                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }

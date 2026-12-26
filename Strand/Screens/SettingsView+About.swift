@@ -32,7 +32,7 @@ extension SettingsPageContent {
         SettingsSection(
             icon: "info.circle.fill",
             title: "About",
-            blurb: "NOOP: all your data, none of the cloud.",
+            blurb: "Forge: all your data, none of the cloud.",
             forgeBlurbHidden: true
         ) {
             // Every child is a row of its own, so the new design's list draws the hairlines between them and the
@@ -82,7 +82,7 @@ extension SettingsPageContent {
                     presentedSheet = .acknowledgements
                 } label: {
                     AboutRowLabel(symbol: "doc.text.magnifyingglass", topic: .journal, title: Text("Acknowledgements"),
-                                  subtitle: Text("Third-party content NOOP uses under its own licence."))
+                                  subtitle: Text("Third-party content Forge uses under its own licence."))
                 }
                 .buttonStyle(LiquidPressStyle())
                 .accessibilityLabel("Acknowledgements")
@@ -126,7 +126,7 @@ extension SettingsPageContent {
                         Text("Check automatically")
                             .font(SettingsRowFont.value)
                             .foregroundStyle(StrandPalette.textPrimary)
-                        Text("Once a day, NOOP asks GitHub for the latest version number and puts a note in your Inbox if there's a newer one. Nothing about you is sent, and it never installs anything.")
+                        Text("Once a day, Forge asks GitHub for the latest version number and puts a note in your Inbox if there's a newer one. Nothing about you is sent, and it never installs anything.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -181,12 +181,12 @@ extension SettingsPageContent {
                 // Optional donation link (Ko-fi). A plain browser link: no card, no prompt, no request.
                 Link(destination: ProjectLinks.support) {
                     AboutRowLabel(symbol: "cup.and.saucer.fill", title: Text("Support the project"),
-                                  subtitle: Text("Optional: buy a coffee on Ko-fi. NOOP stays free either way."),
+                                  subtitle: Text("Optional: buy a coffee on Ko-fi. Forge stays free either way."),
                                   trailing: .external)
                 }
                 .accessibilityLabel("Support the project on Ko-fi")
 
-                Text("A standalone companion for your WHOOP. Everything stays on this device: your history, your live stream, your numbers. Nothing is uploaded. NOOP is an independent, experimental project, not the WHOOP app.")
+                Text("A standalone companion for your WHOOP. Everything stays on this device: your history, your live stream, your numbers. Nothing is uploaded. Forge is an independent, experimental project, not the WHOOP app.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -197,7 +197,7 @@ extension SettingsPageContent {
                         .foregroundStyle(StrandPalette.statusWarningForeground)
                         .font(.system(size: 13))
                         .accessibilityHidden(true)
-                    Text("NOOP is not a medical device. It is for informational and personal-insight purposes only and is not intended to diagnose, treat, cure or prevent any condition. Talk to a clinician for medical advice.")
+                    Text("Forge is not a medical device. It is for informational and personal-insight purposes only and is not intended to diagnose, treat, cure or prevent any condition. Talk to a clinician for medical advice.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -293,7 +293,7 @@ extension SettingsPageContent {
                 Image(systemName: "iphone.gen3")
                     .appleInspiredMenuIcon("deviceSetup")
                     .accessibilityHidden(true)
-                Text("Using NOOP on iPhone")
+                Text("Using Forge on iPhone")
                     .font(StrandFont.subhead.weight(.semibold))
                     .foregroundStyle(StrandPalette.textPrimary)
             }
@@ -328,8 +328,8 @@ extension SettingsPageContent {
     var iphoneExpectationTexts: [String] {
         [
             String(localized: "This is a sideloaded build, installed outside the App Store. It needs re-signing periodically: roughly every 7 days on a free Apple ID, about a year on a paid developer account."),
-            String(localized: "After your iPhone reboots, unlock it once. Until you do, iOS keeps NOOP's files locked (Data Protection), so new history can't be written or synced."),
-            String(localized: "Background Bluetooth has OS limits: iOS may pause NOOP when it's not in the foreground, so keep it open while syncing a fresh strap."),
+            String(localized: "After your iPhone reboots, unlock it once. Until you do, iOS keeps Forge's files locked (Data Protection), so new history can't be written or synced."),
+            String(localized: "Background Bluetooth has OS limits: iOS may pause Forge when it's not in the foreground, so keep it open while syncing a fresh strap."),
             String(localized: "On a beta version of iOS, things can break that work on the release build."),
         ]
     }
@@ -347,7 +347,7 @@ extension SettingsPageContent {
         }
         .buttonStyle(.plain)
         // A device row, but "About Apple Watch data" holds blue on the Help page; teal is free.
-        SettingsRowLabel(icon: SettingsIcon("iphone", hue: .teal), title: Text("Using NOOP on iPhone"),
+        SettingsRowLabel(icon: SettingsIcon("iphone", hue: .teal), title: Text("Using Forge on iPhone"),
                          info: Text(verbatim: iphoneExpectationParagraphs))
         if let days = IOSDiagnostics.capture().expiryDaysRemaining() {
             Text(expiryMessage(days))

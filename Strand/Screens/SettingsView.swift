@@ -464,7 +464,7 @@ struct SettingsPageContent: View, Equatable {
 
     private var settingsScreenSubtitle: LocalizedStringKey {
         initialPage.map { LocalizedStringKey(String(localized: $0.subtitle)) }
-            ?? LocalizedStringKey("Your numbers, your strap, and how NOOP works. All on \(Platform.deviceNounPhrase).")
+            ?? LocalizedStringKey("Your numbers, your strap, and how Forge works. All on \(Platform.deviceNounPhrase).")
     }
 
     // Analysis migration required: no. This redesign changes hierarchy, presentation and copy only;
@@ -816,7 +816,7 @@ struct SettingsPageContent: View, Equatable {
     private var calculationClassicCard: some View {
         SettingsSection(
             icon: "function",
-            title: "How NOOP calculates",
+            title: "How Forge calculates",
             blurb: "Changes here can recompute past days. Your recorded data stays."
         ) {
             SettingsRowStack {
@@ -917,13 +917,13 @@ struct SettingsPageContent: View, Equatable {
                 #if os(iOS)
                 // A device row, but Experimental devices holds blue; cyan is free.
                 labToggle(SettingsIcon("applewatch", hue: .cyan), "Score the watch alongside", isOn: $watchParallelEnabled,
-                          blurb: "If you wear an Apple Watch and a strap, NOOP also scores the watch's nights and days on their own, so you can see how close the two come. Today keeps showing the strap.")
+                          blurb: "If you wear an Apple Watch and a strap, Forge also scores the watch's nights and days on their own, so you can see how close the two come. Today keeps showing the strap.")
                     .onChangeCompat(of: watchParallelEnabled) { on in
                         if on { Task { await model.intelligence.scoreWatchAlongsideNow() } }
                     }
                 // Effort is training, which Strength in Effort holds; brown is free.
                 labToggle(SettingsIcon("waveform.path.ecg", hue: .brown), "Estimate Effort between watch readings", isOn: $watchEffortFillEnabled,
-                          blurb: "A watch measures your pulse every few minutes, mostly while your wrist is still, so short climbs and walks can fall between two readings. NOOP estimates those minutes from the watch's movement. Effort then counts them as estimated. Never feeds Charge or the illness check.")
+                          blurb: "A watch measures your pulse every few minutes, mostly while your wrist is still, so short climbs and walks can fall between two readings. Forge estimates those minutes from the watch's movement. Effort then counts them as estimated. Never feeds Charge or the illness check.")
                     .onChangeCompat(of: watchEffortFillEnabled) { on in
                         SparseHeartRateFill.setEnabled(on)
                         Task {
@@ -1082,7 +1082,7 @@ struct SettingsPageContent: View, Equatable {
         SettingsSection(
             icon: "book.fill",
             title: "Guides",
-            blurb: "How NOOP works and where your numbers come from."
+            blurb: "How Forge works and where your numbers come from."
         ) {
             SettingsRowStack(spacing: 16) {
                 #if os(iOS)
@@ -1101,14 +1101,14 @@ struct SettingsPageContent: View, Equatable {
                 } label: {
                     if NoopVisualStyle.skin == .forge {
                         // A guide too, but the Quick guide holds brown on the Help page; indigo is free.
-                        SettingsLinkLabel(icon: SettingsIcon("questionmark.circle.fill", hue: .indigo), title: Text("How NOOP works"))
+                        SettingsLinkLabel(icon: SettingsIcon("questionmark.circle.fill", hue: .indigo), title: Text("How Forge works"))
                     } else {
                         HStack(spacing: 10) {
                             Image(systemName: "questionmark.circle")
                                 .appleInspiredMenuIcon("intelligence")
                                 .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 1) {
-                                Text("How NOOP works")
+                                Text("How Forge works")
                                     .font(SettingsRowFont.title)
                                     .foregroundStyle(StrandPalette.textPrimary)
                                 if NoopVisualStyle.skin != .forge {
@@ -1128,7 +1128,7 @@ struct SettingsPageContent: View, Equatable {
                     }
                 }
                 .buttonStyle(LiquidPressStyle())
-                .accessibilityLabel("How NOOP works")
+                .accessibilityLabel("How Forge works")
 
                 // How your scores work — the honest explainer for Charge / Effort / Rest and the
                 // confidence labels. Always reachable here, mirroring the "What's new" affordance.
@@ -1173,7 +1173,7 @@ struct SettingsPageContent: View, Equatable {
                 SettingsNavRow(
                     icon: (symbol: "applewatch", id: "appleHealth"),
                     title: "About Apple Watch data",
-                    subtitle: "Use NOOP with just an Apple Watch. What it's great at, and where it's lighter than a strap.",
+                    subtitle: "Use Forge with just an Apple Watch. What it's great at, and where it's lighter than a strap.",
                     route: .appleWatchData
                 )
 
@@ -1217,7 +1217,7 @@ struct SettingsPageContent: View, Equatable {
         SettingsSection(
             icon: "square.stack.3d.up.fill",
             title: "Apple Health & imports",
-            blurb: "Other sources NOOP reads, and the space it uses."
+            blurb: "Other sources Forge reads, and the space it uses."
         ) {
             SettingsRowStack(spacing: 16) {
                 // The rows below are all the water topic, which Backup holds on the Data & Backup page, so each
@@ -1242,7 +1242,7 @@ struct SettingsPageContent: View, Equatable {
                 SettingsNavRow(
                     icon: (symbol: "internaldrive", id: "backupSync"), hue: .mint,
                     title: "Storage",
-                    subtitle: "Where NOOP's on-device space is going, and a one-tap clean-up.",
+                    subtitle: "Where Forge's on-device space is going, and a one-tap clean-up.",
                     route: .storage
                 )
 
@@ -1392,14 +1392,14 @@ private struct AnalysisMaintenanceSettingsCard: View {
             Button("Recalculate") { Task { _ = await engine.manuallyReanalyzeRecent() } }
             Button("Cancel", role: .cancel) { }
         } message: {
-            Text("This can take several minutes. NOOP keeps all raw data and manual corrections and recalculates only derived scores.")
+            Text("This can take several minutes. Forge keeps all raw data and manual corrections and recalculates only derived scores.")
         }
     }
 
     /// The new design's repair card: the state, then one row per action with what it does behind its info symbol.
     private var forgeCard: some View {
         SettingsListGroup(title: "If scores look wrong",
-                          info: Text("NOOP updates new data on its own. Use these only when a score looks out of date or off.")) {
+                          info: Text("Forge updates new data on its own. Use these only when a score looks out of date or off.")) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 7) {
                     if busy && engine.analysisProgress == nil { ProgressView().controlSize(.small) }
@@ -1437,7 +1437,7 @@ private struct AnalysisMaintenanceSettingsCard: View {
         SettingsSection(
             icon: "arrow.triangle.2.circlepath.circle",
             title: "If scores look wrong",
-            blurb: "NOOP updates new data on its own. Use these only when a score looks out of date or off."
+            blurb: "Forge updates new data on its own. Use these only when a score looks out of date or off."
         ) {
             SettingsRowStack(spacing: NoopMetrics.rowSpacing) {
                 HStack(spacing: 7) {
@@ -1738,12 +1738,12 @@ struct StepsCalibrationSheet: View {
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text(is5MG
-                     ? String(localized: "NOOP estimates your steps from your WHOOP's stored motion, calibrated to your phone's step count. It's an estimate, not a hardware step counter; normal WHOOP 5/MG history sync supplies the motion data.")
-                     : String(localized: "NOOP estimates your steps from your WHOOP's motion, calibrated to your phone's step count. It's an estimate, not a step counter. A WHOOP 4.0 doesn't transmit steps."))
+                     ? String(localized: "Forge estimates your steps from your WHOOP's stored motion, calibrated to your phone's step count. It's an estimate, not a hardware step counter; normal WHOOP 5/MG history sync supplies the motion data.")
+                     : String(localized: "Forge estimates your steps from your WHOOP's motion, calibrated to your phone's step count. It's an estimate, not a step counter. A WHOOP 4.0 doesn't transmit steps."))
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("On the days your phone also counted steps, NOOP learns how much your motion maps to steps, then applies that to the strap-only days. The more matching days it has, the more it trusts the estimate.")
+                Text("On the days your phone also counted steps, Forge learns how much your motion maps to steps, then applies that to the strap-only days. The more matching days it has, the more it trusts the estimate.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1779,20 +1779,20 @@ struct StepsCalibrationSheet: View {
     /// The "why it's empty" line — a 5/MG needs the deep-data unlock before it streams motion at all.
     private var noMotionLead: String {
         if is5MG {
-            return String(localized: "We're not seeing motion from your WHOOP 5.0 / MG yet. Keep NOOP connected and let strap history finish syncing; the experimental R22 flags are not required. Account or Apple Health imports do not contain the raw strap motion this estimate needs.")
+            return String(localized: "We're not seeing motion from your WHOOP 5.0 / MG yet. Keep Forge connected and let strap history finish syncing; the experimental R22 flags are not required. Account or Apple Health imports do not contain the raw strap motion this estimate needs.")
         }
-        return String(localized: "We're not seeing any motion from your strap yet. Steps are estimated from your WHOOP's banked motion history, so your strap needs to sync that history before NOOP has anything to count.")
+        return String(localized: "We're not seeing any motion from your strap yet. Steps are estimated from your WHOOP's banked motion history, so your strap needs to sync that history before Forge has anything to count.")
     }
 
     /// The "what to do" line — 5/MG points at the deep-data toggle (unless it's already on, then just sync).
     private var noMotionAction: String {
         if is5MG && !deepDataEnabled {
-            return String(localized: "Open NOOP near the strap and let WHOOP 5/MG history finish syncing. The step estimate and calibration fill in once enough stored motion has arrived; the legacy R22 experiment is not required.")
+            return String(localized: "Open Forge near the strap and let WHOOP 5/MG history finish syncing. The step estimate and calibration fill in once enough stored motion has arrived; the legacy R22 experiment is not required.")
         }
         if is5MG {
-            return String(localized: "Deep data is on — open NOOP near your strap and let it sync its motion history (a full first-run sync can take a while). Once a day or two of motion lands, your step estimate and the calibration below fill in.")
+            return String(localized: "Deep data is on — open Forge near your strap and let it sync its motion history (a full first-run sync can take a while). Once a day or two of motion lands, your step estimate and the calibration below fill in.")
         }
-        return String(localized: "Open NOOP near your strap and let it catch up (a full history sync can take a while on first run). Once a day or two of motion lands, your step estimate and the calibration below will start to fill in.")
+        return String(localized: "Open Forge near your strap and let it catch up (a full history sync can take a while on first run). Once a day or two of motion lands, your step estimate and the calibration below will start to fill in.")
     }
 
     /// The current calibration read-out: coefficient, sample days, and a Low/Medium/High confidence —
@@ -1850,7 +1850,7 @@ struct StepsCalibrationSheet: View {
                         .headline)
                         .font(StrandFont.bodyNumber)
                         .foregroundStyle(StrandPalette.accent)
-                    Text("These are the days where your phone also counted steps, so NOOP can learn how your motion maps to steps. Or set the coefficient manually below.")
+                    Text("These are the days where your phone also counted steps, so Forge can learn how your motion maps to steps. Or set the coefficient manually below.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1867,7 +1867,7 @@ struct StepsCalibrationSheet: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Estimated vs your phone").strandOverline()
                 if comparison.isEmpty {
-                    Text("No days yet where both NOOP and your phone counted steps. Once your phone logs a few days alongside the strap, they'll appear here so you can see how close the estimate is.")
+                    Text("No days yet where both Forge and your phone counted steps. Once your phone logs a few days alongside the strap, they'll appear here so you can see how close the estimate is.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)

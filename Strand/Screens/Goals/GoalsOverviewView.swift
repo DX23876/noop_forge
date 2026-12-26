@@ -898,7 +898,7 @@ struct GoalsOverviewView: View {
                     Text("Add a weekly goal that steps up with \(name)?")
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("NOOP suggests each step at the start of a week; you confirm it.")
+                    Text("Forge suggests each step at the start of a week; you confirm it.")
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 16) {

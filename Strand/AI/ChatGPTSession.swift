@@ -205,14 +205,14 @@ enum ChatGPTLoginFlow {
     static func callbackPage(_ outcome: Outcome) -> String {
         let line: String
         switch outcome {
-        case .signedIn: line = String(localized: "You're signed in. You can go back to NOOP.")
-        case .cancelled: line = String(localized: "Sign-in was cancelled. You can go back to NOOP.")
+        case .signedIn: line = String(localized: "You're signed in. You can go back to Forge.")
+        case .cancelled: line = String(localized: "Sign-in was cancelled. You can go back to Forge.")
         case .failed(let why): line = why
         }
         let escaped = line.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
         return """
         <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-        <meta http-equiv="refresh" content="0;url=\(callbackScheme)://chatgpt-signed-in"><title>NOOP</title></head>
+        <meta http-equiv="refresh" content="0;url=\(callbackScheme)://chatgpt-signed-in"><title>Forge</title></head>
         <body style="font-family:-apple-system,system-ui,sans-serif;padding:2em">\(escaped)</body></html>
         """
     }

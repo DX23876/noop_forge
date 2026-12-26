@@ -355,7 +355,7 @@ private fun weekTitle(context: android.content.Context, offset: Int): String = w
 /** "Share recap": iOS shares the shown week as an image; Android hands the same recap to the share sheet as text. */
 private fun shareWeekRecap(context: android.content.Context, digest: com.noop.analytics.WeeklyDigest, offset: Int) {
     val text = buildString {
-        appendLine("NOOP · ${weekTitle(context, offset)} (${weekRange(digest.weekStart, digest.weekEnd)})")
+        appendLine("Forge · ${weekTitle(context, offset)} (${weekRange(digest.weekStart, digest.weekEnd)})")
         listOf(R.string.forge_charge to WeeklyMetric.CHARGE, R.string.forge_effort to WeeklyMetric.EFFORT,
                R.string.forge_rest to WeeklyMetric.REST).forEach { (label, metric) ->
             digest.summary(metric)?.thisWeek?.takeIf { it.n > 0 }?.let { appendLine("${context.getString(label)}: ${it.mean.roundToInt()}") }

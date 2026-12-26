@@ -875,6 +875,7 @@ private fun TrainingStartHero(onStart: () -> Unit, onAdd: () -> Unit, onImported
                     id = "activity-file", brand = "Workout files", model = "", nickname = null, peripheralId = null,
                     sourceKind = com.noop.data.SourceKind.activityFile.name, capabilities = com.noop.data.Metric.hr.name,
                     status = com.noop.data.DeviceStatus.paired.name, addedAt = now, lastSeenAt = now), makeActive = false)
+                withContext(Dispatchers.IO) { com.noop.core.CoreFinishSetup.done("importData") }
                 onImported()
             }
             importing = false

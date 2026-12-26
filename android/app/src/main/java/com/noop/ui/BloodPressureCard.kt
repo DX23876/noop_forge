@@ -142,7 +142,7 @@ internal fun BloodPressureCard(deviceId: String, reloadSeq: Int, onChanged: () -
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.bp_read_health_connect), style = NoopType.subhead, color = Palette.textPrimary)
-                        Text(StudioText.t("NOOP only reads the readings. Your own entries stay as they are."),
+                        Text(StudioText.t("Forge only reads the readings. Your own entries stay as they are."),
                              style = NoopType.footnote, color = Palette.textSecondary)
                     }
                     Switch(checked = on, enabled = !busy, onCheckedChange = { wanted ->

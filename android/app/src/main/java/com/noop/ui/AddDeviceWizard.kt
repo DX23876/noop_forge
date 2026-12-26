@@ -727,7 +727,7 @@ private fun TypeStep(onPick: (DeviceType) -> Unit) {
         TypeRow(Icons.Filled.Watch, DeviceType.Whoop5MG.title, StudioText.t("Newer WHOOP band with live data and history sync")) {
             onPick(DeviceType.Whoop5MG)
         }
-        TypeRow(Icons.Filled.Watch, DeviceType.Whoop4.title, StudioText.t("NOOP's primary, fully-supported band")) {
+        TypeRow(Icons.Filled.Watch, DeviceType.Whoop4.title, StudioText.t("Forge's primary, fully-supported band")) {
             onPick(DeviceType.Whoop4)
         }
         TypeRow(Icons.Filled.FavoriteBorder, DeviceType.HrStrap.title, StudioText.t("Polar, Wahoo, Coospo, Garmin HRM, Amazfit Helio broadcast")) {
@@ -948,31 +948,31 @@ private fun prepInstructions(type: DeviceType): List<String> = when (type) {
     DeviceType.Whoop4 -> listOf(
         StudioText.t("Put your WHOOP 4.0 on your wrist and make sure it's awake."),
         StudioText.t("Make sure it's NOT connected to the official WHOOP app right now."),
-        StudioText.t("NOOP will look for it nearby."),
+        StudioText.t("Forge will look for it nearby."),
     )
     DeviceType.Whoop5MG -> listOf(
         StudioText.t("WHOOP 5.0 / MG bonds to one device at a time. Unpair it from the official WHOOP app first."),
         StudioText.t("Put the band into pairing mode, on your wrist and awake."),
-        StudioText.t("NOOP will look for it nearby."),
+        StudioText.t("Forge will look for it nearby."),
     )
     DeviceType.HrStrap -> listOf(
         StudioText.t("Wake your strap. Put it on, or dampen the contacts."),
         StudioText.t("Make sure it isn't connected to another app (a bike computer, the brand's own app…)."),
-        StudioText.t("NOOP will look for it nearby."),
+        StudioText.t("Forge will look for it nearby."),
     )
     DeviceType.GymEquipment -> listOf(
         StudioText.t("Wake the machine. Start pedalling, walking or rowing so it powers on its Bluetooth."),
         StudioText.t("Make sure it isn't already connected to another app (Zwift, the gym's app, a bike computer…)."),
-        StudioText.t("NOOP looks for machines that broadcast the standard Bluetooth Fitness Machine service."),
+        StudioText.t("Forge looks for machines that broadcast the standard Bluetooth Fitness Machine service."),
     )
     DeviceType.Amazfit -> listOf(
         StudioText.t("Wake your Amazfit / Zepp band and make sure it isn't connected to the Zepp app right now."),
-        StudioText.t("NOOP reads live heart rate when the band exposes it. Some bands need a pairing we can't do yet. If so, we'll say so honestly."),
+        StudioText.t("Forge reads live heart rate when the band exposes it. Some bands need a pairing we can't do yet. If so, we'll say so honestly."),
         "Experimental: this is best-effort. If live doesn't work, you can export from Zepp and import the file.",
     )
     DeviceType.MiBand -> listOf(
         StudioText.t("Wake your Mi Band and make sure it isn't connected to the Mi Fitness / Zepp Life app right now."),
-        "NOOP reads live heart rate on bands that don't require pairing. Newer bands need an auth handshake we can't do yet.",
+        "Forge reads live heart rate on bands that don't require pairing. Newer bands need an auth handshake we can't do yet.",
         StudioText.t("Experimental: if your band needs pairing, we'll tell you honestly rather than show a fake reading."),
     )
     DeviceType.Garmin -> com.noop.ble.GarminBroadcast.broadcastHint
@@ -985,7 +985,7 @@ private fun prepInstructions(type: DeviceType): List<String> = when (type) {
  *  em-dashes; matches the iOS copy. */
 private val ouraPrepInstructions: List<String> = listOf(
     StudioText.t("Open the official Oura app and remove this ring (Oura calls it \"factory reset\" or \"unpair and " +
-        "reset\"). This wipes the ring's owner so NOOP can take it over."),
+        "reset\"). This wipes the ring's owner so Forge can take it over."),
     StudioText.t("Keep the ring on the charger or on your finger so it stays awake."),
     StudioText.t("Make sure the Oura app is fully closed. A ring answers one owner at a time."),
     StudioText.t("When the ring is reset and waking, tap Scan below."),
@@ -1128,7 +1128,7 @@ private fun OuraGateStep(
         OuraAmberPanel(
             StudioText.t("Beta. Read this first."),
             StudioText.t("Local Oura support is new and we cannot test every ring here. It may not connect on your " +
-                "ring, and it can change between updates. NOOP never makes up a number. If something does " +
+                "ring, and it can change between updates. Forge never makes up a number. If something does " +
                 "not work, it will tell you plainly."),
         )
 
@@ -1144,11 +1144,11 @@ private fun OuraGateStep(
             Overline(uiString(R.string.l10n_add_device_wizard_what_you_get))
             OuraBulletList(
                 listOf(
-                    StudioText.t("Your ring talks to NOOP only, fully offline, no Oura account."),
+                    StudioText.t("Your ring talks to Forge only, fully offline, no Oura account."),
                     StudioText.t("Live heart rate, and HRV when the ring can measure it."),
                     StudioText.t("Overnight sleep staging, resting heart rate, skin-temperature trend, motion and " +
                         "battery, read straight off the ring."),
-                    StudioText.t("NOOP's own Charge, Effort and Rest, computed on your device from published methods."),
+                    StudioText.t("Forge's own Charge, Effort and Rest, computed on your device from published methods."),
                 ),
             )
             Overline(uiString(R.string.l10n_add_device_wizard_what_you_lose))
@@ -1156,7 +1156,7 @@ private fun OuraGateStep(
                 listOf(
                     StudioText.t("The Oura app and your Oura account stop working with this ring. This is the point. " +
                         "You are replacing Oura."),
-                    StudioText.t("Oura's own Readiness and Sleep scores. NOOP does not copy them. It computes its own."),
+                    StudioText.t("Oura's own Readiness and Sleep scores. Forge does not copy them. It computes its own."),
                     StudioText.t("Anything that needs Oura's cloud (web dashboard, Oura's coaching, shared circles)."),
                     StudioText.t("Likely your Oura warranty and support, because the ring is no longer paired to Oura. " +
                         "Treat this as permanent."),
@@ -1232,8 +1232,8 @@ private fun OuraAdvancedKeyStep(
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         OuraAmberPanel(
             uiString(R.string.add_device_oura_power_users_title),
-            StudioText.t("If you extracted your ring's 16-byte key from a previous Oura setup, NOOP can talk to the " +
-                "ring with that key without resetting it, so the Oura app keeps working too. NOOP does not " +
+            StudioText.t("If you extracted your ring's 16-byte key from a previous Oura setup, Forge can talk to the " +
+                "ring with that key without resetting it, so the Oura app keeps working too. Forge does not " +
                 "extract keys for you and cannot help you find one. If you do not know what this means, go " +
                 "back and use the standard setup or file import."),
         )

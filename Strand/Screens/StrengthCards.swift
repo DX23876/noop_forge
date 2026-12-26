@@ -200,7 +200,7 @@ extension StrengthView {
                                 .foregroundStyle(StrandPalette.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        Text("Sides are added up from each set's primary muscle — there is no list of \"push exercises\": a set lands where its exercise's primary muscle sits. The hatched part is YOUR usual ratio over the last eight weeks; NOOP ships no target ratio, because there is no measured one to ship.")
+                        Text("Sides are added up from each set's primary muscle — there is no list of \"push exercises\": a set lands where its exercise's primary muscle sits. The hatched part is YOUR usual ratio over the last eight weeks; Forge ships no target ratio, because there is no measured one to ship.")
                             .font(StrandFont.caption)
                             .foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)

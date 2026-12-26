@@ -97,7 +97,7 @@ struct StressView: View {
                            HStack(spacing: 4) {
                                ExplainerInfoButton(
                                    title: String(localized: "What stress means here"),
-                                   text: String(localized: "NOOP reads stress from your heart. A higher resting pulse and more even gaps between beats than you usually have push it up, the reverse brings it down. It shows the load on your body, not your mood.")) {
+                                   text: String(localized: "Forge reads stress from your heart. A higher resting pulse and more even gaps between beats than you usually have push it up, the reverse brings it down. It shows the load on your body, not your mood.")) {
                                        ExplainerStressHearts()
                                    }
                                if let ctx = coachCardContext { CoachCardButton(context: ctx) }

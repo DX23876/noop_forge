@@ -54,7 +54,7 @@ struct FoodBlockPreviewSheet: View {
                     }
                 } else {
                     ContentUnavailableView("No food block found", systemImage: "doc.text.magnifyingglass",
-                                           description: Text("Ask your AI app for the NOOP food block, copy it and paste it here."))
+                                           description: Text("Ask your AI app for the Forge food block, copy it and paste it here."))
                 }
             }
             .forgeListBackground()

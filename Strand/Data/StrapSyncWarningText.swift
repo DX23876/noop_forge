@@ -31,8 +31,8 @@ enum StrapSyncWarningText {
         case (.noBluetooth, _):
             lines.append(warning.radio.flatMap { StrapRadioText.words($0, host: host) }?.detail ?? "")
         case (.outOfRange, _):
-            lines.append(since.map { String(localized: "Last contact \($0). Bring your phone close to the strap and keep NOOP open for a moment.") }
-                ?? String(localized: "Bring your phone close to the strap and keep NOOP open for a moment."))
+            lines.append(since.map { String(localized: "Last contact \($0). Bring your phone close to the strap and keep Forge open for a moment.") }
+                ?? String(localized: "Bring your phone close to the strap and keep Forge open for a moment."))
         case (.noHistory, .locked):
             lines.append(StrapHistoryAccess.locked.detail ?? "")
             lines.append(String(localized: "Strap Lab (straplab.org) can unlock it."))

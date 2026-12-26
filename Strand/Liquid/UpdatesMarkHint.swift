@@ -31,7 +31,7 @@ struct UpdatesMarkHint: View {
                         .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Text("Tap the glowing F next to NOOP at the top of Today to open your notifications: new features, strap notes and goal news.")
+                Text("Tap the glowing F next to Forge at the top of Today to open your notifications: new features, strap notes and goal news.")
                     .font(StrandFont.body).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button(action: toggleDontShowAgain) {

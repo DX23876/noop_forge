@@ -1134,7 +1134,7 @@ class WhoopBleClient(
          *  different steps from the re-pair guides. Mirrored into [statusNote] so the existing Live status
          *  surface shows it with no UI change (same two-surface pattern as pairingHintText). */
         private fun establishTimeoutHintText(): String =
-            com.noop.core.StudioText.t("NOOP sees your strap, but it doesn't answer. Put it on its charger for a minute or two, then take it off. Switch Bluetooth off and on. If that doesn't help, restart your phone. The strap keeps its data meanwhile.")
+            com.noop.core.StudioText.t("Forge sees your strap, but it doesn't answer. Put it on its charger for a minute or two, then take it off. Switch Bluetooth off and on. If that doesn't help, restart your phone. The strap keeps its data meanwhile.")
 
         /** The search could not start for a reason Android only names in a number: that goes to the log. */
         private fun scanNotStartedText(): String =
@@ -7324,7 +7324,7 @@ class WhoopBleClient(
             if (!scanDecision.shouldConnect) {
                 scanDecision.unsupportedFamily?.let { family ->
                     log("Discovered $safeName (rssi ${result.rssi}) — ${family.diagnosticUnsupportedMessage}")
-                    _state.update { it.copy(statusNote = com.noop.core.StudioText.t("%@ can't be used with NOOP yet.", family.displayName)) }
+                    _state.update { it.copy(statusNote = com.noop.core.StudioText.t("%@ can't be used with Forge yet.", family.displayName)) }
                     return
                 }
                 log("Discovered $safeName (rssi ${result.rssi}) without ${selectedModel.displayName} service — ignoring")
@@ -7691,7 +7691,7 @@ class WhoopBleClient(
             if (_state.value.reconnectGuide == null) {
                 _state.update { it.copy(
                     reconnectGuide = """
-                    Your strap connects but never finishes pairing with NOOP. This is almost always a stale Bluetooth pairing, usually after a WHOOP firmware update, or the official WHOOP app holding the strap. NOOP works fine once it's re-paired:
+                    Your strap connects but never finishes pairing with Forge. This is almost always a stale Bluetooth pairing, usually after a WHOOP firmware update, or the official WHOOP app holding the strap. Forge works fine once it's re-paired:
 
                     1. Quit the official WHOOP app (or turn off Bluetooth on that phone).
                     2. Open Settings → Bluetooth, find your WHOOP, and Forget / Unpair it.
@@ -7735,7 +7735,7 @@ class WhoopBleClient(
             ) {
                 log("WHOOP 5/MG: CLIENT_HELLO never acknowledged across ${bondWatchdogBackoff.attributableBounces} silent bounces — surfacing the re-pair guide early (#1095)")
                 _state.update { it.copy(reconnectGuide = """
-                    Your WHOOP 5.0/MG connects and reads battery, but never finishes pairing with NOOP, so no health data comes through. This is almost always the official WHOOP app still holding the strap (a 5.0 pairs with one phone at a time), or a stale Bluetooth pairing:
+                    Your WHOOP 5.0/MG connects and reads battery, but never finishes pairing with Forge, so no health data comes through. This is almost always the official WHOOP app still holding the strap (a 5.0 pairs with one phone at a time), or a stale Bluetooth pairing:
 
                     1. Quit the official WHOOP app (or turn off Bluetooth on that phone).
                     2. Open Settings → Bluetooth, find your WHOOP, and Forget / Unpair it.
@@ -13306,7 +13306,7 @@ class WhoopBleClient(
             if (_state.value.reconnectGuide == null) {
                 _state.update { it.copy(
                     reconnectGuide = """
-                    Your strap keeps connecting and then dropping a second later. This is almost always a stale Bluetooth pairing - usually after a WHOOP firmware update, or the official WHOOP app holding the strap. NOOP works fine once it's re-paired:
+                    Your strap keeps connecting and then dropping a second later. This is almost always a stale Bluetooth pairing - usually after a WHOOP firmware update, or the official WHOOP app holding the strap. Forge works fine once it's re-paired:
 
                     1. Quit the official WHOOP app (or turn off Bluetooth on that phone).
                     2. Open Settings → Bluetooth, find your WHOOP, and Forget / Unpair it.
@@ -13395,7 +13395,7 @@ class WhoopBleClient(
             _state.update { it.copy(
                 statusNote = establishTimeoutHintText(),
                 reconnectGuide = it.reconnectGuide ?: """
-                NOOP can see your strap, but it isn't answering connection requests, so every attempt times out. This usually means the strap's Bluetooth has locked up - it's not a pairing problem, so re-pairing won't help. To recover:
+                Forge can see your strap, but it isn't answering connection requests, so every attempt times out. This usually means the strap's Bluetooth has locked up - it's not a pairing problem, so re-pairing won't help. To recover:
 
                 1. Put the strap on its charger for a minute or two, then take it off.
                 2. Turn your phone's Bluetooth off and on.
@@ -13575,7 +13575,7 @@ class WhoopBleClient(
                 if (staleDirectFailures >= 2) {
                     _state.update { it.copy(
                         reconnectGuide = """
-                        Your strap's Bluetooth pairing was reset - usually by a WHOOP firmware update, or the official WHOOP app reconnecting. NOOP works fine on the new firmware; you just need to re-pair:
+                        Your strap's Bluetooth pairing was reset - usually by a WHOOP firmware update, or the official WHOOP app reconnecting. Forge works fine on the new firmware; you just need to re-pair:
 
                         1. Quit the official WHOOP app (or turn off Bluetooth on that phone).
                         2. Open Settings → Bluetooth, find your WHOOP, and Forget / Unpair it.

@@ -21,7 +21,7 @@ struct LiveNotificationSettingsCard: View {
         SettingsSection(
             icon: "bell.badge",
             title: "Live notifications",
-            blurb: "Shown on the Lock Screen and in the Dynamic Island. A switch only hides one: NOOP still measures and records everything."
+            blurb: "Shown on the Lock Screen and in the Dynamic Island. A switch only hides one: Forge still measures and records everything."
         ) {
             SettingsRowStack(spacing: NoopMetrics.rowSpacing) {
                 if NoopVisualStyle.skin == .forge { previews }
@@ -34,7 +34,7 @@ struct LiveNotificationSettingsCard: View {
                                        detail: "Elapsed time, heart rate, sets and rest while a workout runs.")
                 divider
                 liveNotificationSwitch("Strap sync", symbol: "arrow.triangle.2.circlepath", isOn: $syncLiveActivityEnabled,
-                                       detail: "Progress while NOOP pulls history from the strap.")
+                                       detail: "Progress while Forge pulls history from the strap.")
             }
         }
     }

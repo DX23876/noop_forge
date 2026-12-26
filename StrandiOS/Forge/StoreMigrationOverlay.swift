@@ -63,16 +63,16 @@ private struct StoreMigrationScreen: View {
                     Text("Updating your data")
                         .font(ForgeFont.headerTitle)
                         .foregroundStyle(ForgeColor.text)
-                    Text("NOOP is moving your history into a more compact format. This happens once and takes a few minutes.")
+                    Text("Forge is moving your history into a more compact format. This happens once and takes a few minutes.")
                         .font(ForgeFont.body)
                         .foregroundStyle(ForgeColor.secondary)
                         .multilineTextAlignment(.center)
-                    Text("Keep NOOP open, ideally on the charger. The screen stays on until it is done.")
+                    Text("Keep Forge open, ideally on the charger. The screen stays on until it is done.")
                         .font(ForgeFont.body)
                         .foregroundStyle(ForgeColor.secondary)
                         .multilineTextAlignment(.center)
                 }
-                Label("If it is interrupted, nothing is lost. NOOP continues the next time it opens.",
+                Label("If it is interrupted, nothing is lost. Forge continues the next time it opens.",
                       systemImage: "checkmark.shield")
                     .font(ForgeFont.caption)
                     .foregroundStyle(ForgeColor.tertiary)

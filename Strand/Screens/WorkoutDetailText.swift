@@ -51,13 +51,13 @@ enum WorkoutDetailText {
     // MARK: The offers
 
     static func offerTitle(_ level: WorkoutDetail) -> String {
-        level == .guided ? String(localized: "Shall NOOP lead you through?") : String(localized: "You know your way around now")
+        level == .guided ? String(localized: "Shall Forge lead you through?") : String(localized: "You know your way around now")
     }
 
     static func offerBody(_ level: WorkoutDetail) -> String {
         level == .guided
             ? String(localized: "You see one set at a time and one button. You can change this in the menu at any time.")
-            : String(localized: "Shall NOOP show all exercises and sets of a workout at once?")
+            : String(localized: "Shall Forge show all exercises and sets of a workout at once?")
     }
 
     static func offerTake(_ level: WorkoutDetail) -> String {

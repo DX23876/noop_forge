@@ -128,7 +128,7 @@ struct FormulaSwitchSheet: View {
                 #endif
             }
             DatePicker("Measured on", selection: $measuredDay, in: ...Date(), displayedComponents: .date)
-            Text("A measurement at rest, for example by a sports doctor or a nutrition clinic. Equations can miss a single body by several hundred kcal, a measurement does not. NOOP keeps how far it is from Mifflin–St Jeor and lets that follow your weight. It applies to your whole history, like every formula choice.")
+            Text("A measurement at rest, for example by a sports doctor or a nutrition clinic. Equations can miss a single body by several hundred kcal, a measurement does not. Forge keeps how far it is from Mifflin–St Jeor and lets that follow your weight. It applies to your whole history, like every formula choice.")
                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -200,7 +200,7 @@ struct IntakeEntrySheet: View {
                     Button("No intake this day") { save(calories: 0, confirmedZero: true) }
                         .disabled(saving)
                 } footer: {
-                    Text("A fallback for a day Apple Health did not receive. NOOP ships no food database and is not trying to be a diary — anything you log in a nutrition app that syncs to Health already counts here without being retyped.")
+                    Text("A fallback for a day Apple Health did not receive. Forge ships no food database and is not trying to be a diary — anything you log in a nutrition app that syncs to Health already counts here without being retyped.")
                 }
                 if let error {
                     Section { Text(error).foregroundStyle(.red) }

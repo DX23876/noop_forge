@@ -464,7 +464,7 @@ private struct WelcomeStep: View {
                     .foregroundStyle(StrandPalette.textPrimary)
                     .multilineTextAlignment(.center)
                     .opacity(appear ? 1 : 0)
-                Text("Your strap or watch measures, NOOP Forge shows what to do with it. Everything stays on \(Platform.deviceNounPhrase).")
+                Text("Your strap or watch measures, Forge shows what to do with it. Everything stays on \(Platform.deviceNounPhrase).")
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .multilineTextAlignment(.center)
@@ -544,7 +544,7 @@ private struct WelcomeRestore: View {
                 problem = message
             case .restoreTooLarge(let name, let limit):
                 let cap = ByteCountFormatter.string(fromByteCount: limit, countStyle: .file)
-                oversize = String(localized: "\(name) is larger than the \(cap) NOOP restores without asking. That limit guards against a malicious archive expanding to fill this \(Platform.deviceNoun) — a backup you exported yourself is not that. Restoring it needs the space the database will take. You'll be asked to choose the file again.")
+                oversize = String(localized: "\(name) is larger than the \(cap) Forge restores without asking. That limit guards against a malicious archive expanding to fill this \(Platform.deviceNoun) — a backup you exported yourself is not that. Restoring it needs the space the database will take. You'll be asked to choose the file again.")
             case .exported, .exportedOversize:
                 break
             }
@@ -594,7 +594,7 @@ private struct WhatItDoesStep: View {
     @State private var ownLanguage = ScoreNaming.inAppLanguage()
 
     var body: some View {
-        StepShell(title: String(localized: "What NOOP does"), subtitle: String(localized: "Three things up front.")) {
+        StepShell(title: String(localized: "What Forge does"), subtitle: String(localized: "Three things up front.")) {
             VStack(spacing: 14) {
                 ForEach(Array(slides.enumerated()), id: \.element.id) { index, slide in
                     SlideRow(slide: slide, index: index)
@@ -739,7 +739,7 @@ private struct ExpectationsStep: View {
                 expectationRow(
                     icon: "iphone.gen3",
                     title: String(localized: "Installed outside the App Store"),
-                    body: String(localized: "On iPhone this is a sideloaded build. Re-sign it about every 7 days on a free Apple ID (longer on a paid account). After your phone reboots, unlock it once so NOOP can read and sync its data.")
+                    body: String(localized: "On iPhone this is a sideloaded build. Re-sign it about every 7 days on a free Apple ID (longer on a paid account). After your phone reboots, unlock it once so Forge can read and sync its data.")
                 )
                 .opacity(shown ? 1 : 0)
                 .offset(y: shown ? 0 : 8)
@@ -802,10 +802,10 @@ private struct BluetoothStep: View {
                     icon: "lock.fill",
                     role: "green",
                     title: String(localized: "Nothing leaves your \(Platform.deviceNoun)"),
-                    message: String(localized: "NOOP talks to your strap directly over Bluetooth. No server in between: every reading stays on this device.")
+                    message: String(localized: "Forge talks to your strap directly over Bluetooth. No server in between: every reading stays on this device.")
                 )
 
-                Text("When the system prompt appears, choose Allow so NOOP can find your strap.")
+                Text("When the system prompt appears, choose Allow so Forge can find your strap.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .multilineTextAlignment(.center)
@@ -871,7 +871,7 @@ private struct ScanStep: View {
 
     var body: some View {
         StepShell(title: String(localized: "Find your strap"),
-                  subtitle: live.bonded ? String(localized: "Connected. Let's go.") : String(localized: "Pick your strap below, then tap Scan. NOOP will find it.")) {
+                  subtitle: live.bonded ? String(localized: "Connected. Let's go.") : String(localized: "Pick your strap below, then tap Scan. Forge will find it.")) {
             VStack(spacing: 24) {
                 RadarSweep(active: scanning && !live.bonded && !live.strapRadio.isProblem, bonded: live.bonded)
                     .frame(width: 220, height: 220)
@@ -895,7 +895,7 @@ private struct ScanStep: View {
                     // Proactive 5/MG guidance (#130): the strap bonds to one host at a time, so a scan
                     // here finds nothing while it's still paired in the official WHOOP app.
                     if selectedModel == .whoop5mg {
-                        Text("WHOOP 5.0/MG pairs with one app at a time. If nothing is found, make sure no other phone or app is connected to it, then Scan. Keep the strap away from the official WHOOP app: it can install firmware that locks the strap for NOOP.")
+                        Text("WHOOP 5.0/MG pairs with one app at a time. If nothing is found, make sure no other phone or app is connected to it, then Scan. Keep the strap away from the official WHOOP app: it can install firmware that locks the strap for Forge.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .multilineTextAlignment(.center)
@@ -984,7 +984,7 @@ private struct ScanStep: View {
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
 
-                Text("WHOOP straps don't appear in your \(Platform.deviceNoun)'s Bluetooth settings. They advertise on a custom profile that only apps like NOOP can find, so there's nothing to pair there, and you shouldn't try.")
+                Text("WHOOP straps don't appear in your \(Platform.deviceNoun)'s Bluetooth settings. They advertise on a custom profile that only apps like Forge can find, so there's nothing to pair there, and you shouldn't try.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1360,7 +1360,7 @@ private struct NotificationsStep: View {
     private var poseStill: Bool { motion.poseStill(reduceMotion) }
     var body: some View {
         StepShell(title: String(localized: "Stay in the loop"),
-                  subtitle: String(localized: "NOOP can tap your wrist when your \(Platform.deviceNoun) needs you. No glance at the screen required.")) {
+                  subtitle: String(localized: "Forge can tap your wrist when your \(Platform.deviceNoun) needs you. No glance at the screen required.")) {
             VStack(spacing: 24) {
                 ZStack {
                     Circle()
@@ -1383,7 +1383,7 @@ private struct NotificationsStep: View {
                         icon: "applewatch.radiowaves.left.and.right",
                         role: "green",
                         title: String(localized: "On your wrist"),
-                        message: String(localized: "NOOP's reminders reach your Apple Watch like any notification from \(Platform.deviceNounPhrase). No need to reach for it.")
+                        message: String(localized: "Forge's reminders reach your Apple Watch like any notification from \(Platform.deviceNounPhrase). No need to reach for it.")
                     )
                     VStack(spacing: 12) {
                         Checkline(text: String(localized: "Strain nudges and reminders show on your watch the moment they fire."))
@@ -1395,7 +1395,7 @@ private struct NotificationsStep: View {
                         icon: "iphone.radiowaves.left.and.right",
                         role: "green",
                         title: String(localized: "On your phone"),
-                        message: String(localized: "The ring cannot buzz, so NOOP's reminders arrive as notifications on \(Platform.deviceNounPhrase).")
+                        message: String(localized: "The ring cannot buzz, so Forge's reminders arrive as notifications on \(Platform.deviceNounPhrase).")
                     )
                     VStack(spacing: 12) {
                         Checkline(text: String(localized: "Strain nudges and reminders show the moment they fire."))
@@ -1411,7 +1411,7 @@ private struct NotificationsStep: View {
                     icon: "applewatch.radiowaves.left.and.right",
                     role: "green",
                     title: String(localized: "A buzz, not a banner"),
-                    message: String(localized: "NOOP taps your strap so an alert lands on your wrist instead of your screen. No need to reach for it. Everything stays on \(Platform.deviceNounPhrase).")
+                    message: String(localized: "Forge taps your strap so an alert lands on your wrist instead of your screen. No need to reach for it. Everything stays on \(Platform.deviceNounPhrase).")
                 )
 
                 VStack(spacing: 12) {
@@ -1425,7 +1425,7 @@ private struct NotificationsStep: View {
                     icon: "applewatch.radiowaves.left.and.right",
                     role: "green",
                     title: String(localized: "A buzz, not a banner"),
-                    message: String(localized: "When the \(Platform.deviceNoun) apps you choose send a notification, NOOP taps your strap: Slack, Calendar, Messages, whatever matters. Everything stays on \(Platform.deviceNounPhrase).")
+                    message: String(localized: "When the \(Platform.deviceNoun) apps you choose send a notification, Forge taps your strap: Slack, Calendar, Messages, whatever matters. Everything stays on \(Platform.deviceNounPhrase).")
                 )
 
                 VStack(spacing: 12) {
@@ -1466,7 +1466,7 @@ private struct DoneStep: View {
                     .opacity(appear ? 1 : 0)
 
                 VStack(spacing: 10) {
-                    Text("Welcome to NOOP Forge")
+                    Text("Welcome to Forge")
                         .font(StrandFont.title1)
                         .foregroundStyle(StrandPalette.textPrimary)
                         .multilineTextAlignment(.center)
@@ -1499,7 +1499,7 @@ private struct AppearanceStep: View {
 
     var body: some View {
         StepShell(title: String(localized: "Make it yours"),
-                  subtitle: String(localized: "Choose how NOOP looks. The whole app updates as you tap. You can change this any time in Settings → Appearance.")) {
+                  subtitle: String(localized: "Choose how Forge looks. The whole app updates as you tap. You can change this any time in Settings → Appearance.")) {
             VStack(spacing: 28) {
                 Image(systemName: "circle.lefthalf.filled")
                     .font(.system(size: 56, weight: .light))
@@ -1777,7 +1777,7 @@ private struct OnboardingAppleHealthConnect: View {
                         Task { await connect() }
                     }
                     if health.auth == .denied {
-                        Text("If you don't see the prompt, enable NOOP under Settings › Health › Data Access & Devices.")
+                        Text("If you don't see the prompt, enable Forge under Settings › Health › Data Access & Devices.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -2153,7 +2153,7 @@ private struct DeviceStep: View {
 
     var body: some View {
         StepShell(title: String(localized: "What do you wear?"),
-                  subtitle: String(localized: "NOOP works with a WHOOP strap, an Apple Watch or an Oura ring.")) {
+                  subtitle: String(localized: "Forge works with a WHOOP strap, an Apple Watch or an Oura ring.")) {
             VStack(spacing: 12) {
                 choice(.strap, icon: "sensor.fill", role: "orange", photo: "deviceStrap", title: String(localized: "WHOOP strap"),
                        body: String(localized: "Connects over Bluetooth. Every score is measured by the strap."),
@@ -2161,11 +2161,11 @@ private struct DeviceStep: View {
                 #if os(iOS)
                 // "Beta" until the watch has run on real data for a while (strapless plan, owner 2026-12-16).
                 choice(.appleWatch, icon: "applewatch", role: "teal", photo: "deviceWatch", title: String(localized: "Apple Watch (Beta)"),
-                       body: String(localized: "No strap needed. NOOP reads your watch's heart rate, sleep and activity from Apple Health and scores them with the same formulas. The scores come close to a strap's, they are not the same."),
+                       body: String(localized: "No strap needed. Forge reads your watch's heart rate, sleep and activity from Apple Health and scores them with the same formulas. The scores come close to a strap's, they are not the same."),
                        unusable: AppleWatchAvailabilityReader.dataSourceStatus().reason
                         .map(AppleWatchAvailabilityReader.text))
                 choice(.oura, icon: "circle.circle", role: "indigo", photo: "deviceRing", title: String(localized: "Oura ring (Beta)"),
-                       body: String(localized: "NOOP takes the ring over and reads it directly over Bluetooth, without the Oura app. Tested on few rings so far."),
+                       body: String(localized: "Forge takes the ring over and reads it directly over Bluetooth, without the Oura app. Tested on few rings so far."),
                        unusable: nil)
                 #endif
             }
@@ -2219,12 +2219,12 @@ private struct RingSetupStep: View {
 
     var body: some View {
         StepShell(title: String(localized: "Your Oura ring"),
-                  subtitle: String(localized: "NOOP reads the ring itself. That needs one decision first.")) {
+                  subtitle: String(localized: "Forge reads the ring itself. That needs one decision first.")) {
             VStack(spacing: 12) {
-                row("arrow.triangle.2.circlepath", "orange", String(localized: "NOOP takes the ring over"),
-                    String(localized: "Reset the ring in the Oura app first. NOOP then installs its own key, and the Oura app no longer works with this ring. To go back, pair it again in the Oura app."))
+                row("arrow.triangle.2.circlepath", "orange", String(localized: "Forge takes the ring over"),
+                    String(localized: "Reset the ring in the Oura app first. Forge then installs its own key, and the Oura app no longer works with this ring. To go back, pair it again in the Oura app."))
                 row("lock.fill", "green", String(localized: "Nothing leaves your \(Platform.deviceNoun)"),
-                    String(localized: "NOOP talks to the ring directly over Bluetooth. No Oura account, no server."))
+                    String(localized: "Forge talks to the ring directly over Bluetooth. No Oura account, no server."))
                 row("bed.double.fill", "indigo", String(localized: "Wear it at night"),
                     String(localized: "Your scores and your sleep come from the nights the ring records."))
                 row("info.circle.fill", "blue", String(localized: "Rather keep the Oura app?"),

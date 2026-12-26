@@ -47,11 +47,11 @@ enum OlderStrapRecordsText {
         switch status.phase {
         case .arriving:
             return Words(title: String(localized: "Older records are arriving"),
-                         detail: String(localized: "Your strap is handing over records from before you paired it on \(date(status.pairedAt)). NOOP sets them aside and asks you what to do with them once they are all here."),
+                         detail: String(localized: "Your strap is handing over records from before you paired it on \(date(status.pairedAt)). Forge sets them aside and asks you what to do with them once they are all here."),
                          keep: nil, delete: nil)
         case .ask:
             var lines = [String(localized: "They are from before you paired this strap on \(date(status.pairedAt))."), span(status),
-                         String(localized: "NOOP has set them aside. Until you decide they do not count and are in no backup.")]
+                         String(localized: "Forge has set them aside. Until you decide they do not count and are in no backup.")]
             if status.occupiedDays == 0 {
                 lines.append(String(localized: "Keep adds these days to your history. Delete removes the records for good."))
             } else if status.occupiedDays < status.days {
@@ -64,7 +64,7 @@ enum OlderStrapRecordsText {
                          keep: keep, delete: delete)
         case .keeping:
             return Words(title: String(localized: "Adding the older records"),
-                         detail: String(localized: "Days still to add: \(status.days). If you close NOOP, it carries on the next time you open it."),
+                         detail: String(localized: "Days still to add: \(status.days). If you close Forge, it carries on the next time you open it."),
                          keep: nil, delete: nil)
         case .leftOver:
             return Words(title: String(localized: "Older records set aside"),
@@ -86,7 +86,7 @@ enum OlderStrapRecordsText {
 
     static var deleted: String { String(localized: "The older records are deleted.") }
     static var keepFailed: String {
-        String(localized: "Not all days could be added. Nothing is lost. NOOP tries again the next time you open it.")
+        String(localized: "Not all days could be added. Nothing is lost. Forge tries again the next time you open it.")
     }
     static var deleteFailed: String { String(localized: "The records could not be deleted. Please try again.") }
 

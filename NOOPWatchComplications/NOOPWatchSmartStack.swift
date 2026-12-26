@@ -88,7 +88,7 @@ struct NOOPSmartStackWidget: Widget {
             NOOPMetricView(metric: entry.focus, entry: entry)
                 .containerBackground(ForgeWatchPalette.tile, for: .widget)
         }
-        .configurationDisplayName("NOOP Today")
+        .configurationDisplayName("Forge Today")
         .description("Charge in the morning, your next session before it starts, Rest in the evening.")
         .supportedFamilies([.accessoryRectangular])
     }

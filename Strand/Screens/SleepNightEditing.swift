@@ -191,7 +191,7 @@ final class SleepNightEditor: ObservableObject {
         case .writeFailed:
             return String(localized: "Saving the new sleep times failed. Nothing was changed.")
         case .storeReplaced:
-            return String(localized: "A restored backup takes effect after NOOP restarts. Quit and reopen NOOP, then change the times again. Nothing was changed.")
+            return String(localized: "A restored backup takes effect after Forge restarts. Quit and reopen Forge, then change the times again. Nothing was changed.")
         }
     }
 }
@@ -278,7 +278,7 @@ struct SleepNightEditing: ViewModifier {
             .sheet(item: $editor.adding) { add in
                 SleepTimeEditor(bedTs: add.bedTs, wakeTs: add.wakeTs,
                                 title: "Add a sleep",
-                                blurb: "For a night or a nap NOOP did not record. Stages are taken from your data for those hours, so the entry counts from now on.",
+                                blurb: "For a night or a nap Forge did not record. Stages are taken from your data for those hours, so the entry counts from now on.",
                                 suppressesReDetection: false,
                                 onSave: { bedTs, wakeTs, _ in
                     await Self.saveAdded(bedTs: bedTs, wakeTs: wakeTs, editor: editor,
@@ -374,7 +374,7 @@ struct SleepUndoStrip: View {
             ? String(localized: "Sleep outside the new times was removed.")
             : (first.session.userEdited
                 ? String(localized: "Sleep deleted.")
-                : String(localized: "Sleep deleted. NOOP won't detect sleep between \(clockTime(banner.displayStart)) and \(clockTime(banner.windowEnd)) again."))
+                : String(localized: "Sleep deleted. Forge won't detect sleep between \(clockTime(banner.displayStart)) and \(clockTime(banner.windowEnd)) again."))
         return HStack(alignment: .center, spacing: 10) {
             Image(systemName: "moon.zzz")
                 .font(.system(size: 14, weight: .semibold))

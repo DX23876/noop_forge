@@ -74,14 +74,14 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                         AppleWatchAvailabilityReader.facts(watch: watch)) {
                         // Grey says the watch app cannot be used here: a status, not a topic.
                         ForgeHubRowLabel(icon: SettingsIcon("applewatch", tint: .gray),
-                                         title: Text("NOOP on Apple Watch"),
+                                         title: Text("Forge on Apple Watch"),
                                          subtitle: Text(verbatim: AppleWatchAvailabilityReader.text(reason)))
                             .opacity(0.5)
                             .accessibilityElement(children: .combine)
                     } else {
                         NavigationLink(value: ForgeSettingsRoute.appleWatch) {
                             ForgeHubRowLabel(icon: SettingsIcon("applewatch", topic: .device),
-                                             title: Text("NOOP on Apple Watch"),
+                                             title: Text("Forge on Apple Watch"),
                                              subtitle: Text("Start page, zones, splits, animations"))
                         }
                         .buttonStyle(.plain)

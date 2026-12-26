@@ -32,7 +32,7 @@ struct GenericStrengthDetailsSheet: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                         NoopCard {
-                            Text("Apple Health tells NOOP when this strength session happened. Add only the exercises and work sets; heart rate and duration stay attached to the imported session.")
+                            Text("Apple Health tells Forge when this strength session happened. Add only the exercises and work sets; heart rate and duration stay attached to the imported session.")
                                 .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }

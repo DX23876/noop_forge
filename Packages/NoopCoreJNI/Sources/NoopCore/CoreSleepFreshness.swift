@@ -30,16 +30,16 @@ enum CoreSleepFreshness {
                         message: chunks > 0 ? String(localized: "\(chunks) chunks pulled") : "")
         case .calculating:
             return Note(status: status?.rawValue, title: String(localized: "Calculating last night's sleep…"),
-                        message: String(localized: "Your strap history is in. NOOP is detecting and staging the night now."))
+                        message: String(localized: "Your strap history is in. Forge is detecting and staging the night now."))
         case .syncFailed:
             return Note(status: status?.rawValue, title: String(localized: "Last night's sleep hasn't synced"),
                         message: String(localized: "The history sync stopped before it finished. Keep the strap nearby and try Sync again."))
         case .awaitingSync:
             return Note(status: status?.rawValue, title: String(localized: "Waiting for last night's sleep"),
-                        message: String(localized: "Connect the strap and sync its history. NOOP will calculate the night when the overnight data arrives."))
+                        message: String(localized: "Connect the strap and sync its history. Forge will calculate the night when the overnight data arrives."))
         case .notDetected:
             return Note(status: status?.rawValue, title: String(localized: "Last night's sleep wasn't detected"),
-                        message: String(localized: "Sync finished, but NOOP couldn't confidently identify a sleep window. Keep the strap connected and try Sync again; the older night below is still your latest detected sleep."))
+                        message: String(localized: "Sync finished, but Forge couldn't confidently identify a sleep window. Keep the strap connected and try Sync again; the older night below is still your latest detected sleep."))
         case nil:
             return Note(status: nil, title: "", message: "")
         }

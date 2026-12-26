@@ -14,11 +14,11 @@ struct DeleteEverythingView: View {
 
     var body: some View {
         ScreenScaffold(title: "Delete everything",
-                       subtitle: "Removes all of NOOP's data from \(Platform.deviceNounPhrase). NOOP starts again with setup.") {
+                       subtitle: "Removes all of Forge's data from \(Platform.deviceNounPhrase). Forge starts again with setup.") {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 SettingsListGroup(title: "What goes") {
                     line("waveform.path.ecg", Text("All strap data"),
-                         Text("Every night, day, workout and heart rate reading NOOP received or worked out."))
+                         Text("Every night, day, workout and heart rate reading Forge received or worked out."))
                     line("square.and.pencil", Text("Everything you logged"),
                          Text("Journal, food, weight, lab values, goals and imports."))
                     line("sparkles", Text("The coach"),
@@ -27,9 +27,9 @@ struct DeleteEverythingView: View {
                          Text("Your profile, alarms, reminders, layout and every other choice."))
                 }
                 SettingsListGroup(title: "What stays") {
-                    line("folder", Text("Backups in NOOP's folder in Files"),
+                    line("folder", Text("Backups in Forge's folder in Files"),
                          Text("Delete them in the Files app if you want them gone too."))
-                    line("heart.text.square", Text("What NOOP wrote into Apple Health"),
+                    line("heart.text.square", Text("What Forge wrote into Apple Health"),
                          Text("It belongs to Health now. Delete it in the Health app."))
                 }
                 SettingsListGroup(title: "Before you delete",
@@ -52,10 +52,10 @@ struct DeleteEverythingView: View {
             }
         }
         .alert("Delete everything on \(Platform.deviceNounPhrase)?", isPresented: $confirm) {
-            Button("Delete and close NOOP", role: .destructive) { deleteNow() }
+            Button("Delete and close Forge", role: .destructive) { deleteNow() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("All strap data, logs, the coach and your settings are deleted. This cannot be undone. NOOP closes; when you open it again, it starts with setup.")
+            Text("All strap data, logs, the coach and your settings are deleted. This cannot be undone. Forge closes; when you open it again, it starts with setup.")
         }
         .alert("Couldn't start the deletion", isPresented: $failed) {
             Button("OK", role: .cancel) {}

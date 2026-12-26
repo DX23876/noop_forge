@@ -48,7 +48,7 @@ struct WeightEventSheet: View {
                     TextField("Name, like Holiday", text: $draft.name)
                     DatePicker("Date", selection: $draft.date, displayedComponents: .date)
                 } footer: {
-                    Text("NOOP shows what you are likely to weigh on this day, and afterwards what you did weigh.")
+                    Text("Forge shows what you are likely to weigh on this day, and afterwards what you did weigh.")
                 }
                 if let onDelete {
                     Section {
@@ -166,7 +166,7 @@ struct WeightSettingsSheet: View {
                     Text("Reminder")
                 } footer: {
                     if reminderDenied {
-                        Text("Notifications are off for NOOP. Turn them on in the system settings.")
+                        Text("Notifications are off for NOOP Forge. Turn them on in the system settings.")
                     } else {
                         Text("It stays quiet on a day you already weighed in.")
                     }

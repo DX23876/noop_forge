@@ -112,7 +112,7 @@ struct LogWidgetView: View {
         if tiles.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 Label("Log", systemImage: "plus.circle.fill").font(.caption.weight(.semibold))
-                Text("Open NOOP once to fill this widget.").font(.caption).foregroundStyle(StrandPalette.textSecondary)
+                Text("Open Forge once to fill this widget.").font(.caption).foregroundStyle(StrandPalette.textSecondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         } else {

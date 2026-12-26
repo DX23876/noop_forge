@@ -20,21 +20,21 @@ enum BackupProblemText {
     static func message(_ problem: Problem) -> String {
         switch problem {
         case .noData:
-            return String(localized: "There's no NOOP data to export yet.")
+            return String(localized: "There's no Forge data to export yet.")
         case .stillWriting:
-            return String(localized: "NOOP could not finish saving its newest data first, so nothing was written. Wait a moment, then try again.")
+            return String(localized: "Forge could not finish saving its newest data first, so nothing was written. Wait a moment, then try again.")
         case .dataDamaged:
-            return String(localized: "NOOP's stored data is damaged, so a backup of it could not be restored later. Use the CSV export to save what can still be read.")
+            return String(localized: "Forge's stored data is damaged, so a backup of it could not be restored later. Use the CSV export to save what can still be read.")
         case .incomplete:
             return String(localized: "The backup could not be finished. Free some space or choose another place, then try again.")
         case .unverified:
-            return String(localized: "The backup was written, but NOOP could not check it. Save another one in a different place to be sure.")
+            return String(localized: "The backup was written, but Forge could not check it. Save another one in a different place to be sure.")
         case .entriesUnread:
             return String(localized: "Your entries could not all be read, so no backup was saved. Try again.")
         case .notSaved:
             return String(localized: "The file could not be saved. Check the free space and the place you chose, then try again.")
         case .notBackup:
-            return String(localized: "This isn't a NOOP backup, so nothing was changed. Choose a file whose name ends in .noopbak.")
+            return String(localized: "This isn't a Forge backup, so nothing was changed. Choose a file whose name ends in .noopbak.")
         case .unreadable:
             return String(localized: "This backup can't be opened, so nothing was changed. If you copied or downloaded it, do that again and wait until it has finished.")
         case .damaged:
@@ -42,17 +42,17 @@ enum BackupProblemText {
         case .notWritten:
             return String(localized: "The backup could not be written to this device. Your data is as it was. Check the free space, then try again.")
         case .rolledBack:
-            return String(localized: "The restored data turned out to be damaged, so NOOP went back to your data from before. Try an earlier backup.")
+            return String(localized: "The restored data turned out to be damaged, so Forge went back to your data from before. Try an earlier backup.")
         case .removed:
             return String(localized: "The restored data turned out to be damaged and was removed. Try an earlier backup.")
         case .notRestored:
-            return String(localized: "The backup could not be restored. Close NOOP, open it again and try once more.")
+            return String(localized: "The backup could not be restored. Close Forge, open it again and try once more.")
         case .fileMissing:
-            return String(localized: "NOOP can't open this file any more. Choose it again.")
+            return String(localized: "Forge can't open this file any more. Choose it again.")
         case .noSpace:
             return String(localized: "There isn't enough free space. A backup needs about as much room as your data. Free some space, then try again.")
         case .storeUnavailable:
-            return String(localized: "NOOP can't open its data right now. Close NOOP, open it again and try once more.")
+            return String(localized: "Forge can't open its data right now. Close Forge, open it again and try once more.")
         }
     }
 

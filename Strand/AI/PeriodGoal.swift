@@ -69,7 +69,7 @@ enum PeriodMetric: String, Codable, CaseIterable, Identifiable {
         case .sleepAverage:    return "Your mean nightly sleep."
         case .zoneMinutes:     return "Minutes in heart-rate zone 2 and above."
         case .workingSets:     return "Working sets from your lifting log."
-        case .activeEnergy:    return "Active calories, as NOOP estimates them."
+        case .activeEnergy:    return "Active calories, as Forge estimates them."
         case .restDays:        return "Days you give your body off."
         case .hydrationDays:   return "Days you reach your drinking goal."
         case .habitDays:       return "Days you keep a journal habit."

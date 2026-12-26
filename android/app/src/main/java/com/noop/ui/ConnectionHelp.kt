@@ -107,7 +107,7 @@ fun ConnectionHelp(viewModel: AppViewModel, modifier: Modifier = Modifier) {
                 done = permGranted,
                 title = uiString(R.string.l10n_connection_help_allow_nearby_devices_f7c74880),
                 body = if (permGranted) StudioText.t("Allowed")
-                else StudioText.t("NOOP needs this to find your strap."),
+                else StudioText.t("Forge needs this to find your strap."),
                 actionLabel = if (!permGranted) StudioText.t("Allow") else null,
                 enabled = !permGranted,
                 onAction = { permLauncher.launch(perms) },

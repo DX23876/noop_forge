@@ -164,7 +164,7 @@ struct NOOPFoodWidget: Widget {
             NOOPFoodWidgetView(entry: entry)
                 .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget).widgetThemeScheme()
         }
-        .configurationDisplayName("NOOP Nutrition")
+        .configurationDisplayName("Forge Nutrition")
         .description("Calories left today, with protein, carbohydrate and fat.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryInline, .accessoryRectangular])
     }

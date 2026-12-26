@@ -22,7 +22,7 @@ struct SyncStrapControl: ControlWidget {
             }
         }
         .displayName("Sync strap")
-        .description("Pull your strap's stored history into NOOP now.")
+        .description("Pull your strap's stored history into Forge now.")
     }
 }
 

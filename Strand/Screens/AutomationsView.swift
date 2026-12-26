@@ -201,7 +201,7 @@ struct AutomationsView: View {
     /// `notif.masterEnabled` key the SedentaryDetector and the notification posting read.
     private var wristAlertsCard: some View {
         Section2(icon: "bell.badge.fill", title: String(localized: "Wrist alerts"),
-                 blurb: String(localized: "Let NOOP tap your wrist for the things you turn on below, so you can leave your phone and still feel what matters."),
+                 blurb: String(localized: "Let Forge tap your wrist for the things you turn on below, so you can leave your phone and still feel what matters."),
                  active: wristAlertsMaster) {
             SettingsRowStack {
                 ToggleRow(symbol: "iphone.radiowaves.left.and.right", label: String(localized: "Enable wrist alerts"),
@@ -510,7 +510,7 @@ struct AutomationsView: View {
                     HStack(alignment: .center, spacing: 16) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Monitor").font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
-                            Text("Always while worn, or only during a workout recorded by NOOP.")
+                            Text("Always while worn, or only during a workout recorded by Forge.")
                                 .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                         }
                         Spacer()
@@ -543,7 +543,7 @@ struct AutomationsView: View {
                 // v5 L3 closed-loop check-in (master + sub toggles). Default OFF, manual-first. The keys
                 // mirror BiofeedbackPrefs, which the central detector (AppModel.evaluateStress) reads.
                 ToggleRow(symbol: "brain.head.profile", topic: .mind, label: String(localized: "Stress check-ins (haptic)"),
-                          help: String(localized: "When a fresh, non-exercise HRV dip is detected while you're still, NOOP offers a one-minute guided breath: a single confirming buzz and a dismissible card. Never an alarm, never a diagnosis."),
+                          help: String(localized: "When a fresh, non-exercise HRV dip is detected while you're still, Forge offers a one-minute guided breath: a single confirming buzz and a dismissible card. Never an alarm, never a diagnosis."),
                           isOn: $behavior.stressCheckIn)
                 if behavior.stressCheckIn {
                     rowDivider
@@ -588,7 +588,7 @@ struct AutomationsView: View {
     @ViewBuilder
     private var napReviewCard: some View {
         Section2(icon: "powersleep", title: String(localized: "Nap check"),
-                 blurb: String(localized: "After a sync NOOP can look for a daytime nap it might have missed and ask whether to keep it. It never adds one on its own."),
+                 blurb: String(localized: "After a sync Forge can look for a daytime nap it might have missed and ask whether to keep it. It never adds one on its own."),
                  active: napDetectionEnabled) {
             SettingsRowStack {
                 ToggleRow(symbol: "bed.double.fill", label: String(localized: "Look for naps after a sync"),
@@ -608,7 +608,7 @@ struct AutomationsView: View {
                             .padding(.top, 8)
                     }
                     if pendingNaps.isEmpty {
-                        Text("Nothing waiting. A nap NOOP finds after a sync shows up here.")
+                        Text("Nothing waiting. A nap Forge finds after a sync shows up here.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -923,10 +923,10 @@ struct AutomationsView: View {
     /// there, while Android's foreground service survives one.
     private var syncReminderCard: some View {
         Section2(icon: "arrow.triangle.2.circlepath", title: String(localized: "Sync reminder"),
-                 blurb: String(localized: "Swiping NOOP away stops it syncing your strap until you open it again. This shows a silent notification when NOOP hasn't synced for 3 hours, so a swipe or a strap left out of reach doesn't go unnoticed."),
+                 blurb: String(localized: "Swiping Forge away stops it syncing your strap until you open it again. This shows a silent notification when Forge hasn't synced for 3 hours, so a swipe or a strap left out of reach doesn't go unnoticed."),
                  active: behavior.syncReminder) {
             ToggleRow(symbol: "arrow.triangle.2.circlepath", label: String(localized: "Remind me when syncing stops"),
-                      help: String(localized: "No sound and no screen wake. Every sync moves it 3 hours ahead, so it never shows while NOOP is syncing."),
+                      help: String(localized: "No sound and no screen wake. Every sync moves it 3 hours ahead, so it never shows while Forge is syncing."),
                       isOn: $behavior.syncReminder)
                 .onChangeCompat(of: behavior.syncReminder) { on in
                     if on { askToNotify(\.syncReminder) }
@@ -944,8 +944,8 @@ struct AutomationsView: View {
                  active: behavior.strainTargetNudge) {
             ToggleRow(symbol: "flag.checkered", label: String(localized: "Notify when optimal strain is reached"),
                       help: repo.activeDeviceIsAppleWatch
-                        ? String(localized: "Posts once your watch's data reaches NOOP and NOOP scores the day, not the exact second you cross it. At most once per day.")
-                        : String(localized: "Posts after your strap syncs and NOOP scores the day — not the exact second you cross it. At most once per day."),
+                        ? String(localized: "Posts once your watch's data reaches Forge and Forge scores the day, not the exact second you cross it. At most once per day.")
+                        : String(localized: "Posts after your strap syncs and Forge scores the day — not the exact second you cross it. At most once per day."),
                       isOn: $behavior.strainTargetNudge)
                 .onChangeCompat(of: behavior.strainTargetNudge) { on in
                     // The repo.$days sink only fires on data changes, so if today's target is

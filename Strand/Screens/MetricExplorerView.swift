@@ -1494,7 +1494,7 @@ struct MetricDetailView: View {
                         // wearers to an import that could not help. Point at NOOP's own estimate instead,
                         // which is the page they were usually looking for.
                         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                            ComingSoon(what: "This page shows VO₂ Max readings from Apple Health, for example from an Apple Watch. NOOP's own estimate from your heart rate and workouts has its own page.",
+                            ComingSoon(what: "This page shows VO₂ Max readings from Apple Health, for example from an Apple Watch. Forge's own estimate from your heart rate and workouts has its own page.",
                                        symbol: "lungs.fill",
                                        title: "No Apple Health readings yet")
                             NavigationLink {
@@ -1896,7 +1896,7 @@ struct MetricDetailView: View {
                             Spacer(minLength: 4)
                             ExplainerInfoButton(
                                 title: String(localized: "The gaps between heartbeats"),
-                                text: String(localized: "Your heart does not beat like a clock. The gap between two beats keeps changing, and a wider swing usually means a more rested body. NOOP compares yours with your own normal, never with anyone else's.")) {
+                                text: String(localized: "Your heart does not beat like a clock. The gap between two beats keeps changing, and a wider swing usually means a more rested body. Forge compares yours with your own normal, never with anyone else's.")) {
                                     ExplainerHeartbeats()
                                 }
                                 .padding(.vertical, -12)

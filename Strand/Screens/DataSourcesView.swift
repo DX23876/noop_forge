@@ -137,7 +137,7 @@ struct DataSourcesView: View {
                     Text("Coming from another app?")
                         .font(StrandFont.subhead.weight(.semibold))
                         .foregroundStyle(StrandPalette.textPrimary)
-                    Text("Values you import keep that app's name as their source. NOOP works out its own scores from your strap's data.")
+                    Text("Values you import keep that app's name as their source. Forge works out its own scores from your strap's data.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -263,7 +263,7 @@ struct DataSourcesView: View {
         card(title: String(localized: "Hevy (API sync)"), icon: "dumbbell.fill",
              tint: DomainTheme.effort.color,
              status: hevyStatusPill,
-             subtitle: String(localized: "Sync your strength training from Hevy: every set, rep, weight and RPE, plus the exercise list. NOOP reads it and never writes to your Hevy log. Lifting volume is reported on its own and never becomes cardio Effort. Needs Hevy Pro — the key is at hevy.com/settings?developer.")) {
+             subtitle: String(localized: "Sync your strength training from Hevy: every set, rep, weight and RPE, plus the exercise list. Forge reads it and never writes to your Hevy log. Lifting volume is reported on its own and never becomes cardio Effort. Needs Hevy Pro — the key is at hevy.com/settings?developer.")) {
             if hevy.isConnected {
                 connectedHevyControls
             } else {
@@ -282,7 +282,7 @@ struct DataSourcesView: View {
             }
             Button(String(localized: "Cancel"), role: .cancel) {}
         } message: {
-            Text("This deletes the sessions, sets and exercises NOOP synced from Hevy. Your Hevy account is untouched.")
+            Text("This deletes the sessions, sets and exercises Forge synced from Hevy. Your Hevy account is untouched.")
         }
     }
 
@@ -389,7 +389,7 @@ struct DataSourcesView: View {
                 Text("Daily").tag(HevyAutoImport.Interval.daily)
             }
             .disabled(hevy.isBusy)
-            Text("New Hevy workouts come in on their own. In the background the system picks the moment; opening NOOP catches up on anything it skipped.")
+            Text("New Hevy workouts come in on their own. In the background the system picks the moment; opening Forge catches up on anything it skipped.")
                 .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }

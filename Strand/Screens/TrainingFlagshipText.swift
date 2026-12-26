@@ -377,7 +377,7 @@ enum TrainingFlagshipText {
     static var afterBirth: String { String(localized: "After the birth") }
     static var knownCondition: String { String(localized: "A known heart, metabolic or kidney condition") }
     static var knownConditionCaption: String {
-        String(localized: "Then NOOP suggests asking your doctor before you start or step up.")
+        String(localized: "Then Forge suggests asking your doctor before you start or step up.")
     }
     static var pulseCaption: String {
         String(localized: "If yes, Effort is counted by how hard it feels and by your steps. No name is stored.")
@@ -520,10 +520,10 @@ enum FitnessTestText {
     static var walkName: String { String(localized: "Walk a mile") }
     static var runName: String { String(localized: "Run 12 minutes") }
     static var walkHow: String {
-        String(localized: "Walk one mile (1.6 km) on flat ground as briskly as you can, without running. NOOP measures the mile, takes your pulse at the end and buzzes.")
+        String(localized: "Walk one mile (1.6 km) on flat ground as briskly as you can, without running. Forge measures the mile, takes your pulse at the end and buzzes.")
     }
     static var runHow: String {
-        String(localized: "Run as far as you can in 12 minutes on flat ground. NOOP measures the distance and buzzes when the time is up.")
+        String(localized: "Run as far as you can in 12 minutes on flat ground. Forge measures the distance and buzzes when the time is up.")
     }
     static var strapNeeded: String { String(localized: "Wear your strap and allow your location.") }
     static var start: String { String(localized: "Start the test") }
@@ -617,7 +617,7 @@ enum FitnessProfileText {
 enum WhatWorksText {
     static var title: String { String(localized: "What works for you") }
     static var intro: String {
-        String(localized: "NOOP compares sessions with and without something, each against your own usual level. Most comparisons stay unclear for a long time. A clear answer needs about 40 sessions.")
+        String(localized: "Forge compares sessions with and without something, each against your own usual level. Most comparisons stay unclear for a long time. A clear answer needs about 40 sessions.")
     }
 
     /// The two ends of the scale under a finding.
@@ -978,7 +978,7 @@ enum SelfTestText {
     static func how(_ k: SelfTests.Kind, age: Int?) -> String {
         switch k {
         case .sixMinuteWalk:
-            return String(localized: "Walk as far as you can in six minutes at a pace you can hold. NOOP measures the distance with GPS and ends the test by itself.")
+            return String(localized: "Walk as far as you can in six minutes at a pace you can hold. Forge measures the distance with GPS and ends the test by itself.")
         case .chairStand:
             return String(localized: "Sit on a chair without armrests, arms crossed. Count how often you stand up fully and sit down again in 30 seconds.")
         case .pushUps:

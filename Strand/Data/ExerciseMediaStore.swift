@@ -37,7 +37,7 @@ final class ExerciseMediaStore: ObservableObject, ExerciseMediaProvider {
             let source = ExerciseMediaPack.Provider.upstream
             return Provider(id: source.id, version: source.version, source: source.source,
                 attribution: source.attribution,
-                rightsStatus: String(localized: "The images and animations belong to Gym visual. Keep this attribution and use them only for personal, non-commercial purposes. NOOP does not grant any licence for these files."),
+                rightsStatus: String(localized: "The images and animations belong to Gym visual. Keep this attribution and use them only for personal, non-commercial purposes. Forge does not grant any licence for these files."),
                 approximateBytes: source.approximateBytes, rightsHolder: source.rightsHolder,
                 expectedSHA256: source.expectedSHA256)
         }()
@@ -327,7 +327,7 @@ final class ExerciseMediaStore: ObservableObject, ExerciseMediaProvider {
             switch self {
             case .invalidArchive: return String(localized: "The downloaded media pack could not be validated.")
             case .unsafeArchive: return String(localized: "The downloaded media pack contained an unsafe file path.")
-            case .packTooLarge: return String(localized: "The exercise media pack exceeds NOOP's 200 MB storage limit.")
+            case .packTooLarge: return String(localized: "The exercise media pack exceeds Forge's 200 MB storage limit.")
             case .checksumMismatch: return String(localized: "The downloaded media pack did not match its published checksum.")
             case .notEnoughSpace: return String(localized: "There is not enough free space to install the exercise media pack.")
             }

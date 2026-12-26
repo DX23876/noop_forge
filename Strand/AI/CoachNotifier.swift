@@ -107,7 +107,7 @@ enum CoachNotifier {
             case .candidates:
                 message = String(localized: "We found a possible workout for \(proposal.sport). Please confirm the link.")
             case .overdue:
-                message = String(localized: "\(proposal.sport) is still open. Tell NOOP whether it happened, moved, or did not happen.")
+                message = String(localized: "\(proposal.sport) is still open. Tell Forge whether it happened, moved, or did not happen.")
             }
             store.post(UpdateItem(
                 kind: .strapAlert,

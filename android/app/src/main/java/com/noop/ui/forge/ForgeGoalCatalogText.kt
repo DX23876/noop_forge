@@ -61,7 +61,7 @@ internal val GOAL_CATALOG_TEXT: Map<String, Int> = mapOf(
     "A step count on a number of days each week." to R.string.forge_gc_50,
     "Steps to gather by a date." to R.string.forge_gc_51,
     "Your average daily steps over four weeks." to R.string.forge_gc_52,
-    "Active calories each week, as NOOP estimates them." to R.string.forge_gc_53,
+    "Active calories each week, as Forge estimates them." to R.string.forge_gc_53,
     "Days with at least one workout each week." to R.string.forge_gc_54,
     "A lower body weight, with or without a date." to R.string.forge_gc_55,
     "A higher body weight, with or without a date." to R.string.forge_gc_56,

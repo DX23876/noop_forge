@@ -719,7 +719,7 @@ struct PeriodGoalDetailView: View {
                         }
                     }
                     if item.isManual {
-                        Button("Let NOOP decide", systemImage: "arrow.uturn.backward") {
+                        Button("Let Forge decide", systemImage: "arrow.uturn.backward") {
                             corrections.set(goalId: goal.id, workoutKey: item.id, counts: nil); refresh()
                         }
                     }

@@ -37,7 +37,7 @@ enum PendingIntents {
 /// Record a timestamped "moment" — the iOS analogue of the strap double-tap "mark a moment" action.
 struct MarkMomentIntent: AppIntent {
     static let title: LocalizedStringResource = "Mark a Moment"
-    static let description = IntentDescription("Record a timestamped moment in NOOP.")
+    static let description = IntentDescription("Record a timestamped moment in Forge.")
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
@@ -59,14 +59,14 @@ enum SleepMarkShortcutType: String, AppEnum {
 enum SleepMarkShortcutError: Error, CustomLocalizedStringResourceConvertible {
     case queueUnavailable
     var localizedStringResource: LocalizedStringResource {
-        "NOOP couldn't queue the sleep mark. Open NOOP and try again."
+        "Forge couldn't queue the sleep mark. Open Forge and try again."
     }
 }
 
 /// Capture the invocation time without foregrounding NOOP; the existing active-scene drain saves it.
 struct LogSleepMarkIntent: AppIntent {
     static let title: LocalizedStringResource = "Log Sleep Mark"
-    static let description = IntentDescription("Queue a bedtime or wake mark. NOOP saves it when the app next becomes active.")
+    static let description = IntentDescription("Queue a bedtime or wake mark. Forge saves it when the app next becomes active.")
     static let openAppWhenRun = false
 
     @Parameter(title: "Sleep Mark", default: .bedtime)
@@ -77,7 +77,7 @@ struct LogSleepMarkIntent: AppIntent {
         guard PendingIntents.append(markType.action, at: Date()) else {
             throw SleepMarkShortcutError.queueUnavailable
         }
-        return .result(dialog: "Sleep mark queued for the next time NOOP becomes active.")
+        return .result(dialog: "Sleep mark queued for the next time Forge becomes active.")
     }
 }
 
@@ -127,14 +127,14 @@ enum StrapAlarmShortcut {
 enum StrapAlarmShortcutError: Error, CustomLocalizedStringResourceConvertible {
     case unreadableTime
     var localizedStringResource: LocalizedStringResource {
-        "NOOP couldn't read that alarm time."
+        "Forge couldn't read that alarm time."
     }
 }
 
 /// Hand the phone alarm's time to NOOP, so the strap buzzes then.
 struct SetStrapAlarmIntent: AppIntent {
     static let title: LocalizedStringResource = "Set Strap Alarm"
-    static let description = IntentDescription("Set the time your strap buzzes, from your phone's alarm. Turns on \"Use the phone's alarm\" in NOOP's Alarms.")
+    static let description = IntentDescription("Set the time your strap buzzes, from your phone's alarm. Turns on \"Use the phone's alarm\" in Forge's Alarms.")
     static let openAppWhenRun = false
 
     @Parameter(title: "Alarm time")
@@ -154,7 +154,7 @@ struct SetStrapAlarmIntent: AppIntent {
 /// Tell NOOP the phone has no alarm, so the strap stays quiet.
 struct ClearStrapAlarmIntent: AppIntent {
     static let title: LocalizedStringResource = "Clear Strap Alarm"
-    static let description = IntentDescription("Tell NOOP there is no phone alarm, so the strap stays quiet.")
+    static let description = IntentDescription("Tell Forge there is no phone alarm, so the strap stays quiet.")
     static let openAppWhenRun = false
 
     @MainActor
@@ -197,7 +197,7 @@ struct RecoveryStatusIntent: AppIntent {
 /// running in a background-launched app is refused by ActivityKit.
 struct SyncStrapIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Sync Strap"
-    static let description = IntentDescription("Pull your WHOOP strap's stored history into NOOP now.")
+    static let description = IntentDescription("Pull your WHOOP strap's stored history into Forge now.")
     static let openAppWhenRun = false
 
     @MainActor
@@ -205,9 +205,9 @@ struct SyncStrapIntent: LiveActivityIntent {
         switch await AppModel.startStrapSyncFromShortcut() {
         case .started:               return .result(dialog: "Syncing your strap.")
         case .alreadyRunning:        return .result(dialog: "Your strap is already syncing.")
-        case .willSyncWhenConnected: return .result(dialog: "NOOP is connecting to your strap and will sync as soon as it's ready.")
-        case .strapNotReady:         return .result(dialog: "Your strap isn't connected to NOOP yet, so the sync didn't start.")
-        case .notStarted:            return .result(dialog: "NOOP couldn't start the sync. Open NOOP to see the strap log.")
+        case .willSyncWhenConnected: return .result(dialog: "Forge is connecting to your strap and will sync as soon as it's ready.")
+        case .strapNotReady:         return .result(dialog: "Your strap isn't connected to Forge yet, so the sync didn't start.")
+        case .notStarted:            return .result(dialog: "Forge couldn't start the sync. Open Forge to see the strap log.")
         }
     }
 }
@@ -217,7 +217,7 @@ struct SyncStrapIntent: LiveActivityIntent {
 /// the app handles the actual network call using the user's saved key.
 struct AskCoachIntent: AppIntent {
     static let title: LocalizedStringResource = "Ask Coach"
-    static let description = IntentDescription("Ask your NOOP Coach a question about your recovery, sleep, or training.")
+    static let description = IntentDescription("Ask your Forge Coach a question about your recovery, sleep, or training.")
     static let openAppWhenRun = true
 
     /// The question to ask, populated by Siri from the user's spoken phrase.
@@ -249,7 +249,7 @@ struct GoalsStatusIntent: AppIntent {
 /// Opens the goals overview.
 struct OpenGoalsIntent: AppIntent {
     static let title: LocalizedStringResource = "Open Goals"
-    static let description = IntentDescription("Open your goals overview in NOOP.")
+    static let description = IntentDescription("Open your goals overview in Forge.")
     static let openAppWhenRun = true
 
     @MainActor
@@ -264,7 +264,7 @@ struct OpenGoalsIntent: AppIntent {
 /// before the preview says so (a sure block only with the wearer's switch on).
 struct LogFoodTextIntent: AppIntent {
     static let title: LocalizedStringResource = "Log Food from Text"
-    static let description = IntentDescription("Open a pre-formatted food block from your AI app in NOOP's food preview.")
+    static let description = IntentDescription("Open a pre-formatted food block from your AI app in Forge's food preview.")
     static let openAppWhenRun = true
 
     @Parameter(title: "Food block")
@@ -285,10 +285,10 @@ enum QuickLogShortcutError: Error, CustomLocalizedStringResourceConvertible {
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
-        case .notRunning: return "NOOP is still starting. Try again in a moment."
+        case .notRunning: return "Forge is still starting. Try again in a moment."
         case .implausible: return "That value looks wrong, so nothing was logged."
         case .noRecentSession: return "No workout ended in the last day and a half."
-        case .notSaved: return "NOOP could not save it. Open NOOP and try again."
+        case .notSaved: return "Forge could not save it. Open Forge and try again."
         }
     }
 }

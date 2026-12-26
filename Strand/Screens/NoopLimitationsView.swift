@@ -91,8 +91,8 @@ struct NoopLimitationsView: View {
     ]
 
     var body: some View {
-        ScreenScaffold(title: NoopVisualStyle.skin == .forge ? "What NOOP reads" : "NOOP Limitations",
-                       subtitle: NoopVisualStyle.skin == .forge ? "What NOOP reads from each strap, worked out on this device without an account." : "What each WHOOP can read") {
+        ScreenScaffold(title: NoopVisualStyle.skin == .forge ? "What Forge reads" : "Forge Limitations",
+                       subtitle: NoopVisualStyle.skin == .forge ? "What Forge reads from each strap, worked out on this device without an account." : "What each WHOOP can read") {
             tableCard
             legendCard
         }
@@ -108,7 +108,7 @@ struct NoopLimitationsView: View {
         } else {
             NoopCard {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("WHAT NOOP READS").font(StrandFont.overline)
+                    Text("WHAT Forge READS").font(StrandFont.overline)
                         .tracking(StrandFont.overlineTracking)
                         .foregroundStyle(StrandPalette.textTertiary)
                     tableRows
@@ -171,7 +171,7 @@ struct NoopLimitationsView: View {
     }
 
     @ViewBuilder private var legendRows: some View {
-        legendRow(.full, "NOOP shows it, read from the strap and worked out on this device")
+        legendRow(.full, "Forge shows it, read from the strap and worked out on this device")
         legendRow(.partial, "Shown as an estimate on this strap")
         legendRow(.none, "Not from this strap. Blood oxygen can also come from a WHOOP or Health export.")
     }

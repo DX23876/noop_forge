@@ -320,7 +320,7 @@ struct RaceSetupDraft: Sendable {
         let k = setup.known
         var fields: [RaceFormField] = [
             .toggle("known", String(localized: "I have a recent race result"), k != nil,
-                    detail: sources.profile.criticalSpeed == nil ? nil : String(localized: "Without one NOOP reads your speed from your recorded runs.")),
+                    detail: sources.profile.criticalSpeed == nil ? nil : String(localized: "Without one Forge reads your speed from your recorded runs.")),
         ]
         if let k {
             let presets = StudioGoalDetailLogic.distances
@@ -582,7 +582,7 @@ struct RaceShoesForm {
             }))
         }
         return RaceFormPage(title: String(localized: "Your shoes"),
-                            lead: shoes.isEmpty ? String(localized: "Shoes lose their cushioning over the distance. NOOP counts it from your runs and tells you when to look at the sole.") : nil,
+                            lead: shoes.isEmpty ? String(localized: "Shoes lose their cushioning over the distance. Forge counts it from your runs and tells you when to look at the sole.") : nil,
                             sections: sections, preview: nil, done: nil)
     }
 
@@ -594,7 +594,7 @@ struct RaceShoesForm {
             fields += [
                 RaceFormField(id: "name.\(s.id)", kind: .text, title: String(localized: "Name"), value: s.name),
                 .choice("kind.\(s.id)", String(localized: "Used for"), ShoeMileage.Kind.allCases.map { ($0.rawValue, RaceText.shoeKind($0)) }, s.kind.rawValue),
-                .stepper("start.\(s.id)", String(localized: "Distance before NOOP"), RaceUnits.distance(s.startM), s.startM, 0...2_000_000, by: RaceUnits.unitM * 10),
+                .stepper("start.\(s.id)", String(localized: "Distance before Forge"), RaceUnits.distance(s.startM), s.startM, 0...2_000_000, by: RaceUnits.unitM * 10),
                 .toggle("everyday.\(s.id)", String(localized: "Count new runs for this pair"), s.everydaySince != nil),
                 RaceFormField(id: "retire.\(s.id)", kind: .button, title: String(localized: "Put away"), symbol: "archivebox"),
                 RaceFormField(id: "delete.\(s.id)", kind: .danger, title: String(localized: "Delete"), symbol: "trash"),

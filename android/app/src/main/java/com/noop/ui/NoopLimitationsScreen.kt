@@ -68,7 +68,7 @@ private fun limitRows(): List<LimitRow> = listOf(
 fun NoopLimitationsScreen() {
     ScreenScaffold(
         title = stringResource(R.string.nav_noop_limitations),
-        subtitle = StudioText.t("What NOOP reads from each strap, worked out on this device without an account."),
+        subtitle = StudioText.t("What Forge reads from each strap, worked out on this device without an account."),
     ) {
         LimitTableCard()
         LegendCard()
@@ -111,7 +111,7 @@ private fun LegendCard() {
     NoopCard(padding = 20.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Overline(uiString(R.string.fsw2_lim_legend))
-            LegendRow(LimitState.FULL, StudioText.t("NOOP shows it, read from the strap and worked out on this device"))
+            LegendRow(LimitState.FULL, StudioText.t("Forge shows it, read from the strap and worked out on this device"))
             LegendRow(LimitState.PARTIAL, StudioText.t("Shown as an estimate on this strap"))
             LegendRow(LimitState.NONE, StudioText.t("Not from this strap. Blood oxygen can also come from a WHOOP or Health export."))
         }

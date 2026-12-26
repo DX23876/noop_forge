@@ -60,7 +60,7 @@ struct AppointmentReportSections: View {
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             Text("Your own records").font(StrandFont.title2).foregroundStyle(StrandPalette.textPrimary)
-            Text("Entered by you or taken over from your health app. NOOP counts them and does not rate them.")
+            Text("Entered by you or taken over from your health app. Forge counts them and does not rate them.")
                 .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(content.sections) { section in

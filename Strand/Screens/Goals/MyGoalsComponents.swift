@@ -191,7 +191,7 @@ struct GoalNotifyOffer: View {
             VStack(alignment: .leading, spacing: 8) {
                 Label("Want a note when you reach a goal?", systemImage: "bell.badge")
                     .font(StrandFont.footnote.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
-                Text("NOOP can tell you when you close a ring, earn a badge or a streak is in danger in the evening. At most two a day, never in your quiet hours.")
+                Text("Forge can tell you when you close a ring, earn a badge or a streak is in danger in the evening. At most two a day, never in your quiet hours.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 10) {

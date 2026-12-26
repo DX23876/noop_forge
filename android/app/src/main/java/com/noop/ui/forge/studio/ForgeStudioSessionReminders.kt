@@ -119,7 +119,7 @@ fun StudioRemindersSheet(plan: JSONObject, onClose: () -> Unit) {
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Top) {
                             Icon(studioSymbol("bell.slash"), contentDescription = null, tint = Forge.colors.textSecondary,
                                  modifier = Modifier.size(16.dp))
-                            Text(StudioText.t("Notifications are off for NOOP. Turn them on in the Android settings to get these reminders."),
+                            Text(StudioText.t("Notifications are off for NOOP Forge. Turn them on in the Android settings to get these reminders."),
                                  style = Forge.type.caption, color = Forge.colors.textSecondary)
                         }
                     }

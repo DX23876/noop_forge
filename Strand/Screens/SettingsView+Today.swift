@@ -55,7 +55,7 @@ extension SettingsPageContent {
                     ActivitySuggestionNotifier.requestAuthorization()
                     Task { await model.repo.refreshActivitySuggestions(hrMax: profile.maxHeartRate.wholeBpm) }
                 }
-                Text("After a sync, NOOP looks for walks and for stretches of raised heart rate and asks what they were. Nothing is saved until you answer. Times that already have a workout are skipped. Beta.")
+                Text("After a sync, Forge looks for walks and for stretches of raised heart rate and asks what they were. Nothing is saved until you answer. Times that already have a workout are skipped. Beta.")
                     .settingsCaption()
 
                 rowDivider
@@ -72,7 +72,7 @@ extension SettingsPageContent {
                     }
                 }
                 .buttonStyle(.plain)
-                Text("Record short stretches of how you move during a workout, and send them so NOOP can learn to recognise sports on its own. Off until you tick a sport.")
+                Text("Record short stretches of how you move during a workout, and send them so Forge can learn to recognise sports on its own. Off until you tick a sport.")
                     .settingsCaption()
                 if autoDetectWorkoutsEnabled {
                     let noSteps = selectedWhoopModelRaw == WhoopModel.whoop4.rawValue
@@ -134,7 +134,7 @@ extension SettingsPageContent {
                 .appleInspiredTint("settings.controls")
                 .accessibilityHint("Adds a water-log card to your dashboard")
                 #if os(iOS)
-                Text("A water log with a daily goal that grows with your effort. Also reads water from Apple Health when allowed; drinks logged in NOOP are not written back.")
+                Text("A water log with a daily goal that grows with your effort. Also reads water from Apple Health when allowed; drinks logged in Forge are not written back.")
                     .settingsCaption()
                 #else
                 Text("A water log with a daily goal that grows with your effort.")

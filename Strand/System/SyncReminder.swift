@@ -28,7 +28,7 @@ enum SyncReminder {
         }
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Strap not synced")
-        content.body = String(localized: "NOOP hasn't synced your strap in the last 3 hours. Open NOOP to resume syncing.")
+        content.body = String(localized: "Forge hasn't synced your strap in the last 3 hours. Open Forge to resume syncing.")
         // Information: passive and without a sound, as before.
         VoiceGate.dress(content, .syncReminder, id: "sync.\(Int(fire.timeIntervalSince1970))", planned: true)
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, fire.timeIntervalSinceNow), repeats: false)

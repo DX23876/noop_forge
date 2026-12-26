@@ -242,7 +242,7 @@ struct GuidedPeriodGoalSetup: View {
     private var subtitle: LocalizedStringKey? {
         switch step {
         case .period:   return "Weekly goals shape your week. Monthly goals give it room."
-        case .metric:   return "Only what NOOP can measure from your data."
+        case .metric:   return "Only what Forge can measure from your data."
         case .amount:   return "Read from your last weeks. The recommended level sits a little above your usual."
         case .fineTune: return "Optional. Skip it if you like."
         case .preview:  return "Exactly the row Today will show."
@@ -410,7 +410,7 @@ struct GuidedPeriodGoalSetup: View {
                           note: String(localized: "A little above your usual"))
                 levelCard(2, title: "Ambitious", value: rec.ambitious, note: nil)
             } else {
-                Text("Not enough history yet to recommend a value. After two \(draft.period == .week ? String(localized: "weeks") : String(localized: "months")) NOOP will suggest one.")
+                Text("Not enough history yet to recommend a value. After two \(draft.period == .week ? String(localized: "weeks") : String(localized: "months")) Forge will suggest one.")
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

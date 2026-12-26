@@ -457,9 +457,9 @@ internal fun ForgeWorkoutMenu(viewModel: AppViewModel, row: WorkoutRow, expanded
 internal fun removeImportMessage(source: String): String = when {
     CoreWorkouts.isHealthConnect(source) -> stringResource(R.string.forge_workout_remove_import_hc)
     CoreWorkouts.isHevyAccount(source) ->
-        StudioText.t("It stays in Hevy. NOOP removes its sets too and will not import it again.")
+        StudioText.t("It stays in Hevy. Forge removes its sets too and will not import it again.")
     CoreWorkouts.isStrengthImport(source) ->
-        StudioText.t("Your file is not changed. NOOP removes its sets too and will not import this session again.")
+        StudioText.t("Your file is not changed. Forge removes its sets too and will not import this session again.")
     CoreWorkouts.isActivityFile(source) -> stringResource(R.string.forge_workout_remove_import_file)
     else -> stringResource(R.string.forge_workout_remove_import_apple)
 }

@@ -267,7 +267,7 @@ extension CoachSettingsView {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if briefDenied {
-                    Text("Notifications are off for NOOP, so a scheduled brief could not be delivered. Turn them on in Settings.")
+                    Text("Notifications are off for NOOP Forge, so a scheduled brief could not be delivered. Turn them on in Settings.")
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.recovery000)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -346,7 +346,7 @@ extension CoachSettingsView {
                     }
                 }
                 if checkInDenied {
-                    Text("Notifications are off. Enable them for NOOP in Settings to use check-ins.")
+                    Text("Notifications are off. Enable them for Forge in Settings to use check-ins.")
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.recovery000)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -360,7 +360,7 @@ extension CoachSettingsView {
     var checkInWakeReadout: String {
         if let minutes = checkInResolvedWake {
             let clock = String(format: "%02d:%02d", minutes / 60, minutes % 60)
-            return String(localized: "Tracks your wake time — around \(clock) lately. Refreshes each time you open NOOP.")
+            return String(localized: "Tracks your wake time — around \(clock) lately. Refreshes each time you open Forge.")
         }
         let fallback = String(format: "%02d:%02d", CoachCheckIn.timeMinutes / 60, CoachCheckIn.timeMinutes % 60)
         return String(localized: "Learning your wake time from your sleep. Until there's enough, it uses your fixed time (\(fallback)).")
@@ -401,7 +401,7 @@ extension CoachSettingsView {
                         }
                 }
                 if planReminderDenied {
-                    Text("Notifications are off. Enable them for NOOP in Settings to use reminders.")
+                    Text("Notifications are off. Enable them for Forge in Settings to use reminders.")
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.recovery000)
                         .fixedSize(horizontal: false, vertical: true)
                 }

@@ -38,7 +38,7 @@ struct TrainingPlanPDFPage: View {
     private var header: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                Text("NOOP")
+                Text("Forge")
                     .font(StrandFont.caption.weight(.bold))
                     .foregroundStyle(StrandPalette.accent)
                     .tracking(2)
@@ -143,7 +143,7 @@ struct TrainingPlanPDFPage: View {
     private var footer: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             Divider().overlay(StrandPalette.hairline)
-            Text("Created locally by NOOP. This plan contains no completed workouts or tracker identifiers.")
+            Text("Created locally by Forge. This plan contains no completed workouts or tracker identifiers.")
                 .font(StrandFont.caption)
                 .foregroundStyle(StrandPalette.textTertiary)
         }

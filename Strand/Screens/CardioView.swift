@@ -149,7 +149,7 @@ struct CardioView: View {
                 VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                     Text("No cardio sessions in the last \(model.range.days) days.")
                         .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-                    Text("Record or import a run, ride, swim or row. NOOP then shows its pace, distance, heart-rate intensity and load.")
+                    Text("Record or import a run, ride, swim or row. Forge then shows its pace, distance, heart-rate intensity and load.")
                         .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1189,7 +1189,7 @@ struct CardioView: View {
             },
             ExplainerItem(id: "pace", symbol: "speedometer", title: String(localized: "Pace and heart cost"),
                           subtitle: String(localized: "What the two lines can and cannot say"),
-                          text: String(localized: "A point is one session's average: its moving time over its distance. Only sessions that recorded both appear, and an average says nothing about how the session was paced inside, since NOOP stores one distance and one duration rather than splits.\n\nHeart cost is the beats a kilometre costs you: average heart rate times minutes, divided by kilometres. It falls when the same distance costs your heart less. Heat, hills, wind and sleep move it too, so it is read over weeks.")),
+                          text: String(localized: "A point is one session's average: its moving time over its distance. Only sessions that recorded both appear, and an average says nothing about how the session was paced inside, since Forge stores one distance and one duration rather than splits.\n\nHeart cost is the beats a kilometre costs you: average heart rate times minutes, divided by kilometres. It falls when the same distance costs your heart less. Heat, hills, wind and sleep move it too, so it is read over weeks.")),
             ExplainerItem(id: "bests", symbol: "trophy", title: String(localized: "Your bests"),
                           subtitle: String(localized: "How sessions are compared fairly"),
                           text: String(localized: "Bests include your farthest session, longest session and fastest average pace for similar session lengths.\n\nA short run and a half marathon are kept in separate distance groups because their paces are not directly comparable. These are whole-session averages, not kilometre splits.")),

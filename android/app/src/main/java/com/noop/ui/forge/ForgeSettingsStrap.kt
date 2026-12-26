@@ -252,7 +252,7 @@ internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSett
 
     // Directly under the strap, as iOS's `strapGroups`.
     var screenOn by remember { mutableStateOf(com.noop.ui.SyncKeepScreenOn.isOn(context)) }
-    SettingsCard(title = null, blurb = com.noop.core.StudioText.t("Only while a sync runs and NOOP is open. Uses a little more battery.")) {
+    SettingsCard(title = null, blurb = com.noop.core.StudioText.t("Only while a sync runs and Forge is open. Uses a little more battery.")) {
         ToggleRow(com.noop.core.StudioText.t("Keep screen on while syncing"), null, screenOn) {
             screenOn = it
             com.noop.ui.SyncKeepScreenOn.set(context, it)

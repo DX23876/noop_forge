@@ -813,7 +813,7 @@ struct NativeWorkoutLoggerView: View {
 
     private var physiologySource: String {
         switch loggerProvider {
-        case .noopBand: String(localized: "NOOP band")
+        case .noopBand: String(localized: "Forge band")
         case .appleWatch: String(localized: "Apple Watch")
         case .externalTracker: model.draft.tracker?.model ?? String(localized: "Tracker")
         case .none: String(localized: "Workout continues without heart rate")

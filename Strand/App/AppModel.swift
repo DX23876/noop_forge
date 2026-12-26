@@ -2372,7 +2372,7 @@ final class AppModel: ObservableObject {
         whoopFoldMoved = 0
         guard let backup = await writeBackupBeforeWhoopFold() else {
             whoopFoldMoved = nil
-            whoopFoldError = String(localized: "NOOP couldn't save a backup first, so nothing was merged. Free up some storage and try again.")
+            whoopFoldError = String(localized: "Forge couldn't save a backup first, so nothing was merged. Free up some storage and try again.")
             note("One WHOOP: the safety backup failed; nothing was combined")
             return
         }

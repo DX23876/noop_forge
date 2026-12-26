@@ -713,7 +713,7 @@ struct WeightDetailView: View {
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("No weigh-ins yet").font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-            Text("Log one and NOOP will track the trend behind the daily ups and downs. Weigh-ins from Apple Health show up here too.")
+            Text("Log one and Forge will track the trend behind the daily ups and downs. Weigh-ins from Apple Health show up here too.")
                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
         }
     }

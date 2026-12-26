@@ -223,7 +223,7 @@ struct ReportProblemView: View {
 
     var body: some View {
         ScreenScaffold(title: "Report a problem",
-                       subtitle: "It goes to the developer, not to the other people using NOOP") {
+                       subtitle: "It goes to the developer, not to the other people using Forge") {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
                 if let code = model.sentCode {
                     sentCard(code: code)

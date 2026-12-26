@@ -64,7 +64,7 @@ internal fun TrainingSensorsPage(title: String, onBack: () -> Unit, onTest: () -
     }
     SettingsColumn {
         PageTitle(title, onBack)
-        Text(StudioText.t("What they measure is saved with every workout you start in NOOP."), style = Forge.type.subhead,
+        Text(StudioText.t("What they measure is saved with every workout you start in Forge."), style = Forge.type.subhead,
              color = Forge.colors.textSecondary)
         SensorRadioNote(hub.radio, asked = hub.searching)
         if (hub.saved.isNotEmpty()) {
@@ -149,7 +149,7 @@ internal fun SensorRadioNote(radio: TrainingSensorHub.Radio, asked: Boolean) {
         TrainingSensorHub.Radio.ON -> return
         TrainingSensorHub.Radio.OFF -> StudioText.t("Bluetooth is off. Turn it on to use sensors.")
         TrainingSensorHub.Radio.NOT_ALLOWED ->
-            if (asked) StudioText.t("NOOP may not use Bluetooth. Allow it in the system settings.") else return
+            if (asked) StudioText.t("Forge may not use Bluetooth. Allow it in the system settings.") else return
         TrainingSensorHub.Radio.MISSING -> StudioText.t("This device has no Bluetooth for sensors.")
     }
     MarkedNote(text, warning = true)

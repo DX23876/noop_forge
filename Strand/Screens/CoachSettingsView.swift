@@ -888,7 +888,7 @@ struct CoachSettingsView: View {
                             Text("Memory always ready")
                                 .font(SettingsRowFont.value)
                                 .foregroundStyle(StrandPalette.textPrimary)
-                            Text("Keeps the memory loaded while NOOP is open, so the coach answers from it straight away. Uses about 330 MB of memory and a little more battery.")
+                            Text("Keeps the memory loaded while Forge is open, so the coach answers from it straight away. Uses about 330 MB of memory and a little more battery.")
                                 .font(StrandFont.footnote)
                                 .foregroundStyle(StrandPalette.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -951,7 +951,7 @@ struct CoachSettingsView: View {
                         Text(CoachSemanticMemory.pauseText(paused))
                             .settingsCaption()
                     } else if semanticMemory.status.pendingDocuments > 0, !semanticMemory.isIndexing {
-                        Text("The rest is built at night while the phone charges, and a little at a time while NOOP is open.")
+                        Text("The rest is built at night while the phone charges, and a little at a time while Forge is open.")
                             .settingsCaption()
                     }
                 }
@@ -1068,7 +1068,7 @@ struct CoachSettingsView: View {
                 Label("How this access is used", systemImage: "lock.shield")
                     .font(SettingsRowFont.value)
                     .foregroundStyle(StrandPalette.textPrimary)
-                Text("Before each answer, NOOP checks your question and the privacy level below on this device. It selects only the relevant local summary, permitted tool result or approved text-memory match — for example a recent recovery trend for a recovery question.")
+                Text("Before each answer, Forge checks your question and the privacy level below on this device. It selects only the relevant local summary, permitted tool result or approved text-memory match — for example a recent recovery trend for a recovery question.")
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Text("Your provider cannot browse your database, request a new permission, or receive raw sensor streams. Nomic searches approved text locally; it never receives numerical health histories. Long-term questions use compact aggregates only when Deep insights is allowed. Sensitive journal answers always need their own separate switch.")

@@ -147,11 +147,11 @@ enum CoreBackupChecks {
     private static func texts(_ args: [String: Any]) -> [String: String] {
         var out: [String: String] = [
             "title": String(localized: "Backup"),
-            "subtitle": String(localized: "Every backup is one full file with everything NOOP holds. NOOP reads each one back after writing it."),
+            "subtitle": String(localized: "Every backup is one full file with everything Forge holds. Forge reads each one back after writing it."),
             "backingUp": String(localized: "Backing up"),
             "backingUpNote": String(localized: "The daily backup and Back up now write the same full file: strap history, sleeps, workouts, journal and settings."),
             "listTitle": String(localized: "Your backups"),
-            "listFooter": String(localized: "Checked: read back in full after it was written, and again once a week while it is on this phone. Thoroughly checked: restored once into a throwaway copy that opened without a fault. Not yet checked: made before NOOP checked backups, or not read back yet. Damaged: its contents are no longer what was saved, so it cannot be restored."),
+            "listFooter": String(localized: "Checked: read back in full after it was written, and again once a week while it is on this phone. Thoroughly checked: restored once into a throwaway copy that opened without a fault. Not yet checked: made before Forge checked backups, or not read back yet. Damaged: its contents are no longer what was saved, so it cannot be restored."),
             "listEmpty": String(localized: "No backups in this folder yet."),
             "checked": String(localized: "Checked"),
             "thoroughlyChecked": String(localized: "Thoroughly checked"),
@@ -170,10 +170,10 @@ enum CoreBackupChecks {
             "damagedText": String(localized: "It cannot be restored. Your current data was not touched."),
             "spaceTitle": String(localized: "Not enough free space"),
             "couldNotTitle": String(localized: "Couldn't check this backup"),
-            "couldNotText": String(localized: "NOOP couldn't read the file. Check that the backup folder is still there, then try again."),
+            "couldNotText": String(localized: "Forge couldn't read the file. Check that the backup folder is still there, then try again."),
             "savedChecked": String(localized: "Saved a backup to your folder and read it back in full: it is whole."),
             "bellTitle": String(localized: "Backups are failing"),
-            "bellText": String(localized: "NOOP could not save a working backup to your folder. Open Backup to see what is wrong."),
+            "bellText": String(localized: "Forge could not save a working backup to your folder. Open Backup to see what is wrong."),
             "settingsDetail": String(localized: "Folder, daily backup, checks, export and import"),
             "settingsFailing": String(localized: "The last backups failed"),
         ]

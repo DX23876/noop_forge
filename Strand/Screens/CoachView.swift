@@ -879,7 +879,7 @@ struct CoachView: View {
                 notConnectedLine("eye",
                                  Text("It reads only what you allow, and says so when data is missing."))
                 notConnectedLine("checkmark.circle",
-                                 Text("Everything else in NOOP works the same without it."))
+                                 Text("Everything else in Forge works the same without it."))
             }
             .frame(maxWidth: 420, alignment: .leading)
             .padding(.horizontal, NoopMetrics.space4)
@@ -1343,7 +1343,7 @@ struct CoachView: View {
         case .proposeDietChange:       Text("A change to your diet plan, waiting on the plan page")
         case .proposeStrengthPlan:     Text("Your wishes for a strength plan, waiting in the planner")
         case .planContext:             Text("Your athlete profile, safety limits and Training Studio plans")
-        case .findExercises:           Text("The exercises in your NOOP library")
+        case .findExercises:           Text("The exercises in your Forge library")
         case .solvePlan:               Text("Three plan strategies from the planning engine")
         case .auditPlan:               Text("The app's check of a training plan")
         case .proposeTrainingPlan:     Text("A training plan drafted for your review in Training Studio")

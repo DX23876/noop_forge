@@ -70,7 +70,7 @@ enum ForgeCycleTopic: String, CaseIterable, Identifiable {
         case (.follicular, .body): return String(localized: "Your nights run at your usual low temperature. Resting heart rate and HRV sit at your baseline.")
         case (.shift, .mind): return String(localized: "Most people notice nothing special here. A few feel a short change in energy or mood.")
         case (.shift, .exercise): return String(localized: "No change needed. Train as your recovery allows.")
-        case (.shift, .body): return String(localized: "Your nightly temperature has started to rise. This is the shift NOOP reads from your nights.")
+        case (.shift, .body): return String(localized: "Your nightly temperature has started to rise. This is the shift Forge reads from your nights.")
         case (.luteal, .mind): return String(localized: "In the days before your period many people feel more irritable, low or tired, and sleep can be lighter. It is common and passes once the period starts.")
         case (.luteal, .exercise): return String(localized: "Studies find only small differences across the cycle, so train by how you feel. You run a little warmer now: drink more when it is hot.")
         case (.luteal, .body): return String(localized: "Your nights run warmer and your heart works a little harder at rest. This is the usual shift of this phase, not a sign of illness.")
@@ -82,7 +82,7 @@ enum ForgeCycleTopic: String, CaseIterable, Identifiable {
         switch (phase, self) {
         case (.period, .mind): return String(localized: "Warmth, rest and gentle movement help many people with cramps. If pain keeps you from daily life every month, see a doctor.")
         case (.period, .exercise): return String(localized: "Heavy periods can leave you short on iron over time, which shows up as unusual tiredness in training. A blood test tells you.")
-        case (.period, .body): return String(localized: "The drop in temperature is the other half of the shift NOOP reads. A new cycle begins on the day you log.")
+        case (.period, .body): return String(localized: "The drop in temperature is the other half of the shift Forge reads. A new cycle begins on the day you log.")
         case (.follicular, .mind): return String(localized: "Notice what you feel rather than what you expect to feel. Logging mood for a few cycles shows your own pattern.")
         case (.follicular, .exercise): return String(localized: "Training plans built on cycle phases have little support in studies so far. Your recovery each morning is the better guide.")
         case (.follicular, .body): return String(localized: "These nights are the reference that the later rise is measured against.")

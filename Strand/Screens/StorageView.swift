@@ -19,7 +19,7 @@ struct StorageView: View {
 
     var body: some View {
         ScreenScaffold(title: "Storage",
-                       subtitle: "Where NOOP's on-device space is going, and a one-tap clean-up.") {
+                       subtitle: "Where Forge's on-device space is going, and a one-tap clean-up.") {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
                 if loading && report == nil {
                     StatePill("Measuring…", tone: .accent, pulsing: true)
@@ -86,7 +86,7 @@ struct StorageView: View {
         if NoopVisualStyle.skin == .forge {
             SettingsSubGroup(title: "Clean up", footer: Text(reclaimable > 0
                 ? "There's about \(Self.format(reclaimable)) of leftover import scratch space to reclaim. This never removes your imported data."
-                : "Nothing to reclaim right now. NOOP already cleans up import scratch space automatically.")) {
+                : "Nothing to reclaim right now. Forge already cleans up import scratch space automatically.")) {
                 if let lastCleanedSummary {
                     Text(lastCleanedSummary)
                         .font(StrandFont.footnote)
@@ -102,7 +102,7 @@ struct StorageView: View {
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text(reclaimable > 0
                      ? "There's about \(Self.format(reclaimable)) of leftover import scratch space to reclaim. This never removes your imported data."
-                     : "Nothing to reclaim right now. NOOP already cleans up import scratch space automatically.")
+                     : "Nothing to reclaim right now. Forge already cleans up import scratch space automatically.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -142,14 +142,14 @@ struct StorageView: View {
                     .labelCase()
                     .foregroundStyle(StrandPalette.textSecondary)
                     .accessibilityAddTraits(.isHeader)
-                Text("When you import an Apple Health or WHOOP export, iOS hands NOOP a private copy of the file. NOOP reads it, saves your data into the health database, then deletes the copy. Older builds didn't delete every copy. This screen reclaims any that were left behind.")
+                Text("When you import an Apple Health or WHOOP export, iOS hands Forge a private copy of the file. Forge reads it, saves your data into the health database, then deletes the copy. Older builds didn't delete every copy. This screen reclaims any that were left behind.")
                     .settingsCaption()
             }
             .padding(.horizontal, NoopMetrics.space4)
         } else {
         DataPendingNote(
             title: "Why does this grow?",
-            message: "When you import an Apple Health or WHOOP export, iOS hands NOOP a private copy of the file. NOOP reads it, saves your data into the health database, then deletes the copy. Older builds didn't delete every copy. This screen reclaims any that were left behind.",
+            message: "When you import an Apple Health or WHOOP export, iOS hands Forge a private copy of the file. Forge reads it, saves your data into the health database, then deletes the copy. Older builds didn't delete every copy. This screen reclaims any that were left behind.",
             symbol: "questionmark.circle")
         }
     }

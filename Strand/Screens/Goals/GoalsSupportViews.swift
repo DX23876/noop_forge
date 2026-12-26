@@ -43,7 +43,7 @@ struct GoalsIntroSheet: View {
                         protectedDemo
                     }.tag(3)
                     introPage(title: "Five kinds of goals",
-                              text: "Collect, reach a value, beat your best, keep a rhythm or raise an average. Each long-term goal shows what fits it, and only what NOOP can measure.") {
+                              text: "Collect, reach a value, beat your best, keep a rhythm or raise an average. Each long-term goal shows what fits it, and only what Forge can measure.") {
                         shapesDemo
                     }.tag(4)
                 }

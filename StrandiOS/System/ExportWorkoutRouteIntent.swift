@@ -29,7 +29,7 @@ enum RouteExportIntentError: Swift.Error, CustomLocalizedStringResourceConvertib
     case noExportableRoute
 
     var localizedStringResource: LocalizedStringResource {
-        "NOOP has no recorded route with GPS measurements to export yet."
+        "Forge has no recorded route with GPS measurements to export yet."
     }
 }
 

@@ -460,7 +460,7 @@ enum AppMessageText {
     /// The last reading was low and the strap has not been heard from since.
     static func batteryStale(pct: Int, ageLabel: String) -> Words {
         Words(title: String(localized: "Strap last seen low"),
-              body: String(localized: "\(pct)% when NOOP last heard from it, \(ageLabel) ago. Charge it before tonight."))
+              body: String(localized: "\(pct)% when Forge last heard from it, \(ageLabel) ago. Charge it before tonight."))
     }
 
     /// How long ago, compact and plural-free ("6h", "3d"): the age is never under two hours here, and a plural rule
@@ -511,7 +511,7 @@ enum AppMessageText {
     static func nightMissing(reason: MissingNightRule.Reason? = nil) -> Words {
         if let reason { return Words(title: String(localized: "Last night is missing"), body: reasonBody(reason)) }
         return Words(title: String(localized: "Last night is missing"),
-              body: String(localized: "No sleep has reached NOOP since you woke. If you wore the strap, keep it near the phone and open NOOP so it can catch up."))
+              body: String(localized: "No sleep has reached Forge since you woke. If you wore the strap, keep it near the phone and open Forge so it can catch up."))
     }
 
     /// Several nights in a row without a recording.
@@ -524,7 +524,7 @@ enum AppMessageText {
         }
         // Without a word from the strap's own data nobody can say that it was not worn: the nights may still be on it.
         return Words(title: String(localized: "Several nights are missing"),
-              body: String(localized: "Nights without sleep in NOOP: \(nights). If you wore the strap, keep it near the phone and open NOOP so it can catch up."))
+              body: String(localized: "Nights without sleep in Forge: \(nights). If you wore the strap, keep it near the phone and open Forge so it can catch up."))
     }
 
     /// The figure a missing night's reason is stored under (`MissingNightRule.Reason`); absent when it is not known.

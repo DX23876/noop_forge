@@ -36,12 +36,12 @@ import com.noop.ui.AppViewModel
 @Composable
 internal fun ForgeLabNote(feature: String, modifier: Modifier = Modifier) {
     var open by rememberSaveable { mutableStateOf(false) }
-    val hint = stringResource(R.string.w2_lab_note_hint)
+    val hint = com.noop.core.StudioText.t("Opens Experiments, where this can be switched off.")
     Row(modifier.fillMaxWidth().heightIn(min = 32.dp)
             .clickable(onClickLabel = hint, role = Role.Button) { open = true },
         horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.Science, contentDescription = null, tint = Forge.colors.textSecondary, modifier = Modifier.size(14.dp))
-        Text(stringResource(R.string.w2_lab_note, feature), style = Forge.type.caption, color = Forge.colors.textSecondary,
+        Text(com.noop.core.StudioText.t("Experiment: %@", feature), style = Forge.type.caption, color = Forge.colors.textSecondary,
              modifier = Modifier.weight(1f))
         Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Forge.colors.textSecondary,
              modifier = Modifier.size(14.dp))

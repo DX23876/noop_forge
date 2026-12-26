@@ -32,11 +32,11 @@ struct ReinstallReminderLine: View {
     private func message(_ days: Int) -> String {
         switch days {
         case 0:
-            return String(localized: "This copy of NOOP needs signing again today. Make a backup before you install it again, in case the new install starts empty.")
+            return String(localized: "This copy of Forge needs signing again today. Make a backup before you install it again, in case the new install starts empty.")
         case 1:
-            return String(localized: "This copy of NOOP needs signing again tomorrow. Make a backup before you install it again, in case the new install starts empty.")
+            return String(localized: "This copy of Forge needs signing again tomorrow. Make a backup before you install it again, in case the new install starts empty.")
         default:
-            return String(localized: "This copy of NOOP needs signing again in \(days) days. Make a backup before you install it again, in case the new install starts empty.")
+            return String(localized: "This copy of Forge needs signing again in \(days) days. Make a backup before you install it again, in case the new install starts empty.")
         }
     }
 }

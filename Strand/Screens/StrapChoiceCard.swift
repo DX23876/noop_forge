@@ -18,7 +18,7 @@ struct StrapChoiceCard: View {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 Text("More than one WHOOP nearby")
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                Text("NOOP has not been told which strap is yours, and the first one it connects to keeps the entry. Pick yours — the strongest signal is listed first.")
+                Text("Forge has not been told which strap is yours, and the first one it connects to keeps the entry. Pick yours — the strongest signal is listed first.")
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 ForEach(ble.strapChoice, id: \.uuid) { strap in

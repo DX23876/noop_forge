@@ -29,7 +29,7 @@ extension SettingsPageContent {
         SettingsSection(
             icon: "ruler",
             title: "Units",
-            blurb: "Only changes what you see. NOOP always stores the same values."
+            blurb: "Only changes what you see. Forge always stores the same values."
         ) {
             SettingsRowStack {
                 SettingsChoiceRow(icon: SettingsIcon("ruler.fill"), title: "Body measurements", options: [
@@ -169,7 +169,7 @@ extension SettingsPageContent {
                 // takes effect after the user reopens NOOP (the note below says so). Sits above the theme
                 // controls because it re-words everything under it.
                 FormRow(icon: SettingsIcon("globe"), label: "Language",
-                        info: Text("Language changes take effect after you reopen NOOP.")) {
+                        info: Text("Language changes take effect after you reopen Forge.")) {
                     Picker("Language", selection: $appLanguageRaw) {
                         ForEach(AppLanguage.allCases) { language in
                             Text(language == .system ? String(localized: "System default") : language.autonym)
@@ -188,7 +188,7 @@ extension SettingsPageContent {
                 if ScoreNaming.translatedHere {
                     rowDivider
                     FormRow(icon: SettingsIcon("textformat", topic: .journal), label: "Score names in my language",
-                            info: Text("Recovery, Strain and Sleep keep their English names in every language. Switch this on to name them in the app's language. Takes effect after you reopen NOOP.")) {
+                            info: Text("Recovery, Strain and Sleep keep their English names in every language. Switch this on to name them in the app's language. Takes effect after you reopen Forge.")) {
                         Toggle("Score names in my language", isOn: $scoreNamesInAppLanguage)
                             .labelsHidden()
                             .toggleStyle(.switch)
@@ -196,7 +196,7 @@ extension SettingsPageContent {
                     }
                 }
                 if NoopVisualStyle.skin != .forge {
-                    Text("Language changes take effect after you reopen NOOP.")
+                    Text("Language changes take effect after you reopen Forge.")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .frame(maxWidth: .infinity, alignment: .leading)

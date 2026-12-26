@@ -392,7 +392,7 @@ private fun StrapAlarmCard(vm: AppViewModel) {
             // 4.0 path experimental. The 5/MG Experimental-gate branch below is deliberately untouched.
             ToggleRowLocal(
                 label = uiString(R.string.l10n_smart_alarm_screen_wake_me_with_a_strap_buzz_1681ba1d),
-                help = StudioText.t("Arms the strap to buzz at your wake time, even if NOOP is closed."),
+                help = StudioText.t("Arms the strap to buzz at your wake time, even if Forge is closed."),
                 checked = smartAlarm,
                 onChange = { vm.setSmartAlarmEnabled(it) },
             )
@@ -548,7 +548,7 @@ private fun StrapAlarmRefusedCard() {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(StudioText.t("Your strap isn't accepting the alarm"), style = NoopType.headline, color = Palette.textPrimary)
                 Text(
-                    StudioText.t("The strap keeps reporting a different time than NOOP sends, so its firmware alarm won't fire at your wake time — usually a strap whose clock or alarm has reset. Restart the strap from Devices, or fully charge it and reconnect; keep your phone's Clock alarm as your wake until it takes."),
+                    StudioText.t("The strap keeps reporting a different time than Forge sends, so its firmware alarm won't fire at your wake time — usually a strap whose clock or alarm has reset. Restart the strap from Devices, or fully charge it and reconnect; keep your phone's Clock alarm as your wake until it takes."),
                     style = NoopType.footnote, color = Palette.textSecondary,
                 )
             }

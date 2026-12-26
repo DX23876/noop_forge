@@ -37,7 +37,7 @@ struct GoalWidgetEntityQuery: EntityQuery {
 
 struct SelectGoalIntent: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Choose a goal"
-    static let description = IntentDescription("Pick the goal this widget shows, or let NOOP show the most important one.")
+    static let description = IntentDescription("Pick the goal this widget shows, or let Forge show the most important one.")
 
     @Parameter(title: "Goal")
     var goal: GoalWidgetEntity?
@@ -318,7 +318,7 @@ struct GoalWidgetView: View {
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 4) {
             Label("Goals", systemImage: "target").font(.caption.weight(.semibold))
-            Text("Set a weekly goal in NOOP to see it here.")
+            Text("Set a weekly goal in Forge to see it here.")
                 .font(.caption2).foregroundStyle(StrandPalette.textSecondary)
         }
     }
@@ -332,7 +332,7 @@ struct NOOPGoalWidget: Widget {
             GoalWidgetView(entry: entry)
                 .appGroupNotice().containerBackground(StrandPalette.surfaceBase, for: .widget).widgetThemeScheme()
         }
-        .configurationDisplayName("NOOP Goals")
+        .configurationDisplayName("Forge Goals")
         .description("Your goals, each drawn in its own shape, and how many of today's goals are done.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge,
                             .accessoryCircular, .accessoryRectangular, .accessoryInline])

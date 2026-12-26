@@ -222,7 +222,7 @@ struct WatchTrainingView: View {
         }
         items.append(.init(id: "free", title: String(localized: "Free strength"),
                            subtitle: link.trainingPack == nil
-                               ? String(localized: "Open NOOP on your iPhone once to bring your routines.")
+                               ? String(localized: "Open Forge on your iPhone once to bring your routines.")
                                : String(localized: "Add exercises as you go"),
                            symbol: "figure.strengthtraining.traditional", color: ForgeWatchPalette.training,
                            kind: .free))

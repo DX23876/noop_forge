@@ -557,7 +557,7 @@ fun DevicesScreen(
         ConfirmDialog(
             title = uiString(R.string.l10n_devices_screen_remove_this_device_dd9dbda9),
             message = StudioText.t(
-                "Remove %@? NOOP will stop connecting to it. Its recorded data is kept and you can re-add it any time.",
+                "Remove %@? Forge will stop connecting to it. Its recorded data is kept and you can re-add it any time.",
                 displayName(device),
             ),
             confirmLabel = StudioText.t("Remove"),
@@ -2115,7 +2115,7 @@ private fun deviceProfile(device: PairedDeviceRow): DeviceCapabilityProfile {
             captures = StudioText.t("Heart rate (live, best-effort)"),
             powers = StudioText.t("Powers the live console + Effort. No Charge, Rest or Sleep"),
             footnote = StudioText.t("Experimental: live heart rate where the band exposes it. Some bands need a pairing " +
-                "we can't do yet. NOOP will say so honestly and never show a made-up number. No sleep, " +
+                "we can't do yet. Forge will say so honestly and never show a made-up number. No sleep, " +
                 "recovery, skin temp, SpO₂ or steps."),
         )
     }

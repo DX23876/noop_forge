@@ -21,7 +21,7 @@ struct YourDataView: View {
 
     var body: some View {
         ScreenScaffold(title: "Your data",
-                       subtitle: "What NOOP records, where it is kept and every way it can leave.") {
+                       subtitle: "What Forge records, where it is kept and every way it can leave.") {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 recordsGroup
                 whereGroup
@@ -67,10 +67,10 @@ struct YourDataView: View {
     private var whereGroup: some View {
         SettingsListGroup(title: "Where it is kept") {
             fact("iphone", Text("On \(Platform.deviceNounPhrase)"),
-                 Text("Everything is stored in NOOP's own database on this device."))
-            fact("server.rack", Text("No NOOP server"),
-                 Text("There is none. Nothing is uploaded to NOOP, because there is nowhere to upload it."))
-            fact("externaldrive.fill", Text("Deleting NOOP deletes it"),
+                 Text("Everything is stored in Forge's own database on this device."))
+            fact("server.rack", Text("No Forge server"),
+                 Text("There is none. Nothing is uploaded to Forge, because there is nowhere to upload it."))
+            fact("externaldrive.fill", Text("Deleting Forge deletes it"),
                  Text("Keep a backup if you want your history to outlast the app."))
         }
     }
@@ -169,7 +169,7 @@ struct YourDataView: View {
                                      state: state)
         case .updateCheck:
             return YourDataExitLabel(symbol: "arrow.down.circle.fill", hue: .mint, title: Text("Update check"),
-                                     detail: Text("Once a day NOOP reads the newest version number. Nothing about you is sent."),
+                                     detail: Text("Once a day Forge reads the newest version number. Nothing about you is sent."),
                                      state: state)
         case .weather:
             return YourDataExitLabel(symbol: "cloud.sun.fill", hue: .blue, title: Text("Weather"),
@@ -214,7 +214,7 @@ struct YourDataView: View {
                 SettingsLinkLabel(icon: SettingsIcon("trash"),
                                   title: Text("Delete everything on \(Platform.deviceNounPhrase)")
                                       .foregroundColor(StrandPalette.statusCritical),
-                                  info: Text("Strap data, logs, coach and settings. NOOP starts again with setup."))
+                                  info: Text("Strap data, logs, coach and settings. Forge starts again with setup."))
             }
             .buttonStyle(.plain)
             #endif
@@ -224,13 +224,13 @@ struct YourDataView: View {
     // MARK: - What NOOP does not do
 
     private var notGroup: some View {
-        SettingsListGroup(title: "What NOOP does not do") {
+        SettingsListGroup(title: "What Forge does not do") {
             fact("person.crop.circle.badge.xmark", Text("No account"),
                  Text("No sign-in, no email, no profile anywhere but here."))
             fact("person.2.slash", Text("No comparison with others"),
                  Text("No rankings and no feeds. Your numbers are measured against your own."))
             fact("stethoscope", Text("No diagnosis"),
-                 Text("NOOP describes your numbers. It does not judge them medically."))
+                 Text("Forge describes your numbers. It does not judge them medically."))
             fact("eye.slash.fill", Text("No ads and no tracking"),
                  Text("No analytics and no crash reports that call home."))
         }

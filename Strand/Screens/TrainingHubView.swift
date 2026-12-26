@@ -555,7 +555,7 @@ struct TrainingHubView: View {
 
     private var analysisCard: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Understand your training", overline: "NOOP analysis")
+            SectionHeader("Understand your training", overline: "Forge analysis")
             NoopCard {
                 VStack(spacing: 0) {
                     NavigationLink { TrainingLoadView() } label: { analysisRow("Training Load", "Strength and cardio against your own baseline", "gauge.with.dots.needle.67percent") }
@@ -592,7 +592,7 @@ struct TrainingHubView: View {
 
     private var recentCard: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Recent", overline: "Logged in NOOP")
+            SectionHeader("Recent", overline: "Logged in Forge")
             NoopCard {
                 if model.resolvedHistory.sessions.isEmpty {
                     Text("Your completed workouts will appear here.")
@@ -845,7 +845,7 @@ private struct TrainingRoutineImportPreviewView: View {
                                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                         }
                         if preview.result.skippedExercises > 0 {
-                            Label("Not found in NOOP, left out: \(preview.result.skippedExercises)",
+                            Label("Not found in Forge, left out: \(preview.result.skippedExercises)",
                                   systemImage: "exclamationmark.triangle.fill")
                                 .foregroundStyle(StrandPalette.statusWarningForeground)
                         }
@@ -914,7 +914,7 @@ private struct TrainingHistoryImportPreviewView: View {
                     }
                 }
                 Section {
-                    Text("Only the normalized exercises and completed sets are stored. The selected import file is not copied into NOOP.")
+                    Text("Only the normalized exercises and completed sets are stored. The selected import file is not copied into Forge.")
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                 }
             }

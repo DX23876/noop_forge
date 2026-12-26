@@ -1430,17 +1430,17 @@ struct CoachInfoState: Encodable {
         let provider = coach.provider.displayName
         sections = [
             Section(title: l("How it works"), paras: [
-                l("NOOP first interprets your question locally. Its local data planner checks which categories you allowed and prepares only the relevant compact context — for example recovery, workouts, a journal pattern or a long-term aggregate. The provider never gets direct access to your database."),
-                l("The model then writes the answer in plain language. When a specific number is needed, it can use a permitted tool; NOOP checks that tool locally before returning a result."),
+                l("Forge first interprets your question locally. Its local data planner checks which categories you allowed and prepares only the relevant compact context — for example recovery, workouts, a journal pattern or a long-term aggregate. The provider never gets direct access to your database."),
+                l("The model then writes the answer in plain language. When a specific number is needed, it can use a permitted tool; Forge checks that tool locally before returning a result."),
             ]),
             Section(title: l("What stays here, what's sent"), paras: [
-                String(localized: "Everything is computed on \(device). The coach is the ONE feature in NOOP that talks to the internet."),
+                String(localized: "Everything is computed on \(device). The coach is the ONE feature in Forge that talks to the internet."),
                 l("When you ask a question with data sharing on, it sends a short text summary or a permitted tool result to your chosen provider — never raw sensor streams or unrestricted database access. With data sharing off, it sends only your question. Nothing leaves until you ask or opt into a Coach automation."),
                 l("Deep historical questions use on-device aggregates, not years of daily rows. Sensitive journal information is excluded unless you separately allow it in Data access for an explicitly sensitive question."),
             ]),
             Section(title: l("Provider & model"), paras: [
                 String(localized: "You bring your own API key. The provider — right now \(provider) — is who actually receives your data, so it's the real privacy choice: pick one you trust, and check how they handle it."),
-                l("The coaching model runs the conversation. Background models for chat summaries or card reads are optional and off unless you set them up (Settings → Connection & model). NOOP never sends more personal data than a request needs."),
+                l("The coaching model runs the conversation. Background models for chat summaries or card reads are optional and off unless you set them up (Settings → Connection & model). Forge never sends more personal data than a request needs."),
             ]),
             Section(title: l("Why the model matters"), paras: [
                 l("The coach is only as sharp as the model behind it. A stronger model reasons better over your data and gives advice worth acting on; a weak or very cheap one tends to be shallow or generic. That's why the default coaching model is a capable one, not a mini one — a bad first answer is a bad first impression for no reason you chose."),
@@ -1474,16 +1474,16 @@ struct CheckInState: Encodable {
         let words: [String: String] = [
             "title": "Daily check-in", "on": "On: a daily reminder to open your coaching brief.",
             "off": "Off: the coach only responds when you ask.", "fixed": "Fixed time", "wake": "When I wake up",
-            "time": "Time", "denied": "Notifications are off. Enable them for NOOP in Settings to use check-ins.",
-            "notifTitle": "Your coach has today's brief", "notifBody": "Open NOOP for your readiness and today's plan.",
+            "time": "Time", "denied": "Notifications are off. Enable them for Forge in Settings to use check-ins.",
+            "notifTitle": "Your coach has today's brief", "notifBody": "Open Forge for your readiness and today's plan.",
             "planTitle": "Plan reminders", "planOn": "On: a reminder at the time you set for a planned session.",
             "planOff": "Off: sessions with a time don't remind you.",
-            "planDenied": "Notifications are off. Enable them for NOOP in Settings to use reminders.",
+            "planDenied": "Notifications are off. Enable them for Forge in Settings to use reminders.",
         ]
         labels = words.mapValues { $0.localizedCatalogValue }
         if let wake = wakeMinutes {
             let at = clock(wake)
-            labels["wakeReadout"] = String(localized: "Tracks your wake time — around \(at) lately. Refreshes each time you open NOOP.")
+            labels["wakeReadout"] = String(localized: "Tracks your wake time — around \(at) lately. Refreshes each time you open Forge.")
         } else {
             let fallback = clock(fixedMinutes)
             labels["wakeReadout"] = String(localized: "Learning your wake time from your sleep. Until there's enough, it uses your fixed time (\(fallback)).")

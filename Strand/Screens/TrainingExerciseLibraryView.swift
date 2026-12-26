@@ -834,7 +834,7 @@ private struct TrainingExerciseDetailView: View {
 
     private var sourceTitle: String {
         switch exercise.source {
-        case .noop: return "NOOP"
+        case .noop: return "Forge"
         case .user: return String(localized: "Created by you")
         case .exerciseDB: return "ExerciseDB"
         case .imported: return String(localized: "Imported")
@@ -869,7 +869,7 @@ struct ExerciseMediaManagementView: View {
                 } header: {
                     Text("Optional exercise media")
                 } footer: {
-                    Text("Exercise logging, routines and analytics work without media. NOOP does not bundle, host or mirror these files.")
+                    Text("Exercise logging, routines and analytics work without media. Forge does not bundle, host or mirror these files.")
                 }
                 Section {
                     LabeledContent("Source", value: media.provider.source.host ?? media.provider.source.absoluteString)
@@ -884,12 +884,12 @@ struct ExerciseMediaManagementView: View {
                     VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                         Text(media.provider.attribution)
                         Text(media.provider.rightsStatus)
-                        Text("A user-initiated download does not create any additional licence through NOOP.")
+                        Text("A user-initiated download does not create any additional licence through Forge.")
                     }
                 }
             } else {
             Section("Optional exercise media") {
-                Text("Exercise logging, routines and analytics work without media. NOOP does not bundle, host or mirror these files.")
+                Text("Exercise logging, routines and analytics work without media. Forge does not bundle, host or mirror these files.")
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                 stateRow
             }
@@ -902,13 +902,13 @@ struct ExerciseMediaManagementView: View {
                 }
                 Text(media.provider.attribution).font(StrandFont.caption)
                 Text(media.provider.rightsStatus).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
-                Text("A user-initiated download does not create any additional licence through NOOP.")
+                Text("A user-initiated download does not create any additional licence through Forge.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
             }
             }
             Section("Controls") {
                 if media.isWithdrawn {
-                    Label("NOOP has withdrawn this media provider. Exercises, routines and analytics are unaffected.",
+                    Label("Forge has withdrawn this media provider. Exercises, routines and analytics are unaffected.",
                           systemImage: "nosign")
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                 } else {
@@ -1049,7 +1049,7 @@ private struct ExerciseMediaDisclosureView: View {
                                value: ByteCountFormatter.string(fromByteCount: provider.approximateBytes,
                                                                 countStyle: .file))
                 Text("The files are downloaded directly from this external source into private storage on this device and are excluded from backups. A network connection is required.")
-                Text("NOOP does not bundle, host, mirror or proxy these files. A download you start does not create any additional licence through NOOP.")
+                Text("Forge does not bundle, host, mirror or proxy these files. A download you start does not create any additional licence through Forge.")
                 Text("Training, routines, workout logging and analytics work fully without media. You can delete the downloaded files at any time.")
             }
             .font(StrandFont.caption)
@@ -1104,7 +1104,7 @@ private struct ExerciseDBSourceView: View {
             } header: {
                 Text("Personal provider access")
             } footer: {
-                Text("A key is stored securely on this device and used only for the endpoint you choose. NOOP reads one page and sends no workout or health data.")
+                Text("A key is stored securely on this device and used only for the endpoint you choose. Forge reads one page and sends no workout or health data.")
             }
 
             if !results.isEmpty {

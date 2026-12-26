@@ -199,7 +199,7 @@ struct NOOPLauncherComplication: Widget {
             NOOPLauncherView(launcher: item.launcher, entry: item.entry)
                 .containerBackground(ForgeWatchPalette.canvas, for: .widget)
         }
-        .configurationDisplayName("NOOP Shortcut")
+        .configurationDisplayName("Forge Shortcut")
         .description("Start a workout, breathe or log from the watch face.")
         .supportedFamilies(NOOPFamilies.all)
     }

@@ -153,7 +153,7 @@ internal object AppointmentReportPdf {
 
     private fun heading(canvas: Canvas): Float {
         R.text(canvas, StudioText.t("Your own records"), R.MARGIN, R.MARGIN + 20f, 22f, R.sansBold, R.TEXT_PRIMARY)
-        val note = wrapped(StudioText.t("Entered by you or taken over from your health app. NOOP counts them and does not rate them."), left = R.MARGIN)
+        val note = wrapped(StudioText.t("Entered by you or taken over from your health app. Forge counts them and does not rate them."), left = R.MARGIN)
         note.draw(canvas, R.MARGIN + 30f)
         return R.MARGIN + 30f + note.height + 14f
     }

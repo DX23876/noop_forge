@@ -159,7 +159,7 @@ struct ProjectProblemsView: View {
     var body: some View {
         ScreenScaffold(
             title: "Problems",
-            subtitle: "Reported by the people using NOOP",
+            subtitle: "Reported by the people using Forge",
             onRefresh: { await model.refresh() }
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
@@ -304,7 +304,7 @@ struct ProjectWishesView: View {
     var body: some View {
         ScreenScaffold(
             title: "Wishes",
-            subtitle: "What people would like NOOP to do",
+            subtitle: "What people would like Forge to do",
             onRefresh: { await model.refresh() }
         ) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
@@ -331,7 +331,7 @@ struct ProjectWishesView: View {
         ForgeListGroup("What happens to what you write") {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 WishFact(icon: "lock.fill",
-                         line: "It goes to a private list only the developer reads. Not to the public repository, and not to the other people using NOOP.")
+                         line: "It goes to a private list only the developer reads. Not to the public repository, and not to the other people using Forge.")
                 WishFact(icon: "textformat",
                          line: "What is sent is the text you type. No name, no device, nothing about your body or your training.")
                 WishFact(icon: "line.3.horizontal.decrease",
@@ -350,7 +350,7 @@ struct ProjectWishesView: View {
         ProjectSharingOffCard()
         if model.canWrite && sharing.isOn {
             ForgeListGroup("Ask for something") {
-                TextField("What would you like NOOP to do?", text: $model.draft, axis: .vertical)
+                TextField("What would you like Forge to do?", text: $model.draft, axis: .vertical)
                     .lineLimit(1...4)
                     .font(StrandFont.subhead)
                     .textFieldStyle(.plain)

@@ -98,18 +98,18 @@ enum FirstWeekLine {
         case .waitingForFirstNight:
             return String(localized: "Wear your strap tonight. Tomorrow morning you see your first night.")
         case .learning(let day):
-            return String(localized: "Day \(day) of your first week. NOOP is learning your usual values from your nights. Charge appears after four of them.")
+            return String(localized: "Day \(day) of your first week. Forge is learning your usual values from your nights. Charge appears after four of them.")
         case .settling(let day):
             return String(localized: "Day \(day) of your first week. Charge has a first baseline now and settles over two weeks.")
         case .recap(let nights):
-            return String(localized: "Your first week is done, with nights recorded: \(nights). NOOP knows your usual values now. From here on Charge, Rest and Effort measure you against yourself.")
+            return String(localized: "Your first week is done, with nights recorded: \(nights). Forge knows your usual values now. From here on Charge, Rest and Effort measure you against yourself.")
         case .loadingHistory(let percent):
             if let percent {
                 return String(localized: "Loading strap history: \(percent) %. Keep the strap close to this phone until it is done.")
             }
             return String(localized: "Loading strap history. Keep the strap close to this phone until it is done.")
         case .withHistory(let day):
-            return String(localized: "Day \(day) with your strap. Your earlier nights already give NOOP your usual values, so Charge compares you with yourself from the start.")
+            return String(localized: "Day \(day) with your strap. Your earlier nights already give Forge your usual values, so Charge compares you with yourself from the start.")
         }
     }
 

@@ -377,7 +377,7 @@ struct StrengthView: View {
                     } else {
                         Text("Add a strength workout to see your training here.")
                             .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-                        Text("Connect Hevy or import a supported file. NOOP then shows sets, weights, effort and muscle load together.")
+                        Text("Connect Hevy or import a supported file. Forge then shows sets, weights, effort and muscle load together.")
                             .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -1250,13 +1250,13 @@ struct StrengthView: View {
         case .cardioLoad:
             return String(localized: "Effort is the cardiovascular load measured from heart rate and time. A hard strength session can contribute through its heart-rate response, but sets and kilograms are not added again.\n\nStrength and cardio stay separate because they have no reliable shared unit. Charge provides the recovery context both loads share.")
         case .charge:
-            return String(localized: "This is your average Charge for the selected week—the same value used elsewhere in NOOP.\n\nRead it beside strength and cardio load. High training load with steady Charge tells a different story from high load with falling Charge.")
+            return String(localized: "This is your average Charge for the selected week—the same value used elsewhere in Forge.\n\nRead it beside strength and cardio load. High training load with steady Charge tells a different story from high load with falling Charge.")
         case .muscleBands:
             return String(localized: "The bar shows this week's working sets for one muscle group. The shaded band shows the middle half of your last eight active training weeks.\n\nThe band is your personal reference, not a target. Weeks without strength training are left out, so a holiday does not make your return look unusually high.\n\nThe symbol at the end says whether this muscle group is below, near, above or well above its usual range.")
         case .balance:
             return String(localized: "Each bar divides this week's working sets into two groups: push and pull, upper and lower body, or quads and posterior chain. A set counts once, under its exercise's primary muscle.\n\nThe hatched area is your usual split over the last eight active training weeks. It is a personal reference, not a required ratio.")
         case .bodyweight:
-            return String(localized: "Bodyweight exercises often have no weight in the workout log. NOOP estimates their volume from your nearest recorded weigh-in.\n\nIt is shown separately from barbell volume and is never added to it. If no suitable weigh-in exists, the affected sets are shown as unpriced instead of being guessed.")
+            return String(localized: "Bodyweight exercises often have no weight in the workout log. Forge estimates their volume from your nearest recorded weigh-in.\n\nIt is shown separately from barbell volume and is never added to it. If no suitable weigh-in exists, the affected sets are shown as unpriced instead of being guessed.")
         }
     }
 
@@ -1316,7 +1316,7 @@ struct StrengthView: View {
                         .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("The 10–20 set range comes from hypertrophy research on challenging sets. NOOP counts logged working sets and cannot confirm proximity to failure when RPE is missing, so this is rough context — not a target, safety limit, or range for strength or power work.")
+                    Text("The 10–20 set range comes from hypertrophy research on challenging sets. Forge counts logged working sets and cannot confirm proximity to failure when RPE is missing, so this is rough context — not a target, safety limit, or range for strength or power work.")
                         .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)

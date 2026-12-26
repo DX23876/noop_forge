@@ -57,7 +57,7 @@ internal fun SensorTestPage(title: String, onBack: () -> Unit) {
     }
     SettingsColumn {
         PageTitle(title, onBack)
-        Text(StudioText.t("New, please test. No one has tried these sensors with NOOP yet, so your result helps."),
+        Text(StudioText.t("New, please test. No one has tried these sensors with Forge yet, so your result helps."),
              style = Forge.type.subhead, color = Forge.colors.textSecondary)
         SensorRadioNote(hub.radio, asked = hub.searching)
         SettingsCard(title = null, blurb = null) {

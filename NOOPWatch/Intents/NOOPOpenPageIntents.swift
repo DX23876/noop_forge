@@ -14,7 +14,7 @@ private func openPage(_ link: WatchDeepLink) {
 
 struct OpenNOOPWorkoutsIntent: AppIntent {
     static let title: LocalizedStringResource = "Start workout"
-    static let description = IntentDescription("Opens the NOOP workout list.")
+    static let description = IntentDescription("Opens the Forge workout list.")
     static let openAppWhenRun = true
 
     func perform() async throws -> some IntentResult {
@@ -25,7 +25,7 @@ struct OpenNOOPWorkoutsIntent: AppIntent {
 
 struct OpenNOOPBreatheIntent: AppIntent {
     static let title: LocalizedStringResource = "Breathe"
-    static let description = IntentDescription("Starts a breathing session in NOOP.")
+    static let description = IntentDescription("Starts a breathing session in Forge.")
     static let openAppWhenRun = true
 
     func perform() async throws -> some IntentResult {
@@ -36,7 +36,7 @@ struct OpenNOOPBreatheIntent: AppIntent {
 
 struct OpenNOOPLogIntent: AppIntent {
     static let title: LocalizedStringResource = "Log"
-    static let description = IntentDescription("Opens the NOOP Log page.")
+    static let description = IntentDescription("Opens the Forge Log page.")
     static let openAppWhenRun = true
 
     func perform() async throws -> some IntentResult {
