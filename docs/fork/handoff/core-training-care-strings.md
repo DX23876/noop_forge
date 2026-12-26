@@ -137,6 +137,47 @@ as punctuation. The other languages of the app are open.
 
 Nothing to translate: "Gain weight" and "A small surplus and plenty of protein, so the gain is mostly muscle." exist in every language.
 
+## 8. Connection help (`StrapHelpText`)
+
+| Id | English (key) | German | Note |
+|---|---|---|---|
+| `strapHelp.reason.empty` | Your strap was almost empty the last time it was connected. | Dein Strap war bei der letzten Verbindung fast leer. |  |
+| `strapHelp.reason.outOfRange` | Your phone cannot find the strap right now. | Dein Telefon findet den Strap gerade nicht. |  |
+| `strapHelp.reason.heldElsewhere` | Your strap refuses to pair. Another app or phone is probably using it. | Dein Strap lässt sich nicht koppeln. Wahrscheinlich nutzt ihn eine andere App oder ein anderes Telefon. |  |
+| `strapHelp.reason.pairingLost` | Your strap and your phone no longer know each other. They need to be paired again. | Dein Strap und dein Telefon kennen sich nicht mehr. Sie müssen neu gekoppelt werden. |  |
+| `strapHelp.reason.noAnswer` | Your strap does not answer when the app wants its stored data. | Dein Strap antwortet nicht, wenn die App seine gespeicherten Daten holen will. |  |
+| `strapHelp.reason.keepsDropping` | The connection keeps breaking off before your data arrives. | Die Verbindung bricht immer wieder ab, bevor deine Daten ankommen. |  |
+| `strapHelp.reason.noHistory` | Your strap is connected but sends no stored data. | Dein Strap ist verbunden, schickt aber keine gespeicherten Daten. |  |
+| `strapHelp.reason.clockWrong` | The clock in your strap is wrong, so it stores nothing. | Die Uhr in deinem Strap geht falsch, deshalb speichert er nichts. |  |
+| `strapHelp.reason.locked` | Your strap is locked and keeps its stored data. | Dein Strap ist gesperrt und behält seine gespeicherten Daten. |  |
+| `strapHelp.comeClose` | Hold your phone next to the strap | Halte dein Telefon neben den Strap |  |
+| `strapHelp.comeClose.how` | Keep both within an arm's length for a minute and leave the app open. | Lass beide eine Minute lang höchstens eine Armlänge auseinander und die App geöffnet. |  |
+| `strapHelp.reconnect` | Connect again | Neu verbinden |  |
+| `strapHelp.reconnect.how` | Then keep the phone close for a few minutes. Your oldest data comes first. | Bleib danach ein paar Minuten mit dem Telefon in der Nähe. Deine ältesten Daten kommen zuerst. |  |
+| `strapHelp.closeOtherApps` | Close other apps that use the strap | Schließe andere Apps, die den Strap nutzen |  |
+| `strapHelp.closeOtherApps.how` | The strap talks to one app at a time. Think of a second phone or tablet too, and turn off Bluetooth there. | Der Strap spricht immer nur mit einer App. Denk auch an ein zweites Telefon oder Tablet und schalte dort Bluetooth aus. |  |
+| `strapHelp.charge` | Charge the strap | Lade den Strap |  |
+| `strapHelp.charge.how` | Half an hour is enough to find out if this was the reason. | Eine halbe Stunde reicht, um zu sehen, ob es daran lag. |  |
+| `strapHelp.chargeFull` | Charge the strap to 100% | Lade den Strap auf 100% |  |
+| `strapHelp.chargeFull.how` | Only then does its clock start again. Connect it while it is full. | Erst dann läuft seine Uhr wieder an. Verbinde ihn, solange er voll ist. |  |
+| `strapHelp.keepAlive` | Let the app run in the background | Lass die App im Hintergrund laufen | Android |
+| `strapHelp.keepAlive.how` | Your phone ends apps it thinks you do not need. Exempt this one from battery saving. | Dein Telefon beendet Apps, die es für unnötig hält. Nimm diese vom Energiesparen aus. | Android |
+| `strapHelp.toggleBluetooth` | Turn Bluetooth off and on | Schalte Bluetooth aus und wieder ein |  |
+| `strapHelp.toggleBluetooth.how` | Wait ten seconds in between. Other devices connect again by themselves. | Warte dazwischen zehn Sekunden. Andere Geräte verbinden sich von selbst wieder. |  |
+| `strapHelp.restartPhone` | Restart your phone | Starte dein Telefon neu |  |
+| `strapHelp.restartPhone.how` | This also clears connections that got stuck. | Das löst auch Verbindungen, die hängen geblieben sind. |  |
+| `strapHelp.forgetOnPhone` | Remove the old pairing | Entferne die alte Kopplung |  |
+| `strapHelp.forgetOnPhone.how.iPhone` | Open Settings, Bluetooth, tap the i beside your strap and choose Forget This Device. If it is not listed, this is done. | Öffne Einstellungen, Bluetooth, tippe auf das i neben deinem Strap und wähle Dieses Gerät ignorieren. Steht er nicht in der Liste, ist das erledigt. |  |
+| `strapHelp.forgetOnPhone.how.mac` | Open System Settings, Bluetooth, and forget your strap. If it is not listed, this is done. | Öffne Systemeinstellungen, Bluetooth, und entferne deinen Strap. Steht er nicht in der Liste, ist das erledigt. |  |
+| `strapHelp.forgetOnPhone.how.android` | Open the Bluetooth settings, tap the gear beside your strap and choose Forget. If it is not listed, this is done. | Öffne die Bluetooth-Einstellungen, tippe auf das Zahnrad neben deinem Strap und wähle Entkoppeln. Steht er nicht in der Liste, ist das erledigt. | the word on the button differs by maker |
+| `strapHelp.pairingMode` | Pair the strap again | Kopple den Strap neu |  |
+| `strapHelp.pairingMode.how` | Tap the strap again and again until its lights flash blue. Then connect it here. | Tippe mehrmals auf den Strap, bis seine Lichter blau blinken. Verbinde ihn dann hier. |  |
+| `strapHelp.restartStrap` | Restart the strap | Starte den Strap neu |  |
+| `strapHelp.restartStrap.how` | You find this under Devices. What it has stored is kept. | Das findest du unter Geräte. Was er gespeichert hat, bleibt erhalten. |  |
+| `strapHelp.unlock` | See what you can do | Sieh nach, was du tun kannst |  |
+| `strapHelp.unlock.how` | Connecting again does not help with this. | Neu verbinden hilft hier nicht. |  |
+| `strapHelp.nothingHelped` | None of this helped? Send a report in Settings, under Help. The strap log in it shows what went wrong. | Nichts davon hat geholfen? Schicke in den Einstellungen unter Hilfe einen Bericht. Das Strap-Protokoll darin zeigt, was schiefging. |  |
+
 ## Own routes for today (`RouteSuggestionText`)
 
 | Id | English (key) | German | Note |

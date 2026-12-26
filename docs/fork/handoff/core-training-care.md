@@ -14,6 +14,7 @@ tests; no screen and no setting was added. The texts are in
 | 5. Missing values | no | none, read on demand |
 | 6. Gaps in curves | no | none, read on demand |
 | 7. Goal orders Today | no | settings `onboarding.priorities` (as before) and `onboarding.todayLaid` |
+| 8. Connection help | no | setting `strap.help.done` |
 | Own routes for today | no | none, read on demand |
 
 ## 1. Bring back a shortened workout
@@ -309,6 +310,49 @@ For the pages (not changed here):
 
 Also fixed: "Age healthily" proposed the fitness age, a measure that no longer has a tile, so it was offered and never placed. It now places the AgeLess card. That card shows only
 while AgeLess is switched on.
+
+## 8. Connection help
+
+Swift: `StrapHelp.plan(input, ticked:)`, `StrapHelpProgress`, `StrapHelpText` (StrandCore). Android: `strap.help` and, to tick a step, `strap.helpTick` with `step` and `done`.
+Both take the arguments of `strap.health` and three more; the answer to a tick is the page after it. Null means that nothing is wrong.
+
+| New argument | What to pass |
+|---|---|
+| `pairing` | what the connection code saw: `refused` (no valid pairing), `lost` (the strap removed the pairing, or the link dropped right after pairing again and again), `unanswered` (no reply to the handshake). Leave it out when unknown |
+| `pairs` | true for a 5.0 or MG. A 4.0 is not paired with the phone, so nothing can be forgotten there |
+| `backgroundLimited` | Android: `BackgroundHealth.isAggressiveVendor() && !isBatteryExempt(context)` |
+
+**The reason** comes from `StrapHealth.finding` and the link facts, so this page and the Strap Health page never disagree. Only one thing is judged sooner: a strap that is not connected gets help at
+once, not after the six hours a warning waits.
+
+| Reason | Steps, in order |
+|---|---|
+| `bluetoothOff`, `bluetoothNotAllowed` | the one switch. Afterwards the page asks again |
+| `bluetoothUnsupported` | none, only the sentence |
+| `empty` | charge, come close, close other apps, Bluetooth off and on, restart the phone |
+| `outOfRange` | come close, close other apps, charge, keep alive, Bluetooth off and on, restart the phone, remove the pairing, pair again |
+| `heldElsewhere` | close other apps, remove the pairing, pair again, Bluetooth off and on, restart the phone |
+| `pairingLost` | remove the pairing, pair again, close other apps, restart the phone |
+| `noAnswer` | connect again, close other apps, charge, pair again, restart the phone |
+| `keepsDropping` | come close, charge, close other apps, keep alive, Bluetooth off and on, restart the phone, remove the pairing, pair again |
+| `noHistory` | connect again, charge, close other apps, Bluetooth off and on, restart the phone, restart the strap |
+| `clockWrong` | charge to 100%, connect again |
+| `locked` | the existing help page on locked straps |
+
+A step carries `done`, `seen` and `action`. `seen` means that the app knows for itself whether it is done: show a check mark and no box to tick. Everything else the wearer ticks. Ticks belong to
+one reason and last a day. `next` is the first open step. When all are done and the strap still does not work, `nothingHelped` holds the last sentence.
+
+Decisions:
+
+- **No new command.** `action` names buttons the app has. "Restart the strap" is the one under Devices, with its question before it. It appears only for a connected 5.0 or MG, since a 4.0
+  does not react to it.
+- An old battery level is no proof. "Charge" is ticked by the app only while the strap itself reports its level.
+- "Another app or phone is probably using it" stands only where the strap refused. When it just does not answer, the sentence says only that.
+- No text names another app or sends anyone to one.
+- The three Bluetooth reasons use the words of `StrapRadioText`. On the iPhone, read them there, as `StrapHelpText` answers nil.
+
+Open for the pages: the connection code knows which way pairing failed (`BondLoopPauseCause`, `peerRemovedPairingInformation`, the unanswered handshake) but does not publish it. Without `pairing`
+the page still works and starts with "close other apps". The order rests on the notes in the connection code, not on a count of what helped people. Not tried with a real strap.
 
 ## Own routes for today
 
