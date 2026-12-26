@@ -109317,7 +109317,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ist größer als die %@ Forge-Wiederherstellung ohne Eingabe. Diese Grenze schützt vor einem bösen Archiv, das sich ausbreitet, um diesen %@ zu füllen – eine von dir exportierte Sicherung ist nicht so. Zur Wiederherstellung brauchst du den Platz, den die Datenbank einnimmt. Du wirst aufgefordert, das Datei-Format erneut auszuwählen."
+            "value" : "%@ ist größer als die %@, die Forge ohne Nachfrage wiederherstellt. Diese Grenze schützt davor, dass ein bösartiges Archiv sich aufbläht und den ganzen %@ füllt. Eine Sicherung, die du selbst exportiert hast, ist das nicht. Zum Wiederherstellen braucht es den Platz, den die Datenbank belegt. Du wirst gebeten, die Datei noch einmal auszuwählen."
           }
         },
         "en" : {
@@ -109381,7 +109381,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ist größer als die %@ Forge-Wiederherstellung ohne Eingabe. Du kannst es immer noch ausrichten über Einstellungen → Sicherung & Wiederherstellung → Importieren, was dich zur Bestätigung auffordert."
+            "value" : "%@ ist größer als die %@, die Forge ohne Nachfrage wiederherstellt. Du kannst sie trotzdem über Einstellungen → Sicherung & Wiederherstellung → Importieren wiederherstellen, dort wirst du um Bestätigung gebeten."
           }
         },
         "en" : {
@@ -460640,7 +460640,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Freigebbar"
+            "value" : "Kann freigegeben werden"
           }
         },
         "es" : {
@@ -558200,66 +558200,66 @@
         }
       }
     },
-    "To the fullest extent the law allows, I will not hold the Forge project or its contributors liable for any loss or damage arising from my use of it." : {
+    "To the fullest extent the law allows, I will not hold the NOOP Forge project, the NOOP project it builds on, or their contributors liable for any loss or damage arising from my use of it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Soweit gesetzlich zulässig, werde ich das Projekt Forge oder seine Mitwirkenden nicht für Verluste oder Schäden haftbar machen, die sich aus meiner Nutzung ergeben."
+            "value" : "Soweit gesetzlich zulässig, werde ich weder das Projekt NOOP Forge noch das Projekt NOOP, auf dem es aufbaut, noch deren Mitwirkende für Verluste oder Schäden haftbar machen, die sich aus meiner Nutzung ergeben."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To the fullest extent the law allows, I will not hold the Forge project or its contributors liable for any loss or damage arising from my use of it."
+            "value" : "To the fullest extent the law allows, I will not hold the NOOP Forge project, the NOOP project it builds on, or their contributors liable for any loss or damage arising from my use of it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En la máxima medida que lo permita la ley, no responsabilizaré al proyecto Forge ni a sus contribuyentes por ninguna pérdida o daño que surja de mi uso del mismo."
+            "value" : "En la máxima medida que lo permita la ley, no responsabilizaré al proyecto NOOP Forge, al proyecto NOOP en el que se basa ni a sus contribuyentes por ninguna pérdida o daño que surja de mi uso del mismo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dans toute la mesure où la loi le permet, je ne tiendrai pas le projet Forge ou ses contributeurs responsables de toute perte ou dommage résultant de mon utilisation."
+            "value" : "Dans toute la mesure où la loi le permet, je ne tiendrai ni le projet NOOP Forge, ni le projet NOOP sur lequel il s’appuie, ni leurs contributeurs responsables de toute perte ou dommage résultant de mon utilisation."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nella misura massima consentita dalla legge, non riterrò responsabile il progetto Forge o i suoi contributori per eventuali perdite o danni derivanti dal mio utilizzo dello stesso."
+            "value" : "Nella misura massima consentita dalla legge, non riterrò responsabili il progetto NOOP Forge, il progetto NOOP su cui si basa o i loro contributori per eventuali perdite o danni derivanti dal mio utilizzo dello stesso."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W najszerszym zakresie dozwolonym przez prawo nie będę obarczać projektu Forge ani jego współtwórców odpowiedzialnością za jakiekolwiek straty lub szkody wynikające z korzystania z niego."
+            "value" : "W najszerszym zakresie dozwolonym przez prawo nie będę obarczać projektu NOOP Forge, projektu NOOP, na którym się opiera, ani ich współtwórców odpowiedzialnością za jakiekolwiek straty lub szkody wynikające z korzystania z niego."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na medida máxima permitida pela lei, não responsabilizarei o projeto Forge ou seus colaboradores por qualquer perda ou dano decorrente do meu uso dele."
+            "value" : "Na medida máxima permitida pela lei, não responsabilizarei o projeto NOOP Forge, o projeto NOOP em que se baseia ou os seus colaboradores por qualquer perda ou dano decorrente do meu uso dele."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В максимальной степени, допускаемой законом, я не буду возлагать на проект Forge или его участников ответственность за любые убытки или ущерб, возникшие в результате его использования мной."
+            "value" : "В максимальной степени, допускаемой законом, я не буду возлагать на проект NOOP Forge, проект NOOP, на котором он основан, или их участников ответственность за любые убытки или ущерб, возникшие в результате его использования мной."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在法律允许的最大范围内，我不会要求 Forge 项目或其贡献者对因我使用该项目而造成的任何损失或损害承担责任。"
+            "value" : "在法律允许的最大范围内，我不会要求 NOOP Forge 项目、它所基于的 NOOP 项目或其贡献者对因我使用该项目而造成的任何损失或损害承担责任。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在法律允許的最大範圍內，我不會要求 Forge 項目或其貢獻者對因我使用該項目而造成的任何損失或損害承擔責任。"
+            "value" : "在法律允許的最大範圍內，我不會要求 NOOP Forge 專案、它所基於的 NOOP 專案或其貢獻者對因我使用該專案而造成的任何損失或損害承擔責任。"
           }
         }
       }

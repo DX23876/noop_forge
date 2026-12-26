@@ -62,7 +62,7 @@
     <string name="terms_attest_not_affiliated">我不是 WHOOP 的员工、承包商或附属人员，我也不是代表 WHOOP 使用 Forge。</string>
     <string name="terms_attest_own_device">我拥有将与 Forge 一起使用的 WHOOP 设备，并且仅用于访问我自己的数据。这样做是我个人的决定并由我承担风险，包括对我的 WHOOP 账户、订阅、设备或保修的任何影响，且我了解这可能违反 WHOOP 的服务条款。</string>
     <string name="terms_attest_asis">我了解 Forge 是非官方和实验性质的，免费且“按原样”提供，无任何保修，且不是医疗设备，也不提供医疗建议。</string>
-    <string name="terms_attest_liability">在法律允许的最大范围内，对于因我使用 Forge 而引起的任何损失或损害，我不会追究 Forge 项目或其代码贡献者的责任。</string>
+    <string name="terms_attest_liability">在法律允许的最大范围内，对于因我使用 Forge 而引起的任何损失或损害，我不会追究 NOOP Forge 项目、它所基于的 NOOP 项目或其代码贡献者的责任。</string>
     <string name="terms_checkbox">我已阅读并接受上述条款，我正在使用我个人的设备和数据，风险由我自己承担。</string>
     <string name="terms_accept">接受并继续</string>
     <string name="trends_subtitle">时间长河中，你身体的轨迹。</string>

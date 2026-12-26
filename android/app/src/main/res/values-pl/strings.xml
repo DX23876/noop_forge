@@ -62,7 +62,7 @@
     <string name="terms_attest_not_affiliated">Nie jestem pracownikiem, wykonawcą ani podmiotem stowarzyszonym WHOOP i nie używam Forge w imieniu WHOOP.</string>
     <string name="terms_attest_own_device">Posiadam urządzenie WHOOP, którego będę używać z Forge i będę go używać wyłącznie w celu uzyskania dostępu do własnych danych. Robię to na własną rękę i na moje ryzyko, włączając w to wpływ na moje konto WHOOP, subskrypcję, urządzenie lub gwarancję, a także może to naruszyć Warunki świadczenia usług WHOOP.</string>
     <string name="terms_attest_asis">Rozumiem, że Forge jest nieoficjalny i eksperymentalny, jest dostarczany bezpłatnie, „tak jak jest”, bez gwarancji i nie jest urządzeniem medycznym ani poradą medyczną.</string>
-    <string name="terms_attest_liability">W najszerszym zakresie, na jaki pozwala prawo, nie będę pociągał projektu Forge ani jego współpracowników do odpowiedzialności za jakiekolwiek straty lub szkody powstałe w wyniku korzystania z niego.</string>
+    <string name="terms_attest_liability">W najszerszym zakresie, na jaki pozwala prawo, nie będę pociągał do odpowiedzialności za jakiekolwiek straty lub szkody powstałe w wyniku korzystania z projektu NOOP Forge, projektu NOOP, na którym się opiera, ani ich współpracowników.</string>
     <string name="terms_checkbox">Przeczytałem i akceptuję te warunki oraz używam Forge na własnym urządzeniu i własnych danych, na własne ryzyko.</string>
     <string name="terms_accept">Zaakceptuj i kontynuuj</string>
     <string name="trends_subtitle">Wątek Ciebie z biegiem czasu.</string>
