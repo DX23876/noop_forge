@@ -1,11 +1,23 @@
 {
   "counts": {
     "fixed": 5,
-    "reported": 4,
+    "reported": 2,
     "working": 0
   },
   "decided": [],
   "fixed": [
+    {
+      "closed": "2026-12-26",
+      "n": 133,
+      "status": "fixed",
+      "title": "iOS: Editing sleep times fails with \"syncing the time failed\" (13.1)"
+    },
+    {
+      "closed": "2026-12-26",
+      "n": 132,
+      "status": "fixed",
+      "title": "Android: Breathe \"Calm me\" feature doesn't buzz at the correct bpm"
+    },
     {
       "closed": "2026-12-26",
       "n": 131,
@@ -23,39 +35,15 @@
       "n": 126,
       "status": "fixed",
       "title": "Live screen’s Manage devices action does not open device management"
-    },
-    {
-      "closed": "2026-12-26",
-      "n": 125,
-      "status": "fixed",
-      "title": "Today’s Live heart-rate entry opens Resting HR instead of the Live screen"
-    },
-    {
-      "closed": "2026-12-14",
-      "n": 114,
-      "status": "fixed",
-      "title": "2×2 widget rounds Effort differently from Today"
     }
   ],
-  "generated": "2026-12-26T09:24:46Z",
+  "generated": "2026-12-26T09:25:09Z",
   "issues": [
     {
       "n": 189,
       "opened": "2026-12-25",
       "status": "reported",
       "title": "iOS: Strap charging state is not shown anywhere (Today, Strap battery, You) while a WHOOP 4.0 is charging"
-    },
-    {
-      "n": 133,
-      "opened": "2026-12-16",
-      "status": "reported",
-      "title": "iOS: Editing sleep times fails with \"syncing the time failed\" (13.1)"
-    },
-    {
-      "n": 132,
-      "opened": "2026-12-16",
-      "status": "reported",
-      "title": "Android: Breathe \"Calm me\" feature doesn't buzz at the correct bpm"
     },
     {
       "n": 127,
