@@ -68,8 +68,8 @@ enum CoreSober {
     struct Done: Encodable {
         var ok = true
         var counter: Counter?
-        /// The line after a relapse, and for alcohol the notice, which is due again when the relapse was more than one
-        /// evening.
+        /// The line after a relapse, and the notice where the habit has one: it is due again when the relapse was more than
+        /// one evening.
         var text: String?
         var notice: NoticeWire?
     }
@@ -167,7 +167,7 @@ enum CoreSober {
             case "sober.pause":
                 return try await answer(SoberCounter.pause(record, now: clock.now), clock, store: store)
             case "sober.resume":
-                return try await answer(SoberCounter.resume(record, stayedWithout: bool("stayedWithout"),
+                return try await answer(SoberCounter.resume(record, existing: try await store.soberHabits(), stayedWithout: bool("stayedWithout"),
                                                             noticeConfirmed: bool("noticeConfirmed"), now: clock.now),
                                         clock, store: store)
             case "sober.end":

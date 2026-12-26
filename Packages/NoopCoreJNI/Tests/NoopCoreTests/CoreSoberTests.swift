@@ -30,6 +30,9 @@ final class CoreSoberTests: XCTestCase {
         let notice = try XCTUnwrap(kinds[0]["notice"] as? [String: Any])
         XCTAssertTrue((notice["sourceUrl"] as? String)?.hasPrefix("https://www.nhs.uk/") ?? false)
 
+        XCTAssertNotNil(kinds[5]["notice"] as? [String: Any], "a name of one's own can be a medicine")
+        let own = try await dict("sober.start", ["kind": "custom", "customName": "Diazepam", "now": start])
+        XCTAssertEqual(own["error"] as? String, "noticeDue")
         let refused = try await dict("sober.start", ["kind": "alcohol", "now": start])
         XCTAssertEqual(refused["error"] as? String, "noticeDue")
         let empty = try await call("sober.state", ["now": start])
@@ -70,6 +73,11 @@ final class CoreSoberTests: XCTestCase {
         let edited = try await dict("sober.edit", ["id": id, "now": start, "minutesPerWeek": 30])
         let saved = ((edited["counter"] as? [String: Any])?["status"] as? [String: Any])?["saved"] as? [String: Any]
         XCTAssertEqual(saved?["currency"] as? String, "EUR", "what is not named stays")
+        _ = try await dict("sober.end", ["id": id, "now": start + 13 * day])
+        let newer = try await dict("sober.start", ["kind": "alcohol", "noticeConfirmed": true, "now": start + 14 * day])
+        XCTAssertNotNil(newer["counter"])
+        let both = try await dict("sober.resume", ["id": id, "stayedWithout": true, "now": start + 15 * day])
+        XCTAssertEqual(both["error"] as? String, "alreadyThere")
         let gone = try await dict("sober.delete", ["id": id])
         XCTAssertEqual(gone["ok"] as? Bool, true)
         let missing = try await dict("sober.detail", ["id": id])

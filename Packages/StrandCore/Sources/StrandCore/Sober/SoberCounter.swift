@@ -171,7 +171,9 @@ public enum SoberCounter {
             relapses: record.entries.filter { $0.kind == SoberEntryKind.relapse.rawValue }.count,
             urges: record.entries.filter { $0.kind == SoberEntryKind.urge.rawValue }.count,
             canUndoRelapse: undoRelapse(record) != nil,
-            saved: saved(habit, weeks: record.goal == .less ? less?.savedWeeks ?? 0 : Double(total) / 604_800),
+            // "Less" saves against the usual week; without one there is nothing to count from, and 0 would be a false figure.
+            saved: record.goal == .less && (habit.usualPerWeek ?? 0) <= 0 ? nil
+                : saved(habit, weeks: record.goal == .less ? less?.savedWeeks ?? 0 : Double(total) / 604_800),
             less: less?.info, milestones: milestones, next: milestones.first { !($0.reached && $0.inThisStretch) })
     }
 
@@ -257,9 +259,9 @@ public enum SoberCounter {
     }
 
     public enum Refusal: String, Error, Codable, Sendable {
-        /// The alcohol warning is due and was not confirmed (`SoberSafety.notice`).
+        /// The warning before stopping (alcohol, and every counter with a name of its own) is due and was not confirmed (`SoberSafety.notice`).
         case noticeDue
-        /// This habit already counts or is paused.
+        /// This habit already counts or is paused, in this counter or in another one.
         case alreadyThere
         /// "Less" for a habit that only offers "none", or a use logged for one that counts "none".
         case goalNotOffered
@@ -317,10 +319,7 @@ public enum SoberCounter {
         if s.kind == .custom && name == nil { return .failure(.nameMissing) }
         let since = s.since ?? now
         guard since <= now else { return .failure(.time) }
-        let taken = existing.contains {
-            $0.endedTs == nil && $0.kind == s.kind.rawValue && $0.customName?.lowercased() == name?.lowercased()
-        }
-        if taken { return .failure(.alreadyThere) }
+        if isTaken(s.kind.rawValue, name, in: existing) { return .failure(.alreadyThere) }
         if SoberSafety.notice(beforeStarting: s.kind) != nil && !s.noticeConfirmed { return .failure(.noticeDue) }
         let habit = SoberHabit(kind: s.kind.rawValue, customName: name, goal: s.goal.rawValue,
                                moneyPerWeek: positive(s.moneyPerWeek), currency: trimmed(s.currency),
@@ -328,6 +327,11 @@ public enum SoberCounter {
                                usualPerWeek: s.goal == .less ? positive(s.usualPerWeek) : nil,
                                limitPerWeek: s.goal == .less ? notNegative(s.limitPerWeek) : nil, createdTs: now)
         return .success(Change(habit: habit, stretches: [SoberStretch(habitId: habit.id, startTs: since)]))
+    }
+
+    /// Whether a counter that is not ended stands for the same habit.
+    static func isTaken(_ kind: String, _ name: String?, in habits: [SoberHabit]) -> Bool {
+        habits.contains { $0.endedTs == nil && $0.kind == kind && $0.customName?.lowercased() == name?.lowercased() }
     }
 
     /// A relapse: the running stretch ends at `at` and the next one starts there. Everything before stays.
@@ -348,8 +352,8 @@ public enum SoberCounter {
     public static func undoRelapse(_ record: SoberRecord) -> Change? {
         guard record.habit.endedTs == nil, let open = record.openStretch,
               var before = record.stretches.last(where: { $0.id != open.id }),
-              before.endedBy == SoberStretchEnd.relapse.rawValue, before.endTs == open.startTs else { return nil }
-        let entry = record.entries.last { $0.kind == SoberEntryKind.relapse.rawValue && $0.ts == open.startTs }
+              before.endedBy == SoberStretchEnd.relapse.rawValue, let end = before.endTs else { return nil }
+        let entry = record.entries.last { $0.kind == SoberEntryKind.relapse.rawValue && $0.ts == end }
         before.endTs = nil
         before.endedBy = nil
         return Change(habit: record.habit, stretches: [before], removingStretches: [open.id],
@@ -365,10 +369,12 @@ public enum SoberCounter {
 
     /// Goes on after a pause or after the counter was ended. `stayedWithout` is the wearer's answer to whether they
     /// stayed without it meanwhile: then the stretch runs on as if it never stopped. Otherwise a new one starts now,
-    /// and for alcohol the notice is due again, since the body may have got used to it once more.
-    public static func resume(_ record: SoberRecord, stayedWithout: Bool, noticeConfirmed: Bool = false,
+    /// and the notice is due again, since the body may have got used to it once more. `existing`: every counter, so an
+    /// ended one does not run beside a newer one for the same habit.
+    public static func resume(_ record: SoberRecord, existing: [SoberHabit], stayedWithout: Bool, noticeConfirmed: Bool = false,
                               now: Int) -> Result<Change, Refusal> {
         guard record.openStretch == nil else { return .failure(.state) }
+        if isTaken(record.habit.kind, record.habit.customName, in: existing.filter { $0.id != record.habit.id }) { return .failure(.alreadyThere) }
         var habit = record.habit
         habit.endedTs = nil
         if stayedWithout, var last = record.stretches.last {
@@ -391,19 +397,21 @@ public enum SoberCounter {
         return .success(Change(habit: habit, stretches: [open]))
     }
 
-    /// Corrects since when the running stretch counts. It cannot reach into the stretch before it.
+    /// Corrects since when the running stretch counts. After a relapse a later start leaves the relapse and the stretch
+    /// before it alone: the days between were days with the habit, and no stretch counts them. An earlier one says that
+    /// the relapse was earlier too, so both move; it cannot reach the start of the stretch before.
     public static func setSince(_ record: SoberRecord, since: Int, now: Int) -> Result<Change, Refusal> {
         guard var open = record.openStretch else { return .failure(.state) }
-        let earlier = record.stretches.last { $0.id != open.id }
-        guard since <= now, since >= earlier?.endTs ?? Int.min else { return .failure(.time) }
+        guard since <= now else { return .failure(.time) }
         var change = Change(habit: record.habit)
-        // The relapse this stretch began with moves along, so the two never name different moments.
-        if var before = earlier, before.endedBy == SoberStretchEnd.relapse.rawValue, before.endTs == open.startTs,
-           var entry = record.entries.last(where: { $0.kind == SoberEntryKind.relapse.rawValue && $0.ts == open.startTs }) {
+        if var before = record.stretches.last(where: { $0.id != open.id }), let end = before.endTs, since < end {
+            guard before.endedBy == SoberStretchEnd.relapse.rawValue, since > before.startTs else { return .failure(.time) }
+            if var entry = record.entries.last(where: { $0.kind == SoberEntryKind.relapse.rawValue && $0.ts == end }) {
+                entry.ts = since
+                change.entries.append(entry)
+            }
             before.endTs = since
-            entry.ts = since
             change.stretches.append(before)
-            change.entries.append(entry)
         }
         open.startTs = since
         change.stretches.append(open)

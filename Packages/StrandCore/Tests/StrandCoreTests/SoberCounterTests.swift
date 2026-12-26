@@ -42,9 +42,20 @@ final class SoberCounterTests: XCTestCase {
         let now = ts("2026-12-01 12:00")
         XCTAssertEqual(refusal(SoberCounter.start(.init(kind: .alcohol), existing: [], now: now)), .noticeDue)
         XCTAssertNil(refusal(SoberCounter.start(.init(kind: .alcohol, noticeConfirmed: true), existing: [], now: now)))
-        for kind in SoberKind.allCases where kind != .alcohol {
+        for kind in SoberKind.allCases where kind != .alcohol && kind != .custom {
             XCTAssertNil(SoberSafety.notice(beforeStarting: kind), kind.rawValue)
         }
+    }
+
+    /// The name can stand for a medicine or for alcohol, and no list of words would catch them all.
+    func testEveryCounterWithANameOfItsOwnStartsAndResumesOnlyAfterTheNotice() throws {
+        for name in ["Diazepam", "Beer", "Tilidin", "Chess"] {
+            XCTAssertEqual(refusal(SoberCounter.start(.init(kind: .custom, customName: name), existing: [], now: 0)), .noticeDue, name)
+        }
+        let r = try started(.init(kind: .custom, customName: "Diazepam", noticeConfirmed: true), at: 0)
+        let ended = apply(try SoberCounter.end(r, now: 86_400).get(), to: r)
+        XCTAssertEqual(refusal(SoberCounter.resume(ended, existing: [ended.habit], stayedWithout: false, now: 86_400 * 9)), .noticeDue)
+        XCTAssertNil(refusal(SoberCounter.resume(ended, existing: [ended.habit], stayedWithout: true, now: 86_400 * 9)), "nothing is stopped anew")
     }
 
     func testLessIsOfferedForCaffeineAndSugarOnly() {
@@ -57,10 +68,10 @@ final class SoberCounterTests: XCTestCase {
 
     func testACustomHabitNeedsANameAndOneHabitCountsOnce() throws {
         XCTAssertEqual(refusal(SoberCounter.start(.init(kind: .custom, customName: "  "), existing: [], now: 1)), .nameMissing)
-        let first = try SoberCounter.start(.init(kind: .custom, customName: " Gaming "), existing: [], now: 1).get().habit
+        let first = try SoberCounter.start(.init(kind: .custom, customName: " Gaming ", noticeConfirmed: true), existing: [], now: 1).get().habit
         XCTAssertEqual(first.customName, "Gaming")
         XCTAssertEqual(refusal(SoberCounter.start(.init(kind: .custom, customName: "gaming"), existing: [first], now: 2)), .alreadyThere)
-        XCTAssertNil(refusal(SoberCounter.start(.init(kind: .custom, customName: "Nails"), existing: [first], now: 2)))
+        XCTAssertNil(refusal(SoberCounter.start(.init(kind: .custom, customName: "Nails", noticeConfirmed: true), existing: [first], now: 2)))
         XCTAssertEqual(refusal(SoberCounter.start(.init(kind: .sugar, since: 5), existing: [], now: 4)), .time)
     }
 
@@ -122,9 +133,9 @@ final class SoberCounterTests: XCTestCase {
         XCTAssertEqual(p.relapses, 0)
         XCTAssertEqual(refusal(SoberCounter.pause(paused, now: 20 * day)), .state)
 
-        let stayed = apply(try SoberCounter.resume(paused, stayedWithout: true, now: 20 * day).get(), to: paused)
+        let stayed = apply(try SoberCounter.resume(paused, existing: [paused.habit], stayedWithout: true, now: 20 * day).get(), to: paused)
         XCTAssertEqual(SoberCounter.status(stayed, now: 20 * day, timeZone: utc).days, 20)
-        let not = apply(try SoberCounter.resume(paused, stayedWithout: false, now: 20 * day).get(), to: paused)
+        let not = apply(try SoberCounter.resume(paused, existing: [paused.habit], stayedWithout: false, now: 20 * day).get(), to: paused)
         let n = SoberCounter.status(not, now: 21 * day, timeZone: utc)
         XCTAssertEqual(n.days, 1)
         XCTAssertEqual(n.longestDays, 10)
@@ -139,22 +150,43 @@ final class SoberCounterTests: XCTestCase {
         XCTAssertEqual(s.state, .ended)
         XCTAssertEqual(s.days, 3)
         XCTAssertEqual(refusal(SoberCounter.end(ended, now: 1)), .state)
-        XCTAssertEqual(refusal(SoberCounter.resume(ended, stayedWithout: false, now: 86_400 * 9)), .noticeDue)
-        let again = apply(try SoberCounter.resume(ended, stayedWithout: false, noticeConfirmed: true, now: 86_400 * 9).get(), to: ended)
+        XCTAssertEqual(refusal(SoberCounter.resume(ended, existing: [ended.habit], stayedWithout: false, now: 86_400 * 9)), .noticeDue)
+        let again = apply(try SoberCounter.resume(ended, existing: [ended.habit], stayedWithout: false, noticeConfirmed: true, now: 86_400 * 9).get(), to: ended)
         XCTAssertEqual(SoberCounter.status(again, now: 86_400 * 9, timeZone: utc).state, .counting)
     }
 
-    func testTheStartCanBeCorrectedAndMovesTheRelapseWithIt() throws {
+    func testCorrectingTheStartNeverTurnsDaysOfUseIntoDaysWithout() throws {
         let r = try started(.init(kind: .sugar), at: 1_000)
         XCTAssertEqual(try SoberCounter.setSince(r, since: 200, now: 2_000).get().stretches.first?.startTs, 200)
         let after = apply(try SoberCounter.relapse(r, at: 5_000, now: 9_000, tzOffsetSeconds: 0).get(), to: r)
-        let moved = apply(try SoberCounter.setSince(after, since: 6_000, now: 9_000).get(), to: after)
-        XCTAssertEqual(moved.stretches.map(\.startTs), [1_000, 6_000])
-        XCTAssertEqual(moved.stretches[0].endTs, 6_000)
-        XCTAssertEqual(moved.entries.map(\.ts), [6_000])
-        XCTAssertNotNil(SoberCounter.undoRelapse(moved))
-        XCTAssertEqual(refusal(SoberCounter.setSince(after, since: 4_000, now: 9_000)), .time)
+        // A later start: the relapse stays where it was, and what lies between belongs to no stretch.
+        let later = apply(try SoberCounter.setSince(after, since: 6_000, now: 9_000).get(), to: after)
+        XCTAssertEqual(later.stretches.map(\.startTs), [1_000, 6_000])
+        XCTAssertEqual(later.stretches[0].endTs, 5_000)
+        XCTAssertEqual(later.entries.map(\.ts), [5_000])
+        XCTAssertEqual(SoberCounter.status(later, now: 9_000, timeZone: utc).totalSeconds, 7_000)
+        XCTAssertEqual(apply(try XCTUnwrap(SoberCounter.undoRelapse(later)), to: later), r)
+        // An earlier one: the relapse was earlier.
+        let earlier = apply(try SoberCounter.setSince(after, since: 4_000, now: 9_000).get(), to: after)
+        XCTAssertEqual(earlier.stretches[0].endTs, 4_000)
+        XCTAssertEqual(earlier.stretches[1].startTs, 4_000)
+        XCTAssertEqual(earlier.entries.map(\.ts), [4_000])
+        XCTAssertEqual(refusal(SoberCounter.setSince(after, since: 1_000, now: 9_000)), .time)
         XCTAssertEqual(refusal(SoberCounter.setSince(after, since: 9_001, now: 9_000)), .time)
+    }
+
+    func testAnEndedCounterDoesNotRunBesideANewerOneForTheSameHabit() throws {
+        let old = try started(.init(kind: .alcohol, noticeConfirmed: true), at: 0)
+        let ended = apply(try SoberCounter.end(old, now: 100).get(), to: old)
+        let newer = try SoberCounter.start(.init(kind: .alcohol, noticeConfirmed: true), existing: [ended.habit], now: 200).get().habit
+        for stayed in [true, false] {
+            XCTAssertEqual(refusal(SoberCounter.resume(ended, existing: [ended.habit, newer], stayedWithout: stayed, noticeConfirmed: true, now: 300)), .alreadyThere)
+        }
+    }
+
+    func testLessWithoutAUsualWeekSavesNoFigure() throws {
+        let r = try started(.init(kind: .caffeine, goal: .less, moneyPerWeek: 20, limitPerWeek: 5), at: 0)
+        XCTAssertNil(SoberCounter.status(r, now: 30 * 86_400, timeZone: utc).saved)
     }
 
     func testMoneyAndTimeAreOnlyThereWhenEntered() throws {
@@ -301,7 +333,7 @@ final class SoberCounterTests: XCTestCase {
                 }
             }
         }
-        let open = SoberCounter.status(try started(.init(kind: .custom, customName: "Gaming"), at: 0), now: 86_400 * 3, timeZone: utc)
+        let open = SoberCounter.status(try started(.init(kind: .custom, customName: "Gaming", noticeConfirmed: true), at: 0), now: 86_400 * 3, timeZone: utc)
         XCTAssertEqual(SoberText.outside(open, privacyLock: false).title.english, "Without: Gaming")
         XCTAssertEqual(SoberText.outside(open, privacyLock: false).body.english, "3 days")
     }

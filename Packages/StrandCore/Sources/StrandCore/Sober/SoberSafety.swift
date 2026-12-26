@@ -33,9 +33,30 @@ public enum SoberSafety {
         ],
         source: Source(name: "NHS", url: "https://www.nhs.uk/conditions/alcohol-use-disorder/"))
 
-    /// The notice due before `kind` starts. For alcohol always: the app does not ask how much someone drinks and does
-    /// not judge from an answer whom the danger concerns; the text says it.
-    public static func notice(beforeStarting kind: SoberKind) -> Notice? { kind == .alcohol ? withdrawal : nil }
+    /// For a counter with a name of the wearer's own. It can be a sleeping pill, a painkiller or a kind of alcohol, and no
+    /// list of words would catch every name, so it is always said. The NHS names withdrawal after a sudden stop and has
+    /// the doctor reduce the dose; seizures it names for alcohol (`withdrawal`), which the emergency line covers.
+    static let ownHabit = Notice(
+        id: "custom.withdrawal",
+        title: CatalogPhrase("sober.notice.custom.title", "Before you stop"),
+        body: [
+            CatalogPhrase("sober.notice.custom.danger",
+                          "If this is something you take or drink every day, such as a sleeping pill, a tranquilliser, a strong painkiller or alcohol, stopping suddenly can cause withdrawal symptoms, and some can be dangerous."),
+            CatalogPhrase("sober.notice.custom.doctor",
+                          "In that case, talk to a doctor before you stop. This counter does not replace that. For any other habit you can go on."),
+            withdrawal.body[2],
+        ],
+        source: Source(name: "NHS", url: "https://www.nhs.uk/medicines/diazepam/"))
+
+    /// The notice due before `kind` starts. For alcohol and for every name of one's own always: the app does not ask how
+    /// much someone takes and does not judge from an answer whom the danger concerns; the text says it.
+    public static func notice(beforeStarting kind: SoberKind) -> Notice? {
+        switch kind {
+        case .alcohol: return withdrawal
+        case .custom: return ownHabit
+        case .nicotine, .cannabis, .caffeine, .sugar: return nil
+        }
+    }
 
     /// One health fact.
     public struct Fact: Equatable, Codable, Sendable, Identifiable {
@@ -60,8 +81,6 @@ public enum SoberSafety {
         fact("nicotine.circulation", .nicotine, 14, "Two to twelve weeks after the last cigarette, circulation and lung function can improve.", whoSmoking),
         fact("nicotine.cough", .nicotine, 30, "One to nine months after the last cigarette, coughing and shortness of breath can ease.", whoSmoking),
         fact("nicotine.year", .nicotine, 365, "One year after the last cigarette, the added risk of heart disease can be about half that of someone who smokes.", whoSmoking),
-        fact("nicotine.urge", .nicotine, nil, "A craving can pass within a few minutes.",
-             Source(name: "NHS", url: "https://www.nhs.uk/better-health/quit-smoking/staying-smoke-free/managing-nicotine-withdrawal-symptoms/")),
         fact("cannabis.firstWeeks", .cannabis, 0, "After stopping, you can be irritable, sleep badly and have less appetite for a while.",
              Source(name: "WHO", url: "https://www.who.int/teams/mental-health-and-substance-use/alcohol-drugs-and-addictive-behaviours/drugs-psychoactive/cannabis")),
         fact("caffeine.headache", .caffeine, 0, "After the last caffeine, a headache can start within a day and last a few days.",
