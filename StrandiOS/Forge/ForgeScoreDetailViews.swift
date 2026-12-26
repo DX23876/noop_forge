@@ -75,6 +75,7 @@ struct ForgeEffortDetailView: View {
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    MetricUsualLine(text: usual)
                     if watchEffortFill && repo.activeDeviceIsAppleWatch {
                         Text("Partly estimated: the minutes between your watch's readings come from its movement.")
                             .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
@@ -113,12 +114,12 @@ struct ForgeEffortDetailView: View {
                     }
                 }
 
-                ForgeDailyChart(title: String(localized: "Last 14 days"),
-                                points: lastDays.map { ($0.day, UnitFormatter.effortValue($0.strain ?? 0, scale: effortScale)) },
+                ForgeScoreTrend(title: String(localized: "Your days"),
+                                points: scoredDays.map { ($0.day, UnitFormatter.effortValue($0.strain ?? 0, scale: effortScale)) },
                                 maxValue: effortScale == .whoop ? 21 : 100, tint: ForgeColor.effort, bars: true,
                                 history: TabRoute.effort(DashboardEffortReadout(day: Repository.logicalDayKey(Date()),
                                                                                 value: effortStored)),
-                                bands: lastDays.map { d in
+                                bands: scoredDays.map { d in
                                     ForgeToday.effortTargetStored(charge: d.recovery).map {
                                         UnitFormatter.effortValue($0.lowerBound, scale: effortScale)
                                             ... UnitFormatter.effortValue($0.upperBound, scale: effortScale)
@@ -127,7 +128,7 @@ struct ForgeEffortDetailView: View {
                                 caption: String(localized: "The shaded band is the target your Charge allowed on each day."),
                                 loading: !repo.loaded)
 
-                ForgeExplainer(title: "How Effort is made",
+                ForgeExplainer(title: "How Effort is made", means: MetricMeaningText.text("strain")?.means,
                                text: "Effort adds up how hard your heart worked through the day against your own resting and maximum heart rate, workouts included. The target comes from this morning's Charge: more Charge, more room. Everything is calculated on this iPhone.") { ExplainerScoreInputs.effort }
             }
             .padding(.horizontal, ForgeSpacing.gutterDetail)
@@ -143,7 +144,15 @@ struct ForgeEffortDetailView: View {
         }
     }
 
-    private var lastDays: [DailyMetric] { Array(repo.days.suffix(14).filter { $0.strain != nil }) }
+    private var scoredDays: [DailyMetric] { repo.days.filter { $0.strain != nil } }
+
+    /// Where today lies against the last four weeks, in the wearer's own scale.
+    private var usual: String? {
+        MetricUsual.sentence(latest: shown, band: nil,
+                             window: repo.days.suffix(28).compactMap { $0.strain.map { UnitFormatter.effortValue($0, scale: effortScale) } }) {
+            ChartSpeech.Figure.number(decimals: effortScale == .whoop ? 1 : 0).text($0)
+        }
+    }
 }
 
 /// The redesign's Rest page: the ring, how last night measured against the wearer's usual, the nights
@@ -187,6 +196,9 @@ struct ForgeRestDetailView: View {
                             .font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text)
                             .multilineTextAlignment(.center)
                     }
+                    MetricUsualLine(text: MetricUsual.sentence(latest: rest, band: nil, window: restDays.suffix(28).map(\.1)) {
+                        "\(Int($0.rounded())) %"
+                    })
                 }
                 .frame(maxWidth: .infinity)
 
@@ -227,16 +239,11 @@ struct ForgeRestDetailView: View {
                     }
                 }
 
-                // Dated points, so every mark gets its weekday as on Charge and Effort.
-                ForgeDailyChart(title: String(localized: "Last 14 days"),
-                                points: Array(repo.days.compactMap { d in
-                                    SleepModel.performanceValue(d, importedSleep: repo.importedSleep, restTraits: repo.restTraits)
-                                        .flatMap { $0.isFinite ? (d.day, $0) : nil }
-                                }.suffix(14)),
+                ForgeScoreTrend(title: String(localized: "Your nights"), points: restDays,
                                 maxValue: 100, tint: ForgeColor.rest, bars: false,
                                 history: TabRoute.metric(HeroRingMetric.rest), loading: !repo.loaded)
 
-                ForgeExplainer(title: "How Rest is made",
+                ForgeExplainer(title: "How Rest is made", means: MetricMeaningText.text("sleep_performance")?.means,
                                text: "Rest weighs how long you slept against what you needed, how well you slept, how regular your times were and how much deep and REM sleep you got. Everything is calculated on this iPhone.") { ExplainerScoreInputs.rest }
             }
             .padding(.horizontal, ForgeSpacing.gutterDetail)
@@ -249,6 +256,13 @@ struct ForgeRestDetailView: View {
             guard let read = try? await sleepStore.presentation(repo: repo, revision: revision) else { return }
             readModel = read.model
             readDone = true
+        }
+    }
+
+    private var restDays: [(String, Double)] {
+        repo.days.compactMap { d in
+            SleepModel.performanceValue(d, importedSleep: repo.importedSleep, restTraits: repo.restTraits)
+                .flatMap { $0.isFinite ? (d.day, $0) : nil }
         }
     }
 
@@ -318,6 +332,48 @@ struct ForgeDailyChart: View {
     var lastLabel: String? = nil
     /// The store is still being read, so an empty chart waits instead of saying there are too few days.
     var loading = false
+    /// Only the chart, for a card that names it and switches its days (`ForgeScoreTrend`).
+    var isBare = false
+    @StateObject private var reader = ChartReader()
+
+    /// One place on the axis. A day between two others that has no value keeps its place and stays empty.
+    private struct Slot {
+        let key: String
+        /// Its index in `points`.
+        let point: Int?
+    }
+
+    private var slots: [Slot] {
+        guard !indexed, let first = points.first.flatMap({ StoreReader.localDay(fromKey: $0.0) }), points.count > 1 else {
+            return points.indices.map { Slot(key: points[$0].0, point: $0) }
+        }
+        let index = Dictionary(points.enumerated().map { ($0.element.0, $0.offset) }, uniquingKeysWith: { a, _ in a })
+        var out: [Slot] = [], day = first
+        while out.count < 60, let last = points.last?.0 {
+            let key = Repository.localDayKey(day)
+            out.append(Slot(key: key, point: index[key]))
+            guard key < last, let next = Calendar.current.date(byAdding: .day, value: 1, to: day) else { break }
+            day = next
+        }
+        return out.last?.key == points.last?.0 ? out : points.indices.map { Slot(key: points[$0].0, point: $0) }
+    }
+
+    /// The gaps in places: up to two days a line is drawn across, a bar never.
+    private func gaps(_ slots: [Slot]) -> [ChartGapMark] {
+        let known = slots.indices.filter { slots[$0].point != nil }
+        return ChartGaps.marks(times: known.map { $0 * 86_400 }, kind: bars ? .dailyTotal : .daily).map {
+            ChartGapMark(from: $0.from / 86_400, to: $0.to / 86_400, isEstimated: $0.isEstimated, note: $0.note, step: 1)
+        }
+    }
+
+    private func reading(_ slots: [Slot], _ spots: [ChartSpot], at index: Int) -> ChartReading? {
+        guard spots.indices.contains(index) else { return nil }
+        let place = Int(spots[index].at.rounded())
+        guard slots.indices.contains(place) else { return nil }
+        let when = StoreReader.localDay(fromKey: slots[place].key).map { ChartMoment.day($0) } ?? axisLabel(slots, place) ?? "\(place + 1)"
+        return ChartReading(value: spots[index].value.map { ChartSpeech.Figure.number(decimals: maxValue <= 21 ? 1 : 0).text($0) } ?? "",
+                            when: when, note: spots[index].note)
+    }
 
     /// Grid values on the score's own scale: halves on 0 to 100, sevens on Effort's 0 to 21.
     static func ticks(_ maxValue: Double) -> [Double] {
@@ -325,16 +381,21 @@ struct ForgeDailyChart: View {
     }
 
     /// The weekday letter under a mark, read from its day key; nil for a key that is not a date.
-    private func axisLabel(_ index: Int) -> String? {
-        guard points.indices.contains(index) else { return nil }
-        if indexed { return index == points.count - 1 ? lastLabel : nil }
-        return ForgeDailyChart.weekdayLetter(points[index].0)
+    private func axisLabel(_ slots: [Slot], _ index: Int) -> String? {
+        guard slots.indices.contains(index) else { return nil }
+        if indexed { return index == slots.count - 1 ? lastLabel : nil }
+        // Past two weeks a letter under every mark says nothing: each seventh day by its date.
+        if slots.count > 14 {
+            guard (slots.count - 1 - index) % 7 == 0, let date = StoreReader.localDay(fromKey: slots[index].key) else { return nil }
+            return date.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale))
+        }
+        return ForgeDailyChart.weekdayLetter(slots[index].key)
     }
 
     /// The day of a mark in words, or its place in a series without dates.
     private func spokenLabel(_ index: Int) -> String {
         guard !indexed, let date = StoreReader.localDay(fromKey: points[index].0) else {
-            return axisLabel(index) ?? "\(index + 1)"
+            return (index == points.count - 1 ? lastLabel : nil) ?? "\(index + 1)"
         }
         return date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.activeLocale))
     }
@@ -345,6 +406,10 @@ struct ForgeDailyChart: View {
     }
 
     var body: some View {
+        if isBare { chart } else { card }
+    }
+
+    private var card: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Text(title).themedSectionLabel(otherwise: ForgeFont.section, color: ForgeColor.text).legibleOnPhoto()
@@ -356,89 +421,128 @@ struct ForgeDailyChart: View {
                     }
                 }
             }
-            VStack(alignment: .leading, spacing: 8) {
-                if points.count > 1 {
-                    // Days as categories: relative bar and band widths need a categorical axis.
-                    Chart {
-                        ForEach(Array(points.enumerated()), id: \.offset) { index, p in
-                            if index < bands.count, let band = bands[index] {
-                                RectangleMark(x: .value("Day", "\(index)"),
-                                              yStart: .value("Low", band.lowerBound), yEnd: .value("High", band.upperBound),
-                                              width: .ratio(1))
-                                    .foregroundStyle(tint.opacity(ForgeOpacity.band))
-                            }
-                            if bars {
-                                BarMark(x: .value("Day", "\(index)"), y: .value("Value", p.1), width: .ratio(0.62))
-                                    .foregroundStyle(tint.opacity(index == points.count - 1 ? 1 : ChartLook.past))
-                                    .cornerRadius(ForgeRadius.xs)
-                            } else {
-                                AreaMark(x: .value("Day", "\(index)"), y: .value("Value", p.1))
-                                    .interpolationMethod(.monotone)
-                                    .foregroundStyle(LinearGradient(colors: [tint.opacity(ChartLook.floor), tint.opacity(0)],
-                                                                    startPoint: .top, endPoint: .bottom))
-                                LineMark(x: .value("Day", "\(index)"), y: .value("Value", p.1))
-                                    .interpolationMethod(.monotone)
-                                    .lineStyle(ChartLook.line)
-                                    .foregroundStyle(ChartLook.overTime(tint))
-                                if index == points.count - 1 {
-                                    PointMark(x: .value("Day", "\(index)"), y: .value("Value", p.1))
-                                        .symbolSize(ChartLook.endSymbol).foregroundStyle(tint)
-                                }
+            chart.forgeCard(radius: ForgeRadius.card, padding: 16)
+        }
+    }
+
+    private var chart: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if points.count > 1 {
+                let slots = slots, gaps = gaps(slots)
+                let places = slots.indices.compactMap { i in slots[i].point.map { (at: i, point: $0) } }
+                let spots = ChartReadingMath.spots(places.map { (Double($0.at), points[$0.point].1) }, gaps: gaps)
+                ChartReadout(reader, rest: spots.lastIndex { $0.point != nil }) { reading(slots, spots, at: $0) }
+                // Days as categories: relative bar and band widths need a categorical axis.
+                Chart {
+                    ForEach(gaps.filter(\.isEstimated), id: \.from) { gap in
+                        ForEach(places.filter { Double($0.at) == gap.from || Double($0.at) == gap.to }, id: \.at) { end in
+                            LineMark(x: .value("Day", "\(end.at)"), y: .value("Value", points[end.point].1),
+                                     series: .value("Stretch", "gap \(gap.from)"))
+                                .lineStyle(ChartLook.estimated()).foregroundStyle(tint.opacity(0.7))
+                        }
+                    }
+                    ForEach(places, id: \.at) { place in
+                        let index = place.at, p = points[place.point]
+                        // The line breaks at every gap: its stretch is the number of gaps before it.
+                        let stretch = "\(gaps.reduce(0) { $0 + ($1.to <= Double(index) ? 1 : 0) })"
+                        if place.point < bands.count, let band = bands[place.point] {
+                            RectangleMark(x: .value("Day", "\(index)"),
+                                          yStart: .value("Low", band.lowerBound), yEnd: .value("High", band.upperBound),
+                                          width: .ratio(1))
+                                .foregroundStyle(tint.opacity(ForgeOpacity.band))
+                        }
+                        if bars {
+                            BarMark(x: .value("Day", "\(index)"), y: .value("Value", p.1), width: .ratio(0.62))
+                                .foregroundStyle(tint.opacity(index == slots.count - 1 ? 1 : ChartLook.past))
+                                .cornerRadius(ChartLook.barRadius(or: ForgeRadius.xs))
+                        } else {
+                            AreaMark(x: .value("Day", "\(index)"), y: .value("Value", p.1), series: .value("Stretch", stretch))
+                                .interpolationMethod(.monotone)
+                                .foregroundStyle(LinearGradient(colors: [tint.opacity(ChartLook.floor), tint.opacity(0)],
+                                                                startPoint: .top, endPoint: .bottom))
+                            LineMark(x: .value("Day", "\(index)"), y: .value("Value", p.1), series: .value("Stretch", stretch))
+                                .interpolationMethod(.monotone)
+                                .lineStyle(ChartLook.line)
+                                .foregroundStyle(ChartLook.overTime(tint))
+                            if index == slots.count - 1 {
+                                PointMark(x: .value("Day", "\(index)"), y: .value("Value", p.1))
+                                    .symbolSize(ChartLook.endSymbol).foregroundStyle(tint)
                             }
                         }
                     }
-                    .chartYScale(domain: 0...maxValue)
-                    // Real values on labelled axes: the score on the right, the day under each mark.
-                    .chartYAxis {
-                        AxisMarks(position: .trailing, values: Self.ticks(maxValue)) { _ in
-                            AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5)).foregroundStyle(ForgeColor.separator)
-                            AxisValueLabel().font(ForgeFont.text(.caption)).foregroundStyle(ForgeColor.secondary)
-                        }
-                    }
-                    .chartXAxis {
-                        AxisMarks(values: points.indices.map { "\($0)" }) { value in
-                            if let raw = value.as(String.self), let index = Int(raw),
-                               let label = axisLabel(index) {
-                                AxisValueLabel {
-                                    Text(label).font(ForgeFont.text(.caption))
-                                        .foregroundStyle(index == points.count - 1 ? ForgeColor.text : ForgeColor.secondary)
-                                }
-                            }
-                        }
-                    }
-                    .frame(height: 150)
-                    .spokenChart(title, .placed(points.enumerated().map { i, p in
-                        (at: Double(i), when: spokenLabel(i), value: p.1)
-                    }), as: .number(decimals: maxValue <= 21 ? 1 : 0))
-                    if let caption {
-                        Text(caption).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                } else if loading {
-                    ForgeLinesLoading()
-                } else {
-                    Text("Not enough days yet.").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                 }
+                .chartXScale(domain: slots.indices.map { "\($0)" })
+                .chartYScale(domain: 0...maxValue)
+                .chartOverlay { ChartReadingLayer($0, reader: reader, spots: spots, axis: .category) { _ in tint } }
+                // Real values on labelled axes: the score on the right, the day under each mark.
+                .chartYAxis {
+                    AxisMarks(position: .trailing, values: Self.ticks(maxValue)) { _ in
+                        AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5)).foregroundStyle(ForgeColor.separator)
+                        AxisValueLabel().font(ForgeFont.text(.caption)).foregroundStyle(ForgeColor.secondary)
+                    }
+                }
+                .chartXAxis {
+                    AxisMarks(values: slots.indices.map { "\($0)" }) { value in
+                        if let raw = value.as(String.self), let index = Int(raw),
+                           let label = axisLabel(slots, index) {
+                            AxisValueLabel {
+                                Text(label).font(ForgeFont.text(.caption))
+                                    .foregroundStyle(index == slots.count - 1 ? ForgeColor.text : ForgeColor.secondary)
+                            }
+                        }
+                    }
+                }
+                .frame(height: 150)
+                .spokenChart(title, .placed(points.enumerated().map { i, p in
+                    (at: Double(i), when: spokenLabel(i), value: p.1)
+                }), as: .number(decimals: maxValue <= 21 ? 1 : 0),
+                             steps: ChartStepSource(reader: reader, count: spots.count) { reading(slots, spots, at: $0) })
+                if let caption {
+                    Text(caption).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else if loading {
+                ForgeLinesLoading()
+            } else {
+                MetricMissing(missing: MissingValue.resolve(.days(have: points.count, need: 2)) ?? .days(1))
             }
-            .forgeCard(radius: ForgeRadius.card, padding: 16)
         }
     }
 }
 
-/// "How X is made": one short paragraph under the page's chart.
+/// The end of a score's page, folded like on every page about one value: what it means, then "How X is made".
 struct ForgeExplainer<Picture: View>: View {
     let title: LocalizedStringKey
+    var means: String?
     let text: LocalizedStringKey
     @ViewBuilder var picture: () -> Picture
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            picture()
-            VStack(alignment: .leading, spacing: 6) {
-                Text(title).font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
-                Text(text).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+        MetricMeaning {
+            VStack(alignment: .leading, spacing: 12) {
+                if let means {
+                    Text(verbatim: means).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                picture()
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(title).font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
+                    Text(text).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
+        }
+    }
+}
+
+/// Where a score lies against the wearer's own usual, under its ring.
+struct MetricUsualLine: View {
+    let text: String?
+
+    var body: some View {
+        if let text {
+            Text(verbatim: text).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
