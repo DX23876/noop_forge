@@ -1418,7 +1418,8 @@ wearer's yes (G3).
 | No quarter below 85 % of the effort's mean | 0.85 | Annahme | |
 | A shorter effort within 1 % of a longer one is left out | 0.01 | Annahme | |
 | Longest effort ≥ 2.5 × the shortest, R² ≥ 0.99, SE ≤ 5 % | | Annahme | |
-| W′ believed between 4 and 50 kJ, never shown or used | | Annahme | topic 7 on W′ from habitual data |
+| W′ believed between 4 and 50 kJ, never planned with | | Annahme | topic 7 on W′ from habitual data |
+| Shown as the reserve left in steps of 5 %, with "about" (topic 45) | | Annahme | since 2026-12-26 |
 
 **Swim threshold from pool lengths.** Distance = CSS · t + D′. From a 200 and a 400 m swim this is exactly
 200 / (t400 − t200), the formula the stated test already uses; the test compares the two.
@@ -1606,6 +1607,19 @@ Code: `MultisportRace.plan`.
 | Target time of a triathlon for the radar | shared by the planner's round paces | Annahme | |
 | Ride time | −2.5 to +5 % for wind and corners | Annahme | |
 | Range of the finishing time | the parts' ranges added as squares | Annahme that they miss independently | |
+
+## 45. The reserve in hard intervals
+
+Code: `EffortReserve`, `ReserveBook`. How much of the work above critical power is left, live and for a stored ride.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Above critical power | falls by P − CP | belegt | Skiba 2015 |
+| Below it | fills by (CP − P) · (W′ − left) / W′ | belegt (equation from descriptions, full text not read) | Skiba 2015 |
+| CP and W′ | one fit of the wearer's own efforts | belegt, W′ rough | topic 30 |
+| A silent power meter | keeps its value for 5 s, then counts as 0 W | Annahme | |
+| Smallest effort listed | 10 % of the reserve | Annahme | |
+| "You can do more than your stored rides show" | 10 % of the reserve ridden past empty | Annahme | |
 
 ## 46. Heat form
 

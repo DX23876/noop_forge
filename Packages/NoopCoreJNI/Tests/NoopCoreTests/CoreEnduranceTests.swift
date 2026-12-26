@@ -50,4 +50,26 @@ final class CoreEnduranceTests: XCTestCase {
         XCTAssertEqual(extreme["advice"] as? String, "against")
         XCTAssertNotNil(extreme["text"])
     }
+
+    func testTheReserveLiveAndItsRefusal() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: ["my-whoop"])
+        let none = try object(await CoreReserve.run("reserve.read", ["now": noon, "timeZone": "UTC", "maxHR": 190], reader: reader))
+        XCTAssertEqual(none["title"] as? String, "Not enough hard rides yet")
+        XCTAssertEqual(none["refusal"] as? String, "noSessions")
+        let ride = try object(await CoreReserve.run("reserve.ride", ["deviceId": "x", "startTs": 1, "sport": "Cycling"], reader: reader))
+        XCTAssertEqual(ride["refusal"] as? String, "noPower")
+
+        let recording = SensorRecording()
+        let args: [String: Any] = ["reserve": ["lastingW": 250, "capacityJ": 20_000, "efforts": 3], "at": noon + 99]
+        XCTAssertEqual(CoreReserve.live(args, recording: recording), "null")
+        recording.begin(startTs: noon, file: nil)
+        for s in 0..<100 { recording.packet(sensor: "A", uuid16: "2A63", [0, 0, 0x5E, 0x01], at: Double(noon + s)) }
+        let live = try object(CoreReserve.live(args, recording: recording))
+        XCTAssertEqual(live["percent"] as? Int, 50)
+        XCTAssertEqual(live["text"] as? String, "About 50 percent left")
+        XCTAssertEqual(live["lastsText"] as? String, "At this power about 2 minutes more")
+        XCTAssertEqual((live["recent"] as? [Any])?.count, 100)
+        XCTAssertEqual(CoreReserve.live(["reserve": ["lastingW": -1, "capacityJ": 1, "efforts": 0]], recording: recording), #"{"error":"args"}"#)
+    }
 }

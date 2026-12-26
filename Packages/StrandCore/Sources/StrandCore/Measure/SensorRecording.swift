@@ -90,6 +90,12 @@ public final class SensorRecording: @unchecked Sendable {
         }
     }
 
+    /// The power of this workout so far, second by second; nil while none was measured.
+    public func power() -> SecondGrid? {
+        let samples = lock.withLock { recorder.isRecording ? recorder.readings()[.power] : nil }
+        return samples.flatMap { SecondGrid($0, plausible: MeasuredKind.power.plausible) }
+    }
+
     public func live(at now: Double) -> SensorRecorder.Live { lock.withLock { recorder.live(at: now) } }
 
     /// The workout was thrown away. With `end` only a recording that began before it goes: another workout may run by now.
