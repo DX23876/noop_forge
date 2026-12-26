@@ -19,6 +19,12 @@ final class CoreTrainingGuidanceTests: XCTestCase {
         var weeks: [Week]
     }
 
+    /// The day's advice is held in the process's defaults, so another test asking about today would answer for this one.
+    override func setUp() async throws {
+        UserDefaults.standard.removeObject(forKey: TrainingGuidanceAdviceStore.key)
+        CoreReadFixture.forgetHeldAdvice(after: self)
+    }
+
     private func read(_ args: [String: Any], store: WhoopStore) async throws -> Out {
         let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
         let json = CoreRead.json(await CoreTrainingGuidance.read(args, store: store, reader: reader))

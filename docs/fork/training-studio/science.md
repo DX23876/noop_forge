@@ -1674,3 +1674,44 @@ Code: `HeatLoad`, `HeatForm`, `HeatBook`.
 - Pfeiffer B et al. 2012. *Med Sci Sports Exerc* 44:344-351. doi:10.1249/MSS.0b013e31822dc809, PMID 21775906.
 - Quagliarotti C et al. 2021. *Int J Sports Physiol Perform* 16:1217-1224. doi:10.1123/ijspp.2020-0808, PMID 34311439.
 - Weich C et al. 2022. *Front Sports Act Living* 4:1065741. PMID 36589784.
+
+## 47. Energy battery
+
+Code: `EnergyBattery`, `EnergyBatteryCheck`. How much of the day is left, 0 to 100. An estimate, never checked against how
+people feel.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Sleep pressure awake, asleep | time constants 18.2 h and 4.2 h | belegt (from descriptions, paper not read) | Daan 1984 |
+| Load | Banister's training impulse | belegt | as in the training load of the app |
+| Stress against the wearer's own baseline, not against the same day | direction only | UNVERIFIED (not read in full) | Kim 2018 |
+| Recovery of the pulse after training is a phase of its own | direction only; it lasts longer after hard training | belegt (abstract) | Stanley 2013 |
+| Daily rhythm (process C) | swing 2.5, highest at 16:48; not used | UNVERIFIED (summaries) | Ingre 2014, Åkerstedt and Folkard |
+| Points for sleep pressure 60, load at most 50, stress 2 an hour and step, quiet 5 an hour and 8 a day | | Annahme | |
+| Share of Charge in the morning | half | Annahme | |
+| After training | from 10 min of load, 2 h at most | Annahme | |
+
+## 48. AgeLess: how fast a measure can change
+
+Code: `HealthspanSliders`. The age itself is the model of the AgeLess page.
+
+| Number | Value | Mark | Source |
+|---|---|---|---|
+| Sleep | 0.5 h more a week, 1.2 h at most | belegt (abstract; the trial was faster) | Tasali 2022 |
+| Fat loss that keeps lean mass | 0.5 % of body weight a week | belegt (abstract; 0.7 % in the trial) | Garthe 2011 |
+| Steps | 500 a day more each week, 5,000 at most | Annahme; the review found about 2,500 more | Bravata 2007 |
+| VO₂max | 0.25 a week, 4.9 at most | pace Annahme, amount belegt (abstract) | Milanović 2015 |
+| Sleeping heart rate | 0.25 a week, 4 at most | pace Annahme, amount belegt (abstract) | Reimers 2018 |
+| Regularity, moderate, vigorous, strength | 2 points, 15, 5, 10 min a week | Annahme | |
+
+**Sources of topics 47 and 48** (abstracts and summaries only, none read in full)
+
+- Bravata DM et al. 2007. *JAMA* 298:2296-2304. PMID 18029834.
+- Daan S, Beersma DGM, Borbély AA 1984. *Am J Physiol* 246:R161-R183.
+- Garthe I et al. 2011. *Int J Sport Nutr Exerc Metab* 21:97-104. PMID 21558571.
+- Ingre M et al. 2014. *PLoS One* 9:e108679. PMC4203690.
+- Kim HG et al. 2018. *Psychiatry Investig* 15:235-245. PMC5900369.
+- Milanović Z et al. 2015. *Sports Med* 45:1469-1481. PMID 26243014.
+- Reimers AK et al. 2018. *J Clin Med* 7:503. PMID 30513777.
+- Stanley J, Peake JM, Buchheit M 2013. *Sports Med* 43:1259-1277.
+- Tasali E et al. 2022. *JAMA Intern Med* 182:365-374. PMID 35129580.

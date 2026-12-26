@@ -14,8 +14,8 @@ with tests. No screen, no setting, no request to a weather service was added. Al
 **`routeDigest` is a derived table.** It has its own rebuild step, `AnalysisRecipe.RebuildStep.routeDigests`, just before
 `publish`. The recipe version was **not** bumped: no existing value goes stale, and the table fills itself. So the step runs
 with the next rebuild that another change causes. A later change to the cleaning or to the best times raises
-`RouteDigests.version` instead, and the rows are worked out again by themselves. v136 is still free for another session, as
-in [`core-round-b.md`](core-round-b.md).
+`RouteDigests.version` instead, and the rows are worked out again by themselves. v136 has since been taken by the meal
+plan ([`core-everyday.md`](core-everyday.md)).
 
 The branch is `cloud/core-endurance`, cut from `cloud/core-round-b`. The machine it was built on may push only to
 `claude/charming-mayer-28wsf1`, so that is its name on the server.

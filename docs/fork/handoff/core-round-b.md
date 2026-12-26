@@ -23,8 +23,8 @@ Analysis migration required: no, for all four. No score, no baseline and not the
 | `v135-medications` | `medication`, `medicationDose` | `medications.csv`, `medication_doses.csv` |
 | `v137-medals` | `medal`, `quest` | `medals.csv`, `quests.csv` |
 
-v136 is left free for another session. `SchemaOracleTests` allows no gap, so it names v136 as reserved; **whoever adds
-v136 registers it before v137 and takes it out of `reservedMigrations`**, or that test fails.
+v136 was left free at the time and is now the meal plan ([`core-everyday.md`](core-everyday.md)); no number is reserved any
+more.
 
 The confirmation for the fertile-days reminder is one `coreSetting` value. A backup carries all of it; a backup from before these tables restores with them empty (`RoundBBackupTests`).
 
