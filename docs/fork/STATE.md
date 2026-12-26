@@ -56,6 +56,13 @@ reports) is written on cloud branches. Three read-only reviews on 2026-12-26 fou
 merged; 15 are fixed there, one waits for the merge, five are in work. Migration numbers up to v139 are reserved; ask before taking one. Still to start in round one:
 customising.
 
+- 2026-12-26, evening: merged after the notes above: the page fixes of the read-only review (c90c8238a: what a tap asks for comes to the front, food shows
+  at once, warnings never fold away), the permission texts in every language (da5cc3df4), readable accent and amber for Anvil's light look (1befb45b0,
+  theme and contrast tests of StrandDesign and StrandCore pass).
+- Written, not merged yet: alarm and import fixes (`feature/big-review-fixes`, core 2,153 tests and the Android alarm tests pass), charts
+  (`feature/big-charts`, repairing its review), app icons (`feature/big-icons`). Next: Today's messages in one place, with the customising package.
+- Still not done: an Apple app build since the merges, StrandTests, the photo round.
+
 ## Fourth round (2026-12-25, branch `fix/round-four`, on `origin/main` and released as 13.2.0)
 
 On top of `fix/round-three` at c0b604def, which passed `Tools/local-tests.sh` and the `Tools/` tests; that commit is the one
