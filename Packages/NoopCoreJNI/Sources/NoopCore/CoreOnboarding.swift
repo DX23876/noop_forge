@@ -52,10 +52,24 @@ enum CoreOnboarding {
     static func tiles(picked ids: [String], save: Bool) -> Tiles {
         let picked = ids.compactMap(OnboardingPackage.init(rawValue:))
         if save { OnboardingPriorities.save(picked) }
-        return Tiles(tiles: OnboardingPackage.tiles(for: picked).map {
-            Tile(id: $0.rawValue, title: $0.title, sentence: $0.sentence, kind: $0.widgetKind,
-                 key: $0.measureKey, source: $0.measureSource, symbol: $0.symbol, color: $0.colorRole)
-        })
+        return Tiles(tiles: OnboardingPackage.tiles(for: picked).map(tile))
+    }
+
+    struct Laid: Encodable { let arrange: Bool; let tiles: [Tile] }
+
+    /// Leaving the tiles page (`TodayStart`): keeps the picks and answers what Today starts with, or `arrange` false when the order on it is
+    /// somebody's own.
+    static func today(picked ids: [String], dropped: [String], layout: [String]?) -> Laid {
+        let picked = ids.compactMap(OnboardingPackage.init(rawValue:))
+        OnboardingPriorities.save(picked)
+        guard let laid = TodayStart.tiles(picked: picked, dropped: Set(dropped.compactMap(OnboardingTile.init(rawValue:))), layout: layout)
+        else { return Laid(arrange: false, tiles: []) }
+        return Laid(arrange: true, tiles: laid.map(tile))
+    }
+
+    private static func tile(_ t: OnboardingTile) -> Tile {
+        Tile(id: t.rawValue, title: t.title, sentence: t.sentence, kind: t.widgetKind,
+             key: t.measureKey, source: t.measureSource, symbol: t.symbol, color: t.colorRole)
     }
 
     struct Look: Encodable { let id: String, title: String, blurb: String, symbol: String, color: String; let settings: [ForgeLook.Setting] }

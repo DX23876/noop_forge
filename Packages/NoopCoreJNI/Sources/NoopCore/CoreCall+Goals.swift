@@ -139,6 +139,10 @@ extension CoreCall {
             // The tiles the ranked picks propose (`OnboardingPackage.tiles`); `save` keeps the picks.
             return CoreRead.json(CoreOnboarding.tiles(picked: args["picked"] as? [String] ?? [],
                                                       save: args["save"] as? Bool ?? false))
+        case "onboarding.today":
+            // `layout`: Today's tiles as `TodayStart.token` spells them, missing when none was ever stored.
+            return CoreRead.json(CoreOnboarding.today(picked: args["picked"] as? [String] ?? [], dropped: args["dropped"] as? [String] ?? [],
+                                                      layout: args["layout"] as? [String]))
         case "onboarding.heartLine":
             return CoreRead.json(["text": CoreOnboarding.heartLine(int("bpm", 0))])
         case "momentum.answer":
