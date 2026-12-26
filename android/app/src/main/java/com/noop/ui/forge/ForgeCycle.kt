@@ -61,7 +61,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -603,15 +602,8 @@ private fun CycleTemperatureCard(snap: CycleSnapshot) {
                        .spokenChart(a11y, snap.temps.map { it.second }, ChartFigure.Number(1, "°C"))) {
                 fun x(d: Int) = if (maxDay <= 1) 0f else (d - 1f) / (maxDay - 1f) * size.width
                 fun y(v: Double) = ((hi - v) / (hi - lo) * size.height).toFloat()
-                listOf(hi, (hi + lo) / 2, lo).forEach { drawLine(colors.divider, Offset(0f, y(it)), Offset(size.width, y(it)), 1f) }
-                val line = Path(); val area = Path()
-                snap.temps.forEachIndexed { i, (d, v) ->
-                    if (i == 0) { line.moveTo(x(d), y(v)); area.moveTo(x(d), size.height); area.lineTo(x(d), y(v)) }
-                    else { line.lineTo(x(d), y(v)); area.lineTo(x(d), y(v)) }
-                }
-                snap.temps.lastOrNull()?.let { area.lineTo(x(it.first), size.height); area.close() }
-                drawPath(area, colors.rest.copy(alpha = 0.14f))
-                drawPath(line, colors.rest, style = Stroke(2.4.dp.toPx(), cap = StrokeCap.Round))
+                listOf(hi, (hi + lo) / 2, lo).forEach { forgeGridLine(colors.divider, y(it)) }
+                forgeTrendLine(snap.temps.map { (d, v) -> Offset(x(d), y(v)) }, colors.rest, colors.surface)
                 snap.shiftDay?.let { s ->
                     drawLine(colors.cycleShift.copy(alpha = 0.7f), Offset(x(s), 0f), Offset(x(s), size.height), 1.dp.toPx(),
                              pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())))

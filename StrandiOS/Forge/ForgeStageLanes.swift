@@ -246,13 +246,13 @@ struct ForgeStageLanes: View {
                                                         startPoint: .bottom, endPoint: .top).opacity(0.18))
                     LineMark(x: .value("Time", Date(timeIntervalSince1970: TimeInterval(b.ts))), y: .value("bpm", b.bpm))
                         .interpolationMethod(.monotone)
-                        .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                        .lineStyle(ChartLook.line)
                         .foregroundStyle(LinearGradient(gradient: StrandPalette.pulseGradient(lo: lo, hi: hi, level: level),
                                                         startPoint: .bottom, endPoint: .top))
                 }
                 if let low {
                     PointMark(x: .value("Time", Date(timeIntervalSince1970: TimeInterval(low.ts))), y: .value("bpm", low.bpm))
-                        .symbolSize(60)
+                        .symbolSize(ChartLook.endSymbol)
                         .foregroundStyle(StrandPalette.pulseColor(level: 0))
                 }
             }
@@ -261,7 +261,7 @@ struct ForgeStageLanes: View {
             // The night's timeline under the curve: the same four marks the lanes below are ruled at.
             .chartXAxis {
                 AxisMarks(values: ForgeStageLanes.ticks(start: start, end: end)) { value in
-                    AxisGridLine().foregroundStyle(ForgeColor.separator)
+                    AxisGridLine(stroke: ChartLook.grid).foregroundStyle(ForgeColor.separator)
                     AxisTick(length: 4).foregroundStyle(ForgeColor.tertiary)
                     AxisValueLabel(anchor: Self.anchor(value.index, of: 4)) {
                         if let date = value.as(Date.self) {

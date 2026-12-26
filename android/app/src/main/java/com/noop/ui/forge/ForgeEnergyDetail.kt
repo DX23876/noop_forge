@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -61,7 +62,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -566,6 +566,13 @@ private fun History(d: CoreEnergyDetail.Detail, series: String, onSeries: (Strin
         val first = LocalDate.parse(d.today).minusDays(29)
         val ruler = colors.textSecondary
         val zero = colors.textTertiary
+        // The shown day in full colour, the others quieter; today has no bar yet, so the newest finished day stands for it.
+        val lit = bars.firstOrNull { it.day == d.day }?.day ?: bars.maxOf { it.day }
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val axisStyle = Forge.type.caption.copy(color = colors.textTertiary)
+        // The scale on the right, as on the iPhone.
+        val marks = ForgeChart.ticks(lo, hi).map { it to measurer.measure(kcalText(it), axisStyle, maxLines = 1) }
+        val axisRoom = marks.maxOf { it.second.size.width } + with(androidx.compose.ui.platform.LocalDensity.current) { 6.dp.toPx() }
         val label = stringResource(when (series) {
             "eaten" -> R.string.forge_en_eaten
             "balance" -> R.string.forge_en_balance
@@ -575,18 +582,23 @@ private fun History(d: CoreEnergyDetail.Detail, series: String, onSeries: (Strin
                 .spokenChart(label, values, ChartFigure.Number(unit = "kcal"), usual?.let { ChartReference.USUAL to it })
                 .pointerInput(bars) {
                     detectTapGestures { pos ->
-                        val idx = (pos.x / size.width * 30).toInt().coerceIn(0, 29)
+                        val idx = (pos.x / (size.width - axisRoom) * 30).toInt().coerceIn(0, 29)
                         val dayKey = first.plusDays(idx.toLong()).toString()
                         if (d.summaries.any { it.day == dayKey }) onDay(dayKey)
                     }
                 }) {
-            val slot = size.width / 30
+            val plot = size.width - axisRoom
+            val slot = plot / 30
             fun y(v: Double) = ((hi - v) / (hi - lo)).toFloat() * size.height
+            marks.forEach { (v, text) ->
+                forgeGridLine(colors.divider, y(v), right = plot)
+                drawText(text, topLeft = Offset(size.width - text.size.width, (y(v) - text.size.height / 2f).coerceIn(0f, size.height - text.size.height)))
+            }
             bars.forEach { b ->
                 val idx = java.time.temporal.ChronoUnit.DAYS.between(first, LocalDate.parse(b.day)).toInt()
                 if (idx !in 0..29) return@forEach
                 val x = slot * idx + slot * 0.15f
-                val alpha = if (b.day == d.day || d.day == d.today) 1f else 0.42f
+                val alpha = if (b.day == lit) 1f else ForgeChart.PAST
                 if (balance) {
                     val (v, c) = b.parts.first()
                     val top = y(maxOf(v, 0.0)); val bottom = y(minOf(v, 0.0))
@@ -600,9 +612,9 @@ private fun History(d: CoreEnergyDetail.Detail, series: String, onSeries: (Strin
                     }
                 }
             }
-            usual?.let { drawLine(ruler, Offset(0f, y(it)), Offset(size.width, y(it)), 1.dp.toPx(),
+            usual?.let { drawLine(ruler, Offset(0f, y(it)), Offset(plot, y(it)), 1.dp.toPx(),
                                   pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx()))) }
-            if (balance) drawLine(zero, Offset(0f, y(0.0)), Offset(size.width, y(0.0)), 1.dp.toPx())
+            if (balance) drawLine(zero, Offset(0f, y(0.0)), Offset(plot, y(0.0)), 1.dp.toPx())
         }
         Row {
             Text(shortDay(first.toString()), style = Forge.type.caption, color = colors.textTertiary)
@@ -688,29 +700,38 @@ private fun RateChart(points: List<CoreEnergyDetail.Point>, bands: List<CoreEner
     fun time(seconds: Double): String = java.time.LocalTime.ofSecondOfDay(seconds.toLong().coerceIn(0, 86_399)).format(clock)
     val title = (listOf(stringResource(R.string.forge_ed_rate) + ", kcal/min") +
         bands.map { "${com.noop.ui.WorkoutEditing.shownSport(it.sport)}, ${time(it.start)} – ${time(it.end)}" }).joinToString(". ")
-    Canvas(Modifier.fillMaxWidth().height(160.dp)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val axisStyle = Forge.type.caption.copy(color = Forge.colors.textTertiary)
+    val grid = Forge.colors.divider
+    val surface = Forge.colors.surface
+    val top = ((points + comparison).maxOfOrNull { it.kcalPerMinute }?.coerceAtLeast(1.0) ?: 1.0) * 1.1
+    val figures = java.text.NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 1 }
+    val marks = ForgeChart.ticks(0.0, top).map { it to measurer.measure(figures.format(it), axisStyle, maxLines = 1) }
+    val hours = listOf(0, 6, 12, 18).map { it to measurer.measure(time(it * 3_600.0), axisStyle, maxLines = 1) }
+    Canvas(Modifier.fillMaxWidth().height(180.dp)
                .spokenChart(title, points.map { it.kcalPerMinute }, ChartFigure.Number(1))) {
         val day = 86_400.0
-        val top = (points + comparison).maxOfOrNull { it.kcalPerMinute }?.coerceAtLeast(1.0) ?: 1.0
-        fun x(seconds: Double) = (seconds / day * size.width).toFloat()
-        fun y(rate: Double) = (size.height - rate / (top * 1.1) * size.height).toFloat()
-        bands.forEach { b -> drawRect(bandColor, Offset(x(b.start), 0f), Size(x(b.end) - x(b.start), size.height)) }
-        fun path(p: List<CoreEnergyDetail.Point>) = Path().apply {
-            p.forEachIndexed { i, pt ->
-                val px = x(pt.start + pt.duration / 2)
-                if (i == 0) moveTo(px, y(pt.kcalPerMinute)) else lineTo(px, y(pt.kcalPerMinute))
-            }
+        // Numbers on both axes: the rate on the left beside its unit, the hours below.
+        val left = marks.maxOf { it.second.size.width } + 6.dp.toPx()
+        val bottom = size.height - hours.maxOf { it.second.size.height } - 4.dp.toPx()
+        fun x(seconds: Double) = (left + seconds / day * (size.width - left)).toFloat()
+        fun y(rate: Double) = (bottom - rate / top * bottom).toFloat()
+        marks.forEach { (v, text) ->
+            forgeGridLine(grid, y(v), left)
+            drawText(text, topLeft = Offset(0f, (y(v) - text.size.height / 2f).coerceAtLeast(0f)))
         }
-        val line = path(points)
-        val fill = Path().apply {
-            addPath(line)
-            lineTo(x(points.last().start + points.last().duration / 2), size.height)
-            lineTo(x(points.first().start + points.first().duration / 2), size.height)
-            close()
+        var used = Float.NEGATIVE_INFINITY
+        hours.forEach { (hour, text) ->
+            val at = (x(hour * 3_600.0) - text.size.width / 2f).coerceIn(left, maxOf(left, size.width - text.size.width))
+            // With large type a label that would touch the one before it stays out.
+            if (at < used + 6.dp.toPx()) return@forEach
+            drawText(text, topLeft = Offset(at, bottom + 4.dp.toPx()))
+            used = at + text.size.width
         }
-        drawPath(fill, energy.copy(alpha = 0.18f))
-        drawPath(line, energy, style = Stroke(width = 2.dp.toPx()))
-        if (comparison.size >= 2) drawPath(path(comparison), reference, style = Stroke(width = 1.5.dp.toPx()))
+        bands.forEach { b -> drawRect(bandColor, Offset(x(b.start), 0f), Size(x(b.end) - x(b.start), bottom)) }
+        fun at(p: List<CoreEnergyDetail.Point>) = p.map { Offset(x(it.start + it.duration / 2), y(it.kcalPerMinute)) }
+        if (comparison.size >= 2) drawPath(monotonePath(at(comparison)), reference, style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round))
+        forgeTrendLine(at(points), energy, surface, floor = bottom)
     }
 }
 

@@ -442,12 +442,12 @@ struct LumenDayCard: View {
                     .interpolationMethod(.monotone)
                 LineMark(x: .value("Time", p.time), y: .value("bpm", p.bpm))
                     .foregroundStyle(trace)
-                    .lineStyle(StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
+                    .lineStyle(ChartLook.line)
                     .interpolationMethod(.monotone)
             }
             if let last = points.last {
                 PointMark(x: .value("Time", last.time), y: .value("bpm", last.bpm))
-                    .symbolSize(38).foregroundStyle(LumenPalette.dayArea)
+                    .symbolSize(ChartLook.endSymbol).foregroundStyle(LumenPalette.dayArea)
             }
             if let peak, !sessions.contains(where: { peak.0 >= $0.start && peak.0 <= $0.end }) {
                 PointMark(x: .value("Time", peak.0), y: .value("bpm", peak.1))
@@ -463,7 +463,7 @@ struct LumenDayCard: View {
         .chartYScale(domain: domain)
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { _ in
-                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5)).foregroundStyle(LumenPalette.white.opacity(0.05))
+                AxisGridLine(stroke: ChartLook.grid).foregroundStyle(LumenPalette.white.opacity(0.08))
                 AxisValueLabel().font(LumenType.sans(LumenMetrics.eyebrow)).foregroundStyle(LumenPalette.faint)
             }
         }

@@ -190,11 +190,14 @@ struct ForgeAgeLessView: View {
                     .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                 ForEach(weeks, id: \.offset) { i, w in
                     LineMark(x: .value("Week", i), y: .value("AgeLess age", w.result.healthspanAge))
-                        .foregroundStyle(tint)
+                        .foregroundStyle(ChartLook.overTime(tint))
+                        .lineStyle(ChartLook.line)
                         .interpolationMethod(.monotone)
-                    PointMark(x: .value("Week", i), y: .value("AgeLess age", w.result.healthspanAge))
-                        .foregroundStyle(i == shown ? ForgeColor.text : tint)
-                        .symbolSize(i == shown ? 80 : 24)
+                    // The dot stands on the week the page shows, which a finger on the chart moves.
+                    if i == shown {
+                        PointMark(x: .value("Week", i), y: .value("AgeLess age", w.result.healthspanAge))
+                            .foregroundStyle(tint).symbolSize(ChartLook.endSymbol)
+                    }
                 }
             }
             .chartYScale(domain: lo...hi)

@@ -87,9 +87,9 @@ internal fun TrendsThreadChart(page: CoreTrendsPage.Page, tints: List<Color>, se
         fun rule(x: Float, ink: Color, dash: FloatArray? = null) =
             drawLine(ink, Offset(x, top), Offset(x, bottom), 1.dp.toPx(), pathEffect = dash?.let { PathEffect.dashPathEffect(it) })
 
-        for (tick in listOf(0, 25, 50, 75, 100)) {
+        for (tick in listOf(0, 50, 100)) {
             val at = y(tick.toDouble())
-            drawLine(colors.divider, Offset(left, at), Offset(size.width, at), if (tick == 0) 1.dp.toPx() else 0.5.dp.toPx())
+            forgeGridLine(colors.divider, at, left)
             write(tick.toString(), left - 6.dp.toPx(), at + textPx * 0.35f, colors.textTertiary, Paint.Align.RIGHT)
         }
 
@@ -112,7 +112,12 @@ internal fun TrendsThreadChart(page: CoreTrendsPage.Page, tints: List<Color>, se
         }
         page.importIndex?.let { rule(x(it), colors.textSecondary, floatArrayOf(4.dp.toPx(), 3.dp.toPx())) }
 
-        lines.forEach { (value, tint) -> brokenLine(page.points.map(value), tint, 2.dp.toPx(), 2.dp.toPx()) { i, v -> Offset(x(i), y(v)) } }
+        lines.forEach { (value, tint) -> brokenLine(page.points.map(value), tint, ForgeChart.line.toPx(), 2.dp.toPx()) { i, v -> Offset(x(i), y(v)) } }
+        // The newest reading of each line as its one dot, unless a day is being read.
+        if (selected == null) lines.forEach { (value, tint) ->
+            val last = page.points.indexOfLast { value(it) != null }
+            page.points.getOrNull(last)?.let(value)?.let { forgeEndPoint(Offset(x(last), y(it)), tint, colors.surface) }
+        }
 
         if (selected != null && selected in page.points.indices) {
             rule(x(selected), colors.textSecondary)

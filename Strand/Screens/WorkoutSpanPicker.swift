@@ -133,13 +133,13 @@ struct WorkoutSpanPicker: View {
         .chartYScale(domain: lo...hi)
         .chartYAxis {
             AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { _ in
-                AxisGridLine().foregroundStyle(StrandPalette.hairline.opacity(0.4))
+                AxisGridLine(stroke: ChartLook.grid).foregroundStyle(StrandPalette.hairline.opacity(ChartLook.isOn ? 1 : 0.4))
                 AxisValueLabel().font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
             }
         }
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                AxisGridLine().foregroundStyle(StrandPalette.hairline.opacity(0.4))
+                if !ChartLook.isOn { AxisGridLine().foregroundStyle(StrandPalette.hairline.opacity(0.4)) }
                 AxisValueLabel(format: .dateTime.hour().minute())
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)

@@ -157,11 +157,11 @@ struct ForgeSleepDebtView: View {
                         LineMark(x: .value("Night", p.date, unit: .day), y: .value("Debt", p.hours),
                                  series: .value("Stretch", p.segment))
                             .interpolationMethod(.monotone)
-                            .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-                            .foregroundStyle(ForgeColor.rest)
+                            .lineStyle(ChartLook.line)
+                            .foregroundStyle(ChartLook.overTime(ForgeColor.rest))
                         if p.isNewest || p.standsAlone {
                             PointMark(x: .value("Night", p.date, unit: .day), y: .value("Debt", p.hours))
-                                .symbolSize(p.isNewest ? 60 : 24)
+                                .symbolSize(p.isNewest ? ChartLook.endSymbol : 24)
                                 .foregroundStyle(ForgeColor.rest)
                         }
                     }
@@ -169,11 +169,11 @@ struct ForgeSleepDebtView: View {
                 .chartYScale(domain: 0...(top * 1.15))
                 .chartYAxis {
                     AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
-                        AxisGridLine().foregroundStyle(ForgeColor.separator)
+                        AxisGridLine(stroke: ChartLook.grid).foregroundStyle(ForgeColor.separator)
                         AxisValueLabel {
                             if let h = value.as(Double.self) {
                                 Text(verbatim: DurationText.clock(h * 60))
-                                    .font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.secondary)
+                                    .font(ForgeFont.text(.caption)).foregroundStyle(ForgeColor.secondary)
                             }
                         }
                     }

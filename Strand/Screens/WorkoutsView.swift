@@ -1176,14 +1176,16 @@ struct WorkoutsView: View {
         // Month row: label a column when its month differs from the previous one.
         let months = Calendar.current.shortMonthSymbols
         var lastMonth = -1
+        var starts: [Int?] = Array(repeating: nil, count: cols)
         for c in 0..<cols {
             guard let day = grid.columns[c].first(where: { $0.day != nil })?.day,
                   let m = Int(day.dropFirst(5).prefix(2)), m >= 1, m <= 12 else { continue }
-            if m != lastMonth {
-                lastMonth = m
-                let x = leftInset + CGFloat(c) * (cell + gap)
-                ctx.draw(label(months[m - 1]), at: CGPoint(x: x, y: 0), anchor: .topLeading)
-            }
+            if m != lastMonth { lastMonth = m; starts[c] = m }
+        }
+        for c in ChartLook.crowdedMonths(starts.map { $0 != nil }) { starts[c] = nil }
+        for (c, month) in starts.enumerated() {
+            guard let month else { continue }
+            ctx.draw(label(months[month - 1]), at: CGPoint(x: leftInset + CGFloat(c) * (cell + gap), y: 0), anchor: .topLeading)
         }
 
         // Cells; today's cell gets an outline so "where am I" reads at a glance (mirrors #222).

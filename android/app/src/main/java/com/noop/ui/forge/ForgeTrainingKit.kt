@@ -52,10 +52,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
@@ -351,7 +349,8 @@ fun LoadHeroCard(lane: TrainingLane, percent: Double?, state: LoadPill, figure: 
 /** The rolling load against the wearer's own baseline, ratios with the usual as a dashed rule (`LoadBaselineTrend`). */
 @Composable
 private fun LoadBaselineTrend(lane: TrainingLane, ratios: List<Double>, modifier: Modifier = Modifier) {
-    val color = lane.color; val bright = lane.bright
+    val bright = lane.bright
+    val surface = Forge.colors.surface
     val rule = Forge.colors.textSecondary.copy(alpha = 0.7f)
     val low = minOf(ratios.minOrNull() ?: 1.0, 1.0)
     val high = maxOf(ratios.maxOrNull() ?: 1.0, 1.0)
@@ -367,27 +366,11 @@ private fun LoadBaselineTrend(lane: TrainingLane, ratios: List<Double>, modifier
         Canvas(Modifier.fillMaxWidth().height(56.dp)
                    .spokenChart(stringResource(R.string.forge_tl_load_vs_usual), ratios, ChartFigure.Number(2), ChartReference.USUAL to 1.0)) {
             fun y(v: Double) = (size.height * (1 - (v - lo) / (hi - lo))).toFloat()
-            fun x(i: Int) = size.width * i / maxOf(ratios.size - 1, 1)
+            fun x(i: Int) = (size.width - ForgeChart.end.toPx() / 2) * i / maxOf(ratios.size - 1, 1)
             drawLine(rule, Offset(0f, y(1.0)), Offset(size.width, y(1.0)), 1.dp.toPx(),
                      pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())))
-            val line = smoothPath(ratios.indices.map { Offset(x(it), y(ratios[it])) })
-            val area = Path().apply { addPath(line); lineTo(size.width, size.height); lineTo(0f, size.height); close() }
-            drawPath(area, Brush.verticalGradient(listOf(color.copy(alpha = 0.26f), Color.Transparent)))
-            drawPath(line, color, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-            drawCircle(bright, 3.5.dp.toPx(), Offset(x(ratios.lastIndex), y(ratios.last())))
+            forgeTrendLine(ratios.indices.map { Offset(x(it), y(ratios[it])) }, bright, surface)
         }
-    }
-}
-
-/** A monotone-looking curve through the points (a Catmull-Rom spline, close to Swift Charts' `.monotone`). */
-fun smoothPath(points: List<Offset>): Path = Path().apply {
-    if (points.isEmpty()) return@apply
-    moveTo(points[0].x, points[0].y)
-    for (i in 0 until points.size - 1) {
-        val p0 = points[maxOf(i - 1, 0)]; val p1 = points[i]; val p2 = points[i + 1]; val p3 = points[minOf(i + 2, points.lastIndex)]
-        val c1 = Offset(p1.x + (p2.x - p0.x) / 6f, p1.y + (p2.y - p0.y) / 6f)
-        val c2 = Offset(p2.x - (p3.x - p1.x) / 6f, p2.y - (p3.y - p1.y) / 6f)
-        cubicTo(c1.x, c1.y, c2.x, c2.y, p2.x, p2.y)
     }
 }
 
@@ -587,12 +570,7 @@ fun VO2maxSparkline(values: List<Double>, color: Color) {
         fun y(v: Double) = (size.height * (1 - (v - low) / (high - low))).toFloat()
         drawLine(rule, Offset(0f, y(values.first())), Offset(size.width, y(values.first())), 1.dp.toPx(),
                  pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 4.dp.toPx())))
-        val line = smoothPath(values.indices.map { Offset(x(it), y(values[it])) })
-        val area = Path().apply { addPath(line); lineTo(x(values.lastIndex), size.height); lineTo(x(0), size.height); close() }
-        drawPath(area, Brush.verticalGradient(listOf(color.copy(alpha = 0.34f), Color.Transparent)))
-        drawPath(line, Brush.horizontalGradient(listOf(color.copy(alpha = 0.5f), color)),
-                 style = Stroke(3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-        focusDot(Offset(x(values.lastIndex), y(values.last())), color, rim)
+        forgeTrendLine(values.indices.map { Offset(x(it), y(values[it])) }, color, rim)
     }
 }
 
@@ -608,12 +586,8 @@ fun DrawScope.chartLabel(measurer: TextMeasurer, text: String, at: Offset, style
     drawText(laid, topLeft = Offset(chartLabelStart(at.x, laid.size.width.toFloat(), size.width), at.y))
 }
 
-/** The focused point on a line: the colour with a rim and a soft halo (`FocusDot`). */
-fun DrawScope.focusDot(center: Offset, color: Color, rim: Color) {
-    drawCircle(color.copy(alpha = 0.25f), 14.dp.toPx(), center)
-    drawCircle(rim, 6.dp.toPx(), center)
-    drawCircle(color, 6.dp.toPx() - 2.5.dp.toPx(), center)
-}
+/** The focused point on a line, the same dot every chart ends on (`FocusDot`). */
+fun DrawScope.focusDot(center: Offset, color: Color, rim: Color) = forgeEndPoint(center, color, rim)
 
 /**
  * Eight weeks of one lane's ratio against its usual, clamped to 0.4–1.8 with the usual dashed (`LoadRatioChart`).
@@ -654,17 +628,12 @@ fun LoadRatioChart(days: List<String>, strength: List<Double?>, cardio: List<Dou
             fun y(v: Double) = (plotH * (1 - (v.coerceIn(floor, ceiling) - floor) / (ceiling - floor))).toFloat()
             fun x(i: Int) = left + 4.dp.toPx() + (size.width - left - 4.dp.toPx() - endPad) * i / maxOf(days.size - 1, 1)
             for (mark in listOf(0.5, 1.0, 1.5)) {
-                drawLine(grid, Offset(left, y(mark)), Offset(size.width, y(mark)), 1f)
+                forgeGridLine(grid, y(mark), left)
             }
             drawLine(rule, Offset(left, y(1.0)), Offset(size.width, y(1.0)), 1.dp.toPx(),
                      pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())))
             if (samples.size >= 2) {
-                val line = smoothPath(samples.map { Offset(x(it.first), y(it.second)) })
-                val area = Path().apply {
-                    addPath(line); lineTo(x(samples.last().first), y(floor)); lineTo(x(samples.first().first), y(floor)); close()
-                }
-                drawPath(area, Brush.verticalGradient(listOf(tint.copy(alpha = 0.26f), Color.Transparent), endY = plotH))
-                drawPath(line, tint, style = Stroke(3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                forgeTrendLine(samples.map { Offset(x(it.first), y(it.second)) }, tint, rim, floor = y(floor), end = false)
             }
             focus?.let { focusDot(Offset(x(it.first), y(it.second)), tint, rim) }
             val paint = android.graphics.Paint().apply {

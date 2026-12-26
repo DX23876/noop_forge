@@ -491,7 +491,7 @@ private fun LumenDayChart(d: DayHeartData, spans: List<TimelineWorkoutSpan>, mod
             }
             val points = d.heart.filter { it.bpm.isFinite() }.map { Offset(px(it.ts.toDouble()), py(it.bpm)) }
             if (points.size >= 2) {
-                val line = lumenMonotonePath(points)
+                val line = monotonePath(points)
                 val area = Path().apply {
                     addPath(line)
                     lineTo(points.last().x, top + ph); lineTo(points.first().x, top + ph); close()
@@ -499,8 +499,8 @@ private fun LumenDayChart(d: DayHeartData, spans: List<TimelineWorkoutSpan>, mod
                 drawPath(area, Brush.verticalGradient(listOf(LumenPalette.dayArea.copy(alpha = 0.16f), LumenPalette.dayArea.copy(alpha = 0f)),
                                                       top, top + ph))
                 drawPath(line, Brush.verticalGradient(LumenPalette.dayLine, top, top + ph),
-                         style = Stroke(1.8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-                drawCircle(LumenPalette.dayArea, 3.5.dp.toPx(), points.last())
+                         style = Stroke(ForgeChart.line.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                forgeEndPoint(points.last(), LumenPalette.dayArea, colors.surface)
             }
             peak?.let { (ts, bpm) -> drawCircle(effortTone, 2.6.dp.toPx(), Offset(px(ts.toDouble()), py(bpm))) }
         }
@@ -539,31 +539,6 @@ internal fun lumenNiceStep(raw: Double): Double {
     val p = Math.pow(10.0, floor(Math.log10(raw)))
     val step = listOf(1.0, 2.0, 2.5, 5.0, 10.0).map { it * p }.first { it >= raw }
     return max(5.0, step)
-}
-
-/** A monotone cubic through [points] (Fritsch–Carlson), the curve SwiftUI Charts' `.monotone` draws: never overshoots. */
-internal fun lumenMonotonePath(points: List<Offset>): Path {
-    val path = Path()
-    if (points.isEmpty()) return path
-    path.moveTo(points[0].x, points[0].y)
-    if (points.size == 1) return path
-    val n = points.size
-    val dx = FloatArray(n - 1) { points[it + 1].x - points[it].x }
-    val slope = FloatArray(n - 1) { if (dx[it] == 0f) 0f else (points[it + 1].y - points[it].y) / dx[it] }
-    val m = FloatArray(n)
-    m[0] = slope[0]; m[n - 1] = slope[n - 2]
-    for (i in 1 until n - 1) {
-        m[i] = if (slope[i - 1] * slope[i] <= 0f) 0f else {
-            val w1 = 2 * dx[i] + dx[i - 1]; val w2 = dx[i] + 2 * dx[i - 1]
-            (w1 + w2) / (w1 / slope[i - 1] + w2 / slope[i])
-        }
-    }
-    for (i in 0 until n - 1) {
-        val h = dx[i] / 3f
-        path.cubicTo(points[i].x + h, points[i].y + m[i] * h, points[i + 1].x - h, points[i + 1].y - m[i + 1] * h,
-                     points[i + 1].x, points[i + 1].y)
-    }
-    return path
 }
 
 /** Resting, the lowest asleep and the peak with its time, under the day chart. */

@@ -131,8 +131,8 @@ struct WeightDetailView: View {
         }
     }
 
-    /// The weight page's one colour: the pink of its picture in the new design (or the theme's weight area colour),
-    /// the accent in the shipped one.
+    /// The colour of the weight's own marks, its line, ring and trend: pink in the new design (or the theme's weight area
+    /// colour), the accent in the shipped one. Buttons and links take the app's accent.
     static var weightTint: Color {
         NoopVisualStyle.skin == .forge ? ThemeArea.weight.accent(or: Color.pink) : StrandPalette.accent
     }
@@ -140,7 +140,7 @@ struct WeightDetailView: View {
     private var settingsButton: some View {
         Button { showingSettings = true } label: { Image(systemName: "slider.horizontal.3") }
             .accessibilityLabel(Text("Weight settings"))
-            .tint(Self.weightTint)
+            .tint(StrandPalette.accent)
     }
 
     @ViewBuilder private var content: some View {
@@ -176,7 +176,7 @@ struct WeightDetailView: View {
             HStack(alignment: .firstTextBaseline, spacing: 16) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(mass(s.latest.kg))
-                        .font(StrandFont.rounded(44, weight: .bold)).foregroundStyle(StrandPalette.textPrimary)
+                        .font(StrandFont.rounded(44, weight: .light)).foregroundStyle(StrandPalette.textPrimary)
                         .lineLimit(1).minimumScaleFactor(0.7)
                     Text("Last weigh-in \(relative(s.latest.date))")
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
@@ -184,7 +184,7 @@ struct WeightDetailView: View {
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(mass(s.trendKg))
-                        .font(StrandFont.rounded(20, weight: .semibold)).foregroundStyle(StrandPalette.textPrimary)
+                        .font(StrandFont.rounded(20)).foregroundStyle(StrandPalette.textPrimary)
                     Text(s.trendSettled ? String(localized: "trend") : String(localized: "trend, still settling"))
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                 }
@@ -221,7 +221,7 @@ struct WeightDetailView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         if let next = m.next {
                             Text("Next stop").font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                            Text(mass(next)).font(StrandFont.rounded(28, weight: .bold)).foregroundStyle(StrandPalette.textPrimary)
+                            Text(mass(next)).font(StrandFont.rounded(28)).foregroundStyle(StrandPalette.textPrimary)
                             if let toGo = m.toNextKg {
                                 Text("\(mass(toGo)) to go").font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                             }
@@ -251,7 +251,7 @@ struct WeightDetailView: View {
                 .stroke(Self.weightTint, style: StrokeStyle(lineWidth: 9, lineCap: .round))
                 .rotationEffect(.degrees(135))
             VStack(spacing: 0) {
-                Text("\(Int((fraction * 100).rounded())) %").font(StrandFont.rounded(22, weight: .bold))
+                Text("\(Int((fraction * 100).rounded())) %").font(StrandFont.rounded(22))
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text("of the way").font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
             }
@@ -356,7 +356,7 @@ struct WeightDetailView: View {
                 sectionTitle("Your dates")
                 Spacer()
                 Button { editingEvent = WeightEventDraft() } label: { Label("Add", systemImage: "plus") }
-                    .font(StrandFont.subhead.weight(.semibold)).tint(Self.weightTint)
+                    .font(StrandFont.subhead.weight(.semibold)).tint(StrandPalette.accent)
             }
             NoopCard(padding: 0) {
                 VStack(spacing: 0) {
@@ -428,7 +428,7 @@ struct WeightDetailView: View {
                         let value = s.changes.first { $0.days == days }?.kg
                         VStack(alignment: .leading, spacing: 2) {
                             Text(value.map(signedMass) ?? "—")
-                                .font(StrandFont.rounded(18, weight: .bold)).foregroundStyle(color(for: value, goal: s.goal))
+                                .font(StrandFont.rounded(18)).foregroundStyle(color(for: value, goal: s.goal))
                                 .lineLimit(1).minimumScaleFactor(0.6)
                             Text(days.map { String(localized: "\($0) days") } ?? String(localized: "since start"))
                                 .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
@@ -455,7 +455,7 @@ struct WeightDetailView: View {
                         }
                         ForEach(Array(w.trend.enumerated()), id: \.offset) { _, p in
                             LineMark(x: .value("Day", p.date), y: .value("Weight", p.kg), series: .value("Line", "trend"))
-                                .foregroundStyle(Self.weightTint).lineStyle(StrokeStyle(lineWidth: 2.5))
+                                .foregroundStyle(ChartLook.ink(Self.weightTint)).lineStyle(ChartLook.line(or: 2.5)).interpolationMethod(.monotone)
                         }
                     }
                     .chartXAxis(.hidden).chartYAxis(.hidden)
@@ -518,7 +518,11 @@ struct WeightDetailView: View {
                     }
                     ForEach(Array(trend.enumerated()), id: \.offset) { _, p in
                         LineMark(x: .value("Day", p.date), y: .value("Weight", p.kg))
-                            .foregroundStyle(Self.weightTint).lineStyle(StrokeStyle(lineWidth: 2.5)).interpolationMethod(.monotone)
+                            .foregroundStyle(ChartLook.ink(Self.weightTint)).lineStyle(ChartLook.line(or: 2.5)).interpolationMethod(.monotone)
+                    }
+                    if ChartLook.isOn, let last = trend.last {
+                        PointMark(x: .value("Day", last.date), y: .value("Weight", last.kg))
+                            .foregroundStyle(Self.weightTint).symbolSize(ChartLook.endSymbol)
                     }
                     if let goal = s.goal {
                         if let band = goal.band {
@@ -533,8 +537,8 @@ struct WeightDetailView: View {
                     }
                 }
                 .chartYScale(domain: lo...hi)
-                .chartYAxis { AxisMarks(position: .leading) { v in
-                    AxisGridLine()
+                .chartYAxis { AxisMarks(position: .leading, values: .automatic(desiredCount: ChartLook.isOn ? 3 : 5)) { v in
+                    AxisGridLine(stroke: ChartLook.grid)
                     AxisValueLabel { if let kg = v.as(Double.self) { Text(mass(kg, decimals: 0)) } }
                 } }
                 .frame(height: 220)
@@ -661,7 +665,7 @@ struct WeightDetailView: View {
                     Chart {
                         ForEach(Array(r.trend.enumerated()), id: \.offset) { _, p in
                             LineMark(x: .value("Day", p.date), y: .value("Weight", p.kg))
-                                .foregroundStyle(Self.weightTint).lineStyle(StrokeStyle(lineWidth: 2.5))
+                                .foregroundStyle(ChartLook.ink(Self.weightTint)).lineStyle(ChartLook.line(or: 2.5)).interpolationMethod(.monotone)
                         }
                         if let goal, goalFits(goal, r) { RuleMark(y: .value("Goal", goal.target))
                             .foregroundStyle(StrandPalette.statusPositive).lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4])) }
@@ -692,7 +696,7 @@ struct WeightDetailView: View {
     private func reportFigure(_ label: String, _ value: String, _ sub: String?) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label).font(StrandFont.caption.weight(.semibold)).foregroundStyle(StrandPalette.textSecondary)
-            Text(value).font(StrandFont.rounded(18, weight: .bold)).foregroundStyle(StrandPalette.textPrimary)
+            Text(value).font(StrandFont.rounded(18)).foregroundStyle(StrandPalette.textPrimary)
             if let sub { Text(sub).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -721,7 +725,7 @@ struct WeightDetailView: View {
             Label("Log weight", systemImage: "plus.circle.fill").font(StrandFont.headline).frame(maxWidth: .infinity)
         }
         .buttonStyle(.noopProminent)
-        .tint(Self.weightTint)
+        .tint(StrandPalette.accent)
     }
 
     /// Tinted only against a goal: without one, losing is not "good" and gaining is not "bad". A maintain goal

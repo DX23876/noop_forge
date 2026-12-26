@@ -385,13 +385,9 @@ struct ForgeWorkoutDetailHost: View {
 
 #if os(iOS)
 extension ForgeWorkoutsView {
-    /// Four fire steps for a day's active energy. A transparent orange turns brown on a dark card, so each
-    /// step is its own colour: deep ember to bright flame in the dark, pale to full orange in the light.
+    /// A day's active energy in five steps of one tone, the calories' amber as in the workout history.
     static func heat(_ share: Double) -> Color {
-        let step = min(3, Int((min(1, max(0, share)) * 4).rounded(.down)))
-        let light: [UInt32] = [0xFFD8BF, 0xFFB07A, 0xF5803A, 0xD4560F]
-        let dark: [UInt32] = [0x6E2412, 0xA83A16, 0xE0601E, 0xFF9447]
-        return ForgeColor.dyn(light[step], dark[step])
+        ChartLook.step(ChartLook.step(share: share), of: StrandPalette.metricAmber)
     }
 }
 #endif

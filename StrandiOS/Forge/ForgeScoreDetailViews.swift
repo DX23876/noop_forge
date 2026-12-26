@@ -369,20 +369,20 @@ struct ForgeDailyChart: View {
                             }
                             if bars {
                                 BarMark(x: .value("Day", "\(index)"), y: .value("Value", p.1), width: .ratio(0.62))
-                                    .foregroundStyle(tint.opacity(index == points.count - 1 ? 1 : 0.6))
+                                    .foregroundStyle(tint.opacity(index == points.count - 1 ? 1 : ChartLook.past))
                                     .cornerRadius(ForgeRadius.xs)
                             } else {
                                 AreaMark(x: .value("Day", "\(index)"), y: .value("Value", p.1))
-                                    .interpolationMethod(.linear)
-                                    .foregroundStyle(LinearGradient(colors: [tint.opacity(0.22), tint.opacity(0.02)],
+                                    .interpolationMethod(.monotone)
+                                    .foregroundStyle(LinearGradient(colors: [tint.opacity(ChartLook.floor), tint.opacity(0)],
                                                                     startPoint: .top, endPoint: .bottom))
                                 LineMark(x: .value("Day", "\(index)"), y: .value("Value", p.1))
-                                    .interpolationMethod(.linear)
-                                    .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
-                                    .foregroundStyle(tint)
+                                    .interpolationMethod(.monotone)
+                                    .lineStyle(ChartLook.line)
+                                    .foregroundStyle(ChartLook.overTime(tint))
                                 if index == points.count - 1 {
                                     PointMark(x: .value("Day", "\(index)"), y: .value("Value", p.1))
-                                        .symbolSize(40).foregroundStyle(tint)
+                                        .symbolSize(ChartLook.endSymbol).foregroundStyle(tint)
                                 }
                             }
                         }
@@ -392,7 +392,7 @@ struct ForgeDailyChart: View {
                     .chartYAxis {
                         AxisMarks(position: .trailing, values: Self.ticks(maxValue)) { _ in
                             AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5)).foregroundStyle(ForgeColor.separator)
-                            AxisValueLabel().font(ForgeFont.text(.caption2)).foregroundStyle(ForgeColor.tertiary)
+                            AxisValueLabel().font(ForgeFont.text(.caption)).foregroundStyle(ForgeColor.secondary)
                         }
                     }
                     .chartXAxis {
@@ -400,8 +400,8 @@ struct ForgeDailyChart: View {
                             if let raw = value.as(String.self), let index = Int(raw),
                                let label = axisLabel(index) {
                                 AxisValueLabel {
-                                    Text(label).font(ForgeFont.text(.caption2))
-                                        .foregroundStyle(index == points.count - 1 ? ForgeColor.text : ForgeColor.tertiary)
+                                    Text(label).font(ForgeFont.text(.caption))
+                                        .foregroundStyle(index == points.count - 1 ? ForgeColor.text : ForgeColor.secondary)
                                 }
                             }
                         }

@@ -241,7 +241,8 @@ private fun CalendarCard(quarter: WorkoutQuarter, today: LocalDate) {
     val colors = Forge.colors
     val load = quarter.load
     val top = (load.values.maxOrNull() ?: 1.0).coerceAtLeast(1.0)
-    val steps = if (colors.dark) HEAT_DARK else HEAT_LIGHT
+    // One tone in five steps, the calories' amber as on the iPhone.
+    val tone = ForgeTokens.StrandPalette.metricAmber.resolve()
     val label = stringResource(R.string.forge_wk_cal_label)
     val value = pluralStringResource(R.plurals.forge_wk_cal_value, load.size, load.size)
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = ForgeMetrics.space4) {
@@ -269,7 +270,7 @@ private fun CalendarCard(quarter: WorkoutQuarter, today: LocalDate) {
                     val day = quarter.first.plusDays((w * 7 + d).toLong())
                     val v = load[day] ?: 0.0
                     if (!day.isAfter(today)) {
-                        drawRoundRect(if (v > 0) steps[minOf(3, (v / top * 4).toInt())] else colors.inset,
+                        drawRoundRect(if (v > 0) ForgeChart.step(tone, (v / top * 5).toInt()) else colors.inset,
                                       Offset(x, d * (cell + gap)), Size(cell, cell), corner)
                     }
                 }
@@ -277,9 +278,6 @@ private fun CalendarCard(quarter: WorkoutQuarter, today: LocalDate) {
         }
     }
 }
-
-private val HEAT_DARK = listOf(Color(0xFF6E2412), Color(0xFFA83A16), Color(0xFFE0601E), Color(0xFFFF9447))  // theme-ok: data colour
-private val HEAT_LIGHT = listOf(Color(0xFFFFD8BF), Color(0xFFFFB07A), Color(0xFFF5803A), Color(0xFFD4560F))  // theme-ok: data colour
 
 /** This week's count, time and Effort total, as iOS's `weekNumbers`. */
 @Composable

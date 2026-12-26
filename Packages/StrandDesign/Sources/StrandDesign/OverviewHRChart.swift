@@ -299,7 +299,7 @@ public struct OverviewHRChart: View {
         // dense HR series does not recreate the same gradient for every line and area vertex.
         let areaFill = LinearGradient(
             colors: [(pulseLevel.map { StrandPalette.pulseColor(level: $0(averageValue)) }
-                      ?? StrandPalette.sample(stops: gradient.toStops(), at: unit(averageValue))).opacity(0.28), .clear],
+                      ?? StrandPalette.sample(stops: gradient.toStops(), at: unit(averageValue))).opacity(ChartLook.isOn ? ChartLook.floor : 0.28), .clear],
             startPoint: .top, endPoint: .bottom)
         let lineStroke = valueGradient
         // Sleep band — shaded region behind the curve (drawn first so the HR line/area sit on top).
@@ -313,12 +313,12 @@ public struct OverviewHRChart: View {
 
         ForEach(displayPoints) { p in
             AreaMark(x: .value("Time", p.date), y: .value("BPM", p.value))
-                .interpolationMethod(.catmullRom)
+                .interpolationMethod(.monotone)
                 .foregroundStyle(areaFill)
         }
         ForEach(displayPoints) { p in
             LineMark(x: .value("Time", p.date), y: .value("BPM", p.value))
-                .interpolationMethod(.catmullRom)
+                .interpolationMethod(.monotone)
                 .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                 .foregroundStyle(lineStroke)
         }
@@ -478,7 +478,7 @@ public struct OverviewHRChart: View {
         Chart { marks }
         .chartXScale(domain: xDomain)
         .chartYScale(domain: valueRange)
-        // catmullRom overshoots past the data on sharp turns and the area gradient draws
+        // The area gradient draws
         // unclipped — clip the plot so a spiky HR curve doesn't bleed past the chart (see TrendChart).
         // The plot draws in from the left under the new design, as every trend line there does.
         .chartPlotStyle { plotArea in plotArea.clipped().modifier(ChartDrawIn()) }
@@ -486,16 +486,16 @@ public struct OverviewHRChart: View {
             // Manual ticks chosen by visible span (6h down to 1min), matching Android chartTimeTicks.
             // Swift Charts' .automatic(desiredCount:) doesn't guarantee per-minute ticks at deep zoom.
             AxisMarks(values: xTicks) { _ in
-                AxisGridLine().foregroundStyle(StrandPalette.hairline.opacity(0.4))
+                if !ChartLook.isOn { AxisGridLine().foregroundStyle(StrandPalette.hairline.opacity(0.4)) }
                 AxisValueLabel().foregroundStyle(StrandPalette.textTertiary)
-                    .font(StrandFont.footnote)
+                    .font(TrendChart.axisFont)
             }
         }
         .chartYAxis {
-            AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { _ in
-                AxisGridLine().foregroundStyle(StrandPalette.hairline.opacity(0.4))
+            AxisMarks(position: .leading, values: .automatic(desiredCount: ChartLook.isOn ? 3 : 4)) { _ in
+                AxisGridLine(stroke: ChartLook.grid).foregroundStyle(StrandPalette.hairline.opacity(ChartLook.isOn ? 1 : 0.4))
                 AxisValueLabel().foregroundStyle(StrandPalette.textTertiary)
-                    .font(StrandFont.footnote)
+                    .font(TrendChart.axisFont)
             }
         }
         .chartOverlay { proxy in

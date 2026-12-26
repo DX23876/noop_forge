@@ -21,10 +21,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
@@ -403,6 +400,7 @@ private fun OverTimeCard(weeks: List<CoreAgeLess.Week>, shown: Int, onPick: (Int
     val selected = colors.text
     val label = stringResource(R.string.forge_al_chart_label)
     val picked = weekLabel(weeks[shown].day) + ", " + years(weeks[shown].age)
+    val surface = Forge.colors.surface
     AgelessCard {
         val pick: (Float, Float) -> Unit = { x, w ->
             onPick(if (weeks.size == 1) 0 else ((x / w) * (weeks.size - 1)).roundToInt().coerceIn(0, weeks.lastIndex))
@@ -425,12 +423,10 @@ private fun OverTimeCard(weeks: List<CoreAgeLess.Week>, shown: Int, onPick: (Int
             fun py(v: Double) = ((hi - v) / (hi - lo)).toFloat() * size.height
             drawLine(ruler, Offset(0f, py(actual)), Offset(size.width, py(actual)), 1.5.dp.toPx(),
                      pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())))
-            val path = Path()
-            weeks.forEachIndexed { i, wk -> if (i == 0) path.moveTo(px(i), py(wk.age)) else path.lineTo(px(i), py(wk.age)) }
-            drawPath(path, tint, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-            weeks.forEachIndexed { i, wk ->
-                drawCircle(if (i == shown) selected else tint, (if (i == shown) 5.dp else 2.8.dp).toPx(), Offset(px(i), py(wk.age)))
-            }
+            val at = weeks.mapIndexed { i, wk -> Offset(px(i), py(wk.age)) }
+            forgeTrendLine(at, tint, surface, floor = null, end = false)
+            // One dot: the week whose figures stand above, the newest until another is picked.
+            forgeEndPoint(at[shown], if (shown == weeks.lastIndex) tint else selected, surface)
         }
         Text(stringResource(R.string.forge_al_chart_note), style = Forge.type.caption, color = Forge.colors.textSecondary)
     }

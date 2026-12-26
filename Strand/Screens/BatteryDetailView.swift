@@ -490,19 +490,19 @@ private struct BatteryHistoryCard: View {
                 Chart {
                     ForEach(Array(samples.enumerated()), id: \.offset) { _, s in
                         AreaMark(x: .value("Time", Date(timeIntervalSince1970: TimeInterval(s.ts))), y: .value("Charge", s.soc))
-                            .foregroundStyle(LinearGradient(colors: [tint.opacity(0.35), tint.opacity(0.02)],
+                            .foregroundStyle(LinearGradient(colors: [tint.opacity(ChartLook.isOn ? ChartLook.floor : 0.35), tint.opacity(ChartLook.isOn ? 0 : 0.02)],
                                                             startPoint: .top, endPoint: .bottom))
                             .interpolationMethod(.monotone)
                         LineMark(x: .value("Time", Date(timeIntervalSince1970: TimeInterval(s.ts))), y: .value("Charge", s.soc))
-                            .foregroundStyle(tint)
-                            .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                            .foregroundStyle(ChartLook.ink(tint))
+                            .lineStyle(ChartLook.line(or: 2.5))
                             .interpolationMethod(.monotone)
                     }
                 }
                 .chartYScale(domain: 0...100)
                 .chartYAxis {
                     AxisMarks(position: .trailing, values: [0, 50, 100]) { value in
-                        AxisGridLine().foregroundStyle(StrandPalette.hairline)
+                        AxisGridLine(stroke: ChartLook.grid).foregroundStyle(StrandPalette.hairline)
                         AxisValueLabel { if let v = value.as(Int.self) { Text(verbatim: UnitFormatter.percentText("\(v)")) } }
                     }
                 }

@@ -569,7 +569,7 @@ private struct LiveTimeChart: View {
                 x: .value("Time", s.date),
                 y: .value("BPM", s.bpm)
             )
-            .interpolationMethod(.catmullRom)
+            .interpolationMethod(.monotone)
             .foregroundStyle(
                 LinearGradient(
                     colors: [areaTint.opacity(0.24), Color.clear],
@@ -581,25 +581,25 @@ private struct LiveTimeChart: View {
                 x: .value("Time", s.date),
                 y: .value("BPM", s.bpm)
             )
-            .interpolationMethod(.catmullRom)
+            .interpolationMethod(.monotone)
             .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
             .foregroundStyle(lineGradient)
         }
         .chartYScale(domain: yDomain)
-        // catmullRom overshoots on sharp HR turns and the area fill draws unclipped — clip the
+        // The area fill draws unclipped — clip the
         // plot so nothing bleeds below the card (mirrors TrendChart's fix for #104).
         .chartPlotStyle { plotArea in plotArea.clipped() }
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                AxisGridLine().foregroundStyle(StrandPalette.hairline.opacity(0.4))
+                if !ChartLook.isOn { AxisGridLine().foregroundStyle(StrandPalette.hairline.opacity(0.4)) }
                 AxisValueLabel(format: .dateTime.hour().minute().second())
                     .foregroundStyle(StrandPalette.textTertiary)
                     .font(StrandFont.footnote)
             }
         }
         .chartYAxis {
-            AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { _ in
-                AxisGridLine().foregroundStyle(StrandPalette.hairline.opacity(0.4))
+            AxisMarks(position: .leading, values: .automatic(desiredCount: ChartLook.isOn ? 3 : 4)) { _ in
+                AxisGridLine(stroke: ChartLook.grid).foregroundStyle(StrandPalette.hairline.opacity(ChartLook.isOn ? 1 : 0.4))
                 AxisValueLabel().foregroundStyle(StrandPalette.textTertiary)
                     .font(StrandFont.footnote)
             }

@@ -40,7 +40,6 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -153,6 +152,7 @@ internal fun LumenBigHeartCard(viewModel: AppViewModel, nav: LumenNav) {
 /** The half hour as a line in the zones' colours from its lowest to its highest beat, with its range under it. */
 @Composable
 private fun LumenHalfHourLine(points: List<CoreRead.HeartPoint>, zones: com.noop.analytics.HrZoneSet, tone: Color) {
+    val colors = Forge.colors
     val values = points.map { it.bpm }
     val lo = values.minOrNull() ?: 0.0
     val hi = values.maxOrNull() ?: 1.0
@@ -172,10 +172,9 @@ private fun LumenHalfHourLine(points: List<CoreRead.HeartPoint>, zones: com.noop
                 Offset(if (last > first) ((p.ts - first) / (last - first) * w).toFloat() else w,
                        (h - inset - (p.bpm - lo) / span * (h - 2 * inset)).toFloat())
             }
-            val path = Path().apply { moveTo(xy[0].x, xy[0].y); xy.drop(1).forEach { lineTo(it.x, it.y) } }
-            drawPath(path, Brush.verticalGradient(stops.reversed(), 0f, h),
-                     style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-            drawCircle(tone, 3.5.dp.toPx(), xy.last())
+            drawPath(monotonePath(xy), Brush.verticalGradient(stops.reversed(), 0f, h),
+                     style = Stroke(ForgeChart.line.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            forgeEndPoint(xy.last(), tone, colors.surface)
         }
         Row(Modifier.fillMaxWidth()) {
             val style = lumenSans(LumenMetrics.eyebrow)

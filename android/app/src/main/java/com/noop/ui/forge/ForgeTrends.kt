@@ -57,10 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -732,7 +729,7 @@ private fun RangeCard(title: String, subtitle: String, unit: String, points: Lis
                 Text(format(lo), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
             }
             LineChart(points, span, lo, hi, values.average(), tint, Modifier.weight(1f).fillMaxSize(), title = title,
-                      figure = ChartFigure.Number(if (values.max() - values.min() < 10) 1 else 0, unit))
+                      figure = ChartFigure.Number(if (values.max() - values.min() < 10) 1 else 0, unit), endLabel = format)
         }
         val f = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, SHORT_DATE_SKELETON), locale)
         Row(Modifier.fillMaxWidth().padding(start = 32.dp, top = ForgeMetrics.space1), verticalAlignment = Alignment.CenterVertically) {
@@ -829,7 +826,7 @@ private fun TrendCard(titleRes: Int, unit: String, current: List<CoreRead.Point>
                 Text(axis(lo), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
             }
             LineChart(current, days, lo, hi, avg, tint, Modifier.weight(1f).fillMaxSize(), title = stringResource(titleRes),
-                      figure = if (hours) ChartFigure.Duration else ChartFigure.Number(if (hi - lo < 10) 1 else 0, unit))
+                      figure = if (hours) ChartFigure.Duration else ChartFigure.Number(if (hi - lo < 10) 1 else 0, unit), endLabel = axis)
         }
         val f = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, SHORT_DATE_SKELETON), locale)
         Row(Modifier.fillMaxWidth().padding(start = 32.dp, top = ForgeMetrics.space1)) {
@@ -843,41 +840,32 @@ private fun TrendCard(titleRes: Int, unit: String, current: List<CoreRead.Point>
 @Composable
 internal fun LineChart(points: List<CoreRead.Point>, days: Int, lo: Double, hi: Double, average: Double?, tint: Color,
                       modifier: Modifier, title: String? = null, figure: ChartFigure = ChartFigure.Number(),
-                      spoken: (Double) -> Double = { it }) {
+                      endLabel: ((Double) -> String)? = null, spoken: (Double) -> Double = { it }) {
     val colors = Forge.colors
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val endStyle = Forge.type.caption.copy(color = colors.text, fontWeight = FontWeight.SemiBold)
     val first = LocalDate.now().minusDays(days - 1L)
     // Without a title the card around it already says the figures (a Today tile), and the line stays quiet.
     val said = if (title == null) Modifier else Modifier.spokenChart(title, points.map { spoken(it.value) }, figure)
     Canvas(modifier.then(said)) {
+        // Room for the newest reading's dot at the edge.
+        val right = size.width - ForgeChart.end.toPx() / 2
         fun x(p: CoreRead.Point): Float {
             val i = LocalDate.parse(p.day).toEpochDay() - first.toEpochDay()
-            return if (days <= 1) size.width / 2 else i.toFloat() / (days - 1) * size.width
+            return if (days <= 1) right / 2 else i.toFloat() / (days - 1) * right
         }
         fun y(v: Double): Float = size.height - ((v - lo) / (hi - lo)).toFloat() * size.height
-        listOf(lo, (lo + hi) / 2, hi).forEach { v ->
-            drawLine(colors.divider.copy(alpha = 0.35f), Offset(0f, y(v)), Offset(size.width, y(v)), strokeWidth = 1f)
-        }
+        listOf(lo, (lo + hi) / 2, hi).forEach { forgeGridLine(colors.divider, y(it)) }
         // A caller with nothing to draw there passes none: a dashed rule is a CLAIM about the wearer's
         // usual, and a card that already states that usual in words must not re-derive it from the
         // plotted points and risk the picture and the sentence disagreeing.
         average?.let {
-            drawLine(tint.copy(alpha = 0.6f), Offset(0f, y(it)), Offset(size.width, y(it)), strokeWidth = 2f,
-                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f)))
+            drawLine(tint.copy(alpha = 0.6f), Offset(0f, y(it)), Offset(size.width, y(it)), strokeWidth = 1.dp.toPx(),
+                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx())))
         }
-        val line = Path()
-        points.forEachIndexed { i, p -> if (i == 0) line.moveTo(x(p), y(p.value)) else line.lineTo(x(p), y(p.value)) }
-        val fill = Path().apply {
-            addPath(line)
-            lineTo(x(points.last()), size.height)
-            lineTo(x(points.first()), size.height)
-            close()
-        }
-        drawPath(fill, Brush.verticalGradient(listOf(tint.copy(alpha = 0.28f), tint.copy(alpha = 0f))))
-        drawPath(line, tint, style = Stroke(width = 5f, cap = StrokeCap.Round))
-        if (days <= 30) points.forEach { drawCircle(tint, radius = 6f, center = Offset(x(it), y(it.value))) }
-        val lastPoint = points.last()
-        drawCircle(colors.surface, radius = 9f, center = Offset(x(lastPoint), y(lastPoint.value)))
-        drawCircle(tint, radius = 6f, center = Offset(x(lastPoint), y(lastPoint.value)))
+        val at = points.map { Offset(x(it), y(it.value)) }
+        forgeTrendLine(at, tint, colors.surface)
+        endLabel?.let { forgeEndValue(measurer, it(points.last().value), endStyle, at) }
     }
 }
 

@@ -252,14 +252,7 @@ private fun NightPulseChart(buckets: List<HrBucket>, low: HrBucket?, start: Long
             ticks.forEach { t -> drawLine(axis, Offset(xOf(t), 0f), Offset(xOf(t), h), strokeWidth = 1.dp.toPx()) }
             if (buckets.isEmpty()) return@Canvas
             val pts = buckets.sortedBy { it.bucket }.map { Offset(xOf(it.bucket), yOf(it.avgBpm)) }
-            val line = Path().apply {
-                moveTo(pts.first().x, pts.first().y)
-                for (i in 1 until pts.size) {
-                    val a = pts[i - 1]; val b = pts[i]
-                    val mx = (a.x + b.x) / 2
-                    cubicTo(mx, a.y, mx, b.y, b.x, b.y)
-                }
-            }
+            val line = monotonePath(pts)
             val area = Path().apply {
                 addPath(line)
                 lineTo(pts.last().x, yOf(lo - 4))
@@ -269,7 +262,7 @@ private fun NightPulseChart(buckets: List<HrBucket>, low: HrBucket?, start: Long
             val levels = (0..7).map { level(lo + (hi - lo) * it / 7.0) }
             val brush = ForgePulseColors.verticalBrush(levels, steps, yOf(lo), yOf(hi))
             drawPath(area, brush, alpha = 0.18f)
-            drawPath(line, brush, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(line, brush, style = Stroke(ForgeChart.line.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
             if (low != null) {
                 drawCircle(ForgePulseColors.color(0.0, steps), 4.dp.toPx(), Offset(xOf(low.bucket), yOf(low.avgBpm)))
             }

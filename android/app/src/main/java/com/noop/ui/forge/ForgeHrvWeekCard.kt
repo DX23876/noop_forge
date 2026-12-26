@@ -19,10 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -70,7 +66,7 @@ private fun WeekReading(r: CoreHrvWeek.Reading, tint: Color) {
             Row(Modifier.clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Key(StudioText.t("Your usual range")) {
-                    Box(Modifier.width(16.dp).height(10.dp).background(colors.charge.copy(alpha = 0.25f), RoundedCornerShape(3.dp)))
+                    Box(Modifier.width(16.dp).height(10.dp).background(usualRange(), RoundedCornerShape(3.dp)))
                 }
                 Key(StudioText.t("7-day average")) { Box(Modifier.width(16.dp).height(2.dp).background(tint)) }
             }
@@ -87,6 +83,10 @@ private fun Key(text: String, mark: @Composable () -> Unit) {
     }
 }
 
+/** The usual range, in the chart and in its legend alike. */
+@Composable
+private fun usualRange(): Color = forgeChartRange(or = Forge.colors.charge).copy(alpha = ForgeChart.RANGE)
+
 /** The averages by date over the band; a stretch without enough nights leaves a gap in the line. */
 @Composable
 private fun WeekBandChart(trail: List<Pair<String, Double>>, low: Double, high: Double, tint: Color, description: String) {
@@ -96,7 +96,8 @@ private fun WeekBandChart(trail: List<Pair<String, Double>>, low: Double, high: 
     val pad = maxOf((values.max() - values.min()) * 0.15, 1.0)
     val floor = values.min() - pad
     val ceiling = values.max() + pad
-    val band = Forge.colors.charge.copy(alpha = 0.12f)
+    val band = usualRange()
+    val surface = Forge.colors.surface
     val label = Forge.colors.textTertiary
     val dates = DateTimeFormatter.ofPattern(
         android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "dMMM"), Locale.getDefault())
@@ -109,14 +110,14 @@ private fun WeekBandChart(trail: List<Pair<String, Double>>, low: Double, high: 
         fun x(day: LocalDate) = left + (size.width - left - 4.dp.toPx()) * (day.toEpochDay() - first) / span
         fun y(ms: Double) = (plot * (1 - (ms - floor) / (ceiling - floor))).toFloat()
         drawRect(band, Offset(left, y(high)), Size(size.width - left, y(low) - y(high)))
-        val line = Path()
+        // A stretch without enough nights leaves a gap in the line; only the newest average carries a dot.
+        val runs = ArrayList<MutableList<Offset>>()
         points.forEachIndexed { i, (day, ms) ->
-            val joined = i > 0 && day.toEpochDay() - points[i - 1].first.toEpochDay() == 1L
-            if (joined) line.lineTo(x(day), y(ms)) else line.moveTo(x(day), y(ms))
+            if (i == 0 || day.toEpochDay() - points[i - 1].first.toEpochDay() != 1L) runs.add(mutableListOf())
+            runs.last().add(Offset(x(day), y(ms)))
         }
-        drawPath(line, tint, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-        drawCircle(tint, 3.5.dp.toPx(), Offset(x(points.last().first), y(points.last().second)))
-        val paint = android.graphics.Paint().apply { color = label.toArgb(); textSize = 11.sp.toPx(); isAntiAlias = true }
+        runs.forEachIndexed { i, run -> forgeTrendLine(run, tint, surface, floor = null, end = i == runs.lastIndex) }
+        val paint = android.graphics.Paint().apply { color = label.toArgb(); textSize = 12.sp.toPx(); isAntiAlias = true }
         val canvas = drawContext.canvas.nativeCanvas
         // The range's own edges are the scale: they are the two figures the line is read against.
         val highY = y(high) + 4.dp.toPx()

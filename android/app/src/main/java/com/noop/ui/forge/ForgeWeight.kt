@@ -155,12 +155,12 @@ internal fun ForgeWeightPage(onBack: () -> Unit) {
             // below six cards, out of a thumb's reach.
             page?.let { pg ->
                 IconButton(onClick = { logging = WeighInDraft(null, pg.snapshot?.latest?.kg, Instant.now(), null) }) {
-                    Icon(Icons.Rounded.AddCircle, contentDescription = stringResource(R.string.wt_log), tint = WEIGHT_TINT.resolve(),
+                    Icon(Icons.Rounded.AddCircle, contentDescription = stringResource(R.string.wt_log), tint = Forge.colors.accent,
                          modifier = Modifier.size(28.dp))
                 }
             }
             if (page != null) IconButton(onClick = { settings = true }) {
-                Icon(Icons.Rounded.Tune, contentDescription = stringResource(R.string.wt_settings), tint = WEIGHT_TINT.resolve())
+                Icon(Icons.Rounded.Tune, contentDescription = stringResource(R.string.wt_settings), tint = Forge.colors.accent)
             }
         }
         val p = page
@@ -202,7 +202,7 @@ private const val WISH_GOAL = "goal"
 private const val WISH_MANUAL = "manual"
 private const val SOURCE_NOOP = "noop"
 
-/** The page's one colour: the pink of its picture, as on iOS. */
+/** The colour of the weight's own marks (its line, ring and trend), as on iOS. Buttons and links take the theme's accent. */
 internal val WEIGHT_TINT = ForgeTokens.Color.systemPink
 
 internal data class WeighInDraft(val id: String?, val kg: Double?, val at: Instant, val note: String?,
@@ -243,7 +243,7 @@ private fun Hero(s: CoreWeight.Snapshot, fromPlan: Boolean, fmt: WeightFormat) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f)) {
-                Text(fmt.mass(s.latest.kg), style = weightNumber(44, FontWeight.Bold), color = colors.text, maxLines = 1)
+                Text(fmt.mass(s.latest.kg), style = forgeFigureStyle(44f), color = colors.text, maxLines = 1)
                 // Relative, as iOS says it ("2 hours ago"), so a stale weigh-in reads as stale at a glance.
                 val ago = android.text.format.DateUtils.getRelativeTimeSpanString(
                     minOf(s.latest.at * 1000, System.currentTimeMillis()), System.currentTimeMillis(),
@@ -254,7 +254,7 @@ private fun Hero(s: CoreWeight.Snapshot, fromPlan: Boolean, fmt: WeightFormat) {
                      style = Forge.type.footnote, color = colors.textSecondary)
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text(fmt.mass(s.trendKg), style = weightNumber(20, FontWeight.SemiBold), color = colors.text)
+                Text(fmt.mass(s.trendKg), style = forgeFigureStyle(20f), color = colors.text)
                 Text(stringResource(if (s.trendSettled) R.string.wt_trend else R.string.wt_trend_settling),
                      style = Forge.type.footnote, color = colors.textSecondary)
             }
@@ -268,13 +268,6 @@ private fun Hero(s: CoreWeight.Snapshot, fromPlan: Boolean, fmt: WeightFormat) {
     }
 }
 
-/**
- * The page's figures in the rounded face at iOS's own sizes (`StrandFont.rounded(size, weight:)` in WeightDetailView):
- * the token styles stood in a size smaller and in the text face, so the two phones looked differently weighted.
- */
-@Composable
-private fun weightNumber(size: Int, weight: FontWeight) = Forge.type.heroNumber.copy(fontSize = size.sp * forgeFigureScale, fontWeight = weight)
-
 @Composable
 private fun SectionTitle(text: String) {
     // The column spaces its children `gap` apart; iOS sets sections `sectionGap` apart, so the title adds the rest.
@@ -284,8 +277,8 @@ private fun SectionTitle(text: String) {
 
 @Composable
 private fun LogButton(onClick: () -> Unit) {
-    val tint = WEIGHT_TINT.resolve()
-    // Tinted, as iOS's prominent button draws it in the new design: a wash of the page colour, the label in it.
+    val tint = Forge.colors.accent
+    // Tinted, as iOS's prominent button draws it in the new design: a wash of the accent, the label in it.
     Box(Modifier.padding(top = ForgeMetrics.sectionGap - ForgeMetrics.gap).fillMaxWidth().height(50.dp)
             .background(tint.copy(alpha = 0.18f), RoundedCornerShape(ForgeMetrics.panelRadius))
             .clickable(onClick = onClick), contentAlignment = Alignment.Center) {
@@ -323,7 +316,7 @@ private fun Overview(p: CoreWeight.Page, s: CoreWeight.Snapshot, fmt: WeightForm
 @Composable
 private fun MilestonesCard(m: CoreWeight.Milestones, goal: CoreWeight.Goal?, fmt: WeightFormat) {
     val colors = Forge.colors
-    val tint = WEIGHT_TINT.resolve()
+    val tint = ForgeArea.WEIGHT.accent(or = WEIGHT_TINT.resolve())
     ForgeCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(96.dp), contentAlignment = Alignment.Center) {
@@ -335,7 +328,7 @@ private fun MilestonesCard(m: CoreWeight.Milestones, goal: CoreWeight.Goal?, fmt
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(NumberFormat.getPercentInstance(Locale.getDefault()).format(m.progress.coerceIn(0.0, 1.0)),
-                         style = weightNumber(22, FontWeight.Bold), color = colors.text)
+                         style = forgeFigureStyle(22f), color = colors.text)
                     Text(stringResource(R.string.wt_of_the_way), style = Forge.type.caption, color = colors.textSecondary)
                 }
             }
@@ -343,7 +336,7 @@ private fun MilestonesCard(m: CoreWeight.Milestones, goal: CoreWeight.Goal?, fmt
             Column(Modifier.weight(1f)) {
                 if (m.next != null) {
                     Text(stringResource(R.string.wt_next_stop), style = Forge.type.footnote, color = colors.textSecondary)
-                    Text(fmt.mass(m.next), style = weightNumber(28, FontWeight.Bold), color = colors.text)
+                    Text(fmt.mass(m.next), style = forgeFigureStyle(28f), color = colors.text)
                     m.toNextKg?.let { Text(stringResource(R.string.wt_to_go, fmt.mass(it)), style = Forge.type.footnote, color = colors.textSecondary) }
                 } else {
                     Text(stringResource(R.string.wt_all_stops), style = Forge.type.headline, color = colors.text)
@@ -435,9 +428,9 @@ private fun EventsCard(s: CoreWeight.Snapshot, fmt: WeightFormat, onEvent: (Even
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f)) { SectionTitle(stringResource(R.string.wt_dates)) }
         TextButton(onClick = { onEvent(EventDraft(null, "", LocalDate.now().plusMonths(1))) }) {
-            Icon(Icons.Rounded.Add, contentDescription = null, tint = WEIGHT_TINT.resolve(), modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.Add, contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(4.dp))
-            Text(stringResource(R.string.wt_add), color = WEIGHT_TINT.resolve(), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold))
+            Text(stringResource(R.string.wt_add), color = colors.accent, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold))
         }
     }
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
@@ -477,10 +470,10 @@ private fun EventRow(e: CoreWeight.EventForecast, fmt: WeightFormat, onEvent: (E
         }
         Column(horizontalAlignment = Alignment.End) {
             if (e.phase == "upcoming") {
-                Text(e.predictedKg?.let { fmt.mass(it) } ?: "—", style = weightNumber(17, FontWeight.SemiBold), color = colors.text)
+                Text(e.predictedKg?.let { fmt.mass(it) } ?: "—", style = forgeFigureStyle(17f), color = colors.text)
                 Text(stringResource(R.string.wt_expected), style = Forge.type.caption, color = colors.textSecondary)
             } else {
-                Text(e.measuredKg?.let { fmt.mass(it) } ?: "—", style = weightNumber(17, FontWeight.SemiBold), color = colors.text)
+                Text(e.measuredKg?.let { fmt.mass(it) } ?: "—", style = forgeFigureStyle(17f), color = colors.text)
                 Text(e.predictedBeforeKg?.let { stringResource(R.string.wt_measured_vs, fmt.mass(it)) } ?: stringResource(R.string.wt_measured),
                      style = Forge.type.caption, color = colors.textSecondary)
             }
@@ -497,7 +490,7 @@ private fun ChangesCard(s: CoreWeight.Snapshot, fmt: WeightFormat) {
             listOf(7, 30, 90, null).forEach { days ->
                 val value = s.changes.firstOrNull { it.days == days }?.kg
                 Column(Modifier.weight(1f)) {
-                    Text(value?.let { fmt.signed(it) } ?: "—", style = weightNumber(18, FontWeight.Bold), color = deltaColor(value, s.goal), maxLines = 1)
+                    Text(value?.let { fmt.signed(it) } ?: "—", style = forgeFigureStyle(18f), color = deltaColor(value, s.goal), maxLines = 1)
                     Text(if (days == null) stringResource(R.string.wt_since_start) else pluralStringResource(R.plurals.wt_days, days, days),
                          style = Forge.type.footnote, color = colors.textSecondary)
                 }
@@ -509,7 +502,7 @@ private fun ChangesCard(s: CoreWeight.Snapshot, fmt: WeightFormat) {
 @Composable
 private fun WeekCard(w: CoreWeight.Week, fmt: WeightFormat) {
     val colors = Forge.colors
-    val tint = WEIGHT_TINT.resolve()
+    val tint = ForgeArea.WEIGHT.accent(or = WEIGHT_TINT.resolve())
     SectionTitle(stringResource(R.string.wt_this_week))
     ForgeCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -543,15 +536,19 @@ private fun WeekFigure(label: String, value: String, tint: Color) {
  */
 @Composable
 private fun WeightLines(readings: List<CoreWeight.Point>, trend: List<CoreWeight.Point>, goalKg: Double?, band: Double?,
-                        modifier: Modifier, dots: Boolean = true, labels: Boolean = dots, dateTicks: DateTimeFormatter? = null) {
+                        modifier: Modifier, dots: Boolean = true, labels: Boolean = dots, dateTicks: DateTimeFormatter? = null,
+                        /** Kilograms to the wearer's unit, so the axis reads in kg or lb as every other figure does. */
+                        perKg: Double = 1.0) {
     val colors = Forge.colors
-    val tint = WEIGHT_TINT.resolve()
+    val tint = ForgeArea.WEIGHT.accent(or = WEIGHT_TINT.resolve())
     val goalColor = ForgeTokens.Color.systemGreen.resolve()
     val faint = colors.textTertiary
+    val grid = colors.divider
+    val surface = colors.surface
     val labelColor = colors.textSecondary.toArgb()
     val goalWord = stringResource(R.string.wt_goal_word)
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val labelPx = with(density) { 11.sp.toPx() }
+    val labelPx = with(density) { 12.sp.toPx() }
     val monthFmt = remember { DateTimeFormatter.ofPattern("LLL", Locale.getDefault()) }
     Canvas(modifier) {
         val all = readings + trend
@@ -563,8 +560,8 @@ private fun WeightLines(readings: List<CoreWeight.Point>, trend: List<CoreWeight
         val t1 = all.maxOf { it.at }.toFloat().coerceAtLeast(t0 + 1f)
         // The axes as iOS's chart draws them: round values in a gutter on the left, months along the bottom.
         val paint = android.graphics.Paint().apply { color = labelColor; textSize = labelPx; isAntiAlias = true }
-        val step = listOf(0.5, 1.0, 2.0, 5.0, 10.0, 20.0).firstOrNull { (hi - lo) / it <= 5 } ?: 50.0
-        val ticks = generateSequence(kotlin.math.ceil(lo / step) * step) { it + step }.takeWhile { it <= hi }.toList()
+        val step = listOf(0.5, 1.0, 2.0, 5.0, 10.0, 20.0).firstOrNull { (hi - lo) * perKg / it < 4 } ?: 50.0
+        val ticks = generateSequence(kotlin.math.ceil(lo * perKg / step) * step) { it + step }.takeWhile { it <= hi * perKg }.toList()
         fun tickText(v: Double) = if (step < 1) "%.1f".format(v) else "%.0f".format(v)
         val left = if (labels) (ticks.maxOfOrNull { paint.measureText(tickText(it)) } ?: 0f) + 6.dp.toPx() else 0f
         val bottom = if (labels || dateTicks != null) labelPx + 6.dp.toPx() else 0f
@@ -583,8 +580,8 @@ private fun WeightLines(readings: List<CoreWeight.Point>, trend: List<CoreWeight
         }
         if (labels) {
             ticks.forEach { v ->
-                drawLine(faint.copy(alpha = 0.25f), Offset(left, y(v)), Offset(size.width, y(v)), 1f)
-                drawContext.canvas.nativeCanvas.drawText(tickText(v), 0f, y(v) + labelPx / 3, paint)
+                forgeGridLine(grid, y(v / perKg), left)
+                drawContext.canvas.nativeCanvas.drawText(tickText(v), 0f, y(v / perKg) + labelPx / 3, paint)
             }
             // A dotted rule at each month's start, named below the plot; a span of a day or two has none.
             val zone = ZoneId.systemDefault()
@@ -616,8 +613,7 @@ private fun WeightLines(readings: List<CoreWeight.Point>, trend: List<CoreWeight
             drawPath(path, faint, style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round))
         }
         if (trend.size > 1) {
-            val path = Path().apply { trend.forEachIndexed { i, p -> if (i == 0) moveTo(x(p.at), y(p.kg)) else lineTo(x(p.at), y(p.kg)) } }
-            drawPath(path, tint, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round))
+            forgeTrendLine(trend.map { Offset(x(it.at), y(it.kg)) }, tint, surface, floor = null)
         }
     }
 }
@@ -642,7 +638,8 @@ private fun History(p: CoreWeight.Page, s: CoreWeight.Snapshot, fmt: WeightForma
             WeightLines(readings, trend, s.goal?.target, s.goal?.band,
                         Modifier.fillMaxWidth().height(220.dp).spokenChart(stringResource(R.string.wt_title), listOf(
                             ChartLine(stringResource(R.string.wt_col_trend), trend.map { it.kg }),
-                            ChartLine(stringResource(R.string.wt_col_scale), readings.map { it.kg })), massFigure()))
+                            ChartLine(stringResource(R.string.wt_col_scale), readings.map { it.kg })), massFigure()),
+                        perKg = fmt.value(1.0))
             Spacer(Modifier.height(ForgeMetrics.space2))
             Text(stringResource(R.string.wt_chart_legend), style = Forge.type.caption, color = colors.textSecondary)
         }
@@ -689,10 +686,10 @@ private fun History(p: CoreWeight.Page, s: CoreWeight.Snapshot, fmt: WeightForma
                 }
                 row.milestoneKg?.let { m ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Flag, null, tint = WEIGHT_TINT.resolve(), modifier = Modifier.size(14.dp))
+                        Icon(Icons.Rounded.Flag, null, tint = ForgeArea.WEIGHT.accent(or = WEIGHT_TINT.resolve()), modifier = Modifier.size(14.dp))
                         Spacer(Modifier.width(4.dp))
                         Text(stringResource(R.string.wt_reached, fmt.mass(m)), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold),
-                             color = WEIGHT_TINT.resolve())
+                             color = ForgeArea.WEIGHT.accent(or = WEIGHT_TINT.resolve()))
                     }
                 }
             }
@@ -753,7 +750,7 @@ private fun ReportFigure(label: String, value: String, sub: String?, modifier: M
     val colors = Forge.colors
     Column(modifier) {
         Text(label, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.textSecondary)
-        Text(value, style = weightNumber(18, FontWeight.Bold), color = colors.text)
+        Text(value, style = forgeFigureStyle(18f), color = colors.text)
         sub?.let { Text(it, style = Forge.type.caption, color = colors.textSecondary) }
     }
 }

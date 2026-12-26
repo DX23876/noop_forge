@@ -526,7 +526,7 @@ struct ForgeEnergyView: View {
                         ForEach(shown) { bar in
                             let isSelected = selected.map { Calendar.current.isDate($0, inSameDayAs: bar.date) } ?? false
                             BarMark(x: .value("Day", bar.date, unit: .day), y: .value("kcal", bar.value), width: .ratio(0.7))
-                                .foregroundStyle(bar.color.opacity(selected == nil || isSelected ? 1 : 0.42))
+                                .foregroundStyle(bar.color.opacity(isSelected || (selected == nil && bar.id == shown.last?.id) ? 1 : ChartLook.past))
                                 .cornerRadius(3)
                         }
                         if series == .burned, let usualTotal {
@@ -551,7 +551,7 @@ struct ForgeEnergyView: View {
                     }
                     .chartYAxis {
                         AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { value in
-                            AxisGridLine().foregroundStyle(ForgeColor.tertiary.opacity(0.4))
+                            AxisGridLine(stroke: ChartLook.grid).foregroundStyle(ForgeColor.separator)
                             AxisValueLabel {
                                 if let v = value.as(Double.self) { Text(verbatim: kcal(v)) }
                             }

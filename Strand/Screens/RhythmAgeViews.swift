@@ -169,7 +169,7 @@ struct RhythmDayCard: View {
                          series: .value("Line", "typical"))
                     .foregroundStyle(StrandPalette.textSecondary)
                     .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
-                    .interpolationMethod(.catmullRom)
+                    .interpolationMethod(.monotone)
             }
         }
         .chartXScale(domain: 0...24)
@@ -177,7 +177,7 @@ struct RhythmDayCard: View {
         .chartYAxis(.hidden)
         .chartXAxis {
             AxisMarks(values: [0, 6, 12, 18, 24]) { value in
-                AxisGridLine()
+                if !ChartLook.isOn { AxisGridLine() }
                 AxisValueLabel {
                     if let h = value.as(Double.self) { Text(RhythmAgeText.hour(Int(h))) }
                 }

@@ -925,7 +925,7 @@ private fun TextStyle.inRole(theme: Theme, language: String, role: ThemeFontRole
  * A figure's weight at [size]: the theme's from 40 sp up, [step] weights heavier from 24, twice that below (as iOS;
  * [step] is `ThemeTypography.figureWeightStep`, 1 unless the theme sets it).
  */
-private fun figureWeight(role: ThemeFontRole, size: Float, step: Int = 1): ThemeFontWeight =
+internal fun figureWeight(role: ThemeFontRole, size: Float, step: Int = 1): ThemeFontWeight =
     if (size >= 40f) role.weight else if (size >= 24f) role.weight.stepped(step) else role.weight.stepped(2 * step)
 
 /** A theme's figure size against the call site's: 1 unless it names a figure face of its own (iOS scales themed figures only). */
@@ -934,6 +934,14 @@ private fun figureScaleOf(theme: Theme): Float =
 
 /** The active theme's figure size, for a figure drawn at a size of its own (`Forge.type.bodyNumber.copy(fontSize = x * forgeFigureScale)`). */
 internal val forgeFigureScale: Float get() = if (ForgeDesign.preview) figureScaleOf(ForgeColorProfile.current.theme) else 1f
+
+/** A figure at a size of its own: the theme's face and the weight it draws that size in, light from 40 up (iOS `ForgeFont.figure`). */
+@Composable
+internal fun forgeFigureStyle(size: Float): TextStyle {
+    val theme = ForgeColorProfile.current.theme
+    val weight = figureWeight(theme.fonts.figure, size, (theme.typography ?: ThemeTypography.STANDARD).figureWeightStep)
+    return Forge.type.heroNumber.copy(fontSize = size.sp * forgeFigureScale, lineHeight = (size * 1.15f).sp, fontWeight = FontWeight(weight.value))
+}
 
 private fun TextStyle.grown(scale: Float): TextStyle =
     if (scale == 1f) this else copy(fontSize = if (fontSize.isSp) fontSize * scale else fontSize,

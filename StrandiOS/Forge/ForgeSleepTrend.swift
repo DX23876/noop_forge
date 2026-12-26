@@ -291,20 +291,20 @@ struct SleepTrendChart: View {
             ForEach(points) { p in
                 if metric == .hours {
                     BarMark(x: .value("Night", p.date, unit: weekly ? .weekOfYear : .day), y: .value(metric.label, p.value))
-                        .foregroundStyle(metric.tint.opacity(picked == nil || picked?.date == p.date ? 0.85 : 0.35))
+                        .foregroundStyle(metric.tint.opacity((picked ?? points.last)?.date == p.date ? 1 : ChartLook.past))
                         .cornerRadius(visibleDays > 60 && !weekly ? 1.5 : 4)
                 } else {
                     AreaMark(x: .value("Night", p.date), yStart: .value("Base", base), yEnd: .value(metric.label, p.value))
                         .interpolationMethod(.monotone)
-                        .foregroundStyle(LinearGradient(colors: [metric.tint.opacity(0.30), metric.tint.opacity(0)],
+                        .foregroundStyle(LinearGradient(colors: [metric.tint.opacity(ChartLook.floor), metric.tint.opacity(0)],
                                                         startPoint: .top, endPoint: .bottom))
                     LineMark(x: .value("Night", p.date), y: .value(metric.label, p.value))
                         .interpolationMethod(.monotone)
                         .foregroundStyle(metric.tint)
-                        .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
-                    if visibleDays <= 14 {
+                        .lineStyle(ChartLook.line)
+                    if picked == nil, p.date == points.last?.date {
                         PointMark(x: .value("Night", p.date), y: .value(metric.label, p.value))
-                            .foregroundStyle(metric.tint).symbolSize(30)
+                            .foregroundStyle(metric.tint).symbolSize(ChartLook.endSymbol)
                     }
                 }
             }
@@ -320,27 +320,24 @@ struct SleepTrendChart: View {
         }
         .chartYScale(domain: s.domain)
         .chartYAxis {
-            AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { value in
-                AxisGridLine().foregroundStyle(ForgeColor.separator.opacity(0.45))
+            AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
+                AxisGridLine(stroke: ChartLook.grid).foregroundStyle(ForgeColor.separator)
                 AxisValueLabel {
-                    if let v = value.as(Double.self) { Text(metric.format(v)).font(ForgeFont.text(.caption2)) }
+                    if let v = value.as(Double.self) { Text(metric.format(v)).font(ForgeFont.text(.caption)) }
                 }
             }
         }
         .chartXAxis {
             if visibleDays <= 10 {
                 AxisMarks(values: .stride(by: .day)) { _ in
-                    AxisGridLine().foregroundStyle(ForgeColor.separator.opacity(0.25))
                     AxisValueLabel(format: .dateTime.weekday(.narrow).day(), centered: true)
                 }
             } else if visibleDays <= 120 {
                 AxisMarks(values: .stride(by: .weekOfYear)) { _ in
-                    AxisGridLine().foregroundStyle(ForgeColor.separator.opacity(0.25))
                     AxisValueLabel(format: .dateTime.day().month(.abbreviated))
                 }
             } else {
                 AxisMarks(values: .stride(by: .month)) { _ in
-                    AxisGridLine().foregroundStyle(ForgeColor.separator.opacity(0.25))
                     AxisValueLabel(format: .dateTime.month(.abbreviated))
                 }
             }

@@ -29,9 +29,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -118,6 +115,8 @@ internal fun ScoreDailyChart(points: List<Pair<String, Double>>, maxValue: Doubl
                 return@ForgeCard
             }
             val ticks = if (maxValue <= 21) listOf(0.0, 7.0, 14.0, 21.0) else listOf(0.0, 50.0, 100.0)
+            val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+            val endStyle = Forge.type.caption.copy(color = colors.text, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
             Row {
                 Canvas(Modifier.weight(1f).height(150.dp)
                            .spokenChart(stringResource(R.string.forge_sp_last14), points.map { it.second },
@@ -125,27 +124,23 @@ internal fun ScoreDailyChart(points: List<Pair<String, Double>>, maxValue: Doubl
                     val n = points.size
                     val slot = size.width / n
                     fun y(v: Double) = (size.height - v / maxValue * size.height).toFloat()
-                    ticks.forEach { t -> drawLine(colors.divider, Offset(0f, y(t)), Offset(size.width, y(t)), strokeWidth = 0.5.dp.toPx()) }
+                    ticks.forEach { t -> forgeGridLine(colors.divider, y(t)) }
                     bands.forEachIndexed { i, b ->
-                        if (b != null) drawRect(tint.copy(alpha = 0.18f), Offset(i * slot, y(b.endInclusive)),
+                        if (b != null) drawRect(tint.copy(alpha = ForgeChart.RANGE), Offset(i * slot, y(b.endInclusive)),
                                                 Size(slot, y(b.start) - y(b.endInclusive)))
                     }
                     if (bars) {
                         val w = slot * 0.62f
                         points.forEachIndexed { i, (_, v) ->
                             val top = y(v.coerceIn(0.0, maxValue))
-                            drawRoundRect(tint.copy(alpha = if (i == n - 1) 1f else 0.6f), Offset(i * slot + (slot - w) / 2, top),
+                            drawRoundRect(tint.copy(alpha = if (i == n - 1) 1f else ForgeChart.PAST), Offset(i * slot + (slot - w) / 2, top),
                                           Size(w, size.height - top), CornerRadius(4.dp.toPx(), 4.dp.toPx()))
                         }
                     } else {
-                        val path = Path()
-                        points.forEachIndexed { i, (_, v) ->
-                            val x = i * slot + slot / 2; val yy = y(v.coerceIn(0.0, maxValue))
-                            if (i == 0) path.moveTo(x, yy) else path.lineTo(x, yy)
-                        }
-                        drawPath(path, tint, style = Stroke(2.2.dp.toPx(), cap = StrokeCap.Round))
-                        val last = points.last().second.coerceIn(0.0, maxValue)
-                        drawCircle(tint, 4.dp.toPx(), Offset((n - 1) * slot + slot / 2, y(last)))
+                        val at = points.mapIndexed { i, (_, v) -> Offset(i * slot + slot / 2, y(v.coerceIn(0.0, maxValue))) }
+                        forgeTrendLine(at, tint, colors.surface)
+                        forgeEndValue(measurer, String.format(Locale.getDefault(), if (maxValue <= 21) "%.1f" else "%.0f", points.last().second),
+                                      endStyle, at)
                     }
                 }
                 Column(Modifier.width(26.dp).height(150.dp), verticalArrangement = Arrangement.SpaceBetween,

@@ -41,13 +41,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
@@ -212,6 +207,7 @@ private fun SleepTrendChart(metric: SleepTrendMetric, days: List<DailyMetric>, c
         if (!weekly) nightly else nightly.groupBy { it.date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) }
             .map { (start, pts) -> TrendPoint(start.plusDays(3), pts.sumOf { it.value } / pts.size) }.sortedBy { it.date }
     }
+    val newest = points.last().date
     // The usual: the median of the last 60 nights, so it holds still while scrolling.
     val usual = remember(nightly) { nightly.takeLast(60).map { it.value }.sorted().let { it[it.size / 2] } }
     val values = nightly.map { it.value }
@@ -289,7 +285,7 @@ private fun SleepTrendChart(metric: SleepTrendMetric, days: List<DailyMetric>, c
         for (i in 0..3) {
             val v = lo + (hi - lo) * (i + 0.5) / 4
             val yy = y(v)
-            drawLine(colors.divider.copy(alpha = 0.45f), Offset(left, yy), Offset(size.width, yy), 1f)
+            forgeGridLine(colors.divider, yy, left)
             val t = measurer.measure(metric.format(v), axisStyle)
             drawText(t, topLeft = Offset(0f, yy - t.size.height / 2f))
         }
@@ -313,23 +309,18 @@ private fun SleepTrendChart(metric: SleepTrendMetric, days: List<DailyMetric>, c
                 val r = if (w > 6.dp.toPx()) 4.dp.toPx() else 1.5.dp.toPx()
                 points.forEach { p ->
                     val cx = x(p.date)
-                    val alpha = if (selected == null || selected?.date == p.date) 0.85f else 0.35f
+                    // Last night in full colour and the nights before it quieter; a held bar takes the colour over.
+                    val alpha = if ((selected?.date ?: newest) == p.date) 1f else ForgeChart.PAST
                     drawRoundRect(tint.copy(alpha = alpha), Offset(cx - w / 2, y(p.value)), Size(w, bottom - y(p.value)),
                                   CornerRadius(r.coerceAtMost(w / 2), r.coerceAtMost(w / 2)))
                 }
             } else {
-                val line = Path(); val area = Path()
-                points.forEachIndexed { i, p ->
-                    val px = x(p.date); val py = y(p.value)
-                    if (i == 0) { line.moveTo(px, py); area.moveTo(px, bottom); area.lineTo(px, py) } else {
-                        val prev = points[i - 1]; val mx = (x(prev.date) + px) / 2
-                        line.cubicTo(mx, y(prev.value), mx, py, px, py); area.cubicTo(mx, y(prev.value), mx, py, px, py)
-                    }
+                val at = points.map { Offset(x(it.date), y(it.value)) }
+                if (at.isNotEmpty()) {
+                    forgeTrendLine(at, tint, colors.surface, floor = bottom, end = points.last().date == newest)
+                    if (points.last().date == newest && selected == null)
+                        forgeEndValue(measurer, metric.format(points.last().value), axisStyle.copy(color = colors.text, fontWeight = FontWeight.SemiBold), at)
                 }
-                area.lineTo(x(points.last().date), bottom); area.close()
-                drawPath(area, Brush.verticalGradient(listOf(tint.copy(alpha = 0.30f), tint.copy(alpha = 0f)), startY = top, endY = bottom))
-                drawPath(line, tint, style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-                if (visible <= 14f) points.forEach { drawCircle(tint, 3.dp.toPx(), Offset(x(it.date), y(it.value))) }
             }
             drawLine(tint.copy(alpha = 0.7f), Offset(left, y(ref)), Offset(size.width, y(ref)), 1.2.dp.toPx(), pathEffect = dash)
             selected?.let { s ->
