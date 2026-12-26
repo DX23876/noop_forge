@@ -48,6 +48,20 @@ public final class FrameRouter {
     /// reassembler, since a standing reconnect never sets `family`.
     func resetLinkTally() {
         rejectTally = FrameRejectTally(); loggedRejectReasons.removeAll()
+        chargingSignal.reset()
+    }
+
+    /// What this link's events said about the charger, so a repeat that comes with history cannot undo a newer one.
+    private var chargingSignal = ChargingSignal()
+
+    /// Show the charging state one event states. `withHistory`: it arrived while history was being copied.
+    private func applyCharging(_ ev: String, _ parsed: ParsedFrame, withHistory: Bool, strapNow: Int) {
+        guard let charging = chargingSignal.read(event: ev, chargerFlag: parsed.parsed["battery_charging"]?.intValue,
+                                                 eventAt: parsed.parsed["event_timestamp"]?.intValue,
+                                                 withHistory: withHistory, strapNow: strapNow) else { return }
+        if state.charging != charging { state.charging = charging }
+        // A detached pack must not leave its last charge sitting on the device card.
+        if ev.hasPrefix("BATTERY_PACK_REMOVED"), state.packSocPct != nil { state.packSocPct = nil }
     }
 
     /// Rejected frames on this connection, per reason, plus the one named counter for the class that
@@ -559,21 +573,19 @@ public final class FrameRouter {
                 // this line plus the `Previously Saved HRS State` boot line are the only two places that
                 // say so. It costs nothing when nothing happens, which is the rare-event rule.
                 // `replayedOffload: false` is a FACT here, not an assumption: the backfill drain does not
-                // route through `handle(frame:)` at all, which is the same reason the BATTERY_LEVEL flag
-                // below needs no freshness gate. The parameter is passed anyway so this reads as the twin
+                // route through `handle(frame:)` at all, which is the same reason the battery
+                // figures below need no freshness gate. The parameter is passed anyway so this reads as the twin
                 // of the Android line, which does see replayed events and must pass its own flag.
                 if let hrProfileOn = GenericHrProfileGate.liveStateFromEvent(ev, replayedOffload: false) {
                     state.append(log: "Strap: standard heart-rate service is now "
                                  + (hrProfileOn ? "ON" : "OFF") + " (strap event \(ev))")
                 }
-                // BATTERY_LEVEL events carry the only charging flag the strap reports (wire
-                // observation: u8 bit0, ~every 8 min on captured links). Flag only — battery %
-                // keeps its family-specific source (#77). No freshness gate needed here: this
-                // path never sees historical replay (backfill skips handle(frame:), see below).
-                if ev.hasPrefix("BATTERY_LEVEL"),
-                   let ch = parsed.parsed["battery_charging"]?.intValue {
-                    state.charging = (ch != 0)
-                }
+                // The charging state, from whichever event states it: the flag in BATTERY_LEVEL (about every
+                // 8 min) and, on a WHOOP 4.0, in STRAP_CONDITION_REPORT (about every 10); the edges
+                // CHARGING_ON(7) / CHARGING_OFF(8); and BATTERY_PACK_CONNECTED(21) / BATTERY_PACK_REMOVED(22),
+                // which on a 5/MG lead 7/8 on every attach and detach (#1826). The same events arriving
+                // during a sync go through `dispatchLiveGestureIfFresh`.
+                applyCharging(ev, parsed, withHistory: false, strapNow: 0)
                 // #592: the same battery event carries pack voltage (mv@21) — surface it on the Devices card.
                 if ev.hasPrefix("BATTERY_LEVEL"), let mv = parsed.parsed["battery_mV"]?.intValue {
                     state.batteryMv = mv
@@ -586,33 +598,6 @@ public final class FrameRouter {
                 // guard is needed; the family-specific #77 concern was the 0x2A19 stub, a different source.
                 if ev.hasPrefix("BATTERY_LEVEL"), let pct = parsed.parsed["battery_pct"]?.doubleValue {
                     state.setBattery(pct)
-                }
-                // The strap raises CHARGING_ON(7)/CHARGING_OFF(8) the instant a pack goes on or comes off —
-                // flip the pill directly instead of waiting on the ~8-min BATTERY_LEVEL cadence above. Live-
-                // only like those blocks (backfill skips this router), so no replay guard is needed. Ported
-                // from tanarchytan/noop @72ac14d9. Twin of the Kotlin WhoopBleClient handler.
-                if ev.hasPrefix("CHARGING_ON") {
-                    state.charging = true
-                } else if ev.hasPrefix("CHARGING_OFF") {
-                    state.charging = false
-                }
-                // #1826: BATTERY_PACK_CONNECTED(21) / BATTERY_PACK_REMOVED(22), declared in the shared
-                // schema and handled on neither platform until @Zebsi235 measured them. On a 5/MG they
-                // fire on every attach and detach and LEAD the 7/8 edges above, so the pill responds when
-                // a pack goes on instead of waiting to catch a later edge. A WHOOP 4.0 never sends them.
-                //
-                // NO replay guard here, unlike the Kotlin twin. That is deliberate and not an omission:
-                // this router is live-only — the Backfiller holds no reference to it, so a replayed
-                // offload event never reaches this code, which is the same reason the CHARGING_ON/OFF
-                // branch above carries none. Android's EVENT routing does see replays, and its capture
-                // showed the strap re-sending these edges with byte-identical payloads, so the gate is
-                // load-bearing THERE. Copying it here would guard against something that cannot happen.
-                if ev.hasPrefix("BATTERY_PACK_CONNECTED") {
-                    state.charging = true
-                } else if ev.hasPrefix("BATTERY_PACK_REMOVED") {
-                    state.charging = false
-                    // A detached pack must not leave its last charge sitting on the device card.
-                    state.packSocPct = nil
                 }
                 // The 5/MG pack's own charge. The strap volunteers the full pack record in uncatalogued
                 // event 109 every couple of minutes while a pack is attached, so this adds no command,
@@ -941,6 +926,9 @@ public final class FrameRouter {
         guard parsed.ok else { return }
         guard parsed.typeName == "EVENT", let ev = parsed.parsed["event"]?.stringValue else { return }
         guard let ts = parsed.parsed["event_timestamp"]?.intValue, ts > 0 else { return }   // fail closed
+        // The charger too: every event of a sync takes this route, so a strap laid on its charger during a long
+        // one, or connected while charging, showed nothing (issue 189). Its own, wider window decides.
+        applyCharging(ev, parsed, withHistory: true, strapNow: now)
         let age = now - ts
         guard abs(age) <= FrameRouter.liveGestureWindowSeconds else {
             // A recent double-tap reaching us through a sync gets a line, so a tap reported as "did not
