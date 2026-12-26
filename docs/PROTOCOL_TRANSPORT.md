@@ -118,10 +118,11 @@ is retransmitted byte-for-byte have not been established for 41.17.6.0.
 | Command 26 | **Observed in device captures:** response body begins with `u16le` tenths of a percent | Primary proprietary state of charge; validate result and body length first |
 | Event 3 | **Observed in device captures:** state of charge `u16le/10` at frame 17, millivolts `u16le` at 21, charging bit 0 at 26 | Dense pushed observation; offsets are WHOOP 4 event-frame absolute |
 | Command 98 | With a valid cache, result 1 carries 25 bytes: `u8`, seven `u16le`, two `u32le`, then `u16le`; pack voltage in millivolts is the third `u16le` at body offset 5. An empty cache returns result 0 | Cached extended battery record; event 63 is `EXTENDED_BATTERY_INFORMATION`, while event 98 means high-frequency sync disabled |
+| Event 63 | **Observed in device captures (one strap, 352 events, firmware 41.17.6.0):** a 28-byte body at frame 16 with the command 98 record: `u8` 1, `i16le` current and `i16le` average current (raw; about 0.01 mA, not confirmed), `u16le` millivolts (equal to event 3 in 352/352), `u16le` temperature in 0.1 °C, `u16le` a counter that rises with charge moved in or out, `u16le` charge left in 0.1 mAh, `u16le` full capacity in 0.1 %, then minutes `u8`, hours `u8`, days `u16le` to empty and the same to full | Published as `gauge_*` fields, not as a battery sample: event 3 carries the same voltage. The time to empty is the charge left at a fixed load of about 1.95 mA, not a forecast from use |
 | Standard Battery Service | **Observed in device captures:** some WHOOP 4 devices report a constant 100 | Do not use as authoritative charge when the proprietary source is available |
 
-No listed source establishes cell health, remaining runtime, charging current,
-temperature compensation or calibration accuracy. Conflicting observations should
+The event 63 capacity value is the gauge's own estimate; no listed source establishes
+cell health, real remaining runtime, temperature compensation or calibration accuracy. Conflicting observations should
 be retained with source and receive time rather than silently averaged.
 
 <a id="whoop-5mg-version-baseline"></a>
