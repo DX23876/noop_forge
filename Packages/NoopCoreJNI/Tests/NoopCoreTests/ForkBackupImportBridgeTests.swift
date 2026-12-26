@@ -120,7 +120,7 @@ final class ForkBackupImportBridgeTests: XCTestCase {
             INSERT INTO hrSample (deviceId, ts, bpm) SELECT 'my-whoop', \(far) + i, 60 + (i / 600) % 40 FROM n;
             """))
         let answer = try await answer(file, store)
-        XCTAssertTrue(try XCTUnwrap(answer["message"] as? String).contains("NOOP now works out the days with new readings."))
+        XCTAssertTrue(try XCTUnwrap(answer["message"] as? String).contains("Forge now works out the days with new readings."))
         waits = try await due()
         XCTAssertTrue(waits)
         var settings = CoreAnalysis.Settings.standard
