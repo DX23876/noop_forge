@@ -12,6 +12,8 @@ final class ForgeTodayTileSeedTests: XCTestCase {
     func testNoSavedLayoutKeepsTheFixedFirstSet() {
         XCTAssertEqual(ForgeTodayTileSeed.measureKeys(selection: nil), ForgeTodayTileSeed.firstSet)
         XCTAssertEqual(ForgeTodayTileSeed.measureKeys(selection: "  "), ForgeTodayTileSeed.firstSet)
+        // Setup tells an untouched Today by this set (`OnboardingPackage`), so the two lists are one.
+        XCTAssertEqual(OnboardingPackage.justMeasure.tiles.compactMap(\.measureKey), ForgeTodayTileSeed.firstSet)
     }
 
     func testASavedLayoutIsCarriedInItsOwnOrder() {
