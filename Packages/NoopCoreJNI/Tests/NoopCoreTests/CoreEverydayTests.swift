@@ -1,4 +1,5 @@
 import XCTest
+import StrandAnalytics
 import StrandCore
 import WhoopProtocol
 import WhoopStore
@@ -84,5 +85,38 @@ final class CoreEverydayTests: XCTestCase {
         XCTAssertEqual(bad["error"] as? String, "args")
         let removed = try await run("remove", ["id": try XCTUnwrap(meals.last?["id"] as? String)])
         XCTAssertEqual(try items(removed).count, 3); XCTAssertEqual(try day(removed)["state"] as? String, "short")
+    }
+
+    func testTheAgeSlidersStartAtThePagesNumber() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        let now = Date(), day = StoreReader.localDayKey(now.addingTimeInterval(-2 * 86_400))
+        func run(_ op: String, _ more: [String: Any] = [:]) async throws -> [String: Any] {
+            let args: [String: Any] = ["now": Int(now.timeIntervalSince1970), "age": 44.4, "sex": "male", "weightKg": 82]
+            return try object(await CoreAgeSliders.run("ageSliders." + op, args.merging(more) { $1 }, reader: reader))
+        }
+        let none = try await run("read")
+        XCTAssertEqual(none["error"] as? String, "noAge")
+        _ = try await store.upsertMetricSeries([MetricPoint(day: day, key: DailyAnalysis.healthspanAgeKey, value: 45)]
+            + [(HealthspanEngine.Component.sleepDuration, 6.2), (.sleepConsistency, 61), (.dailySteps, 5_400), (.restingHR, 62), (.leanMass, 74)].map {
+                MetricPoint(day: day, key: DailyAnalysis.healthspanInputKey($0.0), value: $0.1)
+            }, deviceId: "my-whoop-noop")
+        let latest = await CoreAgeLess.latest(reader: reader, age: 44.4, sex: "male", now: now)
+        let page = try XCTUnwrap(latest.weeks.last?.age)
+        let read = try await run("read"), still = try await run("outcome")
+        XCTAssertEqual(read["today"] as? Double, page); XCTAssertEqual(still["age"] as? Double, page)
+        XCTAssertEqual((read["sliders"] as? [[String: Any]])?.count, 5)
+        let moved = try await run("outcome", ["values": ["dailySteps": 8_000, "leanMass": 78]])
+        XCTAssertLessThan(try XCTUnwrap(moved["age"] as? Double), page)
+        XCTAssertTrue((moved["text"] as? String ?? "").contains("would be"))
+        let changes = try XCTUnwrap(moved["changes"] as? [[String: Any]])
+        XCTAssertEqual((changes.first?["goal"] as? [String: Any])?["template"] as? String, GoalTemplateID.stepsAverage.rawValue)
+        XCTAssertEqual(try XCTUnwrap(changes.last?["weightKg"] as? Double), 82 * 74 / 78, accuracy: 1e-6)
+        let way = try await run("way", ["wished": page - 1, "imperial": true]), steps = try XCTUnwrap(way["steps"] as? [[String: Any]])
+        XCTAssertEqual(way["state"] as? String, "way"); XCTAssertEqual(try XCTUnwrap(way["age"] as? Double), page - 1, accuracy: 0.001)
+        XCTAssertFalse(steps.isEmpty)
+        for s in steps where s["studied"] as? Bool == true { XCTAssertNotNil(s["url"]) }
+        let fat = try await run("way", ["wished": page - 0.2, "using": ["leanMass"], "imperial": true])
+        XCTAssertTrue(((fat["steps"] as? [[String: Any]])?.first?["text"] as? String ?? "").contains(" lb "))
     }
 }
