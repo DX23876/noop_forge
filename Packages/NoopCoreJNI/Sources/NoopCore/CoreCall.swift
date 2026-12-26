@@ -600,6 +600,8 @@ public enum CoreCall {
         if op.hasPrefix("share.workout.") { return await CoreShare.run(op, args, store: store) }
         // The picture beside the morning or the weekly notification.
         if op.hasPrefix("picture.") { return await CoreNotificationPicture.run(op, args, store: store, reader: reader) }
+        // The figure that says one sentence a day at most.
+        if op.hasPrefix("figure.") { return await CoreFigure.run(op, args, store: store, reader: reader) }
         // The owner's hidden pattern list (memory coach package 5), read from what the weekly pass stored.
         if op.hasPrefix("coach.suggestions"),
            let handled = await CoreHiddenPatterns.suggestions(op, args: args, store: store, reader: reader) {

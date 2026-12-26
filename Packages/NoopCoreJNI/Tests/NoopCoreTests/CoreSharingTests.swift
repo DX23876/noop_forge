@@ -69,4 +69,18 @@ final class CoreSharingTests: XCTestCase {
         let bad = try await call("picture.night", ["voice": "nobody"])
         XCTAssertEqual(bad["error"] as? String, "args")
     }
+
+    func testTheFigureWaitsForAYes() async throws {
+        func call(_ op: String, _ args: [String: Any] = [:]) async throws -> [String: Any] { try object(await CoreFigure.run(op, base.merging(args) { $1 }, store: store, reader: reader)) }
+        let ask = try await call("figure.read")
+        XCTAssertNil(ask["pose"]); XCTAssertNotNil(ask["askTitle"])
+        _ = try await call("figure.answer", ["answer": "no"])
+        let no = try await call("figure.read")
+        XCTAssertEqual(no["answer"] as? String, "no"); XCTAssertNil(no["askTitle"], "asked once"); XCTAssertNil(no["pose"])
+        _ = try await call("figure.answer", ["answer": "yes"])
+        let yes = try await call("figure.read", ["poseOnly": true])
+        XCTAssertNotNil(yes["pose"], "\(yes)"); XCTAssertNil(yes["text"])
+        let bad = try await call("figure.answer", ["answer": "maybe"])
+        XCTAssertEqual(bad["error"] as? String, "args")
+    }
 }

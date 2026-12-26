@@ -66,3 +66,34 @@ about the cycle, the sober counter, medication or an illness. With the app's pri
 does not pass `privacyLock` gets that answer too.
 
 **Decisions.** The sleep phases count as not sensitive once the privacy lock is off. The week shows minutes and no effort values.
+
+## 3. A figure that says one sentence a day at most
+
+Swift: `Figure` (StrandCore). Android: `CoreFigure`.
+
+| Operation | Arguments | Answer |
+|---|---|---|
+| `figure.read` | those of `training.guidance`, `poseOnly`? | before a yes: `askTitle`, `askText`, `askYes`, `askNo`; after a no: `answer` only; after a yes: `pose`, and `text` with `entryId` when it has something to say |
+| `figure.answer` | `answer`: `yes`, `no`, `open` | `ok` |
+
+**It exists only after a yes.** Without one there is no pose either. After a no the question does not come back by itself; put the switch in Settings.
+
+**Silence is the normal answer.** It speaks on four days of seven at most, never twice a day, no sentence again within six weeks, and the same subject only
+after some days. The rest of the day `figure.read` gives the same sentence again, so the page may ask as often as it likes.
+
+**The pose** is a word for the drawing: `calm`, `resting`, `sleepy`, `ready`, `proud`, `waving`. It is there on silent days too.
+
+**What it talks about, most important first:** back after a pause, a race of the plan (14, 7, 3 and 1 days before, and the day), a new medal, something special about
+today's session, a short or a long night, a day to rest, a day with room for something hard.
+
+**What it never talks about:** weight, food, the sober counter, medication, the cycle. It is not told of them, so no sentence can slip through. It never says
+what somebody did not do. During an illness, an open warning sign or a pause it rests and says nothing. On a rest day it says so only when the plan has no session.
+
+**It is one voice of the app like the others.** The dial "How much should Forge say?", a pause of the voices and the budget of the day hold it. What a card already
+said today it does not say again.
+
+**The pose alone.** Pass `poseOnly` wherever the app says a sentence of its own at that place. The figure is drawn, says nothing, and nothing is used up: its sentence
+of the day can still come elsewhere.
+
+**Decisions.** The figure is not listed on the page of the voices; its own switch is the only one. Six weeks, four days a week, 27 sentences. A few are a little
+playful ("A day for the sofa. I will join you.").
