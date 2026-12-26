@@ -1,0 +1,64 @@
+Clínica Laboratorial Monte Sobreiro
+Av. dos Pescadores 118, 0000-044 Praia da Cegonha
+Boletim de Análises
+Nome: Graciete Pimenta Louzã
+Data de Nascimento: 06/11/1992   Sexo: Feminino
+Nº de amostra: 9031-556   Requisitante: Dra. I. Varela
+Colhido em: 20/01/2026   Validado em: 21/01/2026
+Análise Produto Unidade Resultado
+Metabolismo do Ferro
+Ferro Soro µg/dL 71
+V.R.: 50 - 170
+Transferrina Soro g/L 2,61
+V.R.: 2,00 - 3,60
+Ferritina Soro ng/mL 64
+V.R.: 10 - 120
+Função Hepática e Renal
+Creatinina Soro mg/dL 0,69
+V.R.: 0,50 - 0,90
+AST (TGO) Soro U/L 18
+V.R.: até 32
+ALT (TGP) Soro U/L 15
+V.R.: até 33
+Fosfatase alcalina Soro U/L 58
+V.R.: 35 - 104
+Bilirrubina total Soro mg/dL 0,5
+V.R.: até 1,2
+Bilirrubina direta Soro mg/dL 0,1
+V.R.: até 0,3
+Albumina Soro g/dL 4,4
+V.R.: 3,5 - 5,2
+Proteína C Reativa Soro mg/L 8,7 ↑
+V.R.: até 5,0
+Endocrinologia
+Vitamina B12 Soro pg/mL 331
+V.R.: 197 - 771
+Prolactina Soro ng/mL 14,2
+V.R.: 4,8 - 23,3
+Eritropoietina Soro mUI/mL 9,7
+V.R.: 4,3 - 29,0
+Urina
+Creatinina Urina mg/dL 87
+V.R.: 29 - 226
+Glicose Urina mg/dL 4
+V.R.: até 15
+V.R. - Valor de Referência
+O Especialista em Análises Clínicas: Dr. Teotónio Reboredo
+=== expected
+dates: collected 2026-01-20, reported 2026-01-21
+iron 12.71 µmol/L ; printed 71 µg/dL ; ref 50 - 170 µg/dL
+custom_transferrin 2.61 g/L ; ref 2,00 - 3,60
+ferritin 64 µg/L ; ref 10 - 120
+creatinine 61.01 µmol/L ; printed 0,69 mg/dL ; ref 0,50 - 0,90 mg/dL
+ast 18 U/L ; ref até 32
+alt 15 U/L ; ref até 33
+custom_alkaline_phosphatase 58 U/L ; ref 35 - 104
+custom_total_bilirubin 8.55 µmol/L ; printed 0,5 mg/dL ; ref até 1,2 mg/dL
+custom_direct_bilirubin 1.71 µmol/L ; printed 0,1 mg/dL ; ref até 0,3 mg/dL
+custom_albumin 44 g/L ; printed 4,4 g/dL ; ref 3,5 - 5,2 g/dL
+crp 8.7 mg/L ; ref até 5,0 ; flag H
+vitamin_b12 331 ng/L ; ref 197 - 771
+- unknown: Prolactina Soro ng/mL 14,2
+- unknown: Eritropoietina Soro mUI/mL 9,7
+- specimen: Creatinina Urina mg/dL 87
+- specimen: Glicose Urina mg/dL 4

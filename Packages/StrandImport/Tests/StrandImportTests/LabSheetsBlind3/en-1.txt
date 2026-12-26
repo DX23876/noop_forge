@@ -1,0 +1,54 @@
+Cedar Hollow Diagnostics                                        Patient Report
+Specimen ID: 071-448-2210-0                   Acct #: 30977150        Page 1 of 1
+Patient: OSTERGAARD, MARLA J                  Phone: (555) 010-0177
+Date of Birth: 04/22/1983    Gender: F        Ordering Physician: T. Whitlock, MD
+Date Collected: 02/17/2026 0815 Local         Date Reported: 02/19/2026 1405 ET
+Fasting: Yes
+
+TESTS                          RESULT    FLAG    UNITS          REFERENCE INTERVAL   LAB
+
+CBC With Differential/Platelet
+  WBC                          7.4               x10E3/uL       3.4-10.8             01
+  RBC                          4.62              x10E6/uL       3.77-5.28            01
+  Hemoglobin                   13.9              g/dL           11.1-15.9            01
+  Hematocrit                   41.2              %              34.0-46.6            01
+  MCV                          89                fL             79-97                01
+  Platelets                    268               x10E3/uL       150-450              01
+  Neutrophils                  58                %              Not Estab.           01
+
+Comp. Metabolic Panel
+  Glucose, Fasting             104       High    mg/dL          70-99                01
+  BUN                          14                mg/dL          6-24                 01
+  Creatinine                   0.81              mg/dL          0.57-1.00            01
+  eGFR                         94                mL/min/1.73    >59                  01
+  BUN/Creatinine Ratio         17                               9-23                 01
+  ALT (SGPT)                   19                IU/L           0-32                 01
+
+Ferritin                       41                ng/mL          15-150               01
+Vitamin D, 25-Hydroxy          22.6      Low     ng/mL          30.0-100.0           01
+    Levels below 20 are usually called deficient, levels from 20 to 29
+    insufficient. Repeat testing after three months of supplementation.
+Reverse T3, Serum              18.4              ng/dL          9.2-24.1             02
+
+01  CH   Cedar Hollow Raleigh Bend, 1200 Millrace Rd, Raleigh Bend, NC 00000
+02  EP   Esoteric Partners Lab, 45 Quarry St, Duneville, CA 00000
+For inquiries, the physician may contact the branch at 555-010-0100
+Final Report
+=== expected
+dates: collected 2026-02-17, reported 2026-02-19
+custom_leukocytes 7.4 10⁹/L ; ref 3.4-10.8
+custom_erythrocytes 4.62 10¹²/L ; ref 3.77-5.28
+haemoglobin 139 g/L ; printed 13.9 g/dL ; ref 11.1-15.9 g/dL
+custom_haematocrit 41.2 % ; ref 34.0-46.6
+custom_mcv 89 fL ; ref 79-97
+custom_platelets 268 10⁹/L ; ref 150-450
+custom_neutrophils_pct 58 %
+fasting_glucose 5.778 mmol/L ; printed 104 mg/dL ; ref 70-99 mg/dL ; flag H
+- kind: BUN 14 mg/dL 6-24 01
+creatinine 71.62 µmol/L ; printed 0.81 mg/dL ; ref 0.57-1.00 mg/dL
+egfr 94 mL/min/1.73m² ; ref >59
+- kind: BUN/Creatinine Ratio 17 9-23 01
+alt 19 U/L ; ref 0-32
+ferritin 41 µg/L ; ref 15-150
+vitamin_d 56.41 nmol/L ; printed 22.6 ng/mL ; ref 30.0-100.0 ng/mL ; flag L
+- unknown: Reverse T3, Serum 18.4 ng/dL 9.2-24.1 02

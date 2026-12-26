@@ -1,0 +1,70 @@
+Marlow Fen Hospitals Pathology
+Thornbeck Surgery, 8 Tannery Lane, Marlow Fen MF0 0ZZ
+Mr Desmond Achterberg
+Born 03-Sep-1966 (59y)   Gender Male   NHS No. 000 000 0000
+Requested by Dr P. Lathbury
+Collected 21-Jan-2026 09:35
+Reported 22-Jan-2026
+
+Full blood count
+Haemoglobin concentration
+128 g/L [130 - 170] Below low reference limit
+Total white cell count
+6.1 10*9/L [4.0 - 11.0]
+Platelet count
+276 10*9/L [150 - 400]
+Mean cell volume
+93.5 fL [80.0 - 100.0]
+Neutrophil count
+3.42 10*9/L [2.00 - 7.50]
+
+Urea and electrolytes
+Serum sodium
+139 mmol/L [133 - 146]
+Serum potassium
+Sample haemolysed, not reported
+Serum creatinine
+74 umol/L [59 - 104]
+eGFR (CKD-EPI)
+> 90 mL/min/1.73m2
+
+Liver function test
+Serum ALT level
+33 U/L [< 50]
+Serum alkaline phosphatase
+81 U/L [30 - 130]
+Serum albumin
+43 g/L [35 - 50]
+
+Thyroid function test
+Serum TSH level
+5.8 mU/L [0.3 - 4.2] Above high reference limit
+Serum free T4 level
+12.4 pmol/L [9.0 - 23.0]
+
+Other
+Tissue transglutaminase IgA
+0.6 U/mL [< 7.0]
+Faecal calprotectin
+38 ug/g [< 50]
+
+Comment: Raised TSH with normal free T4. Suggest repeat with thyroid antibodies.
+Speak to the surgery if you have questions about these results.
+=== expected
+dates: collected 2026-01-21, reported 2026-01-22
+haemoglobin 128 g/L ; ref 130 - 170 ; flag L
+custom_leukocytes 6.1 10⁹/L ; ref 4.0 - 11.0
+custom_platelets 276 10⁹/L ; ref 150 - 400
+custom_mcv 93.5 fL ; ref 80.0 - 100.0
+custom_neutrophils 3.42 10⁹/L ; ref 2.00 - 7.50
+sodium 139 mmol/L ; ref 133 - 146
+- value: Serum potassium Sample haemolysed, not reported
+creatinine 74 µmol/L ; ref 59 - 104
+egfr >90 mL/min/1.73m²
+alt 33 U/L ; ref < 50
+custom_alkaline_phosphatase 81 U/L ; ref 30 - 130
+custom_albumin 43 g/L ; ref 35 - 50
+tsh 5.8 mIU/L ; ref 0.3 - 4.2 ; flag H
+free_t4 12.4 pmol/L ; ref 9.0 - 23.0
+- unknown: Tissue transglutaminase IgA 0.6 U/mL [< 7.0]
+- specimen: Faecal calprotectin 38 ug/g [< 50]

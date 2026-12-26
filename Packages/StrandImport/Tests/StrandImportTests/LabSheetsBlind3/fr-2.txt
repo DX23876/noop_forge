@@ -1,0 +1,49 @@
+BIOLABO DU VAL D'ORGELET
+14 rue des Tanneurs, 00880 Orgelet-les-Bains
+Compte rendu d'analyses
+Patient : M. Anselme ROUQUEYROL	Sexe : M
+Date de naissance : 07/04/1961	N° demande : 5520-1097
+Médecin : Dr C. Vauquelin
+Prélèvement du : 28/01/2026	Compte rendu du : 29/01/2026
+
+Analyse	Résultat	Unité	Intervalle de réf.	Résultat antérieur
+IONOGRAMME
+Sodium	142	mmol/L	[136 ; 145]	140
+Potassium	4,6	mmol/L	[3,5 ; 5,1]	4,3
+Chlorures	104	mmol/L	[98 ; 107]	103
+Protéines totales	71	g/L	[64 ; 83]	70
+BILAN HÉPATIQUE
+ASAT (TGO)	31	UI/L	< 40	29
+ALAT (TGP)	52 H	UI/L	< 41	47
+Gamma GT	78 H	UI/L	[10 ; 60]	69
+Phosphatases alcalines	66	UI/L	[40 ; 130]	63
+Bilirubine totale	11	µmol/L	< 21	9
+C-réactive protéine	3,2	mg/L	< 5,0	1,9
+OLIGO-ÉLÉMENTS ET PROTÉINES
+Cuivre	15,8	µmol/L	[11,0 ; 22,0]	16,4
+Alpha-1-antitrypsine	1,42	g/L	[0,90 ; 2,00]	1,37
+MARQUEURS
+PSA total	1,14	µg/L	< 4,00	0,98
+PSA libre	0,31	µg/L		0,28
+Rapport PSA libre/PSA total	27	%	> 25	29
+
+H : supérieur à l'intervalle de référence
+Technique : Cobas, électrochimiluminescence
+Page 1 sur 1
+=== expected
+dates: collected 2026-01-28, reported 2026-01-29
+sodium 142 mmol/L ; ref 136 - 145
+potassium 4.6 mmol/L ; ref 3,5 - 5,1
+custom_chloride 104 mmol/L ; ref 98 - 107
+custom_total_protein 71 g/L ; ref 64 - 83
+ast 31 U/L ; ref < 40
+alt 52 U/L ; ref < 41 ; flag H
+ggt 78 U/L ; ref 10 - 60 ; flag H
+custom_alkaline_phosphatase 66 U/L ; ref 40 - 130
+custom_total_bilirubin 11 µmol/L ; ref < 21
+crp 3.2 mg/L ; ref < 5,0
+- unknown: Cuivre 15,8 µmol/L [11,0 ; 22,0] 16,4
+- unknown: Alpha-1-antitrypsine 1,42 g/L [0,90 ; 2,00] 1,37
+custom_psa 1.14 µg/L ; ref < 4,00
+- kind: PSA libre 0,31 µg/L 0,28
+- kind: Rapport PSA libre/PSA total 27 % > 25 29

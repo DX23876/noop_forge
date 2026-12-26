@@ -1,0 +1,43 @@
+临江康宁医学检验所
+地址: 临江市开发区梧桐路88号
+检验报告
+姓名: 尉迟婉清	性别: 女	年龄: 36
+条码号: 700045512	标本: 血清	申请医生: 祝长庚
+采样日期: 2026年2月27日	报告日期: 2026年2月28日
+代号	检验项目	检测方法	结果	单位	参考范围
+ALT	丙氨酸氨基转移酶	速率法	46 H	U/L	7～40
+AST	天门冬氨酸氨基转移酶	速率法	29	U/L	13～35
+GGT	γ-谷氨酰转移酶	速率法	22	U/L	7～45
+TP	总蛋白	双缩脲法	72.4	g/L	65.0～85.0
+ALB	白蛋白	溴甲酚绿法	45.1	g/L	40.0～55.0
+A/G	白蛋白/球蛋白比值	计算法	1.65		1.20～2.40
+TBIL	总胆红素	氧化酶法	12.6	μmol/L	3.4～20.5
+DBIL	直接胆红素	氧化酶法	3.1	μmol/L	0.0～6.8
+TBA	总胆汁酸	循环酶法	3.6	μmol/L	0.0～10.0
+UREA	尿素	脲酶法	4.82	mmol/L	2.60～7.50
+CREA	肌酐	肌氨酸氧化酶法	58	μmol/L	41～73
+UA	尿酸	尿酸酶法	388 H	μmol/L	155～357
+CYSC	胱抑素C	免疫比浊法	0.78	mg/L	0.59～1.03
+CHOL	总胆固醇	酶法	4.71	mmol/L	＜5.18
+TG	甘油三酯	酶法	1.12	mmol/L	＜1.70
+Lp(a)	脂蛋白(a)	免疫比浊法	62	nmol/L	＜75
+H: 高于参考范围 L: 低于参考范围
+检验: 班超群	审核: 鲁南星	第1页 共1页
+=== expected
+dates: collected 2026-02-27, reported 2026-02-28
+alt 46 U/L ; ref 7～40 ; flag H
+ast 29 U/L ; ref 13～35
+ggt 22 U/L ; ref 7～45
+custom_total_protein 72.4 g/L ; ref 65.0～85.0
+custom_albumin 45.1 g/L ; ref 40.0～55.0
+- kind: A/G 白蛋白/球蛋白比值 计算法 1.65 1.20～2.40
+custom_total_bilirubin 12.6 µmol/L ; ref 3.4～20.5
+custom_direct_bilirubin 3.1 µmol/L ; ref 0.0～6.8
+- unknown: TBA 总胆汁酸 循环酶法 3.6 μmol/L 0.0～10.0
+custom_urea 4.82 mmol/L ; ref 2.60～7.50
+creatinine 58 µmol/L ; ref 41～73
+custom_uric_acid 388 µmol/L ; ref 155～357 ; flag H
+- unknown: CYSC 胱抑素C 免疫比浊法 0.78 mg/L 0.59～1.03
+total_cholesterol 4.71 mmol/L ; ref ＜5.18
+triglycerides 1.12 mmol/L ; ref ＜1.70
+- unit: Lp(a) 脂蛋白(a) 免疫比浊法 62 nmol/L ＜75

@@ -1,0 +1,59 @@
+Centrum Diagnostyki Srebrny Bór
+Al. Klonowa 5a, 00-012 Zawilec
+Zestawienie wyników
+Pacjentka: Bogumiła Rzeszutek | PESEL: 00000000000 | ur. 1977-06-30
+Zlecił: dr n. med. A. Kłosowicz
+Wydrukowano: 2026-03-06
+
+| Badanie | Zakres ref. | Jedn. | 2026-03-05 | 2025-08-28 | 2025-02-11 |
+| Glukoza na czczo | 70 - 99 | mg/dl | 94 | 97 | 103 H |
+| HbA1c | 4,0 - 6,0 | % | 5,6 | 5,7 | 5,9 |
+| Insulina na czczo | 2,6 - 24,9 | µIU/ml | 9,1 | 11,4 | 14,8 |
+| HOMA-IR | < 2,50 | | 2,11 | 2,73 H | 3,76 H |
+| Cholesterol całkowity | 115 - 190 | mg/dl | 183 | 196 H | 212 H |
+| Cholesterol HDL | > 45 | mg/dl | 58 | 55 | 51 |
+| Cholesterol nie-HDL | < 145 | mg/dl | 125 | 141 | 161 H |
+| Cholesterol LDL | < 115 | mg/dl | 107 | 118 H | 134 H |
+| Triglicerydy | < 150 | mg/dl | 88 | 113 | 136 |
+| ALT | < 33 | U/l | 21 | 25 | 36 H |
+| Kwas moczowy | 2,4 - 5,7 | mg/dl | 4,6 | --- | 5,1 |
+| Witamina D 25(OH) | 30,0 - 50,0 | ng/ml | 34,2 | --- | 21,5 L |
+| Leptyna | 3,7 - 11,1 | ng/ml | 12,6 H | --- | --- |
+
+--- badania nie wykonano
+Zestawienie nie zastępuje porady lekarskiej. Strona 1/1
+=== expected
+dates: collected 2026-03-05, collected 2025-08-28, collected 2025-02-11, reported 2026-03-06
+fasting_glucose 5.222 mmol/L ; printed 94 mg/dl ; ref 70 - 99 mg/dl ; day 2026-03-05
+fasting_glucose 5.389 mmol/L ; printed 97 mg/dl ; ref 70 - 99 mg/dl ; day 2025-08-28
+fasting_glucose 5.722 mmol/L ; printed 103 mg/dl ; ref 70 - 99 mg/dl ; flag H ; day 2025-02-11
+hba1c 37.71 mmol/mol ; printed 5,6 % ; ref 4,0 - 6,0 % ; day 2026-03-05
+hba1c 38.8 mmol/mol ; printed 5,7 % ; ref 4,0 - 6,0 % ; day 2025-08-28
+hba1c 40.98 mmol/mol ; printed 5,9 % ; ref 4,0 - 6,0 % ; day 2025-02-11
+custom_insulin 9.1 mIU/L ; ref 2,6 - 24,9 ; day 2026-03-05
+custom_insulin 11.4 mIU/L ; ref 2,6 - 24,9 ; day 2025-08-28
+custom_insulin 14.8 mIU/L ; ref 2,6 - 24,9 ; day 2025-02-11
+- unknown: | HOMA-IR | < 2,50 | | 2,11 | 2,73 H | 3,76 H |
+total_cholesterol 4.732 mmol/L ; printed 183 mg/dl ; ref 115 - 190 mg/dl ; day 2026-03-05
+total_cholesterol 5.069 mmol/L ; printed 196 mg/dl ; ref 115 - 190 mg/dl ; flag H ; day 2025-08-28
+total_cholesterol 5.482 mmol/L ; printed 212 mg/dl ; ref 115 - 190 mg/dl ; flag H ; day 2025-02-11
+hdl 1.5 mmol/L ; printed 58 mg/dl ; ref > 45 mg/dl ; day 2026-03-05
+hdl 1.422 mmol/L ; printed 55 mg/dl ; ref > 45 mg/dl ; day 2025-08-28
+hdl 1.319 mmol/L ; printed 51 mg/dl ; ref > 45 mg/dl ; day 2025-02-11
+custom_non_hdl_cholesterol 3.232 mmol/L ; printed 125 mg/dl ; ref < 145 mg/dl ; day 2026-03-05
+custom_non_hdl_cholesterol 3.646 mmol/L ; printed 141 mg/dl ; ref < 145 mg/dl ; day 2025-08-28
+custom_non_hdl_cholesterol 4.163 mmol/L ; printed 161 mg/dl ; ref < 145 mg/dl ; flag H ; day 2025-02-11
+ldl 2.767 mmol/L ; printed 107 mg/dl ; ref < 115 mg/dl ; day 2026-03-05
+ldl 3.051 mmol/L ; printed 118 mg/dl ; ref < 115 mg/dl ; flag H ; day 2025-08-28
+ldl 3.465 mmol/L ; printed 134 mg/dl ; ref < 115 mg/dl ; flag H ; day 2025-02-11
+triglycerides 0.9936 mmol/L ; printed 88 mg/dl ; ref < 150 mg/dl ; day 2026-03-05
+triglycerides 1.276 mmol/L ; printed 113 mg/dl ; ref < 150 mg/dl ; day 2025-08-28
+triglycerides 1.536 mmol/L ; printed 136 mg/dl ; ref < 150 mg/dl ; day 2025-02-11
+alt 21 U/L ; ref < 33 ; day 2026-03-05
+alt 25 U/L ; ref < 33 ; day 2025-08-28
+alt 36 U/L ; ref < 33 ; flag H ; day 2025-02-11
+custom_uric_acid 273.6 µmol/L ; printed 4,6 mg/dl ; ref 2,4 - 5,7 mg/dl ; day 2026-03-05
+custom_uric_acid 303.3 µmol/L ; printed 5,1 mg/dl ; ref 2,4 - 5,7 mg/dl ; day 2025-02-11
+vitamin_d 85.36 nmol/L ; printed 34,2 ng/ml ; ref 30,0 - 50,0 ng/ml ; day 2026-03-05
+vitamin_d 53.66 nmol/L ; printed 21,5 ng/ml ; ref 30,0 - 50,0 ng/ml ; flag L ; day 2025-02-11
+- unknown: | Leptyna | 3,7 - 11,1 | ng/ml | 12,6 H | --- | --- |
