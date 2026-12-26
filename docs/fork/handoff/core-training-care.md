@@ -479,8 +479,8 @@ The host loads two things, and only after a tap: the list of regions and one fil
    is worked out on the phone. Each has `name`, `megabytes`, `row.state`, `stateText`.
 2. **Before a download show `askText`** with a yes and a no. It names the region and the size and says what the server sees: the internet address and which
    region is loaded, not where the wearer is.
-3. Load `entry.file` from beside the list into a temporary place, then `regions.install` with `folder`, `list`, `id`, `file`. It compares size and SHA-256 with the
-   list, reads every checksum in the file, and only then puts it in place of the old one in one step. Then delete the temporary file.
+3. Load `entry.file` from beside the list into a temporary place, then `regions.install` with `folder`, `list`, `id`, `file`. It checks the file as described
+   below. Then delete the temporary file, whatever the answer was.
 4. `regions.remove` deletes one. `regions.installed` works without a list, for a phone without network.
 
 | `state` | Show |
@@ -490,6 +490,19 @@ The host loads two things, and only after a tap: the list of regions and one fil
 | `update` | newer map data: load again, delete |
 | `needsNewerApp` | no button |
 | `broken` | load again, delete |
+
+**Before a file is used**, in this order. The first that fails ends it, and an older file stays as it was:
+
+| Check | Refusal |
+|---|---|
+| The version named in the list is one the app reads | `tooNew` |
+| The size is exactly `bytes` of the list. **The host stops loading as soon as more than `bytes` have come**, so a wrong server cannot fill the phone | `wrongFile` |
+| There is room for it and 50 MB more | `notEnoughSpace` |
+| The SHA-256 is that of the list | `wrongFile` |
+| It is a region file of a version the app reads, and the checksums of its header and of every block fit | `notARegion`, `tooNew`, `tooOld`, `damaged` |
+| Its own id is the one asked for | `wrongFile` |
+
+Only then it takes the place of the old one, in one step. Whenever a loop is looked for, the header and each block that is read are checked again.
 
 A refusal answers `error` (`notAList`, `listTooNew`, `wrongFile`, `notARegion`, `damaged`, `tooNew`, `tooOld`, `notEnoughSpace`) with `text`. Other errors: `args`, `read`, `write`.
 
@@ -505,7 +518,11 @@ the start are read. That is why a region may be as large as a state: a phone nee
 
 **Why large:** whoever hosts the files sees which one is loaded from which address. A region of a state says no more than the address does already.
 
-The list is JSON, written by `scripts/region_list.py` from the finished files: `format` 1 and `regions` with `id`, `names`, `country`, `box`, `date`, `file`, `bytes`, `sha256`, `version`.
+The list is JSON, written by `scripts/region_list.py` from the finished files: `format` 1 and `regions` with `id`, `names`, `country`, `box`, `date`, `file`, `bytes`, `sha256`, `version`, `attribution`. An entry
+without attribution makes the list unreadable for the app.
+
+**Anyone can make the files** with one command from a plan of names and boxes, see [`Tools/RouteRegions/README.md`](../../../Tools/RouteRegions/README.md). `example/` there holds an invented town and its list as the tool writes them, for trying
+out a page without any map data.
 
 ### Numbers
 
@@ -546,7 +563,8 @@ height data add up. Hence "about".
 **Weak points.** Short runs in open country often have no loop, which is said. Private ways the map does not mark, closures nobody entered, ice and darkness are unknown. Nobody has run one of
 these loops yet: ten of them outside come before any release.
 
-**Ways closed at times** (at night, in the breeding season, during school) carry a mark in the file. A loop with one gets the note `closedAtTimes`; the hours themselves are not in the file.
+**Ways closed at times** (at night, in the breeding season, during school) carry a mark in the file. A loop with one gets the note `closedAtTimes`; the hours themselves are not in the file. It is rare in the data: 30 of 476,000 pieces around
+Heidelberg, 4 of 155,000 around Flensburg. So no note does not mean always open.
 
 ### Size and updates, for the owner's decision
 
@@ -600,12 +618,17 @@ OpenStreetMap Foundation, Overture and the ODbL text were blocked from here: hav
 - Two loops share at most 60% of their ways. Not more than 10% off in length, 15% used twice, 20% beside itself, 25% main roads; otherwise nothing is shown.
 - When two regions hold the start, the one with more room around it is asked first, then the other.
 - Same wish, same start, same file: same loops. There is no chance in it.
-- `Tools/RouteRegions` replaces `Tools/RouteTrial`. No workflow runs its three tests; those of the search and the format run with the packages.
+- `Tools/RouteRegions` replaces `Tools/RouteTrial`. No workflow runs its three Swift tests; those of the search, the format, the list and the invented town run with the packages and the Python tests.
 
 ## What was tested, and what was not
 
-On the final state, on Linux: StrandTraining 1,107 tests, StrandAnalytics 4,063, WhoopStore 1,232, NoopCoreJNI 1,103, `Tools/RouteRegions` 3 and the Python tests under `Tools` 890, all without failure.
-StrandCore 2,224 tests with one that fails: `BackupArchiveTests.testARestoreThatCannotLandLeavesTheStoreAndCanBeRetried`.
+On the final state, on Linux: StrandTraining 1,108 tests, NoopCoreJNI 1,103, `Tools/RouteRegions` 3 and the Python tests under `Tools` 896, all without failure.
+StrandAnalytics (4,063) and WhoopStore (1,232) passed before the changes from the second review, which do not touch them. StrandCore 2,229 tests with one that fails: `BackupArchiveTests.testARestoreThatCannotLandLeavesTheStoreAndCanBeRetried`.
 It takes the write permission from a folder, and this machine runs tests as root, who may write anyway. Run without that right (`setpriv`), all 23 tests of the file pass.
+
+The one command for region files was run on real data for Flensburg. The file has the same size and the same junctions and ways as the one measured above.
+
+**Second review** (`review-second.md`): findings 7 and 8 and the small ones 9 to 12 are fixed here. Findings 1 to 6 and the small ones 1 to 8 are not in these files. Finding 2 also concerns a shared loop:
+it leaves the app through `WayBook.shared`, so the fix there covers it, and nothing in the loops has to change.
 
 **Not done:** a build with Xcode or for Android, the StrandTests (one line was added to `ForgeTodayTileSeedTests`), anything on a phone or with a real strap.

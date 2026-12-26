@@ -6,31 +6,52 @@ them, the numbers and what is still open are in [`core-training-care.md`](../../
 
 | Part | What it does |
 |---|---|
+| `scripts/make_regions.py` | Makes region files and their list from a plan, in one go |
+| `scripts/region_from_overture.py` | Its steps: newest release, ways of a box, height tiles, raw file |
+| `scripts/region_list.py` | Writes `regions.json`, the list the app reads |
 | `Sources/RegionBuild` | Turns raw ways and height tiles into a region |
 | `Sources/routeregions-cli` | Command line for packing and measuring |
-| `scripts/region_from_overture.py` | Fetches the ways of a box and writes them raw |
-| `scripts/region_list.py` | Writes the list of regions the app reads |
 | `scripts/check_loops.py` | Checks loops against the source data without our own code |
+| `example/` | A plan with real regions, and an invented town as the tool writes it: `invented-town.ways` and `regions.json` |
 
-The search and the file format are in `Packages/StrandTraining`, folder `Loops`. `swift test` here needs neither map data nor network: it runs on an invented town. No
-workflow runs these tests. `Tools/test_route_region_list.py` runs with the other Python tests.
+The search and the file format are in `Packages/StrandTraining`, folder `Loops`.
 
 **Nothing here publishes anything.** Where the files will lie is the owner's decision.
 
-## Making a region
+## Making regions
 
-The scripts need Python with `numpy`, `pyarrow` and `requests`. Height tiles of one degree (`N49E008.hgt`, 3601 rows) lie under `skadi` in the public bucket
-`elevation-tiles-prod`. Keep all of it outside the repository. An Overture release stays online for about 60 days; its name stands at the top of the script.
+Needs Swift, and Python with `pip install pyarrow numpy requests`. Keep the work folder and the finished files outside the repository.
 
 ```bash
-python3 -I scripts/region_from_overture.py fetch 8.30 49.10 9.10 49.65 heidelberg.parquet
-python3 -I scripts/region_from_overture.py raw heidelberg.parquet heidelberg.raw
-swift build -c release
-.build/release/routeregions-cli pack heidelberg.raw tiles heidelberg 2026-12-16 regions/heidelberg.ways
-python3 scripts/region_list.py names.json regions regions/regions.json
+python3 -I scripts/make_regions.py example/plan.json ~/regions-work ~/regions
 ```
 
-`fetch` names every tenth of the box without a single way. At the coast that is the sea. Anywhere else data is missing: fetch again.
+The plan names each region: an id (small letters, digits, hyphens), its country, its name in English and other languages, and its box as west, south, east, north. An id at the
+end of the command makes only that one anew. What was loaded stays in the work folder, so a run that broke off goes on where it was. A new release of the map data is loaded anew.
+
+Watch for **`NO WAY AT ALL`** in the output: it names every tenth of the box without a single way. At the coast that is the sea. Anywhere else data is missing: delete the `.parquet` file and run again.
+
+Flensburg takes 15 seconds, with 19 MB of loaded ways and six height tiles. A box as large as Baden-Württemberg loads 650 MB and needs about 2.5 GB of memory.
+
+The list names the sources of the heights **for Europe**. A region elsewhere needs the sentences of its own sources first (`ATTRIBUTION` in `region_list.py`, `RouteCredits.sources` in the app).
+
+### Without map data
+
+```bash
+python3 -I scripts/make_regions.py --invented /tmp/town example
+```
+
+makes the invented town again. `git diff` must show nothing. If the file format was changed on purpose, commit the new files with it.
+
+### The list
+
+`regions.json` has `format` and, for each region, `id`, `names`, `country`, `box`, `date` (of the map data), `file`, `bytes`, `sha256`, `version` (of the file format) and `attribution`. What the
+app checks before it uses a file is in the handoff, "Before a file is used".
+
+## Tests
+
+`swift test` here needs neither map data nor network. No workflow runs it. `Tools/test_route_region_list.py` runs with the other Python tests: the invented town from segments to raw file, who may
+use a way, the list, and its attribution against the app's. `LoopRoutesTests` in StrandCore reads `example/` from the list to a loop.
 
 ## Measuring
 

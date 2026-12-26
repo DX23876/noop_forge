@@ -3,7 +3,7 @@
 
     python3 region_list.py names.json <folder with .ways files> regions.json
 
-`names.json` says what no file knows:  {"de-south-west": {"country": "DE", "names": {"en": "...", "de": "..."}}}
+`names.json` says what no file knows:  {"de-south-west": {"country": "DE", "names": {"en": "...", "de": "..."}}}  A plan of `make_regions.py` will do.
 Every file needs its entry there and every entry its file. Nothing goes online and nothing is uploaded.
 """
 import hashlib
@@ -15,6 +15,16 @@ import zlib
 
 VERSION = 2
 FORMAT = 1
+# Who made the data, word for word as `RouteCredits.sources` in the app. The heights are those of Europe: a region elsewhere has other sources, see the
+# attribution page of the height tiles, and needs its own sentences here first.
+ATTRIBUTION = [
+    {"name": "OpenStreetMap", "text": "© OpenStreetMap contributors. Available under the Open Database License (ODbL) 1.0.", "url": "https://www.openstreetmap.org/copyright"},
+    {"name": "Overture Maps Foundation", "text": "© OpenStreetMap contributors, Overture Maps Foundation. Transportation data, Open Database License (ODbL) 1.0.",
+     "url": "https://docs.overturemaps.org/attribution/"},
+    {"name": "Heights", "text": "SRTM and GMTED2010 data courtesy of the U.S. Geological Survey."},
+    {"name": "Heights", "text": "Produced using Copernicus data and information funded by the European Union - EU-DEM layers."},
+    {"name": "Heights", "text": "© offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich."},
+]
 
 
 def header(data):
@@ -69,7 +79,7 @@ def make(names, folder):
         if name not in names or not names[name]["names"].get("en"):
             raise ValueError("%s has no English name" % name)
         regions.append({"id": name, "names": names[name]["names"], "country": names[name]["country"], "box": box, "date": date, "file": file,
-                        "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "version": VERSION})
+                        "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "version": VERSION, "attribution": ATTRIBUTION})
     lost = set(names) - {r["id"] for r in regions}
     if lost:
         raise ValueError("no file for " + ", ".join(sorted(lost)))
