@@ -300,7 +300,7 @@ struct AppleWatchSetupView: View {
                     .buttonStyle(NoopButtonStyle(.primary, fullWidth: true))
                     .accessibilityHint("Shows the Apple Health permission sheet")
                     if health.auth == .denied {
-                        Text("If you don't see the prompt, turn Forge on under Settings › Health › Data Access & Devices.")
+                        Text("If you don't see the prompt, turn on NOOP Forge under Settings › Health › Data Access & Devices.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)

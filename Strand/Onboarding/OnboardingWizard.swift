@@ -1777,7 +1777,7 @@ private struct OnboardingAppleHealthConnect: View {
                         Task { await connect() }
                     }
                     if health.auth == .denied {
-                        Text("If you don't see the prompt, enable Forge under Settings › Health › Data Access & Devices.")
+                        Text("If you don't see the prompt, enable NOOP Forge under Settings › Health › Data Access & Devices.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)

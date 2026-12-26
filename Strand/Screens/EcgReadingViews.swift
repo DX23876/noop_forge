@@ -558,7 +558,7 @@ struct EcgReadingListView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("No saved ECGs yet.")
                             .foregroundStyle(StrandPalette.textSecondary)
-                        Text("A reading needs a WHOOP MG and the ECG switch under Settings → Experimental · WHOOP 5 / MG.")
+                        Text("A reading needs a WHOOP MG and the ECG switch under Settings, Experiments.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)

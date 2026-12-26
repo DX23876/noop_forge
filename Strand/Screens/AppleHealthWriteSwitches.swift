@@ -18,7 +18,7 @@ struct AppleHealthWriteSwitches: View {
                     Row(kind: kind) { await switched(kind, on: $0) }
                     if let note = Self.note(kind) { caption(note) }
                     if kind == .steps, stepsRefused {
-                        caption("If you don't see the prompt, enable Forge under Settings › Health › Data Access & Devices.")
+                        caption("If you don't see the prompt, enable NOOP Forge under Settings › Health › Data Access & Devices.")
                     }
                 }
             }

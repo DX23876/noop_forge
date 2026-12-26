@@ -364,6 +364,7 @@ struct ForgeTodayView: View {
             if phase == .active {
                 seenBefore = seenAt
                 foregroundReturns += 1
+                FinishSetupProgress.shared.refresh()
             } else {
                 seenAt = Date().timeIntervalSince1970
             }
