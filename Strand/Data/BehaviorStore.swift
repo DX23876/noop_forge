@@ -79,6 +79,9 @@ final class BehaviorStore: ObservableObject {
         }
     }
 
+    /// "Ring on this iPhone too": the phone rings an alarm of its own at the strap alarm's times (`PhoneWakeAlarm`).
+    @Published var smartAlarmRingsPhone: Bool { didSet { d.set(smartAlarmRingsPhone, forKey: K.alarmRingsPhone) } }
+
     /// The defaults key `phoneAlarmEpoch` lives under, for `SetStrapAlarmIntent` when no store exists yet.
     nonisolated static let phoneAlarmEpochKey = "behavior.phoneAlarmEpoch"
     /// The defaults key `smartAlarmFollowsPhone` lives under, for the same reader.
@@ -131,6 +134,7 @@ final class BehaviorStore: ObservableObject {
         static let alarmWeekdays = "behavior.smartAlarmWeekdays"
         static let alarmFollowsPhone = BehaviorStore.followsPhoneKey
         static let phoneAlarmEpoch = BehaviorStore.phoneAlarmEpochKey
+        static let alarmRingsPhone = "behavior.smartAlarmRingsPhone"
         // "behavior.smartAlarmWindow" retired: it was stored but never read (no wake-window
         // watcher ever shipped). The defaults key is left orphaned on purpose — harmless, and
         // preserved should a real light-sleep watcher ever land.
@@ -168,6 +172,7 @@ final class BehaviorStore: ObservableObject {
         smartAlarmWeekdays = Set((d.array(forKey: K.alarmWeekdays) as? [Int] ?? []).filter { (1...7).contains($0) })
         smartAlarmFollowsPhone = d.object(forKey: K.alarmFollowsPhone) as? Bool ?? false
         phoneAlarmEpoch = d.object(forKey: K.phoneAlarmEpoch) as? Int
+        smartAlarmRingsPhone = d.object(forKey: K.alarmRingsPhone) as? Bool ?? false
         illnessWatch = d.object(forKey: K.illness) as? Bool ?? false
         batteryAlerts = d.object(forKey: K.batteryAlerts) as? Bool ?? true
         batteryPredictiveAlerts = d.object(forKey: K.batteryPredictiveAlerts) as? Bool ?? true

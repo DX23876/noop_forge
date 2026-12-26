@@ -2706,6 +2706,8 @@ final class AppModel: ObservableObject {
         let body = String(localized: "Good morning. Your smart alarm just woke you.")
         AlertInbox.post(.smartAlarm, title: String(localized: "Smart alarm"), message: body)
         #if os(iOS)
+        // The phone rings its own alarm at this very moment; a second sound over it says nothing new.
+        guard !NextStrapAlarm.phoneRings else { return }
         postWristAlert(identifier: "smart-alarm-wake", title: String(localized: "Smart alarm"), body: body)
         #endif
     }
@@ -2803,8 +2805,8 @@ final class AppModel: ObservableObject {
     /// "lives in the notification center, not our process" (the WindDownNudge idiom), so it survives
     /// relaunch and keeps firing each chosen morning even with the app killed.
     ///
-    /// HONEST: this is NOT a guaranteed loud alarm. A sideloaded build has no critical-alert entitlement,
-    /// so iOS Focus / silent mode can still suppress the sound. The UI copy says to keep a real backup.
+    /// HONEST: this is NOT a guaranteed loud alarm: Focus and silent mode can still suppress the sound. The real
+    /// alarm on the phone is `PhoneWakeAlarm` (iOS 26); while the phone holds it, this notification is not set.
     ///
     /// Gated on the ALARM being enabled (its sole caller `applySmartAlarm()` already enforces that) plus
     /// notification permission — NOT the wrist-alerts master (#34): a wake backup must not depend on the
@@ -3083,7 +3085,7 @@ final class AppModel: ObservableObject {
         let overrides = WindDownNudge.perDayWakeOverrides
         guard behavior.smartAlarmEnabled else {
             ble.disableStrapAlarm()
-            Self.cancelSmartAlarmBackupNotification()
+            applyPhoneAlarm()
             return
         }
         // One resolver for the arm and every screen that states it (`NextStrapAlarm`). `willArm` stays true here:
@@ -3092,29 +3094,61 @@ final class AppModel: ObservableObject {
                                               weekdays: behavior.smartAlarmWeekdays, overrides: overrides,
                                               followsPhone: behavior.smartAlarmFollowsPhone,
                                               phoneAlarmEpoch: behavior.phoneAlarmEpoch, from: Date())
-        guard let next = resolved.fire else {
+        if let next = resolved.fire {
+            ble.armStrapAlarm(at: next)
+        } else {
             // No enabled weekday in the next week (only possible from a corrupted set), or "use the phone's
             // alarm" is on and the phone has none: disarm rather than arm a time the user never asked for.
             ble.disableStrapAlarm()
-            Self.cancelSmartAlarmBackupNotification()
-            return
         }
-        ble.armStrapAlarm(at: next)
-        // Following the phone alarm, the phone itself rings at that time; a backup notification would ring twice.
-        if resolved.source == .phone {
-            Self.cancelSmartAlarmBackupNotification()
-            return
-        }
-        // Replace (remove + re-add by stable identifier) on every re-arm so the backup never stacks.
-        // The log sink hops to the main actor because the auth check completes off-main and LiveState is
-        // @MainActor - the same Task hop the importTraceSink uses.
-        Self.scheduleSmartAlarmBackupNotification(minutes: behavior.smartAlarmMinutes,
-                                                  weekdays: behavior.smartAlarmWeekdays,
-                                                  overrides: overrides,
-                                                  log: { [weak self] line in
-                                                      Task { @MainActor in self?.live.append(log: line) }
-                                                  })
+        applyPhoneAlarm()
     }
+
+    /// The phone's side of the alarm: its own real alarm where the wearer switched it on (`PhoneWakeAlarm`), and the
+    /// backup notification for as long as the phone does not hold one, so a wake never sounds twice.
+    ///
+    /// Works from the schedule the strap is armed with (`WakeSchedule`), so both follow the same days and times.
+    private func applyPhoneAlarm() {
+        #if os(iOS)
+        let schedule = WakeSchedule(minutes: behavior.smartAlarmMinutes, weekdays: behavior.smartAlarmWeekdays,
+                                    overrides: WindDownNudge.perDayWakeOverrides)
+        // Following the phone's alarm, the phone itself rings at that time; anything of ours would ring twice.
+        let ours = behavior.smartAlarmEnabled && !behavior.smartAlarmFollowsPhone
+        if !ours { Self.cancelSmartAlarmBackupNotification() }
+        let rings = PhoneRing.wanted(switchedOn: behavior.smartAlarmRingsPhone, alarmOn: behavior.smartAlarmEnabled,
+                                     followsPhone: behavior.smartAlarmFollowsPhone, schedule: schedule)
+        PhoneWakeAlarm.shared.hold(rings) { [weak self] phoneRings in
+            guard ours else { return }
+            if phoneRings {
+                Self.cancelSmartAlarmBackupNotification()
+                return
+            }
+            // Replace (remove + re-add by stable identifier) on every re-arm so the backup never stacks.
+            // The log sink hops to the main actor because the auth check completes off-main and LiveState is
+            // @MainActor - the same Task hop the importTraceSink uses.
+            Self.scheduleSmartAlarmBackupNotification(minutes: schedule.minutes, weekdays: schedule.weekdays,
+                                                      overrides: schedule.overrides,
+                                                      log: { [weak self] line in
+                                                          Task { @MainActor in self?.live.append(log: line) }
+                                                      })
+        }
+        #endif
+    }
+
+    #if os(iOS)
+    /// The switch "Ring on this iPhone too". Switching it on is the only moment the system asks for permission. A no
+    /// leaves it off, and the page says why (`PhoneWakeAlarm.Status.notAllowed`).
+    func setPhoneRing(_ on: Bool) async {
+        if on {
+            guard await PhoneWakeAlarm.shared.askPermission() else {
+                behavior.smartAlarmRingsPhone = false
+                return
+            }
+        }
+        behavior.smartAlarmRingsPhone = on
+        applyPhoneAlarm()
+    }
+    #endif
 
     /// Compute the next fire date for the smart alarm, honouring the weekday selection.
     /// - `minutes`: target wake time, minutes since local midnight.
@@ -3131,30 +3165,8 @@ final class AppModel: ObservableObject {
                                                overrides: [Int: Int] = [:],
                                                from now: Date = Date(),
                                                calendar cal: Calendar = .current) -> Date? {
-        let valid = weekdays.filter { (1...7).contains($0) }
-        // An empty input means "every day" (backward compatible). A non-empty selection that filters to
-        // nothing (only out-of-range numbers) has no valid day to fire on, so it's nil, not a daily alarm.
-        if !weekdays.isEmpty && valid.isEmpty { return nil }
-        // #1864: only valid override entries (day 1…7, minute in [0, 1440)) count; a day without an
-        // override uses the default `minutes`. When the map is empty this is byte-for-byte the old path.
-        let cleanOverrides = overrides.filter { (1...7).contains($0.key) && (0..<24 * 60).contains($0.value) }
-        // Scan today (offset 0) through +7 days so a once-a-week alarm picked for "today, already
-        // passed" still resolves to the same weekday next week.
-        for offset in 0...7 {
-            guard let day = cal.date(byAdding: .day, value: offset, to: now) else { continue }
-            // Resolve this calendar day's weekday FIRST, so the per-day override time is applied BEFORE
-            // the strictly-future check — a later override time on today can make today's occurrence
-            // still pending (mirrors Android's `nextSmartAlarmEpochSec`).
-            let dow = cal.component(.weekday, from: day)
-            if !weekdays.isEmpty && !valid.contains(dow) { continue }
-            let wakeMin = cleanOverrides[dow] ?? minutes
-            let hour = wakeMin / 60
-            let minute = wakeMin % 60
-            guard let fire = cal.date(bySettingHour: hour, minute: minute, second: 0, of: day) else { continue }
-            if fire <= now { continue }
-            return fire
-        }
-        return nil
+        // The core's schedule, which the phone's own alarm is set from too (`WakeSchedule.weekly`).
+        WakeSchedule(minutes: minutes, weekdays: weekdays, overrides: overrides).next(from: now, calendar: cal)
     }
 
     /// Re-arms the single-instant firmware alarm once per day (just after local midnight) so a
