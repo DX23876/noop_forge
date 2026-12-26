@@ -15,12 +15,23 @@ import Foundation
 //                                    NOT fabricate a resting HR from it; resting_heart_rate-*.json is the
 //                                    honest source. (Intraday HR is high-volume; we skip it for daily.)
 //
-// Fitbit local times carry no offset, so we interpret them at UTC and key the day off `dateOfSleep`
-// (the wake day), matching how the WHOOP/Apple importers key nights.
+// Google Takeout writes CSV files today: `FitbitCSVExport` reads those and hands the JSON files of the same export here.
+//
+// Sleep times are the wearer's wall clock without an offset, so they become instants in the wearer's time zone
+// (`timeZone`); the day is keyed off `dateOfSleep` (the wake day), matching how the WHOOP/Apple importers key nights.
 
 enum FitbitExportParser {
 
-    static func parse(_ files: [String: Data]) -> (days: [WearableDailyRow], sleeps: [WearableSleepSession]) {
+    /// Whether a JSON file of this name is one of those read here. The heart-rate files are not: they are most of an
+    /// export's size and hold nothing this parser uses.
+    static func reads(_ name: String) -> Bool {
+        name.contains("sleep") || name.contains("resting_heart_rate") || name.contains("steps")
+    }
+
+    /// `timeZone` is where the sleep times were read off the clock. Steps and resting heart rate only need their
+    /// calendar day, which the file states.
+    static func parse(_ files: [String: Data], timeZone: TimeZone = TimeZone(secondsFromGMT: 0)!)
+        -> (days: [WearableDailyRow], sleeps: [WearableSleepSession]) {
         var byDay: [String: WearableDailyRow] = [:]
         var sleeps: [WearableSleepSession] = []
         func day(_ key: String) -> WearableDailyRow { byDay[key] ?? WearableDailyRow(day: key) }
@@ -29,9 +40,9 @@ enum FitbitExportParser {
             let base = (name as NSString).lastPathComponent
             if base.hasPrefix("sleep") || base.contains("sleep") {
                 for log in WearableJSON.array(data)?.compactMap({ $0 as? [String: Any] }) ?? [] {
-                    guard let session = sleepSession(log) else { continue }
+                    guard let session = sleepSession(log, timeZone) else { continue }
                     sleeps.append(session)
-                    let key = WearableJSON.str(log, "dateOfSleep") ?? WearableExportImporter.dayString(session.end)
+                    let key = WearableJSON.str(log, "dateOfSleep") ?? FitbitExportFold.LocalClock(timeZone).key(Int(session.end.timeIntervalSince1970))
                     var row = day(key)
                     row.totalSleepMin = row.totalSleepMin ?? session.totalSleepMin
                     row.deepMin = row.deepMin ?? session.deepMin
@@ -74,9 +85,9 @@ enum FitbitExportParser {
 
     // MARK: - Helpers
 
-    private static func sleepSession(_ log: [String: Any]) -> WearableSleepSession? {
-        guard let start = fitbitTime(WearableJSON.str(log, "startTime")),
-              let end = fitbitTime(WearableJSON.str(log, "endTime")),
+    private static func sleepSession(_ log: [String: Any], _ zone: TimeZone) -> WearableSleepSession? {
+        guard let start = fitbitTime(WearableJSON.str(log, "startTime"), zone),
+              let end = fitbitTime(WearableJSON.str(log, "endTime"), zone),
               end > start else { return nil }
 
         // levels.summary.{deep,light,rem,wake}.minutes — the modern "stages" log. Falls back to the
@@ -93,7 +104,7 @@ enum FitbitExportParser {
             // Optional per-segment hypnogram (levels.data[]): dateTime, level, seconds.
             if let segs = levels["data"] as? [[String: Any]] {
                 for seg in segs.prefix(100_000) {
-                    guard let s = fitbitTime(WearableJSON.str(seg, "dateTime")),
+                    guard let s = fitbitTime(WearableJSON.str(seg, "dateTime"), zone),
                           let secs = WearableJSON.posDbl(seg, "seconds"),
                           let lvl = WearableJSON.str(seg, "level") else { continue }
                     let e = s.addingTimeInterval(secs)
@@ -138,11 +149,13 @@ enum FitbitExportParser {
 
     /// Parse a Fitbit local timestamp into a `Date`. Fitbit Takeout times carry NO offset and often a
     /// `.SSS` fraction (e.g. `2026-05-31T23:00:00.000`). `WhoopTime`'s ISO formatters require an offset,
-    /// so we interpret the wall-clock at UTC (Fitbit is offsetless; the day is keyed off `dateOfSleep`).
-    static func fitbitTime(_ raw: String?) -> Date? {
+    /// so the wall clock is read in `zone`, by its rules on that date (daylight saving included).
+    static func fitbitTime(_ raw: String?, _ zone: TimeZone = TimeZone(secondsFromGMT: 0)!) -> Date? {
         guard let t = raw?.trimmingCharacters(in: .whitespaces), !t.isEmpty else { return nil }
-        if let d = WhoopTime.parse(t, offsetMinutes: 0) { return d }   // handles offset-bearing forms
+        if let d = WhoopTime.parse(t, offsetMinutes: 0), hasOffset(t) { return d }
         let normalized = t.replacingOccurrences(of: "T", with: " ")
+        altFormatter.timeZone = zone
+        defer { altFormatter.timeZone = TimeZone(secondsFromGMT: 0) }
         for pattern in ["yyyy-MM-dd HH:mm:ss.SSS", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm"] {
             altFormatter.dateFormat = pattern
             if let d = altFormatter.date(from: normalized) { return d }
@@ -150,11 +163,20 @@ enum FitbitExportParser {
         return nil
     }
 
+    private static func hasOffset(_ time: String) -> Bool {
+        time.hasSuffix("Z") || time.dropFirst(10).contains { $0 == "+" || $0 == "-" }
+    }
+
     /// Fitbit `dateTime` is either an ISO instant or `MM/dd/yy HH:mm:ss`. We only need the calendar day.
     private static func dayKey(_ raw: String?) -> String? {
         guard let t = raw?.trimmingCharacters(in: .whitespaces), !t.isEmpty else { return nil }
+        // "MM/dd/yy ..." (Fitbit's older intraday format) first: the ISO patterns below read "01/10/26" as the
+        // 26th of October of the year 1 instead of refusing it.
+        let slashed = t.prefix(8).split(separator: "/").compactMap { Int($0) }
+        if slashed.count == 3, t.prefix(8).count == 8, (1...12).contains(slashed[0]), (1...31).contains(slashed[1]) {
+            return String(format: "20%02d-%02d-%02d", slashed[2], slashed[0], slashed[1])
+        }
         if let d = fitbitTime(t) { return WearableExportImporter.dayString(d) }
-        // "MM/dd/yy ..." (Fitbit's older intraday format).
         for pattern in ["MM/dd/yy HH:mm:ss", "MM/dd/yy", "yyyy-MM-dd"] {
             altFormatter.dateFormat = pattern
             if let d = altFormatter.date(from: t) { return WearableExportImporter.dayString(d) }

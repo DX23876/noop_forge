@@ -584,6 +584,10 @@ public struct WearableDailyRow: Sendable, Equatable {
     public var skinTempDevC: Double?  // Oura "temperature_deviation" (°C from baseline)
     public var spo2Pct: Double?
     public var avgStress: Int?        // Garmin daily average stress (0..100), reference
+    // The day's heart rate from the export's own log (new Fitbit export), each over minute means.
+    public var avgHr: Int?
+    public var maxHr: Int?
+    public var minHr: Int?
     public var vo2max: Double?        // Oura "vo2_max" (mL/kg/min); feeds Fitness Age, same as Apple Health VO2max
 
     // Sleep rollup (mirrors the night's session, for the daily metric)
@@ -603,17 +607,63 @@ public struct WearableDailyRow: Sendable, Equatable {
     }
 }
 
+/// One workout a wearable export recorded. Only the new Fitbit export fills these.
+public struct WearableWorkout: Sendable, Equatable {
+    public var start: Date
+    public var end: Date
+    /// The export's own name for the activity ("Walk", "Outdoor Bike"), as it stands there.
+    public var activity: String
+    public var energyKcal: Double?
+    public var avgHr: Int?
+    public var maxHr: Int?
+    public var distanceM: Double?
+    public var steps: Int?
+
+    public init(start: Date, end: Date, activity: String, energyKcal: Double? = nil, avgHr: Int? = nil,
+                maxHr: Int? = nil, distanceM: Double? = nil, steps: Int? = nil) {
+        self.start = start
+        self.end = end
+        self.activity = activity
+        self.energyKcal = energyKcal
+        self.avgHr = avgHr
+        self.maxHr = maxHr
+        self.distanceM = distanceM
+        self.steps = steps
+    }
+}
+
+/// The mean heart rate of one minute of a wearable export. Exports hold a reading every few seconds for years; the
+/// minute is what is kept. Stored small, because ten years are five million of them.
+public struct WearableHeartMinute: Sendable, Equatable {
+    private let start: UInt32
+    private let rate: UInt16
+    /// Unix seconds of the minute's start.
+    public var ts: Int { Int(start) }
+    public var bpm: Int { Int(rate) }
+
+    public init(ts: Int, bpm: Int) {
+        start = UInt32(clamping: ts)
+        rate = UInt16(clamping: bpm)
+    }
+}
+
 /// Normalized output of parsing a wearable export (Oura / Fitbit / Garmin own-data export).
 public struct WearableImportResult: Sendable, Equatable {
     public var brand: WearableBrand
     public var days: [WearableDailyRow]
     public var sleeps: [WearableSleepSession]
+    public var workouts: [WearableWorkout]
+    /// Oldest first, at most one per minute.
+    public var heartRate: [WearableHeartMinute]
     public var summary: ImportSummary
 
-    public init(brand: WearableBrand, days: [WearableDailyRow], sleeps: [WearableSleepSession], summary: ImportSummary) {
+    public init(brand: WearableBrand, days: [WearableDailyRow], sleeps: [WearableSleepSession],
+                workouts: [WearableWorkout] = [], heartRate: [WearableHeartMinute] = [], summary: ImportSummary) {
         self.brand = brand
         self.days = days
         self.sleeps = sleeps
+        self.workouts = workouts
+        self.heartRate = heartRate
         self.summary = summary
     }
 }
