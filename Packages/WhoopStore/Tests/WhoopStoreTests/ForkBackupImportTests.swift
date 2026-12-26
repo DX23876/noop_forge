@@ -1,0 +1,351 @@
+import XCTest
+import GRDB
+@testable import WhoopStore
+
+/// Adding a fork's backup to a store that is in use. The backup is built from `sibling_v12_2_1_store.sql` (the schema
+/// of that app's store with a few made-up rows), the later columns and tables of its public migrations, and made-up
+/// rows per test. No real person's data.
+final class ForkBackupImportTests: XCTestCase {
+    private typealias Report = ForkBackupReport
+    private let base = 1_780_000_000
+    private lazy var day0 = base / 86_400 * 86_400
+    private lazy var options = WhoopStore.ForkBackupOptions(now: Date(timeIntervalSince1970: TimeInterval(base + 90 * 86_400)))
+
+    private func backup(_ sql: String = "", wal: Bool = false) throws -> String {
+        let url = try XCTUnwrap(Bundle.module.url(forResource: "sibling_v12_2_1_store", withExtension: "sql"))
+        let path = FileManager.default.temporaryDirectory.appendingPathComponent("fork-\(UUID().uuidString).sqlite").path
+        addTeardownBlock { for suffix in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: path + suffix) } }
+        let queue = try DatabaseQueue(path: path)
+        try queue.inDatabase { db in
+            try db.execute(sql: try String(contentsOf: url, encoding: .utf8))
+            // Its v58 to v71, as far as they hold data.
+            try db.execute(sql: """
+                ALTER TABLE workout ADD COLUMN kcalTyped INTEGER;
+                ALTER TABLE bodyMeasurement ADD COLUMN waterNote TEXT;
+                ALTER TABLE sleepSession ADD COLUMN stagesHandSet INTEGER;
+                ALTER TABLE foodLog ADD COLUMN makeup TEXT;
+                CREATE TABLE foodDayMark (deviceId TEXT NOT NULL, day TEXT NOT NULL, complete INTEGER NOT NULL, PRIMARY KEY (deviceId, day));
+                CREATE TABLE mealPlanDay (deviceId TEXT NOT NULL, day TEXT NOT NULL, plan TEXT NOT NULL, PRIMARY KEY (deviceId, day));
+                """)
+            try db.execute(sql: sql)
+        }
+        if wal { try queue.writeWithoutTransaction { db in _ = try String.fetchOne(db, sql: "PRAGMA journal_mode = WAL") } }
+        try queue.close()
+        return path
+    }
+
+    private func ownStore() async throws -> WhoopStore {
+        let path = FileManager.default.temporaryDirectory.appendingPathComponent("own-\(UUID().uuidString).sqlite").path
+        addTeardownBlock { for suffix in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: path + suffix) } }
+        return try await WhoopStore(path: path)
+    }
+
+    private func int(_ store: WhoopStore, _ sql: String) async throws -> Int? {
+        try await store.asyncRead { db in try Int.fetchOne(db, sql: sql) }
+    }
+
+    /// Every row of every table except bookkeeping, as text.
+    private func contents(_ store: WhoopStore) async throws -> [String: [String]] {
+        try await store.asyncRead { db in
+            var out: [String: [String]] = [:]
+            for table in try String.fetchAll(db, sql: "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'") {
+                out[table] = try Row.fetchAll(db, sql: "SELECT * FROM \"\(table)\"").map(\.description).sorted()
+            }
+            return out
+        }
+    }
+
+    // MARK: what is recognised
+
+    func testABackupIsRecognisedByItsTables() async throws {
+        XCTAssertNoThrow(try WhoopStore.checkForkBackup(at: try backup()))
+        let own = try await ownStore()
+        let path = try await own.asyncRead { db in try String.fetchOne(db, sql: "SELECT file FROM pragma_database_list WHERE name = 'main'") }
+        XCTAssertThrowsError(try WhoopStore.checkForkBackup(at: try XCTUnwrap(path))) { XCTAssertEqual($0 as? ForkBackupError, .ownBackup) }
+        XCTAssertThrowsError(try WhoopStore.checkForkBackup(at: try backup("DROP TABLE logEntry"))) {
+            XCTAssertEqual($0 as? ForkBackupError, .notRecognised)
+        }
+        let junk = FileManager.default.temporaryDirectory.appendingPathComponent("junk-\(UUID().uuidString)")
+        try Data(repeating: 7, count: 5_000).write(to: junk)
+        defer { try? FileManager.default.removeItem(at: junk) }
+        XCTAssertThrowsError(try WhoopStore.checkForkBackup(at: junk.path)) { XCTAssertEqual($0 as? ForkBackupError, .unreadable) }
+    }
+
+    // MARK: everything once, nothing twice
+
+    private var everything: String {
+        """
+        INSERT INTO hrSample (deviceId, ts, bpm) VALUES ('my-whoop', \(base), 60), ('my-whoop', \(base + 1), 61);
+        INSERT INTO rrInterval (deviceId, ts, rrMs) VALUES ('my-whoop', \(base), 1000);
+        INSERT INTO battery (deviceId, ts, soc) VALUES ('my-whoop', \(base), 80);
+        INSERT INTO sleepSession (deviceId, startTs, endTs, efficiency, userEdited) VALUES
+          ('my-whoop', \(base), \(base + 25_000), 91.5, 0), ('my-whoop-noop', \(base + 86_400), \(base + 111_400), 0.9, 1),
+          ('my-whoop-noop', \(base + 172_800), \(base + 190_000), 0.9, 0);
+        INSERT INTO workout (deviceId, startTs, endTs, sport, source, kcalTyped) VALUES
+          ('my-whoop', \(base + 40_000), \(base + 43_000), 'Running', 'manual', 1),
+          ('my-whoop', \(base + 50_000), \(base + 53_600), 'Strength Training', 'manual', NULL),
+          ('strava-import', \(base + 60_000), \(base + 63_000), 'Cycling', 'strava', NULL);
+        INSERT INTO liftSession (id, deviceId, startTs, endTs, sport, programName, sessionRpe) VALUES
+          ('s-1', 'my-whoop', \(base + 50_000), \(base + 53_600), 'Strength Training', 'Push day', 8);
+        INSERT INTO liftSet (id, deviceId, sessionId, ord, exercise, primaryMuscle, setIndex, weightKg, reps, isWarmup, setKind) VALUES
+          ('a', 'my-whoop', 's-1', 0, 'Bench Press', 'chest', 0, 40, 10, 1, NULL),
+          ('b', 'my-whoop', 's-1', 1, 'Bench Press', 'chest', 1, 80, 5, 0, NULL),
+          ('c', 'my-whoop', 's-1', 2, 'My Own Curl', 'biceps', 0, 12, 12, 0, 'drop');
+        INSERT INTO bodyMeasurement (id, deviceId, ts, kind, value) VALUES ('bm-3', 'noop-log', \(base + 600_000), 'leftBicep', 35);
+        INSERT INTO labMarker (id, deviceId, markerKey, category, day, takenAt, value, unit, source) VALUES
+          ('l-1', 'my-whoop', 'ferritin', 'bloodPanel', '2026-06-01', \(base + 300_000), 80, 'ng/mL', 'manual');
+        INSERT INTO logEntry (id, deviceId, item, day, amount, answer, source, createdAt) VALUES
+          ('p1', 'noop-log', 'period', '2026-06-10', 3, NULL, 'tap', 1), ('p2', 'noop-log', 'period', '2026-06-11', NULL, NULL, 'health', 1),
+          ('p3', 'noop-log', 'cycle.cramps', '2026-06-10', 2, NULL, 'tap', 1), ('p4', 'noop-log', 'cycle.mood', '2026-06-10', 2, NULL, 'tap', 1),
+          ('s1', 'noop-log', 'detox', '2026-06-10', NULL, NULL, 'tap', 1), ('m1', 'noop-log', 'painMeds', '2026-06-10', NULL, 1, 'tap', 1),
+          ('m2', 'noop-log', 'q:Ramipril', '2026-06-10', NULL, 1, 'tap', 1), ('x1', 'noop-log', 'moonPhase', '2026-06-10', 1, NULL, 'tap', 1);
+        INSERT INTO metricSeries VALUES ('apple-health', '2026-06-01', 'vo2max', 44), ('strange-source', '2026-06-01', 'x', 1),
+          ('my-whoop-noop', '2026-06-01', 'x', 1);
+        INSERT INTO mealPlanDay VALUES ('noop-log', '2026-06-01', '{}');
+        INSERT INTO foodDayMark VALUES ('noop-log', '2026-06-02', 1);
+        CREATE TABLE futureThing (id TEXT); INSERT INTO futureThing VALUES ('1'), ('2');
+        """
+    }
+
+    func testEverythingArrivesOnceAndTheReportSaysWhat() async throws {
+        let store = try await ownStore()
+        var options = options
+        options.medicineItems = ["q:Ramipril"]
+        let report = try await store.importForkBackup(stagedPath: try backup(everything, wal: true), options: options)
+
+        XCTAssertEqual(report.added, [
+            .rawSamples: 4, .nights: 1, .correctedNights: 1, .workouts: 3, .strengthSessions: 1, .strengthSets: 3,
+            .workoutRatings: 2, .foodEntries: 1, .ownFoods: 1, .weights: 2, .bodyMeasures: 2, .labValues: 1,
+            // stress from the shared table; sauna, alcohol and the own question from the day log
+            .journalAnswers: 4, .cycleEntries: 3, .dayValues: 1,
+        ])
+        XCTAssertEqual(report.alreadyHere, [:])
+        XCTAssertEqual(report.notTaken, [.soberLog: 1, .medications: 2, .cycleNotes: 2, .otherLogEntries: 1, .mealPlans: 1, .foodsWithoutWeight: 1])
+        XCTAssertEqual(report.unknownTables, ["futureThing": 2])
+        XCTAssertEqual(report.unknownColumns, ["workout.kcalTyped"])
+        XCTAssertEqual(report.unknownSources, ["strange-source": 1])
+        XCTAssertEqual(report.unreadable, 0)
+
+        let nights = try await store.asyncRead { db in
+            try Row.fetchAll(db, sql: "SELECT deviceId, startTs, efficiency, userEdited FROM sleepSession ORDER BY startTs").map(\.description)
+        }
+        XCTAssertEqual(nights, ["[deviceId:\"my-whoop\" startTs:\(base) efficiency:0.915 userEdited:0]",
+                                "[deviceId:\"my-whoop-noop\" startTs:\(base + 86_400) efficiency:0.9 userEdited:1]"])
+        let lanes = try await store.asyncRead { db in
+            try Row.fetchAll(db, sql: "SELECT deviceId, source FROM workout ORDER BY startTs").map { "\($0["deviceId"] as String)/\($0["source"] as String)" }
+        }
+        XCTAssertEqual(lanes, ["my-whoop/manual", "lifting/lifting", "activity-file/activity-file"])
+        let sets = try await store.asyncRead { db in
+            try Row.fetchAll(db, sql: "SELECT exerciseIdx, idx, type, weightKg FROM hevySet ORDER BY exerciseIdx, idx").map(\.description)
+        }
+        XCTAssertEqual(sets, ["[exerciseIdx:0 idx:0 type:\"warmup\" weightKg:40.0]", "[exerciseIdx:0 idx:1 type:\"normal\" weightKg:80.0]",
+                              "[exerciseIdx:1 idx:0 type:\"dropset\" weightKg:12.0]"])
+        let alcohol = try await store.asyncRead { db in
+            try Double.fetchOne(db, sql: "SELECT numericValue FROM journal WHERE question = ?", arguments: [SiblingStoreAdoption.itemQuestions["alcohol"]])
+        }
+        XCTAssertEqual(alcohol, 2, "two drinks on one day are one answer")
+        let cycle = try await store.asyncRead { db in
+            try String.fetchAll(db, sql: "SELECT day || ' ' || key FROM metricSeries WHERE deviceId = 'noop-cycle' ORDER BY day, key")
+        }
+        XCTAssertEqual(cycle, ["2026-06-10 flow", "2026-06-10 period_start", "2026-06-10 symptom.cramps"])
+        let biceps = try await store.asyncRead { db in try Double.fetchOne(db, sql: "SELECT value FROM metricSeries WHERE key = 'biceps_l'") }
+        XCTAssertEqual(biceps, 35, "the reading reaches the series the body page draws")
+    }
+
+    func testTheSameFileTwiceChangesNothing() async throws {
+        let store = try await ownStore()
+        let path = try backup(everything)
+        let first = try await store.importForkBackup(stagedPath: path, options: options)
+        XCTAssertGreaterThan(first.addedTotal, 20)
+        let before = try await contents(store)
+        let second = try await store.importForkBackup(stagedPath: path, options: options)
+        XCTAssertEqual(second.added, [:])
+        let after = try await contents(store)
+        for (table, rows) in before { XCTAssertEqual(after[table], rows, table) }
+        XCTAssertEqual(second.alreadyHere[.rawSamples], 4)
+        XCTAssertEqual(second.notTaken, first.notTaken)
+        XCTAssertNil(second.scoreFrom)
+    }
+
+    func testTheBackupFileKeepsItsRows() async throws {
+        let store = try await ownStore()
+        let path = try backup(everything)
+        func rows() throws -> [String] {
+            try DatabaseQueue(path: path).read { db in
+                try String.fetchAll(db, sql: "SELECT name FROM sqlite_master WHERE type = 'table'").sorted().map {
+                    "\($0) \(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM \"\($0)\"") ?? 0)"
+                }
+            }
+        }
+        let before = try rows()
+        _ = try await store.importForkBackup(stagedPath: path, options: options)
+        XCTAssertEqual(try rows(), before)
+    }
+
+    // MARK: what is here stays
+
+    func testNothingHereIsReplaced() async throws {
+        let store = try await ownStore()
+        try await store.syncWrite { [base] db in
+            try db.execute(sql: """
+                INSERT INTO hrSample (deviceId, ts, bpm) VALUES ('my-whoop', \(base), 99);
+                INSERT INTO rrInterval (deviceId, ts, rrMs) VALUES ('my-whoop', \(base + 3), 777);
+                INSERT INTO sleepSession (deviceId, startTs, endTs, efficiency) VALUES ('my-whoop', \(base + 600), \(base + 24_000), 0.5),
+                  ('my-whoop-noop', \(base + 86_000), \(base + 111_000), 0.5);
+                INSERT INTO workout (deviceId, startTs, endTs, sport, source) VALUES ('my-whoop', \(base + 40_030), \(base + 43_000), 'Run', 'manual'),
+                  ('hevy', \(base + 50_010), \(base + 53_000), 'Strength Training', 'hevy');
+                INSERT INTO trainingSessionRating (id, sessionId, workoutStartTs, ratedAtTs, rpe, sport, source)
+                  VALUES ('mine', NULL, 1780300000, 1, 2, NULL, 'manual');
+                INSERT INTO bodyWeightEntry (id, deviceId, day, takenAt, weightKg, source) VALUES
+                  ('w', 'noop-weight', '\(SiblingStoreAdoption.localDay(1_780_600_000))', 1780590000, 70, 'manual');
+                INSERT INTO labMarker (id, deviceId, markerKey, category, day, takenAt, value, unit, source) VALUES
+                  ('l', 'my-whoop', 'ferritin', 'bloodPanel', '2026-06-01', 5, 11, 'ng/mL', 'manual');
+                INSERT INTO journal (deviceId, day, question, answeredYes) VALUES ('noop-journal', '2026-06-01', 'did you feel stressed?', 0);
+                INSERT INTO metricSeries VALUES ('noop-cycle', '2026-06-06', 'period_start', 1), ('noop-cycle', '2026-06-10', 'flow', 1),
+                  ('apple-health', '2026-06-01', 'vo2max', 50);
+                """)
+        }
+        let before = try await contents(store)
+        let report = try await store.importForkBackup(stagedPath: try backup(everything), options: options)
+        let after = try await contents(store)
+        for (table, rows) in before where !["cursors", "analysisInputRevision", "analysisDeviceRevision", "rawStreamBucket", "rawStreamCounter"].contains(table) {
+            XCTAssertTrue(Set(rows).isSubset(of: after[table] ?? []), "\(table) lost or changed a row")
+        }
+        XCTAssertEqual(report.added[.rawSamples], 2, "one heart rate second and the battery level; the beats' minute is ours")
+        XCTAssertNil(report.added[.nights])
+        XCTAssertNil(report.added[.correctedNights], "a night that is here keeps its times")
+        XCTAssertNil(report.added[.strengthSessions])
+        XCTAssertEqual(report.added[.workouts], 1, "only the ride")
+        XCTAssertEqual(report.added[.weights], 1, "the other day's")
+        XCTAssertNil(report.added[.labValues])
+        XCTAssertNil(report.added[.dayValues])
+        XCTAssertEqual(report.added[.cycleEntries], 1, "the symptom; a start within ten days and a flow level are here")
+        let rating = try await int(store, "SELECT CAST(rpe AS INTEGER) FROM trainingSessionRating WHERE workoutStartTs = 1780300000")
+        XCTAssertEqual(rating, 2)
+    }
+
+    func testDeletedNightsWorkoutsAndImportsStayAway() async throws {
+        let store = try await ownStore()
+        try await store.syncWrite { [base] db in
+            try db.execute(sql: "INSERT INTO removedImport (deviceId, startTs) VALUES ('lifting', \(base + 50_000))")
+        }
+        var options = options
+        options.deletedNights = [base..<(base + 25_000)]
+        options.deletedWorkouts = [(base + 40_000)..<(base + 43_000)]
+        let report = try await store.importForkBackup(stagedPath: try backup(everything), options: options)
+        XCTAssertNil(report.added[.nights])
+        XCTAssertNil(report.added[.strengthSessions])
+        let run = try await int(store, "SELECT COUNT(*) FROM workout WHERE startTs = \(base + 40_000)")
+        XCTAssertEqual(run, 0)
+    }
+
+    /// What the fork had taken from this app earlier carries ids that say so.
+    func testDataThatCameFromHereIsNotDoubled() async throws {
+        let store = try await ownStore()
+        let entry = FoodLogEntry(id: "own-1", loggedAt: base + 1_000, day: SiblingStoreAdoption.localDay(base + 1_000),
+                                 foodId: nil, name: "Soup", grams: nil, per100g: nil, totals: ["energy_kcal": 90], origin: .quick, createdAt: base, updatedAt: base)
+        let saved = try await store.saveFoodLogEntries([entry])
+        XCTAssertTrue(saved)
+        try await store.syncWrite { [base] db in
+            try db.execute(sql: """
+                INSERT INTO trainingWorkoutNative (id, title, startedAtTs, endedAtTs, plannedDay, routineIdsJSON, source)
+                  VALUES ('tw', 'Legs', \(base + 9_000), \(base + 9_900), '2026-05-28', '[]', 'app')
+                """)
+        }
+        let report = try await store.importForkBackup(stagedPath: try backup("""
+            DELETE FROM foodLog; DELETE FROM foodItem; DELETE FROM workoutFeel;
+            INSERT INTO logEntry (id, deviceId, item, day, start, amount, unit, source, createdAt) VALUES
+              ('m-food-forge-own-1', 'noop-log', 'food', '2026-01-01', \(base + 5_000), 90, 'kcal', 'import', 1),
+              ('m-food-forge-gone', 'noop-log', 'food', '2026-05-01', \(base + 6_000), 50, 'kcal', 'import', 1);
+            INSERT INTO foodLog (id, deviceId, name, servings, source, nutrients, createdAt) VALUES
+              ('m-food-forge-own-1', 'noop-log', 'Soup', 1, 'custom', '{"energy":90}', 1),
+              ('m-food-forge-gone', 'noop-log', 'Bread', 1, 'custom', '{"energy":50}', 1);
+            INSERT INTO liftSession (id, deviceId, startTs, sport) VALUES ('forge-tw-tw', 'my-whoop', \(base + 500_000), 'Strength Training');
+            INSERT INTO liftSet (id, deviceId, sessionId, ord, exercise, setIndex) VALUES ('forge-ts-1', 'my-whoop', 'forge-tw-tw', 0, 'Squat', 0);
+            """), options: options)
+        XCTAssertEqual(report.added[.foodEntries], 1)
+        XCTAssertEqual(report.alreadyHere[.foodEntries], 1)
+        XCTAssertNil(report.added[.strengthSessions])
+        let ids = try await store.asyncRead { db in try String.fetchAll(db, sql: "SELECT id FROM foodLogEntry ORDER BY id") }
+        XCTAssertEqual(ids, ["gone", "own-1"], "a lost entry comes back under its own id")
+    }
+
+    // MARK: all or nothing
+
+    func testAFailureLeavesTheStoreAsItWas() async throws {
+        let store = try await ownStore()
+        // The last thing the import writes fails.
+        try await store.syncWrite { db in
+            try db.execute(sql: """
+                CREATE TRIGGER failing BEFORE INSERT ON cursors WHEN NEW.name = '\(WhoopStore.importedDaysCursor)'
+                BEGIN SELECT RAISE(ABORT, 'no'); END
+                """)
+        }
+        let before = try await contents(store)
+        do {
+            _ = try await store.importForkBackup(stagedPath: try backup(everything), options: options)
+            XCTFail("must throw")
+        } catch {}
+        let after = try await contents(store)
+        XCTAssertEqual(after, before)
+        try await store.syncWrite { db in try db.execute(sql: "DROP TRIGGER failing") }
+        let report = try await store.importForkBackup(stagedPath: try backup(everything), options: options)
+        XCTAssertGreaterThan(report.addedTotal, 20, "nothing of the failed attempt is in the way")
+    }
+
+    // MARK: raw readings
+
+    func testNewReadingsMarkTheirDaysAndAskForScoring() async throws {
+        let store = try await ownStore()
+        try await store.setCursor(WhoopStore.importedDaysCursor, day0 + 40 * 86_400)
+        let report = try await store.importForkBackup(stagedPath: try backup("""
+            INSERT INTO hrSample (deviceId, ts, bpm) VALUES ('my-whoop', \(base), 60), ('whoop-abc', \(base + 200_000), 61),
+              ('my-whoop', 5, 60), ('my-whoop', \(base + 200 * 86_400), 60), ('band-of-nobody', \(base), 60);
+            INSERT INTO battery (deviceId, ts, soc) VALUES ('my-whoop', \(day0 - 5 * 86_400), 80);
+            """), options: options)
+        XCTAssertEqual(report.unreadable, 2, "a clock that was never set, and a day that has not come")
+        XCTAssertEqual(report.unknownSources, ["band-of-nobody": 1])
+        XCTAssertEqual(report.scoreFrom, day0, "battery levels score nothing")
+        XCTAssertEqual(report.rawDays, 2)
+        let ids = try await store.asyncRead { db in try String.fetchAll(db, sql: "SELECT DISTINCT deviceId FROM hrSample") }
+        XCTAssertEqual(ids, ["my-whoop"], "every WHOOP is one here")
+        let days = try await store.asyncRead { db in
+            try Int.fetchAll(db, sql: "SELECT utcDay FROM analysisInputRevision WHERE deviceId = 'my-whoop' ORDER BY utcDay")
+        }
+        XCTAssertTrue(Set(days).isSuperset(of: [WhoopStore.utcDay(base), WhoopStore.utcDay(base + 200_000)]))
+        let cursor = try await store.cursor(WhoopStore.importedDaysCursor)
+        XCTAssertEqual(cursor, day0, "the earlier start wins")
+    }
+
+    func testAnotherDeviceGetsItsEntryButNotThePhonesAddress() async throws {
+        let store = try await ownStore()
+        _ = try await store.importForkBackup(stagedPath: try backup("""
+            INSERT INTO pairedDevice SELECT 'polar-1', brand, 'H10', NULL, sourceKind, capabilities, 'active', addedAt, lastSeenAt, 'AA:BB'
+              FROM pairedDevice LIMIT 1;
+            INSERT INTO hrSample (deviceId, ts, bpm) VALUES ('polar-1', \(base), 60);
+            """), options: options)
+        let row = try await store.asyncRead { db in
+            try Row.fetchOne(db, sql: "SELECT status, peripheralId FROM pairedDevice WHERE id = 'polar-1'")?.description
+        }
+        XCTAssertEqual(row, "[status:\"paired\" peripheralId:NULL]")
+        let pairings = try await int(store, "SELECT COUNT(*) FROM strapPairing WHERE strapId = 'polar-1'")
+        XCTAssertEqual(pairings, 0)
+    }
+
+    func testAStreamWithALimitOnlyFillsTheRoomLeft() async throws {
+        let store = try await ownStore()
+        let full = WhoopStore.v18AuxRetentionRows
+        try await store.syncWrite { [base] db in
+            try db.execute(sql: """
+                WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < \(full - 1))
+                INSERT INTO v18AuxSample (deviceId, ts, fields) SELECT 'my-whoop', \(base) + 1000 + i, x'00' FROM n
+                """)
+        }
+        let report = try await store.importForkBackup(stagedPath: try backup("""
+            INSERT INTO v18AuxSample VALUES ('my-whoop', \(base), x'01'), ('my-whoop', \(base + 1), x'01'), ('my-whoop', \(base + 2), x'01');
+            """), options: options)
+        XCTAssertEqual(report.added[.rawSamples], 1)
+        let newest = try await int(store, "SELECT MAX(ts) FROM v18AuxSample WHERE ts < \(base + 1000)")
+        XCTAssertEqual(newest, base + 2)
+    }
+}

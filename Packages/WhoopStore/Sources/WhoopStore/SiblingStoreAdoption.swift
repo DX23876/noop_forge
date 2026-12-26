@@ -153,6 +153,49 @@ public enum SiblingStoreAdoption {
         }
     }
 
+    /// One logged food as this store's entry: a `foodLog` row joined to the `logEntry` row that dates it
+    /// (`entryDay`, `entryStart`, `entryAmount`, `entryUnit`). `id` is the copy's id, the prefixed one unless given.
+    /// Nil when the row cannot be read.
+    static func foodEntry(_ row: Row, id: String? = nil, now: Int) -> FoodLogEntry? {
+        guard let stored = nutrients(fromJSON: row.soft("nutrients")),
+              let id = id ?? copiedId(row),
+              let name: String = row.soft("name"), !name.isEmpty,
+              let day: String = row.soft("entryDay") else { return nil }
+        let start: Int? = row.soft("entryStart")
+        guard let loggedAt = start ?? noon(of: day) else { return nil }
+        let unit: String? = row.soft("entryUnit")
+        let loggedKcal: Double? = unit?.lowercased() == "kcal" ? row.soft("entryAmount") : nil
+        let factor = servingsFactor(storedKcal: stored["energy_kcal"], servings: row.soft("servings"),
+                                    loggedKcal: loggedKcal)
+        // Scaled from one serving: the serving weight scales with it, so per 100 g reads the same food.
+        let storedGrams: Double? = row.soft("grams")
+        let grams = storedGrams.map { $0 * factor }
+        let totals = stored.mapValues { $0 * factor }
+        let source: String = row.soft("source") ?? ""
+        let createdAt: Int = row.soft("createdAt") ?? now
+        return FoodLogEntry(
+            id: id, loggedAt: loggedAt, day: day, foodId: nil,
+            name: name, brand: row.soft("brand"), grams: grams, portionLabel: row.soft("serving"),
+            per100g: per100g(totals, grams: grams), totals: totals,
+            origin: entryOrigin(source, hasGrams: grams != nil),
+            createdAt: createdAt, updatedAt: createdAt)
+    }
+
+    /// One saved food (`foodItem`). A food is stored per 100 g here; without a serving weight there is nothing to
+    /// scale by and the answer is nil.
+    static func customFood(_ row: Row, now: Int) -> CustomFood? {
+        guard let values = nutrients(fromJSON: row.soft("nutrients")), let id = copiedId(row),
+              let name: String = row.soft("name"), !name.isEmpty else { return nil }
+        let serving = WhoopStore.firstSiblingServing(row.soft("servings"))
+        guard let per100g = per100g(values, grams: serving?.grams) else { return nil }
+        let createdAt: Int = row.soft("createdAt") ?? now
+        return CustomFood(
+            id: id, name: name, brand: row.soft("brand"), barcode: row.soft("barcode"),
+            servingG: serving?.grams, servingLabel: serving?.label, per100g: per100g,
+            origin: customOrigin(row.soft("source") ?? ""),
+            createdAt: createdAt, updatedAt: createdAt)
+    }
+
     /// Noon of a `yyyy-MM-dd` day in the current time zone, for a log row kept without a time.
     static func noon(of day: String) -> Int? {
         let parts = DayKeyNumbers.of(day)
@@ -213,28 +256,7 @@ extension WhoopStore {
             }
             var entries: [FoodLogEntry] = []
             for row in rows {
-                guard let stored = SiblingStoreAdoption.nutrients(fromJSON: row.soft("nutrients")),
-                      let id = SiblingStoreAdoption.copiedId(row),
-                      let name: String = row.soft("name"), !name.isEmpty,
-                      let day: String = row.soft("entryDay") else { continue }
-                let start: Int? = row.soft("entryStart")
-                guard let loggedAt = start ?? SiblingStoreAdoption.noon(of: day) else { continue }
-                let unit: String? = row.soft("entryUnit")
-                let loggedKcal: Double? = unit?.lowercased() == "kcal" ? row.soft("entryAmount") : nil
-                let factor = SiblingStoreAdoption.servingsFactor(storedKcal: stored["energy_kcal"],
-                                                                 servings: row.soft("servings"), loggedKcal: loggedKcal)
-                // Scaled from one serving: the serving weight scales with it, so per 100 g reads the same food.
-                let storedGrams: Double? = row.soft("grams")
-                let grams = storedGrams.map { $0 * factor }
-                let totals = stored.mapValues { $0 * factor }
-                let source: String = row.soft("source") ?? ""
-                let createdAt: Int = row.soft("createdAt") ?? now
-                let entry = FoodLogEntry(
-                    id: id, loggedAt: loggedAt, day: day, foodId: nil,
-                    name: name, brand: row.soft("brand"), grams: grams, portionLabel: row.soft("serving"),
-                    per100g: SiblingStoreAdoption.per100g(totals, grams: grams), totals: totals,
-                    origin: SiblingStoreAdoption.entryOrigin(source, hasGrams: grams != nil),
-                    createdAt: createdAt, updatedAt: createdAt)
+                guard let entry = SiblingStoreAdoption.foodEntry(row, now: now) else { continue }
                 if Self.isValid(entry) { entries.append(entry) }
             }
             if !entries.isEmpty, try await saveFoodLogEntries(entries) { report.foodEntries = entries.count }
@@ -243,22 +265,11 @@ extension WhoopStore {
         if tables.contains("foodItem") {
             let rows = try syncRead { try Row.fetchAll($0, sql: "SELECT * FROM foodItem") }
             for row in rows {
-                guard let values = SiblingStoreAdoption.nutrients(fromJSON: row.soft("nutrients")),
-                      let id = SiblingStoreAdoption.copiedId(row),
-                      let name: String = row.soft("name"), !name.isEmpty else { continue }
-                let serving = Self.firstSiblingServing(row.soft("servings"))
-                // A food is stored per 100 g here; without a serving weight there is nothing to scale by.
-                guard let per100g = SiblingStoreAdoption.per100g(values, grams: serving?.grams) else { continue }
-                let createdAt: Int = row.soft("createdAt") ?? now
-                let food = CustomFood(
-                    id: id, name: name, brand: row.soft("brand"), barcode: row.soft("barcode"),
-                    servingG: serving?.grams, servingLabel: serving?.label, per100g: per100g,
-                    origin: SiblingStoreAdoption.customOrigin(row.soft("source") ?? ""),
-                    createdAt: createdAt, updatedAt: createdAt)
+                guard let food = SiblingStoreAdoption.customFood(row, now: now) else { continue }
                 guard try await saveCustomFood(food) else { continue }
                 report.customFoods += 1
                 if (row.soft("favorite") as Int?) == 1 {
-                    try await setFoodFavourite(FoodFavourite(foodId: id, name: food.name, addedAt: createdAt), on: true)
+                    try await setFoodFavourite(FoodFavourite(foodId: food.id, name: food.name, addedAt: food.createdAt), on: true)
                     report.favourites += 1
                 }
             }
@@ -383,7 +394,7 @@ extension WhoopStore {
 extension Row {
     /// A column as `T`, or nil when it is missing, NULL or of another type. GRDB's own subscripts trap on a value
     /// they cannot convert, and the adoption runs while the store opens.
-    fileprivate func soft<T: DatabaseValueConvertible>(_ column: String) -> T? {
+    func soft<T: DatabaseValueConvertible>(_ column: String) -> T? {
         guard let value = self[column] as DatabaseValue? else { return nil }
         return T.fromDatabaseValue(value)
     }

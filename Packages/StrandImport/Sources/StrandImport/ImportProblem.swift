@@ -21,6 +21,8 @@ public enum ImportProblem: String, Codable, CaseIterable, Sendable {
     case nothingUsable
     /// Oura's raw heart-rate log alone (#857).
     case heartRateLogOnly
+    /// A backup of this app: it is restored, not imported.
+    case ownBackup
     /// NOOP's own database did not open.
     case storeUnavailable
     /// Nothing above fits; claims no cause.
