@@ -47,6 +47,8 @@ struct NativeWorkoutLoggerView: View {
     @State private var replacementExerciseId: UUID?
     /// "This joint hurts" (Q24): the entry it was said for and the swaps the core suggests for it.
     @State private var painSwap: PainSwap?
+    /// "Machine is taken": what to do meanwhile for one entry.
+    @State private var takenSwap: TakenSwap?
     @State private var confirmingPartialFinish = false
     /// Finishing with no completed set: asked before the rating sheet, which could only end in a refusal.
     @State private var confirmingEmptyFinish = false
@@ -81,6 +83,14 @@ struct NativeWorkoutLoggerView: View {
     @StateObject private var restReadiness = GymRestReadiness()
     @EnvironmentObject private var app: AppModel
     @AppStorage("training.activeWorkout.layout") private var layoutRaw = ActiveWorkoutLayout.list.rawValue
+    /// How much this page shows (`WorkoutDetail`); empty until the wearer chose, which shows everything.
+    @AppStorage(WorkoutDetail.key) private var detailRaw = ""
+    @AppStorage(WorkoutDetail.offeredKey) private var detailOffered = ""
+    @AppStorage(WorkoutDetail.guidedSinceKey) private var guidedSince = 0
+    /// The level offered at the start of this workout, until it is answered.
+    @State private var detailOffer: WorkoutDetail?
+    /// The set the guided page just completed, for taking a mistaken tap back.
+    @State private var guidedUndo: UUID?
     @AppStorage("workoutKeepScreenOn") private var keepScreenOn = false
     @AppStorage(TrainingPreferences.effortKey) private var effortRaw = TrainingEffortPreference.rpe.rawValue
     @AppStorage(TrainingPreferences.mediaPresentationKey) private var mediaPresentationRaw = TrainingMediaPresentation.large.rawValue
@@ -106,6 +116,8 @@ struct NativeWorkoutLoggerView: View {
             ScrollView {
                 ScrollViewReader { proxy in
                 LazyVStack(spacing: 14) {
+                    if let detailOffer { detailOfferCard(detailOffer) }
+                    if guides { guidedContent }
                     if forgeSkin {
                         ForgeLoggerHeartCard(provider: model.isRetrospective ? .none : loggerProvider,
                                              sourceText: physiologySource, model: model,
@@ -115,7 +127,7 @@ struct NativeWorkoutLoggerView: View {
                             if !model.isRetrospective { physiologyCard }
                         }
                     }
-                    if showsStrapTapHint { StrapTapHint() }
+                    if showsStrapTapHint, !guides { StrapTapHint() }
                     if let notice = model.strapNotice {
                         StrapTapNotice(text: notice) { model.dismissStrapNotice() }
                     }
@@ -126,14 +138,16 @@ struct NativeWorkoutLoggerView: View {
                     if let offer = model.loadOffer { loadOfferCard(offer) }
                     // A running circuit stays on top: its rounds go on after the planned sets are used up.
                     ForEach((model.draft.circuits ?? []).filter(\.isRunning), id: \.plan.groupId) { circuitCard($0) }
-                    workoutContent
-                    Button { showingExercises = true } label: {
-                        Label("Add exercise", systemImage: "plus.circle.fill")
-                            .frame(maxWidth: .infinity).padding(.vertical, 10)
-                    }.buttonStyle(.bordered).tint(StrandPalette.accent)
-                    noteCard
-                    if forgeSkin {
-                        loggerOptionsCard
+                    if !guides {
+                        workoutContent
+                        Button { showingExercises = true } label: {
+                            Label("Add exercise", systemImage: "plus.circle.fill")
+                                .frame(maxWidth: .infinity).padding(.vertical, 10)
+                        }.buttonStyle(.bordered).tint(StrandPalette.accent)
+                        noteCard
+                    }
+                    if forgeSkin, !guides {
+                        if detail == .full { loggerOptionsCard }
                         NoopButton("Finish workout", systemImage: "checkmark", kind: .primary, fullWidth: true) {
                             requestFinish()
                         }
@@ -219,12 +233,30 @@ struct NativeWorkoutLoggerView: View {
                                 titleVisibility: .visible) {
                 if let swap = painSwap {
                     ForEach(swap.suggestions, id: \.id) { other in
-                        Button(ExerciseNameText.title(other)) { model.replaceExercise(swap.entryId, with: other); painSwap = nil }
+                        Button(ExerciseNameText.title(other)) { model.replaceExercise(swap.entryId, with: other, movesOn: guides); painSwap = nil }
                     }
                     Button(JointPainText.library) {
                         replacementExerciseId = swap.entryId; painSwap = nil; showingExercises = true
                     }
                     Button(JointPainText.keep, role: .cancel) { painSwap = nil }
+                }
+            }
+            .confirmationDialog(LoggerHelpText.takenTitle,
+                                isPresented: Binding(get: { takenSwap != nil }, set: { if !$0 { takenSwap = nil } }),
+                                titleVisibility: .visible) {
+                if let swap = takenSwap {
+                    if swap.canPostpone {
+                        Button(LoggerHelpText.doLater) { model.postponeExercise(swap.entryId); takenSwap = nil }
+                    }
+                    ForEach(swap.suggestions, id: \.id) { other in
+                        Button(ExerciseNameText.title(other)) {
+                            model.replaceExercise(swap.entryId, with: other, standIn: true, movesOn: guides); takenSwap = nil
+                        }
+                    }
+                    Button(JointPainText.library) {
+                        replacementExerciseId = swap.entryId; takenSwap = nil; showingExercises = true
+                    }
+                    Button(LoggerHelpText.wait, role: .cancel) { takenSwap = nil }
                 }
             }
             .sheet(item: $plateRequest) { request in
@@ -235,7 +267,7 @@ struct NativeWorkoutLoggerView: View {
                     .presentationDetents([.medium])
             }
             .sheet(item: $detailExercise) { exercise in
-                TrainingExerciseDetailSheet(exercise: exercise, performance: performance)
+                TrainingExerciseDetailSheet(exercise: exercise, performance: performance, instructionsFirst: guides)
             }
             .sheet(item: $restRequest) { request in
                 TrainingRestPickerSheet(request: request) { model.setRestSeconds(request.exerciseId, $0) }
@@ -285,13 +317,6 @@ struct NativeWorkoutLoggerView: View {
             } message: {
                 Text("Every set logged in this session is deleted and nothing is added to your history. This cannot be undone.")
             }
-            .onChange(of: model.watchFinishRequested) { requested in
-                guard requested else { return }
-                // From the watch the session ends where the wearer pressed it. Opening the rating sheet on
-                // the phone would leave the workout hanging on a screen they are not looking at, so this
-                // path saves without a rating, as it did before the sheet existed.
-                finishNow()
-            }
             .onChange(of: scenePhase) { phase in
                 if phase == .active { model.appReturnedToForeground() }
                 else if phase == .background { model.appMovedToBackground() }
@@ -299,6 +324,13 @@ struct NativeWorkoutLoggerView: View {
             // Live heart rate is only worth streaming while someone is looking at it; the session's
             // stored heart rate does not depend on it.
             // While the logger is visible, a rest-end notification shows no banner over it.
+            .task {
+                guard model.completedSetCount == 0, !model.isRetrospective else { return }
+                let since = WorkoutDetail.guidedSince(stored: detailRaw, kept: guidedSince, start: model.draft.startedAt)
+                if (since ?? 0) != guidedSince { guidedSince = since ?? 0 }
+                let starts = await session.repository.nativeWorkouts().map(\.startedAt)
+                detailOffer = WorkoutDetail.offer(stored: detailRaw, offered: detailOffered, starts: starts, guidedSince: since)
+            }
             #if DEBUG
             .task {
                 guard WorkoutLoggerDemo.isOn, model.completedSetCount == 0, model.draft.exercises.count > 1 else { return }
@@ -374,6 +406,13 @@ struct NativeWorkoutLoggerView: View {
 
     private var forgeSkin: Bool { NoopVisualStyle.skin == .forge }
 
+    private var detail: WorkoutDetail { WorkoutDetail.resolve(detailRaw) }
+
+    /// One set at a time. A circuit runs on its own card, and a workout entered afterwards is a table to fill in.
+    private var guides: Bool {
+        detail == .guided && !model.isRetrospective && GuidedLogStep.leads(model.draft)
+    }
+
     private var loggerProvider: WorkoutPhysiologyProvider {
         #if DEBUG
         if WorkoutLoggerDemo.isOn { return .noopBand }
@@ -441,8 +480,21 @@ struct NativeWorkoutLoggerView: View {
             ProgressionReasonText.text(reason).map { (text: $0, symbol: ProgressionReasonText.symbol(reason)) }
         }
         let plates = plateLine(exercise, definition: definition)
-        if reason != nil || plates != nil {
+        let firstTime = definition.flatMap { definition in
+            FirstTimeGuide.hint(sets: exercise.sets, mode: definition.mode,
+                                equipmentIds: exercise.equipmentSnapshot?.equipmentIds ?? definition.equipmentIds,
+                                doneBefore: performance.wasDone(exercise.exerciseId))
+        }
+        if reason != nil || plates != nil || firstTime != nil {
             VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                if let firstTime {
+                    Label {
+                        Text(LoggerHelpText.firstTime(firstTime)).foregroundStyle(StrandPalette.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "lightbulb").foregroundStyle(StrandPalette.forgeTrainingAccent)
+                    }
+                }
                 if let reason {
                     Label {
                         Text(reason.text).foregroundStyle(StrandPalette.textPrimary)
@@ -631,7 +683,8 @@ struct NativeWorkoutLoggerView: View {
     }
 
     private var effortPreference: TrainingEffortPreference {
-        TrainingEffortPreference(rawValue: effortRaw) ?? .rpe
+        guard detail == .full else { return .off }
+        return TrainingEffortPreference(rawValue: effortRaw) ?? .rpe
     }
 
     @ViewBuilder private var workoutContent: some View {
@@ -710,14 +763,24 @@ struct NativeWorkoutLoggerView: View {
                     Label("Add routine", systemImage: "list.bullet.rectangle")
                 }
             }
-            Picker(selection: $layoutRaw) {
-                ForEach(ActiveWorkoutLayout.allCases) { layout in
-                    Label(layout.title, systemImage: layout.symbol).tag(layout.rawValue)
+            Picker(selection: Binding(get: { detail.rawValue }, set: { detailRaw = $0; detailOffer = nil })) {
+                ForEach(WorkoutDetail.allCases, id: \.self) { level in
+                    Text(WorkoutDetailText.title(level)).tag(level.rawValue)
                 }
             } label: {
-                Label("Layout", systemImage: ActiveWorkoutLayout(rawValue: layoutRaw)?.symbol ?? "viewfinder")
+                Label(WorkoutDetailText.menu, systemImage: "slider.horizontal.3")
             }
             .pickerStyle(.menu)
+            if !guides {
+                Picker(selection: $layoutRaw) {
+                    ForEach(ActiveWorkoutLayout.allCases) { layout in
+                        Label(layout.title, systemImage: layout.symbol).tag(layout.rawValue)
+                    }
+                } label: {
+                    Label("Layout", systemImage: ActiveWorkoutLayout(rawValue: layoutRaw)?.symbol ?? "viewfinder")
+                }
+                .pickerStyle(.menu)
+            }
             Divider()
             Button(role: .destructive) { confirmingDiscard = true } label: {
                 Label("Discard workout", systemImage: "trash")
@@ -842,22 +905,26 @@ struct NativeWorkoutLoggerView: View {
                         .accessibilityLabel(Text("Close this exercise"))
                     }
                     Menu {
+                        // First in the menu: the one entry the wearer needs in a hurry.
+                        if let definition, exercise.sets.contains(where: { !$0.isCompleted }) {
+                            Button(LoggerHelpText.taken) { machineTaken(entryId: exercise.id, definition: definition) }
+                        }
                         if definition?.mode == .weightReps {
                             Button("Plate calculator") {
                                 plateRequest = TrainingPlateRequest(
                                     targetKg: exercise.sets.first(where: { $0.phase == .work })?.weightKg ?? 60)
                             }
                         }
-                        if model.draft.exercises.indices.contains(exerciseIndex + 1) {
+                        if detail == .full, model.draft.exercises.indices.contains(exerciseIndex + 1) {
                             Button("Superset with next exercise") { model.supersetWithNext(exerciseIndex: exerciseIndex) }
                         }
-                        if model.draft.exercises.count > 2 {
+                        if detail == .full, model.draft.exercises.count > 2 {
                             Button("Superset with others") { strengthSheet = .superset(exercise.id) }
                         }
-                        if let group = exercise.supersetId, model.circuit(of: group)?.startedAtTs == nil {
+                        if detail == .full, let group = exercise.supersetId, model.circuit(of: group)?.startedAtTs == nil {
                             Button("As a circuit on the clock") { strengthSheet = .circuit(group) }
                         }
-                        if definition?.mode.recordsRepetitions == true, definition?.isUnilateral != true {
+                        if detail == .full, definition?.mode.recordsRepetitions == true, definition?.isUnilateral != true {
                             Button("Hold each repetition") { strengthSheet = .hold(exercise.id) }
                         }
                         Button("Add warm-up set") {
@@ -1406,9 +1473,15 @@ struct NativeWorkoutLoggerView: View {
         stepControl(String(localized: "Duration"), value: durationText(set.durationS), field: nil,
                     minus: { model.adjustDuration(exerciseIndex: exerciseIndex, setIndex: setIndex, by: -5) },
                     plus: { model.adjustDuration(exerciseIndex: exerciseIndex, setIndex: setIndex, by: 5) }) {
-            Text(durationText(set.durationS)).font(StrandFont.subhead.monospacedDigit())
+            Text(durationText(set.durationS)).font(fieldFont)
         }
-        if timer {
+        if timer, guides {
+            if model.activeTimer?.kind != .timedSet {
+                NoopButton("Start timed set", systemImage: "timer", kind: .secondary, fullWidth: true) {
+                    model.startTimedSet(exerciseIndex: exerciseIndex, setIndex: setIndex)
+                }
+            }
+        } else if timer {
             Button { model.startTimedSet(exerciseIndex: exerciseIndex, setIndex: setIndex) } label: { Image(systemName: "timer") }
                 .buttonStyle(.plain).accessibilityLabel(Text("Start timed set"))
         }
@@ -1524,7 +1597,7 @@ struct NativeWorkoutLoggerView: View {
             .focused($focusedSetField, equals: field)
 
             .multilineTextAlignment(.center)
-            .font(StrandFont.subhead.monospacedDigit())
+            .font(fieldFont)
             .foregroundStyle(suggested ? StrandPalette.textTertiary : StrandPalette.textPrimary)
             // Grey alone tells a suggestion from a typed value; without colour cues it also slants.
             .italic(suggested && differentiateWithoutColor)
@@ -1537,7 +1610,7 @@ struct NativeWorkoutLoggerView: View {
             .focused($focusedSetField, equals: field)
 
             .multilineTextAlignment(.center)
-            .font(StrandFont.subhead.monospacedDigit())
+            .font(fieldFont)
             .foregroundStyle(suggested ? StrandPalette.textTertiary : StrandPalette.textPrimary)
             // Grey alone tells a suggestion from a typed value; without colour cues it also slants.
             .italic(suggested && differentiateWithoutColor)
@@ -1563,17 +1636,19 @@ struct NativeWorkoutLoggerView: View {
                                                    phase: .work, intensifier: .none) }
             Button("Warm-up") { model.setKind(exerciseIndex: exerciseIndex, setIndex: setIndex,
                                               phase: .warmup, intensifier: .none) }
-            Divider()
-            if set.phase == .work && set.parentSetId == nil {
-                Button("Drop set") { model.addTechniqueSegment(exerciseIndex: exerciseIndex,
-                    setIndex: setIndex, intensifier: .dropSet) }
-                Button("Rest-pause") { model.addTechniqueSegment(exerciseIndex: exerciseIndex,
-                    setIndex: setIndex, intensifier: .restPause) }
+            if detail == .full {
+                Divider()
+                if set.phase == .work && set.parentSetId == nil {
+                    Button("Drop set") { model.addTechniqueSegment(exerciseIndex: exerciseIndex,
+                        setIndex: setIndex, intensifier: .dropSet) }
+                    Button("Rest-pause") { model.addTechniqueSegment(exerciseIndex: exerciseIndex,
+                        setIndex: setIndex, intensifier: .restPause) }
+                }
+                Button("AMRAP") { model.setKind(exerciseIndex: exerciseIndex, setIndex: setIndex,
+                                                phase: .work, intensifier: .amrap) }
+                Button("To failure") { model.setKind(exerciseIndex: exerciseIndex, setIndex: setIndex,
+                                                     phase: .work, intensifier: .failure) }
             }
-            Button("AMRAP") { model.setKind(exerciseIndex: exerciseIndex, setIndex: setIndex,
-                                            phase: .work, intensifier: .amrap) }
-            Button("To failure") { model.setKind(exerciseIndex: exerciseIndex, setIndex: setIndex,
-                                                 phase: .work, intensifier: .failure) }
             Divider()
             Button("Copy to the sets below") {
                 model.copySetDown(exerciseIndex: exerciseIndex, setIndex: setIndex)
@@ -1620,38 +1695,43 @@ struct NativeWorkoutLoggerView: View {
 
     /// A typed value in a quiet field: tapping it opens the number pad. The steps the old buttons ran stay
     /// available to VoiceOver as the adjustable action.
-    private func fieldControl<Editor: View>(_ title: String, value: String, field: TrainingSetField,
+    @ViewBuilder private func fieldControl<Editor: View>(_ title: String, value: String, field: TrainingSetField,
                                             width: CGFloat?, minus: @escaping () -> Void,
                                             plus: @escaping () -> Void,
                                             @ViewBuilder editor: () -> Editor) -> some View {
         let focused = focusedSetField == field
-        return editor()
-            .frame(minWidth: width, maxWidth: width ?? .infinity, minHeight: 40)
-            .background {
-                // The new design's rows read as a table; a focused field keeps its edge.
-                RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous)
-                    .fill(forgeSkin ? Color.clear : StrandPalette.surfaceInset)
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous)
-                    .strokeBorder(focused ? StrandPalette.accent : .clear, lineWidth: 1.5)
-            }
-            .padding(.vertical, 2)
-            .contentShape(Rectangle())
-            // A tap on the padding around the number focuses it too. Not a Button: one wrapped around the
-            // text field would take the field's own taps, and the element is already adjustable for VoiceOver.
-            .onTapGesture { focusedSetField = field }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(title))
-            .accessibilityValue(Text(value))
-            .accessibilityAdjustableAction { direction in
-                switch direction {
-                case .increment: plus()
-                case .decrement: minus()
-                @unknown default: break
+        if guides {
+            GuidedValueRow(title: title, value: value, focused: focused, minus: minus, plus: plus,
+                           edit: { focusedSetField = field }, editor: editor)
+        } else {
+            editor()
+                .frame(minWidth: width, maxWidth: width ?? .infinity, minHeight: 40)
+                .background {
+                    // The new design's rows read as a table; a focused field keeps its edge.
+                    RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous)
+                        .fill(forgeSkin ? Color.clear : StrandPalette.surfaceInset)
                 }
-            }
-            .accessibilityAction(named: Text("Enter value")) { focusedSetField = field }
+                .overlay {
+                    RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous)
+                        .strokeBorder(focused ? StrandPalette.accent : .clear, lineWidth: 1.5)
+                }
+                .padding(.vertical, 2)
+                .contentShape(Rectangle())
+                // A tap on the padding around the number focuses it too. Not a Button: one wrapped around the
+                // text field would take the field's own taps, and the element is already adjustable for VoiceOver.
+                .onTapGesture { focusedSetField = field }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(title))
+                .accessibilityValue(Text(value))
+                .accessibilityAdjustableAction { direction in
+                    switch direction {
+                    case .increment: plus()
+                    case .decrement: minus()
+                    @unknown default: break
+                    }
+                }
+                .accessibilityAction(named: Text("Enter value")) { focusedSetField = field }
+        }
     }
 
     /// The matching set of the last session. Tapping it copies its numbers into this set.
@@ -1819,37 +1899,176 @@ struct NativeWorkoutLoggerView: View {
 
     /// One adjustable element for VoiceOver: swiping up or down runs the same step as the buttons, and a
     /// named action focuses typed entry. Sighted users tap the value to type it directly.
-    private func stepControl<Editor: View>(_ title: String, value: String, field: TrainingSetField?,
+    @ViewBuilder private func stepControl<Editor: View>(_ title: String, value: String, field: TrainingSetField?,
                                            minus: @escaping () -> Void, plus: @escaping () -> Void,
                                            @ViewBuilder editor: () -> Editor) -> some View {
-        HStack(spacing: 2) {
-            Button(action: minus) {
-                Image(systemName: "minus").frame(minWidth: SetColumns.stepButton, minHeight: 44).contentShape(Rectangle())
+        if guides {
+            GuidedValueRow(title: title, value: value, focused: field != nil && focusedSetField == field,
+                           minus: minus, plus: plus, edit: field.map { f in { focusedSetField = f } }, editor: editor)
+        } else {
+            HStack(spacing: 2) {
+                Button(action: minus) {
+                    Image(systemName: "minus").frame(minWidth: SetColumns.stepButton, minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                editor().frame(minWidth: 32, maxWidth: .infinity)
+                Button(action: plus) {
+                    Image(systemName: "plus").frame(minWidth: SetColumns.stepButton, minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
-            editor().frame(minWidth: 32, maxWidth: .infinity)
-            Button(action: plus) {
-                Image(systemName: "plus").frame(minWidth: SetColumns.stepButton, minHeight: 44).contentShape(Rectangle())
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background {
+                RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous)
+                    .fill(StrandPalette.surfaceInset)
             }
-            .buttonStyle(.plain)
-        }
-        .frame(maxWidth: .infinity, minHeight: 44)
-        .background {
-            RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous)
-                .fill(StrandPalette.surfaceInset)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(title))
-        .accessibilityValue(Text(value))
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment: plus()
-            case .decrement: minus()
-            @unknown default: break
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(title))
+            .accessibilityValue(Text(value))
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: plus()
+                case .decrement: minus()
+                @unknown default: break
+                }
+            }
+            .accessibilityAction(named: Text("Enter value")) {
+                if let field { focusedSetField = field }
             }
         }
-        .accessibilityAction(named: Text("Enter value")) {
-            if let field { focusedSetField = field }
+    }
+
+    private var fieldFont: Font {
+        guides ? StrandFont.rounded(34, weight: .bold).monospacedDigit() : StrandFont.subhead.monospacedDigit()
+    }
+
+    // MARK: Guided: one set, one button
+
+    /// The next open set and nothing else; once none is left, the way out.
+    @ViewBuilder private var guidedContent: some View {
+        if let step = GuidedLogStep(model.draft) {
+            let exercise = model.draft.exercises[step.exerciseIndex]
+            let definition = exercises.first { $0.id == exercise.exerciseId }
+            VStack(spacing: 14) {
+                GuidedProgress(text: WorkoutDetailText.progress(step), done: step.done, total: step.total,
+                               undo: guidedUndo == nil ? nil : { undoGuidedSet() })
+                NoopCard {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                        if let definition { workoutMedia(definition, animated: true) }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(exerciseTitle(exercise)).font(StrandFont.title1).foregroundStyle(StrandPalette.textPrimary)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityAddTraits(.isHeader)
+                            Text(WorkoutDetailText.set(step, in: model.draft))
+                                .font(StrandFont.headline).foregroundStyle(StrandPalette.textSecondary)
+                        }
+                        if let note = exercise.note {
+                            Text(note).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        forgeGuidance(exercise, definition: definition)
+                        VStack(spacing: NoopMetrics.space2) {
+                            metricControls(step.exerciseIndex, step.setIndex, exercise.sets[step.setIndex],
+                                           mode: TrainingSetColumns.effectiveMode(definition?.mode ?? .weightReps,
+                                                                                  semantics: exercise.equipmentSnapshot?.loadSemantics),
+                                           unilateral: definition?.isUnilateral == true)
+                        }
+                        .id(exercise.sets[step.setIndex].id)
+                        GuidedButton(title: WorkoutDetailText.done) {
+                            focusedSetField = nil
+                            guidedUndo = exercise.sets[step.setIndex].id
+                            model.toggleSet(exerciseIndex: step.exerciseIndex, setIndex: step.setIndex)
+                            // Nothing is left to rest for after the last set.
+                            if NativeWorkoutEngine.nextOpenSet(in: model.draft) == nil { model.skipRest() }
+                            setCompletionHaptic()
+                        }
+                    }
+                }
+                if let definition {
+                    NoopCard {
+                        VStack(spacing: 0) {
+                            guidedRow(LoggerHelpText.taken, symbol: "person.2") {
+                                machineTaken(entryId: exercise.id, definition: definition)
+                            }
+                            Divider().overlay(StrandPalette.hairline)
+                            guidedRow(WorkoutDetailText.howTo, symbol: "questionmark.circle") { detailExercise = definition }
+                            Divider().overlay(StrandPalette.hairline)
+                            guidedRow(JointPainText.action, symbol: "bandage") {
+                                reportJointPain(entryId: exercise.id, definition: definition)
+                            }
+                        }
+                    }
+                }
+                if let next = step.next {
+                    Text(WorkoutDetailText.next(exerciseTitle(model.draft.exercises[next])))
+                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        } else {
+            VStack(spacing: 14) {
+                if guidedUndo != nil {
+                    GuidedProgress(text: "", done: 1, total: 1, undo: { undoGuidedSet() })
+                }
+                NoopCard {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                        Text(WorkoutDetailText.allDone).font(StrandFont.title1).foregroundStyle(StrandPalette.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        GuidedButton(title: WorkoutDetailText.finish) { requestFinish() }
+                        NoopButton("Add exercise", systemImage: "plus", kind: .tertiary, fullWidth: true) { showingExercises = true }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Takes the last "Set done" back, for a tap that came too early.
+    private func undoGuidedSet() {
+        guard let id = guidedUndo else { return }
+        guidedUndo = nil
+        for (e, exercise) in model.draft.exercises.enumerated() {
+            guard let s = exercise.sets.firstIndex(where: { $0.id == id && $0.isCompleted }) else { continue }
+            model.selectExercise(at: e)
+            model.toggleSet(exerciseIndex: e, setIndex: s)
+            return
+        }
+    }
+
+    private func guidedRow(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: NoopMetrics.space3) {
+                Image(systemName: symbol).foregroundStyle(StrandPalette.textSecondary).frame(width: 24)
+                Text(title).foregroundStyle(StrandPalette.textPrimary)
+                Spacer(minLength: 0)
+            }
+            .font(StrandFont.body)
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func detailOfferCard(_ level: WorkoutDetail) -> some View {
+        NoopCard {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                Text(WorkoutDetailText.offerTitle(level)).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                Text(WorkoutDetailText.offerBody(level)).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                NoopButton(LocalizedStringKey(WorkoutDetailText.offerTake(level)), kind: .primary, fullWidth: true) {
+                    answerDetailOffer(level, take: true)
+                }
+                NoopButton(LocalizedStringKey(WorkoutDetailText.offerLeave(level)), kind: .tertiary, fullWidth: true) {
+                    answerDetailOffer(level, take: false)
+                }
+            }
+        }
+    }
+
+    private func answerDetailOffer(_ level: WorkoutDetail, take: Bool) {
+        withAnimation(reduceMotion ? nil : .snappy) {
+            if take { detailRaw = level.rawValue }
+            detailOffered = WorkoutDetail.adding(level, to: detailOffered)
+            detailOffer = nil
         }
     }
 
@@ -1924,10 +2143,12 @@ struct NativeWorkoutLoggerView: View {
                     VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                         Text("How hard was the whole session? (1–10)").strandOverline()
                         SessionEffortPicker(value: $sessionRpe)
-                        Text("This is session RPE. Multiplied by the session's length it gives session load — the one figure that compares across completely different training.")
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textTertiary)
-                            .fixedSize(horizontal: false, vertical: true)
+                        if detail != .guided {
+                            Text("This is session RPE. Multiplied by the session's length it gives session load — the one figure that compares across completely different training.")
+                                .font(StrandFont.footnote)
+                                .foregroundStyle(StrandPalette.textTertiary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                 }
                 GoalSessionPreviewNote(
@@ -1983,6 +2204,19 @@ struct NativeWorkoutLoggerView: View {
                             recurring: ExerciseSwap.recurring(definition.id, in: reports, today: today))
     }
 
+    struct TakenSwap { let entryId: UUID; let suggestions: [TrainingExercise]; let canPostpone: Bool }
+
+    /// Offers what to do while the station is taken (`LoggerHelpText.whileTaken`). Nothing is recorded.
+    private func machineTaken(entryId: UUID, definition: TrainingExercise) {
+        takenSwap = TakenSwap(entryId: entryId,
+                              suggestions: LoggerHelpText.whileTaken(
+                                definition, library: session.context.exercises.isEmpty ? exercises : session.context.exercises,
+                                equipment: TrainingPreferences.availableEquipment,
+                                inWorkout: model.draft.exercises.map(\.exerciseId), performance: performance,
+                                today: Repository.localDayKey(Date())),
+                              canPostpone: NativeWorkoutEngine.canPostpone(entryId, in: model.draft))
+    }
+
     /// The one exercise library, in the mode this sheet was opened for: adding to the session or swapping
     /// an exercise that is already in it.
     private var exercisePicker: some View {
@@ -1993,7 +2227,7 @@ struct NativeWorkoutLoggerView: View {
                 mode: replacementExerciseId == nil ? .addToWorkout : .replace,
                 onPick: { exercise in
                     if let replacementExerciseId {
-                        model.replaceExercise(replacementExerciseId, with: exercise)
+                        model.replaceExercise(replacementExerciseId, with: exercise, movesOn: guides)
                         self.replacementExerciseId = nil
                     } else {
                         model.addExercise(exercise)

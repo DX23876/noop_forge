@@ -133,7 +133,8 @@
   "v129-strength-round-two",
   "v130-session-measures",
   "v131-race-records",
-  "v132-older-strap-records"
+  "v132-older-strap-records",
+  "v133-spo2-pct-durable"
  ],
  "divergenceReasons": {
   "android-orphan-synced-column": "REAL COLUMN DRIFT: `synced` exists on Android only. GRDB's v10 note is explicit that stepSample gets no `synced` column ('unused; see StreamStore'), and v12's ppgHrSample never had one either; the Room entities copied the flag from the older per-second entities. Nothing reads it on Android — the per-row upload flag belongs to an upload path that does not exist there — so it is dead width, not divergent data. Removing it needs a Room table rebuild.",
@@ -8125,6 +8126,35 @@
      ]
     }
    ]
+  },
+  "spo2PctSample": {
+   "platform": "ios_only",
+   "reason": "GRDB v133: the in-band (70-100) @82 SpO2 percentages copied out of the capped v18AuxSample by a trigger and never pruned. Android runs the migration through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "deviceId",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "ts",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "pct",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "deviceId",
+    "ts"
+   ],
+   "indices": []
   }
  }
 }

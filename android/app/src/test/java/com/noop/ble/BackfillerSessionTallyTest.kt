@@ -191,7 +191,7 @@ class BackfillerSessionTallyTest {
      * END's rows added first, the no-cursor line is the neutral caught-up one, never the false alarm.
      */
     @Test fun recordsBearingNoCursorEndDoesNotFalseAlarm() {
-        // This END carries records (a v25-style chunk decoding to gravity rows): chunkTally yields rows > 0.
+        // This END carries records (a chunk decoding to gravity rows): chunkTally yields rows > 0.
         val counts = InsertCounts(gravity = 3)
         var sessionRowsPersisted = 0
         // finishChunk's persist-block ordering: tally THIS chunk, THEN add to the session total...

@@ -275,7 +275,7 @@ extension PlanFeedback {
                     guard case .endurance(let e) = s.content else { return s }
                     let minutes = Double(StudioDuration.minutes(s, profile: profile))
                     var target = minutes * (1 + share)
-                    let previous = (max(0, w - 4)..<w).map { plan.week($0) }
+                    let previous = PlanStart.weeksBefore(w, in: plan).map { plan.week($0) }
                     let ahead = max(0, StudioDay.days(from: today, to: plan.weekStart(w)) ?? 0)
                     if let cap = StudioGrowthCaps.limits(family: s.family, previous: previous, daysAhead: ahead,
                                                          profile: profile, engine: plan.engineVersion).session { target = min(target, cap) }

@@ -16,6 +16,13 @@ extension Repository {
         return await ScoreDayRead.navigation(reader: storeReader(store), kind: kind, day: day)
     }
 
+    /// The day's steps, from the one resolver every steps figure reads.
+    func steps(on day: String) async -> Double? {
+        guard let store = await storeHandle() else { return nil }
+        return await storeReader(store).tileHistory(key: "steps", from: day, to: day, dailyRows: [],
+                                                    suppressedSleepWakeDays: []).values.last
+    }
+
     /// The workouts that started on `day`, newest first.
     func workouts(on day: String) async -> [WorkoutRow] {
         guard let start = StoreReader.localDay(fromKey: day) else { return [] }

@@ -848,8 +848,8 @@ private struct DeviceSyncStatusCard: View {
 // MARK: - Device card pill state (pure, testable)
 
 /// The device card's state-pill label/tone/pulsing, as a priority-ordered pure decision (#221): archived
-/// beats everything; on the active card, reconnecting > bond-refused > live > plain active; a non-active
-/// card is "Paired". Mirrors the Kotlin `devicePillState` in DevicesScreen.kt exactly (see
+/// beats everything; on the active card, reconnecting > bond-refused > live > strap without a link > plain
+/// active (`expectsLink` is false for an import or a watch, in use without one); a non-active card is "Paired". Mirrors the Kotlin `devicePillState` in DevicesScreen.kt exactly (see
 /// `DevicePillStateTests` / the Kotlin `DevicePillStateTest`), so a future edit to either side can't
 /// silently reorder "Connected · not paired" vs "Active · Live" without a test catching it.
 struct DevicePillState: Equatable {
@@ -859,12 +859,15 @@ struct DevicePillState: Equatable {
     var showsDot: Bool = true
 
     static func resolve(isArchived: Bool, isActive: Bool, isReconnecting: Bool,
-                         bondRefused: Bool, isLiveConnected: Bool) -> DevicePillState {
+                         bondRefused: Bool, isLiveConnected: Bool,
+                         expectsLink: Bool = false) -> DevicePillState {
         if isArchived { return DevicePillState(label: String(localized: "Removed"), tone: .neutral, showsDot: false) }
         guard isActive else { return DevicePillState(label: String(localized: "Paired"), tone: .neutral) }
         if isReconnecting { return DevicePillState(label: String(localized: "Reconnecting…"), tone: .warning, pulsing: true) }
         if bondRefused { return DevicePillState(label: String(localized: "Connected · not paired"), tone: .warning) }
         if isLiveConnected { return DevicePillState(label: String(localized: "Active · Live"), tone: .positive, pulsing: true) }
+        // A green "Active" on the strap in use read as "connected" while nothing came in (tester, 2026-12-24).
+        if expectsLink { return DevicePillState(label: String(localized: "Not connected"), tone: .warning) }
         return DevicePillState(label: String(localized: "Active"), tone: .positive)
     }
 }
@@ -1014,6 +1017,12 @@ private struct DeviceCard: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .accessibilityLabel(hint)
+                }
+
+                // The strap in use without a link: the way back on the card, not only in its menu.
+                if isActive, !isLiveConnected, !isReconnecting, let onConnect {
+                    Button("Reconnect") { onConnect() }
+                        .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
                 }
 
                 // Live battery for the active+connected device, shown as a liquid tube that fills to the
@@ -1185,7 +1194,8 @@ private struct DeviceCard: View {
     private var pillState: DevicePillState {
         DevicePillState.resolve(isArchived: device.status == .archived, isActive: isActive,
                                  isReconnecting: isReconnecting, bondRefused: bondRefused,
-                                 isLiveConnected: isLiveConnected)
+                                 isLiveConnected: isLiveConnected,
+                                 expectsLink: SourceCoordinator.isWhoop(device))
     }
 
     private var statePill: some View {

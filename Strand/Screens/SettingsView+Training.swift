@@ -180,6 +180,19 @@ extension SettingsPageContent {
             .accessibilityHint(Text("During a strength workout, a double-tap on the strap logs the next set"))
     }
 
+    /// The level in force: nothing stored reads as everything.
+    var trainingDetail: Binding<String> {
+        Binding(get: { WorkoutDetail.resolve(trainingDetailRaw).rawValue }, set: { trainingDetailRaw = $0 })
+    }
+
+    var trainingDetailRow: some View {
+        FormRow(label: "How much to show") {
+            Picker("How much to show", selection: trainingDetail) {
+                ForEach(WorkoutDetail.allCases, id: \.self) { Text(WorkoutDetailText.title($0)).tag($0.rawValue) }
+            }.labelsHidden().pickerStyle(.menu)
+        }
+    }
+
     var trainingWorkoutViewRow: some View {
         FormRow(label: "Workout view") {
             Picker("Workout view", selection: $trainingLayoutRaw) {
@@ -248,6 +261,13 @@ extension SettingsPageContent {
                               + Text("Keeps the display awake only while a workout is recording. This uses more battery and leaves the unlocked screen visible.")) {
                 trainingDoubleTapToggle
                 trainingKeepScreenOnToggle
+                SettingsPreviewTiles(title: "How much to show",
+                                     info: Text(WorkoutDetailText.all),
+                                     options: WorkoutDetail.allCases.map { ($0.rawValue, Text(WorkoutDetailText.title($0))) },
+                                     selection: trainingDetail) { raw in
+                    LayoutPreview(blocks: raw == WorkoutDetail.guided.rawValue ? [46] : raw == WorkoutDetail.normal.rawValue ? [14, 14, 14]
+                                    : [8, 8, 8, 8, 8])
+                }
                 SettingsPreviewTiles(title: "Workout view", options: [
                     ("focus", Text("Focus")), ("list", Text("List")), ("compact", Text("Compact")),
                 ], selection: $trainingLayoutRaw) { raw in
@@ -344,6 +364,8 @@ extension SettingsPageContent {
                     .settingsCaption()
                 rowDivider
                 trainingGroupLabel("During a workout")
+                trainingDetailRow
+                rowDivider
                 trainingWorkoutViewRow
                 rowDivider
                 trainingExerciseMediaRow

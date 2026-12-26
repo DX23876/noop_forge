@@ -51,8 +51,6 @@ struct ForgeHealthView: View {
 
     private static func ordered(_ all: [BodyVitalReading]) -> [BodyVitalReading] {
         all
-            // The raw optical reading is an experimental instrument; an empty one is noise on this tab.
-            .filter { !($0.key == "spo2raw" && $0.value == nil) }
             // The prototype's order: HRV, resting heart rate, blood oxygen, breathing, then the rest.
             .sorted { Self.order($0.key) < Self.order($1.key) }
     }
@@ -66,7 +64,7 @@ struct ForgeHealthView: View {
         let line = (r.value == nil && r.lastKnownText == nil) ? nil : vitals.snapshot.flatMap { s in
             ForgeVitalsReadout.recencyLine(s.recency(r.key), todayKey: s.todayKey, lastKnown: r.lastKnownText)
         }
-        return NavigationLink(value: TabRoute.metric(r.key == "spo2raw" ? "spo2" : r.key)) {
+        return NavigationLink(value: TabRoute.metric(r.key)) {
             // Three to a row leave no room for the state words; the hero above still names what is out.
             ForgeMetricTile(label: name, value: r.value.map(r.format), unit: r.unit,
                             // One colour for the page's lines (owner, 2026-12-18) unless the theme colours each.
@@ -83,13 +81,13 @@ struct ForgeHealthView: View {
     }
 
     private static func order(_ key: String) -> Int {
-        ["hrv", "rhr", "spo2", "resp", "skin", "spo2raw"].firstIndex(of: key) ?? 99
+        ["hrv", "rhr", "spo2", "resp", "skin"].firstIndex(of: key) ?? 99
     }
 
     var body: some View {
         let all = allReadings
         let readings = Self.ordered(all)
-        let scored = readings.filter { $0.banding.band != .noData && $0.key != "spo2raw" }
+        let scored = readings.filter { $0.banding.band != .noData }
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
@@ -300,7 +298,7 @@ extension ForgeHealthView {
         switch r.key {
         case "rhr": return String(localized: "Resting heart rate")
         case "resp": return String(localized: "Breathing rate")
-        case "spo2", "spo2raw": return String(localized: "Blood oxygen")
+        case "spo2": return String(localized: "Blood oxygen")
         case "skin": return String(localized: "Skin temperature")
         default: return r.label
         }
@@ -328,7 +326,7 @@ extension ForgeHealthView {
 
     func tileTitle(_ t: ForgeVitalTile, all: [BodyVitalReading]) -> String {
         if let r = all.first(where: { $0.key == t.rawValue }) {
-            return t == .spo2raw ? r.label : Self.plainLabel(r)
+            return Self.plainLabel(r)
         }
         switch t {
         case .ageless: return "AgeLess"

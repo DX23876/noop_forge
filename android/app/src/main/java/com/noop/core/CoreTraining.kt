@@ -206,6 +206,34 @@ object CoreTraining {
             }.getOrNull()
         } ?: emptyMap()
 
+    /** The draft's exercises the wearer never did before, by catalogue id (`CoreTraining.newExercises`). */
+    fun newExercises(dismissedWorkouts: List<String>): List<String> =
+        call("training.newExercises", JSONObject().put("dismissedWorkouts", JSONArray(dismissedWorkouts)))
+            ?.let { runCatching { JSONArray(it).strings() }.getOrNull() } ?: emptyList()
+
+    /** The first-time line over an exercise's sets, by draft entry id, for the exercises in [new] (`FirstTimeGuide`). */
+    fun firstTimeLines(new: List<String>): Map<String, String> =
+        if (new.isEmpty()) emptyMap() else call("training.firstTimeLines", JSONObject().put("new", JSONArray(new)))?.let { json ->
+            runCatching { JSONObject(json).let { o -> o.keys().asSequence().associateWith { o.getString(it) } } }.getOrNull()
+        } ?: emptyMap()
+
+    /** "Machine is taken": what to do meanwhile, worded by the core; [doLater] is null for an exercise that stands last. */
+    data class WhileTaken(val title: String, val suggestions: List<Pair<String, String>>, val library: String, val wait: String,
+                          val doLater: String?)
+
+    fun whileTaken(context: android.content.Context, exercise: String, dismissedWorkouts: List<String>): WhileTaken? {
+        val args = JSONObject().put("exercise", exercise).put("day", java.time.LocalDate.now().toString())
+            .put("equipment", JSONArray(effectiveEquipment(context).toList())).put("dismissedWorkouts", JSONArray(dismissedWorkouts))
+        val o = call("training.whileTaken", args)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+        val a = o.optJSONArray("suggestions") ?: JSONArray()
+        return WhileTaken(o.optString("title"), (0 until a.length()).map { a.getJSONArray(it).let { p -> p.getString(0) to p.getString(1) } },
+                          o.optString("library"), o.optString("wait"), o.optStringOrNull("doLater"))
+    }
+
+    /** "Do it at the end": the exercise, or its whole superset, goes last and the session on to the next one. */
+    fun postponeExercise(exercise: String): Draft? =
+        change(JSONObject().put("change", "postponeExercise").put("exercise", exercise))
+
     fun togglePause(): Draft? = change(JSONObject().put("change", "togglePause"))
     fun workoutNote(note: String): Draft? = change(JSONObject().put("change", "workoutNote").put("note", note))
     fun exerciseNote(exercise: String, note: String): Draft? =
@@ -224,10 +252,11 @@ object CoreTraining {
         call("training.changeDraft", JSONObject().put("change", "addExercise").put("exerciseId", exerciseId))
             ?.let(::parseDraft)
 
-    /** Swaps an exercise (Q29, `NativeWorkoutEngine.replaceExercise` in the core). */
-    fun replaceExercise(exercise: String, with: String): Draft? =
-        call("training.changeDraft", JSONObject().put("change", "replaceExercise").put("exercise", exercise)
-            .put("exerciseId", with))?.let(::parseDraft)
+    /** Swaps an exercise (Q29, `NativeWorkoutEngine.replaceExercise` in the core). [standIn]: only because the machine was
+     *  taken; [movesOn]: the guided page goes on with the replacement; [stepPrefs]: the wearer's weight steps. */
+    fun replaceExercise(exercise: String, with: String, stepPrefs: JSONObject, standIn: Boolean = false, movesOn: Boolean = false): Draft? =
+        call("training.changeDraft", JSONObject(stepPrefs.toString()).put("change", "replaceExercise").put("exercise", exercise)
+            .put("exerciseId", with).put("standIn", standIn).put("movesOn", movesOn))?.let(::parseDraft)
 
     /** Joins an exercise and the next one into a superset, or dissolves the superset it is in (Q29). */
     fun supersetWithNext(exercise: String): Draft? =

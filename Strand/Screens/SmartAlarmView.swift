@@ -56,6 +56,7 @@ struct SmartAlarmView: View {
             // than splitting the two features, and still sits below the alarm it describes.
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 windowHero
+                strapNotSwitchedOnCard
                 if Self.forge {
                     // New design: when it goes off first, then the alarm, the schedule and the evening.
                     if !watchActive { strapRejectedCard }
@@ -206,6 +207,49 @@ struct SmartAlarmView: View {
             Text(time)
                 .font(StrandFont.number(28))
                 .foregroundStyle(tint)
+        }
+    }
+
+    /// A 5.0/MG alarm that reads "on" and never reaches the strap, because the one-time consent is missing.
+    private var strapNeedsSwitchingOn: Bool {
+        behavior.smartAlarmEnabled && model.whoop5Detected && !whoop5AlarmAllowed && !watchActive
+    }
+
+    /// Switching the alarm on is the wearer's yes to it, on a 5.0/MG too: a switch that read "on" and armed nothing
+    /// let them sleep through. What is not certain yet about it is said under the switch.
+    private var strapAlarmSwitch: Binding<Bool> {
+        Binding(get: { behavior.smartAlarmEnabled }, set: { on in
+            if on, model.whoop5Detected, !watchActive { whoop5AlarmAllowed = true }
+            behavior.smartAlarmEnabled = on
+        })
+    }
+
+    // The opt-in first stood three pages away under a developer's name, then below the weekday picker, under a switch
+    // that already read "on"; wearers set a time and slept through it both times. An alarm switched on before that
+    // consent existed says so here, right under the time it will not keep.
+    @ViewBuilder private var strapNotSwitchedOnCard: some View {
+        if strapNeedsSwitchingOn {
+            StrandCard(padding: Self.forge ? 16 : 20) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                    HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(StrandPalette.statusWarningForeground)
+                            .accessibilityHidden(true)
+                        Text("Your strap will not buzz yet. On a WHOOP 5.0 or MG the strap alarm is still being tested, so it has to be switched on once. Keep a second alarm for anything you cannot miss.")
+                            .font(StrandFont.subhead)
+                            .foregroundStyle(StrandPalette.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Button {
+                        whoop5AlarmAllowed = true
+                        rearmStrapAlarmIfOn()
+                    } label: {
+                        Text("Switch on the strap alarm")
+                    }
+                    .buttonStyle(NoopButtonStyle(.primary, fullWidth: true))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
     }
 
@@ -365,7 +409,7 @@ struct SmartAlarmView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer()
-                    Toggle("", isOn: $behavior.smartAlarmEnabled)
+                    Toggle("", isOn: strapAlarmSwitch)
                         .labelsHidden().toggleStyle(.switch).appleInspiredTint("alarms")
                         .accessibilityLabel(watchActive ? "Wake me with my Apple Watch" : "Wake me with a strap buzz")
                 }
@@ -395,20 +439,9 @@ struct SmartAlarmView: View {
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                    } else if model.whoop5Detected && !whoop5AlarmAllowed {
-                        // The opt-in stood three pages away under a developer's name, so wearers set a time and
-                        // slept through it. The consent is the same one, asked for where the alarm is set.
-                        Text("Your strap will not buzz yet. On a WHOOP 5.0 or MG the strap alarm is still being tested, so it has to be switched on once. Keep a second alarm for anything you cannot miss.")
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.statusWarningForeground)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Button {
-                            whoop5AlarmAllowed = true
-                            rearmStrapAlarmIfOn()
-                        } label: {
-                            Text("Switch on the strap alarm")
-                        }
-                        .buttonStyle(NoopButtonStyle(.primary, fullWidth: true))
+                    } else if strapNeedsSwitchingOn {
+                        // Said once, at the top of the page (`strapNotSwitchedOnCard`).
+                        EmptyView()
                     } else if model.whoop5Detected {
                         // 5/MG with Protocol probes ON: the rev-4 command arms the strap. One wake was
                         // captured on an MG (#864) and one reported on a 5.0 without a log (#2464);
@@ -696,7 +729,7 @@ struct SmartAlarmView: View {
     ///
     /// A WHOOP 5/MG arms its firmware alarm only with Experimental on: `BLEManager.armStrapAlarm` logs
     /// "not armed" and returns otherwise. That is the #864 case, reported by a 5/MG owner whose strap
-    /// never buzzed while this card told them it was armed, and the card carries a warning for it.
+    /// never buzzed while this card told them it was armed; `strapNotSwitchedOnCard` says so at the top of the page.
     ///
     /// A countdown is a promise, so it must not be made for an alarm that will not exist. On macOS there
     /// is not even a fallback to fall back to: `scheduleSmartAlarmBackupNotification` is `#if os(iOS)`

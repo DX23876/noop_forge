@@ -76,6 +76,8 @@
          use-case grant the Play policy allows for a genuine user-set wake alarm. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- Keeps the phone awake for the few seconds in which a strap alarm is cleared and sent again. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Re-arm the guaranteed alarm after a reboot so an overnight restart can't silently drop it. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Sideload-only (Play restricts this; NOOP doesn't ship there): the Settings "Keep NOOP alive

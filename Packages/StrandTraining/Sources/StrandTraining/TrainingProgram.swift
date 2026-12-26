@@ -281,3 +281,12 @@ public enum TrainingProgramEditing {
         return (copy, copied)
     }
 }
+
+public extension TrainingProgram {
+    /// The unnamed plan every store is born with to hold a wearer's routines (migration v90), while nothing is in it
+    /// yet: no plan anyone made, so no screen shows it as one and a newcomer still counts as having none.
+    func isUntouchedHolder(among routines: [TrainingRoutine]) -> Bool {
+        title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && origin == .own && block == nil && targets.isEmpty
+            && targets.intent == nil && schedule.values.allSatisfy(\.isEmpty) && !routines.contains { $0.programId == id || $0.programId == nil }
+    }
+}

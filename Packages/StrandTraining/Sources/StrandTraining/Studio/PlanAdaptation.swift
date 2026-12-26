@@ -334,6 +334,10 @@ public enum PlanAdaptation {
     /// there is shortened (never below 70 %) or else dropped. Other sessions stay where they are. A missed session
     /// that is not key is offered a free day of the same week, else let go (nil). A session moved off a past day gets
     /// a new id ("<id>@<day>"), because rows of past days stay as they are (`StudioMaterialize`).
+    ///
+    /// The plan's own days come first. When none has room, today is offered even though the plan has no time on it:
+    /// with three chosen days all in use, a missed session would otherwise never fit, and only the wearer knows
+    /// whether today works.
     public static func replanMissed(plan: StudioPlan, weekIndex: Int, missed sessionId: String, today: String,
                                     doneIds: Set<String>, availability: StudioAvailability? = nil,
                                     busy: [String: [ClosedRange<Int>]] = [:], horizonDays: Int = 7,
@@ -343,7 +347,7 @@ public enum PlanAdaptation {
         let all = (weekIndex...weekIndex + 2).flatMap { plan.datedWeek($0) }.filter { !isRest($0.session) }
         // A run off the bike only makes sense with its ride, and a race happens once: neither is made up later.
         guard let missed = all.first(where: { $0.session.id == sessionId && plan.weekIndex(of: $0.day) == weekIndex }),
-              missed.session.brickAfter == nil else { return nil }
+              missed.session.brickAfter == nil, makesUp(missed.session) else { return nil }
         let horizon = min(max(7, horizonDays), 14)
         let end = missed.session.isKey ? StudioDay.add(today, horizon) : plan.weekStart(weekIndex + 1)
         let others = all.filter { e in
@@ -387,12 +391,53 @@ public enum PlanAdaptation {
                 var changes: [String: [StudioSession]] = [:]
                 changes[missed.day] = all.filter { $0.day == missed.day && $0.session.id != sessionId }.map(\.session)
                 changes[day] = dayOthers.filter { $0.day == day }.map(\.session) + [moved]
-                return StudioOffer(id: "replanMissed:\(plan.id):\(sessionId):\(today)", kind: .replanMissed, day: today,
-                                   because: because.map(\.rawValue), changes: changes)
+                // The id names the session, not the day it is offered on: "Keep my plan" holds tomorrow too.
+                return StudioOffer(id: "replanMissed:\(plan.id):\(weekIndex):\(sessionId)", kind: .replanMissed, day: today,
+                                   because: because.map(\.rawValue), changes: changes,
+                                   values: ["session": moved.id, "from": missed.day, "to": day])
             }
             day = StudioDay.add(day, 1)
         }
-        return nil
+        guard availability == nil, let weekday = StudioDay.weekday(today), (plan.availability.day(weekday)?.minutes ?? 0) == 0
+        else { return nil }
+        var withToday = plan.availability
+        withToday.days.removeAll { $0.weekday == weekday }
+        withToday.days.append(.init(weekday: weekday, minutes: missed.session.minutes))
+        return replanMissed(plan: plan, weekIndex: weekIndex, missed: sessionId, today: today, doneIds: doneIds,
+                            availability: withToday, busy: busy, horizonDays: horizonDays, rules: rules, library: library)
+    }
+
+    /// Whether a session can be done on another day at all: a race and a fixed date (a match, a round of golf) cannot.
+    static func makesUp(_ s: StudioSession) -> Bool { movable(s) && !s.isRace }
+
+    /// How many days back a session that was not done is still worth asking about.
+    public static let missedWindowDays = 3
+
+    /// The session the app may offer to move: the plan's newest open row of the last `missedWindowDays` days, a key
+    /// session before any other. Nil when nothing is open.
+    ///
+    /// - Parameters:
+    ///   - rows: the plan's stored rows; answered ones (done, skipped, declined) and moved ones are left alone.
+    ///   - trainedDays: days with any recorded workout. The wearer trained then, so whatever the plan said is not
+    ///     called missed; the match may simply not have been made.
+    public static func missedSession(rows: [PlannedDay], plan: StudioPlan, today: String,
+                                     trainedDays: Set<String>) -> (weekIndex: Int, sessionId: String)? {
+        let from = StudioDay.add(today, -missedWindowDays)
+        let open = rows.filter {
+            StudioMaterialize.belongs($0, to: plan.id) && $0.status == .planned && $0.day >= from && $0.day < today
+                && !trainedDays.contains($0.day)
+        }
+        let found = open.compactMap { row -> (day: String, week: Int, session: StudioSession)? in
+            guard let week = StudioMaterialize.week(ofRow: row, planId: plan.id) else { return nil }
+            let id = String(row.id.dropFirst(StudioMaterialize.rowId(planId: plan.id, week: week, sessionId: "").count))
+            // The plan as it stands decides: a session taken out since is not offered back.
+            guard let session = plan.week(week).first(where: { $0.id == id }), makesUp(session) else { return nil }
+            return (row.day, week, session)
+        }
+        let best = found.max { a, b in
+            (a.session.isKey ? 1 : 0, a.day, b.session.id) < (b.session.isKey ? 1 : 0, b.day, a.session.id)
+        }
+        return best.map { ($0.week, $0.session.id) }
     }
 
     // MARK: Weekly

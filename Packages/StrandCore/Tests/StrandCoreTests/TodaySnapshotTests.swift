@@ -161,6 +161,18 @@ final class TodaySnapshotTests: XCTestCase {
                        expected)
     }
 
+    func testSameWakeDateKeepsItsScoreWhenSeriesDisagrees() throws {
+        let night = row("2026-12-24", sleep: 405, efficiency: 0.9)
+        let live = try XCTUnwrap(TodaySnapshot.restValue(day: night.day, days: [night],
+                                                       importedPct: nil, restTraits: .empty))
+        for key in [night.day, "2026-12-25"] {
+            let snapshot = TodaySnapshot(days: [night], logicalKey: key, localKey: key, importedRest: nil,
+                                         restTraits: .empty, restSeries: [(night.day, live + 2)], dayKey: night.day)
+            XCTAssertEqual(snapshot.restDay, night.day)
+            XCTAssertEqual(snapshot.rest, live)
+        }
+    }
+
     // MARK: - The snapshot
 
     func testTheSnapshotCombinesTheRules() {

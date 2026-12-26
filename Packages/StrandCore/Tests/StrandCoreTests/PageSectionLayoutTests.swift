@@ -39,7 +39,7 @@ final class PageSectionLayoutTests: XCTestCase {
         XCTAssertEqual(layout.order, ["week", "plans", "library", "advice", "muscles", "body"])
         XCTAssertTrue(layout.hidden.isEmpty)
         let sleep = PageSectionLayout.resolve(.sleep, order: ["history"], hidden: nil)
-        XCTAssertEqual(sleep.order, ["week", "stages", "night", "details", "tonight", "history"],
+        XCTAssertEqual(sleep.order, ["stages", "week", "night", "details", "tonight", "history"],
                        "every missing one goes before what follows it by default")
     }
 
@@ -108,6 +108,6 @@ final class PageSectionLayoutTests: XCTestCase {
         layout.setHidden("details", true)
         layout.moveLater("night")
         XCTAssertEqual(layout.visible, ["tonight", "night", "history"])
-        XCTAssertEqual(layout.hiddenInOrder, ["week", "stages", "details"])
+        XCTAssertEqual(layout.hiddenInOrder, ["stages", "week", "details"])
     }
 }

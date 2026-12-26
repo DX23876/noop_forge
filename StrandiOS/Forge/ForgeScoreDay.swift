@@ -276,6 +276,42 @@ extension View {
     }
 }
 
+/// A past day's score as its ring, on the score's own page and, smaller, on the day's page.
+struct ForgeDayRing: View {
+    let kind: ScoreDay.Kind
+    let score: Double?
+    let scale: EffortScale
+    let frame: OrganicScoreFrame
+    let diameter: CGFloat
+
+    static func name(_ kind: ScoreDay.Kind) -> String {
+        switch kind {
+        case .charge: return DomainTheme.charge.productName
+        case .effort: return DomainTheme.effort.productName
+        case .rest: return DomainTheme.rest.productName
+        }
+    }
+
+    var body: some View {
+        switch kind {
+        case .charge:
+            ScoreRing(model: OrganicScoreVisualModel.resolve(metric: .charge, value: score, scaleMaximum: 100),
+                      tint: ForgeScoreTint.living(.charge, score: score),
+                      score: score, decimals: 0, frame: frame, diameter: diameter, hitDiameter: diameter, namesBand: false)
+        case .effort:
+            let shown = score.map { UnitFormatter.effortValue($0, scale: scale) }
+            ScoreRing(model: OrganicScoreVisualModel.resolve(metric: .effort, value: shown,
+                                                             scaleMaximum: scale == .whoop ? 21 : 100),
+                      tint: StrandPalette.organicEffort, score: shown, decimals: scale == .whoop ? 1 : 0,
+                      frame: frame, diameter: diameter, hitDiameter: diameter)
+        case .rest:
+            ScoreRing(model: OrganicScoreVisualModel.resolve(metric: .rest, value: score, scaleMaximum: 100),
+                      tint: StrandPalette.organicRest, score: score, decimals: 0, frame: frame,
+                      diameter: diameter, hitDiameter: diameter)
+        }
+    }
+}
+
 /// A past day's Charge, Effort or Rest.
 private struct ForgeScoreDayPage: View {
     let kind: ScoreDay.Kind
@@ -289,13 +325,7 @@ private struct ForgeScoreDayPage: View {
     @State private var scrolledPast = false
 
     private var scale: EffortScale { UnitPrefs.resolveEffortScale(effortScaleRaw) }
-    private var name: String {
-        switch kind {
-        case .charge: return DomainTheme.charge.productName
-        case .effort: return DomainTheme.effort.productName
-        case .rest: return DomainTheme.rest.productName
-        }
-    }
+    private var name: String { ForgeDayRing.name(kind) }
     private var tab: ForgeTab { kind == .charge ? .today : kind == .effort ? .training : .sleep }
 
     var body: some View {
@@ -332,7 +362,8 @@ private struct ForgeScoreDayPage: View {
         let score = page?.score
         return VStack(spacing: 10) {
             OrganicScoreHeroClock(dataReady: page != nil) { frame in
-                ring(score, frame: frame).frame(width: 170, height: 170)
+                ForgeDayRing(kind: kind, score: score, scale: scale, frame: frame, diameter: 170)
+                    .frame(width: 170, height: 170)
             }
             switch kind {
             case .charge:
@@ -354,25 +385,6 @@ private struct ForgeScoreDayPage: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .legibleOnPhoto()
             }
-        }
-    }
-
-    @ViewBuilder private func ring(_ score: Double?, frame: OrganicScoreFrame) -> some View {
-        switch kind {
-        case .charge:
-            ScoreRing(model: OrganicScoreVisualModel.resolve(metric: .charge, value: score, scaleMaximum: 100),
-                      tint: ForgeScoreTint.living(.charge, score: score),
-                      score: score, decimals: 0, frame: frame, diameter: 170, hitDiameter: 170, namesBand: false)
-        case .effort:
-            let shown = score.map { UnitFormatter.effortValue($0, scale: scale) }
-            ScoreRing(model: OrganicScoreVisualModel.resolve(metric: .effort, value: shown,
-                                                             scaleMaximum: scale == .whoop ? 21 : 100),
-                      tint: StrandPalette.organicEffort, score: shown, decimals: scale == .whoop ? 1 : 0,
-                      frame: frame, diameter: 170, hitDiameter: 170)
-        case .rest:
-            ScoreRing(model: OrganicScoreVisualModel.resolve(metric: .rest, value: score, scaleMaximum: 100),
-                      tint: StrandPalette.organicRest, score: score, decimals: 0, frame: frame,
-                      diameter: 170, hitDiameter: 170)
         }
     }
 

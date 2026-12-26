@@ -134,20 +134,22 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
     val hold = guidance?.safety?.noProgression ?: false
     // The guidance read writes the plan days, so a new or changed plan shows them once that read is through.
     val synced by com.noop.core.TrainingGuidanceHolder.loads.collectAsState()
-    val plans by produceCachedState("training.flagship.plans.$hold", emptyList<CoreTrainingFlagship.Plan>(),
+    val plansRead by produceCachedState<List<CoreTrainingFlagship.Plan>?>("training.flagship.plans.$hold", null,
                                     reload, guidance?.today, synced) {
         withContext(Dispatchers.IO) {
             listOfNotNull(CoreTrainingFlagship.plan(context, "walk", hold), CoreTrainingFlagship.plan(context, "run", hold))
         }
     }
+    val plans = plansRead.orEmpty()
     // The followed strength plan, the strength side of iOS's "Your plans" (design round 2026-12-02).
+    var strengthRead by remember { mutableStateOf(false) }
     val strength by produceCachedState<com.noop.core.CorePlans.Plan?>("training.flagship.strength.${onNewStrength != null}", null,
                                                                       reload, guidance?.today) {
-        // Unless it holds a Studio plan's routines: the Studio card shows those (iOS `strengthProgram`).
+        // Unless it holds a Studio plan's routines, which the Studio card shows, or nothing yet (iOS `strengthProgram`).
         if (onNewStrength == null) null
                 else withContext(Dispatchers.IO) {
-                    com.noop.core.CorePlans.snapshot()?.activeStrength?.takeUnless { it.isStudioCarrier }
-                }
+                    com.noop.core.CorePlans.snapshot()?.activeStrength?.takeUnless { it.isStudioCarrier || it.isUntouchedHolder }
+                }.also { strengthRead = true }
     }
     // The Training Studio: the followed plan first, then its drafts (iOS `studio.load` and `studio.loadAgeLess`).
     val studio by produceCachedState<JSONObject?>("training.flagship.studio", null, reload, guidance?.today, hold) {
@@ -164,6 +166,9 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
         }
     }
     var choosingPlan by remember { mutableStateOf(false) }
+    // The way in: three questions and one workout, and the plan it was accepted as until it is taken up.
+    var findingFirst by remember { mutableStateOf(false) }
+    var firstPicked by remember { mutableStateOf<JSONObject?>(null) }
     var unwell by remember { mutableStateOf(false) }
     var caring by remember { mutableStateOf(false) }
     var setup by remember { mutableStateOf<String?>(null) }
@@ -229,9 +234,17 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
                 }
             }
             // The followed Studio plan on top, then its drafts (iOS `StudioActiveCard`, the draft rows).
-            if (studioActive) StudioActiveCard(revision = reload, onStartRoutine = { onStartRoutine?.invoke(it) },
-                                               onStartRoutineFromSheet = onStartRoutine, heartRate = heartRate,
-                                               onChanged = ::changed)
+            val studioCard: @Composable () -> Unit = {
+                StudioActiveCard(revision = reload, onStartRoutine = { onStartRoutine?.invoke(it) },
+                                 onStartRoutineFromSheet = onStartRoutine, heartRate = heartRate, onChanged = ::changed)
+            }
+            // A first workout and the four weeks after it have cards of their own (iOS `StudioFirstCard`).
+            val firstFollowed = studio?.optJSONObject("active")?.has("firstSteps") == true
+            if (studioActive && !firstFollowed) studioCard()
+            if (hub) com.noop.ui.forge.studio.StudioFirstCard(revision = reload, starting = firstPicked, onStarted = { firstPicked = null },
+                followed = firstFollowed, onStartRoutine = { onStartRoutine?.invoke(it) }, heartRate = heartRate,
+                onGoOn = { building = JSONObject().put("quick", true).put("afterFirst", true) }, onChanged = ::changed, week = studioCard)
+            else if (firstFollowed) studioCard()
             if (studioDrafts > 0) StudioDraftRows(revision = reload, onAsk = onAsk, onChanged = ::changed)
             // One strength card, as iOS's `ForgeStrengthPlanCard`: today's routine inside the followed plan, or the plan
             // alone when nothing is due today. Today's routines of a followed Studio plan start from its card instead.
@@ -243,8 +256,13 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
                                                 onSettings = { setup = p.kind }) }
             // The day's strength offers under the plans, as iOS: an easier session, a lift that stands still, a set more or less.
             if (hub) StrengthOffersCard(rememberStrengthRound())
+            // Everything has been read, no plan is followed or drafted and hardly any training lately: the first-run moment (iOS `firstPlanCard`).
+            val noPlanYet = hub && plansRead != null && studio?.optBoolean("newcomer") == true && strengthRead && !studioActive && studioDrafts == 0 &&
+                plans.isEmpty() && strength == null && strengthToday == null && !stopped
+            if (noPlanYet) com.noop.ui.forge.studio.StudioFirstWayIn(onFind = { findingFirst = true },
+                onWeek = { building = JSONObject().put("quick", true) }, onOther = { choosingPlan = true })
             if (hub) {
-                ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+                if (!noPlanYet) ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
                     Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { choosingPlan = true }
                             .padding(horizontal = ForgeMetrics.space4).heightIn(min = 56.dp),
                         verticalAlignment = Alignment.CenterVertically) {
@@ -332,13 +350,18 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
             com.noop.ui.forge.studio.StudioDemoPageView(page, onClose = close, heartRate = heartRate)
         }
     }
+    if (findingFirst) ForgeOverlayPage(onDismiss = { findingFirst = false }) {
+        androidx.activity.compose.BackHandler { findingFirst = false }
+        com.noop.ui.forge.studio.StudioFirstWorkoutSheet(onStart = { findingFirst = false; firstPicked = it },
+                                                        onClose = { findingFirst = false })
+    }
     building?.let { request ->
         val close = { building = null }
         ForgeOverlayPage(onDismiss = close) {
             androidx.activity.compose.BackHandler { close() }
             StudioBuilderView(onFinished = { building = null; changed() }, onClose = close,
                               system = request.optString("system").takeIf { it.isNotEmpty() },
-                              quick = request.optBoolean("quick"))
+                              quick = request.optBoolean("quick"), afterFirst = request.optBoolean("afterFirst"))
         }
     }
     if (caring) BodyCareDialog(t, onDismiss = { caring = false }) { part, days ->

@@ -14,7 +14,7 @@ import StrandCore
 /// One tile the Vitals grid can show.
 enum ForgeVitalTile: String, CaseIterable, Identifiable, Codable {
     // The nightly vitals, keyed as `BodyVitalSigns.readings` keys them.
-    case hrv, rhr, spo2, resp, skin, spo2raw
+    case hrv, rhr, spo2, resp, skin
     // Measures that sit well beside them.
     case ageless, vo2max, weight, stress, steps
 
@@ -22,7 +22,7 @@ enum ForgeVitalTile: String, CaseIterable, Identifiable, Codable {
 
     var isVital: Bool {
         switch self {
-        case .hrv, .rhr, .spo2, .resp, .skin, .spo2raw: return true
+        case .hrv, .rhr, .spo2, .resp, .skin: return true
         default: return false
         }
     }
@@ -55,7 +55,7 @@ enum ForgeVitalTile: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .hrv: return "waveform.path.ecg"
         case .rhr: return "heart.fill"
-        case .spo2, .spo2raw: return "drop.fill"
+        case .spo2: return "drop.fill"
         case .resp: return "lungs.fill"
         case .skin: return "thermometer.medium"
         case .ageless: return "hourglass"

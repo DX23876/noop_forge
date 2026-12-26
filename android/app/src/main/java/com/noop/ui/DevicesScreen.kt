@@ -988,6 +988,11 @@ private fun DeviceCard(
                 if (helpOpen) Text(pairingHint, style = NoopType.footnote, color = Palette.textSecondary)
             }
 
+            // The strap in use without a link: the way back on the card, not only in its menu.
+            if (isActive && !isLiveConnected && !isReconnecting && onConnect != null) {
+                NoopButton(text = StudioText.t("Reconnect"), fullWidth = true, onClick = onConnect)
+            }
+
             // Live battery as a small liquid TUBE — the active+connected device's reported % (WHOOP, a
             // generic strap or an FTMS machine all funnel into live.batteryPct). A genuine single-value
             // progress bar, so a static (posed) LiquidTube is exactly right; it replaces the "· Battery x%"
@@ -1118,7 +1123,7 @@ private fun BatteryTube(pct: Int, charging: Boolean) {
 
 /**
  * The device card's state-pill label + tone, as a priority-ordered pure decision (#221): archived beats
- * everything; on the active card, reconnecting > bond-refused > live > plain active; a non-active card is
+ * everything; on the active card, reconnecting > bond-refused > live > strap without a link > plain active; a non-active card is
  * "Paired". Mirrors the Swift `DevicePillState.resolve` in DevicesView.swift exactly (see
  * `DevicePillStateTest` / the Swift `DevicePillStateTests`), so a future edit to either side can't
  * silently reorder StudioText.t("Connected · not paired") vs StudioText.t("Active · Live") without a test catching it.
@@ -1136,6 +1141,8 @@ internal fun devicePillState(
     isReconnecting: Boolean,
     bondRefused: Boolean,
     isLiveConnected: Boolean,
+    /** The strap NOOP should be holding a link to; an import or a watch is in use without one. */
+    expectsLink: Boolean = false,
 ): DevicePillState = when {
     isArchived -> DevicePillState(StudioText.t("Removed"), StrandTone.Neutral, showsDot = false)
     !isActive -> DevicePillState(StudioText.t("Paired"), StrandTone.Neutral)
@@ -1146,6 +1153,8 @@ internal fun devicePillState(
     // as StudioText.t("Active · Live").
     bondRefused -> DevicePillState(StudioText.t("Connected · not paired"), StrandTone.Warning)
     isLiveConnected -> DevicePillState(StudioText.t("Active · Live"), StrandTone.Positive, pulsing = true)
+    // A green "Active" on the strap in use read as "connected" while nothing came in (tester, 2026-12-24).
+    expectsLink -> DevicePillState(StudioText.t("Not connected"), StrandTone.Warning)
     else -> DevicePillState(StudioText.t("Active"), StrandTone.Positive)
 }
 
@@ -1163,6 +1172,7 @@ private fun StatePill(
         isReconnecting = isReconnecting,
         bondRefused = bondRefused,
         isLiveConnected = isLiveConnected,
+        expectsLink = SourceCoordinator.isWhoop(device),
     )
     StatePill(state.label, tone = state.tone, showsDot = state.showsDot, pulsing = state.pulsing)
 }

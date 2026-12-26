@@ -109,6 +109,7 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
               fill: Color? = null, glass: Boolean = false,
               contentPadding: Dp = ForgeMetrics.cardPadding,
               wash: Color? = null,
+              minimumOpacity: Float = 0f,
               content: @Composable ColumnScope.() -> Unit) {
     val colors = Forge.colors
     val shape = RoundedCornerShape(radius)
@@ -123,7 +124,7 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
     // The theme's card style (iOS `ThemeCardStyle` in `ForgeCardModifier`): Colorful keeps the shadow and
     // the top-lit rim and have no flat rim or glass, so they draw as before.
     val cardStyle = ForgeColorProfile.current.theme.card
-    val opacity = if (glass) 1f else forgeCardOpacity()
+    val opacity = if (glass) 1f else forgeCardOpacity().coerceAtLeast(minimumOpacity)
     val transparent = opacity < 1f && !newDesign
     val surface = when {
         !glass -> (fill ?: colors.surface).let { it.copy(alpha = it.alpha * opacity) }

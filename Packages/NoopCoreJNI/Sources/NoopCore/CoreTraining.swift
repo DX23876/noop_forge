@@ -397,6 +397,65 @@ public enum CoreTraining {
         return draft
     }
 
+    /// What the wearer has lifted on every exercise so far, logged here and imported.
+    static func performance(store: WhoopStore, reader: StoreReader, exercises: [TrainingExercise],
+                            dismissedWorkoutSpans: [String]) async -> TrainingPerformanceHistory {
+        let now = Int(Date().timeIntervalSince1970), days = TrainingHistoryWindow.allDays
+        let workouts = (try? await store.nativeWorkouts(from: now - days * 86_400, to: now + 86_400)) ?? []
+        let history = await StrengthHistoryReader.read(store: store, days: days) {
+            await TrainingSessionResolver.read(reader: reader, from: now - days * 86_400, to: now + 86_400,
+                                               dismissedDetectedSpans: dismissedWorkoutSpans)
+        }
+        return TrainingPerformanceHistory(native: workouts, resolved: history, exercises: exercises)
+    }
+
+    /// The draft's exercises the wearer never did before, by their catalogue id: those get the first-time line.
+    public static func newExercises(store: WhoopStore, reader: StoreReader, dismissedWorkoutSpans: [String]) async -> [String] {
+        guard let draft = (try? await store.workoutDraft()) ?? nil else { return [] }
+        let performance = await performance(store: store, reader: reader,
+                                            exercises: (try? await store.trainingExercises()) ?? [],
+                                            dismissedWorkoutSpans: dismissedWorkoutSpans)
+        return Set(draft.exercises.map(\.exerciseId)).filter { !performance.wasDone($0) }.sorted()
+    }
+
+    /// The first-time line of each entry of the draft (`FirstTimeGuide`), by entry id, for the exercises in `new`.
+    public static func firstTimeLines(store: WhoopStore, new: [String]) async -> [String: String] {
+        guard !new.isEmpty, let draft = (try? await store.workoutDraft()) ?? nil else { return [:] }
+        let known = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        var lines: [String: String] = [:]
+        for entry in draft.exercises where new.contains(entry.exerciseId) {
+            guard let definition = known[entry.exerciseId] else { continue }
+            lines[entry.id.uuidString] = FirstTimeGuide.hint(
+                sets: entry.sets, mode: definition.mode,
+                equipmentIds: entry.equipmentSnapshot?.equipmentIds ?? definition.equipmentIds, doneBefore: false)
+                .map(LoggerHelpText.firstTime)
+        }
+        return lines
+    }
+
+    /// "Machine is taken": what to do meanwhile, worded, for one entry of the draft.
+    public struct WhileTaken: Encodable {
+        public let title: String, suggestions: [[String]], library: String, wait: String
+        /// Nil when the exercise already stands last.
+        public let doLater: String?
+    }
+
+    public static func whileTaken(store: WhoopStore, reader: StoreReader, entry: String, equipment: [String],
+                                  today: String, dismissedWorkoutSpans: [String]) async -> WhileTaken? {
+        guard let draft = (try? await store.workoutDraft()) ?? nil, let id = UUID(uuidString: entry),
+              let exercise = draft.exercises.first(where: { $0.id == id }) else { return nil }
+        let library = (try? await store.trainingExercises()) ?? []
+        let performance = await performance(store: store, reader: reader, exercises: library,
+                                            dismissedWorkoutSpans: dismissedWorkoutSpans)
+        let found = library.first { $0.id == exercise.exerciseId }.map {
+            LoggerHelpText.whileTaken($0, library: library, equipment: Set(equipment.map { $0.lowercased() }),
+                                      inWorkout: draft.exercises.map(\.exerciseId), performance: performance, today: today)
+        } ?? []
+        return WhileTaken(title: LoggerHelpText.takenTitle, suggestions: found.map { [$0.id, ExerciseTitles.title($0)] },
+                          library: JointPainText.library, wait: LoggerHelpText.wait,
+                          doLater: NativeWorkoutEngine.canPostpone(id, in: draft) ? LoggerHelpText.doLater : nil)
+    }
+
     /// The logger's PREVIOUS column (`previousWorkingSet`): for each working set of the draft, the set with the same
     /// number in the latest session of that exercise that had working sets. Keyed by the draft set's id.
     public struct PreviousSet: Encodable {
@@ -418,13 +477,8 @@ public enum CoreTraining {
         let target = TrainingEffortScale(rawValue: effortScale)
         guard let draft = (try? await store.workoutDraft()) ?? nil else { return [:] }
         let exercises = (try? await store.trainingExercises()) ?? []
-        let now = Int(Date().timeIntervalSince1970), days = TrainingHistoryWindow.allDays
-        let workouts = (try? await store.nativeWorkouts(from: now - days * 86_400, to: now + 86_400)) ?? []
-        let history = await StrengthHistoryReader.read(store: store, days: days) {
-            await TrainingSessionResolver.read(reader: reader, from: now - days * 86_400, to: now + 86_400,
-                                               dismissedDetectedSpans: dismissedWorkoutSpans)
-        }
-        let performance = TrainingPerformanceHistory(native: workouts, resolved: history, exercises: exercises)
+        let performance = await performance(store: store, reader: reader, exercises: exercises,
+                                            dismissedWorkoutSpans: dismissedWorkoutSpans)
         var result: [String: PreviousSet] = [:]
         for exercise in draft.exercises {
             guard let entry = performance.entries(for: exercise.exerciseId).last(where: { !$0.workingSets.isEmpty })
@@ -572,7 +626,7 @@ public enum CoreTraining {
             draft.exercises[e].equipmentSnapshot = EquipmentSnapshot(
                 equipmentIds: existing?.equipmentIds ?? [],
                 loadSemantics: semantics ?? .bodyweightOnly,
-                implementCount: existing?.implementCount, barWeightKg: existing?.barWeightKg)
+                implementCount: existing?.implementCount, barWeightKg: existing?.barWeightKg, standIn: existing?.standIn)
         case "removeSet":
             // A set added by mistake, taken back. The rule is the engine's, so a set the Apple app refuses
             // to remove is refused here too (`NativeWorkoutEngine.canRemoveSet`).
@@ -587,13 +641,8 @@ public enum CoreTraining {
             // else the working sets Settings › Training names, with the rest and warm-up rest from there too.
             var last: [NativeWorkoutSet] = []
             if let reader {
-                let now = Int(Date().timeIntervalSince1970), days = TrainingHistoryWindow.allDays
-                let workouts = (try? await store.nativeWorkouts(from: now - days * 86_400, to: now + 86_400)) ?? []
-                let history = await StrengthHistoryReader.read(store: store, days: days) {
-                    await TrainingSessionResolver.read(reader: reader, from: now - days * 86_400, to: now + 86_400,
-                                                       dismissedDetectedSpans: dismissedWorkoutSpans)
-                }
-                let performance = TrainingPerformanceHistory(native: workouts, resolved: history, exercises: exercises)
+                let performance = await performance(store: store, reader: reader, exercises: exercises,
+                                                    dismissedWorkoutSpans: dismissedWorkoutSpans)
                 last = performance.latest(for: id)?.sets.enumerated().map { index, prior in
                     NativeWorkoutSet(index: index, phase: prior.isWarmup ? .warmup : .work, weightKg: prior.weightKg,
                                      reps: prior.reps, leftReps: prior.leftReps, rightReps: prior.rightReps,
@@ -637,10 +686,24 @@ public enum CoreTraining {
             try? NativeWorkoutEngine.removeExercise(exerciseUUID, from: &draft)
         case "replaceExercise":
             // Swap an exercise (Q29), the engine's rule as on the iPhone (`NativeWorkoutEngine.replaceExercise`).
+            let library = (try? await store.trainingExercises()) ?? []
             guard let exerciseUUID, let id = args["exerciseId"] as? String,
-                  let replacement = ((try? await store.trainingExercises()) ?? []).first(where: { $0.id == id })
+                  let replacement = library.first(where: { $0.id == id })
             else { return draft }
-            NativeWorkoutEngine.replaceExercise(exerciseUUID, with: replacement, in: &draft)
+            var lastWeight: Double?
+            if let reader {
+                lastWeight = await performance(store: store, reader: reader, exercises: library,
+                                               dismissedWorkoutSpans: dismissedWorkoutSpans).lastWeightKg(for: id)
+            }
+            NativeWorkoutEngine.replaceExercise(exerciseUUID, with: replacement, lastWeightKg: lastWeight,
+                                                standIn: args["standIn"] as? Bool ?? false,
+                                                movesOn: args["movesOn"] as? Bool ?? false,
+                                                incrementKg: CoreGymCoach.StepPrefs.from(args).step(for: replacement.equipmentIds),
+                                                in: &draft)
+        case "postponeExercise":
+            // "Do it at the end": the machine is taken, the session goes on with the next exercise.
+            guard let exerciseUUID else { return draft }
+            NativeWorkoutEngine.postponeExercise(exerciseUUID, in: &draft)
         case "supersetWithNext":
             guard let exerciseUUID, let e = draft.exercises.firstIndex(where: { $0.id == exerciseUUID }),
                   draft.exercises.indices.contains(e + 1) else { return draft }

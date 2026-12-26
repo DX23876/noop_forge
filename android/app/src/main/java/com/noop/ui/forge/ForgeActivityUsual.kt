@@ -16,9 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.noop.core.CoreActivityCost
-import com.noop.ui.Metrics
-import com.noop.ui.NoopType
-import com.noop.ui.Palette
 
 // Analysis migration required: no. Presentation of the core's `activity.usual` (iOS `ActivityUsualLine`).
 
@@ -36,9 +33,9 @@ internal fun rememberActivityUsual(sport: String): String? {
 /** The line on a workout's page, in the sheet's own type (iOS `ActivityUsualLine`). */
 @Composable
 internal fun ActivityUsualLine(line: String) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
         verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Rounded.WbTwilight, contentDescription = null, tint = Palette.chargeColor, modifier = Modifier.size(20.dp))
-        Text(line, style = NoopType.subhead, color = Palette.textPrimary, modifier = Modifier.weight(1f))
+        Icon(Icons.Rounded.WbTwilight, contentDescription = null, tint = Forge.colors.charge, modifier = Modifier.size(20.dp))
+        Text(line, style = Forge.type.subhead, color = Forge.colors.text, modifier = Modifier.weight(1f))
     }
 }

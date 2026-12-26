@@ -145,7 +145,7 @@ internal fun ForgeZoneBar(percents: List<Double>, minutes: Double) {
 }
 
 /** A zone's name, as iOS's `LiveHeartRateStyle.zoneName`. */
-private fun zoneWord(zone: Int): String = StudioText.t(when (zone) {
+internal fun zoneWord(zone: Int): String = StudioText.t(when (zone) {
     1 -> "Recovery"
     2 -> "Fat burn"
     3 -> "Aerobic"

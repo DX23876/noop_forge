@@ -44,7 +44,7 @@ struct StudioBuilderPreview: Codable, Equatable {
             return played.isEmpty ? String(localized: "Set the days you play in its details.")
                                   : String(localized: "The plan builds around \(played.joined(separator: ", ")).")
         case .endurance, .strength, .muscle, .mobility, .maintain:
-            return String(localized: "Starts \(StudioDateText.dayOfMonth(b.startDay(today: today)))")
+            return String(localized: "Starts \(StudioDateText.dayOfMonth(b.begins == .today ? today : b.startDay(today: today)))")
         }
     }
 }

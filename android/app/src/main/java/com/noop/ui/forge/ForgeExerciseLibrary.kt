@@ -523,7 +523,7 @@ private fun LibraryFilterSheet(c: CoreTrainingLibrary.Catalog, region: String?, 
 /** One exercise's library page (the movement, its muscles and the wearer's history of it) from outside the library,
  *  as the logger's "Exercise history" opens it. */
 @Composable
-fun ForgeExerciseDetailPage(id: String, onClose: () -> Unit) {
+fun ForgeExerciseDetailPage(id: String, onClose: () -> Unit, instructionsFirst: Boolean = false) {
     val context = LocalContext.current
     val prefs = remember(context) { NoopPrefs.of(context) }
     var payload by remember { mutableStateOf(prefs.getString(FAVORITES, "").orEmpty()) }
@@ -533,12 +533,12 @@ fun ForgeExerciseDetailPage(id: String, onClose: () -> Unit) {
         if (!values.add(id)) values.remove(id)
         payload = values.sorted().joinToString("\n")
         prefs.edit().putString(FAVORITES, payload).apply()
-    }, onClose, onPick = null, onAdded = null)
+    }, onClose, onPick = null, onAdded = null, instructionsFirst = instructionsFirst)
 }
 
 @Composable
 private fun LibraryExercisePage(id: String, favorite: Boolean, toggleFavorite: () -> Unit, onClose: () -> Unit,
-                                onPick: (() -> Unit)?, onAdded: (() -> Unit)?) {
+                                onPick: (() -> Unit)?, onAdded: (() -> Unit)?, instructionsFirst: Boolean = false) {
     val context = LocalContext.current
     val units = strengthUnits()
     val scope = rememberCoroutineScope()
@@ -566,6 +566,8 @@ private fun LibraryExercisePage(id: String, favorite: Boolean, toggleFavorite: (
         }
         val e = d.exercise
         ForgeLocalExerciseMedia(e.id, e.title)
+        // Whoever asked how the exercise goes reads that first.
+        if (instructionsFirst) ExerciseInstructions(d.instructions)
         ForgeCard(Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(e.title, style = Forge.type.title2, color = Forge.colors.text, modifier = Modifier.weight(1f))
@@ -591,16 +593,7 @@ private fun LibraryExercisePage(id: String, favorite: Boolean, toggleFavorite: (
             ForgeBodyMap(if (ProfileStore.from(context).sex == "female") "female" else "male", side, fills,
                 Modifier.fillMaxWidth().height(ForgeMetrics.chartHeight), e.title)
         }
-        OverlineHeader(stringResource(R.string.forge_library_how), stringResource(R.string.forge_library_instructions))
-        ForgeCard(Modifier.fillMaxWidth()) {
-            if (d.instructions.isEmpty()) ReportNote(stringResource(R.string.forge_library_no_instructions))
-            d.instructions.forEachIndexed { index, text ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-                    Text((index + 1).toString(), style = Forge.type.headline, color = Forge.colors.accent)
-                    Text(text, style = Forge.type.subhead, color = Forge.colors.text, modifier = Modifier.weight(1f))
-                }
-            }
-        }
+        if (!instructionsFirst) ExerciseInstructions(d.instructions)
         OverlineHeader(stringResource(R.string.forge_library_your_history), stringResource(R.string.forge_library_this_exercise))
         ForgeCard(Modifier.fillMaxWidth()) {
             if (d.records.sessions == 0) ReportNote(stringResource(R.string.forge_library_no_history))
@@ -640,6 +633,20 @@ private fun LibraryExercisePage(id: String, favorite: Boolean, toggleFavorite: (
         }) { Text(stringResource(R.string.forge_library_add_workout)) }
         if (failed) ReportNote(stringResource(R.string.forge_library_add_failed))
         Spacer(Modifier.height(ForgeMetrics.space4))
+    }
+}
+
+@Composable
+private fun ExerciseInstructions(steps: List<String>) {
+    OverlineHeader(stringResource(R.string.forge_library_how), stringResource(R.string.forge_library_instructions))
+    ForgeCard(Modifier.fillMaxWidth()) {
+        if (steps.isEmpty()) ReportNote(stringResource(R.string.forge_library_no_instructions))
+        steps.forEachIndexed { index, text ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                Text((index + 1).toString(), style = Forge.type.headline, color = Forge.colors.accent)
+                Text(text, style = Forge.type.subhead, color = Forge.colors.text, modifier = Modifier.weight(1f))
+            }
+        }
     }
 }
 
