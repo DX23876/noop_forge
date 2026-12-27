@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.noop.R
+import com.noop.core.StudioText
 
 // Settings subpages, wave 2: NOOP limitations (iOS `NoopLimitationsView`, Forge body) in the Forge look: what NOOP reads
 // off a WHOOP 4.0, 5.0 and MG. The marks mirror iOS and the decoders and analytics (full = read and shown, partial = an
@@ -58,8 +59,8 @@ internal fun LimitationsSettingsPage(title: String, onBack: () -> Unit) {
     val colors = Forge.colors
     SettingsColumn {
         PageTitle(title, onBack)
-        Text(stringResource(R.string.fsw2_lim_blurb), style = Forge.type.subhead, color = Forge.sceneInk.secondary)
-        SettingsCard(title = stringResource(R.string.fsw2_lim_title), blurb = null) {
+        Text(StudioText.t("What Forge reads from each strap, worked out on this device without an account."), style = Forge.type.subhead, color = Forge.sceneInk.secondary)
+        SettingsCard(title = null, blurb = null) {
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.l10n_whoop_model_comparison_screen_feature_ad565d9d), style = Forge.type.caption,
@@ -84,7 +85,7 @@ internal fun LimitationsSettingsPage(title: String, onBack: () -> Unit) {
         }
         SettingsCard(title = stringResource(R.string.fsw2_lim_legend), blurb = null) {
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                LegendRow(Support.FULL, stringResource(R.string.fsw2_lim_legend_full))
+                LegendRow(Support.FULL, StudioText.t("Forge shows it, read from the strap and worked out on this device"))
                 LegendRow(Support.PARTIAL, stringResource(R.string.fsw2_lim_legend_partial))
                 LegendRow(Support.NONE, stringResource(R.string.fsw2_lim_legend_none))
             }
