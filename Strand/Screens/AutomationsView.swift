@@ -118,45 +118,97 @@ struct AutomationsView: View {
                        lazy: true,
                        topBackground: liquidScaffoldSky()) {
             if NoopVisualStyle.skin == .forge, let page = bannerPage { SettingsPageBanner(page: page) }
-            if scope != .strapActions {
-                // How much the app says on its own leads the page: every voice below asks it first.
-                if notificationsOff { NotificationsOffRow() }
-                CounterpartSettingsEntry.dial
-                #if os(iOS)
-                LiveNotificationSettingsCard()
-                if !repo.activeDeviceIsAppleWatch { wristAlertsCard }
-                quietHoursCard
-                #endif
-            }
-            if scope != .notifications {
-                doubleTapCard
-                hapticsCard
-                wearCard
-            }
-            // Heart-rate ceiling and stress check-ins are things NOOP tells you, so they sit with the alerts.
-            if scope != .strapActions, !repo.activeDeviceIsAppleWatch {
-                coachingCard
-            }
-            // #766: the strap's silent wake-alarm card used to sit here, which let users conflate it with
-            // the wind-down reminder. It's moved to the dedicated Alarms screen (SmartAlarmView) so every
-            // wake/wind-down control lives in one place. Automations is just inputs-to-actions now.
-            if scope != .strapActions {
-                if scope == .all, !repo.activeDeviceIsAppleWatch { napReviewCard }
-                if !repo.activeDeviceIsAppleWatch { inactivityCard }
-                illnessCard
-                if scope != .all { fertileReminderCard } else if cycleOptInApplies || rhythmOffered { healthInsightsCard }
-                if !repo.activeDeviceIsAppleWatch { batteryCard }
-                #if os(iOS)
-                if !repo.activeDeviceIsAppleWatch { syncReminderCard }
-                #endif
-                strainTargetCard
-                trainingLoadAlertCard
-                summariesCard
+            if scope == .notifications, NoopVisualStyle.skin == .forge {
+                alertGroups
+            } else {
+                separateCards
             }
         }
         .notificationsOffAlert(isPresented: $refused)
         // Read again whenever the app comes back to the front, for example from the system settings.
         .task(id: scenePhase) { notificationsOff = await NotificationAccess.isOff() }
+    }
+
+    /// "Alerts and reminders" of the new design: what decides about everything below leads, then the notices by how much
+    /// they matter (health and the strap itself, the day, training) and last how they look on the Lock Screen. A switch
+    /// says in one sentence what it does.
+    @ViewBuilder
+    private var alertGroups: some View {
+        let strap = !repo.activeDeviceIsAppleWatch
+        if notificationsOff { NotificationsOffRow() }
+        // How much the app says on its own: every voice below asks it first.
+        CounterpartSettingsEntry.dial
+        #if os(iOS)
+        if strap { SettingsList { wristAlertsRow } }
+        #endif
+        SettingsListGroup(title: "Health and strap") {
+            illnessRow
+            if strap { stressRows }
+            if cycleOptInApplies && !cycleHidden && cycleAwareness { fertileRows }
+            if strap {
+                batteryRows
+                #if os(iOS)
+                syncReminderRow
+                #endif
+            }
+        }
+        SettingsListGroup(title: "Through the day") {
+            #if os(iOS)
+            quietHoursRows
+            #endif
+            morningSummaryRow
+            JournalReminderRow(asRows: true)
+            if strap { inactivityRows }
+        }
+        SettingsListGroup(title: "Training") {
+            strainTargetRow
+            trainingLoadRow
+            workoutSummaryRow
+            if strap { ceilingRows }
+        }
+        #if os(iOS)
+        LiveNotificationSettingsCard()
+        #endif
+    }
+
+    /// The other pages and the Mac: one titled card per subject.
+    @ViewBuilder
+    private var separateCards: some View {
+        if scope != .strapActions {
+            // How much the app says on its own leads the page: every voice below asks it first.
+            if notificationsOff { NotificationsOffRow() }
+            CounterpartSettingsEntry.dial
+            #if os(iOS)
+            LiveNotificationSettingsCard()
+            if !repo.activeDeviceIsAppleWatch { wristAlertsCard }
+            quietHoursCard
+            #endif
+        }
+        if scope != .notifications {
+            doubleTapCard
+            hapticsCard
+            wearCard
+        }
+        // Heart-rate ceiling and stress check-ins are things NOOP tells you, so they sit with the alerts.
+        if scope != .strapActions, !repo.activeDeviceIsAppleWatch {
+            coachingCard
+        }
+        // #766: the strap's silent wake-alarm card used to sit here, which let users conflate it with
+        // the wind-down reminder. It's moved to the dedicated Alarms screen (SmartAlarmView) so every
+        // wake/wind-down control lives in one place. Automations is just inputs-to-actions now.
+        if scope != .strapActions {
+            if scope == .all, !repo.activeDeviceIsAppleWatch { napReviewCard }
+            if !repo.activeDeviceIsAppleWatch { inactivityCard }
+            illnessCard
+            if scope != .all { fertileReminderCard } else if cycleOptInApplies || rhythmOffered { healthInsightsCard }
+            if !repo.activeDeviceIsAppleWatch { batteryCard }
+            #if os(iOS)
+            if !repo.activeDeviceIsAppleWatch { syncReminderCard }
+            #endif
+            strainTargetCard
+            trainingLoadAlertCard
+            summariesCard
+        }
     }
 
     /// Asks for the permission a switch needs; when it was refused, turns the switch back off and says why.
@@ -203,12 +255,14 @@ struct AutomationsView: View {
         Section2(icon: "bell.badge.fill", title: String(localized: "Wrist alerts"),
                  blurb: String(localized: "Let Forge tap your wrist for the things you turn on below, so you can leave your phone and still feel what matters."),
                  active: wristAlertsMaster) {
-            SettingsRowStack {
-                ToggleRow(symbol: "iphone.radiowaves.left.and.right", label: String(localized: "Enable wrist alerts"),
-                          help: String(localized: "The master switch for every wrist buzz (inactivity, stress, alerts). Off keeps the strap quiet no matter what else is on."),
-                          isOn: $wristAlertsMaster)
-            }
+            SettingsRowStack { wristAlertsRow }
         }
+    }
+
+    private var wristAlertsRow: some View {
+        ToggleRow(symbol: "iphone.radiowaves.left.and.right", label: String(localized: "Wrist alerts"),
+                  line: String(localized: "Lets the strap buzz for what you turn on below. Off keeps it quiet whatever else is on."),
+                  isOn: $wristAlertsMaster)
     }
 
     // MARK: - Quiet hours (iOS only — PR #124)
@@ -218,55 +272,59 @@ struct AutomationsView: View {
     /// (`QuietHoursReader.window`, `QuietHours.alertWindow`), never worked out here.
     private var quietHoursCard: some View {
         Section2(icon: "moon.zzz.fill", title: String(localized: "Quiet hours"), active: quietEnabled) {
-            SettingsRowStack {
-                ToggleRow(symbol: "moon.zzz.fill", label: String(localized: "Enable quiet hours"),
-                          help: String(localized: "Mute wrist alerts overnight."),
-                          isOn: $quietEnabled)
-                if quietEnabled {
+            SettingsRowStack { quietHoursRows }
+        }
+    }
+
+    @ViewBuilder
+    private var quietHoursRows: some View {
+        ToggleRow(symbol: "moon.zzz.fill", label: String(localized: "Quiet hours"),
+                  line: String(localized: "Mute wrist alerts overnight."),
+                  isOn: $quietEnabled)
+        if quietEnabled {
+            rowDivider
+            // Sleep, like the switch above it; cyan is free in the card.
+            ToggleRow(symbol: "bed.double.fill", hue: .cyan, label: String(localized: "Follow my sleep window"),
+                      line: String(localized: "Quiet from your usual bedtime to your usual wake time, as your nights show them."),
+                      isOn: quietFollowsSleepBinding)
+            rowDivider
+            if quietFollowsSleep {
+                stepperRow(label: String(localized: "Start before bedtime"), help: nil,
+                           value: quietLeadBinding, suffix: String(localized: "min"),
+                           range: 0...QuietHours.maxLeadMinutes, step: QuietHours.stepMinutes)
+                rowDivider
+                // Sleep too; the sunrise keeps yellow.
+                ToggleRow(symbol: "sunrise.fill", hue: .yellow, label: String(localized: "End when awake"),
+                          line: String(localized: "Ends once your strap shows that you are up."),
+                          help: String(localized: "End quiet hours after synced strap data confirms the end of your main sleep. This can take 10 minutes or more. If no wake is detected, the time limit still applies."),
+                          isOn: $quietEndWhenAwake)
+                if quietEndWhenAwake {
                     rowDivider
-                    // Sleep, like the switch above it; cyan is free in the card.
-                    ToggleRow(symbol: "bed.double.fill", hue: .cyan, label: String(localized: "Follow my sleep window"),
-                              help: String(localized: "Quiet from your usual bedtime to your usual wake time, as your nights show them."),
-                              isOn: quietFollowsSleepBinding)
-                    rowDivider
-                    if quietFollowsSleep {
-                        stepperRow(label: String(localized: "Start before bedtime"), help: nil,
-                                   value: quietLeadBinding, suffix: String(localized: "min"),
-                                   range: 0...QuietHours.maxLeadMinutes, step: QuietHours.stepMinutes)
-                        rowDivider
-                        // Sleep too; the sunrise keeps yellow.
-                        ToggleRow(symbol: "sunrise.fill", hue: .yellow, label: String(localized: "End when awake"),
-                                  help: String(localized: "End quiet hours after synced strap data confirms the end of your main sleep. This can take 10 minutes or more. If no wake is detected, the time limit still applies."),
-                                  isOn: $quietEndWhenAwake)
-                        if quietEndWhenAwake {
-                            rowDivider
-                            stepperRow(label: String(localized: "Max. time past usual wake-up"), help: nil,
-                                       value: quietWakeExtensionBinding, suffix: String(localized: "min"),
-                                       range: 0...QuietHours.maxWakeExtensionMinutes, step: QuietHours.stepMinutes)
-                        }
-                        if let line = quietWindowLine {
-                            rowDivider
-                            Text(line)
-                                .font(StrandFont.footnote)
-                                .foregroundStyle(StrandPalette.textSecondary)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.vertical, 4)
-                        }
-                    } else {
-                        HStack(spacing: 12) {
-                            Text("From").font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
-                            DatePicker("", selection: quietStartBinding, displayedComponents: .hourAndMinute)
-                                .labelsHidden().datePickerStyle(.compact)
-                                .accessibilityLabel("Quiet hours start")
-                            Text("to").font(StrandFont.body).foregroundStyle(StrandPalette.textSecondary)
-                            DatePicker("", selection: quietEndBinding, displayedComponents: .hourAndMinute)
-                                .labelsHidden().datePickerStyle(.compact)
-                                .accessibilityLabel("Quiet hours end")
-                            Spacer(minLength: 0)
-                        }
-                        .frame(minHeight: 42).padding(.vertical, 4)
-                    }
+                    stepperRow(label: String(localized: "Max. time past usual wake-up"), help: nil,
+                               value: quietWakeExtensionBinding, suffix: String(localized: "min"),
+                               range: 0...QuietHours.maxWakeExtensionMinutes, step: QuietHours.stepMinutes)
                 }
+                if let line = quietWindowLine {
+                    rowDivider
+                    Text(line)
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 4)
+                }
+            } else {
+                HStack(spacing: 12) {
+                    Text("From").font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                    DatePicker("", selection: quietStartBinding, displayedComponents: .hourAndMinute)
+                        .labelsHidden().datePickerStyle(.compact)
+                        .accessibilityLabel("Quiet hours start")
+                    Text("to").font(StrandFont.body).foregroundStyle(StrandPalette.textSecondary)
+                    DatePicker("", selection: quietEndBinding, displayedComponents: .hourAndMinute)
+                        .labelsHidden().datePickerStyle(.compact)
+                        .accessibilityLabel("Quiet hours end")
+                    Spacer(minLength: 0)
+                }
+                .frame(minHeight: 42).padding(.vertical, 4)
             }
         }
     }
@@ -325,20 +383,20 @@ struct AutomationsView: View {
                  active: breathingHaptic || intervalsHaptic || liveSessionHaptic || workoutHaptic) {
             SettingsRowStack {
                 ToggleRow(symbol: "wind", label: String(localized: "Breathing pacer"),
-                          help: String(localized: "Buzz each inhale and exhale during a breathing or resonance session."),
+                          line: String(localized: "Buzz each inhale and exhale during a breathing or resonance session."),
                           isOn: $breathingHaptic)
                 rowDivider
                 // Training, which "Workout start & end" holds in the card; yellow is free.
                 ToggleRow(symbol: "timer", hue: .yellow, label: String(localized: "Interval timer"),
-                          help: String(localized: "Buzz on each interval change."),
+                          line: String(localized: "Buzz on each interval change."),
                           isOn: $intervalsHaptic)
                 rowDivider
                 ToggleRow(symbol: "waveform", topic: .heart, label: String(localized: "Live Session cues"),
-                          help: String(localized: "Coaching buzzes during a live workout session."),
+                          line: String(localized: "Coaching buzzes during a live workout session."),
                           isOn: $liveSessionHaptic)
                 rowDivider
                 ToggleRow(symbol: "figure.run", label: String(localized: "Workout start & end"),
-                          help: String(localized: "A buzz confirms a workout starting and saving."),
+                          line: String(localized: "A buzz confirms a workout starting and saving."),
                           isOn: $workoutHaptic)
             }
         }
@@ -424,7 +482,7 @@ struct AutomationsView: View {
                 #if os(macOS)
                 // A device row, but the double-tap holds blue on the page; cyan is free.
                 ToggleRow(symbol: "lock.iphone", hue: .cyan, label: String(localized: "Lock the Mac when I take the strap off"),
-                          help: String(localized: "Fires the moment the strap leaves your wrist."),
+                          line: String(localized: "Fires the moment the strap leaves your wrist."),
                           isOn: $behavior.autoLockOnWristOff)
                 rowDivider
                 #endif
@@ -442,125 +500,138 @@ struct AutomationsView: View {
     // MARK: - Coaching
 
     private var coachingCard: some View {
-        Section2(icon: "bolt.heart.fill", title: String(localized: "Haptic coaching"),
+        Section2(icon: "bolt.heart.fill", title: String(localized: "Buzz coaching"),
                  blurb: String(localized: "Train by feel. The strap buzzes so you don't have to watch a screen."),
                  active: behavior.zoneCoaching || behavior.stressCheckIn) {
             SettingsRowStack {
-                ToggleRow(symbol: "heart.fill", label: String(localized: "Heart-rate ceiling"),
-                          help: String(localized: "Buzz as soon as your smoothed heart rate reaches or exceeds the ceiling, continue at your selected frequency, and confirm when it recovers."),
-                          isOn: $behavior.zoneCoaching)
-                if behavior.zoneCoaching {
-                    rowDivider
-                    HStack(alignment: .center, spacing: 16) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Ceiling source").font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
-                            Text("Use your profile zones or an independent fixed heart rate.")
-                                .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                        }
-                        Spacer()
-                        Picker("Ceiling source", selection: $behavior.hrCeilingThresholdMode) {
-                            Text("Profile zone").tag(HRCeilingThresholdMode.zone)
-                            Text("Fixed BPM").tag(HRCeilingThresholdMode.bpm)
-                        }
-                        .labelsHidden().pickerStyle(.menu).fixedSize()
-                    }
-                    .frame(minHeight: 42).padding(.vertical, 4)
-
-                    rowDivider
-                    if behavior.hrCeilingThresholdMode == .zone {
-                        HStack(alignment: .center, spacing: 16) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Maximum allowed zone").font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
-                                Text("Uses the zones entered in your profile. Changes there apply immediately.")
-                                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                            }
-                            Spacer()
-                            Picker("Maximum allowed zone", selection: $behavior.hrCeilingAllowedZone) {
-                                ForEach(1...4, id: \.self) { zone in
-                                    Text(verbatim: "Zone \(zone)").tag(zone)
-                                }
-                            }
-                            .labelsHidden().pickerStyle(.menu).fixedSize()
-                        }
-                        .frame(minHeight: 42).padding(.vertical, 4)
-                    } else {
-                        stepperRow(label: String(localized: "Heart-rate ceiling"),
-                                   help: String(localized: "A fixed value independent of maximum heart rate and profile zones."),
-                                   value: $behavior.hrCeilingBPM, suffix: String(localized: "BPM"),
-                                   range: 40...220, step: 1)
-                    }
-
-                    rowDivider
-                    HStack(alignment: .center, spacing: 16) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Warning frequency").font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
-                            Text("Choose limited reminders or one buzz every two seconds while above the ceiling.")
-                                .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                        }
-                        Spacer()
-                        Picker("Warning frequency", selection: $behavior.hrCeilingReminderMode) {
-                            Text("Standard").tag(HRCeilingReminderMode.standard)
-                            Text("Every 2 seconds").tag(HRCeilingReminderMode.everyTwoSeconds)
-                        }
-                        .labelsHidden().pickerStyle(.menu).fixedSize()
-                    }
-                    .frame(minHeight: 42).padding(.vertical, 4)
-
-                    rowDivider
-                    HStack(alignment: .center, spacing: 16) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Monitor").font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
-                            Text("Always while worn, or only during a workout recorded by Forge.")
-                                .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                        }
-                        Spacer()
-                        Picker("Monitor", selection: $behavior.hrCeilingScope) {
-                            Text("Always").tag(HRCeilingScope.always)
-                            Text("During workouts").tag(HRCeilingScope.workout)
-                        }
-                        .labelsHidden().pickerStyle(.menu).fixedSize()
-                    }
-                    .frame(minHeight: 42).padding(.vertical, 4)
-
-                    rowDivider
-                    VStack(alignment: .leading, spacing: 4) {
-                        if let threshold = resolvedHRCeilingDisplayBPM {
-                            HStack(spacing: 4) {
-                                Text("Buzz at")
-                                Text(verbatim: "\(threshold)")
-                                Text("BPM")
-                            }
-                            .font(StrandFont.bodyNumber).foregroundStyle(StrandPalette.accent)
-                        }
-                        Text("Requires a connected, worn strap and current heart-rate data. This is a training aid, not medical monitoring, and it may react late or miss a reading.")
-                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 4)
-                }
+                ceilingRows
                 rowDivider
-                // v5 L3 closed-loop check-in (master + sub toggles). Default OFF, manual-first. The keys
-                // mirror BiofeedbackPrefs, which the central detector (AppModel.evaluateStress) reads.
-                ToggleRow(symbol: "brain.head.profile", topic: .mind, label: String(localized: "Stress check-ins (haptic)"),
-                          help: String(localized: "When a fresh, non-exercise HRV dip is detected while you're still, Forge offers a one-minute guided breath: a single confirming buzz and a dismissible card. Never an alarm, never a diagnosis."),
-                          isOn: $behavior.stressCheckIn)
-                if behavior.stressCheckIn {
-                    rowDivider
-                    ToggleRow(symbol: "hand.tap.fill", label: String(localized: "Auto-nudge"),
-                              help: String(localized: "Let the check-in fire on its own. Off keeps it manual: you start a breath from Breathe yourself."),
-                              isOn: $behavior.stressAutoNudge)
-                    rowDivider
-                    ToggleRow(symbol: "moon.fill", label: String(localized: "Respect quiet hours"),
-                              help: String(localized: "Suppress auto-nudges overnight (10pm-7am)."),
-                              isOn: $behavior.stressQuietHours)
-                    rowDivider
-                    // Breathing is the mind topic, which the stress check-ins hold in the card; teal is free.
-                    ToggleRow(symbol: "lungs.fill", hue: .teal, label: String(localized: "Use my resonance pace"),
-                              help: String(localized: "Breathe at the pace your last \u{201C}find my pace\u{201D} sweep locked in, if you have one. Otherwise a calm 5.5 breaths/min."),
-                              isOn: $behavior.stressUseResonancePace)
-                }
+                stressRows
             }
+        }
+    }
+
+    @ViewBuilder
+    private var ceilingRows: some View {
+        ToggleRow(symbol: "heart.fill", label: String(localized: "Heart-rate ceiling"),
+                  line: String(localized: "Buzzes when your heart rate goes over a limit you choose."),
+                  help: String(localized: "Buzz as soon as your smoothed heart rate reaches or exceeds the ceiling, continue at your selected frequency, and confirm when it recovers."),
+                  isOn: $behavior.zoneCoaching)
+        if behavior.zoneCoaching {
+            rowDivider
+            HStack(alignment: .center, spacing: 16) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Ceiling source").font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                    Text("Use your profile zones or an independent fixed heart rate.")
+                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                }
+                Spacer()
+                Picker("Ceiling source", selection: $behavior.hrCeilingThresholdMode) {
+                    Text("Profile zone").tag(HRCeilingThresholdMode.zone)
+                    Text("Fixed BPM").tag(HRCeilingThresholdMode.bpm)
+                }
+                .labelsHidden().pickerStyle(.menu).fixedSize()
+            }
+            .frame(minHeight: 42).padding(.vertical, 4)
+
+            rowDivider
+            if behavior.hrCeilingThresholdMode == .zone {
+                HStack(alignment: .center, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Maximum allowed zone").font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                        Text("Uses the zones entered in your profile. Changes there apply immediately.")
+                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                    }
+                    Spacer()
+                    Picker("Maximum allowed zone", selection: $behavior.hrCeilingAllowedZone) {
+                        ForEach(1...4, id: \.self) { zone in
+                            Text(verbatim: "Zone \(zone)").tag(zone)
+                        }
+                    }
+                    .labelsHidden().pickerStyle(.menu).fixedSize()
+                }
+                .frame(minHeight: 42).padding(.vertical, 4)
+            } else {
+                stepperRow(label: String(localized: "Heart-rate ceiling"),
+                           help: String(localized: "A fixed value independent of maximum heart rate and profile zones."),
+                           value: $behavior.hrCeilingBPM, suffix: String(localized: "BPM"),
+                           range: 40...220, step: 1)
+            }
+
+            rowDivider
+            HStack(alignment: .center, spacing: 16) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Warning frequency").font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                    Text("Choose limited reminders or one buzz every two seconds while above the ceiling.")
+                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                }
+                Spacer()
+                Picker("Warning frequency", selection: $behavior.hrCeilingReminderMode) {
+                    Text("Standard").tag(HRCeilingReminderMode.standard)
+                    Text("Every 2 seconds").tag(HRCeilingReminderMode.everyTwoSeconds)
+                }
+                .labelsHidden().pickerStyle(.menu).fixedSize()
+            }
+            .frame(minHeight: 42).padding(.vertical, 4)
+
+            rowDivider
+            HStack(alignment: .center, spacing: 16) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Monitor").font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                    Text("Always while worn, or only during a workout recorded by Forge.")
+                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                }
+                Spacer()
+                Picker("Monitor", selection: $behavior.hrCeilingScope) {
+                    Text("Always").tag(HRCeilingScope.always)
+                    Text("During workouts").tag(HRCeilingScope.workout)
+                }
+                .labelsHidden().pickerStyle(.menu).fixedSize()
+            }
+            .frame(minHeight: 42).padding(.vertical, 4)
+
+            rowDivider
+            VStack(alignment: .leading, spacing: 4) {
+                if let threshold = resolvedHRCeilingDisplayBPM {
+                    HStack(spacing: 4) {
+                        Text("Buzz at")
+                        Text(verbatim: "\(threshold)")
+                        Text("BPM")
+                    }
+                    .font(StrandFont.bodyNumber).foregroundStyle(StrandPalette.accent)
+                }
+                Text("Requires a connected, worn strap and current heart-rate data. This is a training aid, not medical monitoring, and it may react late or miss a reading.")
+                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 4)
+        }
+    }
+
+    @ViewBuilder
+    private var stressRows: some View {
+        // v5 L3 closed-loop check-in (master + sub toggles). Default OFF, manual-first. The keys
+        // mirror BiofeedbackPrefs, which the central detector (AppModel.evaluateStress) reads.
+        ToggleRow(symbol: "brain.head.profile", topic: .mind, label: String(localized: "Stress check-ins"),
+                  line: String(localized: "Offers a minute of calm breathing when you seem tense while sitting still."),
+                  help: String(localized: "When a fresh, non-exercise HRV dip is detected while you're still, Forge offers a one-minute guided breath: a single confirming buzz and a dismissible card. Never an alarm, never a diagnosis."),
+                  isOn: $behavior.stressCheckIn)
+        if behavior.stressCheckIn {
+            rowDivider
+            ToggleRow(symbol: "hand.tap.fill", label: String(localized: "Ask on its own"),
+                      line: String(localized: "With this off you start the breathing yourself."),
+                      isOn: $behavior.stressAutoNudge)
+            rowDivider
+            ToggleRow(symbol: "moon.fill", label: String(localized: "Respect quiet hours"),
+                      line: String(localized: "Never asks between 10 PM and 7 AM."),
+                      isOn: $behavior.stressQuietHours)
+            rowDivider
+            // Breathing is the mind topic, which the stress check-ins hold in the card; teal is free.
+            ToggleRow(symbol: "lungs.fill", hue: .teal, label: String(localized: "Use my resonance pace"),
+                      line: String(localized: "Breathes at the calm pace found for you."),
+                      help: String(localized: "Breathe at the pace your last \u{201C}find my pace\u{201D} sweep locked in, if you have one. Otherwise a calm 5.5 breaths/min."),
+                      isOn: $behavior.stressUseResonancePace)
         }
     }
 
@@ -592,7 +663,7 @@ struct AutomationsView: View {
                  active: napDetectionEnabled) {
             SettingsRowStack {
                 ToggleRow(symbol: "bed.double.fill", label: String(localized: "Look for naps after a sync"),
-                          help: String(localized: "Off by default. A found nap waits here for your yes or no."),
+                          line: String(localized: "Off by default. A found nap waits here for your yes or no."),
                           isOn: $napDetectionEnabled)
                     // Detection starts when the switch does: a nap taken between switching on and the next
                     // sync is still asked about. Seeding the mark at that first sync instead dropped it.
@@ -679,52 +750,56 @@ struct AutomationsView: View {
         Section2(icon: "timer", title: String(localized: "Inactivity reminder"),
                  blurb: String(localized: "A gentle wrist buzz when you've been sitting too long, a nudge to get up and move. Inferred from the strap's motion on each history sync, so it lags real time by a sync or two."),
                  active: inactivity.enabled) {
-            SettingsRowStack {
-                ToggleRow(symbol: "chair.lounge.fill", label: String(localized: "Enable inactivity reminder"),
-                          help: String(localized: "Buzzes after you've been sitting past your threshold."),
-                          isOn: $inactivity.enabled)
-                if inactivity.enabled {
-                    if !notifMasterOn {
-                        Text("Notifications are off, so this can't buzz yet. Turn on the master switch in Notifications to let it through.")
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.statusWarningForeground)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, 6)
-                    }
-                    rowDivider
-                    stepperRow(label: String(localized: "Sitting for"), help: String(localized: "Minutes seated before the first nudge."),
-                               value: $inactivity.thresholdMinutes, suffix: String(localized: "min"), range: 15...120, step: 15)
-                    rowDivider
-                    stepperRow(label: String(localized: "Re-nudge every"), help: String(localized: "If you're still seated, buzz again this often."),
-                               value: $inactivity.reNudgeMinutes, suffix: String(localized: "min"), range: 15...120, step: 15)
-                    rowDivider
-                    stepperRow(label: String(localized: "Buzz strength"), help: String(localized: "How strong the buzz is."),
-                               value: $inactivity.buzzLoops, suffix: "×", range: 1...4, step: 1)
-                    rowDivider
-                    ToggleRow(symbol: "hand.tap.fill", label: String(localized: "Buzz until tapped"),
-                              help: String(localized: "Repeats the buzz until you double-tap the strap, for half a minute at most."),
-                              isOn: $inactivity.buzzUntilTapped)
-                    rowDivider
-                    // A device row, but "Buzz until tapped" holds blue in the card; cyan is free.
-                    ToggleRow(symbol: "clock.fill", hue: .cyan, label: String(localized: "Only during active hours"),
-                              help: String(localized: "Only nudge during your active hours."),
-                              isOn: $inactivity.activeHoursEnabled)
-                    if inactivity.activeHoursEnabled {
-                        rowDivider
-                        HStack(spacing: 12) {
-                            Text("From").font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
-                            DatePicker("", selection: activeStartBinding, displayedComponents: .hourAndMinute)
-                                .labelsHidden().datePickerStyle(.compact)
-                                .accessibilityLabel("Active hours start")
-                            Text("to").font(StrandFont.body).foregroundStyle(StrandPalette.textSecondary)
-                            DatePicker("", selection: activeEndBinding, displayedComponents: .hourAndMinute)
-                                .labelsHidden().datePickerStyle(.compact)
-                                .accessibilityLabel("Active hours end")
-                            Spacer(minLength: 0)
-                        }
-                        .frame(minHeight: 42).padding(.vertical, 4)
-                    }
+            SettingsRowStack { inactivityRows }
+        }
+    }
+
+    @ViewBuilder
+    private var inactivityRows: some View {
+        ToggleRow(symbol: "chair.lounge.fill", label: String(localized: "Inactivity reminder"),
+                  line: String(localized: "A buzz when you have been sitting for too long."),
+                  help: String(localized: "Read from the strap's movement at every sync, so it can come a sync or two late."),
+                  isOn: $inactivity.enabled)
+        if inactivity.enabled {
+            if !notifMasterOn {
+                Text("Wrist alerts are off, so this cannot buzz yet.")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.statusWarningForeground)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 6)
+            }
+            rowDivider
+            stepperRow(label: String(localized: "Sitting for"), help: String(localized: "Minutes seated before the first nudge."),
+                       value: $inactivity.thresholdMinutes, suffix: String(localized: "min"), range: 15...120, step: 15)
+            rowDivider
+            stepperRow(label: String(localized: "Remind again every"), help: String(localized: "If you're still seated, buzz again this often."),
+                       value: $inactivity.reNudgeMinutes, suffix: String(localized: "min"), range: 15...120, step: 15)
+            rowDivider
+            stepperRow(label: String(localized: "Buzz strength"), help: String(localized: "How strong the buzz is."),
+                       value: $inactivity.buzzLoops, suffix: "×", range: 1...4, step: 1)
+            rowDivider
+            ToggleRow(symbol: "hand.tap.fill", label: String(localized: "Buzz until tapped"),
+                      line: String(localized: "Repeats the buzz until you double-tap the strap, for half a minute at most."),
+                      isOn: $inactivity.buzzUntilTapped)
+            rowDivider
+            // A device row, but "Buzz until tapped" holds blue in the card; cyan is free.
+            ToggleRow(symbol: "clock.fill", hue: .cyan, label: String(localized: "Only during active hours"),
+                      line: String(localized: "Silent outside the hours you set."),
+                      isOn: $inactivity.activeHoursEnabled)
+            if inactivity.activeHoursEnabled {
+                rowDivider
+                HStack(spacing: 12) {
+                    Text("From").font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                    DatePicker("", selection: activeStartBinding, displayedComponents: .hourAndMinute)
+                        .labelsHidden().datePickerStyle(.compact)
+                        .accessibilityLabel("Active hours start")
+                    Text("to").font(StrandFont.body).foregroundStyle(StrandPalette.textSecondary)
+                    DatePicker("", selection: activeEndBinding, displayedComponents: .hourAndMinute)
+                        .labelsHidden().datePickerStyle(.compact)
+                        .accessibilityLabel("Active hours end")
+                    Spacer(minLength: 0)
                 }
+                .frame(minHeight: 42).padding(.vertical, 4)
             }
         }
     }
@@ -768,16 +843,19 @@ struct AutomationsView: View {
     private var illnessCard: some View {
         Section2(icon: "waveform.path.ecg", title: String(localized: "Illness early-warning"),
                  blurb: String(localized: "Watches your resting HR, HRV, skin temperature and respiration against your own 28-day baseline. On-device and approximate: informational only, not a diagnosis."),
-                 active: behavior.illnessWatch) {
-            ToggleRow(symbol: "cross.case.fill", label: String(localized: "Watch for early-illness signs"),
-                      help: String(localized: "Needs at least 14 days of history. When two or more signals drift together you get a banner on the dashboard and a notification, at most once a day."),
-                      isOn: $behavior.illnessWatch)
-                .onChangeCompat(of: behavior.illnessWatch) { _ in
-                    model.reevaluateIllness()
-                    // The watch stays on without the permission: its banner on Today needs none.
-                    if behavior.illnessWatch { NotificationAccess.request { notificationsOff = !$0; refused = !$0 } }
-                }
-        }
+                 active: behavior.illnessWatch) { illnessRow }
+    }
+
+    private var illnessRow: some View {
+        ToggleRow(symbol: "cross.case.fill", label: String(localized: "Early signs of illness"),
+                  line: String(localized: "A note when several body values drift from your usual together, at most once a day."),
+                  help: String(localized: "Compares your resting heart rate, HRV, skin temperature and breathing with your last 28 days and needs at least 14 of them. A rough hint for information only, not a diagnosis."),
+                  isOn: $behavior.illnessWatch)
+            .onChangeCompat(of: behavior.illnessWatch) { _ in
+                model.reevaluateIllness()
+                // The watch stays on without the permission: its banner on Today needs none.
+                if behavior.illnessWatch { NotificationAccess.request { notificationsOff = !$0; refused = !$0 } }
+            }
     }
 
     // MARK: - Health insights (v5: cycle awareness opt-in · experimental Rhythm)
@@ -837,6 +915,7 @@ struct AutomationsView: View {
         // the cycle-awareness offer on Today + Health AND stops active tracking; turning it back on
         // re-offers it. Reversible, so it is never a one-way door.
         ToggleRow(symbol: "drop.circle.fill", label: String(localized: "Show cycle awareness"),
+                  line: String(localized: "The cycle card on Today and in Health."),
                   help: String(localized: "Shows the cycle-awareness card on Today and in Health. Turn off to hide it entirely — a private choice, never based on your age. You can turn it back on here any time."),
                   isOn: Binding(get: { !cycleHidden },
                                 set: { show in
@@ -850,6 +929,7 @@ struct AutomationsView: View {
         if !cycleHidden {
             rowDivider
             ToggleRow(symbol: "drop.circle.fill", label: String(localized: "Cycle awareness"),
+                      line: String(localized: "Reads a rough cycle phase from your skin temperature at night."),
                       help: String(localized: "Reads a coarse menstrual-cycle phase from your nightly skin temperature, entirely on \(Platform.deviceNounPhrase). Awareness only: not contraception, not a fertility predictor, not a medical service. The card appears in Health."),
                       isOn: $cycleAwareness)
                 .onChangeCompat(of: cycleAwareness) { on in
@@ -864,35 +944,36 @@ struct AutomationsView: View {
     @ViewBuilder
     private var fertileRows: some View {
         ToggleRow(symbol: "calendar", topic: .body, label: String(localized: "Remind me of my fertile days"),
-                  help: String(localized: "A notification the evening before and on the morning of the first likely fertile day. A rough estimate, not birth control."),
+                  line: String(localized: "A notification the evening before and on the morning of the first likely fertile day. A rough estimate, not birth control."),
                   isOn: Binding(get: { fertileReminder },
                                 set: { on in FertileReminder.setEnabled(on) { fertileReminder = $0 == .scheduled } }))
         if fertileReminder {
             rowDivider
             ToggleRow(symbol: "eye.fill", label: String(localized: "Discreet on the Lock Screen"),
-                      help: String(localized: "Shows only \"Cycle update\", so nobody reading your Lock Screen learns more."),
+                      line: String(localized: "Shows only \"Cycle update\", so nobody reading your Lock Screen learns more."),
                       isOn: Binding(get: { fertileDiscreet }, set: { FertileReminder.setDiscreet($0) }))
         }
     }
 
     @ViewBuilder
     private var rhythmRows: some View {
-                // On the Lab page, where VO₂max holds the heart's red; green is free there.
-                ToggleRow(symbol: "waveform.path.ecg", hue: .green, label: String(localized: "Rhythm visualization (experimental)"),
-                          help: String(localized: "An experimental picture of your beat-to-beat heart timing. Not an ECG and not a diagnosis. You'll read and accept an experimental note before it shows anything."),
-                          isOn: $rhythmEnabled)
-                if rhythmEnabled {
-                    rowDivider
-                    HStack {
-                        Text("Open Rhythm").font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
-                        Spacer()
-                        Button {
-                            router.openRhythm()
-                        } label: { Label("Open", systemImage: "waveform.path") }
-                        .buttonStyle(.bordered).appleInspiredTint("automations")
-                    }
-                    .frame(minHeight: 42).padding(.vertical, 4)
-                }
+        // On the Lab page, where VO₂max holds the heart's red; green is free there.
+        ToggleRow(symbol: "waveform.path.ecg", hue: .green, label: String(localized: "Heart rhythm picture"),
+                  line: String(localized: "Draws the time between your heartbeats."),
+                  help: String(localized: "An experimental picture of your beat-to-beat heart timing. Not an ECG and not a diagnosis. You'll read and accept an experimental note before it shows anything."),
+                  isOn: $rhythmEnabled)
+        if rhythmEnabled {
+            rowDivider
+            HStack {
+                Text("Open Rhythm").font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                Spacer()
+                Button {
+                    router.openRhythm()
+                } label: { Label("Open", systemImage: "waveform.path") }
+                .buttonStyle(.bordered).appleInspiredTint("automations")
+            }
+            .frame(minHeight: 42).padding(.vertical, 4)
+        }
     }
 
     // MARK: - Strap battery alerts
@@ -900,19 +981,22 @@ struct AutomationsView: View {
     private var batteryCard: some View {
         Section2(icon: "battery.25", title: String(localized: "Battery alerts"),
                  blurb: String(localized: "Get a notification when the strap battery runs low (15%) so you can top it up before tonight, and when it finishes charging."),
-                 active: behavior.batteryAlerts) {
-            ToggleRow(symbol: "battery.25percent", label: String(localized: "Notify on low and full battery"),
-                      help: String(localized: "A reminder to recharge before bed when the strap drops to 15%, and a heads-up when it reaches 100%, each at most once per charge cycle."),
-                      isOn: $behavior.batteryAlerts)
-                .onChangeCompat(of: behavior.batteryAlerts) { on in
-                    if on { askToNotify(\.batteryAlerts) }
-                }
-            if behavior.batteryAlerts {
-                // Battery, like the switch above; yellow is free in the card.
-                ToggleRow(symbol: "hourglass", hue: .yellow, label: String(localized: "Predictive runtime warning"),
-                          help: String(localized: "An early \"recharge tonight\" heads-up when the strap has about a day of estimated runtime left, at most once per discharge cycle. Turn off to keep only the 15% warning."),
-                          isOn: $behavior.batteryPredictiveAlerts)
+                 active: behavior.batteryAlerts) { batteryRows }
+    }
+
+    @ViewBuilder
+    private var batteryRows: some View {
+        ToggleRow(symbol: "battery.25percent", label: String(localized: "Strap battery"),
+                  line: String(localized: "When it is down to 15 percent and when it is full."),
+                  isOn: $behavior.batteryAlerts)
+            .onChangeCompat(of: behavior.batteryAlerts) { on in
+                if on { askToNotify(\.batteryAlerts) }
             }
+        if behavior.batteryAlerts {
+            // Battery, like the switch above; yellow is free in the card.
+            ToggleRow(symbol: "hourglass", hue: .yellow, label: String(localized: "Battery will run out soon"),
+                      line: String(localized: "A reminder to charge tonight when about one day is left."),
+                      isOn: $behavior.batteryPredictiveAlerts)
         }
     }
 
@@ -924,15 +1008,18 @@ struct AutomationsView: View {
     private var syncReminderCard: some View {
         Section2(icon: "arrow.triangle.2.circlepath", title: String(localized: "Sync reminder"),
                  blurb: String(localized: "Swiping Forge away stops it syncing your strap until you open it again. This shows a silent notification when Forge hasn't synced for 3 hours, so a swipe or a strap left out of reach doesn't go unnoticed."),
-                 active: behavior.syncReminder) {
-            ToggleRow(symbol: "arrow.triangle.2.circlepath", label: String(localized: "Remind me when syncing stops"),
-                      help: String(localized: "No sound and no screen wake. Every sync moves it 3 hours ahead, so it never shows while Forge is syncing."),
-                      isOn: $behavior.syncReminder)
-                .onChangeCompat(of: behavior.syncReminder) { on in
-                    if on { askToNotify(\.syncReminder) }
-                    model.rearmSyncReminder()
-                }
-        }
+                 active: behavior.syncReminder) { syncReminderRow }
+    }
+
+    private var syncReminderRow: some View {
+        ToggleRow(symbol: "arrow.triangle.2.circlepath", label: String(localized: "Remind me when syncing stops"),
+                  line: String(localized: "A silent notification when Forge has not synced for 3 hours."),
+                  help: String(localized: "Swiping Forge away stops it syncing your strap until you open it again. This is how you notice, also when the strap was left out of reach."),
+                  isOn: $behavior.syncReminder)
+            .onChangeCompat(of: behavior.syncReminder) { on in
+                if on { askToNotify(\.syncReminder) }
+                model.rearmSyncReminder()
+            }
     }
     #endif
 
@@ -941,19 +1028,22 @@ struct AutomationsView: View {
     private var strainTargetCard: some View {
         Section2(icon: "flame", title: String(localized: "Strain target"),
                  blurb: String(localized: "A once-a-day nudge when your Effort reaches the low end of today's optimal strain range, worked out from your recovery."),
-                 active: behavior.strainTargetNudge) {
-            ToggleRow(symbol: "flag.checkered", label: String(localized: "Notify when optimal strain is reached"),
-                      help: repo.activeDeviceIsAppleWatch
-                        ? String(localized: "Posts once your watch's data reaches Forge and Forge scores the day, not the exact second you cross it. At most once per day.")
-                        : String(localized: "Posts after your strap syncs and Forge scores the day — not the exact second you cross it. At most once per day."),
-                      isOn: $behavior.strainTargetNudge)
-                .onChangeCompat(of: behavior.strainTargetNudge) { on in
-                    // The repo.$days sink only fires on data changes, so if today's target is
-                    // already reached, evaluate now rather than waiting for the next refresh
-                    // (the reevaluateIllness idiom).
-                    if on { askToNotify(\.strainTargetNudge) { model.evaluateStrainTarget() } }
-                }
-        }
+                 active: behavior.strainTargetNudge) { strainTargetRow }
+    }
+
+    private var strainTargetRow: some View {
+        ToggleRow(symbol: "flag.checkered", label: String(localized: "Effort target reached"),
+                  line: String(localized: "When your effort gets to the range that fits your recovery today."),
+                  help: repo.activeDeviceIsAppleWatch
+                    ? String(localized: "Posts once your watch's data reaches Forge and Forge scores the day, not the exact second you cross it. At most once per day.")
+                    : String(localized: "Posts after your strap syncs and Forge scores the day — not the exact second you cross it. At most once per day."),
+                  isOn: $behavior.strainTargetNudge)
+            .onChangeCompat(of: behavior.strainTargetNudge) { on in
+                // The repo.$days sink only fires on data changes, so if today's target is
+                // already reached, evaluate now rather than waiting for the next refresh
+                // (the reevaluateIllness idiom).
+                if on { askToNotify(\.strainTargetNudge) { model.evaluateStrainTarget() } }
+            }
     }
 
     // MARK: - Training load alert (P6)
@@ -961,14 +1051,17 @@ struct AutomationsView: View {
     private var trainingLoadAlertCard: some View {
         Section2(icon: "chart.bar.xaxis", title: String(localized: "Training load alert"),
                  blurb: String(localized: "One notification when your strength or cardio load of the last seven days moves well above your usual — the same band Training Load shows."),
-                 active: behavior.trainingLoadAlert) {
-            ToggleRow(symbol: "chart.line.uptrend.xyaxis", label: String(localized: "Notify when a lane is well above usual"),
-                      help: String(localized: "Once per high phase: it notifies again only after the lane has been back within its usual. It describes load only, never whether the load is good or bad."),
-                      isOn: $behavior.trainingLoadAlert)
-                .onChangeCompat(of: behavior.trainingLoadAlert) { on in
-                    if on { askToNotify(\.trainingLoadAlert) }
-                }
-        }
+                 active: behavior.trainingLoadAlert) { trainingLoadRow }
+    }
+
+    private var trainingLoadRow: some View {
+        ToggleRow(symbol: "chart.line.uptrend.xyaxis", label: String(localized: "Training load"),
+                  line: String(localized: "When your strength or endurance training of the last seven days is well above your usual."),
+                  help: String(localized: "It tells you once and again only after your training was back to your usual. It says how much it was, never whether that is good or bad."),
+                  isOn: $behavior.trainingLoadAlert)
+            .onChangeCompat(of: behavior.trainingLoadAlert) { on in
+                if on { askToNotify(\.trainingLoadAlert) }
+            }
     }
 
     // MARK: - Summaries
@@ -980,21 +1073,35 @@ struct AutomationsView: View {
                  blurb: String(localized: "Your figures as a short notification. When your coach writes about the same night or workout, only the coach does."),
                  active: morningSummary || workoutSummary) {
             SettingsRowStack {
-                ToggleRow(symbol: "sun.max.fill", hue: .yellow, label: ConversationVoicesText.name("morning-report"),
-                          help: ConversationVoicesText.line("morning-report"), isOn: $morningSummary)
-                    .onChangeCompat(of: morningSummary) { on in
-                        if on { askToNotify(granted: {}, turnOff: { morningSummary = false }) }
-                    }
+                morningSummaryRow
                 rowDivider
-                ToggleRow(symbol: "figure.run", topic: .training, label: ConversationVoicesText.name("workout-summary"),
-                          help: ConversationVoicesText.line("workout-summary"), isOn: $workoutSummary)
-                    .onChangeCompat(of: workoutSummary) { on in
-                        guard on else { return }
-                        Task { await ReportSummaryNotifier.workoutsTurnedOn(repo: repo) }
-                        askToNotify(granted: {}, turnOff: { workoutSummary = false })
-                    }
+                workoutSummaryRow
             }
         }
+    }
+
+    private var morningSummaryRow: some View {
+        ToggleRow(symbol: "sun.max.fill", hue: .yellow, label: ConversationVoicesText.name("morning-report"),
+                  line: ConversationVoicesText.line("morning-report"), help: summaryHelp, isOn: $morningSummary)
+            .onChangeCompat(of: morningSummary) { on in
+                if on { askToNotify(granted: {}, turnOff: { morningSummary = false }) }
+            }
+    }
+
+    private var workoutSummaryRow: some View {
+        ToggleRow(symbol: "figure.run", topic: .training, label: ConversationVoicesText.name("workout-summary"),
+                  line: ConversationVoicesText.line("workout-summary"), help: summaryHelp, isOn: $workoutSummary)
+            .onChangeCompat(of: workoutSummary) { on in
+                guard on else { return }
+                Task { await ReportSummaryNotifier.workoutsTurnedOn(repo: repo) }
+                askToNotify(granted: {}, turnOff: { workoutSummary = false })
+            }
+    }
+
+    /// Only the new design needs it at the row; the classic card says it above both.
+    private var summaryHelp: String? {
+        guard NoopVisualStyle.skin == .forge else { return nil }
+        return String(localized: "Your figures as a short notification. When your coach writes about the same night or workout, only the coach does.")
     }
 
     // MARK: - Helpers
@@ -1102,21 +1209,14 @@ private struct BondStatePill: View {
 
 private struct Section2<Content: View>: View {
     let icon: String; let title: String; var blurb: String? = nil
-    /// When this automation is enabled the card carries a brighter brand-green wash; otherwise a
-    /// faint one — so an active automation reads at a glance. Presentation-only.
+    /// The classic card says "ON" when this automation is enabled. The new design's switch says it itself.
     var active: Bool = false
     @ViewBuilder var content: () -> Content
     var body: some View {
         if NoopVisualStyle.skin == .forge {
             // The new design's settings group, as `SettingsSection` draws it.
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                HStack(spacing: 6) {
-                    SettingsListTitle(title: LocalizedStringKey(title), info: blurb.map { Text($0) })
-                    if active {
-                        Circle().fill(StrandPalette.chargeColor).frame(width: 6, height: 6)
-                            .accessibilityLabel(Text("ON"))
-                    }
-                }
+                SettingsListTitle(title: LocalizedStringKey(title), info: blurb.map { Text($0) })
                 SettingsList { content() }
             }
         } else {
@@ -1157,11 +1257,16 @@ private struct ToggleRow: View {
     /// The symbol's topic or a free hue where the topic's colour is already in the card (`SettingsIcon`).
     var topic: MenuTopic? = nil
     var hue: AppleInspiredColorRole? = nil
-    let label: String; let help: String; @Binding var isOn: Bool
+    let label: String
+    /// What the switch does, in one visible sentence; `help` is the longer explanation behind the info symbol.
+    var line: String? = nil
+    var help: String? = nil
+    @Binding var isOn: Bool
     var body: some View {
         if NoopVisualStyle.skin == .forge {
             Toggle(isOn: $isOn) {
-                SettingsRowLabel(icon: SettingsIcon(symbol, topic: topic, hue: hue), title: Text(label), info: Text(help))
+                SettingsRowLabel(icon: SettingsIcon(symbol, topic: topic, hue: hue), title: Text(label),
+                                 info: help.map { Text($0) }, caption: line.map { Text($0) })
             }
             .toggleStyle(.switch)
             .tint(ThemeControlChrome.controlTint(StrandPalette.chargeColor))
@@ -1174,7 +1279,8 @@ private struct ToggleRow: View {
         HStack(alignment: .center, spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(label).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
-                Text(help).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                Text([line, help].compactMap { $0 }.joined(separator: " "))
+                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
