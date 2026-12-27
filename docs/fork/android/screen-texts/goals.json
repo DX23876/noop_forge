@@ -1,4 +1,4 @@
-{"open_at_most": 278, "texts": [
+{"open_at_most": 277, "texts": [
   {"text": "This activity supports none of these", "file": "GoalActionsView.swift", "why": "open"},
   {"text": "Link activity", "file": "GoalActionsView.swift", "why": "open"},
   {"text": "Daily goal", "file": "GoalActionsView.swift", "why": "open"},
@@ -230,7 +230,6 @@
   {"text": "Training goals spread their pace over the other days. This applies to all of them; a single goal can differ in its details.", "file": "PeriodGoalSetupView.swift", "why": "open"},
   {"text": "Serves a long-term goal", "file": "PeriodGoalSetupView.swift", "why": "open"},
   {"text": "That is {} % above your usual. Raising volume by about 10 % a week is easier on the body.", "file": "PeriodGoalSetupView.swift", "why": "open"},
-  {"text": "You have reached your limit of {} weekly and monthly goals. Raise it in goal settings or end one.", "file": "PeriodGoalSetupView.swift", "why": "open"},
   {"text": "Stay fit", "file": "PeriodGoalSetupView.swift", "why": "open"},
   {"text": "Build running", "file": "PeriodGoalSetupView.swift", "why": "open"},
   {"text": "It stays in your history — nothing is lost, and there's nothing to justify.", "file": "JourneyView.swift", "why": "open"},

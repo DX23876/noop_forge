@@ -83,13 +83,12 @@ Android-only things are not counted as iOS items; they are in section 3 and must
 | `C/` | `android/app/src/main/java/com/noop/core/` |
 | `FS` | `F/ForgeSettings.kt` (enums `ForgeSettingsPage`, `ForgeSettingsSub`; `ForgeSettings`, `Hub`, `NewDesignHub`, `Page`, `HostedPage`, `SubScreen`) |
 | `FSP` / `FSGT` / `FSA` / `FSD` / `FSAB` / `FSC` | `F/ForgeSettingsProfile.kt` (`ProfileSection`) / `F/ForgeSettingsGoalsTraining.kt` (`GoalsSettingsSection`, `TrainingSettingsSection`) / `F/ForgeSettingsAppearance.kt` (`LanguageUnitsSection`, `AppearanceSection`, `TodayCardsSection`, `BackgroundCard`) / `F/ForgeSettingsData.kt` (`CalculationsSection`, `DataBackupSection`, `StepsSourceCard`) / `F/ForgeSettingsAbout.kt` (`HelpSection`, `LabSection`, `AboutSection`) / `F/ForgeSettingsComponents.kt` (`SettingsCard`, `SettingRow`, `ToggleRow`, `LinkRow`, `Stepper`, `Segmented`, `HubRow`) |
-| `SSC` | `U/SettingsScreen.kt`: the classic Settings screen, one composable `SettingsScreen(viewModel, cards = …)` that draws the cards of `enum ClassicSettingsCard { General, Strap, Advanced, HealthWellness, TestCentre, Charge, Backup, About }`, plus `ProfileStore` |
+| `SSC` | `U/SettingsScreen.kt`: the classic Settings screen. Removed on 2026-12-27 with its last three cards (Advanced, Health & wellness, Charge): each of their switches already stood on the Forge page the iPhone has it on, and the blood oxygen "estimate" switch went, since the iPhone always shows it. Rows below that name `SSC` say where a control used to stand |
 | iOS `SV` | `Strand/Screens/SettingsView.swift` (`SettingsPageContent`, one `…Card` property per card) |
 
 **Hosted classic.** A Forge page marked `hosted = true` in `ForgeSettingsPage` (Strap, Battery & Recording, Strap Actions,
 Notifications, Coach) does not draw Forge rows; it hosts a classic Android screen inside `Hosted(...)` with a
-palette that imitates Forge (`hostedTokens`). `ForgeSettingsSub` entries with `cards = …` host classic cards of `SSC` the
-same way. `AllSettings` ("All settings", Android-only) hosts every classic card except Backup.
+palette that imitates Forge (`hostedTokens`).
 
 **Android settings storage.** Two stores. (1) `NoopPrefs` / `ProfileStore` / feature `*Prefs` objects: Android
 `SharedPreferences`, read by Kotlin UI. (2) The core's own preferences through `CorePrefs` (`C/CorePrefs.kt`),

@@ -107,13 +107,11 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
     // The days have answered once (W2-7): until then the vitals are loading, not "No readings yet".
     val daysRead by viewModel.recentDaysRead.collectAsStateWithLifecycle()
     val spo2CandidateByDay by viewModel.spo2CandidateByDay.collectAsStateWithLifecycle()
-    val hrvOverCountByDay by viewModel.hrvOverCountByDay.collectAsStateWithLifecycle()
     var settingsOpen by remember { mutableStateOf(false) }
-    // Read again when Settings closes, so a unit or SpO₂ choice made there shows without a restart.
+    // Read again when Settings closes, so a unit chosen there shows without a restart.
     val tempUnit = remember(settingsOpen) { UnitPrefs.temperature(context) }
-    val spo2Toggle = remember(settingsOpen) { NoopPrefs.spo2CandidateDisplay(context) }
-    val vitals = remember(days, spo2CandidateByDay, hrvOverCountByDay, tempUnit, spo2Toggle) {
-        latestVitals(days, tempUnit, spo2CandidateByDay, spo2Toggle, hrvOverCountByDay = hrvOverCountByDay)
+    val vitals = remember(days, spo2CandidateByDay, tempUnit) {
+        latestVitals(days, tempUnit, spo2CandidateByDay)
             .sortedBy { listOf("hrv", "rhr", "spo2", "resp", "skin").indexOf(it.key).let { i -> if (i < 0) 99 else i } }
     }
     val more = rememberMoreNavigator()
@@ -187,7 +185,11 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                                 val loadingLabel = stringResource(R.string.forge_a_loading)
                                 ForgeLoadingBar(160.dp, 14.dp, Modifier.padding(vertical = 3.dp)
                                     .semantics { contentDescription = loadingLabel })
-                            } else Text(vitalRangeHeadline(vitals), style = Forge.type.subhead, color = Forge.sceneInk.secondary)
+                            } else {
+                                val (title, detail) = vitalsHead(vitals, rememberRecalculating())
+                                Text(title, style = Forge.type.subhead, color = Forge.sceneInk.secondary)
+                                detail?.let { Text(it, style = Forge.type.caption, color = Forge.sceneInk.secondary) }
+                            }
                         }
                         // No card of its own for a vital outside the range (calm round, 2026-12-18, as iOS): its tile
                         // already says so, and the card showed the same vital a second time above it.
@@ -241,7 +243,7 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                                         val interaction = Modifier.fillMaxSize().combinedClickable(
                                             role = Role.Button, onClick = tap, onLongClick = onHold, onLongClickLabel = editLabel)
                                         androidx.compose.runtime.CompositionLocalProvider(LocalForgeLoading provides !daysRead) {
-                                            if (vital != null) VitalTile(vital, interaction)
+                                            if (vital != null) VitalTile(vital, interaction, compact = columns > 2)
                                             else MeasureTile(viewModel, key, interaction)
                                         }
                                         if (editingTiles) {
@@ -395,7 +397,7 @@ private fun Heading(text: String) {
 
 /** One vital: its name, the figure large with the unit small beside it, and its recent course. */
 @Composable
-private fun VitalTile(v: Vital, modifier: Modifier) {
+private fun VitalTile(v: Vital, modifier: Modifier, compact: Boolean) {
     val colors = Forge.colors
     // Loading is not empty (`ForgeLoadPhase`, W2-7): before the days' first read a quiet bar, not a dash.
     val phase = ForgeLoadPhase.of(read = !LocalForgeLoading.current, hasValue = v.value != null)
@@ -421,7 +423,8 @@ private fun VitalTile(v: Vital, modifier: Modifier) {
         vitalRecencyText(v)?.let { Text(it, style = Forge.type.caption, color = colors.textSecondary) }
         if (v.value != null && v.sparkline.size > 1) Sparkline(remember(v.sparkline) { easedTrend(v.sparkline) }, color = forgeLineTint(ForgeTab.Health, measureTint(vitalMeasureKey(v.key))), area = false,
                                             endDot = ForgeDesign.preview, lineWidth = 1.75.dp)
-        VitalBadge(v)
+        // Three to a row leave no room for the state words; the head above still counts what is out.
+        if (!compact) VitalBadge(v)
     }
 }
 
@@ -431,18 +434,16 @@ private fun vitalMeasureKey(key: String): String =
 
 /**
  * The judgement under a vital tile, as iOS's `ForgeBadge`: in the wearer's range or the typical one, off it,
- * or "Estimated" for the strap's blood-oxygen figure. Nothing for an empty tile or the raw optical reading.
+ * or "unconfirmed" for a WHOOP 4.0's blood oxygen. Nothing for an empty tile.
  */
 @Composable
 private fun VitalBadge(v: Vital) {
     if (v.banding.band == VitalBands.Band.NO_DATA) return
     val colors = Forge.colors
-    val personal = v.banding.basis == VitalBands.Basis.PERSONAL
-    val inRange = v.banding.band == VitalBands.Band.IN_RANGE
     val (text, tint) = when {
-        v.isEstimate -> stringResource(R.string.forge_h_badge_estimated) to colors.textSecondary
-        inRange -> (if (personal) stringResource(R.string.forge_h_badge_in_range) else StudioText.t("In the typical range")) to colors.chargeInk
-        else -> StudioText.t(if (personal) "Outside your range" else "Outside the typical range") to forgeWarning(Palette.statusWarningForeground)
+        v.unconfirmed -> StudioText.t("unconfirmed") to colors.textSecondary
+        v.banding.band == VitalBands.Band.IN_RANGE -> v.stateText to colors.chargeInk
+        else -> v.stateText to forgeWarning(Palette.statusWarningForeground)
     }
     Spacer(Modifier.height(ForgeMetrics.space2))
     // Words in the state's ink without a chip, as iOS's `ForgeBadge`; a long verdict wraps at a large font scale.

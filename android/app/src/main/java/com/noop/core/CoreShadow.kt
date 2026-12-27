@@ -333,7 +333,7 @@ object CoreShadow {
      * [editedSleepDays] are the wake days of nights just corrected, deleted, restored or added; it reaches back to them.
      */
     fun extras(context: Context, profile: com.noop.ui.ProfileStore, dismissedSleep: List<Pair<Long, Long>>,
-               dismissedWorkouts: List<Pair<Long, Long>>, spo2CandidateDisplay: Boolean,
+               dismissedWorkouts: List<Pair<Long, Long>>,
                historyRescore: Boolean = false, afterOffload: Boolean = false,
                editedWorkouts: List<Pair<Long, Long>> = emptyList(),
                editedSleepDays: List<String> = emptyList()): String =
@@ -342,7 +342,8 @@ object CoreShadow {
             CoreProfile.refreshMaxHeartRate(profile)
             put("sleepStagerMethod", com.noop.ble.PuffinExperiment.from(context).sleepStagerMethod)
             put("sleepStagingRecipe", com.noop.ble.PuffinExperiment.from(context).sleepStagingRecipe)
-            put("spo2CandidateDisplay", spo2CandidateDisplay)
+            // Always on, as on iOS: on a 5.0/MG it is the strap's real saturation.
+            put("spo2CandidateDisplay", true)
             put("whoop4Spo2Candidate", NoopPrefs.whoop4Spo2Candidate(context))
             put("effortStrengthBonus", CoreFeatures.effortStrengthBonus(context))
             put("historyRescore", historyRescore)

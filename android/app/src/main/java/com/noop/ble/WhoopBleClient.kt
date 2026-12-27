@@ -3594,7 +3594,6 @@ class WhoopBleClient(
                             profileStore,
                             dismissedSleep = repository.dismissedSleeps(deviceId).map { it.startTs to it.endTs },
                             dismissedWorkouts = repository.dismissedDetectedUnion(deviceId).map { it.startTs to it.endTs },
-                            spo2CandidateDisplay = NoopPrefs.spo2CandidateDisplay(context),
                             afterOffload = true))
                     // The pass's own lines (what it derived, what it reused, what it cost) and today's scores, once
                     // it has finished: it waits behind any history still arriving, so a fixed delay could miss it.

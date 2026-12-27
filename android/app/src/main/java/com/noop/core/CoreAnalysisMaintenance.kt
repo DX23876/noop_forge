@@ -123,7 +123,6 @@ object CoreAnalysisMaintenance {
                         context, store,
                         dismissedSleep = repo.dismissedSleeps(deviceId).map { it.startTs to it.endTs },
                         dismissedWorkouts = repo.dismissedDetectedUnion(deviceId).map { it.startTs to it.endTs },
-                        spo2CandidateDisplay = NoopPrefs.spo2CandidateDisplay(context),
                         historyRescore = wholeHistory,
                         editedWorkouts = editedWorkouts.map { it.startTs to it.endTs },
                         editedSleepDays = editedSleepDays)

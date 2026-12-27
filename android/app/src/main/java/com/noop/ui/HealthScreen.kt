@@ -1,27 +1,20 @@
 package com.noop.ui
 
 import com.noop.R
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
-import android.widget.Toast
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
+import com.noop.core.StudioText
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,18 +31,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.analytics.FitnessAgeEngine
-import com.noop.analytics.FitnessAgeReadiness
-import com.noop.analytics.FitnessReadinessItem
-import com.noop.analytics.FitnessReadinessRole
-import com.noop.analytics.FitnessReadinessStatus
 import com.noop.analytics.SkinTempDisplay
 import com.noop.analytics.VitalBands
 import com.noop.data.DailyMetric
@@ -84,28 +69,6 @@ internal fun cycleAwarenessVisible(sex: String, hidden: Boolean): Boolean =
 // "Sharpens your VO₂max", never as if they sharpen the age. When no value exists yet we show the
 // readiness checklist instead, so the user knows exactly what's still needed.
 
-/** Fitness Age readiness from what a screen can see: RHR coverage over the last 7 merged daily rows
- *  (drives the "N more nights" countdown), a scored-strain day as the activity signal, and the profile
- *  basics. Shared by the Health hub's [FitnessAgeSection] and the Today card's [VitalDetailScreen]
- *  tap-through so ONE gate feeds both surfaces (no drift). Returns (rhrDays, readiness) — rhrDays also
- *  feeds the not-ready lead. Approximate by design; the weekly value is the authority, this explains gaps. */
-@Composable
-private fun rememberFitnessReadiness(days: List<DailyMetric>, profile: ProfileStore): Pair<Int, FitnessAgeReadiness> {
-    val rhrDays = remember(days) { days.takeLast(7).count { it.restingHr != null } }
-    val readiness = remember(days, profile.age, profile.sex, profile.waistCm) {
-        val activityDays = days.takeLast(7).count { it.strain != null }
-        FitnessAgeEngine.assessReadiness(
-            hasAge = profile.age > 0,
-            hasSex = profile.sex.isNotBlank(),
-            rhrDays = rhrDays,
-            activityDays = activityDays,
-            hasHeightWeight = profile.heightCm > 0 && profile.weightKg > 0,
-            hasWaist = profile.waistCm > 0,
-        )
-    }
-    return rhrDays to readiness
-}
-
 /**
  * The symbol a stored Fitness Age needs when it is sitting on a reporting bound (#2173).
  *
@@ -125,165 +88,6 @@ internal fun fitnessAgeBoundSymbol(value: Double): String = when {
     value <= FitnessAgeEngine.minAge -> "≤"
     value >= FitnessAgeEngine.maxAge -> "≥"
     else -> ""
-}
-
-/** The not-ready card's lead: a concrete countdown of nights-of-wear still needed (from the shared
- *  [FitnessAgeEngine.nightsUntilReady]), noting the profile basics only when actually missing. Copy is kept
- *  WORD-FOR-WORD identical to the iOS `fitnessReadyLead` (HealthView) so the two platforms match. */
-private fun fitnessReadyLead(rhrDays: Int, hasAge: Boolean, hasSex: Boolean): String {
-    val remaining = FitnessAgeEngine.nightsUntilReady(rhrDays)
-    val needsBasics = !hasAge || !hasSex
-    return when {
-        remaining == 0 && !needsBasics -> "A few more days and we can show your Fitness Age."
-        remaining == 0 && needsBasics  -> "Add your age and sex below and we can show your Fitness Age."
-        remaining == 1 && !needsBasics -> "1 more night of wear and we can show your Fitness Age."
-        remaining == 1 && needsBasics  -> "1 more night of wear, plus your age and sex below, and we can show your Fitness Age."
-        !needsBasics -> "$remaining more nights of wear and we can show your Fitness Age."
-        else         -> "$remaining more nights of wear, plus your age and sex below, and we can show your Fitness Age."
-    }
-}
-
-/** The readiness checklist card: each input as a ✓ / ⚠ / ○ glyph + its detail, grouped by role into
- *  "Drives your Fitness Age" and "Sharpens your VO₂max". When [headed] (no value yet) it leads with the
- *  [lead] countdown and floats the required-missing items to the top of their group. */
-@Composable
-private fun FitnessReadinessCard(
-    readiness: FitnessAgeReadiness,
-    headed: Boolean,
-    lead: String = "",
-    // When set (the headed/not-ready state), a small refresh affordance sits by the lead and forces an
-    // immediate Fitness Age recompute; [refreshing] swaps it for a spinner while that runs.
-    onRefresh: (() -> Unit)? = null,
-    refreshing: Boolean = false,
-    onOpenSettings: (() -> Unit)? = null,
-) {
-    val drivesAge = readiness.items
-        .filter { it.role == FitnessReadinessRole.DRIVES_AGE }
-        .sortedBy { if (headed) readinessSortKey(it) else 0 }
-    val unlocksVo2 = readiness.items
-        .filter { it.role == FitnessReadinessRole.UNLOCKS_VO2MAX }
-        .sortedBy { if (headed) readinessSortKey(it) else 0 }
-
-    NoopCard(tint = if (headed) Palette.chargeColor else null) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.space16)) {
-            if (headed) {
-                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space4)) {
-                    Row(verticalAlignment = Alignment.Top) {
-                        Text(
-                            lead.ifBlank { "A few more days and we can show your Fitness Age." },
-                            style = NoopType.headline,
-                            color = Palette.textPrimary,
-                            modifier = Modifier.weight(1f),
-                        )
-                        // Force-recompute affordance: NOOP scores Fitness Age weekly, so this lets an
-                        // impatient user apply it NOW from stored data (no strap needed). Spinner while it runs.
-                        if (onRefresh != null) {
-                            if (refreshing) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(20.dp),
-                                    strokeWidth = 2.dp,
-                                    color = Palette.accent,
-                                )
-                            } else {
-                                IconButton(onClick = onRefresh, modifier = Modifier.size(28.dp)) {
-                                    Icon(
-                                        Icons.Filled.Refresh,
-                                        contentDescription = uiString(R.string.l10n_health_screen_refresh_fitness_age_now_85fc516f),
-                                        tint = Palette.accent,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    Text(
-                        uiString(R.string.l10n_health_screen_it_compares_your_resting_heart_rate_e83e00f5),
-                        style = NoopType.subhead,
-                        color = Palette.textSecondary,
-                    )
-                }
-            }
-
-            ReadinessGroup(title = uiString(R.string.l10n_health_screen_drives_your_fitness_age_9d0d1219), items = drivesAge, onOpenSettings = onOpenSettings)
-            ReadinessGroup(title = uiString(R.string.l10n_health_screen_sharpens_your_vo_max_c9d52991), items = unlocksVo2, onOpenSettings = onOpenSettings)
-
-            Text(
-                uiString(R.string.l10n_health_screen_weight_height_and_waist_add_a_fd2699f5),
-                style = NoopType.footnote,
-                color = Palette.textTertiary,
-            )
-        }
-    }
-}
-
-/** Sort key for the headed (no-value-yet) state: required-missing first, then partial, then the rest. */
-private fun readinessSortKey(item: FitnessReadinessItem): Int = when {
-    item.required && item.status == FitnessReadinessStatus.MISSING -> 0
-    item.status == FitnessReadinessStatus.MISSING -> 1
-    item.status == FitnessReadinessStatus.PARTIAL -> 2
-    else -> 3
-}
-
-@Composable
-private fun ReadinessGroup(title: String, items: List<FitnessReadinessItem>, onOpenSettings: (() -> Unit)? = null) {
-    if (items.isEmpty()) return
-    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
-        Overline(title)
-        items.forEach { ReadinessRow(it, onOpenSettings) }
-    }
-}
-
-@Composable
-private fun ReadinessRow(item: FitnessReadinessItem, onOpenSettings: (() -> Unit)? = null) {
-    // #2: a still-unsatisfied input that CAN be filled in Settings (age/sex/body metrics/waist) gets a
-    // "Fix in Settings" tap; strap-driven inputs (resting-HR/activity coverage) don't. Mirrors iOS.
-    val fixable = onOpenSettings != null && item.status != FitnessReadinessStatus.SATISFIED &&
-        item.key in setOf("age", "sex", "bodyMetrics", "waist")
-    val glyph = when (item.status) {
-        FitnessReadinessStatus.SATISFIED -> "✓"
-        FitnessReadinessStatus.PARTIAL -> "⚠"
-        FitnessReadinessStatus.MISSING -> "○"
-    }
-    val glyphColor = when (item.status) {
-        FitnessReadinessStatus.SATISFIED -> Palette.chargeColor
-        FitnessReadinessStatus.PARTIAL -> Palette.statusWarning
-        FitnessReadinessStatus.MISSING -> Palette.textTertiary
-    }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .semantics { contentDescription = uiString(R.string.l10n_health_screen_item_label_item_detail_5985e927, item.label, item.detail) },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Metrics.space10),
-    ) {
-        Text(
-            glyph,
-            style = NoopType.captionNumber,
-            color = glyphColor,
-            modifier = Modifier.width(16.dp),
-        )
-        Text(
-            item.label,
-            style = NoopType.subhead,
-            color = Palette.textPrimary,
-            modifier = Modifier.weight(1f),
-        )
-        if (fixable) {
-            Text(
-                uiString(R.string.l10n_health_screen_fix_in_settings_d7472915),
-                style = NoopType.footnote,
-                color = Palette.accent,
-                modifier = Modifier.clickable { onOpenSettings?.invoke() },
-            )
-        } else {
-            Text(
-                item.detail,
-                style = NoopType.footnote,
-                color = Palette.textTertiary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
 }
 
 // MARK: - Vital model
@@ -313,91 +117,14 @@ internal data class VitalDetailModel(
 // here, so isSeriesBacked was false and the tap-through fell to the DailyMetric builder → empty trend.
 private val SERIES_BACKED_VITAL_KEYS = setOf("fitness_age", "vitality", "steps_est", "active_kcal", "rest", "vo2max_est")
 
-/**
- * #1617: which empty-state copy a vital with fewer than two readings should show.
- *
- * The default ("not enough history yet") is honest for any vital NOOP can actually chart from this
- * strap - keep wearing it and readings accumulate. Note the test is chartable, NOT measured: a WHOOP
- * 4.0 measures blood oxygen and still cannot fill that card. For Blood Oxygen the default can be a
- * countdown that never completes:
- *
- *  - **WHOOP 4.0.** What is missing is a second CHANNEL, not a conversion. `HIST_V24` declares
- *    `spo2RedOff = 68` / `spo2IrOff = 70` and both fields carry plausible varying values, which is why
- *    this originally read as "the maths is simply unimplemented". Three captures from two contributors
- *    on two platforms say otherwise - two of them overnight (11.2 h and 7.9 h, worn and asleep) and one
- *    spanning a full 22 h day and night: `ir` is `red` plus a constant. Across 1172 consecutive
- *    sample transitions in one 22-hour capture, both moved by the IDENTICAL amount 1171 times - the only
- *    exception being the single moment the offset itself stepped (110 -> 132) - and within each segment
- *    `corr(red, ir)` is exactly +1.000. The offset also differs between captures (100 / 110 / 132), so
- *    `k` is a property of the DATA rather than a constant our decode introduced.
- *
- *    What that does not settle - and does not need to - is WHY the two track. A second emitter locked to
- *    the first, or a strap-derived value at offset 70 computed from the one at 68, fit the evidence
- *    equally well, and nothing here can separate them. It does not matter: either way offset 70 carries
- *    no information offset 68 lacks, which is the only question a percentage depends on. Resist the urge
- *    to resolve it before concluding, since the conclusion does not turn on it.
- *
- *    Ratio-of-ratios needs two INDEPENDENT wavelengths. When `ir = red + k` the ratio is a deterministic
- *    function of `red` alone and carries no oxygenation information, so anything computed from it would
- *    restate the red channel while looking like a percentage - the exact failure #194 was withdrawn for.
- *    A scan of every u16 offset in the 104-byte record found no independent channel either: the best
- *    candidate by variety correlates +0.975 and +0.874 with `ir` (one figure per offset segment), and
- *    the genuinely uncorrelated fields
- *    have 0-65331 ranges (counters or CRC material, not optical magnitudes).
- *
- *    So waiting cannot help and importing can - and the reason is the banked record, NOT an absent
- *    sensor and NOT missing arithmetic. The strap-computed `@82` percentage that does exist is gated to
- *    `hist_version == 18`, a 5/MG layout. This bounds the record type examined, not the hardware: a live
- *    stream or another record type remains untested (#1617).
- *  - **5/MG with the estimate off.** The candidate exists but ships default-off and unverified, so the
- *    screen stays empty until the user turns it on. Naming the switch beats implying more nights.
- *  - **5/MG with it on.** Genuinely just needs nights, so the default copy is right.
- *
- * [family] must come from the REGISTRY (`DeviceFamily.forRegistryDevice`), never a live-connection
- * flag: such a flag reads false for a 4.0, for an Oura ring and for nothing-connected alike, and an
- * Oura DOES produce SpO2 (`nightlySpo2CeilingMean`'s 0x6F ceiling@100). Telling that user their
- * WHOOP 4.0 lacks the sensor would be worse than the countdown this replaces. A null family - a
- * positively non-WHOOP brand, or a row not yet loaded - therefore falls through to the neutral copy
- * rather than claiming a generation that has not been established (#1086/#171).
- *
- * Pure and Compose-free so the decision is unit-tested without a device or a strap. Android-only:
- * iOS's metric detail already points at import rather than promising accumulation.
- */
-internal data class VitalEmptyState(@StringRes val titleRes: Int, @StringRes val bodyRes: Int)
-
-internal fun spo2EmptyState(
-    key: String,
-    family: com.noop.protocol.DeviceFamily?,
-    candidateDisplayOn: Boolean,
-): VitalEmptyState {
-    val default = VitalEmptyState(
-        R.string.l10n_health_screen_not_enough_history_yet_0e2f93b6,
-        R.string.l10n_health_screen_this_vital_needs_at_least_two_0e41b8b0,
-    )
-    if (key != "spo2") return default
-    return when {
-        family == com.noop.protocol.DeviceFamily.WHOOP4 -> VitalEmptyState(
-            R.string.l10n_health_screen_no_blood_oxygen_percentage_from_a_1d3d383e,
-            R.string.l10n_health_screen_your_strap_banks_the_raw_optical_b52a0f80,
-        )
-        family == com.noop.protocol.DeviceFamily.WHOOP5 && !candidateDisplayOn -> VitalEmptyState(
-            R.string.l10n_health_screen_the_blood_oxygen_estimate_is_turned_4c403ab2,
-            R.string.l10n_health_screen_your_strap_reports_a_blood_oxygen_349fe34a,
-        )
-        else -> default
-    }
-}
-
 @Composable
 fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String, summary: String) -> Unit)? = null) {
-    val forgeDesign = com.noop.ui.forge.ForgeDesign.preview
     val days by vm.recentDays.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val tempUnit = UnitPrefs.temperature(context)
     // The Effort detail renders per the user's Effort display scale (0-100 vs 0-21), like the Today tile.
     val effortScale = UnitPrefs.effortScale(context)
-    // #103/queue-11a follow-up: same reactive source the Key Metrics tile already collects (empty when
-    // the toggle is OFF, since the engine writes nothing) — reused here so this screen's spo2 candidate
+    // #103/queue-11a follow-up: same reactive source the Key Metrics tile already collects — reused here so this screen's spo2 candidate
     // fallback (in buildVitalDetail) stays in sync with the tile it drills in from.
     //
     // The FLOW is swapped per metric, not the collect call. Only the Blood Oxygen detail reads this map,
@@ -412,40 +139,16 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
         if (key == "spo2") vm.spo2CandidateByDay else MutableStateFlow(emptyMap())
     }
     val spo2CandidateByDay by candidateFlow.collectAsStateWithLifecycle()
-    // Profile drives the Fitness Age readiness/countdown shown when that vital has no value yet.
-    val profile = remember { ProfileStore.from(context.applicationContext) }
     val isSeriesBacked = key in SERIES_BACKED_VITAL_KEYS
     val isStepsDetail = key == "steps_est"
-    // #1617: the ACTIVE strap's family, resolved brand-aware from the registry rather than from a live
-    // flag. Null until the row loads, and null for a non-WHOOP device; both fall through to the neutral
-    // empty-state copy, so this never claims a generation it has not established.
-    //
-    // Collected from activeStrapIdFlow, NOT the `activeStrapId` getter: that getter is documented as
-    // source-compatibility for existing call sites, and reading it here would not re-key this on a strap
-    // switch, so the copy could keep describing the previous device.
-    //
-    // The registry read is skipped for every other vital. Only the Blood Oxygen empty state consults the
-    // family, and a DB round-trip that Resting HR / HRV / Skin Temp pay for and discard is the same waste
-    // the candidateFlow above is shaped to avoid. The produceState CALL stays unconditional - gating the
-    // call would put a composable in a conditionally-evaluated position and corrupt the slot table when
-    // the key changes - so only the work inside it is conditional.
     val activeStrapId by vm.activeStrapIdFlow.collectAsStateWithLifecycle()
-    val strapFamily by produceState<com.noop.protocol.DeviceFamily?>(null, activeStrapId, key) {
-        value = if (key != "spo2" || activeStrapId == null) {
-            null
-        } else {
-            val row = runCatching { vm.pairedDevices() }.getOrDefault(emptyList())
-                .firstOrNull { it.id == activeStrapId }
-            com.noop.protocol.DeviceFamily.forRegistryDevice(row?.model, row?.brand)
-        }
-    }
 
     // Series-backed metrics are loaded async from metricSeries; the plain daily vitals build synchronously
     // off the cached `days`. `seriesLoaded` guards the empty-state so a still-loading trend doesn't flash
     // "not enough history" before its rows arrive.
     var seriesDetail by remember(key) { mutableStateOf<VitalDetailModel?>(null) }
     var seriesLoaded by remember(key) { mutableStateOf(false) }
-    // Manual-refresh plumbing for the Fitness Age not-ready state (readiness branch below): the refresh
+    // Manual-refresh plumbing for the Fitness Age without a value yet: the refresh
     // button recomputes then bumps this tick, re-running the series read so a fresh value shows at once.
     var refreshTick by remember { mutableStateOf(0) }
     var refreshing by remember { mutableStateOf(false) }
@@ -475,36 +178,24 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
     val detail = remember(roomDetail, coreReadings, days, spo2CandidateByDay, tempUnit) {
         roomDetail?.let { withCoreReadings(it, coreReadings, days, activeStrapId, spo2CandidateByDay, tempUnit) }
     }
-    var range by remember { mutableStateOf(VitalDetailRange.MONTH) }
-    // The new design's span and how far back its chart is turned, for as long as the page is open.
+    // The span and how far back its chart is turned, for as long as the page is open.
     val turned = com.noop.ui.forge.rememberMetricSpan()
 
-    // The subtitle tracks how much history the metric has, so we never promise a "historical trend" the
-    // view isn't showing: Fitness Age with no reading yet -> what it still needs; ANY metric with a single
-    // reading -> that reading (trend to follow); two+ -> the trend. Pre-load falls through to trend.
-    val loadedPoints = if (seriesLoaded) (detail?.points?.size ?: 0) else -1
     // #430 parity: the detail carries the SAME backdrop as the screen that pushed it — the day-cycle sky
     // when the setting is on (full-viewport when "Sky behind cards" is also on, so the transparent cards
     // reveal it the whole way down; the top band otherwise), the plain canvas when off. Same gates the
     // Today screen uses.
     val showDayCycleBackground = remember { NoopPrefs.showDayCycleBackground(context) }
     val skyBehindCards = remember { NoopPrefs.skyBehindCards(context) }
+    val pageTitle = detail?.title ?: uiString(if (isStepsDetail) R.string.l10n_health_screen_steps_cdde4f20 else R.string.cx_vital_signs)
     ScreenScaffold(
-        title = detail?.title ?: if (isStepsDetail) uiString(R.string.l10n_health_screen_steps_cdde4f20) else uiString(R.string.cx_vital_signs),
-        // The HRV page explains the gaps between heartbeats beside its title, as iOS's metric page does in the new design.
-        trailing = if (forgeDesign && key == "hrv") ({
+        title = pageTitle,
+        // The HRV page explains the gaps between heartbeats beside its title, as iOS's metric page does.
+        trailing = if (key == "hrv") ({
             com.noop.ui.forge.ExplainerInfoButton(R.string.forge_ex_hrv_title, R.string.forge_ex_hrv_text) {
                 com.noop.ui.forge.ExplainerHeartbeats()
             }
         }) else null,
-        // The new design names the page once and leaves storage words out, as iOS's metric page does.
-        subtitle = when {
-            isStepsDetail -> uiString(R.string.steps_history)
-            key == "fitness_age" && loadedPoints == 0 -> "What your Fitness Age still needs."
-            loadedPoints == 1 -> "Your latest reading — trend to follow."
-            com.noop.ui.forge.ForgeDesign.preview -> null
-            else -> "Historical trend from cached daily metrics."
-        },
         topBackground = screenBackdropSlot(showDayCycleBackground, skyBehindCards),
         // Sky-behind-cards needs the full-viewport container too — the band container's status-bar
         // offset left the lower cards on plain canvas (tester report).
@@ -512,8 +203,8 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
     ) {
         if ((isSeriesBacked && !seriesLoaded) || !coreLoaded) {
             DataPendingNote(
-                title = uiString(if (isStepsDetail) R.string.steps_loading_title else R.string.l10n_health_screen_loading_33ce4174),
-                body = if (isStepsDetail) uiString(R.string.steps_loading) else "Fetching this metric's history.",
+                title = StudioText.t("Reading your history"),
+                body = StudioText.t("Reading your %@…", pageTitle.lowercase()),
             )
             return@ScreenScaffold
         }
@@ -522,84 +213,41 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                 DataPendingNote(title = uiString(R.string.steps_empty_title), body = uiString(R.string.steps_empty_body))
                 return@ScreenScaffold
             }
-            // Fitness Age with NO value yet (zero points): show the readiness checklist + the "N more
-            // nights of wear" countdown — what it actually needs — instead of the generic "needs two
-            // readings to chart" note, which describes the trend line and left the Today card's tap-through
-            // a dead end. (A single reading is handled below, generically, for every metric.)
-            if (key == "fitness_age" && (detail?.points?.isEmpty() != false)) {
-                val (rhrDays, readiness) = rememberFitnessReadiness(days, profile)
-                FitnessReadinessCard(
-                    readiness = readiness, headed = true,
-                    lead = fitnessReadyLead(rhrDays, profile.age > 0, profile.sex.isNotBlank()),
-                    refreshing = refreshing,
-                    onRefresh = {
-                        refreshing = true
-                        vm.refreshFitnessAgeNow { wrote ->
-                            refreshing = false
-                            refreshTick++
-                            Toast.makeText(
-                                context,
-                                if (wrote) "Fitness Age updated."
-                                else "Not enough wear yet — keep your strap on overnight.",
-                                Toast.LENGTH_SHORT,
-                            ).show()
-                        }
-                    },
-                )
-                return@ScreenScaffold
-            }
-            // ANY metric with exactly ONE reading: the Today card already shows this value, so the generic
-            // "Not enough history yet" note read as a contradiction on tap-through — only the TREND CHART
-            // needs a second point. Show the value + when the chart fills in, never a no-data dead end.
-            // Matches iOS, which renders the value hero at a single point. First hit on Fitness Age, then
-            // Vitality — both weekly-ish computed scores that sit at one reading for a while.
-            if (!isStepsDetail && detail != null && detail.points.size == 1) {
-                val one = detail.points.last()   // size 1: the single reading (last == the latest)
+            // Fitness Age with no value yet: how many nights it still needs, and a way to ask for it now, as iOS's
+            // metric page. The checklist behind it stands on the AgeLess page.
+            if (key == "fitness_age") {
+                val lead by produceState<String?>(null, refreshTick) {
+                    value = withContext(Dispatchers.IO) {
+                        com.noop.core.CoreRead.open(context)
+                        runCatching { com.noop.core.CoreAgeLess.fitness(context)?.lead }.getOrNull()
+                    }
+                }
                 NoopCard {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Overline(uiString(R.string.explore_latest))
-                        Text(
-                            text = metricDurationSpelling(detail.unit, one.second)
-                                ?: uiString(R.string.l10n_health_screen_detail_format_one_second_detail_unit_6fde90d3, detail.format(one.second), detail.unit).trim(),
-                            style = NoopType.chartValueLarge,
-                            color = detail.color,
-                        )
-                        Text(
-                            text = uiString(R.string.l10n_health_screen_as_of_one_first_2b409612, one.first),
-                            style = NoopType.footnote,
-                            color = Palette.textTertiary,
-                        )
-                        Text(
-                            text = uiString(R.string.l10n_health_screen_one_reading_so_far_your_trend_eaad57f2),
-                            style = NoopType.subhead,
-                            color = Palette.textSecondary,
-                        )
+                        lead?.let { Text(it, style = NoopType.subhead, color = Palette.textSecondary) }
+                        if (refreshing) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Palette.accent)
+                        else TextButton(onClick = {
+                            refreshing = true
+                            vm.refreshFitnessAgeNow { refreshing = false; refreshTick++ }
+                        }) { Text(StudioText.t("Refresh Fitness Age"), style = NoopType.subhead, color = Palette.accent) }
                     }
                 }
                 return@ScreenScaffold
             }
-            // #1617: "Not enough history yet" is a countdown, and on a WHOOP 4.0 Blood Oxygen is a
-            // countdown that never completes. See spo2EmptyState for why. Copy only; nothing about what
-            // is stored or scored moves.
-            val emptyState = spo2EmptyState(
-                key = key,
-                family = strapFamily,
-                candidateDisplayOn = NoopPrefs.spo2CandidateDisplay(context),
-            )
-            // Where only wear is missing, the words every page uses for it say how much.
-            val counted = emptyState.titleRes == R.string.l10n_health_screen_not_enough_history_yet_0e2f93b6
-            val missing by androidx.compose.runtime.produceState(
-                remember(key) { if (counted) com.noop.core.CoreCharts.missing(com.noop.core.CoreCharts.Need.READING) else null }, key, counted,
+            // What is missing in the words every page uses for it, and where a history can come from (iOS `MetricStateMissing`).
+            val missing by produceState(
+                remember(key) { com.noop.core.CoreCharts.missing(com.noop.core.CoreCharts.Need.READING) }, key,
             ) {
                 val metric = vitalStateMetric(key)
-                if (counted && metric != null) {
-                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.noop.core.CoreCharts.state(context, metric) }?.let { value = it }
-                }
+                if (metric != null) withContext(Dispatchers.IO) { com.noop.core.CoreCharts.state(context, metric) }?.let { value = it }
             }
-            DataPendingNote(
-                title = missing?.text ?: uiString(emptyState.titleRes),
-                body = missing?.hint ?: uiString(emptyState.bodyRes),
-            )
+            var sourcesOpen by remember { mutableStateOf(false) }
+            DataPendingNote(title = missing?.text ?: StudioText.t("No data"), body = missing?.hint.orEmpty())
+            OutlinedButton(onClick = { sourcesOpen = true }) { Text(StudioText.t("Open Data Sources")) }
+            if (sourcesOpen) com.noop.ui.forge.ForgeOverlayPage(onDismiss = { sourcesOpen = false }) {
+                com.noop.ui.forge.ForgeSettings(vm, onClose = { sourcesOpen = false },
+                                                initialSub = com.noop.ui.forge.ForgeSettingsSub.DataSources)
+            }
             return@ScreenScaffold
         }
 
@@ -607,255 +255,38 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
         // byte-identical charts. A locked selection (e.g. the MONTH default during the first week)
         // coerces DOWN to the largest unlocked range so a calibrating user always has a live chart.
         val unlockedRanges = remember(detail) { unlockedVitalRanges(vitalHistorySpanDays(detail.points)) }
-        // The new design's switch falls back to the longest span there is history for, as the iPhone's does.
-        LaunchedEffect(unlockedRanges, forgeDesign) {
+        // The switch falls back to the longest span there is history for, as the iPhone's does.
+        LaunchedEffect(unlockedRanges) {
             val now = vitalRangeOf(turned.span)
-            if (forgeDesign && now !in unlockedRanges) {
+            if (now !in unlockedRanges) {
                 val spans = com.noop.core.CoreCharts.spans()
                 (spans.main + spans.more).firstOrNull { vitalRangeOf(it.id) == coercedVitalRange(now, unlockedRanges) }?.let { turned.choose(it.id) }
             }
         }
         val window = com.noop.ui.forge.rememberMetricWindow(turned, detail.points)
         // The days a chart turned back in time shows; null while it ends on the newest reading.
-        val turnedTo = window.takeIf { forgeDesign && turned.back > 0 && it.from != null }
-        val effectiveRange = if (forgeDesign) vitalRangeOf(turned.span) else coercedVitalRange(range, unlockedRanges)
+        val turnedTo = window.takeIf { turned.back > 0 && it.from != null }
+        val effectiveRange = vitalRangeOf(turned.span)
         // The trend chart, the "N readings" header, AND the readings table all derive from this ONE
         // windowed list, so the count and the rows can never disagree (task #8). filteredPoints is just
         // its (day, value) projection for the existing chart/stat code.
-        val inWindow = remember(detail, window, forgeDesign) {
-            if (forgeDesign) detail.readings.filter { it.day in window && it.value.isFinite() } else detail.readings
+        val inWindow = remember(detail, window) {
+            detail.readings.filter { it.day in window && it.value.isFinite() }
         }
         val filteredReadings = remember(inWindow, effectiveRange, isStepsDetail) {
-            if (isStepsDetail) filterStepReadings(inWindow, effectiveRange)
-            else if (forgeDesign) inWindow
-            else filterVitalReadings(inWindow, effectiveRange)
+            if (isStepsDetail) filterStepReadings(inWindow, effectiveRange) else inWindow
         }
         val stepsSeries = remember(inWindow, effectiveRange, isStepsDetail) {
             if (isStepsDetail) projectStepsDetail(inWindow, effectiveRange) else null
         }
         val filteredPoints = stepsSeries?.points ?: filteredReadings.map { it.day to it.value }
-        if (forgeDesign) {
-            ForgeVitalTrend(detail, key, filteredReadings, stepsSeries, effectiveRange, turned, window, unlockedRanges)
-            if (filteredPoints.isEmpty()) return@ScreenScaffold
-        }
-        if (filteredPoints.isEmpty() || (!forgeDesign && !isStepsDetail && filteredPoints.size < 2)) {
-            DataPendingNote(
-                title = uiString(R.string.l10n_health_screen_not_enough_history_in_this_range_2da72f80),
-                body = if (isStepsDetail) uiString(R.string.steps_empty_range) else "Try a longer interval like 3M, 6M, 1Y, or ALL to see this vital’s trend.",
-            )
-            return@ScreenScaffold
-        }
+        ForgeVitalTrend(detail, key, filteredReadings, stepsSeries, effectiveRange, turned, window, unlockedRanges)
+        if (filteredPoints.isEmpty()) return@ScreenScaffold
 
         val values = filteredPoints.map { it.second }
-        // #1600: remembered, unlike the plain projections above it. `shortDayLabel` parses a LocalDate and
-        // runs a DateTimeFormatter PER POINT, so leaving it inline would re-parse every day in the window
-        // on every recomposition — and the recompositions that matter are the ones a finger dragging
-        // across this chart produces. Keyed on `filteredPoints`, whose structural equality holds it stable
-        // across recompositions that do not change the window.
-        val dayLabels = remember(filteredPoints) { filteredPoints.map { shortDayLabel(it.first) } }
         val latest = filteredPoints.last()
         // The reading's day as the table below writes it ("Tue 10 Nov"), not the stored "2026-11-10".
         val latestLabel = stepsSeries?.selectionLabels?.lastOrNull() ?: vitalReadingDateLabel(latest.first)
-        val min = values.minOrNull()
-        val max = values.maxOrNull()
-        val avg = values.average()
-
-        if (!isStepsDetail && !forgeDesign) SectionHeader(
-            detail.title,
-            overline = stringResource(R.string.l10n_health_screen_vital_signs_e7d9e1b1),
-            trailing = stepsSeries?.let {
-                pluralStringResource(R.plurals.forge_hl_n_bars, it.buckets.size, it.buckets.size)
-            } ?: pluralStringResource(R.plurals.forge_hl_n_readings,
-                                      filteredReadings.size, filteredReadings.size),
-        )
-        if (!forgeDesign) NoopCard {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(verticalAlignment = Alignment.Top) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Overline(uiString(R.string.steps_latest))
-                        Text(
-                            // The page's headline asks the same duration rule as its table and figures.
-                            text = metricDurationSpelling(detail.unit, latest.second)
-                                ?: uiString(R.string.l10n_health_screen_detail_format_latest_second_detail_unit_9664278b, detail.format(latest.second), detail.unit).trim(),
-                            style = NoopType.chartValueLarge,
-                            color = detail.color,
-                        )
-                        Text(
-                            text = uiString(if (isStepsDetail) R.string.steps_as_of else R.string.l10n_health_screen_as_of_latest_first_726f20bb, latestLabel),
-                            style = NoopType.footnote,
-                            color = Palette.textTertiary,
-                        )
-                        detail.fallbackNote?.let { note ->
-                            Text(
-                                text = note,
-                                style = NoopType.footnote,
-                                color = Palette.textTertiary,
-                                modifier = Modifier.padding(top = 6.dp),
-                            )
-                        }
-                    }
-                }
-                SegmentedPillControl(
-                    items = VitalDetailRange.entries,
-                    selection = effectiveRange,
-                    label = { if (isStepsDetail) context.resources.getStringArray(R.array.steps_ranges)[it.ordinal] else it.label },
-                    onSelect = { range = it },
-                    adaptsToAvailableWidth = true,
-                    enabled = { it in unlockedRanges },
-                )
-                if (unlockedRanges.size < VitalDetailRange.entries.size) {
-                    Text(
-                        uiString(if (isStepsDetail) R.string.steps_ranges_hint else R.string.l10n_health_screen_longer_ranges_unlock_as_more_history_d7da5fee),
-                        style = NoopType.footnote,
-                        color = Palette.textTertiary,
-                    )
-                }
-                // BARS or a line is the user's chart-style setting, and nothing else. #2008's follow-up
-                // decided it per METRIC here, forcing bars for the daily scores because a line asserts a
-                // continuity a daily score never travelled. That reasoning holds and the slot layout below
-                // is unchanged, but this screen had never read the setting, so a chosen LINE drew bars and
-                // a chosen BAR drew lines for every other metric. Trends applies the same preference to
-                // every metric, so a detail chart reached from a Today ring now agrees with the trend chart
-                // for that metric instead of contradicting it. See `vitalChartIsBars`.
-                //
-                // Read on recompose exactly as Trends reads it: SharedPreferences is not reactive, and
-                // reaching Settings means leaving this screen, so returning re-reads it. `chartStyle` is a
-                // remember key so flipping the setting rebuilds or drops the slots rather than serving the
-                // previous shape.
-                //
-                // One slot per DAY positions bars by date and turns a missing day into an empty slot.
-                // Remembered like `dayLabels` beside it: densifying rebuilds a slot per day and formats a
-                // label for each, and on the ALL range that is hundreds of both. The slot count follows the
-                // RANGE rather than the metric, so a sparse series costs no more than a daily one.
-                val chartStyle = UnitPrefs.trendChartStyle(LocalContext.current)
-                // Folded over the FULL history, not the visible window: the reference is the reader's
-                // normal, which does not change because they narrowed the range to a week. Null for every
-                // metric but HRV and resting HR, and null until the baseline is trusted.
-                val baseline = remember(detail.readings, key) { vitalBaseline(key, detail.readings) }
-                val bars = remember(filteredReadings, stepsSeries, key, chartStyle) {
-                    when {
-                        stepsSeries != null -> stepsSeries.points
-                        vitalChartIsBars(key, chartStyle) -> densifyByDay(filteredReadings)
-                        else -> null
-                    }
-                }
-                val barValues = remember(bars) { bars?.map { it.second } }
-                val barLabels = remember(bars, stepsSeries) {
-                    stepsSeries?.selectionLabels ?: bars?.map { shortDayLabel(it.first) }
-                }
-                if (barValues != null && barLabels != null) {
-                    val chart: @Composable () -> Unit = {
-                        BarChart(
-                            baselineValue = baseline,
-                            values = barValues,
-                            modifier = Modifier.height(if (isStepsDetail) 300.dp else Metrics.chartHeight),
-                            color = detail.color,
-                            selectionEnabled = true,
-                            selectionLabels = barLabels,
-                            axisStep = if (isStepsDetail) 5000.0 else null,
-                            showValueLabels = isStepsDetail && (effectiveRange == VitalDetailRange.WEEK || effectiveRange == VitalDetailRange.TWO_WEEK),
-                            formatValue = { value ->
-                                stepsSeries?.let {
-                                    if (it.granularity == com.noop.analytics.StepsDetailGranularity.DAILY) stepsBucketValueLabel(value, it.granularity)
-                                    else uiString(R.string.steps_chart_mean, java.text.NumberFormat.getIntegerInstance().format(value))
-                                }
-                                    ?: metricDurationSpelling(detail.unit, value)
-                                    ?: "${detail.format(value)} ${detail.unit}".trim()
-                            },
-                        )
-                    }
-                    if (stepsSeries != null) {
-                        Box(
-                            modifier = Modifier.clearAndSetSemantics {
-                                contentDescription = stepsSeries.accessibilitySummary
-                            },
-                        ) { chart() }
-                    } else {
-                        chart()
-                    }
-                } else {
-                LineChart(
-                    values = values,
-                    modifier = Modifier.height(Metrics.chartHeight),
-                    color = detail.color,
-                    fill = true,
-                    selectionEnabled = true, // the Vital Signs detail chart is meant to be tappable
-                    // #1600: name the DAY on the scrub readout. `lineChartSelectionLabel` prints
-                    // "label · value" when given one and the bare value otherwise, so a chart that opts
-                    // into selection without labels answers "96" — a number with nothing to say which day
-                    // it belongs to, against a Trends chart that reads "16 Jul · 92" beside it.
-                    //
-                    // Derived from `filteredPoints`, the same (day, value) list `values` comes from, so the
-                    // two are equal in length by construction rather than by luck — `LineChart` drops
-                    // mismatched labels SILENTLY, which is a failure that looks exactly like doing nothing.
-                    selectionLabels = dayLabels,
-                    // Position by DATE, not by reading index: a four-day gap now occupies four days of
-                    // width, which is what makes the break across it read as "nothing measured here"
-                    // rather than as a chopped line. Days that do not parse fall back to index spacing.
-                    timestamps = dayEpochSeconds(filteredReadings),
-                    // #1662: the metric's OWN formatter AND unit — byte-for-byte what the Min/Avg/Max
-                    // row below renders. Without it the scrub read-out falls back to LineChart's
-                    // default, which prints a decimal for any non-integer, so a rounded metric answered
-                    // "72.4" on tap with "72 ms" written directly underneath.
-                    formatValue = {
-                        metricDurationSpelling(detail.unit, it) ?: "${detail.format(it)} ${detail.unit}".trim()
-                    },
-                    // VO2max breaks on an estimator change; every other metric breaks on a missing day,
-                    // so the line stops asserting a value for days that were never measured.
-                    // Only VO2max breaks, on an estimator change. Breaking on a missing DAY was tried and
-                    // removed: with points positioned by date a gap already shows as a longer run between
-                    // two readings, and breaking as well fragmented the line into pieces with the odd
-                    // orphan dot, which reads as a rendering fault rather than as missing data.
-                    segmentIds = if (key == "vo2max_est") vo2MaxTrendSegmentIds(filteredReadings) else null,
-                    // Anchor the metrics whose natural range IS their interesting range, so a calm one
-                    // stops being drawn as violently as a wild one.
-                    yDomain = vitalChartYDomain(key),
-                    baselineValue = baseline,
-                    // A daily trend has few enough readings for a marker each, and they are what say where
-                    // the measurements actually are once gaps stretch the line between them.
-                    showsPoints = true,
-                )
-                }
-                // #1662: the VO2max line is SPLIT on purpose wherever the estimator changes, so two
-                // non-adjacent Nes runs are never joined across an incompatible Uth stretch. Nothing said
-                // so, and a silent gap in a trend is indistinguishable from a rendering fault - it was
-                // reported as "something weird with a broken line". Shown only when a break actually
-                // exists, so it explains the chart in front of the reader rather than describing a
-                // behaviour they cannot see.
-                if (key == "vo2max_est" && vo2MaxTrendHasBreak(filteredReadings)) {
-                    Text(
-                        text = uiString(R.string.vo2max_method_change_caption),
-                        style = NoopType.footnote,
-                        color = Palette.textTertiary,
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(Metrics.divider)
-                        .background(Palette.hairline),
-                )
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    listOf(
-                        uiString(R.string.steps_min) to min,
-                        uiString(R.string.steps_avg) to avg,
-                        uiString(R.string.steps_max) to max,
-                    ).forEach { (label, metric) ->
-                        Column(modifier = Modifier.weight(1f)) {
-                            Overline(label, color = Palette.textTertiary)
-                            Text(
-                                text = metric?.let {
-                                    metricDurationSpelling(detail.unit, it)
-                                        ?: "${detail.format(it)} ${detail.unit}".trim()
-                                } ?: "—",
-                                style = NoopType.bodyNumber,
-                                color = Palette.textPrimary,
-                            )
-                        }
-                    }
-                }
-            }
-        }
 
         // Where the week's average sits against the wearer's usual, as iOS's HRV page says it under its chart.
         if (key == "hrv") com.noop.ui.forge.ForgeHrvWeekCard(remember(detail.readings) { detail.readings.map { it.day to it.value } }, detail.color)
@@ -868,63 +299,59 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
         val readingRows = remember(filteredReadings, detail, strapId) {
             vitalReadingRows(filteredReadings, detail.unit, strapId, detail.format)
         }
-        if (forgeDesign) {
-            // iOS `MetricDetailView` under its chart: the figures, "Ask coach", what moved with the measure, then the
-            // readings. The figures and correlations come from the shared core over the window shown here.
-            val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-            val (catalogKey, catalogSource) = vitalCatalogId(key)
-            val insights by produceState<com.noop.core.CoreMetricDetail.Insights?>(null, filteredPoints, effectiveRange, revision) {
-                value = withContext(Dispatchers.IO) {
-                    com.noop.core.CoreRead.open(context)
-                    com.noop.core.CoreMetricDetail.insights(catalogKey, catalogSource, detail.points, filteredPoints,
-                                                            effectiveRange == VitalDetailRange.ALL, revision.toInt())
-                }
+        // iOS `MetricDetailView` under its chart: the figures, "Ask coach", what moved with the measure, then the
+        // readings. The figures and correlations come from the shared core over the window shown here.
+        val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+        val (catalogKey, catalogSource) = vitalCatalogId(key)
+        val insights by produceState<com.noop.core.CoreMetricDetail.Insights?>(null, filteredPoints, effectiveRange, revision) {
+            value = withContext(Dispatchers.IO) {
+                com.noop.core.CoreRead.open(context)
+                com.noop.core.CoreMetricDetail.insights(catalogKey, catalogSource, detail.points, filteredPoints,
+                                                        effectiveRange == VitalDetailRange.ALL, revision.toInt())
             }
-            // One spelling for the whole page: the figures, the readings table and the scrub read-out
-            // state the same night, so they all ask the same rule whether it is a length of time
-            // (`metricDurationSpelling`). Without it the tiles said "443 min" over a table reading
-            // "7h 23m" (reported 2026-11-17). Swift twin: `MetricDetailView.fmt`.
-            val withUnit = { v: Double ->
-                metricDurationSpelling(detail.unit, v) ?: "${detail.format(v)} ${detail.unit}".trim()
-            }
-            val signed = { d: Double ->
-                val magnitude = if (key == "skin") String.format(java.util.Locale.getDefault(), "%.1f",
-                    abs(d) * if (tempUnit == TemperatureUnit.FAHRENHEIT) 1.8 else 1.0) else detail.format(abs(d))
-                // A difference in minutes is spelled like every other length of time on the page, so an
-                // extra hour and a half of sleep reads "+1h 30m" rather than "+90 min".
-                metricDurationSpelling(detail.unit, abs(d))?.let { "${if (d >= 0) "+" else "−"}$it" }
-                    ?: "${if (d >= 0) "+" else "−"}$magnitude ${detail.unit}".trim()
-            }
-            insights?.let { ins ->
-                VitalStatTiles(ins, values, effectiveRange, withUnit(latest.second), latestLabel, detail.color, withUnit, signed)
-                if (onAskCoach != null && ins.n > 0) {
-                    val summary = buildString {
-                        append("${detail.title}: ${withUnit(latest.second)} as of ${latest.first}.")
-                        val window = if (effectiveRange == VitalDetailRange.ALL) "all history" else if (turnedTo != null) "the days from ${turnedTo.from} to ${turnedTo.to}"
-                                     else "the last ${effectiveRange.name.lowercase()}"
-                        append(" Over $window (${ins.n} ${if (ins.n == 1) "reading" else "readings"}): average ${ins.mean?.let(withUnit)}, ")
-                        append("lowest ${ins.min?.let(withUnit)}, highest ${ins.max?.let(withUnit)}.")
-                        ins.delta?.let { d ->
-                            append(" Change vs the previous window: ${signed(d)}")
-                            ins.pctChange?.let { append(String.format(java.util.Locale.US, " (%+.1f%%)", it)) }
-                            append(".")
-                            val better = vitalHigherIsBetter(key)
-                            if (ins.direction != 0 && better != null) {
-                                append(" For this metric, ${if (better) "higher" else "lower"} is better, so this is ")
-                                append(if ((ins.direction > 0) == better) "a move in the good direction." else "a move in the unwanted direction.")
-                            }
+        }
+        // One spelling for the whole page: the figures, the readings table and the scrub read-out
+        // state the same night, so they all ask the same rule whether it is a length of time
+        // (`metricDurationSpelling`). Without it the tiles said "443 min" over a table reading
+        // "7h 23m" (reported 2026-11-17). Swift twin: `MetricDetailView.fmt`.
+        val withUnit = { v: Double ->
+            metricDurationSpelling(detail.unit, v) ?: "${detail.format(v)} ${detail.unit}".trim()
+        }
+        val signed = { d: Double ->
+            val magnitude = if (key == "skin") String.format(java.util.Locale.getDefault(), "%.1f",
+                abs(d) * if (tempUnit == TemperatureUnit.FAHRENHEIT) 1.8 else 1.0) else detail.format(abs(d))
+            // A difference in minutes is spelled like every other length of time on the page, so an
+            // extra hour and a half of sleep reads "+1h 30m" rather than "+90 min".
+            metricDurationSpelling(detail.unit, abs(d))?.let { "${if (d >= 0) "+" else "−"}$it" }
+                ?: "${if (d >= 0) "+" else "−"}$magnitude ${detail.unit}".trim()
+        }
+        insights?.let { ins ->
+            VitalStatTiles(ins, values, effectiveRange, withUnit(latest.second), latestLabel, detail.color, withUnit, signed)
+            if (onAskCoach != null && ins.n > 0) {
+                val summary = buildString {
+                    append("${detail.title}: ${withUnit(latest.second)} as of ${latest.first}.")
+                    val window = if (effectiveRange == VitalDetailRange.ALL) "all history" else if (turnedTo != null) "the days from ${turnedTo.from} to ${turnedTo.to}"
+                                 else "the last ${effectiveRange.name.lowercase()}"
+                    append(" Over $window (${ins.n} ${if (ins.n == 1) "reading" else "readings"}): average ${ins.mean?.let(withUnit)}, ")
+                    append("lowest ${ins.min?.let(withUnit)}, highest ${ins.max?.let(withUnit)}.")
+                    ins.delta?.let { d ->
+                        append(" Change vs the previous window: ${signed(d)}")
+                        ins.pctChange?.let { append(String.format(java.util.Locale.US, " (%+.1f%%)", it)) }
+                        append(".")
+                        val better = vitalHigherIsBetter(key)
+                        if (ins.direction != 0 && better != null) {
+                            append(" For this metric, ${if (better) "higher" else "lower"} is better, so this is ")
+                            append(if ((ins.direction > 0) == better) "a move in the good direction." else "a move in the unwanted direction.")
                         }
                     }
-                    VitalAskCoach(detail.title) { onAskCoach(detail.title, summary) }
                 }
+                VitalAskCoach(detail.title) { onAskCoach(detail.title, summary) }
             }
-            if (!isStepsDetail) VitalCorrelationsCard(detail.title, insights?.correlations)
-            VitalReadingsTable(rows = readingRows, tint = detail.color)
-            if (isStepsDetail) VitalCorrelationsCard(detail.title, insights?.correlations)
-            com.noop.ui.forge.MetricMeaning(vitalMeaningKey(key))
-        } else {
-            VitalReadingsTable(rows = readingRows, tint = detail.color)
         }
+        if (!isStepsDetail) VitalCorrelationsCard(detail.title, insights?.correlations)
+        VitalReadingsTable(rows = readingRows, tint = detail.color)
+        if (isStepsDetail) VitalCorrelationsCard(detail.title, insights?.correlations)
+        com.noop.ui.forge.MetricMeaning(vitalMeaningKey(key))
     }
 }
 

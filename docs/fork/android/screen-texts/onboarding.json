@@ -1,4 +1,4 @@
-{"open_at_most": 40, "texts": [
+{"open_at_most": 39, "texts": [
   {"text": "I understand", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "I'm wearing it", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "Backup restored", "file": "OnboardingWizard.swift", "why": "open"},
@@ -14,7 +14,6 @@
   {"text": "Connected. Let's go.", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "Pick your strap below, then tap Scan. Forge will find it.", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "Which strap are you pairing?", "file": "OnboardingWizard.swift", "why": "open"},
-  {"text": "WHOOP 5.0/MG pairs with one app at a time. If nothing is found, make sure no other phone or app is connected to it, then Scan. Keep the strap away from the official WHOOP app: it can install firmware that locks the strap for Forge.", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "Scanning…", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "Don't see it?", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "No WHOOP? You can still continue. Pair a heart-rate strap (Polar, Wahoo, Coospo, Garmin HRM…) or a gym machine under Devices, or import from WHOOP, Apple Health, Oura, Fitbit, Garmin and more under Data Sources. You can do either any time.", "file": "OnboardingWizard.swift", "why": "open"},
