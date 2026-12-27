@@ -1,5 +1,6 @@
 import SwiftUI
 import StrandDesign
+import StrandTraining
 import StrandWatchLink
 
 // MARK: - The Today page's reading of the phone's state
@@ -163,9 +164,10 @@ struct TodayContext {
     }
 
     var hydrationGoalMl: Double? { bundle?.hydration?.goalMl }
+    var waterUnits: WaterUnits { bundle.waterUnits }
     var hydrationPresetsMl: [Double] {
         let presets = bundle?.hydration?.presetsMl ?? []
-        return presets.isEmpty ? [250, 500] : presets
+        return presets.isEmpty ? waterUnits.wristAmounts(custom: nil).map(Double.init) : presets
     }
     var showsWater: Bool { bundle?.hydration != nil || hydrationMl > 0 }
 

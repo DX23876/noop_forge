@@ -134,7 +134,7 @@ struct NOOPLauncherView: View {
             return String(localized: "A calm minute, guided by taps")
         case .log:
             if data.hasWater {
-                return String(localized: "Water \(ComplicationFormat.litres(data.waterMl(at: date))) today")
+                return String(localized: "Water \(ComplicationFormat.water(data.waterTotal(at: date))) today")
             }
             return String(localized: "Water, caffeine, mood or by voice")
         }

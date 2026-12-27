@@ -344,13 +344,14 @@ struct TodayWaterDetail: View {
 
     var body: some View {
         let ctx = TodayContext(link: link)
+        let total = ctx.waterUnits.drink(ctx.hydrationMl)
         TodayPage(String(localized: "Water")) {
-            WatchMetricHero(label: String(localized: "Today"), value: TodayFormat.whole(ctx.hydrationMl),
-                            unit: String(localized: "ml"), color: ForgeWatchPalette.hydration, placeholder: "–")
+            WatchMetricHero(label: String(localized: "Today"), value: total.localized,
+                            unit: WatchLogText.waterUnit(total.measure), color: ForgeWatchPalette.hydration, placeholder: "–")
             if let goal = ctx.hydrationGoalMl, goal > 0 {
                 ProgressView(value: min(1, ctx.hydrationMl / goal))
                     .tint(ForgeWatchPalette.hydration)
-                TodayCaption(String(localized: "of \(TodayFormat.whole(goal)) ml"))
+                TodayCaption(String(localized: "of \(WatchLogText.water(ctx.waterUnits.drink(goal)))"))
             }
             ForEach(ctx.hydrationPresetsMl.prefix(3), id: \.self) { ml in
                 Button {
@@ -358,7 +359,7 @@ struct TodayWaterDetail: View {
                         WKInterfaceDevice.current().play(.success)
                     }
                 } label: {
-                    Label(String(localized: "Add \(TodayFormat.whole(ml)) ml"), systemImage: "plus")
+                    Label(String(localized: "Add \(WatchLogText.water(ctx.waterUnits.drink(ml)))"), systemImage: "plus")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.watchAction(ForgeWatchPalette.hydration))

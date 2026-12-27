@@ -1,5 +1,6 @@
 import Foundation
 import AppIntents
+import StrandTraining
 import StrandWatchLink
 import StrandUtterance
 
@@ -33,17 +34,31 @@ private func logFromSiri(_ kind: WatchWrite.Kind) throws -> String {
     return WatchLogText.describe(kind, bundle: link.bundle)
 }
 
+/// The unit of a shortcut's water amount.
+enum WaterShortcutUnit: String, AppEnum {
+    case millilitres, fluidOunces
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Unit"
+    static let caseDisplayRepresentations: [Self: DisplayRepresentation] = [
+        .millilitres: "Millilitres", .fluidOunces: "Fluid ounces"
+    ]
+    var units: WaterUnits { self == .fluidOunces ? .imperial : .metric }
+}
+
 struct LogWaterIntent: AppIntent {
     static let title: LocalizedStringResource = "Log Water"
-    static let description = IntentDescription("Log water you drank, in millilitres.")
+    static let description = IntentDescription("Log water you drank.")
     static let openAppWhenRun = false
 
-    @Parameter(title: "Amount (ml)", default: 250)
+    @Parameter(title: "Amount", default: 250)
     var amount: Int
+
+    /// Millilitres unless chosen, so a shortcut saved before the choice existed keeps its amount.
+    @Parameter(title: "Unit", default: .millilitres)
+    var unit: WaterShortcutUnit
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let text = try logFromSiri(.hydration(ml: Double(amount)))
+        let text = try logFromSiri(.hydration(ml: Double(unit.units.millilitres(Double(min(max(amount, 0), 10_000))))))
         return .result(dialog: IntentDialog(stringLiteral: String(localized: "Logged \(text).")))
     }
 }

@@ -90,6 +90,8 @@ struct ComplicationData {
     func waterMl(at date: Date) -> Double { ledger.hydrationMl(bundle: bundle, day: Self.dayKey(date)) }
     var waterGoalMl: Double? { bundle?.hydration?.goalMl.flatMap { $0 > 0 ? $0 : nil } }
     var hasWater: Bool { bundle?.hydration != nil }
+    /// The day's water as the smallest face holds it: litres to one decimal, or whole fluid ounces.
+    func waterTotal(at date: Date) -> WristWater.Figure { bundle.waterUnits.total(waterMl(at: date)) }
 
     // MARK: Next session
 
@@ -278,9 +280,21 @@ struct NOOPProvider: TimelineProvider {
 // MARK: - Formatting
 
 enum ComplicationFormat {
-    /// "1.3" litres, the most a small face holds.
-    static func litres(_ ml: Double) -> String {
-        (ml / 1000).formatted(.number.precision(.fractionLength(1)))
+    /// Water with its unit ("1.3 L", "250 ml", "44 fl oz").
+    static func water(_ figure: WristWater.Figure) -> String {
+        switch figure.measure {
+        case .millilitres: return String(localized: "\(figure.localized) ml")
+        case .litres: return String(localized: "\(figure.localized) L")
+        case .fluidOunces: return String(localized: "\(figure.localized) fl oz")
+        }
+    }
+
+    static func waterUnit(_ measure: WristWater.Measure) -> String {
+        switch measure {
+        case .millilitres: return String(localized: "ml")
+        case .litres: return String(localized: "L")
+        case .fluidOunces: return String(localized: "fl oz")
+        }
     }
 
     static func whole(_ value: Double) -> String { Int(value.rounded()).formatted() }
