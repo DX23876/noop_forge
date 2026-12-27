@@ -141,6 +141,7 @@ extension WhoopStore {
                         r.value, r.valueText, r.unit, r.source, r.note, r.referenceText,
                     ])
                 written += db.changesCount
+                try RemovedEntry.lab(id: r.id, markerKey: r.markerKey, takenAt: r.takenAt).clear(in: db)
                 touched.insert(DayCell(deviceId: r.deviceId, markerKey: r.markerKey, day: r.day))
             }
             try reprojectCells(db, cells: touched)
@@ -161,6 +162,7 @@ extension WhoopStore {
                 """, arguments: [r.id, r.deviceId, r.markerKey, r.category, r.day, r.takenAt, r.value, r.valueText,
                                  r.unit, r.source, r.note, r.referenceText])
             guard db.changesCount > 0 else { continue }
+            try RemovedEntry.lab(id: r.id, markerKey: r.markerKey, takenAt: r.takenAt).clear(in: db)
             added += 1
             touched.insert(DayCell(deviceId: r.deviceId, markerKey: r.markerKey, day: r.day))
         }
@@ -298,9 +300,9 @@ extension WhoopStore {
     /// Delete one reading by `id`. If that was the last numeric reading for its
     /// (markerKey, day) cell, the projected `metricSeries` day is removed too; otherwise
     /// the projection is recomputed from the remaining same-day readings. Returns true if
-    /// a row was deleted.
+    /// a row was deleted. An older backup does not bring it back (`RemovedEntry`).
     @discardableResult
-    public func deleteLabMarker(id: String) async throws -> Bool {
+    public func deleteLabMarker(id: String, at now: Int = Int(Date().timeIntervalSince1970)) async throws -> Bool {
         try syncWrite { db in
             // Capture the cell so we can re-project after the delete.
             guard let row = try Row.fetchOne(db, sql:
@@ -308,6 +310,7 @@ extension WhoopStore {
                 return false
             }
             try db.execute(sql: "DELETE FROM labMarker WHERE id = ?", arguments: [id])
+            try RemovedEntry.lab(id: id, markerKey: row.markerKey, takenAt: row.takenAt).mark(at: now, in: db)
             try reprojectCells(db, cells: [DayCell(deviceId: row.deviceId, markerKey: row.markerKey, day: row.day)])
             return true
         }

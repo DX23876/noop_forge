@@ -2,15 +2,38 @@ import GRDB
 import XCTest
 @testable import WhoopStore
 
-/// The five migrations of round B over a store that ended at v133, as every phone has it before the update.
+/// The migrations of round B over a store that ended at v133, as every phone has it before the update.
 final class RoundBMigrationTests: XCTestCase {
-    private let round = ["v134-sober-counter", "v135-medications", "v136-meal-plan", "v137-medals", "v138-route-digests"]
+    private let round = ["v134-sober-counter", "v135-medications", "v136-meal-plan", "v137-medals", "v138-route-digests",
+                         "v140-removed-entries"]
 
     func testTheyStandOnceAndInOrderAfterV133() {
         let all = WhoopStore.makeMigrator().migrations
         XCTAssertEqual(all.firstIndex(of: "v133-spo2-pct-durable").map { Array(all[($0 + 1)...]) }, round)
         XCTAssertEqual(Set(all).count, all.count)
-        for n in 134...138 { XCTAssertEqual(all.filter { $0.hasPrefix("v\(n)-") }.count, 1, "v\(n)") }
+        for n in Array(134...138) + [140] { XCTAssertEqual(all.filter { $0.hasPrefix("v\(n)-") }.count, 1, "v\(n)") }
+    }
+
+    /// v139 belongs to a part of the round that arrives later and will stand before v140. A store that already ran v140
+    /// takes it then; a store with a hole at v138 is the same case.
+    func testAMigrationThatArrivesBeforeAnAppliedOneStillRuns() throws {
+        let queue = try DatabaseQueue()
+        try WhoopStore.makeMigrator().migrate(queue)
+        try queue.write { db in
+            try db.execute(sql: "DROP TABLE routeDigest; DELETE FROM grdb_migrations WHERE identifier = 'v138-route-digests'")
+            try db.execute(sql: "INSERT INTO removedEntry (kind, key, removedAt) VALUES ('food', 'id:a', 1)")
+        }
+        try StoreMigrationStatus.migrate(WhoopStore.makeMigrator(), queue)
+        XCTAssertTrue(try queue.read { try $0.tableExists("routeDigest") })
+        XCTAssertEqual(try queue.read { try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM removedEntry") }, 1)
+    }
+
+    /// Back to the build before: a store with migrations it has never heard of opens and keeps its rows.
+    func testAnOlderBuildOpensTheStore() throws {
+        let queue = try DatabaseQueue()
+        try WhoopStore.makeMigrator().migrate(queue)
+        try queue.write { try $0.execute(sql: "INSERT INTO grdb_migrations (identifier) VALUES ('v999-from-a-newer-build')") }
+        XCTAssertNoThrow(try StoreMigrationStatus.migrate(WhoopStore.makeMigrator(), queue))
     }
 
     func testAStoreFromBeforeKeepsEveryRowAndGetsEveryTable() async throws {
@@ -33,7 +56,7 @@ final class RoundBMigrationTests: XCTestCase {
         let after = try await counts(old)
         for (table, n) in before { XCTAssertEqual(after[table], n, table) }
         let new = Set(after.keys).subtracting(before.keys)
-        XCTAssertTrue(new.isSuperset(of: ["soberHabit", "soberStretch", "soberEntry", "routeDigest"]), "\(new)")
+        XCTAssertTrue(new.isSuperset(of: ["soberHabit", "soberStretch", "soberEntry", "routeDigest", "removedEntry"]), "\(new)")
         XCTAssertTrue(new.allSatisfy { after[$0] == 0 })
         // The same store as one that never knew v133.
         try WhoopStore.makeMigrator().migrate(fresh)

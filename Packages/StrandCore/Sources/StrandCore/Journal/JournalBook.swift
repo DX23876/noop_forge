@@ -509,15 +509,22 @@ public enum JournalBook {
                               now: now)
     }
 
+    /// The behaviour an answer by this name is stored under: the name's own, the feeling a feeling end belongs to, or
+    /// the wearer's own entry of that name.
+    static func behaviourId(forName name: String, resolver: JournalWordingResolver) -> String {
+        let id = JournalAnswers.key(forStored: name, resolver: resolver)
+        if let dot = id.lastIndex(of: "."), JournalBehaviourCatalog.behaviour(String(id[..<dot]))?.isFeeling == true {
+            return String(id[..<dot])
+        }
+        if JournalBehaviourCatalog.behaviour(id) == nil, !id.hasPrefix("custom.") {
+            return JournalBehaviourNames.id(forName: name) ?? JournalAdoption.customId(for: name)
+        }
+        return id
+    }
+
     /// Clears the wearer's answer for a name on a day.
     public static func clear(store: WhoopStore, day: String, named name: String) async throws {
-        let resolver = await JournalWordingResolver.load(store: store)
-        var id = JournalAnswers.key(forStored: name, resolver: resolver)
-        if let dot = id.lastIndex(of: "."), JournalBehaviourCatalog.behaviour(String(id[..<dot]))?.isFeeling == true {
-            id = String(id[..<dot])
-        } else if JournalBehaviourCatalog.behaviour(id) == nil, !id.hasPrefix("custom.") {
-            id = JournalBehaviourNames.id(forName: name) ?? JournalAdoption.customId(for: name)
-        }
+        let id = behaviourId(forName: name, resolver: await JournalWordingResolver.load(store: store))
         let manual = try await store.journalEvents(from: day, to: day, behaviourId: id)
             .filter { $0.source == JournalEvent.Source.manual }
         try await store.deleteJournalEvents(ids: manual.map(\.id))

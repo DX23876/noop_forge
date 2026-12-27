@@ -108,15 +108,9 @@ public struct HostWriteTracker {
     static func samples(sql: String, verb: Verb, arguments: [DatabaseValue]) -> (String, ClosedRange<Int>)? {
         switch verb {
         case .insert:
-            // `… (deviceId, ts, …) VALUES (?, ?, …)`, one row per statement, as `gen_core_dao.py` writes them.
-            guard let open = sql.firstIndex(of: "("), let close = sql[open...].firstIndex(of: ")") else { return nil }
-            let columns = sql[sql.index(after: open)..<close].split(separator: ",")
-                .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " `\"\n\t")) }
-            guard sql[close...].range(of: #"(?i)^\)\s*VALUES\s*\(\s*\?(\s*,\s*\?)*\s*\)"#, options: .regularExpression) != nil,
-                  columns.count == arguments.count,
-                  let d = columns.firstIndex(of: "deviceId"), let t = columns.firstIndex(of: "ts"),
-                  let device = String.fromDatabaseValue(arguments[d]), let ts = Int.fromDatabaseValue(arguments[t])
-            else { return nil }
+            guard let row = insertedRow(sql: sql, arguments: arguments),
+                  let device = row["deviceId"].flatMap(String.fromDatabaseValue),
+                  let ts = row["ts"].flatMap(Int.fromDatabaseValue) else { return nil }
             return (device, ts...ts)
         case .update, .delete:
             guard let place = sql.range(of: "WHERE", options: .caseInsensitive) else { return nil }
@@ -134,6 +128,17 @@ public struct HostWriteTracker {
                let to = value("ts\\s*<=").flatMap(Int.fromDatabaseValue), from <= to { return (device, from...to) }
             return nil
         }
+    }
+
+    /// The one row of `… (deviceId, ts, …) VALUES (?, ?, …)`, by column, as `gen_core_dao.py` writes its inserts; nil for
+    /// an insert of another shape.
+    static func insertedRow(sql: String, arguments: [DatabaseValue]) -> [String: DatabaseValue]? {
+        guard let open = sql.firstIndex(of: "("), let close = sql[open...].firstIndex(of: ")") else { return nil }
+        let columns = sql[sql.index(after: open)..<close].split(separator: ",")
+            .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " `\"\n\t")) }
+        guard sql[close...].range(of: #"(?i)^\)\s*VALUES\s*\(\s*\?(\s*,\s*\?)*\s*\)"#, options: .regularExpression) != nil,
+              columns.count == arguments.count else { return nil }
+        return Dictionary(zip(columns, arguments), uniquingKeysWith: { first, _ in first })
     }
 
     /// The sessions scoring reads as inputs: every imported one, and a computed one the wearer corrected.

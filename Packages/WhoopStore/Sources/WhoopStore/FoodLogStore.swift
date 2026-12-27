@@ -294,19 +294,24 @@ extension WhoopStore {
                     Self.encodeNutrients(entry.totals), entry.origin.rawValue, entry.recipeId, entry.healthId,
                     entry.createdAt, entry.updatedAt, Self.encodeKeys(entry.estimatedKeys), entry.photoId,
                     entry.portionId])
+            try RemovedEntry.food(id: entry.id, name: entry.name, loggedAt: entry.loggedAt).clear(in: db)
         }
         for day in days { try Self.rebankFoodLogDay(day, in: db) }
     }
 
     /// Removes entries and re-banks their days. Returns the removed entries, so the caller can delete the
-    /// Health records they carried.
+    /// Health records they carried. An older backup does not bring them back (`RemovedEntry`).
     @discardableResult
-    public func deleteFoodLogEntries(ids: [String]) async throws -> [FoodLogEntry] {
+    public func deleteFoodLogEntries(ids: [String], at now: Int = Int(Date().timeIntervalSince1970)) async throws -> [FoodLogEntry] {
         guard !ids.isEmpty else { return [] }
         return try syncWrite { db in
             let placeholders = Array(repeating: "?", count: ids.count).joined(separator: ",")
-            let removed = try Row.fetchAll(db, sql: "SELECT * FROM foodLogEntry WHERE id IN (\(placeholders))",
-                                           arguments: StatementArguments(ids)).compactMap(Self.decodeEntry)
+            let rows = try Row.fetchAll(db, sql: "SELECT * FROM foodLogEntry WHERE id IN (\(placeholders))",
+                                        arguments: StatementArguments(ids))
+            for row in rows {
+                try RemovedEntry.food(id: row["id"], name: row["name"], loggedAt: row["loggedAt"]).mark(at: now, in: db)
+            }
+            let removed = rows.compactMap(Self.decodeEntry)
             try db.execute(sql: "DELETE FROM foodLogEntry WHERE id IN (\(placeholders))", arguments: StatementArguments(ids))
             for day in Set(removed.map(\.day)) { try Self.rebankFoodLogDay(day, in: db) }
             return removed
@@ -471,11 +476,15 @@ extension WhoopStore {
                 food.servingLabel, Self.encodeNutrients(food.per100g), food.origin.rawValue, food.sourceId,
                 food.createdAt, food.updatedAt, food.estimatedFrom, Self.encodeKeys(food.estimatedKeys),
                 food.liquid ? 1 : 0, food.packageAmount, food.packageCount, food.classification])
+        try RemovedEntry.ownFood(id: food.id, name: food.name, brand: food.brand).clear(in: db)
     }
 
     @discardableResult
-    public func deleteCustomFood(id: String) async throws -> Bool {
+    public func deleteCustomFood(id: String, at now: Int = Int(Date().timeIntervalSince1970)) async throws -> Bool {
         try syncWrite { db in
+            if let row = try Row.fetchOne(db, sql: "SELECT name, brand FROM foodCustom WHERE id = ?", arguments: [id]) {
+                try RemovedEntry.ownFood(id: id, name: row["name"], brand: row["brand"]).mark(at: now, in: db)
+            }
             try db.execute(sql: "DELETE FROM foodCustom WHERE id = ?", arguments: [id])
             return db.changesCount > 0
         }
@@ -529,6 +538,7 @@ extension WhoopStore {
                 VALUES (?, ?, ?, ?, ?, ?, ?)
                 """, arguments: [recipe.id, recipe.name, recipe.servings, recipe.createdAt, recipe.updatedAt,
                                  recipe.servingsLeft.map { min($0, recipe.servings) }, recipe.hidden ? 1 : 0])
+            try RemovedEntry.recipe(id: recipe.id, name: recipe.name).clear(in: db)
             try db.execute(sql: "DELETE FROM foodRecipeItem WHERE recipeId = ?", arguments: [recipe.id])
             for (position, item) in recipe.items.enumerated() {
                 try db.execute(sql: """
@@ -541,8 +551,11 @@ extension WhoopStore {
     }
 
     @discardableResult
-    public func deleteFoodRecipe(id: String) async throws -> Bool {
+    public func deleteFoodRecipe(id: String, at now: Int = Int(Date().timeIntervalSince1970)) async throws -> Bool {
         try syncWrite { db in
+            if let name = try String.fetchOne(db, sql: "SELECT name FROM foodRecipe WHERE id = ?", arguments: [id]) {
+                try RemovedEntry.recipe(id: id, name: name).mark(at: now, in: db)
+            }
             try db.execute(sql: "DELETE FROM foodRecipeItem WHERE recipeId = ?", arguments: [id])
             try db.execute(sql: "DELETE FROM foodRecipe WHERE id = ?", arguments: [id])
             return db.changesCount > 0

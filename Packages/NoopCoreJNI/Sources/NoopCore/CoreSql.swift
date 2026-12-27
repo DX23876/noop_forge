@@ -87,14 +87,18 @@ enum CoreSql {
                 // The day analysis reuses days whose inputs did not change; a host write must say which did.
                 var tracker = try HostWriteTracker(db, statements: statements.map(\.sql))
                 for statement in statements {
+                    // An entry the wearer deletes is marked with it, so an older backup does not bring it back.
+                    let removals = try HostRemovals(db, sql: statement.sql, arguments: statement.values)
                     try db.execute(sql: statement.sql, arguments: statement.arguments)
-                    changes.append(db.changesCount)
-                    tracker.note(sql: statement.sql, arguments: statement.values, changes: db.changesCount)
+                    let changed = db.changesCount
+                    changes.append(changed)
+                    tracker.note(sql: statement.sql, arguments: statement.values, changes: changed)
                     // Room's insert answer: the new row's id, or -1 when the conflict clause kept the old row. An
                     // UPDATE or DELETE inserts no row, and `lastInsertedRowID` would still name an earlier insert's.
                     let verb = statement.sql.drop { $0.isWhitespace }.prefix(7).uppercased()
                     let inserts = verb.hasPrefix("INSERT") || verb.hasPrefix("REPLACE")
-                    rowids.append(inserts && db.changesCount > 0 ? db.lastInsertedRowID : -1)
+                    rowids.append(inserts && changed > 0 ? db.lastInsertedRowID : -1)
+                    try removals.finish(db, sql: statement.sql, arguments: statement.values, changes: changed)
                 }
                 try tracker.finish(db)
                 return ["changes": changes, "rowids": rowids]

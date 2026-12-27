@@ -44,6 +44,8 @@ public struct ForkBackupReport: Sendable, Equatable, Codable {
 
     public var added: [Kind: Int] = [:]
     public var alreadyHere: [Kind: Int] = [:]
+    /// Entries of the backup the wearer deleted here since; they stay away (`RemovedEntry`).
+    public var keptAway: [Kind: Int] = [:]
     /// Nights here that nobody had corrected and that took over the times the wearer corrected in the other app.
     public var replacedNights = 0
     public var notTaken: [NotTaken: Int] = [:]
@@ -72,6 +74,8 @@ public struct ForkBackupReport: Sendable, Equatable, Codable {
         if new > 0 { added[kind, default: 0] += new }
         if held > new { alreadyHere[kind, default: 0] += held - new }
     }
+
+    mutating func keepAway(_ kind: Kind) { keptAway[kind, default: 0] += 1 }
 
     mutating func leave(_ kind: NotTaken, _ rows: Int = 1) {
         if rows > 0 { notTaken[kind, default: 0] += rows }

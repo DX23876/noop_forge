@@ -140,6 +140,7 @@ extension WhoopStore {
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """, arguments: [r.id, r.deviceId, r.day, r.takenAt, r.weightKg, r.source, r.note, r.waterMark?.rawValue])
             guard db.changesCount > 0 else { continue }
+            try RemovedEntry.weight(id: r.id, takenAt: r.takenAt).clear(in: db)
             added += 1
             touched.insert(DayCell(deviceId: r.deviceId, day: r.day))
         }
@@ -188,15 +189,17 @@ extension WhoopStore {
 
     /// Delete one weigh-in by `id`. If that was the last measurement for its day, the projected
     /// `metricSeries` day is removed too; otherwise the projection is recomputed from the
-    /// remaining same-day measurements. Returns true if a row was deleted.
+    /// remaining same-day measurements. Returns true if a row was deleted. An older backup does not
+    /// bring it back (`RemovedEntry`).
     @discardableResult
-    public func deleteBodyWeight(id: String) async throws -> Bool {
+    public func deleteBodyWeight(id: String, at now: Int = Int(Date().timeIntervalSince1970)) async throws -> Bool {
         try syncWrite { db in
             guard let row = try Row.fetchOne(db, sql:
                 "SELECT * FROM bodyWeightEntry WHERE id = ?", arguments: [id]).map(BodyWeightRow.decode) else {
                 return false
             }
             try db.execute(sql: "DELETE FROM bodyWeightEntry WHERE id = ?", arguments: [id])
+            try RemovedEntry.weight(id: id, takenAt: row.takenAt).mark(at: now, in: db)
             try reprojectWeightCells(db, cells: [DayCell(deviceId: row.deviceId, day: row.day)])
             return true
         }
@@ -237,6 +240,7 @@ extension WhoopStore {
                 waterMark = excluded.waterMark
             """, arguments: [r.id, r.deviceId, r.day, r.takenAt, r.weightKg, r.source, r.note,
                               r.waterMark?.rawValue])
+        try RemovedEntry.weight(id: r.id, takenAt: r.takenAt).clear(in: db)
     }
 
     /// Identifies one daily projection cell.

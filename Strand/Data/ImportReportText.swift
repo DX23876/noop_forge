@@ -62,6 +62,8 @@ enum ImportReportText {
         var lines: [String] = []
         let here = report.alreadyHere.values.reduce(0, +)
         if here > 0 { lines.append(line((String(localized: "Already here and left as they were"), here))) }
+        let away = report.keptAway.values.reduce(0, +)
+        if away > 0 { lines.append(line((String(localized: "Deleted here, so they stay out"), away))) }
         let notTaken = ForkBackupReport.NotTaken.allCases.compactMap { kind in report.notTaken[kind].map { line((name(kind), $0)) } }
         if !notTaken.isEmpty { lines += [String(localized: "Not taken over yet:")] + notTaken }
         let unknown = report.unknownTables.values.reduce(0, +) + report.unknownSources.values.reduce(0, +) + report.unreadable
@@ -77,6 +79,7 @@ enum ImportReportText {
             Dictionary(uniqueKeysWithValues: counts.map { ($0.key.rawValue, $0.value) })
         }
         return "fork backup: added \(list(keyed(report.added))); nights replaced \(report.replacedNights); here \(list(keyed(report.alreadyHere))); "
+            + "deleted here \(list(keyed(report.keptAway))); "
             + "not taken \(list(keyed(report.notTaken))); unknown tables \(list(report.unknownTables)); "
             + "columns \(report.unknownColumns.joined(separator: ",")); sources \(report.unknownSources.count); unreadable \(report.unreadable)"
     }

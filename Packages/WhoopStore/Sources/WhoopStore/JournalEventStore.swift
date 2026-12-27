@@ -240,10 +240,26 @@ extension WhoopStore {
         }
     }
 
-    public func deleteJournalEvents(ids: [String]) async throws {
+    /// Deletes events. One the wearer entered is marked (`RemovedEntry`), so an older backup does not bring it back; the
+    /// day's answer itself counts as deleted only once no entry about the same thing is left on that day.
+    public func deleteJournalEvents(ids: [String], at now: Int = Int(Date().timeIntervalSince1970)) async throws {
         guard !ids.isEmpty else { return }
         try syncWrite { db in
-            for id in ids { try db.execute(sql: "DELETE FROM journalEvent WHERE id = ?", arguments: [id]) }
+            var gone: [(id: String, day: String, behaviour: String)] = []
+            for id in ids {
+                if let row = try Row.fetchOne(db, sql: "SELECT day, behaviourId FROM journalEvent WHERE id = ? AND source = ?",
+                                              arguments: [id, JournalEvent.Source.manual]) {
+                    gone.append((id, row["day"], row["behaviourId"]))
+                }
+                try db.execute(sql: "DELETE FROM journalEvent WHERE id = ?", arguments: [id])
+            }
+            for entry in gone {
+                var mark = RemovedEntry.answer(id: entry.id, day: entry.day, question: entry.behaviour)
+                let left = try Bool.fetchOne(db, sql: "SELECT EXISTS(SELECT 1 FROM journalEvent WHERE day = ? AND behaviourId = ?)",
+                                             arguments: [entry.day, entry.behaviour]) ?? false
+                if left { mark.keys.removeAll { $0.hasPrefix(RemovedEntry.answerPrefix) } }
+                try mark.mark(at: now, in: db)
+            }
         }
     }
 
@@ -277,6 +293,9 @@ extension WhoopStore {
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, arguments: [id, e.behaviourId, e.day, e.ts, e.endTs, e.amount, e.unit, e.scale, e.answer ? 1 : 0,
                              e.source, e.externalId, e.prefillOrigin?.rawValue, e.note, created, e.updatedTs])
+        if e.source == JournalEvent.Source.manual {
+            try RemovedEntry.answer(id: id, day: e.day, question: e.behaviourId).clear(in: db)
+        }
     }
 
     static func journalEvent(_ row: Row) -> JournalEvent {

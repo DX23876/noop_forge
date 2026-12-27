@@ -52,4 +52,45 @@ final class CoreSqlLimitTests: XCTestCase {
         XCTAssertGreaterThan(rowids[0], 0)
         XCTAssertEqual(Array(rowids.dropFirst()), [-1, -1])
     }
+
+    /// Android deletes a lab value with a statement of its own (`WhoopDao.deleteLabMarkerRaw`): it is marked in the same
+    /// transaction, and storing the same reading again takes the mark away.
+    func testALabValueDeletedByAStatementIsMarked() async throws {
+        let store = try await WhoopStore.inMemory()
+        let insert = "INSERT OR REPLACE INTO `labMarker` (`id`, `deviceId`, `markerKey`, `category`, `day`, `takenAt`, `value`, `valueText`, `unit`, `source`, `note`, `referenceText`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+        func add(_ id: String) -> [String: Any] {
+            ["sql": insert, "args": [id, "d", "ferritin", "bloodPanel", "2026-05-28", 1_780_000_000, 80, NSNull(), "ng/mL", "manual", NSNull(), NSNull()] as [Any]]
+        }
+        func marks() async throws -> [String] {
+            try await store.registryWriter.read { try String.fetchAll($0, sql: "SELECT kind || ' ' || key FROM removedEntry ORDER BY key") }
+        }
+        func run(_ statements: [[String: Any]]) async { _ = await CoreSql.exec(["statements": statements], in: store.registryWriter) }
+
+        await run([add("a")])
+        await run([["sql": "DELETE FROM labMarker WHERE id = ?", "args": ["not here"]]])
+        var found = try await marks()
+        XCTAssertEqual(found, [])
+        await run([["sql": "DELETE FROM labMarker WHERE id = ?", "args": ["a"]]])
+        found = try await marks()
+        XCTAssertEqual(found, ["lab at:1780000000|ferritin", "lab id:a"])
+        await run([add("a")])
+        found = try await marks()
+        XCTAssertEqual(found, [])
+        // A source removed with everything it holds marks nothing.
+        await run([["sql": "DELETE FROM labMarker WHERE deviceId = ?", "args": ["d"]]])
+        found = try await marks()
+        XCTAssertEqual(found, [])
+    }
+
+    /// The statement Android really sends is the one the mark is read off.
+    func testAndroidsStatementsAreTheOnesRecognised() throws {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("../../../../android/app/src/main/java/com/noop/data/CoreWhoopDao.kt").standardizedFileURL
+        guard let source = try? String(contentsOf: file, encoding: .utf8) else { throw XCTSkip("no Android sources here") }
+        XCTAssertTrue(source.contains(#"SQL_deleteLabMarkerRaw: String = "DELETE FROM labMarker WHERE id = :id""#))
+        XCTAssertTrue(source.contains(#""DELETE FROM journal WHERE deviceId = :deviceId AND day = :day AND question = :question""#))
+        for table in ["foodLogEntry", "foodCustom", "foodRecipe", "bodyWeightEntry", "journalEvent"] {
+            XCTAssertFalse(source.contains("DELETE FROM \(table)"), "\(table) is deleted past the core's functions")
+        }
+    }
 }

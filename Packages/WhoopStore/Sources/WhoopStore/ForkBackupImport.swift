@@ -12,6 +12,7 @@ import GRDB
 ///   here. Importing the same file again therefore adds nothing.
 /// - One exception, decided by the owner: a night here that nobody corrected takes over the bed and wake time the wearer
 ///   corrected in the other app (`takeOver`). A night corrected here always stays.
+/// - An entry the wearer deleted here (`RemovedEntry`) stays away, unless the backup's was made or changed after that.
 /// - What the other app computed itself (its `-noop` rows) stays out: this app scores the days again from the raw
 ///   readings. A night whose times the wearer corrected is an input and comes along.
 /// - Data that app had taken from this one carries ids that say so. It is recognised here instead of coming back twice.
@@ -47,9 +48,15 @@ extension WhoopStore {
         /// Day-log items the backup's settings name as medicines, beside the known ones.
         public var medicineItems: Set<String>
         public var now: Date
+        /// The behaviour a journal question stands for, as StrandCore's wording table and the wearer's own sorting have
+        /// it; nil for a question nobody sorted. An answer deleted in the journal is known by its behaviour, the
+        /// backup's by its question.
+        public var behaviour: @Sendable (String) -> String?
 
         public init(deletedNights: [Range<Int>] = [], deletedWorkouts: [Range<Int>] = [],
-                    medicineItems: Set<String> = [], now: Date = Date()) {
+                    medicineItems: Set<String> = [], now: Date = Date(),
+                    behaviour: @escaping @Sendable (String) -> String? = { _ in nil }) {
+            self.behaviour = behaviour
             self.deletedNights = deletedNights
             self.deletedWorkouts = deletedWorkouts
             self.medicineItems = medicineItems
@@ -155,6 +162,8 @@ private struct ForkBackupMerge {
     /// Moments whose days have to be scored again, by the id they are stored under.
     var touched: [String: Set<Int>] = [:]
     var usedSources: Set<String> = []
+    /// Journal answers deleted here, by day and what they were about, with the time of the deletion.
+    var removedAnswers: [AnswerKey: Int] = [:]
 
     init(db: Database, store: WhoopStore, options: WhoopStore.ForkBackupOptions) throws {
         self.db = db
@@ -681,7 +690,8 @@ private struct ForkBackupMerge {
         let ownDays = Set(try String.fetchAll(db, sql: "SELECT DISTINCT day FROM main.foodLogEntry WHERE id NOT LIKE 'sibling-%'"))
         var batch: [FoodLogEntry] = []
         for row in try Row.fetchAll(db, sql: """
-            SELECT f.*, e.day AS entryDay, e.start AS entryStart, e.amount AS entryAmount, e.unit AS entryUnit
+            SELECT f.*, e.day AS entryDay, e.start AS entryStart, e.amount AS entryAmount, e.unit AS entryUnit,
+                   e.createdAt AS entryCreated, \(foreign["logEntry"]?.contains("editedAt") == true ? "e.editedAt" : "NULL") AS entryEdited
             FROM fork.foodLog f LEFT JOIN fork.logEntry e ON e.id = f.id
             """) {
             let ownId = (row.soft("id") as String?).flatMap { Tables.ownId($0, prefix: Tables.ownFoodPrefix) }
@@ -692,6 +702,8 @@ private struct ForkBackupMerge {
                 SELECT EXISTS(SELECT 1 FROM main.foodLogEntry WHERE id = ?1
                     OR (day = ?2 AND name = ?3 COLLATE NOCASE AND ABS(loggedAt - ?4) <= 60 AND id NOT LIKE 'sibling-%'))
                 """, arguments: [entry.id, entry.day, entry.name, entry.loggedAt]) ?? false
+            if !here, try staysAway(.food(id: entry.id, name: entry.name, loggedAt: entry.loggedAt), .foodEntries,
+                                    changed: row, "createdAt", "entryCreated", "entryEdited") { continue }
             if !here { batch.append(entry); report.cover(entry.loggedAt) }
             report.count(.foodEntries, added: here ? 0 : 1, of: 1)
         }
@@ -706,6 +718,8 @@ private struct ForkBackupMerge {
                     SELECT EXISTS(SELECT 1 FROM main.foodCustom WHERE id = ?1
                         OR (name = ?2 COLLATE NOCASE AND COALESCE(brand, '') = COALESCE(?3, '') COLLATE NOCASE))
                     """, arguments: [item.id, item.name, item.brand]) ?? false
+                if !here, try staysAway(.ownFood(id: item.id, name: item.name, brand: item.brand), .ownFoods,
+                                        changed: row, "createdAt") { continue }
                 report.count(.ownFoods, added: here ? 0 : 1, of: 1)
                 guard !here else { continue }
                 try WhoopStore.writeCustomFood(item, in: db)
@@ -728,12 +742,13 @@ private struct ForkBackupMerge {
     private mutating func body() throws {
         let ownWeightDays = Set(try String.fetchAll(db, sql: "SELECT DISTINCT day FROM main.bodyWeightEntry WHERE id NOT LIKE 'sibling-%'"))
         var weights: [BodyWeightRow] = [], held = 0, weighedDays = Set<String>()
-        func weigh(id: String?, day: String, at ts: Int, kg: Double, note: String?, mark: BodyWeightRow.WaterMark?) {
+        func weigh(id: String?, day: String, at ts: Int, kg: Double, note: String?, mark: BodyWeightRow.WaterMark?, row: Row) throws {
             guard let id else { return }
-            held += 1
             weighedDays.insert(day)
             // One value per day is read everywhere, so a day with an own weigh-in keeps it.
-            guard !ownWeightDays.contains(day) else { return }
+            guard !ownWeightDays.contains(day) else { held += 1; return }
+            guard try !staysAway(.weight(id: id, takenAt: ts), .weights, changed: row, "createdAt", "editedAt") else { return }
+            held += 1
             weights.append(BodyWeightRow(id: id, deviceId: WhoopStore.noopWeightSourceId, day: day, takenAt: ts, weightKg: kg,
                                          source: BodyWeightRow.Source.imported.rawValue, note: note, waterMark: mark))
         }
@@ -745,11 +760,12 @@ private struct ForkBackupMerge {
             }
             let day = SiblingStoreAdoption.localDay(ts)
             if kind == "weight" {
-                weigh(id: Tables.ownId(id, prefix: Tables.ownWeightPrefix) ?? SiblingStoreAdoption.idPrefix + id, day: day, at: ts,
-                      kg: value, note: row.soft("note"), mark: Tables.waterMark(row.soft("waterNote")))
+                try weigh(id: Tables.ownId(id, prefix: Tables.ownWeightPrefix) ?? SiblingStoreAdoption.idPrefix + id, day: day, at: ts,
+                          kg: value, note: row.soft("note"), mark: Tables.waterMark(row.soft("waterNote")), row: row)
             } else if let marker = Tables.bodyMarkers[kind] {
+                guard try !hasReading(marker.key, day: day) else { heldMarkers += 1; continue }
+                guard try !staysAway(.lab(id: id, markerKey: marker.key, takenAt: ts), .bodyMeasures, changed: row) else { continue }
                 heldMarkers += 1
-                guard try !hasReading(marker.key, day: day) else { continue }
                 markers.append(LabMarkerRow(id: SiblingStoreAdoption.idPrefix + id, deviceId: ownActive, markerKey: marker.key,
                                             category: Tables.bodyCategory, day: day, takenAt: ts, value: value, valueText: nil,
                                             unit: marker.unit, source: Self.importedMarkerSource, note: row.soft("note"), referenceText: nil))
@@ -763,7 +779,7 @@ private struct ForkBackupMerge {
                   possible.contains(ts) else { report.unreadable += 1; continue }
             // The day log's weight mirrors the body log's; it only counts where that has none.
             guard !weighedDays.contains(day) else { continue }
-            weigh(id: SiblingStoreAdoption.copiedId(row), day: day, at: ts, kg: kg, note: row.soft("note"), mark: nil)
+            try weigh(id: SiblingStoreAdoption.copiedId(row), day: day, at: ts, kg: kg, note: row.soft("note"), mark: nil, row: row)
         }
         for row in weights { report.cover(row.takenAt) }
         for row in markers { report.cover(row.takenAt) }
@@ -789,8 +805,9 @@ private struct ForkBackupMerge {
             guard let id: String = row.soft("id"), let source: String = row.soft("deviceId"), let key: String = row.soft("markerKey"),
                   let category: String = row.soft("category"), let day: String = row.soft("day"), let at: Int = row.soft("takenAt"),
                   let unit: String = row.soft("unit"), let origin: String = row.soft("source") else { report.unreadable += 1; continue }
+            guard try !hasReading(key, day: day) else { held += 1; continue }
+            guard try !staysAway(.lab(id: id, markerKey: key, takenAt: at), .labValues, changed: row) else { continue }
             held += 1
-            guard try !hasReading(key, day: day) else { continue }
             // Typed values belong to the device in use, there and here; an import keeps its own source.
             let mine = Tables.isWhoop(source) || source == foreignActive
             rows.append(LabMarkerRow(id: SiblingStoreAdoption.idPrefix + id, deviceId: mine ? ownActive : source, markerKey: key,
@@ -804,10 +821,38 @@ private struct ForkBackupMerge {
 
     // MARK: the day log: journal, cycle, and what has no place yet
 
-    private struct Answer { var yes = false, amount: Double?, notes: [String] = [], rows = 0 }
-    private struct AnswerKey: Hashable { let day: String, question: String }
+    private struct Answer { var yes = false, amount: Double?, notes: [String] = [], rows = 0, changedAt: Int? }
+    struct AnswerKey: Hashable { let day: String, question: String }
+
+    /// Whether the wearer deleted this entry here, counted when so. `times` are the columns of `row` that say when the
+    /// backup's entry was made or changed.
+    private mutating func staysAway(_ entry: RemovedEntry, _ kind: ForkBackupReport.Kind, changed row: Row, _ times: String...) throws -> Bool {
+        guard try entry.staysAway(changedAt: changedAt(row, times), in: db) else { return false }
+        report.keepAway(kind)
+        return true
+    }
+
+    private func changedAt(_ row: Row, _ times: [String]) -> Int? {
+        times.compactMap { row.soft($0) as Int? }.filter(possible.contains).max()
+    }
+
+    /// An answer under one name, whichever wording or behaviour id it was stored under.
+    private func oneName(_ day: String, _ question: String) -> AnswerKey {
+        AnswerKey(day: day, question: RemovedEntry.folded(options.behaviour(question) ?? question))
+    }
+
+    private mutating func readRemovedAnswers() throws {
+        for row in try Row.fetchAll(db, sql: "SELECT key, removedAt FROM main.removedEntry WHERE kind = ? AND key LIKE ?",
+                                    arguments: [RemovedEntry.Kind.journal.rawValue, RemovedEntry.answerPrefix + "%"]) {
+            let parts = (row["key"] as String).dropFirst(RemovedEntry.answerPrefix.count).split(separator: "|", maxSplits: 1)
+            guard parts.count == 2 else { continue }
+            let name = oneName(String(parts[0]), String(parts[1]))
+            removedAnswers[name] = max(removedAnswers[name] ?? .min, row["removedAt"])
+        }
+    }
 
     private mutating func dayLog() throws {
+        try readRemovedAnswers()
         try storedJournal()
         var answers: [AnswerKey: Answer] = [:], order: [AnswerKey] = []
         var bleeding: [String: Int?] = [:]
@@ -843,13 +888,14 @@ private struct ForkBackupMerge {
             var answer = answers[key] ?? Answer()
             answer.yes = answer.yes || yes ?? true
             if let amount { answer.amount = (answer.amount ?? 0) + amount }
+            answer.changedAt = [answer.changedAt, changedAt(row, ["createdAt", "editedAt"])].compactMap { $0 }.max()
             if let note: String = row.soft("note"), !note.isEmpty { answer.notes.append(note) }
             answers[key] = answer
         }
         for key in order {
             guard let answer = answers[key] else { continue }
             try journal(source: SiblingStoreAdoption.journalDeviceId, key: key, yes: answer.yes, amount: answer.amount,
-                        note: answer.notes.isEmpty ? nil : answer.notes.joined(separator: "\n"))
+                        note: answer.notes.isEmpty ? nil : answer.notes.joined(separator: "\n"), changedAt: answer.changedAt)
         }
         try periods(bleeding)
     }
@@ -861,16 +907,22 @@ private struct ForkBackupMerge {
             guard let source: String = row.soft("deviceId"), let day: String = row.soft("day"),
                   let question: String = row.soft("question"), let yes: Int = row.soft("answeredYes") else { report.unreadable += 1; continue }
             try journal(source: Tables.target(source), key: AnswerKey(day: day, question: question), yes: yes != 0,
-                        amount: row.soft("numericValue"), note: row.soft("notes"))
+                        amount: row.soft("numericValue"), note: row.soft("notes"), changedAt: nil)
         }
         try noteNewColumns("journal", exact: true)
     }
 
-    private mutating func journal(source: String, key: AnswerKey, yes: Bool, amount: Double?, note: String?) throws {
+    private mutating func journal(source: String, key: AnswerKey, yes: Bool, amount: Double?, note: String?, changedAt: Int?) throws {
         // One answer per question and day, whichever source gave it.
         let here = try Bool.fetchOne(db, sql: """
             SELECT EXISTS(SELECT 1 FROM main.journal WHERE day = ? AND question = ? COLLATE NOCASE)
             """, arguments: [key.day, key.question]) ?? false
+        if !here, let removedAt = removedAnswers[oneName(key.day, key.question)] {
+            guard !RemovedEntry.staysAway(removedAt: removedAt, changedAt: changedAt) else { return report.keepAway(.journalAnswers) }
+            // Answered there after it was deleted here: the deletion is over.
+            try RemovedEntry.answer(day: key.day, question: key.question).clear(in: db)
+            if let behaviour = options.behaviour(key.question) { try RemovedEntry.answer(day: key.day, question: behaviour).clear(in: db) }
+        }
         if !here {
             try db.execute(sql: """
                 INSERT OR IGNORE INTO main.journal (deviceId, day, question, answeredYes, notes, numericValue) VALUES (?, ?, ?, ?, ?, ?)

@@ -139,7 +139,8 @@
   "v135-medications",
   "v136-meal-plan",
   "v137-medals",
-  "v138-route-digests"
+  "v138-route-digests",
+  "v140-removed-entries"
  ],
  "divergenceReasons": {
   "android-orphan-synced-column": "REAL COLUMN DRIFT: `synced` exists on Android only. GRDB's v10 note is explicit that stepSample gets no `synced` column ('unused; see StreamStore'), and v12's ppgHrSample never had one either; the Room entities copied the flag from the older per-second entities. Nothing reads it on Android — the per-row upload flag belongs to an upload path that does not exist there — so it is dead width, not divergent data. Removing it needs a Room table rebuild.",
@@ -8800,6 +8801,35 @@
    ],
    "primaryKey": [
     "foodId"
+   ],
+   "indices": []
+  },
+  "removedEntry": {
+   "platform": "ios_only",
+   "reason": "What the wearer deleted lives in the shared core database; Room left the Android app (2026-11-01).",
+   "columns": [
+    {
+     "name": "kind",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "key",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "removedAt",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "kind",
+    "key"
    ],
    "indices": []
   }

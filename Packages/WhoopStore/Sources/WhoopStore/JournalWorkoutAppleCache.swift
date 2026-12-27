@@ -101,6 +101,7 @@ extension WhoopStore {
                     """, arguments: [deviceId, r.day, r.question, r.answeredYes ? 1 : 0, r.notes,
                                      r.numericValue])
                 n += db.changesCount
+                try RemovedEntry.answer(day: r.day, question: r.question).clear(in: db)
             }
             return n
         }
@@ -108,14 +109,17 @@ extension WhoopStore {
 
     /// Delete one journal answer by natural key (the native logging card's "clear"). Source-scoped
     /// by deviceId, so clearing a native ("noop-journal") answer never removes an identical imported
-    /// row. Returns rows deleted.
+    /// row. Returns rows deleted. An older backup does not bring the answer back (`RemovedEntry`).
     @discardableResult
-    public func deleteJournal(deviceId: String, day: String, question: String) async throws -> Int {
+    public func deleteJournal(deviceId: String, day: String, question: String,
+                              at now: Int = Int(Date().timeIntervalSince1970)) async throws -> Int {
         try syncWrite { db in
             try db.execute(sql: """
                 DELETE FROM journal WHERE deviceId = ? AND day = ? AND question = ?
                 """, arguments: [deviceId, day, question])
-            return db.changesCount
+            let deleted = db.changesCount
+            if deleted > 0 { try RemovedEntry.answer(day: day, question: question).mark(at: now, in: db) }
+            return deleted
         }
     }
 

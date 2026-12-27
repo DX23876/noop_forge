@@ -2888,6 +2888,16 @@ extension WhoopStore {
         migrator.registerMigration("v138-route-digests") { db in
             try RouteDigestSchema.create(db)
         }
+
+        // v139 is the body scan's, which is built on a branch of its own. GRDB runs it whenever it arrives, also on a
+        // store that already has v140.
+
+        // v140: what the wearer deleted (round B, 2026-12-27), so an import of an older backup does not bring it back.
+        // See `RemovedEntry`.
+        // Analysis migration required: no. No score reads it.
+        migrator.registerMigration("v140-removed-entries") { db in
+            try RemovedEntrySchema.create(db)
+        }
         return migrator
     }
 }

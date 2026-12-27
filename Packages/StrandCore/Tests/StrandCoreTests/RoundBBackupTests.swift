@@ -17,6 +17,7 @@ final class RoundBBackupTests: XCTestCase {
 
     /// Migration name and the tables it made, newest first (a table goes before the one it refers to).
     static let added: [(migration: String, tables: [String])] = [
+        ("v140-removed-entries", ["removedEntry"]),
         ("v138-route-digests", ["routeDigest"]),
         ("v137-medals", ["quest", "medal"]),
         ("v136-meal-plan", ["mealPlanTick", "mealPlanExclusion", "mealPlanItem"]),
@@ -39,6 +40,8 @@ final class RoundBBackupTests: XCTestCase {
         try await store.saveMealPlan([MealPlanRow(id: "p", day: "2026-01-06", slot: "lunch", source: "recipe", sourceId: "lentilSoup", name: "Süppchen", servings: 1.25,
                                                   plannedTs: 8, entryIds: ["a", "b"], createdTs: 8, updatedTs: 8)])
         try await store.setMealPlanExclusions([("diet", "vegan"), ("food", "Möhren")], at: 9)
+        try await store.saveCustomFood(CustomFood(id: "own", name: "Brühe", per100g: ["energy_kcal": 5], origin: .own, createdAt: 9, updatedAt: 9))
+        try await store.deleteCustomFood(id: "own", at: 10)
         try await store.setMealPlanTick(MealPlanTick(foodId: "bls:G620100", grams: 300, throughDay: "2026-01-08", tickedTs: 9))
     }
 
@@ -77,6 +80,24 @@ final class RoundBBackupTests: XCTestCase {
         try restore(try backUp(source), over: live)
         let after = try await digest(live.path)
         XCTAssertEqual(after, before)
+    }
+
+    /// A restore the wearer chose brings everything back that the backup holds, also what was deleted here since.
+    func testARestoreIsNotHeldBackByADeletion() async throws {
+        let live = dir.appendingPathComponent("live.sqlite")
+        let store = try await WhoopStore(path: live.path)
+        try await store.upsertBodyWeights([BodyWeightRow(id: "w", deviceId: WhoopStore.noopWeightSourceId, day: "2026-01-03", takenAt: 1_767_430_000,
+                                                         weightKg: 80, source: "manual", note: nil)])
+        try await store.checkpointWAL()
+        let backup = try backUp(live)
+        try await store.deleteBodyWeight(id: "w")
+        try await store.checkpointWAL()
+        try restore(backup, over: live)
+        let restored = try await WhoopStore(path: live.path)
+        let weights = try await restored.bodyWeights(deviceId: WhoopStore.noopWeightSourceId)
+        XCTAssertEqual(weights.map(\.id), ["w"])
+        let marks = try await restored.registryWriter.read { try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM removedEntry") }
+        XCTAssertEqual(marks, 0, "the backup's own marks, and it has none")
     }
 
     func testABackupFromBeforeTheseTablesRestoresWithThemEmpty() async throws {

@@ -403,6 +403,202 @@ final class ForkBackupImportTests: XCTestCase {
         XCTAssertEqual(rating, 2)
     }
 
+    // MARK: what was deleted here stays deleted (v140)
+
+    /// One of each entry the wearer can delete, as the other app holds it, all made on `base`.
+    private var oneOfEach: String {
+        """
+        DELETE FROM foodLog; DELETE FROM logEntry; DELETE FROM foodItem; DELETE FROM bodyMeasurement; DELETE FROM labMarker; DELETE FROM journal;
+        INSERT INTO logEntry (id, deviceId, item, day, start, amount, unit, answer, source, createdAt) VALUES
+          ('f-1', 'noop-log', 'food', '2026-05-28', \(base), 300, 'kcal', NULL, 'sheet', \(base)),
+          ('j-1', 'noop-log', 'sauna', '2026-05-28', NULL, NULL, NULL, 1, 'tap', \(base));
+        INSERT INTO foodLog (id, deviceId, name, serving, servings, grams, source, nutrients, createdAt) VALUES
+          ('f-1', 'noop-log', 'Oatmeal', '1 bowl', 1, 250, 'usda', '{"energy":300}', \(base));
+        INSERT INTO foodItem (id, deviceId, name, source, servings, nutrients, createdAt) VALUES
+          ('i-1', 'noop-log', 'Greek yogurt', 'custom', '[{"label":"1 cup","grams":200}]', '{"energy":120}', \(base));
+        INSERT INTO bodyMeasurement (id, deviceId, ts, kind, value) VALUES
+          ('w-1', 'noop-log', \(base), 'weight', 80), ('n-1', 'noop-log', \(base), 'neck', 38);
+        INSERT INTO labMarker (id, deviceId, markerKey, category, day, takenAt, value, unit, source) VALUES
+          ('l-1', 'my-whoop', 'ferritin', 'bloodPanel', '2026-05-28', \(base), 80, 'ng/mL', 'manual');
+        """
+    }
+    private let everyKind: [Report.Kind: Int] = [.foodEntries: 1, .ownFoods: 1, .weights: 1, .bodyMeasures: 1, .labValues: 1, .journalAnswers: 1]
+
+    /// Deletes every entry of `oneOfEach` through the functions the pages use.
+    private func deleteAll(_ store: WhoopStore, at now: Int) async throws {
+        let ids = try await store.asyncRead { db in
+            (food: try String.fetchAll(db, sql: "SELECT id FROM foodLogEntry"), own: try String.fetchAll(db, sql: "SELECT id FROM foodCustom"),
+             weights: try String.fetchAll(db, sql: "SELECT id FROM bodyWeightEntry"), lab: try String.fetchAll(db, sql: "SELECT id FROM labMarker"),
+             answers: try Row.fetchAll(db, sql: "SELECT deviceId, day, question FROM journal").map { [$0[0] as String, $0[1], $0[2]] })
+        }
+        let removed = try await store.deleteFoodLogEntries(ids: ids.food, at: now)
+        XCTAssertEqual(removed.count, ids.food.count)
+        for id in ids.own { try await store.deleteCustomFood(id: id, at: now) }
+        for id in ids.weights { try await store.deleteBodyWeight(id: id, at: now) }
+        for id in ids.lab { try await store.deleteLabMarker(id: id, at: now) }
+        for a in ids.answers { try await store.deleteJournal(deviceId: a[0], day: a[1], question: a[2], at: now) }
+    }
+
+    func testWhatWasDeletedDoesNotComeBackWithAnOlderBackup() async throws {
+        let store = try await ownStore()
+        let first = try await store.importForkBackup(stagedPath: try backup(oneOfEach), options: options)
+        XCTAssertEqual(first.added, everyKind)
+        try await deleteAll(store, at: base + 1000)
+
+        let preview = try await store.previewForkBackup(stagedPath: try backup(oneOfEach), options: options)
+        XCTAssertEqual(preview.keptAway, everyKind)
+        let again = try await store.importForkBackup(stagedPath: try backup(oneOfEach), options: options)
+        XCTAssertEqual(again.added, [:])
+        XCTAssertEqual(again.keptAway, everyKind)
+        XCTAssertEqual(again.alreadyHere, [:], "a deleted entry is not called one that is here")
+        XCTAssertFalse(again.changedAnything)
+        for table in ["foodLogEntry", "foodCustom", "bodyWeightEntry", "labMarker", "journal"] {
+            let rows = try await int(store, "SELECT COUNT(*) FROM \(table)")
+            XCTAssertEqual(rows, 0, table)
+        }
+    }
+
+    /// The other app knows the entry under an id of its own: what it is and when it was has to be enough.
+    func testTheSameEntryUnderAnotherIdStaysAwayToo() async throws {
+        let store = try await ownStore()
+        try await store.saveFoodLogEntries([FoodLogEntry(id: "mine", loggedAt: base + 20, day: "2026-05-28", foodId: nil, name: "oatmeal ", grams: 250, per100g: nil,
+                                                         totals: ["energy_kcal": 300], origin: .quick, createdAt: base, updatedAt: base)])
+        try await store.saveCustomFood(CustomFood(id: "mine", name: "greek yogurt", per100g: ["energy_kcal": 60], origin: .own, createdAt: base, updatedAt: base))
+        try await store.upsertBodyWeights([BodyWeightRow(id: "mine", deviceId: WhoopStore.noopWeightSourceId, day: "2026-05-28", takenAt: base, weightKg: 80, source: "manual", note: nil)])
+        try await store.upsertLabMarkers([("ferritin", "a"), ("neck", "b")].map {
+            LabMarkerRow(id: $0.1, deviceId: "my-whoop", markerKey: $0.0, category: "bloodPanel", day: "2026-05-28", takenAt: base, value: 1, valueText: nil,
+                         unit: "x", source: "manual", note: nil, referenceText: nil)
+        })
+        try await store.upsertJournal([JournalEntry(day: "2026-05-28", question: try XCTUnwrap(ForkBackupTables.journalQuestion("sauna")).uppercased(), answeredYes: true, notes: nil)],
+                                      deviceId: "noop-journal")
+        try await deleteAll(store, at: base + 1000)
+        let report = try await store.importForkBackup(stagedPath: try backup(oneOfEach), options: options)
+        XCTAssertEqual(report.added, [:])
+        XCTAssertEqual(report.keptAway, everyKind)
+    }
+
+    func testAnEntryAddedAgainIsNoLongerDeleted() async throws {
+        let store = try await ownStore()
+        _ = try await store.importForkBackup(stagedPath: try backup(oneOfEach), options: options)
+        let food = try await store.asyncRead { db in try String.fetchAll(db, sql: "SELECT id FROM foodLogEntry") }
+        let removed = try await store.deleteFoodLogEntries(ids: food, at: base + 1000)
+        let weight = try await store.bodyWeights(deviceId: WhoopStore.noopWeightSourceId)
+        try await store.deleteBodyWeight(id: weight[0].id, at: base + 1000)
+        let marked = try await int(store, "SELECT COUNT(*) FROM removedEntry")
+        XCTAssertEqual(marked, 4, "each under its id and under what it is")
+        // "Undo" and a fresh entry of the same weigh-in both end the deletion.
+        try await store.saveFoodLogEntries(removed)
+        try await store.upsertBodyWeights([BodyWeightRow(id: "fresh", deviceId: WhoopStore.noopWeightSourceId, day: weight[0].day, takenAt: weight[0].takenAt,
+                                                         weightKg: 81, source: "manual", note: nil)])
+        let left = try await store.asyncRead { db in try String.fetchAll(db, sql: "SELECT key FROM removedEntry") }
+        XCTAssertEqual(left, ["id:w-1"], "only the old id of the weigh-in, which was not stored again")
+        let report = try await store.importForkBackup(stagedPath: try backup(oneOfEach), options: options)
+        XCTAssertNil(report.keptAway[.foodEntries])
+        XCTAssertNil(report.keptAway[.weights], "the day has a weigh-in of its own")
+        let rows = try await int(store, "SELECT COUNT(*) FROM foodLogEntry")
+        XCTAssertEqual(rows, 1)
+    }
+
+    func testABackupMeetsAPhoneThatNeverDeletedAnything() async throws {
+        let other = try await ownStore()
+        let report = try await other.importForkBackup(stagedPath: try backup(oneOfEach), options: options)
+        XCTAssertEqual(report.added, everyKind)
+        XCTAssertEqual(report.keptAway, [:])
+        // Deleting something else holds back nothing of it: the same food an hour later, another day's answer.
+        let store = try await ownStore()
+        try await store.saveFoodLogEntries([FoodLogEntry(id: "later", loggedAt: base + 3600, day: "2026-05-28", foodId: nil, name: "Oatmeal", grams: 250, per100g: nil,
+                                                         totals: ["energy_kcal": 300], origin: .quick, createdAt: base, updatedAt: base)])
+        try await store.deleteFoodLogEntries(ids: ["later"], at: base + 5000)
+        let question = try XCTUnwrap(ForkBackupTables.journalQuestion("sauna"))
+        try await store.upsertJournal([JournalEntry(day: "2026-05-29", question: question, answeredYes: true, notes: nil)], deviceId: "noop-journal")
+        try await store.deleteJournal(deviceId: "noop-journal", day: "2026-05-29", question: question, at: base + 5000)
+        let mixed = try await store.importForkBackup(stagedPath: try backup(oneOfEach), options: options)
+        XCTAssertEqual(mixed.added, everyKind)
+        XCTAssertEqual(mixed.keptAway, [:])
+    }
+
+    /// Which of the two came last decides, where the backup says when.
+    func testAnEntryMadeOrChangedAfterTheDeletionComesIn() async throws {
+        for (deletedAt, comes) in [(base + 1000, false), (base, false), (base - 1000, true)] {
+            let store = try await ownStore()
+            _ = try await store.importForkBackup(stagedPath: try backup(oneOfEach), options: options)
+            try await deleteAll(store, at: deletedAt)
+            let report = try await store.importForkBackup(stagedPath: try backup(oneOfEach), options: options)
+            // A weigh-in, a measurement and a lab value carry no time of their making there: the deletion counts.
+            XCTAssertEqual(report.added, comes ? [.foodEntries: 1, .ownFoods: 1, .journalAnswers: 1] : [:], "\(deletedAt - base)")
+            XCTAssertEqual(report.keptAway, comes ? [.weights: 1, .bodyMeasures: 1, .labValues: 1] : everyKind)
+            guard comes else { continue }
+            let marks = try await int(store, "SELECT COUNT(*) FROM removedEntry WHERE kind IN ('food', 'ownFood', 'journal')")
+            XCTAssertEqual(marks, 0, "it is here again, so the deletion is over")
+        }
+        // Edited there after it was deleted here.
+        let store = try await ownStore()
+        _ = try await store.importForkBackup(stagedPath: try backup(oneOfEach), options: options)
+        try await deleteAll(store, at: base + 1000)
+        let edited = try await store.importForkBackup(stagedPath: try backup(oneOfEach + "UPDATE logEntry SET editedAt = \(base + 2000);"), options: options)
+        XCTAssertEqual(edited.added, [.foodEntries: 1, .journalAnswers: 1])
+    }
+
+    /// The journal keeps its entries by behaviour, the backup by question.
+    func testAnAnswerDeletedInTheJournalStaysAwayUnderItsQuestion() async throws {
+        var options = options
+        let question = try XCTUnwrap(ForkBackupTables.journalQuestion("sauna"))
+        options.behaviour = { $0 == question || $0 == "sauna" ? "sauna" : nil }
+        func event(_ id: String) -> JournalEvent {
+            JournalEvent(id: id, behaviourId: "sauna", day: "2026-05-28", answer: true, source: JournalEvent.Source.manual, createdTs: base, updatedTs: base)
+        }
+        let store = try await ownStore()
+        try await store.upsertJournalEvents([event("a"), event("b")])
+        try await store.deleteJournalEvents(ids: ["a"], at: base + 1000)
+        let stillAnswered = try await store.previewForkBackup(stagedPath: try backup(oneOfEach), options: options)
+        XCTAssertNil(stillAnswered.keptAway[.journalAnswers], "one of two is gone, the day is still answered")
+        try await store.deleteJournalEvents(ids: ["b"], at: base + 1000)
+        let report = try await store.importForkBackup(stagedPath: try backup(oneOfEach), options: options)
+        XCTAssertEqual(report.keptAway[.journalAnswers], 1)
+        try await store.upsertJournalEvents([event("c")])
+        let answeredAgain = try await store.previewForkBackup(stagedPath: try backup(oneOfEach), options: options)
+        XCTAssertNil(answeredAgain.keptAway[.journalAnswers])
+    }
+
+    func testADeletedRecipeIsMarkedAndTheMarkGoesWithTheSameRecipe() async throws {
+        let store = try await ownStore()
+        let recipe = FoodRecipe(id: "r", name: "Lentil  Soup", servings: 2, items: [.init(foodId: nil, name: "Lentils", grams: 100, per100g: ["energy_kcal": 300])],
+                                createdAt: base, updatedAt: base)
+        try await store.saveFoodRecipe(recipe)
+        try await store.deleteFoodRecipe(id: "r", at: base + 10)
+        let marks = try await store.asyncRead { db in try String.fetchAll(db, sql: "SELECT key FROM removedEntry WHERE kind = 'recipe' ORDER BY key") }
+        XCTAssertEqual(marks, ["id:r", "named:lentil soup"])
+        let away = try await store.asyncRead { db in
+            (try RemovedEntry.recipe(id: nil, name: "lentil soup").staysAway(changedAt: nil, in: db), try RemovedEntry.recipe(id: nil, name: "lentil soup").staysAway(changedAt: 1_780_000_011, in: db))
+        }
+        XCTAssertTrue(away.0)
+        XCTAssertFalse(away.1)
+        try await store.saveFoodRecipe(recipe)
+        let left = try await int(store, "SELECT COUNT(*) FROM removedEntry")
+        XCTAssertEqual(left, 0)
+    }
+
+    /// A deletion that fails leaves no mark, and a mark that fails leaves the entry.
+    func testTheMarkAndTheDeletionAreOne() async throws {
+        let store = try await ownStore()
+        try await store.upsertBodyWeights([BodyWeightRow(id: "w", deviceId: WhoopStore.noopWeightSourceId, day: "2026-05-28", takenAt: base, weightKg: 80, source: "manual", note: nil)])
+        try await store.syncWrite { db in
+            try db.execute(sql: "CREATE TRIGGER refuse BEFORE INSERT ON removedEntry BEGIN SELECT RAISE(ABORT, 'no'); END")
+        }
+        do { try await store.deleteBodyWeight(id: "w"); XCTFail("the mark was refused") } catch {}
+        let weights = try await store.bodyWeights(deviceId: WhoopStore.noopWeightSourceId)
+        XCTAssertEqual(weights.count, 1)
+    }
+
+    /// Forgetting a whole source is not deleting its entries one by one.
+    func testForgettingADeviceMarksNothing() async throws {
+        let store = try await ownStore()
+        _ = try await store.importForkBackup(stagedPath: try backup(oneOfEach), options: options)
+        try DeviceRegistryStore(dbQueue: store.registryWriter).deleteAllData(deviceId: "my-whoop")
+        let marks = try await int(store, "SELECT COUNT(*) FROM removedEntry")
+        XCTAssertEqual(marks, 0)
+    }
+
     func testDeletedNightsWorkoutsAndImportsStayAway() async throws {
         let store = try await ownStore()
         try await store.syncWrite { [base] db in
