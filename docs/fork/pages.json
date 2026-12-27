@@ -587,7 +587,7 @@
       "tier": "core",
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:charge"},
-      "android": {"status": "missing", "reason": "no start route; ForgeScorePages opens it from Today's ring"}
+      "android": {"status": "opens", "launch": "route:charge"}
     },
     {
       "id": "forge-effort",
@@ -596,7 +596,7 @@
       "tier": "extended",
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:forge-effort"},
-      "android": {"status": "missing", "reason": "no start route; ForgeScorePages opens it from Today's ring"}
+      "android": {"status": "opens", "launch": "route:forge-effort"}
     },
     {
       "id": "forge-rest",
@@ -605,7 +605,7 @@
       "tier": "extended",
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:forge-rest"},
-      "android": {"status": "missing", "reason": "no start route; ForgeScorePages opens it from Today's ring"}
+      "android": {"status": "opens", "launch": "route:forge-rest"}
     },
     {
       "id": "intelligence",
@@ -623,7 +623,7 @@
       "tier": "extended",
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:fullday", "aliases": ["route:tab-fulldaychart"]},
-      "android": {"status": "missing", "reason": "no Android start route yet (ForgeDemoStart)"}
+      "android": {"status": "opens", "launch": "route:fullday"}
     },
     {
       "id": "tab-battery",
@@ -641,7 +641,7 @@
       "tier": "extended",
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:search"},
-      "android": {"status": "missing", "reason": "no start route; Android searches in the More index (allfeatures)"}
+      "android": {"status": "opens", "launch": "route:search"}
     },
     {
       "id": "log",
@@ -650,7 +650,7 @@
       "tier": "core",
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:log"},
-      "android": {"status": "missing", "reason": "no start route for the Log sheet"}
+      "android": {"status": "opens", "launch": "route:log"}
     },
     {
       "id": "weekly",
@@ -749,7 +749,7 @@
       "tier": "extended",
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:metric-hrv"},
-      "android": {"status": "missing", "reason": "no start route for one metric's detail"}
+      "android": {"status": "opens", "launch": "route:metric-hrv"}
     },
     {
       "id": "metric-recovery",
@@ -758,7 +758,7 @@
       "tier": "extended",
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:metric-recovery"},
-      "android": {"status": "missing", "reason": "no start route for one metric's detail"}
+      "android": {"status": "opens", "launch": "route:metric-recovery"}
     },
     {
       "id": "metric-steps",
@@ -767,7 +767,7 @@
       "tier": "extended",
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:metric-steps"},
-      "android": {"status": "missing", "reason": "no start route for one metric's detail"}
+      "android": {"status": "opens", "launch": "route:metric-steps"}
     },
     {
       "id": "vitalbands",
@@ -821,7 +821,7 @@
       "tier": "extended",
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:inbox"},
-      "android": {"status": "missing", "reason": "the inbox opens from the bell and search on Android; no start route yet"}
+      "android": {"status": "opens", "launch": "route:inbox"}
     },
     {
       "id": "stress",
@@ -1253,7 +1253,7 @@
       "tier": "extended",
       "scrolls": true,
       "ios": {"status": "opens", "launch": "screen:onboarding"},
-      "android": {"status": "missing", "reason": "no start route; a fresh install shows it"}
+      "android": {"status": "missing", "reason": "the setup walk opens on tab:today with --state setup-N (demo_setup)"}
     },
     {
       "id": "screen:longtermsetup",
@@ -1416,6 +1416,69 @@
       "scrolls": true,
       "ios": {"status": "opens", "launch": "screen:cardkinds"},
       "android": {"status": "n/a", "reason": "iOS screenshot-harness view (--demo-screen), not a page of its own; Android shows this inside another page"}
+    },
+    {
+      "id": "data",
+      "title": "Data (bring in, back up, permissions)",
+      "group": null,
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:data"},
+      "android": {"status": "opens", "launch": "route:data"}
+    },
+    {
+      "id": "history",
+      "title": "History and comparison",
+      "group": null,
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:history"},
+      "android": {"status": "opens", "launch": "route:history"}
+    },
+    {
+      "id": "finishsetup",
+      "title": "Finish setting up",
+      "group": null,
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:finishsetup"},
+      "android": {"status": "opens", "launch": "route:finishsetup"}
+    },
+    {
+      "id": "readylooks",
+      "title": "Ready looks",
+      "group": null,
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:readylooks"},
+      "android": {"status": "opens", "launch": "route:readylooks"}
+    },
+    {
+      "id": "sub-themelibrary",
+      "title": "Theme library",
+      "group": null,
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:sub-themelibrary"},
+      "android": {"status": "opens", "launch": "route:sub-themelibrary"}
+    },
+    {
+      "id": "sub-themeeditor",
+      "title": "Theme editor",
+      "group": null,
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:sub-themeeditor"},
+      "android": {"status": "opens", "launch": "route:sub-themeeditor"}
+    },
+    {
+      "id": "sub-fontpicker",
+      "title": "Font picker",
+      "group": null,
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:sub-fontpicker"},
+      "android": {"status": "opens", "launch": "route:sub-fontpicker"}
     }
   ]
 }

@@ -372,6 +372,8 @@ internal fun <T> PictureTiles(options: List<T>, selected: (T) -> Boolean, tint: 
 }
 
 /** A copy of [theme] for the editor, or null when the copy does not decode. */
+internal fun duplicateTheme(context: Context, theme: Theme): ThemeEditorSession? = duplicate(context, theme)
+
 private fun duplicate(context: Context, theme: Theme): ThemeEditorSession? {
     val obj = UserThemeStore.duplicate(context, theme)
     val copy = ThemeFileCodec.decode(obj) ?: return null

@@ -1865,7 +1865,8 @@ fun NoopRoot() {
     }
 
     var onboarded by remember {
-        mutableStateOf(prefs.getBoolean(NoopPrefs.KEY_ONBOARDED, false))
+        // A demo start that names a setup page (`demo_setup`) shows the walk without changing what is stored.
+        mutableStateOf(prefs.getBoolean(NoopPrefs.KEY_ONBOARDED, false) && com.noop.ui.forge.ForgeDemoStart.setupPage == null)
     }
     var lastSeenChangelog by remember {
         mutableStateOf(prefs.getString(NoopPrefs.KEY_LAST_SEEN_CHANGELOG, "") ?: "")

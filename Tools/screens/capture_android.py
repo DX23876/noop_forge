@@ -30,7 +30,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     __package__ = "screens"
 
-from . import android_prefs, languages, layout, registry, routes, uidump  # noqa: E402
+from . import android_prefs, languages, layout, looks, registry, routes, uidump  # noqa: E402
 
 DEFAULT_SHOTS = "en de ru pl zh en-XA"
 PERMISSIONS = ["BLUETOOTH_SCAN", "BLUETOOTH_CONNECT", "ACCESS_FINE_LOCATION", "POST_NOTIFICATIONS"]
@@ -66,6 +66,8 @@ class Capture:
         self.package = args.package or defaults.get("package", "io.github.dx23876.noop.demo.debug")
         self.activity = args.activity or defaults.get("activity", "com.noop.ui.MainActivity")
         self.app_locale_set = False
+        self.look = looks.from_args(args)
+        self.language = "en"
 
     # --- device --------------------------------------------------------------------------------------------
 
@@ -81,16 +83,18 @@ class Capture:
         # returns no hierarchy at all.
         for key in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
             self.adb.shell("settings", "put", "global", key, "0")
+        self.adb.shell("settings", "put", "system", "font_scale", self.look.android_font_scale())
         for perm in PERMISSIONS:
             self.adb.shell("pm", "grant", self.package, f"android.permission.{perm}")
 
     def set_language(self, lang: str) -> None:
+        self.language = lang
         self.adb.shell("am", "force-stop", self.package)
         existing = self.adb.shell("run-as", self.package, "cat", android_prefs.PREFS_FILE)
         if "No such file" in existing or "<map" not in existing:
             existing = ""
         pseudo = lang == languages.PSEUDO_ANDROID
-        xml = android_prefs.capture_prefs(existing, None if pseudo else lang)
+        xml = android_prefs.capture_prefs(existing, None if pseudo else lang, self.look.android_prefs())
         # run-as starts in the app's data folder; the app is stopped, so nothing writes the file back over this.
         res = self.adb.run("shell", f"run-as {self.package} sh -c 'mkdir -p shared_prefs && cat > {android_prefs.PREFS_FILE}'",
                            stdin=xml.encode("utf-8"))
@@ -140,9 +144,14 @@ class Capture:
         self.adb.shell("cmd", "uimode", "night", "yes" if appearance == "dark" else "no")
 
     def start(self, page: dict) -> None:
+        if self.look.android_needs_clear:
+            # The demo flavour seeds in the first process that opens the core: only a cleared app starts empty.
+            self.adb.shell("pm", "clear", self.package)
+            self.prepare()
+            self.set_language(self.language)
         self.adb.run("logcat", "-c")
         self.adb.shell("am", "start", "-S", "-W", "-n", f"{self.package}/{self.activity}", *registry.android_extras(page),
-                       timeout=90)
+                       *self.look.android_extras(), timeout=90)
         time.sleep(self.args.start_wait)
 
     def dump(self) -> str:
@@ -250,10 +259,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--strict", action="store_true", help="exit 1 when any capture is not ok (crash, broken dump)")
     ap.add_argument("--list", action="store_true", help="print the plan and exit; needs no device")
     ap.add_argument("--registry", type=Path, default=registry.REGISTRY)
+    looks.add_arguments(ap)
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args(argv)
 
     reg = registry.load(args.registry)
+    try:
+        looks.from_args(args).android_extras()
+    except looks.LookError as exc:
+        sys.exit(str(exc))
     pages, same_as = plan(args, reg)
     langs = languages.resolve(args.langs, "android", args.pseudo)
     shot_langs = set(langs) if args.shots == "all" else set() if args.shots == "none" else set(args.shots.split())
@@ -295,6 +309,7 @@ def main(argv: list[str] | None = None) -> int:
             layout.write_page(run_dir, layout.page_record(page, "android", lang, [], same_as=kept))
     if cap.app_locale_set:
         cap.set_app_locale("")
+    cap.adb.shell("settings", "put", "system", "font_scale", "1.0")
     layout.write_manifest(run_dir)
     print(f"{run_dir}: {len(pages)} pages x {len(ordered)} languages in {(time.monotonic() - started) / 60:.1f} min, "
           f"{failures} captures not ok")

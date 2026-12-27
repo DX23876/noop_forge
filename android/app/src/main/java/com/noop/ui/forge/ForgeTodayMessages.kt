@@ -118,7 +118,8 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
     val facts = CoreTodayMessages.facts(live, illness = NoopPrefs.illnessWasRaised(context),
                                         pulse = rememberLive(viewModel) { it.heartRate != null })
     val found = remember(advice, headline, words, basis, illness, strap, states, feed, doneRaw, day, notices, momentumOnBoard, tour, coachOn, firstWeek,
-                         firstSync, proposal, jetLag, setup, older, news, facts.toString()) { JSONObject().apply {
+                         firstSync, proposal, jetLag, setup, older, news, facts.toString()) { (ForgeDemoStart.demoMessages() ?: JSONObject()).apply {
+        if (ForgeDemoStart.demoMessages() != null) return@apply
         put("facts", facts)
         put("host", if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) "androidLocation" else "android")
         put("tourCoach", coachOn)
