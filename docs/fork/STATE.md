@@ -59,7 +59,7 @@ customising.
   theme and contrast tests of StrandDesign and StrandCore pass).
 - Merged on 2026-12-27: alarm and import fixes (`feature/big-review-fixes`), charts and metric pages (`feature/big-charts`, a4f550b8b), new coach
   portraits. In work: the texts of the charts (until then the translation gate fails), customising with Today's messages in one card
-  (`feature/big-customising`), app icons (`feature/big-icons`). Still true: no Apple app build since the merges, nobody has seen the pages on a screen.
+  (`feature/big-customising`), water in fluid ounces (`feature/big-screen-fixes`). App icons in metal are merged, their seven texts not yet. Still true: no Apple app build since the merges, nobody has seen the pages on a screen.
 - Still not done: an Apple app build since the merges, StrandTests, the photo round.
 
 ## Fourth round (2026-12-25, branch `fix/round-four`, on `origin/main` and released as 13.2.0)
