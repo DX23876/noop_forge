@@ -525,6 +525,7 @@ private fun MessagesSection(store: UpdateStore, onDeepLink: (String) -> Unit, on
                             scope.launch(Dispatchers.IO) { com.noop.core.CoreCoach.answerMessage(message.id, feedback) }
                             store.dismissMessage(message.id)
                         },
+                        onWake = { scope.launch(Dispatchers.IO) { store.confirmWake(context) } },
                     )
                 }
             }
@@ -674,7 +675,7 @@ private fun MessageTopicSwitches() {
 
 @Composable
 private fun MessageRow(message: com.noop.core.CoreMessages.Row, onTap: () -> Unit, onDismiss: () -> Unit,
-                       onAccept: () -> Unit = {}, onAnswer: (String) -> Unit = {}) {
+                       onAccept: () -> Unit = {}, onAnswer: (String) -> Unit = {}, onWake: () -> Unit = {}) {
     val tint = when (message.priority) {
         "urgent" -> Palette.statusCritical
         "important" -> Palette.statusWarning
@@ -719,6 +720,12 @@ private fun MessageRow(message: com.noop.core.CoreMessages.Row, onTap: () -> Uni
                 if (message.kind == "coach-question") {
                     androidx.compose.material3.OutlinedButton(onClick = onTap, modifier = Modifier.padding(top = 6.dp)) {
                         Text(com.noop.core.StudioText.t("Answer"), style = NoopType.footnote, maxLines = 1)
+                    }
+                }
+                // The night is still waited for: the same answer as on Today's card, read or not.
+                message.wake?.let { title ->
+                    androidx.compose.material3.OutlinedButton(onClick = onWake, modifier = Modifier.padding(top = 6.dp)) {
+                        Text(title, style = NoopType.footnote, maxLines = 1)
                     }
                 }
             }

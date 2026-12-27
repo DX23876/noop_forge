@@ -281,6 +281,7 @@ struct ForgeTodayView: View {
                             // waiting for an answer follows with its own room.
                             ForgeTodayMessages(found: messages, bedtimeMinute: snapshot.bedtimeMinute, ready: snapshot.loaded,
                                                rings: messageRings, open: openMessage, act: actOnMessage)
+                                .onReceive(NotificationCenter.default.publisher(for: .noopWakeConfirmed)) { _ in Task { await load() } }
                             goalsLine
                             }
                             ActivitySuggestionPrompt(compact: true)
@@ -1165,7 +1166,8 @@ struct ForgeTodayView: View {
                      rest: ring(.rest, restScore, places.rest))
     }
 
-    /// A tap on the card. What stands in the inbox opens as it does there; the rest has a page (`NavRouter.messagePage`).
+    /// A tap on the card. What the inbox knows a place for opens as it does there; the rest has a page
+    /// (`NavRouter.messagePage`), which the core named.
     private func openMessage(_ card: TodayMessages.Card) {
         if let id = card.inbox {
             // Not `open(notification:)`: the app was open already.
@@ -1201,8 +1203,8 @@ struct ForgeTodayView: View {
         // Reconnecting does not help a locked strap; the firmware page says what does.
         case .lockedHelp: UIApplication.shared.open(StrapHistoryAccess.helpURL)
         case .confirmWake:
-            CoachBriefStamp.confirmWake(day: Repository.logicalDayKey(Date()))
-            Task { await load() }
+            // The page reads the day again on `noopWakeConfirmed`, wherever the answer was given.
+            UpdateStore.shared.confirmWake()
         case .answer: openMessage(card)
         case .accept: UUID(uuidString: String(card.id.dropFirst("proposal:".count))).map { planStore.accept($0) }
         case nil: break

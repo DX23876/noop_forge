@@ -37,6 +37,18 @@ object CoreTodayState {
         return SwiftCore.call("today.stateLine", args.toString())?.let(::parse)
     }
 
+    /** Last night while it is still waited for, as Today's card says it, with the button that says its wake time is right. */
+    data class PendingNight(val title: String, val line: String, val button: String)
+
+    /** Null once the night is in, or without a core. Blocking. */
+    fun pendingNight(fetching: Boolean): PendingNight? {
+        if (!SwiftCore.available) return null
+        val json = SwiftCore.call("today.nightPending", JSONObject().put("fetching", fetching).toString()) ?: return null
+        return runCatching {
+            JSONObject(json).optJSONObject("night")?.let { PendingNight(it.getString("title"), it.getString("line"), it.getString("button")) }
+        }.getOrNull()
+    }
+
     internal fun parse(json: String): Reading? = runCatching {
         val o = JSONObject(json)
         if (o.has("error")) null

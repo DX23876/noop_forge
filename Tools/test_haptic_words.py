@@ -1,8 +1,8 @@
 """Every touch the phone answers goes through the app's own words (`StrandHaptic`, `ForgeHaptic`).
 
 A direct call to the system's feedback does not know the wearer's vibration setting (`haptics.level`): with "Off" chosen
-it would still be felt. The few cues that drive Android's vibrator themselves (the rest timer, the guided session, the
-interval countdown) ask `isFelt` first.
+it would still be felt. The setting speaks of touches only: a cue the body waits for (a rest that is over, a phase that
+changes, a pulse limit) has a switch of its own and is felt whatever the level.
 """
 
 import re
@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 IOS = ["Strand", "StrandiOS", "Packages/StrandDesign/Sources"]
 ANDROID = "android/app/src/main/java/com/noop"
+CUES = ["ForgeRestTimer.kt", "ForgeStudioSessionGuided.kt", "WorkoutsController.kt"]
 
 
 def code(path: Path) -> str:
@@ -30,8 +31,18 @@ class HapticWordsTest(unittest.TestCase):
         self.assertGreater(len(files), 100)
         direct = [p.name for p in files if p.name != "ForgeHaptic.kt" and re.search(r"performHapticFeedback\(", code(p))]
         self.assertEqual(direct, [], "use ForgeHaptic.<WORD>.play(view)")
-        unasked = [p.name for p in files if re.search(r"\.vibrate\(", code(p)) and "isFelt(" not in code(p)]
-        self.assertEqual(unasked, [], "ask ForgeHaptic.<WORD>.isFelt(context) before driving the vibrator")
+        driving = sorted(p.name for p in files if re.search(r"\.vibrate\(", code(p)))
+        self.assertEqual(driving, CUES, "only a cue drives the vibrator itself; a touch is ForgeHaptic.<WORD>.play(view)")
+
+    def test_a_cue_does_not_ask_the_level(self):
+        for name in CUES:
+            text = code(next((ROOT / ANDROID).rglob(name)))
+            self.assertNotIn("ForgeHapticLevel", text, name)
+        for path, cue in [("Strand/Screens/NativeWorkoutLoggerView.swift", "StrandHaptic.success.cue()"),
+                          ("Strand/App/AppModel.swift", "StrandHaptic.warning.cue()"),
+                          ("Strand/App/AppModel.swift", "StrandHaptic.light.cue()"),
+                          ("StrandiOS/Forge/Studio/StudioGuidedSessionView.swift", ".strandCue(trigger: model.player.current)")]:
+            self.assertIn(cue, code(ROOT / path))
 
 
 if __name__ == "__main__":

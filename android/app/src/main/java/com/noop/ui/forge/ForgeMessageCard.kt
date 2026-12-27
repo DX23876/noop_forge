@@ -45,6 +45,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -154,8 +155,25 @@ internal class ForgeMessageCentre private constructor(private val context: Conte
     var words by mutableStateOf<CoreTodayMessages.Words?>(null)
         private set
 
-    /** The card is being moved: it stays as it is. */
-    var held = false
+    /** A finger is on the page or a card is being moved: it stays as it is, and letting go asks again. */
+    enum class Hold { FINGER, SWIPE }
+    private val holds = mutableSetOf<Hold>()
+    private val held get() = holds.isNotEmpty()
+
+    fun hold(what: Hold, on: Boolean) {
+        if (on == (what in holds)) return
+        if (on) holds += what else holds -= what
+        touch()
+        if (!held && cards.isNotEmpty()) settle()
+    }
+
+    /** A menu is open over the card. */
+    var menuOpen = false
+        set(value) {
+            field = value
+            touch()
+            if (!value) settle()
+        }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     /** Every core call here changes what the next one reads, so they run one after another. */
@@ -180,36 +198,41 @@ internal class ForgeMessageCentre private constructor(private val context: Conte
     /** Today is opened again: the order starts anew, and what was in front keeps no place. */
     fun reopened() = settle(fresh = true)
 
-    /** Reads everything again, at once when the card is left alone, else as soon as it is. */
+    /** Reads everything again, at once when the card was left alone for a moment, else as soon as it was. Then whatever is
+     *  new stands in front, a warning before it. */
     fun settle(fresh: Boolean = false) {
         waiting?.cancel()
+        if (cards.isEmpty() || fresh) return show(null)
+        // Letting go, or the end of "Undo", asks again: nothing is waited for in between.
+        if (held || menuOpen || undoing != null) return
         val rest = QUIET - (System.currentTimeMillis() - touched)
-        if (cards.isEmpty() || fresh || (!held && undoing == null && rest <= 0)) {
-            show(if (fresh) null else cards.firstOrNull()?.id)
+        if (rest > 0) {
+            waiting = scope.launch { delay(rest + 50); settle() }
             return
         }
-        waiting = scope.launch { delay(maxOf(500L, rest)); settle() }
+        // A card TalkBack may be reading stays where it is: what is new comes behind it until it is put away.
+        show(cards.firstOrNull()?.id, quiet = !context.screenReaderOn())
     }
 
-    private fun show(holding: String?) {
+    private fun show(holding: String?, quiet: Boolean = false) {
         val now = found ?: return
         val mine = ++turn
         scope.launch {
-            val r = withContext(line) { runCatching { settled(now, holding) }.getOrNull() } ?: return@launch
+            val r = withContext(line) { runCatching { settled(now, holding, quiet) }.getOrNull() } ?: return@launch
             // Something was read or found meanwhile: that asks again itself.
             if (mine != turn) return@launch
-            if (held && cards.isNotEmpty()) { settle(); return@launch }
+            if ((held || menuOpen) && cards.isNotEmpty()) return@launch
             words = r.words
             if (cards != r.cards) cards = r.cards
         }
     }
 
-    private fun settled(found: JSONObject, holding: String?): CoreTodayMessages.Settled? {
+    private fun settled(found: JSONObject, holding: String?, quiet: Boolean): CoreTodayMessages.Settled? {
         var out: CoreTodayMessages.Settled? = null
         UpdateStore.from(context).exchangeInbox { inbox ->
             val state = prefs.getString(CoreTodayMessages.STATE_KEY, null)
             val r = CoreTodayMessages.settle(found, inbox, state, holding, bedtimeMinute, java.util.Locale.getDefault().country,
-                                             ProfileStore.from(context).enteredSex, ForgeMessagePictures.find(context).keys)
+                                             ProfileStore.from(context).enteredSex, ForgeMessagePictures.find(context).keys, quiet)
             out = r
             if (r != null && r.state != state) prefs.edit().putString(CoreTodayMessages.STATE_KEY, r.state).apply()
             r?.inbox
@@ -258,6 +281,7 @@ internal class ForgeMessageCentre private constructor(private val context: Conte
             }
             note(card, read)
             show(if (read) cards.firstOrNull()?.id else card.id)
+            settle()
         }
     }
 
@@ -267,9 +291,9 @@ internal class ForgeMessageCentre private constructor(private val context: Conte
         when (card.kind) {
             "hint.whatsNew" -> UpdateStore.from(context).let { if (read) it.markRead(what) else it.markUnread(what) }
             // A step put away is a step done, so the next one can come.
-            "hint.tour" -> if (read) {
+            "hint.tour" -> {
                 val coachOn = com.noop.ui.BottomBarStyleStore.coachEnabled
-                withContext(line) { CoreHelpTour.mark(what, coachOn) }
+                withContext(line) { if (read) CoreHelpTour.mark(what, coachOn) else CoreHelpTour.unmark(what) }
                 ForgeTour.revision.value += 1
             }
         }
@@ -416,6 +440,10 @@ private fun Stack(centre: ForgeMessageCentre, rings: ForgeMessageRings, coach: c
     var width by remember { mutableFloatStateOf(with(density) { 362.dp.toPx() }) }
     var left by remember { mutableFloatStateOf(0f) }
     var menu by remember { mutableStateOf(false) }
+    LaunchedEffect(menu) { if (centre.menuOpen != menu) centre.menuOpen = menu }
+    DisposableEffect(Unit) {
+        onDispose { centre.menuOpen = false; ForgeMessageCentre.Hold.entries.forEach { centre.hold(it, false) } }
+    }
     val screen = with(density) { LocalConfiguration.current.screenWidthDp.dp.toPx() }
     val front = cards.firstOrNull() ?: return
     // 0 at rest, 1 once the front card is gone: the next one grows with the finger.
@@ -442,8 +470,8 @@ private fun Stack(centre: ForgeMessageCentre, rings: ForgeMessageRings, coach: c
             drag.animateTo(side * width * 1.15f, tween(if (reduce) 200 else 250, easing = FastOutLinearInEasing))
             centre.read(card, undo = true)
             drag.snapTo(0f)
-            centre.held = false
             leaving = false
+            centre.hold(ForgeMessageCentre.Hold.SWIPE, false)
         }
     }
 
@@ -487,10 +515,10 @@ private fun Stack(centre: ForgeMessageCentre, rings: ForgeMessageRings, coach: c
                     MessageFace(card, rings.ring(card.speaker), coach, words, undo, depth,
                         face.pointerInput(Unit) {
                             sideways(allowed = { x -> left + x > EDGE.toPx() && left + x < screen - EDGE.toPx() && !leaving },
-                                     moved = { x -> centre.held = true; centre.touch(); scope.launch { drag.snapTo(x) } },
+                                     moved = { x -> centre.hold(ForgeMessageCentre.Hold.SWIPE, true); scope.launch { drag.snapTo(x) } },
                                      ended = { x, velocity ->
                                          if (abs(x) > width / 3 || (abs(velocity) > 700.dp.toPx() && velocity * x > 0)) wipe(current, if (x < 0) -1 else 1)
-                                         else { centre.held = false; scope.launch { drag.animateTo(0f, settle) } }
+                                         else { centre.hold(ForgeMessageCentre.Hold.SWIPE, false); scope.launch { drag.animateTo(0f, settle) } }
                                      })
                         }
                             .combinedClickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null, onLongClick = { menu = true }) { if (card.opens) opened(card) }
@@ -594,11 +622,11 @@ private fun MessageFace(card: Card, ring: ForgeMessageRings.Ring?, coach: com.no
                 if (card.warning) Icon(Icons.Rounded.Warning, contentDescription = null, modifier = Modifier.padding(top = 2.dp).size(18.dp),
                                        tint = ForgeTokens.StrandPalette.statusWarningForeground.resolve())
                 Text(card.title, style = Forge.type.headline.copy(lineHeight = 22.sp), color = colors.text,
-                     maxLines = if (large) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis)
+                     maxLines = if (large || card.full) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis)
             }
             if (card.body.isNotEmpty()) {
                 Text(card.body, style = Forge.type.body.copy(lineHeight = 21.sp), color = colors.textSecondary,
-                     maxLines = if (large) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis,
+                     maxLines = if (large || card.full) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis,
                      modifier = Modifier.padding(top = if (picture == null) 4.dp else 3.dp, end = if (picture == null) 0.dp else 92.dp))
             }
             Spacer(Modifier.weight(1f).heightIn(min = if (large) 12.dp else 8.dp))
@@ -758,5 +786,21 @@ private class MessageSurface(private val colors: ForgeColors, private val radius
     private companion object {
         /** How much of the photograph is seen, by the distance from the card's right edge. */
         val PHOTO_FADE = listOf(176f to 0f, 112f to 0.10f, 98f to 0.24f, 84f to 0.68f, 72f to 0.93f, 62f to 1f)
+    }
+}
+
+/** On the page that carries the card: no new message slides in while a finger is on it. Every touch is seen first and
+ *  taken from nobody. */
+@Composable
+internal fun Modifier.holdsMessages(): Modifier {
+    val context = LocalContext.current.applicationContext
+    val centre = remember { ForgeMessageCentre.of(context) }
+    return pointerInput(centre) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                centre.hold(ForgeMessageCentre.Hold.FINGER, event.changes.any { it.pressed })
+            }
+        }
     }
 }

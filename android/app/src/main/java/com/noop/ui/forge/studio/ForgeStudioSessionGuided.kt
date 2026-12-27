@@ -402,7 +402,7 @@ private class StudioGuidedHaptics(private val context: Context) {
 
     fun play(haptic: String?) {
         val v = vibrator ?: return
-        if (!v.hasVibrator() || !com.noop.ui.forge.ForgeHaptic.COMMIT.isFelt(context)) return
+        if (!v.hasVibrator()) return
         val effect = if (Build.VERSION.SDK_INT >= 29) when (haptic) {
             "long" -> VibrationEffect.createPredefined(VibrationEffect.EFFECT_HEAVY_CLICK)
             "double" -> VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK)

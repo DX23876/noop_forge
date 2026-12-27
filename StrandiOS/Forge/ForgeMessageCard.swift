@@ -1,6 +1,7 @@
 #if os(iOS)
 import SwiftUI
 import UIKit
+import UIKit.UIGestureRecognizerSubclass
 import Combine
 import StrandDesign
 import StrandAnalytics
@@ -14,12 +15,17 @@ final class ForgeMessageCentre: ObservableObject {
     @Published private(set) var cards: [TodayMessages.Card] = []
     /// The card just put away, while "Undo" stands there.
     @Published private(set) var undoing: TodayMessages.Card?
-    /// The card is being moved, or a screen reader reads it: it stays as it is.
-    var held = false
+    /// A finger is on the page, the card is being moved, or a screen reader reads it: it stays as it is, and letting go
+    /// asks again.
+    private var holds: Set<Hold> = []
+    enum Hold { case finger, swipe, reader }
+    private var held: Bool { !holds.isEmpty }
     let words = TodayMessages.Words()
 
     private var state = MessageStack.State.decode(UserDefaults.standard.string(forKey: MessageStack.stateKey))
     private var items: [TodayMessages.Item] = []
+    /// What the strap and the body say, asked again each time the cards are laid.
+    private var facts: () -> AppMessageFacts = { .init() }
     private var bedtimeMinute: Int?
     private var touched = Date.distantPast
     private var waiting: Task<Void, Never>?
@@ -35,10 +41,19 @@ final class ForgeMessageCentre: ObservableObject {
         keepState()
     }
 
-    func touch() { touched = Date() }
+    /// `ahead`: how long it goes on, for a menu that is open and says nothing when it closes.
+    func touch(ahead: TimeInterval = 0) { touched = Date().addingTimeInterval(ahead) }
 
-    func take(_ items: [TodayMessages.Item], bedtimeMinute: Int?) {
+    func hold(_ what: Hold, _ on: Bool) {
+        guard on != holds.contains(what) else { return }
+        if on { holds.insert(what) } else { holds.remove(what) }
+        if what != .reader { touched = max(touched, Date()) }
+        if !held, !cards.isEmpty { settle() }
+    }
+
+    func take(_ items: [TodayMessages.Item], facts: @escaping () -> AppMessageFacts, bedtimeMinute: Int?) {
         self.items = items
+        self.facts = facts
         self.bedtimeMinute = bedtimeMinute
         settle()
     }
@@ -46,29 +61,36 @@ final class ForgeMessageCentre: ObservableObject {
     /// Today is opened again: the order starts anew, and what was in front keeps no place.
     func reopened() { settle(fresh: true) }
 
-    /// Reads everything again, at once when the card is left alone, else as soon as it is.
+    /// Reads everything again, at once when the card was left alone for a moment, else as soon as it was. Then whatever
+    /// is new stands in front, a warning before it.
     func settle(fresh: Bool = false) {
         waiting?.cancel()
+        if cards.isEmpty || fresh {
+            show(holding: nil)
+            return
+        }
+        // Letting go, or the end of "Undo", asks again: nothing is waited for in between.
+        guard !held, undoing == nil else { return }
         let rest = Self.quiet - Date().timeIntervalSince(touched)
-        guard cards.isEmpty || fresh || (!held && undoing == nil && rest <= 0) else {
+        guard rest <= 0 else {
             waiting = Task { [weak self] in
-                try? await Task.sleep(for: .seconds(max(0.5, rest)))
+                try? await Task.sleep(for: .seconds(rest + 0.05))
                 if !Task.isCancelled { self?.settle() }
             }
             return
         }
-        // Nothing found yet and nothing waiting: no need to touch the list.
-        show(holding: fresh ? nil : cards.first?.id)
+        show(holding: cards.first?.id, quiet: true)
     }
 
-    private func show(holding: String?) {
+    private func show(holding: String?, quiet: Bool = false) {
         let now = Date()
         let parts = Calendar.current.dateComponents([.hour, .month], from: now)
         let context = MessagePictures.Context(hour: parts.hour ?? 12, month: parts.month ?? 1,
                                               region: Locale.current.region?.identifier, sex: Self.sex,
                                               available: ForgeMessagePictures.available)
         let r = TodayMessages.settle(items, inbox: UpdateStore.shared.messageInbox, state: state, now: now,
-                                     bedtimeMinute: bedtimeMinute, pictures: context, holding: holding)
+                                     bedtimeMinute: bedtimeMinute, pictures: context, holding: holding, quiet: quiet,
+                                     facts: facts())
         if r.state != state {
             state = r.state
             keepState()
@@ -89,7 +111,10 @@ final class ForgeMessageCentre: ObservableObject {
         undoTimer?.cancel()
         undoing = undo ? card : nil
         show(holding: cards.first?.id)
-        guard undo else { return }
+        guard undo else {
+            settle()
+            return
+        }
         undoTimer = Task { [weak self] in
             try? await Task.sleep(for: .seconds(UndoDelete.duration(screenReader: UIAccessibility.isVoiceOverRunning)))
             guard !Task.isCancelled, let self else { return }
@@ -109,6 +134,7 @@ final class ForgeMessageCentre: ObservableObject {
         note(card, read: false)
         undoing = nil
         show(holding: card.id)
+        settle()
     }
 
     /// What keeps its own mark of having been read.
@@ -119,7 +145,9 @@ final class ForgeMessageCentre: ObservableObject {
             if let id = UUID(uuidString: what) { read ? UpdateStore.shared.markRead(id) : UpdateStore.shared.markUnread(id) }
         case "hint.tour":
             // A step put away is a step done, so the next one can come.
-            if read, let topic = HelpTopic(rawValue: what) { HelpTour.mark(topic, coachAvailable: CoachFeaturePrefs.isEnabled) }
+            if let topic = HelpTopic(rawValue: what) {
+                read ? HelpTour.mark(topic, coachAvailable: CoachFeaturePrefs.isEnabled) : HelpTour.unmark(topic)
+            }
         default: break
         }
     }
@@ -226,7 +254,7 @@ struct ForgeTodayMessages: View {
     }
 
     private func hand(_ items: [TodayMessages.Item]) {
-        if ready { centre.take(items, bedtimeMinute: bedtimeMinute) }
+        if ready { centre.take(items, facts: { [model] in model.messageFacts }, bedtimeMinute: bedtimeMinute) }
     }
 
     private var items: [TodayMessages.Item] {
@@ -238,7 +266,7 @@ struct ForgeTodayMessages: View {
         TodayMessages.moved().map { out.append($0) }
         // Both keys are read, so a step done in the bell or at a ring moves the tour on at once.
         if tourActive, !tourDone.isEmpty || tourDone.isEmpty, let step = HelpTour.current(coachAvailable: CoachFeaturePrefs.isEnabled) {
-            out.append(TodayMessages.tour(step))
+            out.append(TodayMessages.tour(step, coachAvailable: CoachFeaturePrefs.isEnabled))
         }
         for status in older.statuses where status.phase == .ask || status.phase == .keeping {
             let words = OlderStrapRecordsText.words(status)
@@ -327,7 +355,7 @@ private struct ForgeMessageStackView: View {
         // The page keeps 12 between two cards; the rings and the message stand 16 apart.
         .padding(.top, centre.cards.isEmpty && centre.undoing == nil ? 0 : 4)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { if $0 > 0 { width = $0 } }
-        .onChange(of: focused) { _, now in centre.held = now }
+        .onChange(of: focused) { _, now in centre.hold(.reader, now) }
         .task(id: centre.cards.count > 1) { await nudge() }
     }
 
@@ -355,7 +383,8 @@ private struct ForgeMessageStackView: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .background(ForgeSidewaysPan(onChanged: moved, onEnded: ended))
+        .background(ForgeSidewaysPan(onChanged: moved, onEnded: ended, onFinger: { centre.hold(.finger, $0) }))
+        .onDisappear { centre.hold(.finger, false); centre.hold(.swipe, false); centre.hold(.reader, false) }
         .accessibilityFocused($focused)
     }
 
@@ -364,7 +393,8 @@ private struct ForgeMessageStackView: View {
         content
             .contentShape(Rectangle())
             .onTapGesture { if card.opens { opened(card) } }
-            .contextMenu { menu(card) }
+            // Nothing moves behind an open menu, which says nothing when it closes.
+            .contextMenu { Group { menu(card) }.onAppear { centre.touch(ahead: 15) } }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: spoken(card)))
             .accessibilityAddTraits(card.opens ? .isButton : [])
@@ -423,8 +453,7 @@ private struct ForgeMessageStackView: View {
 
     private func moved(_ x: CGFloat) {
         guard !leaving else { return }
-        centre.held = true
-        centre.touch()
+        centre.hold(.swipe, true)
         drag = x
     }
 
@@ -432,7 +461,7 @@ private struct ForgeMessageStackView: View {
         guard !leaving, let card = centre.cards.first else { return }
         let flick = abs(velocity) > 700 && velocity * x > 0
         guard abs(x) > width / 3 || flick else {
-            centre.held = focused
+            centre.hold(.swipe, false)
             withAnimation(motion) { drag = 0 }
             return
         }
@@ -453,8 +482,8 @@ private struct ForgeMessageStackView: View {
                 drag = 0
             }
             if last { withAnimation(motion) { centre.read(card, undo: true) } }
-            centre.held = focused
             leaving = false
+            centre.hold(.swipe, false)
         }
     }
 
@@ -520,7 +549,7 @@ private struct ForgeMessageFace: View {
             if !card.body.isEmpty {
                 Text(verbatim: card.body).font(ForgeFont.body)
                     .foregroundStyle(ForgeColor.secondary)
-                    .lineLimit(large ? nil : 3)
+                    .lineLimit(large || card.full ? nil : 3)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, picture == nil ? 4 : 3)
                     .padding(.trailing, picture == nil ? 0 : 92)
@@ -546,7 +575,7 @@ private struct ForgeMessageFace: View {
                     .accessibilityLabel(Text(verbatim: warningWord))
             }
             Text(verbatim: card.title).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
-                .lineLimit(large ? nil : 2)
+                .lineLimit(large || card.full ? nil : 2)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.trailing, picture != nil ? (fades ? 78 : 90) : hasFace ? 60 : 0)
@@ -736,12 +765,15 @@ struct ForgeMessageShape: InsettableShape {
 private struct ForgeSidewaysPan: UIViewRepresentable {
     let onChanged: (CGFloat) -> Void
     let onEnded: (CGFloat, CGFloat) -> Void
+    /// A finger came onto the page, or the last one left it.
+    let onFinger: (Bool) -> Void
 
     func makeUIView(context: Context) -> Probe { Probe() }
 
     func updateUIView(_ view: Probe, context: Context) {
         view.onChanged = onChanged
         view.onEnded = onEnded
+        view.finger.onFinger = onFinger
     }
 
     static func dismantleUIView(_ view: Probe, coordinator: ()) { view.detach() }
@@ -750,6 +782,7 @@ private struct ForgeSidewaysPan: UIViewRepresentable {
         var onChanged: (CGFloat) -> Void = { _ in }
         var onEnded: (CGFloat, CGFloat) -> Void = { _, _ in }
         private var pan: UIPanGestureRecognizer?
+        let finger = FingerWatch()
 
         override init(frame: CGRect) {
             super.init(frame: frame)
@@ -769,9 +802,11 @@ private struct ForgeSidewaysPan: UIViewRepresentable {
             pan.delegate = self
             host.addGestureRecognizer(pan)
             self.pan = pan
+            host.addGestureRecognizer(finger)
         }
 
         func detach() {
+            finger.view?.removeGestureRecognizer(finger)
             if let pan { pan.view?.removeGestureRecognizer(pan) }
             pan = nil
         }
@@ -802,6 +837,41 @@ private struct ForgeSidewaysPan: UIViewRepresentable {
         func gestureRecognizer(_ g: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
             other is UIPanGestureRecognizer && other.view === g.view
         }
+    }
+
+    /// Sees every finger on the page and never recognises anything, so it is in nobody's way.
+    final class FingerWatch: UIGestureRecognizer, UIGestureRecognizerDelegate {
+        var onFinger: (Bool) -> Void = { _ in }
+        private var down: Set<UITouch> = []
+
+        init() {
+            super.init(target: nil, action: nil)
+            cancelsTouchesInView = false
+            delaysTouchesEnded = false
+            delegate = self
+        }
+
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+            down.formUnion(touches)
+            onFinger(true)
+        }
+
+        override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) { lift(touches) }
+        override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { lift(touches) }
+        override func reset() { lift(down) }
+
+        private func lift(_ touches: Set<UITouch>) {
+            guard !down.isEmpty else { return }
+            down.subtract(touches)
+            if down.isEmpty {
+                state = .failed
+                onFinger(false)
+            }
+        }
+
+        override func canPrevent(_ other: UIGestureRecognizer) -> Bool { false }
+        override func canBePrevented(by other: UIGestureRecognizer) -> Bool { false }
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
     }
 }
 #endif

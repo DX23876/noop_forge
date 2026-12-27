@@ -44,6 +44,14 @@ enum HelpTour {
         if steps(coachAvailable: coachAvailable).allSatisfy(done.contains) { skip(defaults: defaults) }
     }
 
+    /// "Undo" right after a step was put away: it is to do again, and a tour it ended goes on.
+    static func unmark(_ topic: HelpTopic, defaults: UserDefaults = .standard) {
+        var done = doneSet(defaults)
+        guard done.remove(topic) != nil else { return }
+        defaults.set(done.map(\.rawValue).sorted().joined(separator: ","), forKey: doneKey)
+        defaults.set(true, forKey: activeKey)
+    }
+
     /// "Step 2 of 4" for the card.
     static func progress(of topic: HelpTopic, coachAvailable: Bool) -> String {
         let list = steps(coachAvailable: coachAvailable)

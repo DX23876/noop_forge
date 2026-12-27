@@ -89,7 +89,7 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
         case .rings:
             return String(localized: "Charge says how ready your body is today, Rest how well you slept and Effort how much you have done so far. Tap a ring to see what shaped it.")
         case .todayAdvice:
-            return String(localized: "The card under the rings says what suits today and why, measured against your week and your goal. When it suggests a session you can accept it, change it or pick another.")
+            return String(localized: "The card under the rings says what suits today and why, measured against your week and your goal. Swipe it aside once you have read it. When your coach suggests a session you can accept it there, or tap the card to change it or pick another.")
         case .momentum:
             return String(localized: "Momentum gathers what stands out about you right now, such as a better night or a goal coming closer. Swipe a row on the tile to put it away for today; the Momentum page keeps everything.")
         case .bell:

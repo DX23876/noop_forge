@@ -353,6 +353,25 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
         if (new != (old ?: "")) updateMessages(new)
     }
 
+    /** The strap or the body changed: what no longer holds is said as something that was. Answers the kinds that ended, so
+     *  their notifications can go (`AppMessageNotifier.ask`). Blocking. */
+    fun ask(facts: JSONObject): List<String> {
+        var ended = emptyList<String>()
+        exchangeInbox { inbox -> com.noop.core.CoreTodayMessages.ask(facts, inbox)?.also { ended = it.second }?.first }
+        return ended
+    }
+
+    /** Moves when "Wake time is right" was answered on any page, so Today and the sleep page read the night again. */
+    var wakeAnswers by androidx.compose.runtime.mutableIntStateOf(0)
+        private set
+
+    /** "Wake time is right", from Today's card, its message in the list or the sleep page of that night. Blocking. */
+    fun confirmWake(context: Context) {
+        com.noop.core.CoreCoach.morning(UnitPrefs.effortScale(context).raw, op = "confirmWake")
+        exchangeInbox(com.noop.core.CoreTodayMessages::wakeConfirmed)
+        Snapshot.withMutableSnapshot { wakeAnswers++ }
+    }
+
     /** The raw list the core reads, for a core call that posts into it. */
     fun inboxJson(): String? = messageInbox()
 

@@ -157,6 +157,11 @@ object BatteryAlertNotifier {
     private const val NOTIF_ID_BEDTIME = 4212
     private const val NOTIF_ID_STALE = 4213
 
+    /** The notification of each message kind here. */
+    internal val notifications = mapOf("battery-low" to NOTIF_ID_LOW, "battery-critical" to NOTIF_ID_CRITICAL,
+                                       "battery-runtime" to NOTIF_ID_RUNTIME, "battery-bedtime" to NOTIF_ID_BEDTIME,
+                                       "battery-stale" to NOTIF_ID_STALE, "battery-full" to NOTIF_ID_FULL)
+
     /**
      * Predictive twin of [onBatteryUpdate]: run the runtime estimate against
      * [com.noop.analytics.BatteryEstimator.runtimeAlert] (fire ≤24 h, re-arm ≥36 h — a runtime

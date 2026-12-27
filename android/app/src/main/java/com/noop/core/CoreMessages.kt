@@ -21,6 +21,8 @@ object CoreMessages {
         val helpTarget: String? = null,
         /** The picture it stood with on Today, and the page it leads to when the kind has none (`MessageKinds`). */
         val picture: String? = null, val page: String? = null,
+        /** The words of the button "Wake time is right", while its night is still waited for. */
+        val wake: String? = null,
     )
 
     /** A letter laid out by the core (`CoachLetter`), the same on both phones. */
@@ -119,7 +121,7 @@ object CoreMessages {
                 r.optString("priority"), if (r.isNull("destination")) null else r.optString("destination"),
                 r.optBoolean("read"), r.optLong("updatedAt"), r.optString("group", "new"), r.optBoolean("coach"),
                 r.optBoolean("letter"), if (r.isNull("helpTarget") || !r.has("helpTarget")) null else r.optString("helpTarget"),
-                opt("picture"), opt("page"))
+                opt("picture"), opt("page"), opt("wake"))
         }
         return Listed(o.optString("inbox"), rows, o.optInt("unread"))
     }

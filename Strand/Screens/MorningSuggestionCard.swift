@@ -130,7 +130,7 @@ struct MorningSuggestionCard: View {
 
     /// The user vouches for the detected time: stop asking today and let the brief run on it.
     private func confirmWake() {
-        CoachBriefStamp.confirmWake(day: Repository.logicalDayKey(Date()))
+        UpdateStore.shared.confirmWake()
         unsettledWake = nil
         Task { await maybeGenerate() }
     }

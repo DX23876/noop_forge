@@ -4,7 +4,8 @@ import StrandCore
 
 /// Today's one message card for Android (`TodayMessages`, the rules and words the iPhone's card reads directly). Kotlin
 /// hands in what the phone found, the inbox and the card's state as it keeps them, and stores what comes back:
-/// `messages.today` the cards, `messages.todayRead` and `messages.todayUnread` a card put away and taken back.
+/// `messages.today` the cards, `messages.todayRead` and `messages.todayUnread` a card put away and taken back,
+/// `messages.todayFacts` a cause that is gone while Today is closed.
 enum CoreTodayMessages {
     /// What the phone found, each in the shape the op that found it answered.
     struct Found: Decodable {
@@ -30,8 +31,12 @@ enum CoreTodayMessages {
         var momentum: [Momentum]?
         /// The Momentum tile stands on the board and carries its rows itself.
         var momentumOnBoard: Bool?
-        /// The step the tour is at.
-        var tour: String?
+        /// The step the tour is at, and whether the coach has one in it.
+        var tour: String?, tourCoach: Bool?
+        /// "android", or "androidLocation" before Android 12, whose Bluetooth hangs on another permission.
+        var host: String?
+        /// What the strap and the body say at this moment.
+        var facts: AppMessageFacts?
         /// The first-week line and the line of the strap's first download, as `today.firstWeek` and `today.firstSync` word them.
         var firstWeek: String?, firstWeekRecap: Bool?, firstSync: String?
         var weighIn: Bool?
@@ -52,7 +57,8 @@ enum CoreTodayMessages {
         if let i = f.illness { out.append(TodayMessages.illness(title: i.title, signals: i.signals, note: i.note, day: day)) }
         if let s = f.strap, let kind = StrapSyncWarning.Kind(rawValue: s.kind), let cause = StrapSyncWarning.Cause(rawValue: s.cause) {
             out.append(TodayMessages.strapWarning(StrapSyncWarning(kind: kind, cause: cause, since: s.sinceSec.map(Date.init(timeIntervalSince1970:)),
-                                                                   urgent: s.urgent ?? false), day: day))
+                                                                   urgent: s.urgent ?? false), day: day,
+                                                  host: f.host.flatMap(StrapRadioText.Host.init(rawValue:)) ?? .current))
         }
         out += (f.states ?? []).map { TodayMessages.state($0, day: day) }
         if let a = f.advice {
@@ -67,7 +73,7 @@ enum CoreTodayMessages {
         f.proposal.map { out.append(TodayMessages.proposal(id: $0.id, sport: $0.sport)) }
         if f.weighIn == true { out.append(TodayMessages.weighIn(day: day)) }
         TodayMessages.moved().map { out.append($0) }
-        f.tour.flatMap(HelpTopic.init(rawValue:)).map { out.append(TodayMessages.tour($0)) }
+        f.tour.flatMap(HelpTopic.init(rawValue:)).map { out.append(TodayMessages.tour($0, coachAvailable: f.tourCoach ?? false)) }
         out += (f.olderRecords ?? []).map { TodayMessages.olderRecords(id: $0.id, title: $0.title, detail: $0.body) }
         f.firstSync.map { out.append(TodayMessages.firstSync($0)) }
         f.firstWeek.map { out.append(TodayMessages.firstWeek($0, recap: f.firstWeekRecap ?? false, day: day)) }
@@ -97,12 +103,25 @@ enum CoreTodayMessages {
                 available: Set(args["pictures"] as? [String] ?? []))
             let r = TodayMessages.settle(items(found, day: LogicalDay.key(now)), inbox: inbox, state: state, now: now,
                                          bedtimeMinute: (args["bedtimeMinute"] as? NSNumber)?.intValue, pictures: context,
-                                         holding: args["holding"] as? String)
+                                         holding: args["holding"] as? String, quiet: args["quiet"] as? Bool ?? false,
+                                         facts: found.facts ?? .init())
             return CoreRead.json(Settled(inbox: r.inbox.encoded(), state: r.state.encoded(), cards: r.cards, words: .init()))
         case "messages.todayRead", "messages.todayUnread":
             guard let card = decoded(Put.self)?.card else { return #"{"error":"card"}"# }
             if op == "messages.todayRead" { TodayMessages.read(card, inbox: &inbox, state: &state, now: now) }
             else { TodayMessages.unread(card, inbox: &inbox, state: &state) }
+            return CoreRead.json(Kept(inbox: inbox.encoded(), state: state.encoded()))
+        case "messages.todayFacts":
+            // What the strap or the body says now, while Today is closed: the kinds that no longer hold, whose
+            // notifications go too.
+            struct Asked: Decodable { let facts: AppMessageFacts }
+            guard let facts = decoded(Asked.self)?.facts else { return #"{"error":"facts"}"# }
+            struct Ended: Encodable { let inbox: String, ended: [String] }
+            let ended = inbox.ask(facts, now: Int(now.timeIntervalSince1970))
+            return CoreRead.json(Ended(inbox: inbox.encoded(), ended: ended.map(\.rawValue)))
+        case "messages.todayWake":
+            // "Wake time is right" was answered, wherever that was.
+            TodayMessages.wakeConfirmed(inbox: &inbox)
             return CoreRead.json(Kept(inbox: inbox.encoded(), state: state.encoded()))
         case "messages.todayPictures":
             // The names the phone looks for among its own pictures, once per process.

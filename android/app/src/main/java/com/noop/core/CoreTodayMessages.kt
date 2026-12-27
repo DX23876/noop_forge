@@ -27,6 +27,8 @@ object CoreTodayMessages {
         val opens: Boolean,
         /** Its id in the list of messages, when it stands there. */
         val inbox: String?,
+        /** Every word is shown, however long: a warning, and what a tap does not open anywhere. */
+        val full: Boolean,
         val topic: String?,
         val raw: String,
     )
@@ -45,13 +47,14 @@ object CoreTodayMessages {
 
     /**
      * The cards to show now. [found] is what the phone has to say (`CoreTodayMessages.Found` in the core). [holding] is
-     * the card the wearer is looking at: it stays in front. [sex] is only what the wearer entered themselves, null
+     * the card the wearer is looking at: it stays in front, unless nobody touched it for a moment ([quiet]). [sex] is only what the wearer entered themselves, null
      * otherwise, and [pictures] the names of the pictures the app carries.
      */
     fun settle(found: JSONObject, inbox: String?, state: String?, holding: String?, bedtimeMinute: Int?, region: String?,
-               sex: String?, pictures: Collection<String>): Settled? {
+               sex: String?, pictures: Collection<String>, quiet: Boolean = false): Settled? {
         val args = JSONObject().put("now", System.currentTimeMillis() / 1000.0).put("inbox", inbox ?: "")
             .put("state", state ?: "").put("found", found).put("pictures", JSONArray(pictures))
+            .put("quiet", quiet)
         holding?.let { args.put("holding", it) }
         bedtimeMinute?.let { args.put("bedtimeMinute", it) }
         region?.takeIf { it.isNotEmpty() }?.let { args.put("region", it) }
@@ -71,7 +74,8 @@ object CoreTodayMessages {
         fun opt(k: String) = if (o.isNull(k)) null else o.optString(k).ifEmpty { null }
         return Card(o.getString("id"), o.getString("kind"), o.optString("title"), o.optString("body"), o.optString("speaker"),
                     o.optBoolean("warning"), opt("picture"), opt("page"), opt("action"), opt("actionTitle"), o.optString("time"),
-                    opt("more"), o.optString("position"), o.optBoolean("opens"), opt("inbox"), opt("topic"), o.toString())
+                    opt("more"), o.optString("position"), o.optBoolean("opens"), opt("inbox"), o.optBoolean("full"), opt("topic"),
+                    o.toString())
     }
 
     /** Put away or opened: the message list and the card's state as they are to be kept. */
@@ -79,6 +83,36 @@ object CoreTodayMessages {
 
     /** "Undo" after a swipe. */
     fun unread(card: Card, inbox: String?, state: String?): Pair<String, String>? = mark("messages.todayUnread", card, inbox, state)
+
+    /**
+     * What the strap and the body say, for the messages about them (`AppMessageFacts` in the core). A reading counts only
+     * while the strap is connected, and "worn" only with a pulse behind it; null says "not known" and changes nothing.
+     */
+    fun facts(live: com.noop.ble.LiveState?, hoursLeft: Double? = null, illness: Boolean? = null,
+              pulse: Boolean = live?.heartRate != null): JSONObject = JSONObject().apply {
+        if (live != null) {
+            put("connected", live.connected)
+            if (live.connected) {
+                live.batteryPct?.let { put("battery", Math.round(it).toInt()) }
+                live.charging?.let { put("charging", it) }
+                if (pulse) put("worn", live.worn)
+            }
+        }
+        hoursLeft?.let { put("hoursLeft", it) }
+        illness?.let { put("illness", it) }
+    }
+
+    /** Asks the messages about [facts] while Today is closed: the list, and the kinds that no longer hold. */
+    fun ask(facts: JSONObject, inbox: String?): Pair<String, List<String>>? {
+        val o = call("messages.todayFacts", JSONObject().put("now", System.currentTimeMillis() / 1000.0).put("inbox", inbox ?: "")
+            .put("facts", facts)) ?: return null
+        val a = o.optJSONArray("ended") ?: JSONArray()
+        return o.optString("inbox") to (0 until a.length()).map { a.getString(it) }
+    }
+
+    /** "Wake time is right" was answered: its message leaves the list. */
+    fun wakeConfirmed(inbox: String?): String? =
+        call("messages.todayWake", JSONObject().put("inbox", inbox ?: "").put("state", ""))?.optString("inbox")
 
     private fun mark(op: String, card: Card, inbox: String?, state: String?): Pair<String, String>? {
         val o = call(op, JSONObject().put("now", System.currentTimeMillis() / 1000.0).put("inbox", inbox ?: "")

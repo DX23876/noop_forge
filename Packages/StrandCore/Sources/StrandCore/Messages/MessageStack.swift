@@ -1,7 +1,7 @@
 import Foundation
 
 /// The order on Today's one message card, decided once for both phones ("Voice", owner 2026-12-26):
-/// a warning first, then the newest on top; five cards at most; one matter one card; each message only while it makes
+/// a warning first, then the newest on top; five cards at most, the least important makes room; one matter one card; each message only while it makes
 /// sense, after that in the inbox; read, by a swipe or a tap, is read, and only a warning that got worse comes back.
 ///
 /// The phone hands in what has something to say now and keeps the returned `State` as one JSON preference (`stateKey`).
@@ -25,14 +25,18 @@ public enum MessageStack {
         public var read: Bool
         /// The inbox calls it unread and new: what was read on an earlier day has changed since.
         public var fresh: Bool
+        /// What a goal measures, for its picture (`MessagePictures.harmless`); nil when it is not known.
+        public var subject: String?
 
-        public init(id: String, kind: String, at: Int? = nil, severity: Double = 0, read: Bool = false, fresh: Bool = false) {
+        public init(id: String, kind: String, at: Int? = nil, severity: Double = 0, read: Bool = false, fresh: Bool = false,
+                    subject: String? = nil) {
             self.id = id
             self.kind = kind
             self.at = at
             self.severity = severity
             self.read = read
             self.fresh = fresh
+            self.subject = subject
         }
     }
 
@@ -47,6 +51,8 @@ public enum MessageStack {
         public var left: Bool?
         public var severity: Double
         public var picture: String?
+        /// The group its picture came from: the same message in other words may need another one.
+        public var group: String?
         /// What it was about, so the same matter is not brought up again on the day it was read.
         public var matter: String?
         /// A warning that got worse after it was read: what the inbox says about it being read no longer counts.
@@ -93,7 +99,8 @@ public enum MessageStack {
         public var warning: Bool
         public var picture: String?
         public var since: Int
-        /// Every message this card stands for: itself and the silent ones about the same matter.
+        /// Every message this card stands for: itself and the silent ones that say the same (never one that says something
+        /// of its own, `MessageKinds.apart`). Reading the card reads these and no others.
         public var stands: [String]
         public var page: String?
     }
@@ -156,18 +163,23 @@ public enum MessageStack {
 
     /// The cards to show now, front first.
     ///
-    /// `holding` is the card the wearer is looking at: it stays in front, even when its time is over or a newer one
-    /// came, until Today is opened again or it is read.
+    /// `holding` is the card the wearer is looking at: it stays in front while a finger or a screen reader is on it.
+    /// `quiet` says that nobody touched it for a moment: then whatever belongs before it, a new message or a warning,
+    /// comes to the front. A time that ran out never takes it away by itself while Today stays open.
     public static func resolve(_ candidates: [Candidate], state old: State, clock: Clock, day: String,
-                               pictures: MessagePictures.Context, holding: String? = nil) -> Result {
+                               pictures: MessagePictures.Context, holding: String? = nil, quiet: Bool = false) -> Result {
         var state = old
         let now = clock.now
         var toInbox: [String] = []
         var seen = Set<String>()
         var open: [(candidate: Candidate, traits: MessageKinds.Traits, entry: Entry, order: Int)] = []
+        let byID = Dictionary(candidates.map { ($0.id, $0.kind) }, uniquingKeysWith: { a, _ in a })
+        let subjects = Dictionary(candidates.compactMap { c in c.subject.map { (c.id, $0) } }, uniquingKeysWith: { a, _ in a })
+        let resting = candidates.contains { $0.kind == MessageKinds.safety }
 
         for (order, c) in candidates.enumerated() where seen.insert(c.id).inserted {
             let traits = MessageKinds.traits(c.kind)
+            if resting, let matter = traits.matter, MessageKinds.trains.contains(matter) { continue }
             var entry = state.entries[c.id]
             // Read or gone on an earlier day and different since: news again.
             if c.fresh, let old = entry, let ended = old.done ?? (old.left == true ? old.since : nil),
@@ -206,6 +218,14 @@ public enum MessageStack {
                 continue
             }
             if e.left == true, c.id != holding { continue }
+            // It was there when a worse one about the same thing was read, so it was said: it waits in the inbox, unread.
+            if let matter = traits.matter, MessageKinds.apart.contains(matter), state.entries.contains(where: {
+                $0.key != c.id && $0.value.matter == matter && $0.value.severity >= c.severity && ($0.value.done ?? .min) >= e.since
+            }) {
+                toInbox.append(c.id)
+                state.entries[c.id]?.left = true
+                continue
+            }
             open.append((c, traits, e, order))
         }
 
@@ -229,19 +249,30 @@ public enum MessageStack {
         var cards: [Card] = []
         for (i, m) in open.enumerated() {
             if let matter = m.traits.matter, speaks[matter] != i { continue }
-            let stands = m.traits.matter == nil ? [m.candidate.id]
+            let stands = m.traits.matter.map(MessageKinds.apart.contains) ?? true ? [m.candidate.id]
                 : [m.candidate.id] + open.filter { $0.traits.matter == m.traits.matter && $0.candidate.id != m.candidate.id }.map(\.candidate.id)
             cards.append(Card(id: m.candidate.id, kind: m.candidate.kind, speaker: m.traits.speaker, warning: m.traits.warning > 0,
                               picture: nil, since: m.entry.since, stands: stands, page: m.traits.page))
         }
-        if let holding, let i = cards.firstIndex(where: { $0.id == holding || $0.stands.contains(holding) }), i > 0 {
+        if !quiet, let holding, let i = cards.firstIndex(where: { $0.id == holding || $0.stands.contains(holding) }), i > 0 {
             cards.insert(cards.remove(at: i), at: 0)
         }
-        // A sixth pushes the oldest out, never a warning and never the one in front.
-        while cards.count > mostCards,
-              let i = cards.indices.dropFirst().filter({ !cards[$0].warning }).min(by: { cards[$0].since < cards[$1].since }) {
+        // A sixth makes the least important one leave: the last by its rank, of those the oldest. Never a warning, never
+        // the advice of the day, never the one in front and never the newest, which nobody has seen yet.
+        while cards.count > mostCards {
+            let newest = cards.firstIndex { !$0.warning }
+            let may = cards.indices.dropFirst().filter { i in
+                i != newest && !cards[i].warning && MessageKinds.traits(cards[i].kind).matter != "advice"
+            }
+            guard let i = may.max(by: { a, b in
+                let ranks = (MessageKinds.traits(cards[a].kind).rank, MessageKinds.traits(cards[b].kind).rank)
+                if ranks.0 != ranks.1 { return ranks.0 < ranks.1 }
+                if cards[a].since != cards[b].since { return cards[a].since > cards[b].since }
+                return a < b
+            }) else { break }
             let out = cards.remove(at: i)
-            for id in out.stands {
+            // One that would not come again waits for a place; the others are in the inbox, unread.
+            for id in out.stands where !MessageKinds.traits(byID[id] ?? out.kind).waits {
                 toInbox.append(id)
                 state.entries[id]?.left = true
             }
@@ -253,12 +284,13 @@ public enum MessageStack {
         for i in cards.indices where !cards[i].warning {
             guard let group = MessageKinds.traits(cards[i].kind).picture else { continue }
             let id = cards[i].id
-            if let kept = state.entries[id]?.picture {
+            if let kept = state.entries[id]?.picture, state.entries[id]?.group == group {
                 cards[i].picture = pictures.available.contains(kept) ? kept : nil
             } else if let name = MessagePictures.pick(group: group, day: day, id: id, context: pictures,
-                                                      recent: Set(state.pictures.keys)) {
+                                                      recent: Set(state.pictures.keys), subject: subjects[id]) {
                 cards[i].picture = name
                 state.entries[id]?.picture = name
+                state.entries[id]?.group = group
             }
             if let name = cards[i].picture { state.pictures[name] = today }
         }

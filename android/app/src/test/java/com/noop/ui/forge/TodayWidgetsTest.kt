@@ -219,4 +219,16 @@ class TodayWidgetsTest {
         assertEquals(listOf(TodayWidget.Size.Small, TodayWidget.Size.Medium, TodayWidget.Size.Wide, TodayWidget.Size.Medium), list.map { it.size })
         assertEquals(list, TodayWidgets.decode(TodayWidgets.encode(list)))
     }
+
+    /** A backup of a newer version, or an older build after a page card was placed: the tile waits for its version. */
+    @Test
+    fun aKindThisVersionDoesNotKnowStaysInTheList() {
+        val stored = """[{"id":"a","kind":"measure","key":"hrv"},{"id":"n","kind":"somethingNew","key":"k"}]"""
+        val list = TodayWidgets.decode(stored)
+        assertEquals(listOf("a"), list.map { it.id })
+        val saved = org.json.JSONArray(TodayWidgets.encode(list, stored))
+        assertEquals(2, saved.length())
+        assertEquals("somethingNew", saved.getJSONObject(1).getString("kind"))
+        assertEquals("k", saved.getJSONObject(1).getString("key"))
+    }
 }

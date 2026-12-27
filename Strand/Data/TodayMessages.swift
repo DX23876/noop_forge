@@ -57,6 +57,8 @@ enum TodayMessages {
         var page: String?
         /// The topic of `TimelineFeed` it can be heard less often under.
         var topic: String?
+        /// What stands at the foot in place of the time ("Step 2 of 4").
+        var foot: String?
     }
 
     /// One card, ready to draw.
@@ -82,8 +84,11 @@ enum TodayMessages {
         var letter: Bool
         /// A tap leads somewhere: to its page, or for a message of the inbox to where the inbox sends it.
         var opens: Bool
-        /// Its id in the inbox, when it stands there.
+        /// Its id in the inbox, when it stands there and a tap opens it as the inbox does. Nil for one with a page of its
+        /// own on the card: the inbox could only show the same sentence again.
         var inbox: String?
+        /// Every word is shown, however long: a warning, and what a tap does not open anywhere.
+        var full: Bool
         /// Every message it stands for (`MessageStack.Card.stands`).
         var stands: [String]
         var topic: String?
@@ -116,11 +121,14 @@ enum TodayMessages {
         // While the night is not in, the night itself is the message (`state.nightPending`).
         guard state != AdviceState.waitingForNight.rawValue else { return nil }
         let done = state == AdviceState.done.rawValue
+        // "Rest today and have it checked" is a message of its own: whatever became of the day's advice before, it speaks.
+        let safety = !done && reason == AdviceReason.safety.rawValue
         let kind = done ? "advice.done" : "advice." + reason
         let why = coach.map(plain) ?? (done ? TrainingGuidanceText.doneLine : saysItAll ? "" : reasonText)
         let title = done ? String(localized: "Done for today") : headline
-        return Item(id: MessageStack.daily(done ? "advice-done" : "advice", day: day), kind: kind, title: title,
-                    body: done ? "" : ([why] + notes).filter { !$0.isEmpty }.joined(separator: " "),
+        return Item(id: MessageStack.daily(done ? "advice-done" : safety ? "advice-safety" : "advice", day: day), kind: kind, title: title,
+                    // The coach's note of the morning stands nowhere else on Today, so it stays when the day is done.
+                    body: done ? coach.map(plain) ?? "" : ([why] + notes).filter { !$0.isEmpty }.joined(separator: " "),
                     page: coach == nil ? "advice" : "adviceCoach")
     }
 
@@ -169,12 +177,12 @@ enum TodayMessages {
     }
 
     /// The strap's warning (`StrapSyncHealth`).
-    static func strapWarning(_ w: StrapSyncWarning, day: String) -> Item {
-        let radio = w.radio.flatMap { StrapRadioText.words($0) }
+    static func strapWarning(_ w: StrapSyncWarning, day: String, host: StrapRadioText.Host = .current) -> Item {
+        let radio = w.radio.flatMap { StrapRadioText.words($0, host: host) }
         let action: Action? = w.radio != nil ? (radio?.button == nil ? nil : .radio) : w.cause == .locked ? .lockedHelp
             : w.kind == .noHistory && w.cause != .pairingRefused ? .reconnect : .openDevices
-        return Item(id: MessageStack.daily("strap-sync", day: day), kind: "hint.strapSync", title: StrapSyncWarningText.title(w),
-                    body: StrapSyncWarningText.detail(w), severity: w.urgent ? 2 : 1, action: action,
+        return Item(id: MessageStack.daily("strap-sync", day: day), kind: w.cause == .locked ? "hint.strapLocked" : "hint.strapSync",
+                    title: StrapSyncWarningText.title(w, host: host), body: StrapSyncWarningText.detail(w, host: host), severity: w.urgent ? 2 : 1, action: action,
                     actionTitle: radio?.button)
     }
 
@@ -189,11 +197,12 @@ enum TodayMessages {
         MovedNotes.waiting(.today, defaults).map { said(FinishSetupList.text($0), id: "moved:" + $0.rawValue, kind: "hint.moved") }
     }
 
-    /// The step the tour is at. A place it leads to is a page both shells know as "help:<HelpTarget>".
-    static func tour(_ topic: HelpTopic) -> Item {
+    /// The step the tour is at, with "Step 2 of 4" at its foot. A place it leads to is a page both shells know as
+    /// "help:<HelpTarget>".
+    static func tour(_ topic: HelpTopic, coachAvailable: Bool) -> Item {
         let target = topic.target.flatMap { $0 == .today ? nil : $0 }
         return Item(id: "tour:" + topic.rawValue, kind: "hint.tour", title: topic.title, body: topic.body,
-                    page: target.map { "help:" + $0.rawValue })
+                    page: target.map { "help:" + $0.rawValue }, foot: HelpTour.progress(of: topic, coachAvailable: coachAvailable))
     }
 
     /// What Forge is doing in the first week (`FirstWeekLine`), a new line each day; the look back at its end is one
@@ -241,12 +250,15 @@ enum TodayMessages {
 
     // MARK: The stack
 
-    /// The cards to show now, with the inbox and the state as they are to be kept.
+    /// The cards to show now, with the inbox and the state as they are to be kept. `facts` are asked first: a warning whose
+    /// cause is gone leaves the card and stays in the inbox as something that was. `quiet`: nobody touched the card for a
+    /// moment, so a new message may come to the front (`MessageStack.resolve`).
     static func settle(_ items: [Item], inbox old: AppMessageInbox, state: MessageStack.State, now: Date = Date(),
-                       bedtimeMinute: Int? = nil, pictures: MessagePictures.Context, holding: String? = nil,
-                       calendar: Calendar = .current) -> Result {
+                       bedtimeMinute: Int? = nil, pictures: MessagePictures.Context, holding: String? = nil, quiet: Bool = false,
+                       facts: AppMessageFacts = .init(), calendar: Calendar = .current) -> Result {
         let ts = Int(now.timeIntervalSince1970)
         var inbox = old
+        inbox.ask(facts, now: ts)
         let day = LogicalDay.key(now)
         var byID: [String: (item: Item, message: AppMessage?)] = [:]
         var candidates: [MessageStack.Candidate] = []
@@ -260,15 +272,26 @@ enum TodayMessages {
             candidates.append(.init(id: item.id, kind: item.kind, severity: item.severity,
                                     read: there.contains { $0.isRead || $0.dismissedAt != nil }))
         }
-        for m in inbox.visible(now: ts) where m.kind != .dailyAdvice && m.kind != .todayNote && byID[m.id] == nil {
+        for m in inbox.visible(now: ts) where m.kind != .dailyAdvice && m.kind != .todayNote && m.over != true && byID[m.id] == nil {
             byID[m.id] = (Item(id: m.id, kind: m.kind.rawValue, title: m.shownTitle, body: m.shownBody,
                                action: m.kind == .coachQuestion ? .answer : nil), m)
             candidates.append(.init(id: m.id, kind: m.kind.rawValue, at: m.createdAt,
-                                    severity: MessageKinds.traits(m.kind.rawValue).warning > 0 ? 1 : 0, read: m.isRead,
-                                    fresh: !m.isRead && m.quiet != true))
+                                    severity: MessageKinds.traits(m.kind.rawValue).severity, read: m.isRead,
+                                    fresh: !m.isRead && m.quiet != true, subject: subject(m)))
+        }
+        // The day's advice does not stand unread beside "rest and have it checked".
+        if items.contains(where: { $0.kind == MessageKinds.safety }) {
+            inbox.messages.removeAll { $0.id == MessageStack.daily("advice", day: day) && !$0.isRead }
+        }
+        // What nobody says any more was: unread, but not new. The night that was waited for is in, so its question goes.
+        for m in inbox.messages where m.kind == .dailyAdvice || m.kind == .todayNote {
+            let said = byID[m.id] != nil
+            if !said, m.id.hasPrefix(nightPending) { inbox.messages.removeAll { $0.id == m.id } }
+            else { inbox.setOver(m.id, !said) }
         }
         let clock = MessageStack.Clock(now: ts, calendar: calendar, bedtimeMinute: bedtimeMinute ?? 23 * 60)
-        let resolved = MessageStack.resolve(candidates, state: state, clock: clock, day: day, pictures: pictures, holding: holding)
+        let resolved = MessageStack.resolve(candidates, state: state, clock: clock, day: day, pictures: pictures,
+                                            holding: holding, quiet: quiet)
 
         for id in resolved.toInbox {
             guard let entry = byID[id] else { continue }
@@ -278,16 +301,26 @@ enum TodayMessages {
         let cards = resolved.cards.enumerated().compactMap { i, c -> Card? in
             guard let (item, message) = byID[c.id] else { return nil }
             let page = item.page ?? c.page
-            // The advice stands in the inbox from the moment it speaks, once a day.
-            if item.kind.hasPrefix("advice.") { post(item, into: &inbox, picture: c.picture, now: ts) }
-            if message != nil { inbox.setLook(c.id, picture: c.picture, page: nil) }
+            // It stands in the inbox from the moment it speaks, without a number: whatever ends by itself was not lost. A
+            // matter that has a message of its own there gets no note beside it.
+            if message == nil {
+                if c.stands.contains(where: { byID[$0]?.message != nil }) {
+                    inbox.messages.removeAll { $0.id == item.id && $0.kind == .todayNote }
+                } else {
+                    post(item, into: &inbox, picture: c.picture, now: ts)
+                }
+            }
+            // The inbox itself has no page for it, so the card's own is where it leads, here and there.
+            let leads = page != nil && message.map { !$0.kind.isLetter && NotificationRoute.page(message: $0.kind, lettersOn: true) == .updates } ?? false
+            if message != nil { inbox.setLook(c.id, picture: c.picture, page: leads ? page : nil) }
             let rest = count - i - 1
             return Card(id: c.id, kind: c.kind, title: item.title, body: item.body, speaker: c.speaker.rawValue, warning: c.warning,
                         picture: c.picture, page: page, action: item.action, actionTitle: item.action.map { item.actionTitle ?? $0.title },
-                        time: time(c.since, now: now, calendar: calendar), more: rest > 0 ? String(localized: "\(rest) more") : nil,
+                        time: item.foot ?? time(c.since, now: now, calendar: calendar), more: rest > 0 ? String(localized: "\(rest) more") : nil,
                         position: String(localized: "Message \(i + 1) of \(count)"), letter: message?.kind.isLetter ?? false,
                         opens: page != nil || message != nil,
-                        inbox: message?.id, stands: c.stands, topic: item.topic)
+                        inbox: leads ? nil : message?.id, full: c.warning || (page == nil && message == nil), stands: c.stands,
+                        topic: item.topic)
         }
         return Result(cards: cards, inbox: inbox, state: resolved.state)
     }
@@ -312,12 +345,27 @@ enum TodayMessages {
     static func unread(_ card: Card, inbox: inout AppMessageInbox, state: inout MessageStack.State) {
         state.markUnread(card.stands)
         for id in card.stands { inbox.markUnread(id) }
-        inbox.messages.removeAll { $0.id == card.id && $0.kind == .todayNote }
+    }
+
+    /// Whether the message of the inbox carries "Wake time is right": the night is still waited for, read or not.
+    static func asksWake(_ m: AppMessage, now: Date = Date()) -> Bool {
+        m.id == nightPending + LogicalDay.key(now) && m.over != true
+    }
+
+    /// The question about the night was answered, wherever that was.
+    static func wakeConfirmed(inbox: inout AppMessageInbox) { inbox.messages.removeAll { $0.id.hasPrefix(nightPending) } }
+
+    private static let nightPending = "state.nightPending:"
+
+    /// What the goal of a message measures, from the end of its id (`GoalEventPlan`).
+    private static func subject(_ m: AppMessage) -> String? {
+        guard m.kind == .goalAchieved || m.kind == .goalMilestone else { return nil }
+        return m.id.split(separator: ":").last.map(String.init)
     }
 
     /// What has a place of its own that shows it as long as it holds: nothing to keep in the inbox.
     private static func keeps(_ kind: String) -> Bool {
-        !["hint.tour", "hint.firstSync", "hint.whatsNew", "hint.proposal", "state.nightPending"].contains(kind)
+        !["hint.tour", "hint.firstSync", "hint.whatsNew", "hint.proposal"].contains(kind)
     }
 
     private static func post(_ item: Item, into inbox: inout AppMessageInbox, picture: String?, now: Int) {

@@ -20,8 +20,8 @@ final class MessageStackTests: XCTestCase {
                                                    available: Set(MessagePictures.all.map(\.name)))
 
     private func run(_ c: [MessageStack.Candidate], _ state: MessageStack.State, _ clock: MessageStack.Clock,
-                     holding: String? = nil) -> MessageStack.Result {
-        MessageStack.resolve(c, state: state, clock: clock, day: "2026-12-27", pictures: pictures, holding: holding)
+                     holding: String? = nil, quiet: Bool = false) -> MessageStack.Result {
+        MessageStack.resolve(c, state: state, clock: clock, day: "2026-12-27", pictures: pictures, holding: holding, quiet: quiet)
     }
 
     func testWarningsFirstThenTheNewestThenTheArrivalOrder() {
@@ -32,13 +32,17 @@ final class MessageStackTests: XCTestCase {
             .init(id: "strap", kind: "hint.strapSync", severity: 1), .init(id: "ill", kind: "illness", severity: 1),
         ]
         var r = run(morning, .init(), clock(27, 8))
-        XCTAssertEqual(r.cards.map(\.id), ["ill", "strap", "advice", "q", "tour"], "the letter is the sixth and the oldest")
-        XCTAssertEqual(r.toInbox, ["letter"])
+        XCTAssertEqual(r.cards.map(\.id), ["ill", "strap", "advice", "q", "letter"], "the least important makes room")
+        XCTAssertTrue(r.toInbox.isEmpty, "a step of the tour waits for a place, it is not in the list")
         // A new one at noon goes on top, under the warnings.
         r = run(morning + [.init(id: "best", kind: "personal-best")], r.state, clock(27, 12))
         XCTAssertEqual(r.cards.prefix(3).map(\.id), ["ill", "strap", "best"])
         XCTAssertEqual(r.cards.count, 5)
-        XCTAssertFalse(r.toInbox.contains("letter"), "named once")
+        XCTAssertEqual(r.toInbox, ["letter"])
+        XCTAssertTrue(run(morning + [.init(id: "best", kind: "personal-best")], r.state, clock(27, 12, 1)).toInbox.isEmpty, "named once")
+        // The two warnings are gone: the tour has a place again.
+        r = run(morning.dropLast(2) + [.init(id: "best", kind: "personal-best")], r.state, clock(27, 13))
+        XCTAssertTrue(r.cards.map(\.id).contains("tour"))
     }
 
     func testReadIsReadAndANewDayBringsItsOwnAdvice() {
@@ -100,9 +104,11 @@ final class MessageStackTests: XCTestCase {
     func testOneMatterOneCard() {
         var r = run([.init(id: "m", kind: "trainingAdvice"), .init(id: "a", kind: "advice.behindGoal"),
                      .init(id: "low", kind: "battery-low"), .init(id: "sync", kind: "hint.strapSync", severity: 1)], .init(), clock(27, 9))
-        XCTAssertEqual(r.cards.map(\.id), ["sync", "a"])
-        XCTAssertEqual(Set(r.cards[1].stands), ["a", "m"])
-        r.state.markRead(r.cards[1].stands, now: at(27, 9))
+        XCTAssertEqual(r.cards.map(\.id), ["sync", "low", "a"].filter(r.cards.map(\.id).contains))
+        XCTAssertEqual(r.cards.count, 3, "the battery and the sync are two things")
+        let advice = r.cards.first { $0.id == "a" }!
+        XCTAssertEqual(Set(advice.stands), ["a", "m"])
+        r.state.markRead(advice.stands, now: at(27, 9))
         XCTAssertEqual(run([.init(id: "m", kind: "trainingAdvice")], r.state, clock(27, 10)).cards.count, 0)
     }
 
@@ -110,7 +116,102 @@ final class MessageStackTests: XCTestCase {
         let warnings = (0..<7).map { MessageStack.Candidate(id: "w\($0)", kind: $0 == 0 ? "illness" : "night-missing", severity: 1) }
         let r = run([.init(id: "x", kind: "hint.tour")] + warnings, .init(), clock(27, 9))
         XCTAssertEqual(r.cards.filter(\.warning).count, 2, "one matter, one card")
-        XCTAssertTrue(r.toInbox.isEmpty)
+        XCTAssertFalse(r.toInbox.contains { $0.hasPrefix("w") })
+    }
+
+    // MARK: The review of 2026-12-27
+
+    /// "Rest today and have it checked" speaks at once, whatever became of the advice before it (M1).
+    func testTheSafetyAdviceComesThroughAlways() {
+        let planned = MessageStack.Candidate(id: "advice:27", kind: "advice.planned")
+        let safety = MessageStack.Candidate(id: "advice-safety:27", kind: "advice.safety")
+        let strap = MessageStack.Candidate(id: "strap", kind: "hint.strapSync", severity: 2)
+        var read = run([planned], .init(), clock(27, 7))
+        read.state.markRead(["advice:27"], now: at(27, 7, 5))
+        XCTAssertEqual(run([safety, strap], read.state, clock(27, 12)).cards.map(\.id), ["advice-safety:27", "strap"], "before the strap")
+        // The advice left by its time.
+        let first = run([planned], .init(), clock(27, 7))
+        let left = run([planned], first.state, clock(27, 20, 30))
+        XCTAssertTrue(left.cards.isEmpty)
+        let late = run([safety], left.state, clock(27, 20, 31))
+        XCTAssertEqual(late.cards.map(\.id), ["advice-safety:27"])
+        XCTAssertEqual(run([safety], late.state, clock(27, 23, 59)).cards.count, 1, "no time of the day ends it")
+        // Nothing beside it says train or move.
+        XCTAssertEqual(run([safety, planned, .init(id: "s", kind: "stepGoal"), .init(id: "i", kind: "inactivity")], .init(), clock(27, 16)).cards.count, 1)
+    }
+
+    /// Wiping one warning reads that one (M2).
+    func testAWarningNobodySawIsNotRead() {
+        let sync = MessageStack.Candidate(id: "sync", kind: "hint.strapSync", severity: 1)
+        let now = MessageStack.Candidate(id: "crit", kind: "battery-critical", severity: 3)
+        let low = MessageStack.Candidate(id: "low", kind: "battery-low")
+        var r = run([sync, now, low], .init(), clock(27, 9))
+        XCTAssertEqual(r.cards.map(\.id), ["crit", "sync"], "one card for the battery, the worst")
+        XCTAssertEqual(r.cards[0].stands, ["crit"])
+        r.state.markRead(r.cards[0].stands, now: at(27, 9))
+        r = run([sync, now, low], r.state, clock(27, 9, 1))
+        XCTAssertEqual(r.cards.map(\.id), ["sync"])
+        XCTAssertEqual(r.toInbox, ["low"], "said by the worse one: unread in the inbox, not read")
+        XCTAssertNil(r.state.entries["low"]?.done)
+        for kind in ["strap-locked", "not-worn", "night-missing"] {
+            var two = run([.init(id: "a", kind: kind, severity: 1), now], .init(), clock(27, 9))
+            XCTAssertEqual(two.cards.count, 2, kind)
+            two.state.markRead(two.cards[0].stands, now: at(27, 9))
+            XCTAssertEqual(run([.init(id: "a", kind: kind, severity: 1), now], two.state, clock(27, 9, 1)).cards.count, 1, kind)
+        }
+    }
+
+    /// Everything comes in one go: the advice stays and what comes only once waits (M4).
+    func testTheLeastImportantMakesRoom() {
+        let all = ["battery-critical", "advice.planned", "coach-question", "morning-letter", "personal-best", "goal-review", "hint.tour",
+                   "hint.whatsNew", "hint.firstSync"].map { MessageStack.Candidate(id: $0, kind: $0, severity: $0 == "battery-critical" ? 3 : 0) }
+        var r = run(all, .init(), clock(27, 8))
+        XCTAssertEqual(r.cards.count, 5)
+        XCTAssertTrue(Set(r.cards.map(\.id)).isSuperset(of: ["battery-critical", "advice.planned", "coach-question"]))
+        XCTAssertTrue(Set(r.toInbox).isDisjoint(with: ["advice.planned", "hint.tour", "hint.whatsNew", "hint.firstSync"]))
+        // Every one that is on no card waits for a place or lies in the inbox.
+        for c in all where !r.cards.contains(where: { $0.id == c.id }) {
+            XCTAssertTrue(r.toInbox.contains(c.id) || MessageKinds.traits(c.kind).waits, c.kind)
+        }
+        for card in r.cards { r.state.markRead(card.stands, now: at(27, 8)) }
+        r = run(all, r.state, clock(27, 8, 1))
+        XCTAssertTrue(Set(r.cards.map(\.id)).isSuperset(of: ["hint.tour", "hint.whatsNew", "hint.firstSync"]))
+    }
+
+    /// Nobody touched the card for a moment: what is new stands in front (S3).
+    func testANewOneComesForwardOnceTheCardIsLeftAlone() {
+        let news = MessageStack.Candidate(id: "news", kind: "hint.whatsNew")
+        let ill = MessageStack.Candidate(id: "ill", kind: "illness", severity: 1)
+        let best = MessageStack.Candidate(id: "best", kind: "personal-best")
+        let start = run([news], .init(), clock(27, 9))
+        XCTAssertEqual(run([news, ill], start.state, clock(27, 10), holding: "news").cards.map(\.id), ["news", "ill"], "under a finger it stays")
+        XCTAssertEqual(run([news, ill], start.state, clock(27, 10), holding: "news", quiet: true).cards.map(\.id), ["ill", "news"])
+        XCTAssertEqual(run([news, best], start.state, clock(27, 10), holding: "news", quiet: true).cards.map(\.id), ["best", "news"])
+        // A time that ran out does not take the card away under the reader's eyes.
+        let advice = MessageStack.Candidate(id: "a", kind: "advice.planned")
+        let evening = run([advice], .init(), clock(27, 19))
+        XCTAssertEqual(run([advice], evening.state, clock(27, 21), holding: "a", quiet: true).cards.map(\.id), ["a"])
+    }
+
+    /// Other words, another picture (S4).
+    func testThePictureFollowsTheAdvice() {
+        func group(_ name: String?) -> String? { MessagePictures.all.first { $0.name == name }?.group }
+        let first = run([.init(id: "advice:27", kind: "advice.planned")], .init(), clock(27, 8))
+        XCTAssertEqual(group(first.cards[0].picture), "ready")
+        let then = run([.init(id: "advice:27", kind: "advice.strainedRecovery")], first.state, clock(27, 9))
+        XCTAssertEqual(group(then.cards[0].picture), "rest")
+        XCTAssertEqual(run([.init(id: "advice:27", kind: "advice.strainedRecovery")], then.state, clock(27, 10)).cards[0].picture, then.cards[0].picture)
+    }
+
+    func testACakeNeverStandsBesideAGoalAboutWeightFoodOrDrinking() {
+        func names(_ subject: String?) -> Set<String> {
+            Set((0..<400).compactMap { MessagePictures.pick(group: "goal", day: "d\($0)", id: "x", context: pictures, subject: subject) })
+        }
+        XCTAssertTrue(names("workouts").contains("msg_goal_cake"))
+        for subject in ["weightLogs", "weightTarget", "bodyFat", "waist", "calories", "protein", "waterMl", "something new", nil] {
+            XCTAssertFalse(names(subject).contains("msg_goal_cake"), subject ?? "unknown")
+            XCTAssertFalse(names(subject).isEmpty)
+        }
     }
 
     func testStateSurvivesItsJSON() {

@@ -255,6 +255,27 @@ final class UpdateStore: ObservableObject {
         if inbox != messageInbox { messageInbox = inbox }
     }
 
+    /// The strap or the body changed: what no longer holds is said as something that was, and its notification goes
+    /// (`AppMessageInbox.ask`). Today's card reads the list again by itself.
+    func ask(_ facts: AppMessageFacts) {
+        var inbox = messageInbox
+        let ended = inbox.ask(facts, now: Self.nowSeconds)
+        keep(inbox)
+        guard !ended.isEmpty else { return }
+        NotificationQueue.removePending(ended.map(\.rawValue))
+        NotificationQueue.removeDelivered(ended.map(\.rawValue))
+    }
+
+    /// "Wake time is right", from Today's card, its message in the list or the sleep page of that night: the night
+    /// counts as finished from now on, and the question is gone from every place.
+    func confirmWake(now: Date = Date()) {
+        CoachBriefStamp.confirmWake(day: LogicalDay.key(now))
+        var inbox = messageInbox
+        TodayMessages.wakeConfirmed(inbox: &inbox)
+        keep(inbox)
+        NotificationCenter.default.post(name: .noopWakeConfirmed, object: nil)
+    }
+
     func markMessageRead(_ id: String) {
         var inbox = messageInbox
         inbox.markRead(id, now: Self.nowSeconds)
@@ -509,4 +530,9 @@ enum FeatureIntro: String, CaseIterable {
             return String(localized: "How young your daily rhythm keeps you. For WHOOP 5.0 and MG.")
         }
     }
+}
+
+extension Notification.Name {
+    /// The wearer said that last night's detected wake time is right (`UpdateStore.confirmWake`).
+    static let noopWakeConfirmed = Notification.Name("noopWakeConfirmed")
 }

@@ -32,32 +32,49 @@ public enum MessageKinds {
 
     public struct Traits: Equatable, Sendable {
         public var speaker: Speaker
-        /// 0 for a message, 1 for the strap's warnings, 2 for health and safety: a warning stands before everything else.
+        /// 0 for a message, 1 for the strap's warnings, 2 for signs of an illness, 3 for "rest and have it checked": a
+        /// warning stands before everything else.
         public var warning: Int
+        /// How bad it is among the warnings of its level, for one that brings no severity of its own.
+        public var severity: Double
         public var window: Window
         /// The group its picture comes from (`MessagePictures`), nil for a kind that has none.
         public var picture: String?
-        /// What it is about: of two messages about one matter only the first speaks.
+        /// What it is about: of two messages about one matter only the first speaks. As narrow as what it says ("the
+        /// battery", never "the strap"), or one would silence something else.
         public var matter: String?
         /// The page a tap opens, a key both shells know. Nil leaves it to the message.
         public var page: String?
         /// Its place among messages that came in one go: advice, question, letter, the rest.
         public var rank: Int
+        /// Without a place on a full card it waits for one instead of leaving for the inbox: its source raises it until
+        /// it is done, or it comes only once.
+        public var waits: Bool
 
         init(_ speaker: Speaker, _ window: Window, picture: String? = nil, matter: String? = nil, page: String? = nil,
-             warning: Int = 0, rank: Int = 3) {
+             warning: Int = 0, severity: Double? = nil, rank: Int = 3, waits: Bool? = nil) {
             self.speaker = speaker
             self.window = window
             self.picture = picture
             self.matter = matter
             self.page = page
             self.warning = warning
+            self.severity = severity ?? (warning > 0 ? 1 : 0)
             self.rank = rank
+            self.waits = waits ?? (window == .always && warning == 0)
         }
     }
 
     /// The matters said once a day: when one of their messages was read, no other wording of it follows that day.
     static let oncePerDay: Set<String> = ["advice", "bed", "session"]
+
+    /// The matters whose messages each say something of their own: one card for all of them, but reading it reads only
+    /// the one that stood there. The others leave for the inbox, unread.
+    static let apart: Set<String> = ["battery"]
+
+    /// Somebody told to rest and have it checked is told nothing that says train or move.
+    static let trains: Set<String> = ["advice", "session", "steps", "move"]
+    static let safety = "advice.safety"
 
     /// The traits of a kind; one nobody listed speaks for itself, for a day, without a picture.
     public static func traits(_ kind: String) -> Traits { table[kind] ?? Traits(.none, .days(1)) }
@@ -68,19 +85,25 @@ public enum MessageKinds {
         var t: [String: Traits] = [:]
         // The strap.
         for k in ["battery-low", "battery-runtime", "battery-stale"] {
-            t[k] = Traits(.strap, .always, matter: "strap", page: "devices")
+            t[k] = Traits(.strap, .always, matter: "battery", page: "devices", waits: false)
         }
-        for k in ["battery-critical", "battery-bedtime", "strap-locked", "not-worn", "strapBattery", "hint.strapSync"] {
-            t[k] = Traits(.strap, .always, matter: "strap", page: "devices", warning: 1)
-        }
-        t["night-missing"] = Traits(.strap, .always, matter: "night", page: "devices", warning: 1)
-        t["battery-full"] = Traits(.strap, .hours(2), matter: "strap", page: "devices")
+        t["battery-critical"] = Traits(.strap, .always, matter: "battery", page: "devices", warning: 1, severity: 3)
+        t["battery-bedtime"] = Traits(.strap, .always, matter: "battery", page: "devices", warning: 1, severity: 2)
+        t["strapBattery"] = Traits(.strap, .always, matter: "battery", page: "devices", warning: 1)
+        t["battery-full"] = Traits(.strap, .hours(2), matter: "battery", page: "devices")
+        t["hint.strapSync"] = Traits(.strap, .always, matter: "strapSync", page: "devices", warning: 1)
+        // The strap's own word that it is locked, and the thin sync that comes of it (rank 2: it carries the way out).
+        t["strap-locked"] = Traits(.strap, .always, matter: "strapLocked", page: "devices", warning: 1)
+        t["hint.strapLocked"] = Traits(.strap, .always, matter: "strapLocked", page: "devices", warning: 1, rank: 2)
+        t["not-worn"] = Traits(.strap, .always, matter: "notWorn", page: "devices", warning: 1)
+        t["night-missing"] = Traits(.strap, .always, matter: "nightMissing", page: "devices", warning: 1)
         t["caughtUp"] = Traits(.strap, .days(1), page: "sleep")
         t["hint.olderRecords"] = Traits(.strap, .always, page: "devices")
         t["hint.firstSync"] = Traits(.strap, .always, page: "devices")
         // Health.
         for k in ["illness", "healthAlert"] { t[k] = Traits(.charge, .always, matter: "illness", page: "charge", warning: 2) }
-        t["advice.safety"] = Traits(.charge, .always, matter: "advice", page: "advice", warning: 2)
+        // A warning of its own, not one more wording of the day's advice.
+        t[safety] = Traits(.charge, .always, matter: "safety", page: "advice", warning: 3)
         t["resting-hr-up"] = Traits(.charge, .until(20), page: "health")
         t["skin-temp-up"] = Traits(.charge, .until(20), page: "health")
         t["hrvTrend"] = Traits(.charge, .days(1), page: "charge")
@@ -107,7 +130,7 @@ public enum MessageKinds {
         t["state.welcomeBack"] = Traits(.none, .days(1), picture: "comeback")
         t["state.nightPending"] = Traits(.rest, .always, matter: "night", page: "sleep", rank: 0)
         for k in ["state.strapSilent", "state.recalibrating", "state.noRings", "calibrating"] {
-            t[k] = Traits(.strap, .always, matter: k == "state.strapSilent" ? "strap" : "calibrating", page: "devices")
+            t[k] = Traits(.strap, .always, matter: k == "state.strapSilent" ? "strapSync" : "calibrating", page: "devices")
         }
         t["backOnFeet"] = Traits(.charge, .until(12), picture: "comeback", page: "momentum", rank: 1)
         // Sleep.
@@ -119,7 +142,7 @@ public enum MessageKinds {
         t["hint.firstWeek"] = Traits(.rest, .always, page: "whatIsComing")
         t["hint.jetLag"] = Traits(.rest, .always, picture: "trip", page: "jetLag")
         // Training and movement.
-        t["inactivity"] = Traits(.effort, .hours(1), picture: "move")
+        t["inactivity"] = Traits(.effort, .hours(1), picture: "move", matter: "move")
         t["personal-best"] = Traits(.effort, .days(1), picture: "record", page: "training")
         t["workoutMoment"] = Traits(.effort, .hours(3), picture: "done", matter: "done", page: "momentum", rank: 1)
         t["trainingNote"] = Traits(.effort, .days(1), picture: "comeback", page: "training")
@@ -153,7 +176,7 @@ public enum MessageKinds {
         for k in ["help-tip", "did-you-know"] { t[k] = Traits(.none, .days(1)) }
         for k in ["hint.moved", "hint.tour"] { t[k] = Traits(.none, .always) }
         t["hint.finishSetup"] = Traits(.none, .always, page: "finishSetup")
-        t["hint.whatsNew"] = Traits(.none, .days(7), page: "whatsNew")
+        t["hint.whatsNew"] = Traits(.none, .days(7), page: "whatsNew", waits: true)
         return t
     }()
 }

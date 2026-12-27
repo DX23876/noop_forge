@@ -64,11 +64,9 @@ internal enum class ForgeHaptic {
         WARNING -> if (api >= Build.VERSION_CODES.R) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS
     }
 
-    /** Whether the wearer's level lets this through, for the few cues that drive the vibrator themselves. */
-    fun isFelt(context: Context): Boolean = ForgeHapticLevel.current(context).plays(this)
-
-    /** Fires on [view] now, if the wearer's level lets it through. */
+    /** Fires on [view] now, if the wearer's level lets it through. A cue the body waits for (a rest that is over, a phase
+     *  that changes) answers no touch: it drives the vibrator itself, under its own switch. */
     fun play(view: View) {
-        if (isFelt(view.context)) view.performHapticFeedback(constant(Build.VERSION.SDK_INT))
+        if (ForgeHapticLevel.current(view.context).plays(this)) view.performHapticFeedback(constant(Build.VERSION.SDK_INT))
     }
 }

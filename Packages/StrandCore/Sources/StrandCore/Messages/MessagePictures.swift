@@ -17,13 +17,17 @@ public enum MessagePictures {
         let hour: Hour
         let seasons: [Season]
         let weather: Weather?
+        /// Only for a goal known to be about training or sleep (`harmless`): a cake never stands beside a goal about
+        /// weight, food or drinking.
+        let careful: Bool
 
-        init(_ name: String, _ group: String, _ hour: Hour, seasons: [Season] = [], weather: Weather? = nil) {
+        init(_ name: String, _ group: String, _ hour: Hour, seasons: [Season] = [], weather: Weather? = nil, careful: Bool = false) {
             self.name = name
             self.group = group
             self.hour = hour
             self.seasons = seasons
             self.weather = weather
+            self.careful = careful
         }
 
         /// "female" and "male" for the two versions of a scene with a person in it, nil for a picture for everybody.
@@ -53,6 +57,14 @@ public enum MessagePictures {
             self.available = available
         }
     }
+
+    /// What a goal may measure for a careful picture to stand beside it: training, movement and sleep. Whatever is not in
+    /// this list, or not known, is taken for a goal about the body or about eating and drinking.
+    static let harmless: Set<String> = [
+        "workouts", "trainingMinutes", "distance", "stepDays", "sleepNights", "sleepAverage", "zoneMinutes", "workingSets",
+        "restDays", "strengthMinutes", "moderateMinutes", "vigorousMinutes",
+        "distanceTotal", "minutesTotal", "workoutsTotal", "stepsTotal", "longestDistance", "paceAverage", "stepsAverage",
+        "sleepConsistency", "weeklyAdherence", "liftSquat", "liftBench", "liftDeadlift", "liftPress", "liftRow"]
 
     /// How many days a picture rests before it may stand there again.
     public static let restDays = 3
@@ -88,13 +100,16 @@ public enum MessagePictures {
     }
 
     /// The picture for the message `id` of `group` on `day`, or nil when none fits: the card is complete without one.
-    /// `recent`: the pictures of the last days, which rest while another is left.
-    public static func pick(group: String, day: String, id: String, context: Context, recent: Set<String> = []) -> String? {
+    /// `recent`: the pictures of the last days, which rest while another is left. `subject`: what the message's goal
+    /// measures, nil when it is not known.
+    public static func pick(group: String, day: String, id: String, context: Context, recent: Set<String> = [],
+                            subject: String? = nil) -> String? {
         let season = season(month: context.month, region: context.region)
         let fitting = all.filter { p in
             guard p.group == group, context.available.contains(p.name), fits(p.hour, at: context.hour) else { return false }
             if !p.seasons.isEmpty, !(season.map(p.seasons.contains) ?? false) { return false }
             if let weather = p.weather, weather != context.weather { return false }
+            if p.careful, !(subject.map(harmless.contains) ?? false) { return false }
             if let version = p.version, let sex = context.sex, sex == "female" || sex == "male" { return version == sex }
             return true
         }.map(\.name).sorted()
@@ -192,7 +207,7 @@ public enum MessagePictures {
         .init("msg_record_bar_done_m", "record", .any),
         .init("msg_record_cairn", "record", .daytime),
         .init("msg_goal_gate", "goal", .daytime),
-        .init("msg_goal_cake", "goal", .daytime),
+        .init("msg_goal_cake", "goal", .daytime, careful: true),
         .init("msg_goal_map", "goal", .daytime),
         .init("msg_goal_notebook", "goal", .evening),
         .init("msg_journal_tram", "journal", .evening),

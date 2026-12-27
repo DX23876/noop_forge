@@ -485,7 +485,7 @@ private struct AppMessageRow: View {
     }
 
     var body: some View {
-        NoopCard(tint: message.isRead ? nil : tint) {
+        NoopCard(tint: message.isNew ? tint : nil) {
             HStack(alignment: .top, spacing: 12) {
                 mark
                 VStack(alignment: .leading, spacing: 3) {
@@ -518,10 +518,15 @@ private struct AppMessageRow: View {
                     if message.kind == .coachQuestion {
                         Button(action: onTap) { Text("Answer") }.buttonStyle(.bordered).padding(.top, 6)
                     }
+                    // The night is still waited for: the same answer as on Today's card, read or not.
+                    if TodayMessages.asksWake(message) {
+                        Button { UpdateStore.shared.confirmWake() } label: { Text(verbatim: TodayMessages.Action.confirmWake.title) }
+                            .buttonStyle(.bordered).padding(.top, 6)
+                    }
                 }
                 Spacer(minLength: 0)
                 VStack(spacing: 10) {
-                    if !message.isRead {
+                    if message.isNew {
                         Circle().fill(StrandPalette.statusCritical)
                             .frame(width: 8, height: 8)
                             .accessibilityHidden(true)
@@ -545,8 +550,8 @@ private struct AppMessageRow: View {
         .onTapGesture { onTap() }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel(message.isRead ? "\(message.shownTitle). \(message.shownBody)"
-                                           : "Unread. \(message.shownTitle). \(message.shownBody)")
+        .accessibilityLabel(message.isNew ? "Unread. \(message.shownTitle). \(message.shownBody)"
+                                          : "\(message.shownTitle). \(message.shownBody)")
     }
 }
 

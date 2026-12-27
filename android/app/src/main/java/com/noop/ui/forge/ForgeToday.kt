@@ -414,7 +414,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                     },
                 )
             }
-            .verticalScroll(scrollState).padding(padding)
+            .holdsMessages().verticalScroll(scrollState).padding(padding)
             .padding(horizontal = ForgeMetrics.gutterToday),
         // One rhythm down the new design's page: 12 between two cards, 24 between two groups (`TodayGroupGap`).
         verticalArrangement = Arrangement.spacedBy(if (ForgeDesign.preview) ForgeMetrics.cardGap
@@ -512,9 +512,10 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             // is read again on each tick, so "No data from your strap since" never disagrees with the card (item 4).
             val strapTick by StrapClock.nowSec.collectAsState()
             var state by remember(shown) { mutableStateOf<com.noop.core.CoreTodayState.Reading?>(null) }
-            var stateAsked by remember { mutableIntStateOf(0) }
+            // "Wake time is right" may be answered here, in the inbox or on the sleep page.
+            val wakeAnswers = com.noop.ui.UpdateStore.from(context).wakeAnswers
             LaunchedEffect(shown, coreRevision, recalEpochs, stateLive,
-                           scores?.chargeCarriedDay, scores?.restCarriedDay, strapTick, stateAsked, coachOn) {
+                           scores?.chargeCarriedDay, scores?.restCarriedDay, strapTick, wakeAnswers, coachOn) {
                 state = if (shown != today) null else withContext(Dispatchers.IO) {
                     CoreRead.open(context)
                     com.noop.core.CoreTodayState.read(context, viewModel.ble.strapLinkFactsJson(),
@@ -532,8 +533,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 val c = Forge.colors
                 ForgeTodayMessages(viewModel, today.toString(), ready = scoresRead && state != null, states = state?.messages,
                                    basis = scores?.basisLine,
-                                   rings = messageRings(headerKind, heroDay.charge?.let { c.chargeRing(it) }, heroDay.effort?.let { c.effort }, heroDay.rest?.let { c.rest }),
-                                   onStateChanged = { stateAsked++ })
+                                   rings = messageRings(headerKind, heroDay.charge?.let { c.chargeRing(it) }, heroDay.effort?.let { c.effort }, heroDay.rest?.let { c.rest }))
             }
             TodayGroupGap()
             if (shown < today) ForgePastDayFacts(shown.toString(), heroDay.takeIf { model != null }, viewModel)

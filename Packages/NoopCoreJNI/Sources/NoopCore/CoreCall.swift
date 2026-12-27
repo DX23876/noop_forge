@@ -587,6 +587,8 @@ public enum CoreCall {
         }
         // Today's one state line under the rings (`TodayStateLine`, plan "lebendig").
         if op == "today.stateLine" { return await CoreTodayState.run(args, reader: reader) }
+        // Last night while it is still waited for, for the sleep page: why, and "Wake time is right".
+        if op == "today.nightPending" { return await CoreTodayState.pendingNight(args, reader: reader) }
         // What Today's header says beside the scores, for the kinds that say more than the rings.
         if op == "today.header" { return await CoreTodayHeader.run(args, reader: reader) }
         // Today's illness hint as an observation, with the signals that moved and "Doesn't fit" (Forge round 2026-12-17).

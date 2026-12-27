@@ -49,11 +49,11 @@ import org.json.JSONObject
 
 /**
  * The message card with everything that feeds it. [states] is what the state of the day says (`today.stateLine`), [basis]
- * what the scores stand on; [ready] once the page read its day. [onStateChanged] asks the page to read the state again.
+ * what the scores stand on; [ready] once the page read its day.
  */
 @Composable
 internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boolean, states: JSONArray?, basis: String?,
-                                rings: ForgeMessageRings, onStateChanged: () -> Unit) {
+                                rings: ForgeMessageRings) {
     val context = LocalContext.current
     val app = context.applicationContext
     val scope = rememberCoroutineScope()
@@ -62,6 +62,7 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
     val scale = UnitPrefs.effortScale(context).raw
     val revision by CoreShadow.dataRevision.collectAsState()
     var answered by remember { mutableIntStateOf(0) }
+    var resumed by remember { mutableIntStateOf(0) }
 
     // The advice, with the coach's own words for it.
     val advice = rememberTrainingGuidance()?.advice
@@ -110,7 +111,16 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
     val jetLag = rememberJetLagLines(revision)
     val news = UpdateStore.from(app).items.filter { !it.read && (it.kind == UpdateKind.WHATS_NEW || it.kind == UpdateKind.NEW_VERSION) }
 
-    val found = JSONObject().apply {
+    // Read again only when the board can have changed: with the page, and when the arrangement was put back.
+    val saves by TodayWidgets.saves.collectAsState()
+    val momentumOnBoard = remember(saves, ArrangementReset.count, resumed) { TodayWidgets.load(context).any { it.kind == TodayWidget.Kind.Momentum } }
+    val facts = CoreTodayMessages.facts(live, illness = NoopPrefs.illnessWasRaised(context),
+                                        pulse = rememberLive(viewModel) { it.heartRate != null })
+    val found = remember(advice, words, basis, illness, strap, states, feed, doneRaw, day, notices, momentumOnBoard, tour, coachOn, firstWeek,
+                         firstSync, proposal, jetLag, setup, older, news, facts.toString()) { JSONObject().apply {
+        put("facts", facts)
+        put("host", if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) "androidLocation" else "android")
+        put("tourCoach", coachOn)
         advice?.let { a ->
             put("advice", JSONObject().put("state", a.state).put("reason", a.reason)
                 .put("headline", a.headline.ifEmpty { stanceTitle(a.stance) }).put("reasonText", a.reasonText)
@@ -128,7 +138,7 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
                 }
             }
         })
-        put("momentumOnBoard", TodayWidgets.load(context).any { it.kind == TodayWidget.Kind.Momentum })
+        put("momentumOnBoard", momentumOnBoard)
         putOpt("tour", tour)
         firstWeek?.let { put("firstWeek", it.first).put("firstWeekRecap", it.second) }
         putOpt("firstSync", firstSync)
@@ -141,7 +151,7 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
                 .forEach { put(JSONObject().put("id", it.id.toString()).put("title", it.title).put("body", it.detail)) }
         })
         put("whatsNew", JSONArray().apply { news.forEach { put(JSONObject().put("id", it.id).put("title", it.title).put("body", it.message)) } })
-    }.toString()
+    }.toString() }
 
     // Wait until each part has answered once, or the first one to answer would stand in front of a newer one. The advice can
     // stay away for good, so it is not waited for longer than a moment.
@@ -160,7 +170,7 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
     // A message came into the list, or was read there.
     val listed = UpdateStore.from(app).messages.toList()
     LaunchedEffect(listed) { if (all) centre.settle() }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { centre.reopened() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { resumed++; centre.reopened() }
     // A message's time runs out, or begins, while the page stands open.
     LaunchedEffect(Unit) { while (true) { delay(60_000); centre.settle() } }
 
@@ -172,7 +182,7 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
     fun open(card: CoreTodayMessages.Card) {
         if (card.kind == "hint.jetLag") scope.launch(Dispatchers.IO) { CoreJetLag.opened(app) }
         when {
-            // What stands in the list opens as it does there (the notification's route, one funnel).
+            // What the list knows a place for opens as it does there (the notification's route, one funnel).
             card.inbox != null -> NotificationOpen.pending.value = NotificationOpen.Tap(card.kind, card.inbox, null, null)
             // The coach explained the advice, so the coach can be asked about it.
             card.page == "adviceCoach" && openCoach != null -> openCoach(null)
@@ -189,7 +199,8 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
             "radio" -> fixRadio()
             // Reconnecting does not help a locked strap; the firmware page says what does.
             "lockedHelp" -> uri.openUri(STRAP_ACCESS_HELP_URL)
-            "confirmWake" -> scope.launch { withContext(Dispatchers.IO) { CoreCoach.morning(scale, op = "confirmWake") }; onStateChanged() }
+            // The page reads the state again on `wakeAnswers`, wherever the answer was given.
+            "confirmWake" -> scope.launch(Dispatchers.IO) { UpdateStore.from(app).confirmWake(app) }
             "accept" -> scope.launch {
                 withContext(Dispatchers.IO) { CoreCoach.plan(scale, op = "accept", id = card.id.substringAfter(':')) }
                 answered++

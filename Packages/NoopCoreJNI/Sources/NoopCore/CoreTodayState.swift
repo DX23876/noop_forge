@@ -21,6 +21,13 @@ enum CoreTodayState {
         return CoreRead.json(Out(line: read.line, messages: read.messages.isEmpty ? nil : read.messages))
     }
 
+    /// `{"title", "line", "button"}`, or null: the same words and the same button as on Today's card.
+    static func pendingNight(_ args: [String: Any], reader: StoreReader, now: Date = Date()) async -> String {
+        struct Out: Encodable { let title: String, line: String, button: String }
+        let night = await nightPending(reader: reader, fetching: args["fetching"] as? Bool ?? false, now: now)
+        return CoreRead.json(["night": night.map { Out(title: $0.headline, line: $0.line, button: TodayMessages.Action.confirmWake.title) }])
+    }
+
     static func read(_ args: [String: Any], reader: StoreReader, now: Date = Date()) async -> TodayStateLineText.Reading {
         func date(_ key: String) -> Date? { (args[key] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) } }
         // The strap warning card's tick (`nowSec`), so the line and the card read the strap on one clock.

@@ -95,6 +95,19 @@ object AppMessageNotifier {
         runCatching { WristNotifications.cancel(context, notifId) }
     }
 
+    /** The notifications of the messages about the strap and the body (`AppMessageFacts` in the core). */
+    private val endedNotifications = BatteryAlertNotifier.notifications +
+        mapOf("illness" to IllnessAlertNotifier.NOTIF_ID, "not-worn" to MissingNightNotifier.NOTIF_ID_NOT_WORN)
+
+    /** The strap or the body changed ([facts], `CoreTodayMessages.facts`): a message that no longer holds stays in the list
+     *  as something that was, and its notification goes, sent or held. Blocking (iOS `UpdateStore.ask`). */
+    fun ask(context: Context, facts: org.json.JSONObject) = cancelEnded(context, UpdateStore.from(context).ask(facts))
+
+    fun cancelEnded(context: Context, kinds: List<String>) = kinds.forEach { kind ->
+        runCatching { WorkManager.getInstance(context.applicationContext).cancelUniqueWork("$HELD_TAG-$kind") }
+        endedNotifications[kind]?.let { id -> runCatching { WristNotifications.cancel(context, id) } }
+    }
+
     internal const val MESSAGES_CHANNEL = "noop_messages"
 
     /** The channel for messages that are not about the strap battery, named like the page's section. */
@@ -153,7 +166,7 @@ object AppMessageNotifier {
  */
 object MissingNightNotifier {
     private const val NOTIF_ID_NIGHT = 4214
-    private const val NOTIF_ID_NOT_WORN = 4215
+    internal const val NOTIF_ID_NOT_WORN = 4215
 
     fun check(context: Context) {
         if (com.noop.BuildConfig.TIER == "demo") return

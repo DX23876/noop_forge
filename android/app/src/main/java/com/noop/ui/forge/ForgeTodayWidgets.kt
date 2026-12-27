@@ -296,6 +296,16 @@ internal object TodayWidgets {
 
     val measures: List<String> = sections.flatMap { it.second }
 
+    /** [list] as it is stored. A widget of a kind this version does not know stays in the list at its end, as the iPhone
+     *  keeps it: [stored] is the text it came from. */
+    fun encode(list: List<TodayWidget>, stored: String?): String {
+        val unknown = runCatching {
+            val a = JSONArray(stored ?: return encode(list))
+            (0 until a.length()).mapNotNull(a::optJSONObject).filter { TodayWidget.Kind.of(it.optString("kind")) == null }
+        }.getOrDefault(emptyList())
+        return JSONArray(encode(list)).apply { unknown.forEach(::put) }.toString()
+    }
+
     fun encode(list: List<TodayWidget>): String = JSONArray(list.map { w ->
         JSONObject().put("id", w.id).put("kind", w.kind.raw).apply {
             w.key?.let { put("key", it) }
@@ -331,15 +341,15 @@ internal object TodayWidgets {
      * phones know, instead of this phone's own spelling.
      */
     internal fun backupText(prefs: android.content.SharedPreferences): String? {
-        val list = decode(prefs.getString(KEY, null) ?: return null)
-        return encode(list.map { w -> w.copy(key = KeyMetric.fromRaw(w.key)?.catalogKey() ?: w.key) })
+        val stored = prefs.getString(KEY, null) ?: return null
+        return encode(decode(stored).map { w -> w.copy(key = KeyMetric.fromRaw(w.key)?.catalogKey() ?: w.key) }, stored)
     }
 
     /** Writes the backup's list as this phone keeps it. A list that cannot be read changes nothing. */
     internal fun restore(text: String, editor: android.content.SharedPreferences.Editor) {
         if (runCatching { JSONArray(text) }.isFailure) return
         val list = decode(text)
-        editor.putBoolean(SEEDED_KEY, true).putString(KEY, encode(list.map(::ownSpelling)))
+        editor.putBoolean(SEEDED_KEY, true).putString(KEY, encode(list.map(::ownSpelling), text))
     }
 
     /** A measure's catalogue key as a Key Metric where one exists. */
@@ -427,7 +437,7 @@ internal object TodayWidgets {
         // would otherwise show its first tiles twice.
         val have = stored.filter { it.kind == TodayWidget.Kind.Measure }.mapNotNull { it.key }.toSet()
         val seeded = firstTiles(KeyMetricPrefs.enabledRaw(context)).filter { it.key !in have } + stored
-        prefs.edit().putBoolean(SEEDED_KEY, true).putString(KEY, encode(seeded)).apply()
+        prefs.edit().putBoolean(SEEDED_KEY, true).putString(KEY, encode(seeded, prefs.getString(KEY, null))).apply()
         return seeded
     }
 
@@ -505,8 +515,13 @@ internal object TodayWidgets {
         belowTimeline.value = false
     }
 
+    /** Moves with every save, for what reads the list beside the board. */
+    val saves = kotlinx.coroutines.flow.MutableStateFlow(0)
+
     internal fun save(context: Context, list: List<TodayWidget>) {
-        context.getSharedPreferences(NoopPrefs.NAME, Context.MODE_PRIVATE).edit().putString(KEY, encode(list)).apply()
+        val prefs = context.getSharedPreferences(NoopPrefs.NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY, encode(list, prefs.getString(KEY, null))).apply()
+        saves.value++
     }
 }
 

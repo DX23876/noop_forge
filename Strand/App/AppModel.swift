@@ -569,6 +569,8 @@ final class AppModel: ObservableObject {
                 usableRemainingHours: self.live.batteryEstimate.map(BatteryEstimator.usableRemainingHours),
                 charging: self.live.charging,
                 enabled: self.behavior.batteryAlerts && self.behavior.batteryPredictiveAlerts)
+            // A strap that was charged, or is heard again, is no longer the one its warnings speak of.
+            UpdateStore.shared.ask(self.messageFacts)
             #if os(iOS)
             // The Tonight widget says the same with the app closed: this reading arrives in the background too.
             TonightWidgetPublisher.publish(from: self)
@@ -706,7 +708,7 @@ final class AppModel: ObservableObject {
                 }
             }
             // The target-zone strap coach already owns this haptic. Do not buzz the phone as well.
-            if !isZone || !self.canBuzz || !self.live.worn { StrandHaptic.warning.play() }
+            if !isZone || !self.canBuzz || !self.live.worn { StrandHaptic.warning.cue() }
         }
         gpsRecorder.onMotion = { [weak self] stationary, moving, date in
             self?.workoutMotion = (stationary, moving, date, false)
@@ -1862,7 +1864,7 @@ final class AppModel: ObservableObject {
             if n != workoutCountdownSpoken {
                 workoutCountdownSpoken = n
                 voiceCoach.paceCue("\(n)", at: now)
-                StrandHaptic.light.play()
+                StrandHaptic.light.cue()
             }
         } else {
             workoutCountdownSpoken = nil
@@ -1919,7 +1921,7 @@ final class AppModel: ObservableObject {
         let text = guidance.current.map { WorkoutGuidanceText.announcement($0, system: system) }
             ?? GuidedWorkoutText.planComplete
         voiceCoach.phaseChanged(text, at: now)
-        StrandHaptic.commit.play()
+        StrandHaptic.commit.cue()
         // Q41: the strap marks the change too, under the intervals cue: once at every change, three times when the
         // plan is done (owner 2026-12-12). The phase's zone becomes the zone coach's target (back to the workout's
         // own target once the plan is done).
@@ -3667,7 +3669,19 @@ final class AppModel: ObservableObject {
         // Notifications retain their established copy contract; Home renders the semantic result.
         IllnessNotifier.report(raised: healthAlert != nil,
                                message: output.cycleAdjusted ? result.copy + " " + HeadsUpCard.probablyCycle : result.copy)
+        UpdateStore.shared.ask(AppMessageFacts(illness: healthAlert != nil))
         applyBodySignals(days, illnessRaised: healthAlert != nil, cycle: cycle)
+    }
+
+    /// What the strap and the body say at this moment, for the messages about them (`AppMessageFacts`). A reading counts
+    /// only while the strap is connected, "worn" only with a pulse behind it, and the illness signal as the last
+    /// evaluation left it: memory starts without one on every launch.
+    var messageFacts: AppMessageFacts {
+        let linked = live.connected
+        return AppMessageFacts(battery: linked ? live.batteryPct.map { Int($0.rounded()) } : nil, charging: linked ? live.charging : nil,
+                               hoursLeft: linked ? live.batteryEstimate?.remainingHours : nil, connected: linked,
+                               worn: linked && live.heartRate != nil ? live.worn : nil,
+                               illness: UserDefaults.standard.object(forKey: IllnessNotifier.wasRaisedKey) as? Bool)
     }
 
     /// The body signals the messages page tells on their own (messages page plan B2): a resting heart rate or a skin

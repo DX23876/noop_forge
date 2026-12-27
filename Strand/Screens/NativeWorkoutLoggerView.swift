@@ -1427,7 +1427,7 @@ struct NativeWorkoutLoggerView: View {
 
     private func timerFinishedFeedback() {
         guard hapticsEnabled, TrainingPreferences.timerFeedbackEnabled else { return }
-        StrandHaptic.success.play()
+        StrandHaptic.success.cue()
     }
 
     private func setAccessibilityLabel(_ set: NativeWorkoutSet,

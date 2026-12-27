@@ -932,6 +932,9 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
         correction?.takeIf { it.first == wakeDay.toString() }?.let { (_, line) ->
             Text(line, style = Forge.type.caption, color = Forge.colors.textSecondary)
         }
+        // Last night while it is still being scored, with the question whether its wake time is right: the same words and
+        // the same button as on Today's card, which may have been put away (iOS `pendingCard`).
+        if (latest) ForgePendingNight(viewModel, answerRevision)
         val feltNote = felt
         if (latest && feltNote?.text != null && feltNote.note != null) {
             ForgeCard(Modifier.fillMaxWidth()) {
@@ -1121,6 +1124,28 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
     }
     // Upkeep at the foot behind one quiet link, only while there is something to look after (iOS `ForgeSleepPeriodsLink`).
     SleepPeriodsLink(viewModel)
+}
+
+/** Why last night's figures may still move, and the way to say that its wake time is right (`today.nightPending`). */
+@Composable
+private fun ForgePendingNight(viewModel: com.noop.ui.AppViewModel, revision: Long) {
+    val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    val store = com.noop.ui.UpdateStore.from(context)
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val fetching = rememberLive(viewModel) { it.backfilling }
+    val night by androidx.compose.runtime.produceState<com.noop.core.CoreTodayState.PendingNight?>(null, revision, store.wakeAnswers, fetching) {
+        value = withContext(Dispatchers.IO) { CoreRead.open(context); com.noop.core.CoreTodayState.pendingNight(fetching) }
+    }
+    val shown = night ?: return
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+            Text(shown.title, style = Forge.type.headline, color = Forge.colors.text)
+            Text(shown.line, style = Forge.type.body, color = Forge.colors.textSecondary)
+            androidx.compose.material3.TextButton(onClick = { scope.launch(Dispatchers.IO) { store.confirmWake(context) } }) {
+                Text(shown.button, color = Forge.colors.rest)
+            }
+        }
+    }
 }
 
 /**
