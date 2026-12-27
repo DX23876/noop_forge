@@ -43,7 +43,7 @@ enum JournalWhatWorksText {
             let step = JournalInsights.stepText(row.behaviourId, unit: unit, languageTag: languageTag)
             text = effect(row, step: step, languageTag: languageTag)
             note = [days(row), s.verdict == .clear
-                        ? String(localized: "Clear: it holds up after the check for chance.")
+                        ? String(localized: "Clear: very unlikely to be chance.")
                         : String(localized: "A first tendency: it could still be chance.")].joined(separator: " ")
         case .noDifference:
             text = String(localized: "No clear difference so far.")
