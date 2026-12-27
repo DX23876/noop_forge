@@ -42,6 +42,22 @@ object CoreProfile {
     }
 
     /**
+     * Keeps what the last pass fitted for the step estimate, as the iPhone's `ProfileStore` does: without it the page
+     * stayed at "Not calibrated yet" however many days were fitted.
+     * Leaves the stored numbers alone until a pass ran in this process.
+     */
+    fun refreshStepCalibration(profile: ProfileStore) {
+        if (!SwiftCore.available) return
+        val o = call("profile.stepCalibration", JSONObject()) ?: return
+        if (!o.has("sampleDays")) return
+        profile.stepsCalibrationCoefficient = o.optDouble("coefficient", 0.0)
+        profile.stepsCalibrationSampleDays = o.optInt("sampleDays")
+        profile.stepsCalibrationConfidence = o.optDouble("confidence", 0.0)
+        profile.stepsCalibrationManual = o.optBoolean("manual")
+        profile.stepsHasBankedMotion = o.optBoolean("hasBankedMotion")
+    }
+
+    /**
      * The VO2max the calories go by on Auto. [advised]: it is the formula's for a body beyond what it was fitted on, so a
      * measurement would be better. [value]: ml/kg/min, null until a day was scored.
      */

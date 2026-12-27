@@ -1,4 +1,4 @@
-{"open_at_most": 497, "texts": [
+{"open_at_most": 494, "texts": [
   {"text": "Calculations updated", "file": "AnalysisUpdateBanner.swift", "why": "open"},
   {"text": "The recalculation stopped", "file": "AnalysisUpdateBanner.swift", "why": "open"},
   {"text": "Updating calculations…", "file": "AnalysisUpdateBanner.swift", "why": "open"},
@@ -416,9 +416,6 @@
   {"text": "Checking recent insights…", "file": "SettingsView.swift", "why": "open"},
   {"text": "Attach this to a bug report.", "file": "SettingsView.swift", "why": "open"},
   {"text": "No iOS diagnostics available.", "file": "SettingsView.swift", "why": "open"},
-  {"text": "Forge estimates your steps from your WHOOP's stored motion, calibrated to your phone's step count. It's an estimate, not a hardware step counter; normal WHOOP 5/MG history sync supplies the motion data.", "file": "SettingsView.swift", "why": "open"},
-  {"text": "We're not seeing motion from your WHOOP 5.0 / MG yet. Keep Forge connected and let strap history finish syncing; the experimental R22 flags are not required. Account or Apple Health imports do not contain the raw strap motion this estimate needs.", "file": "SettingsView.swift", "why": "open"},
-  {"text": "Open Forge near the strap and let WHOOP 5/MG history finish syncing. The step estimate and calibration fill in once enough stored motion has arrived; the legacy R22 experiment is not required.", "file": "SettingsView.swift", "why": "open"},
   {"text": "Override the automatic fit with your own steps-per-motion value. Useful if your phone has no step history to learn from, or the estimate runs consistently high or low. Set it back to auto by dragging to the far left.", "file": "SettingsView.swift", "why": "open"},
   {"text": "Manual steps coefficient", "file": "SettingsView.swift", "why": "open"},
   {"text": "≈ {} steps at this setting", "file": "SettingsView.swift", "why": "open"},

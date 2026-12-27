@@ -1,4 +1,4 @@
-{"open_at_most": 137, "texts": [
+{"open_at_most": 135, "texts": [
   {"text": "Compare with", "file": "EnergyBurnRateCard.swift", "why": "open"},
   {"text": "Session start", "file": "EnergyBurnRateCard.swift", "why": "open"},
   {"text": "Session end", "file": "EnergyBurnRateCard.swift", "why": "open"},
@@ -97,8 +97,6 @@
   {"text": "Between {} and {}, from {} days of intake and {} weigh-ins.", "file": "EnergyPlanView.swift", "why": "open"},
   {"text": "Most people log 10–30 % less than they eat, which drags this figure down and makes the band look like it is overcounting. Worth checking your diary before you blame the band.", "file": "EnergyPlanView.swift", "why": "open"},
   {"text": "Needs about two weeks of food logs and regular weigh-ins. You have {} so far.", "file": "EnergyPlanView.swift", "why": "open"},
-  {"text": "Digesting food", "file": "EnergyPlanView.swift", "why": "open"},
-  {"text": "Digesting food burns energy too, roughly a tenth of the day, more on a high-protein day. It is already part of the burn figures above, so it is shown here and not added again.", "file": "EnergyPlanView.swift", "why": "open"},
   {"text": "Calories and macros come from Apple Health — whatever you log in another app counts here on its own.", "file": "EnergyPlanView.swift", "why": "open"},
   {"text": "Add a day by hand", "file": "EnergyPlanView.swift", "why": "open"},
   {"text": "Nutrition source", "file": "EnergyPlanView.swift", "why": "open"},

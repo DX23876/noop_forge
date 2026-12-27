@@ -60,6 +60,8 @@ import com.noop.ui.rememberRequestScan
 import com.noop.ui.watchActive
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 // Settings package 2 (Strap and devices): the grouped Strap page, its connection page, heart-rate sharing, Battery
 // and Recording, and Devices and data sources, built from the shared Forge Settings rows after iOS
@@ -334,6 +336,11 @@ internal fun StepsCard(onOpen: (ForgeSettingsSub) -> Unit) {
     val profile = remember { ProfileStore.from(context) }
     var revision by remember { mutableIntStateOf(0) }
     @Suppress("UNUSED_EXPRESSION") revision
+    // What the last pass fitted, so this row and the page behind it say the same.
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) { com.noop.core.CoreProfile.refreshStepCalibration(profile) }
+        revision++
+    }
     val summary = when {
         profile.stepsManualCoefficient > 0 -> stringResource(R.string.fsp2_step_manual)
         profile.stepsCalibrationCoefficient > 0 ->
