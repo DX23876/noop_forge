@@ -112,6 +112,8 @@ object KeyMetricPrefs {
         NoopPrefs.of(context).edit().putInt(KEY_COLUMNS, value).apply()
     }
 
+    fun clearColumns(context: Context) = NoopPrefs.of(context).edit().remove(KEY_COLUMNS).apply()
+
     /** The stored tile list as written, null while unset. */
     fun enabledRaw(context: Context): String? = NoopPrefs.of(context).getString(KEY_LAYOUT, null)
 

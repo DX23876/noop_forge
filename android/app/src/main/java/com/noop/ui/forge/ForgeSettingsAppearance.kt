@@ -647,6 +647,7 @@ internal fun TodayCardsSection(change: (() -> Unit) -> Unit) {
     if (com.noop.ui.NoopPrefs.coachEnabled(context)) {
         com.noop.ui.CoachTodayCard(vm = androidx.lifecycle.viewmodel.compose.viewModel<com.noop.ui.CoachViewModel>())
     }
+    if (ForgeDesign.preview) ArrangementResetCard()
 }
 
 /** The iOS Appearance "Background" card: time-of-day sky, sky behind cards and card transparency. */

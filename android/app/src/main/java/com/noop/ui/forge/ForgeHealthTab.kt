@@ -122,7 +122,7 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
     }
     fun open(dest: MoreDest) = more.push(MoreRoute.Dest(dest))
     var editingTiles by remember { mutableStateOf(false) }
-    var chosenTiles by remember { mutableStateOf(VitalTilePrefs.chosen(context)) }
+    var chosenTiles by remember(ArrangementReset.count) { mutableStateOf(VitalTilePrefs.chosen(context)) }
     // The tile the picker swaps ("" adds one), null while the picker is closed.
     var tilePick by remember { mutableStateOf<String?>(null) }
     // A tile opens its own measure, as iOS's `TabRoute.metricSourced`: the vital's own page (`VitalDetailScreen`, the
@@ -139,7 +139,7 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
             open(MoreDest.Explore)
         }
     }
-    var tileColumns by remember(width) { mutableStateOf(VitalTilePrefs.columns(context, if (width == ForgeWidth.Compact) 2 else 3)) }
+    var tileColumns by remember(width, ArrangementReset.count) { mutableStateOf(VitalTilePrefs.columns(context, if (width == ForgeWidth.Compact) 2 else 3)) }
     var cycleOpen by remember { mutableStateOf(false) }
     var cycleLogFirst by remember { mutableStateOf(false) }
     val selectTab = LocalForgeTabSelect.current
@@ -449,6 +449,8 @@ internal object VitalTilePrefs {
         NoopPrefs.of(context).edit().putString(CHOSEN, keys.joinToString(",")).apply()
     fun columns(context: android.content.Context, fallback: Int): Int = NoopPrefs.of(context).getInt(COLUMNS, fallback)
     fun setColumns(context: android.content.Context, n: Int) = NoopPrefs.of(context).edit().putInt(COLUMNS, n).apply()
+    /** As before the first edit (`ArrangementReset`). */
+    fun clear(context: android.content.Context) = NoopPrefs.of(context).edit().remove(CHOSEN).remove(COLUMNS).apply()
 }
 
 @Composable

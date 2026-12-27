@@ -101,6 +101,12 @@ final class ForgeVitalTileStore: ObservableObject {
         chosen = Array(clean)
         UserDefaults.standard.set(clean.map(\.rawValue), forKey: Self.key)
     }
+
+    /// Back to the tiles that follow the night's readings, as before the first edit.
+    func startOver() {
+        chosen = nil
+        UserDefaults.standard.removeObject(forKey: Self.key)
+    }
 }
 
 /// What the tile picker was opened for.

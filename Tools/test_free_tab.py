@@ -53,5 +53,34 @@ class FreeTabTest(unittest.TestCase):
         self.assertNotIn("ForgeDesign.tabs(ForgeDesign.preview", shell)
 
 
+class ArrangementResetTest(unittest.TestCase):
+    """The reset takes back the same choices on both phones, and nothing that is not an arrangement."""
+
+    KEYS = ["today.header", "tabs.choice", "today.keyMetricsColumns", "forge.today.showsTimeline",
+            "forge.today.tilesBelowTimeline", "forge.health.vitalColumns", "forge.health.vitalTiles"]
+
+    def test_the_iphone_clears_every_key(self):
+        reset = read("Strand/Screens/SettingsArrangementReset.swift")
+        body = reset[reset.index("static let plainKeys"):reset.index("static func run")]
+        homes = {"ThemeHeaderScores": "Packages/StrandDesign/Sources/StrandDesign/ThemeRoles.swift", "AppTabs": "Strand/Data/AppTabs.swift",
+                 "KeyMetricPrefs": "Strand/Data/KeyMetricPrefs.swift", "ForgeTodayWidgetStore": "StrandiOS/Forge/ForgeTodayWidgets.swift",
+                 "ForgeVitalTileStore": "StrandiOS/Forge/ForgeHealthTiles.swift"}
+        found = [re.search(rf'static let {name} = "([\w.]+)"', read(homes[owner])).group(1)
+                 for owner, name in re.findall(r"(\w+)\.(\w+Key)\b", body)]
+        self.assertEqual(sorted(found), sorted(k for k in self.KEYS if k != "forge.health.vitalTiles"))
+        self.assertIn("ForgeVitalTileStore.shared.startOver()", reset)
+        for page in ["sleep", "training", "health"]:
+            self.assertIn(f".{page}", reset)
+
+    def test_android_clears_the_same(self):
+        reset = (FORGE / "ForgeArrangementReset.kt").read_text(encoding="utf-8")
+        for call in ["TodayHeaderPref.set(context, null)", "FreeTab.clear(context)", "TodayWidgets.startOver(context)",
+                     "KeyMetricPrefs.clearColumns(context)", "VitalTilePrefs.clear(context)", "clearPageArrange(context, it)"]:
+            self.assertIn(call, reset)
+        source = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "android/app/src/main/java/com/noop").rglob("*.kt"))
+        for key in self.KEYS:
+            self.assertIn(f'"{key}"', source)
+
+
 if __name__ == "__main__":
     unittest.main()

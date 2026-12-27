@@ -292,6 +292,15 @@ final class ForgeTodayWidgetStore: ObservableObject {
     func add(_ w: ForgeTodayWidget) { widgets.append(w); save() }
     /// The onboarding's proposal, kept by the wearer, in place of whatever was placed before (round 7).
     func replace(with list: [ForgeTodayWidget]) { widgets = list; save() }
+    /// The first set again, with the cycle card for those it is for while tracking is on (`ArrangementReset`).
+    func startOver() {
+        let d = UserDefaults.standard
+        let cycle = d.bool(forKey: AppModel.cycleAwarenessKey)
+            && ForgeCycleAudience.applies(sex: d.string(forKey: "profile.sex") ?? "male",
+                                          bodyFormulaSex: d.string(forKey: "profile.bodyFormulaSex") ?? "")
+        stored = []
+        replace(with: Self.firstTiles(selection: nil) + (cycle ? [.init(kind: .cycle)] : []))
+    }
     func remove(_ id: UUID) { widgets.removeAll { $0.id == id }; save() }
 
     /// Flips a small or two-column measure tile between the figure with its line and the figure alone.

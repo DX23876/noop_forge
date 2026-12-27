@@ -106,12 +106,18 @@ internal class PageArrangeState(val page: String) {
     }
 }
 
+/** Forgets a page's stored arrangement and what this process keeps of it (`ArrangementReset`). */
+internal fun clearPageArrange(context: android.content.Context, page: String) {
+    CorePageLayout.clear(context, page)
+    PageArrangeCache.layouts.remove(page)
+}
+
 /** The page's arrangement, read off the main thread: a core call there can wait on work that needs that same thread. */
 @Composable
 internal fun rememberPageArrange(page: String): PageArrangeState {
     val context = LocalContext.current
     val state = remember(page) { PageArrangeState(page) }
-    LaunchedEffect(page) {
+    LaunchedEffect(page, ArrangementReset.count) {
         state.settle(withContext(Dispatchers.IO) { PageArrangeCache.calls.withLock { CorePageLayout.load(context, page) } })
     }
     return state

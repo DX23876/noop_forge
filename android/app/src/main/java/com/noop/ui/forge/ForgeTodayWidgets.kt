@@ -495,6 +495,16 @@ internal object TodayWidgets {
         } else TodayWidget(kind = kind)
     }
 
+    /** The first set again, with the cycle card while tracking is on, and the timeline as it came (`ArrangementReset`). */
+    internal fun startOver(context: Context) {
+        val prefs = NoopPrefs.of(context)
+        val cycle = if (NoopPrefs.cycleTracking(context)) listOf(TodayWidget(kind = TodayWidget.Kind.Cycle)) else emptyList()
+        save(context, firstSet.map { it.copy(id = UUID.randomUUID().toString()) } + cycle)
+        prefs.edit().putBoolean(SEEDED_KEY, true).remove(SHOWS_TIMELINE_KEY).remove(BELOW_TIMELINE_KEY).apply()
+        showsTimeline.value = true
+        belowTimeline.value = false
+    }
+
     internal fun save(context: Context, list: List<TodayWidget>) {
         context.getSharedPreferences(NoopPrefs.NAME, Context.MODE_PRIVATE).edit().putString(KEY, encode(list)).apply()
     }
@@ -515,7 +525,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                                   onOpenFood: () -> Unit = {}, onOpenDest: (MoreDest) -> Unit = {}) {
     val context = LocalContext.current
     // Read again once the core named its retired measures, should the board be drawn before that.
-    val widgets = remember(CoreTile.retiredAges) { mutableStateListOf<TodayWidget>().apply { addAll(TodayWidgets.load(context)) } }
+    val widgets = remember(CoreTile.retiredAges, ArrangementReset.count) { mutableStateListOf<TodayWidget>().apply { addAll(TodayWidgets.load(context)) } }
     fun update(list: List<TodayWidget>) { widgets.clear(); widgets.addAll(list); TodayWidgets.save(context, list) }
     var gallery by remember { mutableStateOf(false) }
     // Moving by drag in edit mode, as iOS: hold a tile, drag it over another, let go to put it there.
@@ -545,7 +555,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
     }
     // Tiles per row as iOS: the choice shared with Key Metrics (`KeyMetricPrefs`, three until chosen), two at the
     // largest text sizes where three cut their figures off.
-    var columnsChoice by remember {
+    var columnsChoice by remember(ArrangementReset.count) {
         androidx.compose.runtime.mutableIntStateOf(com.noop.ui.KeyMetricPrefs.columns(com.noop.ui.KeyMetricPrefs.storedColumns(context) ?: 3))
     }
     val largeText = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f
